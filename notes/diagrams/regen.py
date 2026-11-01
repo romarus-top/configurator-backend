@@ -14,7 +14,7 @@ notes = Path(__file__).resolve().parent.parent
 doc = notes / "07-интеграция-бакенда-конфигуратора-в-ngp-v2.md"
 
 pattern = re.compile(
-    r"!\[[^\]]*\]\(diagrams/([0-9]+-[^)]+?)\.svg\)\s*"
+    r"!\[[^\]]*\]\(diagrams/([0-9]+-[^)]+?)\.(svg|png)\)\s*"
     r"<details>\s*<summary>[^<]*</summary>\s*```mermaid\n(.*?)```",
     re.DOTALL,
 )
@@ -31,14 +31,17 @@ puppeteer_config.write(
 puppeteer_config.close()
 
 failed = False
-for svg, src in pairs:
-    number = svg.split("-", 1)[0]
+for name, ext, src in pairs:
+    number = name.split("-", 1)[0]
     if sys.argv[1:] and number not in sys.argv[1:]:
         continue
-    out = notes / "diagrams" / f"{svg}.svg"
+    out = notes / "diagrams" / f"{name}.{ext}"
+    cmd = ["npx", "-y", "@mermaid-js/mermaid-cli", "-i", "-", "-o", str(out),
+           "-p", puppeteer_config.name, "--quiet"]
+    if ext == "png":
+        cmd += ["-s", "2"]
     result = subprocess.run(
-        ["npx", "-y", "@mermaid-js/mermaid-cli", "-i", "-", "-o", str(out),
-         "-p", puppeteer_config.name, "--quiet"],
+        cmd,
         input=src, text=True, capture_output=True,
     )
     if result.returncode == 0:
@@ -46,5 +49,4 @@ for svg, src in pairs:
     else:
         failed = True
         print(f"ОШИБКА {out.name}:\n{result.stderr}", file=sys.stderr)
-
 sys.exit(1 if failed else 0)

@@ -22,7 +22,7 @@
 
 Сервис бакенда подключается к NativeBL напрямую по gRPC over TLS и передаёт `auth_token` пользователя. NGP не имеет анонимного доверенного локального канала. Системный токен, который процесс получает от механизма жизненного цикла (в сценарии A — от `plugins-support`), нельзя использовать для пользовательских операций: системная роль получает неограниченные права (`ngp.axxon/BL/NativeBL/PermissionsIO.cpp:716`). JWT остаётся на сервере и не попадает в WebUI.
 
-![Общая архитектура: WebUI, плагин HttpServer, сервис бакенда, NativeBL и механизм жизненного цикла](diagrams/01-overall-architecture.svg)
+![Общая архитектура: WebUI, плагин HttpServer, сервис бакенда, NativeBL и механизм жизненного цикла](diagrams/01-overall-architecture.png)
 
 <details>
 <summary>Mermaid-исходник схемы</summary>
@@ -30,10 +30,10 @@
 ```mermaid
 flowchart LR
     UI[WebUI конфигуратора] -->|"HTTP или HTTPS<br/>cookie session"| Plugin[Плагин HttpServer]
-    Plugin -->|"HTTP/1.1 по TCP loopback<br/>JWT внутри узла"| Backend[Сервис бакенда]
+    Plugin -->|"HTTP/1.1, TCP loopback<br/>JWT внутри узла"| Backend[Сервис бакенда]
     Backend -->|"gRPC over TLS<br/>auth_token пользователя"| NativeBL[NativeBL NGP]
     Lifecycle["Механизм жизненного цикла — раздел 6<br/>A: PluginsLauncher / Watchdog<br/>B: systemd / Windows Service<br/>C: HttpPlugin через ChildProcess"] -->|"Запуск и перезапуск,<br/>доставка конфигурации"| Backend
-    Backend -.->|"Адрес HTTP-сервера:<br/>A: LocalServiceCatalog<br/>B: конфигурация NGP (фиксированный порт)<br/>C: handshake через stdout"| Plugin
+    Backend -.->|"Адрес HTTP-сервера<br/>(A / B / C — как в блоке жизненного цикла)"| Plugin
 ```
 
 </details>
