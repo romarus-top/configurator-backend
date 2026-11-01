@@ -1,0 +1,18 @@
+stateDiagram-v2
+    state "activating (Type=notify)" as Act
+    state "active (running)" as Run
+    state "failed" as Fail
+    state "failed (final)" as FailFinal
+    state "deactivating" as Deact
+    state "inactive" as Inact
+
+    [*] --> Act: systemctl start / автозапуск ОС /<br/>мостик от конфигурационной единицы NGP
+    Act --> Run: bind, чтение конфигурации, проверка NativeBL,<br/>затем sd_notify READY=1
+    Run --> Run: sd_notify WATCHDOG=1 по WatchdogSec —<br/>плагин видит готовность по /health
+    Run --> Fail: сбой процесса<br/>или пропущен пульс
+    Fail --> Act: Restart=on-failure,<br/>RestartSec, StartLimitBurst
+    Fail --> FailFinal: исчерпан лимит рестартов
+    FailFinal --> Act: вмешательство оператора<br/>или мостик NGP
+    Run --> Deact: systemctl stop /<br/>остановка узла NGP (PartOf)
+    Deact --> Inact: SIGTERM, drain до TimeoutStopSec,<br/>затем SIGKILL
+    Inact --> [*]

@@ -1,0 +1,9 @@
+direction: right
+
+Plugin: Плагин HttpServer\n(внутри процесса NGP)
+Backend: Сервис бакенда\nдочерний процесс\nHTTP-сервер 127.0.0.1:0
+
+Plugin -> Backend: "ChildProcess spawn исполняемого файла из каталога пакета;\nstdin: TLS-конфигурация NativeBL и системный токен\n(получены внутри процесса NGP)"
+Backend -> Plugin: "stdout: handshake CONFIGURATOR_BACKEND_READY\nс фактическим адресом;\nжурнальные строки — в журнал NGP с PID"
+Plugin -> Backend: "надзор: backoff и /health;\nстоп: drain, затем Terminate"
+Plugin -> Backend: "HTTP/1.1 по loopback к адресу из handshake"

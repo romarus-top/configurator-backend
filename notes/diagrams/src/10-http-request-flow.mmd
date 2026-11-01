@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant UI as WebUI
+    participant HS as Плагин HttpServer
+    participant BE as Сервис бакенда
+    participant BL as NativeBL
+    UI->>HS: PATCH /backend/api/devices/id?x=1<br/>If-Match + cookie session + JSON
+    HS->>HS: CookieAuthInterceptor<br/>получает JWT из хранилища
+    HS->>HS: Перехватчики NGP<br/>и WEB_UI_LOGIN
+    HS->>HS: Проверка префикса и AuthSession
+    HS->>BE: PATCH /devices/id?x=1<br/>If-Match + JWT внутри узла + JSON
+    BE->>BL: gRPC ChangeConfig<br/>auth_token + язык + origin
+    BL->>BL: Проверка токена и предметных прав
+    BL-->>BE: Результат или частичная ошибка
+    BE->>BE: Обновление проекции и версии
+    BE-->>HS: 200 + ETag + JSON<br/>или 412/422 + problem+json
+    HS-->>UI: Статус, заголовки и тело без потери смысла

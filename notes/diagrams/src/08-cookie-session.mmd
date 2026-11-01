@@ -1,0 +1,31 @@
+sequenceDiagram
+    participant UI as WebUI
+    participant HS as Плагин HttpServer
+    participant SS as Хранилище cookie-сессий
+    participant BE as Сервис бакенда
+    participant BL as NativeBL
+
+    Note over UI,BL: Однократная выдача сессии после полного входа NGP
+    UI->>HS: Вход пользователя
+    HS->>BL: Проверка логина, пароля и факторов
+    BL-->>HS: JWT пользователя
+    HS->>SS: Сохранить JWT под случайным session_id
+    HS-->>UI: Set-Cookie: session=session_id<br/>HttpOnly + Secure + SameSite=Lax
+
+    Note over UI,BL: Обычный запрос и SSE без Bearer JWT в браузере
+    UI->>HS: Запрос с cookie session
+    HS->>SS: Найти JWT и login
+    SS-->>HS: Действующая запись пользователя
+    HS->>HS: Сформировать AuthSession<br/>и проверить WEB_UI_LOGIN
+    HS->>BE: HTTP-запрос + JWT только внутри узла
+    BE->>BL: gRPC + auth_token пользователя
+    BL-->>BE: Результат с учётом предметных прав
+    BE-->>HS: Ответ API
+    HS-->>UI: Ответ без JWT
+
+    UI->>HS: EventSource /backend/api/stream<br/>Last-Event-ID + cookie session
+    HS->>SS: Найти JWT и login
+    SS-->>HS: Действующая запись пользователя
+    HS->>BE: GET /stream + JWT только внутри узла
+    BE-->>HS: text/event-stream
+    HS-->>UI: SSE-фрагменты без JWT

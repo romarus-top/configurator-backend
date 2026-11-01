@@ -1,0 +1,24 @@
+direction: down
+
+External: Внешняя сеть: недоверенная зона {
+  UI: WebUI
+}
+
+Node: Узел NGP: граница доверия {
+  NGPProc: Процессы NGP {
+    Plugin: Плагин HttpServer\n+ хранилище cookie-сессий (JWT на узле)
+    NativeBL: NativeBL
+    LauncherA: A: PluginsLauncher / Watchdog
+  }
+  Backend: Сервис бакенда\nотдельный процесс\nHTTP 127.0.0.1:0
+  Catalog: LocalServiceCatalog\n(только сценарий A)
+  LifecycleB: B: systemd / Windows Service\n(вне процессов NGP)
+}
+
+External.UI -> Node.NGPProc.Plugin: "HTTPS\ncookie session"
+Node.NGPProc.Plugin -> Node.Backend: "HTTP/1.1 по loopback\nJWT внутри узла"
+Node.Backend -> Node.NGPProc.NativeBL: "gRPC over TLS\nauth_token"
+Node.NGPProc.LauncherA -> Node.Backend: "запуск и перезапуск"
+Node.LifecycleB -> Node.Backend: "запуск и перезапуск"
+Node.Backend -> Node.Catalog: "ServiceInfo (HTTP)"
+Node.Catalog -> Node.NGPProc.Plugin: "подписка: адрес"

@@ -1,0 +1,12 @@
+direction: down
+
+OS: systemd (Linux) / Service Control Manager (Windows)\nюнит configurator-backend.service /\nслужба ConfiguratorBackend
+Secrets: Конфигурация и секреты:\nEnvironmentFile 0600 / LoadCredential,\nреестр с ACL или DPAPI —\nendpoint NativeBL, TLS, фиксированный порт
+Backend: Сервис бакенда\nотдельный процесс,\nвыделенная непривилегированная учётная запись
+Plugin: Плагин HttpServer\n(процесс NGP)
+
+OS -> Backend: "запуск и рестарт с backoff\n(старт ОС или мостик NGP)"
+Secrets -> Backend: "чтение при старте"
+Backend -> OS: "bind, проверка NativeBL,\nзатем READY=1 и пульс WATCHDOG=1"
+Plugin -> Backend: "адрес фиксирован конфигурацией NGP,\nкаталог сервисов не используется"
+Plugin -> Backend: "HTTP/1.1 по loopback к фиксированному адресу;\nготовность — по /health"

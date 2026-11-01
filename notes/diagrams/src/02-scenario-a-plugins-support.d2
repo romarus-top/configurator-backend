@@ -1,0 +1,12 @@
+direction: down
+
+Launcher: PluginsLauncher / Watchdog\n(процессы NGP)
+Backend: Сервис бакенда\nотдельный процесс\nадаптер PluginsProvider\nHTTP-сервер 127.0.0.1:0
+Catalog: LocalServiceCatalog\n(InfraServer, узел NGP)
+Plugin: Плагин HttpServer\n(процесс NGP)
+
+Launcher -> Backend: "запуск и перезапуск;\n--ip/--port управляющего канала;\nstdin: grpc-channel, authorization, ..."
+Backend -> Launcher: "управляющий gRPC-канал PluginsProvider:\nInitializeProvider, TerminateProvider, ChangeUnit"
+Backend -> Catalog: "ServiceDiscovery.ListServices:\nServiceInfo типа HTTP, тег configurator-backend"
+Plugin -> Catalog: "подписка: адрес и состояние сервиса"
+Plugin -> Backend: "HTTP/1.1 по loopback к текущему адресу"

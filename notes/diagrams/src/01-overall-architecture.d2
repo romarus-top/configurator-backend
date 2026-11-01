@@ -1,0 +1,13 @@
+direction: right
+
+UI: WebUI\nконфигуратора
+Plugin: Плагин HttpServer
+Backend: Сервис бакенда
+NativeBL: NativeBL NGP
+Lifecycle: Механизм жизненного цикла — раздел 6\nA: PluginsLauncher / Watchdog\nB: systemd / Windows Service\nC: HttpPlugin через ChildProcess
+
+UI -> Plugin: "HTTP или HTTPS\ncookie session"
+Plugin -> Backend: "HTTP/1.1, TCP loopback\nJWT внутри узла"
+Backend -> NativeBL: "gRPC over TLS\nauth_token пользователя"
+Lifecycle -> Backend: "Запуск и перезапуск,\nдоставка конфигурации"
+Backend -> Plugin: "Адрес HTTP-сервера\n(A / B / C — как в блоке\nжизненного цикла)" {style.stroke-dash: 3}

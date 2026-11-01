@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant UI as WebUI
+    participant HS as Плагин HttpServer
+    participant BE as Сервис бакенда
+    participant BL as NativeBL
+    UI->>HS: GET /backend/api/stream<br/>Last-Event-ID: 410 + cookie session
+    HS->>HS: CookieAuthInterceptor<br/>получает JWT из хранилища
+    HS->>BE: GET /stream<br/>Last-Event-ID: 410 + JWT внутри узла
+    BE->>BL: Подписка/чтение событий<br/>auth_token пользователя
+    BL-->>BE: Предметные события с учётом прав
+    alt Сообщения после 410 сохранились
+        BE-->>HS: 200 text/event-stream<br/>id: 411, id: 412 по порядку
+        HS-->>UI: Те же SSE-фрагменты без полной буферизации
+    else История потеряна или сервис перезапущен
+        BE-->>HS: id: 1 + data: stream.reset
+        HS-->>UI: stream.reset
+        UI->>UI: Перечитывание снимков API
+    end
+    loop Пока поток открыт
+        BE-->>HS: Новые id/data и heartbeat
+        HS-->>UI: Запись с backpressure
+    end
+    UI->>HS: Повторное подключение EventSource<br/>Last-Event-ID + cookie session

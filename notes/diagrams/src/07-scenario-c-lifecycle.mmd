@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Spawning: инициализация плагина HttpServer<br/>(запуск NGP или регистрация обработчика)
+    Spawning --> Spawned: ChildProcess запустил процесс<br/>и передал stdin-конфигурацию
+    Spawned --> Ready: bind 127.0.0.1:0, чтение stdin,<br/>проверка NativeBL, handshake с адресом
+    Ready --> Restart: процесс завершился
+    Restart --> Spawning: плагин перезапускает процесс с backoff<br/>и ждёт новый handshake
+    Restart --> Degraded: серия отказов — префикс /backend/api<br/>отвечает 503 problem+json
+    Degraded --> Spawning: повторная попытка по политике плагина
+    Ready --> Draining: остановка плагина<br/>или завершение процесса NGP
+    Draining --> [*]: отмена SSE и gRPC,<br/>затем ChildProcess.Terminate

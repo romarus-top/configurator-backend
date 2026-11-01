@@ -4,7 +4,7 @@
 
 Документ продолжает [04-архитектура-http-api-ngp.md](04-архитектура-http-api-ngp.md), [05-адаптер-ngp.md](05-адаптер-ngp.md) и [06-grpc-подключение-адаптера-ngp.md](06-grpc-подключение-адаптера-ngp.md). Здесь рассматриваются новые вопросы: обязательный плагин HttpServer, переадресация всего контракта WebUI и управление отдельным процессом.
 
-**Изменения относительно первой версии.** Управление жизненным циклом сервиса бакенда больше не считается заданным через `plugins-support`: раздел 6 описывает три равноправных сценария (A — `plugins-support`, B — системный менеджер служб systemd / Windows Service, C — дочерний процесс под управлением HttpPlugin через `ChildProcess`) с их сравнением и рекомендацией. Все схемы встроены как SVG-изображения из каталога `diagrams/`; их Mermaid-исходники продублированы свёрнутыми блоками под каждой схемой и являются источником истины — правьте диаграмму прямо в этом файле, а SVG перегенерируйте скриптом `diagrams/regen.py`. Сравнительное ревью выбора механизма — в [07-интеграция-бакенда-конфигуратора-в-ngp-review-glm-5.3.md](07-интеграция-бакенда-конфигуратора-в-ngp-review-glm-5.3.md).
+**Изменения относительно первой версии.** Управление жизненным циклом сервиса бакенда больше не считается заданным через `plugins-support`: раздел 6 описывает три равноправных сценария (A — `plugins-support`, B — системный менеджер служб systemd / Windows Service, C — дочерний процесс под управлением HttpPlugin через `ChildProcess`) с их сравнением и рекомендацией. Все схемы встроены как SVG-изображения из каталога `diagrams/`. Источники истины лежат в подпапке `diagrams/src/`: файлы `*.d2` (компонентные схемы, рендерятся D2) и `*.mmd` (состояния и последовательности, рендерятся mermaid-cli). Правьте исходник в `diagrams/src/` и перегенерируйте схему скриптом `diagrams/src/regen.py <номер>`; без аргументов скрипт перегенерирует все схемы. Сравнительное ревью выбора механизма — в [07-интеграция-бакенда-конфигуратора-в-ngp-review-glm-5.3.md](07-интеграция-бакенда-конфигуратора-в-ngp-review-glm-5.3.md).
 
 ## 1. Краткий вывод и рекомендуемая архитектура
 
@@ -22,21 +22,7 @@
 
 Сервис бакенда подключается к NativeBL напрямую по gRPC over TLS и передаёт `auth_token` пользователя. NGP не имеет анонимного доверенного локального канала. Системный токен, который процесс получает от механизма жизненного цикла (в сценарии A — от `plugins-support`), нельзя использовать для пользовательских операций: системная роль получает неограниченные права (`ngp.axxon/BL/NativeBL/PermissionsIO.cpp:716`). JWT остаётся на сервере и не попадает в WebUI.
 
-![Общая архитектура: WebUI, плагин HttpServer, сервис бакенда, NativeBL и механизм жизненного цикла](diagrams/01-overall-architecture.png)
-
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-flowchart LR
-    UI[WebUI конфигуратора] -->|"HTTP или HTTPS<br/>cookie session"| Plugin[Плагин HttpServer]
-    Plugin -->|"HTTP/1.1, TCP loopback<br/>JWT внутри узла"| Backend[Сервис бакенда]
-    Backend -->|"gRPC over TLS<br/>auth_token пользователя"| NativeBL[NativeBL NGP]
-    Lifecycle["Механизм жизненного цикла — раздел 6<br/>A: PluginsLauncher / Watchdog<br/>B: systemd / Windows Service<br/>C: HttpPlugin через ChildProcess"] -->|"Запуск и перезапуск,<br/>доставка конфигурации"| Backend
-    Backend -.->|"Адрес HTTP-сервера<br/>(A / B / C — как в блоке жизненного цикла)"| Plugin
-```
-
-</details>
+![Общая архитектура: WebUI, плагин HttpServer, сервис бакенда, NativeBL и механизм жизненного цикла](diagrams/01-overall-architecture.svg)
 
 ### 1.2. Что подтверждено, предложено и неизвестно
 
@@ -234,25 +220,6 @@ TCP loopback предпочтительнее Unix domain socket для перв
 
 ![Сценарий A: запуск сервиса через plugins-support и обнаружение адреса через LocalServiceCatalog](diagrams/02-scenario-a-plugins-support.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-flowchart TB
-    Launcher["PluginsLauncher / Watchdog<br/>(процессы NGP)"]
-    Backend["Сервис бакенда<br/>отдельный процесс<br/>адаптер PluginsProvider<br/>HTTP-сервер 127.0.0.1:0"]
-    Catalog["LocalServiceCatalog<br/>(InfraServer, узел NGP)"]
-    Plugin["Плагин HttpServer<br/>(процесс NGP)"]
-
-    Launcher -->|"запуск и перезапуск;<br/>--ip/--port управляющего канала;<br/>stdin: grpc-channel, authorization, ..."| Backend
-    Backend -->|"управляющий gRPC-канал PluginsProvider:<br/>InitializeProvider, TerminateProvider, ChangeUnit"| Launcher
-    Backend -->|"ServiceDiscovery.ListServices:<br/>ServiceInfo типа HTTP, тег configurator-backend"| Catalog
-    Plugin -->|"подписка: адрес и состояние сервиса"| Catalog
-    Plugin -->|"HTTP/1.1 по loopback к текущему адресу"| Backend
-```
-
-</details>
-
 #### Адаптер жизненного цикла
 
 Сервис бакенда должен реализовать:
@@ -283,28 +250,6 @@ Watchdog проверяет процесс каждые 10 секунд и пе�
 
 ![Сценарий A: состояния жизненного цикла сервиса](diagrams/03-scenario-a-lifecycle.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-stateDiagram-v2
-    [*] --> Starting: NGP активирует единицу плагина
-    Starting --> ControlReady: Watchdog запустил процесс<br/>и передал конфигурацию
-    ControlReady --> Ready: HTTP bind успешен, NativeBL проверен,<br/>ProviderMessage отправлено
-    Ready --> Registered: ListServices зарегистрировал HTTP-адрес
-    Registered --> Ready: Изменение состояния
-    Ready --> Degraded: NativeBL или HTTP недоступны
-    Degraded --> Ready: Проверка восстановилась
-    Ready --> Restarting: Процесс завершился<br/>или запрошен перезапуск
-    Degraded --> Restarting: Процесс завершился
-    Restarting --> Starting: Watchdog ждёт до 10 с<br/>и запускает новый процесс
-    Ready --> Stopping: TerminateProvider
-    Degraded --> Stopping: Остановка узла или единицы
-    Stopping --> [*]: Отмена RPC и SSE,<br/>затем Terminate процесса
-```
-
-</details>
-
 #### Журналы, состояние и обновление
 
 `ChildProcess` перенаправляет stdout в журнал с уровнем info, stderr — с уровнем error и добавляет PID (`ngp.axxon/Primitives/CorbaHelpers/src/ChildProcess.cpp:132`, `ngp.axxon/Primitives/CorbaHelpers/src/ChildProcess.cpp:341`).
@@ -331,25 +276,6 @@ stateDiagram-v2
 Жизненным циклом владеет операционная система — отраслевой стандарт для серверного on-prem-ПО (так поставляются PostgreSQL, nginx и практически весь серверный софт). NGP-инсталлятор ставит юнит или службу; механизм активации NGP при необходимости останавливает и запускает её через мостик. Сервис остаётся обычным процессом с фиксированным адресом и не требует ни адаптера `PluginsProvider`, ни каталога сервисов.
 
 ![Сценарий B: сервис под управлением systemd / Windows Service](diagrams/04-scenario-b-systemd-service.svg)
-
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-flowchart TB
-    OS["systemd (Linux) / Service Control Manager (Windows)<br/>юнит configurator-backend.service /<br/>служба ConfiguratorBackend"]
-    Secrets["Конфигурация и секреты:<br/>EnvironmentFile 0600 / LoadCredential,<br/>реестр с ACL или DPAPI —<br/>endpoint NativeBL, TLS, фиксированный порт"]
-    Backend["Сервис бакенда<br/>отдельный процесс,<br/>выделенная непривилегированная учётная запись"]
-    Plugin["Плагин HttpServer<br/>(процесс NGP)"]
-
-    OS -->|"запуск при старте ОС или мостиком<br/>от конфигурационной единицы NGP;<br/>рестарт с backoff"| Backend
-    Secrets -->|"чтение при старте"| Backend
-    Backend -->|"bind фиксированный порт (или сокет юнита),<br/>проверка NativeBL, затем sd_notify READY=1 /<br/>SERVICE_RUNNING; периодический WATCHDOG=1"| OS
-    Plugin -->|"адрес фиксирован конфигурацией NGP,<br/>каталог сервисов не используется"| Backend
-    Plugin -->|"HTTP/1.1 по loopback к фиксированному адресу;<br/>готовность — по /health"| Backend
-```
-
-</details>
 
 #### Linux: systemd
 
@@ -417,32 +343,6 @@ NoNewPrivileges=true
 
 ![Сценарий B: состояния жизненного цикла (systemd)](diagrams/05-scenario-b-lifecycle.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-stateDiagram-v2
-    state "activating (Type=notify)" as Act
-    state "active (running)" as Run
-    state "failed" as Fail
-    state "failed (final)" as FailFinal
-    state "deactivating" as Deact
-    state "inactive" as Inact
-
-    [*] --> Act: systemctl start / автозапуск ОС /<br/>мостик от конфигурационной единицы NGP
-    Act --> Run: bind, чтение конфигурации, проверка NativeBL,<br/>затем sd_notify READY=1
-    Run --> Run: sd_notify WATCHDOG=1 по WatchdogSec —<br/>плагин видит готовность по /health
-    Run --> Fail: сбой процесса<br/>или пропущен пульс
-    Fail --> Act: Restart=on-failure,<br/>RestartSec, StartLimitBurst
-    Fail --> FailFinal: исчерпан лимит рестартов
-    FailFinal --> Act: вмешательство оператора<br/>или мостик NGP
-    Run --> Deact: systemctl stop /<br/>остановка узла NGP (PartOf)
-    Deact --> Inact: SIGTERM, drain до TimeoutStopSec,<br/>затем SIGKILL
-    Inact --> [*]
-```
-
-</details>
-
 #### Обновления и эксплуатация
 
 Сервис обновляется независимо от пакета NGP: собственный цикл версионирования, `systemctl restart` (или переустановка службы) для обновления, собственный CI/CD. Ограничения: один экземпляр на узел (rolling update без координации портов невозможен), совместимость proto с NativeBL должна проверяться при старте (сервис обязан явно отвергать несовместимую версию, а не работать частично), и администратор NGP получает вторую поверхность управления (юнит/служба вне конфигурационной единицы NGP).
@@ -464,22 +364,6 @@ stateDiagram-v2
 
 ![Сценарий C: дочерний процесс HttpPlugin через ChildProcess](diagrams/06-scenario-c-childprocess.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-flowchart TB
-    Plugin["Плагин HttpServer<br/>(внутри процесса NGP)"]
-    Backend["Сервис бакенда<br/>дочерний процесс<br/>HTTP-сервер 127.0.0.1:0"]
-
-    Plugin -->|"ChildProcess spawn исполняемого файла из каталога пакета;<br/>stdin: TLS-конфигурация NativeBL и системный токен<br/>(получены внутри процесса NGP)"| Backend
-    Backend -->|"stdout: handshake CONFIGURATOR_BACKEND_READY<br/>с фактическим адресом;<br/>журнальные строки — в журнал NGP с PID"| Plugin
-    Plugin -->|"надзор: перезапуск с backoff, /health;<br/>остановка: drain, затем ChildProcess.Terminate"| Backend
-    Plugin -->|"HTTP/1.1 по loopback к адресу из handshake"| Backend
-```
-
-</details>
-
 #### Механика
 
 - **Запуск.** Плагин вызывает `ChildProcess` для исполняемого файла из каталога своего пакета (`ngp.axxon/Primitives/CorbaHelpers/src/ChildProcess.cpp:290`). stdout и stderr ребёнка автоматически идут в журнал NGP с уровнем info/error и PID (`ngp.axxon/Primitives/CorbaHelpers/src/ChildProcess.cpp:132`, `ngp.axxon/Primitives/CorbaHelpers/src/ChildProcess.cpp:341` — перенаправление вывода реализовано самой утилитой), поэтому журналирование достаётся бесплатно.
@@ -491,24 +375,6 @@ flowchart TB
 #### Жизненный цикл
 
 ![Сценарий C: состояния жизненного цикла](diagrams/07-scenario-c-lifecycle.svg)
-
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-stateDiagram-v2
-    [*] --> Spawning: инициализация плагина HttpServer<br/>(запуск NGP или регистрация обработчика)
-    Spawning --> Spawned: ChildProcess запустил процесс<br/>и передал stdin-конфигурацию
-    Spawned --> Ready: bind 127.0.0.1:0, чтение stdin,<br/>проверка NativeBL, handshake с адресом
-    Ready --> Restart: процесс завершился
-    Restart --> Spawning: плагин перезапускает процесс с backoff<br/>и ждёт новый handshake
-    Restart --> Degraded: серия отказов — префикс /backend/api<br/>отвечает 503 problem+json
-    Degraded --> Spawning: повторная попытка по политике плагина
-    Ready --> Draining: остановка плагина<br/>или завершение процесса NGP
-    Draining --> [*]: отмена SSE и gRPC,<br/>затем ChildProcess.Terminate
-```
-
-</details>
 
 #### Оценка пригодности
 
@@ -633,38 +499,6 @@ Set-Cookie: session=<случайный-id>; Path=/backend/api; HttpOnly; Secure
 
 ![Выдача cookie-сессии и путь обычного запроса и SSE](diagrams/08-cookie-session.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-sequenceDiagram
-    participant UI as WebUI
-    participant HS as Плагин HttpServer
-    participant SS as Хранилище cookie-сессий
-    participant BE as Сервис бакенда
-    participant BL as NativeBL
-
-    Note over UI,BL: Однократная выдача сессии после полного входа NGP
-    UI->>HS: Вход пользователя
-    HS->>BL: Проверка логина, пароля и факторов
-    BL-->>HS: JWT пользователя
-    HS->>SS: Сохранить JWT под случайным session_id
-    HS-->>UI: Set-Cookie: session=session_id<br/>HttpOnly + Secure + SameSite=Lax
-
-    Note over UI,BL: Обычный запрос и SSE без Bearer JWT в браузере
-    UI->>HS: Запрос с cookie session
-    HS->>SS: Найти JWT и login
-    SS-->>HS: Действующая запись пользователя
-    HS->>HS: Сформировать AuthSession<br/>и проверить WEB_UI_LOGIN
-    HS->>BE: HTTP-запрос + JWT только внутри узла
-    BE->>BL: gRPC + auth_token пользователя
-    BL-->>BE: Результат с учётом предметных прав
-    BE-->>HS: Ответ API
-    HS-->>UI: Ответ без JWT
-```
-
-</details>
-
 Для обычных запросов `fetch(..., credentials: "include")` уже отправляет cookie. Для `GET /stream` браузер делает то же через `new EventSource(..., { withCredentials: true })` (`consolem/api/client.js:20`, `consolem/api/client.js:44`). Поэтому WebUI сохраняет штатные `EventSource`, автоматическое переподключение и `Last-Event-ID`.
 
 Плагин HttpServer передаёт JWT сервису бакенда только по loopback. Сервис добавляет его в `auth_token` каждого gRPC-вызова. JWT не появляется в браузерных заголовках, JavaScript, SSE-адресе или ответе API.
@@ -699,37 +533,6 @@ Cookie является полноценным доказательством с
 
 ![Целевая архитектура: процессы и границы доверия](diagrams/09-target-architecture.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-flowchart TB
-    subgraph External["Внешняя сеть: недоверенная зона"]
-        UI[WebUI]
-    end
-    subgraph Node["Узел NGP: граница доверия"]
-        subgraph NGPProc["Процессы NGP"]
-            Plugin["Плагин HttpServer"]
-            Sessions["Хранилище cookie-сессий<br/>(JWT на узле)"]
-            NativeBL[NativeBL]
-            LauncherA["A: PluginsLauncher / Watchdog"]
-        end
-        Backend["Сервис бакенда<br/>отдельный процесс<br/>HTTP 127.0.0.1:0"]
-        Catalog["LocalServiceCatalog<br/>(только сценарий A)"]
-        LifecycleB["B: systemd / Windows Service<br/>(вне процессов NGP)"]
-    end
-    UI -->|"HTTPS<br/>cookie session"| Plugin
-    Plugin -->|"поиск по session_id"| Sessions
-    Plugin -->|"HTTP/1.1 по loopback<br/>JWT внутри узла"| Backend
-    Backend -->|"gRPC over TLS<br/>auth_token"| NativeBL
-    LauncherA -->|"запуск и перезапуск"| Backend
-    LifecycleB -->|"запуск и перезапуск"| Backend
-    Backend -->|"ServiceInfo (HTTP)"| Catalog
-    Catalog -->|"подписка: адрес"| Plugin
-```
-
-</details>
-
 Между WebUI и узлом передаётся только непрозрачная cookie. JWT остаётся в хранилище плагина и используется внутри узла по loopback и gRPC over TLS. Внешняя сеть не имеет маршрута к HTTP-серверу бакенда. Плагин HttpServer — единственная входная точка API, но NativeBL остаётся конечной проверкой прав.
 
 ### 8.2. Ответственность компонентов
@@ -746,66 +549,11 @@ flowchart TB
 
 ![Обычный HTTP-запрос: PATCH устройства](diagrams/10-http-request-flow.svg)
 
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-sequenceDiagram
-    participant UI as WebUI
-    participant HS as Плагин HttpServer
-    participant BE as Сервис бакенда
-    participant BL as NativeBL
-    UI->>HS: PATCH /backend/api/devices/id?x=1<br/>If-Match + cookie session + JSON
-    HS->>HS: CookieAuthInterceptor<br/>получает JWT из хранилища
-    HS->>HS: Перехватчики NGP<br/>и WEB_UI_LOGIN
-    HS->>HS: Проверка префикса и AuthSession
-    HS->>BE: PATCH /devices/id?x=1<br/>If-Match + JWT внутри узла + JSON
-    BE->>BL: gRPC ChangeConfig<br/>auth_token + язык + origin
-    BL->>BL: Проверка токена и предметных прав
-    BL-->>BE: Результат или частичная ошибка
-    BE->>BE: Обновление проекции и версии
-    BE-->>HS: 200 + ETag + JSON<br/>или 412/422 + problem+json
-    HS-->>UI: Статус, заголовки и тело без потери смысла
-```
-
-</details>
-
 Если соединение разрывается после отправки записи в NativeBL, сервис отмечает исход как неизвестный до выяснения. Плагин закрывает ответ, но не повторяет запрос. Повтор с тем же `idempotencyKey` сначала обращается к журналу сервиса бакенда.
 
 ### 8.4. SSE и восстановление
 
 ![SSE и восстановление по Last-Event-ID](diagrams/11-sse-recovery.svg)
-
-<details>
-<summary>Mermaid-исходник схемы</summary>
-
-```mermaid
-sequenceDiagram
-    participant UI as WebUI
-    participant HS as Плагин HttpServer
-    participant BE as Сервис бакенда
-    participant BL as NativeBL
-    UI->>HS: GET /backend/api/stream<br/>Last-Event-ID: 410 + cookie session
-    HS->>HS: CookieAuthInterceptor<br/>получает JWT из хранилища
-    HS->>BE: GET /stream<br/>Last-Event-ID: 410 + JWT внутри узла
-    BE->>BL: Подписка/чтение событий<br/>auth_token пользователя
-    BL-->>BE: Предметные события с учётом прав
-    alt Сообщения после 410 сохранились
-        BE-->>HS: 200 text/event-stream<br/>id: 411, id: 412 по порядку
-        HS-->>UI: Те же SSE-фрагменты без полной буферизации
-    else История потеряна или сервис перезапущен
-        BE-->>HS: id: 1 + data: stream.reset
-        HS-->>UI: stream.reset
-        UI->>UI: Перечитывание снимков API
-    end
-    loop Пока поток открыт
-        BE-->>HS: Новые id/data и heartbeat
-        HS-->>UI: Запись с backpressure
-    end
-    UI->>HS: Повторное подключение EventSource<br/>Last-Event-ID + cookie session
-```
-
-</details>
 
 Сервис бакенда владеет внешними монотонными SSE-идентификаторами и буфером досылки. После перезапуска он может честно отправить `stream.reset`, если журнал не сохранился. Долговечный журнал обязателен для возобновления длительных операций, но не для простого восстановления WebUI через полное перечитывание. WebUI использует прежний `EventSource` и не обрабатывает JWT.
 

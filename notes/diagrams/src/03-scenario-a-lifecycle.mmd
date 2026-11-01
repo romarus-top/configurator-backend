@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Starting: NGP активирует единицу плагина
+    Starting --> ControlReady: Watchdog запустил процесс<br/>и передал конфигурацию
+    ControlReady --> Ready: HTTP bind успешен, NativeBL проверен,<br/>ProviderMessage отправлено
+    Ready --> Registered: ListServices зарегистрировал HTTP-адрес
+    Registered --> Ready: Изменение состояния
+    Ready --> Degraded: NativeBL или HTTP недоступны
+    Degraded --> Ready: Проверка восстановилась
+    Ready --> Restarting: Процесс завершился<br/>или запрошен перезапуск
+    Degraded --> Restarting: Процесс завершился
+    Restarting --> Starting: Watchdog ждёт до 10 с<br/>и запускает новый процесс
+    Ready --> Stopping: TerminateProvider
+    Degraded --> Stopping: Остановка узла или единицы
+    Stopping --> [*]: Отмена RPC и SSE,<br/>затем Terminate процесса
