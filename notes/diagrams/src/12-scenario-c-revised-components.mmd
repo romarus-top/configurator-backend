@@ -1,0 +1,20 @@
+flowchart LR
+    WebUI["WebUI<br/>cookie session"]
+
+    subgraph Host["Процесс NGP (хост HttpServer)"]
+        Plugin["Плагин HttpServer<br/>обработчик /backend/api<br/>cookie-сессии и JWT"]
+        Manager["Менеджер процесса бакенда<br/>запуск, готовность, backoff, drain"]
+        Plugin --- Manager
+    end
+
+    Backend["Сервис бакенда<br/>дочерний процесс<br/>HTTP 127.0.0.1:порт<br/>порт выбирает ОС при bind"]
+    NativeBL["NativeBL<br/>gRPC over TLS"]
+    Dev["Режим разработки:<br/>сервис запущен из IDE<br/>на заданном адресе"]
+
+    WebUI -- "HTTPS /backend/api" --> Plugin
+    Manager -- "ChildProcess: --listen 127.0.0.1:0<br/>stdin: grpc-channel, shutdown<br/>stdout/stderr → журнал NGP" --> Backend
+    Backend -- "stdout: строка готовности<br/>с фактическим адресом" --> Manager
+    Plugin -- "HTTP/1.1 loopback<br/>Authorization: Bearer JWT" --> Backend
+    Backend -- "auth_token пользователя" --> NativeBL
+    Plugin -. "внешний режим: менеджер<br/>не запускает процесс" .-> Dev
+    Dev -.-> NativeBL

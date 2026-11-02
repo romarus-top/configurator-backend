@@ -1,0 +1,21 @@
+stateDiagram-v2
+    [*] --> Starting: Start() плагина HttpServer
+    Starting --> WaitingReady: ChildProcess.Start(--listen 127.0.0.1:0)<br/>и stdin grpc-channel
+    WaitingReady --> Ready: строка готовности с адресом<br/>(или /health 200 при порте от родителя),<br/>прокси переключается на адрес
+    WaitingReady --> Backoff: процесс завершился<br/>или нет готовности за тайм-аут
+    Ready --> Backoff: Running() вернул false<br/>или /health не отвечает
+    Backoff --> Starting: пауза 1, 2, 4 … 30 с
+    Backoff --> Degraded: серия отказов
+    Degraded --> Starting: повтор раз в 30 с
+    Ready --> Draining: Stop() плагина HttpServer
+    WaitingReady --> Draining: Stop() плагина HttpServer
+    Draining --> [*]: stdin shutdown, WaitFor(grace),<br/>затем Terminate при необходимости
+
+    note right of WaitingReady
+        /backend/api отвечает
+        503 problem+json
+    end note
+    note right of Degraded
+        503 problem+json,
+        причина в журнале NGP
+    end note
