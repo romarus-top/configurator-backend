@@ -1,0 +1,2058 @@
+{
+  "counts": {
+    "existing": 22,
+    "native": 66,
+    "open": 8,
+    "state": 31
+  },
+  "labels": {
+    "existing": "без доработок",
+    "model": "расширение OpenAPI/consolem",
+    "state": "состояние бакенда",
+    "native": "доработка NativeBL",
+    "compromise": "компромисс",
+    "open": "открытый вопрос",
+    "test": "тестовый стенд"
+  },
+  "operations": [
+    {
+      "operationId": "getMe",
+      "rpc": "SecurityService.GetRestrictedConfig; DomainService.GetHostTimeZone",
+      "algorithm": "Собрать пользователя из current_user, часы — из UTC бакенда на узле, смещение — из host TimeZone.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Сравнить login, userId, serverTime и timezone с независимым вызовом тех же RPC.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:242",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:874"
+      ],
+      "method": "GET",
+      "path": "/me",
+      "line": 85
+    },
+    {
+      "operationId": "getReference",
+      "rpc": "DevicesCatalog.ListVendors; DevicesCatalog.ListDevices; AcfaService.ListUnitTypes; LogicService.ListMacros; ConfigurationService.ListUnits",
+      "algorithm": "Собрать каталоги из описаний драйверов и типов; возможности и словари преобразования — из версионируемых данных адаптера, не из заглушек.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Проверить каждый operationId справочника картой и каждый enum — тестами записи допустимых и недопустимых значений.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:319",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:491"
+      ],
+      "method": "GET",
+      "path": "/reference",
+      "line": 112
+    },
+    {
+      "operationId": "listDomains",
+      "rpc": "DomainManager.EnumerateNodes; DomainService.ListCameras; LicenseService.GetGlobalRestrictions",
+      "algorithm": "Собрать Domain и сводку состояния; журнал версий бакенда выдаёт новую версию при смене видимых полей.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Два изменения имени туда и обратно дают разные version; потеря связи меняет online, но не version.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:81",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:332"
+      ],
+      "method": "GET",
+      "path": "/domains",
+      "line": 140
+    },
+    {
+      "operationId": "createDomain",
+      "rpc": "DomainManager.ProclaimDomain + новый DomainManager.ConfigureDomain",
+      "algorithm": "ProclaimDomain создаёт домен; состав и владельца лицензии согласовать с владельцем NGP.",
+      "kind": "open",
+      "changes": "Решение владельца о жизненном цикле домена; для CAS — domain_etag.",
+      "verification": "Создать второй домен, прочитать его, проверить отсутствие изменений в текущем домене.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:31",
+        "/home/roman/Work/consolem/api/openapi.json:177"
+      ],
+      "method": "POST",
+      "path": "/domains",
+      "line": 177
+    },
+    {
+      "operationId": "getDomain",
+      "rpc": "DomainManager.EnumerateNodes; DomainService.ListCameras; LicenseService.GetGlobalRestrictions",
+      "algorithm": "Та же сборка, что listDomains, по стабильному domain UUID.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Проверить идентичность проекции listDomains и чтение по id после переименования.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
+        "/home/roman/Work/consolem/api/openapi.json:225"
+      ],
+      "method": "GET",
+      "path": "/domains/{domainId}",
+      "line": 225
+    },
+    {
+      "operationId": "patchDomain",
+      "rpc": "DomainManager.EnumerateNodes + новый DomainManager.ConfigureDomain",
+      "algorithm": "Обновить display_name и лицензионные поля с domain_etag из If-Match.",
+      "kind": "open",
+      "changes": "Нужен новый RPC и подтверждение допустимости правки домена из конфигуратора.",
+      "verification": "Правка с stale If-Match возвращает 412 и current; успешная правка читается с новым смыслом.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:39",
+        "/home/roman/Work/consolem/api/openapi.json:269"
+      ],
+      "method": "PATCH",
+      "path": "/domains/{domainId}",
+      "line": 269
+    },
+    {
+      "operationId": "deleteDomain",
+      "rpc": "DomainManager.EnumerateNodes; DomainManager.DropNode + новый DomainManager.DeleteDomain",
+      "algorithm": "Проверить moveTo и LAST_DOMAIN; перенести записи, затем удалить домен каскадом владельца.",
+      "kind": "open",
+      "changes": "Нужны доменная каскадная операция и решение владельца о допустимости удаления.",
+      "verification": "Непустой домен без moveTo — 422; перенос сохраняет id и ссылки; последний домен — 409.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:24",
+        "/home/roman/Work/consolem/api/openapi.json:345"
+      ],
+      "method": "DELETE",
+      "path": "/domains/{domainId}",
+      "line": 345
+    },
+    {
+      "operationId": "listServers",
+      "rpc": "DomainManager.EnumerateNodes; DomainService.ListNodes; ConfigurationService.ListUnits; ArchiveService.GetVolumesState",
+      "algorithm": "Собрать узлы, нераспределённые и стучащиеся серверы, их настройки и состояние дисков.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Сверить состав, class, online, disks и version с RPC; отсутствие узла не превращать в пустой список.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1129",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
+      ],
+      "method": "GET",
+      "path": "/servers",
+      "line": 411
+    },
+    {
+      "operationId": "createServer",
+      "rpc": "DomainManager.AddNode + новый NodeProvisioningService.ProbeAndRegister",
+      "algorithm": "Проверить адрес кандидата и зарегистрировать узел; владелец определяет допустимость установки из консоли.",
+      "kind": "open",
+      "changes": "Нужен продуктовый сценарий регистрации узла, а не синтетическая запись.",
+      "verification": "Новый узел появляется с allocated false и читается по id; ошибка адреса не создаёт запись.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:17",
+        "/home/roman/Work/consolem/api/openapi.json:449"
+      ],
+      "method": "POST",
+      "path": "/servers",
+      "line": 449
+    },
+    {
+      "operationId": "probeServers",
+      "rpc": "новый NodeProvisioningService.Probe",
+      "algorithm": "Опросить адреса кандидатов параллельно и вернуть found/already/error по каждому адресу.",
+      "kind": "open",
+      "changes": "Опубликованного RPC опроса узлов нет; нужен новый контракт и решение владельца.",
+      "verification": "Адрес существующего узла — already; недоступный — error; новый — found с fingerprint.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:500"
+      ],
+      "method": "POST",
+      "path": "/servers/probe",
+      "line": 500
+    },
+    {
+      "operationId": "assignServers",
+      "rpc": "DomainManager.AddNode; DomainManager.DropNode; DomainManager.EnumerateNodes + domain_etag/fingerprint CAS",
+      "algorithm": "Сверить version и fingerprint каждого элемента, затем принять или исключить узлы поэлементно; память ключа — в бакенде.",
+      "kind": "native",
+      "changes": "Добавить ожидаемые fingerprint и domain_etag в AddNode/DropNode.",
+      "verification": "Чужой fingerprint — FINGERPRINT_MISMATCH; повтор ключа не вызывает AddNode/DropNode повторно.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:17",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:24"
+      ],
+      "method": "POST",
+      "path": "/servers/assign",
+      "line": 552
+    },
+    {
+      "operationId": "getServer",
+      "rpc": "DomainManager.EnumerateNodes; DomainService.ListNodes; ConfigurationService.ListUnits; ArchiveService.GetVolumesState",
+      "algorithm": "Собрать один узел по UUID name; не возвращать недоступные данные как нулевые.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Сравнить всю запись с listServers и проверить 404 для невидимого узла.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:656"
+      ],
+      "method": "GET",
+      "path": "/servers/{serverId}",
+      "line": 593
+    },
+    {
+      "operationId": "patchServer",
+      "rpc": "ConfigurationService.ListUnits; ConfigurationService.ChangeConfig + expected_config_etags",
+      "algorithm": "Разобрать ServerPatch в свойства host; применить только объявленные поля с CAS и перечитать.",
+      "kind": "native",
+      "changes": "Добавить expected_config_etags в ChangeConfigRequest.",
+      "verification": "Изменение labels меняет ETag; stale If-Match — 412 без записи; неподдержанное поле — 422.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542"
+      ],
+      "method": "PATCH",
+      "path": "/servers/{serverId}",
+      "line": 637
+    },
+    {
+      "operationId": "listDevices",
+      "rpc": "ConfigurationService.ListUnitsStream; DomainService.ListCameras; DomainService.ListCommonDevices; DomainService.ListComponents; DomainService.ListAcfaComponents; GroupManager.ListGroups",
+      "algorithm": "Объединить дерево Unit и предметные проекции по access_point; выдать DeviceRow и непрозрачный курсор из native page tokens.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Проверить фильтры, пустые страницы, стабильный порядок и недоступные части без подмены их пустыми значениями.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:420",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1070",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:80"
+      ],
+      "method": "GET",
+      "path": "/devices",
+      "line": 715
+    },
+    {
+      "operationId": "createDevices",
+      "rpc": "ConfigurationService.BatchGetFactories; ConfigurationService.ChangeConfig + expected_config_etags/idempotency; GroupManager.SetObjectsMembership",
+      "algorithm": "Создать Unit с дочерними по factory, записи и детекторы одним пакетом; членство — следующим фиксируемым шагом.",
+      "kind": "native",
+      "changes": "CAS в ChangeConfig и долговечная память повторов в бакенде.",
+      "verification": "Чтение после создания сохраняет тип, ссылки и null; повтор idempotencyKey не создаёт дубликат.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:468",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "POST",
+      "path": "/devices",
+      "line": 891
+    },
+    {
+      "operationId": "updateDevices",
+      "rpc": "ConfigurationService.ListUnits; ConfigurationService.ChangeConfig + expected_config_etags; GroupManager.SetObjectsMembership",
+      "algorithm": "Разобрать каждый DevicePatch в Unit и связанные проекции, выполнить поэлементно с итогами done/failed.",
+      "kind": "native",
+      "changes": "CAS всех частей составной записи и память повторов.",
+      "verification": "Ошибка одного элемента не откатывает другие; stale версия элемента — failed VERSION_MISMATCH.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176"
+      ],
+      "method": "POST",
+      "path": "/devices/update",
+      "line": 932
+    },
+    {
+      "operationId": "probeDevice",
+      "rpc": "DiscoveryService.Probe",
+      "algorithm": "Передать connection_info, brand и node; преобразовать DeviceDescription в model/null без вывода свойств из имени RPC.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Известная модель возвращается; неизвестная — null; ошибки соединения — Problem.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:62",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:348"
+      ],
+      "method": "POST",
+      "path": "/devices/probe",
+      "line": 973
+    },
+    {
+      "operationId": "getDevice",
+      "rpc": "ConfigurationService.ListUnits; DomainService.BatchGetCameras; DomainService.BatchGetCommonDevices; DomainService.ListComponents; DomainService.BatchGetAcfaComponents; GroupManager.ListGroups",
+      "algorithm": "Собрать полную Device по uid/access_point, детям, архивам, папкам и наблюдениям.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Round-trip всех полей Device; stripped Unit дочитывается; inaccessible object — 404.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:917"
+      ],
+      "method": "GET",
+      "path": "/devices/{deviceId}",
+      "line": 1014
+    },
+    {
+      "operationId": "patchDevice",
+      "rpc": "ConfigurationService.ListUnits; ConfigurationService.ChangeConfig + expected_config_etags; DomainService.BatchGetCameras",
+      "algorithm": "Разобрать DevicePatch по Unit и связанным сущностям; CAS всей видимой записи и чтение результата.",
+      "kind": "native",
+      "changes": "Добавить expected_config_etags; секреты — только в защищённый канал записи.",
+      "verification": "Конкурентная правка любой части даёт 412; online/fault не меняют version; пароль не попадает в diff.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "/home/roman/Work/consolem/api/BACKEND.md:105"
+      ],
+      "method": "PATCH",
+      "path": "/devices/{deviceId}",
+      "line": 1058
+    },
+    {
+      "operationId": "deleteDevice",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; GroupManager.SetObjectsMembership; LogicService.ChangeMacros",
+      "algorithm": "Удалить Unit с детьми, членство и ссылки записи; цели правил перевести в gone последующим зафиксированным шагом.",
+      "kind": "native",
+      "changes": "CAS и каскадная операция; правки макросов — с их версией.",
+      "verification": "Удаление с If-Match удаляет детей и ссылки, сохраняет правила с gone; повтор не удаляет другой объект.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103"
+      ],
+      "method": "DELETE",
+      "path": "/devices/{deviceId}",
+      "line": 1134
+    },
+    {
+      "operationId": "startLive",
+      "rpc": "MediaService.Stream; MediaService.RequestConnection + WHEP-шлюз бакенда",
+      "algorithm": "Открыть медиапоток по access_point, опубликовать WHEP endpoint и выдать одноразовый токен с expiresAt.",
+      "kind": "state",
+      "changes": "Состояние медиасессии и WHEP-шлюз; NativeBL менять не нужно.",
+      "verification": "WHEP проигрывает выбранный размер; токен не попадает в журнал и истекает; разрыв отменяет gRPC stream.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/media/MediaService.proto:171"
+      ],
+      "method": "POST",
+      "path": "/devices/{deviceId}/live",
+      "line": 1190
+    },
+    {
+      "operationId": "createStream",
+      "rpc": "ConfigurationService.BatchGetFactories; ConfigurationService.ChangeConfig + expected_config_etags",
+      "algorithm": "Создать VideoStreaming дочерним Unit и вернуть камеру целиком.",
+      "kind": "native",
+      "changes": "CAS камеры и всех её частей.",
+      "verification": "Новый поток читается в порядке streams; дубликат адреса — 422; повтор не создаёт второй поток.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "POST",
+      "path": "/devices/{deviceId}/streams",
+      "line": 1248
+    },
+    {
+      "operationId": "patchStream",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; DomainService.BatchGetCameras",
+      "algorithm": "Обновить разрешение/fps/name профиля с сохранением прочих свойств и вернуть камеру.",
+      "kind": "native",
+      "changes": "CAS составной камеры.",
+      "verification": "Основной поток меняет Device.res/fps; остальные поля и потоки не теряются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "PATCH",
+      "path": "/devices/{deviceId}/streams/{streamId}",
+      "line": 1311
+    },
+    {
+      "operationId": "deleteStream",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; DomainService.BatchGetCameras",
+      "algorithm": "Запретить удаление основного и занятого потока; удалить дочерний Unit и вернуть камеру.",
+      "kind": "native",
+      "changes": "CAS камеры и связанных записей.",
+      "verification": "Основной и поток с записью/детектором — 422; свободный удаляется, ссылки сохраняются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
+        "/home/roman/Work/consolem/api/BACKEND.md:155"
+      ],
+      "method": "DELETE",
+      "path": "/devices/{deviceId}/streams/{streamId}",
+      "line": 1380
+    },
+    {
+      "operationId": "putPreset",
+      "rpc": "TelemetryService.SetPreset2; TelemetryService.ConfigurePreset; TelemetryService.GetPresetsInfo",
+      "algorithm": "Пустое тело — сохранить позицию SetPreset2; name — только ConfigurePreset без движения; вернуть Device.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Проверить, что name не двигает камеру, пустое имя сохраняет пресет, отказ устройства — DEVICE_REFUSED.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:155",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:208",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:262"
+      ],
+      "method": "PUT",
+      "path": "/devices/{deviceId}/presets/{n}",
+      "line": 1441
+    },
+    {
+      "operationId": "deletePreset",
+      "rpc": "TelemetryService.RemovePreset; TelemetryService.GetPresetsInfo",
+      "algorithm": "Удалить пресет RemovePreset и вернуть камеру; отсутствие поддержки/связи — Problem.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Запись исчезает из presets; отказ устройства не маскируется успехом.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:223",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:262"
+      ],
+      "method": "DELETE",
+      "path": "/devices/{deviceId}/presets/{n}",
+      "line": 1511
+    },
+    {
+      "operationId": "putPtz",
+      "rpc": "TelemetryService.AcquireSessionId; TelemetryService.KeepAlive; TelemetryService.Move; TelemetryService.Zoom; TelemetryService.Focus",
+      "algorithm": "Получить/продлить сессию пользователя, передать скорости и вернуть expiration_time.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Скорости и ttl соответствуют ответу; повтор продлевает ту же сессию; нет прав — 403.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:37",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:67",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:418"
+      ],
+      "method": "PUT",
+      "path": "/devices/{deviceId}/ptz",
+      "line": 1573
+    },
+    {
+      "operationId": "deletePtz",
+      "rpc": "TelemetryService.ReleaseSessionId",
+      "algorithm": "Освободить сессию пользователя и подтвердить остановку движения.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "DELETE прекращает аренду; повторное освобождение обрабатывается по коду RPC.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:419",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:461"
+      ],
+      "method": "DELETE",
+      "path": "/devices/{deviceId}/ptz",
+      "line": 1629
+    },
+    {
+      "operationId": "runDeviceOperation",
+      "rpc": "AcfaService.ListUnitsActions; AcfaService.PerformAction",
+      "algorithm": "Найти action по uid и operation, передать параметры и вернуть done только при пустой ошибке.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Команда из каталога выполняется; ошибка устройства — DEVICE_REFUSED с reason.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:337",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:368"
+      ],
+      "method": "POST",
+      "path": "/devices/{deviceId}/operations/{operation}",
+      "line": 1664
+    },
+    {
+      "operationId": "listFolders",
+      "rpc": "GroupManager.ListGroups; DomainService.ListCameras",
+      "algorithm": "Преобразовать дерево Group в страницы Folder; версию поставляет журнал бакенда.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Дерево, parentId, domainId и страницы совпадают; version не повторяется после двух правок туда-обратно.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:489"
+      ],
+      "method": "GET",
+      "path": "/folders",
+      "line": 1729
+    },
+    {
+      "operationId": "createFolder",
+      "rpc": "GroupManager.ChangeGroups + expected_group_etag; GroupManager.ListGroups",
+      "algorithm": "Создать Group с UUID клиента запроса/серверным UUID, родителем и именем; перечитать.",
+      "kind": "native",
+      "changes": "Добавить group config_etag и CAS в ChangeGroups.",
+      "verification": "Папка появляется с заданным parentId; дубликат имени — NAME_TAKEN; повтор не создаёт ветку.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:376"
+      ],
+      "method": "POST",
+      "path": "/folders",
+      "line": 1829
+    },
+    {
+      "operationId": "getFolder",
+      "rpc": "GroupManager.BatchGetGroups; DomainService.ListCameras",
+      "algorithm": "Собрать Folder по group_id и проверить видимость.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Чтение по id совпадает с listFolders; невидимая папка — 404.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:66",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:518"
+      ],
+      "method": "GET",
+      "path": "/folders/{folderId}",
+      "line": 1881
+    },
+    {
+      "operationId": "patchFolder",
+      "rpc": "GroupManager.ChangeGroups + expected_group_etag; GroupManager.BatchGetGroups",
+      "algorithm": "Обновить name с CAS; сохранить parent и скрытые члены.",
+      "kind": "native",
+      "changes": "CAS и версия группы.",
+      "verification": "Stale If-Match — 412; имя меняется без потери дерева и членства.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:376"
+      ],
+      "method": "PATCH",
+      "path": "/folders/{folderId}",
+      "line": 1925
+    },
+    {
+      "operationId": "deleteFolder",
+      "rpc": "GroupManager.ChangeGroups + expected_group_etag",
+      "algorithm": "Удалить поддерево Group, не удаляя устройства и их членство в других папках.",
+      "kind": "native",
+      "changes": "CAS всего удаляемого поддерева.",
+      "verification": "Папки нет, устройства остаются; stale If-Match ничего не удаляет.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:455"
+      ],
+      "method": "DELETE",
+      "path": "/folders/{folderId}",
+      "line": 2004
+    },
+    {
+      "operationId": "listArchives",
+      "rpc": "DomainService.ListArchives; ConfigurationService.ListUnitsStream; ArchiveService.GetVolumesState",
+      "algorithm": "Собрать Archive из предметной проекции, Unit и состояния томов; применить фильтры и страницы.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Поля kind, owner, retention, recordMode и ссылки совпадают; incomplete дочитывается BatchGetArchives.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
+      ],
+      "method": "GET",
+      "path": "/archives",
+      "line": 2060
+    },
+    {
+      "operationId": "createArchive",
+      "rpc": "ConfigurationService.BatchGetFactories; ConfigurationService.ChangeConfig + expected_config_etags",
+      "algorithm": "Создать MultimediaStorage и первый ArchiveVolume одним добавлением; вернуть ArchiveCreated.",
+      "kind": "native",
+      "changes": "CAS и идемпотентность создания.",
+      "verification": "Хранилище и первый том читаются со связанными id; ошибка не оставляет половину записи.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "POST",
+      "path": "/archives",
+      "line": 2170
+    },
+    {
+      "operationId": "checkArchive",
+      "rpc": "ArchiveVolumeService.ProbeVolume",
+      "algorithm": "Преобразовать параметры подключения в ProbeVolumeRequest; секреты не журналировать; вернуть status и details.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "NAS/bucket отказы соответствуют ProbeResultCode; секрет отсутствует в логах.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:40"
+      ],
+      "method": "POST",
+      "path": "/archives/check",
+      "line": 2217
+    },
+    {
+      "operationId": "getArchive",
+      "rpc": "DomainService.BatchGetArchives; ConfigurationService.ListUnits; ArchiveService.GetVolumesState",
+      "algorithm": "Собрать Archive по access_point с полной структурой и состоянием.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Чтение совпадает с listArchives; неполная проекция не выдаётся за полную.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:687",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:656"
+      ],
+      "method": "GET",
+      "path": "/archives/{archiveId}",
+      "line": 2258
+    },
+    {
+      "operationId": "patchArchive",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; DomainService.BatchGetArchives",
+      "algorithm": "Обновить настройки Archive без замены остальных полей; репликация записей — отдельными связанными изменениями.",
+      "kind": "native",
+      "changes": "CAS хранилища и зависимых записей.",
+      "verification": "retentionDays и admits сохраняются; stale версия — 412; recordMode null различается от отсутствия.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "PATCH",
+      "path": "/archives/{archiveId}",
+      "line": 2302
+    },
+    {
+      "operationId": "deleteArchive",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; DomainService.ListCameras",
+      "algorithm": "Перевести камеры на следующий архив или none, удалить тома и Archive одним владельцем каскада.",
+      "kind": "native",
+      "changes": "CAS каскада и чтение всех затронутых камер.",
+      "verification": "Ни одна камера не ссылается на удалённый архив; частичный отказ сообщается явно.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:147",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "DELETE",
+      "path": "/archives/{archiveId}",
+      "line": 2378
+    },
+    {
+      "operationId": "createVolume",
+      "rpc": "ConfigurationService.BatchGetFactories; ConfigurationService.ChangeConfig + expected_config_etags",
+      "algorithm": "Добавить ArchiveVolume в существующий MultimediaStorage и вернуть Volume.",
+      "kind": "native",
+      "changes": "CAS хранилища.",
+      "verification": "Новый том связан с archiveId; DISK_TAKEN не создаёт запись; повтор ключа безопасен.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "POST",
+      "path": "/archives/{archiveId}/volumes",
+      "line": 2431
+    },
+    {
+      "operationId": "listVolumes",
+      "rpc": "ConfigurationService.ListUnitsStream; ArchiveService.GetVolumesState; DomainService.ListArchives",
+      "algorithm": "Развернуть ArchiveVolume в Volume, добавить usedPercent, state, online и shrinkPendingBytes.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Состояние formatting/off/ready и проценты вычисляются из VolumeState; фильтр archiveId работает.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:405"
+      ],
+      "method": "GET",
+      "path": "/volumes",
+      "line": 2493
+    },
+    {
+      "operationId": "getVolume",
+      "rpc": "ConfigurationService.ListUnits; ArchiveService.GetVolumesState",
+      "algorithm": "Собрать один том с состоянием и секретами только как hasSecret.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "hasSecret не раскрывает значение; отсутствующий volume_id — 404.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyAttribute.proto:58"
+      ],
+      "method": "GET",
+      "path": "/volumes/{volumeId}",
+      "line": 2577
+    },
+    {
+      "operationId": "patchVolume",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; ArchiveService.Resize + expected_size",
+      "algorithm": "Обновить настройки Unit; изменение размера — Resize после CAS текущего размера и подтверждения shrink.",
+      "kind": "native",
+      "changes": "Добавить условную версию в Resize и CAS в ChangeConfig.",
+      "verification": "Shrink без confirm — 422; stale размер — 412; секрет не читается и не журналируется.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:308",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:899"
+      ],
+      "method": "PATCH",
+      "path": "/volumes/{volumeId}",
+      "line": 2621
+    },
+    {
+      "operationId": "deleteVolume",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; ArchiveService.GetVolumesState",
+      "algorithm": "Проверить отсутствие записей, удалить том каскадом владельца и вернуть 204.",
+      "kind": "native",
+      "changes": "CAS и проверка ссылок перед удалением.",
+      "verification": "Удаление только при отсутствии записей; stale версия не удаляет; последующее чтение — 404.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
+      ],
+      "method": "DELETE",
+      "path": "/volumes/{volumeId}",
+      "line": 2697
+    },
+    {
+      "operationId": "formatVolume",
+      "rpc": "ArchiveService.FormatVolumes; ArchiveService.GetVolumesState + журнал длительной операции",
+      "algorithm": "Запустить FormatVolumes, вернуть 202 и отслеживать FORMATTING→MOUNTED в Operation и SSE.",
+      "kind": "state",
+      "changes": "Долговечный журнал длительной операции; NativeBL уже возвращает состояние.",
+      "verification": "202 возвращается сразу; событие finished приходит после состояния; повтор после неизвестного исхода сначала читает state.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:417",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103"
+      ],
+      "method": "POST",
+      "path": "/volumes/{volumeId}/format",
+      "line": 2750
+    },
+    {
+      "operationId": "listOperations",
+      "rpc": "журнал операций бакенда + RPC шагов из карты",
+      "algorithm": "Читать последние 50 операций за 7 суток из долговечного журнала с постраничным порядком.",
+      "kind": "state",
+      "changes": "Долговечное состояние операций; NativeBL не является владельцем общей очереди.",
+      "verification": "После перезапуска сохраняются одиночные и групповые операции, стопка revert/redo и авторство.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:114"
+      ],
+      "method": "GET",
+      "path": "/operations",
+      "line": 2800
+    },
+    {
+      "operationId": "createOperation",
+      "rpc": "журнал операций + ConfigurationService.ChangeConfig; GroupManager.SetObjectsMembership; ArchiveService.Resize",
+      "algorithm": "Проверить все expectedVersions и BUSY до старта, затем исполнять шаги по одному с идемпотентностью.",
+      "kind": "state",
+      "changes": "Долговечные шаги, блокировки корней, память idempotencyKey и секреты отдельно.",
+      "verification": "412 до первого шага при любом несовпадении; шаги идут по одному; повтор ключа продолжает без повторной записи.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:115",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+      ],
+      "method": "POST",
+      "path": "/operations",
+      "line": 2864
+    },
+    {
+      "operationId": "getOperation",
+      "rpc": "журнал операций бакенда",
+      "algorithm": "Вернуть операцию автора со всеми шагами и текущими связями retryOf/revertOf/redoOf.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Чужая операция — 404; состояние после перезапуска совпадает с фактическими шагами.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:117"
+      ],
+      "method": "GET",
+      "path": "/operations/{operationId}",
+      "line": 2917
+    },
+    {
+      "operationId": "pauseOperation",
+      "rpc": "журнал операций бакенда",
+      "algorithm": "Установить paused для совместимости, не начинать следующий шаг; текущий NativeBL RPC не отменять.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "После pause следующий шаг не начинается; текущий завершается; resume продолжает с непройденного.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:2958"
+      ],
+      "method": "POST",
+      "path": "/operations/{operationId}/pause",
+      "line": 2958
+    },
+    {
+      "operationId": "resumeOperation",
+      "rpc": "журнал операций бакенда",
+      "algorithm": "Снять paused и продолжить с первого невыполненного шага без повторов.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Ни один шаг не выполняется дважды; повтор resume не меняет итог.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:3004"
+      ],
+      "method": "POST",
+      "path": "/operations/{operationId}/resume",
+      "line": 3004
+    },
+    {
+      "operationId": "cancelOperation",
+      "rpc": "журнал операций бакенда + отмена активного gRPC context",
+      "algorithm": "Отменить текущий вызов, неначатые шаги отметить cancel, выполненное сохранить.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "После cancel нет новых шагов; выполненные читаются; повтор не меняет итог.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:115"
+      ],
+      "method": "POST",
+      "path": "/operations/{operationId}/cancel",
+      "line": 3050
+    },
+    {
+      "operationId": "retryFailedOperation",
+      "rpc": "журнал операций + RPC исходной операции",
+      "algorithm": "Создать retryOf и повторить только failed/not_run шаги с сохранёнными безопасными входами.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Успешные шаги не повторяются; секреты запрашиваются заново, если не сохранялись.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:115"
+      ],
+      "method": "POST",
+      "path": "/operations/{operationId}/retry-failed",
+      "line": 3095
+    },
+    {
+      "operationId": "revertOperation",
+      "rpc": "журнал before/after + компенсирующие RPC",
+      "algorithm": "Создать revertOf по стопке; откатывать только поля, которые всё ещё равны after.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Чужая правка — VERSION_MISMATCH; неоткатываемые поля — NOT_SUPPORTED; стопка соблюдается.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:117"
+      ],
+      "method": "POST",
+      "path": "/operations/{operationId}/revert",
+      "line": 3140
+    },
+    {
+      "operationId": "redoOperation",
+      "rpc": "журнал before/after + компенсирующие RPC",
+      "algorithm": "Создать redoOf для верхней отменённой операции и применить after при равенстве текущего before.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Новая правка очищает redo; созданное ранее удалённое не пересоздаётся; порядок redo соблюдается.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:117"
+      ],
+      "method": "POST",
+      "path": "/operations/{operationId}/redo",
+      "line": 3185
+    },
+    {
+      "operationId": "getDiscovery",
+      "rpc": "DiscoveryService.GetNodeDiscoveryProgress + журнал последнего поиска",
+      "algorithm": "Преобразовать state/promille/devices в Discovery и страницы кандидатов.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Idle/searching/done/stopped и кандидаты совпадают с потоком; добавленный candidate исчезает.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:53",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:296"
+      ],
+      "method": "GET",
+      "path": "/domains/{domainId}/discovery",
+      "line": 3230
+    },
+    {
+      "operationId": "startDiscovery",
+      "rpc": "DiscoveryService.DiscoverNode; DiscoveryService.GetNodeDiscoveryProgress + журнал",
+      "algorithm": "Запустить поиск на выбранных узлах, вернуть 202 и публиковать новые находки в SSE.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Второй запуск — 409 BUSY; находки идут по одной; завершение — discovery.finished.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252"
+      ],
+      "method": "POST",
+      "path": "/domains/{domainId}/discovery",
+      "line": 3290
+    },
+    {
+      "operationId": "stopDiscovery",
+      "rpc": "журнал поиска + отмена GetNodeDiscoveryProgress context",
+      "algorithm": "Прекратить чтение прогресса и отметить stopped; не выдавать остановку подписки за остановку устройства без подтверждения.",
+      "kind": "state",
+      "changes": "Если требуется остановка самого поиска, владелец подтверждает поведение DiscoverNode cancellation.",
+      "verification": "После stopped новых находок нет; прежние кандидаты сохраняются; итог читается GET.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:80",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:325"
+      ],
+      "method": "DELETE",
+      "path": "/domains/{domainId}/discovery",
+      "line": 3333
+    },
+    {
+      "operationId": "listRules",
+      "rpc": "LogicService.ListMacros + журнал версий",
+      "algorithm": "Преобразовать MacroConfig в Rule, включая mute/order, дополнить историей; страницы native page tokens.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Все triggers/conditions/steps читаются без потери типов; version не возвращается после undo.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:40",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801"
+      ],
+      "method": "GET",
+      "path": "/rules",
+      "line": 3375
+    },
+    {
+      "operationId": "createRule",
+      "rpc": "LogicService.ChangeMacros + expected_macro_etag; журнал истории",
+      "algorithm": "Создать MacroConfig с logOnly/mute/order и первую версию истории; проверить RULE_INVALID до записи.",
+      "kind": "native",
+      "changes": "CAS ChangeMacros; история — в бакенде, logOnly/mute/order — в MacroConfig.",
+      "verification": "Новое правило и история читаются; некорректное включённое — 422 без записи.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:1363"
+      ],
+      "method": "POST",
+      "path": "/rules",
+      "line": 3412
+    },
+    {
+      "operationId": "getRule",
+      "rpc": "LogicService.BatchGetMacros + журнал версий и отметок",
+      "algorithm": "Собрать один Rule по GUID с полным RuleContent и метаданными.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Чтение совпадает с listRules; невидимый macro — 404; type и null не теряются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:92",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:568"
+      ],
+      "method": "GET",
+      "path": "/rules/{ruleId}",
+      "line": 3461
+    },
+    {
+      "operationId": "putRule",
+      "rpc": "LogicService.ChangeMacros + expected_macro_etag; журнал истории",
+      "algorithm": "Заменить MacroConfig по If-Match, записать новую версию истории и применить historyNote.",
+      "kind": "native",
+      "changes": "CAS и долговечная история версий.",
+      "verification": "Restore/undo возвращает содержимое с новой version; stale If-Match ничего не меняет.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "/home/roman/Work/consolem/api/BACKEND.md:163"
+      ],
+      "method": "PUT",
+      "path": "/rules/{ruleId}",
+      "line": 3505
+    },
+    {
+      "operationId": "listRuleFires",
+      "rpc": "EventHistoryService.ReadEvents (ET_MacroEvent)",
+      "algorithm": "Преобразовать MacroEvent и связанные события шагов в RuleFire с курсором (time,event id).",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Трасса событий/проверок/шагов сохраняет коды и порядок; страницы не дублируются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:511",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1207"
+      ],
+      "method": "GET",
+      "path": "/rules/{ruleId}/fires",
+      "line": 3583
+    },
+    {
+      "operationId": "updateRules",
+      "rpc": "LogicService.ChangeMacros + expected_macro_etag; журнал истории",
+      "algorithm": "Обновить состояние/logOnly и mute в MacroConfig поэлементно; писать историю только при смене содержимого.",
+      "kind": "native",
+      "changes": "CAS и долговечная память повторов.",
+      "verification": "Mute истекает без смены version; повтор idempotencyKey не создаёт новую историю.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "/home/roman/Work/consolem/api/BACKEND.md:163"
+      ],
+      "method": "POST",
+      "path": "/rules/update",
+      "line": 3666
+    },
+    {
+      "operationId": "reorderRules",
+      "rpc": "LogicService.ChangeMacros + expected_macro_etag",
+      "algorithm": "Проверить версии всех правил, затем атомарно заменить order в MacroConfig; сохранить остальное содержимое.",
+      "kind": "native",
+      "changes": "Атомарный CAS набора.",
+      "verification": "При одной stale версии ничего не меняется; новый порядок виден в listRules.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "/home/roman/Work/consolem/api/BACKEND.md:117"
+      ],
+      "method": "POST",
+      "path": "/rules/reorder",
+      "line": 3707
+    },
+    {
+      "operationId": "testRule",
+      "rpc": "новый LogicService.TestMacro + EventHistoryService.ReadEvents",
+      "algorithm": "Выполнить черновик в изолированном режиме с events/at/branches; log=true сохранить тестовый запуск.",
+      "kind": "native",
+      "changes": "Нужен новый RPC симуляции, потому что LaunchMacro исполняет действия и не принимает черновик.",
+      "verification": "Действия не меняют устройства; трасса соответствует веткам; log создаёт by=test.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114",
+        "/home/roman/Work/consolem/api/openapi.json:3765"
+      ],
+      "method": "POST",
+      "path": "/rules/test",
+      "line": 3765
+    },
+    {
+      "operationId": "runRule",
+      "rpc": "LogicService.LaunchMacro; EventHistoryService.ReadEvents + client_id correlation",
+      "algorithm": "Запустить Macro, по client_id найти созданный MacroEvent и вернуть 201 RuleFire.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Один вызов — один запуск; повтор idempotencyKey не создаёт второй; трасса читается.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:1437"
+      ],
+      "method": "POST",
+      "path": "/rules/{ruleId}/run",
+      "line": 3809
+    },
+    {
+      "operationId": "listRuleVersions",
+      "rpc": "журнал версий правил бакенда + LogicService.BatchGetMacros",
+      "algorithm": "Вернуть сохранённые RuleVersion с content, note, автором и временем.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Версии идут по number; undo удаляет последнюю отменённую версию; содержимое не меняется задним числом.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:163"
+      ],
+      "method": "GET",
+      "path": "/rules/{ruleId}/versions",
+      "line": 3864
+    },
+    {
+      "operationId": "retryRuleFire",
+      "rpc": "новый LogicService.RetryMacro + EventHistoryService.ReadEvents",
+      "algorithm": "Повторить только failed шаги указанного запуска с новым fire id и связью retryOf.",
+      "kind": "native",
+      "changes": "Нужен runtime RPC повтора; LaunchMacro повторяет всё и не знает fireId.",
+      "verification": "Ожидание и успешные шаги не повторяются; новый запуск содержит только требуемые шаги.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:788",
+        "/home/roman/Work/consolem/api/openapi.json:3917"
+      ],
+      "method": "POST",
+      "path": "/rules/{ruleId}/fires/{fireId}/retry",
+      "line": 3917
+    },
+    {
+      "operationId": "listSchedules",
+      "rpc": "TimeZoneManager.ListTimeZones + расширенная модель astro/overrides",
+      "algorithm": "Преобразовать TZInterval в Schedule и встроенные always/never; полнота astro и overrides обеспечивается расширением TimeZone.",
+      "kind": "native",
+      "changes": "Добавить astro и overrides в модель TimeZone.",
+      "verification": "Week/cycle/dates/astro и null читаются с сохранением типов; встроенные не удаляются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:10",
+        "/home/roman/Work/consolem/api/openapi.json:15192"
+      ],
+      "method": "GET",
+      "path": "/schedules",
+      "line": 3981
+    },
+    {
+      "operationId": "createSchedule",
+      "rpc": "TimeZoneManager.ChangeTimeZones + expected_timezone_etag; TimeZoneManager.ListTimeZones",
+      "algorithm": "Создать TimeZone и intervals с полным набором полей ScheduleWrite и CAS.",
+      "kind": "native",
+      "changes": "Расширить модель TZ для overrides и CAS при необходимости.",
+      "verification": "Созданное расписание round-trip не теряет owner и overrides; повтор не дублирует.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "/home/roman/Work/consolem/api/openapi.json:15452"
+      ],
+      "method": "POST",
+      "path": "/schedules",
+      "line": 4018
+    },
+    {
+      "operationId": "getSchedule",
+      "rpc": "TimeZoneManager.BatchGetZones + расширенная модель astro/overrides",
+      "algorithm": "Собрать Schedule по id и сохранить встроенные значения без потери astro/overrides.",
+      "kind": "native",
+      "changes": "Добавить astro и overrides в модель TimeZone.",
+      "verification": "Чтение совпадает с listSchedules; отсутствующий id — 404.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:58",
+        "/home/roman/Work/consolem/api/openapi.json:15192"
+      ],
+      "method": "GET",
+      "path": "/schedules/{scheduleId}",
+      "line": 4063
+    },
+    {
+      "operationId": "putSchedule",
+      "rpc": "TimeZoneManager.ChangeTimeZones + expected_timezone_etag; TimeZoneManager.BatchGetZones",
+      "algorithm": "Заменить TimeZone/intervals по If-Match, не удаляя ссылки из правил.",
+      "kind": "native",
+      "changes": "CAS и полная модель Schedule.",
+      "verification": "Stale версия — 412; встроенное — 409 BUILTIN; каскадные ссылки сохраняются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "/home/roman/Work/consolem/api/BACKEND.md:132"
+      ],
+      "method": "PUT",
+      "path": "/schedules/{scheduleId}",
+      "line": 4107
+    },
+    {
+      "operationId": "deleteSchedule",
+      "rpc": "TimeZoneManager.ChangeTimeZones + expected_timezone_etag; LogicService.ChangeMacros",
+      "algorithm": "Перевести условия на never, режимы — на ручные, удалить TimeZone по правилам каскада.",
+      "kind": "native",
+      "changes": "Атомарный каскад или зафиксированная сага с чтением исходов.",
+      "verification": "Каскад виден в правилах/режимах/окнах; stale версия ничего не удаляет.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "/home/roman/Work/consolem/api/BACKEND.md:132"
+      ],
+      "method": "DELETE",
+      "path": "/schedules/{scheduleId}",
+      "line": 4182
+    },
+    {
+      "operationId": "listDayGroups",
+      "rpc": "новый AutomationLibraryService.ListDayGroups",
+      "algorithm": "Прочитать группы особых дней из предметной библиотеки NGP.",
+      "kind": "native",
+      "changes": "Нужна предметная модель DayGroup; GenericSettings не делать вторым владельцем.",
+      "verification": "Все группы и dates читаются; встроенные данные не смешиваются с пользовательскими.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "/home/roman/Work/consolem/api/openapi.json:15696"
+      ],
+      "method": "GET",
+      "path": "/day-groups",
+      "line": 4235
+    },
+    {
+      "operationId": "createDayGroup",
+      "rpc": "новый AutomationLibraryService.ChangeDayGroups + CAS",
+      "algorithm": "Создать DayGroup с уникальным именем и датами.",
+      "kind": "native",
+      "changes": "Новый сервис и версии.",
+      "verification": "Группа читается и доступна Schedule.overrides; повтор имени — NAME_TAKEN.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15768"
+      ],
+      "method": "POST",
+      "path": "/day-groups",
+      "line": 4272
+    },
+    {
+      "operationId": "getDayGroup",
+      "rpc": "новый AutomationLibraryService.ListDayGroups",
+      "algorithm": "Прочитать одну группу по UUID.",
+      "kind": "native",
+      "changes": "Новый сервис.",
+      "verification": "Чтение по id совпадает с библиотекой; отсутствие — 404.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15696"
+      ],
+      "method": "GET",
+      "path": "/day-groups/{dayGroupId}",
+      "line": 4317
+    },
+    {
+      "operationId": "putDayGroup",
+      "rpc": "новый AutomationLibraryService.ChangeDayGroups + CAS",
+      "algorithm": "Обновить имя и rules по If-Match.",
+      "kind": "native",
+      "changes": "CAS и версии.",
+      "verification": "Stale версия — 412; типы дат и повторы сохраняются.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15768"
+      ],
+      "method": "PUT",
+      "path": "/day-groups/{dayGroupId}",
+      "line": 4361
+    },
+    {
+      "operationId": "deleteDayGroup",
+      "rpc": "новый AutomationLibraryService.ChangeDayGroups; TimeZoneManager.ChangeTimeZones",
+      "algorithm": "Убрать dayGroupId из overrides, затем удалить группу.",
+      "kind": "native",
+      "changes": "Атомарный каскад или сага с явным исходом.",
+      "verification": "Ссылок в расписаниях нет; другие поля не теряются; отказ — без скрытого частичного удаления.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "/home/roman/Work/consolem/api/BACKEND.md:133"
+      ],
+      "method": "DELETE",
+      "path": "/day-groups/{dayGroupId}",
+      "line": 4436
+    },
+    {
+      "operationId": "getModes",
+      "rpc": "новый AutomationLibraryService.GetModes",
+      "algorithm": "Прочитать ObjectMode списком и otherwise с одной версией снимка.",
+      "kind": "native",
+      "changes": "Нужна модель режимов объекта; макросы её не покрывают.",
+      "verification": "System modes присутствуют; version одна на снимок; ссылки scheduleId валидны.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15828"
+      ],
+      "method": "GET",
+      "path": "/modes",
+      "line": 4489
+    },
+    {
+      "operationId": "putModes",
+      "rpc": "новый AutomationLibraryService.ChangeModes + CAS; LogicService.ChangeMacros",
+      "algorithm": "Заменить снимок режимов, убрать удалённые modeIds из условий и manual.",
+      "kind": "native",
+      "changes": "Новая модель и атомарный каскад.",
+      "verification": "System mode — BUILTIN; каскад условий работает; stale версия — 412.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801",
+        "/home/roman/Work/consolem/api/BACKEND.md:134"
+      ],
+      "method": "PUT",
+      "path": "/modes",
+      "line": 4519
+    },
+    {
+      "operationId": "getModeCurrent",
+      "rpc": "новый AutomationLibraryService.GetModeCurrent",
+      "algorithm": "Вычислить режим по расписанию и manual на сервере в timezone системы.",
+      "kind": "native",
+      "changes": "Нужен вычислитель режима, а не клиентское приближение.",
+      "verification": "Смена времени по тестовым часам меняет режим без изменения версии записей.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "/home/roman/Work/consolem/api/BACKEND.md:162"
+      ],
+      "method": "GET",
+      "path": "/modes/current",
+      "line": 4585
+    },
+    {
+      "operationId": "setModeCurrent",
+      "rpc": "новый AutomationLibraryService.SetModeCurrent",
+      "algorithm": "Записать manual {modeId,until} или снять его и вернуть вычисленный текущий режим.",
+      "kind": "native",
+      "changes": "Новый runtime контракт.",
+      "verification": "Manual с until работает; null возвращает расписание; событие objectMode отправляется.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15959"
+      ],
+      "method": "POST",
+      "path": "/modes/current",
+      "line": 4610
+    },
+    {
+      "operationId": "listMaintenanceWindows",
+      "rpc": "новый AutomationLibraryService.ListMaintenanceWindows",
+      "algorithm": "Прочитать окна и связанные расписания.",
+      "kind": "native",
+      "changes": "Нужна предметная модель окна.",
+      "verification": "Все окна и ruleIds читаются; пустой список не требует заглушек.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15984"
+      ],
+      "method": "GET",
+      "path": "/maintenance-windows",
+      "line": 4653
+    },
+    {
+      "operationId": "createMaintenanceWindow",
+      "rpc": "новый AutomationLibraryService.ChangeMaintenanceWindows; TimeZoneManager.ChangeTimeZones",
+      "algorithm": "Создать окно и owner-расписание одним пакетом; enabled=false при плане ассистента.",
+      "kind": "native",
+      "changes": "Атомарное создание и версии.",
+      "verification": "Окно и расписание появляются вместе; ошибка не оставляет одну часть.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "/home/roman/Work/consolem/api/openapi.json:16062"
+      ],
+      "method": "POST",
+      "path": "/maintenance-windows",
+      "line": 4690
+    },
+    {
+      "operationId": "getMaintenanceWindow",
+      "rpc": "новый AutomationLibraryService.ListMaintenanceWindows",
+      "algorithm": "Прочитать окно по UUID.",
+      "kind": "native",
+      "changes": "Новый сервис.",
+      "verification": "Чтение по id совпадает со списком; отсутствие — 404.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:15984"
+      ],
+      "method": "GET",
+      "path": "/maintenance-windows/{windowId}",
+      "line": 4730
+    },
+    {
+      "operationId": "putMaintenanceWindow",
+      "rpc": "новый AutomationLibraryService.ChangeMaintenanceWindows + CAS",
+      "algorithm": "Обновить окно и ссылки по If-Match, не заменяя owner-расписание молча.",
+      "kind": "native",
+      "changes": "CAS и версии.",
+      "verification": "Stale версия — 412; ruleIds null означает все и читается тем же смыслом.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16029"
+      ],
+      "method": "PUT",
+      "path": "/maintenance-windows/{windowId}",
+      "line": 4774
+    },
+    {
+      "operationId": "deleteMaintenanceWindow",
+      "rpc": "новый AutomationLibraryService.ChangeMaintenanceWindows; TimeZoneManager.ChangeTimeZones",
+      "algorithm": "Удалить окно и неиспользуемое owner-расписание.",
+      "kind": "native",
+      "changes": "Каскад и проверка ссылок.",
+      "verification": "Окно и расписание исчезают; чужое расписание сохраняется.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/BACKEND.md:135"
+      ],
+      "method": "DELETE",
+      "path": "/maintenance-windows/{windowId}",
+      "line": 4849
+    },
+    {
+      "operationId": "getAccess",
+      "rpc": "SecurityService.ListRoles; SecurityService.ListUsers; SecurityService.ListGlobalPermissions; SecurityService.ListGroupsPermissions; SecurityService.ListObjectPermissions; SecurityService.ListLDAPServers + новая модель UserGroup и журнал версии",
+      "algorithm": "Собрать Access с RoleRow, отдельной моделью UserGroup и streamGrants; version покрывает все части снимка.",
+      "kind": "native",
+      "changes": "Добавить отдельную модель UserGroup и единую версию SecurityConfig.",
+      "verification": "Роль и группа не смешиваются; все ссылки и objectAccessCount соответствуют страницам; version меняется при изменении любой части.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:69",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:145",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:187"
+      ],
+      "method": "GET",
+      "path": "/access",
+      "line": 4902
+    },
+    {
+      "operationId": "getSettings",
+      "rpc": "TimeZoneManager.GetNTP; TimeZoneManager.GetTimeZone; SecurityService.GetPolicies; LogicService.GetConfig + DomainSettingsService",
+      "algorithm": "Собрать values по владельцам; mail.smtp/mail.hook требует сопоставления с владельцем NGP.",
+      "kind": "open",
+      "changes": "Решение владельца о mail.* и карте alarms.domain.",
+      "verification": "Каждый ключ читается из подтверждённого источника; неизвестный ключ не заполняется заглушкой.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:106",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:248",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:348",
+        "/home/roman/Work/consolem/api/openapi.json:9994"
+      ],
+      "method": "GET",
+      "path": "/settings",
+      "line": 4934
+    },
+    {
+      "operationId": "patchSettings",
+      "rpc": "TimeZoneManager.SetNTP; TimeZoneManager.SetTimeZone; SecurityService.ChangeConfig; LogicService.ChangeConfig + CAS",
+      "algorithm": "Разобрать values по сервисам, применить одну согласованную версию снимка и перечитать.",
+      "kind": "open",
+      "changes": "Нужны единый CAS снимка и решение о mail.* и alarms.domain.",
+      "verification": "stale If-Match не меняет ничего; успешная запись round-trip; alarms.domain не теряет коды.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:124",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:234",
+        "/home/roman/Work/consolem/api/openapi.json:9994"
+      ],
+      "method": "PATCH",
+      "path": "/settings",
+      "line": 4964
+    },
+    {
+      "operationId": "listLicenses",
+      "rpc": "LicenseService.GetGlobalRestrictions; LicenseService.GetNodeRestrictions",
+      "algorithm": "Агрегировать constraints feature cameras/acfa: used из leases, total из constraints.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "used/total совпадают с лицензиями узлов; отказ узла не превращается в нули.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:184",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:193"
+      ],
+      "method": "GET",
+      "path": "/licenses",
+      "line": 5026
+    },
+    {
+      "operationId": "listJournal",
+      "rpc": "EventHistoryService.ReadEvents; EventHistoryService.ReadTextEvents + курсор бакенда",
+      "algorithm": "Слить события узлов по (occurredAt,id), применить фильтры и выдать устойчивые страницы.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Фильтры from/to/source/deviceId работают; нет дублей; withheldCount и truncated не подменяются нулём.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:493"
+      ],
+      "method": "GET",
+      "path": "/journal",
+      "line": 5065
+    },
+    {
+      "operationId": "assistTurn",
+      "rpc": "инструменты проекций OpenAPI + внешняя модель по решению владельца",
+      "algorithm": "Использовать два харнеса W2C, закрытые read-only инструменты и проверку плана; записи выполняет WebUI отдельными вызовами.",
+      "kind": "open",
+      "changes": "Выбрать модель, размещение и охват проверки; NativeBL записывать не должен.",
+      "verification": "SSE завершается question/plan/refused/error; секреты не уходят модели; новое правило logOnly и окно disabled.",
+      "evidence": [
+        "/home/roman/Work/server-vms-course/VMS/11-backend/spec/11.7-backend.norms.md:30",
+        "/home/roman/Work/server-vms-course/VMS/11-backend/spec/11.13-backend.norms.md:152"
+      ],
+      "method": "POST",
+      "path": "/assist/turns",
+      "line": 5192
+    },
+    {
+      "operationId": "stream",
+      "rpc": "DomainNotifier.PullDetailedEvents; DomainNotifier.UpdateSubscription + журнал SSE",
+      "algorithm": "Сформировать все StreamMessage из config/state событий, операций и discovery; досылать по Last-Event-ID или reset.",
+      "kind": "state",
+      "changes": "Долговечный буфер id и watch в памяти потока; события не выдумывать из heartbeat.",
+      "verification": "hello первое; watch фильтрует устройства и детей; порядок/дедупликация/reset проходят после перезапуска.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:178",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:408"
+      ],
+      "method": "GET",
+      "path": "/stream",
+      "line": 5233
+    },
+    {
+      "operationId": "deleteObjects",
+      "rpc": "ConfigurationService.ChangeConfig; GroupManager.ChangeGroups; LogicService.ChangeMacros + CAS по видам",
+      "algorithm": "Определить вид по id, выполнить каскады поэлементно и сохранить done/failed с памятью ключа.",
+      "kind": "native",
+      "changes": "CAS и долговечная память повторов.",
+      "verification": "Удаление папки/правила/устройства/архива соблюдает каскады; один отказ не останавливает остальные.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103"
+      ],
+      "method": "POST",
+      "path": "/objects/delete",
+      "line": 5411
+    },
+    {
+      "operationId": "applyAccess",
+      "rpc": "SecurityService.ChangeConfig + SetGlobal/Groups/Object/MacrosPermissions + unified expected_security_etag",
+      "algorithm": "Собрать diff всего Access, проверить права и применить атомарно; streamGrants — тем же владельцем.",
+      "kind": "native",
+      "changes": "Нужен единый CAS/атомарный пакет прав; текущие RPC раздельны.",
+      "verification": "dryRun ничего не пишет; stale версия — 412; SELF_LOCKOUT и BUILTIN; пароли не попадают в логи.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:437",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501"
+      ],
+      "method": "POST",
+      "path": "/access/apply",
+      "line": 5452
+    },
+    {
+      "operationId": "syncCatalog",
+      "rpc": "SecurityService.StartLDAPSynchronization; SecurityService.GetLDAPSynchronizationState + журнал",
+      "algorithm": "Запустить синхронизацию и отслеживать завершение с событием; состояние каталога читать повторно.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "202 и последующий ok/error; apply другой правки использует новую версию; повтор не запускает гонку.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:116",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1150"
+      ],
+      "method": "POST",
+      "path": "/access/catalogs/{catalogId}/sync",
+      "line": 5510
+    },
+    {
+      "operationId": "listStreamAccounts",
+      "rpc": "новый StreamAccountService.ListAccounts + SecurityService.ListObjectPermissions",
+      "algorithm": "Прочитать учётки и гранты без паролей; преобразовать disabled/at/by.",
+      "kind": "native",
+      "changes": "Новый владелец учёток; существующего NativeBL RPC нет.",
+      "verification": "Пароли отсутствуют; список соответствует грантам; фильтрация прав сохраняется.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16621"
+      ],
+      "method": "GET",
+      "path": "/stream-accounts",
+      "line": 5565
+    },
+    {
+      "operationId": "createStreamAccount",
+      "rpc": "новый StreamAccountService.CreateAccount",
+      "algorithm": "Создать учётку, один раз вернуть пароль no-store и не сохранять его в журнал.",
+      "kind": "native",
+      "changes": "Новый RPC и безопасная генерация секрета.",
+      "verification": "Пароль возвращается один раз; повтор имени — NAME_TAKEN; последующий GET его не содержит.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16671"
+      ],
+      "method": "POST",
+      "path": "/stream-accounts",
+      "line": 5602
+    },
+    {
+      "operationId": "patchStreamAccount",
+      "rpc": "новый StreamAccountService.UpdateAccount + CAS",
+      "algorithm": "Изменить disabled по If-Match, не затрагивая пароль и гранты.",
+      "kind": "native",
+      "changes": "CAS и версии.",
+      "verification": "Stale версия — 412; disabled round-trip; пароль не меняется.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16659"
+      ],
+      "method": "PATCH",
+      "path": "/stream-accounts/{name}",
+      "line": 5646
+    },
+    {
+      "operationId": "deleteStreamAccount",
+      "rpc": "новый StreamAccountService.DeleteAccount; SecurityService.SetObjectPermissions",
+      "algorithm": "Удалить учётку и её streamGrants каскадом.",
+      "kind": "native",
+      "changes": "Каскад и CAS.",
+      "verification": "Учётка и гранты исчезают; повторное удаление — 404; чужие гранты сохраняются.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16621"
+      ],
+      "method": "DELETE",
+      "path": "/stream-accounts/{name}",
+      "line": 5697
+    },
+    {
+      "operationId": "resetStreamAccountPassword",
+      "rpc": "новый StreamAccountService.ResetPassword",
+      "algorithm": "Сгенерировать новый пароль, вернуть один раз no-store; старый отозвать.",
+      "kind": "native",
+      "changes": "Новый RPC; операция намеренно не идемпотентна.",
+      "verification": "Новый пароль работает сразу, старый отклоняется; ответ не журналируется; повтор создаёт новый секрет явно.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16671"
+      ],
+      "method": "POST",
+      "path": "/stream-accounts/{name}/password",
+      "line": 5730
+    },
+    {
+      "operationId": "listArchiveWatches",
+      "rpc": "новый ArchiveWatchService.ListWatches",
+      "algorithm": "Прочитать постоянные задачи обхода и курсоры, отдельно от конечных сканов.",
+      "kind": "native",
+      "changes": "Нужен долговечный обход; ExecuteQueryTyped конечен и не хранит watch.",
+      "verification": "through/overrunSec не меняют version; состояние после перезапуска сохраняется.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:66",
+        "/home/roman/Work/consolem/api/openapi.json:16770"
+      ],
+      "method": "GET",
+      "path": "/archive-watches",
+      "line": 5771
+    },
+    {
+      "operationId": "createArchiveWatch",
+      "rpc": "новый ArchiveWatchService.CreateWatch",
+      "algorithm": "Создать одну задачу на камеру и вид с mask/params/keep и встроенным источником.",
+      "kind": "native",
+      "changes": "Новый долговечный runtime контракт.",
+      "verification": "Вторая такая же — 422; keep=hits пишет находки в archiveId; запуск после перезапуска продолжается.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190",
+        "/home/roman/Work/consolem/api/openapi.json:16899"
+      ],
+      "method": "POST",
+      "path": "/archive-watches",
+      "line": 5850
+    },
+    {
+      "operationId": "patchArchiveWatch",
+      "rpc": "новый ArchiveWatchService.UpdateWatch + CAS",
+      "algorithm": "Обновить enabled/keep/mask/params по If-Match без смены deviceId/detectorKind.",
+      "kind": "native",
+      "changes": "CAS и версии.",
+      "verification": "Stale версия — 412; курсор не сбрасывается без причины; новая маска применяется.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16991"
+      ],
+      "method": "PATCH",
+      "path": "/archive-watches/{id}",
+      "line": 5896
+    },
+    {
+      "operationId": "deleteArchiveWatch",
+      "rpc": "новый ArchiveWatchService.DeleteWatch",
+      "algorithm": "Остановить и удалить watch по If-Match, сохранив уже записанные находки.",
+      "kind": "native",
+      "changes": "Новый RPC.",
+      "verification": "Задача исчезает; события в архиве остаются; повтор — 404.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:16770"
+      ],
+      "method": "DELETE",
+      "path": "/archive-watches/{id}",
+      "line": 5972
+    },
+    {
+      "operationId": "listArchiveScans",
+      "rpc": "VMDAService.ExecuteQueryTyped + журнал сканов бакенда",
+      "algorithm": "Читать задачи и результаты ExecuteQueryResponse: intervals, progress, origin и ошибки.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "result end/covered/asked/events/partial соответствуют ответу; задачи переживают перезапуск бакенда.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:37",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48"
+      ],
+      "method": "GET",
+      "path": "/archive-scans",
+      "line": 6025
+    },
+    {
+      "operationId": "createArchiveScan",
+      "rpc": "VMDAService.EnumerateSchemes; VMDAService.ExecuteQueryTyped + расширение QueryDescription",
+      "algorithm": "Преобразовать detectorKind/mask/params в typed query, вернуть 201 и следить за конечным результатом.",
+      "kind": "native",
+      "changes": "Расширить QueryDescription для необъявленных видов и критериев alarms/labels/params.",
+      "verification": "Все объявленные detectorKinds имеют проекцию или явное расширение; covered и partial не имитируются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190",
+        "/home/roman/Work/consolem/api/openapi.json:17214"
+      ],
+      "method": "POST",
+      "path": "/archive-scans",
+      "line": 6104
+    },
+    {
+      "operationId": "deleteArchiveScan",
+      "rpc": "VMDAService.Cleanup + журнал сканов",
+      "algorithm": "Отменить выполнение Cleanup и удалить запись/результат по правилам стенда.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Идущий скан прекращается; результат удаляется; повторное удаление — 404.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:55",
+        "/home/roman/Work/consolem/api/openapi.json:17116"
+      ],
+      "method": "DELETE",
+      "path": "/archive-scans/{id}",
+      "line": 6150
+    },
+    {
+      "operationId": "listRulePrompts",
+      "rpc": "новый LogicService.ListMacroPrompts",
+      "algorithm": "Прочитать ожидающие ask/escalate сроки, роли и canAnswer текущего пользователя.",
+      "kind": "native",
+      "changes": "Нужен runtime API вопросов; конфигурационный MacroConfig их не хранит.",
+      "verification": "Вопрос создаётся при waiting; logOnly не создаёт prompt; canAnswer соответствует роли.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:766",
+        "/home/roman/Work/consolem/api/openapi.json:17453"
+      ],
+      "method": "GET",
+      "path": "/rule-prompts",
+      "line": 6188
+    },
+    {
+      "operationId": "answerRulePrompt",
+      "rpc": "новый LogicService.AnswerMacroPrompt + DomainNotifier",
+      "algorithm": "Атомарно принять первый ответ роли и продолжить запуск; вернуть 202 и prompt.closed позже.",
+      "kind": "native",
+      "changes": "Новый runtime RPC и событие.",
+      "verification": "Первый ответ побеждает; повтор — 409; expired/stopped — NOT_RUNNABLE; ack закрывает эскалацию.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:17528"
+      ],
+      "method": "POST",
+      "path": "/rule-prompts/{promptId}/answer",
+      "line": 6228
+    },
+    {
+      "operationId": "getTreeChildren",
+      "rpc": "ConfigurationService.ListUnitsStream; GroupManager.ListGroups; DomainService.ListCameras; DomainService.ListArchives",
+      "algorithm": "Собрать узлы layouts из Unit, групп и предметных проекций; курсор сохраняет место и порядок.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Каждый layout возвращает правильные kind/parentId/hasChildren; пустые страницы допустимы.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:154",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
+        "/home/roman/Work/consolem/api/openapi.json:17697"
+      ],
+      "method": "GET",
+      "path": "/tree/children",
+      "line": 6282
+    },
+    {
+      "operationId": "getTreePaths",
+      "rpc": "ConfigurationService.ListUnitsStream; GroupManager.ListGroups; DomainService.ListCameras",
+      "algorithm": "Построить цепочки родителей для ids; камера в нескольких папках даёт несколько chains.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Все chains ведут от корня; невидимые ids пропускаются; ссылки не меняются между вызовами.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
+        "/home/roman/Work/consolem/api/openapi.json:17742"
+      ],
+      "method": "GET",
+      "path": "/tree/paths",
+      "line": 6385
+    },
+    {
+      "operationId": "setFolderDevices",
+      "rpc": "GroupManager.SetObjectsMembership + expected_group_etag",
+      "algorithm": "Применить add/remove поэлементно с сохранением скрытых членов и вернуть Folder.",
+      "kind": "native",
+      "changes": "CAS и атомарность набора изменений; текущий RPC возвращает failed по элементам.",
+      "verification": "Состав меняется без потери скрытых; ошибка элемента сообщается; повтор не дублирует членство.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:34",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:334"
+      ],
+      "method": "POST",
+      "path": "/folders/{folderId}/devices",
+      "line": 6454
+    },
+    {
+      "operationId": "listAccessUsers",
+      "rpc": "SecurityService.ListUsers + журнал Access",
+      "algorithm": "Преобразовать User/UserAssignment в AccessUser с пагинацией и q.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "Роли, сроки, hasPassword и email соответствуют правам читателя; пароли отсутствуют.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:1",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:340"
+      ],
+      "method": "GET",
+      "path": "/access/users",
+      "line": 6520
+    },
+    {
+      "operationId": "listAccessGroups",
+      "rpc": "новая модель UserGroup в SecurityService; SecurityService.ListLDAPServers + журнал Access",
+      "algorithm": "Читать отдельные группы пользователей и назначения ролей, source LDAP при наличии; не подменять группу ролью.",
+      "kind": "native",
+      "changes": "Добавить UserGroup и операции чтения/изменения в SecurityService.",
+      "verification": "memberIds и roleIds согласованы со снимком; source не выдумывается для локальных групп.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
+        "/home/roman/Work/consolem/api/openapi.json:9641"
+      ],
+      "method": "GET",
+      "path": "/access/groups",
+      "line": 6603
+    },
+    {
+      "operationId": "listAccessHistory",
+      "rpc": "EventHistoryService.ReadEvents (AuditEvent) + журнал бакенда",
+      "algorithm": "Преобразовать AuditEvent пользователей/ролей в AccessHistoryEntry с курсором.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "actor/time/text соответствуют событию; pagination не дублирует; история apply содержит изменения.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:220",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206"
+      ],
+      "method": "GET",
+      "path": "/access/history",
+      "line": 6686
+    },
+    {
+      "operationId": "listAccessCellHistory",
+      "rpc": "журнал изменений ячеек бакенда + EventHistoryService.ReadEvents",
+      "algorithm": "Вернуть AccessCellEntry для показанных применений; системные записи помечать отдельно.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Каждый apply создаёт ожидаемые cellHistory; время и автор совпадают; тексты без секретов.",
+      "evidence": [
+        "/home/roman/Work/server-vms-course/VMS/11-backend/spec/11.8-backend.norms.md:227"
+      ],
+      "method": "GET",
+      "path": "/access/cell-history",
+      "line": 6769
+    },
+    {
+      "operationId": "listRoleObjects",
+      "rpc": "SecurityService.ListObjectPermissions; SecurityService.ListMacrosPermissionsPaged",
+      "algorithm": "Собрать objectId и levels роли с курсором native page tokens.",
+      "kind": "existing",
+      "changes": "—",
+      "verification": "objectAccessCount равен числу уникальных записей; macro:<id> и vw:<id> не теряются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:187",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:210"
+      ],
+      "method": "GET",
+      "path": "/access/roles/{roleId}/objects",
+      "line": 6852
+    },
+    {
+      "operationId": "putStreamWatch",
+      "rpc": "DomainNotifier.UpdateSubscription + реестр потоков бакенда",
+      "algorithm": "Заменить фильтры наблюдения только у своего clientId; ids ограничить watchMax.",
+      "kind": "state",
+      "changes": "—",
+      "verification": "Чужой/другой экземпляр clientId — 404; устройства фильтруются с детьми; новый список не вызывает всплеск.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:134",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:418"
+      ],
+      "method": "PUT",
+      "path": "/stream/{clientId}/watch",
+      "line": 6944
+    },
+    {
+      "operationId": "getScenarios",
+      "rpc": "LogicService.ListMacros + фильтр сценариев и журнал версий",
+      "algorithm": "Преобразовать помеченные MacroConfig в ScenarioDoc с version документа.",
+      "kind": "native",
+      "changes": "CAS и типовая пометка сценариев между камерами.",
+      "verification": "Все Scenario поля читаются; version меняется при правке любого сценария; нет смешения с Rule.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801",
+        "/home/roman/Work/consolem/api/openapi.json:18136"
+      ],
+      "method": "GET",
+      "path": "/domains/{domainId}/scenarios",
+      "line": 6992
+    },
+    {
+      "operationId": "putScenarios",
+      "rpc": "LogicService.ChangeMacros + expected_macro_etag; DomainService.ListCameras",
+      "algorithm": "Разобрать ScenarioDoc целиком в помеченные макросы; сверить одну версию документа и deviceId/member.",
+      "kind": "native",
+      "changes": "CAS и атомарная замена всего документа.",
+      "verification": "stale If-Match — 412; member/ref соответствует deviceId; весь документ заменяется без потерь.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "/home/roman/Work/consolem/api/openapi.json:18157"
+      ],
+      "method": "PUT",
+      "path": "/domains/{domainId}/scenarios",
+      "line": 7037
+    },
+    {
+      "operationId": "getScenariosStatus",
+      "rpc": "новый LogicService.GetScenarioStatus + EventHistoryService.ReadEvents",
+      "algorithm": "Собрать последние phase/reason/since/outcomes/holding/decidedWithout по исполнителям сценариев.",
+      "kind": "native",
+      "changes": "Нужен runtime API статусов; событий журнала недостаточно для полного снимка.",
+      "verification": "Отсутствие исполнителя не выдаётся за watching; кластер без ответа не содержит выдуманных статусов.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1207",
+        "/home/roman/Work/consolem/api/openapi.json:18172"
+      ],
+      "method": "GET",
+      "path": "/domains/{domainId}/scenarios/status",
+      "line": 7118
+    },
+    {
+      "operationId": "listRelays",
+      "rpc": "новый TopologyService.ListRelays",
+      "algorithm": "Прочитать ретрансляторы домена и состав members из владельца маршрутизации.",
+      "kind": "native",
+      "changes": "Опубликованного RPC топологии ретрансляторов нет; нужен новый контракт.",
+      "verification": "Имена и members соответствуют фактической топологии; пустой список не создаёт заглушек.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:18241"
+      ],
+      "method": "GET",
+      "path": "/domains/{domainId}/relays",
+      "line": 7172
+    },
+    {
+      "operationId": "getRelay",
+      "rpc": "новый TopologyService.GetRelay",
+      "algorithm": "Вернуть один ретранслятор по имени с полным списком members.",
+      "kind": "native",
+      "changes": "Новый RPC.",
+      "verification": "Состав совпадает с listRelays; неизвестное имя — 404.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:18253"
+      ],
+      "method": "GET",
+      "path": "/domains/{domainId}/relays/{name}",
+      "line": 7225
+    },
+    {
+      "operationId": "putRecordingTarget",
+      "rpc": "ConfigurationService.ChangeConfig + expected_config_etags; DomainService.BatchGetCameras",
+      "algorithm": "Изменить archive/placement binding камеры и copies; null снимает назначение; вернуть Device.",
+      "kind": "native",
+      "changes": "CAS размещения и связанной записи.",
+      "verification": "Приёмник и copies читаются тем же смыслом; stale версия — 412; ссылки не теряются.",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:132",
+        "/home/roman/Work/consolem/api/openapi.json:18273"
+      ],
+      "method": "PUT",
+      "path": "/devices/{deviceId}/recording-target",
+      "line": 7274
+    },
+    {
+      "operationId": "testReset",
+      "rpc": "TEST: только стенд NGP + fixture loader",
+      "algorithm": "Загрузить выделенный стенд, сбросить операции/SSE/версии и применить fixturePatch/actAs; продуктовый NativeBL не вызывать.",
+      "kind": "test",
+      "changes": "—",
+      "verification": "Сброс восстанавливает эталон, test.reset отправляется; вне стенда — TEST_SUPPORT_OFF.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:5285",
+        "/home/roman/Work/consolem/api/BACKEND.md:291"
+      ],
+      "method": "POST",
+      "path": "/test/reset",
+      "line": 5285
+    },
+    {
+      "operationId": "testClock",
+      "rpc": "TEST: виртуальные часы стенда",
+      "algorithm": "Сдвинуть часы и выполнить наступившие операции/поиск/формат/LDAP в их порядке; real clock — TEST_SUPPORT_OFF.",
+      "kind": "test",
+      "changes": "—",
+      "verification": "Сдвиг ровно на advanceSec; fired перечисляет сработавшее; реальные часы не меняются.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:5326",
+        "/home/roman/Work/consolem/api/BACKEND.md:296"
+      ],
+      "method": "POST",
+      "path": "/test/clock",
+      "line": 5326
+    },
+    {
+      "operationId": "testEvent",
+      "rpc": "TEST: генератор событий стенда + ExternalDetectorService при необходимости",
+      "algorithm": "Имитировать device.signal/fault/found/lost/parent и scenario.outcome без изменения version наблюдений.",
+      "kind": "test",
+      "changes": "—",
+      "verification": "Событие меняет только наблюдение и отправляет SSE; version сохранённой записи не растёт.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:5367",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/detectors/ExternalDetectorService.proto:11"
+      ],
+      "method": "POST",
+      "path": "/test/events",
+      "line": 5367
+    },
+    {
+      "operationId": "testStreamElsewhere",
+      "rpc": "TEST: реестр потоков второго экземпляра",
+      "algorithm": "Пометить текущие потоки чужими для PUT watch; новые потоки работают обычно.",
+      "kind": "test",
+      "changes": "—",
+      "verification": "Старый clientId получает 404 и переподключается с watch; новый clientId получает 200.",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:7332",
+        "/home/roman/Work/consolem/api/BACKEND.md:297"
+      ],
+      "method": "POST",
+      "path": "/test/stream-elsewhere",
+      "line": 7332
+    }
+  ],
+  "validatedExistingRpc": [
+    "AcfaService.ListUnitTypes",
+    "AcfaService.ListUnitsActions",
+    "AcfaService.PerformAction",
+    "ArchiveService.FormatVolumes",
+    "ArchiveService.GetVolumesState",
+    "ArchiveService.Resize",
+    "ArchiveVolumeService.ProbeVolume",
+    "ArchiveWatchService.CreateWatch",
+    "ArchiveWatchService.DeleteWatch",
+    "ArchiveWatchService.ListWatches",
+    "ArchiveWatchService.UpdateWatch",
+    "AutomationLibraryService.ChangeDayGroups",
+    "AutomationLibraryService.ChangeMaintenanceWindows",
+    "AutomationLibraryService.ChangeModes",
+    "AutomationLibraryService.GetModeCurrent",
+    "AutomationLibraryService.GetModes",
+    "AutomationLibraryService.ListDayGroups",
+    "AutomationLibraryService.ListMaintenanceWindows",
+    "AutomationLibraryService.SetModeCurrent",
+    "ConfigurationService.BatchGetFactories",
+    "ConfigurationService.ChangeConfig",
+    "ConfigurationService.ListUnits",
+    "ConfigurationService.ListUnitsStream",
+    "DiscoveryService.DiscoverNode",
+    "DiscoveryService.GetNodeDiscoveryProgress",
+    "DiscoveryService.Probe",
+    "DomainService.BatchGetAcfaComponents",
+    "DomainService.BatchGetArchives",
+    "DomainService.BatchGetCameras",
+    "DomainService.BatchGetCommonDevices",
+    "DomainService.GetHostTimeZone",
+    "DomainService.ListAcfaComponents",
+    "DomainService.ListArchives",
+    "DomainService.ListCameras",
+    "DomainService.ListCommonDevices",
+    "DomainService.ListComponents",
+    "DomainService.ListNodes",
+    "EventHistoryService.ReadEvents",
+    "EventHistoryService.ReadTextEvents",
+    "LicenseService.GetGlobalRestrictions",
+    "LicenseService.GetNodeRestrictions",
+    "LogicService.AnswerMacroPrompt",
+    "LogicService.BatchGetMacros",
+    "LogicService.ChangeConfig",
+    "LogicService.ChangeMacros",
+    "LogicService.GetConfig",
+    "LogicService.GetScenarioStatus",
+    "LogicService.LaunchMacro",
+    "LogicService.ListMacroPrompts",
+    "LogicService.ListMacros",
+    "LogicService.RetryMacro",
+    "LogicService.TestMacro",
+    "MediaService.RequestConnection",
+    "MediaService.Stream",
+    "NodeProvisioningService.Probe",
+    "NodeProvisioningService.ProbeAndRegister",
+    "SecurityService.ChangeConfig",
+    "SecurityService.GetLDAPSynchronizationState",
+    "SecurityService.GetPolicies",
+    "SecurityService.GetRestrictedConfig",
+    "SecurityService.ListGlobalPermissions",
+    "SecurityService.ListGroupsPermissions",
+    "SecurityService.ListLDAPServers",
+    "SecurityService.ListMacrosPermissionsPaged",
+    "SecurityService.ListObjectPermissions",
+    "SecurityService.ListRoles",
+    "SecurityService.ListUsers",
+    "SecurityService.SetObjectPermissions",
+    "SecurityService.StartLDAPSynchronization",
+    "StreamAccountService.CreateAccount",
+    "StreamAccountService.DeleteAccount",
+    "StreamAccountService.ListAccounts",
+    "StreamAccountService.ResetPassword",
+    "StreamAccountService.UpdateAccount",
+    "TelemetryService.AcquireSessionId",
+    "TelemetryService.ConfigurePreset",
+    "TelemetryService.Focus",
+    "TelemetryService.GetPresetsInfo",
+    "TelemetryService.KeepAlive",
+    "TelemetryService.Move",
+    "TelemetryService.ReleaseSessionId",
+    "TelemetryService.RemovePreset",
+    "TelemetryService.SetPreset2",
+    "TelemetryService.Zoom",
+    "TopologyService.GetRelay",
+    "TopologyService.ListRelays",
+    "VMDAService.Cleanup",
+    "VMDAService.EnumerateSchemes",
+    "VMDAService.ExecuteQueryTyped"
+  ]
+}

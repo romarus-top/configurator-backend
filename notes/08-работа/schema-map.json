@@ -1,0 +1,1916 @@
+{
+  "counts": {
+    "existing": 65,
+    "native": 66,
+    "open": 7,
+    "state": 24,
+    "test": 6
+  },
+  "schemas": [
+    {
+      "name": "Problem",
+      "source": "gRPC Status; config.DetailedConfigurationError; failed отдельных RPC",
+      "conversion": "code выбирать по статусу и предметной ошибке; message без секретов; field — JSON Pointer внешней схемы; params — машинные детали; current — полная запись при 412.",
+      "kind": "existing",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Errors.proto:15",
+        "/home/roman/Work/consolem/api/openapi.json:7376"
+      ],
+      "line": 7376,
+      "fields": "/code (required); /message (required); /field; /params; /current",
+      "refs": [
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "Me",
+      "source": "SecurityService.GetRestrictedConfig.current_user; DomainService.GetHostTimeZone",
+      "conversion": "userId — стабильный UUID login; login/name — из current_user; serverTime — UTC сервера бакенда; timezone — смещение узла.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7410,
+      "fields": "/userId (required); /login (required); /name (required); /serverTime (required); /timezone (required)",
+      "refs": []
+    },
+    {
+      "name": "Domain",
+      "source": "DomainManager.Domain; DomainService.ListCameras; журнал версий",
+      "conversion": "id — UUID domain.name; name/display_name — из Domain; online — связь с доменом; stateSummary — по видимым камерам; version — из журнала.",
+      "kind": "state",
+      "evidence": [],
+      "line": 7443,
+      "fields": "/id (required); /name (required); /license (required); /online (required); /version (required); /stateSummary",
+      "refs": []
+    },
+    {
+      "name": "ServerTelemetry",
+      "source": "DomainService.GetHostPlatformInfo.additional_info; UnitDescriptor.traits",
+      "conversion": "Заполнять только подтверждённые CPU/memory/network метрики; при отсутствии метрики поле отсутствует, а не равно нулю.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7515,
+      "fields": "/cpu; /ram; /net; /disk",
+      "refs": []
+    },
+    {
+      "name": "Gpu",
+      "source": "UnitDescriptor.traits; DomainService.GetHostPlatformInfo.additional_info",
+      "conversion": "model/count брать из описания GPU узла; отсутствие GPU означает null/пустой список по родительской схеме.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7546,
+      "fields": "/model (required); /memoryBytes (required); /load (required)",
+      "refs": []
+    },
+    {
+      "name": "ServerDisk",
+      "source": "ConfigurationService.UnitDescriptor; ArchiveService.VolumeState",
+      "conversion": "disk — путь/идентификатор тома; sizeBytes — capacity_bytes; system — признак системного раздела из свойств Unit.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7568,
+      "fields": "/disk (required); /sizeBytes (required); /system (required)",
+      "refs": []
+    },
+    {
+      "name": "Server",
+      "source": "DomainManager.Node; events.HostStatus; ConfigurationService.UnitDescriptor",
+      "conversion": "id — UUID node.name; class по членству; online из HostStatus; domainId — домен узла; labels/network/disks — из Unit и VolumeState; version — config_etag и журнал.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7589,
+      "fields": "/id (required); /name (required); /ip (required); /port (required); /role (required, enum=\"primary\"/\"node\"/\"standby\"); /domainId (required); /allocated (required); /online (required); /telemetry (required); /gpu (required); /disks (required); /version (required); /netmask; /gateway; /dns; /labels; /class (readOnly, enum=\"server\"/\"camera\"); /fingerprint",
+      "refs": [
+        "#/components/schemas/Gpu",
+        "#/components/schemas/ServerDisk",
+        "#/components/schemas/ServerTelemetry"
+      ]
+    },
+    {
+      "name": "ExtraArchive",
+      "source": "domain.ArchiveBinding; domain.StorageSource; свойства записи Unit",
+      "conversion": "archiveId — archive binding; recordMode — permanent/replica/backup по binding и конфигурации; stream — media_source; replicaFrom — origin_storage; observed lag/state/reason — из состояния binding; readOnly — serverWide.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7698,
+      "fields": "/archiveId (required); /recordMode; /stream; /labels; /state; /reason; /readOnly; /replicaFrom; /replicaLagSec; /retentionDays; /minDepthDays",
+      "refs": [
+        "#/components/schemas/RecordMode"
+      ]
+    },
+    {
+      "name": "RecordMode",
+      "source": "ArchiveBinding и свойства записи Unit",
+      "conversion": "none — нет записи; always — постоянная; motion — по событию; sched — по timezone; replica — has_replica_sources; backup — режим failover.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7770,
+      "fields": "скалярное значение",
+      "refs": []
+    },
+    {
+      "name": "EventWord",
+      "source": "Domain.TextSource; Domain.OverlayTextSettings",
+      "conversion": "word/color — из исходного текстового источника; порядок слов сохранять; пустой список не заменять null.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 7782,
+      "fields": "/msg (required); /color; /bg",
+      "refs": []
+    },
+    {
+      "name": "Device",
+      "source": "ConfigurationService.UnitDescriptor; Domain.Camera/CommonDevice/Component/AcfaComponent; GroupManager.Membership",
+      "conversion": "type — по Unit.type и предметному варианту; id — UUID uid; parent/domain/server/archive/streams/detectors — по access_point и Unit tree; config — properties; online/fault — is_activated/enabled и события; version — config_etag всех частей; folderIds — membership; writeOnly password не возвращать.",
+      "kind": "existing",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318",
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27"
+      ],
+      "line": 7800,
+      "fields": "/id (required); /type (required); /subtype (enum=\"nvr\"/\"io\"/\"sip\"/\"mic\"); /parentId (required); /domainId (required); /serverId; /name (required); /short; /identifier; /ip; /port; /mac; /vendor; /model; /login; /hasPassword; /online (required); /enabled (required); /fault (enum=\"auth\"/\"conn\"/\"drv\"); /licenseExceeded; /archiveId; /recordMode; /stream; /extraArchives; /recordDetectorIds; /preRecordSec; /videoChannel; /channel; /lat; /lon; /azimuth; /detectorKind (enum=\"motion\"/\"linecross\"/\"abandoned\"/\"disappeared\"/\"crowd\"/\"lpr\"/\"other\"); /sensitivity; /builtin; /sizeBytes; /cameraId; /words; /mode (enum=\"axxonnet\"/\"smtp\"); /smtp; /ssl; /from; /to; /gateway; /path; /format; /firmware; /codec; /res; /fps; /norm (enum=\"open\"/\"closed\"); /version (required); /rtspUrl; /disabledByRuleId; /disabledByRuleAt; /armed; /overlayDelayMs; /overlayDurationSec; /derived; /streams; /resOptions; /detectorOptions; /template; /zone; /params; /ptz; /presets; /faultText; /unitOptions; /operations; /properties; /labels; /alarmKinds; /recordState; /recordReason; /replicaFrom; /replicaLagSec; /writableFields; /retentionDays; /minDepthDays; /recordScheduleId; /audioDeviceId; /presetMax; /archiveJobs (readOnly); /folderIds; /recordingTarget; /direct",
+      "refs": [
+        "#/components/schemas/DetectorOption",
+        "#/components/schemas/DetectorZone",
+        "#/components/schemas/DevicePreset",
+        "#/components/schemas/DeviceStream",
+        "#/components/schemas/DeviceType",
+        "#/components/schemas/EventWord",
+        "#/components/schemas/ExtraArchive",
+        "#/components/schemas/RecordMode",
+        "#/components/schemas/UnitOption"
+      ]
+    },
+    {
+      "name": "Folder",
+      "source": "GroupManager.Group; Membership",
+      "conversion": "id — group_id; name/description/parent — одноимённые поля; domainId — домен группы; deviceIds в этой схеме отсутствуют и читаются отдельной операцией; version — из журнала.",
+      "kind": "state",
+      "evidence": [],
+      "line": 8279,
+      "fields": "/id (required); /name (required); /domainId (required); /parentId (required); /version (required)",
+      "refs": []
+    },
+    {
+      "name": "Archive",
+      "source": "Domain.Archive; ConfigurationService.UnitDescriptor; ArchiveService.VolumeState",
+      "conversion": "id — access_point; kind/storage/provider/serverId — тип и владелец Unit; retentionDays/recordMode/encrypted/admits — свойства; firstVolume только при создании; version — config_etag и зависимые записи.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 8316,
+      "fields": "/id (required); /name (required); /kind (required); /storage (required, enum=\"block\"/\"object\"); /encrypted (required); /retentionDays (required); /provider (required); /serverId (required); /domainId (required); /version (required); /recordMode (enum=\"always\"/\"backup\"); /admits (required)",
+      "refs": []
+    },
+    {
+      "name": "Volume",
+      "source": "ConfigurationService.UnitDescriptor ArchiveVolume; ArchiveService.VolumeState",
+      "conversion": "id/archiveId — uid и родитель; disk/sizeBytes — путь и capacity; usedPercent — used/capacity с защитой от нуля; enabled/state/shrinkPending/online — VolumeState и Unit; keyId/secret — только hasSecret; version — config_etag.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 8402,
+      "fields": "/id (required); /archiveId (required); /name (required); /disk (required); /sizeBytes (required); /usedPercent (required); /state (required, enum=\"ready\"/\"format\"/\"open\"/\"off\"/\"maint\"/\"broken\"/\"unfmt\"/\"error\"); /online (required); /mode (enum=\"part\"/\"file\"/\"dir\"); /dir; /file; /login; /hasPassword; /bucket; /region; /path; /keyId; /hasSecret; /host; /port; /proto (enum=\"http\"/\"https\"); /endpoint; /style (enum=\"path\"/\"vhost\"); /account; /version (required); /enabled; /shrinkPendingBytes",
+      "refs": []
+    },
+    {
+      "name": "RuleTrigger",
+      "source": "logic.MacroCondition",
+      "conversion": "source/kind/target/match — из типизированного condition; Unit/GroupCondition сохраняет include/exclude/fromEvent; допустимые match кодируются по типу события, а не строкой.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 8534,
+      "fields": "/source (required); /kind (required); /target (required); /match (required)",
+      "refs": [
+        "#/components/schemas/RuleTarget"
+      ]
+    },
+    {
+      "name": "RuleAction",
+      "source": "logic.Action; logic.MacroActionRule",
+      "conversion": "source/action/target и параметры — из oneof Action; задержки/ветви — из MacroActionRule и MacroWaitRule; неизвестный внешний тип не сериализовать молча.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 8588,
+      "fields": "/source (required, enum=\"vms\"/\"rec\"/\"det\"/\"alarm\"/\"client\"/\"ntf\"/\"net\"/\"rule\"); /action (required); /target; /preset; /duration (enum=\"min\"/\"event\"); /minutes; /afterSec; /archive; /priority (enum=\"normal\"/\"high\"); /text; /layoutId; /roleId; /monitorId; /to; /subject; /body; /chat; /port; /state; /pulseMs; /method (enum=\"GET\"/\"POST\"); /url; /ruleId; /operation; /beforeSec; /detectorKind; /params",
+      "refs": [
+        "#/components/schemas/RuleTarget"
+      ]
+    },
+    {
+      "name": "Rule",
+      "source": "logic.MacroConfig + журнал истории и отметок",
+      "conversion": "id/name/enabled — MacroConfig; start/mode — MacroMode; triggers — conditions; steps — rules; runAsRoleId — user_role; serverId/labels/mute/order — отметки; created/changed — журнал; version — новая при каждой правке.",
+      "kind": "state",
+      "evidence": [],
+      "line": 8732,
+      "fields": "/id (required); /name (required); /enabled (required); /logOnly (required); /logOnlySince (required); /start (required, enum=\"event\"/\"schedule\"/\"manual\"); /runMode (required, enum=\"always\"/\"manual\"); /operatorMenu (required); /ratePerMinute (required); /windowSec (required); /runAt (required); /repeat (required, enum=\"skip\"/\"restart\"/\"queue\"); /triggers (required); /conditions (required); /steps (required); /owner (required); /purpose (required); /serverId (required); /runAsRoleId (required); /allowChain (required); /createdAt (required); /createdBy (required); /changedAt (required); /changedBy (required); /mute (required); /order (required); /version (required); /labels; /validForSec; /status",
+      "refs": [
+        "#/components/schemas/RuleCondition",
+        "#/components/schemas/RuleMute",
+        "#/components/schemas/RuleStatus",
+        "#/components/schemas/RuleStep",
+        "#/components/schemas/RuleTrigger"
+      ]
+    },
+    {
+      "name": "RuleFire",
+      "source": "events.MacroEvent и связанные события истории",
+      "conversion": "id/ruleId/at/by/result/logOnly — из MacroEvent; sourceDeviceIds/events/checks/steps — из деталей запуска; waiting — по открытому prompt; correlation client_id — при ручном запуске.",
+      "kind": "state",
+      "evidence": [],
+      "line": 8959,
+      "fields": "/id (required); /ruleId (required); /at (required); /by (required, enum=\"event\"/\"sched\"/\"manual\"/\"test\"); /logOnly (required); /sourceDeviceIds (required); /events (required); /checks (required); /steps (required); /result (required, enum=\"ok\"/\"part\"/\"fail\"/\"skip\"/\"watch\"/\"waiting\")",
+      "refs": [
+        "#/components/schemas/RuleAction",
+        "#/components/schemas/RuleMessage"
+      ]
+    },
+    {
+      "name": "DiscoveryCandidate",
+      "source": "discovery.DeviceDescription",
+      "conversion": "id — UUID от node+ip+mac+driver; type — из categories; name — vendor model или driver; ip/port/mac/vendor/model/support — одноимённые поля; login/password не возвращать.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 9193,
+      "fields": "/id (required); /type (required); /name (required); /ip (required); /port (required); /mac (required); /vendor (required); /model (required); /support (required, enum=\"ok\"/\"manual\"/\"bad\"); /login; /password",
+      "refs": []
+    },
+    {
+      "name": "Discovery",
+      "source": "DiscoveryService.GetNodeDiscoveryProgress + журнал последнего поиска",
+      "conversion": "domainId — выбранный домен; state/progress — state/promille; startedAt/finishedAt — время начала и finished_time; candidates — DeviceDescription с постраничным курсором.",
+      "kind": "state",
+      "evidence": [],
+      "line": 9254,
+      "fields": "/domainId (required); /state (required, enum=\"idle\"/\"searching\"/\"done\"/\"stopped\"); /progress (required); /startedAt; /finishedAt; /candidates (required); /nextCursor; /total",
+      "refs": [
+        "#/components/schemas/DiscoveryCandidate"
+      ]
+    },
+    {
+      "name": "RoleGlobal",
+      "source": "security.GlobalPermissions; GroupsPermissions; ObjectsPermissions",
+      "conversion": "feat/dCam/dArch/ur — из разрешённых feature и уровней; unr — unrestricted_access; специальные карты/ограничения — только при наличии соответствующего права; неослаблять вычисленный доступ.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 9314,
+      "fields": "/unr (required); /feat (required); /ur (required, enum=\"NO\"/\"DEV\"/\"ALL\"); /map (required); /alert (required); /bm (required); /depth (required); /restr (required); /dCam; /dTel; /dArch; /dMic; /dSpk; /dSens; /dRelay; /dPos; /dMacro; /dAcfa; /dVw; /dPlug",
+      "refs": []
+    },
+    {
+      "name": "Role",
+      "source": "security.Role + все семейства permissions",
+      "conversion": "id/name/comment — Role; global — GlobalPermissions; folderAccess — GroupsPermissions; objectAccess — ObjectsPermissions и Macros; loginSchedule/supervision — Policies при наличии.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 9424,
+      "fields": "/id (required); /name (required); /comment (required); /loginSchedule (required); /supervision (required); /global (required); /folderAccess (required); /objectAccess (required); /spread",
+      "refs": [
+        "#/components/schemas/RoleGlobal"
+      ]
+    },
+    {
+      "name": "AccessUser",
+      "source": "security.User; UserAssignment; LDAPServer",
+      "conversion": "id/login/name/email/enabled/expires — User; roleIds/roleUntil — назначения; hasPassword — факт наличия без значения; catalogId — LDAP; passwordByAdmin — из аудита/политики; password не возвращать.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 9539,
+      "fields": "/id (required); /login (required); /name (required); /email (required); /enabled (required); /roleIds (required); /roleUntil (required); /lastLoginDate (required); /expiresDate (required); /createdDate; /webSessions (required); /mobileSessions (required); /catalogId (required); /syncedGroupId; /hasPassword (required); /passwordByAdmin",
+      "refs": []
+    },
+    {
+      "name": "UserGroup",
+      "source": "Новая SecurityService.UserGroup; LDAP group",
+      "conversion": "id/name/comment — отдельная группа, а не Role; memberIds — пользователи с назначением; roleIds/rolesUntil — назначения ролей; source — LDAP или null; version — SecurityConfig.",
+      "kind": "native",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
+        "/home/roman/Work/consolem/api/openapi.json:9641"
+      ],
+      "line": 9641,
+      "fields": "/id (required); /name (required); /comment (required); /roleIds (required); /rolesUntil (required); /memberIds (required); /source (required)",
+      "refs": []
+    },
+    {
+      "name": "CatalogEntry",
+      "source": "SecurityService.SearchLDAP2/SearchLDAPGroups entries",
+      "conversion": "dn/login/name — атрибуты записи; enabled — из состояния каталога; syncedGroupId — связь с локальной группой.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 9738,
+      "fields": "/dn (required); /name (required); /kind (required, enum=\"group\"/\"ou\"); /logins (required)",
+      "refs": []
+    },
+    {
+      "name": "Catalog",
+      "source": "security.LDAPServer; LDAPSynchronization(State)",
+      "conversion": "id/name — LDAPServer; status/lastSyncAt/message — состояние синхронизации; entries — найденные записи; version — журнал.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 9769,
+      "fields": "/id (required); /name (required); /host (required); /port (required); /ssl (required); /bindDn (required); /hasPassword (required); /baseDn (required); /filter (required); /loginAttr (required); /nameAttr (required); /importOthers (required); /schedule (required); /status (required, enum=\"ok\"/\"err\"/\"run\"/\"never\"); /lastSyncAt (required); /nextSyncAt (required); /durationSec (required); /message (required); /entries (required)",
+      "refs": [
+        "#/components/schemas/CatalogEntry"
+      ]
+    },
+    {
+      "name": "AccessHistoryEntry",
+      "source": "events.AuditEvent + журнал apply",
+      "conversion": "id/at/actor — событие и автор; text — структурированное описание изменения; roleId — связанная роль при наличии; без секретов.",
+      "kind": "state",
+      "evidence": [],
+      "line": 9904,
+      "fields": "/id (required); /at (required); /actor (required); /text (required); /roleId; /roleIds; /userId; /groupId",
+      "refs": []
+    },
+    {
+      "name": "Access",
+      "source": "SecurityService ListRoles/ListUsers/UserGroup/permissions/LDAP + журнал",
+      "conversion": "version — общая для ролей, пользователей, отдельных групп, каталогов и streamGrants; roles — RoleRow; catalogs — LDAP; пользователи/группы/истории читаются своими операциями.",
+      "kind": "native",
+      "evidence": [],
+      "line": 9950,
+      "fields": "/version (required); /roles (required); /catalogs (required); /streamGrants",
+      "refs": [
+        "#/components/schemas/Catalog",
+        "#/components/schemas/RoleRow",
+        "#/components/schemas/StreamGrant"
+      ]
+    },
+    {
+      "name": "Settings",
+      "source": "TimeZoneManager.NTP/current timezone; PasswordPolicy; LogicService config; DomainSettingsService",
+      "conversion": "version — составная версия снимка; ntp.* — NTP/TimeZone; sec.* — политики; events/alarms retention — Logic/DomainSettings; mail.* и alarms.domain — по решению владельца.",
+      "kind": "open",
+      "evidence": [
+        "/home/roman/Work/consolem/api/openapi.json:9986"
+      ],
+      "line": 9986,
+      "fields": "/version (required); /values (required)",
+      "refs": []
+    },
+    {
+      "name": "License",
+      "source": "LicenseService constraints и leases",
+      "conversion": "kind — feature cameras/acfa; used — acquired.count суммарно по узлам; total — constraints.count; ошибки узлов не превращать в нулевые значения.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 10056,
+      "fields": "/kind (required, enum=\"cameras\"/\"acfa\"); /used (required); /total (required)",
+      "refs": []
+    },
+    {
+      "name": "JournalEvent",
+      "source": "events.Event; events.TextEvent",
+      "conversion": "id — идентификатор события; at — creation time; occurredAt — event time; category — audit/alarm/info; source/kind/fields/deviceId — тело и subjects; text — локализация без потери машинного kind.",
+      "kind": "state",
+      "evidence": [],
+      "line": 10080,
+      "fields": "/id (required); /at (required); /category (required, enum=\"audit\"/\"alarm\"/\"info\"); /text (required); /occurredAt; /deviceId; /source; /kind; /fields",
+      "refs": []
+    },
+    {
+      "name": "Reference",
+      "source": "DevicesCatalog; AcfaService.ListUnitTypes; LogicService; статические и версионируемые таблицы адаптера",
+      "conversion": "Все каталоги собрать из драйверов, типов Unit и проверенных таблиц преобразования; capabilities рассчитать по фактической карте операций и поддерживаемым полям.",
+      "kind": "existing",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100",
+        "/home/roman/Work/consolem/api/openapi.json:10134"
+      ],
+      "line": 10134,
+      "fields": "/deviceModels (required); /deviceKinds (required); /ipServerSubtypes (required); /serviceTypes (required); /supportLevels (required); /detectorKinds (required); /recordModes (required); /archiveKinds (required); /storageTypes (required); /cloudProviders (required); /volumeStates (required); /deviceParams (required); /ruleTriggers (required); /ruleActions (required); /access (required); /limits (required); /capabilities (required); /ruleConditions (required); /ruleControls (required); /layouts (required); /monitors (required); /serverLabels; /eventKinds; /ruleStarts (required); /ruleTargets (required); /ruleCrossDomainActions; /scenarioKinds",
+      "refs": [
+        "#/components/schemas/ArchiveKind",
+        "#/components/schemas/Capabilities",
+        "#/components/schemas/RecordMode"
+      ]
+    },
+    {
+      "name": "DeviceType",
+      "source": "ConfigurationService.Unit.type и предметные варианты",
+      "conversion": "camera/ipsrv/det/... — известные типы Unit; acfa* — AcfaComponent.object_type; export/email/sms только при наличии реализации; неизвестный тип не отображать молча на camera.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 10827,
+      "fields": "скалярное значение",
+      "refs": []
+    },
+    {
+      "name": "Feature",
+      "source": "Вычисленные возможности проекций",
+      "conversion": "serverRoles/serverNetwork/archiveEncryption/assist/streamGrants и access* объявлять только при полной поддержке полей и поведения.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 10850,
+      "fields": "скалярное значение",
+      "refs": []
+    },
+    {
+      "name": "Capabilities",
+      "source": "Карта операций и полей проекта",
+      "conversion": "operations — все реализованные operationId; deviceTypes/found/unitTypes — фактические Unit types; writableFields — фактически обратимые DevicePatch поля; features — только полностью поддержанные.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 10882,
+      "fields": "/operations (required); /deviceTypes (required); /features (required); /foundDeviceTypes; /unitTypes; /writableFields",
+      "refs": [
+        "#/components/schemas/DeviceType",
+        "#/components/schemas/Feature"
+      ]
+    },
+    {
+      "name": "StreamMessage",
+      "source": "DomainNotifier events + журнал операций/discovery/SSE",
+      "conversion": "id — монотонный внешний курсор; type — entity/operation/discovery/prompt/tree/stream; at — время источника; kind/entityId/version/payload — по проекции; replay сохраняет исходные at/id.",
+      "kind": "state",
+      "evidence": [],
+      "line": 10940,
+      "fields": "/id (required); /type (required, enum=\"stream.reset\"/\"entity.created\"/\"entity.changed\"/\"entity.deleted\"/\"test.reset\"/\"operation.progress\"/\"operation.finished\"/\"discovery.progress\"/\"discovery.finished\"/\"prompt.opened\"/\"prompt.closed\"/\"stream.hello\"/\"tree.changed\"); /at (required); /kind (enum=\"domain\"/\"server\"/\"device\"/\"folder\"/\"archive\"/\"volume\"/\"rule\"/\"access\"/\"settings\"/\"operation\"/\"discovery\"/\"ruleFire\"/\"schedule\"/\"dayGroup\"/\"modes\"/\"objectMode\"/\"maintenanceWindow\"/\"streamAccounts\"/\"archiveWatch\"/\"archiveScan\"/\"rulePrompt\"/\"scenarios\"); /entityId; /version; /payload; /clientId; /layout (enum=\"folders\"/\"servers\"/\"archives\"/\"detectors\"); /parentIds",
+      "refs": []
+    },
+    {
+      "name": "TestResetRequest",
+      "source": "Тестовый fixture loader",
+      "conversion": "fixture/fixturePatch/freezeClock/actAs применяются только к выделенному стенду.",
+      "kind": "test",
+      "evidence": [],
+      "line": 11057,
+      "fields": "/fixture (required, enum=\"demo\"/\"one-domain\"); /fixturePatch; /freezeClock; /actAs",
+      "refs": []
+    },
+    {
+      "name": "TestResetResponse",
+      "source": "Реестр fixture стенда",
+      "conversion": "Вернуть имя загруженного fixture и serverTime остановленных часов.",
+      "kind": "test",
+      "evidence": [],
+      "line": 11088,
+      "fields": "/fixture (required); /now (required); /frozen (required)",
+      "refs": []
+    },
+    {
+      "name": "TestClockRequest",
+      "source": "Виртуальные часы стенда",
+      "conversion": "advanceSec — целый неотрицательный сдвиг; отрицательное — 422.",
+      "kind": "test",
+      "evidence": [],
+      "line": 11109,
+      "fields": "/advanceSec (required)",
+      "refs": []
+    },
+    {
+      "name": "TestClockResponse",
+      "source": "Планировщик стенда",
+      "conversion": "serverTime — новые часы; fired — фактически наступившие действия в хронологическом порядке.",
+      "kind": "test",
+      "evidence": [],
+      "line": 11122,
+      "fields": "/now (required); /fired (required)",
+      "refs": []
+    },
+    {
+      "name": "TestEventRequest",
+      "source": "Генератор событий стенда",
+      "conversion": "type определяет вариант device/scenario; поля проецируются на наблюдение, не на сохранённую конфигурацию.",
+      "kind": "test",
+      "evidence": [],
+      "line": 11156,
+      "fields": "/type (required, enum=\"device.signal\"/\"device.fault\"/\"device.found\"/\"device.lost\"/\"device.parent\"/\"io.input\"/\"scenario.outcome\"/\"domain.link\"); /deviceId; /online; /fault (enum=\"auth\"/\"conn\"/\"drv\"); /found; /parentId; /value (enum=\"active\"/\"normal\"); /domainId; /name; /status",
+      "refs": [
+        "#/components/schemas/DeviceType",
+        "#/components/schemas/ScenarioStatus"
+      ]
+    },
+    {
+      "name": "TestEventResponse",
+      "source": "Реестр событий стенда",
+      "conversion": "accepted=true только после принятия генератором; ошибки генерации — Problem.",
+      "kind": "test",
+      "evidence": [],
+      "line": 11247,
+      "fields": "/applied (required); /deviceId",
+      "refs": []
+    },
+    {
+      "name": "DevicePatch",
+      "source": "ConfigurationService.Unit.properties + связанные сущности",
+      "conversion": "Разбирать только явно переданные поля; null снимает nullable свойство; отсутствие не меняет значение; readOnly отклоняется; password/secret — writeOnly; итог читается Device.",
+      "kind": "native",
+      "evidence": [],
+      "line": 11264,
+      "fields": "/archiveId; /azimuth; /builtin; /cameraId; /channel; /codec; /configMode; /detectorKind; /enabled; /extraArchives; /firmware; /format; /fps; /from; /gateway; /identifier; /ip; /lat; /login; /lon; /mac; /mode; /model; /name; /norm; /password; /path; /port; /preRecordSec; /recordDetectorIds; /recordMode; /res; /rtspUrl; /sensitivity; /serverId; /short; /smtp; /ssl; /stream; /subtype; /templateId; /to; /vendor; /videoChannel; /words; /overlayDelayMs; /overlayDurationSec; /zone; /params; /properties; /labels; /alarmKinds; /replicaFrom; /sizeBytes; /retentionDays; /minDepthDays; /recordScheduleId; /audioDeviceId; /confirmShrinkBytes",
+      "refs": [
+        "#/components/schemas/DetectorZone",
+        "#/components/schemas/EventWord",
+        "#/components/schemas/ExtraArchive",
+        "#/components/schemas/RecordMode"
+      ]
+    },
+    {
+      "name": "OperationItemRequest",
+      "source": "План шага бакенда",
+      "conversion": "targetId связывает с объектом; set/folderIds/create — ровно один вариант; секреты выделяются отдельно и не сохраняются в теле шага.",
+      "kind": "state",
+      "evidence": [],
+      "line": 11924,
+      "fields": "/targetId (required); /set; /folderIds; /create",
+      "refs": [
+        "#/components/schemas/ArchivePatch",
+        "#/components/schemas/DeviceCreate",
+        "#/components/schemas/DevicePatch",
+        "#/components/schemas/DomainPatch",
+        "#/components/schemas/ServerPatch",
+        "#/components/schemas/VolumePatch"
+      ]
+    },
+    {
+      "name": "OperationRequest",
+      "source": "Долговечный план операции",
+      "conversion": "idempotencyKey — ключ пользователя+операции+тела; items — упорядоченные шаги; expectedVersions сверяются до первого изменения.",
+      "kind": "state",
+      "evidence": [],
+      "line": 11969,
+      "fields": "/idempotencyKey (required); /items (required); /expectedVersions (required)",
+      "refs": [
+        "#/components/schemas/OperationItemRequest"
+      ]
+    },
+    {
+      "name": "OperationItem",
+      "source": "Запись шага в журнале",
+      "conversion": "index/targetId/state/code/version/createdId/params — фактический исход; version выдаётся только последнему ok корня.",
+      "kind": "state",
+      "evidence": [],
+      "line": 12002,
+      "fields": "/index (required); /targetId (required); /state (required, enum=\"wait\"/\"run\"/\"ok\"/\"fail\"/\"cancel\"); /code (required); /version; /createdId; /params",
+      "refs": [
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "Operation",
+      "source": "Долговечная запись операции",
+      "conversion": "id/state/counters/timestamps/items — журнал; retryOf/revertOf/redoOf/single/revertible/redoable — связи и верх соответствующей стопки.",
+      "kind": "state",
+      "evidence": [],
+      "line": 12058,
+      "fields": "/id (required); /state (required, enum=\"running\"/\"paused\"/\"done\"); /createdAt (required); /finishedAt (required); /revertOf (required); /retryOf (required); /total (required); /done (required); /ok (required); /failed (required); /cancelled (required); /items (required); /single (required); /revertible (required); /redoOf (required); /redoable (required)",
+      "refs": [
+        "#/components/schemas/OperationItem"
+      ]
+    },
+    {
+      "name": "ProblemCode",
+      "source": "Таблица отображения ошибок адаптера",
+      "conversion": "UNAUTHENTICATED→UNAUTHORIZED; PERMISSION_DENIED→PERMISSION_DENIED; NOT_FOUND→NOT_FOUND; INVALID_ARGUMENT→VALIDATION_FAILED; FAILED_PRECONDITION→BUSY/VERSION_MISMATCH по контексту; UNAVAILABLE→UPSTREAM_UNAVAILABLE; остальные — по предметному коду, без выдумывания.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 12163,
+      "fields": "скалярное значение",
+      "refs": []
+    },
+    {
+      "name": "ServerPatch",
+      "source": "ConfigurationService.Unit.properties",
+      "conversion": "name/labels и сетевые поля — частичная правка host; null только для nullable; version проверяется If-Match.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12245,
+      "fields": "/name; /ip; /port; /role (enum=\"primary\"/\"node\"/\"standby\"); /netmask; /gateway; /dns; /labels",
+      "refs": []
+    },
+    {
+      "name": "DomainPatch",
+      "source": "Новый DomainManager.ConfigureDomain",
+      "conversion": "name и лицензионные поля — частичная правка Domain; неизвестные поля запрещены; CAS.",
+      "kind": "open",
+      "evidence": [],
+      "line": 12316,
+      "fields": "/name; /license",
+      "refs": []
+    },
+    {
+      "name": "DomainCreate",
+      "source": "DomainManager.ProclaimDomain + ConfigureDomain",
+      "conversion": "name обязателен; license — начальные параметры домена; идентификатор возвращает владелец.",
+      "kind": "open",
+      "evidence": [],
+      "line": 12329,
+      "fields": "/name (required)",
+      "refs": []
+    },
+    {
+      "name": "FolderPatch",
+      "source": "GroupManager.ChangeGroups.changed_groups_info",
+      "conversion": "Только name; parent/deviceIds здесь не меняются; CAS.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12341,
+      "fields": "/name",
+      "refs": []
+    },
+    {
+      "name": "FolderCreate",
+      "source": "GroupManager.ChangeGroups.added_groups",
+      "conversion": "name/domainId/parentId — новая Group и relation; UUID выдаёт сервер; CAS родителя.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12351,
+      "fields": "/name (required); /domainId (required); /parentId (required)",
+      "refs": []
+    },
+    {
+      "name": "ServerCreate",
+      "source": "Новый NodeProvisioningService.ProbeAndRegister",
+      "conversion": "name/ip/port — адрес кандидата; остальные поля — начальные свойства host; fingerprint возвращает владелец.",
+      "kind": "open",
+      "evidence": [],
+      "line": 12377,
+      "fields": "/ip (required); /port (required); /domainId (required)",
+      "refs": []
+    },
+    {
+      "name": "ProbeRequest",
+      "source": "Новый NodeProvisioningService.Probe",
+      "conversion": "items — список адресов и необязательных credentials; секреты только по TLS и не журналируются.",
+      "kind": "open",
+      "evidence": [],
+      "line": 12401,
+      "fields": "/targets (required)",
+      "refs": []
+    },
+    {
+      "name": "ProbeResult",
+      "source": "Результат NodeProvisioningService.Probe",
+      "conversion": "items по одному на адрес: found/already/error, fingerprint и сведения узла; ошибка одного адреса не отменяет остальные.",
+      "kind": "open",
+      "evidence": [],
+      "line": 12432,
+      "fields": "/ip (required); /port (required); /status (required, enum=\"in-domain\"/\"found\"/\"dead\"); /serverId (required); /domainId (required)",
+      "refs": []
+    },
+    {
+      "name": "AssignRequest",
+      "source": "DomainManager.AddNode/DropNode + журнал повторов",
+      "conversion": "idempotencyKey — общий ключ пакета; items содержит id/version/allocated/fingerprint; порядок элементов сохраняется.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12476,
+      "fields": "/idempotencyKey (required); /items (required)",
+      "refs": []
+    },
+    {
+      "name": "AssignResult",
+      "source": "Результаты AddNode/DropNode и чтение узлов",
+      "conversion": "done — Server после операции; failed — id, code, field; повтор возвращает тот же исходный смысл без повторного RPC.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12528,
+      "fields": "/done (required); /failed (required)",
+      "refs": [
+        "#/components/schemas/ProblemCode",
+        "#/components/schemas/Server"
+      ]
+    },
+    {
+      "name": "VolumeCreate",
+      "source": "ConfigurationService.Unit added ArchiveVolume",
+      "conversion": "disk/sizeBytes/address/enabled/keyId/secret — начальные свойства; name относится к Unit; секрет только записывается.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12565,
+      "fields": "/name (required); /disk (required); /sizeBytes (required); /mode (enum=\"part\"/\"file\"/\"dir\"); /dir; /file; /login; /bucket; /region; /path; /keyId; /host; /port; /proto (enum=\"http\"/\"https\"); /endpoint; /style (enum=\"path\"/\"vhost\"); /account; /password; /secret",
+      "refs": []
+    },
+    {
+      "name": "VolumePatch",
+      "source": "ConfigurationService.Unit changed + ArchiveService.Resize",
+      "conversion": "enabled/address/keyId/secret — свойства Unit; sizeBytes — Resize; confirmShrinkBytes обязателен при уменьшении и не сохраняется.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12650,
+      "fields": "/name; /disk; /sizeBytes; /mode; /dir; /file; /login; /bucket; /region; /path; /keyId; /host; /port; /proto; /endpoint; /style; /account; /password; /secret; /enabled; /confirmShrinkBytes",
+      "refs": []
+    },
+    {
+      "name": "ArchivePatch",
+      "source": "ConfigurationService.Unit changed MultimediaStorage",
+      "conversion": "retentionDays/admits/recordMode/encrypted — свойства; null снимает recordMode; имя и kind не меняются без специального сценария.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12849,
+      "fields": "/name; /retentionDays; /encrypted; /storage (enum=\"block\"/\"object\"); /recordMode; /admits",
+      "refs": []
+    },
+    {
+      "name": "ArchiveCreate",
+      "source": "ConfigurationService.Unit added MultimediaStorage + первый Volume",
+      "conversion": "name/kind/serverId/retention/recordMode/encrypted/admits — Archive; firstVolume — вложенный ArchiveVolume; owner ровно один.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12893,
+      "fields": "/name (required); /kind (required); /storage (required, enum=\"block\"/\"object\"); /encrypted (required); /retentionDays (required); /provider (required); /serverId (required); /domainId (required); /firstVolume (required); /recordMode (enum=\"always\"/\"backup\"); /admits",
+      "refs": [
+        "#/components/schemas/VolumeCreate"
+      ]
+    },
+    {
+      "name": "ArchiveCreated",
+      "source": "ChangeConfigResponse.added + повторное чтение",
+      "conversion": "archive — собранный Archive; volumes — все созданные тома с реальными uid; никаких предсказанных id.",
+      "kind": "native",
+      "evidence": [],
+      "line": 12971,
+      "fields": "/archive (required); /volumes (required)",
+      "refs": [
+        "#/components/schemas/Archive",
+        "#/components/schemas/Volume"
+      ]
+    },
+    {
+      "name": "ArchiveCheckRequest",
+      "source": "ArchiveVolumeService.ProbeVolumeRequest",
+      "conversion": "kind/address/keyId/secret/serverId — connection_params и node_name; secret только в защищённом теле.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 12990,
+      "fields": "/kind (required); /provider (required); /volume (required)",
+      "refs": [
+        "#/components/schemas/VolumeCreate"
+      ]
+    },
+    {
+      "name": "ArchiveCheckResult",
+      "source": "ArchiveVolumeService.ProbeVolumeResponse",
+      "conversion": "ok — status_code OK; error — код и error_details; label/createTime/capacity/used/details — только при успешном чтении.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 13016,
+      "fields": "/ok (required); /code (required)",
+      "refs": [
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "DeviceCreate",
+      "source": "ConfigurationService.BatchGetFactories + Unit added",
+      "conversion": "Все свойства создания разбираются по factory; parentId/folderId/candidateId — связи; children — вложенные Unit; configMode/template — разовые правила; password writeOnly.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13040,
+      "fields": "/archiveId; /azimuth; /builtin; /cameraId; /channel; /children; /codec; /configMode (enum=\"current\"/\"default\"/\"template\"); /detectorKind (enum=\"motion\"/\"linecross\"/\"abandoned\"/\"disappeared\"/\"crowd\"/\"lpr\"/\"other\"); /enabled; /extraArchives; /firmware; /format; /fps; /from; /gateway; /identifier; /ip; /lat; /login; /lon; /mac; /mode (enum=\"axxonnet\"/\"smtp\"); /model; /name (required); /norm (enum=\"open\"/\"closed\"); /password; /path; /port; /preRecordSec; /recordDetectorIds; /recordMode; /res; /rtspUrl; /sensitivity; /serverId; /short; /sizeBytes; /smtp; /ssl; /stream; /subtype (enum=\"nvr\"/\"io\"/\"sip\"/\"mic\"); /templateId; /to; /type (required); /vendor; /videoChannel; /words; /overlayDelayMs; /overlayDurationSec; /template; /zone; /params; /properties; /labels; /alarmKinds; /replicaFrom; /retentionDays; /minDepthDays; /recordScheduleId; /audioDeviceId",
+      "refs": [
+        "#/components/schemas/DetectorZone",
+        "#/components/schemas/DeviceCreate",
+        "#/components/schemas/DeviceType",
+        "#/components/schemas/EventWord",
+        "#/components/schemas/ExtraArchive",
+        "#/components/schemas/RecordMode"
+      ]
+    },
+    {
+      "name": "DevicesCreateRequest",
+      "source": "Пакет создания устройств + память повторов",
+      "conversion": "idempotencyKey — ключ пакета; items независимы по исходам, но порядок и ссылки между ними сохраняются.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13352,
+      "fields": "/idempotencyKey (required); /items (required)",
+      "refs": [
+        "#/components/schemas/DeviceCreate"
+      ]
+    },
+    {
+      "name": "DevicesCreateResult",
+      "source": "Результаты ChangeConfig/GroupManager и повторное чтение",
+      "conversion": "done — index, devices с дочерними, folders; failed — index, code, field; нет подмены отсутствующего устройства пустым объектом.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13411,
+      "fields": "/done (required); /failed (required)",
+      "refs": [
+        "#/components/schemas/Device",
+        "#/components/schemas/Folder",
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "DevicesUpdateRequest",
+      "source": "Пакет DevicePatch + память повторов",
+      "conversion": "idempotencyKey — ключ; каждый item содержит deviceId/version/set; expected version соответствует всей составной записи.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13475,
+      "fields": "/idempotencyKey (required); /items (required)",
+      "refs": [
+        "#/components/schemas/DevicePatch"
+      ]
+    },
+    {
+      "name": "DevicesUpdateResult",
+      "source": "Результаты поэлементной записи",
+      "conversion": "done — Device; failed — deviceId, code, field; ошибка одного элемента не останавливает остальные.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13517,
+      "fields": "/done (required); /failed (required)",
+      "refs": [
+        "#/components/schemas/Device",
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "DeviceProbeRequest",
+      "source": "DiscoveryService.ProbeRequest",
+      "conversion": "ip/port/vendor — connection_info/brand; login/password не передавать в журнал; node выбирается по домену.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 13556,
+      "fields": "/ip (required); /port (required); /vendor (required); /login; /password",
+      "refs": []
+    },
+    {
+      "name": "DeviceProbeResult",
+      "source": "DiscoveryService.ProbeResponse",
+      "conversion": "model — model подходящего DeviceDescription или null, если модель не определена.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 13585,
+      "fields": "/model (required)",
+      "refs": []
+    },
+    {
+      "name": "ObjectsDeleteRequest",
+      "source": "Пакет удаления разных видов + память повторов",
+      "conversion": "idempotencyKey — ключ; items содержит id/version; вид определяется по пространству id, не по угадыванию.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13601,
+      "fields": "/idempotencyKey (required); /items (required)",
+      "refs": []
+    },
+    {
+      "name": "ObjectsDeleteResult",
+      "source": "Результаты каскадного удаления",
+      "conversion": "done — id; failed — id, code; уже удалённый дочерний объект учитывается как done по правилам пакета.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13639,
+      "fields": "/done (required); /failed (required)",
+      "refs": [
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "RuleWrite",
+      "source": "logic.MacroConfig + журнал historyNote",
+      "conversion": "Все поля содержимого заменяются как MacroConfig; historyNote restore/undo — отдельная операция журнала, а не поле MacroConfig.",
+      "kind": "native",
+      "evidence": [],
+      "line": 13676,
+      "fields": "/name (required); /enabled (required); /logOnly (required); /logOnlySince (required); /start (required, enum=\"event\"/\"schedule\"/\"manual\"); /runMode (required, enum=\"always\"/\"manual\"); /operatorMenu (required); /ratePerMinute (required); /windowSec (required); /runAt (required); /repeat (required, enum=\"skip\"/\"restart\"/\"queue\"); /triggers (required); /conditions (required); /steps (required); /owner (required); /purpose (required); /serverId (required); /runAsRoleId (required); /allowChain (required); /historyNote; /labels; /validForSec",
+      "refs": [
+        "#/components/schemas/RuleCondition",
+        "#/components/schemas/RuleStep",
+        "#/components/schemas/RuleTrigger"
+      ]
+    },
+    {
+      "name": "SettingsPatch",
+      "source": "Изменения NTP/TimeZone/Policies/Logic/DomainSettings",
+      "conversion": "values — только переданные ключи; версия обязательна для всего снимка; mail.* и alarms.domain требуют решения владельца.",
+      "kind": "open",
+      "evidence": [],
+      "line": 13873,
+      "fields": "/values (required)",
+      "refs": []
+    },
+    {
+      "name": "AccessCellEntry",
+      "source": "Журнал apply и cellHistory",
+      "conversion": "id/at/actor/text — запись конкретного изменения ячейки; roleId/objectId — связи; before/after без секретов.",
+      "kind": "state",
+      "evidence": [],
+      "line": 13929,
+      "fields": "/id (required); /at (required); /actor (required); /roleId (required); /key (required); /field (required); /from (required); /to (required)",
+      "refs": []
+    },
+    {
+      "name": "AccessHistoryWrite",
+      "source": "Пользовательские записи истории apply",
+      "conversion": "items — тексты и roleId, время и автор назначаются сервером; значения валидируются и не содержат секретов.",
+      "kind": "state",
+      "evidence": [],
+      "line": 13980,
+      "fields": "/text (required); /roleId; /roleIds; /userId; /groupId",
+      "refs": []
+    },
+    {
+      "name": "AccessCellWrite",
+      "source": "Пользовательские записи cellHistory",
+      "conversion": "text/objectId/roleId — назначение записи; at/actor серверные.",
+      "kind": "state",
+      "evidence": [],
+      "line": 14012,
+      "fields": "/roleId (required); /key (required); /field (required); /from (required); /to (required)",
+      "refs": []
+    },
+    {
+      "name": "AccessApplyRequest",
+      "source": "Diff Access + unified SecurityService CAS",
+      "conversion": "version — снимок основания; dryRun — только проверка; changes — set/delete по kind/id; retryClusters — повтор только названных распространений; history/cellHistory — записи без секретов.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14048,
+      "fields": "/dryRun; /history (required); /cellHistory (required); /version (required); /changes (required); /retryClusters",
+      "refs": [
+        "#/components/schemas/AccessCellWrite",
+        "#/components/schemas/AccessChange",
+        "#/components/schemas/AccessHistoryWrite"
+      ]
+    },
+    {
+      "name": "AccessApplyResult",
+      "source": "Результат атомарного apply и распространения",
+      "conversion": "applied=false только dryRun; access — новый снимок после успеха; notApplied — отказы по кластерам/ролям; clusters — число затронутых.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14093,
+      "fields": "/applied (required); /access (required); /notApplied; /clusters",
+      "refs": [
+        "#/components/schemas/Access",
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "CatalogSyncRequest",
+      "source": "SecurityService.StartLDAPSynchronization + журнал",
+      "conversion": "idempotencyKey — ключ запуска; domainId/catalogId выбирают LDAP; результат — 202 и последующее состояние.",
+      "kind": "state",
+      "evidence": [],
+      "line": 14153,
+      "fields": "/groupId (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleTarget",
+      "source": "logic.GroupCondition или одиночный target",
+      "conversion": "include/exclude/gone/fromEvent — списки ссылок на Unit/Group/Node/Domain; удалённое сохраняется именем в gone, не живым id.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 14170,
+      "fields": "/include (required); /exclude (required); /gone (required); /fromEvent (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleCondition",
+      "source": "Дополнительные проверки ветвления logic.MacroRule",
+      "conversion": "kind/value/target/scheduleId/modeIds — проверки состояния и timezone; условия не расширяют права автора.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 14229,
+      "fields": "/kind (required, enum=\"time\"/\"mode\"/\"armed\"/\"recording\"/\"online\"); /scheduleId; /modeIds; /target; /value",
+      "refs": [
+        "#/components/schemas/RuleTarget"
+      ]
+    },
+    {
+      "name": "RuleWait",
+      "source": "logic.MacroWaitRule/MacroTimeoutRule",
+      "conversion": "control=wait; sec — timeout_ms преобразованный в секунды без потери диапазона.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 14277,
+      "fields": "/control (required, enum=\"wait\"); /sec (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleWaitEvent",
+      "source": "logic.MacroWaitRule.event_rules/cancel_conditions",
+      "conversion": "control=waitEvent; event — MacroCondition; sec — timeout; yes/no — ветви MacroRule.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 14299,
+      "fields": "/control (required, enum=\"waitEvent\"); /event (required); /sec (required); /yes (required); /no (required)",
+      "refs": [
+        "#/components/schemas/RuleStep",
+        "#/components/schemas/RuleTrigger"
+      ]
+    },
+    {
+      "name": "RuleAsk",
+      "source": "Новый runtime MacroPrompt + соответствующее ожидание ветки",
+      "conversion": "control=ask; text/roleId/sec/default/yes/no — вопрос и ветки; logOnly использует default по сроку без открытия prompt.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14339,
+      "fields": "/control (required, enum=\"ask\"); /text (required); /roleId (required); /sec (required); /default (required, enum=\"yes\"/\"no\"); /yes (required); /no (required)",
+      "refs": [
+        "#/components/schemas/RuleStep"
+      ]
+    },
+    {
+      "name": "RuleEscalate",
+      "source": "Новый runtime эскалации + ветки MacroRule",
+      "conversion": "control=escalate; levels с roleId/via/waitMin; stop=reset только при наличии конца события; до пяти уровней.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14396,
+      "fields": "/control (required, enum=\"escalate\"); /levels (required); /stop (required, enum=\"ack\"/\"reset\")",
+      "refs": []
+    },
+    {
+      "name": "RuleStep",
+      "source": "logic.MacroRule и action",
+      "conversion": "anyOf выбирается по дискриминатору: action — RuleAction, wait — MacroWaitRule, waitEvent — event_rules, ask/escalate — runtime ожидание; вложенные yes/no сохраняют дерево.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14457,
+      "fields": "anyOf: 5 вариант(ов)",
+      "refs": [
+        "#/components/schemas/RuleAction",
+        "#/components/schemas/RuleAsk",
+        "#/components/schemas/RuleEscalate",
+        "#/components/schemas/RuleWait",
+        "#/components/schemas/RuleWaitEvent"
+      ]
+    },
+    {
+      "name": "RuleContent",
+      "source": "Содержимое logic.MacroConfig без служебных отметок",
+      "conversion": "start/triggers/conditions/steps/runMode/operatorMenu/rate/window/runAt/repeat/allowChain/validForSec/serverId/labels/runAsRoleId — прямая типизированная проекция.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 14477,
+      "fields": "/name (required); /enabled (required); /logOnly (required); /logOnlySince (required); /start (required, enum=\"event\"/\"schedule\"/\"manual\"); /runMode (required, enum=\"always\"/\"manual\"); /operatorMenu (required); /ratePerMinute (required); /windowSec (required); /runAt (required); /repeat (required, enum=\"skip\"/\"restart\"/\"queue\"); /triggers (required); /conditions (required); /steps (required); /owner (required); /purpose (required); /serverId (required); /runAsRoleId (required); /allowChain (required); /labels; /validForSec",
+      "refs": [
+        "#/components/schemas/RuleCondition",
+        "#/components/schemas/RuleStep",
+        "#/components/schemas/RuleTrigger"
+      ]
+    },
+    {
+      "name": "RuleMute",
+      "source": "Отметка mute в журнале бакенда",
+      "conversion": "since/until/by/reason — время и автор; истечение не меняет version и не создаёт новую историю.",
+      "kind": "state",
+      "evidence": [],
+      "line": 14654,
+      "fields": "/since (required); /until (required); /by (required); /reason (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleCreate",
+      "source": "logic.MacroConfig added + первая история",
+      "conversion": "Как RuleWrite, но id/createdAt/createdBy/version создаются сервером; order — следующий; historyNote=created.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14680,
+      "fields": "/name (required); /enabled (required); /logOnly (required); /logOnlySince (required); /start (required, enum=\"event\"/\"schedule\"/\"manual\"); /runMode (required, enum=\"always\"/\"manual\"); /operatorMenu (required); /ratePerMinute (required); /windowSec (required); /runAt (required); /repeat (required, enum=\"skip\"/\"restart\"/\"queue\"); /triggers (required); /conditions (required); /steps (required); /owner (required); /purpose (required); /serverId (required); /runAsRoleId (required); /allowChain (required); /labels; /validForSec",
+      "refs": [
+        "#/components/schemas/RuleCondition",
+        "#/components/schemas/RuleStep",
+        "#/components/schemas/RuleTrigger"
+      ]
+    },
+    {
+      "name": "RuleMessage",
+      "source": "Кодированные причины трассы и проблемы правила",
+      "conversion": "code — стабильная причина; params — машинные ссылки/значения без секретов и локализованного текста.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 14857,
+      "fields": "/code (required); /params (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleVersion",
+      "source": "Запись истории бакенда",
+      "conversion": "id/ruleId/number/at/by/note — метаданные версии; rule — RuleContent снимка; undo удаляет последнюю отменённую версию.",
+      "kind": "state",
+      "evidence": [],
+      "line": 14875,
+      "fields": "/id (required); /ruleId (required); /number (required); /at (required); /by (required); /note (required); /rule (required)",
+      "refs": [
+        "#/components/schemas/RuleContent",
+        "#/components/schemas/RuleMessage"
+      ]
+    },
+    {
+      "name": "RulesUpdateRequest",
+      "source": "Пакет изменений MacroConfig и отметок",
+      "conversion": "idempotencyKey — ключ; items содержит ruleId/version/set/historyNote; set допускает state/logOnly/mute.",
+      "kind": "native",
+      "evidence": [],
+      "line": 14923,
+      "fields": "/idempotencyKey (required); /items (required)",
+      "refs": []
+    },
+    {
+      "name": "RulesUpdateResult",
+      "source": "Результаты поэлементного ChangeMacros",
+      "conversion": "done — Rule; failed — ruleId, code, field; mute не создаёт историю; state/logOnly создаёт.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15018,
+      "fields": "/done (required); /failed (required)",
+      "refs": [
+        "#/components/schemas/ProblemCode",
+        "#/components/schemas/Rule"
+      ]
+    },
+    {
+      "name": "RulesReorderRequest",
+      "source": "Пакет отметок order",
+      "conversion": "items содержит ruleId/version/order; все версии проверяются до атомарной смены порядка.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15054,
+      "fields": "/items (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleRunRequest",
+      "source": "LogicService.LaunchMacroRequest + память запуска",
+      "conversion": "idempotencyKey — ключ запуска; client_id связывает вызов с MacroEvent; повтор не создаёт новый запуск.",
+      "kind": "state",
+      "evidence": [],
+      "line": 15091,
+      "fields": "/idempotencyKey (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleTestRequest",
+      "source": "Новый LogicService.TestMacroRequest",
+      "conversion": "ruleId или draft, events/at/branches/log — вход симуляции; draft не сохраняется; log=true создаёт тестовую историю.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15104,
+      "fields": "/ruleId (required); /rule (required); /events (required); /at (required); /branches (required); /log (required)",
+      "refs": [
+        "#/components/schemas/RuleContent"
+      ]
+    },
+    {
+      "name": "RuleRetryRequest",
+      "source": "Новый LogicService.RetryMacroRequest",
+      "conversion": "idempotencyKey — ключ повтора; fireId обязателен; повторяются только failed шаги.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15179,
+      "fields": "/idempotencyKey (required)",
+      "refs": []
+    },
+    {
+      "name": "Schedule",
+      "source": "TimeZoneManager.TimeZone и TZInterval + расширения astro/overrides",
+      "conversion": "id/name — TimeZone; kind/week/valid/cycle/dates/astro/overrides — TZInterval и добавленные модели; owner/builtin — владелец; version — config_etag.",
+      "kind": "native",
+      "evidence": [
+        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "/home/roman/Work/consolem/api/openapi.json:15192"
+      ],
+      "line": 15192,
+      "fields": "/id (required); /name (required); /kind (required, enum=\"always\"/\"never\"/\"week\"/\"cycle\"/\"dates\"/\"astro\"); /week (required); /overrides (required); /valid (required); /cycle (required); /dates (required); /astro (required); /owner (required); /builtin (required); /version (required)",
+      "refs": []
+    },
+    {
+      "name": "ScheduleWrite",
+      "source": "TimeZoneManager.ChangeTimeZones added/modified zones+intervals",
+      "conversion": "Все варианты расписания преобразуются в start/length/period; отсутствие и null не смешиваются; owner сохраняется.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15452,
+      "fields": "/name (required); /kind (required, enum=\"always\"/\"never\"/\"week\"/\"cycle\"/\"dates\"/\"astro\"); /week (required); /overrides (required); /valid (required); /cycle (required); /dates (required); /astro (required); /owner (required)",
+      "refs": []
+    },
+    {
+      "name": "DayGroup",
+      "source": "Новая AutomationLibrary DayGroup",
+      "conversion": "id/name — группа; rules — даты и типы особых дней; version — CAS.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15696,
+      "fields": "/id (required); /name (required); /rules (required); /version (required)",
+      "refs": []
+    },
+    {
+      "name": "DayGroupWrite",
+      "source": "Новый ChangeDayGroups",
+      "conversion": "name/rules — создание или полная замена содержимого; id/version — по операции.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15768,
+      "fields": "/name (required); /rules (required)",
+      "refs": []
+    },
+    {
+      "name": "ObjectMode",
+      "source": "Новая AutomationLibrary ObjectMode",
+      "conversion": "id/name/system/color — данные режима; scheduleId — связь с TimeZone или null.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15828,
+      "fields": "/id (required); /name (required); /scheduleId (required); /system (required, enum=\"service\"/\"night\"/\"weekend\"/\"work\"/\"\"); /color (required)",
+      "refs": []
+    },
+    {
+      "name": "Modes",
+      "source": "Новый GetModes",
+      "conversion": "items — список ObjectMode; otherwise — fallback; version — единый снимок.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15872,
+      "fields": "/items (required); /otherwise (required); /version (required)",
+      "refs": [
+        "#/components/schemas/ObjectMode"
+      ]
+    },
+    {
+      "name": "ModesWrite",
+      "source": "Новый ChangeModes",
+      "conversion": "items и otherwise — полная замена снимка по If-Match; удалённые системные режимы — BUILTIN.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15899,
+      "fields": "/items (required); /otherwise (required)",
+      "refs": [
+        "#/components/schemas/ObjectMode"
+      ]
+    },
+    {
+      "name": "ModeCurrent",
+      "source": "Новый GetModeCurrent",
+      "conversion": "modeId — вычисленный режим; manual=null или {until}; version отсутствует по контракту.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15920,
+      "fields": "/modeId (required); /manual (required)",
+      "refs": []
+    },
+    {
+      "name": "ModeCurrentWrite",
+      "source": "Новый SetModeCurrent",
+      "conversion": "modeId/until — ручное включение; null — снятие manual; вычисление повторяется после записи.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15959,
+      "fields": "/modeId (required); /until (required)",
+      "refs": []
+    },
+    {
+      "name": "MaintenanceWindow",
+      "source": "Новая AutomationLibrary MaintenanceWindow",
+      "conversion": "id/name/enabled — окно; scheduleId/ruleIds — связи; version — CAS.",
+      "kind": "native",
+      "evidence": [],
+      "line": 15984,
+      "fields": "/id (required); /name (required); /scheduleId (required); /ruleIds (required); /enabled (required); /version (required)",
+      "refs": []
+    },
+    {
+      "name": "MaintenanceWindowWrite",
+      "source": "Новый ChangeMaintenanceWindows",
+      "conversion": "name/enabled/scheduleId/ruleIds — полная запись по If-Match; ruleIds=null означает все.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16029,
+      "fields": "/name (required); /scheduleId (required); /ruleIds (required); /enabled (required)",
+      "refs": []
+    },
+    {
+      "name": "MaintenanceWindowCreate",
+      "source": "ChangeMaintenanceWindows + ChangeTimeZones",
+      "conversion": "name/enabled/ruleIds — окно; schedule — вложенное owner-расписание; создаются атомарно.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16062,
+      "fields": "/name (required); /ruleIds (required); /enabled (required); /schedule (required)",
+      "refs": [
+        "#/components/schemas/ScheduleWrite"
+      ]
+    },
+    {
+      "name": "MaintenanceWindowCreated",
+      "source": "Результат создания окна и расписания",
+      "conversion": "window — MaintenanceWindow; schedule — вложенный Schedule с реальными id.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16095,
+      "fields": "/window (required); /schedule (required)",
+      "refs": [
+        "#/components/schemas/MaintenanceWindow",
+        "#/components/schemas/Schedule"
+      ]
+    },
+    {
+      "name": "AssistTurnRequest",
+      "source": "Вход харнеса ассистента",
+      "conversion": "text обязателен; context непрозрачен и не доверен; secrets отдельно и никогда в модель; kind выбирает config/rules; world только demo service и отклоняется продуктовым бакендом.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16111,
+      "fields": "/text (required); /context; /secrets; /kind (enum=\"config\"/\"rules\"); /world",
+      "refs": [
+        "#/components/schemas/AssistWorld"
+      ]
+    },
+    {
+      "name": "AssistChange",
+      "source": "Проверенная правка плана",
+      "conversion": "field — внешнее поле; before/after — проекции без секретов; why — основание из текста и отбора.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16148,
+      "fields": "/field (required); /before; /after (required); /why (required)",
+      "refs": []
+    },
+    {
+      "name": "AssistPlanItem",
+      "source": "Проверенный DevicePatch для apply",
+      "conversion": "deviceId/version/set — как updateDevices; name — имя цели; changes — AssistChange; запись отдельным действием пользователя.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16172,
+      "fields": "/deviceId (required); /version (required); /set (required); /name (required); /changes (required)",
+      "refs": [
+        "#/components/schemas/AssistChange",
+        "#/components/schemas/DevicePatch"
+      ]
+    },
+    {
+      "name": "AssistEvent",
+      "source": "События харнеса",
+      "conversion": "type=progress/question/plan/refused/error; at — время генерации; context — подписанный/проверяемый непрозрачный контекст; items/rules — только проверенный план; code/message — ProblemCode при error.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16207,
+      "fields": "/type (required, enum=\"progress\"/\"question\"/\"plan\"/\"refused\"/\"error\"); /at; /text; /context; /summary; /items; /field; /code; /message; /rules",
+      "refs": [
+        "#/components/schemas/AssistPlanItem",
+        "#/components/schemas/AssistRuleEdit",
+        "#/components/schemas/ProblemCode"
+      ]
+    },
+    {
+      "name": "DeviceStream",
+      "source": "Domain.VideoStreaming + свойства Unit",
+      "conversion": "id — stream access point; name — display_name/profile; res/fps/width/height/codec — свойства и наблюдение; online — is_activated; resOptions — ограничения Unit.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16271,
+      "fields": "/id (required); /name (required); /res; /fps; /codec; /width; /height; /online; /resOptions",
+      "refs": []
+    },
+    {
+      "name": "StreamCreate",
+      "source": "ConfigurationService.Unit added VideoStreaming",
+      "conversion": "name/res/fps — начальный профиль; остальные свойства — factory/default; адрес создаётся по родительской камере.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16321,
+      "fields": "/name (required); /res; /fps",
+      "refs": []
+    },
+    {
+      "name": "StreamPatch",
+      "source": "ConfigurationService.Unit changed VideoStreaming",
+      "conversion": "name/res/fps — частичная правка; прочие поля сохраняются; камера возвращается целиком.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16342,
+      "fields": "/name; /res; /fps",
+      "refs": []
+    },
+    {
+      "name": "LiveRequest",
+      "source": "WHEP-шлюз и MediaService.Stream",
+      "conversion": "width/height — ограничения выбора профиля; поток открывается по access_point; обязательные поля проверяются до открытия.",
+      "kind": "state",
+      "evidence": [],
+      "line": 16360,
+      "fields": "/width (required); /height (required)",
+      "refs": []
+    },
+    {
+      "name": "LiveResult",
+      "source": "Регистрация WHEP endpoint",
+      "conversion": "whepUrl — публичный относительный/абсолютный адрес шлюза; token — одноразовый секрет; expiresAt — срок медиасессии; no-store и без журналирования.",
+      "kind": "state",
+      "evidence": [],
+      "line": 16379,
+      "fields": "/whepUrl (required); /token (required); /expiresAt (required)",
+      "refs": []
+    },
+    {
+      "name": "DetectorOption",
+      "source": "ConfigurationService factory/properties и DevicesCatalog",
+      "conversion": "template/name/kind — тип детектора; sensitivityMin/Max — RangeConstraint; conflicts — ограничения совместимости.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16401,
+      "fields": "/template (required); /name (required); /kind (required, enum=\"motion\"/\"linecross\"/\"abandoned\"/\"disappeared\"/\"crowd\"/\"lpr\"/\"other\"); /sensitivityMin; /sensitivityMax; /conflicts",
+      "refs": []
+    },
+    {
+      "name": "DetectorZone",
+      "source": "primitive geometry в PropertyDescriptor",
+      "conversion": "shape=rect/line/polygon; points — нормализованные Point/Polyline; запись сохраняет геометрию, а не только растровую маску.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16447,
+      "fields": "/shape (required, enum=\"rect\"/\"polygon\"/\"line\"); /points (required)",
+      "refs": []
+    },
+    {
+      "name": "DevicePreset",
+      "source": "TelemetryService.PresetInfo/Preset",
+      "conversion": "n — position; name — label; отсутствие подписи — пустая строка, а не имя по умолчанию.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16479,
+      "fields": "/n (required); /name (required)",
+      "refs": []
+    },
+    {
+      "name": "PresetWrite",
+      "source": "TelemetryService.SetPreset2/ConfigurePreset",
+      "conversion": "name — только label; пустое тело — SetPreset позиции с пустым label; null не используется.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16497,
+      "fields": "/name",
+      "refs": []
+    },
+    {
+      "name": "PtzMove",
+      "source": "TelemetryService.Move/Zoom/Focus + AcquireSession",
+      "conversion": "pan/tilt/zoom/focus — скорости из диапазона; ttlSec — ограничение продления, фактический expiresAt возвращает сервер.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16508,
+      "fields": "/pan; /tilt; /zoom; /focus; /ttlSec (required)",
+      "refs": []
+    },
+    {
+      "name": "PtzLease",
+      "source": "TelemetryService.AcquireSessionResponse/KeepAliveResponse",
+      "conversion": "expiresAt — expiration_time фактической сессии.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16544,
+      "fields": "/expiresAt (required)",
+      "refs": []
+    },
+    {
+      "name": "UnitProperty",
+      "source": "AcfaService.PropertyDescriptor",
+      "conversion": "key — id; value — типизированное oneof; default отсутствует в ответе, если свойства нет; null не заменять пустой строкой.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16557,
+      "fields": "/key (required); /options; /default",
+      "refs": []
+    },
+    {
+      "name": "UnitOption",
+      "source": "AcfaService.Action/Event и ConfigurationService factory",
+      "conversion": "model/name/type — шаблон единицы; events/operations — каталоги действий; properties — описания входов, а не текущие значения.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16579,
+      "fields": "/model (required); /name (required); /type (required); /properties; /events; /operations",
+      "refs": [
+        "#/components/schemas/DeviceType",
+        "#/components/schemas/UnitProperty"
+      ]
+    },
+    {
+      "name": "StreamAccount",
+      "source": "Новый StreamAccountService.Account",
+      "conversion": "name/disabled — учётка; at/by — время и автор последнего изменения; password отсутствует; version — CAS.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16621,
+      "fields": "/name (required); /disabled (required); /at; /by",
+      "refs": []
+    },
+    {
+      "name": "StreamAccountCreate",
+      "source": "Новый CreateAccountRequest",
+      "conversion": "name — обязательное уникальное имя; disabled — начальный признак; пароль генерируется сервером.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16647,
+      "fields": "/name (required)",
+      "refs": []
+    },
+    {
+      "name": "StreamAccountPatch",
+      "source": "Новый UpdateAccountRequest",
+      "conversion": "disabled — единственное изменяемое поле; If-Match обязателен.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16659,
+      "fields": "/disabled (required)",
+      "refs": []
+    },
+    {
+      "name": "StreamAccountSecret",
+      "source": "Результат CreateAccount/ResetPassword",
+      "conversion": "name — учётка; password — только один ответ no-store; нигде не сохраняется и не повторяется.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16671,
+      "fields": "/name (required); /password (required)",
+      "refs": []
+    },
+    {
+      "name": "ArchiveKind",
+      "source": "Таблица поддерживаемых MultimediaStorage типов",
+      "conversion": "kind/serverRequired/encryption/check/address/recordModes/replicaSource/serverWide/archiveModes/default/admits — вычисленные возможности драйвера хранилища, а не постоянные значения для всех NGP.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 16688,
+      "fields": "/kind (required); /serverRequired (required); /encryption (required); /check (required); /address (required, enum=\"disk\"/\"nas\"/\"bucket\"); /recordModes (required); /replicaSource (required); /serverWide (required); /archiveModes (required); /admits (required); /archiveModeDefault (enum=\"always\"/\"backup\")",
+      "refs": [
+        "#/components/schemas/RecordMode"
+      ]
+    },
+    {
+      "name": "ArchiveWatch",
+      "source": "Новый ArchiveWatchService.Watch",
+      "conversion": "id/deviceId/detectorKind/start/keep/enabled/params/mask/alarms/labels/archiveId/timings — конфигурация; through/overrunSec — курсор; version — только конфигурация.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16770,
+      "fields": "/id (required); /deviceId (required); /detectorKind (required); /start (required, enum=\"now\"/\"earliest\"); /keep (required, enum=\"none\"/\"hits\"); /archiveId (required); /preSec (required); /postSec (required); /joinSec (required); /enabled (required); /params; /mask; /alarms (required); /labels (required); /through (required); /overrunSec (required); /version (required)",
+      "refs": [
+        "#/components/schemas/DetectorZone"
+      ]
+    },
+    {
+      "name": "ArchiveWatchCreate",
+      "source": "Новый CreateWatchRequest",
+      "conversion": "deviceId/detectorKind/start/keep/enabled/params/mask/alarms/labels/archiveId/timings — начальная задача; id серверный.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16899,
+      "fields": "/deviceId (required); /detectorKind (required); /start (enum=\"now\"/\"earliest\"); /keep (enum=\"none\"/\"hits\"); /archiveId; /preSec; /postSec; /joinSec; /enabled; /params; /mask; /alarms; /labels",
+      "refs": [
+        "#/components/schemas/DetectorZone"
+      ]
+    },
+    {
+      "name": "ArchiveWatchPatch",
+      "source": "Новый UpdateWatchRequest",
+      "conversion": "start/keep/enabled/params/mask/alarms/labels/archiveId/timings — частичная правка; deviceId/detectorKind неизменны.",
+      "kind": "native",
+      "evidence": [],
+      "line": 16991,
+      "fields": "/start (enum=\"now\"/\"earliest\"); /keep (enum=\"none\"/\"hits\"); /archiveId; /preSec; /postSec; /joinSec; /enabled; /params; /mask; /alarms; /labels",
+      "refs": [
+        "#/components/schemas/DetectorZone"
+      ]
+    },
+    {
+      "name": "ArchiveScanResult",
+      "source": "VMDAService.ExecuteQueryResponse + итог задачи",
+      "conversion": "end/covered/asked/events/partial/why — фактическое завершение и покрытие; не вычислять события по длине отрезка.",
+      "kind": "state",
+      "evidence": [],
+      "line": 17072,
+      "fields": "/end (required, enum=\"done\"/\"failed\"); /covered (required); /asked (required); /events (required); /partial; /why",
+      "refs": []
+    },
+    {
+      "name": "ArchiveScan",
+      "source": "Задача VMDA и журнал",
+      "conversion": "id/deviceId/archiveId/detectorKind/from/to/params/mask/alarms/labels — запрос; state/result — ход и ответ; version — версия конфигурации задачи и done.",
+      "kind": "state",
+      "evidence": [],
+      "line": 17116,
+      "fields": "/id (required); /deviceId (required); /archiveId (required); /detectorKind (required); /from (required); /to (required); /params; /mask; /alarms (required); /labels (required); /state (required, enum=\"running\"/\"done\"/\"failed\"); /result (required); /version (required)",
+      "refs": [
+        "#/components/schemas/ArchiveScanResult",
+        "#/components/schemas/DetectorZone"
+      ]
+    },
+    {
+      "name": "ArchiveScanCreate",
+      "source": "VMDAService.ExecuteQueryTypedRequest + расширения",
+      "conversion": "deviceId/archiveId/from/to — access point и время; detectorKind/mask/params — QueryDescription; alarms/labels — фильтры; id серверный.",
+      "kind": "native",
+      "evidence": [],
+      "line": 17214,
+      "fields": "/deviceId (required); /archiveId (required); /detectorKind (required); /from (required); /to (required); /params; /mask; /alarms; /labels",
+      "refs": [
+        "#/components/schemas/DetectorZone"
+      ]
+    },
+    {
+      "name": "AccessUserWrite",
+      "source": "SecurityService added/modified User + UserPasswordAssignment",
+      "conversion": "Те же поля, что AccessUser, но password только writeOnly; hasPassword/passwordByAdmin в запросе игнорируются; сервер возвращает AccessUser.",
+      "kind": "native",
+      "evidence": [],
+      "line": 17278,
+      "fields": "/id (required); /login (required); /name (required); /email (required); /enabled (required); /roleIds (required); /roleUntil (required); /lastLoginDate (required); /expiresDate (required); /createdDate; /webSessions (required); /mobileSessions (required); /catalogId (required); /syncedGroupId; /hasPassword; /passwordByAdmin; /password (writeOnly)",
+      "refs": []
+    },
+    {
+      "name": "StreamGrant",
+      "source": "Гранты учётки потока",
+      "conversion": "account — имя; all — глобальный просмотр; folderIds/deviceIds — ограничения; удалённые объекты не воскрешаются; запреты не добавляются.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17386,
+      "fields": "/account (required); /all (required); /folderIds (required); /deviceIds (required)",
+      "refs": []
+    },
+    {
+      "name": "RuleStatus",
+      "source": "Новый runtime статус MacroConfig",
+      "conversion": "state=watching/refused/unfit/unchecked; reason — машинная причина исполнителя; только чтение и не входит в version.",
+      "kind": "native",
+      "evidence": [],
+      "line": 17423,
+      "fields": "/state (required, enum=\"watching\"/\"refused\"/\"unfit\"/\"unchecked\"); /reason (required)",
+      "refs": []
+    },
+    {
+      "name": "RulePrompt",
+      "source": "Новый LogicService.MacroPrompt",
+      "conversion": "id/ruleId/fireId/step/kind/roleId/text/level/openedAt/until — ожидание; canAnswer вычисляется по правам пользователя; не хранится в MacroConfig.",
+      "kind": "native",
+      "evidence": [],
+      "line": 17453,
+      "fields": "/id (required); /ruleId (required); /fireId (required); /step (required); /kind (required, enum=\"ask\"/\"escalate\"); /text (required); /roleId (required); /level (required); /openedAt (required); /until (required); /canAnswer (required)",
+      "refs": []
+    },
+    {
+      "name": "RulePromptAnswer",
+      "source": "Новый AnswerMacroPromptRequest",
+      "conversion": "answer=yes/no/ack; ack содержит level; принимается только открытый вопрос и подходящая роль.",
+      "kind": "native",
+      "evidence": [],
+      "line": 17528,
+      "fields": "/answer (required, enum=\"yes\"/\"no\"/\"ack\")",
+      "refs": []
+    },
+    {
+      "name": "AssistRuleEdit",
+      "source": "Проверенный план rules",
+      "conversion": "table=scenarios/schedules/windows; op=create/update; id/ref — ссылки; body — RuleWrite/ScheduleWrite/MaintenanceWindowCreate; update только scenarios.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17546,
+      "fields": "oneOf: 2 вариант(ов)",
+      "refs": []
+    },
+    {
+      "name": "DeviceRow",
+      "source": "Укороченная проекция Device",
+      "conversion": "id/type/domainId/name/enabled/subtype/online/license/fault/version — из Device; parentId/serverId/hasChildren — из дерева; не содержит folderIds и тяжёлых деталей.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17621,
+      "fields": "/id (required); /type (required); /domainId (required); /name (required); /online (required); /enabled (required); /fault (required); /licenseExceeded (required); /version (required); /subtype; /parentId; /serverId; /hasChildren",
+      "refs": [
+        "#/components/schemas/DeviceType"
+      ]
+    },
+    {
+      "name": "TreeNode",
+      "source": "Проекция узла дерева",
+      "conversion": "id/kind/name/parentId — из выбранного layout; hasChildren — фактическая возможность раскрыть; row — DeviceRow только kind=device.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17697,
+      "fields": "/id (required); /kind (required, enum=\"domain\"/\"folder\"/\"server\"/\"device\"/\"archive\"/\"volume\"/\"unalloc\"); /name (required); /parentId (required); /hasChildren (required); /row",
+      "refs": [
+        "#/components/schemas/DeviceRow"
+      ]
+    },
+    {
+      "name": "TreePath",
+      "source": "Цепочки TreePathStep",
+      "conversion": "id — целевой объект; chains — все маршруты от корня, включая несколько папок; порядок сохраняется.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17742,
+      "fields": "/id (required); /chains (required)",
+      "refs": [
+        "#/components/schemas/TreePathStep"
+      ]
+    },
+    {
+      "name": "TreePathStep",
+      "source": "Шаг цепочки",
+      "conversion": "id/kind/name — узел от корня до цели; без синтетических промежуточных узлов, кроме unalloc.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17765,
+      "fields": "/id (required); /kind (required, enum=\"domain\"/\"folder\"/\"server\"/\"device\"/\"archive\"/\"volume\"/\"unalloc\"); /name (required)",
+      "refs": []
+    },
+    {
+      "name": "FolderDevicesRequest",
+      "source": "GroupManager.SetObjectsMembershipRequest",
+      "conversion": "add/remove — списки Membership; суммарно до selectMax; скрытые члены не перезаписываются.",
+      "kind": "native",
+      "evidence": [],
+      "line": 17794,
+      "fields": "/add (required); /remove (required)",
+      "refs": []
+    },
+    {
+      "name": "RoleRow",
+      "source": "security.Role + permissions и распространение",
+      "conversion": "id/name/comment/global/folderAccess/objectAccessCount — снимок; spread — локальные/pending/refused расхождения; полного objectAccess здесь нет.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17819,
+      "fields": "/id (required); /name (required); /comment (required); /loginSchedule (required); /supervision (required); /global (required); /folderAccess (required); /objectAccessCount (required); /spread",
+      "refs": [
+        "#/components/schemas/RoleGlobal"
+      ]
+    },
+    {
+      "name": "RoleObject",
+      "source": "ObjectsPermissions и MacrosPermissions",
+      "conversion": "objectId — внешний id объекта; levels — cam/arch и другие уровни по типу; отсутствие права не путать с FORBID.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17925,
+      "fields": "/objectId (required); /levels (required)",
+      "refs": []
+    },
+    {
+      "name": "AccessChange",
+      "source": "Элемент diff Access",
+      "conversion": "kind/id/op — цель и set/delete; value — Role/UserGroup/AccessUserWrite/RoleObjectWrite/StreamGrantsWrite/Catalog по kind.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 17942,
+      "fields": "/kind (required, enum=\"role\"/\"user\"/\"group\"/\"catalog\"/\"roleObject\"/\"streamGrants\"); /id (required); /op (required, enum=\"set\"/\"delete\"); /value",
+      "refs": [
+        "#/components/schemas/AccessUserWrite",
+        "#/components/schemas/Catalog",
+        "#/components/schemas/RoleObjectWrite",
+        "#/components/schemas/RoleRow",
+        "#/components/schemas/StreamGrantsWrite",
+        "#/components/schemas/UserGroup"
+      ]
+    },
+    {
+      "name": "RoleObjectWrite",
+      "source": "Изменение одного objectAccess",
+      "conversion": "objectId — цель; levels=null снимает исключение; новые уровни проверяются по reference.access.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 18000,
+      "fields": "/objectId (required); /levels (required)",
+      "refs": []
+    },
+    {
+      "name": "StreamGrantsWrite",
+      "source": "Список StreamGrant целиком",
+      "conversion": "grants — полный новый список; отсутствие поля не меняет текущие гранты; пустой список снимает только показанные.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 18019,
+      "fields": "/grants (required)",
+      "refs": [
+        "#/components/schemas/StreamGrant"
+      ]
+    },
+    {
+      "name": "StreamWatch",
+      "source": "DomainNotifier.EventFilters + список потока",
+      "conversion": "ids — внешние device ids; преобразуются в include subjects с детьми; прочие типы не фильтруются.",
+      "kind": "state",
+      "evidence": [],
+      "line": 18034,
+      "fields": "/ids (required)",
+      "refs": []
+    },
+    {
+      "name": "ScenarioWhen",
+      "source": "Условие MacroCondition помеченного сценария",
+      "conversion": "deviceId — source Unit; kind — тип события; member вычисляется по владельцу access_point.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 18049,
+      "fields": "/deviceId (required); /kind (required)",
+      "refs": []
+    },
+    {
+      "name": "ScenarioThen",
+      "source": "logic.Action помеченного сценария",
+      "conversion": "deviceId — цель; action/n/port — параметры; validForSec — срок действия, не таймаут RPC.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 18067,
+      "fields": "/deviceId (required); /action (required, enum=\"preset\"/\"output\"); /n; /port; /validForSec",
+      "refs": []
+    },
+    {
+      "name": "Scenario",
+      "source": "Помеченный MacroConfig",
+      "conversion": "name/enabled/ratePerMinute — параметры макроса; when/then — условие и действие; отличие от Rule сохраняется типовой пометкой.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 18104,
+      "fields": "/name (required); /when (required); /then (required); /ratePerMinute; /enabled",
+      "refs": [
+        "#/components/schemas/ScenarioThen",
+        "#/components/schemas/ScenarioWhen"
+      ]
+    },
+    {
+      "name": "ScenarioDoc",
+      "source": "Набор помеченных MacroConfig + журнал версии",
+      "conversion": "version — общая версия документа; items — все Scenario в стабильном порядке; полная замена по If-Match.",
+      "kind": "native",
+      "evidence": [],
+      "line": 18136,
+      "fields": "/version (required); /items (required)",
+      "refs": [
+        "#/components/schemas/Scenario"
+      ]
+    },
+    {
+      "name": "ScenarioDocWrite",
+      "source": "ChangeMacros помеченных сценариев",
+      "conversion": "items — полный новый документ; id/version отдельных сценариев не подменяют версию документа.",
+      "kind": "native",
+      "evidence": [],
+      "line": 18157,
+      "fields": "/items (required)",
+      "refs": [
+        "#/components/schemas/Scenario"
+      ]
+    },
+    {
+      "name": "ScenarioStatus",
+      "source": "Новый LogicService.GetScenarioStatus",
+      "conversion": "name/phase/reason/since/asked/outcomes/holding/decidedWithout — фактическое состояние исполнителя; без значений по умолчанию для неизвестного.",
+      "kind": "native",
+      "evidence": [],
+      "line": 18172,
+      "fields": "/name (required); /phase (required, enum=\"running\"/\"refused\"); /reason; /since; /asked (required); /outcomes (required); /holding; /decidedWithout",
+      "refs": []
+    },
+    {
+      "name": "RelayMember",
+      "source": "Новый TopologyService.RelayMember",
+      "conversion": "name — стабильное имя члена ретранслятора; тип члена определяется по реестру узлов/камер, а не по шаблону имени.",
+      "kind": "native",
+      "evidence": [],
+      "line": 18241,
+      "fields": "/name (required)",
+      "refs": []
+    },
+    {
+      "name": "Relay",
+      "source": "Новый TopologyService.Relay",
+      "conversion": "name — имя ретранслятора; members — фактический список узлов и камер за ним.",
+      "kind": "native",
+      "evidence": [],
+      "line": 18253,
+      "fields": "/name (required); /members (required)",
+      "refs": []
+    },
+    {
+      "name": "RecordingTargetRequest",
+      "source": "ArchiveBinding/placement Unit",
+      "conversion": "serverId — узел приёмника или null; copies — число копий; связанная запись создаётся при назначении.",
+      "kind": "native",
+      "evidence": [],
+      "line": 18273,
+      "fields": "/serverId (required); /copies (required)",
+      "refs": []
+    },
+    {
+      "name": "AssistWorld",
+      "source": "Снимок проекций только для demo assist service",
+      "conversion": "domains/servers/devices/folders/archives/volumes/rules/schedules/dayGroups/modes/windows/access/settings/journal/discovery/reference — те же схемы; secrets отсутствуют; продуктовый backend поле не принимает.",
+      "kind": "existing",
+      "evidence": [],
+      "line": 18295,
+      "fields": "/reference (required); /devices (required); /folders (required); /rules (required); /schedules (required); /modes (required); /maintenanceWindows (required); /me",
+      "refs": [
+        "#/components/schemas/Device",
+        "#/components/schemas/Folder",
+        "#/components/schemas/MaintenanceWindow",
+        "#/components/schemas/Me",
+        "#/components/schemas/Modes",
+        "#/components/schemas/Reference",
+        "#/components/schemas/Rule",
+        "#/components/schemas/Schedule"
+      ]
+    }
+  ]
+}
