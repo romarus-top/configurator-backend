@@ -1,0 +1,47 @@
+{
+  "rpc": {
+    "added": [
+      "axxonsoft.bl.maps.MapService.DownloadMapImage",
+      "axxonsoft.bl.maps.MapService.UploadMapImage",
+      "axxonsoft.bl.maps.MapService.UploadMapImagePacket",
+      "axxonsoft.bl.media.MediaService.PushStream",
+      "axxonsoft.bl.notifications.sms.SMSService.GetMessageStatus",
+      "axxonsoft.bl.notifications.sms.SMSService.GetVersion",
+      "axxonsoft.bl.notifications.sms.SMSService.SendMessage",
+      "axxonsoft.bl.settings.DomainSettingsService.GetSMSSettings",
+      "axxonsoft.bl.settings.DomainSettingsService.UpdateSMSSettings"
+    ],
+    "removed": []
+  },
+  "messages": {
+    "added": [
+      "DownloadMapImageRequest",
+      "DownloadMapImageResponse",
+      "GetMessageStatusRequest",
+      "GetMessageStatusResponse",
+      "GetSMSSettingsRequest",
+      "GetSMSSettingsResponse",
+      "MessageStatus",
+      "PushStreamRequest",
+      "PushStreamResponse",
+      "SMSNotifier",
+      "SMSSettings",
+      "SMSSettingsChanged",
+      "SendMessageRequest",
+      "SendMessageResponse",
+      "UpdateSMSSettingsRequest",
+      "UpdateSMSSettingsResponse",
+      "UploadMapImagePacketRequest",
+      "UploadMapImagePacketResponse",
+      "UploadMapImageRequest",
+      "UploadMapImageResponse"
+    ],
+    "removed": []
+  },
+  "enums": {
+    "added": [
+      "MessageState"
+    ],
+    "removed": []
+  }
+}
