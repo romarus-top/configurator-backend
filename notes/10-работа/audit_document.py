@@ -38,6 +38,11 @@ review_markers = [
     "QueryJobResult result", "rpc ListQueryJobs", "rpc StopNodeDiscovery",
 ]
 assert all(marker in text for marker in review_markers), [marker for marker in review_markers if marker not in text]
+broken_tables = []
+for index, line in enumerate(lines[:-2], 1):
+    if re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)+", line) and not lines[index] and lines[index + 1].startswith("|"):
+        broken_tables.append(index)
+assert not broken_tables, f"blank line after table separator at lines {broken_tables}"
 
 required = [
     "## 0. Краткий вывод", "## 1. Целевое состояние", "## 2. Рекомендуемое решение",
