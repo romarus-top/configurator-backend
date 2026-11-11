@@ -1,0 +1,189 @@
+{
+ "removed": [
+  "assignServers",
+  "checkArchive",
+  "createArchive",
+  "createDevices",
+  "createDomain",
+  "createFolder",
+  "createServer",
+  "createStream",
+  "createVolume",
+  "deleteArchive",
+  "deleteDevice",
+  "deleteDomain",
+  "deleteFolder",
+  "deletePreset",
+  "deletePtz",
+  "deleteStream",
+  "deleteVolume",
+  "formatVolume",
+  "getArchive",
+  "getDevice",
+  "getDomain",
+  "getFolder",
+  "getServer",
+  "getVolume",
+  "listArchives",
+  "listDevices",
+  "listDomains",
+  "listFolders",
+  "listServers",
+  "listVolumes",
+  "patchArchive",
+  "patchDevice",
+  "patchDomain",
+  "patchFolder",
+  "patchServer",
+  "patchStream",
+  "patchVolume",
+  "probeDevice",
+  "probeServers",
+  "putPreset",
+  "putPtz",
+  "putRecordingTarget",
+  "runDeviceOperation",
+  "setFolderDevices",
+  "startLive",
+  "updateDevices"
+ ],
+ "added": [
+  "cancelExport",
+  "checkExport",
+  "createExport",
+  "createUnitBookmark",
+  "createUnitHold",
+  "createUnits",
+  "deleteExport",
+  "deleteHold",
+  "deleteUnit",
+  "deleteUnitPreset",
+  "deleteUnitPtz",
+  "fetchUnitArchive",
+  "getCreatable",
+  "getExport",
+  "getExportFileLink",
+  "getExportGrant",
+  "getKind",
+  "getUnit",
+  "getUnitPlayback",
+  "getUnitRecordingDays",
+  "getUnitSchema",
+  "getUnitTimeline",
+  "listExports",
+  "listKinds",
+  "listUnitBookmarks",
+  "listUnitHolds",
+  "listUnitPosRaw",
+  "listUnits",
+  "moveUnit",
+  "moveUnitLive",
+  "patchUnit",
+  "putUnitPreset",
+  "putUnitPtz",
+  "putUnitRecordingTarget",
+  "retryExport",
+  "runKindAction",
+  "runUnitAction",
+  "startUnitLive",
+  "startUnitTalk",
+  "testPutKind",
+  "validateUnits",
+  "verifyHold"
+ ],
+ "changed": [
+  {
+   "id": "assistTurn",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "createArchiveScan",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "createArchiveWatch",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "createMaintenanceWindow",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "createOperation",
+   "fields": [
+    "description",
+    "responses"
+   ]
+  },
+  {
+   "id": "deleteMaintenanceWindow",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "getMaintenanceWindow",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "getModeCurrent",
+   "fields": [
+    "summary"
+   ]
+  },
+  {
+   "id": "getModes",
+   "fields": [
+    "summary"
+   ]
+  },
+  {
+   "id": "getTreePaths",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "listMaintenanceWindows",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "listOperations",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "putMaintenanceWindow",
+   "fields": [
+    "description"
+   ]
+  },
+  {
+   "id": "putModes",
+   "fields": [
+    "summary",
+    "description"
+   ]
+  },
+  {
+   "id": "setModeCurrent",
+   "fields": [
+    "summary",
+    "description"
+   ]
+  }
+ ]
+}

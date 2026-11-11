@@ -127,9 +127,9 @@ def main():
 
     product = [item for item in operations if not item["testSupport"]]
     test = [item for item in operations if item["testSupport"]]
-    assert len(product) == 127, len(product)
-    assert len(test) == 4, len(test)
-    assert len(schemas) == 168, len(schemas)
+    assert len(product) == 122, len(product)
+    assert len(test) == 5, len(test)
+    assert len(schemas) == 187, len(schemas)
 
     output = {
         "source": str(args.openapi),
@@ -175,7 +175,7 @@ def main():
         "",
         "## Контроль полноты",
         "",
-        "Скрипт завершается ошибкой, если состав отличается от 127 продуктовых операций, 4 операций test-support и 168 схем. Полный машинный реестр, тела операций, ответы, параметры, заголовки и исходные схемы находятся в `openapi-inventory.json`.",
+        "Скрипт завершается ошибкой, если состав отличается от 122 продуктовых операций, 5 операций test-support и 187 схем. Полный машинный реестр, тела операций, ответы, параметры, заголовки и исходные схемы находятся в `openapi-inventory.json`.",
         "",
     ])
     (args.output_dir / "openapi-inventory.md").write_text("\n".join(md))
