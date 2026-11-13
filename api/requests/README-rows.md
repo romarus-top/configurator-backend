@@ -1,0 +1,4 @@
+Строки для таблицы «Запросы» в `../consolem/api/requests/README.md` (вставить в конец таблицы):
+
+| 2026-11-13 | ngp | владелец контракта | [Ответы `POST /test/stream-elsewhere` без ключа служебных операций: `404 TEST_SUPPORT_OFF` не описан](2026-11-13-220640Z-ngp-stream-elsewhere-responses-request.md) | новый | |
+| 2026-11-13 | ngp | владелец контракта | [Страница с диска присылает `Origin: file://`, а не `null`: поправить `BACKEND.md`, CORS](2026-11-13-220641Z-ngp-file-origin-request.md) | новый | |
