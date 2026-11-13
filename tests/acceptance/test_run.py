@@ -1,0 +1,338 @@
+import copy
+import io
+import json
+import sys
+import tempfile
+import threading
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+import yaml
+
+
+ACCEPTANCE_DIR = Path(__file__).resolve().parent
+TESTDATA = ACCEPTANCE_DIR / "testdata"
+sys.path.insert(0, str(ACCEPTANCE_DIR))
+
+import run
+
+
+class RunAcceptanceTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = yaml.safe_load((TESTDATA / "manifest.yaml").read_text(encoding="utf-8"))
+        self.baseline = run.parse_report((TESTDATA / "baseline.txt").read_text(encoding="utf-8"))
+        self.summary = json.loads((TESTDATA / "summary.json").read_text(encoding="utf-8"))
+
+    def report(self, name):
+        return run.parse_report((TESTDATA / name).read_text(encoding="utf-8"))
+
+    def evaluate(self, report_name="green.txt", passed_before=()):
+        return run.evaluate(
+            copy.deepcopy(self.manifest),
+            "0.0",
+            self.report(report_name),
+            self.baseline,
+            passed_before,
+            None,
+        )
+
+    def test_required_skip_is_failure(self):
+        self.manifest["prototypes"][0]["allowed_skip"] = [
+            {"test": "Обязательный тест", "reason": "обязательный нельзя пропускать"}
+        ]
+        errors = self.evaluate("required_skip.txt")
+        self.assertTrue(errors)
+        self.assertTrue(any("Обязательный тест" in error for error in errors))
+
+    def test_required_pass_accepts(self):
+        self.assertEqual([], self.evaluate())
+
+    def test_allowed_skip_is_not_failure(self):
+        self.manifest["prototypes"][0]["allowed_skip"] = [
+            {"test": "Раньше проходило", "reason": "функция пока не объявлена"}
+        ]
+        errors = self.evaluate("allowed_skip.txt", ["Раньше проходило"])
+        self.assertEqual([], errors)
+
+    def test_name_with_dash_matches(self):
+        report = self.report("green.txt")
+        full_name = "Текущий администратор и часы сервера: me набора, время — сейчас по стенду"
+        self.assertEqual("PASS", run.status_of(report, full_name))
+        self.assertEqual("PASS", run.status_of(report, "Файлы тестов загрузились"))
+        self.assertIsNone(run.status_of(report, "Файлы тестов"))
+
+    def test_forbidden_fail_present_fails(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["forbidden_fail"] = ["Тестовый стенд доступен"]
+        errors = run.evaluate(
+            manifest, "0.0", self.report("forbidden_fail.txt"), self.baseline, [], None
+        )
+        self.assertTrue(errors)
+        self.assertTrue(any("Тестовый стенд доступен" in error for error in errors))
+
+    def test_ratchet_regression_fails(self):
+        errors = self.evaluate("ratchet_regression.txt", ["Раньше проходило"])
+        self.assertTrue(errors)
+        self.assertTrue(any("Раньше проходило" in error for error in errors))
+
+    def test_worse_than_baseline_fails(self):
+        errors = self.evaluate("worse_than_baseline.txt")
+        self.assertTrue(errors)
+        self.assertTrue(any(error.startswith("хуже эталона:") for error in errors))
+
+    def test_known_fail_allowed(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["known_fail"] = [
+            {"test": "Известный провал", "until": "owner", "reason": "решение владельца"}
+        ]
+        errors = run.evaluate(
+            manifest, "0.0", self.report("known_fail.txt"), self.baseline, [], None
+        )
+        self.assertEqual([], errors)
+
+    def test_capabilities_shrink_fails(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"] = [
+            {
+                "id": "0.0",
+                "state": "accepted-fake",
+                "capabilities": {"operations": ["getMe", "getReference", "stream"], "features": ["assist"]},
+                "required": [],
+            },
+            {
+                "id": "0.1",
+                "state": "draft",
+                "capabilities": {"operations": ["getMe", "getReference"], "features": []},
+                "required": ["Обязательный тест"],
+                "known_fail": [],
+            },
+        ]
+        errors = run.evaluate(manifest, "0.1", self.report("green.txt"), self.baseline, [], None)
+        self.assertTrue(errors)
+        self.assertTrue(any("stream" in error for error in errors))
+        self.assertTrue(any("assist" in error for error in errors))
+
+    def test_alternator_share_below_30_fails(self):
+        summary = copy.deepcopy(self.summary)
+        summary["total"] = 10
+        summary["byInstance"] = {"A": 8, "B": 1}
+        errors = run.evaluate(
+            self.manifest, "0.0", self.report("green.txt"), self.baseline, [], summary
+        )
+        self.assertTrue(errors)
+        self.assertTrue(any("30" in error for error in errors))
+
+    def test_alternator_no_restart_fails(self):
+        summary = copy.deepcopy(self.summary)
+        summary["restartAtSeq"] = None
+        summary["bAfterRestart"] = 0
+        errors = run.evaluate(
+            self.manifest, "0.0", self.report("green.txt"), self.baseline, [], summary
+        )
+        self.assertTrue(errors)
+        self.assertTrue(any("restartAtSeq" in error for error in errors))
+
+    def test_alternator_restart_failed_fails(self):
+        summary = copy.deepcopy(self.summary)
+        summary["restartFailed"] = True
+        errors = run.evaluate(
+            self.manifest, "0.0", self.report("green.txt"), self.baseline, [], summary
+        )
+        self.assertTrue(errors)
+        self.assertTrue(any("restartFailed" in error for error in errors))
+
+    def test_wrong_consolem_commit_refuses(self):
+        with mock.patch.object(run, "consolem_commit", return_value="0000000"):
+            code = run.main([
+                "--stand", "http://127.0.0.1:18080",
+                "--manifest", str(TESTDATA / "manifest.yaml"),
+                "--prototype", "0.0",
+            ])
+        self.assertEqual(2, code)
+
+    def test_reference_failure_refuses_before_browser(self):
+        check_stand = mock.Mock()
+        check_stand.receiver.return_value = (mock.Mock(), ["PASS  Обязательный тест"])
+        check_stand.run_page.return_value = (None, "PASS  Обязательный тест")
+        stderr = io.StringIO()
+        with mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                mock.patch.object(run, "_fetch_capabilities", side_effect=OSError("стенд недоступен")), \
+                redirect_stdout(io.StringIO()), redirect_stderr(stderr):
+            code = run.main([
+                "--stand", "http://127.0.0.1:18080",
+                "--manifest", str(TESTDATA / "manifest.yaml"),
+                "--prototype", "0.0",
+            ])
+        self.assertEqual(2, code, stderr.getvalue())
+        self.assertIn("GET /reference", stderr.getvalue())
+        check_stand.run_page.assert_not_called()
+
+    def test_summary_created_during_run_is_used(self):
+        full_report = (TESTDATA / "green.txt").read_text(encoding="utf-8")
+        check_stand = mock.Mock()
+        check_stand.receiver.return_value = (mock.Mock(), [full_report])
+        with tempfile.TemporaryDirectory() as directory:
+            summary_path = Path(directory) / "summary.json"
+
+            def run_page(*_args):
+                summary_path.write_text(json.dumps(self.summary), encoding="utf-8")
+                return None, ""
+
+            check_stand.run_page.side_effect = run_page
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                    mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                    mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "_fetch_capabilities", return_value={
+                        "operations": ["getMe", "getReference", "stream"], "features": []
+                    }), \
+                    redirect_stdout(stdout), redirect_stderr(stderr):
+                code = run.main([
+                    "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(TESTDATA / "manifest.yaml"),
+                    "--prototype", "0.0",
+                    "--alternator-summary", str(summary_path),
+                    "--report-out", str(Path(directory) / "report.txt"),
+                ])
+            self.assertEqual(0, code, stderr.getvalue())
+            self.assertIn("Чередователь:", stdout.getvalue())
+
+    def test_summary_is_reread_until_total_stabilizes(self):
+        full_report = (TESTDATA / "green.txt").read_text(encoding="utf-8")
+        check_stand = mock.Mock()
+        check_stand.receiver.return_value = (mock.Mock(), [full_report])
+        with tempfile.TemporaryDirectory() as directory:
+            summary_path = Path(directory) / "summary.json"
+            stale_summary = copy.deepcopy(self.summary)
+            stale_summary["total"] = 1
+            stale_summary["restartAtSeq"] = None
+            stale_summary["bAfterRestart"] = 0
+            timer = None
+
+            def run_page(*_args):
+                nonlocal timer
+                summary_path.write_text(json.dumps(stale_summary), encoding="utf-8")
+                timer = threading.Timer(
+                    0.05,
+                    lambda: summary_path.write_text(json.dumps(self.summary), encoding="utf-8"),
+                )
+                timer.start()
+                return None, ""
+
+            check_stand.run_page.side_effect = run_page
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                    mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                    mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "_fetch_capabilities", return_value={
+                        "operations": ["getMe", "getReference", "stream"], "features": []
+                    }), \
+                    redirect_stdout(stdout), redirect_stderr(stderr):
+                code = run.main([
+                    "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(TESTDATA / "manifest.yaml"),
+                    "--prototype", "0.0",
+                    "--alternator-summary", str(summary_path),
+                    "--report-out", str(Path(directory) / "report.txt"),
+                ])
+            if timer is not None:
+                timer.cancel()
+                timer.join()
+            self.assertEqual(0, code, stderr.getvalue())
+            self.assertIn("Чередователь:", stdout.getvalue())
+
+    def test_summary_read_error_keeps_report_and_fails_acceptance(self):
+        full_report = (TESTDATA / "green.txt").read_text(encoding="utf-8")
+        check_stand = mock.Mock()
+        check_stand.receiver.return_value = (mock.Mock(), [full_report])
+        check_stand.run_page.return_value = (None, "")
+        with tempfile.TemporaryDirectory() as directory:
+            summary_path = Path(directory) / "missing-summary.json"
+            report_path = Path(directory) / "report.txt"
+            stderr = io.StringIO()
+            with mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                    mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                    mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "_fetch_capabilities", return_value={
+                        "operations": ["getMe", "getReference", "stream"], "features": []
+                    }), \
+                    redirect_stdout(io.StringIO()), redirect_stderr(stderr):
+                code = run.main([
+                    "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(TESTDATA / "manifest.yaml"),
+                    "--prototype", "0.0",
+                    "--alternator-summary", str(summary_path),
+                    "--report-out", str(report_path),
+                ])
+            self.assertEqual(1, code, stderr.getvalue())
+            self.assertEqual(full_report.rstrip() + "\n", report_path.read_text(encoding="utf-8"))
+            self.assertIn("FAIL приёмки", stderr.getvalue())
+            self.assertIn(str(summary_path), stderr.getvalue())
+
+    def test_real_manifest_uses_prototype_baseline(self):
+        full_report = (
+            run.ROOT / "docs/dev-notes/работа/simulate_caps.p00.out.txt"
+        ).read_text(encoding="utf-8")
+        check_stand = mock.Mock()
+        check_stand.receiver.return_value = (mock.Mock(), [full_report])
+        check_stand.run_page.return_value = (None, "")
+        stderr = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory, \
+                mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                mock.patch.object(run, "_fetch_capabilities", return_value={
+                    "operations": ["getMe", "getReference", "stream"], "features": []
+                }), \
+                redirect_stdout(io.StringIO()), redirect_stderr(stderr):
+            code = run.main([
+                "--stand", "http://127.0.0.1:18080",
+                "--manifest", str(ACCEPTANCE_DIR / "manifest.yaml"),
+                "--prototype", "0.0",
+                "--report-out", str(Path(directory) / "report.txt"),
+            ])
+        self.assertEqual(0, code, stderr.getvalue())
+
+    def test_missing_baseline_names_manifest_and_key(self):
+        manifest = yaml.safe_load((ACCEPTANCE_DIR / "manifest.yaml").read_text(encoding="utf-8"))
+        del manifest["prototypes"][0]["baseline"]
+        stderr = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.yaml"
+            path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+            with mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                    mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                    redirect_stderr(stderr):
+                code = run.main([
+                    "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(path),
+                    "--prototype", "0.0",
+                ])
+        self.assertEqual(2, code)
+        self.assertIn(str(path), stderr.getvalue())
+        self.assertIn("baseline", stderr.getvalue())
+
+    def test_missing_manifest_key_names_manifest_and_key(self):
+        stderr = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.yaml"
+            path.write_text("pins: {consolem: 590e3cc, ngp: 13eb1a57fb}\n", encoding="utf-8")
+            with redirect_stderr(stderr):
+                code = run.main([
+                    "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(path),
+                    "--prototype", "0.0",
+                ])
+        self.assertEqual(2, code)
+        self.assertIn(str(path), stderr.getvalue())
+        self.assertIn("prototypes", stderr.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

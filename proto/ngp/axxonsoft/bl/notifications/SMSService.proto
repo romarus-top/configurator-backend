@@ -1,0 +1,108 @@
+syntax = "proto3";
+package axxonsoft.bl.notifications.sms;
+
+import "google/api/annotations.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/notifications/sms";
+
+message GetVersionRequest
+{
+    // notifier id
+    string notifier = 1;
+}
+
+message GetVersionResponse
+{
+    // http status code (e.g. from upstream SMS HTTPS API)
+    uint32 status = 1;
+    // version of notifier
+    string version = 2;
+    // http status phrase or error detail
+    string reason = 3;
+}
+
+message SendMessageRequest
+{
+    // notifier id
+    string notifier = 1;
+    // message text
+    string message = 2;
+    // phone list
+    repeated string recipients = 3;
+}
+
+message SendMessageResponse
+{
+    // http status code
+    uint32 status = 1;
+    // http status phrase
+    string reason = 2;
+    // ids of queued messages from upstream SMS API
+    repeated int64 message_id = 3;
+}
+
+// Mirrors upstream SMS Sender MessageState
+enum MessageState
+{
+    MS_UNSPECIFIED = 0;
+    MS_CREATED = 1;
+    MS_QUEUED = 2;
+    MS_SENDING = 3;
+    MS_SENT = 4;
+    MS_DELIVERED = 5;
+    MS_ERROR = 6;
+    MS_PRETEND = 7;
+}
+
+message GetMessageStatusRequest
+{
+    // notifier id
+    string notifier = 1;
+    // empty = all known messages for notifier
+    repeated int64 message_id = 2;
+}
+
+message MessageStatus
+{
+    int64 message_id = 1;
+    MessageState state = 2;
+    string phone = 3;
+    string error = 4;
+}
+
+message GetMessageStatusResponse
+{
+    // http status code
+    uint32 status = 1;
+    // http status phrase
+    string reason = 2;
+    // statuses of messages
+    repeated MessageStatus messages = 3;
+}
+
+service SMSService
+{
+    rpc GetVersion(GetVersionRequest) returns (GetVersionResponse)
+    {
+        option (google.api.http) = {
+            get: "/v2/notifier/sms:version"
+            body: "*"
+        };
+    }
+
+    rpc SendMessage(SendMessageRequest) returns (SendMessageResponse) 
+    {
+        option (google.api.http) = {
+            post: "/v2/notifier/sms:message"
+            body: "*"
+        };
+    }
+
+    rpc GetMessageStatus(GetMessageStatusRequest) returns (GetMessageStatusResponse)
+    {
+        option (google.api.http) = {
+            post: "/v2/notifier/sms:status"
+            body: "*"
+        };
+    }
+}

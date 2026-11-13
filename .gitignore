@@ -6,3 +6,11 @@ CLAUDE.local.md
 .kimi/
 .kimi-task.md
 .kimi-out.jsonl
+
+# superpowers SDD workspace
+.superpowers/
+
+deploy/dev.env
+bin/
+.run/
+tests/acceptance/reports/*.txt

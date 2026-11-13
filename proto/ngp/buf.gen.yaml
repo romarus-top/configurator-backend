@@ -1,0 +1,15 @@
+version: v2
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: github.com/romarus-top/configurator-backend/gen/ngp
+  disable:
+    - path: google
+plugins:
+  - local: ["go", "tool", "protoc-gen-go"]
+    out: gen/ngp
+    opt: paths=source_relative
+  - local: ["go", "tool", "protoc-gen-go-grpc"]
+    out: gen/ngp
+    opt: paths=source_relative

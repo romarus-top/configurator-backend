@@ -1,0 +1,108 @@
+"""Тесты проверки полноты манифеста (ADR-004, правило 6)."""
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+import yaml
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+SCRIPT = os.path.join(HERE, "check_manifest.py")
+MANIFEST = os.path.join(HERE, "manifest.yaml")
+OPENAPI = os.path.join(ROOT, "api", "openapi.json")
+CONSOLEM_TESTS = os.path.join(ROOT, "..", "consolem", "tests")
+
+
+def run(manifest_path):
+    return subprocess.run(
+        [sys.executable, SCRIPT, "--manifest", manifest_path, "--openapi", OPENAPI],
+        capture_output=True, text=True,
+    )
+
+
+def load():
+    with open(MANIFEST, encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def write_tmp(data):
+    fd, path = tempfile.mkstemp(suffix=".yaml")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        yaml.safe_dump(data, f, allow_unicode=True)
+    return path
+
+
+def read_corpus(directory, only=None):
+    out = ""
+    for name in sorted(os.listdir(directory)):
+        if name.endswith(".js") and (only is None or name in only):
+            with open(os.path.join(directory, name), encoding="utf-8") as f:
+                out += f.read()
+    return out
+
+
+def defined_as_test(name, directory):
+    # вызов test("<имя>" в начале строки: имя в комментарии не считается
+    pattern = re.compile(r'^\s*test\(\s*"' + re.escape(name) + '"', re.M)
+    return bool(pattern.search(read_corpus(directory)))
+
+
+class CheckManifestTest(unittest.TestCase):
+    def test_missing_operation_fails(self):
+        data = load()
+        del data["operations"]["getMe"]
+        path = write_tmp(data)
+        self.addCleanup(os.remove, path)
+        r = run(path)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("getMe", r.stdout + r.stderr)
+
+    def test_extra_operation_fails(self):
+        data = load()
+        data["operations"]["noSuchOperation"] = {"status": "planned", "prototype": "9.9"}
+        path = write_tmp(data)
+        self.addCleanup(os.remove, path)
+        r = run(path)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("noSuchOperation", r.stdout + r.stderr)
+
+    def test_real_manifest_complete(self):
+        r = run(MANIFEST)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(OPENAPI, encoding="utf-8") as f:
+            spec = json.load(f)
+        n = sum(1 for item in spec["paths"].values() for m in item.values()
+                if isinstance(m, dict) and "operationId" in m)
+        self.assertEqual(n, 130)
+        self.assertIn("операций 130, учтено 130", r.stdout)
+
+    def test_name_only_in_comment_not_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "x.js"), "w", encoding="utf-8") as f:
+                f.write('// test("Имя в комментарии", async () => {})\n'
+                        'test("Настоящий тест", async () => {});\n')
+            self.assertFalse(defined_as_test("Имя в комментарии", d))
+            self.assertTrue(defined_as_test("Настоящий тест", d))
+
+    @unittest.skipUnless(os.path.isdir(CONSOLEM_TESTS),
+                         "нет каталога ../consolem/tests: соседний репозиторий не найден")
+    def test_known_fail_names_exist(self):
+        proto = load()["prototypes"][0]
+        harness = read_corpus(CONSOLEM_TESTS, ["harness.js"])
+        for n in proto["required"] + proto.get("forbidden_fail", []):
+            if n in harness:
+                continue
+            self.assertTrue(defined_as_test(n, CONSOLEM_TESTS), "нет в consolem: " + n)
+        for k in proto["known_fail"]:
+            n = k["test"]
+            if n in harness:
+                continue
+            self.assertTrue(defined_as_test(n, CONSOLEM_TESTS), "нет в consolem: " + n)
+
+
+if __name__ == "__main__":
+    unittest.main()

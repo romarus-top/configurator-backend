@@ -1,0 +1,216 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if [[ ! -f deploy/dev.env ]]; then
+  echo "Нет deploy/dev.env: скопируйте deploy/dev.env.example и задайте оба пароля." >&2
+  exit 2
+fi
+
+FAKENGP_PASSWORD=""
+CONFIGURATOR_DEV_NGP_USER=""
+CONFIGURATOR_DEV_NGP_PASSWORD=""
+line_number=0
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line_number=$((line_number + 1))
+  line=${line%$'\r'}
+  if [[ "$line" =~ ^[[:space:]]*$ || "$line" =~ ^[[:space:]]*# ]]; then
+    continue
+  fi
+  if [[ "$line" != *=* ]]; then
+    echo "Ошибка в deploy/dev.env, строка $line_number: ожидается KEY=VALUE." >&2
+    exit 2
+  fi
+  key=${line%%=*}
+  value=${line#*=}
+  case "$key" in
+    FAKENGP_PASSWORD) FAKENGP_PASSWORD=$value ;;
+    CONFIGURATOR_DEV_NGP_USER) CONFIGURATOR_DEV_NGP_USER=$value ;;
+    CONFIGURATOR_DEV_NGP_PASSWORD) CONFIGURATOR_DEV_NGP_PASSWORD=$value ;;
+    *)
+      echo "Неизвестный ключ $key в deploy/dev.env, строка $line_number." >&2
+      echo "Допустимы FAKENGP_PASSWORD, CONFIGURATOR_DEV_NGP_USER, CONFIGURATOR_DEV_NGP_PASSWORD." >&2
+      exit 2
+      ;;
+  esac
+done < deploy/dev.env
+export FAKENGP_PASSWORD CONFIGURATOR_DEV_NGP_USER CONFIGURATOR_DEV_NGP_PASSWORD
+if [[ -z "$FAKENGP_PASSWORD" || -z "$CONFIGURATOR_DEV_NGP_PASSWORD" ]]; then
+  echo "Пустой пароль в deploy/dev.env: скопируйте deploy/dev.env.example и задайте оба пароля." >&2
+  exit 2
+fi
+if [[ "$FAKENGP_PASSWORD" != "$CONFIGURATOR_DEV_NGP_PASSWORD" ]]; then
+  echo "FAKENGP_PASSWORD и CONFIGURATOR_DEV_NGP_PASSWORD различаются: задайте одинаковые пароли." >&2
+  exit 2
+fi
+
+export CONFIGURATOR_NGP_ADDR=127.0.0.1:21109
+export CONFIGURATOR_NGP_CA_FILE=.run/ca.pem
+export CONFIGURATOR_NGP_SERVER_NAME=localhost
+export CONFIGURATOR_DEV_LOGIN=1
+export CONFIGURATOR_TEST_SUPPORT=1
+export CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:21110
+
+port_is_open() {
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
+# Порты стенда общие: занятый порт значит, что работает другой стенд или чужой
+# процесс. Проверяем до установки обработчика выхода, чтобы не тронуть чужое.
+for port in 18080 18081 18082 21109 21110; do
+  if port_is_open "$port"; then
+    echo "Порт $port занят: остановите процесс на нём (ss -ltnp 'sport = :$port') и запустите стенд заново." >&2
+    exit 2
+  fi
+done
+
+mkdir -p .run
+rm -f .run/ca.pem .run/alternator.jsonl .run/summary.json
+
+pids=()
+names=()
+stop_orphan_b() {
+  local line pid exe
+  local orphan_pids=()
+  while IFS= read -r line; do
+    if [[ "$line" =~ pid=([0-9]+) ]]; then
+      orphan_pids+=("${BASH_REMATCH[1]}")
+    fi
+  done < <(ss -H -ltnp 'sport = :18082' 2>/dev/null)
+  if [[ ${#orphan_pids[@]} -eq 0 ]]; then
+    echo "Порты заняты после остановки, но процесс на 18082 не найден." >&2
+    return
+  fi
+  local own_pids=()
+  for pid in "${orphan_pids[@]}"; do
+    # Гасим только свой bin/configurator: чужой процесс на общем порту не трогаем.
+    exe=$(readlink "/proc/$pid/exe" 2>/dev/null || true)
+    if [[ "$exe" == "$PWD/bin/configurator" ]]; then
+      own_pids+=("$pid")
+    else
+      echo "Порт 18082 занят чужим процессом (PID $pid, ${exe:-исполняемый файл неизвестен}); не останавливаю." >&2
+    fi
+  done
+  if [[ ${#own_pids[@]} -eq 0 ]]; then
+    return
+  fi
+  for pid in "${own_pids[@]}"; do
+    echo "Останавливаю сироту Б (PID $pid) на порту 18082." >&2
+    kill -TERM "$pid" 2>/dev/null || true
+  done
+  sleep 0.2
+  for pid in "${own_pids[@]}"; do
+    kill -KILL "$pid" 2>/dev/null || true
+  done
+}
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM
+  set +e
+  for ((i=${#pids[@]}-1; i>=0; i--)); do
+    kill -TERM "${pids[$i]}" 2>/dev/null
+  done
+  if [[ ${#pids[@]} -gt 0 ]]; then
+    (
+      sleep 10
+      for pid in "${pids[@]}"; do
+        kill -KILL "$pid" 2>/dev/null
+      done
+    ) &
+    killer_pid=$!
+    for pid in "${pids[@]}"; do
+      wait "$pid" 2>/dev/null
+    done
+    kill "$killer_pid" 2>/dev/null
+    wait "$killer_pid" 2>/dev/null
+  fi
+  ports_busy=0
+  for port in 18080 18081 18082 21109 21110; do
+    if port_is_open "$port"; then
+      echo "Порт $port занят после остановки стенда." >&2
+      ports_busy=1
+    fi
+  done
+  if [[ "$ports_busy" == 1 ]]; then
+    stop_orphan_b
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+wait_port() {
+  local port=$1
+  local pid=$2
+  for ((i=0; i<100; i++)); do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      echo "Процесс $pid остановился до открытия порта $port." >&2
+      return 1
+    fi
+    if (exec 3<>"/dev/tcp/127.0.0.1/$port") 2>/dev/null; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  echo "Порт $port не открылся за 10 секунд." >&2
+  return 1
+}
+
+wait_http() {
+  local url=$1
+  local pid=$2
+  for ((i=0; i<100; i++)); do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      echo "Процесс $pid остановился до готовности $url." >&2
+      return 1
+    fi
+    if curl --silent --fail --output /dev/null "$url"; then
+      return 0
+    fi
+    sleep 0.1
+  done
+  echo "$url не стал доступен за 10 секунд." >&2
+  return 1
+}
+
+bin/fakengp --listen 127.0.0.1:21109 --control 127.0.0.1:21110 --ca-out .run/ca.pem &
+pids+=("$!")
+names+=("fakengp")
+wait_port 21109 "${pids[0]}"
+
+bin/configurator --listen 127.0.0.1:18081 &
+pids+=("$!")
+names+=("configurator A")
+wait_http http://127.0.0.1:18081/health "${pids[1]}"
+
+bin/alternator \
+  --listen 127.0.0.1:18080 \
+  --a http://127.0.0.1:18081 \
+  --b http://127.0.0.1:18082 \
+  --b-cmd "bin/configurator --listen 127.0.0.1:18082" \
+  --restart-after "${RESTART_AFTER:-100}" \
+  --log .run/alternator.jsonl \
+  --summary .run/summary.json &
+pids+=("$!")
+names+=("alternator")
+wait_http http://127.0.0.1:18080/reference "${pids[2]}"
+
+echo "Стенд готов: чередователь 18080, A 18081, B 18082, NGP 21109/21110."
+finished_pid=""
+set +e
+wait -n -p finished_pid "${pids[@]}"
+child_status=$?
+set -e
+finished_name="неизвестный процесс"
+for i in "${!pids[@]}"; do
+  if [[ "${pids[$i]}" == "$finished_pid" ]]; then
+    finished_name=${names[$i]}
+    break
+  fi
+done
+echo "Процесс $finished_name (PID $finished_pid) завершился с кодом $child_status; останавливаю стенд." >&2
+if [[ "$child_status" == 0 ]]; then
+  exit 1
+fi
+exit "$child_status"

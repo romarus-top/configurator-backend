@@ -1,0 +1,12 @@
+syntax = "proto3";
+package axxonsoft.bl.settings;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/settings";
+
+// Domain-wide experimental options.
+message ExperimentalSettings
+{
+    // Enables mass apply of object permissions in the role editor.
+    // Default: false (disabled) for new and existing configurations.
+    bool enable_mass_apply_object_permissions = 1;
+}

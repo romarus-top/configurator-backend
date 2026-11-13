@@ -1,0 +1,10 @@
+syntax = "proto3";
+package axxonsoft.bl.watermarks;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/watermarks";
+
+// Notification about changes in watermark active preset
+message WatermarkActivePresetChanged
+{
+    string watermark_preset_id = 1;
+}

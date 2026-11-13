@@ -1,0 +1,17 @@
+syntax = "proto3";
+package axxonsoft.bl.settings;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/settings";
+
+// Domain-wide backup security policy.
+message BackupSettings
+{
+    // When true, the server rejects an attempt to create a configuration backup
+    // that does not carry encryption parameters (an encryption passphrase).
+    //
+    // The policy applies to backup creation only: restoring an existing
+    // unencrypted backup stays possible.
+    //
+    // Default: false (policy disabled).
+    bool mandatory_backup_encryption = 1;
+}

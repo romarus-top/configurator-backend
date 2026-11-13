@@ -1,0 +1,548 @@
+syntax = "proto3";
+
+package axxonsoft.bl.events;
+
+import "axxonsoft/bl/errors/DetectorError.proto";
+import "axxonsoft/bl/events/Notification.proto";
+import "axxonsoft/bl/events/Events.proto";
+import "axxonsoft/bl/primitive/Primitives.proto";
+import "google/protobuf/wrappers.proto";
+import "google/api/annotations.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/events";
+
+// Can be used for internal needs for indexed fields only
+message SearchByFieldFilter
+{
+    // full path to field inside event, ignore if related is empty
+    // For example: "'body'->'macro'->>'guid'"
+    string full_path_to_field = 1;
+    // id value, guid in most cases
+    string value = 2;
+}
+
+message SearchFilter
+{
+    EEventType type = 1;
+    // subjects are access points of sources or objects of events
+    // For example: hosts/Node1/DeviceIpint.1
+    // All access points of SearchFilter must be on the same node.
+    repeated string subjects = 2;
+    // values are some filed values of events
+    // using for exact matching.
+    // Event will be returned, if one of subjects exactly matches with a field value.
+    repeated string values = 3;
+    // text are some filed values of events
+    // using for partial matching.
+    // Event will be returned, if a field value contains one of text.
+    repeated string texts = 4;
+    // Please use careful!
+    // This is the way to implenent filtration by any stringify field (include enums) for any storable event
+    // No guaranty that it makes your search faster
+    repeated SearchByFieldFilter indexed_values = 5;
+}
+
+message AlertsSearchFilter
+{
+    repeated string subjects = 2;
+    // values are some filed values of events
+    // using for exact matching.
+    // Event will be returned, if one of subjects exactly matches with a field value.
+    repeated string values = 3;
+    // text are some filed values of events
+    // using for partial matching.
+    // Event will be returned, if a field value contains one of text.
+    repeated string texts = 4;
+}
+
+message LprSearchFilter
+{
+    repeated string subjects = 2;
+    // values are some filed values of events
+    // using for exact matching.
+    // Event will be returned, if one of subjects exactly matches with a field value.
+    repeated string values = 3;
+    // text are some filed values of events
+    // using for partial matching.
+    // Event will be returned, if a field value contains one of text.
+    repeated string texts = 4;
+}
+
+message VehicleSearchFilter
+{
+    message Country
+    {
+        string value = 1;
+    }
+    message State
+    {
+        string value = 1;
+    }
+
+    DetectorEvent.AutoRecognitionResultEx.Direction direction = 1;
+    DetectorEvent.AutoRecognitionResultEx.VehicleClass class = 2;
+    DetectorEvent.AutoRecognitionResultEx.VehicleColor color = 3;
+    DetectorEvent.AutoRecognitionResultEx.VehicleBrand brand = 4;
+    DetectorEvent.AutoRecognitionResultEx.VehicleModel model = 5;
+    DetectorEvent.AutoRecognitionResultEx.HeadlightsStatus headlights_status = 6;
+    DetectorEvent.AutoRecognitionResultEx.VehicleSpeed speed_from_kmph = 7;
+    DetectorEvent.AutoRecognitionResultEx.VehicleSpeed speed_to_kmph = 8;
+    DetectorEvent.AutoRecognitionResultEx.VehiclePurpose purpose = 11;
+    Country country = 9;
+    State plate_state = 10;
+}
+
+message LprSearchFilterArray
+{
+    repeated LprSearchFilter filters = 1;
+    // specify many vehicle filters to find more then one vehicle
+    repeated VehicleSearchFilter vehicle_filters = 2;
+}
+
+message TrafficAnalysisSearchFilter
+{
+    message RoadAccident {}
+    message Overspeed {}
+    message TrafficJam {}
+    message WrongDirection {}
+    message SpeedDecrease {}
+    message VehicleStop {}
+    message LostCargo {}
+
+    message VehicleTransit
+    {
+        DetectorEvent.AutoRecognitionResultEx.VehicleSpeed speed_from_kmph = 1;
+        DetectorEvent.AutoRecognitionResultEx.VehicleSpeed speed_to_kmph = 2;
+
+        DetectorEvent.AutoRecognitionResultEx.VehicleClass class = 3;
+        DetectorEvent.AutoRecognitionResultEx.VehicleSubclass subclass = 4;
+    }
+
+    message RoadIntrusion
+    {
+        enum ObjectClass
+        {
+            UNSPECIFIED = 0;
+            BICYCLE = 1;
+            PERSON = 2;
+            ANIMAL = 3;
+        }
+        ObjectClass object_class = 1;
+    }
+
+    message Lane
+    {
+        string id = 1;
+    }
+
+    repeated string subjects = 1;
+    // values are some filed values of events
+    // using for exact matching.
+    // Event will be returned, if one of subjects exactly matches with a field value.
+    repeated string values = 2;
+    // text are some filed values of events
+    // using for partial matching.
+    // Event will be returned, if a field value contains one of text.
+    repeated string texts = 3;
+
+    Lane lane = 4;
+
+    oneof event_type {
+        RoadAccident road_accident = 5;
+        Overspeed overspeed = 6;
+        TrafficJam traffic_jam = 7;
+        WrongDirection wrong_direction = 8;
+        SpeedDecrease speed_decrease = 9;
+        VehicleStop vehicle_stop = 10;
+        LostCargo lost_cargo = 11;
+        VehicleTransit vehicle_transit = 12;
+        RoadIntrusion road_intrusion = 13;
+    }
+}
+
+message TrafficAnalysisSearchFilterArray
+{
+    repeated TrafficAnalysisSearchFilter filters = 1;
+}
+
+message AlertsSearchFilterArray
+{
+    repeated AlertsSearchFilter filters = 1;
+}
+
+message SearchFilterArray
+{
+    repeated SearchFilter filters = 1;
+}
+
+message SearchTextFilter
+{
+    repeated string subjects = 2;
+    repeated string texts = 4;
+
+    // To allow additionaly filter text fields inside json if they don't have text specified by user.
+    // For example. If cash receipt contains bread, water and butter and user expects to find only the butter,
+    // we can filter other products by setting flag to 1.
+    // But if user wants to see whole cash receipt that contains butter, the flag shoult be 0.
+    bool filter_containing_text_parts = 5;
+}
+
+message SearchTextFilterArray
+{
+    repeated SearchTextFilter filters = 1;
+}
+
+message SimilarObject
+{
+    DetectorEvent event  = 1;
+    float score = 2;
+}
+
+message NodeDescription
+{
+    string node_name = 1;
+}
+
+message ReadEventsRequest
+{
+    primitive.TimeRange range = 1;
+    SearchFilterArray filters = 2;
+    uint64 limit = 3 [deprecated = true];
+    uint64 offset = 4 [deprecated = true];
+    repeated NodeDescription node_descriptions = 5;
+    bool descending = 6; // Defines result order by appearance time: true - descending otherwise ascending.
+    bool internal = 7;
+}
+
+message ReadEventsResponse
+{
+    repeated Event items = 1;
+    repeated string unreachable_subjects = 2;
+    google.protobuf.UInt64Value next_offset = 3 [deprecated = true];
+}
+
+message ReadCountRequest
+{
+    primitive.TimeRange range = 1;
+    SearchFilterArray filters = 2;
+    NodeDescription node_description = 3;
+}
+
+message ReadCountResponse
+{
+    uint64 count = 1;
+    string node_name = 2;
+    repeated string unreachable_subjects = 3;
+}
+
+message ReadTextEventsRequest
+{
+    primitive.TimeRange range = 1;
+    SearchTextFilterArray filters = 2;
+    uint64 limit = 3 [deprecated = true];
+    uint64 offset = 4 [deprecated = true];
+    repeated NodeDescription node_descriptions = 5;
+    bool descending = 6; // Defines result order by appearance time: true - descending otherwise ascending.
+}
+
+message ReadTextEventsResponse
+{
+    repeated TextEvent items = 1;
+    repeated string unreachable_subjects = 2;
+    google.protobuf.UInt64Value next_offset = 3 [deprecated = true];
+}
+
+message ReadTextCountRequest
+{
+    primitive.TimeRange range = 1;
+    SearchTextFilterArray filters = 2;
+    NodeDescription node_description = 3;
+}
+
+message ReadTextCountResponse
+{
+    uint64 count = 1;
+    string node_name = 2;
+    repeated string unreachable_subjects = 3;
+}
+
+message ReadAlertsRequest
+{
+    primitive.TimeRange range = 1;
+    AlertsSearchFilterArray filters = 2;
+    uint64 limit = 3 [deprecated = true];
+    uint64 offset = 4 [deprecated = true];
+    repeated NodeDescription node_descriptions = 5;
+    bool descending = 6; // Defines result order by appearance time: true - descending otherwise ascending.
+}
+
+message ReadAlertsResponse
+{
+    repeated Event items = 1;
+    repeated string unreachable_subjects = 2;
+    google.protobuf.UInt64Value next_offset = 3 [deprecated = true];
+}
+
+message ReadLprEventsRequest
+{
+    primitive.TimeRange range = 1;
+    LprSearchFilterArray filters = 2;
+    uint64 limit = 3 [deprecated = true];
+    uint64 offset = 4 [deprecated = true];
+    string search_predicate = 5;
+    repeated NodeDescription node_descriptions = 6;
+    bool descending = 7; // Defines result order by appearance time: true - descending otherwise ascending.
+}
+
+message ReadLprEventsResponse
+{
+    repeated Event items = 1;
+    repeated string unreachable_subjects = 2;
+    google.protobuf.UInt64Value next_offset = 3 [deprecated = true];
+}
+
+message ReadTrafficAnalysisEventsRequest
+{
+    primitive.TimeRange range = 1;
+    TrafficAnalysisSearchFilterArray filters = 2;
+    string search_predicate = 5;
+    repeated NodeDescription node_descriptions = 6;
+
+    // Defines result order by appearance time: true - descending otherwise ascending.
+    bool descending = 7;
+}
+
+message ReadTrafficAnalysisEventsResponse
+{
+    repeated Event items = 1;
+    repeated string unreachable_subjects = 2;
+}
+
+message BookmarkSearchFilter
+{
+    repeated string subjects = 1;
+    // text are some filed values of events
+    // using for partial matching.
+    // Event will be returned, if a field value contains one of text.
+    string comment_text = 2;
+}
+
+message ReadBookmarksRequest
+{
+    primitive.TimeRange range = 1;
+    BookmarkSearchFilter filter = 2;
+    uint64 limit = 3 [deprecated = true];
+    uint64 offset = 4 [deprecated = true];
+    repeated NodeDescription node_descriptions = 5;
+    bool descending = 6; // Defines result order by appearance time: true - descending otherwise ascending.
+}
+
+message ReadBookmarksResponse
+{
+    repeated Event items = 1;
+    repeated string unreachable_subjects = 2;
+    google.protobuf.UInt64Value next_offset = 3 [deprecated = true];
+}
+
+message FieldFilter
+{
+    // full path to field inside event separated by dots.
+    // For example: "details.faceRecognitionResult.gender"
+    string full_path_to_field = 1;
+
+    message Range
+    {
+        double begin = 1;
+        double end = 2;
+    }
+
+    message StringsArray
+    {
+        repeated string array = 1;
+    }
+
+    message RangesArray
+    {
+        repeated Range array = 1;
+    }
+
+    // value of the field which should be equal to
+    // or a range in which value must be included.
+    oneof value {
+        string value_string = 20;
+        Range value_range = 21;
+        StringsArray value_string_options = 22;
+        RangesArray value_range_options = 23;
+    }
+}
+
+message FieldsFilterArray
+{
+    repeated FieldFilter filters = 1;
+}
+
+message FindByPromptRequest
+{
+    string prompt = 1;               // Textual description to match events against.
+    primitive.TimeRange range = 2;   // Time range to search for events.
+    float minimal_score = 3;         // Minimum score required to consider a match successful. Range: [0.0, 1.0].
+    repeated string origin_ids = 4;  // IDs of cameras and detectors where to search for events.
+    FieldsFilterArray filters = 5;   // Additional filters applied to events' JSON metadata.
+
+    repeated NodeDescription node_descriptions = 6;
+}
+
+message FindByPromptResponse
+{
+    errors.DetectorError error = 1;
+    repeated SimilarObject items = 2;
+}
+
+message FindSimilarObjectsRequest
+{
+    uint64 session = 1;
+    bool is_face = 2;
+
+    primitive.TimeRange range = 3;
+    float minimal_score = 4;
+    repeated string object_ids = 5;
+    repeated string origin_ids = 6;
+
+    uint64 limit = 7 [deprecated = true];
+    uint64 offset = 8 [deprecated = true];
+    oneof data
+    {
+        bytes jpeg_image = 9;
+        string timestamp = 10;
+    }
+
+    repeated NodeDescription node_descriptions = 11;
+    FieldsFilterArray filters = 12;
+}
+
+message FindSimilarObjectsResponse
+{
+    repeated SimilarObject items = 1;
+    uint64 offset = 2 [deprecated=true];
+    google.protobuf.UInt64Value next_offset = 4 [deprecated=true];
+    errors.DetectorError error = 3;
+}
+
+message FindStrangersByObjectsRequest
+{
+    uint64 session = 1;
+    bool is_face = 2;
+    float minimal_score = 3;
+    bytes jpeg_image = 4;
+    repeated string object_ids = 5;
+    repeated string origin_ids = 6;
+    repeated NodeDescription node_descriptions = 7;
+}
+
+message FindStrangersByObjectsResponse
+{
+    repeated SimilarObject items = 1;
+    errors.DetectorError error = 2;
+}
+
+message FindStrangersRequest
+{
+    uint64 session = 1;
+    bool is_face = 2;
+    float minimal_score = 3;
+    primitive.TimeRange range = 4;
+    repeated string origin_ids = 5;
+    uint64 limit = 6 [deprecated = true];
+    uint64 offset = 7 [deprecated = true];
+    repeated NodeDescription node_descriptions = 8;
+}
+
+message FindStrangersResponse
+{
+    repeated SimilarObject items = 1;
+    google.protobuf.UInt64Value next_offset = 2 [deprecated = true];
+    errors.DetectorError error = 3;
+}
+
+message FindContactsRequest
+{
+    uint64 session = 1;
+    primitive.TimeRange range = 2;
+    float minimal_score = 3;
+    uint64 contact_interval = 4;
+    repeated string object_ids = 5;
+    repeated string origin_ids = 6;
+    uint64 limit = 7 [deprecated = true];
+    string page_token = 8 [deprecated = true];
+    repeated NodeDescription node_descriptions = 9;
+
+    oneof data
+    {
+        bytes jpeg_image = 21;
+        string timestamp = 22;
+    }
+}
+message FindContactsResponse
+{
+    repeated Event items = 1;
+    repeated string unreachable_subjects = 2;
+    string next_page_token = 3 [deprecated = true];
+    errors.DetectorError error = 4;
+}
+
+//
+// WARNING:
+//
+// A client works with a distributed system, i.e. each node of the system has its own database.
+// It means that a client must be aware of how it queries the system.
+//
+// Using of limits and offsets is only possible for queries to a single node
+// (and a client should use the `next_offset` (or `next_page_token`) field from the last response to correctly
+// navigate to the next page of data).
+//
+// But for fan-out queries, using of limits and offsets is highly discouraged.
+// There is no guarantee that all data will be returned without duplicates. And the `offset` loses all meaning.
+//
+// So what to do:
+// - Don't use limits and offset at all, receive all results, merge on your side and sort by some criteria.
+// - Narrow search queries's time range as much as possible (i.e. split time range into smaller ranges, for instance, by 1 hour).
+// - Reduce the fan-out factor: the less nodes, the better (ideally, query a single node by a request).
+//
+service EventHistoryService
+{
+    rpc ReadEvents(ReadEventsRequest) returns (stream ReadEventsResponse) {
+        option (google.api.http) = {
+            post: "/v1/eventHistory/readEvents"
+            body: "*"
+        };
+    }
+	
+    rpc ReadCount(ReadCountRequest) returns (stream ReadCountResponse);
+    rpc ReadTextEvents(ReadTextEventsRequest) returns (stream ReadTextEventsResponse);
+    rpc ReadTextCount(ReadTextCountRequest) returns (stream ReadTextCountResponse);
+    rpc ReadAlerts(ReadAlertsRequest) returns (stream ReadAlertsResponse);
+    rpc ReadLprEvents(ReadLprEventsRequest) returns (stream ReadLprEventsResponse);
+    rpc ReadTrafficAnalysisEvents(ReadTrafficAnalysisEventsRequest) returns (stream ReadTrafficAnalysisEventsResponse);
+
+    // Returns events of type ET_Bookmark.
+    // ReadEvents with type ET_Bookmark returns the same.
+    // The only difference is that ReadEvents returns events wich [creation_time_of_event >= ReadEventsRequest.range.begin_time , creation_time_of_event <= ReadEventsRequest.range.end_time],
+    // While ReadBookmarks returns events wich [Bookmark.range.begin_time >= ReadEventsRequest.range.begin_time , Bookmarkrange.range.end_time <= ReadEventsRequest.range.end_time]
+    rpc ReadBookmarks(ReadBookmarksRequest) returns (stream ReadBookmarksResponse);
+
+    // Searches for events produced by MetaDetector and stored in the database. Events are selected based on
+    // the textual description provided in the request.
+    rpc FindByPrompt(FindByPromptRequest) returns (stream FindByPromptResponse);
+
+    rpc FindContacts(FindContactsRequest) returns (stream FindContactsResponse);
+
+    rpc FindSimilarObjects(FindSimilarObjectsRequest) returns (stream FindSimilarObjectsResponse);
+
+    // If FindSimilarObjects2 is implemented, there is support for filtering by the filters field, unlike FindSimilarObjects1 where
+    // there is no such guarantee.
+    rpc FindSimilarObjects2(FindSimilarObjectsRequest) returns (stream FindSimilarObjectsResponse);
+
+    rpc FindStrangers(FindStrangersRequest) returns (stream FindStrangersResponse);
+
+    rpc FindStrangersByObjects(FindStrangersByObjectsRequest) returns (stream FindStrangersByObjectsResponse);
+}

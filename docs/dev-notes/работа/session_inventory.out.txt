@@ -1,0 +1,30 @@
+consolem 590e3cc
+версия контракта: 0.12.0
+security (глобально): [{"session": []}]
+securitySchemes: {"session": {"type": "apiKey", "in": "cookie", "name": "session", "description": "Сессия администратора; со страницы — credentials: include"}}
+операций 130; с ответом 401 — 129; без 401 — 1: ['testStreamElsewhere POST /test/stream-elsewhere']; со своим security — []
+ProblemCode содержит UNAUTHORIZED: True | подпись: Нет сессии администратора (401)
+строки openapi.json с "securitySchemes": [7696]
+строки openapi.json с подписью UNAUTHORIZED: [10866]
+операции входа в контракте (login|logout|session|auth в пути): []
+
+CORS в BACKEND.md: [179, 752, 753, 754, 755]
+CORS в serve_api.mjs:
+  :137 res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+  :138 res.setHeader("Access-Control-Allow-Credentials", "true");
+  :139 res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
+  :140 res.setHeader("Access-Control-Allow-Headers", "Content-Type, If-Match, If-None-Match, Last-Event-ID");
+  :141 res.setHeader("Access-Control-Expose-Headers", "ETag, Location, Retry-After, Content-Disposition");
+Set-Cookie/document.cookie в tools/serve_api.mjs: []
+Set-Cookie/document.cookie в api/server.js: []
+Set-Cookie/document.cookie в api/client.js: []
+Set-Cookie/document.cookie в tests/harness.js: []
+Set-Cookie/document.cookie в tools/check_stand.py: []
+
+client.js credentials/401/EventSource: [53, 90, 92, 115, 121, 149, 152]
+index.html consolem-login / apiUnauthorized: [3996, 4001, 4003, 4005]
+harness.js: подписка на поток [261] | первый POST /test/reset [265]
+check_stand.py: новый профиль Chrome на каждый прогон [89, 93]
+
+actAs в тестах API: {'api-access.js': 5, 'api-archive.js': 1, 'api-automation.js': 4, 'api-cluster.js': 1, 'api-pages.js': 1, 'api-read.js': 3, 'api-rules.js': 4} всего 19
+проверки 401/UNAUTHORIZED в тестах API: нет

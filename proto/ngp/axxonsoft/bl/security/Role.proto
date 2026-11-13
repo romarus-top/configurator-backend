@@ -1,0 +1,26 @@
+syntax = "proto3";
+package axxonsoft.bl.security;
+
+import "axxonsoft/bl/security/Restrictions.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/security";
+
+// Non-confidential information about role
+message RoleMeta
+{
+    string index = 1;
+    string name = 2;
+}
+
+message Role
+{
+    string index = 1;
+    string name = 2;
+    string comment = 3;
+    string timezone_id = 4;
+    int64 cloud_id = 5;
+    string supervisor = 6;
+    string export_supervisor = 8;
+    // Restrictions applied to the role.
+    Restrictions restrictions = 7;
+}

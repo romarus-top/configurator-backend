@@ -1,0 +1,48 @@
+syntax = "proto3";
+package axxonsoft.bl.domain;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/domain";
+
+import "axxonsoft/bl/primitive/Primitives.proto";
+
+message VisualElement
+{
+  string display_id = 1;
+
+  // uuid which uniquely identifies the element
+  string uid = 2;
+
+  // class of the visual element declared by a detector or other entity to which the element belongs
+  string element_class = 9;
+
+  oneof element {
+    primitive.Rectangle rectangle = 3;
+    primitive.Polyline polyline = 4;
+    primitive.Mask mask = 5;
+    primitive.RelatedZones related_zones = 6;
+  }
+
+  message Property
+  {
+    string name = 1;
+
+    oneof value {
+      string value_string = 2;
+      int32 value_int32 = 3;
+      double value_double = 4;
+      bool value_bool = 5;
+    }
+  }
+
+  // Editable properties of the element
+  repeated Property properties = 7;
+
+  // Constant characteristics of the element
+  repeated Property traits = 8;
+}
+
+message VisualElements
+{
+  repeated VisualElement visual_elements = 1;
+}
+

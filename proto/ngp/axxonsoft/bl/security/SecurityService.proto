@@ -1,0 +1,781 @@
+syntax = "proto3";
+
+package axxonsoft.bl.security;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "axxonsoft/bl/security/GlobalPermissions.proto";
+import "axxonsoft/bl/security/GroupsPermissions.proto";
+import "axxonsoft/bl/security/GroupsPermissionsInfo.proto";
+import "axxonsoft/bl/security/LDAP.proto";
+import "axxonsoft/bl/security/ObjectsPermissions.proto";
+import "axxonsoft/bl/security/ObjectPermissionsInfo.proto";
+import "axxonsoft/bl/security/Policies.proto";
+import "axxonsoft/bl/security/Role.proto";
+import "axxonsoft/bl/security/User.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/security";
+
+service SecurityService
+{
+    // SecurityService:
+    // 1. AUTH HELPERS AND 2FA
+    // 2. LISTING OF ROLES AND USERS
+    // 3. LDAP
+    // 4. PERMISSIONS
+    // 5. CONFIGURATION AND POLITICS
+
+    // ==================================
+    // 1. AUTH HELPERS AND 2FA
+    // ==================================
+
+    // Method for unprivileged users 
+    rpc CheckLogin (CheckLoginRequest) returns (CheckLoginResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/checklogin"
+        };
+    }
+
+    // Method for unprivileged users 
+    rpc CheckPassword (CheckPasswordRequest) returns (CheckPasswordResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/checkpass"
+            body: "*"
+        };
+    }
+
+    rpc ChangeLogin (ChangeLoginRequest) returns (ChangeLoginResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/login:change"
+            body: "*"
+        };
+    }
+    rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/password:change"
+            body: "*"
+        };
+    }
+
+    rpc GenGoogleAuthSecret (GenGoogleAuthSecretRequest) returns (GenGoogleAuthSecretResponse);
+    rpc EnableGoogleAuth (EnableGoogleAuthRequest) returns (EnableGoogleAuthResponse);
+    rpc DisableGoogleAuth (DisableGoogleAuthRequest) returns (DisableGoogleAuthResponse);
+
+
+    // ==================================
+    // 2. LISTING OF ROLES AND USERS 
+    // ==================================
+    rpc ListRoles (ListRolesRequest) returns (ListRolesResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/roles"
+        };
+    }
+    rpc ListUsers (ListUsersRequest) returns (ListUsersResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/users"
+         };
+    }
+
+    // To change users or/and roles use ChangeConfig
+
+
+    // ==================================
+    // 3. LDAP
+    // ==================================
+    rpc ListLDAPServers (ListLDAPServersRequest) returns (ListLDAPServersResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/ldapservers"
+        };
+    }
+
+    // Throws an exception on connection error
+    rpc TestLDAPConnection (TestLDAPConnectionRequest) returns (TestLDAPConnectionResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/ldap:testConnection"
+            body: "*"
+        };
+    }
+
+    rpc SearchLDAP (SearchLDAPRequest) returns (SearchLDAPResponse) {}
+    rpc SearchLDAP2 (SearchLDAPRequest2) returns (SearchLDAPResponse2) {
+        option (google.api.http) = {
+            post: "/v1/security/ldap:search"
+            body: "*"
+        };
+    }
+
+    // Finds groups by groupSearchFilter in current LDAP server
+    // Adds only groups which have attributes "cn" and "member"
+    rpc SearchLDAPGroups(SearchLDAPGroupsRequest) returns (SearchLDAPGroupsResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/ldap/groups:search"
+            body: "*"
+        };
+    }
+    rpc GetLDAPSynchronization (GetLDAPSynchronizationRequest) returns (LDAPSynchronization) {
+        option (google.api.http) = {
+            get: "/v1/security/ldapsynchronization"
+        };
+    }
+    rpc GetLDAPSynchronizationState (GetLDAPSynchronizationStateRequest) returns (LDAPSynchronizationState) {
+        option (google.api.http) = {
+            get: "/v1/security/ldapsynchronization/state"
+        };
+    }
+    rpc StartLDAPSynchronization (StartLDAPSynchronizationRequest) returns (StartLDAPSynchronizationResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/ldapsynchronization:start"
+            body: "*"
+        };
+    }
+    rpc StopLDAPSynchronization (StopLDAPSynchronizationRequest) returns (StopLDAPSynchronizationResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/ldapsynchronization:stop"
+            body: "*"
+        };
+    }
+
+
+    // ==================================
+    // 4. PERMISSIONS
+    // ==================================
+
+    // Global permissions
+    rpc ListGlobalPermissions (ListGlobalPermissionsRequest) returns (ListGlobalPermissionsResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/global"
+        };
+    }
+
+    // Update global permissions for one or more roles.
+    // Partial update of global permissions is supported by leaving
+    // unchanged fields in *_UNSPECIFIED state.
+    rpc SetGlobalPermissions (SetGlobalPermissionsRequest) returns (SetGlobalPermissionsResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/permissions/global:update"
+            body: "*"
+        };
+    }
+    
+    // Method for unprivileged users 
+    rpc ListUserGlobalPermissions (google.protobuf.Empty) returns (ListUserGlobalPermissionsResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/global/user"
+        };
+    }
+
+    // Group permissions
+    rpc ListGroupsPermissions (ListGroupsPermissionsRequest) returns (ListGroupsPermissionsResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/groups"
+        };
+    }
+	rpc ListGroupsPermissionsInfo (ListGroupsPermissionsInfoRequest) returns (ListGroupsPermissionsInfoResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/groupsInfo"
+        };
+    }
+    rpc SetGroupsPermissions (SetGroupsPermissionsRequest) returns (SetGroupsPermissionsResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/permissions/groups:update"
+            body: "*"
+        };
+    }
+
+    // Object permissions
+    rpc ListObjectPermissions (ListObjectPermissionsRequest) returns (ListObjectPermissionsResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/objects"
+        };
+    }
+    rpc ListObjectsPermissionsInfo (ListObjectsPermissionsInfoRequest) returns (ListObjectsPermissionsInfoResponse){
+        option (google.api.http) = {
+            get: "/v1/security/permissions/objectsInfo"
+        };
+    }
+    rpc SetObjectPermissions (SetObjectPermissionsRequest) returns (SetObjectPermissionsResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/permissions/objects:update"
+            body: "*"
+        };
+    }
+
+    // Macros permissions
+    rpc ListMacrosPermissions (ListMacrosPermissionsRequest) returns (ListMacrosPermissionsResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/macros"
+        };
+    }
+    rpc ListMacrosPermissionsPaged (ListMacrosPermissionsPagedRequest) returns (ListMacrosPermissionsPagedResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/permissions/macrosPaged"
+        };
+    }
+    rpc SetMacrosPermissions (SetMacrosPermissionsRequest) returns (SetMacrosPermissionsResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/permissions/macros:update"
+            body: "*"
+        };
+    }
+
+
+    // ==================================
+    // 5. CONFIGURATION AND POLITICS
+    // ==================================
+
+    // Deprecated. Use separate requests instead.
+    rpc ListConfig (ListConfigRequest) returns (ListConfigResponse) {
+        option deprecated = true;
+        option (google.api.http) = {
+            get: "/v1/security/config"
+        };
+    }
+    rpc ChangeConfig (ChangeConfigRequest) returns (ChangeConfigResponse) {
+        option (google.api.http) = {
+            post: "/v1/security/config:change"
+            body: "*"
+        };
+    }
+
+    // Method for unprivileged users 
+    rpc GetRestrictedConfig (GetRestrictedConfigRequest) returns (GetRestrictedConfigResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/config/user"
+        };
+    }
+
+    rpc GetPolicies (GetPoliciesRequest) returns (GetPoliciesResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/policies"
+        };
+    }
+
+    // To change policies use ChangeConfig
+
+
+    rpc GetCloudConfig (GetCloudConfigRequest) returns (GetCloudConfigResponse) {
+        option (google.api.http) = {
+            get: "/v1/security/cloud/config"
+        };
+    }
+
+    // To change cloud config use ChangeConfig
+}
+
+
+message TestLDAPConnectionRequest
+{
+    oneof request
+    {
+        string ldap_server_id = 1;
+        LDAPServer ldap_server= 2;
+    }
+}
+
+message TestLDAPConnectionResponse
+{
+}
+
+message StartLDAPSynchronizationRequest
+{
+}
+message StartLDAPSynchronizationResponse
+{
+}
+ 
+message StopLDAPSynchronizationRequest
+{
+}
+message StopLDAPSynchronizationResponse
+{
+}
+ 
+message GetLDAPSynchronizationStateRequest
+{
+}
+
+// Deprecated.
+message ListConfigRequest
+{
+    option deprecated = true;
+}
+
+
+message CloudPublicKeyModification
+{
+    EModificationMethod method = 1;
+    string cloud_public_key = 2;
+}
+
+// Deprecated.
+message ListConfigResponse
+{
+    option deprecated = true;
+
+    repeated Role roles = 1;
+    repeated User users = 2;
+    repeated UserAssignment user_assignments = 3;
+    repeated LDAPServer ldap_servers = 4;
+    LDAPSynchronization ldap_synchronization = 9;
+    repeated PasswordPolicy pwd_policy = 5;
+    repeated IPFilter ip_filters = 6;
+    repeated IPFilter trusted_ip_list = 7;
+    string cloud_public_key = 8;
+}
+
+message ListRolesRequest
+{
+    int32 page_size = 10;
+    string page_token = 11;
+}
+
+message ListRolesResponse
+{
+    repeated Role roles = 1;
+
+    string next_page_token = 10;
+}
+
+message ListUsersRequest
+{
+    // Optional.
+    repeated string role_ids = 1;
+
+    int32 page_size = 10;
+    string page_token = 11;
+}
+
+message ListUsersResponse
+{
+    repeated User users = 1;
+    repeated UserAssignment user_assignments = 2;
+
+    string next_page_token = 10;
+}
+
+message ListLDAPServersRequest
+{
+    int32 page_size = 10;
+    string page_token = 11;
+}
+
+message GetLDAPSynchronizationRequest
+{
+}
+
+message ListLDAPServersResponse
+{
+    repeated LDAPServer ldap_servers = 1;
+
+    string next_page_token = 10;
+}
+
+message GetPoliciesRequest
+{
+}
+
+message GetPoliciesResponse
+{
+    repeated PasswordPolicy pwd_policy = 1;
+    repeated IPFilter ip_filters = 2;
+    repeated IPFilter trusted_ip_list = 3;
+    repeated ESystemIntegrityReactionMode system_integrity_reaction_modes = 4;
+}
+
+message GetCloudConfigRequest
+{
+}
+
+message GetCloudConfigResponse
+{
+    string cloud_public_key = 1;
+}
+
+message ChangeConfigRequest
+{
+    repeated string removed_users = 1;
+    repeated string removed_roles = 2;
+    repeated string removed_ldap_servers = 3;
+    repeated UserAssignment removed_users_assignments = 4;
+
+    repeated Role modified_roles = 5;
+    repeated User modified_users = 6;
+    repeated LDAPServer modified_ldap_servers = 7;
+    LDAPSynchronization modified_ldap_synchronization = 21;
+
+    repeated Role added_roles = 8;
+    repeated User added_users = 9;
+    repeated LDAPServer added_ldap_servers = 10;
+    repeated UserAssignment added_users_assignments = 11;
+
+    repeated UserPasswordAssignment modified_user_passwords = 12;
+
+    reserved 13 to 15;
+    PasswordPoliciesModification modified_pwd_policy = 16;
+    IPFiltersModification modified_ip_filters = 17;
+    IPFiltersModification modified_trusted_ip_list = 18;
+
+    CloudPublicKeyModification modified_cloud_public_key = 19;
+    repeated ESystemIntegrityReactionMode modified_system_integrity_reaction_modes = 20;
+}
+
+message ChangeConfigResponse
+{
+}
+
+message ListGlobalPermissionsRequest
+{
+    repeated string role_ids = 1;
+}
+
+message ListGlobalPermissionsResponse
+{
+    map<string, GlobalPermissions> permissions = 1;
+}
+
+message SetGlobalPermissionsRequest
+{
+    // NOTE:
+    // 1. You could fill in only changed permissions. Default zero value
+    //    permission (*_UNSPECIFIED) means that the permission will be kept
+    //    unchanged.
+    // 2. To reset features access, explicitly pass a corresponding array
+    //    with single item FEATURE_ACCESS_FORBID_ALL. An empty array means that
+    //    features access will be kept unchanged.
+    map<string, GlobalPermissions> permissions = 1;
+}
+
+message SetGlobalPermissionsResponse
+{
+}
+
+message ListObjectPermissionsRequest
+{
+    string role_id = 1;
+    repeated string camera_ids = 2;
+    repeated string microphone_ids = 3;
+    repeated string telemetry_ids = 4;
+    repeated string archive_ids = 5;
+    repeated string acfa_ids = 7;
+    repeated string videowall_ids = 6;
+    repeated string plugin_ids = 8;
+}
+
+message ListObjectPermissionsResponse
+{
+    ObjectsPermissions permissions = 1;
+    repeated string unreachable_objects = 2;
+}
+
+message ListMacrosPermissionsRequest
+{
+    string role_id = 1;
+}
+
+message ListMacrosPermissionsResponse
+{
+    map<string /* macros_id = UUID */, EMacrosAccess> macros_access = 1;
+}
+
+message ListMacrosPermissionsPagedRequest
+{
+    string role_id = 1;
+    string page_token = 2;
+    int32 page_size = 3; 
+}
+
+message MacrosAccessData
+{
+    string /*uuid*/ id = 1;
+    EMacrosAccess access = 2;
+    bool inherited = 3;
+}
+
+message ListMacrosPermissionsPagedResponse
+{
+    repeated MacrosAccessData macros_access = 1;
+    string next_page_token = 2;
+}
+
+message SetObjectPermissionsRequest
+{
+    string role_id = 1 [deprecated = true];
+    ObjectsPermissions permissions = 2 [deprecated = true];
+    map<string /*role_id*/, ObjectsPermissions> role_to_permissions = 3;
+}
+
+message SetObjectPermissionsResponse
+{
+    repeated string failed = 1;
+}
+
+message SetMacrosPermissionsRequest
+{
+    string role_id = 1;
+    map<string /* macros_id = UUID */, EMacrosAccess> macros_access = 2;
+}
+
+message SetMacrosPermissionsResponse
+{
+}
+
+message ListUserGlobalPermissionsResponse
+{
+    map<string, GlobalPermissions> permissions = 1;
+}
+
+message SearchLDAPRequest
+{
+    string ldap_server_id = 1;
+}
+
+message SearchLDAPResponse
+{
+    message Entry
+    {
+        string username = 1;
+        string dn = 2;
+    }
+    repeated Entry entries = 1;
+}
+
+message SearchLDAPRequest2
+{
+    oneof request
+    {
+        string ldap_server_id = 1;
+        LDAPServer ldap_server= 2;
+    }
+    string page_token = 3;
+
+    // The maximum value is 1000; values above 1000 will be coerced to 1000.
+    int32 page_size = 4;
+}
+
+message SearchLDAPResponse2
+{
+    message Entry
+    {
+        string username = 1;
+        string dn = 2;
+    }
+    repeated Entry entries = 1;
+    string next_page_token = 2;
+}
+
+message SearchLDAPGroupsRequest
+{
+    oneof request
+    {
+        string ldap_server_id = 1;
+        LDAPServer ldap_server= 2;
+    }
+    string page_token = 3;
+
+    // The maximum value is 1000; values above 1000 will be coerced to 1000.
+    int32 page_size = 4;
+}
+
+message SearchLDAPGroupsResponse
+{
+    message Entry
+    {
+        string group_name = 1;
+        string dn = 2;
+    }
+    repeated Entry entries = 1;
+    string next_page_token = 2;
+}
+
+message CheckLoginRequest
+{
+    string login = 1;
+}
+
+message CheckLoginResponse
+{
+    enum EResult
+    {
+        UNSPECIFIED = 0;
+        TAKEN = 1;
+        FREE = 2;
+        INVALID = 3;
+    }
+
+    EResult result = 1;
+}
+
+message CheckPasswordRequest
+{
+    string user_id = 1;
+    string password = 2;
+}
+
+message CheckPasswordResponse
+{
+    enum EResult
+    {
+        OK = 0;
+        NOT_UNIQUE = 1;
+        INVALID = 2;
+    }
+
+    EResult result = 1;
+}
+
+message GetRestrictedConfigRequest
+{
+}
+
+// Non-confidential information about security configuration
+message GetRestrictedConfigResponse
+{
+    User current_user = 1;
+    repeated Role current_roles = 2;
+
+    repeated RoleMeta all_roles = 10;
+    repeated UserMeta all_users = 11;
+
+    repeated PasswordPolicy pwd_policy = 15;
+    
+    repeated ESystemIntegrityReactionMode system_integrity_reaction_modes = 20;
+}
+
+message ChangePasswordRequest
+{
+    string password = 1;
+}
+
+message ChangePasswordResponse
+{
+    enum EResult
+    {
+        // The password has been changed.
+        OK = 0;
+        
+        // The password is/was in use recently.
+        NOT_UNIQUE_PASSWORD = 1;
+
+        // The password doesn't meet complexity requirements.
+        WEAK_PASSWORD = 2;
+    }
+
+    EResult result = 1;
+}
+
+message ChangeLoginResponse
+{
+    enum EResult
+    {
+        // The login has been changed.
+        OK = 0;
+
+        // The login is/was in use recently.
+        NOT_UNIQUE_LOGIN = 1;
+
+        // The login doesn't meet complexity requirements.
+        WEAK_LOGIN = 2;
+    }
+
+    EResult result = 1;
+}
+
+message ChangeLoginRequest
+{
+    string login = 1;
+}
+
+message GenGoogleAuthSecretRequest
+{
+}
+
+message GenGoogleAuthSecretResponse
+{
+    string secret_key = 1;
+}
+
+message EnableGoogleAuthRequest
+{
+    message Assignment
+    {
+        string user_index = 1;
+        string secret_key = 2;
+    }
+
+    repeated Assignment assignments = 1;
+}
+        
+message EnableGoogleAuthResponse
+{
+    message Assignment
+    {
+        string user_index = 1;
+        EEnableTFAResult result = 2;
+    }
+
+    repeated Assignment assignments = 1;
+}
+
+message DisableGoogleAuthRequest
+{
+    message Assignment
+    {
+        string user_index = 1;
+        string verification_code  = 2;
+    }
+
+    repeated Assignment assignments = 1;
+}
+
+message DisableGoogleAuthResponse
+{
+    message Assignment
+    {
+        string user_index = 1;
+        EDisableTFAResult result = 2;
+    }
+
+    repeated Assignment assignments = 1;
+}
+
+enum EDisableTFAResult
+{
+    DTR_OK = 0;
+    DTR_TFA_NOT_ENABLED = 1;
+    DTR_TFA_TYPE_MISMATCH = 2;
+    DTR_WRONG_CODE = 3;
+    DTR_FAILURE = 4;
+}
+
+enum EEnableTFAResult
+{
+    ETR_OK = 0;
+    ETR_ALREADY_ENABLED = 1;
+    ETR_USER_NOT_EXIST = 2;
+    ETR_FAILURE = 3;
+}
+
+message ListObjectsPermissionsInfoRequest
+{
+    // Required field.
+    string node_name = 1;
+    // Optional. If empty returned node child objects.
+    string parent_access_point = 2; 
+    string role_id = 3;
+    string page_token = 4;
+    // Max 50 objects.
+    int32 page_size = 5; 
+}
+
+message ListObjectsPermissionsInfoResponse
+{
+    repeated ObjectPermissionsInfo items = 1;
+    string next_page_token = 2;
+}
+
+message UserAssignment
+{
+    string user_id = 1;
+    string role_id = 2;
+}

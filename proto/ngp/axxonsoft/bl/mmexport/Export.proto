@@ -1,0 +1,392 @@
+syntax = "proto3";
+package axxonsoft.bl.mmexport;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/mmexport";
+
+import "google/protobuf/duration.proto";
+import "axxonsoft/bl/primitive/Primitives.proto";
+
+// Requires its coordinates being set in range [0.0; 1.0].
+message ViewArea
+{
+    float left   = 1;
+    float top    = 2;
+    float right  = 3;
+    float bottom = 4;
+}
+
+message FocusObject
+{
+    string item = 1;   // guid of object in DB
+    string image = 2;  // guid of image in DB
+    ViewArea area = 3; // place of object on the frame
+};
+
+// Requires its coordinates being set in range [0.0; 1.0].
+message ColorInfo
+{
+    float red   = 1;
+    float green = 2;
+    float blue  = 3;
+    float alpha = 4;
+}
+
+message MaskSpace
+{
+    repeated primitive.SimplePolygon space = 1;
+}
+
+enum ECameraPlace
+{
+    CP_CEILING = 0;
+    CP_WALL    = 1;
+    CP_GROUND  = 2;
+}
+
+enum EFisheyeDisplay
+{
+    FD_PTZ       = 0;
+    FD_PERIMETER = 1;
+}
+
+message FisheyeInfo
+{
+    float left   = 1;
+    float top    = 2;
+    float right  = 3;
+    float bottom = 4;
+    float fov = 5;
+    float pan  = 6;
+    float tilt = 7;
+    float view_angle = 8;
+    int32 dest_width  = 9;
+    int32 dest_height = 10;
+    ECameraPlace camera_place = 11;
+    // "Standart", "AutoCalibrated", etc.
+    string camera_lens = 12;
+    EFisheyeDisplay display_mode = 13;
+}
+
+enum EPdfLayout
+{
+    PL_PORTRAIT  = 0;
+    PL_LANDSCAPE = 1;
+}
+
+enum EQuality
+{
+    C_BEST_QUALITY = 0;
+    C_FINE_QUALITY = 1;
+    C_GOOD_QUALITY = 2;
+    C_NORMAL       = 3; // do not recompress without the need, otherwise, apply C_MEDIUM level
+    C_SMALL_SIZE   = 4;
+    C_TINY_SIZE    = 5;
+    C_BEST_SIZE    = 6;
+    C_MEDIUM       = 7;
+}
+
+enum EVideoCodec
+{
+    VC_DEFAULT = 0;
+    VC_MJPEG = 1;
+    VC_MPEG4 = 2;
+    VC_H264 = 3;
+}
+
+enum EAudioCodec
+{
+    AC_DEFAULT = 0;
+    AC_G711 = 1;
+    AC_MP2 = 2;
+}
+
+enum EFrameFrequency
+{
+    FF_ORIGINAL = 0;
+    FF_HALF     = 1;
+    FF_QUARTER  = 2;
+    FF_OCTANT   = 3;
+}
+
+message TimeLapse
+{
+    // FPS-decimation (only key frames will be exported).
+    // Default: 0 (export with original FPS).
+    float fps = 1;
+    // Speed multiplier. If value more than 2, audio won't be exported.
+    // Default: 0 (export with original speed).
+    float speed = 2;
+}
+
+message ExternalFrame
+{
+    string timestamp = 1;
+    bytes image = 2; // bmp, jpeg, or png image
+    bool try_from_archive = 3;
+}
+
+message TrackFilter
+{
+    bool allow = 2; // true - apply only listed tracks, false - don't apply listed tracks
+    repeated uint32 tracks = 3;
+}
+
+enum ETextAlignV
+{
+    V_BOTTOM = 0;
+    V_CENTER = 1;
+    V_TOP = 2;
+}
+
+enum ETextAlignH
+{
+    H_CENTER = 0;
+    H_LEFT = 1;
+    H_RIGHT = 2;
+}
+
+// video resolution
+enum EResolution
+{
+    R_0x0 = 0;       // Original 
+    R_320x240 = 1;  // 320x240 (4:3 240p)
+    R_426x240 = 2;   // 426x240 (16:9 240p)
+    R_640x360 = 3;   // 640x360 (16:9 360p)
+    R_640x480 = 4;   // 640x480 (4:3 480p)
+    R_854x480 = 5;   // 854x480 (16:9 480p)
+    R_1024x768 = 6;  // 1024x768 (4:3 XGA)
+    R_1280x720 = 7;  // 1280x720 (HD 720p)
+    R_1920x1080 = 8; // 1920x1080 (Full HD 1080p)
+    R_2560x1440 = 9; // 2560x1440 (2K QHD 1440p)
+    R_3840x2160 = 10; // 3840x2160 (4K UHD 2160p)
+}
+
+// -----------------------------------------------------------------------------
+
+message SourceSetting
+{
+    oneof setting
+    {
+        ViewArea crop_area = 1;
+        MaskSpace mask_space = 2;
+        FisheyeInfo fisheye_info = 3;
+        ViewArea text_place = 4;
+        ColorInfo text_color = 5;
+        string mask_detector = 6;
+        ColorInfo track_color = 7;
+        ColorInfo text_place_color = 8;
+        ETextAlignV vertical_text_align = 9; // V_BOTTOM by default
+        ETextAlignH horizon_text_align = 10; // H_CENTER by default
+        EResolution resolution = 11;
+    }
+}
+
+message SnapshotSetting
+{
+    oneof setting
+    {
+        EPdfLayout pdf_layout = 1;
+        ViewArea snapshot_place = 2;
+        ViewArea comment_place = 3;
+        ViewArea timestamp_place = 4;
+        FocusObject face_info = 5;
+        FocusObject plate_info = 6;
+        ColorInfo pdf_text_color = 7;
+        FontInfo pdf_font = 8;
+        ExternalFrame snapshot = 9;
+    }
+}
+
+message StreamSetting
+{
+    oneof setting
+    {
+        EQuality video_quality = 1;
+        EVideoCodec video_codec = 2;
+        EQuality audio_quality = 3;
+        EAudioCodec audio_codec = 4;
+        EFrameFrequency frame_frequency = 5;
+        TimeLapse time_lapse = 6;
+        string password = 7;
+        bool reject_audio = 8;
+    }
+}
+
+
+message SubtitleInfo
+{
+    enum EEntity
+    {
+        SE_TIMESTAMP = 0;
+        SE_COMMENT = 1;
+        SE_BOOKMARK = 2;
+        SE_AUTHOR = 3; // user who made the export
+        SE_CAMERA_ID = 4;   // Id part of camera label
+        SE_CAMERA_NAME = 5; // name part of camera label
+        SE_LOCATION = 6;
+        SE_STREAM = 7;
+    }
+
+    enum EMethod
+    {
+        SM_NONE = 0;
+        SM_SOFT = 1;
+        SM_HARD = 2;
+    }
+
+    // list of data to export
+    repeated EEntity details = 1;
+    // method to export common info
+    EMethod common_info_mode = 2; // setup SM_NONE to prohibit export
+    // method to export stream data
+    EMethod stream_data_mode = 3; // setup SM_NONE to prohibit export
+    // subtitle pattern made up of {Timestamp}, {ExportComment}, {CameraId}, {CameraName}, {CameraLocation}, {CurrentUser}, {BookmarkInfo} wildcards
+    string common_info_pattern = 4;
+}
+
+message FontInfo
+{
+    // font face
+    string face = 1;
+    // font size
+    float size = 2;
+    // font style
+    int32 style = 3;
+}
+
+message CommonSetting
+{
+    oneof setting
+    {
+        string comment = 1;
+        string timestamp_format = 2;
+        ViewArea text_place = 3;
+        ColorInfo text_color = 4;
+        bool burn_subtitle = 5 [deprecated = true]; // use subtitle_cast instead
+        bool apply_mask = 6;
+        bool invert_mask = 7;
+        int32 timezone = 8; // timezone offset in minutes, to convert timestamps to local time, current server timezone by default
+
+        // Custom name of the output file, usable only for storing results in export agent storage
+        // or for storing results in the specified external directory
+        string file_name = 9;
+        // for backward compatibility, the flags SE_TIMESTAMP|SE_COMMENT|SE_BOOKMARK|SE_STREAM will be used
+        // if the field is not presented in runtime parameters and is not defined in export agent settings
+        SubtitleInfo subtitle_cast = 10;
+        // it only makes sense for soft and file subtitles,
+        // hard subtitles and PDF text are used their own preinstalled fonts
+        // because we need an existing font file by itself and not just its face name,
+        // but style and size can be overridden
+        FontInfo font = 11;
+        // highlight interest areas
+        bool highlight_areas = 12;
+    }
+}
+
+// -----------------------------------------------------------------------------
+
+message LiveMode
+{
+    message Source
+    {
+        // Reference to the video source endpoint.
+        string origin = 1;
+        repeated SourceSetting settings = 2;
+        repeated string tracks = 3;
+    }
+
+    repeated Source sources = 1;
+
+    // The duration of the live stream to be exported
+    // If not specified, the export will continue until stopped by user
+    // Has effect only for stream output formats
+    google.protobuf.Duration duration = 2;
+    // make a separate container for each source
+    bool discrete = 3;
+}
+
+message ArchiveMode
+{
+    message Source
+    {
+        // Reference to the video source endpoint.
+        string origin = 1;
+        // Reference(s) to the multimedia storage(s).
+        repeated string storages = 2;
+        repeated SourceSetting settings = 3;
+        // Required only for stream output formats.
+        repeated primitive.TimeRange timeline_mask = 4;
+        repeated string tracks = 5;
+        map<string, TrackFilter> mask_filter = 6;
+    }
+
+    repeated Source sources = 1;
+    string start_timestamp = 2;
+    // Required only for stream output formats.
+    string end_timestamp = 3;
+    // Required only for stream output formats.
+    repeated primitive.TimeRange timeline_mask = 4;
+    // make a separate container for each source
+    bool discrete = 5;
+}
+
+message SnapshotType
+{
+    enum EFormat
+    {
+        DEFAULT = 0;
+        JPEG    = 1;
+        PDF     = 2;
+    }
+
+    EFormat format = 1;
+    repeated SnapshotSetting settings = 2;
+}
+
+message StreamType
+{
+    enum EFormat
+    {
+        DEFAULT = 0;
+        MKV     = 1;
+        AVI     = 2;
+        EXE     = 3;
+        MP4     = 4;
+    }
+
+    EFormat format = 1;
+    repeated StreamSetting settings = 2;
+}
+
+message Options
+{
+    oneof mode
+    {
+        LiveMode live = 1;
+        ArchiveMode archive = 2;
+    }
+    oneof output_type
+    {
+        SnapshotType snapshot = 3;
+        StreamType stream = 4;
+    }
+    repeated CommonSetting settings = 5;
+    // Maximum size of output file.
+    // New file will be created on reaching this value.
+    uint64 max_file_size = 6;
+
+    // Upload result files to cloud. Only if the
+    // upload fails the result will be kept locally.
+    bool cloud_export = 7;
+    
+    // Store result files in export agent location.
+    // Result files will not be available to download.
+    bool store_result_by_export_agent = 8;
+
+    // Store result files in external directory.
+    // Result files will not be available for download.
+    // Result files will not be cleaned up automatically.
+    string external_directory = 9;
+
+    string export_agent_access_point = 100;
+}

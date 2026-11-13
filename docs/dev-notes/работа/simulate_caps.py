@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Прогон тестов API consolem против «бакенда с урезанными capabilities» — модель прототипа.
+
+Поднимает образец стенда consolem (node tools/serve_api.mjs, данные — эталонный набор), перед ним
+ставит прокси, который ведёт себя как бакенд прототипа:
+  - GET /reference — тот же ответ, но capabilities.operations и features заменены заданными;
+  - операция контракта вне заданного списка — 404 NO_ROUTE (Problem), как требует BACKEND.md;
+  - служебные /test/* и объявленные операции — проходят к образцу как есть.
+Затем открывает в headless Chrome с диска tests/api.html?api=<прокси>&fixture=…&clock=… и сохраняет
+полный отчёт страницы (все строки PASS/FAIL/SKIP), а не только хвост, как tools/check_stand.py.
+
+Ничего в consolem не меняет: читает openapi.json, запускает его serve_api.mjs и страницу тестов.
+
+Запуск из корня репозитория:
+  python3 docs/dev-notes/работа/simulate_caps.py [--consolem ../consolem] [--ops getMe,getReference,stream]
+         [--features ""] [--fixture one-domain] [--clock real] [--out docs/dev-notes/работа/simulate_caps.<имя>.out.txt]
+"""
+import argparse
+import http.client
+import http.server
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import urllib.parse
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--consolem", default="../consolem")
+ap.add_argument("--ops", default="getMe,getReference,stream")
+ap.add_argument("--features", default="")
+ap.add_argument("--fixture", default="one-domain")
+ap.add_argument("--clock", default="real")
+ap.add_argument("--out", required=True)
+ap.add_argument("--wait", type=int, default=900)
+A = ap.parse_args()
+ROOT = os.path.abspath(A.consolem)
+OPS = [x for x in A.ops.split(",") if x]
+FEATURES = [x for x in A.features.split(",") if x]
+
+spec = json.load(open(os.path.join(ROOT, "api/openapi.json"), encoding="utf-8"))
+ROUTES = []  # (method, regex, operationId, test)
+for path, item in spec["paths"].items():
+    for m, o in item.items():
+        if m not in ("get", "post", "put", "patch", "delete"):
+            continue
+        rx = re.compile("^" + re.sub(r"\{\w+\}", "[^/]+", path) + "$")
+        ROUTES.append((m.upper(), rx, o["operationId"], "test-support" in (o.get("tags") or []), path.count("{")))
+ROUTES.sort(key=lambda r: r[4])  # литеральные пути раньше шаблонных, как в api/server.js
+
+
+def op_of(method, path):
+    for m, rx, oid, test, _ in ROUTES:
+        if m == method and rx.match(path):
+            return oid, test
+    return None, False
+
+
+def free_port():
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+UP = free_port()
+STATS = {"no_route": {}, "passed": {}}
+
+
+class Proxy(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _cors(self):
+        self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin") or "*")
+        self.send_header("Access-Control-Allow-Credentials", "true")
+        self.send_header("Access-Control-Expose-Headers", "ETag, Location, Retry-After, Content-Disposition")
+        self.send_header("Vary", "Origin")
+
+    def _send(self, status, body, ctype):
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self._cors()
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _handle(self):
+        path = urllib.parse.urlsplit(self.path).path
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b""
+        if self.command != "OPTIONS":
+            oid, test = op_of(self.command, path)
+            if oid and not test and oid not in OPS:
+                STATS["no_route"][oid] = STATS["no_route"].get(oid, 0) + 1
+                return self._send(404, {"code": "NO_ROUTE", "message": f"{self.command} {path}: {oid} нет в capabilities"}, "application/problem+json")
+            if oid:
+                STATS["passed"][oid] = STATS["passed"].get(oid, 0) + 1
+        conn = http.client.HTTPConnection("127.0.0.1", UP, timeout=3600)
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in ("host", "content-length", "connection")}
+        if raw:
+            headers["Content-Length"] = str(len(raw))
+        conn.request(self.command, self.path, body=raw or None, headers=headers)
+        res = conn.getresponse()
+        ctype = res.getheader("Content-Type") or ""
+        if self.command == "GET" and path == "/reference" and res.status == 200:
+            body = json.loads(res.read())
+            body["capabilities"]["operations"] = OPS
+            body["capabilities"]["features"] = FEATURES
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            for k, v in res.getheaders():
+                if k.lower() not in ("content-length", "transfer-encoding", "connection"):
+                    self.send_header(k, v)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        self.send_response(res.status)
+        stream = "text/event-stream" in ctype
+        for k, v in res.getheaders():
+            if k.lower() in ("content-length", "transfer-encoding", "connection"):
+                continue
+            self.send_header(k, v)
+        if stream:
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            try:
+                while True:
+                    chunk = res.read1(65536)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+            return
+        data = res.read()
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = _handle
+
+
+class Threaded(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+
+def receiver():
+    got, done = [], threading.Event()
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin") or "*")
+            self.send_header("Access-Control-Allow-Methods", "POST")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.end_headers()
+
+        def do_POST(self):
+            got.append(self.rfile.read(int(self.headers.get("Content-Length", 0))).decode("utf-8"))
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin") or "*")
+            self.end_headers()
+            done.set()
+
+    srv = Threaded(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, got, done
+
+
+node = subprocess.Popen(["node", os.path.join(ROOT, "tools/serve_api.mjs"), str(UP), "--fixture", A.fixture], cwd=ROOT,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+proxy = Threaded(("127.0.0.1", 0), Proxy)
+threading.Thread(target=proxy.serve_forever, daemon=True).start()
+rsrv, got, done = receiver()
+time.sleep(1.5)
+stand = f"http://127.0.0.1:{proxy.server_address[1]}"
+report = f"http://127.0.0.1:{rsrv.server_address[1]}/report"
+url = ("file://" + os.path.join(ROOT, "tests/api.html") + "?" +
+       urllib.parse.urlencode({"fixture": A.fixture, "clock": A.clock, "api": stand, "report": report}))
+profile = tempfile.mkdtemp(prefix="sim-caps-")
+chrome = shutil.which("google-chrome") or shutil.which("chromium")
+browser = subprocess.Popen([chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+                            "--allow-file-access-from-files", f"--user-data-dir={profile}", "--window-size=1600,1000", url],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+started = time.time()
+try:
+    done.wait(A.wait)
+finally:
+    browser.kill()
+    browser.wait()
+    node.kill()
+    shutil.rmtree(profile, ignore_errors=True)
+
+text = got[-1] if got else "RESULT нет отчёта"
+lines = text.splitlines()
+count = {k: sum(1 for l in lines if l.startswith(k)) for k in ("PASS", "FAIL", "SKIP")}
+with open(A.out, "w", encoding="utf-8") as f:
+    f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; fixture={A.fixture}; clock={A.clock}\n")
+    f.write(f"# строк PASS {count['PASS']}, FAIL {count['FAIL']}, SKIP {count['SKIP']}; {time.time() - started:.0f} с\n")
+    f.write(f"# прокси ответил NO_ROUTE на операции ({len(STATS['no_route'])}): {', '.join(sorted(STATS['no_route']))}\n")
+    f.write(f"# прокси пропустил к образцу ({len(STATS['passed'])}): {', '.join(sorted(STATS['passed']))}\n")
+    f.write(text + "\n")
+print(f"PASS {count['PASS']} FAIL {count['FAIL']} SKIP {count['SKIP']} -> {A.out}")
+for l in lines:
+    if l.startswith("PASS") or l.startswith("INFO") or l.startswith("Тесты API") or l.startswith("RESULT"):
+        print(l[:220])

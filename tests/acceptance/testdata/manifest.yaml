@@ -1,0 +1,14 @@
+pins:
+  consolem: 590e3cc
+  ngp: 13eb1a57fb
+baseline: tests/acceptance/testdata/baseline.txt
+prototypes:
+  - id: "0.0"
+    state: draft
+    capabilities:
+      operations: []
+      features: []
+    required:
+      - Обязательный тест
+    forbidden_fail: []
+    known_fail: []

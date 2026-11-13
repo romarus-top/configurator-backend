@@ -1,0 +1,154 @@
+# Манифест приёмки (ADR-004). Список operations получен скриптом из api/openapi.json.
+pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
+run: {fixture: one-domain, clock: real}
+operations:
+  getMe: {prototype: "0.0", status: declared}
+  getExportGrant: {prototype: "2.1", status: planned}
+  getReference: {prototype: "0.0", status: declared}
+  listOperations: {prototype: "1.2", status: planned}
+  createOperation: {prototype: "1.2", status: planned}
+  getOperation: {prototype: "1.2", status: planned}
+  pauseOperation: {prototype: "1.2", status: planned}
+  resumeOperation: {prototype: "1.2", status: planned}
+  cancelOperation: {prototype: "1.2", status: planned}
+  retryFailedOperation: {prototype: "1.2", status: planned}
+  revertOperation: {prototype: "1.2", status: planned}
+  redoOperation: {prototype: "1.2", status: planned}
+  getDiscovery: {prototype: "3.1", status: planned}
+  startDiscovery: {prototype: "3.1", status: planned}
+  stopDiscovery: {status: owner-pending, reason: "решение 4.2.5"}
+  listRules: {prototype: "3.3", status: planned}
+  createRule: {prototype: "3.3", status: planned}
+  getRule: {prototype: "3.3", status: planned}
+  putRule: {prototype: "3.3", status: planned}
+  listRuleFires: {status: owner-pending, reason: "решение 4.2.5"}
+  updateRules: {prototype: "3.3", status: planned}
+  reorderRules: {prototype: "3.3", status: planned}
+  testRule: {prototype: "3.3", status: planned}
+  runRule: {prototype: "3.3", status: planned}
+  listRuleVersions: {prototype: "3.3", status: planned}
+  retryRuleFire: {prototype: "3.3", status: planned}
+  listSchedules: {prototype: "3.4", status: planned}
+  createSchedule: {prototype: "3.4", status: planned}
+  getSchedule: {prototype: "3.4", status: planned}
+  putSchedule: {prototype: "3.4", status: planned}
+  deleteSchedule: {prototype: "3.4", status: planned}
+  listDayGroups: {prototype: "3.4", status: planned}
+  createDayGroup: {prototype: "3.4", status: planned}
+  getDayGroup: {prototype: "3.4", status: planned}
+  putDayGroup: {prototype: "3.4", status: planned}
+  deleteDayGroup: {prototype: "3.4", status: planned}
+  getModes: {prototype: "3.4", status: planned}
+  putModes: {prototype: "3.4", status: planned}
+  getModeCurrent: {prototype: "3.4", status: planned}
+  setModeCurrent: {prototype: "3.4", status: planned}
+  listMaintenanceWindows: {prototype: "3.4", status: planned}
+  createMaintenanceWindow: {prototype: "3.4", status: planned}
+  getMaintenanceWindow: {prototype: "3.4", status: planned}
+  putMaintenanceWindow: {prototype: "3.4", status: planned}
+  deleteMaintenanceWindow: {prototype: "3.4", status: planned}
+  getAccess: {prototype: "3.2", status: planned}
+  getSettings: {status: owner-pending, reason: "решение 4.2.5"}
+  patchSettings: {status: owner-pending, reason: "решение 4.2.5"}
+  listLicenses: {prototype: "3.1", status: planned}
+  listJournal: {prototype: "1б", status: planned}
+  listJournalFacets: {status: owner-pending, reason: "решение 4.2.5"}
+  exportJournal: {prototype: "1б", status: planned}
+  listJournalKinds: {prototype: "1б", status: planned}
+  assistTurn: {status: owner-pending, reason: "решение 4.2.5"}
+  stream: {prototype: "0.0", status: declared}
+  testReset: {status: test-support}
+  testClock: {status: excluded, reason: "стенд на настоящих часах, BACKEND.md:731"}
+  testEvent: {status: test-support}
+  deleteObjects: {prototype: "1.3", status: planned}
+  applyAccess: {status: owner-pending, reason: "решение 4.2.5"}
+  syncCatalog: {prototype: "3.2", status: planned}
+  listStreamAccounts: {status: owner-pending, reason: "решение 4.2.5"}
+  createStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
+  patchStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
+  deleteStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
+  resetStreamAccountPassword: {status: owner-pending, reason: "решение 4.2.5"}
+  listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
+  createArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
+  patchArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
+  deleteArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
+  listArchiveScans: {prototype: "3.6", status: planned}
+  createArchiveScan: {prototype: "3.6", status: planned}
+  deleteArchiveScan: {prototype: "3.6", status: planned}
+  listRulePrompts: {prototype: "3.3", status: planned}
+  answerRulePrompt: {prototype: "3.3", status: planned}
+  getTreeChildren: {prototype: "0.1", status: planned}
+  getTreePaths: {prototype: "0.1", status: planned}
+  listAccessUsers: {prototype: "3.2", status: planned}
+  listAccessGroups: {prototype: "3.2", status: planned}
+  listAccessHistory: {prototype: "3.2", status: planned}
+  listAccessCellHistory: {prototype: "3.2", status: planned}
+  listRoleObjects: {prototype: "3.2", status: planned}
+  putStreamWatch: {prototype: "0.3", status: planned}
+  getScenarios: {prototype: "3.4", status: planned}
+  putScenarios: {prototype: "3.4", status: planned}
+  getScenariosStatus: {prototype: "3.4", status: planned}
+  listRelays: {status: owner-pending, reason: "решение 4.2.5"}
+  getRelay: {status: owner-pending, reason: "решение 4.2.5"}
+  testStreamElsewhere: {status: test-support}
+  deleteHold: {prototype: "4.x", status: planned}
+  verifyHold: {prototype: "4.x", status: planned}
+  listKinds: {prototype: "0.2", status: planned}
+  getKind: {prototype: "0.2", status: planned}
+  runKindAction: {prototype: "1.3", status: planned}
+  listUnits: {prototype: "0.1", status: planned}
+  createUnits: {prototype: "1.3", status: planned}
+  getUnit: {prototype: "0.1", status: planned}
+  patchUnit: {prototype: "1.1", status: planned}
+  deleteUnit: {prototype: "1.3", status: planned}
+  moveUnit: {prototype: "1.3", status: planned}
+  runUnitAction: {prototype: "1.3", status: planned}
+  startUnitLive: {prototype: "2.2", status: planned}
+  moveUnitLive: {prototype: "2.2", status: planned}
+  startUnitTalk: {prototype: "2.2", status: planned}
+  getUnitTimeline: {prototype: "2.1", status: planned}
+  getUnitPlayback: {prototype: "2.1", status: planned}
+  listUnitHolds: {prototype: "4.x", status: planned}
+  createUnitHold: {prototype: "4.x", status: planned}
+  listUnitBookmarks: {prototype: "2.1", status: planned}
+  createUnitBookmark: {prototype: "2.1", status: planned}
+  fetchUnitArchive: {prototype: "2.1", status: planned}
+  putUnitPtz: {prototype: "2.1", status: planned}
+  deleteUnitPtz: {prototype: "2.1", status: planned}
+  putUnitPreset: {prototype: "2.1", status: planned}
+  deleteUnitPreset: {prototype: "2.1", status: planned}
+  putUnitRecordingTarget: {prototype: "2.1", status: planned}
+  getUnitRecordingDays: {prototype: "2.1", status: planned}
+  listUnitPosRaw: {prototype: "2.1", status: planned}
+  checkExport: {prototype: "2.1", status: planned}
+  listExports: {prototype: "2.1", status: planned}
+  createExport: {prototype: "2.1", status: planned}
+  getExport: {prototype: "2.1", status: planned}
+  deleteExport: {prototype: "2.1", status: planned}
+  cancelExport: {prototype: "2.1", status: planned}
+  retryExport: {prototype: "2.1", status: planned}
+  getExportFileLink: {prototype: "2.1", status: planned}
+  getCreatable: {prototype: "0.2", status: planned}
+  getUnitSchema: {prototype: "0.2", status: planned}
+  validateUnits: {prototype: "1.3", status: planned}
+  testPutKind: {status: test-support}
+prototypes:
+  - id: "0.0"
+    state: draft
+    baseline: docs/dev-notes/работа/simulate_caps.p00.out.txt
+    capabilities: {operations: [getMe, getReference, stream], features: []}
+    forbidden_fail:
+      - "Тестовый стенд доступен"
+      - "Система объявляет возможности"
+    required:
+      - "Файлы тестов загрузились"
+      - "Ответы соответствуют openapi.json"
+      - "Неподдержанные операции отвечают 404 NO_ROUTE"
+      - "Текущий администратор и часы сервера: me набора, время — сейчас по стенду"
+    allowed_skip: []
+    known_fail:
+      - {test: "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", until: owner, reason: "П-10, В-5: решение 4.2.5 запрещает объявлять часть операций"}
+      - {test: "Каждая объявленная операция покрыта тестами", until: "0.2", reason: "П-11: PUT /test/kinds и POST /test/events вызывают тесты, которых в 0.0 нет"}
+      - {test: "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", until: owner, reason: "решение 4.2.5: тест вызывает listRuleFires"}
+      - {test: "Стенд: actAs — прогон от имени другого администратора", until: "0.1", reason: "эталонный прогон проходит этот тест, а бакенд 0.0 отвечает 422 (actAs не поддержан); решение координатора, план «Отличия»"}
+      - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}

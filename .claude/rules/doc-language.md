@@ -2,6 +2,8 @@
 paths:
   - "notes/*.md"
   - "docs/adr/**/*.md"
+  - "docs/dev-notes/**/*.md"
+  - "docs/plans/**/*.md"
 ---
 
 # Язык документации

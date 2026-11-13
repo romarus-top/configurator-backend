@@ -1,0 +1,106 @@
+consolem 590e3cc; набор api/fixtures/one-domain.json
+
+== Разделы набора
+$comment	str	-
+version	int	-
+capturedAt	str	-
+timezone	str	-
+kinds	list	19
+profiles	list	16
+units	list	342
+rules	list	7
+ruleVersions	list	4
+ruleFires	list	4
+schedules	list	10
+dayGroups	list	3
+modes	dict	3
+modeManual	NoneType	-
+maintenanceWindows	list	1
+network	list	0
+discovery	list	0
+access	dict	7
+me	dict	1
+settings	dict	2
+licenses	list	0
+journal	list	18
+reference	dict	19
+streamAccounts	list	2
+archiveWatches	list	0
+archiveScans	list	1
+relays	dict	1
+stand	dict	2
+
+== units: 342, uid уникальны: True
+stream	156
+camera	78
+folder	31
+server	24
+volume	19
+det	14
+archive.network	13
+archive.local	3
+domain	1
+archive.backup	1
+archive.edge	1
+archive.incidents	1
+
+== Пары «вид — вид родителя (parentId)»
+archive.backup <- server	1
+archive.edge <- server	1
+archive.incidents <- server	1
+archive.local <- server	3
+archive.network <- None	13
+camera <- None	78
+det <- camera	14
+domain <- None	1
+folder <- folder	17
+folder <- None	14
+server <- None	24
+stream <- camera	156
+volume <- archive.backup	1
+volume <- archive.edge	1
+volume <- archive.incidents	1
+volume <- archive.local	3
+volume <- archive.network	13
+parentId вне набора: 0
+uid в форме UUID v4 (8-4-4-4-12, версия 4, вариант 8): 342 из 342
+первая цифра uid по видам: {('archive.backup', '5'): 1, ('archive.edge', '5'): 1, ('archive.incidents', '5'): 1, ('archive.local', '5'): 3, ('archive.network', '5'): 13, ('camera', '3'): 78, ('det', '3'): 14, ('domain', '1'): 1, ('folder', '4'): 31, ('server', '2'): 24, ('stream', '3'): 156, ('volume', '6'): 19}
+
+== server: 24; первый 20000001-0000-4000-8000-000000000000; последний 20000031-0000-4000-8000-000000000000
+
+== camera: 78; первый 30000013-0000-4000-8000-000000000000; последний 30000278-0000-4000-8000-000000000000
+камер с parentId = null: 78 ; камер с properties.serverId: 78
+серверов с камерами: 12 ; камер на сервер (min/max): 2 15
+камер в папках (folders не пуст): 56 ; членств камер в папках: 225
+serverId камер вне серверов набора: []
+потоков по виду родителя: {'camera': 156} ; потоков на камеру: {2: 78}
+
+== Ключи properties и status по видам
+domain: properties ['license']; status ['link']; observed []
+server: properties ['allocated', 'ip', 'labels', 'port', 'role']; status ['link', 'observed']; observed ['class', 'disks', 'fingerprint', 'gpu', 'telemetry', 'webCertificate', 'webReservedPorts']
+folder: properties []; status []; observed []
+archive.local: properties ['admits', 'encrypted', 'provider', 'retentionDays', 'storage']; status []; observed []
+archive.network: properties ['admits', 'encrypted', 'provider', 'retentionDays', 'storage']; status []; observed []
+archive.backup: properties ['admits', 'encrypted', 'provider', 'retentionDays', 'storage']; status []; observed []
+archive.edge: properties ['admits', 'encrypted', 'provider', 'recordMode', 'retentionDays', 'storage']; status []; observed []
+archive.incidents: properties ['admits', 'encrypted', 'provider', 'retentionDays', 'storage']; status []; observed []
+volume: properties ['dir', 'disk', 'login', 'mode', 'sizeBytes', 'state']; status ['link', 'observed']; observed ['incidentsAtRisk', 'incidentsLost', 'shrinkPendingBytes', 'usedPercent']
+camera: properties ['alarmKinds', 'archiveId', 'azimuth', 'codec', 'detectorOptions', 'enabled', 'extraArchives', 'fps', 'identifier', 'ip', 'labels', 'lat', 'lon', 'mac', 'minDepthDays', 'model', 'port', 'presetMax', 'presets', 'ptz', 'recordMode', 'recordScheduleId', 'res', 'resOptions', 'retentionDays', 'rtspUrl', 'serverId', 'short', 'vendor']; status ['link', 'observed']; observed ['armed', 'disabledByRuleAt', 'disabledByRuleId', 'fault', 'faultText', 'recordReason', 'recordState']
+det: properties ['alarmKinds', 'builtin', 'detectorKind', 'enabled', 'labels', 'params', 'sensitivity', 'stream', 'template', 'zone']; status ['link']; observed []
+stream: properties ['codec', 'fps', 'height', 'res', 'resOptions', 'streamId', 'width']; status ['link']; observed []
+
+== kinds набора: ['domain', 'server', 'folder', 'archive.local', 'archive.network', 'archive.backup', 'archive.edge', 'archive.incidents', 'volume', 'camera', 'sensor', 'relay', 'det', 'eventsrc', 'acfa', 'acfa_sensor', 'acfa_lock', 'acfa_fence', 'stream']
+kinds без объектов в наборе: ['sensor', 'relay', 'eventsrc', 'acfa', 'acfa_sensor', 'acfa_lock', 'acfa_fence']
+capabilities: операций 115, features 13: ['exportVideo', 'exportFrame', 'exportLiveFrame', 'exportArea', 'exportMultiCamera', 'exportMultiPeriod', 'exportSingleFile', 'exportTranscode', 'exportTitles', 'exportAudio', 'exportPassword', 'journalSearch', 'journalAudit']
+
+== me: 90000001-0000-4000-8000-000000000000 login: root | timezone: Europe/Moscow | capturedAt: 2026-10-29T09:00:00Z
+access: {'version': 'str', 'roles': 9, 'users': 387, 'groups': 9, 'catalogs': 0, 'history': 70, 'cellHistory': 0}
+пользователей с ролями: 219 ; включённых: 376
+ключи пользователя: ['catalogId', 'email', 'enabled', 'expiresDate', 'hasPassword', 'id', 'lastLoginDate', 'login', 'mobileSessions', 'name', 'passwordByAdmin', 'roleIds', 'roleUntil', 'webSessions']
+ключи роли: ['comment', 'folderAccess', 'global', 'id', 'kindAccess', 'loginSchedule', 'name', 'objectAccess', 'supervision']
+прочие разделы: {'rules': 7, 'ruleVersions': 4, 'ruleFires': 4, 'schedules': 10, 'dayGroups': 3, 'modes': 3, 'maintenanceWindows': 1, 'settings': 2, 'journal': 18, 'streamAccounts': 2, 'archiveScans': 1, 'relays': 1, 'stand': 2}
+
+== uid-литералы в тестах API
+литералов, которые есть в наборе (units, users, roles, rules): {}
+литералов вне набора (заведомо несуществующие или новые id): 31
+обращений FX. по файлам: {'api-access.js': 20, 'api-archive.js': 45, 'api-assist.js': 2, 'api-automation.js': 35, 'api-bulk.js': 14, 'api-cluster.js': 19, 'api-devices.js': 26, 'api-domains.js': 30, 'api-edge.js': 3, 'api-export.js': 9, 'api-hardware.js': 15, 'api-journal.js': 3, 'api-pages.js': 52, 'api-read.js': 28, 'api-rules.js': 34, 'api-storage.js': 34, 'api-units.js': 13, 'api-view.js': 4, 'api-webserver.js': 0} всего 386

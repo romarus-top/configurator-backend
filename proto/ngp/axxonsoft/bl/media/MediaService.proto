@@ -1,0 +1,240 @@
+syntax = "proto3";
+package axxonsoft.bl.media;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/media";
+
+import "axxonsoft/bl/media/Media.proto";
+
+message MediaRequest
+{
+    uint32 count = 1;
+    repeated QualityOfServiceRequest qos = 3;
+
+    /* accepted only on initial request, subsequent values ignored */
+    EndpointRef endpoint = 2;
+
+    // During initial request client can propose channel idle timeout,
+    // server is responsible to respond with StreamConfig message
+    // that contains actual channel timeout.
+    // To keep channel alive peers need to keep sending packets when
+    // channel is idle:
+    //      * client sends empty MediaRequest message
+    //      * server sends special HeartBeat message
+    int32 proposed_channel_idle_ms = 16;
+};
+
+message StreamConfig
+{
+    // see MediaRequest.proposed_channel_idle_ms for more info. 
+    int32 max_channel_idle_ms = 1;
+}
+
+message MediaSample
+{
+    message Body
+    {
+        // TODO: grpc handles 4mb per packet max
+        // split media samples to multiple packets.
+        bytes body = 1;
+    }
+    message HeartBeat{};
+
+    oneof data
+    {
+        Body body = 1;
+        HeartBeat heartbeat = 2;
+        StreamConfig config_update = 16;
+    }
+};
+
+message RequestConnectionData
+{
+    uint32 pid = 1;
+    string host_id = 2;
+    repeated ENetworkTransport transport_preferences = 3; 
+    repeated QualityOfServiceRequest qos = 4;
+};
+
+message RequestConnectionRequest
+{
+    // end-client process ID
+    EndpointRef endpoint = 1;
+    RequestConnectionData data = 2;
+};
+
+message RequestConnectionResponse
+{
+    string cookie = 1;
+    ConnectionInfo connection_info = 2;
+};
+
+message RequestQoSRequest
+{
+    EndpointRef endpoint = 1;
+    string cookie = 2;
+    repeated QualityOfServiceRequest qos = 3;
+}
+
+message RequestQoSResponse
+{
+}
+
+
+message AwaitConnectionRequest
+{
+    message Init
+    {
+        EndpointRef endpoint = 1;
+        int32 priority = 2;
+        int32 proposed_channel_idle_ms = 16;
+    }
+
+    oneof data
+    {
+        Init init_req = 1;
+        // Sent in response of AwaitConnectionResponse.request_connection
+        RequestConnectionResponse connection_resp = 2;
+    }
+}
+
+message AwaitConnectionResponse
+{
+    message RequestQoS
+    {
+        repeated QualityOfServiceRequest qos = 1;
+    }
+    
+    oneof data
+    {
+        RequestConnectionData request_connection = 1;
+        RequestQoS request_qos = 2;
+        StreamConfig config_update = 16;
+    }
+
+}
+
+message ConnectEndpointRequest
+{
+    message Context
+    {
+        string source_endpoint = 1;
+        string sink_endpoint = 2;
+        string state_control = 3;
+        int32 priority = 4;
+    }
+
+    oneof data
+    {
+        // first messege of the stream
+        Context request = 1;
+        // continue or break connection
+        bool keepalive = 2;
+    }
+}
+
+message ConnectEndpointResponse
+{
+    enum EStatus
+    {
+        // when connection or keepalive is successfully done
+        DONE = 0;
+        // when sink is busy
+        BUSY = 1;
+        // when connection is lost
+        LOST = 2;
+        // when some error occurs
+        FAIL = 3;
+    }
+    // status of the last request
+    EStatus status = 1;
+    // max delay to send keepalive request (ConnectEndpointRequest.keepalive)
+    int32 keepalive_ms = 2;
+}
+
+message TunnelRequest
+{
+    // target node, can be empty
+    string node = 1;
+    // tunnel name, must be a unique alphanumeric string, e.g. uuid,
+    // can be reused with some timeout after the tunnel is destroyed
+    string name = 2;
+    // tunnel proto, TCP or UDP
+    ENetworkTransport proto = 3;
+}
+
+message TunnelResponse
+{
+    // tunnel parameters
+    TunnelInfo config = 1;
+}
+
+message PushStreamRequest
+{
+    message Init
+    {
+        // client-generated endpoint id (uuid); the server keeps the published endpoint
+        // across stream reconnections with the same id: rotation, recovery
+        string name = 1;
+    }
+
+    oneof data
+    {
+        // first message of the stream
+        Init init = 1;
+        // MediaSample.Body (same serialization as MediaService.Stream) or MediaSample.HeartBeat
+        MediaSample sample = 2;
+    }
+}
+
+message PushStreamResponse
+{
+    // Sent by the server as the first response of the stream, once the endpoint is published.
+    // Stream values are server-side constants; clients follow them, so changing them needs a server update only.
+    message Config
+    {
+        // both peers must write at least every max_channel_idle_ms / 3
+        int32 max_channel_idle_ms = 1;
+        // the client reopens the stream (make-before-break) after sending this many bytes, 0 - never
+        uint64 rotate_after_bytes = 2;
+        // published endpoint, to be connected to a consumer with ConnectEndpoint
+        string endpoint = 3;
+    }
+
+    oneof data
+    {
+        Config config = 1;
+        MediaSample.HeartBeat heartbeat = 2;
+        // number of samples the server is ready to accept, the same pull model as MediaRequest.count
+        uint32 count = 3;
+    }
+}
+
+service MediaService
+{
+    // TODO: rename PullStream(stream PullStreamRequest) returns (stream PullStreamResponse)
+    rpc Stream(stream MediaRequest) returns (stream MediaSample);
+
+    // NGP Endpoint interface
+    rpc RequestConnection(RequestConnectionRequest) returns (RequestConnectionResponse);
+    rpc RequestQoS(RequestQoSRequest) returns (RequestQoSResponse);
+
+    // NGP SinkEndpoint interface (SinkEndpoint.idl)
+    rpc AwaitConnection(stream AwaitConnectionRequest) returns (stream AwaitConnectionResponse);
+
+    // Connect multimedia producer to multimedia consumer. For example, an audio stream of microphone/player to a speaker of server/camera
+    rpc ConnectEndpoint(stream ConnectEndpointRequest) returns (stream ConnectEndpointResponse);
+
+    // Forward outer multimedia stream to the domain. For example, an audio stream of client microphone to a speaker of server/camera
+    // this request is used to prepear the remote side to establish transport connection, retreive needed parameters and published endpoint
+    rpc RequestTunnel(TunnelRequest) returns (TunnelResponse);
+
+    // Publishes an endpoint in the domain and feeds it with media from the client (e.g. a client
+    // microphone to a camera speaker) over the gRPC channel, so it works via cloud and NAT.
+    // Connect Config.endpoint to a consumer with ConnectEndpoint.
+    // The first stream with a new Init.name publishes the endpoint; next streams with the same name
+    // (rotation, recovery) feed the same endpoint. It is removed when no stream is attached for
+    // max_channel_idle_ms.
+    // Errors: INVALID_ARGUMENT - no Init.name; PERMISSION_DENIED - the endpoint belongs to another user;
+    // UNIMPLEMENTED - the server predates this call, use RequestTunnel.
+    rpc PushStream(stream PushStreamRequest) returns (stream PushStreamResponse);
+}

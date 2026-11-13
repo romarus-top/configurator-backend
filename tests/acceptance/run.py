@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+import argparse
+import copy
+import importlib
+import json
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+try:
+    import yaml
+except ModuleNotFoundError:
+    yaml = None
+
+
+ACCEPTANCE_DIR = Path(__file__).resolve().parent
+ROOT = ACCEPTANCE_DIR.parents[1]
+CONSOLEM = ROOT.parent / "consolem"
+ACCEPTED_STATES = {"accepted-fake", "confirmed-stand"}
+PAGE = "tests/api.html?fixture=one-domain&clock=real"
+
+
+class Refusal(Exception):
+    pass
+
+
+def parse_report(text):
+    report = {}
+    for line in text.splitlines():
+        for status in ("PASS", "FAIL", "SKIP"):
+            prefix = status + "  "
+            if line.startswith(prefix) and line[len(prefix):]:
+                report[line[len(prefix):]] = status
+                break
+    return report
+
+
+def status_of(report, name):
+    if name in report:
+        return report[name]
+    prefix = name + " — "
+    for report_name, status in report.items():
+        if report_name.startswith(prefix):
+            return status
+    return None
+
+
+def _matches_name(report_name, name):
+    return report_name == name or report_name.startswith(name + " — ")
+
+
+def _test_name(value):
+    if isinstance(value, dict):
+        return value["test"]
+    return value
+
+
+def _prototype_index(manifest, prototype):
+    for index, item in enumerate(manifest.get("prototypes", [])):
+        if str(item.get("id")) == str(prototype):
+            return index
+    raise ValueError(f"прототип {prototype} отсутствует в манифесте")
+
+
+def _accepted_before(manifest, prototype):
+    index = _prototype_index(manifest, prototype)
+    return [
+        item for item in manifest["prototypes"][:index]
+        if item.get("state") in ACCEPTED_STATES
+    ]
+
+
+def _baseline_status(baseline, report_name):
+    status = status_of(baseline, report_name)
+    if status is not None:
+        return status
+    for baseline_name, baseline_status in baseline.items():
+        if _matches_name(report_name, baseline_name):
+            return baseline_status
+    return None
+
+
+def evaluate(manifest, prototype, report, baseline, passed_before, summary):
+    errors = []
+    current = manifest["prototypes"][_prototype_index(manifest, prototype)]
+    accepted_before = _accepted_before(manifest, prototype)
+
+    required = []
+    for item in accepted_before + [current]:
+        required.extend(item.get("required", []))
+    allowed_skip = [_test_name(value) for value in current.get("allowed_skip", [])]
+    for name in required + list(passed_before):
+        status = status_of(report, name)
+        is_required = any(_matches_name(name, _test_name(value)) for value in required)
+        is_allowed_skip = any(_matches_name(name, allowed) for allowed in allowed_skip)
+        if status == "SKIP" and is_allowed_skip and not is_required:
+            continue
+        if status != "PASS":
+            errors.append(f"обязательный или принятый раньше тест {name!r}: {status or 'нет строки'}")
+
+    for value in current.get("forbidden_fail", []):
+        name = _test_name(value)
+        if status_of(report, name) == "FAIL":
+            errors.append(f"запрещённая строка FAIL: {name}")
+
+    known_fail = [_test_name(value) for value in current.get("known_fail", [])]
+    for name, status in report.items():
+        if status != "FAIL" or any(_matches_name(name, known) for known in known_fail):
+            continue
+        if _baseline_status(baseline, name) == "PASS":
+            errors.append(f"хуже эталона: {name}")
+
+    current_caps = current.get("capabilities", {})
+    for item in accepted_before:
+        for kind, values in item.get("capabilities", {}).items():
+            actual = set(current_caps.get(kind, []))
+            for value in values:
+                if value not in actual:
+                    errors.append(f"capabilities.{kind}: пропало {value}")
+
+    if summary is not None:
+        by_instance = summary.get("byInstance", {})
+        served = sum(by_instance.values())
+        for instance in ("A", "B"):
+            count = by_instance.get(instance, 0)
+            if served <= 0 or count / served < 0.30:
+                share = 100 * count / served if served > 0 else 0
+                errors.append(f"чередователь: экземпляр {instance} обслужил {share:.1f}%, нужно не меньше 30%")
+        if summary.get("restartAtSeq") is None:
+            errors.append("чередователь: restartAtSeq не задан")
+        if summary.get("bAfterRestart", 0) <= 0:
+            errors.append("чередователь: bAfterRestart должен быть больше 0")
+        if summary.get("badGateway") != 0:
+            errors.append("чередователь: badGateway должен быть равен 0")
+        max_header_ms = summary.get("maxHeaderMs")
+        if max_header_ms is None or max_header_ms >= 5000:
+            errors.append("чередователь: maxHeaderMs должен быть меньше 5000")
+        if summary.get("restartFailed"):
+            errors.append("чередователь: restartFailed == true")
+
+    return errors
+
+
+def consolem_commit():
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(CONSOLEM), "rev-parse", "--short", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.CalledProcessError) as error:
+        raise Refusal(f"не удалось прочитать коммит consolem: {error}") from error
+    return result.stdout.strip()
+
+
+def _pin_commit(path):
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("commit="):
+            return line.partition("=")[2].strip()
+    raise Refusal(f"в {path} нет commit")
+
+
+def _load_manifest(path):
+    text = path.read_text(encoding="utf-8")
+    if yaml is not None:
+        return yaml.safe_load(text)
+    return json.loads(text)
+
+
+def _baseline_path(manifest, current, manifest_path):
+    if "baseline" in current:
+        baseline = current["baseline"]
+    elif "baseline" in manifest:
+        baseline = manifest["baseline"]
+    else:
+        raise Refusal(
+            f"в {manifest_path} нет ключа baseline ни у прототипа "
+            f"{current.get('id')}, ни на верхнем уровне"
+        )
+    return ROOT / baseline
+
+
+def _load_check_stand():
+    tools = str(CONSOLEM / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    argv = sys.argv
+    sys.argv = [argv[0]]
+    try:
+        return importlib.import_module("check_stand")
+    finally:
+        sys.argv = argv
+
+
+def _fetch_capabilities(stand):
+    with urllib.request.urlopen(stand.rstrip("/") + "/reference", timeout=10) as response:
+        body = json.load(response)
+    capabilities = body.get("capabilities")
+    if not isinstance(capabilities, dict):
+        raise ValueError("GET /reference не вернул объект capabilities")
+    return capabilities
+
+
+def _report_path(prototype, explicit):
+    if explicit:
+        return Path(explicit)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return ACCEPTANCE_DIR / "reports" / f"{prototype}-{stamp}.txt"
+
+
+def _read_stable_summary(path):
+    deadline = time.monotonic() + 3
+    previous_total = object()
+    while True:
+        summary = json.loads(path.read_text(encoding="utf-8"))
+        total = summary.get("total")
+        if total == previous_total:
+            return summary
+        previous_total = total
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return summary
+        time.sleep(min(0.2, remaining))
+
+
+def _print_summary(summary):
+    if summary is None:
+        return
+    by_instance = summary.get("byInstance", {})
+    served = sum(by_instance.values())
+    for instance in ("A", "B"):
+        count = by_instance.get(instance, 0)
+        share = 100 * count / served if served else 0
+        print(f"Чередователь: {instance} обслужил {count} запросов ({share:.1f}%)")
+    print(f"Чередователь: restartAtSeq={summary.get('restartAtSeq')}")
+
+
+def _parser():
+    parser = argparse.ArgumentParser(description="Приёмка прототипа по манифесту ADR-004")
+    parser.add_argument("--stand", required=True)
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--prototype", required=True)
+    parser.add_argument("--alternator-summary")
+    parser.add_argument("--report-out")
+    parser.add_argument("--write-passed", action="store_true")
+    return parser
+
+
+def main(argv=None):
+    args = _parser().parse_args(argv)
+    try:
+        manifest = _load_manifest(Path(args.manifest))
+        current = manifest["prototypes"][_prototype_index(manifest, args.prototype)]
+        pins = manifest.get("pins", {})
+        actual_commit = consolem_commit()
+        if actual_commit != pins.get("consolem"):
+            raise Refusal(f"consolem: коммит {actual_commit}, манифест требует {pins.get('consolem')}")
+        if _pin_commit(ROOT / "api" / "PIN") != pins.get("consolem"):
+            raise Refusal("api/PIN не совпадает с pins.consolem")
+        if _pin_commit(ROOT / "proto" / "ngp" / "PIN") != pins.get("ngp"):
+            raise Refusal("proto/ngp/PIN не совпадает с pins.ngp")
+        if not (shutil.which("google-chrome") or shutil.which("chromium")):
+            raise Refusal("не найден google-chrome или chromium")
+
+        baseline_path = _baseline_path(manifest, current, args.manifest)
+        baseline = parse_report(baseline_path.read_text(encoding="utf-8"))
+        accepted_before = _accepted_before(manifest, args.prototype)
+        passed_before = []
+        for item in accepted_before:
+            passed_path = ACCEPTANCE_DIR / f"passed-{item['id']}.txt"
+            passed_before.extend(
+                line for line in passed_path.read_text(encoding="utf-8").splitlines() if line
+            )
+        summary = None
+        check_stand = _load_check_stand()
+        try:
+            capabilities = _fetch_capabilities(args.stand)
+        except (OSError, ValueError, json.JSONDecodeError) as error:
+            raise Refusal(f"GET /reference: {error}") from error
+    except KeyError as error:
+        print(f"Отказ запуска: в {args.manifest} нет ключа {error.args[0]}", file=sys.stderr)
+        return 2
+    except (OSError, ValueError, Refusal, json.JSONDecodeError) as error:
+        print(f"Отказ запуска: {error}", file=sys.stderr)
+        return 2
+
+    receiver = check_stand.receiver()
+    try:
+        _, short_report = check_stand.run_page(PAGE, args.stand, receiver)
+        full_report = receiver[1][-1].rstrip() if receiver[1] else short_report
+    finally:
+        receiver[0].shutdown()
+        receiver[0].server_close()
+
+    report_path = _report_path(args.prototype, args.report_out)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(full_report + "\n", encoding="utf-8")
+    print(full_report)
+    print(f"Полный отчёт: {report_path}")
+
+    try:
+        if args.alternator_summary:
+            summary_path = Path(args.alternator_summary)
+            summary = _read_stable_summary(summary_path)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        print(
+            f"FAIL приёмки: не удалось прочитать {summary_path}: {error}",
+            file=sys.stderr,
+        )
+        return 1
+
+    report = parse_report(full_report)
+    evaluation_manifest = copy.deepcopy(manifest)
+    errors = []
+    if not receiver[1]:
+        errors.append("страница не прислала полный отчёт")
+    evaluated_current = evaluation_manifest["prototypes"][
+        _prototype_index(evaluation_manifest, args.prototype)
+    ]
+    evaluated_current["capabilities"] = capabilities
+
+    errors.extend(evaluate(
+        evaluation_manifest, args.prototype, report, baseline, passed_before, summary
+    ))
+    _print_summary(summary)
+    if errors:
+        for error in errors:
+            print(f"FAIL приёмки: {error}")
+        return 1
+
+    if args.write_passed:
+        passed_path = ACCEPTANCE_DIR / f"passed-{args.prototype}.txt"
+        names = sorted(name for name, status in report.items() if status == "PASS")
+        passed_path.write_text("".join(name + "\n" for name in names), encoding="utf-8")
+    print(f"Прототип {args.prototype} принят")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

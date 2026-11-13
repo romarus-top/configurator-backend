@@ -1,0 +1,145 @@
+syntax = "proto3";
+package axxonsoft.bl.detectors;
+
+import "google/protobuf/wrappers.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/detectors";
+
+message Tracklet
+{
+    // The object ID.
+    int32 object_id = 1;
+
+    // The unique ID of the object.
+    google.protobuf.Int32Value object_unique_id = 2;
+
+    // The object type, from 0 to 127.
+    int32 object_type = 3;
+
+    // The object's bounding box.
+    Rectangle rectangle = 4;
+
+    // Style settings for drawing a bounding box
+    // Optional.
+    RectangleStyle rectangle_style = 8;
+
+    // The logical center of the location.
+    // Optional.
+    Point logical_center = 5;
+
+    // The HSV color of the object.
+    // Optional.
+    HsvColor color = 6;
+
+    // The text content (UTF-8).
+    // Optional.
+    TextData text = 7;
+}
+
+message Rectangle
+{
+    // The x-coordinate of the upper-left corner of the rectangle.
+    double x = 1;
+
+    // The y-coordinate of the upper-left corner of the rectangle.
+    double y = 2;
+
+    // The width of the rectangle.
+    double width = 3;
+
+    // The height of the rectangle.
+    double height = 4;
+}
+
+message Point
+{
+    // The x-coordinate.
+    double x = 1;
+
+    // The y-coordinate.
+    double y = 2;
+}
+
+message HsvColor
+{
+    // The hue, from 0.0 to 360.0.
+    double hue = 1;
+
+    // The saturation, from 0.0 to 1.0.
+    double saturation = 2;
+
+    // The value, from 0.0 to 1.0.
+    double value = 3;
+}
+
+message Color
+{
+    // from 0.0 to 1.0.
+    float red = 1;
+
+    // from 0.0 to 1.0.
+    float green = 2;
+
+    // from 0.0 to 1.0.
+    float blue = 3;
+
+    // from 0.0 to 1.0.
+    float alpha = 4;
+}
+
+message Font
+{
+    enum EStyle
+    {
+        // Bold text.
+        BOLD      = 0;
+
+        // Italic text.
+        ITALIC    = 1;
+
+        // Underlined text.
+        UNDERLINE = 2;
+
+        // Text with a line through the middle.
+        STRIKEOUT = 3;
+    }
+
+    // Font name.
+    string name = 1;
+
+    // Relative size. A size in points is defined by the equation:
+    // 
+    //   `(size in points) = (this size) * (frame's height)`
+    //
+    float size = 2;
+
+    Color color = 3;
+
+    // Specifies style information applied to text.
+    // Optional.
+    repeated EStyle style = 4;
+}
+
+// Text data associated with a tracklet event (Unicode).
+message TextData
+{
+    // The text content (UTF-8).
+    string data = 1;
+
+    // Font settings for the text.
+    // Optional. If not set, font settings are default.
+    Font font = 2;
+
+    // Background color of the text area.
+    // Optional. If not set, background is transparent.
+    Color background_color = 3;
+}
+
+message RectangleStyle
+{
+    // Optional: color of the bounding box stroke.
+    Color border_color = 1;
+
+    // Optional: fill color inside the rectangle.
+    Color fill_color = 2;
+}

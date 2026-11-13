@@ -1,0 +1,134 @@
+== Перечисления ==
+UnitDescriptor: полей 20: uid, display_id, type, display_name, access_point, properties, property_category, traits, reset_operations, units, factory, destruction_args, discoverable, status, stripped, opaque_params, assigned_templates, has_unapplied_templates, config_name, config_etag
+EAuthenticateCode: значений 16: AUTHENTICATE_CODE_OK=0, AUTHENTICATE_CODE_GENERAL_ERROR=1, AUTHENTICATE_CODE_WRONG_CREDENTIALS=2, AUTHENTICATE_CODE_USER_LOCKED=4, AUTHENTICATE_CODE_IP_BLOCKED=5, AUTHENTICATE_CODE_ALREADY_LOGGED=6, AUTHENTICATE_CODE_PASSWORD_INVALID=8, AUTHENTICATE_CODE_WRONG_SUPERVISOR_ROLE=10, AUTHENTICATE_CODE_TIMEZONE_DENIED=11, AUTHENTICATE_CODE_SECOND_FACTOR_AUTH_NEEDED=12, AUTHENTICATE_CODE_TFA_WRONG_CODE=20, AUTHENTICATE_CODE_TFA_NOT_ENABLED=21, AUTHENTICATE_CODE_TFA_TYPE_MISMATCH=22, AUTHENTICATE_CODE_TFA_TYPE_UNSUPPORTED=23, AUTHENTICATE_CODE_TFA_ATTEMPT_LIMIT_EXCEEDED=24, AUTHENTICATE_CODE_TFA_TIME_EXCEEDED=25
+processAuthError: кодов 10: AUTHENTICATE_CODE_ALREADY_LOGGED, AUTHENTICATE_CODE_GENERAL_ERROR, AUTHENTICATE_CODE_IP_BLOCKED, AUTHENTICATE_CODE_OK, AUTHENTICATE_CODE_PASSWORD_INVALID, AUTHENTICATE_CODE_SECOND_FACTOR_AUTH_NEEDED, AUTHENTICATE_CODE_TIMEZONE_DENIED, AUTHENTICATE_CODE_USER_LOCKED, AUTHENTICATE_CODE_WRONG_CREDENTIALS, AUTHENTICATE_CODE_WRONG_SUPERVISOR_ROLE
+tryAuthenticateCommonPart: исключений 6: AuthFailed->WrongCredentials, UserLocked->UserLocked, IPBlocked->IPBlocked, AlreadyLogged->AlreadyLogged, ConnectionsCountLimit->ConnectionsCountLimit, TimezoneDenied->TimezoneDenied
+NodeConfigurator::ListUnit: сравнений типа 19, вызовов AddStripped* 18, разных AddStripped* 17
+NodeConfigurator::ListUnit: вызовов Add*Factory 14
+Конфигураторы с add_not_found_objects: 15: AcfaConfigurator.cpp, ArchiveConfigurator.cpp, AudioMonitorConfigurator.cpp, DetectorConfigurator.cpp, DomainConfigurator.cpp, GlobalTrackerConfigurator.cpp, HeatMapConfigurator.cpp, HttpServerConfigurator.cpp, IpintConfigurator.cpp, OfflineAnalyticsConfig.cpp, PluginConfigurator.cpp, RealtimeRecognizerExternalConfigurator.cpp, ScriptConfigurator.cpp, VMDA2Configurator.cpp, VMDAConfigurator.cpp
+
+== Ссылки заметки ==
+заметка:24 BL/NativeBL/ConfigurationService.cpp:527 | if (!perNodeRequests.empty() && (perNodeRequests.size() > 1 || perNodeRequests.begin()->fi
+заметка:24 BL/NativeBL/ConfigurationService.cpp:557-558 | if (uidList.empty())
+заметка:24 BL/NativeBL/DomainConfigurator.cpp:55-59 | bool match(const std::string& unitId) const
+заметка:26 BL/NativeBL/DomainConfigurator.cpp:81-98 | if (reqUnit.id == ROOT_UNIT_ID)
+заметка:37 BL/NativeBL/DomainConfigurator.cpp:208-239 | void fillDomainUnit(bl::config::UnitDescriptor* domainUnit, NGrpcHelpers::YieldContext con
+заметка:37 BL/NativeBL/BatchLoader.cpp:105-108 | &DomainManager::Stub::AsyncEnumerateNodes);
+заметка:41 BL/NativeBL/DomainConfigurator.cpp:26 | const char* const DOMAIN_UNIT_TYPE = "Domain";
+заметка:48 BL/NativeBL/DomainConfigurator.cpp:241-260 | // Add hosts factory
+заметка:50 BL/NativeBL/DomainConfigurator.cpp:228-239 | for(const auto& node : loader.Nodes()->GetOwned())
+заметка:54 BL/NativeBL/DomainConfigurator.cpp:27 | const char* const NODE_UNIT_TYPE = "Node";
+заметка:59 BL/NativeBL/BatchLoader.cpp:58 | out.DisplayName = node.display_name();
+заметка:62 BL/NativeBL/DomainConfigurator.cpp:75-108 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:62 BL/NativeBL/UnitConfigurator.cpp:31-58 | if (displayMode == 0)
+заметка:64 BL/NativeBL/NodesConfigurator.cpp:86-90 | virtual bool match(const std::string& unitId) const
+заметка:64 BL/NativeBL/NodesConfigurator.cpp:107-286 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:66 BL/NativeBL/NodesConfigurator.cpp:130-135 | bl::config::UnitDescriptor* nodeUnit = resp.add_units();
+заметка:67 Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:223-231 | virtual void ToString(const SNameData &data, std::string &value) const
+заметка:68 BL/NativeBL/IpintConfigurator.cpp:2450-2496 | bl::config::UnitDescriptor* AddStrippedDeviceUnit(const RequestedUnit& reqUnit,
+заметка:71 BL/NativeBL/NodesConfigurator.cpp:253-258 | if (serviceUnit && !templates.empty())
+заметка:83 BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:72-78 | // True if current unit description is incomplete.
+заметка:91 BL/NativeBL/AuthenticateService.cpp:368 | spawn(&bl::auth::AuthenticationService::AsyncService::RequestAuthenticateEx2, &AuthService
+заметка:91 BL/NativeBL/AuthenticateService.cpp:402-408 | void AuthenticateExHandler(const bl::auth::AuthenticateRequest& req,
+заметка:91 BL/NativeBL/AuthenticateService.cpp:72-122 | 
+заметка:91 CIS/SecurityManager/client/src/Authenticate.cpp:82-111 | catch (const SecurityManager::AuthFailed&)
+заметка:91 CIS/InfraServer/SecurityManager.cpp:825-978 | InfraServer::SecurityManager::OctetSeq* doAuthenticate(const std::string& methodName, DECL
+заметка:93 BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:131-154 | enum EAuthenticateCode
+заметка:95 CIS/InfraServer/SecurityManager.cpp:1476-1479 | if (user == SUser::InvalidIndex())
+заметка:96 CIS/InfraServer/SecurityManager.cpp:948-956 | 
+заметка:96 CIS/InfraServer/SecurityManager.cpp:973-977 | catch (const std::exception& e)
+заметка:97 CIS/InfraServer/SecurityManager.cpp:952-953 | if (m_impl->BlockUserIfNeeded(userId))
+заметка:98 CIS/InfraServer/SecurityManager.cpp:851-855 | if (m_impl->IsUserLocked(userId))
+заметка:99 CIS/InfraServer/SecurityManager.cpp:857-861 | if (!m_impl->CheckTimezonePermission(userId))
+заметка:100 CIS/InfraServer/SecurityManager.cpp:865-869 | if (!m_impl->isAllowedClient(peerAddress))
+заметка:101 CIS/InfraServer/SecurityManager.cpp:1032-1036 | auto res = m_impl->IsNewSessionAllowed(userId, sessionToken, clientType);
+заметка:102 CIS/InfraServer/SecurityManager.cpp:1037-1042 | }
+заметка:102 BL/NativeBL/AuthenticateService.cpp:109-112 | case AuthenticateCode::ConnectionsCountLimit:
+заметка:103 CIS/SecurityManager/client/src/Authenticate.cpp:192-201 | if (result != AuthenticateCode::Ok)
+заметка:104 BL/NativeBL/AuthenticateService.cpp:1043-1057 | return asyncCall.get();
+заметка:105 BL/NativeBL/AuthenticateService.cpp:966-971 | const auto domain = m_nodesStateWatchdog->GetDomainName();
+заметка:107 BL/NativeBL/AuthenticateService.cpp:97-102 | case AuthenticateCode::PasswordInvalid:
+заметка:107 CIS/SecurityManager/client/src/Authenticate.cpp:82-111 | catch (const SecurityManager::AuthFailed&)
+заметка:107 BL/NativeBL/AuthenticateService.cpp:660-752 | {
+заметка:109 BL/NativeBL/AuthenticateService.cpp:1000-1018 | if (TFAType != NSecurityManager::ETFAType::NOT_ENABLED &&
+заметка:112 BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:18-23 | enum ETFAType
+заметка:114 BL/NativeBL/AuthenticateService.cpp:34-35 | const int STORAGE_TIME_SECONDS = 60;
+заметка:114 BL/NativeBL/AuthenticateService.cpp:1008-1012 | int storageTime = (TFAType == NSecurityManager::ETFAType::SUPERVISOR_AUTHENTICATOR)
+заметка:115 BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:282 | rpc AuthenticateBySecondFactor (AuthenticateBySecondFactorRequest) returns (AuthenticateRe
+заметка:117 BL/NativeBL/AuthenticateService.cpp:931-957 | void fillResponse(TResp& resp, const std::string& token, const bool isPasswordExpired = fa
+заметка:117 Primitives/GrpcHelpers/src/MetaCredentials.cpp:48 | const char* const AUTH_TOKEN_NAME = "auth_token";
+заметка:119 BL/NativeBL/AuthenticateService.cpp:942 | resp.set_expires_at(boost::posix_time::to_iso_string(reader->GetExpirationTime()));
+заметка:119 CIS/SecurityManager/TokenManager.cpp:52-53 | claims.IssuedAt = boost::posix_time::second_clock::universal_time();
+заметка:121 BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:226-232 | message GetSessionInfoResponse
+заметка:121 BL/NativeBL/AuthenticateService.cpp:379-392 | void GetSessionInfoHandler(const bl::auth::GetSessionInfoRequest& req, bl::auth::GetSessio
+заметка:143 BL/NativeBL/AuthenticateService.cpp:945 | resp.set_user_id(NCrypto::StringifyUUID(reader->GetOwner()));
+заметка:143 BL/NativeBL/SecurityService.cpp:3829-3830 | auto sessionReader = m_checker->GetReader(ctx.client_metadata());
+заметка:143 BL/NativeBL/SecurityService.cpp:3866-3867 | fillUserMeta(u, resp.add_all_users());
+заметка:144 BL/NativeBL/SecurityService.cpp:580-584 | void fillUserMeta(const ISM::SUser& u, TUser* user)
+заметка:144 BL/NativeBL/AuthenticateService.cpp:388 | 
+заметка:145 BL/NativeBL/SecurityService.cpp:591 | user->set_name(ToUtf8(u.name.in()));
+заметка:146 BL/NativeBL/TimeZonesManager.cpp:215-237 | #else
+заметка:150 BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:241-246 | // Method for unprivileged users
+заметка:150 BL/NativeBL/SecurityService.cpp:3815-3876 | void GetRestrictedConfigHandler(
+заметка:150 BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:13-46 | message User
+заметка:150 BL/NativeBL/SecurityService.cpp:580-616 | void fillUserMeta(const ISM::SUser& u, TUser* user)
+заметка:152 BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:221-232 | message GetSessionInfoRequest
+заметка:152 BL/NativeBL/AuthenticateService.cpp:381-386 | auto sessionInfo = m_securityManagerImpl->GetSessionInfo(
+заметка:152 CIS/SecurityManager/TokenManager.cpp:46-53 | JWT::NGPClaims claims;
+заметка:152 CIS/SecurityManager/TokenManager.cpp:68-71 | claims.Subject = SUser::InvalidIndex();
+заметка:154 BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:202-207 | // Get available and current timezones from local operating system.
+заметка:154 BL/NativeBL/TimeZonesManager.cpp:215-237 | #else
+заметка:154 BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:143-145 | message GetTimeZoneRequest
+заметка:156 BL/NativeBL/TimeZonesManager.cpp:108-136 | NGlobal::PTimezone convert(const bl::tz::TZInterval& i)
+заметка:177 Primitives/CorbaHelpers/src/Naming.cpp:461-498 | CosNaming::Name_var StringToCosName(const char* szName)
+заметка:177 Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:223-231 | virtual void ToString(const SNameData &data, std::string &value) const
+заметка:177 BL/NativeBL/UnitConfigurator.cpp:280-307 | FullUnitId FullUnitId::FromString(const std::string& in)
+заметка:183 BL/NativeBL/UnitConfigurator.cpp:20-21 | const std::string ROOT_UNIT_ID = "root";
+заметка:183 BL/NativeBL/DomainConfigurator.cpp:24 | const std::string DOMAIN_PREFIX = "domains";
+заметка:184 CIS/AppHost/src/Misc.cpp:21-37 | bool IsNodeNameDNSCompatible()
+заметка:184 Vendor/RuntimeConfig/src/Envar.cpp:413-425 | std::string CEnvar::NgpNodeName()
+заметка:184 Vendor/RuntimeConfig/src/Envar.cpp:34-37 | std::string GetLocalHost()
+заметка:185 BL/NativeBL/NodesConfigurator.cpp:164-251 | if (objectType == OffersConsts::UNIT_TYPE_DEVICEIPINT)
+заметка:186 BL/NativeBL/IpintConfiguratorHelper.cpp:931-941 | const size_t IPINT_DEVICE_ID_MAX_LEN = 20;
+заметка:187 CIS/InfraServer/ConfigRepo.cpp:511-554 | char* SuggestObjectId(const char* objectType) override
+заметка:187 CIS/InfraServer/ConfigRepo.cpp:45 | constexpr unsigned long MAX_ITERABLE_NUMERIC_SUGESTED_ID = 1000000000;
+заметка:188 BL/NativeBL/ArchiveConfigurator.cpp:395-398 | std::string encodeContextUnitId(const std::string& bindCameraName)
+заметка:188 BL/NativeBL/ArchiveConfigurator.cpp:707 | ctxUnit->set_uid(qualify(archiveServiceName, setPointSeparator(UNIT_TYPE_ARCHIVE_CONTEXT, 
+заметка:188 Primitives/Crypto/src/Base32.cpp:12 | const unsigned char BASE32_MAP[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+заметка:192 BL/NativeBL/NodesConfigurator.cpp:159-162 | for (const NCorbaHelpers::CObjectName& n : configNames)
+заметка:192 Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:694-704 | CObjectName QualifyNode(const std::string &node) const
+заметка:196 CIS/InfraServer/ConfigRepo.cpp:519-549 | // Discover max numeric ID in snapshot
+заметка:214 BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:167-179 | {
+заметка:218 BL/NativeBL/IpintConfigurator.cpp:265-272 | PSessionReader session,
+заметка:218 BL/NativeBL/IpintConfigurator.cpp:538 | resp.add_not_found_objects(reqUnit.id);
+заметка:219 BL/NativeBL/ConfigurationService.cpp:609-613 | else
+заметка:220 BL/NativeBL/DomainConfigurator.cpp:100-107 | else if (parts.size() == 2 && domainId == parts.back())
+заметка:221 BL/NativeBL/IpintConfigurator.cpp:161-162 | if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+заметка:221 BL/NativeBL/ConfigurationService.cpp:609-613 | else
+заметка:222 BL/NativeBL/ConfigurationService.cpp:597-606 | {
+заметка:223 BL/NativeBL/ConfigurationService.cpp:135-144 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsRequest 
+заметка:223 BL/NativeBL/ConfigurationService.cpp:536-544 | NNativeBL::SendFanoutRequest<bl::config::ConfigurationService>(ctx.GetLogger(),
+заметка:223 BL/NativeBL/SendFanoutRequest.h:47-52 | void onError(std::string const& node,
+заметка:223 BL/NativeBL/FanoutCall.h:84-88 | {
+заметка:224 BL/NativeBL/ConfiguratorUtils.cpp:450-462 | std::string GetHandlerNodeByUID(const std::string& uid, const std::string& defaultNode)
+заметка:224 BL/NativeBL/RequestSender.h:168 | auto boundClient = m_client->Bind(node, m_cred, m_metadata);
+заметка:225 BL/NativeBL/NodesConfigurator.cpp:86-90 | virtual bool match(const std::string& unitId) const
+заметка:225 BL/NativeBL/NodesConfigurator.cpp:130-135 | bl::config::UnitDescriptor* nodeUnit = resp.add_units();
+заметка:226 BL/NativeBL/ConfigurationService.cpp:621-630 | catch (const CORBA::Exception& ex)
+заметка:228 BL/NativeBL/SendFanoutRequest.h:221 | TDuration const& requestTimeout = std::chrono::seconds(15))
+заметка:228 BL/NativeBL/ConfigurationService.cpp:536-544 | NNativeBL::SendFanoutRequest<bl::config::ConfigurationService>(ctx.GetLogger(),
+заметка:230 BL/NativeBL/ConfigurationService.cpp:524-553 | perNodeRequests[nodeId].add_unit_uids(uid);
+заметка:232 BL/NativeBL/ConfigurationService.cpp:139-142 | for (const std::string& uid : req.unit_uids())
+заметка:232 BL/NativeBL/ConfigurationService.cpp:1756 | std::unordered_set<std::string> uidList(req.unit_uids().begin(), req.unit_uids().end());
+заметка:253 BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27-99 | message UnitDescriptor
+заметка:254 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-345 | message Camera
+заметка:255 BL/NativeBL/ConfiguratorUtils.cpp:450-462 | std::string GetHandlerNodeByUID(const std::string& uid, const std::string& defaultNode)
+заметка:255 BL/NativeBL/ConfigurationService.cpp:519-524 | const std::string currentNode = NRuntimeConfig::CEnvar::NgpNodeName();
+заметка:255 BL/NativeBL/ConfigurationService.cpp:190-195 | {
+заметка:256 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:866 | string node_name = 1;
+заметка:256 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1146 | string node_name = 1;
+заметка:256 BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:358 | string node_name = 2;
+заметка:257 BL/NativeBL/NodesConfigurator.cpp:162 | const std::string fullServiceId = n.QualifyNode(nodeName).ToString();
+заметка:276 BL/NativeBL/NodesConfigurator.cpp:253-258 | if (serviceUnit && !templates.empty())
+
+Всего ссылок-диапазонов: 122, ошибок: 0

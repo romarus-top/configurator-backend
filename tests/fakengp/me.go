@@ -1,0 +1,76 @@
+package fakengp
+
+import (
+	"context"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
+
+	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
+)
+
+// Отдельные типы нужны, потому что SecurityService и ConfigurationService имеют
+// одноимённые методы (ChangeConfig): в одном Server они дали бы неоднозначный селектор.
+type securityServer struct {
+	securitypb.UnimplementedSecurityServiceServer
+	s *Server
+}
+
+type tzServer struct {
+	tzpb.UnimplementedTimeZoneManagerServer
+	s *Server
+}
+
+// callerUser находит учётку владельца токена вызова.
+func (s *Server) callerUser(ctx context.Context) (User, bool) {
+	md, _ := metadata.FromIncomingContext(ctx)
+	vs := md.Get(authTokenName)
+	if len(vs) != 1 {
+		return User{}, false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t, ok := s.tokens[vs[0]]
+	if !ok {
+		return User{}, false
+	}
+	for _, u := range s.users {
+		if u.ID == t.userID {
+			return u, true
+		}
+	}
+	return User{}, false
+}
+
+// GetRestrictedConfig отдаёт current_user владельца токена; all_users и all_roles пусты (Н-3).
+// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3815-3866 (current_user через fillUser,
+// index, login и name — :580-591).
+func (ss securityServer) GetRestrictedConfig(ctx context.Context, _ *securitypb.GetRestrictedConfigRequest) (*securitypb.GetRestrictedConfigResponse, error) {
+	u, ok := ss.s.callerUser(ctx)
+	if !ok {
+		// UNVERIFIED: ответ без current_user для токена, чьей учётки нет в наборе; токен без
+		// записи отсекает перехватчик (UNAUTHENTICATED), сюда такой вызов не доходит.
+		return &securitypb.GetRestrictedConfigResponse{}, nil
+	}
+	return &securitypb.GetRestrictedConfigResponse{
+		CurrentUser: &securitypb.User{Index: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled},
+	}, nil
+}
+
+// GetTimeZone отдаёт пояс из набора (Store.Timezone, с учётом патча набора).
+// NGP: ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:215-237 (Linux: timezone_id — IANA,
+// timezone_name — «UTC+03:00»). UNVERIFIED: timezone_name не вычисляется из пояса, не заполняется.
+func (ts tzServer) GetTimeZone(_ context.Context, _ *tzpb.GetTimeZoneRequest) (*tzpb.GetTimeZoneResponse, error) {
+	s := ts.s
+	s.mu.Lock()
+	st := s.store
+	s.mu.Unlock()
+	if st == nil {
+		return nil, status.Error(codes.Unavailable, "набор не загружен")
+	}
+	return &tzpb.GetTimeZoneResponse{
+		CurrentTimezone: &tzpb.GetTimeZoneResponse_Timezone{TimezoneId: st.Timezone},
+	}, nil
+}

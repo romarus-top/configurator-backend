@@ -1,0 +1,36 @@
+syntax = "proto3";
+package axxonsoft.bl.watermarks;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/watermarks";
+
+message WatermarkPreset
+{
+  // uuid in format like "23e4567-e89b-12d3-a456-426655440000"
+  string id = 1;
+
+  // friendly name for watermark preset
+  string display_name = 2;
+
+  // watermark params
+  WatermarkRenderParams params = 3;
+}
+
+message WatermarkRenderParams
+{
+  // watermark opacity [0..1]
+  float opacity = 1;
+
+  // text height in pixels
+  uint32 text_height_px = 2;
+
+  // vertical spacing between watermark elements (Y-step), in px.
+  // 0 - without extra interval
+  uint32 vertical_gap_px = 3;
+
+  // horizontal spacing between watermark elements (X-step), in px
+  // 0 - without extra interval
+  uint32 horizontal_gap_px = 4;
+
+  // watermark rotation angle in degrees [-360;360]
+  float rotate_angle_deg = 5;
+}

@@ -1,0 +1,206 @@
+// Пакет fakengp — поддельный NGP: gRPC-сервер на сгенерированных интерфейсах,
+// который повторяет поведение NativeBL для бакенда конфигуратора.
+package fakengp
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"errors"
+	"net"
+	"sync"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
+	"google.golang.org/grpc/test/bufconn"
+
+	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
+)
+
+const (
+	// Имя метаданных с токеном и имя токена в ответе входа.
+	// NGP: ../ngp.axxon/Primitives/GrpcHelpers/src/MetaCredentials.cpp:48
+	authTokenName = "auth_token"
+
+	defaultTokenTTL = 300 * time.Second // документ 14, раздел 2.3; см. П0-2 в проверки-на-стенде.md
+	defaultDomain   = "Domain1"
+	defaultNode     = "NODE1"
+)
+
+// User — учётная запись поддельного NGP. Пароль у всех общий (Options.Password).
+type User struct {
+	ID, Login, Name string
+	Enabled         bool
+}
+
+// Options — настройки поддельного NGP.
+type Options struct {
+	Users    []User
+	Password string
+	TokenTTL time.Duration    // по умолчанию 300 с
+	Now      func() time.Time // по умолчанию time.Now
+	// Домен и узлы корня ListUnits; по умолчанию Domain1 и NODE1.
+	// Набор one-domain подставляет Task 8.
+	DomainName string
+	Nodes      []string
+}
+
+type token struct {
+	userID  string
+	expires time.Time
+}
+
+// Server — состояние поддельного NGP: учётки, пароль и выданные токены.
+// Токены лежат в Server, а не в gRPC-сервере: они переживают перезагрузку набора.
+type Server struct {
+	authpb.UnimplementedAuthenticationServiceServer
+	configpb.UnimplementedConfigurationServiceServer
+
+	opts   Options
+	mu     sync.Mutex // защищает tokens, users и store
+	tokens map[string]token
+	users  []User
+	store  *Store // nil, пока набор не загружен
+}
+
+// New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
+// чтобы пустой пароль не открывал вход.
+func New(opts Options) *Server {
+	if opts.Password == "" {
+		panic("fakengp: пустой Options.Password")
+	}
+	if opts.TokenTTL == 0 {
+		opts.TokenTTL = defaultTokenTTL
+	}
+	if opts.Now == nil {
+		opts.Now = time.Now
+	}
+	if opts.DomainName == "" {
+		opts.DomainName = defaultDomain
+	}
+	if len(opts.Nodes) == 0 {
+		opts.Nodes = []string{defaultNode}
+	}
+	return &Server{opts: opts, tokens: map[string]token{}, users: append([]User(nil), opts.Users...)}
+}
+
+// Load заменяет данные набором атомарно. Выданные токены не сбрасываются.
+// Load(nil) возвращает ошибку и данные не меняет.
+func (s *Server) Load(st *Store) error {
+	if st == nil {
+		return errors.New("fakengp: набор не задан (nil)")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.store = st
+	s.users = append([]User(nil), st.Users...)
+	return nil
+}
+
+// Timezone — пояс загруженного набора; пусто, пока набор не загружен.
+func (s *Server) Timezone() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.store == nil {
+		return ""
+	}
+	return s.store.Timezone
+}
+
+// GRPCServer регистрирует AuthenticationService, ConfigurationService и проверку токена.
+func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
+	opts := append([]grpc.ServerOption{
+		grpc.ChainUnaryInterceptor(s.unaryAuth),
+		grpc.ChainStreamInterceptor(s.streamAuth),
+	}, extra...)
+	gs := grpc.NewServer(opts...)
+	authpb.RegisterAuthenticationServiceServer(gs, s)
+	configpb.RegisterConfigurationServiceServer(gs, s)
+	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
+	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
+	return gs
+}
+
+// ServeBufconn поднимает сервер в памяти (без сети) для тестов.
+func ServeBufconn(s *Server) (dial func(context.Context, string) (net.Conn, error), stop func()) {
+	lis := bufconn.Listen(1 << 20)
+	gs := s.GRPCServer()
+	go gs.Serve(lis)
+	return func(context.Context, string) (net.Conn, error) { return lis.Dial() }, gs.Stop
+}
+
+// Методы, которым токен не нужен. В 0.0 реализован только AuthenticateEx2.
+// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:15-25
+var nonAuthenticated = map[string]bool{
+	"/axxonsoft.bl.auth.AuthenticationService/Authenticate":               true,
+	"/axxonsoft.bl.auth.AuthenticationService/Authenticate2":              true,
+	"/axxonsoft.bl.auth.AuthenticationService/AuthenticateEx":             true,
+	"/axxonsoft.bl.auth.AuthenticationService/AuthenticateEx2":            true,
+	"/axxonsoft.bl.auth.AuthenticationService/AuthenticateBySecondFactor": true,
+	"/axxonsoft.bl.auth.AuthenticationService/AuthenticateWithPublicKey":  true,
+	"/axxonsoft.bl.domain.DomainManager/ProclaimDomain":                   true,
+	"/axxonsoft.bl.events.NodeNotifier/Ping":                              true,
+	"/grpc.health.v1.Health/Check":                                        true,
+	"/grpc.health.v1.Health/Watch":                                        true,
+}
+
+func (s *Server) unaryAuth(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.UnaryHandler) (any, error) {
+	if err := s.check(ctx, info.FullMethod); err != nil {
+		return nil, err
+	}
+	return h(ctx, req)
+}
+
+func (s *Server) streamAuth(srv any, ss grpc.ServerStream, info *grpc.StreamServerInfo, h grpc.StreamHandler) error {
+	if err := s.check(ss.Context(), info.FullMethod); err != nil {
+		return err
+	}
+	return h(srv, ss)
+}
+
+// check проверяет токен вызова.
+func (s *Server) check(ctx context.Context, method string) error {
+	if nonAuthenticated[method] {
+		return nil
+	}
+	// Ровно одно значение auth_token; иначе считается, что токена нет.
+	// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:32-40, :120
+	var value string
+	if md, ok := metadata.FromIncomingContext(ctx); ok {
+		if vs := md.Get(authTokenName); len(vs) == 1 {
+			value = vs[0]
+		}
+	}
+	if value == "" {
+		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:133-137
+		return status.Error(codes.Unauthenticated, "missing auth token")
+	}
+	s.mu.Lock()
+	t, ok := s.tokens[value]
+	s.mu.Unlock()
+	if !ok {
+		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:151-155
+		return status.Error(codes.Unauthenticated, "invalid auth token")
+	}
+	if s.opts.Now().After(t.expires) {
+		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:157-161
+		return status.Error(codes.Unauthenticated, "expired auth token")
+	}
+	return nil
+}
+
+// newTokenValue — 32 случайных байта в base64url.
+// UNVERIFIED: настоящий токен — JWT; бакенд его не разбирает, поддельному хватает случайной строки.
+func newTokenValue() string {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	return base64.RawURLEncoding.EncodeToString(b)
+}

@@ -1,0 +1,146 @@
+// Команда configurator запускает HTTP-бакенд конфигуратора.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/api"
+	"github.com/romarus-top/configurator-backend/internal/caps"
+	"github.com/romarus-top/configurator-backend/internal/config"
+	"github.com/romarus-top/configurator-backend/internal/httpapi"
+	"github.com/romarus-top/configurator-backend/internal/netutil"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/sse"
+	"github.com/romarus-top/configurator-backend/internal/standreset"
+)
+
+func main() {
+	listen := flag.String("listen", "127.0.0.1:18081", "адрес и порт HTTP-сервера")
+	flag.Parse()
+
+	log := slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("service", "configurator")
+
+	cfg, err := config.Load(os.Getenv, *listen)
+	if err != nil {
+		log.Error("не удалось прочитать настройки", "error", err)
+		os.Exit(1)
+	}
+
+	table, err := caps.Load(api.OpenAPI)
+	if err != nil {
+		log.Error("не удалось разобрать контракт", "error", err)
+		os.Exit(1)
+	}
+	deps, err := newDeps(table, cfg)
+	if err != nil {
+		log.Error("не удалось прочитать reference", "error", err)
+		os.Exit(1)
+	}
+	applyTestSupport(&deps, cfg)
+	if cfg.TestSupport {
+		log.Warn("включены служебные операции /test/*", "listen", cfg.Listen)
+	}
+	warnNullOriginRisk(log, cfg)
+	if cfg.DevLogin.Enabled {
+		// Заглушка З-1: пароль в журнал не пишется.
+		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
+		conn, err := ngp.Dial(cfg.NGP)
+		if err != nil {
+			log.Error("не удалось подключиться к NGP", "error", err)
+			os.Exit(1)
+		}
+		defer conn.Close()
+		deps.Conn = conn
+		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
+	}
+
+	srv := &http.Server{
+		Addr:              cfg.Listen,
+		Handler:           httpapi.New(deps),
+		ReadHeaderTimeout: 5 * time.Second,
+		// WriteTimeout не задан: иначе поток SSE рвётся.
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	ln, err := net.Listen("tcp", cfg.Listen)
+	if err != nil {
+		log.Error("не удалось занять адрес", "addr", cfg.Listen, "error", err)
+		os.Exit(1)
+	}
+	log.Info("слушаю", "addr", cfg.Listen)
+	if err := serve(ctx, srv, ln, 5*time.Second); err != nil {
+		log.Error("сервер остановился с ошибкой", "error", err)
+		os.Exit(1)
+	}
+	log.Info("сервер остановлен")
+}
+
+// serve обслуживает ln, пока ctx не отменён, затем останавливает сервер.
+// Контекст запросов порождён от ctx: Shutdown сам его не отменяет, а потоки SSE
+// ждут именно его, поэтому при остановке они завершаются сразу.
+func serve(ctx context.Context, srv *http.Server, ln net.Listener, grace time.Duration) error {
+	srv.BaseContext = func(net.Listener) context.Context { return ctx }
+	errc := make(chan error, 1)
+	go func() { errc <- srv.Serve(ln) }()
+	select {
+	case err := <-errc:
+		if errors.Is(err, http.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), grace)
+		defer cancel()
+		return srv.Shutdown(shutdownCtx)
+	}
+}
+
+func newDeps(table *caps.Table, cfg config.Config) (httpapi.Deps, error) {
+	watchMax, err := caps.WatchMax()
+	if err != nil {
+		return httpapi.Deps{}, err
+	}
+	return httpapi.Deps{
+		Caps:             table,
+		LocalOriginsOnly: cfg.DevLogin.Enabled,
+		LoopbackHostOnly: cfg.DevLogin.Enabled || cfg.TestSupport,
+		Stream: sse.Options{
+			Keepalive: 15 * time.Second, NewClientID: sse.RandomClientID, WatchMax: watchMax,
+		},
+	}, nil
+}
+
+// warnNullOriginRisk предупреждает о риске Origin: null. При ключе стенда
+// Origin: null отражается в CORS, а З-1 входит в NGP за любого вызывающего;
+// если NGP не на loopback, это учётка настоящего NGP.
+func warnNullOriginRisk(log *slog.Logger, cfg config.Config) {
+	if cfg.DevLogin.Enabled && cfg.TestSupport && !netutil.IsLoopbackAddr(cfg.NGP.Addr) {
+		log.Warn("страница с Origin null (в т.ч. sandbox-iframe любого сайта) получит данные учётки NGP",
+			"ngp_addr", cfg.NGP.Addr, "user", cfg.DevLogin.User)
+	}
+}
+
+// applyTestSupport включает служебные операции /test/* и отражение Origin: null
+// по ключу CONFIGURATOR_TEST_SUPPORT=1. Resetter создаётся, только если задан
+// CONFIGURATOR_TEST_RESET_URL.
+func applyTestSupport(d *httpapi.Deps, cfg config.Config) {
+	if !cfg.TestSupport {
+		return
+	}
+	d.AllowNullOrigin = true
+	d.Tests.Enabled = true
+	if cfg.TestResetURL != "" {
+		d.Tests.Resetter = standreset.HTTP{URL: cfg.TestResetURL}
+	}
+}

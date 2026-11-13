@@ -1,0 +1,298 @@
+syntax = "proto3";
+package axxonsoft.bl.settings;
+
+import "axxonsoft/bl/settings/BackupSettings.proto";
+import "axxonsoft/bl/settings/BookmarkSettings.proto";
+import "axxonsoft/bl/settings/DataStorageSettings.proto";
+import "axxonsoft/bl/settings/ExperimentalSettings.proto";
+import "axxonsoft/bl/settings/ExportSettings.proto";
+import "axxonsoft/bl/settings/GDPRSettings.proto";
+import "axxonsoft/bl/settings/SMSSettings.proto";
+
+import "google/protobuf/field_mask.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/settings";
+
+// Service for configuring domain-wide settings.
+service DomainSettingsService
+{
+    // Gets the data storage settings.
+    rpc GetDataStorageSettings(GetDataStorageSettingsRequest) returns (DataStorageSettings);
+
+    // Updates the data storage settings.
+    // Emits a DataStorageSettingsChanged event.
+    rpc UpdateDataStorageSettings(UpdateDataStorageSettingsRequest) returns (DataStorageSettings);
+
+    // Gets the export settings.
+    rpc GetExportSettings(GetExportSettingsRequest) returns (GetExportSettingsResponse);
+
+    // Updates the export settings.
+    // Emits a ExportSettingsChanged event.
+    rpc UpdateExportSettings(UpdateExportSettingsRequest) returns (UpdateExportSettingsResponse);
+
+    // Get experimental domain-wide options.
+    rpc GetExperimentalSettings(GetExperimentalSettingsRequest) returns (GetExperimentalSettingsResponse);
+
+    // Update experimental domain-wide options.
+    // Emits an ExperimentalSettingsChanged event.
+    rpc UpdateExperimentalSettings(UpdateExperimentalSettingsRequest) returns (UpdateExperimentalSettingsResponse);
+
+    // Get General Data Protection Regulation (GDPR) settings.
+    rpc GetGDPRSettings(GetGDPRSettingsRequest) returns (GetGDPRSettingsResponse);
+
+    // Update General Data Protection Regulation (GDPR) settings.
+    // Emits a GDPRSettingsChanged event.
+    rpc UpdateGDPRSettings(UpdateGDPRSettingsRequest) returns (UpdateGDPRSettingsResponse);
+
+    // Gets the bookmark settings.
+    rpc GetBookmarkSettings(GetBookmarkSettingsRequest) returns (GetBookmarkSettingsResponse);
+
+    // Updates the bookmark settings.
+    // Emits a BookmarkSettingsChanged event.
+    rpc UpdateBookmarkSettings(UpdateBookmarkSettingsRequest) returns (UpdateBookmarkSettingsResponse);
+
+    // Gets the domain-wide backup security policy.
+    rpc GetBackupSettings(GetBackupSettingsRequest) returns (GetBackupSettingsResponse);
+
+    // Updates the domain-wide backup security policy.
+    // Emits a BackupSettingsChanged event.
+    rpc UpdateBackupSettings(UpdateBackupSettingsRequest) returns (UpdateBackupSettingsResponse);
+
+    // Gets the SMS settings.
+    rpc GetSMSSettings(GetSMSSettingsRequest) returns (GetSMSSettingsResponse);
+
+    // Updates the SMS settings.
+    // Emits a SMSSettingsChanged event.
+    rpc UpdateSMSSettings(UpdateSMSSettingsRequest) returns (UpdateSMSSettingsResponse);
+}
+
+message GetBackupSettingsRequest
+{
+    // List of fields to return.
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 1;
+}
+
+message GetBackupSettingsResponse
+{
+    BackupSettings settings = 1;
+
+    // config tag.
+    string etag = 2;
+}
+
+message UpdateBackupSettingsRequest
+{
+    BackupSettings settings = 1;
+
+    // List of fields to be updated
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
+message UpdateBackupSettingsResponse
+{
+    // config tag
+    string etag = 1;
+}
+
+// The parameters to `GetSettings`.
+message GetDataStorageSettingsRequest
+{
+}
+
+// The parameters to `UpdateSettings`.
+message UpdateDataStorageSettingsRequest
+{
+    // Storage settings to update.
+    DataStorageSettings data_storage_settings = 1;
+
+    // List of fields to be updated.
+    google.protobuf.FieldMask update_mask = 2;
+}
+
+// The request to get export settings.
+message GetExportSettingsRequest
+{
+    // List of fields to return
+    google.protobuf.FieldMask mask = 1;
+}
+
+// Get export settings response.
+message GetExportSettingsResponse
+{
+    // Export settings
+    ExportSettings settings = 1;
+
+    // config tag
+    string etag = 2;
+}
+
+message GetExperimentalSettingsRequest
+{
+    // List of fields to return.
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 1;
+}
+
+// Get experimental settings response.
+message GetExperimentalSettingsResponse
+{
+    ExperimentalSettings settings = 1;
+
+    // config tag.
+    string etag = 2;
+}
+
+message GetGDPRSettingsRequest
+{
+    // List of fields to return.
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 1;
+}
+
+// Get General Data Protection Regulation (GDPR) settings response.
+message GetGDPRSettingsResponse
+{
+    GDPRSettings settings = 1;
+
+    // config tag.
+    string etag = 2;
+}
+
+// The request to get bookmark settings.
+message GetBookmarkSettingsRequest
+{
+    // List of fields to return
+    google.protobuf.FieldMask mask = 1;
+}
+
+// Get bookmark settings response.
+message GetBookmarkSettingsResponse
+{
+    // Bookmark settings
+    BookmarkSettings settings = 1;
+
+    // config tag
+    string etag = 2;
+}
+
+// The request to update export settings.
+message UpdateExportSettingsRequest
+{
+    // Export settings
+    ExportSettings settings = 1;
+
+    // List of fields to be updated
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
+// Update export settings response.
+message UpdateExportSettingsResponse
+{
+    // config tag
+    string etag = 1;
+}
+
+// The request to update experimental settings.
+message UpdateExperimentalSettingsRequest
+{
+    ExperimentalSettings settings = 1;
+
+    // List of fields to be updated
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
+// Update experimental settings response.
+message UpdateExperimentalSettingsResponse
+{
+    // config tag
+    string etag = 1;
+}
+
+// The request to update General Data Protection Regulation (GDPR) settings.
+message UpdateGDPRSettingsRequest
+{
+    GDPRSettings settings = 1;
+
+    // List of fields to be updated
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
+// Update General Data Protection Regulation (GDPR) settings response.
+message UpdateGDPRSettingsResponse
+{
+    // config tag
+    string etag = 1;
+}
+
+// The request to update bookmark settings.
+message UpdateBookmarkSettingsRequest
+{
+    // Bookmark settings
+    BookmarkSettings settings = 1;
+
+    // List of fields to be updated
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
+// Update bookmark settings response.
+message UpdateBookmarkSettingsResponse
+{
+    // config tag
+    string etag = 1;
+}
+
+// The request to get SMS settings.
+message GetSMSSettingsRequest
+{
+    // filter
+    google.protobuf.FieldMask mask = 1;
+}
+
+// Get SMS settings response.
+message GetSMSSettingsResponse
+{
+    // SMS settings
+    SMSSettings settings = 1;
+
+    // config tag
+    string etag = 2;
+}
+
+// The request to update SMS settings.
+message UpdateSMSSettingsRequest
+{
+    // SMS settings
+    SMSSettings settings = 1;
+
+    // filter
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
+// Update SMS settings response.
+message UpdateSMSSettingsResponse
+{
+    // config tag
+    string etag = 1;
+}

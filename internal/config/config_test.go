@@ -1,0 +1,137 @@
+package config
+
+import (
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestLoadKeepsListen(t *testing.T) {
+	cfg, err := Load(func(string) string { return "" }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatalf("неожиданная ошибка: %v", err)
+	}
+	if cfg.Listen != "127.0.0.1:18081" {
+		t.Errorf("Listen = %q, ожидали 127.0.0.1:18081", cfg.Listen)
+	}
+}
+
+func TestLoadReadsNGP(t *testing.T) {
+	env := map[string]string{
+		"CONFIGURATOR_NGP_ADDR":        "127.0.0.1:21109",
+		"CONFIGURATOR_NGP_CA_FILE":     "/tmp/ca.pem",
+		"CONFIGURATOR_NGP_SERVER_NAME": "localhost",
+	}
+	cfg, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.NGP.Addr != "127.0.0.1:21109" || cfg.NGP.CAFile != "/tmp/ca.pem" || cfg.NGP.ServerName != "localhost" {
+		t.Errorf("NGP = %+v", cfg.NGP)
+	}
+	if cfg.NGP.CallTimeout != 3*time.Second {
+		t.Errorf("CallTimeout = %v, ожидали 3s", cfg.NGP.CallTimeout)
+	}
+}
+
+func devEnv(extra map[string]string) func(string) string {
+	env := map[string]string{
+		"CONFIGURATOR_DEV_LOGIN":        "1",
+		"CONFIGURATOR_DEV_NGP_USER":     "root",
+		"CONFIGURATOR_DEV_NGP_PASSWORD": "secret-pass",
+	}
+	for k, v := range extra {
+		env[k] = v
+	}
+	return func(k string) string { return env[k] }
+}
+
+func TestDevLoginOffByDefault(t *testing.T) {
+	cfg, err := Load(func(string) string { return "" }, "0.0.0.0:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DevLogin.Enabled {
+		t.Error("З-1 включена без CONFIGURATOR_DEV_LOGIN=1")
+	}
+}
+
+func TestDevLoginReadsEnv(t *testing.T) {
+	cfg, err := Load(devEnv(nil), "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := cfg.DevLogin
+	if !d.Enabled || d.User != "root" || d.Password != "secret-pass" || d.AllowRemote {
+		t.Errorf("DevLogin = %+v", d)
+	}
+}
+
+func TestDevLoginRemoteRefused(t *testing.T) {
+	for _, listen := range []string{"0.0.0.0:18081", ":18081", "192.168.1.5:18081"} {
+		if _, err := Load(devEnv(nil), listen); err == nil {
+			t.Errorf("--listen %s: ожидали ошибку", listen)
+		}
+	}
+	for _, listen := range []string{"127.0.0.1:18081", "localhost:18081", "[::1]:18081"} {
+		if _, err := Load(devEnv(nil), listen); err != nil {
+			t.Errorf("--listen %s: %v", listen, err)
+		}
+	}
+	cfg, err := Load(devEnv(map[string]string{"CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE": "1"}), "0.0.0.0:18081")
+	if err != nil {
+		t.Fatalf("с ALLOW_REMOTE=1: %v", err)
+	}
+	if !cfg.DevLogin.AllowRemote {
+		t.Error("AllowRemote не прочитан")
+	}
+}
+
+func TestDevLoginRemoteAllowedWhenDisabled(t *testing.T) {
+	if _, err := Load(func(string) string { return "" }, "0.0.0.0:18081"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDevLoginNeedsCredentials(t *testing.T) {
+	for _, miss := range []string{"CONFIGURATOR_DEV_NGP_USER", "CONFIGURATOR_DEV_NGP_PASSWORD"} {
+		_, err := Load(devEnv(map[string]string{miss: ""}), "127.0.0.1:18081")
+		if err == nil {
+			t.Errorf("без %s ожидали ошибку", miss)
+		}
+	}
+}
+
+func TestDevLoginErrorsDoNotLeakPassword(t *testing.T) {
+	_, err := Load(devEnv(nil), "0.0.0.0:18081")
+	if err == nil || strings.Contains(err.Error(), "secret-pass") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestTestSupportRemoteRefused(t *testing.T) {
+	env := func(k string) string {
+		return map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1"}[k]
+	}
+	if _, err := Load(env, "0.0.0.0:18081"); err == nil {
+		t.Fatal("ожидали отказ на адресе не loopback")
+	}
+	if _, err := Load(env, ":18081"); err == nil {
+		t.Fatal("ожидали отказ на пустом хосте")
+	}
+}
+
+func TestTestSupportReadsEnv(t *testing.T) {
+	env := map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_RESET_URL": "http://127.0.0.1:21110"}
+	cfg, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !cfg.TestSupport || cfg.TestResetURL != "http://127.0.0.1:21110" {
+		t.Fatalf("%+v", cfg)
+	}
+	cfg, err = Load(func(string) string { return "" }, "0.0.0.0:18081")
+	if err != nil || cfg.TestSupport {
+		t.Fatalf("по умолчанию выключено: %+v %v", cfg, err)
+	}
+}

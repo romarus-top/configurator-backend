@@ -1,0 +1,57 @@
+syntax = "proto3";
+package axxonsoft.bl.watermarks;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+
+import "axxonsoft/bl/watermarks/WatermarkPreset.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/watermarks";
+
+service WatermarkSettingsService
+{
+  rpc GetActiveWatermarkPreset(google.protobuf.Empty) returns (GetActiveWatermarkPresetResponse)
+  {
+    option (google.api.http) = {
+      get: "/v1/watermarks/active_preset"
+    };
+  }
+
+  rpc SetActiveWatermarkPreset(SetActiveWatermarkPresetRequest) returns (SetActiveWatermarkPresetResponse)
+  {
+    option (google.api.http) = {
+      post: "/v1/watermarks/active_preset:set"
+      body: "*"
+    };
+  }
+
+  rpc GetDefaultWatermarkPresets(google.protobuf.Empty) returns (GetDefaultWatermarkPresetsResponse)
+  {
+    option (google.api.http) = {
+      get: "/v1/watermarks/default_watermarks"
+    };
+  }
+}
+
+
+message GetActiveWatermarkPresetResponse
+{
+  // Watermark settings
+  WatermarkPreset settings = 1;
+}
+
+message SetActiveWatermarkPresetRequest
+{
+  // uuid in format like "23e4567-e89b-12d3-a456-426655440000"
+  // Use ListWatermarkPresets to get all availiable presets
+  string watermark_preset_id = 1;
+}
+message SetActiveWatermarkPresetResponse
+{
+}
+
+message GetDefaultWatermarkPresetsResponse 
+{
+  // list of presets in unsorted order
+  repeated WatermarkPreset watermark_presets = 1;
+}

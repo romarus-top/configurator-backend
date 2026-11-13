@@ -1,0 +1,121 @@
+syntax = "proto3";
+package axxonsoft.bl.security;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "bitbucket.org/Axxonsoft/bl/security";
+
+message LDAPServer
+{
+    string index = 1;
+    string server_name = 2;
+    string friendly_name = 3;
+    int32 port = 4;
+    // The section of the directory where search for users is performed.
+    string base_dn = 5;
+    // A bind DN that is used for search.
+    string login = 6;
+    // A bind password that is used for search.
+    string password = 7;
+    bool use_ssl = 8;
+
+    // User search filter, see SearchMode for detailed description
+    // Used with USERS_ONLY, USERS_AND_USERS_IN_GROUPS and USERS_AND_GROUPS (deprecated) search mode.
+    // Should not be empty, use at least "(objectClass=person)"
+    string search_filter = 9;
+
+    // Specifies an attribute that stands for username.
+    string username_attribute = 10;
+
+    // Specifies an attribute that stands for user's distinguished name.
+    string dn_attribute = 11;
+
+    // Group search filter, see SearchMode for detailed description.
+    // Used with GROUPS_ONLY, USERS_IN_GROUPS, USERS_AND_USERS_IN_GROUPS and USERS_AND_GROUPS (deprecated) search mode.
+    // Should not be empty, use at least "(objectClass=group)"
+    string group_search_filter = 12;
+
+    // SearchMode determines how users are imported from LDAP
+    //
+    // USERS_ONLY (default)
+    //      * subtree rooted at 'base_dn' is scanned for matches on 'search_filter'
+    //      * each matching entry is considered a user with a login in 'username_attribute'
+    //
+    // GROUPS_ONLY
+    //      * means that client should look for groups using SearchLDAPGroups method
+    //      * for SearchLDAP/SearchLDAP2 methods the behaviour like USERS_IN_GROUPS
+    //
+    // USERS_IN_GROUPS
+    //      * subtree rooted at 'base_dn' is scanned for matches on 'group_search_filter',
+    //        each matching entry is considered a user group
+    //      * for each 'member' DN from all matching groups:
+    //          - if member matches 'search_filter' it is considered a user with a login in 'username_attribute'
+    //
+    // USERS_AND_USERS_IN_GROUPS or USERS_AND_GROUPS (deprecated):
+    //      * results from USERS_ONLY and USERS_IN_GROUPS searches are merged
+    //
+    enum SearchMode
+    {
+        USERS_ONLY = 0;
+        GROUPS_ONLY = 1; 
+        USERS_AND_GROUPS = 2 [deprecated=true];
+        USERS_IN_GROUPS = 3;
+        USERS_AND_USERS_IN_GROUPS = 4;
+    }
+    SearchMode search_mode = 13;
+
+    // UUIDs of roles. Not empty list turns on
+    // an auto-creation for new LDAP-users on their first login.
+    // Created users are automatically assigned to these roles.
+    repeated string roles_assignments_for_new_users = 15;
+
+    message Group
+    {
+        string display_name = 1;
+
+        // distinguished_name of groups
+        string distinguished_name = 2;
+
+        // UUIDs of roles for this group.
+        repeated string roles_assignments = 3;
+    }
+    repeated Group groups = 14;
+
+    // DEPRECATED:
+    // Use `username_attribute` instead.
+    string login_attribute = 9999 [deprecated=true];
+};
+
+message LDAPSynchronization
+{
+    // The name of the server which is responsible for LDAP synchronization
+    // for example: "DESKTOP-ABCDEFG"
+    string   server_name = 1;
+
+    // Synchronization period in minutes
+    // Minimal value is 10
+    int32 period_minutes = 2;
+
+    // Enables automatic synchronization
+    bool         enabled = 3;
+}
+
+message LDAPSynchronizationState
+{
+    enum ESynchronizationState
+    {
+        SYNCHRONIZATION_STATE_UNSPECIFIED = 0;
+        IN_PROGRESS = 1;
+        STOPPED = 2;
+    }
+ 
+    // Current synchronization state
+    ESynchronizationState state = 1; 
+
+    // Last successful synchronization
+    google.protobuf.Timestamp last_successful_synchronization = 2;
+    
+    // Expected timestamp of the next synchronization.
+    // If null see the state field or enabled flag to undestand the status
+    google.protobuf.Timestamp next_expected_synchronization_at = 3;
+}

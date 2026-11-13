@@ -1,0 +1,28 @@
+syntax = "proto3";
+package axxonsoft.bl.settings;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/settings";
+
+message SMSNotifier
+{
+    // Identifier of the notifier, GUID string
+    string id = 1;
+
+    // Human readable name of the notifier
+    string name = 2;
+
+    // REST-API url of the notifier
+    string url = 3;
+
+    // Authorization token
+    string token = 4;
+
+    // Recipient phones
+    repeated string recipients = 5;
+}
+
+message SMSSettings
+{
+    // List of sms services
+    map<string, SMSNotifier> services = 1;
+}

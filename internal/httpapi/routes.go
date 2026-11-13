@@ -1,0 +1,98 @@
+package httpapi
+
+import (
+	"fmt"
+	"net/http"
+
+	"github.com/romarus-top/configurator-backend/internal/caps"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/sse"
+)
+
+// handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
+// дополняли её своими операциями.
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options) map[string]http.Handler {
+	h := map[string]http.Handler{
+		"getReference": getReference(),
+		"stream":       sse.Handler(stream),
+	}
+	h["getMe"] = getMe(conn, sessions)
+	for id, th := range testHandlers(tests) {
+		h[id] = th
+	}
+	return h
+}
+
+// router разбирает запрос в порядке из ../consolem/api/BACKEND.md:703
+// (образец — ../consolem/api/server.js:5995-6005). Тело не читается.
+type router struct {
+	caps     *caps.Table
+	handlers map[string]http.Handler
+	declared map[string]bool
+	sessions Sessions
+}
+
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, stream), declared: map[string]bool{}, sessions: sessions}
+	for _, id := range caps.Declared {
+		r.declared[id] = true
+	}
+	if err := checkDeclared(r.handlers); err != nil {
+		panic(err)
+	}
+	return r
+}
+
+// checkDeclared проверяет, что у каждой объявленной операции есть обработчик.
+func checkDeclared(h map[string]http.Handler) error {
+	for _, id := range caps.Declared {
+		if h[id] == nil {
+			return fmt.Errorf("httpapi: нет обработчика для объявленной операции %q", id)
+		}
+	}
+	return nil
+}
+
+func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	path := r.URL.EscapedPath()
+	if path == "/health" {
+		if r.Method == http.MethodGet {
+			health(w, r)
+			return
+		}
+		problem.Write(w, noRoute(r.Method, path))
+		return
+	}
+	op, _, ok := rt.caps.Match(r.Method, path)
+	if !ok {
+		problem.Write(w, noRoute(r.Method, path))
+		return
+	}
+	h := rt.handlers[op.ID]
+	if op.TestSupport {
+		if h == nil {
+			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeTestSupportOff,
+				"Служебные операции тестового стенда выключены"))
+			return
+		}
+		h.ServeHTTP(w, r)
+		return
+	}
+	if !rt.declared[op.ID] {
+		problem.Write(w, noRoute(r.Method, path))
+		return
+	}
+	if rt.sessions == nil {
+		// Входа нет: заглушка З-1 выключена, реального входа ещё нет.
+		problem.Write(w, problem.New(http.StatusUnauthorized, problem.CodeUnauthorized,
+			"нужен вход: разработческий вход З-1 выключен"))
+		return
+	}
+	h.ServeHTTP(w, r)
+}
+
+func noRoute(method, path string) *problem.Problem {
+	return problem.New(http.StatusNotFound, problem.CodeNoRoute,
+		method+" "+path+": такой операции нет")
+}

@@ -1,0 +1,68 @@
+// Пакет config собирает настройки бакенда из флагов и переменных окружения.
+package config
+
+import (
+	"errors"
+
+	"github.com/romarus-top/configurator-backend/internal/netutil"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+// Config — настройки процесса. Следующие задачи добавляют сюда поля.
+type Config struct {
+	// Listen — адрес и порт HTTP-сервера, например 127.0.0.1:18081.
+	Listen string
+	// NGP — подключение к NGP; задаётся CONFIGURATOR_NGP_*.
+	NGP ngp.Config
+	// DevLogin — разработческая заглушка входа З-1.
+	DevLogin DevLogin
+	// TestSupport — CONFIGURATOR_TEST_SUPPORT=1: служебные операции /test/*; только на loopback.
+	TestSupport bool
+	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
+	TestResetURL string
+}
+
+// DevLogin — настройки заглушки З-1 (docs/dev-notes/заглушки.md).
+type DevLogin struct {
+	// Enabled — CONFIGURATOR_DEV_LOGIN=1; по умолчанию выключена.
+	Enabled bool
+	// User и Password — учётка NGP из CONFIGURATOR_DEV_NGP_USER и CONFIGURATOR_DEV_NGP_PASSWORD.
+	User, Password string
+	// AllowRemote — CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE=1: разрешить З-1 на адресе не loopback.
+	AllowRemote bool
+}
+
+// Load читает настройки. getenv — источник переменных окружения (os.Getenv в
+// боевом запуске), listen — значение флага --listen.
+func Load(getenv func(string) string, listen string) (Config, error) {
+	cfg := Config{
+		Listen: listen,
+		NGP: ngp.Config{
+			Addr:        getenv("CONFIGURATOR_NGP_ADDR"),
+			CAFile:      getenv("CONFIGURATOR_NGP_CA_FILE"),
+			ServerName:  getenv("CONFIGURATOR_NGP_SERVER_NAME"),
+			CallTimeout: ngp.DefaultCallTimeout,
+		},
+		DevLogin: DevLogin{
+			Enabled:     getenv("CONFIGURATOR_DEV_LOGIN") == "1",
+			User:        getenv("CONFIGURATOR_DEV_NGP_USER"),
+			Password:    getenv("CONFIGURATOR_DEV_NGP_PASSWORD"),
+			AllowRemote: getenv("CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE") == "1",
+		},
+		TestSupport:  getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
+		TestResetURL: getenv("CONFIGURATOR_TEST_RESET_URL"),
+	}
+	if cfg.TestSupport && !netutil.IsLoopbackAddr(listen) {
+		return Config{}, errors.New("служебные операции /test/* на адресе не loopback запрещены")
+	}
+	if d := cfg.DevLogin; d.Enabled {
+		if d.User == "" || d.Password == "" {
+			return Config{}, errors.New("CONFIGURATOR_DEV_LOGIN=1 требует CONFIGURATOR_DEV_NGP_USER и CONFIGURATOR_DEV_NGP_PASSWORD")
+		}
+		if !d.AllowRemote && !netutil.IsLoopbackAddr(listen) {
+			return Config{}, errors.New("разработческий вход З-1 на адресе не loopback запрещён; нужен CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE=1")
+		}
+	}
+	return cfg, nil
+}

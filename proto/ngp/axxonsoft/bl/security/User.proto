@@ -1,0 +1,52 @@
+syntax = "proto3";
+package axxonsoft.bl.security;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/security";
+
+// Non-confidential information about user
+message UserMeta
+{
+    string index = 1;
+    string login = 2;
+}
+
+message User
+{
+    string index = 1;
+    string login = 2;
+    string name = 3;
+    string comment = 4;
+    string date_created = 5;
+    string date_expires = 6;
+    bool enabled = 7;
+
+    // DEPRECATED:
+    // Use `ldap_link.server_id` instead.
+    string ldap_server_id = 8 [deprecated=true];
+    // DEPRECATED:
+    // Use `ldap_link.dn` instead.
+    string ldap_domain_name = 9 [deprecated=true];
+
+    ConnectionRestrictions restrictions = 10;
+    string email = 11;
+    int64 cloud_id = 12;
+    map<string, string> extra_fields = 13;
+    string locked_till = 14;
+
+    // Describes a link to the LDAP-server
+    message LDAPLink
+    {
+        string server_id = 1;
+        // A nonempty username
+        string username = 2;
+        // A distinguished name (cannot be empty)
+        string dn = 3;
+    }
+    LDAPLink ldap_link = 20;
+}
+
+message ConnectionRestrictions
+{
+    int32 web_count = 1;
+    int32 mobile_count = 2;
+}
