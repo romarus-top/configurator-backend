@@ -3,3 +3,6 @@ __pycache__/
 .env.*
 .claude/settings.local.json
 CLAUDE.local.md
+.kimi/
+.kimi-task.md
+.kimi-out.jsonl
