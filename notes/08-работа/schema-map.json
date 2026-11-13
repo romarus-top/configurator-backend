@@ -13,7 +13,7 @@
       "conversion": "code выбирать по статусу и предметной ошибке; message без секретов; field — JSON Pointer внешней схемы; params — машинные детали; current — полная запись при 412.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Errors.proto:15",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Errors.proto:15",
         "/home/roman/Work/consolem/api/openapi.json:7376"
       ],
       "line": 7376,
@@ -124,8 +124,8 @@
       "conversion": "type — по Unit.type и предметному варианту; id — UUID uid; parent/domain/server/archive/streams/detectors — по access_point и Unit tree; config — properties; online/fault — is_activated/enabled и события; version — config_etag всех частей; folderIds — membership; writeOnly password не возвращать.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27"
       ],
       "line": 7800,
       "fields": "/id (required); /type (required); /subtype (enum=\"nvr\"/\"io\"/\"sip\"/\"mic\"); /parentId (required); /domainId (required); /serverId; /name (required); /short; /identifier; /ip; /port; /mac; /vendor; /model; /login; /hasPassword; /online (required); /enabled (required); /fault (enum=\"auth\"/\"conn\"/\"drv\"); /licenseExceeded; /archiveId; /recordMode; /stream; /extraArchives; /recordDetectorIds; /preRecordSec; /videoChannel; /channel; /lat; /lon; /azimuth; /detectorKind (enum=\"motion\"/\"linecross\"/\"abandoned\"/\"disappeared\"/\"crowd\"/\"lpr\"/\"other\"); /sensitivity; /builtin; /sizeBytes; /cameraId; /words; /mode (enum=\"axxonnet\"/\"smtp\"); /smtp; /ssl; /from; /to; /gateway; /path; /format; /firmware; /codec; /res; /fps; /norm (enum=\"open\"/\"closed\"); /version (required); /rtspUrl; /disabledByRuleId; /disabledByRuleAt; /armed; /overlayDelayMs; /overlayDurationSec; /derived; /streams; /resOptions; /detectorOptions; /template; /zone; /params; /ptz; /presets; /faultText; /unitOptions; /operations; /properties; /labels; /alarmKinds; /recordState; /recordReason; /replicaFrom; /replicaLagSec; /writableFields; /retentionDays; /minDepthDays; /recordScheduleId; /audioDeviceId; /presetMax; /archiveJobs (readOnly); /folderIds; /recordingTarget; /direct",
@@ -284,7 +284,7 @@
       "conversion": "id/name/comment — отдельная группа, а не Role; memberIds — пользователи с назначением; roleIds/rolesUntil — назначения ролей; source — LDAP или null; version — SecurityConfig.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
         "/home/roman/Work/consolem/api/openapi.json:9641"
       ],
       "line": 9641,
@@ -375,7 +375,7 @@
       "conversion": "Все каталоги собрать из драйверов, типов Unit и проверенных таблиц преобразования; capabilities рассчитать по фактической карте операций и поддерживаемым полям.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100",
         "/home/roman/Work/consolem/api/openapi.json:10134"
       ],
       "line": 10134,
@@ -1168,7 +1168,7 @@
       "conversion": "id/name — TimeZone; kind/week/valid/cycle/dates/astro/overrides — TZInterval и добавленные модели; owner/builtin — владелец; version — config_etag.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
         "/home/roman/Work/consolem/api/openapi.json:15192"
       ],
       "line": 15192,

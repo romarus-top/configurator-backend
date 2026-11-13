@@ -32,9 +32,9 @@ assert not missing_sections, missing_sections
 
 references = []
 invalid_references = []
-for match in re.finditer(r"(/home/roman/Work/[^`\s]+):(\d+)", text):
+for match in re.finditer(r"((?:/home/roman/Work/|\.\./)[^`\s]+):(\d+)", text):
     raw_path, line = match.group(1), int(match.group(2))
-    path = Path(raw_path)
+    path = ROOT.parents[1] / raw_path if raw_path.startswith("../") else Path(raw_path)
     valid = path.is_file() and line <= sum(1 for _ in path.open(errors="ignore"))
     references.append((raw_path, line, valid))
     if not valid:
@@ -64,7 +64,7 @@ assert all(operation_ids & covered or item["kind"] in {"existing", "state", "tes
 
 confirmed_without_reference = []
 for index, line in enumerate(lines, 1):
-    if "подтверждено" in line.lower() and not re.search(r"/home/roman/Work/[^`\s]+:\d+", line):
+    if "подтверждено" in line.lower() and not re.search(r"(?:/home/roman/Work/|\.\./)[^`\s]+:\d+", line):
         confirmed_without_reference.append((index, line.strip()))
 
 report = [

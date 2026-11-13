@@ -1,5 +1,5 @@
-PROTO = "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/"
-SRC = "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/"
+PROTO = "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/"
+SRC = "../ngp.axxon/BL/NativeBL/"
 OPENAPI = "/home/roman/Work/consolem/api/openapi.json"
 BACKEND = "/home/roman/Work/consolem/api/BACKEND.md"
 

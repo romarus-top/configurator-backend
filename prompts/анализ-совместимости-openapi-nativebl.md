@@ -96,8 +96,8 @@ OpenAPI может развиваться. Если текущий контра�
 
 ### NativeBL NGP
 
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl` — исходные protobuf-контракты.
-- `/home/roman/Work/Ngp/ngp.axxon` — полный репозиторий NGP для проверки фактической семантики.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl` — исходные protobuf-контракты.
+- `../ngp.axxon` — полный репозиторий NGP для проверки фактической семантики.
 
 Зафиксированная ревизия репозитория: `7e2f656224de2ddb768d63fee76107ad12a3c822`.
 

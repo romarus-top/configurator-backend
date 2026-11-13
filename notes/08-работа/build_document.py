@@ -271,34 +271,34 @@ parts.append('''
 
 ### NativeBL proto
 
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27` — Unit, UnitDescriptor, ChangeConfig и версии.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15` — потоки, камеры, архивы, устройства и DomainService.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:9` — домен и узлы.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17` — группы и членство.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801` — MacroConfig; `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:489` — операции LogicService.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:20` — пользователи, роли, LDAP и права.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:10` — TimeZone и расписания.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:308` — Resize, состояние и форматирование; `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9` — проверка тома.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:32` — поиск и probe.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:37` — сессии, движение и пресеты.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:337` — действия единиц.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:124` — подписка; `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206` — история.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190` — критерии сканирования.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:160` — ограничения и leases.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyAttribute.proto:58` — секреты.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27` — Unit, UnitDescriptor, ChangeConfig и версии.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15` — потоки, камеры, архивы, устройства и DomainService.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:9` — домен и узлы.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17` — группы и членство.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801` — MacroConfig; `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:489` — операции LogicService.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:20` — пользователи, роли, LDAP и права.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:10` — TimeZone и расписания.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:308` — Resize, состояние и форматирование; `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9` — проверка тома.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:32` — поиск и probe.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:37` — сессии, движение и пресеты.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:337` — действия единиц.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:124` — подписка; `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206` — история.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190` — критерии сканирования.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:160` — ограничения и leases.
+- `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyAttribute.proto:58` — секреты.
 
 ### Реализация NativeBL
 
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176` — fanout; `:2456` — ChangeConfig и Commit.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DomainService.cpp:167` — списки и batch-проекции.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:334` — членство; `:376` — изменение групп.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:1363` — ChangeMacros; `:1437` — LaunchMacro.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/SecurityService.cpp:4392` — объектные права.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:408` — подписка и обновление.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252` — запуск и прогресс поиска.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:262` — права и сессии PTZ.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1017` — состояние и форматирование томов.
-- `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:100` — проверка токена.
+- `../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176` — fanout; `:2456` — ChangeConfig и Commit.
+- `../ngp.axxon/BL/NativeBL/DomainService.cpp:167` — списки и batch-проекции.
+- `../ngp.axxon/BL/NativeBL/GroupManager.cpp:334` — членство; `:376` — изменение групп.
+- `../ngp.axxon/BL/NativeBL/LogicService.cpp:1363` — ChangeMacros; `:1437` — LaunchMacro.
+- `../ngp.axxon/BL/NativeBL/SecurityService.cpp:4392` — объектные права.
+- `../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:408` — подписка и обновление.
+- `../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252` — запуск и прогресс поиска.
+- `../ngp.axxon/BL/NativeBL/TelemetryService.cpp:262` — права и сессии PTZ.
+- `../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1017` — состояние и форматирование томов.
+- `../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:100` — проверка токена.
 
 ### W2C
 

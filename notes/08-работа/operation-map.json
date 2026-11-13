@@ -23,8 +23,8 @@
       "changes": "—",
       "verification": "Сравнить login, userId, serverTime и timezone с независимым вызовом тех же RPC.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:242",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:874"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:242",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:874"
       ],
       "method": "GET",
       "path": "/me",
@@ -38,9 +38,9 @@
       "changes": "—",
       "verification": "Проверить каждый operationId справочника картой и каждый enum — тестами записи допустимых и недопустимых значений.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:319",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:491"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:319",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:491"
       ],
       "method": "GET",
       "path": "/reference",
@@ -54,9 +54,9 @@
       "changes": "—",
       "verification": "Два изменения имени туда и обратно дают разные version; потеря связи меняет online, но не version.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:81",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:332"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:81",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:332"
       ],
       "method": "GET",
       "path": "/domains",
@@ -70,7 +70,7 @@
       "changes": "Решение владельца о жизненном цикле домена; для CAS — domain_etag.",
       "verification": "Создать второй домен, прочитать его, проверить отсутствие изменений в текущем домене.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:31",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:31",
         "/home/roman/Work/consolem/api/openapi.json:177"
       ],
       "method": "POST",
@@ -85,7 +85,7 @@
       "changes": "—",
       "verification": "Проверить идентичность проекции listDomains и чтение по id после переименования.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
         "/home/roman/Work/consolem/api/openapi.json:225"
       ],
       "method": "GET",
@@ -100,7 +100,7 @@
       "changes": "Нужен новый RPC и подтверждение допустимости правки домена из конфигуратора.",
       "verification": "Правка с stale If-Match возвращает 412 и current; успешная правка читается с новым смыслом.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:39",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:39",
         "/home/roman/Work/consolem/api/openapi.json:269"
       ],
       "method": "PATCH",
@@ -115,7 +115,7 @@
       "changes": "Нужны доменная каскадная операция и решение владельца о допустимости удаления.",
       "verification": "Непустой домен без moveTo — 422; перенос сохраняет id и ссылки; последний домен — 409.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:24",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:24",
         "/home/roman/Work/consolem/api/openapi.json:345"
       ],
       "method": "DELETE",
@@ -130,9 +130,9 @@
       "changes": "—",
       "verification": "Сверить состав, class, online, disks и version с RPC; отсутствие узла не превращать в пустой список.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1129",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1129",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
       ],
       "method": "GET",
       "path": "/servers",
@@ -146,7 +146,7 @@
       "changes": "Нужен продуктовый сценарий регистрации узла, а не синтетическая запись.",
       "verification": "Новый узел появляется с allocated false и читается по id; ошибка адреса не создаёт запись.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:17",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:17",
         "/home/roman/Work/consolem/api/openapi.json:449"
       ],
       "method": "POST",
@@ -175,8 +175,8 @@
       "changes": "Добавить ожидаемые fingerprint и domain_etag в AddNode/DropNode.",
       "verification": "Чужой fingerprint — FINGERPRINT_MISMATCH; повтор ключа не вызывает AddNode/DropNode повторно.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:17",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:24"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:17",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:24"
       ],
       "method": "POST",
       "path": "/servers/assign",
@@ -190,8 +190,8 @@
       "changes": "—",
       "verification": "Сравнить всю запись с listServers и проверить 404 для невидимого узла.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:656"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:656"
       ],
       "method": "GET",
       "path": "/servers/{serverId}",
@@ -205,8 +205,8 @@
       "changes": "Добавить expected_config_etags в ChangeConfigRequest.",
       "verification": "Изменение labels меняет ETag; stale If-Match — 412 без записи; неподдержанное поле — 422.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542"
       ],
       "method": "PATCH",
       "path": "/servers/{serverId}",
@@ -220,9 +220,9 @@
       "changes": "—",
       "verification": "Проверить фильтры, пустые страницы, стабильный порядок и недоступные части без подмены их пустыми значениями.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:420",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1070",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:80"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:420",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1070",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:80"
       ],
       "method": "GET",
       "path": "/devices",
@@ -236,8 +236,8 @@
       "changes": "CAS в ChangeConfig и долговечная память повторов в бакенде.",
       "verification": "Чтение после создания сохраняет тип, ссылки и null; повтор idempotencyKey не создаёт дубликат.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:468",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:468",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "POST",
       "path": "/devices",
@@ -251,8 +251,8 @@
       "changes": "CAS всех частей составной записи и память повторов.",
       "verification": "Ошибка одного элемента не откатывает другие; stale версия элемента — failed VERSION_MISMATCH.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176"
       ],
       "method": "POST",
       "path": "/devices/update",
@@ -266,8 +266,8 @@
       "changes": "—",
       "verification": "Известная модель возвращается; неизвестная — null; ошибки соединения — Problem.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:62",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:348"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:62",
+        "../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:348"
       ],
       "method": "POST",
       "path": "/devices/probe",
@@ -281,9 +281,9 @@
       "changes": "—",
       "verification": "Round-trip всех полей Device; stripped Unit дочитывается; inaccessible object — 404.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:917"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:917"
       ],
       "method": "GET",
       "path": "/devices/{deviceId}",
@@ -297,7 +297,7 @@
       "changes": "Добавить expected_config_etags; секреты — только в защищённый канал записи.",
       "verification": "Конкурентная правка любой части даёт 412; online/fault не меняют version; пароль не попадает в diff.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
         "/home/roman/Work/consolem/api/BACKEND.md:105"
       ],
       "method": "PATCH",
@@ -312,8 +312,8 @@
       "changes": "CAS и каскадная операция; правки макросов — с их версией.",
       "verification": "Удаление с If-Match удаляет детей и ссылки, сохраняет правила с gone; повтор не удаляет другой объект.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103"
       ],
       "method": "DELETE",
       "path": "/devices/{deviceId}",
@@ -327,7 +327,7 @@
       "changes": "Состояние медиасессии и WHEP-шлюз; NativeBL менять не нужно.",
       "verification": "WHEP проигрывает выбранный размер; токен не попадает в журнал и истекает; разрыв отменяет gRPC stream.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/media/MediaService.proto:171"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/media/MediaService.proto:171"
       ],
       "method": "POST",
       "path": "/devices/{deviceId}/live",
@@ -341,8 +341,8 @@
       "changes": "CAS камеры и всех её частей.",
       "verification": "Новый поток читается в порядке streams; дубликат адреса — 422; повтор не создаёт второй поток.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "POST",
       "path": "/devices/{deviceId}/streams",
@@ -356,8 +356,8 @@
       "changes": "CAS составной камеры.",
       "verification": "Основной поток меняет Device.res/fps; остальные поля и потоки не теряются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "PATCH",
       "path": "/devices/{deviceId}/streams/{streamId}",
@@ -371,7 +371,7 @@
       "changes": "CAS камеры и связанных записей.",
       "verification": "Основной и поток с записью/детектором — 422; свободный удаляется, ссылки сохраняются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15",
         "/home/roman/Work/consolem/api/BACKEND.md:155"
       ],
       "method": "DELETE",
@@ -386,9 +386,9 @@
       "changes": "—",
       "verification": "Проверить, что name не двигает камеру, пустое имя сохраняет пресет, отказ устройства — DEVICE_REFUSED.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:155",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:208",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:262"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:155",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:208",
+        "../ngp.axxon/BL/NativeBL/TelemetryService.cpp:262"
       ],
       "method": "PUT",
       "path": "/devices/{deviceId}/presets/{n}",
@@ -402,8 +402,8 @@
       "changes": "—",
       "verification": "Запись исчезает из presets; отказ устройства не маскируется успехом.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:223",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:262"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:223",
+        "../ngp.axxon/BL/NativeBL/TelemetryService.cpp:262"
       ],
       "method": "DELETE",
       "path": "/devices/{deviceId}/presets/{n}",
@@ -417,9 +417,9 @@
       "changes": "—",
       "verification": "Скорости и ttl соответствуют ответу; повтор продлевает ту же сессию; нет прав — 403.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:37",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:67",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:418"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:37",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:67",
+        "../ngp.axxon/BL/NativeBL/TelemetryService.cpp:418"
       ],
       "method": "PUT",
       "path": "/devices/{deviceId}/ptz",
@@ -433,8 +433,8 @@
       "changes": "—",
       "verification": "DELETE прекращает аренду; повторное освобождение обрабатывается по коду RPC.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:419",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/TelemetryService.cpp:461"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:419",
+        "../ngp.axxon/BL/NativeBL/TelemetryService.cpp:461"
       ],
       "method": "DELETE",
       "path": "/devices/{deviceId}/ptz",
@@ -448,8 +448,8 @@
       "changes": "—",
       "verification": "Команда из каталога выполняется; ошибка устройства — DEVICE_REFUSED с reason.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:337",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:368"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:337",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:368"
       ],
       "method": "POST",
       "path": "/devices/{deviceId}/operations/{operation}",
@@ -463,8 +463,8 @@
       "changes": "—",
       "verification": "Дерево, parentId, domainId и страницы совпадают; version не повторяется после двух правок туда-обратно.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:489"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
+        "../ngp.axxon/BL/NativeBL/GroupManager.cpp:489"
       ],
       "method": "GET",
       "path": "/folders",
@@ -478,8 +478,8 @@
       "changes": "Добавить group config_etag и CAS в ChangeGroups.",
       "verification": "Папка появляется с заданным parentId; дубликат имени — NAME_TAKEN; повтор не создаёт ветку.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:376"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "../ngp.axxon/BL/NativeBL/GroupManager.cpp:376"
       ],
       "method": "POST",
       "path": "/folders",
@@ -493,8 +493,8 @@
       "changes": "—",
       "verification": "Чтение по id совпадает с listFolders; невидимая папка — 404.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:66",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:518"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:66",
+        "../ngp.axxon/BL/NativeBL/GroupManager.cpp:518"
       ],
       "method": "GET",
       "path": "/folders/{folderId}",
@@ -508,8 +508,8 @@
       "changes": "CAS и версия группы.",
       "verification": "Stale If-Match — 412; имя меняется без потери дерева и членства.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:376"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "../ngp.axxon/BL/NativeBL/GroupManager.cpp:376"
       ],
       "method": "PATCH",
       "path": "/folders/{folderId}",
@@ -523,8 +523,8 @@
       "changes": "CAS всего удаляемого поддерева.",
       "verification": "Папки нет, устройства остаются; stale If-Match ничего не удаляет.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:455"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "../ngp.axxon/BL/NativeBL/GroupManager.cpp:455"
       ],
       "method": "DELETE",
       "path": "/folders/{folderId}",
@@ -538,8 +538,8 @@
       "changes": "—",
       "verification": "Поля kind, owner, retention, recordMode и ссылки совпадают; incomplete дочитывается BatchGetArchives.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
       ],
       "method": "GET",
       "path": "/archives",
@@ -553,8 +553,8 @@
       "changes": "CAS и идемпотентность создания.",
       "verification": "Хранилище и первый том читаются со связанными id; ошибка не оставляет половину записи.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "POST",
       "path": "/archives",
@@ -568,8 +568,8 @@
       "changes": "—",
       "verification": "NAS/bucket отказы соответствуют ProbeResultCode; секрет отсутствует в логах.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:40"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:40"
       ],
       "method": "POST",
       "path": "/archives/check",
@@ -583,8 +583,8 @@
       "changes": "—",
       "verification": "Чтение совпадает с listArchives; неполная проекция не выдаётся за полную.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:687",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:656"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:687",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:656"
       ],
       "method": "GET",
       "path": "/archives/{archiveId}",
@@ -598,8 +598,8 @@
       "changes": "CAS хранилища и зависимых записей.",
       "verification": "retentionDays и admits сохраняются; stale версия — 412; recordMode null различается от отсутствия.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "PATCH",
       "path": "/archives/{archiveId}",
@@ -613,8 +613,8 @@
       "changes": "CAS каскада и чтение всех затронутых камер.",
       "verification": "Ни одна камера не ссылается на удалённый архив; частичный отказ сообщается явно.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:147",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:147",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "DELETE",
       "path": "/archives/{archiveId}",
@@ -628,8 +628,8 @@
       "changes": "CAS хранилища.",
       "verification": "Новый том связан с archiveId; DISK_TAKEN не создаёт запись; повтор ключа безопасен.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "POST",
       "path": "/archives/{archiveId}/volumes",
@@ -643,8 +643,8 @@
       "changes": "—",
       "verification": "Состояние formatting/off/ready и проценты вычисляются из VolumeState; фильтр archiveId работает.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:405"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:405"
       ],
       "method": "GET",
       "path": "/volumes",
@@ -658,8 +658,8 @@
       "changes": "—",
       "verification": "hasSecret не раскрывает значение; отсутствующий volume_id — 404.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyAttribute.proto:58"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyAttribute.proto:58"
       ],
       "method": "GET",
       "path": "/volumes/{volumeId}",
@@ -673,8 +673,8 @@
       "changes": "Добавить условную версию в Resize и CAS в ChangeConfig.",
       "verification": "Shrink без confirm — 422; stale размер — 412; секрет не читается и не журналируется.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:308",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:899"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:308",
+        "../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:899"
       ],
       "method": "PATCH",
       "path": "/volumes/{volumeId}",
@@ -688,8 +688,8 @@
       "changes": "CAS и проверка ссылок перед удалением.",
       "verification": "Удаление только при отсутствии записей; stale версия не удаляет; последующее чтение — 404.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:395"
       ],
       "method": "DELETE",
       "path": "/volumes/{volumeId}",
@@ -703,8 +703,8 @@
       "changes": "Долговечный журнал длительной операции; NativeBL уже возвращает состояние.",
       "verification": "202 возвращается сразу; событие finished приходит после состояния; повтор после неизвестного исхода сначала читает state.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:417",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:417",
+        "../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103"
       ],
       "method": "POST",
       "path": "/volumes/{volumeId}/format",
@@ -733,7 +733,7 @@
       "verification": "412 до первого шага при любом несовпадении; шаги идут по одному; повтор ключа продолжает без повторной записи.",
       "evidence": [
         "/home/roman/Work/consolem/api/BACKEND.md:115",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199"
       ],
       "method": "POST",
       "path": "/operations",
@@ -845,8 +845,8 @@
       "changes": "—",
       "verification": "Idle/searching/done/stopped и кандидаты совпадают с потоком; добавленный candidate исчезает.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:53",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:296"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:53",
+        "../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:296"
       ],
       "method": "GET",
       "path": "/domains/{domainId}/discovery",
@@ -860,8 +860,8 @@
       "changes": "—",
       "verification": "Второй запуск — 409 BUSY; находки идут по одной; завершение — discovery.finished.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74",
+        "../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252"
       ],
       "method": "POST",
       "path": "/domains/{domainId}/discovery",
@@ -875,8 +875,8 @@
       "changes": "Если требуется остановка самого поиска, владелец подтверждает поведение DiscoverNode cancellation.",
       "verification": "После stopped новых находок нет; прежние кандидаты сохраняются; итог читается GET.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:80",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DiscoveryService.cpp:325"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:80",
+        "../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:325"
       ],
       "method": "DELETE",
       "path": "/domains/{domainId}/discovery",
@@ -890,8 +890,8 @@
       "changes": "—",
       "verification": "Все triggers/conditions/steps читаются без потери типов; version не возвращается после undo.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:40",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:40",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801"
       ],
       "method": "GET",
       "path": "/rules",
@@ -905,8 +905,8 @@
       "changes": "CAS ChangeMacros; история — в бакенде, logOnly/mute/order — в MacroConfig.",
       "verification": "Новое правило и история читаются; некорректное включённое — 422 без записи.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:1363"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "../ngp.axxon/BL/NativeBL/LogicService.cpp:1363"
       ],
       "method": "POST",
       "path": "/rules",
@@ -920,8 +920,8 @@
       "changes": "—",
       "verification": "Чтение совпадает с listRules; невидимый macro — 404; type и null не теряются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:92",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:568"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:92",
+        "../ngp.axxon/BL/NativeBL/LogicService.cpp:568"
       ],
       "method": "GET",
       "path": "/rules/{ruleId}",
@@ -935,7 +935,7 @@
       "changes": "CAS и долговечная история версий.",
       "verification": "Restore/undo возвращает содержимое с новой version; stale If-Match ничего не меняет.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
         "/home/roman/Work/consolem/api/BACKEND.md:163"
       ],
       "method": "PUT",
@@ -950,8 +950,8 @@
       "changes": "—",
       "verification": "Трасса событий/проверок/шагов сохраняет коды и порядок; страницы не дублируются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:511",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1207"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:511",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1207"
       ],
       "method": "GET",
       "path": "/rules/{ruleId}/fires",
@@ -965,7 +965,7 @@
       "changes": "CAS и долговечная память повторов.",
       "verification": "Mute истекает без смены version; повтор idempotencyKey не создаёт новую историю.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
         "/home/roman/Work/consolem/api/BACKEND.md:163"
       ],
       "method": "POST",
@@ -980,7 +980,7 @@
       "changes": "Атомарный CAS набора.",
       "verification": "При одной stale версии ничего не меняется; новый порядок виден в listRules.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
         "/home/roman/Work/consolem/api/BACKEND.md:117"
       ],
       "method": "POST",
@@ -995,7 +995,7 @@
       "changes": "Нужен новый RPC симуляции, потому что LaunchMacro исполняет действия и не принимает черновик.",
       "verification": "Действия не меняют устройства; трасса соответствует веткам; log создаёт by=test.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114",
         "/home/roman/Work/consolem/api/openapi.json:3765"
       ],
       "method": "POST",
@@ -1010,8 +1010,8 @@
       "changes": "—",
       "verification": "Один вызов — один запуск; повтор idempotencyKey не создаёт второй; трасса читается.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/LogicService.cpp:1437"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114",
+        "../ngp.axxon/BL/NativeBL/LogicService.cpp:1437"
       ],
       "method": "POST",
       "path": "/rules/{ruleId}/run",
@@ -1039,7 +1039,7 @@
       "changes": "Нужен runtime RPC повтора; LaunchMacro повторяет всё и не знает fireId.",
       "verification": "Ожидание и успешные шаги не повторяются; новый запуск содержит только требуемые шаги.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:788",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:788",
         "/home/roman/Work/consolem/api/openapi.json:3917"
       ],
       "method": "POST",
@@ -1054,7 +1054,7 @@
       "changes": "Добавить astro и overrides в модель TimeZone.",
       "verification": "Week/cycle/dates/astro и null читаются с сохранением типов; встроенные не удаляются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:10",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:10",
         "/home/roman/Work/consolem/api/openapi.json:15192"
       ],
       "method": "GET",
@@ -1069,7 +1069,7 @@
       "changes": "Расширить модель TZ для overrides и CAS при необходимости.",
       "verification": "Созданное расписание round-trip не теряет owner и overrides; повтор не дублирует.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
         "/home/roman/Work/consolem/api/openapi.json:15452"
       ],
       "method": "POST",
@@ -1084,7 +1084,7 @@
       "changes": "Добавить astro и overrides в модель TimeZone.",
       "verification": "Чтение совпадает с listSchedules; отсутствующий id — 404.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:58",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:58",
         "/home/roman/Work/consolem/api/openapi.json:15192"
       ],
       "method": "GET",
@@ -1099,7 +1099,7 @@
       "changes": "CAS и полная модель Schedule.",
       "verification": "Stale версия — 412; встроенное — 409 BUILTIN; каскадные ссылки сохраняются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
         "/home/roman/Work/consolem/api/BACKEND.md:132"
       ],
       "method": "PUT",
@@ -1114,7 +1114,7 @@
       "changes": "Атомарный каскад или зафиксированная сага с чтением исходов.",
       "verification": "Каскад виден в правилах/режимах/окнах; stale версия ничего не удаляет.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
         "/home/roman/Work/consolem/api/BACKEND.md:132"
       ],
       "method": "DELETE",
@@ -1129,7 +1129,7 @@
       "changes": "Нужна предметная модель DayGroup; GenericSettings не делать вторым владельцем.",
       "verification": "Все группы и dates читаются; встроенные данные не смешиваются с пользовательскими.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
         "/home/roman/Work/consolem/api/openapi.json:15696"
       ],
       "method": "GET",
@@ -1186,7 +1186,7 @@
       "changes": "Атомарный каскад или сага с явным исходом.",
       "verification": "Ссылок в расписаниях нет; другие поля не теряются; отказ — без скрытого частичного удаления.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
         "/home/roman/Work/consolem/api/BACKEND.md:133"
       ],
       "method": "DELETE",
@@ -1215,7 +1215,7 @@
       "changes": "Новая модель и атомарный каскад.",
       "verification": "System mode — BUILTIN; каскад условий работает; stale версия — 412.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801",
         "/home/roman/Work/consolem/api/BACKEND.md:134"
       ],
       "method": "PUT",
@@ -1230,7 +1230,7 @@
       "changes": "Нужен вычислитель режима, а не клиентское приближение.",
       "verification": "Смена времени по тестовым часам меняет режим без изменения версии записей.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
         "/home/roman/Work/consolem/api/BACKEND.md:162"
       ],
       "method": "GET",
@@ -1273,7 +1273,7 @@
       "changes": "Атомарное создание и версии.",
       "verification": "Окно и расписание появляются вместе; ошибка не оставляет одну часть.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:69",
         "/home/roman/Work/consolem/api/openapi.json:16062"
       ],
       "method": "POST",
@@ -1330,9 +1330,9 @@
       "changes": "Добавить отдельную модель UserGroup и единую версию SecurityConfig.",
       "verification": "Роль и группа не смешиваются; все ссылки и objectAccessCount соответствуют страницам; version меняется при изменении любой части.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:69",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:145",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:187"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:69",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:145",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:187"
       ],
       "method": "GET",
       "path": "/access",
@@ -1346,9 +1346,9 @@
       "changes": "Решение владельца о mail.* и карте alarms.domain.",
       "verification": "Каждый ключ читается из подтверждённого источника; неизвестный ключ не заполняется заглушкой.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:106",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:248",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:348",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:106",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:248",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:348",
         "/home/roman/Work/consolem/api/openapi.json:9994"
       ],
       "method": "GET",
@@ -1363,8 +1363,8 @@
       "changes": "Нужны единый CAS снимка и решение о mail.* и alarms.domain.",
       "verification": "stale If-Match не меняет ничего; успешная запись round-trip; alarms.domain не теряет коды.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:124",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:234",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:124",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:234",
         "/home/roman/Work/consolem/api/openapi.json:9994"
       ],
       "method": "PATCH",
@@ -1379,8 +1379,8 @@
       "changes": "—",
       "verification": "used/total совпадают с лицензиями узлов; отказ узла не превращается в нули.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:184",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:193"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:184",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:193"
       ],
       "method": "GET",
       "path": "/licenses",
@@ -1394,8 +1394,8 @@
       "changes": "—",
       "verification": "Фильтры from/to/source/deviceId работают; нет дублей; withheldCount и truncated не подменяются нулём.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:493"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:493"
       ],
       "method": "GET",
       "path": "/journal",
@@ -1424,8 +1424,8 @@
       "changes": "Долговечный буфер id и watch в памяти потока; события не выдумывать из heartbeat.",
       "verification": "hello первое; watch фильтрует устройства и детей; порядок/дедупликация/reset проходят после перезапуска.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:178",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:408"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:178",
+        "../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:408"
       ],
       "method": "GET",
       "path": "/stream",
@@ -1439,9 +1439,9 @@
       "changes": "CAS и долговечная память повторов.",
       "verification": "Удаление папки/правила/устройства/архива соблюдает каскады; один отказ не останавливает остальные.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103"
       ],
       "method": "POST",
       "path": "/objects/delete",
@@ -1455,9 +1455,9 @@
       "changes": "Нужен единый CAS/атомарный пакет прав; текущие RPC раздельны.",
       "verification": "dryRun ничего не пишет; stale версия — 412; SELF_LOCKOUT и BUILTIN; пароли не попадают в логи.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:437",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:437",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501"
       ],
       "method": "POST",
       "path": "/access/apply",
@@ -1471,8 +1471,8 @@
       "changes": "—",
       "verification": "202 и последующий ok/error; apply другой правки использует новую версию; повтор не запускает гонку.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:116",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1150"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:116",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1150"
       ],
       "method": "POST",
       "path": "/access/catalogs/{catalogId}/sync",
@@ -1556,7 +1556,7 @@
       "changes": "Нужен долговечный обход; ExecuteQueryTyped конечен и не хранит watch.",
       "verification": "through/overrunSec не меняют version; состояние после перезапуска сохраняется.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:66",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:66",
         "/home/roman/Work/consolem/api/openapi.json:16770"
       ],
       "method": "GET",
@@ -1571,7 +1571,7 @@
       "changes": "Новый долговечный runtime контракт.",
       "verification": "Вторая такая же — 422; keep=hits пишет находки в archiveId; запуск после перезапуска продолжается.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190",
         "/home/roman/Work/consolem/api/openapi.json:16899"
       ],
       "method": "POST",
@@ -1614,8 +1614,8 @@
       "changes": "—",
       "verification": "result end/covered/asked/events/partial соответствуют ответу; задачи переживают перезапуск бакенда.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:37",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:37",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48"
       ],
       "method": "GET",
       "path": "/archive-scans",
@@ -1629,7 +1629,7 @@
       "changes": "Расширить QueryDescription для необъявленных видов и критериев alarms/labels/params.",
       "verification": "Все объявленные detectorKinds имеют проекцию или явное расширение; covered и partial не имитируются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/Query.proto:190",
         "/home/roman/Work/consolem/api/openapi.json:17214"
       ],
       "method": "POST",
@@ -1644,7 +1644,7 @@
       "changes": "—",
       "verification": "Идущий скан прекращается; результат удаляется; повторное удаление — 404.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:55",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:55",
         "/home/roman/Work/consolem/api/openapi.json:17116"
       ],
       "method": "DELETE",
@@ -1659,7 +1659,7 @@
       "changes": "Нужен runtime API вопросов; конфигурационный MacroConfig их не хранит.",
       "verification": "Вопрос создаётся при waiting; logOnly не создаёт prompt; canAnswer соответствует роли.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:766",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:766",
         "/home/roman/Work/consolem/api/openapi.json:17453"
       ],
       "method": "GET",
@@ -1688,8 +1688,8 @@
       "changes": "—",
       "verification": "Каждый layout возвращает правильные kind/parentId/hasChildren; пустые страницы допустимы.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:154",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:154",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
         "/home/roman/Work/consolem/api/openapi.json:17697"
       ],
       "method": "GET",
@@ -1704,7 +1704,7 @@
       "changes": "—",
       "verification": "Все chains ведут от корня; невидимые ids пропускаются; ссылки не меняются между вызовами.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17",
         "/home/roman/Work/consolem/api/openapi.json:17742"
       ],
       "method": "GET",
@@ -1719,8 +1719,8 @@
       "changes": "CAS и атомарность набора изменений; текущий RPC возвращает failed по элементам.",
       "verification": "Состав меняется без потери скрытых; ошибка элемента сообщается; повтор не дублирует членство.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:34",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/GroupManager.cpp:334"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:34",
+        "../ngp.axxon/BL/NativeBL/GroupManager.cpp:334"
       ],
       "method": "POST",
       "path": "/folders/{folderId}/devices",
@@ -1734,8 +1734,8 @@
       "changes": "—",
       "verification": "Роли, сроки, hasPassword и email соответствуют правам читателя; пароли отсутствуют.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:1",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:340"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:1",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:340"
       ],
       "method": "GET",
       "path": "/access/users",
@@ -1749,7 +1749,7 @@
       "changes": "Добавить UserGroup и операции чтения/изменения в SecurityService.",
       "verification": "memberIds и roleIds согласованы со снимком; source не выдумывается для локальных групп.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
         "/home/roman/Work/consolem/api/openapi.json:9641"
       ],
       "method": "GET",
@@ -1764,8 +1764,8 @@
       "changes": "—",
       "verification": "actor/time/text соответствуют событию; pagination не дублирует; история apply содержит изменения.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:220",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:220",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206"
       ],
       "method": "GET",
       "path": "/access/history",
@@ -1793,8 +1793,8 @@
       "changes": "—",
       "verification": "objectAccessCount равен числу уникальных записей; macro:<id> и vw:<id> не теряются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:187",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:210"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:187",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:210"
       ],
       "method": "GET",
       "path": "/access/roles/{roleId}/objects",
@@ -1808,8 +1808,8 @@
       "changes": "—",
       "verification": "Чужой/другой экземпляр clientId — 404; устройства фильтруются с детьми; новый список не вызывает всплеск.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:134",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:418"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:134",
+        "../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:418"
       ],
       "method": "PUT",
       "path": "/stream/{clientId}/watch",
@@ -1823,7 +1823,7 @@
       "changes": "CAS и типовая пометка сценариев между камерами.",
       "verification": "Все Scenario поля читаются; version меняется при правке любого сценария; нет смешения с Rule.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801",
         "/home/roman/Work/consolem/api/openapi.json:18136"
       ],
       "method": "GET",
@@ -1838,7 +1838,7 @@
       "changes": "CAS и атомарная замена всего документа.",
       "verification": "stale If-Match — 412; member/ref соответствует deviceId; весь документ заменяется без потерь.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103",
         "/home/roman/Work/consolem/api/openapi.json:18157"
       ],
       "method": "PUT",
@@ -1853,7 +1853,7 @@
       "changes": "Нужен runtime API статусов; событий журнала недостаточно для полного снимка.",
       "verification": "Отсутствие исполнителя не выдаётся за watching; кластер без ответа не содержит выдуманных статусов.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1207",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1207",
         "/home/roman/Work/consolem/api/openapi.json:18172"
       ],
       "method": "GET",
@@ -1896,7 +1896,7 @@
       "changes": "CAS размещения и связанной записи.",
       "verification": "Приёмник и copies читаются тем же смыслом; stale версия — 412; ссылки не теряются.",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:132",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:132",
         "/home/roman/Work/consolem/api/openapi.json:18273"
       ],
       "method": "PUT",
@@ -1942,7 +1942,7 @@
       "verification": "Событие меняет только наблюдение и отправляет SSE; version сохранённой записи не растёт.",
       "evidence": [
         "/home/roman/Work/consolem/api/openapi.json:5367",
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/detectors/ExternalDetectorService.proto:11"
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/detectors/ExternalDetectorService.proto:11"
       ],
       "method": "POST",
       "path": "/test/events",

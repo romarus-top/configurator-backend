@@ -98,7 +98,7 @@
       "conversion": "id/ruleId/at/by/logOnly/sourceDeviceIds/events/checks/steps/result читаются из MacroRun; существующий MacroEvent не содержит полной трассы.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1209",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1209",
         "/home/roman/Work/consolem/api/openapi.json:7749"
       ],
       "line": 7749,
@@ -178,7 +178,7 @@
       "conversion": "id/name/comment — отдельная группа, а не Role; memberIds — пользователи с назначением; roleIds/rolesUntil — назначения ролей; source — LDAP или null; version — SecurityConfig.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72",
         "/home/roman/Work/consolem/api/openapi.json:8398"
       ],
       "line": 8398,
@@ -860,7 +860,7 @@
       "conversion": "id/name — TimeZone; kind/week/valid/cycle/dates/astro/overrides — TZInterval и добавленные модели; owner/builtin — владелец; version — config_etag.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:22",
         "/home/roman/Work/consolem/api/openapi.json:11969"
       ],
       "line": 11969,
@@ -1260,7 +1260,7 @@
       "conversion": "end/covered/asked/events/partial/why возвращает владелец выполнения; существующий ExecuteQueryResponse с intervals/progress/origin недостаточен.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48",
         "/home/roman/Work/consolem/api/openapi.json:13711"
       ],
       "line": 13711,
@@ -1273,7 +1273,7 @@
       "conversion": "id/deviceId/archiveId/from/to — задание; params — строка; mask/alarms/labels сохраняются; state/result приходят из QueryJob; version меняется только при смене конфигурации.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48",
         "/home/roman/Work/consolem/api/openapi.json:13755"
       ],
       "line": 13755,
@@ -1734,7 +1734,7 @@
       "conversion": "id — bookmark.id; deviceId — камера; from/to — range; recordingIds — связанные записи; note — message; state — bindings.status; releasedAt — снятие защиты.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/Bookmark.proto:127",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/Bookmark.proto:127",
         "/home/roman/Work/consolem/api/openapi.json:15232"
       ],
       "line": 15232,
@@ -1787,7 +1787,7 @@
       "conversion": "id — id; note — message; occurred/to — range; type — moment/span; cameraId — camera access point; by/at — user_id/timestamp; protection не входит в обычную отметку.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/Bookmark.proto:127",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/Bookmark.proto:127",
         "/home/roman/Work/consolem/api/openapi.json:15382"
       ],
       "line": 15382,
@@ -1888,7 +1888,7 @@
       "conversion": "cameras/periods/format/quality/titles/area — LiveMode/ArchiveMode и настройки; password/supervisor/idempotencyKey — только запрос, в журнал Options попадают без секрета.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:361",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:361",
         "/home/roman/Work/consolem/api/openapi.json:15667"
       ],
       "line": 15667,
@@ -1961,7 +1961,7 @@
       "conversion": "id — session.id; state/created/finished — состояние; request — Options; items — части; files — Result.files; retryOf — журнал; supervisor не считается подтверждением.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportService.proto:8",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportService.proto:8",
         "/home/roman/Work/consolem/api/openapi.json:16182"
       ],
       "line": 16182,
@@ -2042,7 +2042,7 @@
       "conversion": "archiveId/from/to — владелец и период; edgeOnly — только забор без закрепления; владелец проверяет квоту.",
       "kind": "native",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:90",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:90",
         "/home/roman/Work/consolem/api/openapi.json:16696"
       ],
       "line": 16696,
@@ -2079,7 +2079,7 @@
       "conversion": "type/properties/required/items/enum/minimum/maximum/default/readOnly/writeOnly — тип и constraints; x-* — атрибуты reference/secret/inherit/dependent; unknown type остаётся readOnly.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyDescriptor.proto:14",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyDescriptor.proto:14",
         "/home/roman/Work/consolem/api/openapi.json:16790"
       ],
       "line": 16790,
@@ -2152,7 +2152,7 @@
       "conversion": "kind/labels/parents/implements/capabilities — типовая модель; schema — JSON Schema; actions/events/access/apiRights — предметные каталоги; setupUi и x-* — данные плагина; schemaPerUnit/shape управляют чтением.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
         "/home/roman/Work/consolem/api/openapi.json:17031"
       ],
       "line": 17031,
@@ -2199,7 +2199,7 @@
       "conversion": "uid/kind/parentId/name/domainId — дерево; properties — PropertyDescriptor; secrets — только признак; inherited — источник значения; status — наблюдение; version — config_etag/журнал; folders — membership; capabilities/writable — фактические права и схема.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27",
         "/home/roman/Work/consolem/api/openapi.json:17378"
       ],
       "line": 17378,
@@ -2417,7 +2417,7 @@
       "conversion": "what=record/safe/armed/online; target/depthSec — RecordCheck/ArmStateCheck; yes/no — success_rules/failure_rules.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:729",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:729",
         "/home/roman/Work/consolem/api/openapi.json:17982"
       ],
       "line": 17982,
@@ -2433,7 +2433,7 @@
       "conversion": "control=after; sec — timeout; ветви — rules/timeout_rules; ждёт конец предыдущего шага.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:774",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:774",
         "/home/roman/Work/consolem/api/openapi.json:18041"
       ],
       "line": 18041,
@@ -2446,7 +2446,7 @@
       "conversion": "control=abort; прекращает последующие и охватывающие шаги по правилам MacroRule.",
       "kind": "existing",
       "evidence": [
-        "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:786",
+        "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:786",
         "/home/roman/Work/consolem/api/openapi.json:18064"
       ],
       "line": 18064,

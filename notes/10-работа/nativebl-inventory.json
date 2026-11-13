@@ -1,5 +1,5 @@
 {
-  "root": "/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl",
+  "root": "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl",
   "counts": {
     "files": 125,
     "rpc": 431,

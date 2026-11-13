@@ -33,8 +33,8 @@
 
 ## Что документ 11 правильно исправляет в документе 10
 
-- **`config_etag` относится к пакету конфигурации, а не к `uid`.** Это видно из `config_name` и `config_etag` в `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:94`. Предложение документа 10 о версиях `UnitVersion {uid, config_etag}` следует заменить ожиданиями версий пакетов.
-- **CAS (сравнение и атомарная запись по версии) в хранилище конфигурации существует.** Проверка версии реализована в `/home/roman/Work/Ngp/ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383`. Проблема точнее формулируется так: `ChangeConfig` не принимает ожидания клиента и повторяет запись после `XCurrentStateChanged`, а не «CAS отсутствует вообще».
+- **`config_etag` относится к пакету конфигурации, а не к `uid`.** Это видно из `config_name` и `config_etag` в `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:94`. Предложение документа 10 о версиях `UnitVersion {uid, config_etag}` следует заменить ожиданиями версий пакетов.
+- **CAS (сравнение и атомарная запись по версии) в хранилище конфигурации существует.** Проверка версии реализована в `../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383`. Проблема точнее формулируется так: `ChangeConfig` не принимает ожидания клиента и повторяет запись после `XCurrentStateChanged`, а не «CAS отсутствует вообще».
 - **`BackupSourceService` действительно существует и копирует выбранные интервалы.** Документ 10 упустил эту возможность. Она потенциально позволяет убрать новый `ArchiveService.Fetch`.
 - **SharedKV подходит для технического состояния бакенда.** Идемпотентность, операции и служебные версии можно хранить там вместо отдельной базы бакенда.
 - **Hold действительно требует маленького исправления реализации, а не нового сервиса.** Здесь выводы документов совпадают.
@@ -57,7 +57,7 @@
 
 ### 2. Откат прав не заменяет атомарный `applyAccess`
 
-`SecurityService.ChangeConfig` и `Set*Permissions` остаются раздельными RPC: `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395`.
+`SecurityService.ChangeConfig` и `Set*Permissions` остаются раздельными RPC: `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395`.
 
 Длительная операция со снимком для отката — это сага (последовательность локальных действий с компенсациями), а не атомарная запись. Другой клиент может увидеть частично применённые права до компенсации. Кроме того, в proto нет отдельной модели `UserGroup`.
 
@@ -65,7 +65,7 @@
 
 ### 3. Хранение расписаний и метаданных не реализует автоматизацию
 
-`MacroMode` содержит `enabled`, но `MacroConfig` не содержит `logOnly`, `mute` и `order`: `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:43` и `:801`.
+`MacroMode` содержит `enabled`, но `MacroConfig` не содержит `logOnly`, `mute` и `order`: `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:43` и `:801`.
 
 Поэтому запись этих значений в SharedKV не меняет поведение исполнителя NGP. Установка `enabled` всеми экземплярами не реализует:
 
@@ -75,7 +75,7 @@
 - конфликты расписаний и ручного режима;
 - запрет устаревшего экземпляра перезаписывать более новое решение.
 
-`MacroEvent` также не содержит полную трассу `events/checks/steps`, необходимую для `RuleFire`: `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1209`. «Простейшая визуализация» допустима только после явного исключения соответствующих операций, а не вместо их полной реализации.
+`MacroEvent` также не содержит полную трассу `events/checks/steps`, необходимую для `RuleFire`: `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1209`. «Простейшая визуализация» допустима только после явного исключения соответствующих операций, а не вместо их полной реализации.
 
 ### 4. Топология и учётки потоков не имеют владельца поведения
 
@@ -95,7 +95,7 @@
 
 Документ 11 сам отмечает отсутствие проверки прав SharedKV, но предлагает начать запись до исправления 8.2. Это небезопасно: права, топология и учётки становятся доступными для изменения любому gRPC-клиенту.
 
-Проверка `HostStatus` также не образует кворум. Между устаревшим статусом и записью остаётся гонка. Код пропускает недоступные узлы и продолжает транзакцию: `/home/roman/Work/Ngp/ngp.axxon/CIS/InfraServer/Domain.cpp:455`. Поэтому две части разделённой сети могут записать конфликтующие состояния, которые затем сольются.
+Проверка `HostStatus` также не образует кворум. Между устаревшим статусом и записью остаётся гонка. Код пропускает недоступные узлы и продолжает транзакцию: `../ngp.axxon/CIS/InfraServer/Domain.cpp:455`. Поэтому две части разделённой сети могут записать конфликтующие состояния, которые затем сольются.
 
 Нужна одна из двух явных моделей:
 
@@ -106,11 +106,11 @@
 
 ### 6. `BackupSourceService` перспективен, но пока не доказан как замена Fetch
 
-`MakeBackupRequest` принимает только источник и интервалы: `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:46`.
+`MakeBackupRequest` принимает только источник и интервалы: `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:46`.
 
-Целевой архив привязан к `reserveSourceName` при создании BackupSource: `/home/roman/Work/Ngp/ngp.axxon/mmss/MMServer/StorageBackupSource.h:14`. Сам RPC не принимает `archiveId` и не возвращает `accepted`, `refused`, `edgeOnly`.
+Целевой архив привязан к `reserveSourceName` при создании BackupSource: `../ngp.axxon/mmss/MMServer/StorageBackupSource.h:14`. Сам RPC не принимает `archiveId` и не возвращает `accepted`, `refused`, `edgeOnly`.
 
-Дополнительно проверка прав у unary `MakeBackup` закомментирована: `/home/roman/Work/Ngp/ngp.axxon/BL/NativeBL/BackupSourceService.cpp:215`.
+Дополнительно проверка прав у unary `MakeBackup` закомментирована: `../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:215`.
 
 Перед удалением N-12 необходимо доказать на стенде:
 
@@ -124,7 +124,7 @@
 
 Документ 11 прямо предлагает прекратить выдачу результатов, но продолжить поиск в NGP. Это не `stopDiscovery`. Такую операцию надо исключить или оставить N-14.
 
-Для сканирования `ExecuteQueryResponse` содержит только `intervals`, `progress`, `origin`: `/home/roman/Work/Ngp/ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48`. Скользящие окна в бакенде возможны, но потребуют отдельной реализации `covered`, `asked`, `partial`, `why`, отмены и восстановления заданий. Это работа, а не бесплатная проекция.
+Для сканирования `ExecuteQueryResponse` содержит только `intervals`, `progress`, `origin`: `../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/vmda/VMDA.proto:48`. Скользящие окна в бакенде возможны, но потребуют отдельной реализации `covered`, `asked`, `partial`, `why`, отмены и восстановления заданий. Это работа, а не бесплатная проекция.
 
 ### 8. Есть фактические ошибки в сопоставлении источников
 
