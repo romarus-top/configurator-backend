@@ -1,0 +1,4001 @@
+{
+  "repo": "/home/roman/Work/consolem",
+  "fixture": "demo",
+  "capabilities": {
+    "operations": 125,
+    "features": [
+      "serverRoles",
+      "serverNetwork",
+      "archiveEncryption",
+      "assist",
+      "accessCatalogs",
+      "accessSupervision",
+      "accessLoginSchedule",
+      "accessSessions",
+      "accessDepth",
+      "accessRestrictions",
+      "accessUserRights",
+      "streamGrants",
+      "exportVideo",
+      "exportFrame",
+      "exportLiveFrame",
+      "exportArea",
+      "exportMultiCamera",
+      "exportMultiPeriod",
+      "exportSingleFile",
+      "exportTranscode",
+      "exportTitles",
+      "exportEventTitles",
+      "exportTracks",
+      "exportPrivacy",
+      "exportAudio",
+      "exportPassword",
+      "exportPlayer",
+      "exportCloud",
+      "journalSearch",
+      "journalAudit"
+    ]
+  },
+  "total": 435,
+  "byFile": {
+    "api-read": {
+      "tests": 17,
+      "skipByCaps": 0,
+      "needsClock": 1,
+      "needsRuntime": 0
+    },
+    "api-journal": {
+      "tests": 10,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 0
+    },
+    "api-hardware": {
+      "tests": 27,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 27
+    },
+    "api-domains": {
+      "tests": 18,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 17
+    },
+    "api-storage": {
+      "tests": 21,
+      "skipByCaps": 0,
+      "needsClock": 1,
+      "needsRuntime": 18
+    },
+    "api-archive": {
+      "tests": 26,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 22
+    },
+    "api-devices": {
+      "tests": 53,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 49
+    },
+    "api-edge": {
+      "tests": 18,
+      "skipByCaps": 0,
+      "needsClock": 7,
+      "needsRuntime": 18
+    },
+    "api-webserver": {
+      "tests": 8,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 8
+    },
+    "api-bulk": {
+      "tests": 3,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 0
+    },
+    "api-pages": {
+      "tests": 23,
+      "skipByCaps": 0,
+      "needsClock": 1,
+      "needsRuntime": 0
+    },
+    "api-cluster": {
+      "tests": 9,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 5
+    },
+    "api-view": {
+      "tests": 9,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 5
+    },
+    "api-export": {
+      "tests": 15,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 1
+    },
+    "api-rules": {
+      "tests": 24,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 8
+    },
+    "api-automation": {
+      "tests": 53,
+      "skipByCaps": 0,
+      "needsClock": 14,
+      "needsRuntime": 15
+    },
+    "api-access": {
+      "tests": 27,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 4
+    },
+    "api-assist": {
+      "tests": 24,
+      "skipByCaps": 0,
+      "needsClock": 0,
+      "needsRuntime": 5
+    },
+    "api-units": {
+      "tests": 50,
+      "skipByCaps": 0,
+      "needsClock": 1,
+      "needsRuntime": 42
+    }
+  },
+  "tests": [
+    {
+      "file": "api-read",
+      "name": "Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Чтение одной записи: тело как в списке, версия в ETag",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Текущий администратор и часы сервера: me набора, время — сейчас по стенду",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Справочники: коды, без подписей",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Права, опции, лицензии: снимок с версией в ETag",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Журнал: новые первыми, фильтр по категории",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Срабатывания правила: только этого правила, новые первыми",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle",
+      "needs": [
+        "getDiscovery"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Стенд: fixturePatch меняет набор только на этот прогон",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Стенд: actAs — прогон от имени другого администратора",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Стенд: часы стоят и идут только по /test/clock; назад — нельзя",
+      "needs": [
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-read",
+      "name": "Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount",
+      "needs": [
+        "listJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: q — слова (И), «|» (ИЛИ), фраза в кавычках, «-слово», регистр и «ё»",
+      "needs": [
+        "feature:journalSearch",
+        "listJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: списки через запятую и «скрыть» у category, kind, level; deviceMatch=exact",
+      "needs": [
+        "feature:journalSearch",
+        "listJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: автор — поле actor, отбор actor и actorNot",
+      "needs": [
+        "feature:journalSearch",
+        "listJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: around — страница вокруг записи, запись входит при любом отборе; нет записи — 404",
+      "needs": [
+        "feature:journalSearch",
+        "listJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: счётчики — total как у списка, поле без своего условия, periodTotal, facetLimit",
+      "needs": [
+        "feature:journalSearch",
+        "listJournalFacets"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: каталог видов — код, подпись Text, группа; коды не повторяются",
+      "needs": [
+        "listJournalKinds"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: страницы назад — prevCursor и offset (0.9.0)",
+      "needs": [
+        "feature:journalSearch",
+        "feature:journalAudit",
+        "listJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0)",
+      "needs": [
+        "feature:journalSearch",
+        "feature:journalAudit",
+        "listJournal",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)",
+      "needs": [
+        "feature:journalSearch",
+        "feature:journalAudit",
+        "listJournal",
+        "getRule",
+        "putRule",
+        "deleteSchedule",
+        "exportJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-journal",
+      "name": "Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0)",
+      "needs": [
+        "feature:journalSearch",
+        "exportJournal"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Устройство: переименовать — 200, версия +1, ETag, изменение в потоке",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены",
+      "needs": [
+        "kind:camera",
+        "listOperations"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: над объектом уже идёт другая — 409 BUSY",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "deleteObjects",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "kind:folder",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: «Повторить неудачные» — новая операция только с неудачными шагами",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается",
+      "needs": [
+        "patchUnit",
+        "kind:camera",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Операция: правка другого поля откату не мешает",
+      "needs": [
+        "patchUnit",
+        "kind:camera",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Одиночная правка — операция из одного шага: откат строго по стопке, с верхней",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Откат по стопке: новая правка после отмены становится верхней",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Повтор: новая правка очищает его целиком, откат отменённого не очищает",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется",
+      "needs": [
+        "patchUnit",
+        "kind:camera",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-hardware",
+      "name": "Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409",
+      "needs": [
+        "runUnitAction",
+        "kind:camera",
+        "action:camera/defaults",
+        "action:camera/readConfig"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED",
+      "needs": [
+        "createUnits",
+        "cap:domain:create"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409",
+      "needs": [
+        "patchUnit",
+        "implements:vms.domain/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденное — там же",
+      "needs": [
+        "deleteUnit",
+        "cap:domain:delete"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN",
+      "needs": [
+        "createUnits",
+        "deleteUnit",
+        "cap:domain:create",
+        "cap:domain:delete"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Серверы: принять в домен и исключить — перенос (move): версия +1",
+      "needs": [
+        "moveUnit",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения",
+      "needs": [
+        "createOperation",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется",
+      "needs": [
+        "createOperation",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422",
+      "needs": [
+        "runUnitAction",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID_IP",
+      "needs": [
+        "createUnits",
+        "runUnitAction",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422",
+      "needs": [
+        "patchUnit",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE",
+      "needs": [
+        "createOperation",
+        "implements:vms.server/1",
+        "implements:vms.domain/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним",
+      "needs": [
+        "createOperation",
+        "implements:vms.server/1",
+        "implements:vms.domain/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Папка: создать корневую и вложенную; родитель в другом домене — 422",
+      "needs": [
+        "createUnits",
+        "implements:vms.folder/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ",
+      "needs": [
+        "patchUnit",
+        "createOperation",
+        "implements:vms.folder/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Папка: удалить вместе с подпапками, устройства остаются; без версии — 428",
+      "needs": [
+        "deleteUnit",
+        "implements:vms.folder/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Метки сервера: PATCH, попадают в reference.serverLabels; детектор просит метку, сервера нет — faultText",
+      "needs": [
+        "patchUnit",
+        "createUnits",
+        "implements:vms.server/1",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset; ретрансляторы",
+      "needs": [
+        "listRelays",
+        "getRelay"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-domains",
+      "name": "Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен — params.domainId",
+      "needs": [
+        "moveUnit",
+        "revertOperation",
+        "implements:vms.server/1",
+        "cap:domain:create"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище: создать локальное с первым томом — 200, оба в списках",
+      "needs": [
+        "createUnits",
+        "implements:vms.archive/1",
+        "implements:vms.volume/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован",
+      "needs": [
+        "createUnits",
+        "kind:archive.cloud"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище: отказы — нет имени, домен не сервера, локальное без сервера, облако без бакета, чужой диск",
+      "needs": [
+        "createUnits",
+        "kind:archive.cloud"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED",
+      "needs": [
+        "createUnits",
+        "getKind",
+        "createOperation",
+        "implements:vms.volume/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — DISK_TAKEN",
+      "needs": [
+        "createUnits",
+        "under:volume"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано",
+      "needs": [
+        "createUnits",
+        "implements:vms.archive/1",
+        "implements:vms.volume/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище и том: PATCH с версией; пароль NAS — только запись",
+      "needs": [
+        "patchUnit",
+        "implements:vms.archive/1",
+        "implements:vms.volume/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время — 409",
+      "needs": [
+        "runUnitAction",
+        "implements:vms.volume/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Том: удалить — 204, его нет; хранилище остаётся",
+      "needs": [
+        "deleteUnit",
+        "cap:volume:delete"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выключена",
+      "needs": [
+        "deleteUnit",
+        "patchUnit",
+        "implements:vms.archive/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключились",
+      "needs": [
+        "runUnitAction",
+        "implements:vms.archive/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE",
+      "needs": [
+        "createOperation",
+        "implements:vms.archive/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть",
+      "needs": [
+        "deleteUnit",
+        "revertOperation",
+        "implements:vms.archive/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Хранилище: удалить путём ядра — ссылка без keep (onDelete по умолчанию — clear) снимается",
+      "needs": [
+        "deleteUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не archive",
+      "needs": [
+        "deleteUnit",
+        "kind:archive.network"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг delete); повторный format — 409 BUSY",
+      "needs": [
+        "runUnitAction",
+        "deleteUnit",
+        "deleteObjects",
+        "createOperation",
+        "clock",
+        "cap:volume:delete"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready",
+      "needs": [
+        "createOperation",
+        "implements:vms.volume/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются",
+      "needs": [
+        "patchUnit",
+        "revertOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут",
+      "needs": [
+        "createOperation",
+        "revertOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "revertOperation",
+        "under:volume"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-storage",
+      "name": "Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попадает",
+      "needs": [
+        "runUnitAction",
+        "deleteUnit",
+        "revertOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind",
+      "needs": [
+        "createUnits",
+        "kind:archive.edge"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:archive.edge"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "kind:archive.edge",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Создание камеры: те же правила записи",
+      "needs": [
+        "createUnits",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Хранилище снято: резерв на сбой основным не становится",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Архив не принимает записи: новая привязка — отказ, инциденты всегда false",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Том: меньший объём — второе подтверждение, то же число; не хранится",
+      "needs": [
+        "patchUnit",
+        "kind:volume"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off",
+      "needs": [
+        "patchUnit",
+        "kind:volume"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream",
+      "needs": [
+        "patchUnit",
+        "kind:storage",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED",
+      "needs": [
+        "patchUnit",
+        "kind:storage",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком",
+      "needs": [
+        "patchUnit",
+        "kind:storage",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает",
+      "needs": [
+        "patchUnit",
+        "kind:storage",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403",
+      "needs": [
+        "createArchiveWatch"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома",
+      "needs": [
+        "patchUnit",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение",
+      "needs": [
+        "patchUnit",
+        "kind:storage",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Микрофон записи: запись mic этой камеры, null — первый",
+      "needs": [
+        "patchUnit",
+        "kind:storage",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Настройки: сроки событий и тревог",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Обход архива: завести, умолчания, правка, снять; отказы",
+      "needs": [
+        "createArchiveWatch",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Обход архива: снята камера — снят и он; снят архив — только ищет",
+      "needs": [
+        "createArchiveWatch",
+        "deleteUnit",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Скан архива: итог приходит по часам, поля задачи, отказы, отмена",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-archive",
+      "name": "Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind",
+      "needs": [
+        "putUnitRecordingTarget"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор создан",
+      "needs": [
+        "createUnits",
+        "kind:camera",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена",
+      "needs": [
+        "createUnits",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт",
+      "needs": [
+        "createUnits",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Добавить из найденного: строка уходит из итога поиска, MAC — из находки",
+      "needs": [
+        "getDiscovery",
+        "createUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null",
+      "needs": [
+        "runUnitAction",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта",
+      "needs": [
+        "deleteUnit",
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением",
+      "needs": [
+        "deleteUnit",
+        "listKinds",
+        "implements:vms.camera/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное",
+      "needs": [
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка",
+      "needs": [
+        "startDiscovery",
+        "getDiscovery",
+        "stopDiscovery"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind",
+      "needs": [
+        "kind:sensor",
+        "createUnits",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вида без полей — отказ",
+      "needs": [
+        "kind:sensor",
+        "createUnits",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Схемы видов: параметров pulse, debounce, gain, vol, acodec нет; у входа и выхода — norm",
+      "needs": [
+        "getKind",
+        "kind:sensor"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет камеры без родителя",
+      "needs": [
+        "kind:ipsrv",
+        "createUnits",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "ipsrv без записи: PATCH, DELETE, папки — 422 NOT_SUPPORTED",
+      "needs": [
+        "kind:ipsrv",
+        "createUnits",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Записи появляются и пропадают сами, у камеры меняется родитель",
+      "needs": [
+        "kind:ipsrv",
+        "createUnits",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последний адрес нельзя",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код потока",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "deleteUnit",
+        "kind:stream"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у потока откат",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:stream"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind",
+      "needs": [
+        "startUnitLive",
+        "implements:vms.live/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи",
+      "needs": [
+        "startUnitLive",
+        "moveUnitLive",
+        "kind:stream"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Переразместить: право, без связи, вид без vms.live/1, другой кластер",
+      "needs": [
+        "moveUnitLive"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазону, нет настройки — 422",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Несовместимые детекторы: включение — 409 BUSY с params.reason, шаг операции — fail BUSY",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Зона: rect, polygon, line в долях кадра, неверная — 422 field: /properties/zone; два детектора одного вида; stream и params серверного",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Детектор без полей 0.12.0 — как раньше: новых ключей нет, чувствительность и зона правятся",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "objectSize, plateWidth: min выше max — 422 /properties/<имя>/min, reason minAboveMax; верные сохраняются; null снимает",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "extraZones: in и ex сохраняются, zone не меняется; две точки — 422 /properties/extraZones/0/points; null снимает",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "direction, classes, confidence, minDurationSec, crowdMin, crowdHoldSec, stillSec: вне допустимого — 422 со словом схемы; верные сохраняются",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "analyticsKind: только при detectorKind other — иначе 422; detectorKind: motion у трекера проходит, поле остаётся без действия",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим видом — 422 NOT_SUPPORTED /parentId; abandoned только под трекером",
+      "needs": [
+        "createUnits",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Поддетектор: вид родителя сменили после создания — поддетектор правится; правило родителя — только при создании и при subdetectorKind в правке",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Поддетектор: геометрия по виду (line — line, a2a — rect/polygon и zoneTo, остальные — rect/polygon); speed min выше max — 422; objectSize — additionalProperties; subdetectorKind не меняется",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Поддетектор: правка без If-Match — 428, чужая версия — 412 с current",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "deleteUnit",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операции; поддетектор шагом — «Отменить» возвращает его",
+      "needs": [
+        "createUnits",
+        "deleteUnit",
+        "createOperation",
+        "revertOperation",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "План одной операцией: patch детектора, createUnit, patch и delete поддетектора — все шаги ok, в любом порядке; откат возвращает всё",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "deleteUnit",
+        "createOperation",
+        "revertOperation",
+        "kind:det",
+        "kind:subdet"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "/tree/children: у трекера hasChildren, дети в раскладках detectors и servers — вид subdet",
+      "needs": [
+        "createUnits",
+        "kind:det",
+        "kind:subdet",
+        "getTreeChildren"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой»",
+      "needs": [
+        "createUnits",
+        "kind:det",
+        "kind:subdet",
+        "patchSettings"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Пресеты: задать, переименовать, удалить, откат; камера без PTZ — 422 field /properties/ptz",
+      "needs": [
+        "putUnitPreset",
+        "deleteUnitPreset",
+        "implements:vms.ptz/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1",
+      "needs": [
+        "putUnitPtz",
+        "deleteUnitPtz",
+        "implements:vms.ptz/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупреждает; второй на порт не запустится",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:eventsrc"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Правило: событие text у источника, уточнение по слову; номера нет",
+      "needs": [
+        "kind:eventsrc"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Единица СКУД: шаблон из unitOptions, адрес path, правка model — 422; в папку нельзя; родитель — acfa, камера, ipsrv",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "implements:vms.acs/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Реле: в СКУД заводит оператор, вне СКУД — 422; контроллер: acfa с родителем, без своего подключения, снимается с вложенным",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "implements:vms.acs/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Команда единицы: выполняется; нет у единицы — 409 DEVICE_REFUSED; нет у вида — 404, у реле замка on — 409 DEVICE_REFUSED; без связи — 409 DEVICE_OFFLINE",
+      "needs": [
+        "runUnitAction",
+        "getKind",
+        "kind:acfa_lock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera",
+      "needs": [
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Правило: действие unit с operation, событие unit с word; output на реле двери — 422 NOT_SUPPORTED",
+      "needs": [
+        "implements:vms.acs/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; template — копия с камеры той же модели",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка",
+      "needs": [
+        "kind:eventsrc",
+        "implements:vms.pos/1",
+        "patchUnit",
+        "createUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений",
+      "needs": [
+        "kind:eventsrc",
+        "implements:vms.pos/1",
+        "patchUnit",
+        "createUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются",
+      "needs": [
+        "kind:eventsrc",
+        "implements:vms.pos/1",
+        "patchUnit",
+        "createUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events",
+      "needs": [
+        "kind:eventsrc",
+        "implements:vms.pos/1",
+        "patchUnit",
+        "createUnits",
+        "listUnitPosRaw"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-devices",
+      "name": "Метки, тревожные виды, строка записи: хранятся; состояние только чтение",
+      "needs": [
+        "patchUnit",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:ipsrv"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:storage",
+        "createRule"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "createRule",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "createRule",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:storage",
+        "createRule"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Правка скорости не трогает камеры; mode all — только если все камеры (кроме исключённых) забирают с хранилища; смешанное — off",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:ipsrv"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:ipsrv"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "clock",
+        "kind:storage"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-edge",
+      "name": "Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено",
+      "needs": [
+        "patchUnit",
+        "implements:vms.edge/1",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Веб-сервер: умолчания, сертификат и порты видео в ответе",
+      "needs": [
+        "implements:vms.webserver/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Веб-сервер: правка — по полям, остальное остаётся; выключение; отказы портов и префикса",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Веб-сервер: правка шагом операции и откат возвращают прежние значения",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1",
+        "createOperation",
+        "revertOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Веб-сервер: обмен портами HTTP и HTTPS двумя шагами одной операции — порты сверяются с итогом",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1",
+        "createOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Сертификат: проверка без сохранения, загрузка, сведения, удаление",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Сертификат: отказы — не PEM, ключ с паролем, срок, ключ не подходит, нет ключа",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1",
+        "createOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-webserver",
+      "name": "Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется",
+      "needs": [
+        "patchUnit",
+        "runUnitAction",
+        "implements:vms.webserver/1",
+        "createRule",
+        "listRules"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-bulk",
+      "name": "Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено",
+      "needs": [
+        "deleteObjects",
+        "getKind"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-bulk",
+      "name": "Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного",
+      "needs": [
+        "deleteObjects"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-bulk",
+      "name": "Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё",
+      "needs": [
+        "createOperation",
+        "revertOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Страницы: курсор живёт круг вида, просроченный — 422 INVALID_CURSOR",
+      "needs": [
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Страницы: вставка не сдвигает, строки не теряются и не повторяются",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется",
+      "needs": [
+        "listUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Объекты: total только без фильтра, папки объекта — Unit.folders по uid",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Объекты: status и kind — ИЛИ внутри себя",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax",
+      "needs": [
+        "deleteObjects",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Поиск в сети: страницы у candidates",
+      "needs": [
+        "getDiscovery"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Запуски правила: страницы",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Документ V/07.5: чтение, запись целиком, версия, 412 на чужую правку, отказы формы, состояние из пульса",
+      "needs": [
+        "getScenarios",
+        "putScenarios",
+        "getScenariosStatus"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-pages",
+      "name": "Документ V/07.5: без admin домена — 403, без связи с доменом — 409",
+      "needs": [
+        "getScenarios",
+        "putScenarios",
+        "getScenariosStatus"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции",
+      "needs": [
+        "patchUnit",
+        "createOperation"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Копии записи: список серверов, порядок значим; копия — кластер: повтор, чужой, кластер основного и два сервера кластера — 422",
+      "needs": [
+        "putUnitRecordingTarget"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно",
+      "needs": [
+        "patchUnit",
+        "putUnitPtz",
+        "putUnitPreset"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой",
+      "needs": [
+        "patchUnit",
+        "startUnitLive"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Определение модели: логин и пароль необязательны, без них система вправе не назвать",
+      "needs": [
+        "runKindAction",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera",
+      "needs": [
+        "moveUnit",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал",
+      "needs": [
+        "createOperation",
+        "implements:vms.server/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "createOperation",
+        "createUnits",
+        "implements:vms.folder/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-cluster",
+      "name": "Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе",
+      "needs": [
+        "createOperation",
+        "patchUnit",
+        "implements:vms.folder/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер",
+      "needs": [
+        "startUnitTalk",
+        "implements:vms.talk/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Реле: команда output с state и pulseMs; без state — 422, field=/params/state; команды нет у вида — 404",
+      "needs": [
+        "runUnitAction",
+        "kind:relay"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Журнал камеры: и единицы про неё; новая запись — journal.event наблюдающим",
+      "needs": [
+        "listJournal",
+        "patchUnit",
+        "kind:eventsrc"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо",
+      "needs": [
+        "getUnitTimeline",
+        "implements:vms.timeline/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404",
+      "needs": [
+        "getUnitPlayback",
+        "getUnitTimeline"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Удержание: ключ — id, то же окно объединяет записи, заметка цела, снять, проверить",
+      "needs": [
+        "createUnitHold",
+        "listUnitHolds",
+        "verifyHold",
+        "deleteHold"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Отметка: создать и смотреть, occurred на прошлом моменте, пустая — 422, окно",
+      "needs": [
+        "createUnitBookmark",
+        "listUnitBookmarks"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409",
+      "needs": [
+        "fetchUnitArchive"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-view",
+      "name": "Том: heldBy; события hold и bookmark идут в поток",
+      "needs": [
+        "listUnits",
+        "kind:archive.incidents"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422",
+      "needs": [
+        "getExportGrant",
+        "getReference"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Сутки с записью: /units/{uid}/recording-days — 31 сутки, окно дат; не камера — /kind; нет объекта — 404; конец раньше начала — /to",
+      "needs": [
+        "getUnitRecordingDays",
+        "implements:vms.camera/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль",
+      "needs": [
+        "checkExport",
+        "feature:exportVideo",
+        "feature:exportArea",
+        "feature:exportTranscode"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410",
+      "needs": [
+        "createExport",
+        "getExport",
+        "listExports",
+        "getExportFileLink",
+        "feature:exportVideo",
+        "feature:exportPassword"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Отмена и повтор неудачных: частичный успех, retry-failed — новое задание с retryOf по неудачным камерам; cancel — cancelled, повтор — 409",
+      "needs": [
+        "createExport",
+        "cancelExport",
+        "retryExport",
+        "getExport",
+        "feature:exportMultiCamera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Удаление, пределы и права: DELETE — 204, потом 404; камер сверх maxCameras — LIMIT_EXCEEDED; активных сверх предела — 409 BUSY; запрет — 403 с указателем; без записи — NO_RECORDING",
+      "needs": [
+        "createExport",
+        "deleteExport",
+        "getExport",
+        "feature:exportVideo"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Кадр: из архива в момент at — jpg; живой — с камеры на связи, без связи — 409 DEVICE_OFFLINE; кадр — одной камеры; отрезок с дырой — partial",
+      "needs": [
+        "createExport",
+        "getExport",
+        "feature:exportFrame",
+        "feature:exportLiveFrame"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Закладка — момент или отрезок: type, to; у отрезка to позже occurred, иначе 422 /to; to у момента — 422; отрезок в окне по пересечению",
+      "needs": [
+        "createUnitBookmark",
+        "listUnitBookmarks"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Чужое задание: удаление, отмена, повтор неудачных и ссылка на файл — только автору, иначе 403 PERMISSION_DENIED; читать можно",
+      "needs": [
+        "getExport",
+        "deleteExport",
+        "cancelExport",
+        "retryExport",
+        "getExportFileLink"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "«В один файл»: несколько камер — один файл без uid; одна камера — файл с uid",
+      "needs": [
+        "createExport",
+        "getExport",
+        "feature:exportVideo",
+        "feature:exportMultiCamera",
+        "feature:exportSingleFile"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Повтор неудачных с паролем: пароль по политике в задании не хранится — без него 422 /password, с ним 202; отказ политики — 403 с текстом",
+      "needs": [
+        "createExport",
+        "retryExport",
+        "getExport",
+        "feature:exportMultiCamera",
+        "feature:exportPassword"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит",
+      "needs": [
+        "createExport",
+        "checkExport",
+        "getExportGrant",
+        "feature:exportVideo"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202",
+      "needs": [
+        "createExport",
+        "retryExport",
+        "getExport",
+        "feature:exportMultiCamera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Маска, которую система не делает: refusal при privacyForced — 403 с params.reason: privacy; обычный refusal — без причины",
+      "needs": [
+        "createExport",
+        "feature:exportVideo"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-export",
+      "name": "Отказ политики: exportGrant.refusal — 403 с его текстом, в проверке заказа и при создании; камеры и поля не названы",
+      "needs": [
+        "createExport",
+        "checkExport",
+        "feature:exportVideo"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило: выключенное сохраняется незаконченным; включённое с ошибкой — 422 RULE_INVALID; 428, 412, 404, 422",
+      "needs": [
+        "kind:relay"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Порядок правил: всё или ничего — 412, если хоть одна версия не та",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенное — 409",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log — в журнал",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлена",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписание уходит с окном",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Опции: изменить часть — остальное на месте, версия +1; чужой ключ и значение не из списка — 422",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило: номер входа и выхода — из записи, расхождение с полем правила — 422 RULE_INVALID",
+      "needs": [
+        "type:relay"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило: варианты уточнения входа — начало и конец тревоги, номера нет; у события есть конец",
+      "needs": [
+        "kind:sensor"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило на ALARM датчика security_controller → unitAction ARM контроллера срабатывает",
+      "needs": [
+        "kind:security_controller/SENSOR",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422",
+      "needs": [
+        "kind:security_controller/SENSOR",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом",
+      "needs": [
+        "kind:eventsrc"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight",
+      "needs": [
+        "kind:relay"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-rules",
+      "name": "Событие с rule:false (abandoned камеры) триггером правила не берут; с rule по умолчанию (motion) — берут",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Каталог: событие и условие вне справочника — поле раздела",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Правило: не годится — пресета нет на камере",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Правило: уточнение события открыто — любой ключ, тип значения сохраняется, сравнение строгое",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Цели: новое устройство в области входит в правило само, новой версии нет",
+      "needs": [
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Права: своё право годится, умолчание роли и точечное исключение",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: ответ «нет» — ветка «нет», «да» пропущена",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "type:sensor"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Тревожные виды на весь домен: Settings.values, только из событий видов (UnitKind.events)",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер выбирает домен",
+      "needs": [
+        "cap:domain:create"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "«Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Шаг check: проверка по состоянию сервера — ветка yes или no, исход видно в трассе; пробный запуск задаёт исход сам",
+      "needs": [
+        "kind:camera",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Шаг abort: прерывает выполнение — шагов после него, в том числе вне ветки, нет; без abort шаги идут",
+      "needs": [
+        "kind:camera",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале",
+      "needs": [
+        "kind:camera",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска",
+      "needs": [
+        "listRulePrompts",
+        "answerRulePrompt",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память",
+      "needs": [
+        "kind:camera",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера",
+      "needs": [
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова расписание, и об этом событие",
+      "needs": [
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает",
+      "needs": [
+        "type:sensor",
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов и otherwise",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима",
+      "needs": [
+        "clock"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-automation",
+      "name": "Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Права: dryRun — проверка без записи",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Права: защита от самоблокировки — без администраторов и без себя нельзя",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой и снятие — 422",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля можно",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Почта: администратор и управляющий видят всех, остальные — только свою",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Без функции «Настройка прав пользователей» применить нельзя — 403",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "deleteUnit",
+        "createOperation",
+        "implements:vms.folder/1"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убирает доступ",
+      "needs": [
+        "feature:streamGrants",
+        "deleteUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Учётки потоков: без возможности непустой список — 422 NOT_SUPPORTED",
+      "needs": [
+        "listStreamAccounts"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Каталог: состояние синхронизации от клиента не берётся",
+      "needs": [
+        "feature:accessCatalogs"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPPORTED",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Роль: kindAccess {класс: уровень} вместо dCam, dSens…; уровни не беднеют — классы и уровни из описаний видов, tel — дополнительный класс камеры",
+      "needs": [
+        "class:tel"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403",
+      "needs": [
+        "runUnitAction",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу",
+      "needs": [
+        "putUnitPtz",
+        "implements:vms.ptz/1",
+        "class:tel"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно",
+      "needs": [
+        "syncCatalog"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Учётки потоков: создать, пароль один раз, отключить, новый пароль, удалить",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-access",
+      "name": "Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор",
+      "needs": [],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: план на камеры — шаги {uid, version, patch}, «Применить» — POST /operations шагами patch, старый план — 412 VERSION_MISMATCH",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: вопрос, ответ с context — план; разговор держит клиент",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: отказ по полю и ошибка завершают поток",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: секрет идёт в patch и не показывается в пояснении и в context",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: пустая просьба — 422",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: просьба «смени режим контроллера на manual» — шаг плана с patch /properties/mode, значение из enum схемы",
+      "needs": [
+        "assistTurn",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: план со значением вне схемы отклоняется 422 с указателем",
+      "needs": [
+        "assistTurn",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: просьба «поставь контроллеры на охрану» — найденное фильтром kinds=[security_controller/CONTROLLER]",
+      "needs": [
+        "assistTurn",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: команда «Включить» у вида не перехватывает правку свойства — «включи запись» остаётся правкой, «Включить контроллеры» — отбор с action",
+      "needs": [
+        "assistTurn",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Что за реплика, решает сервер: поля kind в запросе нет, слова правил — план правил, иначе настройка",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Вопрос о системе: «сколько», «какие» — answer без плана; в одном разговоре и вопрос, и правка; типа в событиях нет",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Отбор: «дай список», «покажи», «выведи» — found, условия — фильтры GET /units и описания видов, ids по имени без повторов",
+      "needs": [
+        "assistTurn",
+        "kind:security_controller/CONTROLLER",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Отбор больше selectMax: фильтр GET /units, если условия выражаются фильтром; иначе первые ids и truncated",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "GET /units?noDetector — без детектора вообще (true) или без детектора этого вида (код из перечня detectorKind)",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: просили выключенным — выключенным",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: правка — только изменённые поля, PUT целиком с версией, чужая версия — 412 VERSION_MISMATCH",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: новое расписание — запись с ref, правило ссылается на него «@ref»",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: окно со ссылкой на новое расписание — строка объектом в теле окна, POST /schedules нет; новое окно выключено",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: расписание со ссылкой от правила и окна — своя запись; окно с готовым расписанием — копия строки",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: вопрос, ответ с context; чего форма не выражает — отказ словом о странице консоли",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План правил: вопрос оператору и эскалация — план с шагами ask, escalate, заведённый наблюдающим",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "План выгрузки: «выгрузи», «кадр», «живой кадр» — plan с export, камеры по uid; маска — refused; без камер — вопрос; без createExport плана нет",
+      "needs": [
+        "assistTurn",
+        "createExport"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-assist",
+      "name": "Ассистент: «покажи, как …», «как настроить …» — answer с учебными ссылками learn, только когда глава нашлась; нет главы или каталога — прежний разбор без learn",
+      "needs": [
+        "assistTurn"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304",
+      "needs": [
+        "listKinds",
+        "getKind",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units?kind=security_controller/CONTROLLER — объекты набора",
+      "needs": [
+        "listUnits",
+        "getUnit",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units?parentId=, ?domainId=, ?implements=vms.camera/1, ?ref=<uid камеры>, ?folderId=, ?ids= — страницами в пределах limits",
+      "needs": [
+        "listUnits",
+        "kind:security_controller/CONTROLLER",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "объект: секрет не возвращается, secrets[имя]=true",
+      "needs": [
+        "getUnit",
+        "patchUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "объект вида без описания читается (kind есть, properties как есть)",
+      "needs": [
+        "getUnit",
+        "getKind"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/tree/children layout=servers — узлы с kind=вид объекта, icon, implements",
+      "needs": [
+        "getTreeChildren",
+        "listKinds",
+        "kind:security_controller/CONTROLLER",
+        "kind:domain.shared"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units/{uid}/creatable под контроллером — только SENSOR",
+      "needs": [
+        "getCreatable",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units/{uid}/schema — схема объекта у вида со schemaPerUnit, у остальных — 422",
+      "needs": [
+        "getUnitSchema",
+        "kind:security_controller/CONTROLLER",
+        "kind:test.perunit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units?q= находит камеру по адресу и контроллер security_controller по ip_address, match.field верный",
+      "needs": [
+        "listUnits",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units?q=&fields=vendor — только по производителю",
+      "needs": [
+        "listUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/units?q= не ищет по свойству без x-search",
+      "needs": [
+        "listUnits",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "сервер в другой домен — его хранилища и тома в /units с новым domainId",
+      "needs": [
+        "moveUnit",
+        "getUnit",
+        "listUnits",
+        "cap:domain:create"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом",
+      "needs": [
+        "deleteUnit",
+        "cap:domain:delete",
+        "listUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся",
+      "needs": [
+        "deleteUnit",
+        "cap:domain:delete",
+        "getUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не создаёт",
+      "needs": [
+        "createUnits",
+        "getUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "PATCH merge-patch с If-Match; без If-Match — 428; чужая версия — 412 с current",
+      "needs": [
+        "patchUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "нарушение схемы — 422 VALIDATION_FAILED, field=/properties/<имя>, params.keyword",
+      "needs": [
+        "patchUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "readOnly в теле — 422",
+      "needs": [
+        "patchUnit",
+        "createUnits",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)",
+      "needs": [
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "x-immutable после создания — 422",
+      "needs": [
+        "patchUnit",
+        "createUnits",
+        "kind:test.unknown",
+        "kind:test.perunit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "bound-to требует секрет: смена host без secret — 422 с указателем на поле секрета",
+      "needs": [
+        "patchUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "запись: секрет не возвращается — ни при создании, ни в правке, ни в 412, ни в потоке",
+      "needs": [
+        "createUnits",
+        "patchUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "parent не из parents — 422 PARENT_MISMATCH, field=/parentId",
+      "needs": [
+        "moveUnit",
+        "createUnits",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "move: дочерний test.unknown в корень домена и обратно; вид без move — 422",
+      "needs": [
+        "moveUnit",
+        "kind:security_controller/CONTROLLER",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "действие instant ARM — 200 result, status.observed.armed, событие",
+      "needs": [
+        "runUnitAction",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "действие instant: событие вида с тем же смыслом — в журнал и поток journal.event",
+      "needs": [
+        "runUnitAction",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "действие longRunning — 202, операция доходит до ok",
+      "needs": [
+        "runUnitAction",
+        "getOperation",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "действие с параметрами не по схеме — 422 field=/params/<имя>",
+      "needs": [
+        "runUnitAction",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "set по разным видам — частичный успех, failed с указателем",
+      "needs": [
+        "createOperation",
+        "getOperation",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "шаги операции по uid: action, createUnit, folders, delete; без версии — 428, чужая — 412, занятый — 409",
+      "needs": [
+        "createOperation",
+        "getOperation",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR",
+        "kind:test.unknown",
+        "kind:w2c.example/rows"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "validate не пишет",
+      "needs": [
+        "validateUnits",
+        "kind:security_controller/SENSOR",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "DELETE с детьми — каскад по parents, откат стопкой",
+      "needs": [
+        "deleteUnit",
+        "patchUnit",
+        "revertOperation",
+        "redoOperation",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/objects/delete по uid любого вида: с дочерними, откат возвращает",
+      "needs": [
+        "deleteObjects",
+        "revertOperation",
+        "kind:security_controller/SENSOR",
+        "kind:test.unknown",
+        "kind:w2c.example/rows"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "PUT /test/kinds добавляет поле — kinds.changed, новый ETag, PATCH с новым полем проходит",
+      "needs": [
+        "patchUnit",
+        "listKinds",
+        "createUnits",
+        "kind:security_controller/CONTROLLER"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "PATCH отвечает сразу; status.observedVersion догоняет version, условие Applied",
+      "needs": [
+        "patchUnit",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "строка w2c.example/rows создаётся под хозяином, без хозяина — 422",
+      "needs": [
+        "createUnits",
+        "kind:w2c.example/rows"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "domain.shared: PATCH документа целиком с If-Match, наследуемое поле объекта показывает inherited.from=domain",
+      "needs": [
+        "patchUnit",
+        "kind:test.unknown",
+        "kind:domain.shared"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "test.perunit: /units/{uid}/schema отдаёт схему объекта, PATCH проверяется по ней",
+      "needs": [
+        "getUnitSchema",
+        "patchUnit",
+        "kind:test.perunit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "test.perunit: части allOf решаются по свойствам объекта, ветки слиты, PATCH проверяется по ним",
+      "needs": [
+        "getUnitSchema",
+        "patchUnit",
+        "kind:test.perunit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind",
+      "needs": [
+        "patchUnit",
+        "deleteUnit",
+        "createUnits"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые",
+      "needs": [
+        "createUnits",
+        "revertOperation",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required",
+      "needs": [
+        "createUnits",
+        "patchUnit"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "шаг delete: потомок занят другой операцией — BUSY",
+      "needs": [
+        "createOperation",
+        "getOperation",
+        "clock",
+        "kind:security_controller/CONTROLLER",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "/tree/paths для любого вида: контроллер, его датчик и test.unknown — цепочки от домена, шаги — коды видов",
+      "needs": [
+        "getTreePaths",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR",
+        "kind:test.unknown"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет",
+      "needs": [
+        "getTreeChildren",
+        "kind:camera"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистратора, сервера, check хранилища",
+      "needs": [
+        "runKindAction",
+        "kind:camera",
+        "kind:server",
+        "kind:ipsrv",
+        "kind:relay"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1",
+      "needs": [
+        "listKinds"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле дерева",
+      "needs": [
+        "getUnit",
+        "kind:camera",
+        "kind:w2c.example/rows"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля",
+      "needs": [
+        "getTreeChildren"
+      ],
+      "lacking": []
+    },
+    {
+      "file": "api-units",
+      "name": "EventDescriptor.rule и alarm: по умолчанию true; abandoned, disappeared, crowd — не триггеры; other и segment.lost — не тревоги",
+      "needs": [
+        "listKinds",
+        "getKind",
+        "patchSettings"
+      ],
+      "lacking": []
+    }
+  ]
+}

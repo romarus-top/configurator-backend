@@ -1,0 +1,22 @@
+набор one-domain: операций в capabilities 115, features 13
+файл | тестов | пропуск по capabilities | needs clock | needs по GET /kinds
+api-read | 17 | 1 | 1 | 0
+api-journal | 10 | 0 | 0 | 0
+api-hardware | 27 | 0 | 0 | 27
+api-domains | 18 | 0 | 0 | 17
+api-storage | 21 | 0 | 1 | 18
+api-archive | 26 | 3 | 0 | 22
+api-devices | 53 | 2 | 0 | 49
+api-edge | 18 | 0 | 7 | 18
+api-webserver | 8 | 0 | 0 | 8
+api-bulk | 3 | 0 | 0 | 0
+api-pages | 23 | 1 | 1 | 0
+api-cluster | 9 | 0 | 0 | 5
+api-view | 9 | 0 | 0 | 5
+api-export | 15 | 0 | 0 | 1
+api-rules | 24 | 0 | 0 | 8
+api-automation | 53 | 0 | 14 | 15
+api-access | 27 | 3 | 0 | 4
+api-assist | 24 | 24 | 0 | 5
+api-units | 50 | 0 | 1 | 42
+всего тестов 435, пропуск по capabilities 34

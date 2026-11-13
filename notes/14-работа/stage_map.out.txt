@@ -1,0 +1,31 @@
+| Набор | Тестов | Этап док. 11 | Часть | Продуктовых операций | Служебные | Операции |
+|---|---:|---|---|---:|---|---|
+| `api-pages` | 23 | 0 | целиком | 28 | testEvent, testStreamElsewhere | applyAccess, createOperation, createUnits, deleteObjects, getAccess, getDiscovery, getMe, getReference, getScenarios, getScenariosStatus, getTreeChildren, getTreePaths, getUnit, listAccessCellHistory, listAccessGroups, listAccessHistory, listAccessUsers, listArchiveScans, listArchiveWatches, listJournal, listOperations, listRoleObjects, listRuleFires, listUnits, patchUnit, putScenarios, putStreamWatch, revertOperation |
+| `api-read` | 17 | 0 | целиком | 16 | testClock, testEvent, testReset | createUnits, getAccess, getDiscovery, getKind, getMe, getReference, getSettings, getUnit, listAccessUsers, listJournal, listKinds, listLicenses, listRuleFires, listRules, listUnits, patchUnit |
+| `api-units` | 50 | 0 / 1 | чтение — 0, запись — 1 | 20 | — | createOperation, createUnits, deleteObjects, deleteUnit, getCreatable, getKind, getReference, getSettings, getTreeChildren, getUnit, getUnitSchema, listKinds, listOperations, listUnits, moveUnit, patchSettings, patchUnit, redoOperation, revertOperation, validateUnits |
+| `api-bulk` | 3 | 1 | целиком | 5 | — | deleteObjects, getKind, getUnit, listUnits, revertOperation |
+| `api-devices` | 53 | 1 | целиком | 27 | testEvent | createOperation, createRule, createUnits, deleteObjects, deleteUnitPreset, deleteUnitPtz, getDiscovery, getKind, getReference, getSettings, getTreeChildren, listJournal, listKinds, listOperations, listRules, listUnitPosRaw, listUnits, moveUnitLive, patchSettings, putRule, putUnitPreset, putUnitPtz, revertOperation, runUnitAction, startDiscovery, startUnitLive, stopDiscovery |
+| `api-hardware` | 27 | 1 | целиком | 13 | testEvent | cancelOperation, createOperation, deleteObjects, getOperation, listKinds, listOperations, listUnits, pauseOperation, redoOperation, resumeOperation, retryFailedOperation, revertOperation, runUnitAction |
+| `api-storage` | 21 | 1 | целиком | 7 | testPutKind | createUnits, deleteObjects, getKind, listOperations, listUnits, revertOperation, runUnitAction |
+| `api-journal` | 10 | 1б / 4 | без поиска и journalAudit — 1б; аудит — 4 | 12 | — | deleteSchedule, exportJournal, getMe, getRule, listJournal, listJournalFacets, listJournalKinds, listRules, listSchedules, listUnits, patchUnit, putRule |
+| `api-edge` | 18 | 2 | только настройки | 8 | testEvent | createRule, fetchUnitArchive, getKind, listJournal, listRuleFires, listUnits, putRule, runUnitAction |
+| `api-export` | 15 | 2 | целиком | 12 | — | cancelExport, checkExport, createExport, deleteExport, getExport, getExportFileLink, getExportGrant, getMe, getReference, getUnitRecordingDays, listExports, retryExport |
+| `api-view` | 9 | 2 | только live | 14 | testEvent | createUnitBookmark, createUnitHold, deleteHold, fetchUnitArchive, getUnitPlayback, getUnitTimeline, listJournal, listUnitBookmarks, listUnitHolds, listUnits, patchUnit, runUnitAction, startUnitTalk, verifyHold |
+| `api-archive` | 26 | 2 / 4 | без Hold — 2; Hold — 4 | 20 | — | createArchiveScan, createArchiveWatch, createUnits, deleteArchiveScan, deleteArchiveWatch, deleteSchedule, getReference, getSchedule, getSettings, listArchiveScans, listArchiveWatches, listJournal, listKinds, listOperations, listUnits, patchArchiveWatch, patchSettings, putUnitRecordingTarget, revertOperation, runUnitAction |
+| `api-access` | 27 | 3 | целиком | 19 | — | applyAccess, createStreamAccount, createUnits, deleteStreamAccount, deleteUnit, getAccess, getKind, getReference, getUnit, listAccessHistory, listStreamAccounts, listUnits, patchStreamAccount, patchUnit, putUnitPreset, putUnitPtz, resetStreamAccountPassword, runUnitAction, syncCatalog |
+| `api-automation` | 53 | 3 | только настройка | 27 | testEvent | answerRulePrompt, createMaintenanceWindow, createRule, createSchedule, deleteObjects, deleteUnit, getKind, getModeCurrent, getModes, getReference, getRule, getSettings, getUnit, listMaintenanceWindows, listRuleFires, listRulePrompts, listRuleVersions, listRules, listSchedules, patchSettings, patchUnit, putModes, putRule, runRule, setModeCurrent, testRule, updateRules |
+| `api-cluster` | 9 | 3 | целиком | 10 | testClock, testEvent | createOperation, createUnits, deleteUnit, getUnit, moveUnit, patchUnit, putUnitPreset, putUnitPtz, runKindAction, startUnitLive |
+| `api-domains` | 18 | 3 | целиком | 11 | testEvent | createOperation, createUnits, getDiscovery, getReference, getRelay, listOperations, listRelays, listUnits, moveUnit, revertOperation, runUnitAction |
+| `api-rules` | 24 | 3 | целиком | 37 | testEvent | createDayGroup, createMaintenanceWindow, createRule, createSchedule, deleteDayGroup, deleteMaintenanceWindow, deleteObjects, deleteSchedule, getDayGroup, getKind, getMaintenanceWindow, getMe, getModeCurrent, getModes, getReference, getRule, getSchedule, getUnit, listDayGroups, listKinds, listMaintenanceWindows, listRuleFires, listRuleVersions, listSchedules, listUnits, patchSettings, putDayGroup, putMaintenanceWindow, putModes, putRule, putSchedule, reorderRules, retryRuleFire, runRule, setModeCurrent, testRule, updateRules |
+| `api-assist` | 24 | — | нет в таблице 9.3 | 17 | testPutKind | assistTurn, checkExport, createMaintenanceWindow, createOperation, createRule, createSchedule, getReference, getRule, getUnit, listExports, listKinds, listMaintenanceWindows, listRules, listSchedules, listUnits, patchUnit, putRule |
+| `api-webserver` | 8 | — | нет в таблице 9.3 | 9 | — | createOperation, createRule, getKind, listJournal, listOperations, listRules, listUnits, revertOperation, runUnitAction |
+
+Продуктовых операций: 125; вызывают наборы этапов 0–4: 123
+Не вызывает ни один набор этапов 0–4 (2): assistTurn, stream
+Впервые на этапе 0: 33
+Впервые на этапе 0 / 1: 7
+Впервые на этапе 1: 17
+Впервые на этапе 1б / 4: 6
+Впервые на этапе 2: 20
+Впервые на этапе 2 / 4: 7
+Впервые на этапе 3: 33

@@ -1,0 +1,37 @@
+consolem HEAD 590e3cc, база 6e9dd58
+sha256 HEAD f429813b0646c2158f0a78d935550f80940c805a51ad664c50b07ede6b51f821
+sha256 база 727727556f4b4993e67a00c5d9dd41ffe837ecc1da835a1c283f7a052fa39ff4
+HEAD: версия 0.12.0, продуктовых 125, служебных 5, схем 194, путей 97, по методам {'DELETE': 12, 'GET': 55, 'PATCH': 4, 'POST': 47, 'PUT': 12}
+база: версия 0.9.0, продуктовых 125, служебных 5, схем 191, путей 97, по методам {'DELETE': 12, 'GET': 55, 'PATCH': 4, 'POST': 47, 'PUT': 12}
+операции: +0 -0 изменено 1
+  ~ getTreeChildren GET /tree/children (строка 4236)
+схемы: +3 -0 изменено 3
+  + WebCertificate (строка 19095)
+  + WebReservedPorts (строка 19163)
+  + WebServerSettings (строка 19039)
+  ~ ActionDescriptor (строка 17495)
+  ~ ProblemCode (строка 10810)
+  ~ UnitStatus (строка 17966)
+служебные: testReset POST /test/reset, testClock POST /test/clock, testEvent POST /test/events, testStreamElsewhere POST /test/stream-elsewhere, testPutKind PUT /test/kinds/{kind}
+наборы tests/api-*.js:
+  api-access: вызовов test( в тексте 27, операций по адресам 19
+  api-archive: вызовов test( в тексте 26, операций по адресам 20
+  api-assist: вызовов test( в тексте 24, операций по адресам 18
+  api-automation: вызовов test( в тексте 53, операций по адресам 28
+  api-bulk: вызовов test( в тексте 3, операций по адресам 5
+  api-cluster: вызовов test( в тексте 9, операций по адресам 12
+  api-devices: вызовов test( в тексте 44, операций по адресам 28
+  api-domains: вызовов test( в тексте 18, операций по адресам 12
+  api-edge: вызовов test( в тексте 18, операций по адресам 9
+  api-export: вызовов test( в тексте 15, операций по адресам 12
+  api-hardware: вызовов test( в тексте 27, операций по адресам 14
+  api-journal: вызовов test( в тексте 10, операций по адресам 12
+  api-pages: вызовов test( в тексте 23, операций по адресам 30
+  api-read: вызовов test( в тексте 17, операций по адресам 19
+  api-rules: вызовов test( в тексте 24, операций по адресам 38
+  api-storage: вызовов test( в тексте 21, операций по адресам 8
+  api-units: вызовов test( в тексте 50, операций по адресам 20
+  api-view: вызовов test( в тексте 9, операций по адресам 15
+  api-webserver: вызовов test( в тексте 8, операций по адресам 9
+  вызовов test( в тексте 426 (точное число тестов — count_tests.mjs), наборов 19
+продуктовые операции, не найденные статически в наборах: 1: stream

@@ -1,0 +1,288 @@
+{
+ "revisions": {
+  "server-vms-course": [
+   "main",
+   "81244832f"
+  ],
+  "consolem": [
+   "main",
+   "590e3cc"
+  ]
+ },
+ "code": {
+  "lesson_files": 96,
+  "lesson_extensions": {
+   ".md": 67,
+   ".json": 18,
+   ".tsv": 8,
+   ".sha256": 1,
+   ".html": 1,
+   ".yaml": 1
+  },
+  "Source_files_with_NO_ROUTE": []
+ },
+ "contract": {
+  "w2c_copy_sha256": "200d203d4197776892e66a32126998bc8cf0b79a9986ef7ac144c6af230f7124",
+  "w2c_pinned_sha256_file": "200d203d4197776892e66a32126998bc8cf0b79a9986ef7ac144c6af230f7124",
+  "consolem_head_sha256": "f429813b0646c2158f0a78d935550f80940c805a51ad664c50b07ede6b51f821",
+  "consolem_head_commit": "590e3cc",
+  "pinned_commit_blob_sha256": "200d203d4197776892e66a32126998bc8cf0b79a9986ef7ac144c6af230f7124",
+  "same_bytes": false,
+  "w2c_info": "0.2.0",
+  "consolem_info": "0.12.0",
+  "w2c_operations": 126,
+  "consolem_operations": 130,
+  "w2c_schemas": 179,
+  "consolem_schemas": 194,
+  "only_in_w2c": [],
+  "only_in_consolem": [
+   "GET /journal/export",
+   "GET /journal/facets",
+   "GET /journal/kinds",
+   "GET /units/{uid}/pos/raw"
+  ],
+  "operationId_only_in_w2c": [],
+  "operationId_only_in_consolem": [
+   "exportJournal",
+   "listJournalFacets",
+   "listJournalKinds",
+   "listUnitPosRaw"
+  ],
+  "consolem_test_ops": [
+   "POST /test/clock",
+   "POST /test/events",
+   "POST /test/reset",
+   "POST /test/stream-elsewhere",
+   "PUT /test/kinds/{kind}"
+  ],
+  "consolem_api_test_files_head": 19,
+  "consolem_api_test_files_pinned": 16,
+  "problem_codes_w2c": 45,
+  "problem_codes_consolem": 50,
+  "problem_codes_only_in_consolem": [
+   "CERTIFICATE_EXPIRED",
+   "CERTIFICATE_INVALID",
+   "KEY_MISMATCH",
+   "PORT_TAKEN",
+   "SCHEDULE_OVERLAP"
+  ],
+  "problem_codes_only_in_w2c": []
+ },
+ "mapping": {
+  "header": [
+   "kind",
+   "field",
+   "vms",
+   "vms_field",
+   "way",
+   "note"
+  ],
+  "data_rows": 610,
+  "comment_lines": 1,
+  "row_widths": {
+   "6": 433,
+   "5": 177
+  },
+  "way": {
+   "read": 309,
+   "both": 187,
+   "const": 50,
+   "write": 37,
+   "none": 27
+  },
+  "distinct_kind_values": 112,
+  "top_kinds": [
+   [
+    "camera",
+    70
+   ],
+   [
+    "Rule",
+    32
+   ],
+   [
+    "volume",
+    24
+   ],
+   [
+    "ipsrv",
+    22
+   ],
+   [
+    "det",
+    21
+   ],
+   [
+    "acfa_sensor|acfa_lock|acfa_fence|relay|acfa",
+    18
+   ],
+   [
+    "server(knocking)",
+    17
+   ],
+   [
+    "det(builtin)",
+    17
+   ],
+   [
+    "Reference",
+    17
+   ],
+   [
+    "server",
+    16
+   ],
+   [
+    "eventsrc|acfa",
+    15
+   ],
+   [
+    "archive.*",
+    15
+   ]
+  ],
+  "vms_target": {
+   "cam": 145,
+   "console door": 130,
+   "auto": 101,
+   "—": 90,
+   "rec": 63,
+   "other": 27,
+   "det": 19,
+   "detjob": 13,
+   "detedge": 11,
+   "backend": 6,
+   "live": 2,
+   "exp": 2,
+   "domain": 1
+  }
+ },
+ "fate_table": {
+  "rows": 126,
+  "first_line": 55,
+  "last_line": 180,
+  "fates": {
+   "translated": 116,
+   "NO_ROUTE": 7,
+   "stand": 3
+  }
+ },
+ "profiles": {
+  "profile_header": [
+   "n",
+   "method",
+   "path",
+   "profile",
+   "why"
+  ],
+  "profile_rows": 126,
+  "profile": {
+   "in": 116,
+   "out": 7,
+   "stand": 3
+  },
+  "profile_tests_header": [
+   "file",
+   "test",
+   "profile",
+   "reason"
+  ],
+  "profile_tests_rows": 361,
+  "profile_tests": {
+   "in": 68,
+   "out": 206,
+   "skip": 87
+  },
+  "profile_tests_files": 17
+ },
+ "acceptance": {
+  "4": {
+   "scenarios": 45,
+   "steps": 1177,
+   "step_kinds": {
+    "contract API (console2 /api/)": 740,
+    "W2C doors (store/holder/console, not /api/)": 210,
+    "stand directive (@...)": 159,
+    "@manual": 66,
+    "other": 2
+   }
+  },
+  "8": {
+   "scenarios": 12,
+   "steps": 242,
+   "step_kinds": {
+    "contract API (console2 /api/)": 144,
+    "W2C doors (store/holder/console, not /api/)": 62,
+    "stand directive (@...)": 33,
+    "@manual": 3
+   }
+  }
+ },
+ "vectors": {
+  "export-repeat-digest": {
+   "files": [
+    "README.md",
+    "cases.tsv"
+   ],
+   "cases": 16
+  },
+  "plan-check": {
+   "files": [
+    "README.md",
+    "cases.json",
+    "stand3.console.json",
+    "text.json",
+    "vms.console.json"
+   ],
+   "cases": 134
+  },
+  "rules-neutral": {
+   "files": [
+    "README.md",
+    "cases.json"
+   ],
+   "cases": 24
+  },
+  "rules-words": {
+   "files": [
+    "README.md",
+    "cases.json"
+   ],
+   "cases": 168
+  },
+  "turn": {
+   "files": [
+    "README.md",
+    "cases.json"
+   ],
+   "cases": 19
+  },
+  "zone-mask": {
+   "files": [
+    "README.md",
+    "cases.tsv"
+   ],
+   "cases": 6
+  }
+ },
+ "harness": {
+  "tools": [
+   "list_subsystems",
+   "get_manifest",
+   "get_schema",
+   "find_units",
+   "field_values",
+   "list_table",
+   "propose_plan",
+   "ask_admin",
+   "refuse"
+  ],
+  "subdirs": [
+   "explain",
+   "export",
+   "found",
+   "route",
+   "rules"
+  ]
+ }
+}

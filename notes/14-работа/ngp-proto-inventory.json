@@ -1,0 +1,5486 @@
+{
+ "summary": {
+  "ngp": {
+   "branch": "task/ai-bootstrap",
+   "commit": "13eb1a57fb"
+  },
+  "all": {
+   "files": 125,
+   "services": 63,
+   "rpcs": 431,
+   "messages": 1457,
+   "enums": 282,
+   "rpc_kinds": {
+    "server-stream": 80,
+    "unary": 340,
+    "bidi": 8,
+    "client-stream": 3
+   },
+   "http_annotated": 241
+  },
+  "public": {
+   "files": 113,
+   "services": 54,
+   "rpcs": 401,
+   "messages": 1436,
+   "enums": 281,
+   "rpc_kinds": {
+    "server-stream": 78,
+    "unary": 312,
+    "bidi": 8,
+    "client-stream": 3
+   },
+   "http_annotated": 241
+  },
+  "internal": {
+   "files": 12,
+   "services": 9,
+   "rpcs": 30,
+   "messages": 21,
+   "enums": 1,
+   "rpc_kinds": {
+    "unary": 28,
+    "server-stream": 2
+   },
+   "http_annotated": 0
+  },
+  "not_in_cmake": [],
+  "external_imports": [
+   "google/api/annotations.proto",
+   "google/rpc/status.proto"
+  ],
+  "wkt_imports": [
+   "google/protobuf/any.proto",
+   "google/protobuf/duration.proto",
+   "google/protobuf/empty.proto",
+   "google/protobuf/field_mask.proto",
+   "google/protobuf/struct.proto",
+   "google/protobuf/timestamp.proto",
+   "google/protobuf/wrappers.proto"
+  ],
+  "unresolved_imports": [],
+  "public_imports_internal": [],
+  "go_package_files": 122,
+  "packages": [
+   "axxonsoft.bl.acfa",
+   "axxonsoft.bl.archive",
+   "axxonsoft.bl.audit",
+   "axxonsoft.bl.auth",
+   "axxonsoft.bl.bookmarks",
+   "axxonsoft.bl.cloud",
+   "axxonsoft.bl.config",
+   "axxonsoft.bl.config.internal",
+   "axxonsoft.bl.detectors",
+   "axxonsoft.bl.discovery",
+   "axxonsoft.bl.domain",
+   "axxonsoft.bl.errors",
+   "axxonsoft.bl.events",
+   "axxonsoft.bl.events.internal",
+   "axxonsoft.bl.globaltracker",
+   "axxonsoft.bl.groups",
+   "axxonsoft.bl.heatmap",
+   "axxonsoft.bl.layout",
+   "axxonsoft.bl.license",
+   "axxonsoft.bl.logic",
+   "axxonsoft.bl.maintenance",
+   "axxonsoft.bl.maps",
+   "axxonsoft.bl.media",
+   "axxonsoft.bl.metadata",
+   "axxonsoft.bl.mmexport",
+   "axxonsoft.bl.node.internal",
+   "axxonsoft.bl.notifications",
+   "axxonsoft.bl.notifications.sms",
+   "axxonsoft.bl.package",
+   "axxonsoft.bl.primitive",
+   "axxonsoft.bl.ptz",
+   "axxonsoft.bl.realtimerecognizer",
+   "axxonsoft.bl.security",
+   "axxonsoft.bl.settings",
+   "axxonsoft.bl.settings.generic",
+   "axxonsoft.bl.state",
+   "axxonsoft.bl.statistics",
+   "axxonsoft.bl.tz",
+   "axxonsoft.bl.videowall",
+   "axxonsoft.bl.vmda",
+   "axxonsoft.bl.watermarks"
+  ]
+ },
+ "focus": {
+  "axxonsoft.bl.auth.AuthenticationService": {
+   "file": "axxonsoft/bl/auth/Authentication.proto",
+   "line": 234,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "Authenticate",
+     "unary"
+    ],
+    [
+     "Authenticate2",
+     "unary"
+    ],
+    [
+     "AuthenticateEx",
+     "unary"
+    ],
+    [
+     "AuthenticateEx2",
+     "unary"
+    ],
+    [
+     "ApproveAuthentication",
+     "unary"
+    ],
+    [
+     "DeclineAuthentication",
+     "unary"
+    ],
+    [
+     "AuthenticateBySecondFactor",
+     "unary"
+    ],
+    [
+     "AuthenticateWithPublicKey",
+     "unary"
+    ],
+    [
+     "GetSessionInfo",
+     "unary"
+    ],
+    [
+     "RenewSession",
+     "unary"
+    ],
+    [
+     "RenewSession2",
+     "unary"
+    ],
+    [
+     "CloseSession",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.config.ConfigurationService": {
+   "file": "axxonsoft/bl/config/ConfigurationService.proto",
+   "line": 410,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "ListUnits",
+     "unary"
+    ],
+    [
+     "ListUnitsStream",
+     "server-stream"
+    ],
+    [
+     "ListUnitsByAccessPoints",
+     "unary"
+    ],
+    [
+     "ListUnitsByAccessPointsStream",
+     "server-stream"
+    ],
+    [
+     "ChangeConfig",
+     "unary"
+    ],
+    [
+     "ChangeConfigStream",
+     "server-stream"
+    ],
+    [
+     "ListTemplates",
+     "unary"
+    ],
+    [
+     "ChangeTemplates",
+     "unary"
+    ],
+    [
+     "SetTemplateAssignments",
+     "unary"
+    ],
+    [
+     "BatchGetTemplates",
+     "unary"
+    ],
+    [
+     "BatchGetFactories",
+     "unary"
+    ],
+    [
+     "ListSimilarUnits",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.config.internal.ConfigurationService": {
+   "file": "axxonsoft/bl/config/Internal/ConfigurationService.Ancillary.proto",
+   "line": 37,
+   "visibility": "internal",
+   "rpcs": [
+    [
+     "ChangeConfig",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.config.SharedKVStorageService": {
+   "file": "axxonsoft/bl/config/SharedKeyValueStorage.proto",
+   "line": 85,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "ListRecords",
+     "unary"
+    ],
+    [
+     "BatchGetRecords",
+     "unary"
+    ],
+    [
+     "Commit",
+     "unary"
+    ],
+    [
+     "GetRecordsStream",
+     "server-stream"
+    ]
+   ]
+  },
+  "axxonsoft.bl.domain.DomainService": {
+   "file": "axxonsoft/bl/domain/Domain.proto",
+   "line": 1063,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "GetVersion",
+     "unary"
+    ],
+    [
+     "GetHostPlatformInfo",
+     "unary"
+    ],
+    [
+     "GetHostTimeZone",
+     "unary"
+    ],
+    [
+     "ListCameras",
+     "server-stream"
+    ],
+    [
+     "BatchGetCameras",
+     "server-stream"
+    ],
+    [
+     "GetCamerasByComponents",
+     "server-stream"
+    ],
+    [
+     "ListArchives",
+     "server-stream"
+    ],
+    [
+     "BatchGetArchives",
+     "server-stream"
+    ],
+    [
+     "ListControlPanels",
+     "server-stream"
+    ],
+    [
+     "BatchGetControlPanels",
+     "server-stream"
+    ],
+    [
+     "ListCommonDevices",
+     "server-stream"
+    ],
+    [
+     "BatchGetCommonDevices",
+     "server-stream"
+    ],
+    [
+     "ListComponents",
+     "server-stream"
+    ],
+    [
+     "ListGlobalTrackers",
+     "server-stream"
+    ],
+    [
+     "ListGlobalTrackerCameras",
+     "server-stream"
+    ],
+    [
+     "ListAcfaComponents",
+     "server-stream"
+    ],
+    [
+     "ListAcfaComponents2",
+     "server-stream"
+    ],
+    [
+     "ListPluginComponents",
+     "server-stream"
+    ],
+    [
+     "BatchGetAcfaComponents",
+     "server-stream"
+    ],
+    [
+     "ListNodes",
+     "unary"
+    ],
+    [
+     "SearchMaps",
+     "server-stream"
+    ]
+   ]
+  },
+  "axxonsoft.bl.domain.DomainManager": {
+   "file": "axxonsoft/bl/domain/DomainManager.proto",
+   "line": 9,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "EnumerateNodes",
+     "unary"
+    ],
+    [
+     "AddNode",
+     "unary"
+    ],
+    [
+     "DropNode",
+     "unary"
+    ],
+    [
+     "ProclaimDomain",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.events.internal.NodeNotifier": {
+   "file": "axxonsoft/bl/events/Internal/Notification.Internal.proto",
+   "line": 24,
+   "visibility": "internal",
+   "rpcs": [
+    [
+     "TransformJsonEvents",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.events.DomainNotifier": {
+   "file": "axxonsoft/bl/events/Notification.proto",
+   "line": 178,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "PullEvents",
+     "server-stream"
+    ],
+    [
+     "PullDetailedEvents",
+     "server-stream"
+    ],
+    [
+     "UpdateSubscription",
+     "unary"
+    ],
+    [
+     "DisconnectEventChannel",
+     "unary"
+    ],
+    [
+     "PushDiagnosticEvents",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.events.NodeNotifier": {
+   "file": "axxonsoft/bl/events/Notification.proto",
+   "line": 214,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "PullEvents",
+     "server-stream"
+    ],
+    [
+     "PullDetailedEvents",
+     "server-stream"
+    ],
+    [
+     "UpdateSubscription",
+     "unary"
+    ],
+    [
+     "DisconnectEventChannel",
+     "unary"
+    ],
+    [
+     "PushDiagnosticEvents",
+     "unary"
+    ],
+    [
+     "Ping",
+     "server-stream"
+    ]
+   ]
+  },
+  "axxonsoft.bl.groups.GroupManager": {
+   "file": "axxonsoft/bl/groups/GroupManager.proto",
+   "line": 78,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "ListGroups",
+     "unary"
+    ],
+    [
+     "BatchGetGroups",
+     "unary"
+    ],
+    [
+     "ChangeGroups",
+     "unary"
+    ],
+    [
+     "SetObjectsMembership",
+     "unary"
+    ]
+   ]
+  },
+  "axxonsoft.bl.logic.LogicService": {
+   "file": "axxonsoft/bl/logic/LogicService.proto",
+   "line": 489,
+   "visibility": "public",
+   "rpcs": [
+    [
+     "ListMacros",
+     "unary"
+    ],
+    [
+     "ListMacrosV2",
+     "server-stream"
+    ],
+    [
+     "SearchStrippedMacros",
+     "unary"
+    ],
+    [
+     "BatchGetMacros",
+     "unary"
+    ],
+    [
+     "ChangeMacros",
+     "unary"
+    ],
+    [
+     "LaunchMacro",
+     "unary"
+    ],
+    [
+     "ChangeArmState",
+     "unary"
+    ],
+    [
+     "GetActiveAlerts",
+     "unary"
+    ],
+    [
+     "BatchGetActiveAlerts",
+     "server-stream"
+    ],
+    [
+     "BatchFilterActiveAlerts",
+     "server-stream"
+    ],
+    [
+     "BatchBeginAlertsReview",
+     "server-stream"
+    ],
+    [
+     "BatchContinueAlertsRewiew",
+     "server-stream"
+    ],
+    [
+     "BatchCancelAlertsReview",
+     "server-stream"
+    ],
+    [
+     "BatchCompleteAlertsReview",
+     "server-stream"
+    ],
+    [
+     "BatchEscalateAlerts",
+     "server-stream"
+    ],
+    [
+     "RaiseAlert",
+     "unary"
+    ],
+    [
+     "BeginAlertReview",
+     "unary"
+    ],
+    [
+     "CancelAlertReview",
+     "unary"
+    ],
+    [
+     "ContinueAlertReview",
+     "unary"
+    ],
+    [
+     "CompleteAlertReview",
+     "unary"
+    ],
+    [
+     "EscalateAlert",
+     "unary"
+    ],
+    [
+     "ChangeConfig",
+     "unary"
+    ],
+    [
+     "GetConfig",
+     "unary"
+    ],
+    [
+     "ListCounters",
+     "unary"
+    ],
+    [
+     "BatchGetCounters",
+     "unary"
+    ],
+    [
+     "ChangeCounters",
+     "unary"
+    ],
+    [
+     "CounterAction",
+     "unary"
+    ],
+    [
+     "GetCounterState",
+     "unary"
+    ],
+    [
+     "GetCounterGroupState",
+     "unary"
+    ],
+    [
+     "GetUserScripts",
+     "unary"
+    ]
+   ]
+  }
+ },
+ "files": {
+  "axxonsoft/bl/acfa/AcfaService.proto": {
+   "package": "axxonsoft.bl.acfa",
+   "imports": [
+    "google/protobuf/wrappers.proto",
+    "google/rpc/status.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/acfa",
+   "services": [
+    {
+     "name": "AcfaService",
+     "line": 368,
+     "rpcs": [
+      {
+       "name": "ListUnitsActions",
+       "kind": "server-stream",
+       "request": "ListUnitsActionsRequest",
+       "response": "ListUnitsActionsResponse",
+       "http": false
+      },
+      {
+       "name": "ListUnitsVisualizations",
+       "kind": "server-stream",
+       "request": "ListUnitsVisualizationsRequest",
+       "response": "ListUnitsVisualizationsResponse",
+       "http": false
+      },
+      {
+       "name": "ListUnitsEvents",
+       "kind": "server-stream",
+       "request": "ListUnitsEventsRequest",
+       "response": "ListUnitsEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ListUnitsStates",
+       "kind": "server-stream",
+       "request": "ListUnitsStatesRequest",
+       "response": "ListUnitsStatesResponse",
+       "http": false
+      },
+      {
+       "name": "ListUnitTypes",
+       "kind": "unary",
+       "request": "ListUnitTypesRequest",
+       "response": "ListUnitTypesResponse",
+       "http": false
+      },
+      {
+       "name": "PerformAction",
+       "kind": "unary",
+       "request": "PerformActionRequest",
+       "response": "PerformActionResponse",
+       "http": false
+      },
+      {
+       "name": "DownloadData",
+       "kind": "server-stream",
+       "request": "DownloadDataRequest",
+       "response": "DownloadDataResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 41,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/archive/ArchiveSupport.proto": {
+   "package": "axxonsoft.bl.archive",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/wrappers.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/media/Media.proto",
+    "axxonsoft/bl/events/Events.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/archive",
+   "services": [
+    {
+     "name": "ArchiveService",
+     "line": 547,
+     "rpcs": [
+      {
+       "name": "GetArchiveTraits",
+       "kind": "unary",
+       "request": "GetArchiveTraitsRequest",
+       "response": "GetArchiveTraitsResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeBookmarks",
+       "kind": "unary",
+       "request": "ChangeBookmarksRequest",
+       "response": "ChangeBookmarksResponse",
+       "http": true
+      },
+      {
+       "name": "GetRecordingInfo",
+       "kind": "unary",
+       "request": "RecInfoRequest",
+       "response": "RecInfoResponse",
+       "http": true
+      },
+      {
+       "name": "CreateReaderEndpoint",
+       "kind": "unary",
+       "request": "CreateReaderEndpointRequest",
+       "response": "CreateReaderEndpointResponse",
+       "http": true
+      },
+      {
+       "name": "GetHistory",
+       "kind": "unary",
+       "request": "GetHistoryRequest",
+       "response": "GetHistoryResponse",
+       "http": true
+      },
+      {
+       "name": "GetHistory2",
+       "kind": "unary",
+       "request": "GetHistory2Request",
+       "response": "GetHistory2Response",
+       "http": true
+      },
+      {
+       "name": "GetHistoryStream",
+       "kind": "server-stream",
+       "request": "GetHistory2Request",
+       "response": "GetHistoryResponse",
+       "http": true
+      },
+      {
+       "name": "GetCalendar",
+       "kind": "unary",
+       "request": "GetCalendarRequest",
+       "response": "GetCalendarResponse",
+       "http": true
+      },
+      {
+       "name": "GetSize",
+       "kind": "unary",
+       "request": "GetSizeRequest",
+       "response": "GetSizeResponse",
+       "http": true
+      },
+      {
+       "name": "Seek",
+       "kind": "unary",
+       "request": "SeekRequest",
+       "response": "SeekResponse",
+       "http": true
+      },
+      {
+       "name": "Fps",
+       "kind": "unary",
+       "request": "FpsRequest",
+       "response": "FpsResponse",
+       "http": true
+      },
+      {
+       "name": "Resize",
+       "kind": "unary",
+       "request": "ResizeRequest",
+       "response": "ResizeResponse",
+       "http": true
+      },
+      {
+       "name": "ClearInterval",
+       "kind": "unary",
+       "request": "ClearIntervalRequest",
+       "response": "ClearIntervalResponse",
+       "http": true
+      },
+      {
+       "name": "GetVolumesState",
+       "kind": "unary",
+       "request": "GetVolumesStateRequest",
+       "response": "GetVolumesStateResponse",
+       "http": true
+      },
+      {
+       "name": "FormatVolumes",
+       "kind": "unary",
+       "request": "FormatVolumesRequest",
+       "response": "FormatVolumesResponse",
+       "http": true
+      },
+      {
+       "name": "GetDiskSpace",
+       "kind": "unary",
+       "request": "GetDiskSpaceRequest",
+       "response": "GetDiskSpaceResponse",
+       "http": true
+      },
+      {
+       "name": "Reindex",
+       "kind": "unary",
+       "request": "ReindexRequest",
+       "response": "ReindexResponse",
+       "http": true
+      },
+      {
+       "name": "CancelReindex",
+       "kind": "unary",
+       "request": "CancelReindexRequest",
+       "response": "CancelReindexResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 45,
+   "enums": 10,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/archive/ArchiveVolumeService.proto": {
+   "package": "axxonsoft.bl.archive",
+   "imports": [
+    "google/protobuf/timestamp.proto",
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/archive",
+   "services": [
+    {
+     "name": "ArchiveVolumeService",
+     "line": 40,
+     "rpcs": [
+      {
+       "name": "ProbeVolume",
+       "kind": "unary",
+       "request": "ProbeVolumeRequest",
+       "response": "ProbeVolumeResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 2,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/archive/BackupSource.proto": {
+   "package": "axxonsoft.bl.archive",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/archive",
+   "services": [
+    {
+     "name": "BackupSourceService",
+     "line": 80,
+     "rpcs": [
+      {
+       "name": "BundleBackup",
+       "kind": "server-stream",
+       "request": "BundleBackupRequest",
+       "response": "BundleBackupResponse",
+       "http": false
+      },
+      {
+       "name": "MakeBackup",
+       "kind": "unary",
+       "request": "MakeBackupRequest",
+       "response": "MakeBackupResponse",
+       "http": false
+      },
+      {
+       "name": "CancelBackup",
+       "kind": "unary",
+       "request": "CancelBackupRequest",
+       "response": "CancelBackupResponse",
+       "http": false
+      },
+      {
+       "name": "IsBackupInProgress",
+       "kind": "unary",
+       "request": "IsBackupInProgressRequest",
+       "response": "IsBackupInProgressResponse",
+       "http": false
+      },
+      {
+       "name": "GetRestProgress",
+       "kind": "unary",
+       "request": "GetRestProgressRequest",
+       "response": "GetRestProgressResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 11,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/audit/Audit.proto": {
+   "package": "axxonsoft.bl.audit",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/audit",
+   "services": [
+    {
+     "name": "AuditEventInjector",
+     "line": 59,
+     "rpcs": [
+      {
+       "name": "InjectArchiveViewingEvent",
+       "kind": "unary",
+       "request": "InjectArchiveViewingEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      },
+      {
+       "name": "InjectCameraViewingEvent",
+       "kind": "unary",
+       "request": "InjectCameraViewingEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      },
+      {
+       "name": "InjectNgpJournalExportEvent",
+       "kind": "unary",
+       "request": "InjectNgpJournalExportEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      },
+      {
+       "name": "InjectPtzControlEvent",
+       "kind": "unary",
+       "request": "InjectPtzControlEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      },
+      {
+       "name": "InjectClientAppOptionEvent",
+       "kind": "unary",
+       "request": "InjectClientAppOptionEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      },
+      {
+       "name": "InjectMMExportEvent",
+       "kind": "unary",
+       "request": "InjectMMExportEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      },
+      {
+       "name": "InjectLdapSetupEvent",
+       "kind": "unary",
+       "request": "InjectLdapSetupEventRequest",
+       "response": "AuditClientResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 8,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/auth/Authentication.proto": {
+   "package": "axxonsoft.bl.auth",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/duration.proto",
+    "google/protobuf/timestamp.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/auth",
+   "services": [
+    {
+     "name": "AuthenticationService",
+     "line": 234,
+     "rpcs": [
+      {
+       "name": "Authenticate",
+       "kind": "unary",
+       "request": "AuthenticateRequest",
+       "response": "AuthenticateResponse",
+       "http": true
+      },
+      {
+       "name": "Authenticate2",
+       "kind": "unary",
+       "request": "AuthenticateRequest",
+       "response": "AuthenticateResponse",
+       "http": true
+      },
+      {
+       "name": "AuthenticateEx",
+       "kind": "unary",
+       "request": "AuthenticateRequest",
+       "response": "AuthenticateResponseEx",
+       "http": true
+      },
+      {
+       "name": "AuthenticateEx2",
+       "kind": "unary",
+       "request": "AuthenticateRequest",
+       "response": "AuthenticateResponseEx",
+       "http": true
+      },
+      {
+       "name": "ApproveAuthentication",
+       "kind": "unary",
+       "request": "ApproveAuthenticationRequest",
+       "response": "ApproveAuthenticationResponse",
+       "http": true
+      },
+      {
+       "name": "DeclineAuthentication",
+       "kind": "unary",
+       "request": "DeclineAuthenticationRequest",
+       "response": "DeclineAuthenticationResponse",
+       "http": true
+      },
+      {
+       "name": "AuthenticateBySecondFactor",
+       "kind": "unary",
+       "request": "AuthenticateBySecondFactorRequest",
+       "response": "AuthenticateResponseEx",
+       "http": false
+      },
+      {
+       "name": "AuthenticateWithPublicKey",
+       "kind": "unary",
+       "request": "AuthenticateTokenRequest",
+       "response": "AuthenticateResponseEx",
+       "http": false
+      },
+      {
+       "name": "GetSessionInfo",
+       "kind": "unary",
+       "request": "GetSessionInfoRequest",
+       "response": "GetSessionInfoResponse",
+       "http": false
+      },
+      {
+       "name": "RenewSession",
+       "kind": "unary",
+       "request": "RenewSessionRequest",
+       "response": "AuthenticateResponseEx",
+       "http": true
+      },
+      {
+       "name": "RenewSession2",
+       "kind": "unary",
+       "request": "RenewSessionRequest",
+       "response": "AuthenticateResponseEx",
+       "http": true
+      },
+      {
+       "name": "CloseSession",
+       "kind": "unary",
+       "request": "CloseSessionRequest",
+       "response": "CloseSessionResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 17,
+   "enums": 4,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/bookmarks/Bookmark.proto": {
+   "package": "axxonsoft.bl.bookmarks",
+   "imports": [
+    "google/protobuf/duration.proto",
+    "google/protobuf/timestamp.proto",
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/bookmarks",
+   "services": [],
+   "messages": 12,
+   "enums": 5,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/bookmarks/BookmarkService.proto": {
+   "package": "axxonsoft.bl.bookmarks",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/timestamp.proto",
+    "axxonsoft/bl/bookmarks/Bookmark.proto",
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/bookmarks",
+   "services": [
+    {
+     "name": "BookmarkService",
+     "line": 121,
+     "rpcs": [
+      {
+       "name": "ListBookmarks",
+       "kind": "unary",
+       "request": "ListBookmarksRequest",
+       "response": "ListBookmarksResponse",
+       "http": true
+      },
+      {
+       "name": "GetBookmark",
+       "kind": "unary",
+       "request": "GetBookmarkRequest",
+       "response": "GetBookmarkResponse",
+       "http": true
+      },
+      {
+       "name": "CreateBookmark",
+       "kind": "unary",
+       "request": "CreateBookmarkRequest",
+       "response": "CreateBookmarkResponse",
+       "http": true
+      },
+      {
+       "name": "UpdateBookmark",
+       "kind": "unary",
+       "request": "UpdateBookmarkRequest",
+       "response": "UpdateBookmarkResponse",
+       "http": true
+      },
+      {
+       "name": "DeleteBookmark",
+       "kind": "unary",
+       "request": "DeleteBookmarkRequest",
+       "response": "DeleteBookmarkResponse",
+       "http": true
+      },
+      {
+       "name": "SetExportedTime",
+       "kind": "unary",
+       "request": "SetExportedTimeRequest",
+       "response": "SetExportedTimeResponse",
+       "http": true
+      },
+      {
+       "name": "RenderTrack",
+       "kind": "unary",
+       "request": "RenderTrackRequest",
+       "response": "RenderTrackResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 16,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/bookmarks/Internal/BookmarkHelper.proto": {
+   "package": "axxonsoft.bl.bookmarks",
+   "imports": [
+    "axxonsoft/bl/bookmarks/Bookmark.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/bookmarks",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/cloud/Cloud.proto": {
+   "package": "axxonsoft.bl.cloud",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/cloud",
+   "services": [
+    {
+     "name": "CloudService",
+     "line": 96,
+     "rpcs": [
+      {
+       "name": "GetBindingConfiguration",
+       "kind": "unary",
+       "request": "GetBindingConfigurationRequest",
+       "response": "GetBindingConfigurationResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeBindingConfiguration",
+       "kind": "unary",
+       "request": "ChangeBindingConfigurationRequest",
+       "response": "ChangeBindingConfigurationResponse",
+       "http": true
+      },
+      {
+       "name": "Bind",
+       "kind": "unary",
+       "request": "BindRequest",
+       "response": "BindResponse",
+       "http": true
+      },
+      {
+       "name": "Unbind",
+       "kind": "unary",
+       "request": "UnbindRequest",
+       "response": "UnbindResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 11,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/ConfigurationService.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "axxonsoft/bl/config/Errors.proto",
+    "axxonsoft/bl/config/Property.proto",
+    "axxonsoft/bl/config/PropertyDescriptor.proto",
+    "axxonsoft/bl/config/PropertyCategoryDescriptor.proto",
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [
+    {
+     "name": "ConfigurationService",
+     "line": 410,
+     "rpcs": [
+      {
+       "name": "ListUnits",
+       "kind": "unary",
+       "request": "ListUnitsRequest",
+       "response": "ListUnitsResponse",
+       "http": true
+      },
+      {
+       "name": "ListUnitsStream",
+       "kind": "server-stream",
+       "request": "ListUnitsStreamRequest",
+       "response": "ListUnitsResponse",
+       "http": false
+      },
+      {
+       "name": "ListUnitsByAccessPoints",
+       "kind": "unary",
+       "request": "ListUnitsByAccessPointsRequest",
+       "response": "ListUnitsResponse",
+       "http": true
+      },
+      {
+       "name": "ListUnitsByAccessPointsStream",
+       "kind": "server-stream",
+       "request": "ListUnitsByAccessPointsStreamRequest",
+       "response": "ListUnitsResponse",
+       "http": false
+      },
+      {
+       "name": "ChangeConfig",
+       "kind": "unary",
+       "request": "ChangeConfigRequest",
+       "response": "ChangeConfigResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeConfigStream",
+       "kind": "server-stream",
+       "request": "ChangeConfigRequest",
+       "response": "ChangeConfigResponse",
+       "http": false
+      },
+      {
+       "name": "ListTemplates",
+       "kind": "unary",
+       "request": "ListTemplatesRequest",
+       "response": "ListTemplatesResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeTemplates",
+       "kind": "unary",
+       "request": "ChangeTemplatesRequest",
+       "response": "ChangeTemplatesResponse",
+       "http": true
+      },
+      {
+       "name": "SetTemplateAssignments",
+       "kind": "unary",
+       "request": "SetTemplateAssignmentsRequest",
+       "response": "SetTemplateAssignmentsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetTemplates",
+       "kind": "unary",
+       "request": "BatchGetTemplatesRequest",
+       "response": "BatchGetTemplatesResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetFactories",
+       "kind": "unary",
+       "request": "BatchGetFactoriesRequest",
+       "response": "BatchGetFactoriesResponse",
+       "http": true
+      },
+      {
+       "name": "ListSimilarUnits",
+       "kind": "unary",
+       "request": "ListSimilarUnitsRequest",
+       "response": "ListSimilarUnitsResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 30,
+   "enums": 5,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/DevicesCatalog.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [
+    {
+     "name": "DevicesCatalog",
+     "line": 100,
+     "rpcs": [
+      {
+       "name": "ListVendors",
+       "kind": "unary",
+       "request": "ListVendorsRequest",
+       "response": "ListVendorsResponse",
+       "http": true
+      },
+      {
+       "name": "ListVendorsV2",
+       "kind": "server-stream",
+       "request": "ListVendorsRequest",
+       "response": "ListVendorsResponse",
+       "http": false
+      },
+      {
+       "name": "ListDevices",
+       "kind": "unary",
+       "request": "ListDevicesRequest",
+       "response": "ListDevicesResponse",
+       "http": true
+      },
+      {
+       "name": "ListDevicesV2",
+       "kind": "server-stream",
+       "request": "ListDevicesRequest",
+       "response": "ListDevicesResponse",
+       "http": false
+      },
+      {
+       "name": "GetDevice",
+       "kind": "unary",
+       "request": "GetDeviceRequest",
+       "response": "GetDeviceResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 9,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/DynamicParametersService.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "axxonsoft/bl/config/PropertyDescriptor.proto",
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [
+    {
+     "name": "DynamicParametersService",
+     "line": 52,
+     "rpcs": [
+      {
+       "name": "AcquireDynamicParameters",
+       "kind": "unary",
+       "request": "AcquireDynamicParametersRequest",
+       "response": "AcquireDynamicParametersResponse",
+       "http": true
+      },
+      {
+       "name": "AcquireDeviceAdditionalData",
+       "kind": "unary",
+       "request": "AcquireDeviceAdditionalDataRequest",
+       "response": "AcquireDeviceAdditionalDataResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 4,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/Errors.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/FileSystemBrowser.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [
+    {
+     "name": "FileSystemBrowser",
+     "line": 138,
+     "rpcs": [
+      {
+       "name": "ListDirectory",
+       "kind": "unary",
+       "request": "ListDirectoryRequest",
+       "response": "ListDirectoryResponse",
+       "http": true
+      },
+      {
+       "name": "GetFileInfo",
+       "kind": "unary",
+       "request": "GetFileInfoRequest",
+       "response": "GetFileInfoResponse",
+       "http": true
+      },
+      {
+       "name": "GetSpace",
+       "kind": "unary",
+       "request": "GetSpaceRequest",
+       "response": "GetSpaceResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 10,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/Internal/ConfigurationService.Ancillary.proto": {
+   "package": "axxonsoft.bl.config.internal",
+   "imports": [
+    "axxonsoft/bl/config/Errors.proto",
+    "axxonsoft/bl/config/ConfigurationService.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config/internal",
+   "services": [
+    {
+     "name": "ConfigurationService",
+     "line": 37,
+     "rpcs": [
+      {
+       "name": "ChangeConfig",
+       "kind": "unary",
+       "request": "ChangeConfigRequest",
+       "response": "ChangeConfigResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/config/Property.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "axxonsoft/bl/primitive/Color.proto",
+    "axxonsoft/bl/primitive/Font.proto",
+    "axxonsoft/bl/primitive/KeyWords.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/config/Values.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/PropertyAttribute.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [],
+   "messages": 12,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/PropertyCategoryDescriptor.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [],
+   "messages": 4,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/PropertyDescriptor.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "axxonsoft/bl/config/PropertyAttribute.proto",
+    "axxonsoft/bl/config/Values.proto",
+    "axxonsoft/bl/primitive/Color.proto",
+    "axxonsoft/bl/primitive/Font.proto",
+    "axxonsoft/bl/primitive/KeyWords.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [],
+   "messages": 5,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/ServerSettings.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [
+    {
+     "name": "ServerSettings",
+     "line": 54,
+     "rpcs": [
+      {
+       "name": "GetLogLevel",
+       "kind": "unary",
+       "request": "GetLogLevelRequest",
+       "response": "GetLogLevelResponse",
+       "http": true
+      },
+      {
+       "name": "SetLogLevel",
+       "kind": "unary",
+       "request": "SetLogLevelRequest",
+       "response": "SetLogLevelResponse",
+       "http": true
+      },
+      {
+       "name": "DropLogs",
+       "kind": "unary",
+       "request": "DropLogsRequest",
+       "response": "DropLogsResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 6,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/SharedKeyValueStorage.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [
+    {
+     "name": "SharedKVStorageService",
+     "line": 85,
+     "rpcs": [
+      {
+       "name": "ListRecords",
+       "kind": "unary",
+       "request": "ListRecordsRequest",
+       "response": "ListRecordsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetRecords",
+       "kind": "unary",
+       "request": "BatchGetRecordsRequest",
+       "response": "BatchGetRecordsResponse",
+       "http": false
+      },
+      {
+       "name": "Commit",
+       "kind": "unary",
+       "request": "SharedKVCommitRequest",
+       "response": "SharedKVCommitResponse",
+       "http": false
+      },
+      {
+       "name": "GetRecordsStream",
+       "kind": "server-stream",
+       "request": "GetRecordsStreamRequest",
+       "response": "GetRecordsStreamResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 10,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/config/Values.proto": {
+   "package": "axxonsoft.bl.config",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/config",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/detectors/ExternalDetectorService.proto": {
+   "package": "axxonsoft.bl.detectors",
+   "imports": [
+    "axxonsoft/bl/detectors/PeriodicalEventData.proto",
+    "google/api/annotations.proto",
+    "google/protobuf/timestamp.proto",
+    "google/protobuf/struct.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/detectors",
+   "services": [
+    {
+     "name": "ExternalDetectorService",
+     "line": 11,
+     "rpcs": [
+      {
+       "name": "RaiseOccasionalEvent",
+       "kind": "unary",
+       "request": "RaiseOccasionalEventRequest",
+       "response": "RaiseOccasionalEventResponse",
+       "http": true
+      },
+      {
+       "name": "RaisePeriodicalEvent",
+       "kind": "unary",
+       "request": "RaisePeriodicalEventRequest",
+       "response": "RaisePeriodicalEventResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 4,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/detectors/PeriodicalEventData.proto": {
+   "package": "axxonsoft.bl.detectors",
+   "imports": [
+    "axxonsoft/bl/detectors/Tracklet.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/detectors",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/detectors/Tracklet.proto": {
+   "package": "axxonsoft.bl.detectors",
+   "imports": [
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/detectors",
+   "services": [],
+   "messages": 8,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/discovery/Discovery.proto": {
+   "package": "axxonsoft.bl.discovery",
+   "imports": [
+    "google/protobuf/empty.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/discovery",
+   "services": [
+    {
+     "name": "DiscoveryService",
+     "line": 74,
+     "rpcs": [
+      {
+       "name": "Discover",
+       "kind": "unary",
+       "request": "google.protobuf.Empty",
+       "response": "google.protobuf.Empty",
+       "http": false
+      },
+      {
+       "name": "DiscoverNode",
+       "kind": "unary",
+       "request": "DiscoveryRequest",
+       "response": "google.protobuf.Empty",
+       "http": false
+      },
+      {
+       "name": "GetDiscoveryProgress",
+       "kind": "server-stream",
+       "request": "google.protobuf.Empty",
+       "response": "GetDiscoveryProgressResponse",
+       "http": false
+      },
+      {
+       "name": "GetNodeDiscoveryProgress",
+       "kind": "server-stream",
+       "request": "DiscoveryRequest",
+       "response": "GetDiscoveryProgressResponse",
+       "http": false
+      },
+      {
+       "name": "Probe",
+       "kind": "unary",
+       "request": "ProbeRequest",
+       "response": "ProbeResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 5,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/domain/Domain.proto": {
+   "package": "axxonsoft.bl.domain",
+   "imports": [
+    "axxonsoft/bl/domain/OverlayText.proto",
+    "axxonsoft/bl/domain/VisualElements.proto",
+    "axxonsoft/bl/ptz/TelemetryHelper.proto",
+    "axxonsoft/bl/security/ObjectsPermissions.proto",
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "google/api/annotations.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/domain",
+   "services": [
+    {
+     "name": "DomainService",
+     "line": 1063,
+     "rpcs": [
+      {
+       "name": "GetVersion",
+       "kind": "unary",
+       "request": "GetVersionRequest",
+       "response": "GetVersionResponse",
+       "http": false
+      },
+      {
+       "name": "GetHostPlatformInfo",
+       "kind": "unary",
+       "request": "GetHostPlatformInfoRequest",
+       "response": "GetHostPlatformInfoResponse",
+       "http": false
+      },
+      {
+       "name": "GetHostTimeZone",
+       "kind": "unary",
+       "request": "GetHostTimeZoneRequest",
+       "response": "GetHostTimeZoneResponse",
+       "http": false
+      },
+      {
+       "name": "ListCameras",
+       "kind": "server-stream",
+       "request": "ListCamerasRequest",
+       "response": "ListCamerasResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetCameras",
+       "kind": "server-stream",
+       "request": "BatchGetCamerasRequest",
+       "response": "BatchGetCamerasResponse",
+       "http": true
+      },
+      {
+       "name": "GetCamerasByComponents",
+       "kind": "server-stream",
+       "request": "GetCamerasByComponentsRequest",
+       "response": "GetCamerasByComponentsResponse",
+       "http": true
+      },
+      {
+       "name": "ListArchives",
+       "kind": "server-stream",
+       "request": "ListArchivesRequest",
+       "response": "ListArchivesResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetArchives",
+       "kind": "server-stream",
+       "request": "BatchGetArchivesRequest",
+       "response": "BatchGetArchivesResponse",
+       "http": true
+      },
+      {
+       "name": "ListControlPanels",
+       "kind": "server-stream",
+       "request": "ListControlPanelsRequest",
+       "response": "ListControlPanelsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetControlPanels",
+       "kind": "server-stream",
+       "request": "BatchGetControlPanelsRequest",
+       "response": "BatchGetControlPanelsResponse",
+       "http": false
+      },
+      {
+       "name": "ListCommonDevices",
+       "kind": "server-stream",
+       "request": "ListCommonDevicesRequest",
+       "response": "ListCommonDevicesResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetCommonDevices",
+       "kind": "server-stream",
+       "request": "BatchGetCommonDevicesRequest",
+       "response": "BatchGetCommonDevicesResponse",
+       "http": false
+      },
+      {
+       "name": "ListComponents",
+       "kind": "server-stream",
+       "request": "ListComponentsRequest",
+       "response": "ListComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListGlobalTrackers",
+       "kind": "server-stream",
+       "request": "ListGlobalTrackersRequest",
+       "response": "ListGlobalTrackersResponse",
+       "http": false
+      },
+      {
+       "name": "ListGlobalTrackerCameras",
+       "kind": "server-stream",
+       "request": "ListGlobalTrackerCamerasRequest",
+       "response": "ListGlobalTrackerCamerasResponse",
+       "http": false
+      },
+      {
+       "name": "ListAcfaComponents",
+       "kind": "server-stream",
+       "request": "ListAcfaComponentsRequest",
+       "response": "ListAcfaComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListAcfaComponents2",
+       "kind": "server-stream",
+       "request": "ListAcfaComponentsRequest",
+       "response": "ListAcfaComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListPluginComponents",
+       "kind": "server-stream",
+       "request": "ListPluginComponentsRequest",
+       "response": "ListPluginComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetAcfaComponents",
+       "kind": "server-stream",
+       "request": "BatchGetAcfaComponentsRequest",
+       "response": "BatchGetAcfaComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListNodes",
+       "kind": "unary",
+       "request": "ListNodesRequest",
+       "response": "ListNodesResponse",
+       "http": true
+      },
+      {
+       "name": "SearchMaps",
+       "kind": "server-stream",
+       "request": "SearchMapsRequest",
+       "response": "SearchMapsResponse",
+       "http": true
+      }
+     ]
+    },
+    {
+     "name": "NgpNodeService",
+     "line": 1208,
+     "rpcs": [
+      {
+       "name": "ListCameras",
+       "kind": "unary",
+       "request": "ListCamerasRequest",
+       "response": "ListCamerasResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetCameras",
+       "kind": "unary",
+       "request": "BatchGetCamerasRequest",
+       "response": "BatchGetCamerasResponse",
+       "http": false
+      },
+      {
+       "name": "GetCamerasByComponents",
+       "kind": "unary",
+       "request": "GetCamerasByComponentsRequest",
+       "response": "GetCamerasByComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListArchives",
+       "kind": "unary",
+       "request": "ListArchivesRequest",
+       "response": "ListArchivesResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetArchives",
+       "kind": "unary",
+       "request": "BatchGetArchivesRequest",
+       "response": "BatchGetArchivesResponse",
+       "http": false
+      },
+      {
+       "name": "ListControlPanels",
+       "kind": "unary",
+       "request": "ListControlPanelsRequest",
+       "response": "ListControlPanelsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetControlPanels",
+       "kind": "unary",
+       "request": "BatchGetControlPanelsRequest",
+       "response": "BatchGetControlPanelsResponse",
+       "http": false
+      },
+      {
+       "name": "ListCommonDevices",
+       "kind": "unary",
+       "request": "ListCommonDevicesRequest",
+       "response": "ListCommonDevicesResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetCommonDevices",
+       "kind": "unary",
+       "request": "BatchGetCommonDevicesRequest",
+       "response": "BatchGetCommonDevicesResponse",
+       "http": false
+      },
+      {
+       "name": "ListComponents",
+       "kind": "unary",
+       "request": "ListComponentsRequest",
+       "response": "ListComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListGlobalTrackerMaps",
+       "kind": "unary",
+       "request": "ListGlobalTrackerMapsRequest",
+       "response": "ListGlobalTrackerMapsResponse",
+       "http": false
+      },
+      {
+       "name": "ListGlobalTrackers",
+       "kind": "unary",
+       "request": "ListGlobalTrackersRequest",
+       "response": "ListGlobalTrackersResponse",
+       "http": false
+      },
+      {
+       "name": "ListGlobalTrackerCameras",
+       "kind": "unary",
+       "request": "ListGlobalTrackerCamerasInternalRequest",
+       "response": "ListGlobalTrackerCamerasResponse",
+       "http": false
+      },
+      {
+       "name": "GetSelfInfo",
+       "kind": "unary",
+       "request": "GetSelfInfoRequest",
+       "response": "GetSelfInfoResponse",
+       "http": true
+      },
+      {
+       "name": "GetFontList",
+       "kind": "unary",
+       "request": "GetFontListRequest",
+       "response": "GetFontListResponse",
+       "http": true
+      },
+      {
+       "name": "GetFontInfo",
+       "kind": "unary",
+       "request": "GetFontInfoRequest",
+       "response": "GetFontInfoResponse",
+       "http": true
+      },
+      {
+       "name": "ListAcfaComponents",
+       "kind": "unary",
+       "request": "ListAcfaComponentsRequest",
+       "response": "ListAcfaComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetAcfaComponents",
+       "kind": "unary",
+       "request": "BatchGetAcfaComponentsRequest",
+       "response": "BatchGetAcfaComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "ListPluginComponents",
+       "kind": "unary",
+       "request": "ListPluginComponentsRequest",
+       "response": "ListPluginComponentsResponse",
+       "http": false
+      },
+      {
+       "name": "SearchMaps",
+       "kind": "unary",
+       "request": "SearchMapsRequest",
+       "response": "SearchMapsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 93,
+   "enums": 14,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/domain/DomainManager.proto": {
+   "package": "axxonsoft.bl.domain",
+   "imports": [
+    "google/api/annotations.proto",
+    "axxonsoft/bl/auth/Authentication.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/domain",
+   "services": [
+    {
+     "name": "DomainManager",
+     "line": 9,
+     "rpcs": [
+      {
+       "name": "EnumerateNodes",
+       "kind": "unary",
+       "request": "EnumerateNodesRequest",
+       "response": "EnumerateNodesResponse",
+       "http": true
+      },
+      {
+       "name": "AddNode",
+       "kind": "unary",
+       "request": "AddNodeRequest",
+       "response": "AddNodeResponse",
+       "http": true
+      },
+      {
+       "name": "DropNode",
+       "kind": "unary",
+       "request": "DropNodeRequest",
+       "response": "DropNodeResponse",
+       "http": true
+      },
+      {
+       "name": "ProclaimDomain",
+       "kind": "unary",
+       "request": "ProclaimDomainRequest",
+       "response": "ProclaimDomainResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 13,
+   "enums": 5,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/domain/OverlayText.proto": {
+   "package": "axxonsoft.bl.domain",
+   "imports": [
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/primitive/Color.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/domain",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/domain/TextEventSourceSupport.proto": {
+   "package": "axxonsoft.bl.domain",
+   "imports": [
+    "google/api/annotations.proto",
+    "axxonsoft/bl/primitive/Color.proto",
+    "axxonsoft/bl/primitive/Font.proto",
+    "axxonsoft/bl/primitive/KeyWords.proto",
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/domain",
+   "services": [
+    {
+     "name": "TextEventSupportService",
+     "line": 33,
+     "rpcs": [
+      {
+       "name": "GetTextEvent",
+       "kind": "unary",
+       "request": "GetTextEventRequest",
+       "response": "GetTextEventResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/domain/VisualElements.proto": {
+   "package": "axxonsoft.bl.domain",
+   "imports": [
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/domain",
+   "services": [],
+   "messages": 3,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/errors/DetectorError.proto": {
+   "package": "axxonsoft.bl.errors",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/errors",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/events/EventHistory.Internal.proto": {
+   "package": "axxonsoft.bl.events",
+   "imports": [
+    "axxonsoft/bl/events/EventHistory.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events",
+   "services": [
+    {
+     "name": "NodeEventHistoryService",
+     "line": 8,
+     "rpcs": [
+      {
+       "name": "ReadEvents",
+       "kind": "unary",
+       "request": "ReadEventsRequest",
+       "response": "ReadEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadCount",
+       "kind": "unary",
+       "request": "ReadCountRequest",
+       "response": "ReadCountResponse",
+       "http": false
+      },
+      {
+       "name": "ReadTextEvents",
+       "kind": "unary",
+       "request": "ReadTextEventsRequest",
+       "response": "ReadTextEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadTextCount",
+       "kind": "unary",
+       "request": "ReadTextCountRequest",
+       "response": "ReadTextCountResponse",
+       "http": false
+      },
+      {
+       "name": "ReadAlerts",
+       "kind": "unary",
+       "request": "ReadAlertsRequest",
+       "response": "ReadAlertsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadLprEvents",
+       "kind": "unary",
+       "request": "ReadLprEventsRequest",
+       "response": "ReadLprEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadTrafficAnalysisEvents",
+       "kind": "unary",
+       "request": "ReadTrafficAnalysisEventsRequest",
+       "response": "ReadTrafficAnalysisEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadBookmarks",
+       "kind": "unary",
+       "request": "ReadBookmarksRequest",
+       "response": "ReadBookmarksResponse",
+       "http": false
+      },
+      {
+       "name": "FindByPrompt",
+       "kind": "unary",
+       "request": "FindByPromptRequest",
+       "response": "FindByPromptResponse",
+       "http": false
+      },
+      {
+       "name": "FindContacts",
+       "kind": "unary",
+       "request": "FindContactsRequest",
+       "response": "FindContactsResponse",
+       "http": false
+      },
+      {
+       "name": "FindSimilarObjects",
+       "kind": "unary",
+       "request": "FindSimilarObjectsRequest",
+       "response": "FindSimilarObjectsResponse",
+       "http": false
+      },
+      {
+       "name": "FindStrangers",
+       "kind": "unary",
+       "request": "FindStrangersRequest",
+       "response": "FindStrangersResponse",
+       "http": false
+      },
+      {
+       "name": "FindStrangersByObjects",
+       "kind": "unary",
+       "request": "FindStrangersByObjectsRequest",
+       "response": "FindStrangersByObjectsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 0,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/events/EventHistory.proto": {
+   "package": "axxonsoft.bl.events",
+   "imports": [
+    "axxonsoft/bl/errors/DetectorError.proto",
+    "axxonsoft/bl/events/Notification.proto",
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "google/protobuf/wrappers.proto",
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events",
+   "services": [
+    {
+     "name": "EventHistoryService",
+     "line": 511,
+     "rpcs": [
+      {
+       "name": "ReadEvents",
+       "kind": "server-stream",
+       "request": "ReadEventsRequest",
+       "response": "ReadEventsResponse",
+       "http": true
+      },
+      {
+       "name": "ReadCount",
+       "kind": "server-stream",
+       "request": "ReadCountRequest",
+       "response": "ReadCountResponse",
+       "http": false
+      },
+      {
+       "name": "ReadTextEvents",
+       "kind": "server-stream",
+       "request": "ReadTextEventsRequest",
+       "response": "ReadTextEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadTextCount",
+       "kind": "server-stream",
+       "request": "ReadTextCountRequest",
+       "response": "ReadTextCountResponse",
+       "http": false
+      },
+      {
+       "name": "ReadAlerts",
+       "kind": "server-stream",
+       "request": "ReadAlertsRequest",
+       "response": "ReadAlertsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadLprEvents",
+       "kind": "server-stream",
+       "request": "ReadLprEventsRequest",
+       "response": "ReadLprEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadTrafficAnalysisEvents",
+       "kind": "server-stream",
+       "request": "ReadTrafficAnalysisEventsRequest",
+       "response": "ReadTrafficAnalysisEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadBookmarks",
+       "kind": "server-stream",
+       "request": "ReadBookmarksRequest",
+       "response": "ReadBookmarksResponse",
+       "http": false
+      },
+      {
+       "name": "FindByPrompt",
+       "kind": "server-stream",
+       "request": "FindByPromptRequest",
+       "response": "FindByPromptResponse",
+       "http": false
+      },
+      {
+       "name": "FindContacts",
+       "kind": "server-stream",
+       "request": "FindContactsRequest",
+       "response": "FindContactsResponse",
+       "http": false
+      },
+      {
+       "name": "FindSimilarObjects",
+       "kind": "server-stream",
+       "request": "FindSimilarObjectsRequest",
+       "response": "FindSimilarObjectsResponse",
+       "http": false
+      },
+      {
+       "name": "FindSimilarObjects2",
+       "kind": "server-stream",
+       "request": "FindSimilarObjectsRequest",
+       "response": "FindSimilarObjectsResponse",
+       "http": false
+      },
+      {
+       "name": "FindStrangers",
+       "kind": "server-stream",
+       "request": "FindStrangersRequest",
+       "response": "FindStrangersResponse",
+       "http": false
+      },
+      {
+       "name": "FindStrangersByObjects",
+       "kind": "server-stream",
+       "request": "FindStrangersByObjectsRequest",
+       "response": "FindStrangersByObjectsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 58,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/events/Events.Internal.proto": {
+   "package": "axxonsoft.bl.events",
+   "imports": [
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/events/Notification.proto",
+    "axxonsoft/bl/tz/TimeZonesManager.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events",
+   "services": [],
+   "messages": 4,
+   "enums": 1,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/events/Events.proto": {
+   "package": "axxonsoft.bl.events",
+   "imports": [
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "google/protobuf/any.proto",
+    "google/protobuf/struct.proto",
+    "google/protobuf/timestamp.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events",
+   "services": [],
+   "messages": 113,
+   "enums": 72,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/events/Internal/EventHistory.Ancillary.proto": {
+   "package": "axxonsoft.bl.events.internal",
+   "imports": [
+    "axxonsoft/bl/events/EventHistory.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events/internal",
+   "services": [
+    {
+     "name": "EventHistoryService",
+     "line": 30,
+     "rpcs": [
+      {
+       "name": "ReadEvents",
+       "kind": "server-stream",
+       "request": "ReadEventsRequest",
+       "response": "ReadEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadCount",
+       "kind": "server-stream",
+       "request": "ReadCountRequest",
+       "response": "ReadCountResponse",
+       "http": false
+      }
+     ]
+    },
+    {
+     "name": "NodeEventHistoryService",
+     "line": 36,
+     "rpcs": [
+      {
+       "name": "ReadEvents",
+       "kind": "unary",
+       "request": "ReadEventsRequest",
+       "response": "ReadEventsResponse",
+       "http": false
+      },
+      {
+       "name": "ReadCount",
+       "kind": "unary",
+       "request": "ReadCountRequest",
+       "response": "ReadCountResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 4,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/events/Internal/Notification.Internal.proto": {
+   "package": "axxonsoft.bl.events.internal",
+   "imports": [
+    "axxonsoft/bl/events/Notification.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events/internal",
+   "services": [
+    {
+     "name": "NodeNotifier",
+     "line": 24,
+     "rpcs": [
+      {
+       "name": "TransformJsonEvents",
+       "kind": "unary",
+       "request": "TransformJsonEventsRequest",
+       "response": "axxonsoft.bl.events.Events",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/events/Notification.proto": {
+   "package": "axxonsoft.bl.events",
+   "imports": [
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/security/EventPermissions.proto",
+    "google/api/annotations.proto",
+    "google/protobuf/any.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/events",
+   "services": [
+    {
+     "name": "DomainNotifier",
+     "line": 178,
+     "rpcs": [
+      {
+       "name": "PullEvents",
+       "kind": "server-stream",
+       "request": "PullEventsRequest",
+       "response": "Events",
+       "http": true
+      },
+      {
+       "name": "PullDetailedEvents",
+       "kind": "server-stream",
+       "request": "PullEventsRequest",
+       "response": "Events",
+       "http": true
+      },
+      {
+       "name": "UpdateSubscription",
+       "kind": "unary",
+       "request": "UpdateSubscriptionRequest",
+       "response": "UpdateSubscriptionResponse",
+       "http": true
+      },
+      {
+       "name": "DisconnectEventChannel",
+       "kind": "unary",
+       "request": "DisconnectEventChannelRequest",
+       "response": "DisconnectEventChannelResponse",
+       "http": true
+      },
+      {
+       "name": "PushDiagnosticEvents",
+       "kind": "unary",
+       "request": "PushDiagnosticEventsRequest",
+       "response": "PushDiagnosticEventsResponse",
+       "http": false
+      }
+     ]
+    },
+    {
+     "name": "NodeNotifier",
+     "line": 214,
+     "rpcs": [
+      {
+       "name": "PullEvents",
+       "kind": "server-stream",
+       "request": "PullEventsRequest",
+       "response": "Events",
+       "http": true
+      },
+      {
+       "name": "PullDetailedEvents",
+       "kind": "server-stream",
+       "request": "PullEventsRequest",
+       "response": "Events",
+       "http": true
+      },
+      {
+       "name": "UpdateSubscription",
+       "kind": "unary",
+       "request": "UpdateSubscriptionRequest",
+       "response": "UpdateSubscriptionResponse",
+       "http": true
+      },
+      {
+       "name": "DisconnectEventChannel",
+       "kind": "unary",
+       "request": "DisconnectEventChannelRequest",
+       "response": "DisconnectEventChannelResponse",
+       "http": true
+      },
+      {
+       "name": "PushDiagnosticEvents",
+       "kind": "unary",
+       "request": "PushDiagnosticEventsRequest",
+       "response": "PushDiagnosticEventsResponse",
+       "http": false
+      },
+      {
+       "name": "Ping",
+       "kind": "server-stream",
+       "request": "PingRequest",
+       "response": "PingResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 19,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/globalTracker/GlobalTracker.proto": {
+   "package": "axxonsoft.bl.globaltracker",
+   "imports": [
+    "axxonsoft/bl/metadata/MetadataService.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/globaltracker",
+   "services": [
+    {
+     "name": "GlobalTrackerService",
+     "line": 169,
+     "rpcs": [
+      {
+       "name": "ChangeGlobalTrackerProfiles",
+       "kind": "unary",
+       "request": "ChangeGlobalTrackerProfilesRequest",
+       "response": "ChangeGlobalTrackerProfilesResponse",
+       "http": false
+      },
+      {
+       "name": "ChangeProfiles",
+       "kind": "bidi",
+       "request": "ChangeProfilesRequest",
+       "response": "ChangeProfilesResponse",
+       "http": false
+      },
+      {
+       "name": "GetGlobalTrackerProfiles",
+       "kind": "server-stream",
+       "request": "GetGlobalTrackerProfilesRequest",
+       "response": "GetGlobalTrackerProfilesResponse",
+       "http": false
+      },
+      {
+       "name": "GetProfile",
+       "kind": "server-stream",
+       "request": "GetProfileRequest",
+       "response": "GetProfileResponse",
+       "http": false
+      },
+      {
+       "name": "ClearProfiles",
+       "kind": "unary",
+       "request": "ClearProfilesRequest",
+       "response": "ClearProfilesResponse",
+       "http": false
+      },
+      {
+       "name": "BindGlobalTrackProfile",
+       "kind": "unary",
+       "request": "BindGlobalTrackProfileRequest",
+       "response": "BindGlobalTrackProfileResponse",
+       "http": false
+      },
+      {
+       "name": "GetGlobalTrackBestVisibilityPositions",
+       "kind": "unary",
+       "request": "GetGlobalTrackBestVisibilityPositionsRequest",
+       "response": "GetGlobalTrackBestVisibilityPositionsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 21,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/groups/GroupManager.proto": {
+   "package": "axxonsoft.bl.groups",
+   "imports": [
+    "google/protobuf/empty.proto",
+    "google/api/annotations.proto",
+    "axxonsoft/bl/security/GroupsPermissions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/groups",
+   "services": [
+    {
+     "name": "GroupManager",
+     "line": 78,
+     "rpcs": [
+      {
+       "name": "ListGroups",
+       "kind": "unary",
+       "request": "ListGroupsRequest",
+       "response": "ListGroupsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetGroups",
+       "kind": "unary",
+       "request": "BatchGetGroupsRequest",
+       "response": "BatchGetGroupsResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeGroups",
+       "kind": "unary",
+       "request": "ChangeGroupsRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "SetObjectsMembership",
+       "kind": "unary",
+       "request": "SetObjectsMembershipRequest",
+       "response": "SetObjectsMembershipResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 9,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/heatmap/HeatMap.proto": {
+   "package": "axxonsoft.bl.heatmap",
+   "imports": [
+    "google/api/annotations.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/events/EventHistory.proto",
+    "axxonsoft/bl/vmda/Query.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/heatmap",
+   "services": [
+    {
+     "name": "HeatMapService",
+     "line": 127,
+     "rpcs": [
+      {
+       "name": "BuildHeatmap",
+       "kind": "unary",
+       "request": "BuildHeatmapRequest",
+       "response": "BuildHeatmapResponse",
+       "http": true
+      },
+      {
+       "name": "BuildHeatmapTyped",
+       "kind": "unary",
+       "request": "BuildHeatmapTypedRequest",
+       "response": "BuildHeatmapResponse",
+       "http": true
+      },
+      {
+       "name": "BuildEventsHeatmap",
+       "kind": "unary",
+       "request": "BuildEventsHeatmapRequest",
+       "response": "BuildEventsHeatmapResponse",
+       "http": true
+      },
+      {
+       "name": "BuildFloorHeatmap",
+       "kind": "unary",
+       "request": "BuildFloorHeatmapRequest",
+       "response": "BuildFloorHeatmapResponse",
+       "http": true
+      },
+      {
+       "name": "ExecuteHeatmapQuery",
+       "kind": "server-stream",
+       "request": "ExecuteHeatmapQueryRequest",
+       "response": "ExecuteHeatmapQueryResponse",
+       "http": false
+      },
+      {
+       "name": "ExecuteHeatmapQueryTyped",
+       "kind": "server-stream",
+       "request": "ExecuteHeatmapQueryTypedRequest",
+       "response": "ExecuteHeatmapQueryResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 12,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/layout/LayoutImagesManager.proto": {
+   "package": "axxonsoft.bl.layout",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/layout",
+   "services": [
+    {
+     "name": "LayoutImagesManager",
+     "line": 104,
+     "rpcs": [
+      {
+       "name": "ListLayoutImages",
+       "kind": "unary",
+       "request": "ListLayoutImagesRequest",
+       "response": "ListLayoutImagesResponse",
+       "http": false
+      },
+      {
+       "name": "RemoveLayoutImages",
+       "kind": "unary",
+       "request": "RemoveLayoutImagesRequest",
+       "response": "RemoveLayoutImagesResponse",
+       "http": false
+      },
+      {
+       "name": "UploadLayoutImage",
+       "kind": "client-stream",
+       "request": "UploadLayoutImageRequest",
+       "response": "UploadLayoutImageResponse",
+       "http": false
+      },
+      {
+       "name": "DownloadLayoutImage",
+       "kind": "server-stream",
+       "request": "DownloadLayoutImageRequest",
+       "response": "DownloadLayoutImageResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 9,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/layout/LayoutManager.proto": {
+   "package": "axxonsoft.bl.layout",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/wrappers.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/primitive/Color.proto",
+    "axxonsoft/bl/events/Events.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/layout",
+   "services": [
+    {
+     "name": "LayoutManager",
+     "line": 769,
+     "rpcs": [
+      {
+       "name": "ListLayouts",
+       "kind": "unary",
+       "request": "ListLayoutsRequest",
+       "response": "ListLayoutsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetLayouts",
+       "kind": "unary",
+       "request": "BatchGetLayoutsRequest",
+       "response": "BatchGetLayoutsResponse",
+       "http": true
+      },
+      {
+       "name": "Update",
+       "kind": "unary",
+       "request": "UpdateRequest",
+       "response": "UpdateResponse",
+       "http": true
+      },
+      {
+       "name": "LayoutsOnView",
+       "kind": "unary",
+       "request": "LayoutsOnViewRequest",
+       "response": "LayoutsOnViewResponse",
+       "http": false
+      },
+      {
+       "name": "UserDataCleanup",
+       "kind": "unary",
+       "request": "UserDataCleanupRequest",
+       "response": "UserDataCleanupResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 49,
+   "enums": 16,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/layout/Layouts.Internal.proto": {
+   "package": "axxonsoft.bl.layout",
+   "imports": [
+    "axxonsoft/bl/layout/LayoutManager.proto"
+   ],
+   "go_package": null,
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/license/LicenseService.proto": {
+   "package": "axxonsoft.bl.license",
+   "imports": [
+    "axxonsoft/bl/license/Status.proto",
+    "google/api/annotations.proto",
+    "google/rpc/status.proto",
+    "google/protobuf/timestamp.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/license",
+   "services": [
+    {
+     "name": "LicenseService",
+     "line": 315,
+     "rpcs": [
+      {
+       "name": "LicenseKey",
+       "kind": "unary",
+       "request": "LicenseKeyRequest",
+       "response": "LicenseKeyResponse",
+       "http": true
+      },
+      {
+       "name": "Restrictions",
+       "kind": "unary",
+       "request": "RestrictionsRequest",
+       "response": "RestrictionsResponse",
+       "http": true
+      },
+      {
+       "name": "GetGlobalRestrictions",
+       "kind": "unary",
+       "request": "GetGlobalRestrictionsRequest",
+       "response": "GetGlobalRestrictionsResponse",
+       "http": true
+      },
+      {
+       "name": "GetNodeRestrictions",
+       "kind": "server-stream",
+       "request": "GetNodeRestrictionsRequest",
+       "response": "GetNodeRestrictionsResponse",
+       "http": true
+      },
+      {
+       "name": "DistributeLicenseKey",
+       "kind": "unary",
+       "request": "DistributeLicenseKeyRequest",
+       "response": "DistributeLicenseKeyResponse",
+       "http": true
+      },
+      {
+       "name": "DropLicenseKey",
+       "kind": "unary",
+       "request": "DropLicenseKeyRequest",
+       "response": "DropLicenseKeyResponse",
+       "http": true
+      },
+      {
+       "name": "IsPossibleToLaunch",
+       "kind": "unary",
+       "request": "IsPossibleToLaunchRequest",
+       "response": "IsPossibleToLaunchResponse",
+       "http": true
+      },
+      {
+       "name": "LicenseKeyInfo",
+       "kind": "unary",
+       "request": "LicenseKeyInfoRequest",
+       "response": "LicenseKeyInfoResponse",
+       "http": true
+      },
+      {
+       "name": "GetDomainLicenseKeyInfo",
+       "kind": "unary",
+       "request": "GetDomainLicenseKeyInfoRequest",
+       "response": "GetDomainLicenseKeyInfoResponse",
+       "http": true
+      },
+      {
+       "name": "CreateLicenseDocument",
+       "kind": "server-stream",
+       "request": "CreateLicenseDocumentRequest",
+       "response": "CreateLicenseDocumentResponse",
+       "http": false
+      },
+      {
+       "name": "GetHostInfo",
+       "kind": "unary",
+       "request": "GetHostInfoRequest",
+       "response": "GetHostInfoResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 34,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/license/Status.proto": {
+   "package": "axxonsoft.bl.license",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/license",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/logic/CounterConfigEvent.proto": {
+   "package": "axxonsoft.bl.logic",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/logic",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/logic/EventDescription.proto": {
+   "package": "axxonsoft.bl.logic",
+   "imports": [
+    "axxonsoft/bl/logic/Macro.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/logic",
+   "services": [
+    {
+     "name": "EventDescription",
+     "line": 80,
+     "rpcs": [
+      {
+       "name": "GetEventGroupingTags",
+       "kind": "unary",
+       "request": "GetEventGroupingTagsRequest",
+       "response": "GetEventGroupingTagsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 9,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/logic/LogicService.Internal.proto": {
+   "package": "axxonsoft.bl.logic",
+   "imports": [
+    "axxonsoft/bl/logic/LogicService.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/logic",
+   "services": [
+    {
+     "name": "LogicServiceInternal",
+     "line": 8,
+     "rpcs": [
+      {
+       "name": "BatchGetActiveAlerts",
+       "kind": "unary",
+       "request": "BatchGetActiveAlertsRequest",
+       "response": "BatchGetActiveAlertsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchFilterActiveAlerts",
+       "kind": "unary",
+       "request": "BatchFilterActiveAlertsRequest",
+       "response": "BatchFilterActiveAlertsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchBeginAlertsReview",
+       "kind": "unary",
+       "request": "BatchBeginAlertsReviewRequest",
+       "response": "BatchBeginAlertsReviewResponse",
+       "http": false
+      },
+      {
+       "name": "BatchContinueAlertsRewiew",
+       "kind": "unary",
+       "request": "BatchContinueAlertsRewiewRequest",
+       "response": "BatchContinueAlertsRewiewResponse",
+       "http": false
+      },
+      {
+       "name": "BatchCancelAlertsReview",
+       "kind": "unary",
+       "request": "BatchCancelAlertsReviewRequest",
+       "response": "BatchCancelAlertsReviewResponse",
+       "http": false
+      },
+      {
+       "name": "BatchCompleteAlertsReview",
+       "kind": "unary",
+       "request": "BatchCompleteAlertsReviewRequest",
+       "response": "BatchCompleteAlertsReviewResponse",
+       "http": false
+      },
+      {
+       "name": "BatchEscalateAlerts",
+       "kind": "unary",
+       "request": "BatchEscalateAlertsRequest",
+       "response": "BatchEscalateAlertsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 0,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/logic/LogicService.proto": {
+   "package": "axxonsoft.bl.logic",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/duration.proto",
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/logic/Macro.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/logic",
+   "services": [
+    {
+     "name": "LogicService",
+     "line": 489,
+     "rpcs": [
+      {
+       "name": "ListMacros",
+       "kind": "unary",
+       "request": "ListMacrosRequest",
+       "response": "ListMacrosResponse",
+       "http": true
+      },
+      {
+       "name": "ListMacrosV2",
+       "kind": "server-stream",
+       "request": "ListMacrosRequest",
+       "response": "ListMacrosResponse",
+       "http": false
+      },
+      {
+       "name": "SearchStrippedMacros",
+       "kind": "unary",
+       "request": "SearchStrippedMacrosRequest",
+       "response": "SearchStrippedMacrosResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetMacros",
+       "kind": "unary",
+       "request": "BatchGetMacrosRequest",
+       "response": "BatchGetMacrosResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeMacros",
+       "kind": "unary",
+       "request": "ChangeMacrosRequest",
+       "response": "ChangeMacrosResponse",
+       "http": true
+      },
+      {
+       "name": "LaunchMacro",
+       "kind": "unary",
+       "request": "LaunchMacroRequest",
+       "response": "LaunchMacroResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeArmState",
+       "kind": "unary",
+       "request": "ChangeArmStateRequest",
+       "response": "ChangeArmStateResponse",
+       "http": true
+      },
+      {
+       "name": "GetActiveAlerts",
+       "kind": "unary",
+       "request": "GetActiveAlertsRequest",
+       "response": "GetActiveAlertsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetActiveAlerts",
+       "kind": "server-stream",
+       "request": "BatchGetActiveAlertsRequest",
+       "response": "BatchGetActiveAlertsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchFilterActiveAlerts",
+       "kind": "server-stream",
+       "request": "BatchFilterActiveAlertsRequest",
+       "response": "BatchFilterActiveAlertsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchBeginAlertsReview",
+       "kind": "server-stream",
+       "request": "BatchBeginAlertsReviewRequest",
+       "response": "BatchBeginAlertsReviewResponse",
+       "http": true
+      },
+      {
+       "name": "BatchContinueAlertsRewiew",
+       "kind": "server-stream",
+       "request": "BatchContinueAlertsRewiewRequest",
+       "response": "BatchContinueAlertsRewiewResponse",
+       "http": true
+      },
+      {
+       "name": "BatchCancelAlertsReview",
+       "kind": "server-stream",
+       "request": "BatchCancelAlertsReviewRequest",
+       "response": "BatchCancelAlertsReviewResponse",
+       "http": true
+      },
+      {
+       "name": "BatchCompleteAlertsReview",
+       "kind": "server-stream",
+       "request": "BatchCompleteAlertsReviewRequest",
+       "response": "BatchCompleteAlertsReviewResponse",
+       "http": true
+      },
+      {
+       "name": "BatchEscalateAlerts",
+       "kind": "server-stream",
+       "request": "BatchEscalateAlertsRequest",
+       "response": "BatchEscalateAlertsResponse",
+       "http": true
+      },
+      {
+       "name": "RaiseAlert",
+       "kind": "unary",
+       "request": "RaiseAlertRequest",
+       "response": "RaiseAlertResponse",
+       "http": true
+      },
+      {
+       "name": "BeginAlertReview",
+       "kind": "unary",
+       "request": "BeginAlertReviewRequest",
+       "response": "BeginAlertReviewResponse",
+       "http": true
+      },
+      {
+       "name": "CancelAlertReview",
+       "kind": "unary",
+       "request": "CancelAlertReviewRequest",
+       "response": "CancelAlertReviewResponse",
+       "http": true
+      },
+      {
+       "name": "ContinueAlertReview",
+       "kind": "unary",
+       "request": "ContinueAlertReviewRequest",
+       "response": "ContinueAlertReviewResponse",
+       "http": true
+      },
+      {
+       "name": "CompleteAlertReview",
+       "kind": "unary",
+       "request": "CompleteAlertReviewRequest",
+       "response": "CompleteAlertReviewResponse",
+       "http": true
+      },
+      {
+       "name": "EscalateAlert",
+       "kind": "unary",
+       "request": "EscalateAlertRequest",
+       "response": "EscalateAlertResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeConfig",
+       "kind": "unary",
+       "request": "ChangeConfigRequest",
+       "response": "ChangeConfigResponse",
+       "http": true
+      },
+      {
+       "name": "GetConfig",
+       "kind": "unary",
+       "request": "GetConfigRequest",
+       "response": "GetConfigResponse",
+       "http": true
+      },
+      {
+       "name": "ListCounters",
+       "kind": "unary",
+       "request": "ListCountersRequest",
+       "response": "ListCountersResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetCounters",
+       "kind": "unary",
+       "request": "BatchGetCountersRequest",
+       "response": "ListCountersResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeCounters",
+       "kind": "unary",
+       "request": "ChangeCountersRequest",
+       "response": "ChangeCountersResponse",
+       "http": true
+      },
+      {
+       "name": "CounterAction",
+       "kind": "unary",
+       "request": "CounterActionRequest",
+       "response": "CounterActionResponse",
+       "http": true
+      },
+      {
+       "name": "GetCounterState",
+       "kind": "unary",
+       "request": "GetCounterStateRequest",
+       "response": "GetCounterStateResponse",
+       "http": true
+      },
+      {
+       "name": "GetCounterGroupState",
+       "kind": "unary",
+       "request": "GetCounterGroupStateRequest",
+       "response": "GetCounterGroupStateResponse",
+       "http": true
+      },
+      {
+       "name": "GetUserScripts",
+       "kind": "unary",
+       "request": "GetUserScriptsRequest",
+       "response": "GetUserScriptsResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 71,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/logic/Macro.proto": {
+   "package": "axxonsoft.bl.logic",
+   "imports": [
+    "google/protobuf/wrappers.proto",
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/config/Property.proto",
+    "axxonsoft/bl/license/LicenseService.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/logic",
+   "services": [],
+   "messages": 68,
+   "enums": 19,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/logic/MacroConfigEvent.proto": {
+   "package": "axxonsoft.bl.logic",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/logic",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/maintenance/ConfigurationManager.proto": {
+   "package": "axxonsoft.bl.maintenance",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/maintenance",
+   "services": [
+    {
+     "name": "ConfigurationManager",
+     "line": 110,
+     "rpcs": [
+      {
+       "name": "GetRevisionInfo",
+       "kind": "unary",
+       "request": "GetRevisionInfoRequest",
+       "response": "GetRevisionInfoResponse",
+       "http": false
+      },
+      {
+       "name": "SetRevision",
+       "kind": "unary",
+       "request": "SetRevisionRequest",
+       "response": "SetRevisionResponse",
+       "http": false
+      },
+      {
+       "name": "CollectBackup",
+       "kind": "server-stream",
+       "request": "CollectBackupRequest",
+       "response": "CollectBackupResponse",
+       "http": false
+      },
+      {
+       "name": "RestoreBackup",
+       "kind": "client-stream",
+       "request": "RestoreBackupRequest",
+       "response": "RestoreBackupResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 12,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/maps/MapProvider.proto": {
+   "package": "axxonsoft.bl.maps",
+   "imports": [
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "google/protobuf/struct.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/maps",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/maps/MapService.proto": {
+   "package": "axxonsoft.bl.maps",
+   "imports": [
+    "google/api/annotations.proto",
+    "axxonsoft/bl/maps/MapProvider.proto",
+    "axxonsoft/bl/security/GlobalPermissions.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/primitive/Color.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/maps",
+   "services": [
+    {
+     "name": "MapService",
+     "line": 559,
+     "rpcs": [
+      {
+       "name": "ListMaps",
+       "kind": "unary",
+       "request": "ListMapsRequest",
+       "response": "ListMapsResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetMaps",
+       "kind": "unary",
+       "request": "BatchGetMapsRequest",
+       "response": "BatchGetMapsResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeMaps",
+       "kind": "unary",
+       "request": "ChangeMapsRequest",
+       "response": "ChangeMapsResponse",
+       "http": true
+      },
+      {
+       "name": "GetMapImage",
+       "kind": "unary",
+       "request": "GetMapImageRequest",
+       "response": "GetMapImageResponse",
+       "http": true
+      },
+      {
+       "name": "DownloadMapImage",
+       "kind": "server-stream",
+       "request": "DownloadMapImageRequest",
+       "response": "DownloadMapImageResponse",
+       "http": false
+      },
+      {
+       "name": "UploadMapImage",
+       "kind": "client-stream",
+       "request": "UploadMapImageRequest",
+       "response": "UploadMapImageResponse",
+       "http": false
+      },
+      {
+       "name": "UploadMapImagePacket",
+       "kind": "unary",
+       "request": "UploadMapImagePacketRequest",
+       "response": "UploadMapImagePacketResponse",
+       "http": true
+      },
+      {
+       "name": "GetMarkers",
+       "kind": "unary",
+       "request": "GetMarkersRequest",
+       "response": "GetMarkersResponse",
+       "http": true
+      },
+      {
+       "name": "UpdateMarkers",
+       "kind": "unary",
+       "request": "UpdateMarkersRequest",
+       "response": "UpdateMarkersResponse",
+       "http": true
+      },
+      {
+       "name": "GetMapsByComponent",
+       "kind": "unary",
+       "request": "GetMapsByComponentRequest",
+       "response": "GetMapsByComponentResponse",
+       "http": true
+      },
+      {
+       "name": "ConfigureMapProviders",
+       "kind": "unary",
+       "request": "ConfigureMapProvidersRequest",
+       "response": "ConfigureMapProvidersResponse",
+       "http": true
+      },
+      {
+       "name": "ListMapProviders",
+       "kind": "unary",
+       "request": "ListMapProvidersRequest",
+       "response": "ListMapProvidersResponse",
+       "http": true
+      },
+      {
+       "name": "GetMapProvider",
+       "kind": "unary",
+       "request": "GetMapProviderRequest",
+       "response": "GetMapProviderResponse",
+       "http": true
+      },
+      {
+       "name": "ListDefaultMapProviders",
+       "kind": "unary",
+       "request": "ListDefaultMapProvidersRequest",
+       "response": "ListDefaultMapProvidersResponse",
+       "http": true
+      },
+      {
+       "name": "UserDataCleanup",
+       "kind": "unary",
+       "request": "UserDataCleanupRequest",
+       "response": "UserDataCleanupResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 62,
+   "enums": 6,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/maps/Maps.Internal.proto": {
+   "package": "axxonsoft.bl.maps",
+   "imports": [
+    "axxonsoft/bl/maps/MapService.proto"
+   ],
+   "go_package": null,
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/media/Media.proto": {
+   "package": "axxonsoft.bl.media",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/media",
+   "services": [],
+   "messages": 16,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/media/MediaService.proto": {
+   "package": "axxonsoft.bl.media",
+   "imports": [
+    "axxonsoft/bl/media/Media.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/media",
+   "services": [
+    {
+     "name": "MediaService",
+     "line": 212,
+     "rpcs": [
+      {
+       "name": "Stream",
+       "kind": "bidi",
+       "request": "MediaRequest",
+       "response": "MediaSample",
+       "http": false
+      },
+      {
+       "name": "RequestConnection",
+       "kind": "unary",
+       "request": "RequestConnectionRequest",
+       "response": "RequestConnectionResponse",
+       "http": false
+      },
+      {
+       "name": "RequestQoS",
+       "kind": "unary",
+       "request": "RequestQoSRequest",
+       "response": "RequestQoSResponse",
+       "http": false
+      },
+      {
+       "name": "AwaitConnection",
+       "kind": "bidi",
+       "request": "AwaitConnectionRequest",
+       "response": "AwaitConnectionResponse",
+       "http": false
+      },
+      {
+       "name": "ConnectEndpoint",
+       "kind": "bidi",
+       "request": "ConnectEndpointRequest",
+       "response": "ConnectEndpointResponse",
+       "http": false
+      },
+      {
+       "name": "RequestTunnel",
+       "kind": "unary",
+       "request": "TunnelRequest",
+       "response": "TunnelResponse",
+       "http": false
+      },
+      {
+       "name": "PushStream",
+       "kind": "bidi",
+       "request": "PushStreamRequest",
+       "response": "PushStreamResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 23,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/media/TextRenderingInfo.proto": {
+   "package": "axxonsoft.bl.media",
+   "imports": [
+    "axxonsoft/bl/primitive/OSDSettings.proto",
+    "axxonsoft/bl/primitive/Font.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/media",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/metadata/MetadataService.proto": {
+   "package": "axxonsoft.bl.metadata",
+   "imports": [
+    "axxonsoft/bl/primitive/Color.proto",
+    "axxonsoft/bl/primitive/Font.proto",
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/media/Media.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/metadata",
+   "services": [
+    {
+     "name": "MetadataService",
+     "line": 173,
+     "rpcs": [
+      {
+       "name": "PullMetadata",
+       "kind": "bidi",
+       "request": "PullMetadataRequest",
+       "response": "PullMetadataResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 14,
+   "enums": 4,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/mmexport/Export.proto": {
+   "package": "axxonsoft.bl.mmexport",
+   "imports": [
+    "google/protobuf/duration.proto",
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/mmexport",
+   "services": [],
+   "messages": 21,
+   "enums": 14,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/mmexport/ExportEvent.proto": {
+   "package": "axxonsoft.bl.mmexport",
+   "imports": [
+    "axxonsoft/bl/mmexport/ExportService.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/mmexport",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/mmexport/ExportService.Internal.proto": {
+   "package": "axxonsoft.bl.mmexport",
+   "imports": [
+    "axxonsoft/bl/mmexport/ExportService.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/mmexport",
+   "services": [
+    {
+     "name": "ExportServiceInternal",
+     "line": 8,
+     "rpcs": [
+      {
+       "name": "ListSessions",
+       "kind": "unary",
+       "request": "ListSessionsRequest",
+       "response": "ListSessionsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 0,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/mmexport/ExportService.proto": {
+   "package": "axxonsoft.bl.mmexport",
+   "imports": [
+    "axxonsoft/bl/mmexport/Export.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/mmexport",
+   "services": [
+    {
+     "name": "ExportService",
+     "line": 124,
+     "rpcs": [
+      {
+       "name": "ListSessions",
+       "kind": "server-stream",
+       "request": "ListSessionsRequest",
+       "response": "ListSessionsResponse",
+       "http": false
+      },
+      {
+       "name": "StartSession",
+       "kind": "unary",
+       "request": "StartSessionRequest",
+       "response": "StartSessionResponse",
+       "http": false
+      },
+      {
+       "name": "GetSessionState",
+       "kind": "unary",
+       "request": "GetSessionStateRequest",
+       "response": "GetSessionStateResponse",
+       "http": false
+      },
+      {
+       "name": "StopSession",
+       "kind": "unary",
+       "request": "StopSessionRequest",
+       "response": "StopSessionResponse",
+       "http": false
+      },
+      {
+       "name": "DestroySession",
+       "kind": "unary",
+       "request": "DestroySessionRequest",
+       "response": "DestroySessionResponse",
+       "http": false
+      },
+      {
+       "name": "DownloadFile",
+       "kind": "server-stream",
+       "request": "DownloadFileRequest",
+       "response": "FileChunk",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 17,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/node/Node.Ancillary.proto": {
+   "package": "axxonsoft.bl.node.internal",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/node/internal",
+   "services": [
+    {
+     "name": "NgpNodeService",
+     "line": 25,
+     "rpcs": [
+      {
+       "name": "ListSceneDescription",
+       "kind": "unary",
+       "request": "ListSceneDescriptionRequest",
+       "response": "ListSceneDescriptionResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 3,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/notifications/EMailNotifier.proto": {
+   "package": "axxonsoft.bl.notifications",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/notifications",
+   "services": [
+    {
+     "name": "EMailNotifier",
+     "line": 60,
+     "rpcs": [
+      {
+       "name": "SendEMail",
+       "kind": "unary",
+       "request": "SendEMailRequest",
+       "response": "SendEMailResponse",
+       "http": true
+      },
+      {
+       "name": "GetActionState",
+       "kind": "unary",
+       "request": "GetActionStateRequest",
+       "response": "GetActionStateResponse",
+       "http": true
+      },
+      {
+       "name": "GetSendMode",
+       "kind": "unary",
+       "request": "GetSendModeRequest",
+       "response": "GetSendModeResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 6,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/notifications/GSMNotifier.proto": {
+   "package": "axxonsoft.bl.notifications",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/notifications",
+   "services": [
+    {
+     "name": "GSMNotifier",
+     "line": 34,
+     "rpcs": [
+      {
+       "name": "SendSMS",
+       "kind": "unary",
+       "request": "SendSMSRequest",
+       "response": "SendSMSResponse",
+       "http": true
+      },
+      {
+       "name": "GetActionStateGSM",
+       "kind": "unary",
+       "request": "GetActionStateGSMRequest",
+       "response": "GetActionStateGSMResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 4,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/notifications/SMSService.proto": {
+   "package": "axxonsoft.bl.notifications.sms",
+   "imports": [
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/notifications/sms",
+   "services": [
+    {
+     "name": "SMSService",
+     "line": 83,
+     "rpcs": [
+      {
+       "name": "GetVersion",
+       "kind": "unary",
+       "request": "GetVersionRequest",
+       "response": "GetVersionResponse",
+       "http": true
+      },
+      {
+       "name": "SendMessage",
+       "kind": "unary",
+       "request": "SendMessageRequest",
+       "response": "SendMessageResponse",
+       "http": true
+      },
+      {
+       "name": "GetMessageStatus",
+       "kind": "unary",
+       "request": "GetMessageStatusRequest",
+       "response": "GetMessageStatusResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 7,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/package/InstallationPackageProvider.proto": {
+   "package": "axxonsoft.bl.package",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/package",
+   "services": [
+    {
+     "name": "InstallationPackageProvider",
+     "line": 7,
+     "rpcs": [
+      {
+       "name": "CheckPackageAvailability",
+       "kind": "unary",
+       "request": "CheckPackageAvailabilityRequest",
+       "response": "CheckPackageAvailabilityResponse",
+       "http": false
+      },
+      {
+       "name": "DownloadInstallerPackage",
+       "kind": "server-stream",
+       "request": "DownloadInstallerPackageRequest",
+       "response": "DownloadInstallerPackageResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 4,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/primitive/Color.proto": {
+   "package": "axxonsoft.bl.primitive",
+   "imports": [
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/primitive",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/primitive/Font.proto": {
+   "package": "axxonsoft.bl.primitive",
+   "imports": [
+    "axxonsoft/bl/primitive/Color.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/primitive",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/primitive/KeyWords.proto": {
+   "package": "axxonsoft.bl.primitive",
+   "imports": [
+    "axxonsoft/bl/primitive/Color.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/primitive",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/primitive/OSDSettings.proto": {
+   "package": "axxonsoft.bl.primitive",
+   "imports": [
+    "axxonsoft/bl/primitive/Primitives.proto",
+    "axxonsoft/bl/primitive/KeyWords.proto",
+    "axxonsoft/bl/primitive/Font.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/primitive",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/primitive/Primitives.proto": {
+   "package": "axxonsoft.bl.primitive",
+   "imports": [
+    "google/protobuf/timestamp.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/primitive",
+   "services": [],
+   "messages": 39,
+   "enums": 4,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/primitive/StructFieldMask.proto": {
+   "package": "axxonsoft.bl.primitive",
+   "imports": [],
+   "go_package": null,
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/ptz/TagAndTrack.proto": {
+   "package": "axxonsoft.bl.ptz",
+   "imports": [
+    "google/api/annotations.proto",
+    "axxonsoft/bl/ptz/Telemetry.proto",
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/ptz",
+   "services": [
+    {
+     "name": "TagAndTrackService",
+     "line": 80,
+     "rpcs": [
+      {
+       "name": "ListTrackers",
+       "kind": "unary",
+       "request": "ListTnTTrackersRequest",
+       "response": "ListTnTTrackersResponse",
+       "http": true
+      },
+      {
+       "name": "SetMode",
+       "kind": "unary",
+       "request": "SetModeRequest",
+       "response": "SetModeResponse",
+       "http": true
+      },
+      {
+       "name": "FollowTrack",
+       "kind": "unary",
+       "request": "TnTFollowTrackRequest",
+       "response": "TnTFollowTrackResponse",
+       "http": true
+      },
+      {
+       "name": "MoveToCoords",
+       "kind": "unary",
+       "request": "TnTMoveToCoordsRequest",
+       "response": "TnTMoveToCoordsResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 10,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/ptz/Telemetry.proto": {
+   "package": "axxonsoft.bl.ptz",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/empty.proto",
+    "google/protobuf/timestamp.proto",
+    "axxonsoft/bl/ptz/TelemetryHelper.proto",
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/ptz",
+   "services": [
+    {
+     "name": "TelemetryService",
+     "line": 404,
+     "rpcs": [
+      {
+       "name": "AcquireSessionId",
+       "kind": "unary",
+       "request": "AcquireSessionRequest",
+       "response": "AcquireSessionResponse",
+       "http": true
+      },
+      {
+       "name": "KeepAlive",
+       "kind": "unary",
+       "request": "SessionRequest",
+       "response": "KeepAliveResponse",
+       "http": true
+      },
+      {
+       "name": "ReleaseSessionId",
+       "kind": "unary",
+       "request": "SessionRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "IsSessionAvailable",
+       "kind": "unary",
+       "request": "IsSessionAvailableRequest",
+       "response": "IsSessionAvailableResponse",
+       "http": true
+      },
+      {
+       "name": "Move",
+       "kind": "unary",
+       "request": "MoveRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "Zoom",
+       "kind": "unary",
+       "request": "CommonRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "Focus",
+       "kind": "unary",
+       "request": "CommonRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "FocusAuto",
+       "kind": "unary",
+       "request": "SessionID",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "Iris",
+       "kind": "unary",
+       "request": "CommonRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "IrisAuto",
+       "kind": "unary",
+       "request": "SessionID",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "AbsoluteMove",
+       "kind": "unary",
+       "request": "AbsoluteMoveRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "AbsoluteMoveNormalized",
+       "kind": "unary",
+       "request": "AbsoluteMoveNormalizedRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "GetPositionInformation",
+       "kind": "unary",
+       "request": "GetPositionInformationRequest",
+       "response": "GetPositionInformationResponse",
+       "http": true
+      },
+      {
+       "name": "GetPositionInformationNormalized",
+       "kind": "unary",
+       "request": "GetPositionInformationRequest",
+       "response": "GetPositionInformationNormalizedResponse",
+       "http": true
+      },
+      {
+       "name": "SetPreset",
+       "kind": "unary",
+       "request": "SetPresetRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "SetPreset2",
+       "kind": "unary",
+       "request": "SetPresetRequest",
+       "response": "SetPresetResponse",
+       "http": true
+      },
+      {
+       "name": "ConfigurePreset",
+       "kind": "unary",
+       "request": "ConfigurePresetRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "GoPreset",
+       "kind": "unary",
+       "request": "GoPresetRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "RemovePreset",
+       "kind": "unary",
+       "request": "RemovePresetRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "PointMove",
+       "kind": "unary",
+       "request": "PointMoveRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "AreaZoom",
+       "kind": "unary",
+       "request": "AreaZoomRequest",
+       "response": "google.protobuf.Empty",
+       "http": true
+      },
+      {
+       "name": "GetPresetsInfo",
+       "kind": "unary",
+       "request": "GetPresetsInfoRequest",
+       "response": "PresetCollectionResponse",
+       "http": true
+      },
+      {
+       "name": "GetAuxiliaryOperations",
+       "kind": "unary",
+       "request": "GetAuxiliaryOperationsRequest",
+       "response": "GetAuxiliaryOperationsResponse",
+       "http": true
+      },
+      {
+       "name": "PerformAuxiliaryOperation",
+       "kind": "unary",
+       "request": "PerformAuxiliaryOperationRequest",
+       "response": "PerformAuxiliaryOperationResponse",
+       "http": true
+      },
+      {
+       "name": "GetTours",
+       "kind": "unary",
+       "request": "GetToursRequest",
+       "response": "GetToursResponse",
+       "http": true
+      },
+      {
+       "name": "GetTourPoints",
+       "kind": "unary",
+       "request": "GetTourPointsRequest",
+       "response": "GetTourPointsResponse",
+       "http": true
+      },
+      {
+       "name": "PlayTour",
+       "kind": "unary",
+       "request": "PlayTourRequest",
+       "response": "PlayTourResponse",
+       "http": true
+      },
+      {
+       "name": "StopTour",
+       "kind": "unary",
+       "request": "StopTourRequest",
+       "response": "StopTourResponse",
+       "http": true
+      },
+      {
+       "name": "StartFillTour",
+       "kind": "unary",
+       "request": "StartFillTourRequest",
+       "response": "StartFillTourResponse",
+       "http": true
+      },
+      {
+       "name": "SetTourPoint",
+       "kind": "unary",
+       "request": "SetTourPointRequest",
+       "response": "SetTourPointResponse",
+       "http": true
+      },
+      {
+       "name": "StopFillTour",
+       "kind": "unary",
+       "request": "StopFillTourRequest",
+       "response": "StopFillTourResponse",
+       "http": true
+      },
+      {
+       "name": "RemoveTour",
+       "kind": "unary",
+       "request": "RemoveTourRequest",
+       "response": "RemoveTourResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 51,
+   "enums": 5,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/ptz/TelemetryHelper.proto": {
+   "package": "axxonsoft.bl.ptz",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/ptz",
+   "services": [],
+   "messages": 3,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/realtimeRecognizer/RealtimeRecognizer.proto": {
+   "package": "axxonsoft.bl.realtimerecognizer",
+   "imports": [
+    "axxonsoft/bl/events/Events.proto",
+    "axxonsoft/bl/errors/DetectorError.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/realtimerecognizer",
+   "services": [
+    {
+     "name": "RealtimeRecognizerService",
+     "line": 256,
+     "rpcs": [
+      {
+       "name": "ChangeLists",
+       "kind": "unary",
+       "request": "ChangeListsRequest",
+       "response": "ChangeListsResponse",
+       "http": false
+      },
+      {
+       "name": "ChangeListsStream",
+       "kind": "bidi",
+       "request": "ChangeListsStreamRequest",
+       "response": "ChangeListsStreamResponse",
+       "http": false
+      },
+      {
+       "name": "ChangeItems",
+       "kind": "bidi",
+       "request": "ChangeItemsRequest",
+       "response": "ChangeItemsResponse",
+       "http": false
+      },
+      {
+       "name": "GetLists",
+       "kind": "unary",
+       "request": "GetListsRequest",
+       "response": "GetListsResponse",
+       "http": false
+      },
+      {
+       "name": "GetListStream",
+       "kind": "server-stream",
+       "request": "GetListStreamRequest",
+       "response": "GetListStreamResponse",
+       "http": false
+      },
+      {
+       "name": "GetItems",
+       "kind": "server-stream",
+       "request": "GetItemsRequest",
+       "response": "GetItemsResponse",
+       "http": false
+      },
+      {
+       "name": "Clear",
+       "kind": "unary",
+       "request": "ClearRequest",
+       "response": "ClearResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 25,
+   "enums": 4,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/realtimeRecognizer/RealtimeRecognizerExternal.proto": {
+   "package": "axxonsoft.bl.realtimerecognizer",
+   "imports": [
+    "axxonsoft/bl/realtimeRecognizer/RealtimeRecognizer.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/realtimerecognizer",
+   "services": [
+    {
+     "name": "RealtimeRecognizerExternalService",
+     "line": 25,
+     "rpcs": [
+      {
+       "name": "GetData",
+       "kind": "unary",
+       "request": "GetDataRequest",
+       "response": "GetDataResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/EventPermissions.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/ObjectsPermissions.proto",
+    "axxonsoft/bl/security/GlobalPermissions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/GlobalPermissions.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/GlobalRestrictions.proto",
+    "axxonsoft/bl/security/ObjectsPermissions.proto",
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 2,
+   "enums": 6,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/GlobalRestrictions.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/GroupsPermissions.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/ObjectsPermissions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 6,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/GroupsPermissionsInfo.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/GroupsPermissions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 3,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/LDAP.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "google/protobuf/timestamp.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 4,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/ObjectPermissionsInfo.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/ObjectsPermissions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 8,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/ObjectsPermissions.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 1,
+   "enums": 8,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/Policies.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "google/protobuf/wrappers.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 5,
+   "enums": 3,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/Restrictions.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 2,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/Role.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/Restrictions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/SecurityService.Internal.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "axxonsoft/bl/security/ObjectsPermissions.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [
+    {
+     "name": "SecurityServiceInternal",
+     "line": 30,
+     "rpcs": [
+      {
+       "name": "CheckObjectsAccessGranted",
+       "kind": "unary",
+       "request": "CheckObjectsAccessGrantedRequest",
+       "response": "CheckObjectsAccessGrantedResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 3,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/security/SecurityService.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/empty.proto",
+    "axxonsoft/bl/security/GlobalPermissions.proto",
+    "axxonsoft/bl/security/GroupsPermissions.proto",
+    "axxonsoft/bl/security/GroupsPermissionsInfo.proto",
+    "axxonsoft/bl/security/LDAP.proto",
+    "axxonsoft/bl/security/ObjectsPermissions.proto",
+    "axxonsoft/bl/security/ObjectPermissionsInfo.proto",
+    "axxonsoft/bl/security/Policies.proto",
+    "axxonsoft/bl/security/Role.proto",
+    "axxonsoft/bl/security/User.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [
+    {
+     "name": "SecurityService",
+     "line": 20,
+     "rpcs": [
+      {
+       "name": "CheckLogin",
+       "kind": "unary",
+       "request": "CheckLoginRequest",
+       "response": "CheckLoginResponse",
+       "http": true
+      },
+      {
+       "name": "CheckPassword",
+       "kind": "unary",
+       "request": "CheckPasswordRequest",
+       "response": "CheckPasswordResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeLogin",
+       "kind": "unary",
+       "request": "ChangeLoginRequest",
+       "response": "ChangeLoginResponse",
+       "http": true
+      },
+      {
+       "name": "ChangePassword",
+       "kind": "unary",
+       "request": "ChangePasswordRequest",
+       "response": "ChangePasswordResponse",
+       "http": true
+      },
+      {
+       "name": "GenGoogleAuthSecret",
+       "kind": "unary",
+       "request": "GenGoogleAuthSecretRequest",
+       "response": "GenGoogleAuthSecretResponse",
+       "http": false
+      },
+      {
+       "name": "EnableGoogleAuth",
+       "kind": "unary",
+       "request": "EnableGoogleAuthRequest",
+       "response": "EnableGoogleAuthResponse",
+       "http": false
+      },
+      {
+       "name": "DisableGoogleAuth",
+       "kind": "unary",
+       "request": "DisableGoogleAuthRequest",
+       "response": "DisableGoogleAuthResponse",
+       "http": false
+      },
+      {
+       "name": "ListRoles",
+       "kind": "unary",
+       "request": "ListRolesRequest",
+       "response": "ListRolesResponse",
+       "http": true
+      },
+      {
+       "name": "ListUsers",
+       "kind": "unary",
+       "request": "ListUsersRequest",
+       "response": "ListUsersResponse",
+       "http": true
+      },
+      {
+       "name": "ListLDAPServers",
+       "kind": "unary",
+       "request": "ListLDAPServersRequest",
+       "response": "ListLDAPServersResponse",
+       "http": true
+      },
+      {
+       "name": "TestLDAPConnection",
+       "kind": "unary",
+       "request": "TestLDAPConnectionRequest",
+       "response": "TestLDAPConnectionResponse",
+       "http": true
+      },
+      {
+       "name": "SearchLDAP",
+       "kind": "unary",
+       "request": "SearchLDAPRequest",
+       "response": "SearchLDAPResponse",
+       "http": false
+      },
+      {
+       "name": "SearchLDAP2",
+       "kind": "unary",
+       "request": "SearchLDAPRequest2",
+       "response": "SearchLDAPResponse2",
+       "http": true
+      },
+      {
+       "name": "SearchLDAPGroups",
+       "kind": "unary",
+       "request": "SearchLDAPGroupsRequest",
+       "response": "SearchLDAPGroupsResponse",
+       "http": true
+      },
+      {
+       "name": "GetLDAPSynchronization",
+       "kind": "unary",
+       "request": "GetLDAPSynchronizationRequest",
+       "response": "LDAPSynchronization",
+       "http": true
+      },
+      {
+       "name": "GetLDAPSynchronizationState",
+       "kind": "unary",
+       "request": "GetLDAPSynchronizationStateRequest",
+       "response": "LDAPSynchronizationState",
+       "http": true
+      },
+      {
+       "name": "StartLDAPSynchronization",
+       "kind": "unary",
+       "request": "StartLDAPSynchronizationRequest",
+       "response": "StartLDAPSynchronizationResponse",
+       "http": true
+      },
+      {
+       "name": "StopLDAPSynchronization",
+       "kind": "unary",
+       "request": "StopLDAPSynchronizationRequest",
+       "response": "StopLDAPSynchronizationResponse",
+       "http": true
+      },
+      {
+       "name": "ListGlobalPermissions",
+       "kind": "unary",
+       "request": "ListGlobalPermissionsRequest",
+       "response": "ListGlobalPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "SetGlobalPermissions",
+       "kind": "unary",
+       "request": "SetGlobalPermissionsRequest",
+       "response": "SetGlobalPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListUserGlobalPermissions",
+       "kind": "unary",
+       "request": "google.protobuf.Empty",
+       "response": "ListUserGlobalPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListGroupsPermissions",
+       "kind": "unary",
+       "request": "ListGroupsPermissionsRequest",
+       "response": "ListGroupsPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListGroupsPermissionsInfo",
+       "kind": "unary",
+       "request": "ListGroupsPermissionsInfoRequest",
+       "response": "ListGroupsPermissionsInfoResponse",
+       "http": true
+      },
+      {
+       "name": "SetGroupsPermissions",
+       "kind": "unary",
+       "request": "SetGroupsPermissionsRequest",
+       "response": "SetGroupsPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListObjectPermissions",
+       "kind": "unary",
+       "request": "ListObjectPermissionsRequest",
+       "response": "ListObjectPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListObjectsPermissionsInfo",
+       "kind": "unary",
+       "request": "ListObjectsPermissionsInfoRequest",
+       "response": "ListObjectsPermissionsInfoResponse",
+       "http": true
+      },
+      {
+       "name": "SetObjectPermissions",
+       "kind": "unary",
+       "request": "SetObjectPermissionsRequest",
+       "response": "SetObjectPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListMacrosPermissions",
+       "kind": "unary",
+       "request": "ListMacrosPermissionsRequest",
+       "response": "ListMacrosPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListMacrosPermissionsPaged",
+       "kind": "unary",
+       "request": "ListMacrosPermissionsPagedRequest",
+       "response": "ListMacrosPermissionsPagedResponse",
+       "http": true
+      },
+      {
+       "name": "SetMacrosPermissions",
+       "kind": "unary",
+       "request": "SetMacrosPermissionsRequest",
+       "response": "SetMacrosPermissionsResponse",
+       "http": true
+      },
+      {
+       "name": "ListConfig",
+       "kind": "unary",
+       "request": "ListConfigRequest",
+       "response": "ListConfigResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeConfig",
+       "kind": "unary",
+       "request": "ChangeConfigRequest",
+       "response": "ChangeConfigResponse",
+       "http": true
+      },
+      {
+       "name": "GetRestrictedConfig",
+       "kind": "unary",
+       "request": "GetRestrictedConfigRequest",
+       "response": "GetRestrictedConfigResponse",
+       "http": true
+      },
+      {
+       "name": "GetPolicies",
+       "kind": "unary",
+       "request": "GetPoliciesRequest",
+       "response": "GetPoliciesResponse",
+       "http": true
+      },
+      {
+       "name": "GetCloudConfig",
+       "kind": "unary",
+       "request": "GetCloudConfigRequest",
+       "response": "GetCloudConfigResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 71,
+   "enums": 6,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/security/User.proto": {
+   "package": "axxonsoft.bl.security",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/security",
+   "services": [],
+   "messages": 4,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/BackupSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/BackupSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/BookmarkSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/duration.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 2,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/BookmarkSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/DataStorageSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/duration.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 4,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/DataStorageSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/DomainSettingsService.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "axxonsoft/bl/settings/BackupSettings.proto",
+    "axxonsoft/bl/settings/BookmarkSettings.proto",
+    "axxonsoft/bl/settings/DataStorageSettings.proto",
+    "axxonsoft/bl/settings/ExperimentalSettings.proto",
+    "axxonsoft/bl/settings/ExportSettings.proto",
+    "axxonsoft/bl/settings/GDPRSettings.proto",
+    "axxonsoft/bl/settings/SMSSettings.proto",
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [
+    {
+     "name": "DomainSettingsService",
+     "line": 17,
+     "rpcs": [
+      {
+       "name": "GetDataStorageSettings",
+       "kind": "unary",
+       "request": "GetDataStorageSettingsRequest",
+       "response": "DataStorageSettings",
+       "http": false
+      },
+      {
+       "name": "UpdateDataStorageSettings",
+       "kind": "unary",
+       "request": "UpdateDataStorageSettingsRequest",
+       "response": "DataStorageSettings",
+       "http": false
+      },
+      {
+       "name": "GetExportSettings",
+       "kind": "unary",
+       "request": "GetExportSettingsRequest",
+       "response": "GetExportSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "UpdateExportSettings",
+       "kind": "unary",
+       "request": "UpdateExportSettingsRequest",
+       "response": "UpdateExportSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "GetExperimentalSettings",
+       "kind": "unary",
+       "request": "GetExperimentalSettingsRequest",
+       "response": "GetExperimentalSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "UpdateExperimentalSettings",
+       "kind": "unary",
+       "request": "UpdateExperimentalSettingsRequest",
+       "response": "UpdateExperimentalSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "GetGDPRSettings",
+       "kind": "unary",
+       "request": "GetGDPRSettingsRequest",
+       "response": "GetGDPRSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "UpdateGDPRSettings",
+       "kind": "unary",
+       "request": "UpdateGDPRSettingsRequest",
+       "response": "UpdateGDPRSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "GetBookmarkSettings",
+       "kind": "unary",
+       "request": "GetBookmarkSettingsRequest",
+       "response": "GetBookmarkSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "UpdateBookmarkSettings",
+       "kind": "unary",
+       "request": "UpdateBookmarkSettingsRequest",
+       "response": "UpdateBookmarkSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "GetBackupSettings",
+       "kind": "unary",
+       "request": "GetBackupSettingsRequest",
+       "response": "GetBackupSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "UpdateBackupSettings",
+       "kind": "unary",
+       "request": "UpdateBackupSettingsRequest",
+       "response": "UpdateBackupSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "GetSMSSettings",
+       "kind": "unary",
+       "request": "GetSMSSettingsRequest",
+       "response": "GetSMSSettingsResponse",
+       "http": false
+      },
+      {
+       "name": "UpdateSMSSettings",
+       "kind": "unary",
+       "request": "UpdateSMSSettingsRequest",
+       "response": "UpdateSMSSettingsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 26,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/ExperimentalSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/ExperimentalSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/ExportSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "axxonsoft/bl/mmexport/Export.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 3,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/ExportSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/GDPRSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/GDPRSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/SMSSettings.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/SMSSettingsChanged.proto": {
+   "package": "axxonsoft.bl.settings",
+   "imports": [
+    "google/protobuf/field_mask.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/generic/GenericSettings.proto": {
+   "package": "axxonsoft.bl.settings.generic",
+   "imports": [
+    "axxonsoft/bl/primitive/StructFieldMask.proto",
+    "axxonsoft/bl/settings/generic/Settings.proto",
+    "axxonsoft/bl/settings/generic/SettingsInfo.proto",
+    "google/api/annotations.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings/generic",
+   "services": [
+    {
+     "name": "GenericSettingsService",
+     "line": 13,
+     "rpcs": [
+      {
+       "name": "GetSettings",
+       "kind": "unary",
+       "request": "GetSettingsRequest",
+       "response": "GetSettingsResponse",
+       "http": true
+      },
+      {
+       "name": "SaveSettings",
+       "kind": "unary",
+       "request": "SaveSettingsRequest",
+       "response": "SaveSettingsResponse",
+       "http": true
+      },
+      {
+       "name": "RemoveSettings",
+       "kind": "unary",
+       "request": "RemoveSettingsRequest",
+       "response": "RemoveSettingsResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 6,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/generic/Settings.proto": {
+   "package": "axxonsoft.bl.settings.generic",
+   "imports": [
+    "axxonsoft/bl/settings/generic/SettingsInfo.proto",
+    "google/protobuf/struct.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings/generic",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/settings/generic/SettingsInfo.proto": {
+   "package": "axxonsoft.bl.settings.generic",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/settings/generic",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/state/StateControl.proto": {
+   "package": "axxonsoft.bl.state",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/state",
+   "services": [
+    {
+     "name": "StateControlService",
+     "line": 54,
+     "rpcs": [
+      {
+       "name": "SetState",
+       "kind": "unary",
+       "request": "SetStateRequest",
+       "response": "SetStateResponse",
+       "http": false
+      },
+      {
+       "name": "GetDefaultState",
+       "kind": "unary",
+       "request": "GetDefaultStateRequest",
+       "response": "GetDefaultStateResponse",
+       "http": false
+      },
+      {
+       "name": "GetCurrentState",
+       "kind": "unary",
+       "request": "GetCurrentStateRequest",
+       "response": "GetCurrentStateResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 6,
+   "enums": 2,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/statistics/Statistics.proto": {
+   "package": "axxonsoft.bl.statistics",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/statistics",
+   "services": [
+    {
+     "name": "StatisticService",
+     "line": 84,
+     "rpcs": [
+      {
+       "name": "GetStatistics",
+       "kind": "unary",
+       "request": "StatsRequest",
+       "response": "StatsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 5,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/tz/TimeZoneEvent.proto": {
+   "package": "axxonsoft.bl.tz",
+   "imports": [
+    "google/protobuf/timestamp.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/tz",
+   "services": [],
+   "messages": 1,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/tz/TimeZonesManager.proto": {
+   "package": "axxonsoft.bl.tz",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/wrappers.proto",
+    "google/protobuf/duration.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/tz",
+   "services": [
+    {
+     "name": "TimeZoneManager",
+     "line": 161,
+     "rpcs": [
+      {
+       "name": "ListTimeZones",
+       "kind": "unary",
+       "request": "ListTimeZonesRequest",
+       "response": "ListTimeZonesResponse",
+       "http": true
+      },
+      {
+       "name": "BatchGetZones",
+       "kind": "unary",
+       "request": "BatchGetTimeZonesRequest",
+       "response": "BatchGetTimeZonesResponse",
+       "http": true
+      },
+      {
+       "name": "ChangeTimeZones",
+       "kind": "unary",
+       "request": "ChangeTimeZonesRequest",
+       "response": "ChangeTimeZonesResponse",
+       "http": true
+      },
+      {
+       "name": "GetNTP",
+       "kind": "unary",
+       "request": "ListNTPRequest",
+       "response": "ListNTPResponse",
+       "http": true
+      },
+      {
+       "name": "SetNTP",
+       "kind": "unary",
+       "request": "SetNTPRequest",
+       "response": "SetNTPResponse",
+       "http": true
+      },
+      {
+       "name": "SetTimeZone",
+       "kind": "unary",
+       "request": "SetTimeZoneRequest",
+       "response": "SetTimeZoneResponse",
+       "http": true
+      },
+      {
+       "name": "GetTimeZone",
+       "kind": "unary",
+       "request": "GetTimeZoneRequest",
+       "response": "GetTimeZoneResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 20,
+   "enums": 1,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/videowall/Videowall.Internal.proto": {
+   "package": "axxonsoft.bl.videowall",
+   "imports": [
+    "axxonsoft/bl/videowall/Videowall.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/videowall",
+   "services": [
+    {
+     "name": "VideowallServiceInternal",
+     "line": 13,
+     "rpcs": [
+      {
+       "name": "ListWalls",
+       "kind": "unary",
+       "request": "ListWallsInternalRequest",
+       "response": "ListWallsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetWalls",
+       "kind": "unary",
+       "request": "BatchGetWallsRequest",
+       "response": "BatchGetWallsResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "internal"
+  },
+  "axxonsoft/bl/videowall/Videowall.proto": {
+   "package": "axxonsoft.bl.videowall",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/videowall",
+   "services": [
+    {
+     "name": "VideowallService",
+     "line": 121,
+     "rpcs": [
+      {
+       "name": "RegisterWall",
+       "kind": "unary",
+       "request": "RegisterWallRequest",
+       "response": "RegisterWallResponse",
+       "http": false
+      },
+      {
+       "name": "UnregisterWall",
+       "kind": "unary",
+       "request": "UnregisterWallRequest",
+       "response": "UnregisterWallResponse",
+       "http": false
+      },
+      {
+       "name": "ChangeWall",
+       "kind": "unary",
+       "request": "ChangeWallRequest",
+       "response": "ChangeWallResponse",
+       "http": false
+      },
+      {
+       "name": "ListWalls",
+       "kind": "server-stream",
+       "request": "ListWallsRequest",
+       "response": "ListWallsResponse",
+       "http": false
+      },
+      {
+       "name": "BatchGetWalls",
+       "kind": "server-stream",
+       "request": "BatchGetWallsRequest",
+       "response": "BatchGetWallsResponse",
+       "http": false
+      },
+      {
+       "name": "SetControlData",
+       "kind": "unary",
+       "request": "SetControlDataRequest",
+       "response": "SetControlDataResponse",
+       "http": false
+      },
+      {
+       "name": "GetMyControlData",
+       "kind": "server-stream",
+       "request": "GetMyControlDataRequest",
+       "response": "GetMyControlDataResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 17,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/vmda/Query.proto": {
+   "package": "axxonsoft.bl.vmda",
+   "imports": [
+    "axxonsoft/bl/primitive/Primitives.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/vmda",
+   "services": [],
+   "messages": 10,
+   "enums": 6,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/vmda/VMDA.proto": {
+   "package": "axxonsoft.bl.vmda",
+   "imports": [
+    "axxonsoft/bl/vmda/Query.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/vmda",
+   "services": [
+    {
+     "name": "VMDAService",
+     "line": 66,
+     "rpcs": [
+      {
+       "name": "EnumerateSchemes",
+       "kind": "unary",
+       "request": "EnumerateSchemesRequest",
+       "response": "EnumerateSchemesResponse",
+       "http": false
+      },
+      {
+       "name": "Cleanup",
+       "kind": "unary",
+       "request": "CleanupRequest",
+       "response": "CleanupResponse",
+       "http": false
+      },
+      {
+       "name": "ExecuteQuery",
+       "kind": "server-stream",
+       "request": "ExecuteQueryRequest",
+       "response": "ExecuteQueryResponse",
+       "http": false
+      },
+      {
+       "name": "ExecuteQueryTyped",
+       "kind": "server-stream",
+       "request": "ExecuteQueryTypedRequest",
+       "response": "ExecuteQueryResponse",
+       "http": false
+      }
+     ]
+    }
+   ],
+   "messages": 8,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/watermarks/WatermarkActivePresetChanged.proto": {
+   "package": "axxonsoft.bl.watermarks",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/watermarks",
+   "services": [],
+   "messages": 1,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/watermarks/WatermarkPreset.proto": {
+   "package": "axxonsoft.bl.watermarks",
+   "imports": [],
+   "go_package": "bitbucket.org/Axxonsoft/bl/watermarks",
+   "services": [],
+   "messages": 2,
+   "enums": 0,
+   "visibility": "public"
+  },
+  "axxonsoft/bl/watermarks/WatermarkSettingsService.proto": {
+   "package": "axxonsoft.bl.watermarks",
+   "imports": [
+    "google/api/annotations.proto",
+    "google/protobuf/empty.proto",
+    "axxonsoft/bl/watermarks/WatermarkPreset.proto"
+   ],
+   "go_package": "bitbucket.org/Axxonsoft/bl/watermarks",
+   "services": [
+    {
+     "name": "WatermarkSettingsService",
+     "line": 11,
+     "rpcs": [
+      {
+       "name": "GetActiveWatermarkPreset",
+       "kind": "unary",
+       "request": "google.protobuf.Empty",
+       "response": "GetActiveWatermarkPresetResponse",
+       "http": true
+      },
+      {
+       "name": "SetActiveWatermarkPreset",
+       "kind": "unary",
+       "request": "SetActiveWatermarkPresetRequest",
+       "response": "SetActiveWatermarkPresetResponse",
+       "http": true
+      },
+      {
+       "name": "GetDefaultWatermarkPresets",
+       "kind": "unary",
+       "request": "google.protobuf.Empty",
+       "response": "GetDefaultWatermarkPresetsResponse",
+       "http": true
+      }
+     ]
+    }
+   ],
+   "messages": 4,
+   "enums": 0,
+   "visibility": "public"
+  }
+ }
+}

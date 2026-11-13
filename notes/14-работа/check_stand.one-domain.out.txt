@@ -1,0 +1,25 @@
+== Тесты API (fixture one-domain, clock real) против http://127.0.0.1:52431: fail
+FAIL  Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0) — PUT /rules/70000001-0000-4000-8000-000000000000 → 422 NOT_SUPPORTED Система этого не исполняет: правило вне каталога
+FAIL  Веб-сервер: умолчания, сертификат и порты видео в ответе — GET /units/20000002-0000-4000-8000-000000000000 → 404 NOT_FOUND Объект не найден(а)
+FAIL  Веб-сервер: правка — по полям, остальное остаётся; выключение; отказы портов и префикса — GET /units/20000002-0000-4000-8000-000000000000 → 404 NOT_FOUND Объект не найден(а)
+FAIL  Веб-сервер: правка шагом операции и откат возвращают прежние значения — GET /units/20000002-0000-4000-8000-000000000000 → 404 NOT_FOUND Объект не найден(а)
+FAIL  Веб-сервер: обмен портами HTTP и HTTPS двумя шагами одной операции — порты сверяются с итогом — GET /units/20000002-0000-4000-8000-000000000000 → 404 NOT_FOUND Объект не найден(а)
+FAIL  Сертификат: проверка без сохранения, загрузка, сведения, удаление — check: true: 404 NOT_FOUND вместо 200 — Объект не найден(а)
+FAIL  Сертификат: отказы — не PEM, ключ с паролем, срок, ключ не подходит, нет ключа — сертификат не PEM: 404 NOT_FOUND вместо 422 CERTIFICATE_INVALID — Объект не найден(а)
+FAIL  Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции — загрузить: 404 NOT_FOUND вместо 200 — Объект не найден(а)
+FAIL  Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax — ветка вне наблюдения — tree.changed
+SKIP  PATCH отвечает сразу; status.observedVersion догоняет version, условие Applied — система не умеет: kind:test.unknown
+SKIP  строка w2c.example/rows создаётся под хозяином, без хозяина — 422 — система не умеет: kind:w2c.example/rows
+SKIP  domain.shared: PATCH документа целиком с If-Match, наследуемое поле объекта показывает inherited.from=domain — система не умеет: kind:test.unknown, kind:domain.shared
+SKIP  test.perunit: /units/{uid}/schema отдаёт схему объекта, PATCH проверяется по ней — система не умеет: kind:test.perunit
+SKIP  test.perunit: части allOf решаются по свойствам объекта, ветки слиты, PATCH проверяется по ним — система не умеет: kind:test.perunit
+SKIP  откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые — система не умеет: kind:test.unknown
+SKIP  шаг delete: потомок занят другой операцией — BUSY — система не умеет: остановленные часы, kind:security_controller/CONTROLLER, kind:test.unknown
+SKIP  /tree/paths для любого вида: контроллер, его датчик и test.unknown — цепочки от домена, шаги — коды видов — система не умеет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR, kind:test.unknown
+SKIP  Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистратора, сервера, check хранилища — система не умеет: kind:ipsrv, kind:relay
+SKIP  hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле дерева — система не умеет: kind:w2c.example/rows
+Тесты API: 9 из 269 не прошли, пропущено 170 — система этого не умеет
+RESULT fail
+(123 с)
+RESULT fail
+exit=1

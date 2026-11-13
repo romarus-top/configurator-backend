@@ -1,0 +1,2123 @@
+{
+  "repo": "/home/roman/Work/consolem",
+  "head": "590e3cc",
+  "base": "6e9dd58",
+  "sha256Head": "f429813b0646c2158f0a78d935550f80940c805a51ad664c50b07ede6b51f821",
+  "sha256Base": "727727556f4b4993e67a00c5d9dd41ffe837ecc1da835a1c283f7a052fa39ff4",
+  "countsHead": {
+    "version": "0.12.0",
+    "openapi": "3.1.0",
+    "operations": 130,
+    "productOperations": 125,
+    "testSupportOperations": 5,
+    "schemas": 194,
+    "paths": 97,
+    "byMethod": {
+      "DELETE": 12,
+      "GET": 55,
+      "PATCH": 4,
+      "POST": 47,
+      "PUT": 12
+    }
+  },
+  "countsBase": {
+    "version": "0.9.0",
+    "openapi": "3.1.0",
+    "operations": 130,
+    "productOperations": 125,
+    "testSupportOperations": 5,
+    "schemas": 191,
+    "paths": 97,
+    "byMethod": {
+      "DELETE": 12,
+      "GET": 55,
+      "PATCH": 4,
+      "POST": 47,
+      "PUT": 12
+    }
+  },
+  "diff": {
+    "addedOperations": [],
+    "removedOperations": [],
+    "changedOperations": [
+      {
+        "id": "getTreeChildren",
+        "method": "GET",
+        "path": "/tree/children",
+        "line": 4236
+      }
+    ],
+    "addedSchemas": [
+      {
+        "name": "WebCertificate",
+        "line": 19095
+      },
+      {
+        "name": "WebReservedPorts",
+        "line": 19163
+      },
+      {
+        "name": "WebServerSettings",
+        "line": 19039
+      }
+    ],
+    "removedSchemas": [],
+    "changedSchemas": [
+      {
+        "name": "ActionDescriptor",
+        "line": 17495
+      },
+      {
+        "name": "ProblemCode",
+        "line": 10810
+      },
+      {
+        "name": "UnitStatus",
+        "line": 17966
+      }
+    ]
+  },
+  "testSupport": [
+    {
+      "id": "testReset",
+      "method": "POST",
+      "path": "/test/reset",
+      "line": 3239
+    },
+    {
+      "id": "testClock",
+      "method": "POST",
+      "path": "/test/clock",
+      "line": 3280
+    },
+    {
+      "id": "testEvent",
+      "method": "POST",
+      "path": "/test/events",
+      "line": 3321
+    },
+    {
+      "id": "testStreamElsewhere",
+      "method": "POST",
+      "path": "/test/stream-elsewhere",
+      "line": 5162
+    },
+    {
+      "id": "testPutKind",
+      "method": "PUT",
+      "path": "/test/kinds/{kind}",
+      "line": 7641
+    }
+  ],
+  "operations": [
+    {
+      "id": "getMe",
+      "method": "GET",
+      "path": "/me",
+      "tags": [
+        "session"
+      ],
+      "test": false,
+      "line": 93
+    },
+    {
+      "id": "getExportGrant",
+      "method": "GET",
+      "path": "/me/export",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 120
+    },
+    {
+      "id": "getReference",
+      "method": "GET",
+      "path": "/reference",
+      "tags": [
+        "reference"
+      ],
+      "test": false,
+      "line": 162
+    },
+    {
+      "id": "listOperations",
+      "method": "GET",
+      "path": "/operations",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 190
+    },
+    {
+      "id": "createOperation",
+      "method": "POST",
+      "path": "/operations",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 254
+    },
+    {
+      "id": "getOperation",
+      "method": "GET",
+      "path": "/operations/{operationId}",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 317
+    },
+    {
+      "id": "pauseOperation",
+      "method": "POST",
+      "path": "/operations/{operationId}/pause",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 358
+    },
+    {
+      "id": "resumeOperation",
+      "method": "POST",
+      "path": "/operations/{operationId}/resume",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 404
+    },
+    {
+      "id": "cancelOperation",
+      "method": "POST",
+      "path": "/operations/{operationId}/cancel",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 450
+    },
+    {
+      "id": "retryFailedOperation",
+      "method": "POST",
+      "path": "/operations/{operationId}/retry-failed",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 495
+    },
+    {
+      "id": "revertOperation",
+      "method": "POST",
+      "path": "/operations/{operationId}/revert",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 540
+    },
+    {
+      "id": "redoOperation",
+      "method": "POST",
+      "path": "/operations/{operationId}/redo",
+      "tags": [
+        "operations"
+      ],
+      "test": false,
+      "line": 585
+    },
+    {
+      "id": "getDiscovery",
+      "method": "GET",
+      "path": "/domains/{domainId}/discovery",
+      "tags": [
+        "discovery"
+      ],
+      "test": false,
+      "line": 630
+    },
+    {
+      "id": "startDiscovery",
+      "method": "POST",
+      "path": "/domains/{domainId}/discovery",
+      "tags": [
+        "discovery"
+      ],
+      "test": false,
+      "line": 690
+    },
+    {
+      "id": "stopDiscovery",
+      "method": "DELETE",
+      "path": "/domains/{domainId}/discovery",
+      "tags": [
+        "discovery"
+      ],
+      "test": false,
+      "line": 733
+    },
+    {
+      "id": "listRules",
+      "method": "GET",
+      "path": "/rules",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 775
+    },
+    {
+      "id": "createRule",
+      "method": "POST",
+      "path": "/rules",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 812
+    },
+    {
+      "id": "getRule",
+      "method": "GET",
+      "path": "/rules/{ruleId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 861
+    },
+    {
+      "id": "putRule",
+      "method": "PUT",
+      "path": "/rules/{ruleId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 905
+    },
+    {
+      "id": "listRuleFires",
+      "method": "GET",
+      "path": "/rules/{ruleId}/fires",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 983
+    },
+    {
+      "id": "updateRules",
+      "method": "POST",
+      "path": "/rules/update",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1066
+    },
+    {
+      "id": "reorderRules",
+      "method": "POST",
+      "path": "/rules/reorder",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1107
+    },
+    {
+      "id": "testRule",
+      "method": "POST",
+      "path": "/rules/test",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1165
+    },
+    {
+      "id": "runRule",
+      "method": "POST",
+      "path": "/rules/{ruleId}/run",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1209
+    },
+    {
+      "id": "listRuleVersions",
+      "method": "GET",
+      "path": "/rules/{ruleId}/versions",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1264
+    },
+    {
+      "id": "retryRuleFire",
+      "method": "POST",
+      "path": "/rules/{ruleId}/fires/{fireId}/retry",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1317
+    },
+    {
+      "id": "listSchedules",
+      "method": "GET",
+      "path": "/schedules",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1381
+    },
+    {
+      "id": "createSchedule",
+      "method": "POST",
+      "path": "/schedules",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1418
+    },
+    {
+      "id": "getSchedule",
+      "method": "GET",
+      "path": "/schedules/{scheduleId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1463
+    },
+    {
+      "id": "putSchedule",
+      "method": "PUT",
+      "path": "/schedules/{scheduleId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1507
+    },
+    {
+      "id": "deleteSchedule",
+      "method": "DELETE",
+      "path": "/schedules/{scheduleId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1582
+    },
+    {
+      "id": "listDayGroups",
+      "method": "GET",
+      "path": "/day-groups",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1635
+    },
+    {
+      "id": "createDayGroup",
+      "method": "POST",
+      "path": "/day-groups",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1672
+    },
+    {
+      "id": "getDayGroup",
+      "method": "GET",
+      "path": "/day-groups/{dayGroupId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1717
+    },
+    {
+      "id": "putDayGroup",
+      "method": "PUT",
+      "path": "/day-groups/{dayGroupId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1761
+    },
+    {
+      "id": "deleteDayGroup",
+      "method": "DELETE",
+      "path": "/day-groups/{dayGroupId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1836
+    },
+    {
+      "id": "getModes",
+      "method": "GET",
+      "path": "/modes",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1889
+    },
+    {
+      "id": "putModes",
+      "method": "PUT",
+      "path": "/modes",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1919
+    },
+    {
+      "id": "getModeCurrent",
+      "method": "GET",
+      "path": "/modes/current",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 1985
+    },
+    {
+      "id": "setModeCurrent",
+      "method": "POST",
+      "path": "/modes/current",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 2010
+    },
+    {
+      "id": "listMaintenanceWindows",
+      "method": "GET",
+      "path": "/maintenance-windows",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 2054
+    },
+    {
+      "id": "createMaintenanceWindow",
+      "method": "POST",
+      "path": "/maintenance-windows",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 2093
+    },
+    {
+      "id": "getMaintenanceWindow",
+      "method": "GET",
+      "path": "/maintenance-windows/{windowId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 2135
+    },
+    {
+      "id": "putMaintenanceWindow",
+      "method": "PUT",
+      "path": "/maintenance-windows/{windowId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 2181
+    },
+    {
+      "id": "deleteMaintenanceWindow",
+      "method": "DELETE",
+      "path": "/maintenance-windows/{windowId}",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 2258
+    },
+    {
+      "id": "getAccess",
+      "method": "GET",
+      "path": "/access",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 2312
+    },
+    {
+      "id": "getSettings",
+      "method": "GET",
+      "path": "/settings",
+      "tags": [
+        "settings"
+      ],
+      "test": false,
+      "line": 2344
+    },
+    {
+      "id": "patchSettings",
+      "method": "PATCH",
+      "path": "/settings",
+      "tags": [
+        "settings"
+      ],
+      "test": false,
+      "line": 2374
+    },
+    {
+      "id": "listLicenses",
+      "method": "GET",
+      "path": "/licenses",
+      "tags": [
+        "settings"
+      ],
+      "test": false,
+      "line": 2436
+    },
+    {
+      "id": "listJournal",
+      "method": "GET",
+      "path": "/journal",
+      "tags": [
+        "journal"
+      ],
+      "test": false,
+      "line": 2475
+    },
+    {
+      "id": "listJournalFacets",
+      "method": "GET",
+      "path": "/journal/facets",
+      "tags": [
+        "journal"
+      ],
+      "test": false,
+      "line": 2713
+    },
+    {
+      "id": "exportJournal",
+      "method": "GET",
+      "path": "/journal/export",
+      "tags": [
+        "journal"
+      ],
+      "test": false,
+      "line": 2897
+    },
+    {
+      "id": "listJournalKinds",
+      "method": "GET",
+      "path": "/journal/kinds",
+      "tags": [
+        "journal"
+      ],
+      "test": false,
+      "line": 3106
+    },
+    {
+      "id": "assistTurn",
+      "method": "POST",
+      "path": "/assist/turns",
+      "tags": [
+        "assist"
+      ],
+      "test": false,
+      "line": 3146
+    },
+    {
+      "id": "stream",
+      "method": "GET",
+      "path": "/stream",
+      "tags": [
+        "stream"
+      ],
+      "test": false,
+      "line": 3187
+    },
+    {
+      "id": "testReset",
+      "method": "POST",
+      "path": "/test/reset",
+      "tags": [
+        "test-support"
+      ],
+      "test": true,
+      "line": 3239
+    },
+    {
+      "id": "testClock",
+      "method": "POST",
+      "path": "/test/clock",
+      "tags": [
+        "test-support"
+      ],
+      "test": true,
+      "line": 3280
+    },
+    {
+      "id": "testEvent",
+      "method": "POST",
+      "path": "/test/events",
+      "tags": [
+        "test-support"
+      ],
+      "test": true,
+      "line": 3321
+    },
+    {
+      "id": "deleteObjects",
+      "method": "POST",
+      "path": "/objects/delete",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 3365
+    },
+    {
+      "id": "applyAccess",
+      "method": "POST",
+      "path": "/access/apply",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3406
+    },
+    {
+      "id": "syncCatalog",
+      "method": "POST",
+      "path": "/access/catalogs/{catalogId}/sync",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3464
+    },
+    {
+      "id": "listStreamAccounts",
+      "method": "GET",
+      "path": "/stream-accounts",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3519
+    },
+    {
+      "id": "createStreamAccount",
+      "method": "POST",
+      "path": "/stream-accounts",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3556
+    },
+    {
+      "id": "patchStreamAccount",
+      "method": "PATCH",
+      "path": "/stream-accounts/{name}",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3600
+    },
+    {
+      "id": "deleteStreamAccount",
+      "method": "DELETE",
+      "path": "/stream-accounts/{name}",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3651
+    },
+    {
+      "id": "resetStreamAccountPassword",
+      "method": "POST",
+      "path": "/stream-accounts/{name}/password",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 3684
+    },
+    {
+      "id": "listArchiveWatches",
+      "method": "GET",
+      "path": "/archive-watches",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 3725
+    },
+    {
+      "id": "createArchiveWatch",
+      "method": "POST",
+      "path": "/archive-watches",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 3804
+    },
+    {
+      "id": "patchArchiveWatch",
+      "method": "PATCH",
+      "path": "/archive-watches/{id}",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 3850
+    },
+    {
+      "id": "deleteArchiveWatch",
+      "method": "DELETE",
+      "path": "/archive-watches/{id}",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 3926
+    },
+    {
+      "id": "listArchiveScans",
+      "method": "GET",
+      "path": "/archive-scans",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 3979
+    },
+    {
+      "id": "createArchiveScan",
+      "method": "POST",
+      "path": "/archive-scans",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 4058
+    },
+    {
+      "id": "deleteArchiveScan",
+      "method": "DELETE",
+      "path": "/archive-scans/{id}",
+      "tags": [
+        "storage"
+      ],
+      "test": false,
+      "line": 4104
+    },
+    {
+      "id": "listRulePrompts",
+      "method": "GET",
+      "path": "/rule-prompts",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 4142
+    },
+    {
+      "id": "answerRulePrompt",
+      "method": "POST",
+      "path": "/rule-prompts/{promptId}/answer",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 4182
+    },
+    {
+      "id": "getTreeChildren",
+      "method": "GET",
+      "path": "/tree/children",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 4236
+    },
+    {
+      "id": "getTreePaths",
+      "method": "GET",
+      "path": "/tree/paths",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 4339
+    },
+    {
+      "id": "listAccessUsers",
+      "method": "GET",
+      "path": "/access/users",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 4408
+    },
+    {
+      "id": "listAccessGroups",
+      "method": "GET",
+      "path": "/access/groups",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 4491
+    },
+    {
+      "id": "listAccessHistory",
+      "method": "GET",
+      "path": "/access/history",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 4574
+    },
+    {
+      "id": "listAccessCellHistory",
+      "method": "GET",
+      "path": "/access/cell-history",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 4657
+    },
+    {
+      "id": "listRoleObjects",
+      "method": "GET",
+      "path": "/access/roles/{roleId}/objects",
+      "tags": [
+        "access"
+      ],
+      "test": false,
+      "line": 4740
+    },
+    {
+      "id": "putStreamWatch",
+      "method": "PUT",
+      "path": "/stream/{clientId}/watch",
+      "tags": [
+        "stream"
+      ],
+      "test": false,
+      "line": 4832
+    },
+    {
+      "id": "getScenarios",
+      "method": "GET",
+      "path": "/domains/{domainId}/scenarios",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 4880
+    },
+    {
+      "id": "putScenarios",
+      "method": "PUT",
+      "path": "/domains/{domainId}/scenarios",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 4925
+    },
+    {
+      "id": "getScenariosStatus",
+      "method": "GET",
+      "path": "/domains/{domainId}/scenarios/status",
+      "tags": [
+        "automation"
+      ],
+      "test": false,
+      "line": 5006
+    },
+    {
+      "id": "listRelays",
+      "method": "GET",
+      "path": "/domains/{domainId}/relays",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 5060
+    },
+    {
+      "id": "getRelay",
+      "method": "GET",
+      "path": "/domains/{domainId}/relays/{name}",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 5113
+    },
+    {
+      "id": "testStreamElsewhere",
+      "method": "POST",
+      "path": "/test/stream-elsewhere",
+      "tags": [
+        "test-support"
+      ],
+      "test": true,
+      "line": 5162
+    },
+    {
+      "id": "deleteHold",
+      "method": "DELETE",
+      "path": "/holds/{holdId}",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 5177
+    },
+    {
+      "id": "verifyHold",
+      "method": "POST",
+      "path": "/holds/{holdId}/verify",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 5217
+    },
+    {
+      "id": "listKinds",
+      "method": "GET",
+      "path": "/kinds",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5264
+    },
+    {
+      "id": "getKind",
+      "method": "GET",
+      "path": "/kinds/{kind}",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5316
+    },
+    {
+      "id": "runKindAction",
+      "method": "POST",
+      "path": "/kinds/{kind}/actions/{action}",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5362
+    },
+    {
+      "id": "listUnits",
+      "method": "GET",
+      "path": "/units",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5428
+    },
+    {
+      "id": "createUnits",
+      "method": "POST",
+      "path": "/units",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5633
+    },
+    {
+      "id": "getUnit",
+      "method": "GET",
+      "path": "/units/{uid}",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5674
+    },
+    {
+      "id": "patchUnit",
+      "method": "PATCH",
+      "path": "/units/{uid}",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5718
+    },
+    {
+      "id": "deleteUnit",
+      "method": "DELETE",
+      "path": "/units/{uid}",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5794
+    },
+    {
+      "id": "moveUnit",
+      "method": "POST",
+      "path": "/units/{uid}/move",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5859
+    },
+    {
+      "id": "runUnitAction",
+      "method": "POST",
+      "path": "/units/{uid}/actions/{action}",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 5937
+    },
+    {
+      "id": "startUnitLive",
+      "method": "POST",
+      "path": "/units/{uid}/live",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6016
+    },
+    {
+      "id": "moveUnitLive",
+      "method": "PUT",
+      "path": "/units/{uid}/live",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6075
+    },
+    {
+      "id": "startUnitTalk",
+      "method": "POST",
+      "path": "/units/{uid}/talk",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6129
+    },
+    {
+      "id": "getUnitTimeline",
+      "method": "GET",
+      "path": "/units/{uid}/timeline",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6183
+    },
+    {
+      "id": "getUnitPlayback",
+      "method": "GET",
+      "path": "/units/{uid}/playback",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6268
+    },
+    {
+      "id": "listUnitHolds",
+      "method": "GET",
+      "path": "/units/{uid}/holds",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6332
+    },
+    {
+      "id": "createUnitHold",
+      "method": "POST",
+      "path": "/units/{uid}/holds",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6392
+    },
+    {
+      "id": "listUnitBookmarks",
+      "method": "GET",
+      "path": "/units/{uid}/bookmarks",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6463
+    },
+    {
+      "id": "createUnitBookmark",
+      "method": "POST",
+      "path": "/units/{uid}/bookmarks",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6549
+    },
+    {
+      "id": "fetchUnitArchive",
+      "method": "POST",
+      "path": "/units/{uid}/archive-fetch",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6610
+    },
+    {
+      "id": "putUnitPtz",
+      "method": "PUT",
+      "path": "/units/{uid}/ptz",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6671
+    },
+    {
+      "id": "deleteUnitPtz",
+      "method": "DELETE",
+      "path": "/units/{uid}/ptz",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6727
+    },
+    {
+      "id": "putUnitPreset",
+      "method": "PUT",
+      "path": "/units/{uid}/presets/{n}",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6762
+    },
+    {
+      "id": "deleteUnitPreset",
+      "method": "DELETE",
+      "path": "/units/{uid}/presets/{n}",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6832
+    },
+    {
+      "id": "putUnitRecordingTarget",
+      "method": "PUT",
+      "path": "/units/{uid}/recording-target",
+      "tags": [
+        "hardware"
+      ],
+      "test": false,
+      "line": 6894
+    },
+    {
+      "id": "getUnitRecordingDays",
+      "method": "GET",
+      "path": "/units/{uid}/recording-days",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 6952
+    },
+    {
+      "id": "listUnitPosRaw",
+      "method": "GET",
+      "path": "/units/{uid}/pos/raw",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 7015
+    },
+    {
+      "id": "checkExport",
+      "method": "POST",
+      "path": "/exports/check",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7072
+    },
+    {
+      "id": "listExports",
+      "method": "GET",
+      "path": "/exports",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7113
+    },
+    {
+      "id": "createExport",
+      "method": "POST",
+      "path": "/exports",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7181
+    },
+    {
+      "id": "getExport",
+      "method": "GET",
+      "path": "/exports/{exportId}",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7239
+    },
+    {
+      "id": "deleteExport",
+      "method": "DELETE",
+      "path": "/exports/{exportId}",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7281
+    },
+    {
+      "id": "cancelExport",
+      "method": "POST",
+      "path": "/exports/{exportId}/cancel",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7319
+    },
+    {
+      "id": "retryExport",
+      "method": "POST",
+      "path": "/exports/{exportId}/retry-failed",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7367
+    },
+    {
+      "id": "getExportFileLink",
+      "method": "POST",
+      "path": "/exports/{exportId}/files/{fileId}/link",
+      "tags": [
+        "export"
+      ],
+      "test": false,
+      "line": 7453
+    },
+    {
+      "id": "getCreatable",
+      "method": "GET",
+      "path": "/units/{uid}/creatable",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 7509
+    },
+    {
+      "id": "getUnitSchema",
+      "method": "GET",
+      "path": "/units/{uid}/schema",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 7550
+    },
+    {
+      "id": "validateUnits",
+      "method": "POST",
+      "path": "/units/validate",
+      "tags": [
+        "units"
+      ],
+      "test": false,
+      "line": 7600
+    },
+    {
+      "id": "testPutKind",
+      "method": "PUT",
+      "path": "/test/kinds/{kind}",
+      "tags": [
+        "test-support"
+      ],
+      "test": true,
+      "line": 7641
+    }
+  ],
+  "suites": {
+    "api-access": {
+      "file": "tests/api-access.js",
+      "tests": 27,
+      "operations": [
+        "applyAccess",
+        "createStreamAccount",
+        "createUnits",
+        "deleteStreamAccount",
+        "deleteUnit",
+        "getAccess",
+        "getKind",
+        "getReference",
+        "getUnit",
+        "listAccessHistory",
+        "listStreamAccounts",
+        "listUnits",
+        "patchStreamAccount",
+        "patchUnit",
+        "putUnitPreset",
+        "putUnitPtz",
+        "resetStreamAccountPassword",
+        "runUnitAction",
+        "syncCatalog"
+      ],
+      "needs": [
+        "class:tel",
+        "createOperation",
+        "createUnits",
+        "deleteUnit",
+        "feature:accessCatalogs",
+        "feature:streamGrants",
+        "implements:vms.folder/1",
+        "implements:vms.ptz/1",
+        "kind:security_controller/CONTROLLER",
+        "listStreamAccounts",
+        "patchUnit",
+        "putUnitPtz",
+        "runUnitAction",
+        "syncCatalog"
+      ]
+    },
+    "api-archive": {
+      "file": "tests/api-archive.js",
+      "tests": 26,
+      "operations": [
+        "createArchiveScan",
+        "createArchiveWatch",
+        "createUnits",
+        "deleteArchiveScan",
+        "deleteArchiveWatch",
+        "deleteSchedule",
+        "getReference",
+        "getSchedule",
+        "getSettings",
+        "listArchiveScans",
+        "listArchiveWatches",
+        "listJournal",
+        "listKinds",
+        "listOperations",
+        "listUnits",
+        "patchArchiveWatch",
+        "patchSettings",
+        "putUnitRecordingTarget",
+        "revertOperation",
+        "runUnitAction"
+      ],
+      "needs": [
+        "createArchiveWatch",
+        "createUnits",
+        "deleteUnit",
+        "kind:archive.edge",
+        "kind:camera",
+        "kind:storage",
+        "kind:volume",
+        "patchUnit",
+        "putUnitRecordingTarget"
+      ]
+    },
+    "api-assist": {
+      "file": "tests/api-assist.js",
+      "tests": 24,
+      "operations": [
+        "assistTurn",
+        "checkExport",
+        "createMaintenanceWindow",
+        "createOperation",
+        "createRule",
+        "createSchedule",
+        "getReference",
+        "getRule",
+        "getUnit",
+        "listExports",
+        "listKinds",
+        "listMaintenanceWindows",
+        "listRules",
+        "listSchedules",
+        "listUnits",
+        "patchUnit",
+        "putRule",
+        "testPutKind"
+      ],
+      "needs": [
+        "assistTurn",
+        "createExport",
+        "kind:test.unknown"
+      ]
+    },
+    "api-automation": {
+      "file": "tests/api-automation.js",
+      "tests": 53,
+      "operations": [
+        "answerRulePrompt",
+        "createMaintenanceWindow",
+        "createRule",
+        "createSchedule",
+        "deleteObjects",
+        "deleteUnit",
+        "getKind",
+        "getModeCurrent",
+        "getModes",
+        "getReference",
+        "getRule",
+        "getSettings",
+        "getUnit",
+        "listMaintenanceWindows",
+        "listRuleFires",
+        "listRulePrompts",
+        "listRuleVersions",
+        "listRules",
+        "listSchedules",
+        "patchSettings",
+        "patchUnit",
+        "putModes",
+        "putRule",
+        "runRule",
+        "setModeCurrent",
+        "testEvent",
+        "testRule",
+        "updateRules"
+      ],
+      "needs": [
+        "cap:domain:create",
+        "clock",
+        "kind:camera",
+        "patchUnit",
+        "type:sensor"
+      ]
+    },
+    "api-bulk": {
+      "file": "tests/api-bulk.js",
+      "tests": 3,
+      "operations": [
+        "deleteObjects",
+        "getKind",
+        "getUnit",
+        "listUnits",
+        "revertOperation"
+      ],
+      "needs": [
+        "createOperation",
+        "deleteObjects",
+        "getKind",
+        "revertOperation"
+      ]
+    },
+    "api-cluster": {
+      "file": "tests/api-cluster.js",
+      "tests": 9,
+      "operations": [
+        "createOperation",
+        "createUnits",
+        "deleteUnit",
+        "getUnit",
+        "moveUnit",
+        "patchUnit",
+        "putUnitPreset",
+        "putUnitPtz",
+        "runKindAction",
+        "startUnitLive",
+        "testClock",
+        "testEvent"
+      ],
+      "needs": [
+        "createOperation",
+        "createUnits",
+        "deleteUnit",
+        "implements:vms.folder/1",
+        "implements:vms.server/1",
+        "kind:camera",
+        "moveUnit",
+        "patchUnit",
+        "putUnitPreset",
+        "putUnitPtz",
+        "putUnitRecordingTarget",
+        "runKindAction",
+        "startUnitLive"
+      ]
+    },
+    "api-devices": {
+      "file": "tests/api-devices.js",
+      "tests": 44,
+      "operations": [
+        "createOperation",
+        "createRule",
+        "createUnits",
+        "deleteObjects",
+        "deleteUnitPreset",
+        "deleteUnitPtz",
+        "getDiscovery",
+        "getKind",
+        "getReference",
+        "getSettings",
+        "getTreeChildren",
+        "listJournal",
+        "listKinds",
+        "listOperations",
+        "listRules",
+        "listUnitPosRaw",
+        "listUnits",
+        "moveUnitLive",
+        "patchSettings",
+        "putRule",
+        "putUnitPreset",
+        "putUnitPtz",
+        "revertOperation",
+        "runUnitAction",
+        "startDiscovery",
+        "startUnitLive",
+        "stopDiscovery",
+        "testEvent"
+      ],
+      "needs": [
+        "createOperation",
+        "createUnits",
+        "deleteUnit",
+        "deleteUnitPreset",
+        "deleteUnitPtz",
+        "getDiscovery",
+        "getKind",
+        "getTreeChildren",
+        "implements:vms.acs/1",
+        "implements:vms.camera/1",
+        "implements:vms.live/1",
+        "implements:vms.pos/1",
+        "implements:vms.ptz/1",
+        "kind:acfa_lock",
+        "kind:camera",
+        "kind:det",
+        "kind:eventsrc",
+        "kind:sensor",
+        "kind:stream",
+        "kind:subdet",
+        "listKinds",
+        "moveUnitLive",
+        "patchSettings",
+        "patchUnit",
+        "putUnitPreset",
+        "putUnitPtz",
+        "revertOperation",
+        "runUnitAction",
+        "startDiscovery",
+        "startUnitLive",
+        "stopDiscovery"
+      ]
+    },
+    "api-domains": {
+      "file": "tests/api-domains.js",
+      "tests": 18,
+      "operations": [
+        "createOperation",
+        "createUnits",
+        "getDiscovery",
+        "getReference",
+        "getRelay",
+        "listOperations",
+        "listRelays",
+        "listUnits",
+        "moveUnit",
+        "revertOperation",
+        "runUnitAction",
+        "testEvent"
+      ],
+      "needs": [
+        "cap:domain:create",
+        "cap:domain:delete",
+        "createOperation",
+        "createUnits",
+        "deleteUnit",
+        "getRelay",
+        "implements:vms.domain/1",
+        "implements:vms.folder/1",
+        "implements:vms.server/1",
+        "kind:det",
+        "listRelays",
+        "moveUnit",
+        "patchUnit",
+        "revertOperation",
+        "runUnitAction"
+      ]
+    },
+    "api-edge": {
+      "file": "tests/api-edge.js",
+      "tests": 18,
+      "operations": [
+        "createRule",
+        "fetchUnitArchive",
+        "getKind",
+        "listJournal",
+        "listRuleFires",
+        "listUnits",
+        "putRule",
+        "runUnitAction",
+        "testEvent"
+      ],
+      "needs": [
+        "clock",
+        "createRule",
+        "kind:camera",
+        "kind:ipsrv",
+        "kind:storage"
+      ]
+    },
+    "api-export": {
+      "file": "tests/api-export.js",
+      "tests": 15,
+      "operations": [
+        "cancelExport",
+        "checkExport",
+        "createExport",
+        "deleteExport",
+        "getExport",
+        "getExportFileLink",
+        "getExportGrant",
+        "getMe",
+        "getReference",
+        "getUnitRecordingDays",
+        "listExports",
+        "retryExport"
+      ],
+      "needs": [
+        "cancelExport",
+        "checkExport",
+        "createExport",
+        "createUnitBookmark",
+        "deleteExport",
+        "feature:exportArea",
+        "feature:exportFrame",
+        "feature:exportLiveFrame",
+        "feature:exportMultiCamera",
+        "feature:exportPassword",
+        "feature:exportSingleFile",
+        "feature:exportTranscode",
+        "feature:exportVideo",
+        "getExport",
+        "getExportFileLink",
+        "getExportGrant",
+        "getReference",
+        "getUnitRecordingDays",
+        "implements:vms.camera/1",
+        "listExports",
+        "listUnitBookmarks",
+        "retryExport"
+      ]
+    },
+    "api-hardware": {
+      "file": "tests/api-hardware.js",
+      "tests": 27,
+      "operations": [
+        "cancelOperation",
+        "createOperation",
+        "deleteObjects",
+        "getOperation",
+        "listKinds",
+        "listOperations",
+        "listUnits",
+        "pauseOperation",
+        "redoOperation",
+        "resumeOperation",
+        "retryFailedOperation",
+        "revertOperation",
+        "runUnitAction",
+        "testEvent"
+      ],
+      "needs": [
+        "action:camera/defaults",
+        "action:camera/readConfig",
+        "deleteObjects",
+        "deleteUnit",
+        "kind:camera",
+        "kind:det",
+        "kind:folder",
+        "listOperations",
+        "patchUnit",
+        "runUnitAction"
+      ]
+    },
+    "api-journal": {
+      "file": "tests/api-journal.js",
+      "tests": 10,
+      "operations": [
+        "deleteSchedule",
+        "exportJournal",
+        "getMe",
+        "getRule",
+        "listJournal",
+        "listJournalFacets",
+        "listJournalKinds",
+        "listRules",
+        "listSchedules",
+        "listUnits",
+        "patchUnit",
+        "putRule"
+      ],
+      "needs": [
+        "deleteSchedule",
+        "exportJournal",
+        "feature:journalAudit",
+        "feature:journalSearch",
+        "getRule",
+        "listJournal",
+        "listJournalFacets",
+        "listJournalKinds",
+        "patchUnit",
+        "putRule"
+      ]
+    },
+    "api-pages": {
+      "file": "tests/api-pages.js",
+      "tests": 23,
+      "operations": [
+        "applyAccess",
+        "createOperation",
+        "createUnits",
+        "deleteObjects",
+        "getAccess",
+        "getDiscovery",
+        "getMe",
+        "getReference",
+        "getScenarios",
+        "getScenariosStatus",
+        "getTreeChildren",
+        "getTreePaths",
+        "getUnit",
+        "listAccessCellHistory",
+        "listAccessGroups",
+        "listAccessHistory",
+        "listAccessUsers",
+        "listArchiveScans",
+        "listArchiveWatches",
+        "listJournal",
+        "listOperations",
+        "listRoleObjects",
+        "listRuleFires",
+        "listUnits",
+        "patchUnit",
+        "putScenarios",
+        "putStreamWatch",
+        "revertOperation",
+        "testEvent",
+        "testStreamElsewhere"
+      ],
+      "needs": [
+        "clock",
+        "deleteObjects",
+        "getDiscovery",
+        "listUnits",
+        "patchUnit"
+      ]
+    },
+    "api-read": {
+      "file": "tests/api-read.js",
+      "tests": 17,
+      "operations": [
+        "createUnits",
+        "getAccess",
+        "getDiscovery",
+        "getKind",
+        "getMe",
+        "getReference",
+        "getSettings",
+        "getUnit",
+        "listAccessUsers",
+        "listJournal",
+        "listKinds",
+        "listLicenses",
+        "listRuleFires",
+        "listRules",
+        "listUnits",
+        "patchUnit",
+        "testClock",
+        "testEvent",
+        "testReset"
+      ],
+      "needs": [
+        "clock",
+        "getDiscovery",
+        "listJournal"
+      ]
+    },
+    "api-rules": {
+      "file": "tests/api-rules.js",
+      "tests": 24,
+      "operations": [
+        "createDayGroup",
+        "createMaintenanceWindow",
+        "createRule",
+        "createSchedule",
+        "deleteDayGroup",
+        "deleteMaintenanceWindow",
+        "deleteObjects",
+        "deleteSchedule",
+        "getDayGroup",
+        "getKind",
+        "getMaintenanceWindow",
+        "getMe",
+        "getModeCurrent",
+        "getModes",
+        "getReference",
+        "getRule",
+        "getSchedule",
+        "getUnit",
+        "listDayGroups",
+        "listKinds",
+        "listMaintenanceWindows",
+        "listRuleFires",
+        "listRuleVersions",
+        "listSchedules",
+        "listUnits",
+        "patchSettings",
+        "putDayGroup",
+        "putMaintenanceWindow",
+        "putModes",
+        "putRule",
+        "putSchedule",
+        "reorderRules",
+        "retryRuleFire",
+        "runRule",
+        "setModeCurrent",
+        "testEvent",
+        "testRule",
+        "updateRules"
+      ],
+      "needs": [
+        "kind:camera",
+        "kind:eventsrc",
+        "kind:relay",
+        "kind:security_controller/CONTROLLER",
+        "kind:security_controller/SENSOR",
+        "kind:sensor",
+        "type:relay"
+      ]
+    },
+    "api-storage": {
+      "file": "tests/api-storage.js",
+      "tests": 21,
+      "operations": [
+        "createUnits",
+        "deleteObjects",
+        "getKind",
+        "listOperations",
+        "listUnits",
+        "revertOperation",
+        "runUnitAction",
+        "testPutKind"
+      ],
+      "needs": [
+        "cap:volume:delete",
+        "clock",
+        "createOperation",
+        "createUnits",
+        "deleteObjects",
+        "deleteUnit",
+        "getKind",
+        "implements:vms.archive/1",
+        "implements:vms.volume/1",
+        "kind:archive.cloud",
+        "kind:archive.network",
+        "kind:test.unknown",
+        "patchUnit",
+        "revertOperation",
+        "runUnitAction",
+        "under:volume"
+      ]
+    },
+    "api-units": {
+      "file": "tests/api-units.js",
+      "tests": 50,
+      "operations": [
+        "createOperation",
+        "createUnits",
+        "deleteObjects",
+        "deleteUnit",
+        "getCreatable",
+        "getKind",
+        "getReference",
+        "getSettings",
+        "getTreeChildren",
+        "getUnit",
+        "getUnitSchema",
+        "listKinds",
+        "listOperations",
+        "listUnits",
+        "moveUnit",
+        "patchSettings",
+        "patchUnit",
+        "redoOperation",
+        "revertOperation",
+        "validateUnits"
+      ],
+      "needs": [
+        "cap:domain:create",
+        "cap:domain:delete",
+        "clock",
+        "createOperation",
+        "createUnits",
+        "deleteObjects",
+        "deleteUnit",
+        "getCreatable",
+        "getKind",
+        "getOperation",
+        "getTreeChildren",
+        "getTreePaths",
+        "getUnit",
+        "getUnitSchema",
+        "kind:camera",
+        "kind:ipsrv",
+        "kind:relay",
+        "kind:server",
+        "listKinds",
+        "listUnits",
+        "moveUnit",
+        "patchSettings",
+        "patchUnit",
+        "redoOperation",
+        "revertOperation",
+        "runKindAction",
+        "runUnitAction",
+        "validateUnits"
+      ]
+    },
+    "api-view": {
+      "file": "tests/api-view.js",
+      "tests": 9,
+      "operations": [
+        "createUnitBookmark",
+        "createUnitHold",
+        "deleteHold",
+        "fetchUnitArchive",
+        "getUnitPlayback",
+        "getUnitTimeline",
+        "listJournal",
+        "listUnitBookmarks",
+        "listUnitHolds",
+        "listUnits",
+        "patchUnit",
+        "runUnitAction",
+        "startUnitTalk",
+        "testEvent",
+        "verifyHold"
+      ],
+      "needs": [
+        "createUnitBookmark",
+        "createUnitHold",
+        "deleteHold",
+        "fetchUnitArchive",
+        "getUnitPlayback",
+        "getUnitTimeline",
+        "implements:vms.talk/1",
+        "implements:vms.timeline/1",
+        "kind:archive.incidents",
+        "kind:eventsrc",
+        "kind:relay",
+        "listJournal",
+        "listUnitBookmarks",
+        "listUnitHolds",
+        "listUnits",
+        "patchUnit",
+        "runUnitAction",
+        "startUnitTalk",
+        "verifyHold"
+      ]
+    },
+    "api-webserver": {
+      "file": "tests/api-webserver.js",
+      "tests": 8,
+      "operations": [
+        "createOperation",
+        "createRule",
+        "getKind",
+        "listJournal",
+        "listOperations",
+        "listRules",
+        "listUnits",
+        "revertOperation",
+        "runUnitAction"
+      ],
+      "needs": [
+        "createOperation",
+        "createRule",
+        "implements:vms.webserver/1",
+        "listRules",
+        "revertOperation"
+      ]
+    }
+  },
+  "productOpsNotFoundInSuites": [
+    "stream"
+  ]
+}
