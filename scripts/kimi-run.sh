@@ -1,34 +1,91 @@
 #!/usr/bin/env bash
-# Запуск Kimi Code (K3.1 Pro, effort high) на задаче реализации в отдельном git worktree.
+# Запуск Kimi Code (K3.1 Pro) на задаче реализации в отдельном git worktree.
 #
-#   scripts/kimi-run.sh <slug> <brief.md> [base-ref]   — создать worktree, запустить Kimi
-#   scripts/kimi-run.sh --cleanup <slug>               — удалить worktree и ветку kimi/<slug>
+#   scripts/kimi-run.sh [--new-session] <slug> <brief.md> [base-ref]
+#                                         — создать worktree или продолжить в нём
+#   scripts/kimi-run.sh --cleanup <slug>  — удалить worktree, ветку kimi/<slug> и сессию
 #
 # Worktree: ../configurator-backend.kimi-<slug> (та же глубина, что у репозитория,
 # поэтому пути ../consolem, ../ngp.axxon, ../server-vms-course работают как есть).
 # Ветка: kimi/<slug> от base-ref (по умолчанию HEAD). Kimi не коммитит.
-# Лог: .kimi/<slug>.jsonl в основном репозитории (в .gitignore).
+#
+# Сессия — одна на slug (фичу). Первый запуск создаёт сессию и сохраняет её id
+# в .kimi/sessions/<slug>.id. Повторный запуск с тем же slug (раунд исправлений,
+# следующая задача фичи) продолжает эту сессию: Kimi видит всю прошлую историю,
+# профиль агента восстанавливается сам. --new-session начинает сессию заново
+# в том же worktree. --cleanup сбрасывает сессию вместе с веткой.
+#
+# Лог: .kimi/<slug>.jsonl, следующие раунды — .kimi/<slug>.r2.jsonl, .r3 …
 # Вывод: код возврата, последний ответ Kimi, git status и diff --stat worktree.
 #
 # Правила роли: .kimi-code/agents/implementer.md; проект: .kimi-code/AGENTS.md;
 # шаблон brief: scripts/kimi-brief.template.md.
-# Переменные: KIMI_TIMEOUT (сек, по умолчанию 600), KIMI_MODEL (kimi-code/k3.1-pro),
-#             KIMI_EFFORT (high).
+# Память Kimi (.kimi-code/AGENTS.md, docs/dev-notes/kimi-журнал.md) перед
+# запуском копируется в worktree из рабочей копии репозитория, если Kimi её
+# там не правил. Поэтому в diff --stat эти файлы видны и без правок Kimi.
+#
+# Effort сессии хранится в .kimi/sessions/<slug>.effort. В продолжённой сессии
+# без KIMI_EFFORT берётся effort сессии, а не high: смена effort в середине
+# сессии сбрасывает кэш истории на первом запросе раунда (замер 2026-11-14:
+# 41% входа из кэша против 97–98% без смены). Скрипт предупреждает о смене и
+# печатает долю входных токенов из кэша.
+#
+# Переменные: KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
+#             KIMI_TIMEOUT (сек, по умолчанию 600); KIMI_MODEL (kimi-code/k3.1-pro);
+#             KIMI_ADD_DIRS — соседние репозитории для чтения, по умолчанию ADD_DIRS ниже.
 set -euo pipefail
 
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
 PARENT=$(dirname "$REPO")
 NAME=$(basename "$REPO")
+SESSIONS="$REPO/.kimi/sessions"
+
+# Соседние репозитории рядом с этим (../<имя>), которые Kimi может читать (--add-dir).
+# Совпадает с таблицей «Источники фактов» в CLAUDE.md; новый источник добавляй в обе.
+ADD_DIRS="consolem ngp.axxon server-vms-course"
+
+# Процессы, у которых текущий каталог внутри worktree: kimi (запускается через
+# cd "$WT"), его timeout, go test, чужой shell. По командной строке их не найти:
+# slug в ней не стоит, а kimi-run.sh со slug нашёл бы сам себя.
+# Один find вместо readlink на каждый процесс: ~15 мс против ~1,5 с на 500 процессах.
+procs_in() {
+  local c p
+  find /proc -mindepth 2 -maxdepth 2 -name cwd \( -lname "$1" -o -lname "$1/*" \) 2>/dev/null |
+  while read -r c; do
+    p=${c%/cwd}
+    printf '  %s %s\n' "${p#/proc/}" "$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null | cut -c1-100)"
+  done
+  return 0
+}
 
 if [[ "${1:-}" == "--cleanup" ]]; then
   slug=${2:?slug}
+  busy=$(procs_in "$PARENT/$NAME.kimi-$slug")
+  if [[ -n "$busy" ]]; then
+    echo "worktree $PARENT/$NAME.kimi-$slug занят, ничего не удалено. Процессы (pid, команда):" >&2
+    echo "$busy" >&2
+    echo "Дождись их или останови: kill <pid>" >&2
+    exit 1
+  fi
   git -C "$REPO" worktree remove --force "$PARENT/$NAME.kimi-$slug" 2>/dev/null || true
   git -C "$REPO" branch -D "kimi/$slug" 2>/dev/null || true
-  echo "удалены worktree $PARENT/$NAME.kimi-$slug и ветка kimi/$slug"
+  rm -f "$SESSIONS/$slug.id" "$SESSIONS/$slug.effort"
+  rm -rf "$REPO/.kimi/sync/$slug"
+  echo "удалены worktree $PARENT/$NAME.kimi-$slug, ветка kimi/$slug и сессия"
   exit 0
 fi
 
-slug=${1:?"usage: $0 <slug> <brief.md> [base-ref]"}
+for c in jq timeout kimi; do   # без них запуск падает дальше без внятного сообщения
+  command -v "$c" >/dev/null || { echo "нужен $c в PATH" >&2; exit 3; }
+done
+
+new_session=0
+if [[ "${1:-}" == "--new-session" ]]; then
+  new_session=1
+  shift
+fi
+
+slug=${1:?"usage: $0 [--new-session] <slug> <brief.md> [base-ref]"}
 brief=${2:?brief file}
 base=${3:-HEAD}
 [[ "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "slug: только a-z0-9-" >&2; exit 2; }
@@ -36,34 +93,176 @@ base=${3:-HEAD}
 brief=$(readlink -f "$brief")
 
 WT="$PARENT/$NAME.kimi-$slug"
-LOG="$REPO/.kimi/$slug.jsonl"
-mkdir -p "$REPO/.kimi"
+SID_FILE="$SESSIONS/$slug.id"
+EFF_FILE="$SESSIONS/$slug.effort"
+mkdir -p "$REPO/.kimi" "$SESSIONS"
 
+SYNC="$REPO/.kimi/sync/$slug"
 if [[ ! -d "$WT" ]]; then
-  git -C "$REPO" worktree add -q -b "kimi/$slug" "$WT" "$base"
+  # Папку могли удалить руками: снимаем её регистрацию, иначе add откажет.
+  git -C "$REPO" worktree prune
+  if git -C "$REPO" show-ref --verify --quiet "refs/heads/kimi/$slug"; then
+    # Ветка пережила worktree (удалён руками или без --cleanup): берём её как есть,
+    # чтобы не потерять коммиты на ней. base-ref при этом не применяется.
+    git -C "$REPO" worktree add -q "$WT" "kimi/$slug"
+    echo "== ветка kimi/$slug уже есть: worktree создан на ней, base-ref $base не применён; начать с нуля — --cleanup $slug" >&2
+  else
+    git -C "$REPO" worktree add -q -b "kimi/$slug" "$WT" "$base"
+  fi
+  rm -f "$SID_FILE"   # сессия от удалённого worktree не продолжается
+  rm -rf "$SYNC"
 fi
+[[ $new_session == 1 ]] && rm -f "$SID_FILE"
 
-add_dirs=()
-for d in consolem ngp.axxon server-vms-course; do
-  [[ -d "$PARENT/$d" ]] && add_dirs+=(--add-dir "$PARENT/$d")
+# Память Kimi — из рабочей копии основного репозитория, а не из base-ref:
+# в worktree лежит закоммиченная, то есть устаревшая или отсутствующая версия.
+# Копию переносим, только если Kimi не правил файл в worktree с прошлого переноса;
+# иначе его правки ждут ревью и затирать их нельзя. Перенесённая версия
+# хранится в .kimi/sync/<slug>/: с ней сравнивается файл в worktree.
+mem_note=""
+for f in .kimi-code/AGENTS.md docs/dev-notes/kimi-журнал.md; do
+  [[ -f "$REPO/$f" ]] || continue
+  if cmp -s "$REPO/$f" "$WT/$f"; then    # уже совпадает: это новая точка отсчёта
+    mkdir -p "$(dirname "$SYNC/$f")"; cp "$REPO/$f" "$SYNC/$f"
+    continue
+  fi
+  if [[ -f "$SYNC/$f" ]]; then
+    untouched=$(cmp -s "$SYNC/$f" "$WT/$f" && echo 1 || true)
+  elif [[ -f "$WT/$f" ]]; then
+    untouched=$(git -C "$WT" show "HEAD:$f" 2>/dev/null | cmp -s - "$WT/$f" && echo 1 || true)
+  else
+    untouched=1
+  fi
+  if [[ -n "$untouched" ]]; then
+    mkdir -p "$(dirname "$WT/$f")" "$(dirname "$SYNC/$f")"
+    cp "$REPO/$f" "$WT/$f"; cp "$REPO/$f" "$SYNC/$f"
+    mem_note+=" $f — перенесён из рабочей копии;"
+  else
+    mem_note+=" $f — НЕ перенесён: в worktree правки Kimi, сначала ревью;"
+  fi
 done
 
-# Постоянные правила роли — в профиле .kimi-code/agents/implementer.md,
-# проектные — в .kimi-code/AGENTS.md (читается из worktree, нужен коммит).
-# Профиль и skills берём из основного репозитория: так действует текущая версия.
+session_id=""
+[[ -s "$SID_FILE" ]] && session_id=$(<"$SID_FILE")
+session_effort=""
+[[ -n "$session_id" && -s "$EFF_FILE" ]] && session_effort=$(<"$EFF_FILE")
+
+effort=${KIMI_EFFORT:-${session_effort:-high}}
+[[ "$effort" =~ ^(low|high|max)$ ]] || { echo "KIMI_EFFORT: low, high или max (у k3.1-pro нет medium)" >&2; exit 2; }
+effort_note=""
+if [[ -n "$session_effort" && "$effort" != "$session_effort" ]]; then
+  effort_note="  ВНИМАНИЕ: effort сменён $session_effort → $effort в продолжённой сессии, первый запрос пойдёт без кэша истории"
+  echo "==$effort_note" >&2
+fi
+
+# Журнал сессии Kimi: в нём usage каждого запроса (inputCacheRead, inputOther).
+# Всегда код 0: под set -e -o pipefail неудачный поиск не должен убивать скрипт.
+wire_of() {
+  local f
+  [[ -n "${1:-}" ]] || return 0
+  for f in "$HOME"/.kimi-code/sessions/*/"$1"/agents/main/wire.jsonl; do
+    [[ -f "$f" ]] && { printf '%s\n' "$f"; break; }
+  done
+  return 0
+}
+wire_before=0
+if [[ -n "$session_id" ]]; then
+  w=$(wire_of "$session_id")
+  [[ -n "$w" ]] && wire_before=$(wc -l <"$w")
+fi
+
+LOG="$REPO/.kimi/$slug.jsonl"
+if [[ -e "$LOG" ]]; then   # прошлые раунды не затираем
+  n=2
+  while [[ -e "$REPO/.kimi/$slug.r$n.jsonl" ]]; do n=$((n + 1)); done
+  LOG="$REPO/.kimi/$slug.r$n.jsonl"
+fi
+
+if [[ -z "$session_id" ]]; then
+  # Профиль агента задаётся только при создании сессии; при продолжении
+  # Kimi восстанавливает его сам и запрещает --agent-file вместе с --session.
+  # Профиль и skills берём из основного репозитория: так действует текущая версия.
+  session_args=(--agent-file "$REPO/.kimi-code/agents/implementer.md")
+else
+  session_args=(--session "$session_id")
+fi
+
+# Серверы MCP пользователя (github, jira …) исполнителю не нужны, а в режиме -p
+# Kimi сам одобряет их вызовы. К тому же при продолжении сессии Kimi 2.6.1
+# кладёт все их инструменты в запрос (152 вместо 26), и кэш истории пропадает.
+# Проектный <cwd>/.kimi-code/mcp.json заменяет записи с теми же именами целиком,
+# поэтому отключаем каждый сервер полной записью с enabled: false.
+# Проектный mcp.json Kimi читает только в доверенной папке, поэтому запуск идёт
+# с KIMI_CODE_TRUST_WORKSPACE=1. Доверие открывает ещё проектные правила
+# разрешений и каталоги из локального конфига; в worktree их нет, а в режиме -p
+# Kimi и так одобряет всё сам.
+mcp_off=$(cat "${KIMI_CODE_HOME:-$HOME/.kimi-code}/mcp.json" "$WT/.mcp.json" 2>/dev/null |
+  jq -s '{mcpServers: ([.[] | objects | .mcpServers // {} | keys[]] | unique |
+          map({key: ., value: {command: "true", enabled: false}}) | from_entries)}' 2>/dev/null || true)
+[[ -n "$mcp_off" ]] && printf '%s\n' "$mcp_off" >"$WT/.kimi-code/mcp.json"
+
+add_dirs=()
+for d in ${KIMI_ADD_DIRS-$ADD_DIRS}; do
+  if [[ -d "$PARENT/$d" ]]; then
+    add_dirs+=(--add-dir "$PARENT/$d")
+  else
+    echo "== нет каталога $PARENT/$d: Kimi его не увидит" >&2
+  fi
+done
+
+# Проектные правила — .kimi-code/AGENTS.md worktree, перенесённый выше.
 # --skills-dir отключает автоподхват чужих skills (~/.claude, ~/.agents).
+start_ms=$(date +%s%3N)
 set +e
-( cd "$WT" && KIMI_MODEL_THINKING_EFFORT="${KIMI_EFFORT:-high}" \
+( cd "$WT" && KIMI_MODEL_THINKING_EFFORT="$effort" KIMI_CODE_TRUST_WORKSPACE=1 \
     timeout "${KIMI_TIMEOUT:-600}" kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
-    --agent-file "$REPO/.kimi-code/agents/implementer.md" \
+    "${session_args[@]}" \
     --skills-dir "$REPO/.kimi-code/skills" \
     --output-format stream-json "${add_dirs[@]}" -p "$(cat "$brief")" ) >"$LOG" 2>"$LOG.err"
 rc=$?
 set -e
 
-echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  worktree=$WT  log=$LOG"
+# id сессии Kimi пишет в конце потока: {"type":"session.resume_hint","session_id":…}
+# Строки разбираем по одной: после таймаута последняя строка лога бывает оборвана.
+new_id=$(jq -Rr 'fromjson? | select(.type=="session.resume_hint") | .session_id' "$LOG" 2>/dev/null | tail -1 || true)
+# При таймауте (SIGTERM) или падении resume_hint в лог не попадает, а сессия
+# на диске уже есть. Без её id следующий раунд начал бы новую сессию и потерял
+# историю. Ищем новую сессию по state.json: тот же cwd, создана после старта.
+id_note=""
+if [[ -z "$new_id" && -z "$session_id" ]]; then
+  new_id=$(for st in "$HOME"/.kimi-code/sessions/wd_*/session_*/state.json; do
+      [[ -f "$st" ]] && jq -c '{id, cwd, c: (.createdAt // 0), u: (.updatedAt // .createdAt // 0)}' "$st" 2>/dev/null
+    done | jq -rs --arg cwd "$WT" --argjson t "$start_ms" \
+      '[.[] | select(.cwd == $cwd and .c >= $t - 1000)] | sort_by(.u) | last | .id // empty' 2>/dev/null || true)
+  [[ -n "$new_id" ]] && id_note=" (id найден по state.json: resume_hint не пришёл)"
+fi
+if [[ -n "$new_id" ]]; then
+  printf '%s\n' "$new_id" >"$SID_FILE"
+  printf '%s\n' "$effort" >"$EFF_FILE"
+fi
+
+# Кэш этого запуска: первый запрос показывает, взялась ли из кэша прошлая история.
+cache_line="нет данных"
+w=$(wire_of "${new_id:-$session_id}")
+if [[ -n "$w" ]]; then
+  # Один запрос — одна строка {"type":"usage.record","usage":{…}}; тот же usage
+  # повторяется в step.end (.event.usage), его не берём. Строки разбираем по
+  # одной: после таймаута последняя бывает оборвана.
+  cache_line=$(tail -n +"$((wire_before + 1))" "$w" | jq -Rrs '
+    [split("\n")[] | fromjson? | objects | select(.type == "usage.record") | .usage | objects] |
+    if length == 0 then "нет данных" else
+      (map(.inputCacheRead // 0) | add) as $r | (map(.inputOther // 0) | add) as $o |
+      "запросов \(length), из кэша \(if $r + $o > 0 then ($r * 100 / ($r + $o) | floor) else 0 end)% входа; первый запрос: кэш \(.[0].inputCacheRead // 0), без кэша \(.[0].inputOther // 0)"
+    end' 2>/dev/null || true)
+  [[ -n "$cache_line" ]] || cache_line="нет данных"
+fi
+
+echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  effort=$effort  worktree=$WT  log=$LOG"
+echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$id_note$effort_note"
+echo "== кэш: $cache_line"
+[[ -n "$mem_note" ]] && echo "== память:$mem_note"
 echo "== ответ Kimi:"
-jq -rs '[.[] | select(.role=="assistant" and (.content|type)=="string" and .content!="")] | last | .content // "(нет ответа)"' "$LOG" 2>/dev/null \
+jq -Rrs '[split("\n")[] | fromjson? | objects | select(.role=="assistant" and (.content|type)=="string" and .content!="")] | last | .content // "(нет ответа)"' "$LOG" 2>/dev/null \
   || echo "(лог не разобран; см. $LOG и $LOG.err)"
 [[ -s "$LOG.err" ]] && { echo "== stderr (хвост):"; tail -5 "$LOG.err"; }
 echo "== git status:"

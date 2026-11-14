@@ -4,6 +4,7 @@ __pycache__/
 .claude/settings.local.json
 CLAUDE.local.md
 .kimi/
+.kimi-code/mcp.json
 .kimi-task.md
 .kimi-out.jsonl
 
