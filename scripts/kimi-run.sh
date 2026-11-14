@@ -16,7 +16,8 @@
 # в том же worktree. --cleanup сбрасывает сессию вместе с веткой.
 #
 # Лог: .kimi/<slug>.jsonl, следующие раунды — .kimi/<slug>.r2.jsonl, .r3 …
-# Вывод: код возврата, последний ответ Kimi, git status и diff --stat worktree.
+# Вывод: последний ответ Kimi, git status и diff --stat worktree, в конце — блок
+# состояния: код возврата, сессия, кэш, причина обрыва, перенос памяти.
 #
 # Правила роли: .kimi-code/agents/implementer.md; проект: .kimi-code/AGENTS.md;
 # шаблон brief: scripts/kimi-brief.template.md.
@@ -41,6 +42,14 @@
 # Переменные: KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
 #             KIMI_TIMEOUT (сек, по умолчанию 1200); KIMI_MODEL (kimi-code/k3.1-pro);
 #             KIMI_ADD_DIRS — соседние репозитории для чтения, по умолчанию ADD_DIRS ниже.
+#
+# Блок состояния (== kimi rc, сессия, кэш, раунд оборван, память) скрипт печатает
+# в конце: вызов обычно идёт через «| tail -N», и начало вывода теряется.
+#
+# Всё тело скрипта — одна группа { … }: bash читает её целиком до запуска.
+# Иначе коммит новой версии во время раунда (он длится до 20 мин) bash дочитывает
+# с середины, и отчёт обрывается (раунд p01-b9, 2026-11-14).
+{
 set -euo pipefail
 
 REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
@@ -272,6 +281,17 @@ if [[ -n "$w" ]]; then
     else "\(.reason): \(.error.message // "без сообщения" | .[0:160])" end' 2>/dev/null || true)
 fi
 
+echo "== ответ Kimi:"
+jq -Rrs '[split("\n")[] | fromjson? | objects | select(.role=="assistant" and (.content|type)=="string" and .content!="")] | last | .content // "(нет ответа)"' "$LOG" 2>/dev/null \
+  || echo "(лог не разобран; см. $LOG и $LOG.err)"
+[[ -s "$LOG.err" ]] && { echo "== stderr (хвост):"; tail -5 "$LOG.err"; }
+echo "== git status:"
+git -C "$WT" status --short
+echo "== diff --stat (относительно $base):"
+git -C "$WT" add -N . 2>/dev/null || true
+git -C "$WT" diff --stat "$base" || true
+
+# Блок состояния — последним: см. шапку.
 echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  effort=$effort  worktree=$WT  log=$LOG"
 echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$id_note$effort_note"
 echo "== кэш: $cache_line"
@@ -281,13 +301,5 @@ if [[ -n "$turn_line" ]]; then
     echo "  лимит квоты: другие сессии до сброса не запускай; затем продолжи этот slug коротким brief «продолжи с места остановки»"
 fi
 [[ -n "$mem_note" ]] && echo "== память:$mem_note"
-echo "== ответ Kimi:"
-jq -Rrs '[split("\n")[] | fromjson? | objects | select(.role=="assistant" and (.content|type)=="string" and .content!="")] | last | .content // "(нет ответа)"' "$LOG" 2>/dev/null \
-  || echo "(лог не разобран; см. $LOG и $LOG.err)"
-[[ -s "$LOG.err" ]] && { echo "== stderr (хвост):"; tail -5 "$LOG.err"; }
-echo "== git status:"
-git -C "$WT" status --short
-echo "== diff --stat (относительно $base):"
-git -C "$WT" add -N . 2>/dev/null || true
-git -C "$WT" diff --stat "$base"
 exit $rc
+}

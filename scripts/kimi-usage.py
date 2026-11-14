@@ -7,6 +7,8 @@
 и берёт только сессии в worktree <репозиторий>.kimi-<slug>. Ничего не пишет.
 
 Столбцы:
+  раунд    — один запуск kimi-run.sh; ход, начатый уведомлением <notification>,
+             входит в раунд, который он продолжает;
   вход-0   — inputOther первого запроса раунда: при продолжении сессии показывает,
              сколько истории ушло без кэша;
   кэш-0    — inputCacheRead первого запроса раунда;
@@ -26,6 +28,18 @@ REPO = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 PREFIX = REPO + ".kimi-"
 
 
+def is_notification(e):
+    """Ход, начатый уведомлением Kimi (например, о фоновом процессе), а не brief.
+
+    Kimi завершает текущий ход, когда приходит уведомление, и продолжает ту же
+    работу в новом ходе с текстом <notification …>. Это тот же раунд kimi-run.sh.
+    """
+    for part in e.get("input") or []:
+        if isinstance(part, dict) and part.get("type") == "text":
+            return part.get("text", "").lstrip().startswith("<notification")
+    return False
+
+
 def rounds(wire):
     """Раунды сессии: список словарей с запросами и итогом."""
     out, cur = [], None
@@ -37,6 +51,8 @@ def rounds(wire):
                 continue  # после таймаута последняя строка бывает оборвана
             t = e.get("type")
             if t == "turn.prompt":
+                if cur is not None and is_notification(e):
+                    continue  # продолжение того же раунда, см. is_notification
                 cur = {"time": e.get("time", 0), "req": [], "end": "оборван без записи"}
                 out.append(cur)
             elif cur is None:
