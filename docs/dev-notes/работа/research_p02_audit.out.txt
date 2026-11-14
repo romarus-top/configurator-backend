@@ -108,7 +108,7 @@
 заметка:169 ../consolem/tests/api-units.js:928-931 | list.profiles.forEach((p) => {
 заметка:169 ../consolem/api/BACKEND.md:361 | Профиль — имена свойств (`Unit.properties`) и наблюдаемого (`status.observed`) с фиксирова
 заметка:192 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:195-245 | 
-заметка:216 tests/acceptance/manifest.yaml:151 | - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 
+заметка:218 tests/acceptance/manifest.yaml:151 | - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 
 
 Всего ссылок-диапазонов: 73, ошибок: 0
 

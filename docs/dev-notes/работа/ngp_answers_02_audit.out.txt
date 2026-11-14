@@ -1,0 +1,92 @@
+== Профиль vms.camera/1 ==
+свойств профиля: 41; с источником: 25; без источника: 16
+без источника: alarmKinds, audioDeviceId, configMode, detectorOptions, labels, minDepthDays, presetMax, presets, recordDetectorIds, recordMode, recordScheduleId, replicaFrom, rtspUrl, short, templateId, unitOptions
+
+== Сетевые поля в proto NGP ==
+полей netmask/gateway/dns: 0
+
+== Опорные утверждения ==
+[ok] NBL/IpintConfigurator.cpp:87 ← VIDEO_STREAMING_UNITTYPE = "Streaming"
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1534 ← "NGP_TOGGLE_STRIPPED_VIDEO_CHANNEL", true
+[ok] NBL/IpintListUnit.cpp:620 ← if (stripped)
+[ok] NBL/IpintListUnit.cpp:853 ← NgpToggleStrippedVideoChannel()
+[ok] NBL/IpintConfigurator.cpp:463 ← GetVideoSourceUnit(resp, channelId
+[ok] NBL/IpintListUnit.cpp:822 ← FillVideoSourceUnit(resp.add_units(), reqUnit, *it
+[ok] NBL/IpintListUnit.cpp:716 ← VIDEO_STREAMING_UNITTYPE, std::to_string(streamIndex)
+[ok] NBL/IpintListUnit.cpp:187 ← streamUnit->set_type(VIDEO_STREAMING_UNITTYPE)
+[ok] NBL/IpintListUnit.cpp:233 ← if (it == driverInfo.videoStreamings.end())
+[ok] NBL/IpintConfiguratorHelper.cpp:3601 ← getDeviceModelInfoRange
+[ok] NBL/IpintConfiguratorHelper.cpp:2335 ← mainConf.model == NComponents::GENERIC
+[ok] NBL/ComponentModel.cpp:30 ← GENERIC = "generic"
+[ok] NBL/IpintListUnit.cpp:682 ← OffersConsts::ENABLED_PROP, vc.enabled
+[ok] NBL/IpintListUnit.cpp:634 ← PropertyName::CHANNEL_ID, vc.id
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:108 ← PROP_NAME_MAC_ADDRESS
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:135 ← listGeoLocationProperties
+[ok] NBL/IpintConfiguratorHelper.cpp:151 ← AZIMUTH_MAX_VALUE = 360
+[ok] NBL/ArchiveConfigurator.cpp:69 ← PROP_PRERECORD_SEC = "prerecord_sec"
+[ok] NBL/IpintConfigurator.cpp:1860 ← FillTelemetryUnit(
+[ok] P/ptz/Telemetry.proto:537 ← rpc GetPresetsInfo
+[ok] NBL/DetectorConfigurator.cpp:106 ← PROP_DETECTOR_TYPE = "detector"
+[ok] NBL/DetectorConfigurator.cpp:825 ← PROP_DETECTOR_TYPE, detectorType, trSettings, true
+[ok] P/domain/Domain.proto:264 ← repeated events.EDetectorsGroup groups
+[ok] NBL/ComponentConverter.cpp:715 ← detector->add_groups(dg)
+[ok] P/events/Events.proto:156 ← DG_MOTION_DETECTOR = 1
+[ok] P/events/Events.proto:160 ← DG_LPR_DETECTOR = 5
+[ok] NBL/test/TestGenerics.cpp:51 ← "Sensitivity"
+[ok] P/domain/DomainManager.proto:52 ← repeated string grpc_endpoints
+[ok] NBL/DomainManager.cpp:95 ← NativeBLEndpoints
+[ok] NBL/NodesConfigurator.cpp:143 ← PropertyName::DISPLAY_NAME
+Всего опор: 30, расхождений: 0
+
+== Ссылки заметки ==
+заметка:25 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:86-87 | const std::string VIDEO_CHANNEL_UNITTYPE = "VideoChannel";
+заметка:26 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:839-853 | for (const auto& vc : mainConf.videoChannels)
+заметка:26 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1532-1536 | bool CEnvar::NgpToggleStrippedVideoChannel() noexcept
+заметка:26 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621 | if (stripped)
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:463 | if (GetVideoSourceUnit(resp, channelId, reqUnit, settings, yield, loader, trDrvCtx, sessio
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:807-823 | bool DeviceIpintConfigurator::GetVideoSourceUnit(bl::config::ListUnitsResponse& resp,
+заметка:28 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:710-730 | {
+заметка:28 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:187-192 | streamUnit->set_type(VIDEO_STREAMING_UNITTYPE);
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:199-212 | if (reqUnit.WithProperties())
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:214-217 | // So, do not list it.
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:228-262 | const ITV8::GDRV::PropertiesList* pList = nullptr;
+заметка:30 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:196 | // Add archive binding
+заметка:45 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3593-3613 | void IpintConfigState::InitializeExisting(InitializationContext initCtx)
+заметка:45 ../ngp.axxon/BL/NativeBL/DeviceInfoLoader.h:144-145 | const Config::ModelInfoIndex& GetDeviceIndex() const { return m_deviceIndex; }
+заметка:46 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2360-2380 | ITV8::GDRV::DeviceInfo const& Settings::DeviceInfo() const
+заметка:47 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:30 | const char* const  GENERIC = "generic";
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2333-2336 | bool Settings::IsGeneric() const
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:232-234 | auto it = driverInfo.videoStreamings.find(streamName);
+заметка:61 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:682 | addBoolPropLocalized(videoUnit, OffersConsts::ENABLED_PROP, vc.enabled, trCtx, videoSource
+заметка:62 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:634 | addIntPropLocalized(videoUnit, PropertyName::CHANNEL_ID, vc.id, trCtx, videoSourceKeyGette
+заметка:63 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:107-108 | addStringPropLocalized(deviceUnit, PROP_NAME_FIRMWARE, mainConf.firmware, trCtx, deviceKey
+заметка:64 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:117-118 | addStringPropLocalized(deviceUnit, PROP_NAME_USER, mainConf.login, trCtx, deviceKeyGetter)
+заметка:65 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:135 | listGeoLocationProperties(GET_LOGGER_PTR, deviceUnit, mainConf.metaParams, trCtx, withProp
+заметка:65 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:660-671 | if (isNVR)
+заметка:65 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:147-152 | const double LATITUDE_MAX_VALUE = 90;
+заметка:66 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:87-115 | void addResolutionPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:68 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:67-69 | const char* const PROP_CONSTANT_REC = "constant_recording";
+заметка:68 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586-621 | addBoolPropLocalized(ctxUnit, PROP_CONSTANT_REC, context.ConstantRecording, trCtx, keyGett
+заметка:69 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1855-1861 | const auto index = detail::IndexGetter(t);
+заметка:74 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:537 | rpc GetPresetsInfo(GetPresetsInfoRequest) returns (PresetCollectionResponse) {
+заметка:75 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586 | addBoolPropLocalized(ctxUnit, PROP_CONSTANT_REC, context.ConstantRecording, trCtx, keyGett
+заметка:76 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:798 | addVideoDetectorFactory(videoUnit, settings, vc, trDrvCtx);
+заметка:77 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:89 | repeated string assigned_templates = 14;
+заметка:85 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:106 | const char* const PROP_DETECTOR_TYPE = "detector";
+заметка:85 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:821-825 | 
+заметка:85 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:99-100 | const char* const MOTION_DETECTOR = "MotionDetection";
+заметка:86 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:255-264 | message Detector
+заметка:86 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:711-716 | detector->set_type_name(trDrvCtx->GetTextOrEmpty(detectorInfo ? detectorInfo->name : in.Ty
+заметка:87 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:153-178 | enum EDetectorsGroup
+заметка:88 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1009-1010 | addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->propert
+заметка:88 ../ngp.axxon/BL/NativeBL/test/TestGenerics.cpp:51 | oldDetector.publicParams.emplace_back("Sensitivity", "int", "42");
+заметка:107 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:140-144 | // Node settings if any
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54 | message Node
+заметка:108 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:79-101 | void fillNode(SNode const& node, bl::domain::Node& out)
+заметка:109 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:547-559 | message GetHostPlatformInfoResponse
+заметка:121 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:798 | addVideoDetectorFactory(videoUnit, settings, vc, trDrvCtx);
+заметка:121 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:89 | repeated string assigned_templates = 14;
+
+Всего ссылок-диапазонов: 47, ошибок: 0
+
+ИТОГ: расхождений 0
