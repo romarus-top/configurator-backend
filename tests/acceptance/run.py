@@ -22,6 +22,37 @@ ROOT = ACCEPTANCE_DIR.parents[1]
 CONSOLEM = ROOT.parent / "consolem"
 ACCEPTED_STATES = {"accepted-fake", "confirmed-stand"}
 PAGE = "tests/api.html?fixture=one-domain&clock=real"
+PAGE_QUERY = PAGE.split("?", 1)[1]
+HARNESS_TAG = '<script src="harness.js"></script>'
+
+# З-3 (docs/dev-notes/заглушки.md). Проверка consolem закрывает свой поток вызовом stop() в конце,
+# а не в finally (../consolem/tests/api-pages.js:329-346). Проверка, упавшая на неподдержанной
+# операции, оставляет EventSource открытым; шесть открытых потоков исчерпывают соединения Chrome
+# к одному хосту по HTTP/1.1, и следующий fetch страницы ждёт бесконечно. Обёртка закрывает потоки
+# проверки после неё. Сами проверки и их порядок не меняются. Запрос владельцу контракта —
+# api/requests/2026-11-14-234408Z-ngp-stream-stop-in-finally-request.md.
+STREAM_GUARD = """<script>
+(function () {
+  var subscribe = ApiTest.subscribeForTest, test = ApiTest.test, current = null;
+  ApiTest.subscribeForTest = function () {
+    var stop = subscribe.apply(this, arguments);
+    if (current) current.push(stop);
+    return stop;
+  };
+  ApiTest.test = function (name, fn, opts) {
+    return test.call(this, name, async function () {
+      var mine = [];
+      current = mine;
+      try {
+        return await fn.apply(this, arguments);
+      } finally {
+        current = null;
+        mine.forEach(function (stop) { try { stop(); } catch (e) {} });
+      }
+    }, opts);
+  };
+})();
+</script>"""
 
 
 class Refusal(Exception):
@@ -221,6 +252,22 @@ def _load_check_stand():
         sys.argv = argv
 
 
+def stream_guard_page(consolem, out_dir, query):
+    """Копия tests/api.html consolem с обёрткой З-3; возвращает путь страницы с параметрами."""
+    source = Path(consolem) / "tests" / "api.html"
+    html = source.read_text(encoding="utf-8")
+    if html.count(HARNESS_TAG) != 1 or html.count("<head>") != 1:
+        raise Refusal(f"{source}: не найдены <head> и {HARNESS_TAG} — страница consolem изменилась, обёртку З-3 надо сверить")
+    base = '<base href="' + (Path(consolem) / "tests").resolve().as_uri() + '/">'
+    html = html.replace("<head>", "<head>\n" + base, 1)
+    html = html.replace(HARNESS_TAG, HARNESS_TAG + "\n" + STREAM_GUARD, 1)
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    page = out / "api-stream-guard.html"
+    page.write_text(html, encoding="utf-8")
+    return f"{page}?{query}"
+
+
 def _fetch_capabilities(stand):
     with urllib.request.urlopen(stand.rstrip("/") + "/reference", timeout=10) as response:
         body = json.load(response)
@@ -302,6 +349,7 @@ def main(argv=None):
             )
         summary = None
         check_stand = _load_check_stand()
+        page = stream_guard_page(CONSOLEM, ROOT / ".run", PAGE_QUERY)
         try:
             capabilities = _fetch_capabilities(args.stand)
         except (OSError, ValueError, json.JSONDecodeError) as error:
@@ -315,7 +363,7 @@ def main(argv=None):
 
     receiver = check_stand.receiver()
     try:
-        _, short_report = check_stand.run_page(PAGE, args.stand, receiver)
+        _, short_report = check_stand.run_page(page, args.stand, receiver)
         full_report = receiver[1][-1].rstrip() if receiver[1] else short_report
     finally:
         receiver[0].shutdown()

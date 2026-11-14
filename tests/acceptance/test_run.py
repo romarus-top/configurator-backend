@@ -397,3 +397,41 @@ class RunAcceptanceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StreamGuardPageTests(unittest.TestCase):
+    """З-3: страница тестов consolem с обёрткой, закрывающей потоки проверки после неё."""
+
+    def make_consolem(self, root):
+        tests = root / "tests"
+        tests.mkdir(parents=True)
+        (tests / "api.html").write_text(
+            "<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n"
+            "<script src=\"harness.js\"></script>\n<script src=\"api-read.js\"></script>\n"
+            "</head>\n<body></body>\n</html>\n",
+            encoding="utf-8",
+        )
+        return root
+
+    def test_page_keeps_consolem_scripts_and_adds_guard(self):
+        with tempfile.TemporaryDirectory() as d:
+            consolem = self.make_consolem(Path(d) / "consolem")
+            page = run.stream_guard_page(consolem, Path(d) / "out", "fixture=one-domain&clock=real")
+            path, query = page.split("?", 1)
+            self.assertEqual("fixture=one-domain&clock=real", query)
+            html = Path(path).read_text(encoding="utf-8")
+            self.assertIn('<base href="' + (consolem / "tests").as_uri() + '/">', html)
+            self.assertIn('<script src="harness.js"></script>', html)
+            self.assertIn('<script src="api-read.js"></script>', html)
+            # Обёртка — сразу после харнесса и до файлов проверок: они регистрируются при загрузке.
+            self.assertLess(html.index('src="harness.js"'), html.index("ApiTest.subscribeForTest"))
+            self.assertLess(html.index("ApiTest.test"), html.index('src="api-read.js"'))
+            self.assertNotIn("window.EventSource =", html)
+
+    def test_page_refuses_unknown_layout(self):
+        with tempfile.TemporaryDirectory() as d:
+            consolem = Path(d) / "consolem"
+            (consolem / "tests").mkdir(parents=True)
+            (consolem / "tests" / "api.html").write_text("<html><head></head></html>", encoding="utf-8")
+            with self.assertRaises(run.Refusal):
+                run.stream_guard_page(consolem, Path(d) / "out", "")

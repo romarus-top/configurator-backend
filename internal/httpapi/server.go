@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"github.com/romarus-top/configurator-backend/internal/caps"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/sse"
 )
@@ -31,12 +32,14 @@ type Deps struct {
 	Tests TestSupport
 	// Stream — настройки потока GET /stream.
 	Stream sse.Options
+	// Kinds — каталог описаний видов; nil — встроенный kinds.Default().
+	Kinds *kinds.Catalog
 }
 
 // New собирает корневой обработчик. /health — не операция контракта,
 // поэтому маршрутизацию по operationId он не проходит.
 func New(d Deps) http.Handler {
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Stream, d.IndexSource))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Stream, d.IndexSource, d.Kinds))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

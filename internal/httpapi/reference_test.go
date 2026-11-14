@@ -41,7 +41,7 @@ func TestReferenceDeclares01(t *testing.T) {
 	if err := json.Unmarshal(m["capabilities"], &c); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"getMe", "getReference", "stream", "getTreeChildren", "getTreePaths", "listUnits", "getUnit"}
+	want := []string{"getMe", "getReference", "stream", "getTreeChildren", "getTreePaths", "listUnits", "getUnit", "listKinds", "getKind", "getUnitSchema"}
 	if !reflect.DeepEqual(c.Operations, want) {
 		t.Errorf("operations = %v, ожидали %v", c.Operations, want)
 	}

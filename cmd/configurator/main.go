@@ -18,6 +18,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/config"
 	"github.com/romarus-top/configurator-backend/internal/httpapi"
 	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/netutil"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/sse"
@@ -47,6 +48,8 @@ func main() {
 		os.Exit(1)
 	}
 	applyTestSupport(&deps, cfg)
+	// Описания видов постоянны для сборки: ETag одинаков у всех экземпляров (ADR-006).
+	log.Info("описания видов загружены", "etag", deps.Kinds.ETag(), "kinds", deps.Kinds.Len())
 	stand := standreset.HTTP{URL: cfg.TestResetURL}
 	standEnabled := cfg.TestSupport && cfg.TestResetURL != ""
 	if cfg.TestSupport {
@@ -129,6 +132,7 @@ func newDeps(table *caps.Table, cfg config.Config) (httpapi.Deps, error) {
 	}
 	return httpapi.Deps{
 		Caps:             table,
+		Kinds:            kinds.Default(),
 		LocalOriginsOnly: cfg.DevLogin.Enabled,
 		LoopbackHostOnly: cfg.DevLogin.Enabled || cfg.TestSupport,
 		Stream: sse.Options{

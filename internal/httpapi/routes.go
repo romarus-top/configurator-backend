@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/romarus-top/configurator-backend/internal/caps"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/problem"
 	"github.com/romarus-top/configurator-backend/internal/sse"
@@ -13,8 +14,11 @@ import (
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource, catalog *kinds.Catalog) map[string]http.Handler {
 	source = indexSourceOrUnavailable(source)
+	if catalog == nil {
+		catalog = kinds.Default()
+	}
 	h := map[string]http.Handler{
 		"getReference":    getReference(),
 		"stream":          sse.Handler(stream),
@@ -22,6 +26,9 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.O
 		"getTreePaths":    getTreePaths(source, sessions),
 		"listUnits":       listUnits(source, sessions),
 		"getUnit":         getUnit(source, sessions),
+		"listKinds":       listKinds(catalog, sessions),
+		"getKind":         getKind(catalog, sessions),
+		"getUnitSchema":   getUnitSchema(source, sessions),
 	}
 	h["getMe"] = getMe(conn, sessions)
 	for id, th := range testHandlers(tests) {
@@ -39,8 +46,8 @@ type router struct {
 	sessions Sessions
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, stream, source), declared: map[string]bool{}, sessions: sessions}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource, catalog *kinds.Catalog) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, stream, source, catalog), declared: map[string]bool{}, sessions: sessions}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}

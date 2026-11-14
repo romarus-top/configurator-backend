@@ -1,0 +1,28 @@
+tests/api-assist.js:299	без finally	План правил: новое правило — запись плана словами контракта, ход ничег
+tests/api-automation.js:275	без finally	Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке 
+tests/api-automation.js:291	без finally	Вопрос: первый ответ считается — ветка идёт, запись запуска та же, воп
+tests/api-automation.js:344	без finally	Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока н
+tests/api-automation.js:449	без finally	Эскалация: stop: reset — конец события останавливает, вопросы закрываю
+tests/api-automation.js:470	без finally	Ход: правку, выключение, удаление правила запуск не переживает — вопро
+tests/api-automation.js:899	без finally	Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8
+tests/api-automation.js:993	без finally	Удалённый режим убирает условие «Режим объекта», где не осталось режим
+tests/api-cluster.js:111	без finally	Приём в домен (перенос move): отпечаток сверяется, только администрато
+tests/api-devices.js:102	без finally	Удалить устройство: вместе с дочерними, из папок и из записи по детект
+tests/api-devices.js:156	без finally	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежн
+tests/api-devices.js:547	без finally	Поддетектор: под трекером и движением — создан, entity.created kind su
+tests/api-devices.js:637	без finally	Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DE
+tests/api-devices.js:900	без finally	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept;
+tests/api-domains.js:275	без finally	Домен: потеря связи — только свой кластер, чужое не удалено, stream.re
+tests/api-edge.js:143	без finally	Состояние: пропуск в очереди у камеры с mode all сервер забирает по ча
+tests/api-edge.js:186	без finally	Потеря: пропуск, который сервер не забрал за срок хранения устройства,
+tests/api-edge.js:420	без finally	Связь и события: связь камеры — связь её хранилища; правка режима каме
+tests/api-export.js:91	без finally	Выгрузка: 202 и задание по uid, ход export.progress, итог export.finis
+tests/api-hardware.js:24	без finally	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+tests/api-hardware.js:83	без finally	Операция: план карточки — шаги по одному, итог ok, объект и папки изме
+tests/api-hardware.js:159	без finally	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе 
+tests/api-pages.js:316	без finally	Поток: stream.hello первым, события устройств — только по наблюдению и
+tests/api-pages.js:348	без finally	Поток: PUT не тому экземпляру — 404, новый поток держит список из запр
+tests/api-read.js:201	без finally	Стенд: устройство потеряло и вернуло связь — запись и поток, версия не
+tests/api-storage.js:212	без finally	Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (arc
+tests/api-units.js:282	без finally	домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_
+проверок с subscribeForTest: 27; закрывают поток в finally: 0; без finally: 27

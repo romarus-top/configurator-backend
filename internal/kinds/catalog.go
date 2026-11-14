@@ -35,6 +35,11 @@ var embeddedCatalog = func() *Catalog {
 	return catalog
 }()
 
+// Default — каталог из встроенного kinds.json; один на процесс, разобран при запуске.
+func Default() *Catalog {
+	return embeddedCatalog
+}
+
 func Load(data ...[]byte) (*Catalog, error) {
 	if len(data) > 1 {
 		return nil, fmt.Errorf("Load принимает не более одного набора байтов")
@@ -154,6 +159,11 @@ func (c *Catalog) Kind(code string) ([]byte, bool) {
 		return nil, false
 	}
 	return slices.Clone(kind.data), true
+}
+
+// Len — число видов в каталоге.
+func (c *Catalog) Len() int {
+	return len(c.kinds)
 }
 
 func (c *Catalog) ETag() string {
