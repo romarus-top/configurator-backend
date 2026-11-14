@@ -15,3 +15,8 @@ deploy/dev.env
 bin/
 .run/
 tests/acceptance/reports/*.txt
+
+# Obsidian: общие настройки хранилища — в git; рабочее место и тема — личные
+.obsidian/workspace*.json
+.obsidian/appearance.json
+.obsidian/themes/
