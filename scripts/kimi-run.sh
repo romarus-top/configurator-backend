@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Запуск Kimi Code (K3.1 Pro) на задаче реализации в отдельном git worktree.
+# Запуск Kimi Code (K3.1 Pro) на задаче реализации или исследования в отдельном git worktree.
 #
 #   scripts/kimi-run.sh [--new-session] <slug> <brief.md> [base-ref]
 #                                         — создать worktree или продолжить в нём
@@ -19,8 +19,14 @@
 # Вывод: последний ответ Kimi, git status и diff --stat worktree, в конце — блок
 # состояния: код возврата, сессия, кэш, причина обрыва, перенос памяти.
 #
-# Правила роли: .kimi-code/agents/implementer.md; проект: .kimi-code/AGENTS.md;
-# шаблон brief: scripts/kimi-brief.template.md.
+# Роль — KIMI_AGENT: implementer (по умолчанию, реализация), researcher
+# (исследователь NGP) или contract-analyst (аналитик контракта consolem).
+# Правила роли: .kimi-code/agents/<роль>.md; проект: .kimi-code/AGENTS.md;
+# шаблон brief: scripts/kimi-brief.template.md, для исследователя —
+# scripts/kimi-brief-research.template.md, для аналитика контракта —
+# scripts/kimi-brief-contract.template.md. Роль задаётся при
+# создании сессии и хранится в .kimi/sessions/<slug>.agent; продолжённая сессия
+# сохраняет свою роль, другой KIMI_AGENT для неё — ошибка (нужен новый slug).
 # Память Kimi (.kimi-code/AGENTS.md, docs/dev-notes/kimi-журнал.md) перед
 # запуском копируется в worktree из рабочей копии репозитория, если Kimi её
 # там не правил. Поэтому в diff --stat эти файлы видны и без правок Kimi.
@@ -39,7 +45,8 @@
 # «== раунд оборван». Продолжай тот же slug коротким brief «продолжи с места
 # остановки», а не повтором исходного: исходный уже лежит в истории.
 #
-# Переменные: KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
+# Переменные: KIMI_AGENT — implementer | researcher | contract-analyst, по умолчанию implementer;
+#             KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
 #             KIMI_TIMEOUT (сек, по умолчанию 1200); KIMI_MODEL (kimi-code/k3.1-pro);
 #             KIMI_ADD_DIRS — соседние репозитории для чтения, по умолчанию ADD_DIRS ниже.
 #
@@ -86,7 +93,7 @@ if [[ "${1:-}" == "--cleanup" ]]; then
   fi
   git -C "$REPO" worktree remove --force "$PARENT/$NAME.kimi-$slug" 2>/dev/null || true
   git -C "$REPO" branch -D "kimi/$slug" 2>/dev/null || true
-  rm -f "$SESSIONS/$slug.id" "$SESSIONS/$slug.effort"
+  rm -f "$SESSIONS/$slug.id" "$SESSIONS/$slug.effort" "$SESSIONS/$slug.agent"
   rm -rf "$REPO/.kimi/sync/$slug"
   echo "удалены worktree $PARENT/$NAME.kimi-$slug, ветка kimi/$slug и сессия"
   exit 0
@@ -112,6 +119,7 @@ brief=$(readlink -f "$brief")
 WT="$PARENT/$NAME.kimi-$slug"
 SID_FILE="$SESSIONS/$slug.id"
 EFF_FILE="$SESSIONS/$slug.effort"
+AGENT_FILE="$SESSIONS/$slug.agent"
 mkdir -p "$REPO/.kimi" "$SESSIONS"
 
 SYNC="$REPO/.kimi/sync/$slug"
@@ -164,6 +172,16 @@ session_id=""
 session_effort=""
 [[ -n "$session_id" && -s "$EFF_FILE" ]] && session_effort=$(<"$EFF_FILE")
 
+# Роль сессии. Сессии до появления ролей без файла .agent — implementer.
+session_agent=""
+[[ -n "$session_id" ]] && session_agent=$( [[ -s "$AGENT_FILE" ]] && cat "$AGENT_FILE" || echo implementer )
+agent=${KIMI_AGENT:-${session_agent:-implementer}}
+[[ "$agent" =~ ^[a-z][a-z-]*$ && -f "$REPO/.kimi-code/agents/$agent.md" ]] || { echo "KIMI_AGENT: нет профиля .kimi-code/agents/$agent.md" >&2; exit 2; }
+if [[ -n "$session_agent" && "$agent" != "$session_agent" ]]; then
+  echo "KIMI_AGENT=$agent, а сессия $slug создана с ролью $session_agent: роль продолжённой сессии не меняется. Дай задаче свой slug или --new-session" >&2
+  exit 2
+fi
+
 effort=${KIMI_EFFORT:-${session_effort:-high}}
 [[ "$effort" =~ ^(low|high|max)$ ]] || { echo "KIMI_EFFORT: low, high или max (у k3.1-pro нет medium)" >&2; exit 2; }
 effort_note=""
@@ -199,7 +217,7 @@ if [[ -z "$session_id" ]]; then
   # Профиль агента задаётся только при создании сессии; при продолжении
   # Kimi восстанавливает его сам и запрещает --agent-file вместе с --session.
   # Профиль и skills берём из основного репозитория: так действует текущая версия.
-  session_args=(--agent-file "$REPO/.kimi-code/agents/implementer.md")
+  session_args=(--agent-file "$REPO/.kimi-code/agents/$agent.md")
 else
   session_args=(--session "$session_id")
 fi
@@ -256,6 +274,7 @@ fi
 if [[ -n "$new_id" ]]; then
   printf '%s\n' "$new_id" >"$SID_FILE"
   printf '%s\n' "$effort" >"$EFF_FILE"
+  printf '%s\n' "$agent" >"$AGENT_FILE"
 fi
 
 # Кэш этого запуска: первый запрос показывает, взялась ли из кэша прошлая история.
@@ -292,7 +311,7 @@ git -C "$WT" add -N . 2>/dev/null || true
 git -C "$WT" diff --stat "$base" || true
 
 # Блок состояния — последним: см. шапку.
-echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  effort=$effort  worktree=$WT  log=$LOG"
+echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  agent=$agent  effort=$effort  worktree=$WT  log=$LOG"
 echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$id_note$effort_note"
 echo "== кэш: $cache_line"
 if [[ -n "$turn_line" ]]; then
