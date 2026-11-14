@@ -1,0 +1,192 @@
+package index
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"sort"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+// SnapshotSource — вызовы адаптера NGP, нужные для построения снимка.
+// Токен пользователя уже содержится в контексте вызова.
+type SnapshotSource interface {
+	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListGroups(ctx context.Context) ([]ngp.Group, error)
+	ListCameras(ctx context.Context, pageSize int32) ([]ngp.Camera, error)
+}
+
+// Load читает снимок домена пятью шагами ADR-005.
+func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
+	roots, _, _, err := src.ListUnits(ctx, nil, 0)
+	if err != nil {
+		return Snapshot{}, fmt.Errorf("загрузка корня домена: %w", err)
+	}
+	domain, nodes, err := domainFromRoots(roots)
+	if err != nil {
+		return Snapshot{}, err
+	}
+	snapshot := Snapshot{Domain: domain, Nodes: nodes}
+
+	nodeUIDs := make([]string, 0, len(nodes))
+	knownNodes := make(map[string]bool, len(nodes))
+	for _, node := range nodes {
+		nodeUIDs = append(nodeUIDs, node.UID)
+		knownNodes[node.UID] = true
+	}
+	nodeUnits, _, unreachable, err := src.ListUnits(ctx, nodeUIDs, 5)
+	if err != nil {
+		return Snapshot{}, fmt.Errorf("загрузка детей узлов: %w", err)
+	}
+	// Выпавший узел — тот, что NGP назвал недоступным или не вернул вовсе. Узел без видимых
+	// пользователю камер (архивный сервер, камеры без права) выпавшим не считается.
+	missingNodes := make(map[string]bool)
+	for _, uid := range unreachable {
+		if knownNodes[uid] {
+			missingNodes[uid] = true
+		}
+	}
+	returnedNodes := make(map[string]bool, len(nodeUnits))
+	for _, node := range nodeUnits {
+		returnedNodes[node.UID] = true
+	}
+	for _, node := range nodes {
+		if !returnedNodes[node.UID] {
+			missingNodes[node.UID] = true
+		}
+	}
+
+	storageNodes := make(map[string]string)
+	for _, node := range nodeUnits {
+		for _, child := range node.Children {
+			switch child.Type {
+			case "DeviceIpint":
+				snapshot.Devices = append(snapshot.Devices, Device{UID: child.UID, NodeUID: node.UID})
+			case "MultimediaStorage":
+				storageNodes[child.UID] = node.UID
+			case "AVDetector":
+				kind, _ := child.Properties["detector_type"].(string)
+				cameraAP, _ := child.Traits["camera_ref"].(string)
+				snapshot.Detectors = append(snapshot.Detectors, Detector{
+					UID:      child.UID,
+					Name:     child.DisplayName,
+					CameraAP: cameraAP,
+					Enabled:  child.Status == "UNIT_STATUS_ACTIVE",
+					Kind:     kind,
+				})
+			}
+		}
+	}
+
+	storageUIDs := make([]string, 0, len(storageNodes))
+	for uid := range storageNodes {
+		storageUIDs = append(storageUIDs, uid)
+	}
+	sort.Strings(storageUIDs)
+	storageUnits, _, unreachable, err := src.ListUnits(ctx, storageUIDs, 5)
+	if err != nil {
+		return Snapshot{}, fmt.Errorf("загрузка хранилищ: %w", err)
+	}
+	for _, uid := range unreachable {
+		if nodeUID, ok := storageNodes[uid]; ok {
+			missingNodes[nodeUID] = true
+		}
+	}
+	for _, storage := range storageUnits {
+		if storage.Type != "MultimediaStorage" {
+			continue
+		}
+		retentionDays, _ := storage.Properties["day_depth"].(int32)
+		storageType, _ := storage.Properties["storage_type"].(string)
+		snapshot.Storages = append(snapshot.Storages, Storage{
+			UID:           storage.UID,
+			NodeUID:       storageNodes[storage.UID],
+			Name:          storage.DisplayName,
+			RetentionDays: int(retentionDays),
+			Storage:       storageType,
+		})
+		for _, child := range storage.Children {
+			switch child.Type {
+			case "ArchiveVolume":
+				name := child.DisplayName
+				if name == "" {
+					name = child.DisplayID
+				}
+				snapshot.Volumes = append(snapshot.Volumes, Volume{UID: child.UID, StorageUID: storage.UID, Name: name})
+			case "ArchiveContext":
+				cameraRef, _ := child.Properties["camera_ref"].(string)
+				snapshot.Bindings = append(snapshot.Bindings, Binding{StorageUID: storage.UID, CameraRef: cameraRef})
+			}
+		}
+	}
+
+	groups, err := src.ListGroups(ctx)
+	if err != nil {
+		return Snapshot{}, fmt.Errorf("загрузка групп: %w", err)
+	}
+	for _, group := range groups {
+		snapshot.Groups = append(snapshot.Groups, Group{UID: group.UID, Name: group.Name, ParentID: group.ParentID})
+	}
+
+	cameras, err := src.ListCameras(ctx, 1000)
+	if err != nil {
+		return Snapshot{}, fmt.Errorf("загрузка камер: %w", err)
+	}
+	seenCameras := make(map[string]bool, len(cameras))
+	for _, camera := range cameras {
+		if seenCameras[camera.AccessPoint] {
+			continue
+		}
+		seenCameras[camera.AccessPoint] = true
+		snapshot.Cameras = append(snapshot.Cameras, Camera{
+			AccessPoint: camera.AccessPoint,
+			DeviceID:    camera.DeviceID,
+			Name:        camera.DisplayName,
+			DisplayID:   camera.DisplayID,
+			IPAddress:   camera.IPAddress,
+			Port:        camera.Port,
+			Vendor:      camera.Vendor,
+			Model:       camera.Model,
+			GroupIDs:    append([]string(nil), camera.GroupIDs...),
+			Enabled:     camera.Enabled,
+		})
+	}
+	for uid := range missingNodes {
+		snapshot.MissingNodes = append(snapshot.MissingNodes, uid)
+	}
+	sort.Strings(snapshot.MissingNodes)
+	if len(snapshot.MissingNodes) > 0 {
+		slog.Warn("при построении снимка выпали узлы NGP", "uids", snapshot.MissingNodes)
+	}
+	if len(snapshot.Cameras) == 0 && len(snapshot.Devices) > 0 {
+		slog.Warn("камер нет, устройства есть", "devices", len(snapshot.Devices))
+	}
+	return snapshot, nil
+}
+
+func domainFromRoots(roots []ngp.Unit) (Domain, []Node, error) {
+	var domains []ngp.Unit
+	var walk func([]ngp.Unit)
+	walk = func(units []ngp.Unit) {
+		for _, unit := range units {
+			if unit.Type == "Domain" {
+				domains = append(domains, unit)
+				continue
+			}
+			walk(unit.Children)
+		}
+	}
+	walk(roots)
+	if len(domains) != 1 {
+		return Domain{}, nil, fmt.Errorf("в корне NGP найдено доменов: %d, ожидали 1", len(domains))
+	}
+	domain := Domain{UID: domains[0].UID, Name: domains[0].DisplayName}
+	var nodes []Node
+	for _, child := range domains[0].Children {
+		if child.Type == "Node" {
+			nodes = append(nodes, Node{UID: child.UID, Name: child.DisplayName, Allocated: true})
+		}
+	}
+	return domain, nodes, nil
+}

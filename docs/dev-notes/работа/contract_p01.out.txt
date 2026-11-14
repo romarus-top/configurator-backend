@@ -1,0 +1,249 @@
+
+### getMe: GET /me  (openapi.json:93)
+  200 application/json: Me
+  401 application/problem+json: Problem
+  default application/problem+json: Problem
+  описание: 
+
+### getReference: GET /reference  (openapi.json:162)
+  200 application/json: Reference
+  401 application/problem+json: Problem
+  default application/problem+json: Problem
+  описание: Справочники и возможности системы (capabilities): какие операции, виды устройств и необязательные настройки она поддерживает. Интерфейс читает их при старте
+
+### stream: GET /stream  (openapi.json:3187)
+  param header:Last-Event-ID — string [стр. ~3217] С какого сообщения дослать пропущенное
+  param query:watch — string [стр. ~3226] Что наблюдать с открытия потока: id через запятую, до watchMax. Сверх предела — 422 VALIDATION_FAILED, field: watch. Форма открывает так поток после 404 на PUT /stream/{clientId}/watch
+  200 text/event-stream: StreamMessage
+  401 application/problem+json: Problem
+  default application/problem+json: Problem
+  422 application/problem+json: Problem
+  описание: Изменения от других администраторов, статусы, ход длительных операций. После переподключения сервер досылает сообщения после Last-Event-ID; если их уже нет — шлёт stream.reset, и клиент перечитывает данные. Первое сообщение — stream.hello {clientId}. События устройств приходят только по наблюдаемым и их детям. Список наблюдаемых держит поток: задаётся параметром watch при открытии или PUT /stream/{clientId}/watch. Операции, правила, права и домен приходят всем.
+
+### getTreeChildren: GET /tree/children  (openapi.json:4236)
+  param query:layout (обяз.) — string enum=["folders", "servers", "archives", "detectors"] [стр. ~4244] Раскладка
+  param query:parentId — string [стр. ~4259] Родитель; без него — верхний уровень
+  param query:limit — integer minimum=1 maximum=1000 [стр. ~4268] Сколько строк на странице, по умолчанию 200
+  param query:cursor — string [стр. ~4279] nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала
+  200 application/json: object
+  401 application/problem+json: Problem
+  422 application/problem+json: Problem
+  default application/problem+json: Problem
+  описание: Без parentId — верхний уровень. Порядок детей — по имени внутри одного члена; на верхнем уровне и в папках порядок сервера: неизменный между страницами, не алфавитный. Камера-кластер в раскладке servers лежит под доменом: serverId в виде нет. Её детекторы видны только при раскрытии, сводного списка по домену в detectors нет. Под детектором раскладка detectors показывает и его поддетекторы (вид subdet, с 0.12.0). Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}, пустые items при живом nextCursor законны.
+
+### getTreePaths: GET /tree/paths  (openapi.json:4339)
+  param query:layout (обяз.) — string enum=["folders", "servers", "archives", "detectors"] [стр. ~4347] Раскладка
+  param query:ids (обяз.) — string [стр. ~4362] Id через запятую, до idsMax
+  200 application/json: object
+  401 application/problem+json: Problem
+  422 application/problem+json: Problem
+  default application/problem+json: Problem
+  описание: До idsMax id. Нужно для перехода к объекту и для фильтра. Объект любого вида склада, в том числе незнакомого клиенту; id, которого нет или не видно, в ответ не попадает
+
+### listUnits: GET /units  (openapi.json:5428)
+  param query:limit — integer minimum=1 maximum=1000 [стр. ~5436] Сколько строк на странице, по умолчанию 200
+  param query:cursor — string [стр. ~5447] nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала
+  param query:q — string [стр. ~5456] Текст: имя, короткое имя (свойство short, если оно есть у вида), свойства с x-search и uid — uid только целиком (часть uid не ищется). Без fields находит у устройств то же, что /devices?q= прежнего контракта: имя, номер, адрес, производитель, модель. В ответе у объекта match
+  param query:fields — string [стр. ~5465] Где искать q: name, short, uid и имена свойств (без /properties/) через запятую. Нет — везде. uid сравнивается целиком. match.field отвечает тем же словом
+  param query:kind — string [стр. ~5474] Виды через запятую: ИЛИ
+  param query:implements — string [стр. ~5483] Профили через запятую: ИЛИ. Только implements (можно с domainId): страницы полные, порядок — как у таблиц базы: домены и серверы — в порядке заведения (принятый в домен или исключённый сервер — последним, как /servers), сначала домены, потом серверы; остальное — по разделам
+  param query:status — string [стр. ~5492] Связь: online, offline, unknown; и нынешние run, nosignal, off, license — через запятую: ИЛИ
+  param query:domainId — string [стр. ~5501] Домен
+  param query:parentId — string [стр. ~5510] Родитель
+  param query:archiveId — string [стр. ~5519] Хранилище: объекты, которые в него пишут (свойство с x-ref на хранилище). Один член, порядок по имени
+  param query:serverId — string [стр. ~5528] Сервер: объекты, у которых сервер размещения (свойство или status.observed.serverId) — этот. Один член, порядок по имени
+  param query:folderId — string [стр. ~5537] Папка
+  param query:ref — string [стр. ~5546] Объекты, у которых свойство с x-ref указывает на этот uid
+  param query:ids — string [стр. ~5555] uid через запятую, до idsMax
+  param query:noFolder — boolean [стр. ~5564] Только без папки
+  param query:noRecord — boolean [стр. ~5573] Только без записи (профиль vms.camera/1)
+  param query:noDetector — string [стр. ~5582] true — только без детекторов; код вида детектора (перечень свойства detectorKind видов профиля vms.detector/1) — без детектора этого вида: отбор ассистента «камеры без детектора движения». Иное — 422 VALIDATION_FAILED, field: noDetector. Ограниченным проходом, полного числа нет
+  200 application/json: object
+  422 application/problem+json: Problem
+  401 application/problem+json: Problem
+  default application/problem+json: Problem
+  описание: Объекты любых видов. Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}. Фильтры по цене — как у нынешних перечней: q, kind, status, noFolder, noRecord, noDetector — ограниченный проход (kind без domainId — как type у /devices): страница дописывается до limit или до бюджета времени сервера, пустая страница с nextCursor законна; только implements (можно с domainId), а также kind (один или несколько через запятую) вместе с domainId — по индексу вида, страницы полные (чтение по профилю вместо /domains, /servers, /folders, /archives, /volumes); parentId, folderId, ref — один член; ids — по записи
+
+### getUnit: GET /units/{uid}  (openapi.json:5674)
+  param path:uid (обяз.) — string [стр. ~5681] uid объекта
+  200 application/json: Unit
+    header ETag
+  404 application/problem+json: Problem
+  401 application/problem+json: Problem
+  default application/problem+json: Problem
+  описание: 
+
+всего операций в контракте: 130
+
+## схема Unit (openapi.json:18030)
+  описание: Объект любого вида. properties — по схеме вида (UnitKind.schema); секреты в ответе не приходят
+  required: ['uid', 'kind', 'name', 'parentId', 'version', 'properties']
+  .uid: string — 
+  .kind: string — 
+  .parentId: ['string', 'null'] — 
+  .name: string — 
+  .domainId: ['string', 'null'] — 
+  .folders: [?] — uid папок, где состоит объект
+  .version: string — 
+  .properties: object — Заданное: свойства по схеме вида
+  .secrets: object — Какие секреты (writeOnly) заданы: имя → true
+  .inherited: object — Свойства с x-inherit: откуда пришло значение
+  .status: UnitStatus — 
+  .writable: [?] — Что у этого объекта правится сейчас: имена полей UnitPatch — name и имена свойств. Нет поля — решает описание вида (name — по capability rename, свойства — схема вида без readOnly и x-immutable). Есть — только перечисленное, даже если схема вида разрешает боль
+  .capabilities: [?] — Что можно с объектом сейчас, с учётом прав и состояния: rename, delete, move, action:ARM…
+  .hasChildren: boolean — 
+  .match: object — Только в ответе поиска q: в каком поле нашлось — name, short, uid или имя свойства, как в параметре fields
+
+## схема StreamMessage (openapi.json:10159)
+  описание: Сообщение потока событий (поле data в SSE)
+  required: ['id', 'type', 'at']
+  .id: string — Номер сообщения: уходит в Last-Event-ID при переподключении
+  .type: string enum=["stream.reset", "entity.created", "entity.changed", "entity.deleted", "test.reset", "operation.progress", "operation.fi — 
+  .at: string format="date-time" — Время события на сервере, а не отправки сообщения. У изменений записей — когда изменение принято хранилищем. При досылке после переподключения — прежнее
+  .kind: string — Вид записи: вид объекта из GET /kinds (camera, archive.local…), operation, discovery, rulePrompt, exportJob (задание выгрузки: вид export занят объектом «Агент экспорта»)…
+  .entityId: string — Id записи (у access и settings — нет) Обычно uuid, у удержания — ключ Hold.id
+  .version: string — Новая версия записи — сравнивать на равенство с известной
+  .payload: object — Подробности события: у шага операции — шаг и счётчики, у состояния устройства — status: true
+  .clientId: string — stream.hello: кто этот поток
+  .layout: string enum=["folders", "servers", "archives", "detectors"] — 
+  .parentIds: [?] — tree.changed: какие ветки перечитать
+
+## схема Problem (openapi.json:7725)
+  описание: Ошибка в формате application/problem+json (RFC 9457)
+  required: ['code', 'message']
+  .code: ProblemCode — 
+  .message: string — Пояснение для журнала и разработчика; интерфейс его не показывает
+  .field: string — Поле запроса, которое не прошло проверку. На путях ядра (/units…) — всегда JSON Pointer в теле запроса (/properties/mode, /parentId, /params/zone); на старых путях — имя поля. Клиент различает по первому символу «/»
+  .params: object — Подстановки к тексту ошибки: имя, число, лимит
+  .current: object — При 412 — актуальная запись
+  .errors: [ProblemError] — Необязательно: все ошибки проверки, если система может дать их сразу. Первая совпадает с code/field
+
+## схема Reference (openapi.json:9516)
+  описание: Справочники: коды и строение. Подписи к кодам — в интерфейсе
+  required: ['deviceModels', 'serviceTypes', 'supportLevels', 'recordModes', 'cloudProviders', 'ruleActions', 'access', 'limits', 'capabilities', 'ruleConditions', 'ruleControls', 'layouts', 'monitors', 'ruleStarts', 'ruleTargets']
+  .deviceModels: [?] — Производители и модели: сервер наполняет из описаний драйверов, список бывает пуст и бывает на несколько тысяч строк. Форма предлагает из него и принимает ввод руками
+  .serviceTypes: [?] — 
+  .supportLevels: [?] — 
+  .recordModes: [RecordMode] — 
+  .cloudProviders: [?] — 
+  .ruleActions: [?] — Каталог «Автоматизации» — то, что система исполняет: вместе с командами и событиями видов (UnitKind.actions с ruleAction, UnitKind.events), ruleConditions, ruleControls, ruleStarts, ruleTargets объявляет, что она умеет. Здесь — действия системы, не объекта: ра
+  .access: object — Что есть в правах этой системы. Интерфейс строит списки только отсюда: вида нет в levels — нет столбца, уровня нет — нет в выборе, функции нет в features — нет галочки, запрета нет в restrictions, плагина нет в plugins — их тоже нет. Подписи и подсказки интерф
+  .limits: object — 
+  .capabilities: Capabilities — 
+  .ruleConditions: [?] — Условия, которые исполняет система. Что не объявлено, форма не предлагает; как судится — описание ruleActions
+  .ruleControls: [?] — Шаги хода выполнения, которые исполняет система. Что не объявлено, форма не предлагает; как судится — описание ruleActions. check (ветки yes, no), after и abort (веток нет) — с 0.3.0: система, которая их не объявила, не получает их от формы, включённое правило
+  .ruleFeatures: [?] — Что из логики и расписания правила исполняет система: whenAny — Rule.whenLogic: any, condAny — Rule.condLogic: any, every — Rule.runAt.everyMin и randomShift. Чего нет в списке, того форма не предлагает; включённое правило с этим — 422 NOT_SUPPORTED, params.is
+  .layouts: [?] — Раскладки клиента — для «Открыть раскладку»
+  .monitors: [?] — Мониторы видеостены — для «Показать на видеостене»
+  .serverLabels: [?] — Известные метки серверов: то, что можно выбрать
+  .ruleStarts: [?] — Какие способы запуска исполняет система. Другой в правиле — как шаг вне справочника (описание ruleActions)
+  .ruleTargets: object — Какие цели понимает система. Другая цель в правиле — как шаг вне справочника (описание ruleActions)
+  .ruleCrossDomainActions: [?] — Что исполняет правило с целями из нескольких доменов: виды действий. Другой шаг в таком включённом правиле — 422 NOT_SUPPORTED, field: steps, params.issue: rule.crossDomain. Поля нет — ограничения нет
+  .scenarioKinds: [?] — Виды событий камеры для сценариев между камерами. Отдельный список: события вида камеры (UnitKind.events) шире
+  .export: ExportReference — Выгрузка: есть, если система объявила createExport
+
+## схема Me (openapi.json:7766)
+  описание: Текущий администратор
+  required: ['userId', 'login', 'name', 'serverTime', 'timezone']
+  .userId: string format="uuid" — 
+  .login: string — 
+  .name: string — 
+  .serverTime: string format="date-time" — Сейчас по часам сервера: сроки и «скоро истекает» считаются от него
+  .timezone: string — Часовой пояс системы (IANA): в нём интерфейс показывает время
+
+## схема UnitBrief (openapi.json:18521)
+  описание: Краткий объект для узла дерева: без properties целиком. Выключенность и сервер — в brief (enabled, serverId), сбой и превышение лицензии — в status.observed (fault, licenseExceeded)
+  required: ['uid', 'kind', 'name', 'parentId']
+  .uid: string — 
+  .kind: string — 
+  .name: string — 
+  .parentId: ['string', 'null'] — 
+  .domainId: ['string', 'null'] — 
+  .version: string — 
+  .subtype: string — Подвид объекта (свойство subtype), как DeviceRow.subtype: nvr, io… Нет свойства — нет поля
+  .status: object — 
+  .brief: object — Свойства для строки дерева и фильтров: с x-ui-filter и x-search, а также enabled (нет в объекте — true) и serverId (сервер устройства — для раскладки по серверам), если они есть в схеме вида
+
+## схема TreeNode (openapi.json:14975)
+  описание: Узел дерева. Счётчиков у узлов нет. Объект узла — краткий (unit): строка дерева берёт из него имя, вид, связь, выключенность, сервер, сбой
+  required: ['id', 'kind', 'name', 'parentId', 'hasChildren']
+  .id: string — id записи; у нераспределённых unalloc:<domainId>
+  .kind: string — Вид объекта из GET /kinds (unalloc — виртуальный узел нераспределённых серверов). Незнакомый вид клиент показывает с общим значком
+  .name: string — 
+  .parentId: ['string', 'null'] — 
+  .hasChildren: boolean — 
+  .icon: string — 
+  .implements: [?] — 
+  .unit: UnitBrief — 
+
+## схема UnitStatus (openapi.json:17966)
+  описание: Наблюдаемое: что получилось. Задано — в properties
+  .link: string enum=["online", "offline", "unknown"] — 
+  .observedVersion: string — Версия, которую система применила. ≠ version — правка ещё идёт
+  .observed: object — Значения, которые система назначила или измерила сама: размещение, serverId, состояние
+  .conditions: [UnitCondition] — 
+
+## схема ProblemCode (openapi.json:10810)
+  описание: Машинный код ошибки: интерфейс показывает свой текст по коду
+
+## схема ProblemError (openapi.json:18478)
+  required: ['code']
+  .code: ProblemCode — 
+  .field: string — JSON Pointer в теле запроса
+  .params: object — Подстановки; у VALIDATION_FAILED — keyword JSON Schema
+
+## схема RecordMode (openapi.json:7799)
+  описание: Режим записи. replica — забирать записи без постоянного потока. backup — живой поток только на время сбоя основной записи: только в extraArchives, на архиве, где это значение есть в recordModes его вида
+
+## схема Capabilities (openapi.json:10134)
+  описание: Что умеет эта система. Контракт один для всех систем, но система может поддерживать его часть: интерфейс прячет неподдержанное, тесты API его пропускают, покрытие считается по объявленному. Объявленное обязано работать по контракту целиком
+  required: ['operations', 'features']
+  .operations: [?] — operationId операций контракта, которые система выполняет. Остальные отвечают 404 NO_ROUTE. getMe, getReference и stream есть всегда; служебные операции стенда (test-support) сюда не входят
+  .features: [Feature] — Необязательные возможности, которые есть. Незнакомый код клиент пропускает
+
+## схема ExportReference (openapi.json:17080)
+  описание: Справочник окна выгрузки: списки только отсюда, чего нет — того нет в окне
+  required: ['formats', 'compression', 'resolutions', 'fpsDivisors', 'titleFields', 'fonts', 'privacyModes', 'destinations', 'limits']
+  .formats: [?] — Порядок — порядок в списке окна
+  .compression: [?] — 
+  .resolutions: [?] — 
+  .fpsDivisors: [?] — 
+  .titleFields: [?] — dateTime, shortName, cameraName, coordinates, user, bookmark
+  .fonts: [?] — 
+  .privacyModes: [?] — 
+  .destinations: [?] — 
+  .limits: object — 
+
+## схема UnitCondition (openapi.json:17931)
+  required: ['type', 'status']
+  .type: string — Applied, Ready…
+  .status: string enum=["true", "false", "unknown"] — 
+  .reason: string — 
+  .params: object — Подстановки к причине
+  .since: string format="date-time" — 
+
+## схема Feature (openapi.json:10066)
+  описание: Необязательная возможность системы: без неё поле есть в записи, но менять его нельзя (422 NOT_SUPPORTED)
+
+схем выведено: 15
+
+== встроенные схемы 200 ==
+
+getTreeChildren 200:
+  {"type": "object", "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/TreeNode"}}, "nextCursor": {"type": "string", "description": "Есть — читать дальше. Нет — конец. Непрозрачный, хранит место, а не номер строки: вставка не сдвигает страницы"}, "total": {"type": "integer", "minimum": 0, "description": "Только без фильтра. Оценка: форма пишет «≈»"}, "parentCount": {"type": "integer", "minimum": 0, "description": "Сколько детей у раскрытого родителя, одно чтение на узел. У папки — сумма по членам"}}, "additionalProperties": false, "required": ["items"]}
+
+getTreePaths 200:
+  {"type": "object", "additionalProperties": false, "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/TreePath"}}}}
+
+listUnits 200:
+  {"type": "object", "additionalProperties": false, "required": ["items"], "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/Unit"}}, "nextCursor": {"type": "string"}, "total": {"type": "integer", "minimum": 0}}}
+
+Reference.limits required: ['ipScanMax', 'defaultServerPort', 'pageMax', 'idsMax', 'selectMax', 'watchMax', 'scanPartsMax', 'scenariosMax']
+  limits.ipScanMax: 
+  limits.defaultServerPort: 
+  limits.pageMax: Наибольший limit страницы
+  limits.idsMax: Сколько id в одном запросе: ids у /units, /tree/paths
+  limits.selectMax: Предел выбора за раз: items в /objects/delete, шагов по папкам (folders, patch только с folders) в одной операции POST /operations. Больше — несколькими запросами; прочие шаги операции этого предела н
+  limits.watchMax: Сколько id в PUT /stream/{clientId}/watch
+  limits.scanPartsMax: Сколько разделов вида запрос ограниченного прохода (фильтр /units без члена) смотрит самое меньшее, если страница не набралась раньше. Дальше сервер вправе дописывать страницу до limit или до своего б
+  limits.scenariosMax: Сценариев в документе домена

@@ -32,11 +32,12 @@ type HTTP struct {
 }
 
 // Reset вызывает POST <URL>/control/reset.
-func (h HTTP) Reset(ctx context.Context, fixture string, patch json.RawMessage) error {
+func (h HTTP) Reset(ctx context.Context, fixture string, patch json.RawMessage, actAs string) error {
 	body, err := json.Marshal(struct {
 		Fixture      string          `json:"fixture"`
 		FixturePatch json.RawMessage `json:"fixturePatch,omitempty"`
-	}{fixture, patch})
+		ActAs        string          `json:"actAs,omitempty"`
+	}{Fixture: fixture, FixturePatch: patch, ActAs: actAs})
 	if err != nil {
 		return err
 	}
@@ -64,4 +65,33 @@ func (h HTTP) Reset(ctx context.Context, fixture string, patch json.RawMessage) 
 		return ErrBadPatch
 	}
 	return fmt.Errorf("управление стендом: статус %d", resp.StatusCode)
+}
+
+// State читает поколение данных и логин actAs одним запросом GET <URL>/control/state.
+func (h HTTP) State(ctx context.Context) (uint64, string, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(h.URL, "/")+"/control/state", nil)
+	if err != nil {
+		return 0, "", err
+	}
+	c := h.Client
+	if c == nil {
+		c = defaultClient
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return 0, "", fmt.Errorf("состояние стенда: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
+		return 0, "", fmt.Errorf("состояние стенда: статус %d", resp.StatusCode)
+	}
+	var body struct {
+		Generation uint64 `json:"generation"`
+		Actor      string `json:"actor"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&body); err != nil {
+		return 0, "", fmt.Errorf("состояние стенда: ответ не разобран: %w", err)
+	}
+	return body.Generation, body.Actor, nil
 }

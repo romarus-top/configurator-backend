@@ -1,0 +1,5 @@
+[
+  "{\"id\":1,\"result\":{}}\u0000{\"method\":\"Runtime.consoleAPI",
+  "Called\",\"params\":{\"type\":\"log\"}}\u0000{\"id\":",
+  "2,\"result\":{\"targetId\":\"page\"}}\u0000"
+]

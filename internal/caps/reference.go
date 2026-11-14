@@ -10,7 +10,7 @@ import (
 var referenceJSON []byte
 
 // Reference возвращает JSON раздела reference набора one-domain, где
-// capabilities заменён на объявленный минимум 0.0.
+// capabilities заменён на объявленный набор 0.1а.
 func Reference() ([]byte, error) {
 	var m map[string]json.RawMessage
 	if err := json.Unmarshal(referenceJSON, &m); err != nil {

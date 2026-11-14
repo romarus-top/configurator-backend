@@ -1,0 +1,43 @@
+[
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "log",
+      "args": [{"type": "string", "value": "WebUI ready"}]
+    }
+  },
+  {
+    "method": "Runtime.consoleAPICalled",
+    "params": {
+      "type": "error",
+      "args": [
+        {"type": "string", "value": "Failed to load resource:"},
+        {"type": "string", "value": "connection refused"}
+      ]
+    }
+  },
+  {
+    "method": "Runtime.exceptionThrown",
+    "params": {
+      "exceptionDetails": {
+        "text": "Uncaught",
+        "exception": {
+          "className": "ReferenceError",
+          "description": "ReferenceError: broken is not defined\n    at index.html:10"
+        }
+      }
+    }
+  },
+  {
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {"level": "warning", "text": "Deprecated API"}
+    }
+  },
+  {
+    "method": "Log.entryAdded",
+    "params": {
+      "entry": {"level": "error", "text": "Network request failed"}
+    }
+  }
+]

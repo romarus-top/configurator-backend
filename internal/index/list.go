@@ -1,0 +1,306 @@
+package index
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"sort"
+
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+)
+
+// Filter — параметры listUnits в разобранном виде.
+type Filter struct {
+	Q          string
+	Fields     []string
+	Kinds      []string
+	Implements []string
+	Statuses   []string
+	DomainID   string
+	ParentID   string
+	ArchiveID  string
+	ServerID   string
+	FolderID   string
+	Ref        string
+	IDs        []string
+	NoFolder   bool
+	NoRecord   bool
+	NoDetector string
+}
+
+// ListItem — объект страницы и имя поля, в котором найден q.
+type ListItem struct {
+	Entry Entry
+	Match string
+}
+
+// ListPage — страница объектов. Total заполнен только при отсутствии отборов.
+type ListPage struct {
+	Items      []ListItem
+	NextCursor string
+	Total      *int
+}
+
+type listCandidate struct {
+	entry Entry
+	key   string
+}
+
+// List возвращает страницу в порядке, определённом режимом отбора.
+func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
+	if f.IDs != nil {
+		items := make([]ListItem, 0, len(f.IDs))
+		for _, uid := range f.IDs {
+			entry, ok := i.byUID[uid]
+			if ok {
+				items = append(items, ListItem{Entry: cloneEntry(entry)})
+			}
+		}
+		return ListPage{Items: items}, nil
+	}
+	if limit <= 0 {
+		limit = 200
+	}
+
+	scope := listScope(f)
+	after := ""
+	if cursor != "" {
+		key, err := DecodeCursor(scope, cursor)
+		if err != nil {
+			return ListPage{}, err
+		}
+		after = key
+	}
+
+	page := ListPage{Items: make([]ListItem, 0, limit)}
+	lastKey := ""
+	for _, candidate := range i.listCandidates(f) {
+		if after != "" && candidate.key <= after {
+			continue
+		}
+		match, ok := i.matchListEntry(candidate.entry, f)
+		if !ok {
+			continue
+		}
+		if len(page.Items) == limit {
+			page.NextCursor = EncodeCursor(scope, lastKey)
+			break
+		}
+		page.Items = append(page.Items, ListItem{Entry: cloneEntry(candidate.entry), Match: match})
+		lastKey = candidate.key
+	}
+	if !hasListFilter(f) {
+		total := len(i.byUID)
+		page.Total = &total
+	}
+	return page, nil
+}
+
+func listScope(f Filter) string {
+	data, _ := json.Marshal(f)
+	sum := sha256.Sum256(data)
+	return "units:" + hex.EncodeToString(sum[:])
+}
+
+func hasListFilter(f Filter) bool {
+	return f.Q != "" || len(f.Kinds) > 0 || len(f.Implements) > 0 || len(f.Statuses) > 0 ||
+		f.DomainID != "" || f.ParentID != "" || f.ArchiveID != "" || f.ServerID != "" ||
+		f.FolderID != "" || f.Ref != "" || f.NoFolder || f.NoRecord || activeNoDetector(f.NoDetector)
+}
+
+func hasScanFilter(f Filter) bool {
+	return f.Q != "" || len(f.Statuses) > 0 || f.NoFolder || f.NoRecord || activeNoDetector(f.NoDetector)
+}
+
+func activeNoDetector(value string) bool {
+	return value != "" && value != "false"
+}
+
+func (i *Index) listCandidates(f Filter) []listCandidate {
+	if f.ParentID != "" || f.FolderID != "" || f.Ref != "" || f.ServerID != "" || f.ArchiveID != "" {
+		return i.memberCandidates(f)
+	}
+	if len(f.Implements) > 0 && len(f.Kinds) == 0 && !hasScanFilter(f) {
+		return i.kindCandidates(i.kindsForProfiles(f.Implements))
+	}
+	if len(f.Kinds) > 0 && f.DomainID != "" && len(f.Implements) == 0 && !hasScanFilter(f) {
+		return i.kindCandidates(f.Kinds)
+	}
+	candidates := make([]listCandidate, len(i.ordered))
+	for n, entry := range i.ordered {
+		candidates[n] = listCandidate{entry: entry, key: traversalKey(entry)}
+	}
+	return candidates
+}
+
+func (i *Index) memberCandidates(f Filter) []listCandidate {
+	var entries []Entry
+	byName := true
+	switch {
+	case f.ParentID != "":
+		entries = i.children[f.ParentID]
+		if parent, ok := i.byUID[f.ParentID]; ok && (parent.Kind == "folder" || parent.Kind == "domain") {
+			byName = false
+		}
+	case f.FolderID != "":
+		entries = i.folderMembers[f.FolderID]
+		byName = false
+	case f.Ref != "":
+		entries = i.byRef[f.Ref]
+	case f.ServerID != "":
+		entries = i.serverCameras[f.ServerID]
+	case f.ArchiveID != "":
+		entries = i.archiveCameras[f.ArchiveID]
+	}
+	candidates := make([]listCandidate, len(entries))
+	for n, entry := range entries {
+		key := entry.UID
+		if byName {
+			key = nameKey(entry)
+		}
+		candidates[n] = listCandidate{entry: entry, key: key}
+	}
+	return candidates
+}
+
+func (i *Index) kindsForProfiles(profiles []string) []string {
+	seen := make(map[string]bool)
+	var selected []string
+	for _, entry := range i.ordered {
+		if seen[entry.Kind] {
+			continue
+		}
+		implemented := kinds.Implements(entry.Kind)
+		for _, profile := range profiles {
+			if contains(implemented, profile) {
+				seen[entry.Kind] = true
+				selected = append(selected, entry.Kind)
+				break
+			}
+		}
+	}
+	return selected
+}
+
+func (i *Index) kindCandidates(selected []string) []listCandidate {
+	seen := make(map[string]bool)
+	var entries []Entry
+	for _, kind := range selected {
+		if seen[kind] {
+			continue
+		}
+		seen[kind] = true
+		entries = append(entries, i.byKind[kind]...)
+	}
+	sort.Slice(entries, func(a, b int) bool {
+		return traversalLess(entries[a], entries[b])
+	})
+	candidates := make([]listCandidate, len(entries))
+	for n, entry := range entries {
+		candidates[n] = listCandidate{entry: entry, key: traversalKey(entry)}
+	}
+	return candidates
+}
+
+// traversalKey — ключ курсора прохода: ранг вида (домен, сервер, остальное), затем uid.
+// Ключ обязан расти вместе с порядком traversalLess, иначе продолжение по курсору
+// повторит или пропустит строки на границе рангов.
+func traversalKey(entry Entry) string {
+	return fmt.Sprintf("%d:%s", traversalRank(entry), entry.UID)
+}
+
+func traversalRank(entry Entry) int {
+	switch entry.Kind {
+	case "domain":
+		return 0
+	case "server":
+		return 1
+	default:
+		return 2
+	}
+}
+
+func traversalLess(a, b Entry) bool {
+	rankA, rankB := traversalRank(a), traversalRank(b)
+	if rankA != rankB {
+		return rankA < rankB
+	}
+	return a.UID < b.UID
+}
+
+func (i *Index) matchListEntry(entry Entry, f Filter) (string, bool) {
+	if len(f.Kinds) > 0 && !contains(f.Kinds, entry.Kind) {
+		return "", false
+	}
+	if len(f.Implements) > 0 && !matchesProfiles(entry.Kind, f.Implements) {
+		return "", false
+	}
+	if f.DomainID != "" && entry.DomainID != f.DomainID {
+		return "", false
+	}
+	if f.ParentID != "" && entry.ParentID != f.ParentID {
+		return "", false
+	}
+	if f.FolderID != "" && !contains(entry.Folders, f.FolderID) {
+		return "", false
+	}
+	if f.ServerID != "" && i.cameraServer[entry.UID] != f.ServerID {
+		return "", false
+	}
+	if f.ArchiveID != "" && !contains(entry.Archives, f.ArchiveID) {
+		return "", false
+	}
+	if f.Ref != "" && !contains(entryReferences(entry), f.Ref) {
+		return "", false
+	}
+	if len(f.Statuses) > 0 && !matchesStatus(entry, f.Statuses) {
+		return "", false
+	}
+	if f.NoFolder && !(entry.ParentID == "" && len(entry.Folders) == 0 && (entry.Kind == "camera" || entry.Kind == "det")) {
+		return "", false
+	}
+	if f.NoRecord && !(entry.Kind == "camera" && len(entry.Archives) == 0) {
+		return "", false
+	}
+	if activeNoDetector(f.NoDetector) && !(entry.Kind == "camera" && withoutDetector(i.cameraDetectors[entry.UID], f.NoDetector)) {
+		return "", false
+	}
+	return searchEntry(entry, f.Q, f.Fields)
+}
+
+func matchesProfiles(kind string, profiles []string) bool {
+	implemented := kinds.Implements(kind)
+	for _, profile := range profiles {
+		if contains(implemented, profile) {
+			return true
+		}
+	}
+	return false
+}
+
+func matchesStatus(entry Entry, statuses []string) bool {
+	for _, status := range statuses {
+		switch status {
+		case "off":
+			if enabled, ok := entry.Properties["enabled"].(bool); ok && !enabled {
+				return true
+			}
+		case "unknown":
+			// UNVERIFIED: Н-14: до появления состояния связи все устройства имеют status=unknown.
+			if entry.Kind == "camera" || entry.Kind == "det" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func withoutDetector(detectors []Entry, code string) bool {
+	for _, detector := range detectors {
+		if code == "true" || detector.Properties["detectorKind"] == code {
+			return false
+		}
+	}
+	return true
+}

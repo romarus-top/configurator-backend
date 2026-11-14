@@ -80,6 +80,13 @@ class CheckManifestTest(unittest.TestCase):
         self.assertEqual(n, 130)
         self.assertIn("операций 130, учтено 130", r.stdout)
 
+    def test_prototypes_and_default_acceptance_target(self):
+        prototypes = load()["prototypes"]
+        self.assertEqual(["0.0", "0.1a", "0.1b"], [p["id"] for p in prototypes])
+        self.assertEqual("accepted-fake", prototypes[0]["state"])
+        with open(os.path.join(ROOT, "scripts", "accept.sh"), encoding="utf-8") as f:
+            self.assertIn('--prototype "${PROTOTYPE:-0.1a}"', f.read())
+
     def test_name_only_in_comment_not_counted(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "x.js"), "w", encoding="utf-8") as f:
@@ -91,17 +98,18 @@ class CheckManifestTest(unittest.TestCase):
     @unittest.skipUnless(os.path.isdir(CONSOLEM_TESTS),
                          "нет каталога ../consolem/tests: соседний репозиторий не найден")
     def test_known_fail_names_exist(self):
-        proto = load()["prototypes"][0]
         harness = read_corpus(CONSOLEM_TESTS, ["harness.js"])
-        for n in proto["required"] + proto.get("forbidden_fail", []):
-            if n in harness:
-                continue
-            self.assertTrue(defined_as_test(n, CONSOLEM_TESTS), "нет в consolem: " + n)
-        for k in proto["known_fail"]:
-            n = k["test"]
-            if n in harness:
-                continue
-            self.assertTrue(defined_as_test(n, CONSOLEM_TESTS), "нет в consolem: " + n)
+        for proto in load()["prototypes"]:
+            with self.subTest(prototype=proto["id"]):
+                for n in proto["required"] + proto.get("forbidden_fail", []):
+                    if n in harness:
+                        continue
+                    self.assertTrue(defined_as_test(n, CONSOLEM_TESTS), "нет в consolem: " + n)
+                for k in proto["known_fail"]:
+                    n = k["test"]
+                    if n in harness:
+                        continue
+                    self.assertTrue(defined_as_test(n, CONSOLEM_TESTS), "нет в consolem: " + n)
 
 
 if __name__ == "__main__":

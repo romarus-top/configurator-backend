@@ -2,11 +2,16 @@ package httpapi
 
 import (
 	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/problem"
 )
 
 // Sessions даёт обработчикам сеанс NGP. Это единственное место, где архитектура знает
@@ -18,9 +23,52 @@ type Sessions interface {
 	Do(ctx context.Context, fn func(ctx context.Context, s ngp.Session) error) error
 }
 
+// StandStateReader читает состояние поддельного NGP для заглушки З-2.
+type StandStateReader interface {
+	State(ctx context.Context) (generation uint64, actor string, err error)
+}
+
+type standRequest struct {
+	generation uint64
+	actor      string
+}
+
+type standRequestKey struct{}
+
+// WithStandState добавляет состояние стенда перед продуктовым запросом. Включать
+// разрешено только ключом служебных операций; без enabled обработчик возвращается как есть.
+func WithStandState(next http.Handler, stand StandStateReader, enabled bool) http.Handler {
+	if !enabled {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" || strings.HasPrefix(r.URL.Path, "/test/") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		generation, actor, err := stand.State(r.Context())
+		if err != nil {
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
+				"не удалось прочитать состояние стенда"))
+			return
+		}
+		ctx := context.WithValue(r.Context(), standRequestKey{}, standRequest{generation: generation, actor: actor})
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+func standGeneration(ctx context.Context) uint64 {
+	state, _ := ctx.Value(standRequestKey{}).(standRequest)
+	return state.generation
+}
+
 // reloginMargin — за сколько до ExpiresAt токен считается истёкшим.
 // Если срок токена короче запаса, запас не применяется (см. remember).
-const reloginMargin = 30 * time.Second
+const reloginMargin = 60 * time.Second
+
+// renewRetryDelay ограничивает повторы после сбоя: не более 12 в минуту,
+// при этом в минутном окне до ExpiresAt остаётся несколько попыток.
+const renewRetryDelay = 5 * time.Second
 
 // NewDevLogin — заглушка З-1 (docs/dev-notes/заглушки.md): запросы выполняются от имени
 // одной учётки NGP из окружения. Токен лежит в памяти; пароль нигде не пишется в журнал
@@ -29,18 +77,33 @@ func NewDevLogin(conn *ngp.Conn, login, password string, now func() time.Time) S
 	return &devLogin{conn: conn, login: login, password: password, now: now, sem: make(chan struct{}, 1)}
 }
 
+// NewStandDevLogin добавляет к З-1 состояние стенда З-2. Оно нужно и для прогрева
+// индекса вне HTTP-запроса; в продуктовом запросе состояние уже даёт WithStandState.
+func NewStandDevLogin(conn *ngp.Conn, login, password string, now func() time.Time, stand StandStateReader) Sessions {
+	d := NewDevLogin(conn, login, password, now).(*devLogin)
+	d.stand = stand
+	return d
+}
+
 type devLogin struct {
 	conn     *ngp.Conn
 	login    string
 	password string
 	now      func() time.Time
+	stand    StandStateReader
 
-	sem    chan struct{} // один вход на все параллельные запросы
-	mu     sync.Mutex    // защищает cached, validUntil и lastErr
+	actorsMu sync.Mutex
+	actors   map[string]*devLogin
+
+	sem    chan struct{} // один вход или продление на все параллельные запросы
+	mu     sync.Mutex    // защищает cached, validUntil, renewAfter и lastErr
 	cached *ngp.Session
-	// validUntil — до какого момента cached годен; нулевое время — до первого
+	// validUntil — до какого момента cached годен без продления; нулевое время — до первого
 	// UNAUTHENTICATED (срок неизвестен или уже прошёл по часам бакенда).
 	validUntil time.Time
+	// renewAfter — когда после неудачи снова можно пробовать продление. До этого
+	// момента запросы используют cached, пока не наступил его ExpiresAt.
+	renewAfter time.Time
 
 	// Неудачный вход, закончившийся, пока запрос ждал мьютекс, отдаётся ждавшим как есть:
 	// иначе при молчащем NGP N параллельных запросов выстроились бы в очередь по 3 с.
@@ -49,6 +112,42 @@ type devLogin struct {
 }
 
 func (d *devLogin) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
+	state, ok := ctx.Value(standRequestKey{}).(standRequest)
+	if !ok && d.stand != nil {
+		generation, actor, err := d.stand.State(ctx)
+		if err != nil {
+			return problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
+				"не удалось прочитать состояние стенда")
+		}
+		state = standRequest{generation: generation, actor: actor}
+		ok = true
+		ctx = context.WithValue(ctx, standRequestKey{}, state)
+	}
+	if ok {
+		login := d.login
+		if state.actor != "" {
+			login = state.actor
+		}
+		return d.forLogin(login).do(ctx, fn)
+	}
+	return d.do(ctx, fn)
+}
+
+func (d *devLogin) forLogin(login string) *devLogin {
+	d.actorsMu.Lock()
+	defer d.actorsMu.Unlock()
+	if d.actors == nil {
+		d.actors = make(map[string]*devLogin)
+	}
+	if actor := d.actors[login]; actor != nil {
+		return actor
+	}
+	actor := &devLogin{conn: d.conn, login: login, password: d.password, now: d.now, sem: make(chan struct{}, 1)}
+	d.actors[login] = actor
+	return actor
+}
+
+func (d *devLogin) do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
 	s, err := d.session(ctx)
 	if err != nil {
 		return err
@@ -65,8 +164,8 @@ func (d *devLogin) Do(ctx context.Context, fn func(context.Context, ngp.Session)
 	return fn(ngp.WithToken(ctx, s.Token), s)
 }
 
-// session возвращает токен из кэша или входит заново, если токена нет или он скоро истечёт.
-// Вход один на всех: очередь на него — канал sem, и ожидание ограничено контекстом клиента.
+// session возвращает токен из кэша, продлевает его перед сроком или входит заново.
+// Вход и продление одни на всех: очередь — канал sem, ожидание ограничено контекстом клиента.
 func (d *devLogin) session(ctx context.Context) (ngp.Session, error) {
 	if s, ok := d.valid(); ok {
 		return s, nil
@@ -88,12 +187,36 @@ func (d *devLogin) session(ctx context.Context) (ngp.Session, error) {
 		d.mu.Unlock()
 		return ngp.Session{}, err
 	}
+	cached := d.cached
 	d.mu.Unlock()
-	s, err := d.conn.Authenticate(ctx, d.login, d.password)
+
+	login := cached == nil
+	var s ngp.Session
+	var err error
+	if cached != nil {
+		now := d.now()
+		s, err = d.conn.Renew(ctx, *cached, now)
+		if err != nil && !errors.Is(err, ngp.ErrLoginRequired) && ctx.Err() == nil &&
+			now.Before(cached.ExpiresAt) && ngp.ToProblem(err).Status >= 500 {
+			slog.Default().Warn("продление не удалось, используется текущий токен до " + cached.ExpiresAt.Format(time.RFC3339))
+			d.mu.Lock()
+			d.renewAfter = now.Add(renewRetryDelay)
+			d.mu.Unlock()
+			return *cached, nil
+		}
+	}
+	if login || errors.Is(err, ngp.ErrLoginRequired) {
+		login = true
+		s, err = d.conn.Authenticate(ctx, d.login, d.password)
+	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if err != nil {
-		d.cached = nil
+		// После входа паролем и после 403 на продлении старый токен больше не используем.
+		// Временные сбои NGP со статусом >= 500 при живом токене обработаны выше.
+		if login || ngp.ToProblem(err).Status == 403 {
+			d.cached = nil
+		}
 		// Отмена или срок самого клиента — не отказ NGP: ждавшие войдут сами.
 		if ctx.Err() == nil {
 			d.lastErr = err
@@ -111,6 +234,7 @@ func (d *devLogin) session(ctx context.Context) (ngp.Session, error) {
 // UNAUTHENTICATED. Иначе бакенд входил бы заново на каждый запрос.
 func (d *devLogin) remember(s ngp.Session) {
 	d.cached = &s
+	d.renewAfter = time.Time{}
 	now := d.now()
 	switch {
 	case s.ExpiresAt.Sub(now) >= reloginMargin:
@@ -125,7 +249,12 @@ func (d *devLogin) remember(s ngp.Session) {
 func (d *devLogin) valid() (ngp.Session, bool) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.cached != nil && (d.validUntil.IsZero() || d.now().Before(d.validUntil)) {
+	if d.cached == nil {
+		return ngp.Session{}, false
+	}
+	now := d.now()
+	if d.validUntil.IsZero() || now.Before(d.validUntil) ||
+		(now.Before(d.renewAfter) && now.Before(d.cached.ExpiresAt)) {
 		return *d.cached, true
 	}
 	return ngp.Session{}, false

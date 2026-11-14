@@ -21,6 +21,7 @@ func main() {
 	listen := flag.String("listen", "127.0.0.1:21109", "адрес gRPC с TLS")
 	control := flag.String("control", "127.0.0.1:21110", "адрес HTTP-управления (только loopback)")
 	caOut := flag.String("ca-out", "", "путь, куда записать PEM центра сертификации")
+	delay := flag.Duration("delay", 0, "задержка каждого RPC")
 	flag.Parse()
 
 	password := os.Getenv("FAKENGP_PASSWORD")
@@ -44,6 +45,7 @@ func main() {
 	srv := fakengp.New(fakengp.Options{
 		Users:    []fakengp.User{{ID: "00000000-0000-0000-0000-000000000001", Login: "root", Name: "root", Enabled: true}},
 		Password: password,
+		Delay:    *delay,
 	})
 	st, err := fakengp.LoadFixture(data.OneDomain, nil)
 	if err != nil {

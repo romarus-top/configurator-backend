@@ -1,0 +1,119 @@
+видов объектов: 12 объектов: 342
+
+[stream] 156
+  поля верхнего уровня: {'uid': 156, 'kind': 156, 'parentId': 156, 'domainId': 156, 'name': 156, 'version': 156, 'properties': 156, 'status': 156}
+  properties: {'streamId': 156, 'res': 156, 'fps': 156, 'codec': 156, 'width': 156, 'height': 156, 'resOptions': 61}
+  status: {'link': 156}  observed: {}
+
+[camera] 78
+  поля верхнего уровня: {'uid': 78, 'kind': 78, 'parentId': 78, 'domainId': 78, 'name': 78, 'folders': 56, 'version': 78, 'properties': 78, 'status': 78}
+  properties: {'short': 78, 'identifier': 5, 'ip': 78, 'port': 5, 'mac': 1, 'vendor': 78, 'model': 78, 'archiveId': 78, 'recordMode': 78, 'serverId': 78, 'lat': 5, 'lon': 5, 'azimuth': 5, 'enabled': 78, 'res': 78, 'fps': 78, 'codec': 78, 'resOptions': 61, 'detectorOptions': 5, 'ptz': 2, 'presets': 2, 'labels': 1, 'alarmKinds': 1, 'retentionDays': 1, 'minDepthDays': 2, 'presetMax': 2, 'rtspUrl': 1, 'extraArchives': 1, 'recordScheduleId': 10}
+  status: {'link': 78}  observed: {'faultText': 1, 'recordState': 38, 'recordReason': 8, 'armed': 78, 'fault': 10, 'disabledByRuleId': 1, 'disabledByRuleAt': 1}
+
+[folder] 31
+  поля верхнего уровня: {'uid': 31, 'kind': 31, 'parentId': 31, 'domainId': 31, 'name': 31, 'version': 31, 'properties': 31}
+  properties: {}
+  status: {}  observed: {}
+
+[server] 24
+  поля верхнего уровня: {'uid': 24, 'kind': 24, 'parentId': 24, 'domainId': 24, 'name': 24, 'version': 24, 'properties': 24, 'status': 24}
+  properties: {'ip': 24, 'port': 24, 'role': 24, 'allocated': 24, 'labels': 24}
+  status: {'link': 24}  observed: {'telemetry': 24, 'gpu': 24, 'disks': 24, 'class': 24, 'webCertificate': 1, 'webReservedPorts': 1, 'fingerprint': 12}
+
+[volume] 19
+  поля верхнего уровня: {'uid': 19, 'kind': 19, 'parentId': 19, 'domainId': 19, 'name': 19, 'version': 19, 'properties': 19, 'status': 19}
+  properties: {'disk': 19, 'sizeBytes': 19, 'state': 19, 'mode': 6, 'dir': 5, 'login': 13}
+  status: {'link': 19}  observed: {'usedPercent': 19, 'shrinkPendingBytes': 1, 'incidentsLost': 1, 'incidentsAtRisk': 1}
+
+[det] 14
+  поля верхнего уровня: {'uid': 14, 'kind': 14, 'parentId': 14, 'domainId': 14, 'name': 14, 'version': 14, 'properties': 14, 'status': 14}
+  properties: {'detectorKind': 14, 'sensitivity': 13, 'enabled': 14, 'zone': 4, 'stream': 1, 'params': 1, 'labels': 1, 'alarmKinds': 1, 'builtin': 12, 'template': 5}
+  status: {'link': 14}  observed: {}
+
+[archive.network] 13
+  поля верхнего уровня: {'uid': 13, 'kind': 13, 'parentId': 13, 'domainId': 13, 'name': 13, 'version': 13, 'properties': 13}
+  properties: {'storage': 13, 'encrypted': 13, 'retentionDays': 13, 'provider': 13, 'admits': 13}
+  status: {}  observed: {}
+
+[archive.local] 3
+  поля верхнего уровня: {'uid': 3, 'kind': 3, 'parentId': 3, 'domainId': 3, 'name': 3, 'version': 3, 'properties': 3}
+  properties: {'storage': 3, 'encrypted': 3, 'retentionDays': 3, 'provider': 3, 'admits': 3}
+  status: {}  observed: {}
+
+[domain] 1
+  поля верхнего уровня: {'uid': 1, 'kind': 1, 'parentId': 1, 'domainId': 1, 'name': 1, 'version': 1, 'properties': 1, 'status': 1}
+  properties: {'license': 1}
+  status: {'link': 1}  observed: {}
+
+[archive.backup] 1
+  поля верхнего уровня: {'uid': 1, 'kind': 1, 'parentId': 1, 'domainId': 1, 'name': 1, 'version': 1, 'properties': 1}
+  properties: {'storage': 1, 'encrypted': 1, 'retentionDays': 1, 'provider': 1, 'admits': 1}
+  status: {}  observed: {}
+
+[archive.edge] 1
+  поля верхнего уровня: {'uid': 1, 'kind': 1, 'parentId': 1, 'domainId': 1, 'name': 1, 'version': 1, 'properties': 1}
+  properties: {'storage': 1, 'encrypted': 1, 'retentionDays': 1, 'provider': 1, 'admits': 1, 'recordMode': 1}
+  status: {}  observed: {}
+
+[archive.incidents] 1
+  поля верхнего уровня: {'uid': 1, 'kind': 1, 'parentId': 1, 'domainId': 1, 'name': 1, 'version': 1, 'properties': 1}
+  properties: {'storage': 1, 'encrypted': 1, 'retentionDays': 1, 'provider': 1, 'admits': 1}
+  status: {}  observed: {}
+
+== implements видов (раздел kinds) ==
+  domain: ['vms.domain/1']
+  server: ['vms.server/1', 'vms.webserver/1']
+  folder: ['vms.folder/1']
+  archive.local: ['vms.archive/1']
+  archive.network: ['vms.archive/1']
+  archive.backup: ['vms.archive/1']
+  archive.edge: ['vms.archive/1']
+  archive.incidents: ['vms.archive/1']
+  volume: ['vms.volume/1']
+  camera: ['vms.camera/1', 'vms.live/1', 'vms.ptz/1', 'vms.timeline/1']
+  det: ['vms.detector/1']
+  stream: ['vms.stream/1']
+видов в kinds: 19
+
+== камеры ==
+  properties.short: есть у 78 из 78
+  properties.identifier: есть у 5 из 78
+  properties.ip: есть у 78 из 78
+  properties.vendor: есть у 78 из 78
+  properties.model: есть у 78 из 78
+  properties.subtype: есть у 0 из 78
+  properties.serverId: есть у 78 из 78
+  properties.archiveId: есть у 78 из 78
+  properties.extraArchives: есть у 1 из 78
+  properties.enabled: есть у 78 из 78
+  enabled=false: 2
+  status.link offline: 10
+  observed.licenseExceeded: 0
+  observed.fault: Counter({None: 68, 'auth': 4, 'conn': 4, 'drv': 2})
+  vendors: Counter({'Hikvision': 25, 'Axis': 21, 'Dahua': 20, 'Uniview': 12})
+  в папках: 56 членств: 225 в >1 папке: 56
+  с детьми-детекторами: 2
+  «Главный вход»: [('30000013-0000-4000-8000-000000000000', '20000001-0000-4000-8000-000000000000')]
+
+== subtype у объектов == {}
+  объектов с properties.subtype: 0
+
+== серверы ==
+  allocated true/false/нет: Counter({'True': 12, 'False': 12})
+  disks есть: 24
+  серверов с камерами: 12
+
+== хранилища и тома ==
+  хранилищ: 19 с parentId: 6
+  томов: 19 родители-хранилища: 19
+  хранилищ с томами: 19
+
+== папки ==
+  папок: 31 в корне: 14 с членами: 18
+  члены не-камеры: Counter()
+
+== домен ==
+   {"uid": "10000001-0000-4000-8000-000000000000", "kind": "domain", "parentId": null, "domainId": null, "name": "Домен 1", "version": "1", "properties": {"license": ""}, "status": {"link": "online"}}
+
+== stand == {"journal": {"count": 2000, "days": 30, "seed": 20261110}, "deviceConfig": {"$comment": "Стенд: что сообщает камера, если её перенастроили в её веб-интерфейсе (команда readConfig). Ключ — uid потока, значения — res и fps. Потока нет в списке — камера сообщает то, что хранит сервер", "30000013-0001-4
+== reference.limits == {'ipScanMax': 1024, 'defaultServerPort': 20111, 'pageMax': 1000, 'idsMax': 200, 'selectMax': 500, 'watchMax': 200, 'scanPartsMax': 8, 'scenariosMax': 1000}

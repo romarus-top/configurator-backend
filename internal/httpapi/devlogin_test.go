@@ -1,10 +1,14 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
+	"net/http/httptest"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -15,8 +19,10 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
+	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/standreset"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
@@ -42,7 +48,11 @@ type restartableFake struct {
 	// conns — соединения клиента с «NGP», открытые через dial (под mu).
 	conns []*trackedConn
 	// ttl — срок токена поддельного NGP; 0 — значение по умолчанию (300 с).
-	ttl time.Duration
+	ttl    time.Duration
+	now    func() time.Time
+	server *fakengp.Server
+	// renewHook, если задан, вызывается перед RenewSession2; ошибка срывает продление.
+	renewHook func(ctx context.Context) error
 }
 
 // trackedConn запоминает, что клиент закрыл соединение (то есть заметил обрыв).
@@ -66,13 +76,14 @@ func (f *restartableFake) start(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := fakengp.New(fakengp.Options{Password: devPassword, TokenTTL: f.ttl})
+	s := fakengp.New(fakengp.Options{Password: devPassword, TokenTTL: f.ttl, Now: f.now})
 	s.Load(st)
 	dial, stop := fakengp.ServeBufconn(s)
 	f.mu.Lock()
 	old := f.stop
 	oldConns := append([]*trackedConn(nil), f.conns...)
 	f.dial, f.stop = dial, stop
+	f.server = s
 	f.mu.Unlock()
 	if old == nil {
 		return
@@ -91,12 +102,17 @@ func (f *restartableFake) conn(t *testing.T) *ngp.Conn {
 	t.Helper()
 	counter := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn,
 		invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
-		if method == "/axxonsoft.bl.auth.AuthenticationService/AuthenticateEx2" {
+		if method == authpb.AuthenticationService_AuthenticateEx2_FullMethodName {
 			n := f.auth.Add(1)
 			if f.authHook != nil {
 				if err := f.authHook(ctx, n); err != nil {
 					return err
 				}
+			}
+		}
+		if method == authpb.AuthenticationService_RenewSession2_FullMethodName && f.renewHook != nil {
+			if err := f.renewHook(ctx); err != nil {
+				return err
 			}
 		}
 		return invoker(ctx, method, req, reply, cc, opts...)
@@ -134,7 +150,7 @@ func TestDevLoginOffByDefaultReturns401(t *testing.T) {
 
 func TestDevLoginUndeclaredStaysNoRoute(t *testing.T) {
 	h, _ := newTestServerWith(t, Deps{})
-	wantProblem(t, doReq(h, "GET", "/units", ""), 404, "NO_ROUTE")
+	wantProblem(t, doReq(h, "POST", "/units", ""), 404, "NO_ROUTE")
 }
 
 func TestDevLoginOnUsesEnvCredentials(t *testing.T) {
@@ -157,21 +173,35 @@ func TestDevLoginOnUsesEnvCredentials(t *testing.T) {
 	}
 }
 
-func TestDevLoginRelogsInShortBeforeExpiry(t *testing.T) {
-	var f restartableFake
+func TestDevLoginRenewsBeforeExpiry(t *testing.T) {
+	now := time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC)
+	f := restartableFake{ttl: 5 * time.Minute, now: func() time.Time { return now }}
 	f.start(t)
-	now := time.Now()
 	d := NewDevLogin(f.conn(t), "root", devPassword, func() time.Time { return now })
-	noop := func(context.Context, ngp.Session) error { return nil }
-	if err := d.Do(t.Context(), noop); err != nil {
+	var old ngp.Session
+	if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+		old = s
+		return nil
+	}); err != nil {
 		t.Fatal(err)
 	}
-	now = now.Add(5*time.Minute - 20*time.Second) // до ExpiresAt осталось меньше 30 с
-	if err := d.Do(t.Context(), noop); err != nil {
+	now = now.Add(4 * time.Minute) // ровно 60 с до ExpiresAt
+
+	var renewed ngp.Session
+	if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+		renewed = s
+		return nil
+	}); err != nil {
 		t.Fatal(err)
 	}
-	if n := f.auth.Load(); n != 2 {
-		t.Errorf("AuthenticateEx2 вызван %d раз, ожидали 2", n)
+	if renewed.Token == "" || renewed.Token == old.Token {
+		t.Error("запрос не получил новый токен")
+	}
+	if n := f.auth.Load(); n != 1 {
+		t.Errorf("AuthenticateEx2 вызван %d раз, ожидали 1", n)
+	}
+	if n := f.server.Calls()[authpb.AuthenticationService_RenewSession2_FullMethodName]; n != 1 {
+		t.Errorf("RenewSession2 вызван %d раз, ожидали 1", n)
 	}
 }
 
@@ -365,11 +395,17 @@ func TestDevLoginZeroTTLLogsInOnce(t *testing.T) {
 	}
 }
 
-// Срок короче запаса 30 с, но в будущем: токен используется до ExpiresAt без запаса.
-func TestDevLoginShortTTLUsedUntilExpiresAt(t *testing.T) {
-	f := restartableFake{ttl: 10 * time.Second}
+// Срок короче запаса 60 с: токен используется до ExpiresAt, затем продление
+// получает UNAUTHENTICATED, и З-1 входит паролем.
+func TestDevLoginFallsBackToLoginWhenExpired(t *testing.T) {
+	now := time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC)
+	f := restartableFake{ttl: 10 * time.Second, now: func() time.Time { return now }}
 	f.start(t)
-	now := time.Now()
+	renewCalls := 0
+	f.renewHook = func(context.Context) error {
+		renewCalls++
+		return nil
+	}
 	d := NewDevLogin(f.conn(t), "root", devPassword, func() time.Time { return now })
 	noop := func(context.Context, ngp.Session) error { return nil }
 	for i := 0; i < 2; i++ {
@@ -386,5 +422,280 @@ func TestDevLoginShortTTLUsedUntilExpiresAt(t *testing.T) {
 	}
 	if n := f.auth.Load(); n != 2 {
 		t.Fatalf("после ExpiresAt AuthenticateEx2 вызван %d раз, ожидали 2", n)
+	}
+	if renewCalls != 1 {
+		t.Fatalf("RenewSession2 вызван %d раз, ожидали 1", renewCalls)
+	}
+}
+
+func TestDevLoginSingleRenewForParallelCalls(t *testing.T) {
+	now := time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC)
+	f := restartableFake{ttl: 5 * time.Minute, now: func() time.Time { return now }}
+	f.start(t)
+	d := NewDevLogin(f.conn(t), "root", devPassword, func() time.Time { return now })
+	if err := d.Do(t.Context(), okFn); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(4 * time.Minute)
+
+	var wg sync.WaitGroup
+	errs := make(chan error, 20)
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			errs <- d.Do(context.Background(), okFn)
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Errorf("запрос на границе срока: %v", err)
+		}
+	}
+	if n := f.auth.Load(); n != 1 {
+		t.Errorf("AuthenticateEx2 вызван %d раз, ожидали 1", n)
+	}
+	if n := f.server.Calls()[authpb.AuthenticationService_RenewSession2_FullMethodName]; n != 1 {
+		t.Errorf("RenewSession2 вызван %d раз, ожидали 1", n)
+	}
+}
+
+func TestDevLoginRenewUserLockedReturns403AndRelogins(t *testing.T) {
+	now := time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC)
+	f := restartableFake{ttl: 5 * time.Minute, now: func() time.Time { return now }}
+	f.start(t)
+	d := NewDevLogin(f.conn(t), "root", devPassword, func() time.Time { return now })
+	var old ngp.Session
+	if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+		old = s
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.server.Load(&fakengp.Store{Users: []fakengp.User{
+		{ID: old.UserID, Login: old.Login, Enabled: false},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(4 * time.Minute)
+
+	calls := 0
+	err := d.Do(t.Context(), func(context.Context, ngp.Session) error {
+		calls++
+		return nil
+	})
+	if p := ngp.ToProblem(err); p == nil || p.Status != 403 || p.Code != "PERMISSION_DENIED" {
+		t.Fatalf("err = %v, ожидали 403 PERMISSION_DENIED", err)
+	}
+	if calls != 0 {
+		t.Errorf("запрос выполнен с токеном заблокированной учётки %d раз", calls)
+	}
+	if n := f.auth.Load(); n != 1 {
+		t.Fatalf("до повторного входа AuthenticateEx2 вызван %d раз, ожидали 1", n)
+	}
+
+	if err := f.server.Load(&fakengp.Store{Users: []fakengp.User{
+		{ID: old.UserID, Login: old.Login, Enabled: true},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.Do(t.Context(), okFn); err != nil {
+		t.Fatalf("следующий запрос после разблокировки: %v", err)
+	}
+	if n := f.auth.Load(); n != 2 {
+		t.Errorf("AuthenticateEx2 вызван %d раз, ожидали 2", n)
+	}
+}
+
+func TestDevLoginRenewUnavailableKeepsToken(t *testing.T) {
+	now := time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC)
+	f := restartableFake{ttl: 5 * time.Minute, now: func() time.Time { return now }}
+	f.start(t)
+	d := NewDevLogin(f.conn(t), "root", devPassword, func() time.Time { return now }).(*devLogin)
+	var logs bytes.Buffer
+	oldLogger := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(oldLogger) })
+	var old ngp.Session
+	if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+		old = s
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(4 * time.Minute)
+	renewCalls := 0
+	f.renewHook = func(context.Context) error {
+		renewCalls++
+		return status.Error(codes.Unavailable, "NGP недоступен")
+	}
+
+	var used ngp.Session
+	if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+		used = s
+		return nil
+	}); err != nil {
+		t.Fatalf("запрос с живым токеном после сбоя продления: %v", err)
+	}
+	if used.Token != old.Token {
+		t.Error("после сбоя продления запрос не использовал текущий токен")
+	}
+	if n := f.auth.Load(); n != 1 {
+		t.Errorf("AuthenticateEx2 вызван %d раз, ожидали 1", n)
+	}
+	if n := d.failures.Load(); n != 0 {
+		t.Errorf("счётчик неудач = %d, ожидали 0", n)
+	}
+	if renewCalls != 1 {
+		t.Fatalf("попыток продления = %d, ожидали 1", renewCalls)
+	}
+	if n := strings.Count(logs.String(), "level=WARN"); n != 1 {
+		t.Errorf("WARN записей = %d, ожидали 1; журнал: %s", n, logs.String())
+	}
+	if !strings.Contains(logs.String(), "продление не удалось, используется текущий токен до "+old.ExpiresAt.Format(time.RFC3339)) {
+		t.Errorf("нет WARN о текущем токене и сроке; журнал: %s", logs.String())
+	}
+	if strings.Contains(logs.String(), old.Token) || strings.Contains(logs.String(), devPassword) {
+		t.Error("токен или пароль попал в журнал")
+	}
+
+	if err := d.Do(t.Context(), okFn); err != nil {
+		t.Fatalf("запрос во время паузы повтора: %v", err)
+	}
+	if renewCalls != 1 {
+		t.Fatalf("во время паузы попыток продления = %d, ожидали 1", renewCalls)
+	}
+	now = now.Add(5 * time.Second)
+	f.renewHook = func(context.Context) error {
+		renewCalls++
+		return nil
+	}
+	if err := d.Do(t.Context(), okFn); err != nil {
+		t.Fatalf("повтор продления после паузы: %v", err)
+	}
+	if renewCalls != 2 {
+		t.Errorf("после паузы попыток продления = %d, ожидали 2", renewCalls)
+	}
+	if n := f.server.Calls()[authpb.AuthenticationService_RenewSession2_FullMethodName]; n != 1 {
+		t.Errorf("после восстановления NGP RenewSession2 вызван %d раз, ожидали 1", n)
+	}
+	if n := strings.Count(logs.String(), "level=WARN"); n != 1 {
+		t.Errorf("после успешного повтора WARN записей = %d, ожидали 1", n)
+	}
+}
+
+type stubStandState struct {
+	calls      int
+	generation uint64
+	actor      string
+	err        error
+}
+
+func (s *stubStandState) State(context.Context) (uint64, string, error) {
+	s.calls++
+	return s.generation, s.actor, s.err
+}
+
+func TestDevLoginUsesStandActor(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	ctl := httptest.NewServer(f.server.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, time.Now, stand)
+
+	assertLogin := func(want string) {
+		t.Helper()
+		if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+			if s.Login != want {
+				t.Errorf("Login = %q, ожидали %q", s.Login, want)
+			}
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reset := func(actor string) {
+		t.Helper()
+		if err := stand.Reset(t.Context(), "one-domain", nil, actor); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reset("admin")
+	assertLogin("admin")
+	assertLogin("admin")
+	reset("root")
+	assertLogin("root")
+	reset("admin")
+	assertLogin("admin")
+	if n := f.auth.Load(); n != 2 {
+		t.Fatalf("AuthenticateEx2 вызван %d раз, ожидали 2: токен каждого логина кэшируется отдельно", n)
+	}
+}
+
+func TestNoStandCallWithoutTestSupport(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	c := f.conn(t)
+	stand := &stubStandState{actor: "admin"}
+	h, _ := newTestServerWith(t, Deps{Sessions: NewDevLogin(c, "root", devPassword, time.Now), Conn: c})
+	rec := doReq(WithStandState(h, stand, false), http.MethodGet, "/me", "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if stand.calls != 0 {
+		t.Fatalf("State вызван %d раз без ключа служебных операций", stand.calls)
+	}
+}
+
+func TestStandStateReadOnceForProductRequest(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	c := f.conn(t)
+	stand := &stubStandState{actor: "root"}
+	h, _ := newTestServerWith(t, Deps{Sessions: NewDevLogin(c, "root", devPassword, time.Now), Conn: c})
+	rec := doReq(WithStandState(h, stand, true), http.MethodGet, "/me", "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if stand.calls != 1 {
+		t.Fatalf("State вызван %d раз на продуктовый запрос, ожидали 1", stand.calls)
+	}
+}
+
+func TestStandStateFailureIs503WithoutSecrets(t *testing.T) {
+	stand := &stubStandState{err: errors.New("secret-token secret-password")}
+	h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}})
+	logs := captureIndexLogs(t)
+	rec := doReq(WithStandState(h, stand, true), http.MethodGet, "/me", "")
+	wantProblem(t, rec, http.StatusServiceUnavailable, "UPSTREAM_UNAVAILABLE")
+	for _, out := range []string{rec.Body.String(), logs.String()} {
+		if strings.Contains(out, "secret-token") || strings.Contains(out, "secret-password") {
+			t.Fatalf("в ответе или журнале есть секрет: %q", out)
+		}
+	}
+}
+
+func TestDevLoginRenewUnavailableAfterExpiryReturns503(t *testing.T) {
+	now := time.Date(2026, 11, 14, 12, 0, 0, 0, time.UTC)
+	f := restartableFake{ttl: 5 * time.Minute, now: func() time.Time { return now }}
+	f.start(t)
+	d := NewDevLogin(f.conn(t), "root", devPassword, func() time.Time { return now })
+	if err := d.Do(t.Context(), okFn); err != nil {
+		t.Fatal(err)
+	}
+	now = now.Add(6 * time.Minute)
+	f.renewHook = func(context.Context) error {
+		return status.Error(codes.Unavailable, "NGP недоступен")
+	}
+
+	err := d.Do(t.Context(), okFn)
+	if p := ngp.ToProblem(err); p == nil || p.Status != 503 || p.Code != "UPSTREAM_UNAVAILABLE" {
+		t.Fatalf("err = %v, ожидали прежний 503 UPSTREAM_UNAVAILABLE", err)
+	}
+	if n := f.auth.Load(); n != 1 {
+		t.Errorf("AuthenticateEx2 вызван %d раз, ожидали 1", n)
 	}
 }

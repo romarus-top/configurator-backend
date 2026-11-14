@@ -38,6 +38,67 @@ class RunAcceptanceTests(unittest.TestCase):
             None,
         )
 
+    def write_passed(self, full_report, manifest_path=TESTDATA / "manifest.yaml"):
+        check_stand = mock.Mock()
+        check_stand.receiver.return_value = (mock.Mock(), [full_report])
+        check_stand.run_page.return_value = (None, "")
+        stderr = io.StringIO()
+        with tempfile.TemporaryDirectory() as directory:
+            acceptance_dir = Path(directory)
+            with mock.patch.object(run, "consolem_commit", return_value="590e3cc"), \
+                    mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
+                    mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "_fetch_capabilities", return_value={
+                        "operations": ["getMe", "getReference", "stream"], "features": []
+                    }), \
+                    mock.patch.object(run, "ACCEPTANCE_DIR", acceptance_dir), \
+                    redirect_stdout(io.StringIO()), redirect_stderr(stderr):
+                code = run.main([
+                    "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(manifest_path),
+                    "--prototype", "0.0",
+                    "--write-passed",
+                ])
+            passed_path = acceptance_dir / "passed-0.0.txt"
+            passed = passed_path.read_text(encoding="utf-8") if passed_path.exists() else None
+        return code, passed, stderr.getvalue()
+
+    def test_write_passed_matches_reference_ratchet(self):
+        full_report = "\n".join([
+            "PASS  Файлы тестов загрузились — 19",
+            "PASS  Текущий администратор и часы сервера: me набора, время — сейчас по стенду",
+            "PASS  Справочники: коды, без подписей",
+            "PASS  Стенд: fixturePatch меняет набор только на этот прогон",
+            "PASS  Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»",
+            "PASS  Ответы соответствуют openapi.json — 181 ответов и сообщений потока",
+            "PASS  Неподдержанные операции отвечают 404 NO_ROUTE — 122",
+        ])
+        code, passed, stderr = self.write_passed(full_report, ACCEPTANCE_DIR / "manifest.yaml")
+        self.assertEqual(0, code, stderr)
+        expected = (ACCEPTANCE_DIR / "passed-0.0.txt").read_text(encoding="utf-8")
+        self.assertEqual(expected, passed)
+
+    def test_write_passed_preserves_dash_inside_name(self):
+        full_name = "Текущий администратор и часы сервера: me набора, время — сейчас по стенду"
+        report = run.parse_report("\n".join([
+            "PASS  Файлы тестов загрузились — 19",
+            f"PASS  {full_name}",
+        ]))
+        manifest = {"prototypes": [{"required": [full_name, "Файлы тестов загрузились"]}]}
+        self.assertEqual(
+            sorted([full_name, "Файлы тестов загрузились"]),
+            run._passed_names(report, manifest),
+        )
+
+    def test_write_passed_warns_about_unmatched_name(self):
+        full_report = (TESTDATA / "green.txt").read_text(encoding="utf-8") + \
+            "PASS  Новый тест — 17\n"
+        code, passed, stderr = self.write_passed(full_report)
+        self.assertEqual(0, code, stderr)
+        self.assertIn("Новый тест — 17\n", passed)
+        self.assertIn("не удалось сопоставить", stderr)
+        self.assertIn("Новый тест — 17", stderr)
+
     def test_required_skip_is_failure(self):
         self.manifest["prototypes"][0]["allowed_skip"] = [
             {"test": "Обязательный тест", "reason": "обязательный нельзя пропускать"}

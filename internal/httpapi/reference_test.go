@@ -32,7 +32,7 @@ func getReferenceBody(t *testing.T) map[string]json.RawMessage {
 	return m
 }
 
-func TestReferenceDeclaresMinimum(t *testing.T) {
+func TestReferenceDeclares01(t *testing.T) {
 	m := getReferenceBody(t)
 	var c struct {
 		Operations []string        `json:"operations"`
@@ -41,7 +41,8 @@ func TestReferenceDeclaresMinimum(t *testing.T) {
 	if err := json.Unmarshal(m["capabilities"], &c); err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"getMe", "getReference", "stream"}; !reflect.DeepEqual(c.Operations, want) {
+	want := []string{"getMe", "getReference", "stream", "getTreeChildren", "getTreePaths", "listUnits", "getUnit"}
+	if !reflect.DeepEqual(c.Operations, want) {
 		t.Errorf("operations = %v, ожидали %v", c.Operations, want)
 	}
 	if string(c.Features) != "[]" {

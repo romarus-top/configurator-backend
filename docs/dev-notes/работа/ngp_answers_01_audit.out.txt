@@ -1,0 +1,277 @@
+== Перечисления ==
+GroupManager: RPC 4: ListGroups, BatchGetGroups, ChangeGroups, SetObjectsMembership
+EUnitDisplayMode: значений 5: VM_FULL=0x000, VM_WITH_PROPERTIES=0x001, VM_WITH_PROPERTY_RANGES=0x002, VM_WITH_SUB_UNITS=0x004, VM_WITH_FACTORY=0x008
+ListUnitsRequest: полей 2: unit_uids, display_mode
+ListCamerasRequest: полей 7: query, view, page_token, page_size, group_ids, nodes, filter
+Camera: полей 40; нужные заметке есть: access_point=да, display_name=да, display_id=да, ip_address=да, port=да, vendor=да, model=да, group_ids=да, enabled=да, device_id=да, archive_bindings=да, detectors=да
+Методы без токена: 10; RenewSession2 среди них: нет
+IpintListUnit.cpp: вхождений group_ids/GROUPS_PROPERTY: 0
+ArchiveVolumeService: RPC 1: ProbeVolume
+
+== Опорные утверждения ==
+[ok] NBL/ConfiguratorUtils.cpp:22 ← DEFUALT_GROUP_ID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
+[ok] NBL/GroupManager.cpp:89 ← groups.insert(Config::DEFUALT_GROUP_ID)
+[ok] NBL/GroupManager.cpp:339 ← ensureHasPermissions(ctx)
+[ok] NBL/GroupManager.cpp:409 ← g.parent().empty() ? Config::DEFUALT_GROUP_ID
+[ok] NBL/GroupManager.cpp:442 ← relation->Dead = true
+[ok] NBL/GroupManager.cpp:466 ← if (id == Config::DEFUALT_GROUP_ID)
+[ok] NBL/GroupManager.cpp:506 ← loadAllGroups(m_groups->getGroups()
+[ok] NBL/GroupManager.cpp:510 ← loadGroupTree(m_groups->getGroups()
+[ok] NBL/GroupManager.cpp:539 ← add_not_found_groups
+[ok] NBL/GroupManager.cpp:570 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/GroupManager.cpp:580 ← GetDomainFriendlyName
+[ok] NBL/GroupManager.cpp:286 ← Max attempts reached
+[ok] NBL/GroupsHelper.cpp:37 ← group.set_parent
+[ok] NBL/GroupsHelper.cpp:16 ← UNAVAILABLE
+[ok] NBL/GroupsProvider.cpp:155 ← seconds(3)
+[ok] NBL/IpintConfiguratorHelper.cpp:2142 ← MEMBERSHIP_OFFER_TYPE
+[ok] NBL/IpintConfiguratorHelper.cpp:2762 ← composeVideoAP(qualifiedServiceName, ch.id, 0)
+[ok] NBL/IpintConfiguratorHelper.cpp:1827 ← std::to_string(channel) + ":" + std::to_string(streamIndex)
+[ok] NBL/UnitConfigurator.h:23 ← SOURCE_ENDPOINT = "SourceEndpoint"
+[ok] NBL/ComponentModel.cpp:506 ← groups.find(id)
+[ok] NBL/ComponentModel.cpp:1629 ← groupless camera
+[ok] NBL/ComponentConverter.cpp:254 ← groups.contains(g)
+[ok] NBL/ComponentConverter.cpp:137 ← camera.set_device_id(info.Id())
+[ok] NBL/NodeService.cpp:894 ← CamerasSorted()
+[ok] NBL/NodeService.cpp:906 ← CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] NBL/NodeService.cpp:912 ← searchable groups
+[ok] NBL/NodeService.cpp:942 ← nextPageToken = id
+[ok] NBL/NodeService.cpp:764 ← list.find(pageToken)
+[ok] NBL/NodeService.cpp:2145 ← VIEW_MODE_FULL
+[ok] NBL/BroadcastSearch.h:73 ← Wrong page_token.
+[ok] NBL/BroadcastSearch.h:127 ← !status.ok()
+[ok] NBL/BroadcastSearch.h:195 ← DEFAULT_PAGE_SIZE = 1000
+[ok] NBL/BroadcastSearch.h:201 ← MAX_BATCH = 50
+[ok] NBL/BroadcastSearch.cpp:53 ← ObfuscatePageToken
+[ok] NBL/ArchiveConfigurator.cpp:51 ← UNIT_TYPE_ARCHIVE = "MultimediaStorage"
+[ok] NBL/ArchiveConfigurator.cpp:61 ← UNIT_TYPE_VOLUME = "ArchiveVolume"
+[ok] NBL/ArchiveConfigurator.cpp:817 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:1926 ← PropertyName::PASSWORD
+[ok] NBL/ArchiveConfigurator.cpp:407 ← ToBase32
+[ok] NBL/ArchiveConfigurator.cpp:2538 ← TODO: check permissions
+[ok] NBL/ArchiveConfigurator.cpp:720 ← PROP_CAMERA_REF
+[ok] NBL/ConfigurationService.cpp:612 ← add_not_found_objects
+[ok] NBL/NodesConfigurator.cpp:192 ← UNIT_TYPE_ARCHIVE
+[ok] NBL/NodesConfigurator.cpp:166 ← RequestedUnit {fullServiceId, reqUnit.displayMode}
+[ok] NBL/IpintConfigurator.cpp:2476 ← PROP_NAME_VENDOR
+[ok] NBL/IpintConfigurator.cpp:2479 ← PROP_NAME_ADDRESS
+[ok] NBL/IpintConfigurator.cpp:2480 ← addIntPropLocalized(deviceUnit, PROP_NAME_PORT
+[ok] NBL/IpintConfigurator.cpp:2471 ← UNIT_STATUS_ACTIVE
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:102 ← ENABLED_PROP
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:118 ← PROP_NAME_PASSWORD
+[ok] NBL/PropertyHelper.h:106 ← "password"
+[ok] NBL/PropertyHelper.h:404 ← "int32"
+[ok] NBL/PropertyHelper.h:855 ← "bool"
+[ok] NBL/DetectorConfigurator.cpp:3139 ← PROP_CAMERA_REF
+[ok] NBL/AuthMetadataProcessor.cpp:161 ← expired auth token
+[ok] NBL/AuthMetadataProcessor.cpp:173 ← invalid audience
+[ok] NBL/AuthMetadataProcessor.cpp:180 ← no active roles
+[ok] NBL/AuthenticateService.cpp:785 ← sm->RenewSession2(
+[ok] NBL/AuthenticateService.cpp:815 ← catch (std::exception const& e)
+[ok] NBL/AuthenticateService.cpp:942 ← to_iso_string(reader->GetExpirationTime())
+[ok] CIS/SecurityManager/SecurityManagerImpl.cpp:810 ← MakeRestrictedAudience(domain)
+[ok] CIS/SecurityManager/SecurityManagerImpl.cpp:862 ← IssueToken(sessionInfo.sid, sessionInfo.audience
+[ok] CIS/SecurityManager/TokenManager.cpp:53 ← claims.IssuedAt + m_defaultAuthTokenTtl
+[ok] CIS/SecurityManagerCommon/src/JWT.cpp:536 ← UNRESTRICTED_AUDIENCE
+[ok] ../ngp.axxon/BL/NativeBL/Module.cpp:350 ← CreateAuthMetadataProcessor
+[ok] NBL/ConfigurationService.cpp:100 ← DEFAULT_PORTION_SIZE = 100
+[ok] P/config/ConfigurationService.proto:137 ← Add paging
+Всего опор: 67, расхождений: 0
+
+== Ссылки заметки ==
+заметка:25 BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:78-105 | service GroupManager
+заметка:29 BL/NativeBL/GroupManager.cpp:489-516 | void ListGroupsHandler(const bl::groups::ListGroupsRequest& req,
+заметка:29 BL/NativeBL/GroupManager.cpp:597-608 | bl::groups::Group* pSubHead = result.Add();
+заметка:29 BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:56-59 | message ListGroupsRequest
+заметка:29 BL/NativeBL/GroupManager.cpp:574-583 | inline void copyGroup(bl::groups::Group* out, const bl::groups::Group& in, PSessionReader 
+заметка:30 BL/NativeBL/GroupManager.cpp:518-555 | void BatchGetGroupsHandler(const bl::groups::BatchGetGroupsRequest& req,
+заметка:31 BL/NativeBL/GroupManager.cpp:376-486 | void ChangeGroupsHandler(const bl::groups::ChangeGroupsRequest& req,
+заметка:31 BL/NativeBL/GroupManager.cpp:567-572 | void ensureHasPermissions(NGrpcHelpers::RpcContext const& ctx)
+заметка:32 BL/NativeBL/GroupManager.cpp:334-373 | void SetObjectsMembershipHandler(const bl::groups::SetObjectsMembershipRequest& req,
+заметка:34 BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17-26 | message Group
+заметка:34 BL/bl.grpc.proto/protos/axxonsoft/bl/security/GroupsPermissions.proto:8-14 | message GroupPermissions
+заметка:37 BL/NativeBL/ConfiguratorUtils.cpp:22 | const char* const DEFUALT_GROUP_ID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c";
+заметка:37 BL/NativeBL/GroupManager.cpp:577-581 | if (out->group_id() == Config::DEFUALT_GROUP_ID)
+заметка:37 BL/NativeBL/GroupsProvider.cpp:173-178 | if (!m_isDefaultGroupSaved && !createSnapshot(m_cache, m_relations).contains(Config::DEFUA
+заметка:38 BL/NativeBL/GroupManager.cpp:409-413 | const std::string parent = g.parent().empty() ? Config::DEFUALT_GROUP_ID : g.parent();
+заметка:39 BL/NativeBL/GroupsProvider.cpp:115-116 | if (boost::starts_with(configName, "groups/Group.") ||
+заметка:39 BL/NativeBL/GroupsProvider.h:68-76 | std::vector<NGlobal::TGuid> getParentsOf(const NGlobal::TGuid& guid) const
+заметка:39 BL/NativeBL/GroupsHelper.cpp:34-38 | TChildrenRange range = relations.get<TChildren>().equal_range(g->Id);
+заметка:39 BL/NativeBL/GroupManager.cpp:431-450 | auto currentParents = groupsSnapshot.getParentsOf(group->Id);
+заметка:40 BL/NativeBL/GroupsProvider.cpp:105-124 | void Subscribe(PConfigSnapshot cs)
+заметка:40 BL/NativeBL/GroupsProvider.cpp:144-162 | catch (const NGrpcHelpers::XGrpcServiceException& ex)
+заметка:42 BL/NativeBL/GroupManager.cpp:53-102 | void addOffer(DECLARE_LOGGER_ARG, InfraServer::New::TOffers& metaOffers, const InfraServer
+заметка:42 BL/NativeBL/GroupManager.cpp:88-89 | // Add default group id.
+заметка:42 BL/NativeBL/IpintConfiguratorHelper.cpp:2757-2797 | void Settings::createMembership(NInfraServer::TOffers& offers) const
+заметка:44 BL/NativeBL/IpintConfiguratorHelper.cpp:2762 | const std::string accessPoint = composeVideoAP(qualifiedServiceName, ch.id, 0);
+заметка:44 BL/NativeBL/IpintConfiguratorHelper.cpp:1825-1828 | std::string composeVideoAP(const NCorbaHelpers::CObjectName& objectName, const int channel
+заметка:44 BL/NativeBL/UnitConfigurator.h:23 | const char* const SOURCE_ENDPOINT = "SourceEndpoint";
+заметка:44 BL/NativeBL/UnitConfigurator.h:25 | const char* const VIDEO = "video";
+заметка:44 BL/NativeBL/UnitConfigurator.h:49-52 | inline std::string setPointSeparator(const std::string& head, const std::string& tail)
+заметка:44 BL/NativeBL/IpintConfiguratorHelper.cpp:2778-2796 | 
+заметка:44 BL/NativeBL/AcfaConfigurator.cpp:395-396 | offers.push_back(CreateOffer(OffersConsts::MEMBERSHIP_OFFER_TYPE)
+заметка:44 BL/NativeBL/GroupManager.cpp:183-209 | const bool isCamera = (cameras.find(memb.object()) != cameras.end());
+заметка:45 BL/NativeBL/GroupManager.cpp:66-89 | 
+заметка:45 BL/NativeBL/ComponentModel.cpp:1628-1629 | if (camera.GroupIds().empty())
+заметка:46 BL/NativeBL/IpintConfiguratorHelper.cpp:2142 | getInfoFromOffers(groups, packet.MetaOffers, OffersConsts::ACCESS_POINT, OffersConsts::GRO
+заметка:48 BL/NativeBL/ComponentModel.cpp:505-513 | // Find membership in groups for the camera
+заметка:48 BL/NativeBL/ComponentConverter.cpp:252-258 | for (const auto& g : c.GroupIds())
+заметка:48 BL/NativeBL/NodeService.cpp:2139-2151 | {
+заметка:48 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1070 | rpc ListCameras (ListCamerasRequest) returns (stream ListCamerasResponse) {
+заметка:50 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611-627 | message ListCamerasRequest
+заметка:51 BL/NativeBL/DomainService.cpp:167-181 | void ListCamerasHandler(
+заметка:51 BL/NativeBL/BroadcastSearch.h:193-202 | 
+заметка:52 BL/NativeBL/NodeService.cpp:872-950 | void ListCamerasHandler(const bl::domain::ListCamerasRequest& req,
+заметка:52 BL/NativeBL/NodeService.cpp:753-772 | auto rangeOfItemsWithPaging(const ListType& list, const std::string& pageToken)
+заметка:53 BL/NativeBL/BroadcastSearch.cpp:47-54 | std::string to_string(const node2tagList& in)
+заметка:53 BL/NativeBL/BroadcastSearch.h:69-74 | auto p = from_string(get_position(m_request));
+заметка:53 BL/NativeBL/BroadcastSearch.h:143-153 | if (--m_requestSent == 0)
+заметка:53 BL/NativeBL/BroadcastSearch.cpp:21-25 | if (next_it == allNodes.end())
+заметка:54 BL/NativeBL/BroadcastSearch.h:127-130 | if (!status.ok() || get_size(*res) == 0)
+заметка:55 BL/NativeBL/BroadcastSearch.h:133-139 | if (m_collected < get_max_size(m_request))
+заметка:56 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:561-583 | message SearchQuery
+заметка:56 BL/NativeBL/NodeService.cpp:664-696 | static const std::unordered_map<bl::domain::SearchQuery::SearchField, NNativeBL::Searchabl
+заметка:58 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:953-963 | // 'query', 'custom_query', 'parent_access_point' and 'group_ids' are combined with each o
+заметка:64 BL/NativeBL/GroupManager.cpp:567-572 | void ensureHasPermissions(NGrpcHelpers::RpcContext const& ctx)
+заметка:65 BL/NativeBL/GroupManager.cpp:346-349 | {
+заметка:65 BL/NativeBL/GroupManager.cpp:401-404 | auto group = convert(g);
+заметка:66 BL/NativeBL/GroupManager.cpp:271-287 | if (perNodeRequests.empty())
+заметка:67 BL/NativeBL/GroupsHelper.cpp:10-20 | glob::GroupsManager_var GetGroupsManager(NCorbaHelpers::PContainer cont)
+заметка:68 BL/NativeBL/GroupManager.cpp:536-540 | const auto it = groups.find(id);
+заметка:69 BL/NativeBL/GroupManager.cpp:226-253 | {
+заметка:71 BL/NativeBL/GroupManager.cpp:73-85 | 
+заметка:71 BL/NativeBL/GroupManager.cpp:126-160 | {
+заметка:77 BL/NativeBL/ComponentConverter.cpp:135-139 | void fillIpDeviceDetails(const IpComponentConnectionInfo& info, bl::domain::Camera& camera
+заметка:85 ../consolem/api/BACKEND.md:233 | - **Дерево.** `GET /tree/children?layout=&parentId=`, `layout`: `folders`, `servers`, `arc
+заметка:95 BL/NativeBL/ArchiveConfigurator.cpp:51-52 | const std::string UNIT_TYPE_ARCHIVE = "MultimediaStorage";
+заметка:95 BL/NativeBL/ArchiveConfigurator.cpp:61-62 | const char* const UNIT_TYPE_VOLUME = "ArchiveVolume";
+заметка:95 BL/NativeBL/ArchiveConfigurator.cpp:799-808 | bool match(const FullUnitId& fullUnitId) const
+заметка:104 BL/NativeBL/ArchiveConfigurator.cpp:405-408 | std::string getVolumeId(const SVolumeSettings& v)
+заметка:104 BL/NativeBL/ArchiveConfigurator.cpp:2074 | const auto uid = qualify(reqUnit.id, setPointSeparator(UNIT_TYPE_VOLUME, volume.volumeId))
+заметка:106 BL/NativeBL/NodesConfigurator.cpp:192-195 | else if (objectType == UNIT_TYPE_ARCHIVE)
+заметка:106 BL/NativeBL/ArchiveConfigurator.cpp:3801-3808 | bl::config::UnitDescriptor* AddStrippedArchiveUnit(const std::string& unitId,
+заметка:106 BL/NativeBL/ConfiguratorUtils.cpp:272-293 | bl::config::UnitDescriptor* addStrippedUnit(const std::string& unitId, bl::config::UnitDes
+заметка:108 BL/NativeBL/ArchiveConfigurator.cpp:257-260 | std::string composeStorageAP(const NCorbaHelpers::CObjectName& objectName)
+заметка:115 BL/NativeBL/ArchiveConfigurator.cpp:847-939 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:116 BL/NativeBL/ArchiveConfigurator.cpp:907-914 | }
+заметка:117 BL/NativeBL/ArchiveConfigurator.cpp:917-929 | storageUnit->set_status(current.GetEnabled() ? bl::config::UNIT_STATUS_ACTIVE : bl::config
+заметка:118 BL/NativeBL/ArchiveConfigurator.cpp:932-938 | }
+заметка:121 BL/NativeBL/ArchiveConfigurator.cpp:1913-1934 | void FillBlockVolume(bl::config::UnitDescriptor* v, const SVolumeSettings& volume, const R
+заметка:121 BL/NativeBL/ArchiveConfigurator.cpp:1923-1927 | if (!volume.userName.empty() && volume.userName != L"-" && reqUnit.WithProperties())
+заметка:121 BL/NativeBL/PropertyHelper.h:189-205 | inline TProperty* setStringProp(TProperty* prop, const std::string& id, const std::string&
+заметка:121 BL/NativeBL/PropertyHelper.h:95-110 | inline bool shouldBeSecret(std::string const& id)
+заметка:122 BL/NativeBL/ArchiveConfigurator.cpp:1937-1950 | void FillObjectStorageVolume(bl::config::UnitDescriptor* v, const SObjectStorageVolumeSett
+заметка:125 BL/NativeBL/ArchiveConfigurator.cpp:811-821 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReade
+заметка:125 BL/NativeBL/ConfigurationService.cpp:584-612 | for (const std::string& unitId : uidList)
+заметка:128 BL/NativeBL/ArchiveConfigurator.cpp:2523-2556 | void listLiveContexts(RequestedUnit const& reqUnit,
+заметка:128 BL/NativeBL/ArchiveConfigurator.cpp:694-723 | bl::config::UnitDescriptor* addStrippedLiveContextUnit(bl::config::UnitDescriptor* parentU
+заметка:128 BL/NativeBL/UnitConfigurator.h:42 | const char* const PROP_CAMERA_REF = "camera_ref";
+заметка:128 BL/NativeBL/UnitConfigurator.h:44 | const char* const PROP_ARCHIVE_REF = "archive_ref";
+заметка:128 BL/NativeBL/ArchiveConfigurator.cpp:2538 | // TODO: check permissions
+заметка:129 BL/NativeBL/ArchiveConfigurator.cpp:3723-3753 | void ListArchiveContextsUnderVideoChannel(const std::string& cameraAP,
+заметка:130 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:147-161 | message ArchiveBinding
+заметка:130 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:185 | repeated ArchiveBinding bindings = 16;
+заметка:130 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:353 | repeated ArchiveBinding archive_bindings = 19;
+заметка:130 BL/NativeBL/NodeService.cpp:2145-2151 | if (mode == bl::domain::VIEW_MODE_FULL)
+заметка:130 BL/NativeBL/NodeService.cpp:2175-2179 | if (mode == bl::domain::VIEW_MODE_FULL)
+заметка:130 BL/NativeBL/NodeService.cpp:1018-1070 | void ListArchivesHandler(const bl::domain::ListArchivesRequest& req,
+заметка:133 BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:6-11 | import "google/protobuf/timestamp.proto";
+заметка:133 BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:40-45 | service ArchiveVolumeService
+заметка:133 BL/NativeBL/ArchiveVolumeService.cpp:84-88 | std::string errorMessage = "ProbeVolume for block storage not implemented";
+заметка:134 BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:657 | rpc GetVolumesState(GetVolumesStateRequest) returns (GetVolumesStateResponse) {
+заметка:135 BL/NativeBL/IpintConfigurator.cpp:92 | const std::string EMBEDDEDSTORAGE_UNITTYPE = "EmbeddedStorage";
+заметка:135 BL/NativeBL/IpintListUnit.cpp:1832 | embeddedStorageUnit->set_type(EMBEDDEDSTORAGE_UNITTYPE);
+заметка:146 BL/NativeBL/ConfigurationService.cpp:511-551 | void listUnits(std::unordered_set<std::string>& uidList, const int displayMode, bl::config
+заметка:158 BL/NativeBL/IpintConfigurator.cpp:2450-2496 | bl::config::UnitDescriptor* AddStrippedDeviceUnit(const RequestedUnit& reqUnit,
+заметка:162 BL/NativeBL/IpintConfigurator.cpp:2460-2463 | bl::config::UnitDescriptor* deviceUnit = parentUnit->add_units();
+заметка:163 BL/NativeBL/IpintConfigurator.cpp:2471 | deviceUnit->set_status(info->IsEnabled() ? bl::config::UNIT_STATUS_ACTIVE : bl::config::UN
+заметка:164 BL/NativeBL/IpintConfigurator.cpp:2476 | addStringPropLocalized(deviceUnit, PROP_NAME_VENDOR, info->GetVendor(), trCtx, deviceKeyGe
+заметка:165 BL/NativeBL/IpintConfigurator.cpp:2477-2478 | addStringPropLocalized(deviceUnit, PROP_NAME_MODEL, info->GetModel(), trCtx, deviceKeyGett
+заметка:166 BL/NativeBL/IpintConfigurator.cpp:2479 | addStringPropLocalized(deviceUnit, PROP_NAME_ADDRESS, info->GetIPAddress(), trCtx, deviceK
+заметка:167 BL/NativeBL/IpintConfigurator.cpp:2480 | addIntPropLocalized(deviceUnit, PROP_NAME_PORT, info->GetPort(), trCtx, deviceKeyGetter);
+заметка:168 BL/NativeBL/IpintConfigurator.cpp:2483 | displayId = displayIdDecorator.Get(*info);
+заметка:168 BL/NativeBL/IpintConfigurator.cpp:2487 | deviceUnit->set_display_id(displayId);
+заметка:168 BL/NativeBL/IpintConfigurator.cpp:2491 | addStringPropLocalized(deviceUnit, PropertyName::DISPLAY_ID, displayId, trCtx, deviceKeyGe
+заметка:169 BL/NativeBL/IpintConfigurator.cpp:2484 | displayName = displayNameDecorator.Get(*info);
+заметка:169 BL/NativeBL/IpintConfigurator.cpp:2488 | deviceUnit->set_display_name(displayName);
+заметка:169 BL/NativeBL/IpintConfigurator.cpp:2492 | addStringPropLocalized(deviceUnit, PropertyName::DISPLAY_NAME, displayName, trCtx, deviceK
+заметка:171 BL/NativeBL/IpintConfigurator.cpp:2474 | if (reqUnit.WithProperties())
+заметка:171 BL/NativeBL/IpintConfigurator.cpp:2489 | if (reqUnit.WithProperties())
+заметка:171 BL/NativeBL/IpintConfigurator.cpp:2466-2467 | auto displayId = serviceName.GetObjectId();
+заметка:171 BL/NativeBL/IpintConfigurator.cpp:2469 | if (const auto* info = scoppedAccess.GetComponent<NComponents::IpComponentConnectionInfo>(
+заметка:173 BL/NativeBL/IpintConfigurator.cpp:303-329 | 
+заметка:173 BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:90-118 | 
+заметка:177 BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:117-118 | addStringPropLocalized(deviceUnit, PROP_NAME_USER, mainConf.login, trCtx, deviceKeyGetter)
+заметка:179 BL/NativeBL/IpintConfigurator.cpp:312-321 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:179 BL/NativeBL/IpintConfiguratorHelper.cpp:2077-2106 | void makeUnitImmutable(::axxonsoft::bl::config::UnitDescriptor& unit, bool const traverseS
+заметка:181 BL/NativeBL/IpintConfiguratorHelper.cpp:80 | const std::string PROP_NAME_ADDRESS = "address";
+заметка:181 BL/NativeBL/IpintConfiguratorHelper.cpp:100 | const std::string PROP_NAME_PORT = "port";
+заметка:181 BL/NativeBL.offers/include/offers/OffersCache.h:253-255 | constexpr const char* PROP_NAME_VENDOR = "vendor";
+заметка:181 BL/NativeBL/UnitConfigurator.cpp:93-94 | const std::string DISPLAY_NAME = "display_name";
+заметка:181 BL/NativeBL.offers/src/OffersCache.cpp:451 | const char* const ENABLED_PROP = "enabled";
+заметка:181 BL/NativeBL/PropertyHelper.h:193-194 | setPropType(prop, "string");
+заметка:181 BL/NativeBL/PropertyHelper.h:404-405 | setPropType(prop, "int32");
+заметка:181 BL/NativeBL/PropertyHelper.h:855 | setPropType(prop, "bool");
+заметка:181 BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyDescriptor.proto:40-44 | oneof value {
+заметка:183 BL/NativeBL/IpintConfigurator.cpp:86 | const std::string VIDEO_CHANNEL_UNITTYPE = "VideoChannel";
+заметка:183 BL/NativeBL/IpintListUnit.cpp:601-607 | videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+заметка:183 BL/NativeBL/IpintListUnit.cpp:641 | addStringPropLocalized(videoUnit, PropertyName::DISPLAY_NAME, displayName, trCtx, videoSou
+заметка:183 BL/NativeBL/IpintListUnit.cpp:657 | addStringPropLocalized(videoUnit, PropertyName::DISPLAY_ID, decoratedDisplayId, trCtx, vid
+заметка:183 BL/NativeBL/IpintListUnit.cpp:682 | addBoolPropLocalized(videoUnit, OffersConsts::ENABLED_PROP, vc.enabled, trCtx, videoSource
+заметка:183 BL/NativeBL/ComponentConverter.cpp:121-133 | void fillConnectionInfo(const IpComponentConnectionInfo& info, TGrpcMessage& device, const
+заметка:183 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:385 | string device_id = 42;
+заметка:183 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:331 | string ip_address = 5;
+заметка:183 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:334 | string vendor = 7;
+заметка:183 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:335 | string model = 8;
+заметка:183 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:360 | repeated string group_ids = 24;
+заметка:183 BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:365 | bool enabled = 28;
+заметка:189 BL/NativeBL/NodesConfigurator.cpp:173-182 | else if (objectType == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:189 BL/NativeBL/DetectorConfigurator.cpp:2791-2865 | void ListAVDetectors(DECLARE_LOGGER_ARG,
+заметка:189 BL/NativeBL/DetectorConfigurator.cpp:3139 | setStringProp(detectorUnit->add_traits(), PROP_CAMERA_REF, cameraAP);
+заметка:190 BL/NativeBL/NodesConfigurator.cpp:173-174 | else if (objectType == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:190 BL/NativeBL/DetectorConfigurator.cpp:2867-2900 | void ListAppDataDetectors(DECLARE_LOGGER_ARG,
+заметка:191 BL/NativeBL/IpintConfigurator.cpp:90 | const std::string VIDEO_DETECTOR_UNITTYPE = "Detector";
+заметка:191 BL/NativeBL/IpintListUnit.cpp:410-422 | detectorUnit->set_type(VIDEO_DETECTOR_UNITTYPE);
+заметка:193 BL/NativeBL/DetectorConfigurator.cpp:3066-3091 | bl::config::UnitDescriptor* AddStrippedDetectorUnit(DECLARE_LOGGER_ARG,
+заметка:198 BL/NativeBL.offers/src/OffersCache.cpp:571 | const char* const UNIT_TYPE_DEVICEIPINT = "DeviceIpint";
+заметка:198 BL/NativeBL.offers/src/OffersCache.cpp:578 | const char* const UNIT_TYPE_AVDETECTOR = "AVDetector";
+заметка:198 BL/NativeBL.offers/src/OffersCache.cpp:580 | const char* const UNIT_TYPE_APP_DATA_DETECTOR = "AppDataDetector";
+заметка:198 BL/NativeBL/NodesConfigurator.cpp:173-190 | else if (objectType == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:219 BL/NativeBL/Module.cpp:350-356 | auto authMetaProcessor = CreateAuthMetadataProcessor(GET_LOGGER_PTR, permChecker, nodesWat
+заметка:219 BL/NativeBL/AuthMetadataProcessor.cpp:15-25 | const std::set<std::string_view> NonAuthenticatedMethods = {
+заметка:223 BL/NativeBL/AuthMetadataProcessor.cpp:132-137 | {
+заметка:224 BL/NativeBL/AuthMetadataProcessor.cpp:151-156 | 
+заметка:225 BL/NativeBL/AuthMetadataProcessor.cpp:158-162 | if (reader->IsExpired())
+заметка:226 BL/NativeBL/AuthMetadataProcessor.cpp:165-174 | if (!JWT::VerifyAudience(reader->GetAudience(), domainName, m_currentNodeName, &details))
+заметка:226 CIS/SecurityManagerCommon/src/JWT.cpp:548-575 | bool VerifyAudience(const AudienceClaim& audience, const std::string& domain, const std::s
+заметка:227 BL/NativeBL/AuthMetadataProcessor.cpp:176-181 | auto roles = reader->GetActiveRoles();
+заметка:228 BL/NativeBL/AuthMetadataProcessor.cpp:106-111 | const auto maybeDomainName = m_nodesStateWatchdog->GetDomainName();
+заметка:230 CIS/SecurityManager/SecurityManagerImpl.cpp:801-811 | std::string CreateSession(bool /*insecureToken*/, const std::string& domain, const SUser::
+заметка:230 CIS/SecurityManagerCommon/src/JWT.cpp:532-538 | AudienceClaim MakeRestrictedAudience(const std::string& domain, boost::optional<const std:
+заметка:230 CIS/SecurityManagerCommon/src/JWT.cpp:568-573 | if (audience.Node != UNRESTRICTED_AUDIENCE && audience.Node != node)
+заметка:230 CIS/SecurityManager/tests/TestTokenManager.cpp:126-142 | JWT::VerifyAudience(claims.Audience, DOMAIN_1, NODE_1),
+заметка:230 BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:299-301 | // To be renewed, current session has to be valid: issued by one of the
+заметка:232 BL/NativeBL/AuthenticateService.cpp:755-823 | void RenewSessionHandler(const bl::auth::RenewSessionRequest& req,
+заметка:232 CIS/SecurityManager/SecurityManagerImpl.cpp:831-887 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std:
+заметка:233 CIS/SecurityManager/SecurityManagerImpl.cpp:840-842 | const auto userId = boost::lexical_cast<SUser::index_type>(sessionInfo.userId);
+заметка:233 BL/NativeBL/AuthenticateService.cpp:778 | auto ec = bl::auth::AuthenticateResponseEx_EAuthenticateCode_AUTHENTICATE_CODE_GENERAL_ERR
+заметка:233 BL/NativeBL/AuthenticateService.cpp:815-822 | catch (std::exception const& e)
+заметка:234 CIS/SecurityManager/SecurityManagerImpl.cpp:844-860 | if (IsUserLocked(userId))
+заметка:234 BL/NativeBL/AuthenticateService.cpp:792-806 | }
+заметка:235 CIS/SecurityManager/SecurityManagerImpl.cpp:872-878 | _dbg_ << "RenewSession2: for user = " << userId << " found session with sid=" << sessionIn
+заметка:235 BL/NativeBL/AuthenticateService.cpp:807-813 | }
+заметка:237 CIS/SecurityManager/SecurityManagerImpl.cpp:862-863 | std::string new_token = getTokenManager()->IssueToken(sessionInfo.sid, sessionInfo.audienc
+заметка:237 CIS/SecurityManager/TokenManager.cpp:40-56 | std::string IssueToken(std::string sessionId,
+заметка:237 BL/NativeBL/AuthenticateService.cpp:931-955 | void fillResponse(TResp& resp, const std::string& token, const bool isPasswordExpired = fa
+заметка:239 CIS/SecurityManager/SecurityManagerImpl.cpp:831-887 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std:
+заметка:249 notes/14-работа/ngp-подключение.md:121 | **Как работать на этапе 0 без доработки HttpPlugin (предложено).** Бакенд сам принимает HT
+заметка:259 BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-132 | enum EUnitDisplayMode
+заметка:259 BL/NativeBL/UnitConfigurator.cpp:29-58 | bool RequestedUnit::WithProperties() const
+заметка:259 BL/NativeBL/NodesConfigurator.cpp:166 | serviceUnit = AddStrippedDeviceUnit(RequestedUnit {fullServiceId, reqUnit.displayMode},
+заметка:275 BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:134-146 | message ListUnitsRequest
+заметка:276 BL/NativeBL/ConfigurationService.cpp:1760-1785 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:276 BL/NativeBL/ConfigurationService.cpp:100 | constexpr auto DEFAULT_PORTION_SIZE = 100;
+заметка:279 BL/NativeBL/NodesConfigurator.cpp:158-159 | const auto& configNames = loader.ConfigNames()->Get();
+заметка:279 BL/NativeBL/ConfigurationService.cpp:511-551 | void listUnits(std::unordered_set<std::string>& uidList, const int displayMode, bl::config
+
+Всего ссылок-диапазонов: 194, ошибок: 0

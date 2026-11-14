@@ -1,0 +1,138 @@
+package kinds
+
+import (
+	"encoding/json"
+	"os"
+	"slices"
+	"testing"
+)
+
+func TestOfMappings(t *testing.T) {
+	tests := []struct {
+		ngpType string
+		want    string
+	}{
+		{ngpType: "Domain", want: "domain"},
+		{ngpType: "Node", want: "server"},
+		{ngpType: "Group", want: "folder"},
+		{ngpType: "domain.Camera", want: "camera"},
+		{ngpType: "AVDetector", want: "det"},
+		{ngpType: "MultimediaStorage", want: "archive.local"},
+		{ngpType: "ArchiveVolume", want: "volume"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.ngpType, func(t *testing.T) {
+			got, ok := Of(tt.ngpType)
+			if !ok || got != tt.want {
+				t.Fatalf("Of(%q) = %q, %v; ожидалось %q, true", tt.ngpType, got, ok, tt.want)
+			}
+		})
+	}
+}
+
+func TestOfUnknownType(t *testing.T) {
+	for _, ngpType := range []string{"ArchiveContext", "DeviceIpint", "Unknown"} {
+		t.Run(ngpType, func(t *testing.T) {
+			got, ok := Of(ngpType)
+			if ok || got != "" {
+				t.Fatalf("Of(%q) = %q, %v; ожидалось пустой вид, false", ngpType, got, ok)
+			}
+		})
+	}
+}
+
+func TestImplementsMatchFixtureKinds(t *testing.T) {
+	data, err := os.ReadFile("../../tests/fakengp/data/one-domain.json")
+	if err != nil {
+		t.Fatalf("прочитать набор: %v", err)
+	}
+	var fixture struct {
+		Kinds []struct {
+			Kind       string   `json:"kind"`
+			Implements []string `json:"implements"`
+		} `json:"kinds"`
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatalf("разобрать набор: %v", err)
+	}
+	fixtureImplements := make(map[string][]string, len(fixture.Kinds))
+	for _, kind := range fixture.Kinds {
+		fixtureImplements[kind.Kind] = kind.Implements
+	}
+
+	for _, kind := range []string{"domain", "server", "folder", "camera", "det", "archive.local", "volume"} {
+		t.Run(kind, func(t *testing.T) {
+			want, ok := fixtureImplements[kind]
+			if !ok {
+				t.Fatalf("вида %q нет в наборе", kind)
+			}
+			if kind == "server" {
+				want = slices.DeleteFunc(slices.Clone(want), func(profile string) bool {
+					return profile == "vms.webserver/1"
+				})
+			}
+			if got := Implements(kind); !slices.Equal(got, want) {
+				t.Fatalf("Implements(%q) = %v; ожидалось %v", kind, got, want)
+			}
+		})
+	}
+}
+
+func TestOnlyAllowlistedPropertiesPass(t *testing.T) {
+	tests := []struct {
+		kind string
+		prop string
+		want bool
+	}{
+		{kind: "camera", prop: "identifier", want: true},
+		{kind: "camera", prop: "ip", want: true},
+		{kind: "camera", prop: "port", want: true},
+		{kind: "camera", prop: "vendor", want: true},
+		{kind: "camera", prop: "model", want: true},
+		{kind: "camera", prop: "enabled", want: true},
+		{kind: "camera", prop: "serverId", want: true},
+		{kind: "camera", prop: "archiveId", want: true},
+		{kind: "camera", prop: "extraArchives", want: true},
+		{kind: "server", prop: "allocated", want: true},
+		{kind: "archive.local", prop: "retentionDays", want: true},
+		{kind: "archive.local", prop: "storage", want: true},
+		{kind: "det", prop: "enabled", want: true},
+		{kind: "camera", prop: "password", want: false},
+		{kind: "camera", prop: "user", want: false},
+		{kind: "camera", prop: "short", want: false},
+		{kind: "volume", prop: "password", want: false},
+		{kind: "volume", prop: "user", want: false},
+		{kind: "volume", prop: "secret", want: false},
+		{kind: "unknown", prop: "enabled", want: false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.kind+"/"+tt.prop, func(t *testing.T) {
+			if got := Allowed(tt.kind, tt.prop); got != tt.want {
+				t.Fatalf("Allowed(%q, %q) = %v; ожидалось %v", tt.kind, tt.prop, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestSearchableCamera(t *testing.T) {
+	want := []string{"identifier", "ip", "vendor", "model"}
+	if got := Searchable("camera"); !slices.Equal(got, want) {
+		t.Fatalf("Searchable(camera) = %v; ожидалось %v", got, want)
+	}
+}
+
+func TestReturnedSlicesDoNotChangeTables(t *testing.T) {
+	profiles := Implements("camera")
+	profiles[0] = "испорчено"
+	if got := Implements("camera")[0]; got != "vms.camera/1" {
+		t.Fatalf("изменение результата Implements изменило таблицу: %q", got)
+	}
+
+	searchable := Searchable("camera")
+	searchable[0] = "испорчено"
+	if got := Searchable("camera")[0]; got != "identifier" {
+		t.Fatalf("изменение результата Searchable изменило таблицу: %q", got)
+	}
+}

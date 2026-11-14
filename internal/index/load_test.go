@@ -1,0 +1,361 @@
+package index_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"log/slog"
+	"net"
+	"reflect"
+	"strings"
+	"testing"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+)
+
+const (
+	loadPassword      = "test-password"
+	loadHiddenCamera  = "30000013-0000-4000-8000-000000000000"
+	loadHiddenCamera2 = "30000038-0000-4000-8000-000000000000"
+	loadNodeUID       = "20000001-0000-4000-8000-000000000000"
+)
+
+func TestLoadOneDomainMakesFiveRPC(t *testing.T) {
+	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
+	server.ResetCalls()
+
+	_, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := server.Calls()
+	total := 0
+	for _, count := range calls {
+		total += count
+	}
+	if total != 5 {
+		t.Errorf("всего RPC = %d, ожидали 5; вызовы: %v", total, calls)
+	}
+	if got := calls[configpb.ConfigurationService_ListUnits_FullMethodName]; got != 3 {
+		t.Errorf("ListUnits = %d, ожидали 3", got)
+	}
+	if got := calls[groupspb.GroupManager_ListGroups_FullMethodName]; got != 1 {
+		t.Errorf("ListGroups = %d, ожидали 1", got)
+	}
+	if got := calls[domainpb.DomainService_ListCameras_FullMethodName]; got != 1 {
+		t.Errorf("ListCameras = %d, ожидали 1", got)
+	}
+}
+
+func TestLoadSkipsHiddenCameras(t *testing.T) {
+	patch := []byte(`{"stand":{"hiddenIds":["` + loadHiddenCamera + `","` + loadHiddenCamera2 + `"]}}`)
+	conn, _, ctx := startLoadFake(t, patch, fakengp.Options{})
+
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(snapshot.Cameras) != 76 {
+		t.Errorf("видимых камер = %d, ожидали 76", len(snapshot.Cameras))
+	}
+	if len(snapshot.Devices) != 78 {
+		t.Errorf("устройств = %d, ожидали 78: скрытие камеры не удаляет устройство", len(snapshot.Devices))
+	}
+	for _, camera := range snapshot.Cameras {
+		if camera.AccessPoint == loadHiddenCamera || camera.AccessPoint == loadHiddenCamera2 {
+			t.Errorf("скрытая камера попала в снимок: %s", camera.AccessPoint)
+		}
+	}
+}
+
+func TestLoadNoSecrets(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(encoded), "fake-volume-secret") {
+		t.Fatal("секрет сетевого тома попал в снимок")
+	}
+}
+
+func TestLoadUnavailableNodeIsMissing(t *testing.T) {
+	logs := captureLoadLogs(t)
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{UnavailableNodes: []string{loadNodeUID}})
+
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{loadNodeUID}; !reflect.DeepEqual(snapshot.MissingNodes, want) {
+		t.Errorf("MissingNodes = %v, ожидали %v", snapshot.MissingNodes, want)
+	}
+	if got := strings.Count(logs.String(), "при построении снимка выпали узлы NGP"); got != 1 {
+		t.Errorf("строк WARN о выпавших узлах = %d, ожидали 1; журнал: %s", got, logs.String())
+	}
+	if !strings.Contains(logs.String(), loadNodeUID) {
+		t.Errorf("в журнале нет uid выпавшего узла: %s", logs.String())
+	}
+}
+
+func TestLoadBuildsIndex(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	page, err := idx.List(index.Filter{Kinds: []string{"camera"}}, "", 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) != 78 || len(snapshot.Cameras) != 78 {
+		t.Errorf("камер в индексе/снимке = %d/%d, ожидали 78 видимых", len(page.Items), len(snapshot.Cameras))
+	}
+}
+
+func TestLoadCallsStepsInADROrder(t *testing.T) {
+	source := newFakeLoadSource()
+
+	_, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, want := source.calls, []string{"units", "units", "units", "groups", "cameras"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("порядок = %v, ожидали %v", got, want)
+	}
+	if got, want := source.masks, []int32{0, 5, 5}; !reflect.DeepEqual(got, want) {
+		t.Errorf("маски = %v, ожидали %v", got, want)
+	}
+	if got, want := source.uids[1], []string{"node"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("uid шага 2 = %v, ожидали %v", got, want)
+	}
+	if len(source.uids[2]) != 0 {
+		t.Errorf("uid шага 3 = %v, ожидали пустой список без хранилищ", source.uids[2])
+	}
+	if source.pageSize != 1000 {
+		t.Errorf("page_size = %d, ожидали 1000", source.pageSize)
+	}
+}
+
+func TestLoadDeduplicatesCameraAccessPoints(t *testing.T) {
+	source := newFakeLoadSource()
+	source.cameras = append(source.cameras, source.cameras[0])
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(snapshot.Cameras) != 1 {
+		t.Errorf("камер = %d, ожидали 1 без повтора точки доступа", len(snapshot.Cameras))
+	}
+}
+
+func TestLoadMapsDetectorKind(t *testing.T) {
+	source := newFakeLoadSource()
+	source.unitResponses[1][0].Children[1].Properties["detector_type"] = "motion"
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := snapshot.Detectors[0].Kind; got != "motion" {
+		t.Fatalf("Detector.Kind = %q, ожидали motion", got)
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, err := idx.Get(snapshot.Detectors[0].UID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := entry.Properties["detectorKind"]; got != "motion" {
+		t.Errorf("detectorKind = %v, ожидали motion", got)
+	}
+}
+
+func TestLoadWarnsWhenDevicesExistWithoutCameras(t *testing.T) {
+	logs := captureLoadLogs(t)
+	source := newFakeLoadSource()
+	source.cameras = nil
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(snapshot.Devices) != 1 || len(snapshot.Cameras) != 0 {
+		t.Fatalf("устройств/камер = %d/%d, ожидали 1/0", len(snapshot.Devices), len(snapshot.Cameras))
+	}
+	if got := strings.Count(logs.String(), "камер нет, устройства есть"); got != 1 {
+		t.Errorf("строк WARN «камер нет, устройства есть» = %d, ожидали 1; журнал: %s", got, logs.String())
+	}
+}
+
+type fakeLoadSource struct {
+	unitResponses   [][]ngp.Unit
+	unitUnreachable [][]string
+	groups          []ngp.Group
+	cameras         []ngp.Camera
+	calls           []string
+	uids            [][]string
+	masks           []int32
+	pageSize        int32
+}
+
+func newFakeLoadSource() *fakeLoadSource {
+	return &fakeLoadSource{
+		unitResponses: [][]ngp.Unit{
+			{{Type: "root", Children: []ngp.Unit{{
+				Type: "Domain", UID: "domain", DisplayName: "Домен",
+				Children: []ngp.Unit{{Type: "Node", UID: "node", DisplayName: "Узел"}},
+			}}}},
+			{{Type: "Node", UID: "node", Children: []ngp.Unit{
+				{Type: "DeviceIpint", UID: "device"},
+				{Type: "AVDetector", UID: "70000000-0000-4000-8000-000000000000", Status: "UNIT_STATUS_ACTIVE", Properties: map[string]any{}, Traits: map[string]any{"camera_ref": "camera"}},
+			}}},
+			{},
+		},
+		groups: []ngp.Group{{UID: "e2f20843-7ce5-d04c-8a4f-826e8b16d39c", Name: "Домен"}},
+		cameras: []ngp.Camera{{
+			AccessPoint: "camera", DeviceID: "device", DisplayName: "Камера", Enabled: true,
+			GroupIDs: []string{"e2f20843-7ce5-d04c-8a4f-826e8b16d39c"},
+		}},
+	}
+}
+
+func (s *fakeLoadSource) ListUnits(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+	call := len(s.calls)
+	s.calls = append(s.calls, "units")
+	s.uids = append(s.uids, append([]string(nil), uids...))
+	s.masks = append(s.masks, mask)
+	var unreachable []string
+	if call < len(s.unitUnreachable) {
+		unreachable = s.unitUnreachable[call]
+	}
+	return s.unitResponses[call], nil, unreachable, nil
+}
+
+func (s *fakeLoadSource) ListGroups(context.Context) ([]ngp.Group, error) {
+	s.calls = append(s.calls, "groups")
+	return s.groups, nil
+}
+
+func (s *fakeLoadSource) ListCameras(_ context.Context, pageSize int32) ([]ngp.Camera, error) {
+	s.calls = append(s.calls, "cameras")
+	s.pageSize = pageSize
+	return s.cameras, nil
+}
+
+func startLoadFake(t *testing.T, patch []byte, opts fakengp.Options) (*ngp.Conn, *fakengp.Server, context.Context) {
+	t.Helper()
+	store, err := fakengp.LoadFixture(data.OneDomain, patch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts.Password = loadPassword
+	server := fakengp.New(opts)
+	if err := server.Load(store); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(server)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
+			return dialBuf(ctx, addr)
+		}))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		conn.Close()
+		stop()
+	})
+	session, err := conn.Authenticate(t.Context(), "root", loadPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return conn, server, ngp.WithToken(t.Context(), session.Token)
+}
+
+func captureLoadLogs(t *testing.T) *bytes.Buffer {
+	t.Helper()
+	previous := slog.Default()
+	var logs bytes.Buffer
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+	return &logs
+}
+
+// Узел без видимых пользователю камер (архивный сервер, камеры без права) — не выпавший.
+func TestLoadNodeWithoutVisibleCamerasIsNotMissing(t *testing.T) {
+	logs := captureLoadLogs(t)
+	source := newFakeLoadSource()
+	source.unitResponses[0][0].Children[0].Children = append(source.unitResponses[0][0].Children[0].Children,
+		ngp.Unit{Type: "Node", UID: "archive-node", DisplayName: "Архивный узел"})
+	source.unitResponses[1] = append(source.unitResponses[1], ngp.Unit{Type: "Node", UID: "archive-node"})
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(snapshot.MissingNodes) != 0 {
+		t.Errorf("MissingNodes = %v, ожидали пусто", snapshot.MissingNodes)
+	}
+	if strings.Contains(logs.String(), "выпали узлы") {
+		t.Errorf("лишний WARN о выпавших узлах: %s", logs.String())
+	}
+}
+
+// Узел, который NGP не вернул на шаге 2 и не назвал недоступным, тоже выпавший.
+func TestLoadNodeAbsentFromStepTwoIsMissing(t *testing.T) {
+	source := newFakeLoadSource()
+	source.unitResponses[0][0].Children[0].Children = append(source.unitResponses[0][0].Children[0].Children,
+		ngp.Unit{Type: "Node", UID: "silent-node", DisplayName: "Молчащий узел"})
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(snapshot.MissingNodes) != 1 || snapshot.MissingNodes[0] != "silent-node" {
+		t.Errorf("MissingNodes = %v, ожидали [silent-node]", snapshot.MissingNodes)
+	}
+}
+
+func TestLoadOneDomainMapsConsoleDetectorCodes(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]int{}
+	for _, detector := range snapshot.Detectors {
+		got[detector.Kind]++
+	}
+	want := map[string]int{
+		"motion": 3, "linecross": 3, "abandoned": 3, "disappeared": 2,
+		"crowd": 2, "other": 1,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("коды детекторов = %v, ожидали %v", got, want)
+	}
+}

@@ -15,7 +15,7 @@ import (
 
 // Resetter сбрасывает данные стенда на набор.
 type Resetter interface {
-	Reset(ctx context.Context, fixture string, patch json.RawMessage) error
+	Reset(ctx context.Context, fixture string, patch json.RawMessage, actAs string) error
 }
 
 // TestSupport — служебные операции /test/* (CONFIGURATOR_TEST_SUPPORT=1).
@@ -98,16 +98,16 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
 		problem.Write(w, invalid("freezeClock", "стенд не умеет останавливать часы: нужен freezeClock: false"))
 		return
 	}
+	actAs := ""
 	if req.ActAs != nil {
-		problem.Write(w, invalid("actAs", "actAs в 0.0 не поддержан"))
-		return
+		actAs = *req.ActAs
 	}
-	if err := t.Resetter.Reset(r.Context(), *req.Fixture, req.FixturePatch); err != nil {
+	if err := t.Resetter.Reset(r.Context(), *req.Fixture, req.FixturePatch, actAs); err != nil {
 		switch {
 		case errors.Is(err, standreset.ErrBadPatch):
 			problem.Write(w, invalid("fixturePatch", "fixturePatch отклонён стендом"))
 		case errors.Is(err, standreset.ErrUnknownFixture):
-			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не умеет набор "+*req.Fixture))
+			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не знает набор или логин"))
 		default:
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "сброс стенда не удался"))
 		}

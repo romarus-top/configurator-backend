@@ -2,6 +2,9 @@ package fakengp_test
 
 import (
 	"context"
+	"encoding/json"
+	"reflect"
+	"strings"
 	"testing"
 
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
@@ -66,6 +69,288 @@ func TestFixtureRejectsBadJSON(t *testing.T) {
 	}
 }
 
+const defaultGroupID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
+
+func TestFixtureTreeCounts(t *testing.T) {
+	st := loadOneDomain(t, nil)
+	allocated := 0
+	for _, u := range st.Units {
+		if u.Kind == "server" && u.Props["allocated"] == true {
+			allocated++
+		}
+	}
+	memberships := 0
+	for _, m := range st.Memberships {
+		if m.GroupID != defaultGroupID {
+			memberships++
+		}
+	}
+	noFolder := 0
+	for _, c := range st.Cameras {
+		groups := 0
+		for _, id := range c.GroupIDs {
+			if id != defaultGroupID {
+				groups++
+			}
+		}
+		if groups == 0 {
+			noFolder++
+		}
+	}
+	got := map[string]int{
+		"folders":     len(st.Folders),
+		"memberships": memberships,
+		"cameras":     len(st.Cameras),
+		"allocated":   allocated,
+		"free":        len(st.FreeNodes),
+		"storages":    len(st.Storages),
+		"volumes":     len(st.Volumes),
+		"bindings":    len(st.Bindings),
+		"detectors":   len(st.Detectors),
+		"noFolder":    noFolder,
+	}
+	want := map[string]int{
+		"folders":     31,
+		"memberships": 225,
+		"cameras":     78,
+		"allocated":   12,
+		"free":        12,
+		"storages":    19,
+		"volumes":     19,
+		"bindings":    43,
+		"detectors":   14,
+		"noFolder":    22,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("числа дерева: got %v, want %v", got, want)
+	}
+}
+
+func TestFixtureCameraIdentity(t *testing.T) {
+	st := loadOneDomain(t, nil)
+	first := st.Cameras[0]
+	if first.VideoAP != cameraUID || first.NodeUID != "20000001-0000-4000-8000-000000000000" ||
+		first.DeviceUID != "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1" {
+		t.Fatalf("первая камера: %+v", first)
+	}
+	second := st.Cameras[1]
+	if second.VideoAP != "30000038-0000-4000-8000-000000000000" ||
+		second.DeviceUID != "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.2" {
+		t.Fatalf("вторая камера: %+v", second)
+	}
+	if len(first.GroupIDs) == 0 || first.GroupIDs[len(first.GroupIDs)-1] != defaultGroupID {
+		t.Fatalf("группы первой камеры: %v", first.GroupIDs)
+	}
+}
+
+func TestFixtureStorageAndDetectorLinks(t *testing.T) {
+	st := loadOneDomain(t, nil)
+	if got := st.Folders[0].Parent; got != defaultGroupID {
+		t.Fatalf("родитель корневой папки = %q", got)
+	}
+	if got := st.Storages[0]; got.UID != "50000001-0000-4000-8000-000000000000" ||
+		got.NodeUID != "20000001-0000-4000-8000-000000000000" ||
+		got.Props["storage"] != "object" || got.Props["retentionDays"] != float64(30) ||
+		got.Props["storage_type"] != "object" || got.Props["day_depth"] != float64(30) {
+		t.Fatalf("первое хранилище: %+v", got)
+	}
+	var networkVolume *fakengp.Volume
+	for i := range st.Storages {
+		if st.Storages[i].UID == "50000009-0000-4000-8000-000000000000" {
+			if got := st.Storages[i].NodeUID; got != "20000001-0000-4000-8000-000000000000" {
+				t.Fatalf("узел сетевого хранилища = %q", got)
+			}
+		}
+	}
+	for i := range st.Volumes {
+		if st.Volumes[i].UID == "60000022-0000-4000-8000-000000000000" {
+			networkVolume = &st.Volumes[i]
+		}
+	}
+	if networkVolume == nil || networkVolume.StorageUID != "50000009-0000-4000-8000-000000000000" ||
+		networkVolume.Props["user"] != "fake-user" || networkVolume.Props["password"] != "fake-volume-secret" {
+		t.Fatalf("сетевой том: %+v", networkVolume)
+	}
+	if got := st.Detectors[0]; got.UID != "30000016-0000-4000-8000-000000000000" ||
+		got.NodeUID != "20000001-0000-4000-8000-000000000000" || got.CameraRef != cameraUID {
+		t.Fatalf("первый детектор: %+v", got)
+	}
+	var bindings []string
+	for _, b := range st.Bindings {
+		if b.CameraRef == "30000043-0000-4000-8000-000000000000" {
+			bindings = append(bindings, b.StorageUID)
+		}
+	}
+	wantBindings := []string{
+		"50000001-0000-4000-8000-000000000000",
+		"50000009-0000-4000-8000-000000000000",
+		"50000024-0000-4000-8000-000000000000",
+	}
+	if !reflect.DeepEqual(bindings, wantBindings) {
+		t.Fatalf("привязки камеры: got %v, want %v", bindings, wantBindings)
+	}
+}
+
+func TestFixtureRejectsFolderParentCycle(t *testing.T) {
+	const first = "40000002-0000-4000-8000-000000000000"
+	const second = "40000003-0000-4000-8000-000000000000"
+	patch := patchFixtureUnits(t, func(unit map[string]any) {
+		switch unit["uid"] {
+		case first:
+			unit["parentId"] = second
+		case second:
+			unit["parentId"] = first
+		}
+	})
+	_, err := fakengp.LoadFixture(data.OneDomain, patch)
+	if err == nil || !strings.Contains(err.Error(), "цикл") {
+		t.Fatalf("ошибка цикла = %v", err)
+	}
+}
+
+func TestFixtureHiddenFromPatch(t *testing.T) {
+	const secondCameraUID = "30000038-0000-4000-8000-000000000000"
+	st := loadOneDomain(t, []byte(`{"stand":{"hiddenIds":["`+cameraUID+`","`+secondCameraUID+`"]}}`))
+	if len(st.Hidden) != 2 {
+		t.Fatalf("скрыто %d камер: %v", len(st.Hidden), st.Hidden)
+	}
+	for _, uid := range []string{cameraUID, secondCameraUID} {
+		if _, ok := st.Hidden[uid]; !ok {
+			t.Errorf("камера %s не скрыта", uid)
+		}
+	}
+}
+
+func TestFixtureDerivedListsDeterministic(t *testing.T) {
+	first := loadOneDomain(t, nil)
+	second := loadOneDomain(t, nil)
+	if !reflect.DeepEqual(first, second) {
+		t.Fatal("две загрузки одного набора дали разные данные")
+	}
+}
+
+func TestFixturePatchRemovesDerivedReferences(t *testing.T) {
+	t.Run("camera", func(t *testing.T) {
+		st := loadOneDomain(t, withoutFixtureUnits(t, cameraUID))
+		if len(st.Cameras) != 77 {
+			t.Fatalf("камер = %d", len(st.Cameras))
+		}
+		for _, m := range st.Memberships {
+			if m.VideoAP == cameraUID {
+				t.Fatalf("осталось членство удалённой камеры: %+v", m)
+			}
+		}
+		for _, b := range st.Bindings {
+			if b.CameraRef == cameraUID {
+				t.Fatalf("осталась привязка удалённой камеры: %+v", b)
+			}
+		}
+		for _, d := range st.Detectors {
+			if d.CameraRef == cameraUID {
+				t.Fatalf("остался детектор удалённой камеры: %+v", d)
+			}
+		}
+	})
+	t.Run("folder", func(t *testing.T) {
+		const folderUID = "40000002-0000-4000-8000-000000000000"
+		st := loadOneDomain(t, withoutFixtureUnits(t, folderUID))
+		for _, f := range st.Folders {
+			if f.UID == folderUID || f.Parent == folderUID {
+				t.Fatalf("папка ссылается на удалённую: %+v", f)
+			}
+		}
+		for _, m := range st.Memberships {
+			if m.GroupID == folderUID {
+				t.Fatalf("осталось членство удалённой папки: %+v", m)
+			}
+		}
+		for _, c := range st.Cameras {
+			for _, id := range c.GroupIDs {
+				if id == folderUID {
+					t.Fatalf("камера ссылается на удалённую папку: %s", c.VideoAP)
+				}
+			}
+		}
+	})
+	t.Run("storage", func(t *testing.T) {
+		const storageUID = "50000001-0000-4000-8000-000000000000"
+		st := loadOneDomain(t, withoutFixtureUnits(t, storageUID))
+		for _, s := range st.Storages {
+			if s.UID == storageUID {
+				t.Fatalf("осталось удалённое хранилище: %+v", s)
+			}
+		}
+		for _, v := range st.Volumes {
+			if v.StorageUID == storageUID {
+				t.Fatalf("остался том удалённого хранилища: %+v", v)
+			}
+		}
+		for _, b := range st.Bindings {
+			if b.StorageUID == storageUID {
+				t.Fatalf("осталась привязка удалённого хранилища: %+v", b)
+			}
+		}
+	})
+}
+
+func patchFixtureUnits(t *testing.T, mutate func(map[string]any)) []byte {
+	t.Helper()
+	var fixture struct {
+		Units []json.RawMessage `json:"units"`
+	}
+	if err := json.Unmarshal(data.OneDomain, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	for i, raw := range fixture.Units {
+		var unit map[string]any
+		if err := json.Unmarshal(raw, &unit); err != nil {
+			t.Fatal(err)
+		}
+		mutate(unit)
+		updated, err := json.Marshal(unit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fixture.Units[i] = updated
+	}
+	patch, err := json.Marshal(map[string]any{"units": fixture.Units})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return patch
+}
+
+func withoutFixtureUnits(t *testing.T, removed ...string) []byte {
+	t.Helper()
+	var fixture struct {
+		Units []json.RawMessage `json:"units"`
+	}
+	if err := json.Unmarshal(data.OneDomain, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	drop := make(map[string]bool, len(removed))
+	for _, uid := range removed {
+		drop[uid] = true
+	}
+	units := fixture.Units[:0]
+	for _, raw := range fixture.Units {
+		var u struct {
+			UID string `json:"uid"`
+		}
+		if err := json.Unmarshal(raw, &u); err != nil {
+			t.Fatal(err)
+		}
+		if !drop[u.UID] {
+			units = append(units, raw)
+		}
+	}
+	patch, err := json.Marshal(map[string]any{"units": units})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return patch
+}
+
 // loadedEnv — окружение с загруженным набором.
 func loadedEnv(t *testing.T) (*env, *fakengp.Server) {
 	t.Helper()
@@ -74,14 +359,15 @@ func loadedEnv(t *testing.T) (*env, *fakengp.Server) {
 	return e, s
 }
 
-func TestListUnitsReturnsFixtureUIDAsIs(t *testing.T) {
+func TestListUnitsUsesFixtureDeviceUID(t *testing.T) {
 	e, _ := loadedEnv(t)
 	tok := e.login(t).GetTokenValue()
-	resp, err := e.cfg.ListUnits(withToken(tok), &configpb.ListUnitsRequest{UnitUids: []string{cameraUID}})
+	const deviceUID = "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"
+	resp, err := e.cfg.ListUnits(withToken(tok), &configpb.ListUnitsRequest{UnitUids: []string{deviceUID}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(resp.GetUnits()) != 1 || resp.GetUnits()[0].GetUid() != cameraUID {
+	if len(resp.GetUnits()) != 1 || resp.GetUnits()[0].GetUid() != deviceUID {
 		t.Fatalf("units = %v, not_found = %v", resp.GetUnits(), resp.GetNotFoundObjects())
 	}
 	if got := resp.GetUnits()[0].GetType(); got != "DeviceIpint" {
@@ -97,7 +383,7 @@ func TestListUnitsRootListsFixtureServersAsNodes(t *testing.T) {
 		t.Fatal(err)
 	}
 	dom := resp.GetUnits()[0].GetUnits()[0]
-	if len(dom.GetUnits()) != 24 {
+	if len(dom.GetUnits()) != 12 {
 		t.Fatalf("узлов = %d", len(dom.GetUnits()))
 	}
 	n := dom.GetUnits()[0]
@@ -122,10 +408,21 @@ func TestListUnitsNodeReturnsActiveWithChildren(t *testing.T) {
 	if n.GetStatus() != configpb.EUnitStatus_UNIT_STATUS_ACTIVE || len(n.GetUnits()) == 0 {
 		t.Fatalf("узел: status=%v детей=%d", n.GetStatus(), len(n.GetUnits()))
 	}
+	hasDevice := false
 	for _, c := range n.GetUnits() {
-		if c.GetType() != "DeviceIpint" || !c.GetStripped() {
-			t.Fatalf("ребёнок: %v", c)
+		if !c.GetStripped() {
+			t.Fatalf("ребёнок не укорочен: %v", c)
 		}
+		switch c.GetType() {
+		case "DeviceIpint":
+			hasDevice = true
+		case "MultimediaStorage", "AVDetector":
+		default:
+			t.Fatalf("неожиданный тип ребёнка: %q", c.GetType())
+		}
+	}
+	if !hasDevice {
+		t.Fatal("среди детей нет DeviceIpint")
 	}
 }
 

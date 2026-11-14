@@ -5,6 +5,8 @@ import (
 	"crypto/subtle"
 	"time"
 
+	"google.golang.org/grpc/metadata"
+
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 )
 
@@ -52,6 +54,61 @@ func (s *Server) AuthenticateEx2(_ context.Context, req *authpb.AuthenticateRequ
 	s.mu.Unlock()
 
 	// NGP: ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:938-944
+	return &authpb.AuthenticateResponseEx{
+		TokenName:  authTokenName,
+		TokenValue: val,
+		ExpiresAt:  exp.Format(expiresAtLayout),
+		ExpiresIn:  int64(s.opts.TokenTTL / time.Second),
+		UserId:     u.ID,
+	}, nil
+}
+
+// RenewSession2 выдаёт новый токен владельца живого токена из метаданных.
+// Истёкший токен отклоняет перехватчик до входа в обработчик.
+// NGP: ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:755-823
+func (s *Server) RenewSession2(ctx context.Context, _ *authpb.RenewSessionRequest) (*authpb.AuthenticateResponseEx, error) {
+	// NGP: ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:765
+	var value string
+	if md, ok := metadata.FromIncomingContext(ctx); ok {
+		if values := md.Get(authTokenName); len(values) == 1 {
+			value = values[0]
+		}
+	}
+
+	s.mu.Lock()
+	current, tokenOK := s.tokens[value]
+	var u User
+	userOK := false
+	for _, candidate := range s.users {
+		if candidate.ID == current.userID {
+			u = candidate
+			userOK = true
+			break
+		}
+	}
+	if !tokenOK || !userOK {
+		s.mu.Unlock()
+		// Удалённая учётка — GENERAL_ERROR при статусе OK.
+		// NGP: ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:840-842,
+		// ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:815-822
+		return denied(authpb.AuthenticateResponseEx_AUTHENTICATE_CODE_GENERAL_ERROR), nil
+	}
+	if !u.Enabled {
+		s.mu.Unlock()
+		// NGP: ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:844-848,
+		// ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:793-797
+		return denied(authpb.AuthenticateResponseEx_AUTHENTICATE_CODE_USER_LOCKED), nil
+	}
+
+	now := s.opts.Now().UTC().Truncate(time.Second)
+	exp := now.Add(s.opts.TokenTTL)
+	val := newTokenValue()
+	// UNVERIFIED: П1-9 — старый токен не отзывается и действует до собственного срока.
+	s.tokens[val] = token{userID: u.ID, expires: exp}
+	s.mu.Unlock()
+
+	// NGP: ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:52-53,
+	// ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:938-945
 	return &authpb.AuthenticateResponseEx{
 		TokenName:  authTokenName,
 		TokenValue: val,

@@ -80,8 +80,21 @@ func TestEveryUndeclaredOperationReturnsNoRoute(t *testing.T) {
 			t.Errorf("%s %s (%s): code %q", op.Method, path, op.ID, p.Code)
 		}
 	}
-	if n != 122 {
-		t.Errorf("продуктовых операций вне Declared: %d, ожидали 122", n)
+	if n != 118 {
+		t.Errorf("продуктовых операций вне Declared: %d, ожидали 118", n)
+	}
+}
+
+func TestTreeRoutedNotNoRoute(t *testing.T) {
+	h, _ := newTestServer(t)
+	for _, target := range []string{
+		"/tree/children?layout=folders",
+		"/tree/paths?layout=folders&ids=x",
+		"/units",
+		"/units/x",
+	} {
+		rec := doReq(h, http.MethodGet, target, "")
+		wantProblem(t, rec, http.StatusServiceUnavailable, "UPSTREAM_UNAVAILABLE")
 	}
 }
 

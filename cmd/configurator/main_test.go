@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
 	"net"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/caps"
 	"github.com/romarus-top/configurator-backend/internal/config"
 	"github.com/romarus-top/configurator-backend/internal/httpapi"
+	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
 
@@ -226,5 +228,21 @@ func TestWarnNullOriginRisk(t *testing.T) {
 		if got != c.want {
 			t.Errorf("%s: предупреждение = %v, ожидали %v; журнал %q", c.name, got, c.want, out)
 		}
+	}
+}
+
+type failedIndexSource struct{}
+
+func (failedIndexSource) Index(context.Context, ngp.Session) (*index.Index, error) {
+	return nil, errors.New("NGP недоступен")
+}
+
+func TestWarmIndexFailureIsWarning(t *testing.T) {
+	var logs bytes.Buffer
+	log := slog.New(slog.NewJSONHandler(&logs, nil))
+	warmIndex(log, failedIndexSource{}, okSessions{})
+	out := logs.String()
+	if !strings.Contains(out, `"level":"WARN"`) || !strings.Contains(out, "прогрев индекса") {
+		t.Fatalf("нет WARN о сбое прогрева: %s", out)
 	}
 }

@@ -8,8 +8,11 @@ import (
 	"strings"
 )
 
-// Declared — операции, которые бакенд 0.0 объявляет в capabilities.operations.
-var Declared = []string{"getMe", "getReference", "stream"}
+// Declared — операции, которые бакенд 0.1а объявляет в capabilities.operations.
+var Declared = []string{
+	"getMe", "getReference", "stream",
+	"getTreeChildren", "getTreePaths", "listUnits", "getUnit",
+}
 
 // Operation — одна операция контракта.
 type Operation struct {

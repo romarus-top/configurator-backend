@@ -1,0 +1,516 @@
+package index
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"sort"
+
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+)
+
+// NGP: ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:22, ../ngp.axxon/BL/NativeBL/GroupManager.cpp:88-89.
+const defaultGroupUID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
+
+var (
+	ErrNotFound  = errors.New("объект не найден")
+	ErrBadLayout = errors.New("неизвестная раскладка")
+	ErrBadCursor = errors.New("некорректный курсор")
+)
+
+// Index — неизменяемый после Build индекс, безопасный для параллельного чтения.
+type Index struct {
+	byUID           map[string]Entry
+	byKind          map[string][]Entry
+	children        map[string][]Entry
+	folderMembers   map[string][]Entry
+	serverCameras   map[string][]Entry
+	archiveCameras  map[string][]Entry
+	cameraDetectors map[string][]Entry
+	cameraServer    map[string]string
+	dangling        []Dangling
+
+	// B5: порядок обхода и обратный индекс ссылок для List.
+	ordered []Entry
+	byRef   map[string][]Entry
+}
+
+// Build переводит идентификаторы NGP во внешние и строит связи объектов.
+func Build(snapshot Snapshot) (*Index, error) {
+	if err := validateSnapshot(snapshot); err != nil {
+		return nil, err
+	}
+	b := builder{
+		byUID:        make(map[string]Entry),
+		cameraServer: make(map[string]string),
+		dangling:     make(map[Dangling]struct{}),
+	}
+	domainID := extid.FromNGP(snapshot.Domain.UID)
+	if err := b.add("Domain", Entry{
+		UID:        domainID,
+		NGPUID:     snapshot.Domain.UID,
+		Name:       snapshot.Domain.Name,
+		Properties: map[string]any{},
+	}); err != nil {
+		return nil, err
+	}
+
+	missingNodes := make(map[string]bool, len(snapshot.MissingNodes))
+	for _, uid := range snapshot.MissingNodes {
+		missingNodes[uid] = true
+	}
+	nodeIDs := make(map[string]string, len(snapshot.Nodes))
+	for _, node := range snapshot.Nodes {
+		uid := extid.FromNGP(node.UID)
+		nodeIDs[node.UID] = uid
+		if err := b.add("Node", Entry{
+			UID:         uid,
+			NGPUID:      node.UID,
+			Name:        node.Name,
+			DomainID:    domainID,
+			Properties:  map[string]any{"allocated": node.Allocated},
+			Unreachable: missingNodes[node.UID],
+		}); err != nil {
+			return nil, err
+		}
+	}
+
+	deviceNodes := make(map[string]string, len(snapshot.Devices))
+	for _, device := range snapshot.Devices {
+		deviceNodes[device.UID] = device.NodeUID
+	}
+
+	groupIDs := make(map[string]string, len(snapshot.Groups))
+	for _, group := range snapshot.Groups {
+		if group.UID != defaultGroupUID {
+			groupIDs[group.UID] = extid.FromNGP(group.UID)
+		}
+	}
+	if err := checkGroupCycles(snapshot.Groups); err != nil {
+		return nil, err
+	}
+	for _, group := range snapshot.Groups {
+		if group.UID == defaultGroupUID {
+			continue
+		}
+		entry := Entry{
+			UID:        groupIDs[group.UID],
+			NGPUID:     group.UID,
+			Name:       group.Name,
+			DomainID:   domainID,
+			Properties: map[string]any{},
+		}
+		parentMissing := false
+		if group.ParentID != "" && group.ParentID != defaultGroupUID {
+			parentID, ok := groupIDs[group.ParentID]
+			if ok {
+				entry.ParentID = parentID
+			} else {
+				parentMissing = true
+			}
+		}
+		if err := b.add("Group", entry); err != nil {
+			return nil, err
+		}
+		if parentMissing {
+			if err := b.noteDangling("Group", group.UID, group.ParentID); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	storageIDs := make(map[string]string, len(snapshot.Storages))
+	for _, storage := range snapshot.Storages {
+		storageIDs[storage.UID] = extid.FromNGP(storage.UID)
+	}
+	for _, storage := range snapshot.Storages {
+		entry := Entry{
+			UID:        storageIDs[storage.UID],
+			NGPUID:     storage.UID,
+			Name:       storage.Name,
+			DomainID:   domainID,
+			Properties: map[string]any{"retentionDays": storage.RetentionDays, "storage": storage.Storage},
+		}
+		nodeMissing := false
+		if storage.NodeUID != "" {
+			parentID, ok := nodeIDs[storage.NodeUID]
+			if ok {
+				entry.ParentID = parentID
+			} else {
+				nodeMissing = true
+			}
+		}
+		if err := b.add("MultimediaStorage", entry); err != nil {
+			return nil, err
+		}
+		if nodeMissing {
+			if err := b.noteDangling("MultimediaStorage", storage.UID, storage.NodeUID); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	for _, volume := range snapshot.Volumes {
+		entry := Entry{
+			UID:        extid.FromNGP(volume.UID),
+			NGPUID:     volume.UID,
+			Name:       volume.Name,
+			DomainID:   domainID,
+			Properties: map[string]any{},
+		}
+		parentID, ok := storageIDs[volume.StorageUID]
+		if ok {
+			entry.ParentID = parentID
+		}
+		if err := b.add("ArchiveVolume", entry); err != nil {
+			return nil, err
+		}
+		if !ok {
+			if err := b.noteDangling("ArchiveVolume", volume.UID, volume.StorageUID); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	cameraIDs := make(map[string]string, len(snapshot.Cameras))
+	for _, camera := range snapshot.Cameras {
+		cameraIDs[camera.AccessPoint] = extid.FromNGP(camera.AccessPoint)
+	}
+	archivesByCamera := make(map[string][]string)
+	var brokenBindings []Binding
+	for _, binding := range snapshot.Bindings {
+		_, cameraOK := cameraIDs[binding.CameraRef]
+		storageID, storageOK := storageIDs[binding.StorageUID]
+		if !cameraOK || !storageOK {
+			brokenBindings = append(brokenBindings, binding)
+			continue
+		}
+		if contains(archivesByCamera[binding.CameraRef], storageID) {
+			continue
+		}
+		archivesByCamera[binding.CameraRef] = append(archivesByCamera[binding.CameraRef], storageID)
+	}
+	for _, camera := range snapshot.Cameras {
+		properties := map[string]any{
+			"identifier": camera.DisplayID,
+			"ip":         camera.IPAddress,
+			"port":       camera.Port,
+			"vendor":     camera.Vendor,
+			"model":      camera.Model,
+			"enabled":    camera.Enabled,
+		}
+		cameraID := cameraIDs[camera.AccessPoint]
+		danglingTarget := ""
+		serverMissing := false
+		if nodeUID, ok := deviceNodes[camera.DeviceID]; !ok {
+			danglingTarget = camera.DeviceID
+			serverMissing = true
+		} else if serverID, ok := nodeIDs[nodeUID]; ok {
+			properties["serverId"] = serverID
+			b.cameraServer[cameraID] = serverID
+		} else {
+			danglingTarget = nodeUID
+			serverMissing = true
+		}
+		archives := archivesByCamera[camera.AccessPoint]
+		sort.Strings(archives)
+		if len(archives) > 0 {
+			// UNVERIFIED: Н-16: основной архив — с наименьшим внешним uid, остальные — extraArchives.
+			properties["archiveId"] = archives[0]
+			if len(archives) > 1 {
+				extra := make([]any, 0, len(archives)-1)
+				for _, archiveID := range archives[1:] {
+					extra = append(extra, map[string]any{"archiveId": archiveID})
+				}
+				properties["extraArchives"] = extra
+			}
+		}
+		folders := make([]string, 0, len(camera.GroupIDs))
+		var missingGroups []string
+		for _, groupUID := range camera.GroupIDs {
+			if groupUID == defaultGroupUID {
+				continue
+			}
+			folderID, ok := groupIDs[groupUID]
+			if !ok {
+				missingGroups = append(missingGroups, groupUID)
+				continue
+			}
+			if !contains(folders, folderID) {
+				folders = append(folders, folderID)
+			}
+		}
+		sort.Strings(folders)
+		if err := b.add("domain.Camera", Entry{
+			UID:        cameraID,
+			NGPUID:     camera.AccessPoint,
+			Name:       camera.Name,
+			DomainID:   domainID,
+			Folders:    folders,
+			Archives:   append([]string(nil), archives...),
+			Properties: properties,
+		}); err != nil {
+			return nil, err
+		}
+		if serverMissing {
+			if err := b.noteDangling("domain.Camera", camera.AccessPoint, danglingTarget); err != nil {
+				return nil, err
+			}
+		}
+		for _, groupUID := range missingGroups {
+			if err := b.noteDangling("domain.Camera", camera.AccessPoint, groupUID); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	for _, binding := range brokenBindings {
+		_, cameraOK := cameraIDs[binding.CameraRef]
+		_, storageOK := storageIDs[binding.StorageUID]
+		if !storageOK {
+			if err := b.noteDangling("domain.Camera", binding.CameraRef, binding.StorageUID); err != nil {
+				return nil, err
+			}
+		} else if !cameraOK {
+			if err := b.noteDangling("MultimediaStorage", binding.StorageUID, binding.CameraRef); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	for _, detector := range snapshot.Detectors {
+		cameraID, ok := cameraIDs[detector.CameraAP]
+		if !ok {
+			continue
+		}
+		properties := map[string]any{"enabled": detector.Enabled}
+		// B6: код вида нужен отбору noDetector=<код>.
+		if detector.Kind != "" {
+			properties["detectorKind"] = detector.Kind
+		}
+		if err := b.add("AVDetector", Entry{
+			UID:        extid.FromNGP(detector.UID),
+			NGPUID:     detector.UID,
+			Name:       detector.Name,
+			ParentID:   cameraID,
+			DomainID:   domainID,
+			Properties: properties,
+		}); err != nil {
+			return nil, err
+		}
+	}
+
+	for uid, entry := range b.byUID {
+		version, err := versionEntry(entry)
+		if err != nil {
+			return nil, fmt.Errorf("версия объекта %q: %w", uid, err)
+		}
+		entry.Version = version
+		b.byUID[uid] = entry
+	}
+	return newIndex(b.byUID, b.cameraServer, b.danglingList()), nil
+}
+
+// Get возвращает независимую копию объекта по внешнему uid.
+func (i *Index) Get(uid string) (Entry, error) {
+	entry, ok := i.byUID[uid]
+	if !ok {
+		return Entry{}, fmt.Errorf("%w: %s", ErrNotFound, uid)
+	}
+	return cloneEntry(entry), nil
+}
+
+func versionEntry(entry Entry) (string, error) {
+	data, err := json.Marshal(entry)
+	if err != nil {
+		return "", err
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:])[:16], nil
+}
+
+type builder struct {
+	byUID        map[string]Entry
+	cameraServer map[string]string
+	dangling     map[Dangling]struct{}
+}
+
+func (b *builder) add(ngpType string, entry Entry) error {
+	kind, err := consoleKind(ngpType)
+	if err != nil {
+		return err
+	}
+	entry.Kind = kind
+	if previous, exists := b.byUID[entry.UID]; exists {
+		return fmt.Errorf("совпадение внешнего uid %q: %q и %q", entry.UID, previous.NGPUID, entry.NGPUID)
+	}
+	b.byUID[entry.UID] = entry
+	return nil
+}
+
+func (b *builder) noteDangling(ngpType, ngpUID, target string) error {
+	kind, err := consoleKind(ngpType)
+	if err != nil {
+		return err
+	}
+	b.dangling[Dangling{Kind: kind, NGPUID: ngpUID, Target: target}] = struct{}{}
+	return nil
+}
+
+func (b *builder) danglingList() []Dangling {
+	result := make([]Dangling, 0, len(b.dangling))
+	for dangling := range b.dangling {
+		result = append(result, dangling)
+	}
+	sort.Slice(result, func(i, j int) bool {
+		if result[i].Kind != result[j].Kind {
+			return result[i].Kind < result[j].Kind
+		}
+		if result[i].NGPUID != result[j].NGPUID {
+			return result[i].NGPUID < result[j].NGPUID
+		}
+		return result[i].Target < result[j].Target
+	})
+	return result
+}
+
+func consoleKind(ngpType string) (string, error) {
+	kind, ok := kinds.Of(ngpType)
+	if !ok {
+		return "", fmt.Errorf("неизвестный тип NGP %q", ngpType)
+	}
+	return kind, nil
+}
+
+func validateSnapshot(snapshot Snapshot) error {
+	if err := validateNGPUID("Domain", snapshot.Domain.UID); err != nil {
+		return err
+	}
+	for _, node := range snapshot.Nodes {
+		if err := validateNGPUID("Node", node.UID); err != nil {
+			return err
+		}
+	}
+	for _, device := range snapshot.Devices {
+		if err := validateNGPUID("DeviceIpint", device.UID); err != nil {
+			return err
+		}
+	}
+	for _, camera := range snapshot.Cameras {
+		if err := validateNGPUID("domain.Camera", camera.AccessPoint); err != nil {
+			return err
+		}
+	}
+	for _, group := range snapshot.Groups {
+		if err := validateNGPUID("Group", group.UID); err != nil {
+			return err
+		}
+	}
+	for _, storage := range snapshot.Storages {
+		if err := validateNGPUID("MultimediaStorage", storage.UID); err != nil {
+			return err
+		}
+	}
+	for _, volume := range snapshot.Volumes {
+		if err := validateNGPUID("ArchiveVolume", volume.UID); err != nil {
+			return err
+		}
+	}
+	for _, detector := range snapshot.Detectors {
+		if err := validateNGPUID("AVDetector", detector.UID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateNGPUID(ngpType, uid string) error {
+	if uid == "" {
+		return fmt.Errorf("пустой uid NGP у %s", ngpType)
+	}
+	return nil
+}
+
+func checkGroupCycles(groups []Group) error {
+	parents := make(map[string]string, len(groups))
+	for _, group := range groups {
+		if group.UID != defaultGroupUID {
+			parents[group.UID] = group.ParentID
+		}
+	}
+	state := make(map[string]uint8, len(parents))
+	var visit func(string) error
+	visit = func(uid string) error {
+		switch state[uid] {
+		case 1:
+			return fmt.Errorf("цикл родителей групп: %q", uid)
+		case 2:
+			return nil
+		}
+		state[uid] = 1
+		parent := parents[uid]
+		if _, ok := parents[parent]; ok {
+			if err := visit(parent); err != nil {
+				return err
+			}
+		}
+		state[uid] = 2
+		return nil
+	}
+	for _, group := range groups {
+		if group.UID == defaultGroupUID {
+			continue
+		}
+		if err := visit(group.UID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func contains(values []string, wanted string) bool {
+	for _, value := range values {
+		if value == wanted {
+			return true
+		}
+	}
+	return false
+}
+
+func cloneEntry(entry Entry) Entry {
+	entry.Folders = append([]string(nil), entry.Folders...)
+	entry.Archives = append([]string(nil), entry.Archives...)
+	entry.Properties = cloneProperties(entry.Properties)
+	return entry
+}
+
+func cloneProperties(properties map[string]any) map[string]any {
+	if properties == nil {
+		return nil
+	}
+	cloned := make(map[string]any, len(properties))
+	for name, value := range properties {
+		cloned[name] = cloneProperty(value)
+	}
+	return cloned
+}
+
+func cloneProperty(value any) any {
+	switch value := value.(type) {
+	case map[string]any:
+		return cloneProperties(value)
+	case []any:
+		cloned := make([]any, len(value))
+		for i, item := range value {
+			cloned[i] = cloneProperty(item)
+		}
+		return cloned
+	case []string:
+		return append([]string(nil), value...)
+	default:
+		return value
+	}
+}

@@ -1,0 +1,25 @@
+== 1. Поиск q (тест 8): что даёт поле short сверх остальных полей ==
+  «1»: с short 78; без short 78 (разница 0); short вместо identifier 78 (разница 0)
+  «Склад»: с short 4; без short 4 (разница 0); short вместо identifier 4 (разница 0)
+  «192.168»: с short 78; без short 78 (разница 0); short вместо identifier 78 (разница 0)
+  «Hik»: с short 25; без short 25 (разница 0); short вместо identifier 25 (разница 0)
+  камер, у которых short != identifier: 75 из 78
+== 2. Данные без формы NGP ==
+  камер без serverId: 0
+  серверов allocated: {True: 12, False: 12}
+  серверов с status.observed.disks: 24
+  хранилищ по виду: {'archive.local': 3, 'archive.network': 13, 'archive.backup': 1, 'archive.edge': 1, 'archive.incidents': 1}
+  хранилищ без parentId: 13
+  связь камер: {'online': 68, 'offline': 10}
+  камер со status.observed.fault: 10
+== 3. Папки и членство ==
+  папок: 31 в корне: 14
+  камер по числу папок: {0: 22, 3: 17, 4: 29, 5: 8, 6: 1, 12: 1}
+  камер без папки (noFolder): 22
+== 4. Детекторы и хранилища камер ==
+  детекторов: 14 родитель — камера: 14
+  камер с archiveId: 41 с extraArchives: 1
+  камер без записи (нет archiveId и extraArchives): 37
+== 5. Камеры по серверам (порог раскрытия узла) ==
+  серверов с камерами: 12 наибольшее число камер на сервере: 15
+  объектов набора всего: 342

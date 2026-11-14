@@ -59,6 +59,30 @@ def _test_name(value):
     return value
 
 
+def _passed_names(report, manifest):
+    known_names = [
+        _test_name(value)
+        for item in manifest.get("prototypes", [])
+        for field in ("required", "allowed_skip", "known_fail", "forbidden_fail")
+        for value in item.get(field, [])
+    ]
+    names = []
+    for report_name, status in report.items():
+        if status != "PASS":
+            continue
+        matches = [name for name in known_names if _matches_name(report_name, name)]
+        if matches:
+            names.append(max(matches, key=len))
+        else:
+            names.append(report_name)
+            print(
+                f"Предупреждение: не удалось сопоставить строку PASS с именем из манифеста: "
+                f"{report_name}",
+                file=sys.stderr,
+            )
+    return sorted(set(names))
+
+
 def _prototype_index(manifest, prototype):
     for index, item in enumerate(manifest.get("prototypes", [])):
         if str(item.get("id")) == str(prototype):
@@ -335,7 +359,7 @@ def main(argv=None):
 
     if args.write_passed:
         passed_path = ACCEPTANCE_DIR / f"passed-{args.prototype}.txt"
-        names = sorted(name for name, status in report.items() if status == "PASS")
+        names = _passed_names(report, manifest)
         passed_path.write_text("".join(name + "\n" for name in names), encoding="utf-8")
     print(f"Прототип {args.prototype} принят")
     return 0

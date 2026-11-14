@@ -1,0 +1,216 @@
+consolem: /home/roman/Work/consolem
+тестов API (объявлений test("…")): 426
+строк отчёта по статусам: {'PASS': 21, 'FAIL': 75, 'SKIP': 343}
+строк отчёта без объявления test() (сквозные строки стенда): 13
+    PASS Файлы тестов загрузились — 19
+    SKIP Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind — 
+    SKIP Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writa
+    SKIP ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет 
+    SKIP ipsrv без записи: PATCH, DELETE, папки — 422 NOT_SUPPORTED — система не умеет: k
+    SKIP Записи появляются и пропадают сами, у камеры меняется родитель — система не умее
+    SKIP Источник событий: несколько камер титров, cameraId (устарело) — первая камера сп
+    SKIP Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значе
+    SKIP Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в то
+    SKIP Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /te
+    PASS Ответы соответствуют openapi.json — 696 ответов и сообщений потока
+    PASS Неподдержанные операции отвечают 404 NO_ROUTE — 118
+    FAIL Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind}
+
+== PASS (кандидаты в обязательные 0.1) ==
+
+[1] Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»
+    место: tests/api-access.js:158-163
+    needs: —
+    пути: ['/reference']
+    параметры запроса: []
+    FX.: []
+    properties.: []
+    поля: []
+
+[2] Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices
+    место: tests/api-pages.js:66-99
+    needs: —
+    пути: ['/units']
+    параметры запроса: ['domainId', 'implements', 'kind', 'limit']
+    FX.: []
+    properties.: []
+    поля: ['nextCursor']
+
+[3] Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется
+    место: tests/api-pages.js:100-116
+    needs: ['"listUnits"']
+    пути: ['/units']
+    параметры запроса: ['q']
+    FX.: ['devices']
+    properties.: []
+    поля: []
+
+[4] Объекты: total только без фильтра, папки объекта — Unit.folders по uid
+    место: tests/api-pages.js:117-139
+    needs: —
+    пути: ['/units', '/units/']
+    параметры запроса: ['limit']
+    FX.: ['folders']
+    properties.: []
+    поля: ['folders', 'nextCursor', 'total']
+
+[5] Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов
+    место: tests/api-pages.js:140-156
+    needs: —
+    пути: ['/reference']
+    параметры запроса: []
+    FX.: ['devices']
+    properties.: []
+    поля: []
+
+[6] Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё
+    место: tests/api-pages.js:157-172
+    needs: —
+    пути: []
+    параметры запроса: []
+    FX.: ['devices']
+    properties.: []
+    поля: ['nextCursor']
+
+[7] Объекты: status и kind — ИЛИ внутри себя
+    место: tests/api-pages.js:173-179
+    needs: —
+    пути: ['/units']
+    параметры запроса: []
+    FX.: []
+    properties.: ['enabled']
+    поля: []
+
+[8] Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+    место: tests/api-pages.js:180-197
+    needs: —
+    пути: ['/units']
+    параметры запроса: []
+    FX.: ['archives', 'devices', 'folders']
+    properties.: ['archiveId', 'extraArchives']
+    поля: ['folders', 'idsMax', 'serverId']
+
+[9] Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом
+    место: tests/api-pages.js:198-207
+    needs: —
+    пути: ['/tree/children', '/units']
+    параметры запроса: []
+    FX.: ['devices']
+    properties.: ['serverId']
+    поля: ['hasChildren', 'serverId']
+
+[10] Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404
+    место: tests/api-pages.js:221-244
+    needs: —
+    пути: ['/tree/children']
+    параметры запроса: []
+    FX.: ['archives', 'devices', 'domains', 'folders', 'volumes']
+    properties.: []
+    поля: ['folders', 'nextCursor', 'parentCount', 'serverId']
+
+[11] Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax
+    место: tests/api-pages.js:245-257
+    needs: —
+    пути: ['/tree/paths']
+    параметры запроса: []
+    FX.: ['devices', 'folders']
+    properties.: []
+    поля: ['folders', 'idsMax', 'serverId']
+
+[12] Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля
+    место: tests/api-pages.js:289-316
+    needs: —
+    пути: ['/test/events', '/units/']
+    параметры запроса: []
+    FX.: ['devices', 'domains']
+    properties.: []
+    поля: ['stateSummary', 'status.observed', 'status.observed.stateSummary', 'total']
+
+[13] Текущий администратор и часы сервера: me набора, время — сейчас по стенду
+    место: tests/api-read.js:50-59
+    needs: —
+    пути: ['/me']
+    параметры запроса: []
+    FX.: ['access', 'me', 'timezone']
+    properties.: []
+    поля: []
+
+[14] Справочники: коды, без подписей
+    место: tests/api-read.js:74-88
+    needs: —
+    пути: ['/kinds/det', '/reference']
+    параметры запроса: []
+    FX.: []
+    properties.: ['detectorKind']
+    поля: []
+
+[15] Стенд: fixturePatch меняет набор только на этот прогон
+    место: tests/api-read.js:176-182
+    needs: —
+    пути: ['/me']
+    параметры запроса: []
+    FX.: ['timezone']
+    properties.: []
+    поля: []
+
+[16] Стенд: actAs — прогон от имени другого администратора
+    место: tests/api-read.js:183-190
+    needs: —
+    пути: ['/me', '/test/reset']
+    параметры запроса: []
+    FX.: ['access', 'me']
+    properties.: []
+    поля: []
+
+[17] /units?q=&fields=vendor — только по производителю
+    место: tests/api-units.js:229-240
+    needs: ['"listUnits"']
+    пути: ['/units']
+    параметры запроса: ['fields', 'q']
+    FX.: []
+    properties.: ['vendor']
+    поля: []
+
+[18] UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля
+    место: tests/api-units.js:946-961
+    needs: ['"getTreeChildren"']
+    пути: ['/tree/children']
+    параметры запроса: ['layout', 'parentId']
+    FX.: []
+    properties.: ['subtype']
+    поля: ['subtype']
+
+== FAIL не из-за среза операций (нет «нет в capabilities») ==
+  tests/api-read.js:89  Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","listUnits","getUnit","getTreeChildren","getTreePaths"],"features":[]} вместо {"operations":["getMe","getExportGrant","getReference","listO
+  tests/api-read.js:202  Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт — в потоке — изменения записи: 0
+  (стенд) Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind} — 
+
+== FAIL из-за среза: операция, которой нет в 0.1 ==
+  getAccess: 18 — tests/api-access.js:45, tests/api-access.js:64, tests/api-access.js:73, tests/api-access.js:89, tests/api-access.js:105, tests/api-access.js:131 …
+  createRule: 12 — tests/api-automation.js:46, tests/api-automation.js:72, tests/api-automation.js:96, tests/api-automation.js:112, tests/api-automation.js:127, tests/api-automation.js:142 …
+  getModes: 5 — tests/api-automation.js:868, tests/api-automation.js:882, tests/api-automation.js:964, tests/api-automation.js:976, tests/api-rules.js:241
+  listRules: 4 — tests/api-automation.js:220, tests/api-read.js:15, tests/api-read.js:29, tests/api-read.js:157
+  listJournal: 3 — tests/api-pages.js:28, tests/api-read.js:60, tests/api-read.js:145
+  getSettings: 2 — tests/api-archive.js:372, tests/api-automation.js:532
+  getKind: 2 — tests/api-automation.js:36, tests/api-automation.js:166
+  runRule: 2 — tests/api-automation.js:62, tests/api-rules.js:148
+  patchUnit: 2 — tests/api-pages.js:317, tests/api-read.js:101
+  listRuleFires: 2 — tests/api-pages.js:408, tests/api-rules.js:181
+  getRule: 2 — tests/api-read.js:40, tests/api-rules.js:104
+  putRule: 2 — tests/api-rules.js:24, tests/api-rules.js:82
+  createSchedule: 2 — tests/api-rules.js:124, tests/api-rules.js:208
+  applyAccess: 1 — tests/api-access.js:359
+  listStreamAccounts: 1 — tests/api-access.js:536
+  createArchiveScan: 1 — tests/api-archive.js:418
+  listSchedules: 1 — tests/api-automation.js:1012
+  createUnits: 1 — tests/api-pages.js:55
+  createOperation: 1 — tests/api-pages.js:258
+  putStreamWatch: 1 — tests/api-pages.js:349
+  updateRules: 1 — tests/api-rules.js:63
+  reorderRules: 1 — tests/api-rules.js:138
+  testRule: 1 — tests/api-rules.js:163
+  deleteObjects: 1 — tests/api-rules.js:196
+  createDayGroup: 1 — tests/api-rules.js:228
+  createMaintenanceWindow: 1 — tests/api-rules.js:263
+  patchSettings: 1 — tests/api-rules.js:280
+  всего: 72

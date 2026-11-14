@@ -25,6 +25,8 @@ type Deps struct {
 	Sessions Sessions
 	// Conn — соединение с NGP для обработчиков, которым нужны вызовы вне Sessions.
 	Conn *ngp.Conn
+	// IndexSource — кэшированный источник индекса дерева и объектов.
+	IndexSource IndexSource
 	// Tests — служебные операции /test/*; выключены, пока Enabled == false.
 	Tests TestSupport
 	// Stream — настройки потока GET /stream.
@@ -34,7 +36,7 @@ type Deps struct {
 // New собирает корневой обработчик. /health — не операция контракта,
 // поэтому маршрутизацию по operationId он не проходит.
 func New(d Deps) http.Handler {
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Stream))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Stream, d.IndexSource))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

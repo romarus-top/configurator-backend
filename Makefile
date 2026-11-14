@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept
+.PHONY: build gen check-gen test run2 accept smoke bench
 
 build:
 	./scripts/build.sh
@@ -11,9 +11,16 @@ check-gen:
 
 test:
 	./scripts/test.sh
+	python3 -m unittest discover -s tests/smoke -p 'test_*.py'
 
 run2:
 	./scripts/run2.sh
 
 accept:
 	./scripts/accept.sh
+
+smoke:
+	python3 tests/smoke/webui_smoke.py
+
+bench:
+	./scripts/bench.sh

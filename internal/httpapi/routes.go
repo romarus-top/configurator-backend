@@ -3,6 +3,7 @@ package httpapi
 import (
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/romarus-top/configurator-backend/internal/caps"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -12,10 +13,15 @@ import (
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource) map[string]http.Handler {
+	source = indexSourceOrUnavailable(source)
 	h := map[string]http.Handler{
-		"getReference": getReference(),
-		"stream":       sse.Handler(stream),
+		"getReference":    getReference(),
+		"stream":          sse.Handler(stream),
+		"getTreeChildren": getTreeChildren(source, sessions),
+		"getTreePaths":    getTreePaths(source, sessions),
+		"listUnits":       listUnits(source, sessions),
+		"getUnit":         getUnit(source, sessions),
 	}
 	h["getMe"] = getMe(conn, sessions)
 	for id, th := range testHandlers(tests) {
@@ -33,8 +39,8 @@ type router struct {
 	sessions Sessions
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, stream), declared: map[string]bool{}, sessions: sessions}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, stream, source), declared: map[string]bool{}, sessions: sessions}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}
@@ -64,10 +70,17 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		problem.Write(w, noRoute(r.Method, path))
 		return
 	}
-	op, _, ok := rt.caps.Match(r.Method, path)
+	op, params, ok := rt.caps.Match(r.Method, path)
 	if !ok {
 		problem.Write(w, noRoute(r.Method, path))
 		return
+	}
+	for name, value := range params {
+		if strings.Contains(strings.ToLower(value), "%2f") {
+			problem.Write(w, noRoute(r.Method, path))
+			return
+		}
+		r.SetPathValue(name, value)
 	}
 	h := rt.handlers[op.ID]
 	if op.TestSupport {

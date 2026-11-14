@@ -15,12 +15,14 @@ import (
 type fakeResetter struct {
 	calls   int
 	fixture string
+	actAs   string
 	err     error
 }
 
-func (f *fakeResetter) Reset(_ context.Context, fixture string, _ json.RawMessage) error {
+func (f *fakeResetter) Reset(_ context.Context, fixture string, _ json.RawMessage, actAs string) error {
 	f.calls++
 	f.fixture = fixture
+	f.actAs = actAs
 	return f.err
 }
 
@@ -101,14 +103,24 @@ func TestResetDemoIs404(t *testing.T) {
 	}
 }
 
-func TestResetActAsIs422(t *testing.T) {
+func TestResetPassesActAs(t *testing.T) {
 	f := &fakeResetter{}
-	rec := doReq(enabled(t, f), "POST", "/test/reset", `{"fixture":"one-domain","freezeClock":false,"actAs":"root"}`)
-	wantProblem(t, rec, 422, "VALIDATION_FAILED")
-	assertField(t, rec, "actAs")
-	if f.calls != 0 {
-		t.Fatal("Reset вызван")
+	rec := doReq(enabled(t, f), "POST", "/test/reset", `{"fixture":"one-domain","freezeClock":false,"actAs":"admin"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
+	if f.calls != 1 || f.actAs != "admin" {
+		t.Fatalf("Reset вызван %d раз, actAs = %q", f.calls, f.actAs)
+	}
+}
+
+func TestResetUnknownActor404(t *testing.T) {
+	fake := fakengp.New(fakengp.Options{Password: "p"})
+	ctl := httptest.NewServer(fake.ControlHandler())
+	defer ctl.Close()
+	rec := doReq(enabled(t, standreset.HTTP{URL: ctl.URL}), "POST", "/test/reset",
+		`{"fixture":"one-domain","freezeClock":false,"actAs":"no-such-login"}`)
+	wantProblem(t, rec, http.StatusNotFound, "NOT_FOUND")
 }
 
 func TestResetUpstreamFailureIs503(t *testing.T) {

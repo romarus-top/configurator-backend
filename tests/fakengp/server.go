@@ -19,6 +19,8 @@ import (
 
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
 )
@@ -47,8 +49,10 @@ type Options struct {
 	Now      func() time.Time // по умолчанию time.Now
 	// Домен и узлы корня ListUnits; по умолчанию Domain1 и NODE1.
 	// Набор one-domain подставляет Task 8.
-	DomainName string
-	Nodes      []string
+	DomainName       string
+	Nodes            []string
+	Delay            time.Duration
+	UnavailableNodes []string
 }
 
 type token struct {
@@ -61,12 +65,16 @@ type token struct {
 type Server struct {
 	authpb.UnimplementedAuthenticationServiceServer
 	configpb.UnimplementedConfigurationServiceServer
+	groupspb.UnimplementedGroupManagerServer
+	domainpb.UnimplementedDomainServiceServer
 
-	opts   Options
-	mu     sync.Mutex // защищает tokens, users и store
-	tokens map[string]token
-	users  []User
-	store  *Store // nil, пока набор не загружен
+	opts    Options
+	mu      sync.Mutex // защищает tokens, users, store и calls
+	tokens  map[string]token
+	users   []User
+	store   *Store // nil, пока набор не загружен
+	calls   map[string]int
+	control controlState
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
@@ -87,7 +95,30 @@ func New(opts Options) *Server {
 	if len(opts.Nodes) == 0 {
 		opts.Nodes = []string{defaultNode}
 	}
-	return &Server{opts: opts, tokens: map[string]token{}, users: append([]User(nil), opts.Users...)}
+	return &Server{
+		opts:   opts,
+		tokens: map[string]token{},
+		users:  append([]User(nil), opts.Users...),
+		calls:  map[string]int{},
+	}
+}
+
+// Calls возвращает копию счётчиков вызовов по полному имени метода.
+func (s *Server) Calls() map[string]int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	calls := make(map[string]int, len(s.calls))
+	for method, count := range s.calls {
+		calls[method] = count
+	}
+	return calls
+}
+
+// ResetCalls обнуляет счётчики вызовов.
+func (s *Server) ResetCalls() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	clear(s.calls)
 }
 
 // Load заменяет данные набором атомарно. Выданные токены не сбрасываются.
@@ -113,7 +144,7 @@ func (s *Server) Timezone() string {
 	return s.store.Timezone
 }
 
-// GRPCServer регистрирует AuthenticationService, ConfigurationService и проверку токена.
+// GRPCServer регистрирует сервисы поддельного NGP и проверку токена.
 func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	opts := append([]grpc.ServerOption{
 		grpc.ChainUnaryInterceptor(s.unaryAuth),
@@ -122,6 +153,8 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	gs := grpc.NewServer(opts...)
 	authpb.RegisterAuthenticationServiceServer(gs, s)
 	configpb.RegisterConfigurationServiceServer(gs, s)
+	groupspb.RegisterGroupManagerServer(gs, s)
+	domainpb.RegisterDomainServiceServer(gs, s)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
 	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
 	return gs
@@ -154,6 +187,10 @@ func (s *Server) unaryAuth(ctx context.Context, req any, info *grpc.UnaryServerI
 	if err := s.check(ctx, info.FullMethod); err != nil {
 		return nil, err
 	}
+	s.recordCall(info.FullMethod)
+	if err := s.delay(ctx); err != nil {
+		return nil, err
+	}
 	return h(ctx, req)
 }
 
@@ -161,7 +198,31 @@ func (s *Server) streamAuth(srv any, ss grpc.ServerStream, info *grpc.StreamServ
 	if err := s.check(ss.Context(), info.FullMethod); err != nil {
 		return err
 	}
+	s.recordCall(info.FullMethod)
+	if err := s.delay(ss.Context()); err != nil {
+		return err
+	}
 	return h(srv, ss)
+}
+
+func (s *Server) recordCall(method string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.calls[method]++
+}
+
+func (s *Server) delay(ctx context.Context) error {
+	if s.opts.Delay <= 0 {
+		return nil
+	}
+	timer := time.NewTimer(s.opts.Delay)
+	defer timer.Stop()
+	select {
+	case <-timer.C:
+		return nil
+	case <-ctx.Done():
+		return status.FromContextError(ctx.Err()).Err()
+	}
 }
 
 // check проверяет токен вызова.

@@ -1,0 +1,104 @@
+ok docs/dev-notes/работа/simulate_caps.p01.out.txt:2 | # строк PASS 21, FAIL 75, SKIP 343; 35 с
+ok ../consolem/tests/harness.js:190-195 | // needs — что тесту нужно от системы: operationId, "type:<вид устройства>", "feature:<возможность>",
+ok tests/acceptance/run.py:110-115 | known_fail = [_test_name(value) for value in current.get("known_fail", [])]
+ok docs/dev-notes/набор-one-domain.md:160-168 | PASS 8 FAIL 85 SKIP 346
+ok ../consolem/tests/harness.js:287-293 | const files = [...document.scripts].map((x) => (x.getAttribute("src") || "").split("/").pop()).filter((n) => /
+ok ../consolem/tests/api-read.js:50-58 | test("Текущий администратор и часы сервера: me набора, время — сейчас по стенду", async () => {
+ok ../consolem/tests/api-read.js:74-87 | test("Справочники: коды, без подписей", async () => {
+ok ../consolem/tests/api-read.js:176-181 | test("Стенд: fixturePatch меняет набор только на этот прогон", async () => {
+ok ../consolem/tests/api-read.js:183-189 | test("Стенд: actAs — прогон от имени другого администратора", async () => {
+ok tests/acceptance/manifest.yaml:153 | - {test: "Стенд: actAs — прогон от имени другого администратора", until: "0.1", reason: "эталонный прогон прох
+ok ../consolem/tests/api-access.js:158-163 | test("Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»", async () => {
+ok ../consolem/tests/api-pages.js:66-98 | test("Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход,
+ok ../consolem/tests/api-pages.js:100-115 | test("Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть
+ok ../consolem/tests/api-pages.js:117-124 | test("Объекты: total только без фильтра, папки объекта — Unit.folders по uid", async () => {
+ok ../consolem/tests/api-pages.js:140-155 | test("Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца р
+ok ../consolem/tests/api-pages.js:157-171 | test("Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё"
+ok ../consolem/tests/api-pages.js:173-178 | test("Объекты: status и kind — ИЛИ внутри себя", async () => {
+ok ../consolem/tests/api-pages.js:180-196 | test("Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+ok ../consolem/tests/api-pages.js:198-206 | test("Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", async () =>
+ok ../consolem/tests/api-pages.js:221-243 | test("Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404", async () => {
+ok ../consolem/tests/api-pages.js:245-256 | test("Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax", async () => {
+ok ../consolem/tests/api-pages.js:289-315 | test("Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, 
+ok ../consolem/tests/api-units.js:229-239 | test("/units?q=&fields=vendor — только по производителю", async () => {
+ok ../consolem/tests/api-units.js:946-960 | test("UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля", async
+ok ../consolem/tests/harness.js:315-320 | await new Promise((resolve) => setTimeout(resolve, 50));
+ok ../consolem/tests/harness.js:323-330 | const wrongRoute = [];
+ok docs/dev-notes/работа/simulate_caps.p01.out.txt:444 | PASS  Неподдержанные операции отвечают 404 NO_ROUTE — 118
+ok ../consolem/tests/harness.js:20-25 | const fixtureName = params.get("fixture") || "demo";
+ok docs/dev-notes/ngp-ответы-0.1.md:1 | # Ответы исследователя NGP к плану 0.1 (Н-7…Н-11)
+ok ../consolem/api/server.js:2669-2670 | const out = servers.filter((s) => props(s).allocated).map((s) => [k(1, s.uid), unitNode(s, parentId, true)]);
+ok docs/dev-notes/набор-one-domain.md:105 | | `camera` (78) | `hosts/<узел serverId>/DeviceIpint.<identifier>` | `display_name`, `display_id` = `identifie
+ok docs/dev-notes/ngp-ответы-0.1.md:152-212 | ## 3. Н-9. Свойства камеры и детекторы
+ok ../consolem/api/server.js:2574 | const isClusterCam = (d) => d.type === "camera" && !d.parentId && !d.serverId;
+ok docs/dev-notes/ngp-ответы-0.0.md:68 | - Камера (`NBL/IpintConfigurator.cpp:2450-2496`): `uid` = `access_point` = `hosts/<узел>/DeviceIpint.<номер>`,
+ok ../consolem/api/profiles.js:55-75 | function domainSummary(id, ctx) {
+ok ../consolem/api/BACKEND.md:240 | - **Заглушка.** `partsCount`, порядок разделов, курсор и `stand.hiddenIds`, `stand.unread`, `stand.summaryOff`
+ok docs/dev-notes/набор-one-domain.md:108 | | `archive.*` (19), `volume` (19) | хранилища и тома на узле | `retentionDays`, `storage`; у тома `disk`, `siz
+ok ../consolem/api/BACKEND.md:240 | - **Заглушка.** `partsCount`, порядок разделов, курсор и `stand.hiddenIds`, `stand.unread`, `stand.summaryOff`
+ok ../consolem/tests/api-pages.js:165 | if (!ApiTest.external) {
+ok ../consolem/tests/api-pages.js:192-193 | const shown = await env.folderIds(hidden.id);
+ok ../consolem/api/server.js:381-407 | // Старые разделы набора (fixturePatch тестов старых путей) заменяют объекты своих таблиц. Состав папок — из
+ok ../consolem/tests/api-read.js:92 | assert.eq(caps, FX.reference.capabilities, "как в наборе");
+ok ../consolem/tests/api-read.js:220 | assert.ok(seen.filter((m) => m.type === "entity.changed").length >= 2, `в потоке — изменения записи: ${seen.le
+ok ../consolem/tests/harness.js:355-359 | // Сообщения потока для одного теста; возвращает «отписаться». По сети поток подключается не сразу, а
+ok ../consolem/tests/harness.js:263 | if (message.type === "stream.hello" && FX) raw("PUT", `/stream/${message.clientId}/watch`, { ids: FX.domains.m
+ok ../consolem/api/BACKEND.md:229 | - **Общее правило страницы.** `limit` 1–1000, по умолчанию 200, `cursor`. Ответ `{items, nextCursor?, total?}`
+ok ../consolem/api/openapi.json:4236 | "operationId": "getTreeChildren",
+ok ../consolem/api/BACKEND.md:233 | - **Дерево.** `GET /tree/children?layout=&parentId=`, `layout`: `folders`, `servers`, `archives`, `detectors`.
+ok ../consolem/api/server.js:2658-2695 | function treeKids(layout, parentId) {
+ok ../consolem/api/openapi.json:14975 | "TreeNode": {
+ok ../consolem/api/BACKEND.md:337 | **Дерево** остаётся отдельным API: `GET /tree/children` (раскладки `folders`, `servers`, `archives`, `detector
+ok ../consolem/api/openapi.json:4339 | "operationId": "getTreePaths",
+ok ../consolem/api/server.js:2754-2755 | const ids = String(q.ids || "").split(",").filter(Boolean);
+ok ../consolem/api/openapi.json:15021 | "TreePath": {
+ok ../consolem/api/server.js:2709-2750 | function treeChains(layout, id) {
+ok ../consolem/api/openapi.json:5428 | "operationId": "listUnits",
+ok ../consolem/api/BACKEND.md:231 | - **`GET /units`** отдаёт объекты `Unit` (`fields` сужает состав), полная запись — тот же объект, `GET /units/
+ok ../consolem/api/BACKEND.md:239 | - **Страница ограниченного прохода — дописывай до `limit` или до бюджета ~100–200 мс.** Проход по разделам не 
+ok ../consolem/api/openapi.json:5489 | "description": "Профили через запятую: ИЛИ. Только implements (можно с domainId): страницы полные, порядок — к
+ok ../consolem/api/openapi.json:5674 | "operationId": "getUnit",
+ok ../consolem/api/BACKEND.md:754 | - `Access-Control-Expose-Headers: ETag` — без него клиент не увидит версию записи;
+ok docs/dev-notes/работа/simulate_caps.p01.out.txt:9 | FAIL  Чтение одной записи: тело как в списке, версия в ETag — GET /rules → 404 NO_ROUTE GET /rules: listRules 
+ok ../consolem/api/server.js:2620-2636 | function unitBrief(u) {
+ok ../consolem/index.html:4055-4065 | async function capsLoad(){
+ok ../consolem/index.html:4157-4158 | async function kindsLoad(){
+ok ../consolem/index.html:5132-5148 | async function hwRead(){
+ok ../consolem/index.html:6289-6295 | async function appLoad(){
+ok ../consolem/index.html:6699-6719 | async function autoLoad(){
+ok ../consolem/index.html:10040 | if(watchQ||!streamClient||!can("putStreamWatch"))return;
+ok ../consolem/index.html:3868 | const groupBy={all:"folder",cam:"folder",acfa:"folder",srv:"folder",arch:"folder",det:"folder"};
+ok ../consolem/index.html:36730-36731 | async function promptsLoad(){
+ok ../consolem/index.html:38301-38314 | window.appReady=capsLoad().then(()=>Promise.all([hwLoad(),appLoad()])).then(autoLoad).then(async()=>{
+ok ../consolem/index.html:9850-9871 | async function treeLoad(layout,id){
+ok ../consolem/index.html:4117-4124 | function screenType(kind){
+ok ../consolem/index.html:4361 | if(t==="domain")return{id:u.uid,name:u.name,...p,...link,...obs,...ver};
+ok ../consolem/index.html:4311-4321 | function srvNode(r){
+ok ../consolem/index.html:4363 | if(t==="folder")return{id:u.uid,name:u.name,domainId:u.domainId,parentId:u.parentId||null,...ver};
+ok ../consolem/index.html:4364 | if(t==="archive")return{id:u.uid,name:u.name,kind:String(u.kind).replace(/^archive\./,""),...p,serverId:u.pare
+ok ../consolem/index.html:4365 | if(t==="vol")return{id:u.uid,archiveId:u.parentId,name:u.name,...p,...link,...obs,...(sec.password?{hasPasswor
+ok ../consolem/index.html:4411-4433 | const ROW_PROPS=["enabled","serverId","subtype"];
+ok ../consolem/index.html:4356-4371 | function unitRec(u){
+ok ../consolem/index.html:4373-4376 | function streamRec(u){
+ok ../consolem/index.html:4405-4421 | // Строка перечня ручного экрана — то же, что строка перечня в базе (DeviceRow): имя, связь, включение, сервер
+ok ../consolem/index.html:9837-9842 | async function treeRead(layout,id,cursor){
+ok ../consolem/index.html:4127-4130 | function kindsOfScreen(t){
+ok ../consolem/index.html:6286-6288 | function appsShown(){
+ok ../consolem/index.html:3862-3864 | const APPS_LIST=[{id:"hw",label:"Оборудование",ic:"sec_hw"},{id:"rules",label:"Автоматизация",ic:"sec_rules"},
+ok ../consolem/index.html:4081 | if(!can("listLicenses"))sysOpts.splice(0,sysOpts.length,...sysOpts.filter(o=>o.id!=="lic"));
+ok ../consolem/index.html:17882 | function expShown(){return can("createExport")||can("listExports")}
+ok ../consolem/index.html:12074 | function learnShown(){return!!window.Tour&&(window.Tour.lazy||typeof ConsolemServer!=="undefined")}
+ok ../consolem/index.html:4082-4091 | const spec=window.CONSOLEM_OPENAPI,needs=[];
+ok ../consolem/index.html:4063 | refDeviceTypes=c.deviceTypes?new Set(c.deviceTypes):null;refWritable=c.writableFields||null;
+ok ../consolem/tools/check_stand.py:133-136 | if flags:
+ok ../consolem/tests/selftest.js:19 | const FIXTURE_OF = { "ui-profile.js": "one-domain" };
+ok ../consolem/tests/selftest.js:162 | if (r.status !== 200) throw new Error(`POST /test/reset → ${r.status}: у стенда нет служебных операций`);
+ok ../consolem/api/BACKEND.md:734 | | `POST /test/reset` | Загружает набор `fixture` заново: `demo` — [`fixtures/demo.json`](fixtures/demo.json), 
+ok ../consolem/tests/ui-start.js:3-17 | // Система объявила только часть контракта: форма поднимается, разделов без операций нет
+ok ../consolem/tests/ui-start.js:20-23 | const get = API.get;
+ok ../consolem/index.html:6290-6292 | const get=(op,path,empty)=>can(op)?API.get(path):empty;
+ok ../consolem/api/TESTS.md:442 | - **Самопроверка против стенда системы с частью контракта.** Сценарии интерфейса, кроме `ui-profile.js`, напис
+ok ../consolem/tests/ui-profile.js:15-16 | ok(!canCreateKind("domain") && !canDeleteKind("domain") && !canCreateKind("volume") && !can("getDiscovery") &&
+ok ../consolem/index.html:12074 | function learnShown(){return!!window.Tour&&(window.Tour.lazy||typeof ConsolemServer!=="undefined")}
+
+ссылок: 102, вне файла или диапазона: 0

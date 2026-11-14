@@ -1,0 +1,193 @@
+package httpapi
+
+import (
+	"encoding/json"
+	"os"
+	"reflect"
+	"testing"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+)
+
+const (
+	renderDomainUID   = "10000000-0000-4000-8000-000000000000"
+	renderNodeUID     = "20000000-0000-4000-8000-000000000000"
+	renderCameraUID   = "30000000-0000-4000-8000-000000000000"
+	renderFolderUID   = "40000000-0000-4000-8000-000000000000"
+	renderStorageUID  = "50000000-0000-4000-8000-000000000000"
+	renderVolumeUID   = "60000000-0000-4000-8000-000000000000"
+	renderDetectorUID = "70000000-0000-4000-8000-000000000000"
+	renderDeviceUID   = "hosts/server/DeviceIpint.1"
+)
+
+func renderTestEntries(t *testing.T) []index.Entry {
+	t.Helper()
+	idx, err := index.Build(index.Snapshot{
+		Domain:  index.Domain{UID: renderDomainUID, Name: "Домен"},
+		Nodes:   []index.Node{{UID: renderNodeUID, Name: "Сервер", Allocated: true}},
+		Devices: []index.Device{{UID: renderDeviceUID, NodeUID: renderNodeUID}},
+		Cameras: []index.Camera{{
+			AccessPoint: renderCameraUID, DeviceID: renderDeviceUID, Name: "Камера",
+			DisplayID: "1", IPAddress: "192.0.2.1", Port: 554, Vendor: "Axis", Model: "P3245",
+			GroupIDs: []string{renderFolderUID}, Enabled: true,
+		}},
+		Groups: []index.Group{{UID: renderFolderUID, Name: "Папка"}},
+		Storages: []index.Storage{{
+			UID: renderStorageUID, NodeUID: renderNodeUID, Name: "Архив", RetentionDays: 30, Storage: "local",
+		}},
+		Volumes:  []index.Volume{{UID: renderVolumeUID, StorageUID: renderStorageUID, Name: "Том"}},
+		Bindings: []index.Binding{{StorageUID: renderStorageUID, CameraRef: renderCameraUID}},
+		Detectors: []index.Detector{{
+			UID: renderDetectorUID, Name: "Движение", CameraAP: renderCameraUID, Enabled: true,
+		}},
+	})
+	if err != nil {
+		t.Fatalf("Build() error = %v", err)
+	}
+	entries := make([]index.Entry, 0, 7)
+	for _, uid := range []string{
+		renderDomainUID, renderNodeUID, renderFolderUID, renderCameraUID,
+		renderDetectorUID, renderStorageUID, renderVolumeUID,
+	} {
+		entry, err := idx.Get(uid)
+		if err != nil {
+			t.Fatalf("Get(%q) error = %v", uid, err)
+		}
+		entry.Properties["password"] = "не отдавать"
+		entries = append(entries, entry)
+	}
+	return entries
+}
+
+func TestRenderKeysWithinSchema(t *testing.T) {
+	data, err := os.ReadFile("../../api/openapi.json")
+	if err != nil {
+		t.Fatalf("прочитать снимок OpenAPI: %v", err)
+	}
+	var doc struct {
+		Components struct {
+			Schemas map[string]struct {
+				Required   []string                   `json:"required"`
+				Properties map[string]json.RawMessage `json:"properties"`
+			} `json:"schemas"`
+		} `json:"components"`
+	}
+	if err := json.Unmarshal(data, &doc); err != nil {
+		t.Fatalf("разобрать снимок OpenAPI: %v", err)
+	}
+
+	for _, entry := range renderTestEntries(t) {
+		t.Run(entry.Kind, func(t *testing.T) {
+			records := []struct {
+				schema string
+				body   map[string]any
+			}{
+				{schema: "Unit", body: renderUnit(entry)},
+				{schema: "UnitBrief", body: renderBrief(entry)},
+				{schema: "TreeNode", body: renderNode(entry, entry.ParentID, true)},
+				{schema: "TreePathStep", body: renderStep(entry)},
+			}
+			for _, record := range records {
+				schema := doc.Components.Schemas[record.schema]
+				if len(schema.Properties) == 0 {
+					t.Fatalf("в снимке нет схемы %s", record.schema)
+				}
+				for key := range record.body {
+					if _, ok := schema.Properties[key]; !ok {
+						t.Errorf("%s: лишний ключ %q", record.schema, key)
+					}
+				}
+				for _, key := range schema.Required {
+					if _, ok := record.body[key]; !ok {
+						t.Errorf("%s: нет обязательного ключа %q", record.schema, key)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestRenderUnitFiltersProperties(t *testing.T) {
+	for _, entry := range renderTestEntries(t) {
+		properties := renderUnit(entry)["properties"].(map[string]any)
+		if _, ok := properties["password"]; ok {
+			t.Errorf("%s: секретное свойство попало в Unit", entry.Kind)
+		}
+		for key := range entry.Properties {
+			if key != "password" {
+				if _, ok := properties[key]; !ok {
+					t.Errorf("%s: разрешённое свойство %q потеряно", entry.Kind, key)
+				}
+			}
+		}
+	}
+}
+
+func TestRenderBriefFieldsByKind(t *testing.T) {
+	for _, entry := range renderTestEntries(t) {
+		brief, hasBrief := renderBrief(entry)["brief"].(map[string]any)
+		switch entry.Kind {
+		case "camera", "det":
+			if !hasBrief || brief["enabled"] != true {
+				t.Errorf("%s: brief.enabled = %#v, ожидали true", entry.Kind, brief["enabled"])
+			}
+		default:
+			if hasBrief {
+				t.Errorf("%s: brief = %#v, ожидали отсутствие brief", entry.Kind, brief)
+			}
+		}
+		if entry.Kind == "camera" {
+			if brief["serverId"] != renderNodeUID {
+				t.Errorf("camera: brief.serverId = %#v, ожидали %q", brief["serverId"], renderNodeUID)
+			}
+		} else if hasBrief {
+			if _, ok := brief["serverId"]; ok {
+				t.Errorf("%s: serverId не разрешён для этого вида", entry.Kind)
+			}
+		}
+	}
+}
+
+func TestRenderBriefEnabledDefaultsTrue(t *testing.T) {
+	entry := index.Entry{UID: "camera-1", Kind: "camera", Name: "Камера", Properties: map[string]any{}}
+	brief := renderBrief(entry)["brief"].(map[string]any)
+	if brief["enabled"] != true {
+		t.Fatalf("brief.enabled = %#v, ожидали true", brief["enabled"])
+	}
+}
+
+func TestRenderNullParentAndNodeDetails(t *testing.T) {
+	entry := index.Entry{UID: "domain-1", Kind: "domain", Name: "Домен", Version: "v1", Properties: map[string]any{}}
+	for name, body := range map[string]map[string]any{
+		"Unit": renderUnit(entry), "UnitBrief": renderBrief(entry), "TreeNode": renderNode(entry, "", false),
+	} {
+		if parent, ok := body["parentId"]; !ok || parent != nil {
+			t.Errorf("%s.parentId = %#v, %v; ожидали null", name, parent, ok)
+		}
+	}
+	node := renderNode(entry, "", false)
+	if node["hasChildren"] != false || !reflect.DeepEqual(node["implements"], []string{"vms.domain/1"}) {
+		t.Fatalf("TreeNode = %#v", node)
+	}
+	if !reflect.DeepEqual(node["unit"], renderBrief(entry)) {
+		t.Errorf("TreeNode.unit отличается от UnitBrief")
+	}
+}
+
+func TestRenderBriefCarriesSearchableProperties(t *testing.T) {
+	entry := index.Entry{UID: "u1", Kind: "camera", Name: "Камера", Properties: map[string]any{"vendor": "Hikvision", "enabled": false}}
+	brief, _ := renderBrief(entry)["brief"].(map[string]any)
+	if brief["vendor"] != "Hikvision" || brief["enabled"] != false {
+		t.Errorf("brief = %v, ожидали vendor и enabled=false", brief)
+	}
+}
+
+func TestRenderServerHasEmptyDisks(t *testing.T) {
+	unit := renderUnit(index.Entry{UID: "s1", Kind: "server", Name: "Сервер", Properties: map[string]any{"allocated": true}})
+	status, _ := unit["status"].(map[string]any)
+	observed, _ := status["observed"].(map[string]any)
+	disks, ok := observed["disks"].([]any)
+	if !ok || disks == nil {
+		t.Fatalf("status.observed.disks = %#v, ожидали пустой массив: WebUI читает r.disks.map", observed["disks"])
+	}
+}

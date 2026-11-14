@@ -4,8 +4,11 @@ import (
 	"context"
 	"crypto/tls"
 	"crypto/x509"
+	"io"
+	"maps"
 	"net"
 	"regexp"
+	"sync"
 	"testing"
 	"time"
 
@@ -18,6 +21,8 @@ import (
 
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 )
 
@@ -40,14 +45,21 @@ func newEnv(t *testing.T) *env {
 
 func newEnvServer(t *testing.T) (*env, *fakengp.Server) {
 	t.Helper()
-	now := time.Date(2026, 11, 13, 15, 0, 0, 0, time.UTC)
-	e := &env{now: &now}
-	s := fakengp.New(fakengp.Options{
+	return newEnvWithOptions(t, fakengp.Options{
 		Users:    []fakengp.User{testUser},
 		Password: testPassword,
 		TokenTTL: 300 * time.Second,
-		Now:      func() time.Time { return *e.now },
 	})
+}
+
+func newEnvWithOptions(t *testing.T, opts fakengp.Options) (*env, *fakengp.Server) {
+	t.Helper()
+	now := time.Date(2026, 11, 13, 15, 0, 0, 0, time.UTC)
+	e := &env{now: &now}
+	if opts.Now == nil {
+		opts.Now = func() time.Time { return *e.now }
+	}
+	s := fakengp.New(opts)
 	dial, stop := fakengp.ServeBufconn(s)
 	t.Cleanup(stop)
 	conn, err := grpc.NewClient("passthrough:///bufnet",
@@ -242,5 +254,142 @@ func TestFakeServesTLS(t *testing.T) {
 	}
 	if err := call(x509.NewCertPool()); err == nil {
 		t.Fatal("без корня ожидалась ошибка TLS")
+	}
+}
+
+func TestFakeCountsCallsPerMethod(t *testing.T) {
+	e, s := newEnvServer(t)
+	tok := e.login(t).GetTokenValue()
+	for range 2 {
+		if _, err := e.cfg.ListUnits(withToken(tok), &configpb.ListUnitsRequest{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := map[string]int{
+		authpb.AuthenticationService_AuthenticateEx2_FullMethodName: 1,
+		configpb.ConfigurationService_ListUnits_FullMethodName:      2,
+	}
+	if got := s.Calls(); !maps.Equal(got, want) {
+		t.Fatalf("calls = %v, want %v", got, want)
+	}
+}
+
+func TestFakeCountsConcurrentCalls(t *testing.T) {
+	e, s := newEnvServer(t)
+	tok := e.login(t).GetTokenValue()
+	const callCount = 64
+	start := make(chan struct{})
+	errs := make(chan error, callCount)
+	var wg sync.WaitGroup
+	for range callCount {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			_, err := e.cfg.ListUnits(withToken(tok), &configpb.ListUnitsRequest{})
+			errs <- err
+		}()
+	}
+	close(start)
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := s.Calls()[configpb.ConfigurationService_ListUnits_FullMethodName]; got != callCount {
+		t.Fatalf("ListUnits calls = %d, want %d", got, callCount)
+	}
+}
+
+func TestFakeCallsReturnsCopy(t *testing.T) {
+	e, s := newEnvServer(t)
+	e.login(t)
+	calls := s.Calls()
+	calls[authpb.AuthenticationService_AuthenticateEx2_FullMethodName] = 99
+	calls["/test.Service/Extra"] = 1
+	got := s.Calls()
+	if got[authpb.AuthenticationService_AuthenticateEx2_FullMethodName] != 1 || len(got) != 1 {
+		t.Fatalf("изменение копии затронуло сервер: %v", got)
+	}
+}
+
+func TestFakeDoesNotCountUnauthenticatedCall(t *testing.T) {
+	e, s := newEnvServer(t)
+	_, err := e.cfg.ListUnits(context.Background(), &configpb.ListUnitsRequest{})
+	if status.Code(err) != codes.Unauthenticated {
+		t.Fatalf("code = %v, want %v", status.Code(err), codes.Unauthenticated)
+	}
+	if got := s.Calls(); len(got) != 0 {
+		t.Fatalf("неаутентифицированный вызов посчитан: %v", got)
+	}
+}
+
+func TestFakeCountsStreamingCalls(t *testing.T) {
+	e, s := newEnvServer(t)
+	tok := e.login(t).GetTokenValue()
+	stream, err := domainpb.NewDomainServiceClient(e.conn).ListCameras(withToken(tok), &domainpb.ListCamerasRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := stream.Recv(); err != io.EOF {
+		t.Fatalf("ошибка = %v, want io.EOF", err)
+	}
+	if got := s.Calls()[domainpb.DomainService_ListCameras_FullMethodName]; got != 1 {
+		t.Fatalf("ListCameras calls = %d, want 1", got)
+	}
+}
+
+func TestFakeRegistersGroupManager(t *testing.T) {
+	e := newEnv(t)
+	tok := e.login(t).GetTokenValue()
+	_, err := groupspb.NewGroupManagerClient(e.conn).ListGroups(withToken(tok), &groupspb.ListGroupsRequest{})
+	st := status.Convert(err)
+	if st.Code() != codes.OK {
+		t.Fatalf("code = %v, message = %q; want %v", st.Code(), st.Message(), codes.OK)
+	}
+}
+
+func TestFakeRegistersDomainService(t *testing.T) {
+	e := newEnv(t)
+	tok := e.login(t).GetTokenValue()
+	_, err := domainpb.NewDomainServiceClient(e.conn).GetVersion(withToken(tok), &domainpb.GetVersionRequest{})
+	st := status.Convert(err)
+	if st.Code() != codes.Unimplemented {
+		t.Fatalf("code = %v, message = %q; want %v", st.Code(), st.Message(), codes.Unimplemented)
+	}
+}
+
+func TestFakeDelay(t *testing.T) {
+	const delay = 60 * time.Millisecond
+	e, _ := newEnvWithOptions(t, fakengp.Options{
+		Users:    []fakengp.User{testUser},
+		Password: testPassword,
+		Delay:    delay,
+	})
+	start := time.Now()
+	e.login(t)
+	if elapsed := time.Since(start); elapsed < delay {
+		t.Fatalf("RPC завершился за %v, задержка %v", elapsed, delay)
+	}
+}
+
+func TestFakeDelayHonorsContextCancel(t *testing.T) {
+	e, _ := newEnvWithOptions(t, fakengp.Options{
+		Users:    []fakengp.User{testUser},
+		Password: testPassword,
+		Delay:    500 * time.Millisecond,
+	})
+	tok := e.login(t).GetTokenValue()
+	ctx, cancel := context.WithTimeout(withToken(tok), 20*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	_, err := e.cfg.ListUnits(ctx, &configpb.ListUnitsRequest{})
+	if status.Code(err) != codes.DeadlineExceeded {
+		t.Fatalf("code = %v, want %v (err = %v)", status.Code(err), codes.DeadlineExceeded, err)
+	}
+	if elapsed := time.Since(start); elapsed >= 400*time.Millisecond {
+		t.Fatalf("отмена ждала %v вместо выхода по контексту", elapsed)
 	}
 }

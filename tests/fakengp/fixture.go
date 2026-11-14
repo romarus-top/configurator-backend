@@ -4,12 +4,61 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strings"
 )
 
 // Unit — объект набора. uid хранится как есть (ADR-015).
 type Unit struct {
 	UID, Kind, Name string
+	ParentID        string
+	Folders         []string
 	Props           map[string]any
+}
+
+// Folder — папка набора в форме группы NGP.
+type Folder struct {
+	Unit
+	Parent string
+}
+
+// Membership — членство точки доступа видеоканала в группе.
+type Membership struct {
+	GroupID string
+	VideoAP string
+}
+
+// Camera — камера набора и связанные с ней идентификаторы NGP.
+type Camera struct {
+	Unit
+	DeviceUID string
+	VideoAP   string
+	NodeUID   string
+	GroupIDs  []string
+}
+
+// Storage — хранилище на узле.
+type Storage struct {
+	Unit
+	NodeUID string
+}
+
+// Volume — том хранилища.
+type Volume struct {
+	Unit
+	StorageUID string
+}
+
+// Binding — привязка камеры к хранилищу.
+type Binding struct {
+	StorageUID string
+	CameraRef  string
+}
+
+// Detector — серверный детектор камеры на узле.
+type Detector struct {
+	Unit
+	NodeUID   string
+	CameraRef string
 }
 
 // Store — данные поддельного NGP, разобранные из набора.
@@ -22,6 +71,16 @@ type Store struct {
 	Units    []Unit
 	byUID    map[string]Unit
 	byServer map[string][]Unit // камеры по uid сервера
+
+	Folders     []Folder
+	Memberships []Membership
+	Cameras     []Camera
+	Storages    []Storage
+	Volumes     []Volume
+	Bindings    []Binding
+	Detectors   []Detector
+	FreeNodes   []Unit
+	Hidden      map[string]bool
 }
 
 type fixtureFile struct {
@@ -30,6 +89,8 @@ type fixtureFile struct {
 		UID        string         `json:"uid"`
 		Kind       string         `json:"kind"`
 		Name       string         `json:"name"`
+		ParentID   string         `json:"parentId"`
+		Folders    []string       `json:"folders"`
 		Properties map[string]any `json:"properties"`
 	} `json:"units"`
 	Access struct {
@@ -43,6 +104,9 @@ type fixtureFile struct {
 	Me struct {
 		UserID string `json:"userId"`
 	} `json:"me"`
+	Stand struct {
+		HiddenIDs []string `json:"hiddenIds"`
+	} `json:"stand"`
 }
 
 // LoadFixture применяет JSON Merge Patch (RFC 7396) к набору и разбирает результат.
@@ -77,7 +141,7 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})
 	}
 	for _, u := range f.Units {
-		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, Props: u.Properties}
+		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, ParentID: u.ParentID, Folders: u.Folders, Props: u.Properties}
 		st.Units = append(st.Units, unit)
 		st.byUID[u.UID] = unit
 		if u.Kind == "domain" && st.Domain == "" {
@@ -91,7 +155,180 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 			}
 		}
 	}
+	if err := st.buildTree(f.Stand.HiddenIDs); err != nil {
+		return nil, err
+	}
 	return st, nil
+}
+
+const defaultGroupID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
+
+func (st *Store) buildTree(hiddenIDs []string) error {
+	st.Hidden = map[string]bool{}
+	folders := map[string]bool{}
+	parents := map[string]string{}
+	for _, u := range st.Units {
+		if u.Kind == "folder" {
+			folders[u.UID] = true
+			parents[u.UID] = u.ParentID
+		}
+	}
+	for _, u := range st.Units {
+		if u.Kind != "folder" {
+			continue
+		}
+		seen := map[string]bool{}
+		for current := u.UID; folders[current]; current = parents[current] {
+			if seen[current] {
+				return fmt.Errorf("набор: цикл родителей папок у %s", u.UID)
+			}
+			seen[current] = true
+		}
+	}
+	for _, u := range st.Units {
+		if u.Kind != "folder" {
+			continue
+		}
+		parent := u.ParentID
+		if parent == "" || !folders[parent] {
+			// NGP: ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:22 — корневая группа Default.
+			parent = defaultGroupID
+		}
+		st.Folders = append(st.Folders, Folder{Unit: u, Parent: parent})
+	}
+
+	allocated := map[string]bool{}
+	firstAllocated := ""
+	for _, u := range st.Units {
+		if u.Kind != "server" {
+			continue
+		}
+		isAllocated, _ := u.Props["allocated"].(bool)
+		if isAllocated {
+			allocated[u.UID] = true
+			if firstAllocated == "" {
+				firstAllocated = u.UID
+			}
+		} else {
+			// UNVERIFIED: allocated=false означает нераспределённый узел; источник — Н-12.
+			st.FreeNodes = append(st.FreeNodes, u)
+		}
+	}
+
+	cameraByAP := map[string]Camera{}
+	deviceNumbers := map[string]int{}
+	for _, u := range st.Units {
+		if u.Kind != "camera" {
+			continue
+		}
+		nodeUID, _ := u.Props["serverId"].(string)
+		deviceNumbers[nodeUID]++
+		// UNVERIFIED: номер DeviceIpint — порядковый номер камеры на сервере в порядке набора (ADR-017).
+		deviceUID := fmt.Sprintf("hosts/%s/DeviceIpint.%d", nodeUID, deviceNumbers[nodeUID])
+		// UNVERIFIED: VideoAP камеры — uid набора (ADR-017).
+		camera := Camera{Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID}
+		seenGroups := map[string]bool{}
+		for _, groupID := range u.Folders {
+			// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:252-258 — несуществующие группы отбрасываются.
+			if folders[groupID] && !seenGroups[groupID] {
+				seenGroups[groupID] = true
+				camera.GroupIDs = append(camera.GroupIDs, groupID)
+			}
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:88-89 — камера всегда входит в Default.
+		camera.GroupIDs = append(camera.GroupIDs, defaultGroupID)
+		for _, groupID := range camera.GroupIDs {
+			st.Memberships = append(st.Memberships, Membership{GroupID: groupID, VideoAP: camera.VideoAP})
+		}
+		st.Cameras = append(st.Cameras, camera)
+		cameraByAP[camera.VideoAP] = camera
+	}
+
+	storageByUID := map[string]Storage{}
+	for _, u := range st.Units {
+		if !strings.HasPrefix(u.Kind, "archive.") {
+			continue
+		}
+		nodeUID := u.ParentID
+		if !allocated[nodeUID] {
+			// UNVERIFIED: хранилище без узла кладём на первый распределённый сервер; у NGP оно всегда под узлом.
+			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:799-808.
+			nodeUID = firstAllocated
+		}
+		storage := Storage{Unit: u, NodeUID: nodeUID}
+		props := make(map[string]any, len(u.Props)+2)
+		for k, v := range u.Props {
+			props[k] = v
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:919-929 — имена свойств storage_type и day_depth.
+		props["storage_type"] = u.Props["storage"]
+		props["day_depth"] = u.Props["retentionDays"]
+		storage.Props = props
+		st.Storages = append(st.Storages, storage)
+		storageByUID[u.UID] = storage
+	}
+	for _, u := range st.Units {
+		if u.Kind != "volume" {
+			continue
+		}
+		storage, ok := storageByUID[u.ParentID]
+		if !ok {
+			continue
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:799-808 — ArchiveVolume находится под хранилищем.
+		volume := Volume{Unit: u, StorageUID: storage.UID}
+		if storage.Kind == "archive.network" {
+			props := make(map[string]any, len(u.Props)+2)
+			for k, v := range u.Props {
+				props[k] = v
+			}
+			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1923-1927 — учётная запись в свойствах тома.
+			// UNVERIFIED: fake-user и fake-volume-secret — фиксированные значения для теста ADR-018.
+			props["user"] = "fake-user"
+			props["password"] = "fake-volume-secret"
+			volume.Props = props
+		}
+		st.Volumes = append(st.Volumes, volume)
+	}
+
+	for _, camera := range st.Cameras {
+		// UNVERIFIED: archiveId — основная привязка, затем идут extraArchives; порядок основной — Н-16.
+		if storageUID, _ := camera.Props["archiveId"].(string); storageUID != "" {
+			if _, ok := storageByUID[storageUID]; ok {
+				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-723 — camera_ref хранит точку доступа камеры.
+				st.Bindings = append(st.Bindings, Binding{StorageUID: storageUID, CameraRef: camera.VideoAP})
+			}
+		}
+		extra, _ := camera.Props["extraArchives"].([]any)
+		for _, item := range extra {
+			entry, _ := item.(map[string]any)
+			storageUID, _ := entry["archiveId"].(string)
+			if _, ok := storageByUID[storageUID]; ok && storageUID != "" {
+				st.Bindings = append(st.Bindings, Binding{StorageUID: storageUID, CameraRef: camera.VideoAP})
+			}
+		}
+	}
+
+	for _, u := range st.Units {
+		if u.Kind != "det" {
+			continue
+		}
+		camera, ok := cameraByAP[u.ParentID]
+		if !ok {
+			continue
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173-182 — AVDetector является ребёнком узла.
+		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3138-3139 — traits.camera_ref ссылается на камеру.
+		st.Detectors = append(st.Detectors, Detector{Unit: u, NodeUID: camera.NodeUID, CameraRef: camera.VideoAP})
+	}
+
+	// UNVERIFIED: stand.hiddenIds — служебное поле набора, аналога в NGP нет.
+	for _, uid := range hiddenIDs {
+		if _, ok := cameraByAP[uid]; ok {
+			st.Hidden[uid] = true
+		}
+	}
+	return nil
 }
 
 // CountByKind — число объектов набора по видам.

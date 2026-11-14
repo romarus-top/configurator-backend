@@ -17,6 +17,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/caps"
 	"github.com/romarus-top/configurator-backend/internal/config"
 	"github.com/romarus-top/configurator-backend/internal/httpapi"
+	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/netutil"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/sse"
@@ -46,6 +47,8 @@ func main() {
 		os.Exit(1)
 	}
 	applyTestSupport(&deps, cfg)
+	stand := standreset.HTTP{URL: cfg.TestResetURL}
+	standEnabled := cfg.TestSupport && cfg.TestResetURL != ""
 	if cfg.TestSupport {
 		log.Warn("включены служебные операции /test/*", "listen", cfg.Listen)
 	}
@@ -61,11 +64,18 @@ func main() {
 		defer conn.Close()
 		deps.Conn = conn
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
+		if standEnabled {
+			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now, stand)
+		}
+		cache := index.NewCache(time.Now)
+		defer cache.Close()
+		deps.IndexSource = httpapi.NewIndexSource(cache, conn)
+		go warmIndex(log, deps.IndexSource, deps.Sessions)
 	}
 
 	srv := &http.Server{
 		Addr:              cfg.Listen,
-		Handler:           httpapi.New(deps),
+		Handler:           httpapi.WithStandState(httpapi.New(deps), stand, standEnabled),
 		ReadHeaderTimeout: 5 * time.Second,
 		// WriteTimeout не задан: иначе поток SSE рвётся.
 	}
@@ -84,6 +94,12 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("сервер остановлен")
+}
+
+func warmIndex(log *slog.Logger, source httpapi.IndexSource, sessions httpapi.Sessions) {
+	if err := httpapi.WarmIndex(context.Background(), source, sessions); err != nil {
+		log.Warn("прогрев индекса не удался", "error", err)
+	}
 }
 
 // serve обслуживает ln, пока ctx не отменён, затем останавливает сервер.
