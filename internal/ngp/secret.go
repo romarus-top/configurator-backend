@@ -15,13 +15,32 @@ func publicProperties(properties []*configpb.PropertyDescriptor) map[string]any 
 	return result
 }
 
+// secretNames — имена учётных данных, которые адаптер всегда отсеивает (ADR-018, правило 1).
+var secretNames = map[string]bool{"password": true, "passcode": true, "user": true, "login": true}
+
+// secretsSet отмечает секреты с непустым значением. Значение не читается дальше проверки на пустоту.
+func secretsSet(properties []*configpb.PropertyDescriptor) map[string]bool {
+	var result map[string]bool
+	for _, property := range properties {
+		if property == nil || !secretNames[property.GetId()] {
+			continue
+		}
+		if value, ok := property.GetValue().(*configpb.PropertyDescriptor_ValueString); ok && value.ValueString != "" {
+			if result == nil {
+				result = make(map[string]bool)
+			}
+			result[property.GetId()] = true
+		}
+	}
+	return result
+}
+
 func secretProperty(property *configpb.PropertyDescriptor) bool {
 	if property == nil {
 		return true
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/PropertyHelper.h:101-110 — атрибут есть не у всех учётных данных.
-	switch property.GetId() {
-	case "password", "passcode", "user", "login":
+	if secretNames[property.GetId()] {
 		return true
 	}
 	for _, attribute := range property.GetAttributes() {

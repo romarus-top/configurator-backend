@@ -1,0 +1,126 @@
+package httpapi
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+func testCatalog(t *testing.T) *kinds.Catalog {
+	t.Helper()
+	catalog, err := kinds.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return catalog
+}
+
+func serveWithHeader(h http.Handler, target, name, value string, pathValues ...string) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodGet, target, nil)
+	if name != "" {
+		req.Header.Set(name, value)
+	}
+	for i := 0; i+1 < len(pathValues); i += 2 {
+		req.SetPathValue(pathValues[i], pathValues[i+1])
+	}
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	return rr
+}
+
+func TestKindsETag304(t *testing.T) {
+	catalog := testCatalog(t)
+	h := listKinds(catalog, stubSessions{})
+
+	first := serveWithHeader(h, "/kinds", "", "")
+	if first.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", first.Code, first.Body.String())
+	}
+	etag := first.Header().Get("ETag")
+	if etag != catalog.ETag() || etag == "" {
+		t.Fatalf("ETag = %q, ожидали %q", etag, catalog.ETag())
+	}
+	if !bytes.Equal(first.Body.Bytes(), catalog.List()) {
+		t.Error("тело /kinds не совпадает с байтами каталога")
+	}
+	body := decodeHandlerResponse(t, first, "listKinds")
+	if items, _ := body["items"].([]any); len(items) != 8 {
+		t.Errorf("видов %d, ожидали 8", len(items))
+	}
+
+	for _, tt := range []struct {
+		name, header string
+		want         int
+	}{
+		{"свой тег", etag, http.StatusNotModified},
+		{"список с нашим тегом", `"other", ` + etag, http.StatusNotModified},
+		{"звёздочка", "*", http.StatusNotModified},
+		{"чужой тег", `"0000000000000000"`, http.StatusOK},
+		{"слабый тег", "W/" + etag, http.StatusNotModified},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			rr := serveWithHeader(h, "/kinds", "If-None-Match", tt.header)
+			if rr.Code != tt.want {
+				t.Fatalf("status = %d, ожидали %d", rr.Code, tt.want)
+			}
+			if got := rr.Header().Get("ETag"); got != etag {
+				t.Errorf("ETag = %q, ожидали %q", got, etag)
+			}
+			if tt.want == http.StatusNotModified && rr.Body.Len() != 0 {
+				t.Errorf("у 304 есть тело: %q", rr.Body.String())
+			}
+		})
+	}
+}
+
+func TestGetKind(t *testing.T) {
+	catalog := testCatalog(t)
+	h := getKind(catalog, stubSessions{})
+	rr := serveWithHeader(h, "/kinds/camera", "", "", "kind", "camera")
+	if rr.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rr.Code, rr.Body.String())
+	}
+	want, _ := catalog.KindETag("camera")
+	if got := rr.Header().Get("ETag"); got != want || got == catalog.ETag() {
+		t.Errorf("ETag = %q, ожидали свой тег вида %q", got, want)
+	}
+	body := decodeHandlerResponse(t, rr, "getKind")
+	if body["kind"] != "camera" {
+		t.Errorf("kind = %v", body["kind"])
+	}
+}
+
+func TestGetKindNotFound(t *testing.T) {
+	h := getKind(testCatalog(t), stubSessions{})
+	rr := serveWithHeader(h, "/kinds/no.such", "", "", "kind", "no.such")
+	requireHandlerProblem(t, rr, http.StatusNotFound, "NOT_FOUND", "")
+}
+
+func TestUnitSchemaNotSupported(t *testing.T) {
+	h := getUnitSchema(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	rr := serveWithHeader(h, "/units/"+renderCameraUID+"/schema", "", "", "uid", renderCameraUID)
+	requireHandlerProblem(t, rr, http.StatusUnprocessableEntity, "NOT_SUPPORTED", "")
+
+	rr = serveWithHeader(h, "/units/missing/schema", "", "", "uid", "missing")
+	requireHandlerProblem(t, rr, http.StatusNotFound, "NOT_FOUND", "")
+}
+
+// failingSessions — вход невозможен: NGP недоступен и сессии нет.
+type failingSessions struct{}
+
+func (failingSessions) Do(context.Context, func(context.Context, ngp.Session) error) error {
+	return errors.New("нет сессии")
+}
+
+func TestKindsNeedLogin(t *testing.T) {
+	rr := serveWithHeader(listKinds(testCatalog(t), failingSessions{}), "/kinds", "", "")
+	if rr.Code == http.StatusOK {
+		t.Fatal("без входа /kinds ответил 200")
+	}
+}
