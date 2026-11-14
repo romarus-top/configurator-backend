@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by ADR-006
 date: 2026-11-14
 deciders: владелец проекта (вид хранилища до ответа Н-15, профиль vms.webserver/1), архитектор бакенда
 consulted: аналитик контракта (docs/dev-notes/контракт-0.1-дерево.md), исследователь NGP (docs/dev-notes/ngp-ответы-0.1.md)
