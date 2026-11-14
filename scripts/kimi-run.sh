@@ -25,13 +25,21 @@
 # там не правил. Поэтому в diff --stat эти файлы видны и без правок Kimi.
 #
 # Effort сессии хранится в .kimi/sessions/<slug>.effort. В продолжённой сессии
-# без KIMI_EFFORT берётся effort сессии, а не high: смена effort в середине
-# сессии сбрасывает кэш истории на первом запросе раунда (замер 2026-11-14:
-# 41% входа из кэша против 97–98% без смены). Скрипт предупреждает о смене и
-# печатает долю входных токенов из кэша.
+# без KIMI_EFFORT берётся effort сессии, а не high: смена effort сбрасывает
+# кэш целиком, кроме общего системного префикса (~11 тыс. токенов). Скрипт
+# предупреждает о смене и печатает долю входных токенов из кэша.
+# Кэш продолжения рвётся и без смены effort: Kimi 2.6.1 по-разному собирает
+# результат инструмента с примечанием note (частичный Read, Grep с head_limit)
+# в живом запросе и при продолжении. Первый запрос раунда идёт без кэша на всю
+# историю после первого такого результата (замер 2026-11-14: в 9 продолжениях
+# из кэша 30–33 тыс., без кэша 48–126 тыс.). Остальные запросы раунда — из кэша.
+#
+# Если раунд оборвался (лимит квоты, таймаут), скрипт печатает причину в строке
+# «== раунд оборван». Продолжай тот же slug коротким brief «продолжи с места
+# остановки», а не повтором исходного: исходный уже лежит в истории.
 #
 # Переменные: KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
-#             KIMI_TIMEOUT (сек, по умолчанию 600); KIMI_MODEL (kimi-code/k3.1-pro);
+#             KIMI_TIMEOUT (сек, по умолчанию 1200); KIMI_MODEL (kimi-code/k3.1-pro);
 #             KIMI_ADD_DIRS — соседние репозитории для чтения, по умолчанию ADD_DIRS ниже.
 set -euo pipefail
 
@@ -215,7 +223,7 @@ done
 start_ms=$(date +%s%3N)
 set +e
 ( cd "$WT" && KIMI_MODEL_THINKING_EFFORT="$effort" KIMI_CODE_TRUST_WORKSPACE=1 \
-    timeout "${KIMI_TIMEOUT:-600}" kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
+    timeout "${KIMI_TIMEOUT:-1200}" kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
     "${session_args[@]}" \
     --skills-dir "$REPO/.kimi-code/skills" \
     --output-format stream-json "${add_dirs[@]}" -p "$(cat "$brief")" ) >"$LOG" 2>"$LOG.err"
@@ -243,6 +251,7 @@ fi
 
 # Кэш этого запуска: первый запрос показывает, взялась ли из кэша прошлая история.
 cache_line="нет данных"
+turn_line=""
 w=$(wire_of "${new_id:-$session_id}")
 if [[ -n "$w" ]]; then
   # Один запрос — одна строка {"type":"usage.record","usage":{…}}; тот же usage
@@ -255,11 +264,22 @@ if [[ -n "$w" ]]; then
       "запросов \(length), из кэша \(if $r + $o > 0 then ($r * 100 / ($r + $o) | floor) else 0 end)% входа; первый запрос: кэш \(.[0].inputCacheRead // 0), без кэша \(.[0].inputOther // 0)"
     end' 2>/dev/null || true)
   [[ -n "$cache_line" ]] || cache_line="нет данных"
+  # Причина обрыва: {"type":"turn.ended","reason":"failed"|"cancelled","error":{"message":…}}.
+  # Лимит квоты Kimi возвращает так, и по коду возврата его не отличить.
+  turn_line=$(tail -n +"$((wire_before + 1))" "$w" | jq -Rrs '
+    [split("\n")[] | fromjson? | objects | select(.type == "turn.ended")] | last |
+    if . == null or .reason == "completed" then empty
+    else "\(.reason): \(.error.message // "без сообщения" | .[0:160])" end' 2>/dev/null || true)
 fi
 
 echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  effort=$effort  worktree=$WT  log=$LOG"
 echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$id_note$effort_note"
 echo "== кэш: $cache_line"
+if [[ -n "$turn_line" ]]; then
+  echo "== раунд оборван: $turn_line"
+  [[ "$turn_line" == *"usage limit"* ]] &&
+    echo "  лимит квоты: другие сессии до сброса не запускай; затем продолжи этот slug коротким brief «продолжи с места остановки»"
+fi
 [[ -n "$mem_note" ]] && echo "== память:$mem_note"
 echo "== ответ Kimi:"
 jq -Rrs '[split("\n")[] | fromjson? | objects | select(.role=="assistant" and (.content|type)=="string" and .content!="")] | last | .content // "(нет ответа)"' "$LOG" 2>/dev/null \
