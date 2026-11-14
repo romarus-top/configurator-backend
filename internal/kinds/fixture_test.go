@@ -1,0 +1,431 @@
+package kinds
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"reflect"
+	"slices"
+	"sort"
+	"testing"
+)
+
+var fixtureKindOrder = []string{
+	"domain",
+	"server",
+	"folder",
+	"camera",
+	"stream",
+	"det",
+	"archive.local",
+	"volume",
+}
+
+var fixtureUnsourcedProperties = map[string][]string{
+	"camera": {
+		"alarmKinds",
+		"audioDeviceId",
+		"configMode",
+		"detectorOptions",
+		"labels",
+		"login",
+		"minDepthDays",
+		"presetMax",
+		"presets",
+		"recordDetectorIds",
+		"recordMode",
+		"recordScheduleId",
+		"replicaFrom",
+		"rtspUrl",
+		"short",
+		"templateId",
+		"unitOptions",
+	},
+	"server": {
+		"ip",
+		"port",
+		"role",
+		"netmask",
+		"gateway",
+		"dns",
+		"labels",
+		"webServer",
+	},
+	"det": {
+		"alarmKinds",
+		"builtin",
+		"labels",
+		"params",
+		"sensitivity",
+		"stream",
+		"template",
+		"zone",
+	},
+	"archive.local": {
+		"admits",
+		"encrypted",
+		"provider",
+		"recordMode",
+	},
+	"volume": {
+		"account",
+		"bucket",
+		"confirmShrinkBytes",
+		"dir",
+		"disk",
+		"enabled",
+		"endpoint",
+		"file",
+		"host",
+		"keyId",
+		"login",
+		"mode",
+		"path",
+		"port",
+		"proto",
+		"region",
+		"sizeBytes",
+		"state",
+		"style",
+	},
+	"stream": {
+		"width",
+		"height",
+		"resOptions",
+	},
+}
+
+type fixtureCatalog struct {
+	Items    []fixtureKind    `json:"items"`
+	Profiles []map[string]any `json:"profiles"`
+}
+
+type fixtureDocument struct {
+	Kinds    []fixtureKind    `json:"kinds"`
+	Profiles []map[string]any `json:"profiles"`
+}
+
+type fixtureKind struct {
+	Kind          string          `json:"kind"`
+	Label         map[string]any  `json:"label"`
+	Implements    []string        `json:"implements"`
+	Parents       []any           `json:"parents"`
+	Children      []any           `json:"children"`
+	CreateParents []any           `json:"createParents"`
+	DynamicCreate json.RawMessage `json:"dynamicCreate"`
+	Schema        struct {
+		Properties map[string]json.RawMessage `json:"properties"`
+	} `json:"schema"`
+	Events  []fixtureID `json:"events"`
+	Actions []fixtureID `json:"actions"`
+}
+
+type fixtureID struct {
+	ID string `json:"id"`
+}
+
+func TestKindsMatchFixture(t *testing.T) {
+	catalog, fixture, _ := readKindsFixture(t)
+
+	gotOrder := make([]string, 0, len(catalog.Items))
+	for _, kind := range catalog.Items {
+		gotOrder = append(gotOrder, kind.Kind)
+	}
+	if !slices.Equal(gotOrder, fixtureKindOrder) {
+		t.Fatalf("порядок видов = %v; ожидалось %v", gotOrder, fixtureKindOrder)
+	}
+
+	fixtureByCode := make(map[string]fixtureKind, len(fixture.Kinds))
+	for _, kind := range fixture.Kinds {
+		fixtureByCode[kind.Kind] = kind
+	}
+	gotByCode := make(map[string]fixtureKind, len(catalog.Items))
+	for _, kind := range catalog.Items {
+		gotByCode[kind.Kind] = kind
+	}
+
+	for _, code := range fixtureKindOrder {
+		t.Run(code, func(t *testing.T) {
+			got := gotByCode[code]
+			want := fixtureByCode[code]
+
+			if !reflect.DeepEqual(got.Label, want.Label) {
+				t.Errorf("label = %v; ожидалось %v", got.Label, want.Label)
+			}
+
+			wantImplements := slices.Clone(want.Implements)
+			implementsName := "implements"
+			if code == "server" {
+				implementsName = "правка ADR-006: у server нет vms.webserver/1"
+				wantImplements = slices.DeleteFunc(wantImplements, func(profile string) bool {
+					return profile == "vms.webserver/1"
+				})
+			}
+			t.Run(implementsName, func(t *testing.T) {
+				if !slices.Equal(got.Implements, wantImplements) {
+					t.Errorf("implements = %v; ожидалось %v", got.Implements, wantImplements)
+				}
+			})
+
+			propertiesName := "имена свойств"
+			wantProperties := want.Schema.Properties
+			if code == "archive.local" {
+				propertiesName = "В-17: recordMode из профиля vms.archive/1 добавлен в archive.local"
+				wantProperties = cloneProperties(wantProperties)
+				for _, donor := range fixture.Kinds {
+					if donor.Kind != "archive.edge" {
+						continue
+					}
+					wantProperties["recordMode"] = donor.Schema.Properties["recordMode"]
+				}
+			}
+			t.Run(propertiesName, func(t *testing.T) {
+				gotNames := propertyNames(got.Schema.Properties)
+				wantNames := propertyNames(wantProperties)
+				if !slices.Equal(gotNames, wantNames) {
+					t.Errorf("свойства = %v; ожидалось %v", gotNames, wantNames)
+				}
+			})
+
+			if gotEvents := fixtureIDs(got.Events); !slices.Equal(gotEvents, fixtureIDs(want.Events)) {
+				t.Errorf("events[].id = %v; ожидалось %v", gotEvents, fixtureIDs(want.Events))
+			}
+			if gotActions := fixtureIDs(got.Actions); !slices.Equal(gotActions, fixtureIDs(want.Actions)) {
+				t.Errorf("actions[].id = %v; ожидалось %v", gotActions, fixtureIDs(want.Actions))
+			}
+
+			t.Run("правка ADR-006: parents, children и createParents только видов 0.2", func(t *testing.T) {
+				for _, relation := range []struct {
+					name string
+					got  []any
+					want []any
+				}{
+					{name: "parents", got: got.Parents, want: want.Parents},
+					{name: "children", got: got.Children, want: want.Children},
+					{name: "createParents", got: got.CreateParents, want: want.CreateParents},
+				} {
+					wantRelations := onlyFixtureKinds(relation.want)
+					if !reflect.DeepEqual(relation.got, wantRelations) {
+						t.Errorf("%s = %v; ожидалось %v", relation.name, relation.got, wantRelations)
+					}
+				}
+			})
+		})
+	}
+
+	t.Run("правка ADR-006: у camera нет dynamicCreate", func(t *testing.T) {
+		if gotByCode["camera"].DynamicCreate != nil {
+			t.Errorf("dynamicCreate = %s; поле должно отсутствовать", gotByCode["camera"].DynamicCreate)
+		}
+	})
+
+	t.Run("profiles: все 16 профилей набора без изменений", func(t *testing.T) {
+		if len(catalog.Profiles) != 16 {
+			t.Errorf("профилей = %d; ожидалось 16", len(catalog.Profiles))
+		}
+		if !reflect.DeepEqual(catalog.Profiles, fixture.Profiles) {
+			t.Errorf("profiles отличаются от набора")
+		}
+	})
+
+	for _, code := range fixtureKindOrder {
+		properties := fixtureUnsourcedProperties[code]
+		if len(properties) == 0 {
+			continue
+		}
+		t.Run("правка ADR-006: свойства без источника readOnly/"+code, func(t *testing.T) {
+			kind := gotByCode[code]
+			for _, name := range properties {
+				raw, ok := kind.Schema.Properties[name]
+				if !ok {
+					t.Errorf("свойства %q нет в схеме", name)
+					continue
+				}
+				property := decodeFixtureProperty(t, raw)
+				if !property.ReadOnly {
+					t.Errorf("%s.readOnly = false; ожидалось true", name)
+				}
+			}
+		})
+	}
+
+	t.Run("секреты writeOnly не изменены", func(t *testing.T) {
+		for _, item := range []struct {
+			kind string
+			name string
+		}{
+			{kind: "camera", name: "password"},
+			{kind: "volume", name: "password"},
+			{kind: "volume", name: "secret"},
+		} {
+			property := decodeFixtureProperty(t, gotByCode[item.kind].Schema.Properties[item.name])
+			if !property.WriteOnly || property.ReadOnly {
+				t.Errorf("%s.%s: writeOnly = %v, readOnly = %v; ожидалось true, false", item.kind, item.name, property.WriteOnly, property.ReadOnly)
+			}
+		}
+	})
+}
+
+func TestProfilePropertiesInSchema(t *testing.T) {
+	catalog, _, _ := readKindsFixture(t)
+	for _, profile := range catalog.Profiles {
+		id, ok := profile["id"].(string)
+		if !ok {
+			t.Fatalf("профиль без строкового id: %v", profile)
+		}
+		var own []fixtureKind
+		for _, kind := range catalog.Items {
+			if slices.Contains(kind.Implements, id) {
+				own = append(own, kind)
+			}
+		}
+		if len(own) == 0 {
+			continue
+		}
+		for _, name := range fixtureProfileProperties(t, profile) {
+			found := false
+			for _, kind := range own {
+				if _, ok := kind.Schema.Properties[name]; ok {
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Errorf("%s: свойства %q нет ни у одного реализующего вида", id, name)
+			}
+		}
+	}
+}
+
+func TestKindRangesAsADR006(t *testing.T) {
+	catalog, _, _ := readKindsFixture(t)
+	byCode := make(map[string]fixtureKind, len(catalog.Items))
+	for _, kind := range catalog.Items {
+		byCode[kind.Kind] = kind
+	}
+
+	for _, tt := range []struct {
+		kind string
+		name string
+		min  float64
+		max  float64
+	}{
+		{kind: "camera", name: "port", min: 0, max: 65535},
+		{kind: "camera", name: "retentionDays", min: 0, max: 10000},
+		{kind: "camera", name: "preRecordSec", min: 0, max: 30},
+		{kind: "camera", name: "lat", min: -90, max: 90},
+		{kind: "camera", name: "lon", min: -180, max: 180},
+		{kind: "camera", name: "azimuth", min: 0, max: 360},
+	} {
+		t.Run(tt.kind+"."+tt.name, func(t *testing.T) {
+			raw, ok := byCode[tt.kind].Schema.Properties[tt.name]
+			if !ok {
+				t.Fatalf("свойства нет в схеме")
+			}
+			property := decodeFixtureProperty(t, raw)
+			if property.Minimum == nil || *property.Minimum != tt.min {
+				t.Errorf("minimum = %v; ожидалось %v", property.Minimum, tt.min)
+			}
+			if property.Maximum == nil || *property.Maximum != tt.max {
+				t.Errorf("maximum = %v; ожидалось %v", property.Maximum, tt.max)
+			}
+		})
+	}
+}
+
+type fixtureProperty struct {
+	ReadOnly  bool     `json:"readOnly"`
+	WriteOnly bool     `json:"writeOnly"`
+	Minimum   *float64 `json:"minimum"`
+	Maximum   *float64 `json:"maximum"`
+}
+
+func readKindsFixture(t *testing.T) (fixtureCatalog, fixtureDocument, int) {
+	t.Helper()
+	fixtureData, err := os.ReadFile("../../../consolem/api/fixtures/one-domain.json")
+	if errors.Is(err, os.ErrNotExist) {
+		t.Skipf("набор consolem недоступен: %v", err)
+	}
+	if err != nil {
+		t.Fatalf("прочитать набор consolem: %v", err)
+	}
+	var fixture fixtureDocument
+	if err := json.Unmarshal(fixtureData, &fixture); err != nil {
+		t.Fatalf("разобрать набор consolem: %v", err)
+	}
+
+	data, err := os.ReadFile("data/kinds.json")
+	if err != nil {
+		t.Fatalf("прочитать kinds.json: %v", err)
+	}
+	var catalog fixtureCatalog
+	if err := json.Unmarshal(data, &catalog); err != nil {
+		t.Fatalf("разобрать kinds.json: %v", err)
+	}
+	return catalog, fixture, len(data)
+}
+
+func decodeFixtureProperty(t *testing.T, raw json.RawMessage) fixtureProperty {
+	t.Helper()
+	var property fixtureProperty
+	if err := json.Unmarshal(raw, &property); err != nil {
+		t.Fatalf("разобрать свойство: %v", err)
+	}
+	return property
+}
+
+func fixtureProfileProperties(t *testing.T, profile map[string]any) []string {
+	t.Helper()
+	raw, ok := profile["properties"].([]any)
+	if !ok {
+		t.Fatalf("у профиля %v нет массива properties", profile["id"])
+	}
+	properties := make([]string, 0, len(raw))
+	for _, value := range raw {
+		name, ok := value.(string)
+		if !ok {
+			t.Fatalf("у профиля %v свойство не строка: %v", profile["id"], value)
+		}
+		properties = append(properties, name)
+	}
+	return properties
+}
+
+func propertyNames(properties map[string]json.RawMessage) []string {
+	names := make([]string, 0, len(properties))
+	for name := range properties {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
+}
+
+func cloneProperties(properties map[string]json.RawMessage) map[string]json.RawMessage {
+	clone := make(map[string]json.RawMessage, len(properties)+1)
+	for name, property := range properties {
+		clone[name] = property
+	}
+	return clone
+}
+
+func onlyFixtureKinds(relations []any) []any {
+	if relations == nil {
+		return nil
+	}
+	filtered := make([]any, 0, len(relations))
+	for _, relation := range relations {
+		if code, ok := relation.(string); ok && !slices.Contains(fixtureKindOrder, code) {
+			continue
+		}
+		filtered = append(filtered, relation)
+	}
+	return filtered
+}
+
+func fixtureIDs(items []fixtureID) []string {
+	ids := make([]string, 0, len(items))
+	for _, item := range items {
+		ids = append(ids, item.ID)
+	}
+	return ids
+}

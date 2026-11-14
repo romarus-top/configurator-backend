@@ -27,13 +27,26 @@ type Membership struct {
 	VideoAP string
 }
 
+// Stream — поток видеоканала.
+type Stream struct {
+	Unit
+	Number  int
+	FPS     int32
+	Res     string
+	Codec   string
+	Enabled bool
+}
+
 // Camera — камера набора и связанные с ней идентификаторы NGP.
 type Camera struct {
 	Unit
-	DeviceUID string
-	VideoAP   string
-	NodeUID   string
-	GroupIDs  []string
+	DeviceUID   string
+	VideoAP     string
+	NodeUID     string
+	GroupIDs    []string
+	Streams     []Stream
+	DeviceProps map[string]any
+	Telemetry   bool
 }
 
 // Storage — хранилище на узле.
@@ -52,6 +65,7 @@ type Volume struct {
 type Binding struct {
 	StorageUID string
 	CameraRef  string
+	Props      map[string]any
 }
 
 // Detector — серверный детектор камеры на узле.
@@ -59,6 +73,7 @@ type Detector struct {
 	Unit
 	NodeUID   string
 	CameraRef string
+	Groups    []string
 }
 
 // Store — данные поддельного NGP, разобранные из набора.
@@ -163,6 +178,42 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 
 const defaultGroupID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
 
+func deviceProperties(cameraProps map[string]any) map[string]any {
+	props := map[string]any{}
+	for _, key := range []string{"firmware", "user", "password"} {
+		if value, ok := cameraProps[key]; ok {
+			props[key] = value
+		}
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:107-108, :117-118, :135.
+	for _, names := range [][2]string{
+		{"mac", "mac_address"},
+		{"lat", "geoLocationLatitude"},
+		{"lon", "geoLocationLongitude"},
+		{"azimuth", "geoLocationAzimuth"},
+	} {
+		if value, ok := cameraProps[names[0]]; ok {
+			props[names[1]] = value
+		}
+	}
+	return props
+}
+
+func bindingProperties(cameraProps map[string]any) map[string]any {
+	props := map[string]any{}
+	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586-621 — свойства ArchiveContext.
+	for _, names := range [][2]string{
+		{"retentionDays", "day_depth"},
+		{"preRecordSec", "prerecord_sec"},
+		{"stream", "streaming_id"},
+	} {
+		if value, ok := cameraProps[names[0]]; ok {
+			props[names[1]] = value
+		}
+	}
+	return props
+}
+
 func (st *Store) buildTree(hiddenIDs []string) error {
 	st.Hidden = map[string]bool{}
 	folders := map[string]bool{}
@@ -215,6 +266,26 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		}
 	}
 
+	streamsByCamera := map[string][]Stream{}
+	streamNumbers := map[string]int{}
+	for _, u := range st.Units {
+		if u.Kind != "stream" {
+			continue
+		}
+		streamNumbers[u.ParentID]++
+		number := streamNumbers[u.ParentID]
+		if explicit, ok := u.Props["stream_index"].(float64); ok {
+			number = int(explicit)
+		}
+		fps, _ := u.Props["fps"].(float64)
+		res, _ := u.Props["res"].(string)
+		codec, _ := u.Props["codec"].(string)
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:199-212, :228-262 — номер и параметры потока.
+		streamsByCamera[u.ParentID] = append(streamsByCamera[u.ParentID], Stream{
+			Unit: u, Number: number, FPS: int32(fps), Res: res, Codec: codec, Enabled: true,
+		})
+	}
+
 	cameraByAP := map[string]Camera{}
 	deviceNumbers := map[string]int{}
 	for _, u := range st.Units {
@@ -226,7 +297,11 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		// UNVERIFIED: номер DeviceIpint — порядковый номер камеры на сервере в порядке набора (ADR-017).
 		deviceUID := fmt.Sprintf("hosts/%s/DeviceIpint.%d", nodeUID, deviceNumbers[nodeUID])
 		// UNVERIFIED: VideoAP камеры — uid набора (ADR-017).
-		camera := Camera{Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID}
+		ptz, _ := u.Props["ptz"].(bool)
+		camera := Camera{
+			Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID,
+			Streams: streamsByCamera[u.UID], DeviceProps: deviceProperties(u.Props), Telemetry: ptz,
+		}
 		seenGroups := map[string]bool{}
 		for _, groupID := range u.Folders {
 			// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:252-258 — несуществующие группы отбрасываются.
@@ -296,7 +371,9 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		if storageUID, _ := camera.Props["archiveId"].(string); storageUID != "" {
 			if _, ok := storageByUID[storageUID]; ok {
 				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-723 — camera_ref хранит точку доступа камеры.
-				st.Bindings = append(st.Bindings, Binding{StorageUID: storageUID, CameraRef: camera.VideoAP})
+				st.Bindings = append(st.Bindings, Binding{
+					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: bindingProperties(camera.Props),
+				})
 			}
 		}
 		extra, _ := camera.Props["extraArchives"].([]any)
@@ -304,7 +381,9 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 			entry, _ := item.(map[string]any)
 			storageUID, _ := entry["archiveId"].(string)
 			if _, ok := storageByUID[storageUID]; ok && storageUID != "" {
-				st.Bindings = append(st.Bindings, Binding{StorageUID: storageUID, CameraRef: camera.VideoAP})
+				st.Bindings = append(st.Bindings, Binding{
+					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: bindingProperties(entry),
+				})
 			}
 		}
 	}
@@ -317,9 +396,17 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		if !ok {
 			continue
 		}
+		groups := []string(nil)
+		// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:153-178 — имена групп детекторов.
+		switch u.Props["detectorKind"] {
+		case "motion":
+			groups = []string{"DG_MOTION_DETECTOR"}
+		case "lpr":
+			groups = []string{"DG_LPR_DETECTOR"}
+		}
 		// NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173-182 — AVDetector является ребёнком узла.
 		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3138-3139 — traits.camera_ref ссылается на камеру.
-		st.Detectors = append(st.Detectors, Detector{Unit: u, NodeUID: camera.NodeUID, CameraRef: camera.VideoAP})
+		st.Detectors = append(st.Detectors, Detector{Unit: u, NodeUID: camera.NodeUID, CameraRef: camera.VideoAP, Groups: groups})
 	}
 
 	// UNVERIFIED: stand.hiddenIds — служебное поле набора, аналога в NGP нет.

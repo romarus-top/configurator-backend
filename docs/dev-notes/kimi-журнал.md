@@ -198,3 +198,51 @@
 - **Решения:** `Load` вызывает `FreeNodes` после корня и до детей узлов; свободный узел получает uid `hosts/<name>`, не передаётся в дочерний `ListUnits` и пропускается при совпадении uid с узлом домена. Построение на `one-domain` — 6 RPC.
 - **UNVERIFIED:** поведение проверено только на поддельном NGP, живого стенда нет.
 - **Следующей задаче:** `SnapshotSource` теперь требует `FreeNodes(ctx)`; `TestWarmIndexMakesNoRPC` по-прежнему проходит без RPC после прогрева.
+
+### 2026-11-15 · p02-f1 · Набор поддельного NGP для карточек
+- **Сделано:** `LoadFixture` строит потоки камер, свойства устройства и привязок, признак `Telemetry` и группы детекторов после наложения `fixturePatch`.
+- **Файлы:** `tests/fakengp/fixture.go`, `fixture_test.go`.
+- **Контракт:** `Camera.Streams []Stream` (`Number`, `FPS`, `Res`, `Codec`, `Enabled`), `Camera.DeviceProps map[string]any`, `Camera.Telemetry bool`; `Detector.Groups []string`; `Binding.Props map[string]any`.
+- **Решения:** номер потока — `stream_index`, если он есть, иначе порядок объектов `stream` под камерой; в `one-domain` явных номеров нет. `mac`/`lat`/`lon`/`azimuth` преобразуются в имена NGP; отсутствующие `firmware`, `user`, `password` не выдумываются.
+- **Сводка `one-domain`:** 78 камер, 156 потоков (по 2), 14 детекторов: 3 `DG_MOTION_DETECTOR`, 0 `DG_LPR_DETECTOR`; 2 PTZ-камеры.
+- **Проверка:** красный прогон — отсутствовали новые поля; затем новые тесты, пакет `tests/fakengp`, `go vet`, `gofmt` и полный `go test -race ./...` прошли.
+- **Следующей задаче:** F2 читает только новые поля `Store`; значения пароля в тестах и журнал не выводить. Живой NGP не проверялся.
+- **Ревью (Claude, 2026-11-15):** принято без раунда исправлений; ссылки NGP сверены. Номер потока начинается с 1, а индекс потока в точке доступа NGP — с 0 (`../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:712-714`): согласовать в F2.
+
+### 2026-11-15 · p02-k1 · Описания видов 0.2
+- **Сделано:** `kinds.json` содержит 8 видов и 16 профилей набора `one-domain`; добавлены правки ADR-006 и три теста сверки с набором.
+- **Файлы:** `scripts/kinds-extract.py`, `internal/kinds/data/kinds.json`, `internal/kinds/fixture_test.go`.
+- **Решения:** по В-17 `archive.local.recordMode` скопирован из `archive.edge`, потому что другие виды с `vms.archive/1` не входят в 0.2. Свойства без источника получили `readOnly`, секреты остались только `writeOnly`.
+- **Формат:** элементы `events` и `actions` записаны одной строкой, остальной JSON использует отступ 2; так полные описания занимают 96 997 байт и укладываются в предел 100 КБ.
+- **Проверка:** красный прогон до создания JSON, затем зелёные тесты пакета, `go vet`, `gofmt` и полный `go test -race ./...`.
+- **Следующей задаче:** K2 встраивает `data/kinds.json`; у `archive.local` теперь 6 свойств, у камеры, тома, детектора, сервера и потока — 41, 21, 11, 9 и 7.
+- **Ревью (Claude, 2026-11-15):** принято. `recordMode` у `archive.local` нужен по правилу `../consolem/tests/api-units.js:928-930`. Замечание в K2: файл держать с отступом 2 целиком, отдавать сжатые байты (без отступов — 67 КБ).
+
+### 2026-11-15 · p02-b5 · `treebench`: карточки и `/kinds`
+- **Сделано:** добавлены сценарии `kinds`, `kinds-304`, `kind`, `card`, `card-streams`, `schema` с порогами плана 0.2, проверкой статусов, 0 RPC на прогретом запросе и пределом `/kinds` 100 КБ.
+- **Файлы:** `tests/perf/treebench/{bench,bench_test,main}.go`.
+- **Решения:** камера выбирается обходом `/units?kind=camera` и подсчётом потоков каждой; без потоков берётся первая с предупреждением. Число RPC построения задаёт `-build-rpc` (по умолчанию 6), новые пороги и размер — отдельными флагами.
+- **Проверка:** красный прогон — шесть неизвестных сценариев; после реализации обязательная цепочка и полный `go test -race ./...` прошли. `404 NO_ROUTE` на `/kinds` проверен на `httptest`: код 1, сообщение с HTTP 404.
+- **Ограничение:** живой `make bench` не выполнен: скрипты не исполняемые, а после запуска через временную копию выяснилось, что нет `deploy/dev.env`; файл не создавался и не читался вручную.
+- **Ревью (Claude, 2026-11-15):** принято. По умолчанию `-build-rpc` остаётся 6 (так строит индекс 0.1б); на 7 его переводит B3 вместе с пакетным `ListUnitsByAccessPoints`. До B4 `make bench` красный: подготовка `kinds-304` получает `404 NO_ROUTE` и прерывает прогон до старых сценариев (флага выбора сценариев в `main.go` нет).
+
+### 2026-11-15 · p02-k2 · Каталог видов и источники
+- **Сделано:** `Catalog` встраивает `kinds.json`, возвращает компактные копии `List`, `Kind`, `Schema` и стабильные `ETag`; `Implements` и `Searchable` читают JSON. `Source` заменяет белый список, `Allowed` сохраняет прежние ответы 0.1.
+- **Файлы:** `internal/kinds/{catalog,source,kinds}.go`, тесты рядом, `data/kinds.json`, `scripts/kinds-extract.py`.
+- **Контракт:** `Load()` читает встроенный файл, `Load(data)` — переданные байты; оба возвращают `(*Catalog, error)`. `KindETag` и `Schema` возвращают `(значение, bool)`. Функция называется `Source`, тип — `PropertySource{From, Name, SecretPresence}`, потому что Go не разрешает тип и функцию с одним именем.
+- **Источники:** 35 строк с проверенными ссылками на C++ и proto. Пароли камеры и тома отмечены только `SecretPresence` и не проходят `Allowed`; `login` источника не имеет. `Streaming` отображается в вид `stream`.
+- **Данные:** JSON целиком с отступом 2 — 124 729 байт, компактный ответ — 67 267 байт. `domain.license` стал `readOnly`, потому что источника нет.
+- **Проверка:** красный прогон на отсутствующих `Load` и `Source`; затем зелёные тесты K1/K2, `index`, `httpapi` и полный `go test -race ./...`.
+- **Следующей задаче:** для B2/B3 доступны константы `SourceDevice`, `SourceVideoChannel`, `SourceStream`, `SourceArchiveBinding`, `SourceDetector`, `SourceTelemetry`, `SourceIndex`; `resOptions` использует `resolution` потока, `ptz` — наличие `Telemetry`.
+- **Ревью (Claude, 2026-11-15):** принято; ссылки NGP выборочно сверены. Убрана строка источника `camera.resOptions`: по плану 0.2 (раздел 2.3, В-18) `resOptions` не отдаётся, поле остаётся `readOnly` без значения. Источников стало 34.
+
+### 2026-11-15 · p02-f2 · Потоки и детекторы поддельного NGP
+- **Сделано:** `ListCameras` наполняет `video_streams`, `detectors.groups` и `ptzs` только при `VIEW_MODE_FULL`; добавлен унарный `ListUnitsByAccessPoints`; у полного устройства появился укороченный `VideoChannel`.
+- **Файлы:** `tests/fakengp/{domain,config,server}.go`, `domain_test.go`, `config_test.go`; `fixture.go` в F2 не менялся.
+- **Решения:** общий `streamAccessPoint` переводит `Stream.Number` в индекс NGP вычитанием 1; uid потока — `<uid канала>/Streaming.<индекс>`. Точки доступа канала и детектора используются совместно `ListCameras` и `ListUnits`.
+- **Контракт:** канал возвращается по `Camera.access_point`; неизвестная точка и режим `Options.NoDeviceSetup` дают `not_found_objects` без ошибки RPC. Новый вызов автоматически учитывается общим перехватчиком `/control/calls`.
+- **Свойства потока:** `fps`, `resolution`, `videoCodec`; маска `0x5` возвращает свойства и детей. У устройства канал `stripped=true`, без свойств и потоков.
+- **UNVERIFIED:** у каждой камеры набора один видеоканал с номером 0; `Options.NoDeviceSetup` — тестовый выключатель права для всех пользователей, не модель ролей consolem.
+- **Проверка:** красный прогон — RPC `Unimplemented`, нет канала и потоков FULL; затем приёмочные тесты, пакет, `go vet`, `gofmt` и полный `go test -race ./...` прошли.
+- **Следующей задаче:** B1 вызывает `ListCameras` с `VIEW_MODE_FULL`, B3 — `ListUnitsByAccessPoints` с маской `0x5`; живой NGP не проверялся.
+- **Ревью (Claude, 2026-11-15):** принято без раунда исправлений. Отличие от NGP: в поддельном NGP `Camera.access_point` — uid набора (ADR-017), а не точка доступа потока 0, как в NGP (`../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605`). B3 связывает потоки только через ответ `ListUnitsByAccessPoints` (равенства 1 и 2), не через это совпадение.

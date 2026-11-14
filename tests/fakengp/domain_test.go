@@ -3,8 +3,10 @@ package fakengp_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -14,6 +16,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
@@ -198,6 +201,57 @@ func TestFakeListCamerasFields(t *testing.T) {
 	}
 	if !groups[defaultGroupID] || !groups["40000003-0000-4000-8000-000000000000"] {
 		t.Fatalf("group_ids первой камеры: %v", camera.GetGroupIds())
+	}
+}
+
+func TestListCamerasStreams(t *testing.T) {
+	e, s := newEnvServer(t)
+	if err := s.Load(loadOneDomain(t, nil)); err != nil {
+		t.Fatal(err)
+	}
+	tok := e.login(t).GetTokenValue()
+	client := domainpb.NewDomainServiceClient(e.conn)
+
+	plain, _, _, _ := readCameraPage(t, client, withToken(tok), &domainpb.ListCamerasRequest{})
+	if len(plain[0].GetVideoStreams()) != 0 || len(plain[0].GetDetectors()) != 0 || len(plain[0].GetPtzs()) != 0 {
+		t.Fatal("без VIEW_MODE_FULL камера получила дочерние объекты")
+	}
+
+	full, _, _, _ := readCameraPage(t, client, withToken(tok), &domainpb.ListCamerasRequest{
+		View: domainpb.EViewMode_VIEW_MODE_FULL,
+	})
+	camera := full[0]
+	if len(camera.GetVideoStreams()) != 2 {
+		t.Fatalf("потоков = %d, want 2", len(camera.GetVideoStreams()))
+	}
+	for i, stream := range camera.GetVideoStreams() {
+		if !stream.GetEnabled() {
+			t.Errorf("поток %d выключен", i)
+		}
+		wantSuffix := fmt.Sprintf(":%d", i)
+		if !strings.HasSuffix(stream.GetStreamAcessPoint(), wantSuffix) {
+			t.Errorf("точка доступа потока %d = %q, хочу суффикс %q", i, stream.GetStreamAcessPoint(), wantSuffix)
+		}
+	}
+	if camera.GetVideoStreams()[0].GetFps() != 25 || camera.GetVideoStreams()[1].GetFps() != 12 {
+		t.Fatalf("fps потоков = %d/%d, want 25/12", camera.GetVideoStreams()[0].GetFps(), camera.GetVideoStreams()[1].GetFps())
+	}
+	if len(camera.GetPtzs()) != 1 {
+		t.Errorf("PTZ у первой камеры = %d, want 1", len(camera.GetPtzs()))
+	}
+	if len(camera.GetDetectors()) != 13 {
+		t.Fatalf("детекторов = %d, want 13", len(camera.GetDetectors()))
+	}
+	firstDetector := camera.GetDetectors()[0]
+	if firstDetector.GetAccessPoint() != "30000016-0000-4000-8000-000000000000/EventSupplier" {
+		t.Errorf("access_point детектора = %q", firstDetector.GetAccessPoint())
+	}
+	groups := firstDetector.GetGroups()
+	if len(groups) != 1 || groups[0] != eventspb.EDetectorsGroup_DG_MOTION_DETECTOR {
+		t.Errorf("группы motion = %v", groups)
+	}
+	if len(camera.GetDetectors()[1].GetGroups()) != 0 {
+		t.Errorf("группы linecross = %v, want пусто", camera.GetDetectors()[1].GetGroups())
 	}
 }
 

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
@@ -242,6 +243,118 @@ func TestFakeFullDeviceHasCredentials(t *testing.T) {
 	if !fakeHasSecretAttribute(password) {
 		t.Error("у password нет атрибута secret")
 	}
+}
+
+func TestListUnitsVideoChannelStreams(t *testing.T) {
+	e, s := newEnvServer(t)
+	if err := s.Load(loadOneDomain(t, nil)); err != nil {
+		t.Fatal(err)
+	}
+	tok := e.login(t).GetTokenValue()
+	resp, err := e.cfg.ListUnitsByAccessPoints(withToken(tok), &configpb.ListUnitsByAccessPointsRequest{
+		AccessPoints: []string{cameraUID},
+		DisplayMode:  0x5,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.GetUnits()) != 1 || len(resp.GetNotFoundObjects()) != 0 {
+		t.Fatalf("units = %d, not_found = %v", len(resp.GetUnits()), resp.GetNotFoundObjects())
+	}
+	channel := resp.GetUnits()[0]
+	channelUID := fakeDeviceUID + "/VideoChannel.0"
+	if channel.GetUid() != channelUID || channel.GetType() != "VideoChannel" ||
+		channel.GetAccessPoint() != cameraUID || channel.GetStripped() {
+		t.Fatalf("канал: uid=%q type=%q access_point=%q stripped=%v",
+			channel.GetUid(), channel.GetType(), channel.GetAccessPoint(), channel.GetStripped())
+	}
+	if len(channel.GetUnits()) != 2 {
+		t.Fatalf("потоков = %d, want 2", len(channel.GetUnits()))
+	}
+
+	cameras, _, _, _ := readCameraPage(t, domainpb.NewDomainServiceClient(e.conn), withToken(tok), &domainpb.ListCamerasRequest{
+		View: domainpb.EViewMode_VIEW_MODE_FULL,
+	})
+	for i, stream := range channel.GetUnits() {
+		if stream.GetType() != "Streaming" || stream.GetUid() != fmt.Sprintf("%s/Streaming.%d", channelUID, i) {
+			t.Errorf("поток %d: type=%q uid=%q", i, stream.GetType(), stream.GetUid())
+		}
+		if stream.GetAccessPoint() != cameras[0].GetVideoStreams()[i].GetStreamAcessPoint() {
+			t.Errorf("поток %d: ListUnits AP=%q, ListCameras AP=%q",
+				i, stream.GetAccessPoint(), cameras[0].GetVideoStreams()[i].GetStreamAcessPoint())
+		}
+	}
+	mainStream := channel.GetUnits()[0]
+	for _, tc := range []struct {
+		id    string
+		value string
+	}{
+		{id: "resolution", value: "1920x1080"},
+		{id: "videoCodec", value: "H.264"},
+	} {
+		if prop := fakeProperty(mainStream, tc.id); prop == nil || prop.GetValueString() != tc.value {
+			t.Errorf("свойство %q не совпадает с набором", tc.id)
+		}
+	}
+	if prop := fakeProperty(mainStream, "fps"); prop == nil || prop.GetValueInt32() != 25 {
+		t.Error("fps основного потока != 25")
+	}
+	if got := s.Calls()[configpb.ConfigurationService_ListUnitsByAccessPoints_FullMethodName]; got != 1 {
+		t.Errorf("ListUnitsByAccessPoints calls = %d, want 1", got)
+	}
+}
+
+func TestDeviceChannelsStripped(t *testing.T) {
+	e, _ := loadedEnv(t)
+	tok := e.login(t).GetTokenValue()
+	resp := listFakeUnits(t, e, tok, 0x5, fakeDeviceUID)
+	device := resp.GetUnits()[0]
+	if len(device.GetUnits()) != 1 {
+		t.Fatalf("каналов устройства = %d, want 1", len(device.GetUnits()))
+	}
+	channel := device.GetUnits()[0]
+	if channel.GetUid() != fakeDeviceUID+"/VideoChannel.0" || channel.GetType() != "VideoChannel" ||
+		channel.GetAccessPoint() != cameraUID || !channel.GetStripped() {
+		t.Fatalf("укороченный канал: uid=%q type=%q access_point=%q stripped=%v",
+			channel.GetUid(), channel.GetType(), channel.GetAccessPoint(), channel.GetStripped())
+	}
+	if len(channel.GetUnits()) != 0 || len(channel.GetProperties()) != 0 {
+		t.Fatalf("у укороченного канала есть дети или свойства: %v", channel)
+	}
+}
+
+func TestListUnitsByAccessPointsNotFound(t *testing.T) {
+	t.Run("незнакомая точка", func(t *testing.T) {
+		e, _ := loadedEnv(t)
+		tok := e.login(t).GetTokenValue()
+		resp, err := e.cfg.ListUnitsByAccessPoints(withToken(tok), &configpb.ListUnitsByAccessPointsRequest{
+			AccessPoints: []string{"unknown-access-point"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(resp.GetUnits()) != 0 || !reflect.DeepEqual(resp.GetNotFoundObjects(), []string{"unknown-access-point"}) {
+			t.Fatalf("units = %v, not_found = %v", resp.GetUnits(), resp.GetNotFoundObjects())
+		}
+	})
+	t.Run("без права настройки устройств", func(t *testing.T) {
+		e, s := newEnvWithOptions(t, fakengp.Options{
+			Users: []fakengp.User{testUser}, Password: testPassword, NoDeviceSetup: true,
+		})
+		if err := s.Load(loadOneDomain(t, nil)); err != nil {
+			t.Fatal(err)
+		}
+		tok := e.login(t).GetTokenValue()
+		resp, err := e.cfg.ListUnitsByAccessPoints(withToken(tok), &configpb.ListUnitsByAccessPointsRequest{
+			AccessPoints: []string{cameraUID},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(resp.GetUnits()) != 0 || !reflect.DeepEqual(resp.GetNotFoundObjects(), []string{cameraUID}) {
+			t.Fatalf("units = %v, not_found = %v", resp.GetUnits(), resp.GetNotFoundObjects())
+		}
+	})
 }
 
 func TestFakeStorageHasVolumesAndBindings(t *testing.T) {

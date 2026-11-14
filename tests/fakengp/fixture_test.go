@@ -191,6 +191,160 @@ func TestFixtureStorageAndDetectorLinks(t *testing.T) {
 	}
 }
 
+func TestFixtureStreamsPerCamera(t *testing.T) {
+	st := loadOneDomain(t, nil)
+	total := 0
+	for _, camera := range st.Cameras {
+		if len(camera.Streams) != 2 {
+			t.Fatalf("у камеры %s потоков = %d, ожидалось 2", camera.VideoAP, len(camera.Streams))
+		}
+		total += len(camera.Streams)
+	}
+	if total != 156 {
+		t.Fatalf("всего потоков = %d, ожидалось 156", total)
+	}
+	streams := st.Cameras[0].Streams
+	if streams[0].Number != 1 || streams[0].FPS != 25 || streams[0].Res != "1920x1080" ||
+		streams[0].Codec != "H.264" || !streams[0].Enabled {
+		t.Fatalf("основной поток: %+v", streams[0])
+	}
+	if streams[1].Number != 2 || streams[1].FPS != 12 || streams[1].Res != "640x360" ||
+		streams[1].Codec != "H.264" || !streams[1].Enabled {
+		t.Fatalf("второй поток: %+v", streams[1])
+	}
+
+	t.Run("без потоков", func(t *testing.T) {
+		st := loadOneDomain(t, withoutFixtureUnits(t,
+			"30000013-0001-4000-8000-000000000000",
+			"30000013-0002-4000-8000-000000000000",
+		))
+		if len(st.Cameras[0].Streams) != 0 {
+			t.Fatalf("у камеры без объектов stream остались потоки: %+v", st.Cameras[0].Streams)
+		}
+	})
+	t.Run("явный номер", func(t *testing.T) {
+		const streamUID = "30000013-0001-4000-8000-000000000000"
+		patch := patchFixtureUnits(t, func(unit map[string]any) {
+			if unit["uid"] == streamUID {
+				unit["properties"].(map[string]any)["stream_index"] = 7
+			}
+		})
+		st := loadOneDomain(t, patch)
+		if got := st.Cameras[0].Streams[0].Number; got != 7 {
+			t.Fatalf("явный номер потока = %d, ожидалось 7", got)
+		}
+	})
+}
+
+func TestFixtureDetectorGroups(t *testing.T) {
+	const otherDetectorUID = "30000289-0000-4000-8000-000000000000"
+	patch := patchFixtureUnits(t, func(unit map[string]any) {
+		if unit["uid"] == otherDetectorUID {
+			unit["properties"].(map[string]any)["detectorKind"] = "lpr"
+		}
+	})
+	st := loadOneDomain(t, patch)
+	counts := map[string]int{}
+	for _, detector := range st.Detectors {
+		kind, _ := detector.Props["detectorKind"].(string)
+		switch kind {
+		case "motion":
+			if !reflect.DeepEqual(detector.Groups, []string{"DG_MOTION_DETECTOR"}) {
+				t.Errorf("группы детектора motion: %v", detector.Groups)
+			}
+		case "lpr":
+			if !reflect.DeepEqual(detector.Groups, []string{"DG_LPR_DETECTOR"}) {
+				t.Errorf("группы детектора lpr: %v", detector.Groups)
+			}
+		default:
+			if len(detector.Groups) != 0 {
+				t.Errorf("группы детектора %s: %v", kind, detector.Groups)
+			}
+		}
+		for _, group := range detector.Groups {
+			counts[group]++
+		}
+	}
+	want := map[string]int{"DG_MOTION_DETECTOR": 3, "DG_LPR_DETECTOR": 1}
+	if !reflect.DeepEqual(counts, want) {
+		t.Fatalf("детекторы по группам: got %v, want %v", counts, want)
+	}
+}
+
+func TestFixtureDeviceProperties(t *testing.T) {
+	patch := patchFixtureUnits(t, func(unit map[string]any) {
+		if unit["uid"] != cameraUID {
+			return
+		}
+		properties := unit["properties"].(map[string]any)
+		properties["firmware"] = "5.4.3"
+		properties["user"] = "fixture-user"
+		properties["password"] = "fixture-secret"
+		properties["preRecordSec"] = 7
+		properties["stream"] = "sub"
+	})
+	st := loadOneDomain(t, patch)
+	first := st.Cameras[0]
+	if got := first.DeviceProps["firmware"]; got != "5.4.3" {
+		t.Errorf("firmware = %v", got)
+	}
+	if got := first.DeviceProps["mac_address"]; got != "00:11:22:33:44:55" {
+		t.Errorf("mac_address = %v", got)
+	}
+	if got := first.DeviceProps["user"]; got != "fixture-user" {
+		t.Errorf("user = %v", got)
+	}
+	if password, ok := first.DeviceProps["password"].(string); !ok || password == "" {
+		t.Error("password не перенесён в свойства устройства")
+	}
+	if got := first.DeviceProps["geoLocationLatitude"]; got != 55.751244 {
+		t.Errorf("geoLocationLatitude = %v", got)
+	}
+	if got := first.DeviceProps["geoLocationLongitude"]; got != 37.618423 {
+		t.Errorf("geoLocationLongitude = %v", got)
+	}
+	if got := first.DeviceProps["geoLocationAzimuth"]; got != float64(180) {
+		t.Errorf("geoLocationAzimuth = %v", got)
+	}
+
+	if !first.Telemetry {
+		t.Error("у PTZ-камеры нет Telemetry")
+	}
+	ptz := 0
+	for _, camera := range st.Cameras {
+		isPTZ, _ := camera.Props["ptz"].(bool)
+		if camera.Telemetry != isPTZ {
+			t.Errorf("Telemetry камеры %s = %v при ptz = %v", camera.VideoAP, camera.Telemetry, isPTZ)
+		}
+		if camera.Telemetry {
+			ptz++
+		}
+	}
+	if ptz != 2 {
+		t.Errorf("PTZ-камер = %d, ожидалось 2", ptz)
+	}
+
+	var binding *fakengp.Binding
+	for i := range st.Bindings {
+		if st.Bindings[i].CameraRef == cameraUID && st.Bindings[i].StorageUID == "50000001-0000-4000-8000-000000000000" {
+			binding = &st.Bindings[i]
+			break
+		}
+	}
+	if binding == nil {
+		t.Fatal("основная привязка первой камеры не найдена")
+	}
+	if got := binding.Props["day_depth"]; got != float64(45) {
+		t.Errorf("day_depth = %v", got)
+	}
+	if got := binding.Props["prerecord_sec"]; got != float64(7) {
+		t.Errorf("prerecord_sec = %v", got)
+	}
+	if got := binding.Props["streaming_id"]; got != "sub" {
+		t.Errorf("streaming_id = %v", got)
+	}
+}
+
 func TestFixtureRejectsFolderParentCycle(t *testing.T) {
 	const first = "40000002-0000-4000-8000-000000000000"
 	const second = "40000003-0000-4000-8000-000000000000"

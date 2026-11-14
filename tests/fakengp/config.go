@@ -54,6 +54,48 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 	return resp, nil
 }
 
+// ListUnitsByAccessPoints отдаёт видеоканалы по точкам доступа камер.
+func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUnitsByAccessPointsRequest) (*configpb.ListUnitsResponse, error) {
+	s.mu.Lock()
+	st := s.store
+	noDeviceSetup := s.opts.NoDeviceSetup
+	s.mu.Unlock()
+	resp := &configpb.ListUnitsResponse{}
+	seen := map[string]bool{}
+	for _, accessPoint := range req.GetAccessPoints() {
+		if seen[accessPoint] {
+			continue
+		}
+		seen[accessPoint] = true
+		if noDeviceSetup {
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-178,
+			// ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1942-1945 — без права точка доступа в not_found_objects.
+			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			continue
+		}
+		var found *Camera
+		if st != nil {
+			for i := range st.Cameras {
+				if st.Cameras[i].VideoAP == accessPoint && st.Cameras[i].NodeUID != "" && !st.Hidden[accessPoint] {
+					found = &st.Cameras[i]
+					break
+				}
+			}
+		}
+		if found == nil {
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:180-192 — незнакомая точка доступа отклоняется.
+			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			continue
+		}
+		if s.unreachableUID(st, found.DeviceUID) {
+			resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
+			continue
+		}
+		resp.Units = append(resp.Units, videoChannelUnit(*found, false, req.GetDisplayMode()))
+	}
+	return resp, nil
+}
+
 func withProperties(mode int32) bool {
 	// NGP: ../ngp.axxon/BL/NativeBL/UnitConfigurator.cpp:29-43
 	return mode == 0 || mode&int32(configpb.EUnitDisplayMode_VM_WITH_PROPERTIES) != 0 ||
@@ -247,7 +289,12 @@ func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescrip
 	}
 	for _, camera := range st.Cameras {
 		if camera.DeviceUID == uid && camera.NodeUID != "" {
-			return cameraUnit(camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
+			unit := cameraUnit(camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
+			if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
+				// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
+				unit.Units = append(unit.Units, videoChannelUnit(camera, true, mode))
+			}
+			return unit
 		}
 	}
 	for _, storage := range st.Storages {
@@ -356,6 +403,65 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 	return unit
 }
 
+func videoChannelUID(camera Camera) string {
+	// UNVERIFIED: у камер набора один видеоканал с номером 0.
+	return camera.DeviceUID + "/VideoChannel.0"
+}
+
+func streamAccessPoint(camera Camera, stream Stream) string {
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:712-714 — индекс потока в точке доступа начинается с 0.
+	return fmt.Sprintf("%s/SourceEndpoint.video:0:%d", camera.DeviceUID, stream.Number-1)
+}
+
+func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDescriptor {
+	unit := &configpb.UnitDescriptor{
+		Uid: videoChannelUID(camera),
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605 — access_point канала равен точке доступа камеры.
+		AccessPoint: camera.VideoAP,
+		Type:        "VideoChannel",
+		DisplayId:   "0",
+		DisplayName: camera.Name,
+		Status:      enabledStatus(camera.Props),
+		Stripped:    stripped,
+	}
+	if stripped {
+		return unit
+	}
+	if withProperties(mode) {
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:682 — включённость видеоканала.
+		unit.Properties = append(unit.Properties, boolProperty("enabled", enabled(camera.Props)))
+	}
+	if !withSubunits(mode) {
+		return unit
+	}
+	for _, stream := range camera.Streams {
+		index := stream.Number - 1
+		displayID, _ := stream.Props["streamId"].(string)
+		status := configpb.EUnitStatus_UNIT_STATUS_ACTIVE
+		if !stream.Enabled {
+			status = configpb.EUnitStatus_UNIT_STATUS_INACTIVE
+		}
+		child := &configpb.UnitDescriptor{
+			Uid:         fmt.Sprintf("%s/Streaming.%d", unit.Uid, index),
+			AccessPoint: streamAccessPoint(camera, stream),
+			Type:        "Streaming",
+			DisplayId:   displayID,
+			DisplayName: stream.Name,
+			Status:      status,
+		}
+		if withProperties(mode) {
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-65, :87-105, :236-242 — fps, resolution, videoCodec.
+			child.Properties = []*configpb.PropertyDescriptor{
+				intProperty("fps", stream.FPS),
+				stringProperty("resolution", stream.Res),
+				stringProperty("videoCodec", stream.Codec),
+			}
+		}
+		unit.Units = append(unit.Units, child)
+	}
+	return unit
+}
+
 // storageUnit — укороченное или полное хранилище MultimediaStorage.
 // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3801-3808, :909-929
 func storageUnit(storage Storage, stripped bool) *configpb.UnitDescriptor {
@@ -457,13 +563,17 @@ func archiveContextUID(storageUID, cameraRef string) string {
 	return storageUID + "/ArchiveContext." + cameraRef
 }
 
+func detectorAccessPoint(detector Detector) string {
+	return detector.UID + "/EventSupplier"
+}
+
 // detectorUnit — укороченный серверный детектор.
 // NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3066-3091, :3138-3139
 func detectorUnit(detector Detector, properties bool) *configpb.UnitDescriptor {
 	unit := &configpb.UnitDescriptor{
 		Uid: detector.UID,
-		// UNVERIFIED: точка доступа строится из uid детектора набора.
-		AccessPoint: detector.UID + "/EventSupplier",
+		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3073-3078 — access_point оканчивается на /EventSupplier.
+		AccessPoint: detectorAccessPoint(detector),
 		Type:        "AVDetector",
 		DisplayId:   detector.UID,
 		DisplayName: detector.Name,

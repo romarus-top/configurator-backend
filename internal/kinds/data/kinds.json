@@ -1,0 +1,4057 @@
+{
+  "items": [
+    {
+      "kind": "domain",
+      "label": {
+        "key": "kind.domain",
+        "text": "Домен",
+        "lang": "ru"
+      },
+      "icon": "domain",
+      "parents": [
+        null
+      ],
+      "createParents": [],
+      "implements": [
+        "vms.domain/1"
+      ],
+      "capabilities": [
+        "rename"
+      ],
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "license": {
+            "x-label": {
+              "key": "field.license",
+              "text": "Лицензия",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Лицензия домена; пусто — общая",
+            "readOnly": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "server",
+      "label": {
+        "key": "kind.server",
+        "text": "Сервер",
+        "lang": "ru"
+      },
+      "icon": "server",
+      "parents": [
+        null
+      ],
+      "createParents": [
+        null
+      ],
+      "children": [
+        "archive.local"
+      ],
+      "implements": [
+        "vms.server/1"
+      ],
+      "capabilities": [
+        "create",
+        "rename",
+        "move"
+      ],
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ip",
+          "port"
+        ],
+        "properties": {
+          "ip": {
+            "x-label": {
+              "key": "field.ip",
+              "text": "IP",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "port": {
+            "x-label": {
+              "key": "field.port",
+              "text": "Порт",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "readOnly": true
+          },
+          "role": {
+            "x-label": {
+              "key": "field.role",
+              "text": "Роль",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "primary",
+              "node",
+              "standby"
+            ],
+            "description": "Основной, узел, резервный",
+            "x-enum-labels": {
+              "primary": {
+                "key": "enum.role.primary",
+                "text": "Основной",
+                "lang": "ru"
+              },
+              "node": {
+                "key": "enum.role.node",
+                "text": "Узел",
+                "lang": "ru"
+              },
+              "standby": {
+                "key": "enum.role.standby",
+                "text": "Резервный",
+                "lang": "ru"
+              }
+            },
+            "readOnly": true
+          },
+          "netmask": {
+            "x-label": {
+              "key": "field.netmask",
+              "text": "Маска сети",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Маска сети",
+            "readOnly": true
+          },
+          "gateway": {
+            "x-label": {
+              "key": "field.gateway",
+              "text": "Шлюз",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Шлюз",
+            "readOnly": true
+          },
+          "dns": {
+            "x-label": {
+              "key": "field.dns",
+              "text": "DNS",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "DNS",
+            "readOnly": true
+          },
+          "labels": {
+            "x-label": {
+              "key": "field.labels",
+              "text": "Метки",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Метки сервера: по ним размещаются камеры, детекторы, записи, правила",
+            "readOnly": true
+          },
+          "allocated": {
+            "x-label": {
+              "key": "field.allocated",
+              "text": "Распределён",
+              "lang": "ru"
+            },
+            "type": "boolean",
+            "description": "false — сервер найден в сети домена, но ещё не добавлен («Нераспределённые»)",
+            "readOnly": true
+          },
+          "webServer": {
+            "x-label": {
+              "key": "field.webServer",
+              "text": "Веб-сервер",
+              "lang": "ru"
+            },
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Веб-сервер и RTSP-сервер (vms.webserver/1). Поля нет — умолчание",
+            "properties": {
+              "enabled": {
+                "x-label": {
+                  "key": "field.webServer.enabled",
+                  "text": "Веб-сервер включён",
+                  "lang": "ru"
+                },
+                "type": "boolean",
+                "default": true
+              },
+              "httpPort": {
+                "x-label": {
+                  "key": "field.webServer.httpPort",
+                  "text": "Порт HTTP",
+                  "lang": "ru"
+                },
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535,
+                "default": 80
+              },
+              "httpsPort": {
+                "x-label": {
+                  "key": "field.webServer.httpsPort",
+                  "text": "Порт HTTPS",
+                  "lang": "ru"
+                },
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535,
+                "default": 443
+              },
+              "urlPrefix": {
+                "x-label": {
+                  "key": "field.webServer.urlPrefix",
+                  "text": "Префикс адреса",
+                  "lang": "ru"
+                },
+                "type": "string",
+                "pattern": "^/\\S*$",
+                "maxLength": 200,
+                "default": "/"
+              },
+              "cors": {
+                "x-label": {
+                  "key": "field.webServer.cors",
+                  "text": "Запросы с других сайтов (CORS)",
+                  "lang": "ru"
+                },
+                "type": "boolean",
+                "default": false
+              },
+              "recompress": {
+                "x-label": {
+                  "key": "field.webServer.recompress",
+                  "text": "Перекодирование видео",
+                  "lang": "ru"
+                },
+                "type": "boolean",
+                "default": false
+              },
+              "rtspPort": {
+                "x-label": {
+                  "key": "field.webServer.rtspPort",
+                  "text": "Порт RTSP",
+                  "lang": "ru"
+                },
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535,
+                "default": 554
+              },
+              "rtspHttpPort": {
+                "x-label": {
+                  "key": "field.webServer.rtspHttpPort",
+                  "text": "Порт RTSP через HTTP",
+                  "lang": "ru"
+                },
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535,
+                "default": 8554
+              }
+            },
+            "readOnly": true
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "probe",
+          "label": {
+            "key": "action.server.probe",
+            "text": "Опросить адреса",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit",
+            "kind"
+          ],
+          "params": {
+            "type": "object",
+            "required": [
+              "targets"
+            ],
+            "properties": {
+              "targets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ip",
+                    "port"
+                  ],
+                  "properties": {
+                    "ip": {
+                      "type": "string"
+                    },
+                    "port": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 65535
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ip",
+                    "port",
+                    "status",
+                    "serverId",
+                    "domainId"
+                  ],
+                  "properties": {
+                    "ip": {
+                      "type": "string"
+                    },
+                    "port": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "in-domain",
+                        "found",
+                        "dead"
+                      ],
+                      "description": "Уже в домене; отвечает и его можно добавить; не отвечает"
+                    },
+                    "serverId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "description": "Сервер уже заведён (в домене или нераспределённый)"
+                    },
+                    "domainId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "description": "Домен, в котором сервер уже состоит"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "program",
+          "label": {
+            "key": "action.server.program",
+            "text": "Запустить программу на сервере",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "x-label": {
+                  "key": "field.server.program.path",
+                  "text": "Путь к программе",
+                  "lang": "ru"
+                }
+              },
+              "args": {
+                "type": "string",
+                "x-label": {
+                  "key": "field.server.program.args",
+                  "text": "Аргументы",
+                  "lang": "ru"
+                }
+              }
+            },
+            "required": [
+              "path"
+            ]
+          },
+          "right": {
+            "level": "admin"
+          }
+        },
+        {
+          "id": "service",
+          "label": {
+            "key": "action.server.service",
+            "text": "Включить или выключить службу",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ],
+                "x-enum-labels": {
+                  "on": {
+                    "key": "field.server.service.state.on",
+                    "text": "включить",
+                    "lang": "ru"
+                  },
+                  "off": {
+                    "key": "field.server.service.state.off",
+                    "text": "выключить",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.server.service.state",
+                  "text": "Что сделать",
+                  "lang": "ru"
+                }
+              },
+              "service": {
+                "type": "string",
+                "x-label": {
+                  "key": "field.server.service.service",
+                  "text": "Служба",
+                  "lang": "ru"
+                }
+              }
+            },
+            "required": [
+              "service"
+            ]
+          },
+          "right": {
+            "level": "admin"
+          }
+        },
+        {
+          "id": "webcert.set",
+          "label": {
+            "key": "action.server.webcert.set",
+            "text": "Загрузить сертификат HTTPS",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit"
+          ],
+          "direct": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "certificate",
+              "privateKey"
+            ],
+            "properties": {
+              "certificate": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536,
+                "x-label": {
+                  "key": "field.server.webcert.certificate",
+                  "text": "Файл сертификата",
+                  "lang": "ru"
+                },
+                "description": "Сертификат и промежуточные сертификаты, PEM"
+              },
+              "privateKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 16384,
+                "writeOnly": true,
+                "x-label": {
+                  "key": "field.server.webcert.privateKey",
+                  "text": "Файл ключа",
+                  "lang": "ru"
+                },
+                "description": "Закрытый ключ, PEM без пароля. Сервер хранит его у себя и не отдаёт"
+              },
+              "certificateName": {
+                "type": "string",
+                "maxLength": 255,
+                "description": "Имя файла сертификата: для показа"
+              },
+              "check": {
+                "type": "boolean",
+                "default": false,
+                "description": "true — только проверить пару и вернуть сведения, ничего не сохранять"
+              }
+            }
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "subject",
+              "issuer",
+              "notBefore",
+              "notAfter",
+              "names",
+              "wildcard",
+              "chain",
+              "keyMatches"
+            ],
+            "properties": {
+              "subject": {
+                "type": "string"
+              },
+              "issuer": {
+                "type": "string"
+              },
+              "notBefore": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "notAfter": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "wildcard": {
+                "type": "boolean"
+              },
+              "chain": {
+                "type": "string",
+                "enum": [
+                  "full",
+                  "partial",
+                  "self"
+                ]
+              },
+              "keyMatches": {
+                "type": "boolean"
+              },
+              "fileName": {
+                "type": "string"
+              },
+              "uploadedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "right": {
+            "level": "admin"
+          }
+        },
+        {
+          "id": "webcert.remove",
+          "label": {
+            "key": "action.server.webcert.remove",
+            "text": "Убрать сертификат HTTPS",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit"
+          ],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "right": {
+            "level": "admin"
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "server.down",
+          "label": {
+            "key": "event.server.down",
+            "text": "Сервер: нет связи",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "view"
+          }
+        },
+        {
+          "id": "server.up",
+          "label": {
+            "key": "event.server.up",
+            "text": "Сервер: связь восстановлена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "view"
+          }
+        },
+        {
+          "id": "license.lost",
+          "label": {
+            "key": "event.license.lost",
+            "text": "Лицензия: нет связи с сервером лицензий",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "view"
+          }
+        },
+        {
+          "id": "load.high",
+          "label": {
+            "key": "event.load.high",
+            "text": "Сервер: нагрузка выше порога",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "cpu",
+                  "memory",
+                  "disk",
+                  "network",
+                  "archive"
+                ],
+                "x-label": {
+                  "key": "field.event.load.high.metric",
+                  "text": "Что",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "cpu": {
+                    "key": "field.event.load.high.metric.cpu",
+                    "text": "процессор",
+                    "lang": "ru"
+                  },
+                  "memory": {
+                    "key": "field.event.load.high.metric.memory",
+                    "text": "память",
+                    "lang": "ru"
+                  },
+                  "disk": {
+                    "key": "field.event.load.high.metric.disk",
+                    "text": "диск",
+                    "lang": "ru"
+                  },
+                  "network": {
+                    "key": "field.event.load.high.metric.network",
+                    "text": "сеть",
+                    "lang": "ru"
+                  },
+                  "archive": {
+                    "key": "field.event.load.high.metric.archive",
+                    "text": "заполнение архива",
+                    "lang": "ru"
+                  }
+                }
+              },
+              "percent": {
+                "type": "string",
+                "enum": [
+                  "70",
+                  "80",
+                  "90"
+                ],
+                "x-label": {
+                  "key": "field.event.load.high.percent",
+                  "text": "Порог",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "70": {
+                    "key": "field.event.load.high.percent.70",
+                    "text": "70%",
+                    "lang": "ru"
+                  },
+                  "80": {
+                    "key": "field.event.load.high.percent.80",
+                    "text": "80%",
+                    "lang": "ru"
+                  },
+                  "90": {
+                    "key": "field.event.load.high.percent.90",
+                    "text": "90%",
+                    "lang": "ru"
+                  }
+                }
+              },
+              "trend": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "up",
+                  "down",
+                  "leave"
+                ],
+                "x-label": {
+                  "key": "field.event.load.high.trend",
+                  "text": "Как меняется",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "any": {
+                    "key": "field.event.load.high.trend.any",
+                    "text": "не важно",
+                    "lang": "ru"
+                  },
+                  "up": {
+                    "key": "field.event.load.high.trend.up",
+                    "text": "растёт",
+                    "lang": "ru"
+                  },
+                  "down": {
+                    "key": "field.event.load.high.trend.down",
+                    "text": "падает",
+                    "lang": "ru"
+                  },
+                  "leave": {
+                    "key": "field.event.load.high.trend.leave",
+                    "text": "вышло из диапазона",
+                    "lang": "ru"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "view"
+          }
+        },
+        {
+          "id": "sched.edge",
+          "label": {
+            "key": "event.sched.edge",
+            "text": "Расписание: начало или конец",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "edge": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "end"
+                ],
+                "x-label": {
+                  "key": "field.event.sched.edge.edge",
+                  "text": "Момент",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "start": {
+                    "key": "field.event.sched.edge.edge.start",
+                    "text": "начало",
+                    "lang": "ru"
+                  },
+                  "end": {
+                    "key": "field.event.sched.edge.edge.end",
+                    "text": "конец",
+                    "lang": "ru"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "view"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "folder",
+      "label": {
+        "key": "kind.folder",
+        "text": "Папка",
+        "lang": "ru"
+      },
+      "icon": "folder",
+      "parents": [
+        null,
+        "folder"
+      ],
+      "createParents": [
+        null,
+        "folder"
+      ],
+      "children": [
+        "folder"
+      ],
+      "implements": [
+        "vms.folder/1"
+      ],
+      "capabilities": [
+        "create",
+        "rename",
+        "delete"
+      ],
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "kind": "camera",
+      "label": {
+        "key": "kind.camera",
+        "text": "Камера",
+        "lang": "ru"
+      },
+      "icon": "camera",
+      "parents": [
+        null
+      ],
+      "createParents": [
+        null
+      ],
+      "children": [
+        "det",
+        "stream"
+      ],
+      "implements": [
+        "vms.camera/1",
+        "vms.live/1",
+        "vms.ptz/1",
+        "vms.timeline/1"
+      ],
+      "capabilities": [
+        "create",
+        "rename",
+        "enable",
+        "delete",
+        "folders",
+        "bulkSet"
+      ],
+      "access": {
+        "class": "cam",
+        "label": {
+          "key": "access.cam",
+          "text": "Камеры",
+          "lang": "ru"
+        },
+        "levels": [
+          "FORBID",
+          "ONLY_ARCHIVE",
+          "MON",
+          "ARCHIVE",
+          "ARCH_MANAGE",
+          "FULL"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "alarmKinds": {
+            "x-label": {
+              "key": "field.alarmKinds",
+              "text": "Тревожные виды",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Что считать тревогой у камеры и детектора: варианты из reference.eventKinds. Это о классе события, а не о жизни тревоги",
+            "readOnly": true
+          },
+          "archiveId": {
+            "x-label": {
+              "key": "field.archiveId",
+              "text": "Архив",
+              "lang": "ru"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Основное хранилище записи",
+            "x-ref": {
+              "implements": [
+                "vms.archive/1"
+              ]
+            },
+            "x-ui-widget": "ref"
+          },
+          "audioDeviceId": {
+            "x-label": {
+              "key": "field.audioDeviceId",
+              "text": "Микрофон записи",
+              "lang": "ru"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Какой микрофон пишется в архив: id записи mic этой камеры. null — первый микрофон",
+            "x-ui-widget": "ref",
+            "readOnly": true
+          },
+          "azimuth": {
+            "x-label": {
+              "key": "field.azimuth",
+              "text": "Азимут",
+              "lang": "ru"
+            },
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 360
+          },
+          "codec": {
+            "x-label": {
+              "key": "field.codec",
+              "text": "Кодек",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Только чтение: что отдаёт устройство",
+            "readOnly": true
+          },
+          "detectorOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "template",
+                "name",
+                "kind"
+              ],
+              "description": "Встроенный детектор, который умеет камера. Говорит драйвер",
+              "properties": {
+                "template": {
+                  "type": "string",
+                  "description": "Шаблон: уходит в POST /devices у det"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "motion",
+                    "linecross",
+                    "abandoned",
+                    "disappeared",
+                    "crowd",
+                    "lpr",
+                    "other"
+                  ],
+                  "description": "Вид детектора. other — вид вне перечня, подпись — name из detectorOptions по template"
+                },
+                "sensitivityMin": {
+                  "type": "integer",
+                  "description": "Нет поля — настройки нет: запись sensitivity — 422 NOT_SUPPORTED, поле скрыто"
+                },
+                "sensitivityMax": {
+                  "type": "integer"
+                },
+                "conflicts": {
+                  "type": "array",
+                  "description": "Шаблоны, с которыми нельзя включить вместе на одном канале: 409 BUSY, params.reason: incompatible",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Только чтение: встроенные детекторы камеры. Нет поля — встроенный детектор не предлагать",
+            "readOnly": true
+          },
+          "enabled": {
+            "x-label": {
+              "key": "field.enabled",
+              "text": "Включено",
+              "lang": "ru"
+            },
+            "type": "boolean"
+          },
+          "extraArchives": {
+            "x-label": {
+              "key": "field.extraArchives",
+              "text": "Дополнительные архивы",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "archiveId"
+              ],
+              "properties": {
+                "archiveId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "x-ref": {
+                    "implements": [
+                      "vms.archive/1"
+                    ]
+                  }
+                },
+                "recordMode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "none",
+                    "always",
+                    "motion",
+                    "sched",
+                    "replica",
+                    "backup",
+                    null
+                  ],
+                  "description": "Режим записи. replica — забирать записи без постоянного потока. backup — живой поток только на время сбоя основной записи: только в extraArchives, на архиве, где это значение есть в recordModes его вида"
+                },
+                "stream": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Поток записи: id из Device.streams"
+                },
+                "labels": {
+                  "type": "array",
+                  "description": "Где работает: метки серверов из reference.serverLabels. Сервер без метки запись не возьмёт",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "state": {
+                  "type": "string",
+                  "description": "Только чтение: состояние записи"
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Только чтение: слово сервера о записи: почему не идёт, потеря минут, источник больше архива назначения"
+                },
+                "readOnly": {
+                  "type": "boolean",
+                  "description": "Только чтение: архив на весь сервер (serverWide), строку показывает сервер. В запись такую строку не посылают: 422 NOT_SUPPORTED, field: extraArchives"
+                },
+                "replicaFrom": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "Откуда забирает режим replica: null — встроенное хранилище камеры (у камеры w2c — её карта), иначе archiveId другого архива этой камеры, вид с replicaSource. С встроенного — только основной поток: другой — 422 NOT_SUPPORTED, field: stream. Из архива — только его поток: другой — 422 VALIDATION_FAILED, field: stream. Нет источника, архив забирает у самого себя, цикл — 422 VALIDATION_FAILED, field: replicaFrom. Источник сняли позже: запись ждёт и говорит причину, уже забранное живёт своим сроком",
+                  "x-ref": {
+                    "implements": [
+                      "vms.archive/1"
+                    ],
+                    "onDelete": "keep"
+                  }
+                },
+                "replicaLagSec": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Только чтение: на сколько секунд replica отстаёт от источника. Период выбирает сервер, настройки нет"
+                },
+                "retentionDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Срок хранения этой записи, дней; 0 — без ограничения. Поля нет — Archive.retentionDays: умолчание новой записи"
+                },
+                "minDepthDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Наименьшая глубина этой записи, дней: ниже неё тревога. Больше срока — 422 VALIDATION_FAILED, field: minDepthDays"
+                },
+                "preRecordSec": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Предзапись этой записи, с: сколько секунд до начала записи по событию она добавляет. Поля нет — preRecordSec камеры, как до 0.7.0"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Дополнительные хранилища записи. Строки readOnly показывает сервер: архив на весь сервер работает со всеми его камерами"
+          },
+          "firmware": {
+            "x-label": {
+              "key": "field.firmware",
+              "text": "Драйвер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Версия драйвера. Обновления прошивки нет"
+          },
+          "fps": {
+            "x-label": {
+              "key": "field.fps",
+              "text": "к/с",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Частота кадров основного потока"
+          },
+          "identifier": {
+            "x-label": {
+              "key": "field.identifier",
+              "text": "Номер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Номер устройства в системе («16», «3/1» у канала регистратора)",
+            "x-search": true
+          },
+          "ip": {
+            "x-label": {
+              "key": "field.ip",
+              "text": "IP",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Адрес. У eventsrc — адрес сервера или имя кассы, у драйвера, что подключается сам, — адрес кассы; 0.0.0.0 и :: — 422 VALIDATION_FAILED, field: ip",
+            "x-search": true
+          },
+          "labels": {
+            "x-label": {
+              "key": "field.labels",
+              "text": "Метки",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Где работает: метки серверов из reference.serverLabels. Сервер без метки запись не возьмёт",
+            "readOnly": true
+          },
+          "lat": {
+            "x-label": {
+              "key": "field.lat",
+              "text": "Широта",
+              "lang": "ru"
+            },
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -90,
+            "maximum": 90
+          },
+          "login": {
+            "x-label": {
+              "key": "field.login",
+              "text": "Имя пользователя",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "lon": {
+            "x-label": {
+              "key": "field.lon",
+              "text": "Долгота",
+              "lang": "ru"
+            },
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": -180,
+            "maximum": 180
+          },
+          "mac": {
+            "x-label": {
+              "key": "field.mac",
+              "text": "MAC",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "MAC. У камеры, источника событий и СКУД — только из поиска: при создании с candidateId, иначе принимается и не хранится; PATCH — 422 NOT_SUPPORTED. У ipsrv с записью устройства правится",
+            "x-immutable": true
+          },
+          "minDepthDays": {
+            "x-label": {
+              "key": "field.minDepthDays",
+              "text": "Глубина не меньше, дней",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Наименьшая глубина этой записи, дней: ниже неё тревога. Больше срока — 422 VALIDATION_FAILED, field: minDepthDays",
+            "minimum": 0,
+            "readOnly": true
+          },
+          "model": {
+            "x-label": {
+              "key": "field.model",
+              "text": "Модель",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Модель. У единицы СКУД — шаблон из unitOptions: задаётся при создании, правка — 422 NOT_SUPPORTED, field: model",
+            "x-search": true
+          },
+          "password": {
+            "x-label": {
+              "key": "field.password",
+              "text": "Пароль",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Новый пароль; в ответах его нет",
+            "writeOnly": true,
+            "x-ui-widget": "password"
+          },
+          "port": {
+            "x-label": {
+              "key": "field.port",
+              "text": "Порт",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "preRecordSec": {
+            "x-label": {
+              "key": "field.preRecordSec",
+              "text": "Предзапись, с",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Предзапись основного архива (archiveId), с. Строки extraArchives без своего preRecordSec берут это значение",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "presetMax": {
+            "type": "integer",
+            "description": "Только чтение: предел номера пресета",
+            "minimum": 1,
+            "readOnly": true
+          },
+          "presets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "n",
+                "name"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Имя: оператора или драйвера, имя оператора старше. Пустое — без подписи"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Сохранённые номера. Имя пустое — пресет сохранён без подписи, форма показывает его номером. Имя оператора старше имени драйвера",
+            "readOnly": true
+          },
+          "ptz": {
+            "type": "boolean",
+            "description": "Только чтение: камера поворачивается. PTZ — свойство камеры, своей записи нет",
+            "readOnly": true
+          },
+          "recordDetectorIds": {
+            "x-label": {
+              "key": "field.recordDetectorIds",
+              "text": "Запись по детекторам",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "x-ref": {
+                "implements": [
+                  "vms.detector/1"
+                ]
+              }
+            },
+            "description": "Детекторы, по которым пишется (recordMode=motion)",
+            "x-ui-widget": "ref",
+            "readOnly": true
+          },
+          "recordMode": {
+            "x-label": {
+              "key": "field.recordMode",
+              "text": "Когда писать",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "none",
+              "always",
+              "motion",
+              "sched",
+              "replica",
+              "backup"
+            ],
+            "description": "Режим записи. replica — забирать записи без постоянного потока. backup — живой поток только на время сбоя основной записи: только в extraArchives, на архиве, где это значение есть в recordModes его вида",
+            "x-enum-labels": {
+              "none": {
+                "key": "enum.recordMode.none",
+                "text": "Нет",
+                "lang": "ru"
+              },
+              "always": {
+                "key": "enum.recordMode.always",
+                "text": "Всегда",
+                "lang": "ru"
+              },
+              "motion": {
+                "key": "enum.recordMode.motion",
+                "text": "По детектору",
+                "lang": "ru"
+              },
+              "sched": {
+                "key": "enum.recordMode.sched",
+                "text": "По расписанию",
+                "lang": "ru"
+              },
+              "replica": {
+                "key": "enum.recordMode.replica",
+                "text": "Репликация",
+                "lang": "ru"
+              },
+              "backup": {
+                "key": "enum.recordMode.backup",
+                "text": "Резерв при сбое",
+                "lang": "ru"
+              }
+            },
+            "readOnly": true
+          },
+          "recordScheduleId": {
+            "x-label": {
+              "key": "field.recordScheduleId",
+              "text": "Расписание записи",
+              "lang": "ru"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Расписание режима sched. У sched обязательно: нет — 422 VALIDATION_FAILED, field: recordScheduleId. Расписание сняли — запись ждёт и говорит причину",
+            "readOnly": true
+          },
+          "replicaFrom": {
+            "x-label": {
+              "key": "field.replicaFrom",
+              "text": "Откуда забирать",
+              "lang": "ru"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Откуда забирает режим replica: null — встроенное хранилище камеры (у камеры w2c — её карта), иначе archiveId другого архива этой камеры, вид с replicaSource. С встроенного — только основной поток: другой — 422 NOT_SUPPORTED, field: stream. Из архива — только его поток: другой — 422 VALIDATION_FAILED, field: stream. Нет источника, архив забирает у самого себя, цикл — 422 VALIDATION_FAILED, field: replicaFrom. Источник сняли позже: запись ждёт и говорит причину, уже забранное живёт своим сроком",
+            "x-ref": {
+              "implements": [
+                "vms.archive/1"
+              ],
+              "onDelete": "keep"
+            },
+            "x-ui-widget": "ref",
+            "readOnly": true
+          },
+          "res": {
+            "x-label": {
+              "key": "field.res",
+              "text": "Разрешение",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Разрешение основного потока: ширина x высота, латинская x. Значение вне resOptions — 422 VALIDATION_FAILED",
+            "pattern": "^[0-9]+x[0-9]+$"
+          },
+          "resOptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Только чтение: допустимые разрешения основного потока. Нет поля — ввод руками: до первого ответа устройства и у моделей без описания список неизвестен",
+            "readOnly": true
+          },
+          "retentionDays": {
+            "x-label": {
+              "key": "field.retentionDays",
+              "text": "Срок записи, дней",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Срок хранения этой записи, дней; 0 — без ограничения. Поля нет — Archive.retentionDays: умолчание новой записи",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "rtspUrl": {
+            "x-label": {
+              "key": "field.rtspUrl",
+              "text": "Адрес RTSP",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Адрес камеры, чтение и запись. Создание камеры без rtspUrl и без vendor, model — 422 VALIDATION_FAILED, field: rtspUrl. Камере под регистратором адрес не нужен: она идёт через него",
+            "readOnly": true
+          },
+          "serverId": {
+            "x-label": {
+              "key": "field.serverId",
+              "text": "Сервер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "format": "uuid",
+            "description": "Сервер: к которому подключены камера и регистратор (выводится из хранилища записи), сервер расчёта детектора, сервер службы. У eventsrc — запись: без него сервер выбирает система и предупреждает в faultText, переноса при падении нет",
+            "x-ref": {
+              "kinds": [
+                "server"
+              ]
+            },
+            "x-ui-widget": "ref"
+          },
+          "short": {
+            "x-label": {
+              "key": "field.short",
+              "text": "Короткое имя",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Номер для показа в дереве («3.3.1»)",
+            "x-search": true,
+            "readOnly": true
+          },
+          "stream": {
+            "x-label": {
+              "key": "field.stream",
+              "text": "Поток",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Поток записи камеры или поток, по которому считает детектор: id из Device.streams камеры"
+          },
+          "unitOptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "model",
+                "name",
+                "type"
+              ],
+              "description": "Единица СКУД, которую можно завести: шаблон драйвера",
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "description": "Шаблон: уходит в Device.model при создании"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "camera",
+                    "ipsrv",
+                    "channel",
+                    "mic",
+                    "spk",
+                    "sensor",
+                    "relay",
+                    "storage",
+                    "det",
+                    "eventsrc",
+                    "acfa",
+                    "acfa_sensor",
+                    "acfa_lock",
+                    "acfa_fence",
+                    "export",
+                    "email",
+                    "sms"
+                  ],
+                  "description": "Вид устройства"
+                },
+                "properties": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "key"
+                    ],
+                    "description": "Настройка единицы: ключ, варианты или значение по умолчанию",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "default": {
+                        "type": "integer"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "events": {
+                  "type": "array",
+                  "description": "Слова событий: варианты match.word у вида unit",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "operations": {
+                  "type": "array",
+                  "description": "Команды шаблона",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Только чтение, у acfa и устройств, под которыми бывают единицы: какие единицы можно завести",
+            "readOnly": true
+          },
+          "vendor": {
+            "x-label": {
+              "key": "field.vendor",
+              "text": "Производитель",
+              "lang": "ru"
+            },
+            "type": "string",
+            "x-search": true
+          },
+          "videoChannel": {
+            "x-label": {
+              "key": "field.videoChannel",
+              "text": "Видеоканал",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Видеоканал камеры регистратора, с 1"
+          },
+          "configMode": {
+            "type": "string",
+            "enum": [
+              "current",
+              "default",
+              "template"
+            ],
+            "description": "Разовый выбор при добавлении, в записи не хранится. current — на камере ничего не меняется; default — умолчания модели уходят на камеру, камера без модели — 422 VALIDATION_FAILED, field: configMode; template — копия с камеры templateId той же модели",
+            "x-immutable": true,
+            "x-transient": true,
+            "readOnly": true
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "configMode: template. Копируются разрешение и частота кадров потоков, сами потоки, firmware. Адрес, логин, пароль, имя, записи, папки, детекторы, norm — нет. Другая модель или нет камеры — 422 VALIDATION_FAILED, field: templateId",
+            "x-immutable": true,
+            "x-transient": true,
+            "readOnly": true
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "probe",
+          "label": {
+            "key": "action.camera.probe",
+            "text": "Определить модель",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit",
+            "kind"
+          ],
+          "params": {
+            "type": "object",
+            "required": [
+              "ip",
+              "port",
+              "vendor"
+            ],
+            "properties": {
+              "ip": {
+                "type": "string"
+              },
+              "port": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              "vendor": {
+                "type": "string"
+              },
+              "login": {
+                "type": "string",
+                "description": "Определить модель может только драйвер: без логина и пароля система вправе ответить model: null"
+              },
+              "password": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "model"
+            ],
+            "properties": {
+              "model": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Модель, которую сообщило устройство; null — не определилась"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "id": "defaults",
+          "label": {
+            "key": "action.camera.defaults",
+            "text": "Получить значения модели по умолчанию",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit"
+          ],
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "streams"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "streams": {
+                "type": "array",
+                "description": "Значения модели по умолчанию для каждого потока камеры. Команда ничего не меняет: интерфейс применяет значения правкой потоков (PATCH /units/{uid}). Камера без модели — 422 NOT_SUPPORTED, field /properties/model",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "uid",
+                    "streamId"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "uid": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Поток — дочерний объект вида stream"
+                    },
+                    "streamId": {
+                      "type": "string"
+                    },
+                    "res": {
+                      "type": "string",
+                      "pattern": "^[0-9]+x[0-9]+$",
+                      "description": "Разрешение: ширина x высота. Нет поля — значение неизвестно"
+                    },
+                    "fps": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Кадров в секунду. Нет поля — значение неизвестно"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "readConfig",
+          "label": {
+            "key": "action.camera.readConfig",
+            "text": "Прочитать настройки с устройства",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit"
+          ],
+          "params": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "streams"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "streams": {
+                "type": "array",
+                "description": "Настройки потоков, которые сообщила камера. Команда ничего не меняет: интерфейс берёт значения правкой потоков (PATCH /units/{uid}). Камера без связи — 409 DEVICE_OFFLINE",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "uid",
+                    "streamId"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "uid": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "Поток — дочерний объект вида stream"
+                    },
+                    "streamId": {
+                      "type": "string"
+                    },
+                    "res": {
+                      "type": "string",
+                      "pattern": "^[0-9]+x[0-9]+$",
+                      "description": "Разрешение: ширина x высота. Нет поля — значение неизвестно"
+                    },
+                    "fps": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Кадров в секунду. Нет поля — значение неизвестно"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "arm",
+          "label": {
+            "key": "action.camera.arm",
+            "text": "Взять на охрану",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "disarm",
+          "label": {
+            "key": "action.camera.disarm",
+            "text": "Снять с охраны",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "preset",
+          "label": {
+            "key": "action.camera.preset",
+            "text": "Перейти на пресет",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "preset": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "speed": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "x-label": {
+                  "key": "field.camera.preset.speed",
+                  "text": "Скорость",
+                  "lang": "ru"
+                }
+              },
+              "holdSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400,
+                "x-label": {
+                  "key": "field.camera.preset.holdSec",
+                  "text": "Удерживать, с",
+                  "lang": "ru"
+                }
+              }
+            },
+            "required": [
+              "preset"
+            ]
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "record",
+          "label": {
+            "key": "action.camera.record",
+            "text": "Записывать",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "duration": {
+                "type": "string",
+                "enum": [
+                  "min"
+                ]
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "archive": {
+                "type": "string"
+              },
+              "preSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600,
+                "x-label": {
+                  "key": "field.camera.record.preSec",
+                  "text": "Секунд до начала",
+                  "lang": "ru"
+                }
+              },
+              "fps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 120,
+                "x-label": {
+                  "key": "field.camera.record.fps",
+                  "text": "Кадров в секунду",
+                  "lang": "ru"
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "disable",
+          "label": {
+            "key": "action.camera.disable",
+            "text": "Выключить на время",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "minutes"
+            ]
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "detect",
+          "label": {
+            "key": "action.camera.detect",
+            "text": "Включить детектор на время",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "detectorKind": {
+                "type": "string",
+                "enum": [
+                  "motion",
+                  "linecross",
+                  "abandoned",
+                  "disappeared",
+                  "crowd",
+                  "lpr",
+                  "other"
+                ]
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440
+              },
+              "params": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "detectorKind",
+              "minutes"
+            ]
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "scan",
+          "label": {
+            "key": "action.camera.scan",
+            "text": "Проверить архив детектором",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "detectorKind": {
+                "type": "string",
+                "enum": [
+                  "motion",
+                  "linecross",
+                  "abandoned",
+                  "disappeared",
+                  "crowd",
+                  "lpr",
+                  "other"
+                ]
+              },
+              "beforeSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "afterSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "archive": {
+                "type": "string"
+              },
+              "params": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "detectorKind"
+            ]
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm",
+          "label": {
+            "key": "action.camera.alarm",
+            "text": "Поднять тревогу",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "normal",
+                  "high"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "x-template": true
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "always",
+                  "armed",
+                  "noactive"
+                ],
+                "x-enum-labels": {
+                  "always": {
+                    "key": "field.camera.alarm.mode.always",
+                    "text": "всегда",
+                    "lang": "ru"
+                  },
+                  "armed": {
+                    "key": "field.camera.alarm.mode.armed",
+                    "text": "если камера на охране",
+                    "lang": "ru"
+                  },
+                  "noactive": {
+                    "key": "field.camera.alarm.mode.noactive",
+                    "text": "если нет активной тревоги",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.camera.alarm.mode",
+                  "text": "Когда создавать тревогу",
+                  "lang": "ru"
+                }
+              },
+              "comment": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "required"
+                ],
+                "x-enum-labels": {
+                  "none": {
+                    "key": "field.camera.alarm.comment.none",
+                    "text": "необязателен",
+                    "lang": "ru"
+                  },
+                  "required": {
+                    "key": "field.camera.alarm.comment.required",
+                    "text": "обязателен",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.camera.alarm.comment",
+                  "text": "Комментарий оператора",
+                  "lang": "ru"
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "export",
+          "label": {
+            "key": "action.camera.export",
+            "text": "Экспортировать кадр или видео",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "snapshot",
+                  "clip"
+                ],
+                "x-enum-labels": {
+                  "snapshot": {
+                    "key": "field.camera.export.mode.snapshot",
+                    "text": "кадр",
+                    "lang": "ru"
+                  },
+                  "clip": {
+                    "key": "field.camera.export.mode.clip",
+                    "text": "видео",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.camera.export.mode",
+                  "text": "Что",
+                  "lang": "ru"
+                }
+              },
+              "beforeSec": {
+                "type": "integer",
+                "minimum": 0,
+                "x-label": {
+                  "key": "field.camera.export.beforeSec",
+                  "text": "Секунд до события",
+                  "lang": "ru"
+                }
+              },
+              "afterSec": {
+                "type": "integer",
+                "minimum": 0,
+                "x-label": {
+                  "key": "field.camera.export.afterSec",
+                  "text": "Секунд после события",
+                  "lang": "ru"
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "replicate",
+          "label": {
+            "key": "action.camera.replicate",
+            "text": "Начать репликацию",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "period": {
+                "type": "string",
+                "enum": [
+                  "event",
+                  "offline",
+                  "whole",
+                  "last"
+                ],
+                "x-enum-labels": {
+                  "event": {
+                    "key": "field.camera.replicate.period.event",
+                    "text": "вокруг события",
+                    "lang": "ru"
+                  },
+                  "offline": {
+                    "key": "field.camera.replicate.period.offline",
+                    "text": "пока сервер был недоступен",
+                    "lang": "ru"
+                  },
+                  "whole": {
+                    "key": "field.camera.replicate.period.whole",
+                    "text": "всё, чего нет в архиве",
+                    "lang": "ru"
+                  },
+                  "last": {
+                    "key": "field.camera.replicate.period.last",
+                    "text": "последние минуты",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.camera.replicate.period",
+                  "text": "Период",
+                  "lang": "ru"
+                },
+                "description": "offline — пропуски, пока не было связи; whole — всё, чего нет в архиве; last — последние minutes минут; event — от начала события до его конца (beforeSec до начала, afterSec после конца). Нет значения — offline. Сервер забирает со встроенного хранилища камеры или регистратора и кладёт в archive"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440,
+                "x-label": {
+                  "key": "field.camera.replicate.minutes",
+                  "text": "Минут",
+                  "lang": "ru"
+                },
+                "description": "Только period last"
+              },
+              "beforeSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600,
+                "x-label": {
+                  "key": "field.camera.replicate.beforeSec",
+                  "text": "Секунд до события",
+                  "lang": "ru"
+                },
+                "description": "Только period event"
+              },
+              "afterSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600,
+                "x-label": {
+                  "key": "field.camera.replicate.afterSec",
+                  "text": "Секунд после конца события",
+                  "lang": "ru"
+                },
+                "description": "Только period event"
+              },
+              "archive": {
+                "type": "string",
+                "format": "uuid",
+                "x-label": {
+                  "key": "field.camera.replicate.archive",
+                  "text": "Куда",
+                  "lang": "ru"
+                },
+                "description": "Хранилище для забранных записей. Нет значения — replication.archiveId встроенного хранилища, иначе архив записи камеры"
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "ptz.tour",
+          "label": {
+            "key": "action.camera.ptz.tour",
+            "text": "Обход поворотной камеры",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "ruleAction": true,
+          "ruleOnly": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "command": {
+                "type": "string",
+                "enum": [
+                  "start",
+                  "stop"
+                ],
+                "x-enum-labels": {
+                  "start": {
+                    "key": "field.camera.ptz.tour.command.start",
+                    "text": "начать",
+                    "lang": "ru"
+                  },
+                  "stop": {
+                    "key": "field.camera.ptz.tour.command.stop",
+                    "text": "остановить",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.camera.ptz.tour.command",
+                  "text": "Команда",
+                  "lang": "ru"
+                }
+              },
+              "tour": {
+                "type": "string",
+                "x-label": {
+                  "key": "field.camera.ptz.tour.tour",
+                  "text": "Обход",
+                  "lang": "ru"
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "motion",
+          "label": {
+            "key": "event.motion",
+            "text": "Движение",
+            "lang": "ru"
+          },
+          "ends": true,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "linecross",
+          "label": {
+            "key": "event.linecross",
+            "text": "Пересечение линии",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "abandoned",
+          "label": {
+            "key": "event.abandoned",
+            "text": "Оставленный предмет",
+            "lang": "ru"
+          },
+          "rule": false,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "disappeared",
+          "label": {
+            "key": "event.disappeared",
+            "text": "Исчезновение предмета",
+            "lang": "ru"
+          },
+          "rule": false,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "crowd",
+          "label": {
+            "key": "event.crowd",
+            "text": "Скопление людей",
+            "lang": "ru"
+          },
+          "rule": false,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "lpr",
+          "label": {
+            "key": "event.lpr",
+            "text": "Номер",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "silent",
+          "label": {
+            "key": "event.silent",
+            "text": "Обрыв потока камеры",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "other",
+          "label": {
+            "key": "event.other",
+            "text": "Другой детектор",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string"
+              }
+            }
+          },
+          "alarm": false,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "segment.lost",
+          "label": {
+            "key": "event.segment.lost",
+            "text": "Потеря записи",
+            "lang": "ru"
+          },
+          "alarm": false,
+          "right": {
+            "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date-time",
+                "x-label": {
+                  "key": "field.segment.from",
+                  "text": "С",
+                  "lang": "ru"
+                }
+              },
+              "to": {
+                "type": "string",
+                "format": "date-time",
+                "x-label": {
+                  "key": "field.segment.to",
+                  "text": "До",
+                  "lang": "ru"
+                }
+              }
+            },
+            "description": "Потеря записи: период, которого нет ни в архиве, ни на устройстве. Приходит и когда встроенное хранилище перезаписало записи раньше, чем сервер их забрал"
+          }
+        },
+        {
+          "id": "device.lost",
+          "label": {
+            "key": "event.device.lost",
+            "text": "Камера: нет связи",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "thresholdSec": {
+                "type": "string",
+                "enum": [
+                  "10",
+                  "30",
+                  "60",
+                  "300"
+                ],
+                "x-label": {
+                  "key": "field.event.device.lost.thresholdSec",
+                  "text": "Порог обрыва",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "10": {
+                    "key": "field.event.device.lost.thresholdSec.10",
+                    "text": "обрыв дольше 10 с",
+                    "lang": "ru"
+                  },
+                  "30": {
+                    "key": "field.event.device.lost.thresholdSec.30",
+                    "text": "обрыв дольше 30 с",
+                    "lang": "ru"
+                  },
+                  "60": {
+                    "key": "field.event.device.lost.thresholdSec.60",
+                    "text": "обрыв дольше 1 мин",
+                    "lang": "ru"
+                  },
+                  "300": {
+                    "key": "field.event.device.lost.thresholdSec.300",
+                    "text": "обрыв дольше 5 мин",
+                    "lang": "ru"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "device.restored",
+          "label": {
+            "key": "event.device.restored",
+            "text": "Камера: связь восстановлена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "device.auth",
+          "label": {
+            "key": "event.device.auth",
+            "text": "Камера: ошибка авторизации",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "device.enabled",
+          "label": {
+            "key": "event.device.enabled",
+            "text": "Камера: включена в настройках",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "device.disabled",
+          "label": {
+            "key": "event.device.disabled",
+            "text": "Камера: выключена в настройках",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "tamper",
+          "label": {
+            "key": "event.tamper",
+            "text": "Детектор: закрыли или сдвинули камеру",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "fire",
+          "label": {
+            "key": "event.fire",
+            "text": "Детектор: огонь",
+            "lang": "ru"
+          },
+          "ends": true,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "smoke",
+          "label": {
+            "key": "event.smoke",
+            "text": "Детектор: дым",
+            "lang": "ru"
+          },
+          "ends": true,
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "face.list",
+          "label": {
+            "key": "event.face.list",
+            "text": "Лицо: совпадение со списком",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ],
+                "x-label": {
+                  "key": "field.event.face.list.presence",
+                  "text": "Лицо",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "yes": {
+                    "key": "field.event.face.list.presence.yes",
+                    "text": "есть в списке",
+                    "lang": "ru"
+                  },
+                  "no": {
+                    "key": "field.event.face.list.presence.no",
+                    "text": "нет в списке",
+                    "lang": "ru"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "plate.list",
+          "label": {
+            "key": "event.plate.list",
+            "text": "Номер: совпадение со списком",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "presence": {
+                "type": "string",
+                "enum": [
+                  "yes",
+                  "no"
+                ],
+                "x-label": {
+                  "key": "field.event.plate.list.presence",
+                  "text": "Номер",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "yes": {
+                    "key": "field.event.plate.list.presence.yes",
+                    "text": "есть в списке",
+                    "lang": "ru"
+                  },
+                  "no": {
+                    "key": "field.event.plate.list.presence.no",
+                    "text": "нет в списке",
+                    "lang": "ru"
+                  }
+                }
+              }
+            }
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.raised",
+          "label": {
+            "key": "event.alarm.raised",
+            "text": "Тревога: начата",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.taken",
+          "label": {
+            "key": "event.alarm.taken",
+            "text": "Тревога: оператор взял в работу",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.closed",
+          "label": {
+            "key": "event.alarm.closed",
+            "text": "Тревога: обработана",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.confirmed",
+          "label": {
+            "key": "event.alarm.confirmed",
+            "text": "Тревога: подтверждена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.suspicious",
+          "label": {
+            "key": "event.alarm.suspicious",
+            "text": "Тревога: подозрительная ситуация",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.false",
+          "label": {
+            "key": "event.alarm.false",
+            "text": "Тревога: ложная",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "alarm.missed",
+          "label": {
+            "key": "event.alarm.missed",
+            "text": "Тревога: пропущена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "rec.started",
+          "label": {
+            "key": "event.rec.started",
+            "text": "Запись: началась",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "rec.stopped",
+          "label": {
+            "key": "event.rec.stopped",
+            "text": "Запись: остановилась",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "rec.lost",
+          "label": {
+            "key": "event.rec.lost",
+            "text": "Запись: нет записи в архив",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "rec.back",
+          "label": {
+            "key": "event.rec.back",
+            "text": "Запись: запись в архив восстановлена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "arm.on",
+          "label": {
+            "key": "event.arm.on",
+            "text": "Охрана: камера поставлена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "arm.private",
+          "label": {
+            "key": "event.arm.private",
+            "text": "Охрана: камера поставлена в приватном режиме",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "arm.off",
+          "label": {
+            "key": "event.arm.off",
+            "text": "Охрана: камера снята",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "ptz.moved",
+          "label": {
+            "key": "event.ptz.moved",
+            "text": "Поворотная камера: пришла в пресет",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "ptz.manual",
+          "label": {
+            "key": "event.ptz.manual",
+            "text": "Поворотная камера: сдвинули вручную",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "ptz.failed",
+          "label": {
+            "key": "event.ptz.failed",
+            "text": "Поворотная камера: не пришла в пресет",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        }
+      ],
+      "x-ui-category": [
+        {
+          "group": "video",
+          "view": "cam"
+        }
+      ]
+    },
+    {
+      "kind": "stream",
+      "label": {
+        "key": "kind.stream",
+        "text": "Поток",
+        "lang": "ru"
+      },
+      "icon": "stream",
+      "parents": [
+        "camera"
+      ],
+      "createParents": [
+        "camera"
+      ],
+      "implements": [
+        "vms.stream/1"
+      ],
+      "capabilities": [
+        "create",
+        "rename",
+        "delete"
+      ],
+      "access": {
+        "class": "cam",
+        "label": {
+          "key": "access.cam",
+          "text": "Камеры",
+          "lang": "ru"
+        },
+        "levels": [
+          "FORBID",
+          "ONLY_ARCHIVE",
+          "MON",
+          "ARCHIVE",
+          "ARCH_MANAGE",
+          "FULL"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "streamId": {
+            "x-label": {
+              "key": "field.streamId",
+              "text": "Код потока",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Его принимают Device.stream и ExtraArchive.stream",
+            "readOnly": true
+          },
+          "res": {
+            "x-label": {
+              "key": "field.res",
+              "text": "Разрешение",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Разрешение: ширина x высота, латинская x. Настройка, сервер передаёт её драйверу",
+            "pattern": "^[0-9]+x[0-9]+$"
+          },
+          "fps": {
+            "x-label": {
+              "key": "field.fps",
+              "text": "к/с",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "minimum": 1
+          },
+          "codec": {
+            "x-label": {
+              "key": "field.codec",
+              "text": "Кодек",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Только чтение: что отдаёт устройство",
+            "readOnly": true
+          },
+          "width": {
+            "x-label": {
+              "key": "field.width",
+              "text": "Ширина",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Только чтение",
+            "readOnly": true
+          },
+          "height": {
+            "x-label": {
+              "key": "field.height",
+              "text": "Высота",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Только чтение",
+            "readOnly": true
+          },
+          "resOptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Допустимые разрешения этого потока. Нет поля — ввод руками",
+            "readOnly": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "det",
+      "label": {
+        "key": "kind.det",
+        "text": "Детектор",
+        "lang": "ru"
+      },
+      "icon": "det",
+      "parents": [
+        "camera"
+      ],
+      "createParents": [
+        "camera"
+      ],
+      "implements": [
+        "vms.detector/1"
+      ],
+      "capabilities": [
+        "create",
+        "rename",
+        "enable",
+        "delete",
+        "folders",
+        "bulkSet"
+      ],
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "alarmKinds": {
+            "x-label": {
+              "key": "field.alarmKinds",
+              "text": "Тревожные виды",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Что считать тревогой у камеры и детектора: варианты из reference.eventKinds. Это о классе события, а не о жизни тревоги",
+            "readOnly": true
+          },
+          "builtin": {
+            "type": "boolean",
+            "description": "Детектор работает на камере. Заводит оператор, потока на сервер не требует",
+            "readOnly": true
+          },
+          "detectorKind": {
+            "x-label": {
+              "key": "field.detectorKind",
+              "text": "Вид детектора",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "motion",
+              "linecross",
+              "abandoned",
+              "disappeared",
+              "crowd",
+              "lpr",
+              "other"
+            ],
+            "description": "Вид детектора. other — вид вне перечня, подпись — name из detectorOptions по template",
+            "x-enum-labels": {
+              "motion": {
+                "key": "enum.detectorKind.motion",
+                "text": "Движение",
+                "lang": "ru"
+              },
+              "linecross": {
+                "key": "enum.detectorKind.linecross",
+                "text": "Пересечение линии",
+                "lang": "ru"
+              },
+              "abandoned": {
+                "key": "enum.detectorKind.abandoned",
+                "text": "Оставленный предмет",
+                "lang": "ru"
+              },
+              "disappeared": {
+                "key": "enum.detectorKind.disappeared",
+                "text": "Исчезновение предмета",
+                "lang": "ru"
+              },
+              "crowd": {
+                "key": "enum.detectorKind.crowd",
+                "text": "Скопление людей",
+                "lang": "ru"
+              },
+              "lpr": {
+                "key": "enum.detectorKind.lpr",
+                "text": "Номер",
+                "lang": "ru"
+              },
+              "other": {
+                "key": "enum.detectorKind.other",
+                "text": "Другой",
+                "lang": "ru"
+              }
+            }
+          },
+          "enabled": {
+            "x-label": {
+              "key": "field.enabled",
+              "text": "Включено",
+              "lang": "ru"
+            },
+            "type": "boolean"
+          },
+          "labels": {
+            "x-label": {
+              "key": "field.labels",
+              "text": "Метки",
+              "lang": "ru"
+            },
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Где работает: метки серверов из reference.serverLabels. Сервер без метки запись не возьмёт",
+            "readOnly": true
+          },
+          "params": {
+            "type": "string",
+            "description": "Настройки серверного детектора строкой",
+            "readOnly": true
+          },
+          "sensitivity": {
+            "x-label": {
+              "key": "field.sensitivity",
+              "text": "Чувствительность",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "readOnly": true
+          },
+          "serverId": {
+            "x-label": {
+              "key": "field.serverId",
+              "text": "Сервер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "format": "uuid",
+            "description": "Сервер: к которому подключены камера и регистратор (выводится из хранилища записи), сервер расчёта детектора, сервер службы. У eventsrc — запись: без него сервер выбирает система и предупреждает в faultText, переноса при падении нет",
+            "x-ref": {
+              "kinds": [
+                "server"
+              ]
+            },
+            "x-ui-widget": "ref"
+          },
+          "stream": {
+            "x-label": {
+              "key": "field.stream",
+              "text": "Поток",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Поток записи камеры или поток, по которому считает детектор: id из Device.streams камеры",
+            "readOnly": true
+          },
+          "template": {
+            "type": "string",
+            "description": "det с builtin: true: шаблон из detectorOptions камеры. Задаётся при создании",
+            "x-immutable": true,
+            "readOnly": true
+          },
+          "zone": {
+            "x-label": {
+              "key": "field.zone",
+              "text": "Зона",
+              "lang": "ru"
+            },
+            "type": "object",
+            "properties": {
+              "shape": {
+                "type": "string",
+                "enum": [
+                  "rect",
+                  "polygon",
+                  "line"
+                ],
+                "description": "rect, line — две точки, polygon — от трёх. Иначе 422 VALIDATION_FAILED, field: zone"
+              },
+              "points": {
+                "type": "array",
+                "description": "Точки [x, y], доли кадра от 0 до 1",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "shape",
+              "points"
+            ],
+            "additionalProperties": false,
+            "description": "Зона детектора, у встроенного и серверного. Нет поля — вся картинка",
+            "readOnly": true
+          }
+        }
+      }
+    },
+    {
+      "kind": "archive.local",
+      "label": {
+        "key": "kind.archive.local",
+        "text": "Хранилище: локальное",
+        "lang": "ru"
+      },
+      "icon": "archive",
+      "parents": [
+        "server"
+      ],
+      "createParents": [
+        "server"
+      ],
+      "children": [
+        "volume"
+      ],
+      "implements": [
+        "vms.archive/1"
+      ],
+      "capabilities": [
+        "create",
+        "rename",
+        "delete"
+      ],
+      "access": {
+        "class": "arch",
+        "label": {
+          "key": "access.arch",
+          "text": "Архивы",
+          "lang": "ru"
+        },
+        "levels": [
+          "FORBID",
+          "FULL"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "storage",
+          "encrypted",
+          "retentionDays",
+          "provider"
+        ],
+        "properties": {
+          "storage": {
+            "x-label": {
+              "key": "field.storage",
+              "text": "Тип хранения",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "block",
+              "object"
+            ]
+          },
+          "encrypted": {
+            "x-label": {
+              "key": "field.encrypted",
+              "text": "Шифрование",
+              "lang": "ru"
+            },
+            "type": "boolean",
+            "readOnly": true
+          },
+          "retentionDays": {
+            "x-label": {
+              "key": "field.retentionDays",
+              "text": "Срок записи, дней",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Глубина хранения; 0 — без ограничения",
+            "minimum": 0
+          },
+          "provider": {
+            "x-label": {
+              "key": "field.provider",
+              "text": "Провайдер",
+              "lang": "ru"
+            },
+            "type": "null",
+            "description": "Облачный провайдер",
+            "x-immutable": true,
+            "readOnly": true
+          },
+          "admits": {
+            "x-label": {
+              "key": "field.admits",
+              "text": "Принимает записи",
+              "lang": "ru"
+            },
+            "type": "boolean",
+            "description": "Принимает ли архив записи камер. false — новые привязки не принимаются, камера выбрать его не может",
+            "readOnly": true
+          },
+          "recordMode": {
+            "x-label": {
+              "key": "field.recordMode",
+              "text": "Когда писать",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "backup",
+              "always"
+            ],
+            "default": "backup",
+            "description": "Как пишет архив на весь сервер: постоянно или только при сбое. Значения — archiveModes вида. Нет поля — режим «Авто»: при сбое, а у камеры без основной записи в кластере из одного — постоянно",
+            "x-enum-labels": {
+              "backup": {
+                "key": "enum.archiveMode.backup",
+                "text": "Только при сбое",
+                "lang": "ru"
+              },
+              "always": {
+                "key": "enum.archiveMode.always",
+                "text": "Постоянно",
+                "lang": "ru"
+              }
+            },
+            "readOnly": true
+          }
+        }
+      },
+      "x-archive": {
+        "serverRequired": true,
+        "encryption": true,
+        "check": false,
+        "recordModes": [
+          "always",
+          "motion",
+          "sched",
+          "replica"
+        ],
+        "replicaSource": true,
+        "serverWide": false,
+        "archiveModes": [],
+        "admits": true,
+        "address": "disk"
+      }
+    },
+    {
+      "kind": "volume",
+      "label": {
+        "key": "kind.volume",
+        "text": "Том",
+        "lang": "ru"
+      },
+      "icon": "vol",
+      "parents": [
+        "archive.local"
+      ],
+      "createParents": [],
+      "implements": [
+        "vms.volume/1"
+      ],
+      "capabilities": [
+        "rename",
+        "enable"
+      ],
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disk",
+          "sizeBytes"
+        ],
+        "properties": {
+          "disk": {
+            "x-label": {
+              "key": "field.disk",
+              "text": "Диск",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "sizeBytes": {
+            "x-label": {
+              "key": "field.sizeBytes",
+              "text": "Объём",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "readOnly": true
+          },
+          "state": {
+            "x-label": {
+              "key": "field.state",
+              "text": "Состояние",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "ready",
+              "format",
+              "open",
+              "off",
+              "maint",
+              "broken",
+              "unfmt",
+              "error"
+            ],
+            "readOnly": true,
+            "x-enum-labels": {
+              "ready": {
+                "key": "enum.state.ready",
+                "text": "Готов",
+                "lang": "ru"
+              },
+              "format": {
+                "key": "enum.state.format",
+                "text": "Форматируется",
+                "lang": "ru"
+              },
+              "open": {
+                "key": "enum.state.open",
+                "text": "Открывается",
+                "lang": "ru"
+              },
+              "off": {
+                "key": "enum.state.off",
+                "text": "Выключен",
+                "lang": "ru"
+              },
+              "maint": {
+                "key": "enum.state.maint",
+                "text": "Обслуживание",
+                "lang": "ru"
+              },
+              "broken": {
+                "key": "enum.state.broken",
+                "text": "Нужно форматировать или восстановить",
+                "lang": "ru"
+              },
+              "unfmt": {
+                "key": "enum.state.unfmt",
+                "text": "Не отформатирован",
+                "lang": "ru"
+              },
+              "error": {
+                "key": "enum.state.error",
+                "text": "Ошибка",
+                "lang": "ru"
+              }
+            }
+          },
+          "mode": {
+            "x-label": {
+              "key": "field.mode",
+              "text": "Режим",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "part",
+              "file",
+              "dir"
+            ],
+            "x-enum-labels": {},
+            "readOnly": true
+          },
+          "dir": {
+            "x-label": {
+              "key": "field.dir",
+              "text": "Папка",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "file": {
+            "x-label": {
+              "key": "field.file",
+              "text": "Файл",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "login": {
+            "x-label": {
+              "key": "field.login",
+              "text": "Имя пользователя",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Учётная запись NAS",
+            "readOnly": true
+          },
+          "password": {
+            "x-label": {
+              "key": "field.password",
+              "text": "Пароль",
+              "lang": "ru"
+            },
+            "type": "string",
+            "writeOnly": true,
+            "x-ui-widget": "password"
+          },
+          "bucket": {
+            "x-label": {
+              "key": "field.bucket",
+              "text": "Корзина",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "region": {
+            "x-label": {
+              "key": "field.region",
+              "text": "Регион",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "path": {
+            "x-label": {
+              "key": "field.path",
+              "text": "Путь",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "keyId": {
+            "x-label": {
+              "key": "field.keyId",
+              "text": "Ключ доступа",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "secret": {
+            "x-label": {
+              "key": "field.secret",
+              "text": "Секретный ключ",
+              "lang": "ru"
+            },
+            "type": "string",
+            "writeOnly": true,
+            "x-ui-widget": "password"
+          },
+          "host": {
+            "x-label": {
+              "key": "field.host",
+              "text": "Сервер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "port": {
+            "x-label": {
+              "key": "field.port",
+              "text": "Порт",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "readOnly": true
+          },
+          "proto": {
+            "x-label": {
+              "key": "field.proto",
+              "text": "Протокол",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "http",
+              "https"
+            ],
+            "readOnly": true
+          },
+          "endpoint": {
+            "x-label": {
+              "key": "field.endpoint",
+              "text": "Адрес",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "style": {
+            "x-label": {
+              "key": "field.style",
+              "text": "Вид адреса",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "path",
+              "vhost"
+            ],
+            "readOnly": true
+          },
+          "account": {
+            "x-label": {
+              "key": "field.account",
+              "text": "Учётная запись",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "enabled": {
+            "x-label": {
+              "key": "field.enabled",
+              "text": "Включено",
+              "lang": "ru"
+            },
+            "type": "boolean",
+            "description": "false — том выключен, состояние off. Поля нет — включён",
+            "readOnly": true
+          },
+          "confirmShrinkBytes": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Второе подтверждение уменьшения: равно новому sizeBytes. Меньшая квота без него — 422 VALIDATION_FAILED, field: sizeBytes. Не хранится",
+            "x-transient": true,
+            "readOnly": true
+          }
+        }
+      },
+      "actions": [
+        {
+          "id": "format",
+          "label": {
+            "key": "action.volume.format",
+            "text": "Форматировать",
+            "lang": "ru"
+          },
+          "execution": "longRunning",
+          "confirm": {
+            "text": {
+              "key": "action.volume.format.confirm",
+              "text": "Всё, что на диске есть, пропадёт, записи этого тома — тоже",
+              "lang": "ru"
+            }
+          }
+        }
+      ],
+      "events": [
+        {
+          "id": "volume.error",
+          "label": {
+            "key": "event.volume.error",
+            "text": "Архив: ошибка тома",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "view"
+          }
+        },
+        {
+          "id": "volume.ok",
+          "label": {
+            "key": "event.volume.ok",
+            "text": "Архив: том восстановлен",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "view"
+          }
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "vms.domain/1",
+      "label": {
+        "key": "profile.vms.domain/1",
+        "text": "Домен",
+        "lang": "ru"
+      },
+      "properties": [
+        "license"
+      ]
+    },
+    {
+      "id": "vms.server/1",
+      "label": {
+        "key": "profile.vms.server/1",
+        "text": "Сервер",
+        "lang": "ru"
+      },
+      "properties": [
+        "allocated",
+        "dns",
+        "gateway",
+        "ip",
+        "labels",
+        "netmask",
+        "port",
+        "role"
+      ],
+      "status": [
+        "class",
+        "disks",
+        "fingerprint",
+        "gpu",
+        "telemetry"
+      ]
+    },
+    {
+      "id": "vms.folder/1",
+      "label": {
+        "key": "profile.vms.folder/1",
+        "text": "Папка",
+        "lang": "ru"
+      },
+      "properties": []
+    },
+    {
+      "id": "vms.camera/1",
+      "label": {
+        "key": "profile.vms.camera/1",
+        "text": "Камера",
+        "lang": "ru"
+      },
+      "properties": [
+        "alarmKinds",
+        "archiveId",
+        "audioDeviceId",
+        "azimuth",
+        "codec",
+        "configMode",
+        "detectorOptions",
+        "enabled",
+        "extraArchives",
+        "firmware",
+        "fps",
+        "identifier",
+        "ip",
+        "labels",
+        "lat",
+        "login",
+        "lon",
+        "mac",
+        "minDepthDays",
+        "model",
+        "password",
+        "port",
+        "preRecordSec",
+        "presetMax",
+        "presets",
+        "ptz",
+        "recordDetectorIds",
+        "recordMode",
+        "recordScheduleId",
+        "replicaFrom",
+        "res",
+        "resOptions",
+        "retentionDays",
+        "rtspUrl",
+        "serverId",
+        "short",
+        "stream",
+        "templateId",
+        "unitOptions",
+        "vendor",
+        "videoChannel"
+      ],
+      "status": [
+        "archiveJobs",
+        "armed",
+        "detectorKinds",
+        "direct",
+        "disabledByRuleAt",
+        "disabledByRuleId",
+        "fault",
+        "faultText",
+        "licenseExceeded",
+        "recordReason",
+        "recordState",
+        "recordingTarget",
+        "replicaLagSec"
+      ],
+      "apis": [
+        "recording-target",
+        "recording-days"
+      ]
+    },
+    {
+      "id": "vms.archive/1",
+      "label": {
+        "key": "profile.vms.archive/1",
+        "text": "Хранилище",
+        "lang": "ru"
+      },
+      "properties": [
+        "admits",
+        "encrypted",
+        "provider",
+        "recordMode",
+        "retentionDays",
+        "storage"
+      ]
+    },
+    {
+      "id": "vms.volume/1",
+      "label": {
+        "key": "profile.vms.volume/1",
+        "text": "Том",
+        "lang": "ru"
+      },
+      "properties": [
+        "account",
+        "bucket",
+        "confirmShrinkBytes",
+        "dir",
+        "disk",
+        "enabled",
+        "endpoint",
+        "file",
+        "host",
+        "keyId",
+        "login",
+        "mode",
+        "password",
+        "path",
+        "port",
+        "proto",
+        "region",
+        "secret",
+        "sizeBytes",
+        "state",
+        "style"
+      ],
+      "status": [
+        "incidentsAtRisk",
+        "incidentsLost",
+        "shrinkPendingBytes",
+        "usedPercent"
+      ]
+    },
+    {
+      "id": "vms.stream/1",
+      "label": {
+        "key": "profile.vms.stream/1",
+        "text": "Поток",
+        "lang": "ru"
+      },
+      "properties": [
+        "codec",
+        "fps",
+        "height",
+        "res",
+        "resOptions",
+        "streamId",
+        "width"
+      ]
+    },
+    {
+      "id": "vms.detector/1",
+      "label": {
+        "key": "profile.vms.detector/1",
+        "text": "Детектор",
+        "lang": "ru"
+      },
+      "properties": [
+        "alarmKinds",
+        "builtin",
+        "detectorKind",
+        "enabled",
+        "labels",
+        "params",
+        "sensitivity",
+        "serverId",
+        "stream",
+        "template",
+        "zone"
+      ]
+    },
+    {
+      "id": "vms.acs/1",
+      "label": {
+        "key": "profile.vms.acs/1",
+        "text": "Единица СКУД с командами",
+        "lang": "ru"
+      },
+      "properties": [
+        "enabled",
+        "identifier",
+        "ip",
+        "login",
+        "model",
+        "operations",
+        "password",
+        "path",
+        "port",
+        "properties",
+        "short",
+        "unitOptions",
+        "vendor"
+      ],
+      "status": [
+        "fault"
+      ]
+    },
+    {
+      "id": "vms.live/1",
+      "label": {
+        "key": "profile.vms.live/1",
+        "text": "Живое видео",
+        "lang": "ru"
+      },
+      "properties": [],
+      "apis": [
+        "live"
+      ]
+    },
+    {
+      "id": "vms.ptz/1",
+      "label": {
+        "key": "profile.vms.ptz/1",
+        "text": "PTZ",
+        "lang": "ru"
+      },
+      "properties": [
+        "ptz",
+        "presets",
+        "presetMax"
+      ],
+      "apis": [
+        "ptz",
+        "presets/{n}"
+      ]
+    },
+    {
+      "id": "vms.talk/1",
+      "label": {
+        "key": "profile.vms.talk/1",
+        "text": "Разговор",
+        "lang": "ru"
+      },
+      "properties": [
+        "channel",
+        "enabled",
+        "short"
+      ],
+      "apis": [
+        "talk"
+      ]
+    },
+    {
+      "id": "vms.timeline/1",
+      "label": {
+        "key": "profile.vms.timeline/1",
+        "text": "Архив: шкала и записи",
+        "lang": "ru"
+      },
+      "properties": [],
+      "apis": [
+        "timeline",
+        "playback",
+        "holds",
+        "bookmarks",
+        "archive-fetch"
+      ]
+    },
+    {
+      "id": "vms.pos/1",
+      "label": {
+        "key": "profile.vms.pos/1",
+        "text": "Источник событий (касса)",
+        "lang": "ru"
+      },
+      "properties": [
+        "overlays",
+        "cameraId",
+        "overlayDelayMs",
+        "overlayDurationSec",
+        "overlayFont",
+        "overlayFontSize",
+        "overlayColor",
+        "overlayBg",
+        "overlayBgTransparency",
+        "receiptStartWords",
+        "receiptEndWords",
+        "receiptSplit",
+        "ignoreCase",
+        "billsOnly",
+        "eraseOnEnd",
+        "words",
+        "protocol",
+        "comPort",
+        "baudRate",
+        "parity",
+        "udpMaxPacket",
+        "encoding",
+        "terminalType",
+        "parserFile",
+        "processing",
+        "timeoutMs",
+        "timeOffsetMs",
+        "retalix"
+      ],
+      "apis": [
+        "pos/raw"
+      ]
+    },
+    {
+      "id": "vms.edge/1",
+      "label": {
+        "key": "profile.vms.edge/1",
+        "text": "Встроенное хранилище устройства",
+        "lang": "ru"
+      },
+      "properties": [
+        "replication"
+      ],
+      "status": [
+        "replicationStatus",
+        "mediaOk",
+        "profileG"
+      ]
+    },
+    {
+      "id": "vms.webserver/1",
+      "label": {
+        "key": "profile.vms.webserver/1",
+        "text": "Веб-сервер и RTSP-сервер",
+        "lang": "ru"
+      },
+      "properties": [
+        "webServer"
+      ],
+      "status": [
+        "webCertificate",
+        "webReservedPorts"
+      ]
+    }
+  ]
+}

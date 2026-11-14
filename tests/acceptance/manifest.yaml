@@ -128,7 +128,7 @@ operations:
   cancelExport: {prototype: "2.1", status: planned}
   retryExport: {prototype: "2.1", status: planned}
   getExportFileLink: {prototype: "2.1", status: planned}
-  getCreatable: {prototype: "0.2", status: planned}
+  getCreatable: {prototype: "1.3", status: planned}
   getUnitSchema: {prototype: "0.2", status: planned}
   validateUnits: {prototype: "1.3", status: planned}
   testPutKind: {status: test-support}
@@ -222,3 +222,43 @@ prototypes:
       - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 (В-19): PUT /test/kinds без видов плагинов вызывают только тесты с createUnits, patchUnit, deleteUnit"}
       - {test: "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", until: owner, reason: "решение 4.2.5: тест вызывает listRuleFires"}
       - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
+  - id: "0.2"
+    state: draft
+    baseline: docs/dev-notes/работа/simulate_caps.p02b.out.txt
+    capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema], features: []}
+    forbidden_fail:
+      - "Тестовый стенд доступен"
+      - "Система объявляет возможности"
+    required:
+      - "Файлы тестов загрузились"
+      - "Текущий администратор и часы сервера: me набора, время — сейчас по стенду"
+      - "Справочники: коды, без подписей"
+      - "Стенд: fixturePatch меняет набор только на этот прогон"
+      - "Стенд: actAs — прогон от имени другого администратора"
+      - "Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»"
+      - "Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется"
+      - "Объекты: total только без фильтра, папки объекта — Unit.folders по uid"
+      - "Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов"
+      - "Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё"
+      - "Объекты: status и kind — ИЛИ внутри себя"
+      - "Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается"
+      - "Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404"
+      - "Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax"
+      - "/units?q=&fields=vendor — только по производителю"
+      - "UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля"
+      - "Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1"
+      - "Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта"
+      - "Том: heldBy; события hold и bookmark идут в поток"
+      - "Ответы соответствуют openapi.json"
+      - "Неподдержанные операции отвечают 404 NO_ROUTE"
+    allowed_skip: []
+    known_fail:
+      - {test: "Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices", until: owner, reason: "в NGP нет хранилища инцидентов: у MultimediaStorage только storage_type block/object — Н-15, К-6"}
+      - {test: "Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", until: owner, reason: "в NGP нет камеры без узла; патч старой таблицы devices — К-5, К-6, Н-13"}
+      - {test: "Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля", until: "0.3", reason: "связь и сбой камер — Н-14; device.signal, unread, summaryOff — К-5"}
+      - {test: "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", until: owner, reason: "П-10, В-5: решение 4.2.5 запрещает объявлять часть операций"}
+      - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 (В-19): PUT /test/kinds без видов плагинов вызывают только тесты с createUnits, patchUnit, deleteUnit"}
+      - {test: "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", until: owner, reason: "решение 4.2.5: тест вызывает listRuleFires"}
+      - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
+      - {test: "объект вида без описания читается (kind есть, properties как есть)", until: owner, reason: "В-20: у NGP нет объектов незнакомого типа, бакенд не копирует свойства вне таблицы источников (ADR-018); роутер отвечает NO_ROUTE на %2F в пути"}
+      - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", until: "0.3", reason: "источника fault в NGP нет — Н-14, К-6"}

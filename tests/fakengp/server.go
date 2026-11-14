@@ -53,6 +53,7 @@ type Options struct {
 	Nodes            []string
 	Delay            time.Duration
 	UnavailableNodes []string
+	NoDeviceSetup    bool // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
 }
 
 type token struct {

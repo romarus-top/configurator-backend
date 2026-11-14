@@ -1,0 +1,447 @@
+# simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds', 'getKind', 'getUnitSchema']; features=[]; fixture=one-domain; clock=real
+# строк PASS 26, FAIL 94, SKIP 319; 39 с
+# прокси ответил NO_ROUTE на операции (115): answerRulePrompt, applyAccess, assistTurn, cancelExport, cancelOperation, checkExport, createArchiveScan, createArchiveWatch, createDayGroup, createExport, createMaintenanceWindow, createOperation, createRule, createSchedule, createStreamAccount, createUnitBookmark, createUnitHold, createUnits, deleteArchiveScan, deleteArchiveWatch, deleteDayGroup, deleteExport, deleteHold, deleteMaintenanceWindow, deleteObjects, deleteSchedule, deleteStreamAccount, deleteUnit, deleteUnitPreset, deleteUnitPtz, exportJournal, fetchUnitArchive, getAccess, getCreatable, getDayGroup, getDiscovery, getExport, getExportFileLink, getExportGrant, getMaintenanceWindow, getModeCurrent, getModes, getOperation, getRelay, getRule, getScenarios, getScenariosStatus, getSchedule, getSettings, getUnitPlayback, getUnitRecordingDays, getUnitTimeline, listAccessCellHistory, listAccessGroups, listAccessHistory, listAccessUsers, listArchiveScans, listArchiveWatches, listDayGroups, listExports, listJournal, listJournalFacets, listJournalKinds, listLicenses, listMaintenanceWindows, listOperations, listRelays, listRoleObjects, listRuleFires, listRulePrompts, listRuleVersions, listRules, listSchedules, listStreamAccounts, listUnitBookmarks, listUnitHolds, listUnitPosRaw, moveUnit, moveUnitLive, patchArchiveWatch, patchSettings, patchStreamAccount, patchUnit, pauseOperation, putDayGroup, putMaintenanceWindow, putModes, putRule, putScenarios, putSchedule, putStreamWatch, putUnitPreset, putUnitPtz, putUnitRecordingTarget, redoOperation, reorderRules, resetStreamAccountPassword, resumeOperation, retryExport, retryFailedOperation, retryRuleFire, revertOperation, runKindAction, runRule, runUnitAction, setModeCurrent, startDiscovery, startUnitLive, startUnitTalk, stopDiscovery, syncCatalog, testRule, updateRules, validateUnits, verifyHold
+# прокси пропустил к образцу (12): getKind, getMe, getReference, getTreeChildren, getTreePaths, getUnit, listKinds, listUnits, stream, testEvent, testReset, testStreamElsewhere
+INFO  Сервер: http://127.0.0.1:36779; набор one-domain; часы идут по-настоящему
+INFO  Возможности: операций 10, видов 19, необязательных 0; не поддержаны: getExportGrant, listOperations, createOperation, getOperation, pauseOperation, resumeOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, getDiscovery, startDiscovery, stopDiscovery, listRules, createRule, getRule, putRule, listRuleFires, updateRules, reorderRules, testRule, runRule, listRuleVersions, retryRuleFire, listSchedules, createSchedule, getSchedule, putSchedule, deleteSchedule, listDayGroups, createDayGroup, getDayGroup, putDayGroup, deleteDayGroup, getModes, putModes, getModeCurrent, setModeCurrent, listMaintenanceWindows, createMaintenanceWindow, getMaintenanceWindow, putMaintenanceWindow, deleteMaintenanceWindow, getAccess, getSettings, patchSettings, listLicenses, listJournal, listJournalFacets, exportJournal, listJournalKinds, assistTurn, deleteObjects, applyAccess, syncCatalog, listStreamAccounts, createStreamAccount, patchStreamAccount, deleteStreamAccount, resetStreamAccountPassword, listArchiveWatches, createArchiveWatch, patchArchiveWatch, deleteArchiveWatch, listArchiveScans, createArchiveScan, deleteArchiveScan, listRulePrompts, answerRulePrompt, listAccessUsers, listAccessGroups, listAccessHistory, listAccessCellHistory, listRoleObjects, putStreamWatch, getScenarios, putScenarios, getScenariosStatus, listRelays, getRelay, deleteHold, verifyHold, runKindAction, createUnits, patchUnit, deleteUnit, moveUnit, runUnitAction, startUnitLive, moveUnitLive, startUnitTalk, getUnitTimeline, getUnitPlayback, listUnitHolds, createUnitHold, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, putUnitRecordingTarget, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getCreatable, validateUnits
+PASS  Файлы тестов загрузились — 19
+FAIL  Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе — GET /rules → 404 NO_ROUTE GET /rules: listRules нет в capabilities
+FAIL  Чтение одной записи: тело как в списке, версия в ETag — GET /rules → 404 NO_ROUTE GET /rules: listRules нет в capabilities
+FAIL  Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE — rules: 404 NO_ROUTE вместо 404 NOT_FOUND — GET /rules/30009999-0000-4000-8000-000000000000: getRule нет в capabilities
+PASS  Текущий администратор и часы сервера: me набора, время — сейчас по стенду
+FAIL  Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки — GET /journal → 404 NO_ROUTE GET /journal: listJournal нет в capabilities
+PASS  Справочники: коды, без подписей
+FAIL  Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","listUnits","getUnit","getTreeChildren","getTreePaths","listKinds","getKind","getUnitSchema"],"features":[]} вместо {"operations":["getMe","getExportGrant","getReference","listOperations","createOperation","getOperation","pauseOperation","resumeOperation","cancelOperation","retryFailedOperation","revertOperation","redoOperation","listRules","createRule","getRule","putRule","listRuleFires","updateRules","reorderRules","testRule","runRule","listRuleVersions","retryRuleFire","listSchedules","createSchedule","getSchedule","putSchedule","deleteSchedule","listDayGroups","createDayGroup","getDayGroup","putDayGroup","deleteDayGroup","getModes","putModes","getModeCurrent","setModeCurrent","listMaintenanceWindows","createMaintenanceWindow","getMaintenanceWindow","putMaintenanceWindow","deleteMaintenanceWindow","getAccess","getSettings","patchSettings","listJournal","listJournalFacets","exportJournal","listJournalKinds","stream","deleteObjects","applyAccess","listStreamAccounts","createStreamAccount","patchStreamAccount","deleteStreamAccount","resetStreamAccountPassword","listArchiveScans","createArchiveScan","deleteArchiveScan","listRulePrompts","answerRulePrompt","getTreeChildren","getTreePaths","listAccessUsers","listAccessGroups","listAccessHistory","listAccessCellHistory","listRoleObjects","putStreamWatch","getScenarios","putScenarios","getScenariosStatus","listRelays","getRelay","deleteHold","verifyHold","listKinds","getKind","runKindAction","listUnits","createUnits","getUnit","patchUnit","deleteUnit","moveUnit","runUnitAction","startUnitLive","moveUnitLive","startUnitTalk","getUnitTimeline","getUnitPlayback","listUnitHolds","createUnitHold","listUnitBookmarks","createUnitBookmark","fetchUnitArchive","putUnitPtz","deleteUnitPtz","putUnitPreset","deleteUnitPreset","putUnitRecordingTarget","getUnitRecordingDays","listUnitPosRaw","checkExport","listExports","createExport","getExport","deleteExport","cancelExport","retryExport","getExportFileLink","getCreatable","getUnitSchema","validateUnits"],"features":["exportVideo","exportFrame","exportLiveFrame","exportArea","exportMultiCamera","exportMultiPeriod","exportSingleFile","exportTranscode","exportTitles","exportAudio","exportPassword","journalSearch","journalAudit"]}
+FAIL  Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется — serverRoles: 404 NO_ROUTE вместо 422 NOT_SUPPORTED — PATCH /units/20000001-0000-4000-8000-000000000000: patchUnit нет в capabilities
+FAIL  Права, опции, лицензии: снимок с версией в ETag — ответ: 404 NO_ROUTE вместо 200 — GET /access: getAccess нет в capabilities
+FAIL  Журнал: новые первыми, фильтр по категории — GET /journal → 404 NO_ROUTE GET /journal: listJournal нет в capabilities
+FAIL  Срабатывания правила: только этого правила, новые первыми — GET /rules → 404 NO_ROUTE GET /rules: listRules нет в capabilities
+SKIP  Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle — система не умеет: getDiscovery
+PASS  Стенд: fixturePatch меняет набор только на этот прогон
+PASS  Стенд: actAs — прогон от имени другого администратора
+SKIP  Стенд: часы стоят и идут только по /test/clock; назад — нельзя — система не умеет: остановленные часы
+FAIL  Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт — в потоке — изменения записи: 0
+SKIP  Журнал: отбор по устройству, подсистеме, времени, limit; truncated и withheldCount — система не умеет: listJournal
+SKIP  Журнал: q — слова (И), «|» (ИЛИ), фраза в кавычках, «-слово», регистр и «ё» — система не умеет: feature:journalSearch, listJournal
+SKIP  Журнал: списки через запятую и «скрыть» у category, kind, level; deviceMatch=exact — система не умеет: feature:journalSearch, listJournal
+SKIP  Журнал: автор — поле actor, отбор actor и actorNot — система не умеет: feature:journalSearch, listJournal
+SKIP  Журнал: around — страница вокруг записи, запись входит при любом отборе; нет записи — 404 — система не умеет: feature:journalSearch, listJournal
+SKIP  Журнал: счётчики — total как у списка, поле без своего условия, periodTotal, facetLimit — система не умеет: feature:journalSearch, listJournalFacets
+SKIP  Журнал: каталог видов — код, подпись Text, группа; коды не повторяются — система не умеет: listJournalKinds
+SKIP  Журнал: страницы назад — prevCursor и offset (0.9.0) — система не умеет: feature:journalSearch, feature:journalAudit, listJournal
+SKIP  Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0) — система не умеет: feature:journalSearch, feature:journalAudit, listJournal, patchUnit
+SKIP  Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0) — система не умеет: feature:journalSearch, feature:journalAudit, listJournal, getRule, putRule, deleteSchedule, exportJournal
+SKIP  Журнал: выгрузка CSV — весь отбор, время со смещением пояса, «Кто», защита от формул (0.9.0) — система не умеет: feature:journalSearch, exportJournal
+SKIP  Устройство: переименовать — 200, версия +1, ETag, изменение в потоке — система не умеет: patchUnit
+SKIP  Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом — система не умеет: patchUnit
+SKIP  Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404 — система не умеет: patchUnit
+SKIP  Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается — система не умеет: patchUnit
+FAIL  Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке — ответ: 404 NO_ROUTE вместо 202 — POST /operations: createOperation нет в capabilities
+FAIL  Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428 — ответ: 404 NO_ROUTE вместо 412 VERSION_MISMATCH — POST /operations: createOperation нет в capabilities
+FAIL  Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения — оба: 404 NO_ROUTE вместо 422 VALIDATION_FAILED — POST /operations: createOperation нет в capabilities
+SKIP  Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены — система не умеет: listOperations
+FAIL  Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202 — выполнена в запросе: 404 NO_ROUTE вместо 200 — POST /operations: createOperation нет в capabilities
+FAIL  Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется — ответ: 404 NO_ROUTE вместо 202 — POST /operations: createOperation нет в capabilities
+FAIL  Операция: над объектом уже идёт другая — 409 BUSY — POST /operations → 404 NO_ROUTE POST /operations: createOperation нет в capabilities
+SKIP  Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно — система не умеет: patchUnit, deleteUnit, deleteObjects
+SKIP  Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно — система не умеет: patchUnit, deleteUnit
+SKIP  Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется — система не умеет: patchUnit
+FAIL  Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel — POST /operations → 404 NO_ROUTE POST /operations: createOperation нет в capabilities
+FAIL  Операция: «Повторить неудачные» — новая операция только с неудачными шагами — POST /operations: 404 NO_ROUTE вместо 202 — POST /operations: createOperation нет в capabilities
+FAIL  Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя — POST /operations: 404 NO_ROUTE вместо 202 — POST /operations: createOperation нет в capabilities
+SKIP  Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается — система не умеет: patchUnit
+SKIP  Операция: правка другого поля откату не мешает — система не умеет: patchUnit
+SKIP  Одиночная правка — операция из одного шага: откат строго по стопке, с верхней — система не умеет: patchUnit
+SKIP  Откат по стопке: новая правка после отмены становится верхней — система не умеет: patchUnit
+SKIP  Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет — система не умеет: patchUnit, deleteUnit
+SKIP  Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется — система не умеет: patchUnit
+SKIP  Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B — система не умеет: patchUnit
+SKIP  Повтор: новая правка очищает его целиком, откат отменённого не очищает — система не умеет: patchUnit
+SKIP  Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется — система не умеет: patchUnit
+SKIP  Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409 — система не умеет: runUnitAction
+SKIP  Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED — система не умеет: createUnits, cap:domain:create
+SKIP  Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409 — система не умеет: patchUnit
+SKIP  Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденное — там же — система не умеет: deleteUnit, cap:domain:delete
+SKIP  Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN — система не умеет: createUnits, deleteUnit, cap:domain:create, cap:domain:delete
+SKIP  Серверы: принять в домен и исключить — перенос (move): версия +1 — система не умеет: moveUnit
+SKIP  Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения — система не умеет: createOperation
+SKIP  Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется — система не умеет: createOperation
+SKIP  Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422 — система не умеет: runUnitAction
+SKIP  Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID_IP — система не умеет: createUnits, runUnitAction
+SKIP  Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422 — система не умеет: patchUnit
+SKIP  Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE — система не умеет: createOperation
+SKIP  Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним — система не умеет: createOperation
+SKIP  Папка: создать корневую и вложенную; родитель в другом домене — 422 — система не умеет: createUnits
+SKIP  Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ — система не умеет: patchUnit, createOperation
+SKIP  Папка: удалить вместе с подпапками, устройства остаются; без версии — 428 — система не умеет: deleteUnit
+SKIP  Метки сервера: PATCH, попадают в reference.serverLabels; детектор просит метку, сервера нет — faultText — система не умеет: patchUnit, createUnits
+SKIP  Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset; ретрансляторы — система не умеет: listRelays, getRelay
+SKIP  Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен — params.domainId — система не умеет: moveUnit, revertOperation, cap:domain:create
+SKIP  Хранилище: создать локальное с первым томом — 200, оба в списках — система не умеет: createUnits
+SKIP  Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован — система не умеет: createUnits, kind:archive.cloud
+SKIP  Хранилище: отказы — нет имени, домен не сервера, локальное без сервера, облако без бакета, чужой диск — система не умеет: createUnits, kind:archive.cloud
+SKIP  Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED — система не умеет: createUnits, createOperation
+SKIP  Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — DISK_TAKEN — система не умеет: createUnits, under:volume
+SKIP  Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано — система не умеет: createUnits
+SKIP  Хранилище и том: PATCH с версией; пароль NAS — только запись — система не умеет: patchUnit
+SKIP  Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время — 409 — система не умеет: runUnitAction
+SKIP  Том: удалить — 204, его нет; хранилище остаётся — система не умеет: deleteUnit, cap:volume:delete
+SKIP  Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выключена — система не умеет: deleteUnit, patchUnit
+SKIP  Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключились — система не умеет: runUnitAction
+SKIP  Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE — система не умеет: createOperation
+SKIP  Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть — система не умеет: deleteUnit, revertOperation
+SKIP  Хранилище: удалить путём ядра — ссылка без keep (onDelete по умолчанию — clear) снимается — система не умеет: deleteUnit, kind:test.unknown
+SKIP  Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не archive — система не умеет: deleteUnit
+SKIP  Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг delete); повторный format — 409 BUSY — система не умеет: runUnitAction, deleteUnit, deleteObjects, createOperation, остановленные часы, cap:volume:delete
+SKIP  Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready — система не умеет: createOperation
+SKIP  Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются — система не умеет: patchUnit, revertOperation
+SKIP  Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут — система не умеет: createOperation, revertOperation
+SKIP  Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED — система не умеет: createUnits, patchUnit, revertOperation, under:volume
+SKIP  Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попадает — система не умеет: runUnitAction, deleteUnit, revertOperation
+SKIP  Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind — система не умеет: createUnits
+SKIP  Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет — система не умеет: createUnits, patchUnit
+SKIP  Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры — система не умеет: patchUnit, deleteUnit
+SKIP  Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются — система не умеет: patchUnit
+SKIP  Создание камеры: те же правила записи — система не умеет: createUnits
+SKIP  Хранилище снято: резерв на сбой основным не становится — система не умеет: patchUnit, deleteUnit
+SKIP  Архив не принимает записи: новая привязка — отказ, инциденты всегда false — система не умеет: patchUnit
+SKIP  Том: меньший объём — второе подтверждение, то же число; не хранится — система не умеет: patchUnit
+SKIP  Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off — система не умеет: patchUnit
+SKIP  replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream — система не умеет: patchUnit, kind:storage
+SKIP  replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED — система не умеет: patchUnit, kind:storage
+SKIP  replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину — система не умеет: patchUnit, deleteUnit
+SKIP  replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком — система не умеет: patchUnit, kind:storage
+SKIP  Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает — система не умеет: patchUnit, kind:storage
+SKIP  Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 — система не умеет: createArchiveWatch
+SKIP  Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома — система не умеет: patchUnit, kind:storage
+SKIP  Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение — система не умеет: patchUnit, kind:storage
+SKIP  По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — система не умеет: patchUnit
+SKIP  Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает — система не умеет: patchUnit
+SKIP  Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры — система не умеет: patchUnit
+SKIP  Микрофон записи: запись mic этой камеры, null — первый — система не умеет: patchUnit, kind:storage
+FAIL  Настройки: сроки событий и тревог — GET /settings → 404 NO_ROUTE GET /settings: getSettings нет в capabilities
+SKIP  Обход архива: завести, умолчания, правка, снять; отказы — система не умеет: createArchiveWatch, kind:storage
+SKIP  Обход архива: снята камера — снят и он; снят архив — только ищет — система не умеет: createArchiveWatch, deleteUnit, kind:storage
+FAIL  Скан архива: итог приходит по часам, поля задачи, отказы, отмена — POST /archive-scans → 404 NO_ROUTE POST /archive-scans: createArchiveScan нет в capabilities
+SKIP  Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind — система не умеет: putUnitRecordingTarget
+SKIP  Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор создан — система не умеет: createUnits
+SKIP  Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена — система не умеет: createUnits
+SKIP  Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт — система не умеет: createUnits
+SKIP  Добавить из найденного: строка уходит из итога поиска, MAC — из находки — система не умеет: getDiscovery, createUnits
+SKIP  Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null — система не умеет: runUnitAction
+SKIP  Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта — система не умеет: deleteUnit, patchUnit
+SKIP  Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением — система не умеет: deleteUnit
+FAIL  Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное — POST /operations: 404 NO_ROUTE вместо 202 — POST /operations: createOperation нет в capabilities
+SKIP  Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка — система не умеет: startDiscovery, getDiscovery, stopDiscovery
+SKIP  Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind — система не умеет: kind:sensor, createUnits, patchUnit
+SKIP  Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вида без полей — отказ — система не умеет: kind:sensor, createUnits, patchUnit
+SKIP  Схемы видов: параметров pulse, debounce, gain, vol, acodec нет; у входа и выхода — norm — система не умеет: kind:sensor
+SKIP  ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет камеры без родителя — система не умеет: kind:ipsrv, createUnits, patchUnit
+SKIP  ipsrv без записи: PATCH, DELETE, папки — 422 NOT_SUPPORTED — система не умеет: kind:ipsrv, createUnits, patchUnit
+SKIP  Записи появляются и пропадают сами, у камеры меняется родитель — система не умеет: kind:ipsrv, createUnits, patchUnit
+SKIP  Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последний адрес нельзя — система не умеет: createUnits, patchUnit
+SKIP  MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422 — система не умеет: createUnits, patchUnit
+SKIP  Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код потока — система не умеет: createUnits, patchUnit, deleteUnit
+SKIP  Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у потока откат — система не умеет: createUnits, patchUnit
+SKIP  Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind — система не умеет: startUnitLive
+SKIP  Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи — система не умеет: startUnitLive, moveUnitLive
+SKIP  Переразместить: право, без связи, вид без vms.live/1, другой кластер — система не умеет: moveUnitLive
+SKIP  Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазону, нет настройки — 422 — система не умеет: createUnits, patchUnit
+SKIP  Несовместимые детекторы: включение — 409 BUSY с params.reason, шаг операции — fail BUSY — система не умеет: createUnits, patchUnit
+SKIP  Зона: rect, polygon, line в долях кадра, неверная — 422 field: /properties/zone; два детектора одного вида; stream и params серверного — система не умеет: createUnits, patchUnit
+SKIP  Детектор без полей 0.12.0 — как раньше: новых ключей нет, чувствительность и зона правятся — система не умеет: createUnits, patchUnit
+SKIP  objectSize, plateWidth: min выше max — 422 /properties/<имя>/min, reason minAboveMax; верные сохраняются; null снимает — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  extraZones: in и ex сохраняются, zone не меняется; две точки — 422 /properties/extraZones/0/points; null снимает — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  direction, classes, confidence, minDurationSec, crowdMin, crowdHoldSec, stillSec: вне допустимого — 422 со словом схемы; верные сохраняются — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  analyticsKind: только при detectorKind other — иначе 422; detectorKind: motion у трекера проходит, поле остаётся без действия — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим видом — 422 NOT_SUPPORTED /parentId; abandoned только под трекером — система не умеет: createUnits, kind:subdet
+SKIP  Поддетектор: вид родителя сменили после создания — поддетектор правится; правило родителя — только при создании и при subdetectorKind в правке — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  Поддетектор: геометрия по виду (line — line, a2a — rect/polygon и zoneTo, остальные — rect/polygon); speed min выше max — 422; objectSize — additionalProperties; subdetectorKind не меняется — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  Поддетектор: правка без If-Match — 428, чужая версия — 412 с current — система не умеет: createUnits, patchUnit, deleteUnit, kind:subdet
+SKIP  Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операции; поддетектор шагом — «Отменить» возвращает его — система не умеет: createUnits, deleteUnit, createOperation, revertOperation, kind:subdet
+SKIP  План одной операцией: patch детектора, createUnit, patch и delete поддетектора — все шаги ok, в любом порядке; откат возвращает всё — система не умеет: createUnits, patchUnit, deleteUnit, createOperation, revertOperation, kind:subdet
+SKIP  /tree/children: у трекера hasChildren, дети в раскладках detectors и servers — вид subdet — система не умеет: createUnits, kind:subdet
+SKIP  Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой» — система не умеет: createUnits, kind:subdet, patchSettings
+SKIP  Пресеты: задать, переименовать, удалить, откат; камера без PTZ — 422 field /properties/ptz — система не умеет: putUnitPreset, deleteUnitPreset
+SKIP  Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1 — система не умеет: putUnitPtz, deleteUnitPtz
+SKIP  Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупреждает; второй на порт не запустится — система не умеет: createUnits, patchUnit, kind:eventsrc
+SKIP  Правило: событие text у источника, уточнение по слову; номера нет — система не умеет: kind:eventsrc
+SKIP  Единица СКУД: шаблон из unitOptions, адрес path, правка model — 422; в папку нельзя; родитель — acfa, камера, ipsrv — система не умеет: createUnits, patchUnit, implements:vms.acs/1
+SKIP  Реле: в СКУД заводит оператор, вне СКУД — 422; контроллер: acfa с родителем, без своего подключения, снимается с вложенным — система не умеет: createUnits, patchUnit, implements:vms.acs/1
+SKIP  Команда единицы: выполняется; нет у единицы — 409 DEVICE_REFUSED; нет у вида — 404, у реле замка on — 409 DEVICE_REFUSED; без связи — 409 DEVICE_OFFLINE — система не умеет: runUnitAction, kind:acfa_lock
+SKIP  Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera — система не умеет: patchUnit
+SKIP  Правило: действие unit с operation, событие unit с word; output на реле двери — 422 NOT_SUPPORTED — система не умеет: implements:vms.acs/1
+SKIP  Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; template — копия с камеры той же модели — система не умеет: createUnits, patchUnit
+SKIP  Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка — система не умеет: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits
+SKIP  Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений — система не умеет: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits
+SKIP  Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются — система не умеет: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits
+SKIP  Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events — система не умеет: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits, listUnitPosRaw
+SKIP  Метки, тревожные виды, строка записи: хранятся; состояние только чтение — система не умеет: patchUnit
+SKIP  Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря — система не умеет: patchUnit, implements:vms.edge/1, kind:storage
+SKIP  Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode — система не умеет: patchUnit, implements:vms.edge/1
+SKIP  Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка — система не умеет: patchUnit, implements:vms.edge/1, kind:ipsrv
+SKIP  Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica — система не умеет: patchUnit, implements:vms.edge/1, kind:storage
+SKIP  Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы, kind:storage
+SKIP  Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы, kind:storage
+SKIP  Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы, kind:storage
+SKIP  Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила) — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы, kind:storage, createRule
+SKIP  Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида — система не умеет: patchUnit, implements:vms.edge/1, createRule
+SKIP  Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned — система не умеет: patchUnit, implements:vms.edge/1, createRule, kind:storage
+SKIP  Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы
+SKIP  Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит — система не умеет: patchUnit, implements:vms.edge/1, kind:storage, createRule
+SKIP  Правка скорости не трогает камеры; mode all — только если все камеры (кроме исключённых) забирают с хранилища; смешанное — off — система не умеет: patchUnit, implements:vms.edge/1, kind:ipsrv
+SKIP  Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always — система не умеет: patchUnit, implements:vms.edge/1
+SKIP  Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту — система не умеет: patchUnit, implements:vms.edge/1, kind:ipsrv
+SKIP  Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы, kind:storage
+SKIP  Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется — система не умеет: patchUnit, implements:vms.edge/1, остановленные часы, kind:storage
+SKIP  Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено — система не умеет: patchUnit, implements:vms.edge/1
+FAIL  Веб-сервер: умолчания, сертификат и порты видео в ответе — GET /units/20000002-0000-4000-8000-000000000000 → 404 NOT_FOUND Объект не найден(а)
+SKIP  Веб-сервер: правка — по полям, остальное остаётся; выключение; отказы портов и префикса — система не умеет: patchUnit, runUnitAction
+SKIP  Веб-сервер: правка шагом операции и откат возвращают прежние значения — система не умеет: patchUnit, runUnitAction, createOperation, revertOperation
+SKIP  Веб-сервер: обмен портами HTTP и HTTPS двумя шагами одной операции — порты сверяются с итогом — система не умеет: patchUnit, runUnitAction, createOperation
+SKIP  Сертификат: проверка без сохранения, загрузка, сведения, удаление — система не умеет: patchUnit, runUnitAction
+SKIP  Сертификат: отказы — не PEM, ключ с паролем, срок, ключ не подходит, нет ключа — система не умеет: patchUnit, runUnitAction
+SKIP  Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции — система не умеет: patchUnit, runUnitAction, createOperation
+SKIP  Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется — система не умеет: patchUnit, runUnitAction, createRule, listRules
+SKIP  Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено — система не умеет: deleteObjects
+SKIP  Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного — система не умеет: deleteObjects
+SKIP  Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё — система не умеет: createOperation, revertOperation
+FAIL  Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор — GET /journal?limit=1000 → 404 NO_ROUTE GET /journal: listJournal нет в capabilities
+SKIP  Страницы: курсор живёт круг вида, просроченный — 422 INVALID_CURSOR — система не умеет: остановленные часы
+FAIL  Страницы: вставка не сдвигает, строки не теряются и не повторяются — POST /units → 404 NO_ROUTE POST /units: createUnits нет в capabilities
+PASS  Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices
+PASS  Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется
+PASS  Объекты: total только без фильтра, папки объекта — Unit.folders по uid
+PASS  Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов
+PASS  Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё
+PASS  Объекты: status и kind — ИЛИ внутри себя
+PASS  Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+PASS  Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом
+SKIP  /objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax — система не умеет: deleteObjects, patchUnit
+PASS  Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404
+PASS  Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax
+FAIL  Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax — POST /operations: 404 NO_ROUTE вместо 202 — POST /operations: createOperation нет в capabilities
+PASS  Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля
+FAIL  Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax — PATCH /units/30000013-0000-4000-8000-000000000000 → 404 NO_ROUTE PATCH /units/30000013-0000-4000-8000-000000000000: patchUnit нет в capabilities
+FAIL  Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch — поток на другом экземпляре: 404 NO_ROUTE вместо 404 NOT_FOUND — PUT /stream/c6/watch: putStreamWatch нет в capabilities
+FAIL  Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412 — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+SKIP  Поиск в сети: страницы у candidates — система не умеет: getDiscovery
+FAIL  Запуски правила: страницы — GET /rules/70000009-0000-4000-8000-000000000000/fires → 404 NO_ROUTE GET /rules/70000009-0000-4000-8000-000000000000/fires: listRuleFires нет в capabilities
+SKIP  Документ V/07.5: чтение, запись целиком, версия, 412 на чужую правку, отказы формы, состояние из пульса — система не умеет: getScenarios, putScenarios, getScenariosStatus
+SKIP  Документ V/07.5: без admin домена — 403, без связи с доменом — 409 — система не умеет: getScenarios, putScenarios, getScenariosStatus
+SKIP  Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции — система не умеет: patchUnit, createOperation
+SKIP  Копии записи: список серверов, порядок значим; копия — кластер: повтор, чужой, кластер основного и два сервера кластера — 422 — система не умеет: putUnitRecordingTarget
+SKIP  Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно — система не умеет: patchUnit, putUnitPtz, putUnitPreset
+SKIP  Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой — система не умеет: patchUnit, startUnitLive
+SKIP  Определение модели: логин и пароль необязательны, без них система вправе не назвать — система не умеет: runKindAction
+SKIP  Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera — система не умеет: moveUnit
+SKIP  Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал — система не умеет: createOperation
+SKIP  Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders — система не умеет: patchUnit, deleteUnit, createOperation, createUnits
+SKIP  Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе — система не умеет: createOperation, patchUnit
+SKIP  Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер — система не умеет: startUnitTalk, implements:vms.talk/1
+SKIP  Реле: команда output с state и pulseMs; без state — 422, field=/params/state; команды нет у вида — 404 — система не умеет: runUnitAction, kind:relay
+SKIP  Журнал камеры: и единицы про неё; новая запись — journal.event наблюдающим — система не умеет: listJournal, patchUnit, kind:eventsrc
+SKIP  Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо — система не умеет: getUnitTimeline
+SKIP  Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404 — система не умеет: getUnitPlayback, getUnitTimeline
+SKIP  Удержание: ключ — id, то же окно объединяет записи, заметка цела, снять, проверить — система не умеет: createUnitHold, listUnitHolds, verifyHold, deleteHold
+SKIP  Отметка: создать и смотреть, occurred на прошлом моменте, пустая — 422, окно — система не умеет: createUnitBookmark, listUnitBookmarks
+SKIP  Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409 — система не умеет: fetchUnitArchive
+PASS  Том: heldBy; события hold и bookmark идут в поток
+SKIP  Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422 — система не умеет: getExportGrant
+SKIP  Сутки с записью: /units/{uid}/recording-days — 31 сутки, окно дат; не камера — /kind; нет объекта — 404; конец раньше начала — /to — система не умеет: getUnitRecordingDays
+SKIP  Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль — система не умеет: checkExport, feature:exportVideo, feature:exportArea, feature:exportTranscode
+SKIP  Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410 — система не умеет: createExport, getExport, listExports, getExportFileLink, feature:exportVideo, feature:exportPassword
+SKIP  Отмена и повтор неудачных: частичный успех, retry-failed — новое задание с retryOf по неудачным камерам; cancel — cancelled, повтор — 409 — система не умеет: createExport, cancelExport, retryExport, getExport, feature:exportMultiCamera
+SKIP  Удаление, пределы и права: DELETE — 204, потом 404; камер сверх maxCameras — LIMIT_EXCEEDED; активных сверх предела — 409 BUSY; запрет — 403 с указателем; без записи — NO_RECORDING — система не умеет: createExport, deleteExport, getExport, feature:exportVideo
+SKIP  Кадр: из архива в момент at — jpg; живой — с камеры на связи, без связи — 409 DEVICE_OFFLINE; кадр — одной камеры; отрезок с дырой — partial — система не умеет: createExport, getExport, feature:exportFrame, feature:exportLiveFrame
+SKIP  Закладка — момент или отрезок: type, to; у отрезка to позже occurred, иначе 422 /to; to у момента — 422; отрезок в окне по пересечению — система не умеет: createUnitBookmark, listUnitBookmarks
+SKIP  Чужое задание: удаление, отмена, повтор неудачных и ссылка на файл — только автору, иначе 403 PERMISSION_DENIED; читать можно — система не умеет: getExport, deleteExport, cancelExport, retryExport, getExportFileLink
+SKIP  «В один файл»: несколько камер — один файл без uid; одна камера — файл с uid — система не умеет: createExport, getExport, feature:exportVideo, feature:exportMultiCamera, feature:exportSingleFile
+SKIP  Повтор неудачных с паролем: пароль по политике в задании не хранится — без него 422 /password, с ним 202; отказ политики — 403 с текстом — система не умеет: createExport, retryExport, getExport, feature:exportMultiCamera, feature:exportPassword
+SKIP  Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит — система не умеет: createExport, checkExport, getExportGrant, feature:exportVideo
+SKIP  Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202 — система не умеет: createExport, retryExport, getExport, feature:exportMultiCamera
+SKIP  Маска, которую система не делает: refusal при privacyForced — 403 с params.reason: privacy; обычный refusal — без причины — система не умеет: createExport, feature:exportVideo
+SKIP  Отказ политики: exportGrant.refusal — 403 с его текстом, в проверке заказа и при создании; камеры и поля не названы — система не умеет: createExport, checkExport, feature:exportVideo
+FAIL  Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия — ответ: 404 NO_ROUTE вместо 200 — PUT /rules/70000001-0000-4000-8000-000000000000: putRule нет в capabilities
+SKIP  Правило: выключенное сохраняется незаконченным; включённое с ошибкой — 422 RULE_INVALID; 428, 412, 404, 422 — система не умеет: kind:relay
+FAIL  Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся — ответ: 404 NO_ROUTE вместо 201 — POST /rules: createRule нет в capabilities
+FAIL  Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния — POST /rules/update → 404 NO_ROUTE POST /rules/update: updateRules нет в capabilities
+FAIL  Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет — PUT /rules/70000001-0000-4000-8000-000000000000 → 404 NO_ROUTE PUT /rules/70000001-0000-4000-8000-000000000000: putRule нет в capabilities
+FAIL  «Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая — GET /rules/70000001-0000-4000-8000-000000000000 → 404 NO_ROUTE GET /rules/70000001-0000-4000-8000-000000000000: getRule нет в capabilities
+FAIL  Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422 — правила нет: 404 NO_ROUTE вместо 422 VALIDATION_FAILED — POST /schedules: createSchedule нет в capabilities
+FAIL  Порядок правил: всё или ничего — 412, если хоть одна версия не та — ответ: 404 NO_ROUTE вместо 412 VERSION_MISMATCH — POST /rules/reorder: reorderRules нет в capabilities
+FAIL  Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенное — 409 — ответ: 404 NO_ROUTE вместо 201 — POST /rules/70000001-0000-4000-8000-000000000000/run: runRule нет в capabilities
+FAIL  Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log — в журнал — POST /rules/test → 404 NO_ROUTE POST /rules/test: testRule нет в capabilities
+FAIL  Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409 — GET /rules/70000001-0000-4000-8000-000000000000/fires → 404 NO_ROUTE GET /rules/70000001-0000-4000-8000-000000000000/fires: listRuleFires нет в capabilities
+FAIL  Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлена — POST /objects/delete → 404 NO_ROUTE POST /objects/delete: deleteObjects нет в capabilities
+FAIL  Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN — ответ: 404 NO_ROUTE вместо 201 — POST /schedules: createSchedule нет в capabilities
+FAIL  Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы — ответ: 404 NO_ROUTE вместо 201 — POST /day-groups: createDayGroup нет в capabilities
+FAIL  Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии — GET /modes → 404 NO_ROUTE GET /modes: getModes нет в capabilities
+FAIL  Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписание уходит с окном — ответ: 404 NO_ROUTE вместо 201 — POST /maintenance-windows: createMaintenanceWindow нет в capabilities
+FAIL  Опции: изменить часть — остальное на месте, версия +1; чужой ключ и значение не из списка — 422 — ответ: 404 NO_ROUTE вместо 200 — PATCH /settings: patchSettings нет в capabilities
+SKIP  Правило: номер входа и выхода — из записи, расхождение с полем правила — 422 RULE_INVALID — система не умеет: type:relay
+SKIP  Правило: варианты уточнения входа — начало и конец тревоги, номера нет; у события есть конец — система не умеет: kind:sensor
+SKIP  Правило на ALARM датчика security_controller → unitAction ARM контроллера срабатывает — система не умеет: kind:security_controller/SENSOR, kind:security_controller/CONTROLLER
+SKIP  Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422 — система не умеет: kind:security_controller/SENSOR, kind:security_controller/CONTROLLER
+SKIP  Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом — система не умеет: kind:eventsrc
+SKIP  Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight — система не умеет: kind:relay
+FAIL  Событие с rule:false (abandoned камеры) триггером правила не берут; с rule по умолчанию (motion) — берут — rule:false — отказ: 404 NO_ROUTE вместо 422 — POST /rules: createRule нет в capabilities
+PASS  Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта
+FAIL  Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается — ответ: 404 NO_ROUTE вместо 422 NOT_SUPPORTED — POST /rules: createRule нет в capabilities
+FAIL  Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом — ответ: 404 NO_ROUTE вместо 409 NOT_RUNNABLE — POST /rules/70000001-0000-4000-8000-000000000000/run: runRule нет в capabilities
+FAIL  Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия — rule.startNotDeclared: 404 NO_ROUTE вместо 422 NOT_SUPPORTED — POST /rules: createRule нет в capabilities
+FAIL  Каталог: событие и условие вне справочника — поле раздела — ответ: 404 NO_ROUTE вместо 422 NOT_SUPPORTED — POST /rules: createRule нет в capabilities
+FAIL  Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422 — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+FAIL  Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+FAIL  Правило: не годится — пресета нет на камере — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+FAIL  Правило: уточнение события открыто — любой ключ, тип значения сохраняется, сравнение строгое — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+FAIL  Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+FAIL  Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится — ответ: 404 NO_ROUTE вместо 422 RULE_INVALID — POST /rules: createRule нет в capabilities
+FAIL  Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+SKIP  Цели: новое устройство в области входит в правило само, новой версии нет — система не умеет: patchUnit
+FAIL  Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано — GET /rules → 404 NO_ROUTE GET /rules: listRules нет в capabilities
+FAIL  Права: своё право годится, умолчание роли и точечное исключение — камера, где у роли FULL: 404 NO_ROUTE вместо 201 — POST /rules: createRule нет в capabilities
+FAIL  Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422 — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+SKIP  Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened — система не умеет: listRulePrompts, answerRulePrompt
+SKIP  Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409 — система не умеет: listRulePrompts, answerRulePrompt
+SKIP  Вопрос: ответ «нет» — ветка «нет», «да» пропущена — система не умеет: listRulePrompts, answerRulePrompt
+SKIP  Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404 — система не умеет: listRulePrompts, answerRulePrompt
+SKIP  Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку — система не умеет: listRulePrompts, answerRulePrompt
+SKIP  Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404 — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset — система не умеет: listRulePrompts, answerRulePrompt, type:sensor
+SKIP  Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует — система не умеет: listRulePrompts, answerRulePrompt
+SKIP  Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip — система не умеет: listRulePrompts, answerRulePrompt
+FAIL  Тревожные виды на весь домен: Settings.values, только из событий видов (UnitKind.events) — GET /settings → 404 NO_ROUTE GET /settings: getSettings нет в capabilities
+SKIP  Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер выбирает домен — система не умеет: cap:domain:create
+FAIL  «Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно — ответ: 404 NO_ROUTE вместо 422 RULE_INVALID — POST /rules: createRule нет в capabilities
+FAIL  «Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+SKIP  Шаг check: проверка по состоянию сервера — ветка yes или no, исход видно в трассе; пробный запуск задаёт исход сам — система не умеет: остановленные часы
+FAIL  Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится — нет цели: 404 NO_ROUTE вместо 422 RULE_INVALID — POST /rules: createRule нет в capabilities
+FAIL  Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422 — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+SKIP  Шаг abort: прерывает выполнение — шагов после него, в том числе вне ветки, нет; без abort шаги идут — система не умеет: остановленные часы
+SKIP  Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале — система не умеет: остановленные часы
+FAIL  Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+FAIL  Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска — POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+SKIP  Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
+SKIP  Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память — система не умеет: остановленные часы
+FAIL  Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED — whenLogic: any: 404 NO_ROUTE вместо 422 NOT_SUPPORTED — POST /rules: createRule нет в capabilities
+FAIL  Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера — ответ: 404 NO_ROUTE вместо 422 RULE_INVALID — POST /rules/test: testRule нет в capabilities
+FAIL  Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект — GET /modes → 404 NO_ROUTE GET /modes: getModes нет в capabilities
+FAIL  Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет — GET /modes → 404 NO_ROUTE GET /modes: getModes нет в capabilities
+SKIP  Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова расписание, и об этом событие — система не умеет: остановленные часы
+SKIP  Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает — система не умеет: type:sensor, остановленные часы
+FAIL  Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов и otherwise — GET /modes → 404 NO_ROUTE GET /modes: getModes нет в capabilities
+FAIL  Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены — GET /modes → 404 NO_ROUTE GET /modes: getModes нет в capabilities
+SKIP  Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима — система не умеет: остановленные часы
+FAIL  Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId — GET /schedules → 404 NO_ROUTE GET /schedules: listSchedules нет в capabilities
+FAIL  Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1 — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Права: dryRun — проверка без записи — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422 — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Права: защита от самоблокировки — без администраторов и без себя нельзя — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой и снятие — 422 — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+PASS  Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»
+FAIL  Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора» — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля можно — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Почта: администратор и управляющий видят всех, остальные — только свою — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Без функции «Настройка прав пользователей» применить нельзя — 403 — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+SKIP  Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403 — система не умеет: createUnits, patchUnit, deleteUnit, createOperation
+SKIP  Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убирает доступ — система не умеет: feature:streamGrants, deleteUnit
+SKIP  Учётки потоков: без возможности непустой список — 422 NOT_SUPPORTED — система не умеет: listStreamAccounts
+FAIL  Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся — версия обязательна: 404 NO_ROUTE вместо 422 VALIDATION_FAILED — POST /access/apply: applyAccess нет в capabilities
+SKIP  Каталог: состояние синхронизации от клиента не берётся — система не умеет: feature:accessCatalogs
+FAIL  Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+FAIL  Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPPORTED — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+SKIP  Роль: kindAccess {класс: уровень} вместо dCam, dSens…; уровни не беднеют — классы и уровни из описаний видов, tel — дополнительный класс камеры — система не умеет: class:tel
+SKIP  Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403 — система не умеет: runUnitAction, kind:security_controller/CONTROLLER
+SKIP  PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу — система не умеет: putUnitPtz, class:tel
+SKIP  Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно — система не умеет: syncCatalog
+FAIL  Учётки потоков: создать, пароль один раз, отключить, новый пароль, удалить — GET /stream-accounts → 404 NO_ROUTE GET /stream-accounts: listStreamAccounts нет в capabilities
+FAIL  Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор — GET /access → 404 NO_ROUTE GET /access: getAccess нет в capabilities
+SKIP  Ассистент: план на камеры — шаги {uid, version, patch}, «Применить» — POST /operations шагами patch, старый план — 412 VERSION_MISMATCH — система не умеет: assistTurn
+SKIP  Ассистент: вопрос, ответ с context — план; разговор держит клиент — система не умеет: assistTurn
+SKIP  Ассистент: отказ по полю и ошибка завершают поток — система не умеет: assistTurn
+SKIP  Ассистент: секрет идёт в patch и не показывается в пояснении и в context — система не умеет: assistTurn
+SKIP  Ассистент: пустая просьба — 422 — система не умеет: assistTurn
+SKIP  Ассистент: просьба «смени режим контроллера на manual» — шаг плана с patch /properties/mode, значение из enum схемы — система не умеет: assistTurn, kind:security_controller/CONTROLLER
+SKIP  Ассистент: план со значением вне схемы отклоняется 422 с указателем — система не умеет: assistTurn, kind:security_controller/CONTROLLER
+SKIP  Ассистент: просьба «поставь контроллеры на охрану» — найденное фильтром kinds=[security_controller/CONTROLLER] — система не умеет: assistTurn, kind:security_controller/CONTROLLER
+SKIP  Ассистент: команда «Включить» у вида не перехватывает правку свойства — «включи запись» остаётся правкой, «Включить контроллеры» — отбор с action — система не умеет: assistTurn, kind:security_controller/CONTROLLER
+SKIP  Что за реплика, решает сервер: поля kind в запросе нет, слова правил — план правил, иначе настройка — система не умеет: assistTurn
+SKIP  Вопрос о системе: «сколько», «какие» — answer без плана; в одном разговоре и вопрос, и правка; типа в событиях нет — система не умеет: assistTurn
+SKIP  Отбор: «дай список», «покажи», «выведи» — found, условия — фильтры GET /units и описания видов, ids по имени без повторов — система не умеет: assistTurn, kind:security_controller/CONTROLLER, kind:test.unknown
+SKIP  Отбор больше selectMax: фильтр GET /units, если условия выражаются фильтром; иначе первые ids и truncated — система не умеет: assistTurn
+SKIP  GET /units?noDetector — без детектора вообще (true) или без детектора этого вида (код из перечня detectorKind) — система не умеет: assistTurn
+SKIP  План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly — система не умеет: assistTurn
+SKIP  План правил: просили выключенным — выключенным — система не умеет: assistTurn
+SKIP  План правил: правка — только изменённые поля, PUT целиком с версией, чужая версия — 412 VERSION_MISMATCH — система не умеет: assistTurn
+SKIP  План правил: новое расписание — запись с ref, правило ссылается на него «@ref» — система не умеет: assistTurn
+SKIP  План правил: окно со ссылкой на новое расписание — строка объектом в теле окна, POST /schedules нет; новое окно выключено — система не умеет: assistTurn
+SKIP  План правил: расписание со ссылкой от правила и окна — своя запись; окно с готовым расписанием — копия строки — система не умеет: assistTurn
+SKIP  План правил: вопрос, ответ с context; чего форма не выражает — отказ словом о странице консоли — система не умеет: assistTurn
+SKIP  План правил: вопрос оператору и эскалация — план с шагами ask, escalate, заведённый наблюдающим — система не умеет: assistTurn
+SKIP  План выгрузки: «выгрузи», «кадр», «живой кадр» — plan с export, камеры по uid; маска — refused; без камер — вопрос; без createExport плана нет — система не умеет: assistTurn, createExport
+SKIP  Ассистент: «покажи, как …», «как настроить …» — answer с учебными ссылками learn, только когда глава нашлась; нет главы или каталога — прежний разбор без learn — система не умеет: assistTurn
+SKIP  /kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304 — система не умеет: kind:security_controller/CONTROLLER
+SKIP  /units?kind=security_controller/CONTROLLER — объекты набора — система не умеет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+SKIP  /units?parentId=, ?domainId=, ?implements=vms.camera/1, ?ref=<uid камеры>, ?folderId=, ?ids= — страницами в пределах limits — система не умеет: kind:security_controller/CONTROLLER, kind:test.unknown
+SKIP  объект: секрет не возвращается, secrets[имя]=true — система не умеет: patchUnit, kind:test.unknown
+PASS  объект вида без описания читается (kind есть, properties как есть)
+SKIP  /tree/children layout=servers — узлы с kind=вид объекта, icon, implements — система не умеет: kind:security_controller/CONTROLLER, kind:domain.shared
+SKIP  /units/{uid}/creatable под контроллером — только SENSOR — система не умеет: getCreatable, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+SKIP  /units/{uid}/schema — схема объекта у вида со schemaPerUnit, у остальных — 422 — система не умеет: kind:security_controller/CONTROLLER, kind:test.perunit
+SKIP  /units?q= находит камеру по адресу и контроллер security_controller по ip_address, match.field верный — система не умеет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+PASS  /units?q=&fields=vendor — только по производителю
+SKIP  /units?q= не ищет по свойству без x-search — система не умеет: kind:test.unknown
+SKIP  сервер в другой домен — его хранилища и тома в /units с новым domainId — система не умеет: moveUnit, cap:domain:create
+SKIP  после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом — система не умеет: deleteUnit, cap:domain:delete
+SKIP  домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся — система не умеет: deleteUnit, cap:domain:delete
+SKIP  создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не создаёт — система не умеет: createUnits, kind:test.unknown
+SKIP  PATCH merge-patch с If-Match; без If-Match — 428; чужая версия — 412 с current — система не умеет: patchUnit, kind:test.unknown
+SKIP  нарушение схемы — 422 VALIDATION_FAILED, field=/properties/<имя>, params.keyword — система не умеет: patchUnit, kind:test.unknown
+SKIP  readOnly в теле — 422 — система не умеет: patchUnit, createUnits, kind:test.unknown
+SKIP  readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток) — система не умеет: patchUnit
+SKIP  x-immutable после создания — 422 — система не умеет: patchUnit, createUnits, kind:test.unknown, kind:test.perunit
+SKIP  bound-to требует секрет: смена host без secret — 422 с указателем на поле секрета — система не умеет: patchUnit, kind:test.unknown
+SKIP  запись: секрет не возвращается — ни при создании, ни в правке, ни в 412, ни в потоке — система не умеет: createUnits, patchUnit, kind:test.unknown
+SKIP  parent не из parents — 422 PARENT_MISMATCH, field=/parentId — система не умеет: moveUnit, createUnits, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR, kind:test.unknown
+SKIP  move: дочерний test.unknown в корень домена и обратно; вид без move — 422 — система не умеет: moveUnit, kind:security_controller/CONTROLLER, kind:test.unknown
+SKIP  действие instant ARM — 200 result, status.observed.armed, событие — система не умеет: runUnitAction, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+SKIP  действие instant: событие вида с тем же смыслом — в журнал и поток journal.event — система не умеет: runUnitAction, kind:security_controller/CONTROLLER
+SKIP  действие longRunning — 202, операция доходит до ok — система не умеет: runUnitAction, getOperation, kind:test.unknown
+SKIP  действие с параметрами не по схеме — 422 field=/params/<имя> — система не умеет: runUnitAction, kind:test.unknown
+SKIP  set по разным видам — частичный успех, failed с указателем — система не умеет: createOperation, getOperation, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR, kind:test.unknown
+SKIP  шаги операции по uid: action, createUnit, folders, delete; без версии — 428, чужая — 412, занятый — 409 — система не умеет: createOperation, getOperation, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR, kind:test.unknown, kind:w2c.example/rows
+SKIP  validate не пишет — система не умеет: validateUnits, kind:security_controller/SENSOR, kind:test.unknown
+SKIP  DELETE с детьми — каскад по parents, откат стопкой — система не умеет: deleteUnit, patchUnit, revertOperation, redoOperation, kind:test.unknown
+SKIP  /objects/delete по uid любого вида: с дочерними, откат возвращает — система не умеет: deleteObjects, revertOperation, kind:security_controller/SENSOR, kind:test.unknown, kind:w2c.example/rows
+SKIP  PUT /test/kinds добавляет поле — kinds.changed, новый ETag, PATCH с новым полем проходит — система не умеет: patchUnit, createUnits, kind:security_controller/CONTROLLER
+SKIP  PATCH отвечает сразу; status.observedVersion догоняет version, условие Applied — система не умеет: patchUnit, kind:test.unknown
+SKIP  строка w2c.example/rows создаётся под хозяином, без хозяина — 422 — система не умеет: createUnits, kind:w2c.example/rows
+SKIP  domain.shared: PATCH документа целиком с If-Match, наследуемое поле объекта показывает inherited.from=domain — система не умеет: patchUnit, kind:test.unknown, kind:domain.shared
+SKIP  test.perunit: /units/{uid}/schema отдаёт схему объекта, PATCH проверяется по ней — система не умеет: patchUnit, kind:test.perunit
+SKIP  test.perunit: части allOf решаются по свойствам объекта, ветки слиты, PATCH проверяется по ним — система не умеет: patchUnit, kind:test.perunit
+SKIP  запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind — система не умеет: patchUnit, deleteUnit, createUnits
+SKIP  откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые — система не умеет: createUnits, revertOperation, kind:test.unknown
+SKIP  вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required — система не умеет: createUnits, patchUnit
+SKIP  шаг delete: потомок занят другой операцией — BUSY — система не умеет: createOperation, getOperation, остановленные часы, kind:security_controller/CONTROLLER, kind:test.unknown
+SKIP  /tree/paths для любого вида: контроллер, его датчик и test.unknown — цепочки от домена, шаги — коды видов — система не умеет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR, kind:test.unknown
+PASS  Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет
+SKIP  Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистратора, сервера, check хранилища — система не умеет: runKindAction, kind:ipsrv, kind:relay
+PASS  Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1
+SKIP  hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле дерева — система не умеет: kind:w2c.example/rows
+PASS  UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля
+SKIP  EventDescriptor.rule и alarm: по умолчанию true; abandoned, disappeared, crowd — не триггеры; other и segment.lost — не тревоги — система не умеет: patchSettings
+PASS  Ответы соответствуют openapi.json — 785 ответов и сообщений потока
+PASS  Неподдержанные операции отвечают 404 NO_ROUTE — 115
+FAIL  Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind}
+Тесты API: 94 из 120 не прошли, пропущено 319 — система этого не умеет
+RESULT fail

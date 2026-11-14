@@ -16,23 +16,31 @@ import (
 const authenticateEx2Method = "/axxonsoft.bl.auth.AuthenticationService/AuthenticateEx2"
 
 type benchConfig struct {
-	BackendURL    string
-	ControlURL    string
-	Warmup        int
-	Measurements  int
-	Scenarios     []string
-	TopP95        time.Duration
-	ServerP95     time.Duration
-	FolderP95     time.Duration
-	PathsP95      time.Duration
-	PathsBatchP95 time.Duration
-	SearchP95     time.Duration
-	SearchAllP95  time.Duration
-	UnitP95       time.Duration
-	ColdP95       time.Duration
-	RPCMax        int
-	JSONPath      string
-	Client        *http.Client
+	BackendURL     string
+	ControlURL     string
+	Warmup         int
+	Measurements   int
+	Scenarios      []string
+	TopP95         time.Duration
+	ServerP95      time.Duration
+	FolderP95      time.Duration
+	PathsP95       time.Duration
+	PathsBatchP95  time.Duration
+	SearchP95      time.Duration
+	SearchAllP95   time.Duration
+	UnitP95        time.Duration
+	ColdP95        time.Duration
+	KindsP95       time.Duration
+	Kinds304P95    time.Duration
+	KindP95        time.Duration
+	CardP95        time.Duration
+	CardStreamsP95 time.Duration
+	SchemaP95      time.Duration
+	KindsMaxBytes  int
+	BuildRPC       int
+	RPCMax         int
+	JSONPath       string
+	Client         *http.Client
 }
 
 type benchResult struct {
@@ -83,20 +91,28 @@ type discoveredIDs struct {
 
 func defaultBenchConfig() benchConfig {
 	return benchConfig{
-		BackendURL:    "http://127.0.0.1:18081",
-		ControlURL:    "http://127.0.0.1:21110",
-		Warmup:        20,
-		Measurements:  200,
-		TopP95:        100 * time.Millisecond,
-		ServerP95:     100 * time.Millisecond,
-		FolderP95:     100 * time.Millisecond,
-		PathsP95:      100 * time.Millisecond,
-		PathsBatchP95: 300 * time.Millisecond,
-		SearchP95:     200 * time.Millisecond,
-		SearchAllP95:  1000 * time.Millisecond,
-		UnitP95:       100 * time.Millisecond,
-		ColdP95:       2000 * time.Millisecond,
-		RPCMax:        0,
+		BackendURL:     "http://127.0.0.1:18081",
+		ControlURL:     "http://127.0.0.1:21110",
+		Warmup:         20,
+		Measurements:   200,
+		TopP95:         100 * time.Millisecond,
+		ServerP95:      100 * time.Millisecond,
+		FolderP95:      100 * time.Millisecond,
+		PathsP95:       100 * time.Millisecond,
+		PathsBatchP95:  300 * time.Millisecond,
+		SearchP95:      200 * time.Millisecond,
+		SearchAllP95:   1000 * time.Millisecond,
+		UnitP95:        100 * time.Millisecond,
+		ColdP95:        2000 * time.Millisecond,
+		KindsP95:       50 * time.Millisecond,
+		Kinds304P95:    10 * time.Millisecond,
+		KindP95:        20 * time.Millisecond,
+		CardP95:        100 * time.Millisecond,
+		CardStreamsP95: 100 * time.Millisecond,
+		SchemaP95:      20 * time.Millisecond,
+		KindsMaxBytes:  100 * 1024,
+		BuildRPC:       6,
+		RPCMax:         0,
 	}
 }
 
@@ -115,7 +131,7 @@ func runBench(cfg benchConfig, stdout, stderr io.Writer) int {
 	}
 
 	failed := false
-	results := make([]benchResult, 0, 8)
+	results := make([]benchResult, 0, 15)
 	var folderTop []byte
 	if selected["cold"] {
 		result := measureScenario(cfg, scenario{
@@ -133,8 +149,8 @@ func runBench(cfg benchConfig, stdout, stderr io.Writer) int {
 			calls, err := rpcCalls(cfg.Client, cfg.ControlURL, authenticateEx2Method)
 			if err != nil {
 				result.err = fmt.Errorf("построение индекса: %w", err)
-			} else if calls != 6 {
-				result.err = fmt.Errorf("построение индекса: RPC %d, ожидалось 6", calls)
+			} else if calls != cfg.BuildRPC {
+				result.err = fmt.Errorf("построение индекса: RPC %d, ожидалось %d", calls, cfg.BuildRPC)
 			}
 		}
 		results = append(results, result)
@@ -155,6 +171,36 @@ func runBench(cfg benchConfig, stdout, stderr io.Writer) int {
 		}
 		if err != nil {
 			fmt.Fprintf(stderr, "подготовка сценариев: %v\n", err)
+			printResults(stdout, results)
+			return 1
+		}
+	}
+
+	cameraID := ""
+	if selected["card"] || selected["card-streams"] || selected["schema"] {
+		var streamCount int
+		var err error
+		cameraID, streamCount, err = cardCamera(cfg.Client, cfg.BackendURL)
+		if err != nil {
+			fmt.Fprintf(stderr, "подготовка карточки: %v\n", err)
+			printResults(stdout, results)
+			return 1
+		}
+		if streamCount == 0 {
+			fmt.Fprintln(stderr, "предупреждение: у камер потоков нет; выбрана первая камера")
+		}
+	}
+	kindsETag := ""
+	if selected["kinds-304"] {
+		_, _, header, err := timedRequestExpected(cfg.Client, http.MethodGet, strings.TrimRight(cfg.BackendURL, "/")+"/kinds", http.StatusOK, nil)
+		if err != nil {
+			fmt.Fprintf(stderr, "подготовка kinds-304: %v\n", err)
+			printResults(stdout, results)
+			return 1
+		}
+		kindsETag = header.Get("ETag")
+		if kindsETag == "" {
+			fmt.Fprintln(stderr, "подготовка kinds-304: в ответе /kinds нет ETag")
 			printResults(stdout, results)
 			return 1
 		}
@@ -193,6 +239,34 @@ func runBench(cfg benchConfig, stdout, stderr io.Writer) int {
 			_, elapsed, err := timedGet(cfg.Client, strings.TrimRight(cfg.BackendURL, "/")+"/units/"+firstID(ids.CameraIDs))
 			return elapsed, err
 		}},
+		{name: "kinds", threshold: cfg.KindsP95, run: func() (time.Duration, error) {
+			body, elapsed, _, err := timedRequestExpected(cfg.Client, http.MethodGet, strings.TrimRight(cfg.BackendURL, "/")+"/kinds", http.StatusOK, nil)
+			if err == nil && len(body) > cfg.KindsMaxBytes {
+				err = fmt.Errorf("размер /kinds: %d байт, допустимо %d", len(body), cfg.KindsMaxBytes)
+			}
+			return elapsed, err
+		}},
+		{name: "kinds-304", threshold: cfg.Kinds304P95, run: func() (time.Duration, error) {
+			_, elapsed, _, err := timedRequestExpected(cfg.Client, http.MethodGet, strings.TrimRight(cfg.BackendURL, "/")+"/kinds", http.StatusNotModified, http.Header{"If-None-Match": {kindsETag}})
+			return elapsed, err
+		}},
+		{name: "kind", threshold: cfg.KindP95, run: func() (time.Duration, error) {
+			_, elapsed, _, err := timedRequestExpected(cfg.Client, http.MethodGet, strings.TrimRight(cfg.BackendURL, "/")+"/kinds/camera", http.StatusOK, nil)
+			return elapsed, err
+		}},
+		{name: "card", threshold: cfg.CardP95, run: func() (time.Duration, error) {
+			_, elapsed, _, err := timedRequestExpected(cfg.Client, http.MethodGet, strings.TrimRight(cfg.BackendURL, "/")+"/units/"+cameraID, http.StatusOK, nil)
+			return elapsed, err
+		}},
+		{name: "card-streams", threshold: cfg.CardStreamsP95, run: func() (time.Duration, error) {
+			requestURL := unitsURL(cfg.BackendURL+"/units", url.Values{"parentId": {cameraID}, "implements": {"vms.stream/1"}})
+			_, elapsed, _, err := timedRequestExpected(cfg.Client, http.MethodGet, requestURL, http.StatusOK, nil)
+			return elapsed, err
+		}},
+		{name: "schema", threshold: cfg.SchemaP95, run: func() (time.Duration, error) {
+			_, elapsed, _, err := timedRequestExpected(cfg.Client, http.MethodGet, strings.TrimRight(cfg.BackendURL, "/")+"/units/"+cameraID+"/schema", http.StatusUnprocessableEntity, nil)
+			return elapsed, err
+		}},
 	}
 	for _, sc := range scenarios {
 		if !selected[sc.name] {
@@ -204,8 +278,14 @@ func runBench(cfg benchConfig, stdout, stderr io.Writer) int {
 				"top": treeURL(cfg.BackendURL, "folders", ""), "paths": pathsURL(cfg.BackendURL, firstID(ids.CameraIDs)),
 				"search": unitsSearchURL(cfg.BackendURL, ""), "unit": strings.TrimRight(cfg.BackendURL, "/") + "/units/" + firstID(ids.CameraIDs),
 			}
-			if requestURL := requests[sc.name]; requestURL != "" {
-				calls, err := warmOperationRPC(cfg.Client, cfg.ControlURL, requestURL)
+			if requestURL := requests[sc.name]; requestURL != "" || isCardScenario(sc.name) {
+				var calls int
+				var err error
+				if isCardScenario(sc.name) {
+					calls, err = warmScenarioRPC(cfg.Client, cfg.ControlURL, sc)
+				} else {
+					calls, err = warmOperationRPC(cfg.Client, cfg.ControlURL, requestURL)
+				}
 				result.RPC = &calls
 				if err != nil {
 					result.err = fmt.Errorf("замер RPC: %w", err)
@@ -300,6 +380,7 @@ func selectedScenarios(names []string) (map[string]bool, error) {
 	known := map[string]bool{
 		"cold": true, "top": true, "server": true, "folder": true,
 		"paths": true, "paths-batch": true, "search": true, "search-all": true, "unit": true,
+		"kinds": true, "kinds-304": true, "kind": true, "card": true, "card-streams": true, "schema": true,
 	}
 	if len(names) == 0 {
 		return known, nil
@@ -312,6 +393,15 @@ func selectedScenarios(names []string) (map[string]bool, error) {
 		selected[name] = true
 	}
 	return selected, nil
+}
+
+func isCardScenario(name string) bool {
+	switch name {
+	case "kinds", "kinds-304", "kind", "card", "card-streams", "schema":
+		return true
+	default:
+		return false
+	}
 }
 
 func measureScenario(cfg benchConfig, sc scenario, warmup, measurements int) benchResult {
@@ -376,15 +466,21 @@ func printResults(w io.Writer, results []benchResult) {
 
 func scenarioName(name string) string {
 	names := map[string]string{
-		"cold":        "Холодный старт",
-		"top":         "Навигация: верхний уровень",
-		"server":      "Раскрытие узла",
-		"folder":      "Раскрытие папки",
-		"paths":       "Цепочки до узла",
-		"paths-batch": "Цепочки пакетом",
-		"search":      "Поиск, первая страница",
-		"search-all":  "Поиск, все страницы",
-		"unit":        "Объект по uid",
+		"cold":         "Холодный старт",
+		"top":          "Навигация: верхний уровень",
+		"server":       "Раскрытие узла",
+		"folder":       "Раскрытие папки",
+		"paths":        "Цепочки до узла",
+		"paths-batch":  "Цепочки пакетом",
+		"search":       "Поиск, первая страница",
+		"search-all":   "Поиск, все страницы",
+		"unit":         "Объект по uid",
+		"kinds":        "Описания видов",
+		"kinds-304":    "Описания видов без изменений",
+		"kind":         "Один вид",
+		"card":         "Карточка камеры",
+		"card-streams": "Потоки карточки",
+		"schema":       "Схема объекта",
 	}
 	if value := names[name]; value != "" {
 		return value
@@ -401,28 +497,41 @@ func timedGet(client *http.Client, requestURL string) ([]byte, time.Duration, er
 }
 
 func timedRequest(client *http.Client, method, requestURL string) ([]byte, time.Duration, error) {
+	body, elapsed, _, err := timedRequestExpected(client, method, requestURL, 0, nil)
+	return body, elapsed, err
+}
+
+func timedRequestExpected(client *http.Client, method, requestURL string, expectedStatus int, header http.Header) ([]byte, time.Duration, http.Header, error) {
 	start := time.Now()
 	req, err := http.NewRequest(method, requestURL, nil)
 	if err != nil {
-		return nil, time.Since(start), fmt.Errorf("создание запроса: %w", err)
+		return nil, time.Since(start), nil, fmt.Errorf("создание запроса: %w", err)
+	}
+	for name, values := range header {
+		for _, value := range values {
+			req.Header.Add(name, value)
+		}
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, time.Since(start), fmt.Errorf("сетевая ошибка %s %s: %w", method, requestURL, err)
+		return nil, time.Since(start), nil, fmt.Errorf("сетевая ошибка %s %s: %w", method, requestURL, err)
 	}
 	body, readErr := io.ReadAll(resp.Body)
 	closeErr := resp.Body.Close()
 	elapsed := time.Since(start)
 	if readErr != nil {
-		return nil, elapsed, fmt.Errorf("чтение ответа %s %s: %w", method, requestURL, readErr)
+		return nil, elapsed, resp.Header, fmt.Errorf("чтение ответа %s %s: %w", method, requestURL, readErr)
 	}
 	if closeErr != nil {
-		return nil, elapsed, fmt.Errorf("закрытие ответа %s %s: %w", method, requestURL, closeErr)
+		return nil, elapsed, resp.Header, fmt.Errorf("закрытие ответа %s %s: %w", method, requestURL, closeErr)
 	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return body, elapsed, fmt.Errorf("%s %s: HTTP %d", method, requestURL, resp.StatusCode)
+	if expectedStatus == 0 && (resp.StatusCode < 200 || resp.StatusCode >= 300) {
+		return body, elapsed, resp.Header, fmt.Errorf("%s %s: HTTP %d", method, requestURL, resp.StatusCode)
 	}
-	return body, elapsed, nil
+	if expectedStatus != 0 && resp.StatusCode != expectedStatus {
+		return body, elapsed, resp.Header, fmt.Errorf("%s %s: HTTP %d, ожидался %d", method, requestURL, resp.StatusCode, expectedStatus)
+	}
+	return body, elapsed, resp.Header, nil
 }
 
 func discoverIDs(client *http.Client, backendURL string, folderTop []byte) (discoveredIDs, error) {
@@ -535,6 +644,57 @@ func cameraIDs(client *http.Client, backendURL string) ([]string, error) {
 	return ids, nil
 }
 
+func cardCamera(client *http.Client, backendURL string) (string, int, error) {
+	cameras, err := benchUnits(client, backendURL, url.Values{"kind": {"camera"}})
+	if err != nil {
+		return "", 0, fmt.Errorf("список камер: %w", err)
+	}
+	if len(cameras) == 0 {
+		return "", 0, fmt.Errorf("listUnits не вернул камер")
+	}
+	bestID := ""
+	bestCount := -1
+	for _, camera := range cameras {
+		streams, err := benchUnits(client, backendURL, url.Values{
+			"parentId": {camera.UID}, "implements": {"vms.stream/1"},
+		})
+		if err != nil {
+			return "", 0, fmt.Errorf("потоки камеры %q: %w", camera.UID, err)
+		}
+		if len(streams) > bestCount {
+			bestID, bestCount = camera.UID, len(streams)
+		}
+	}
+	return bestID, bestCount, nil
+}
+
+func benchUnits(client *http.Client, backendURL string, query url.Values) ([]unit, error) {
+	var items []unit
+	cursor := ""
+	seen := map[string]bool{}
+	for {
+		query.Set("limit", "1000")
+		query.Set("cursor", cursor)
+		body, _, err := timedGet(client, unitsURL(backendURL+"/units", query))
+		if err != nil {
+			return nil, err
+		}
+		var page unitPage
+		if err := json.Unmarshal(body, &page); err != nil {
+			return nil, fmt.Errorf("разбор страницы: %w", err)
+		}
+		items = append(items, page.Items...)
+		if page.NextCursor == "" {
+			return items, nil
+		}
+		if seen[page.NextCursor] {
+			return nil, fmt.Errorf("повторился nextCursor")
+		}
+		seen[page.NextCursor] = true
+		cursor = page.NextCursor
+	}
+}
+
 func searchAll(client *http.Client, backendURL string) (time.Duration, error) {
 	start := time.Now()
 	cursor := ""
@@ -591,6 +751,17 @@ func nonEmptyUnitsGet(client *http.Client, requestURL string) ([]byte, time.Dura
 		return body, elapsed, fmt.Errorf("пустой items")
 	}
 	return body, elapsed, nil
+}
+
+func warmScenarioRPC(client *http.Client, controlURL string, sc scenario) (int, error) {
+	resetURL := strings.TrimRight(controlURL, "/") + "/control/calls/reset"
+	if _, _, err := timedRequest(client, http.MethodPost, resetURL); err != nil {
+		return 0, fmt.Errorf("сброс счётчиков: %w", err)
+	}
+	if _, err := sc.run(); err != nil {
+		return 0, fmt.Errorf("прогретый запрос: %w", err)
+	}
+	return rpcCalls(client, controlURL, "")
 }
 
 func warmOperationRPC(client *http.Client, controlURL, requestURL string) (int, error) {

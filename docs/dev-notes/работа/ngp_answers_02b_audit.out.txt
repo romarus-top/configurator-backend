@@ -1,0 +1,155 @@
+== Опорные утверждения ==
+[ok] NBL/ComponentConverter.cpp:639 ← set_stream_acess_point(in.Id())
+[ok] NBL/ComponentModel.cpp:620 ← VideoStreaming streaming{ f.AccessPoint()
+[ok] NBL/ComponentModel.cpp:632 ← return std::make_pair(f.AccessPoint(), streaming)
+[ok] NBL/ComponentModel.h:303 ← VideoStreaming(const std::string& ap
+[ok] NBL/IpintConfiguratorHelper.cpp:2811 ← origin = composeVideoAP(serviceName, chIndex, 0)
+[ok] NBL/IpintConfiguratorHelper.cpp:2882 ← sourceAP = composeVideoAP(serviceName, chIndex, streamIndex)
+[ok] NBL/IpintConfiguratorHelper.cpp:2896 ← .addAccessPoint(sourceAP)
+[ok] NBL/IpintConfiguratorHelper.cpp:1827 ← setPointSeparator(SOURCE_ENDPOINT, VIDEO) + ":"
+[ok] NBL/UnitConfigurator.h:23 ← SOURCE_ENDPOINT = "SourceEndpoint"
+[ok] NBL/UnitConfigurator.h:51 ← head + "."  + tail
+[ok] NBL/ConfiguratorUtils.cpp:42 ← NT_INCOMPLETE
+[ok] NBLO/src/OffersCache.cpp:335 ← CPropertyConverter::Qualify
+[ok] NBLO/src/OffersCache.cpp:382 ← result.AccessPoint = 
+[ok] NBL/ComponentModel.cpp:1616 ← if (vs.Camera == vs.Id())
+[ok] CH/ObjectName.h:691 ← NgpNodeName()
+[ok] NBL/IpintListUnit.cpp:576 ← cameraAP = composeVideoAP(qualifiedServiceName, vc.id, 0)
+[ok] NBL/IpintListUnit.cpp:605 ← videoUnit->set_access_point(cameraAP)
+[ok] NBL/IpintListUnit.cpp:714 ← streamAP = composeVideoAP(qualifiedServiceName, vc.id, streamIndex)
+[ok] NBL/IpintListUnit.cpp:716 ← VIDEO_STREAMING_UNITTYPE, std::to_string(streamIndex)
+[ok] NBL/IpintListUnit.cpp:186 ← GetComponent<NComponents::VideoStreaming>(streamAP)
+[ok] NBL/IpintListUnit.cpp:191 ← streamUnit->set_access_point(streamAP)
+[ok] NBL/ConfigurationService.cpp:523 ← GetHandlerNodeByUID(uid, currentNode)
+[ok] P/domain/Domain.proto:385 ← string device_id = 42
+[ok] NBL/ComponentConverter.cpp:137 ← camera.set_device_id(info.Id())
+[ok] NBL/IpintConfiguratorHelper.cpp:1967 ← VIDEO_CHANNEL_UNITTYPE
+[ok] P/config/ConfigurationService.proto:150 ← repeated string access_points
+[ok] P/config/ConfigurationService.proto:424 ← rpc ListUnitsByAccessPoints
+[ok] NBL/IpintConfigurator.cpp:193 ← composeUid(on)
+[ok] NBL/IpintConfigurator.cpp:177 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/ConfigurationService.cpp:1922 ← PrepareListUnitByAPs(ap
+[ok] NBL/ConfigurationService.cpp:1945 ← add_not_found_objects(ap)
+[ok] NBL/ConfigurationService.cpp:1839 ← GetHandlerNodeByUID(ap, currentNode)
+[ok] NBL/IpintConfigurator.cpp:463 ← GetVideoSourceUnit(resp, channelId
+[ok] P/domain/Domain.proto:482 ← VIEW_MODE_NO_CHILD_OBJECTS = 0
+[ok] P/domain/Domain.proto:614 ← EViewMode view = 2
+[ok] NBL/NodeService.cpp:886 ← req.view()
+[ok] NBL/NodeService.cpp:937 ← fillCamera(camera, resp.add_items(), devices, view
+[ok] NBL/NodeService.cpp:2145 ← mode == bl::domain::VIEW_MODE_FULL
+[ok] NBL/NodeService.cpp:407 ← HasCameraAccess(v.Camera
+[ok] NBL/NodesConfigurator.cpp:162 ← QualifyNode(nodeName)
+[ok] NBL/NodesConfigurator.cpp:173 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/DetectorConfigurator.cpp:3074 ← ReplaceAccessPoint(EVENT_SUPPLIER)
+[ok] NBL/DetectorConfigurator.cpp:3078 ← detectorUnit->set_access_point(accessPoint)
+[ok] NBL/DetectorConfigurator.cpp:3084 ← Facilities().find(accessPoint)
+[ok] NBL/DetectorConfigurator.cpp:755 ← ReplaceAccessPoint(EVENT_SUPPLIER)
+[ok] NBL/DetectorConfigurator.cpp:805 ← detectorUnit->set_access_point(accessPoint)
+[ok] NBL/DetectorConfigurator.cpp:837 ← PROP_CAMERA_REF, cameraAP
+[ok] NBL/DetectorConfigurator.cpp:490 ← ReplaceAccessPoint(EVENT_SUPPLIER)
+[ok] NBL/DetectorConfigurator.cpp:516 ← .addAccessPoint(detectorEventSupplier)
+[ok] NBL/ComponentModel.cpp:1105 ← f.AccessPoint(),
+[ok] NBL/ComponentConverter.cpp:100 ← out->set_access_point(inLogical.Id())
+[ok] NBL/ComponentConverter.cpp:648 ← fillPrimaryInfo(in, detector
+[ok] NBL/ConfigurationService.cpp:810 ← det.substr(0, det.find(ES))
+[ok] NBL/ConfigurationService.cpp:886 ← req.uid() + "/EventSupplier"
+[ok] NBL/TopologyProvider.h:187 ← BackwardLinks(comp)
+[ok] NBL/NodeService.cpp:421 ← add_offline_detectors()
+[ok] NBL/IpintConfiguratorHelper.cpp:2923 ← composeAnalyticsAP(serviceName, chIndex
+[ok] NBL/DetectorConfigurator.cpp:713 ← AppDataDetector.1/EventSupplier
+[ok] NBL/ComponentConverter.cpp:720 ← detector->add_events()
+[ok] P/logic/Macro.proto:317 ← message WriteArchiveAction
+[ok] P/logic/LogicService.proto:491 ← rpc ListMacros
+[ok] P/logic/LogicService.proto:526 ← rpc ChangeArmState
+[ok] internal/ngp/cameras.go:37 ← ListCamerasRequest{PageToken: pageToken, PageSize: pageSize}
+[ok] internal/index/load.go:84 ← case "AVDetector":
+[ok] tests/fakengp/config.go:466 ← detector.UID + "/EventSupplier"
+[ok] tests/fakengp/fixture.go:229 ← VideoAP: u.UID
+Всего опор: 67, расхождений: 0
+
+== Ссылки заметки ==
+заметка:24 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:636-644 | {
+заметка:24 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:639 | video_stream->set_stream_acess_point(in.Id());
+заметка:25 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:620-621 | VideoStreaming streaming{ f.AccessPoint(), {}, accessPointIds.back(), origin->Ref,
+заметка:25 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:632 | return std::make_pair(f.AccessPoint(), streaming);
+заметка:25 ../ngp.axxon/BL/NativeBL/ComponentModel.h:303-307 | VideoStreaming(const std::string& ap, const std::string& displayName, const std::string& d
+заметка:26 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2808-2811 | for (const auto& ch : mainConf.videoChannels)
+заметка:26 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2876-2897 | for (int streamIndex = 0; streamIndex < static_cast<int>(ch.streamings.size()); ++streamIn
+заметка:26 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2810 | const auto& chIndex = ch.id;
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1825-1828 | std::string composeVideoAP(const NCorbaHelpers::CObjectName& objectName, const int channel
+заметка:27 ../ngp.axxon/BL/NativeBL/UnitConfigurator.h:23 | const char* const SOURCE_ENDPOINT = "SourceEndpoint";
+заметка:27 ../ngp.axxon/BL/NativeBL/UnitConfigurator.h:25 | const char* const VIDEO = "video";
+заметка:27 ../ngp.axxon/BL/NativeBL/UnitConfigurator.h:49-52 | inline std::string setPointSeparator(const std::string& head, const std::string& tail)
+заметка:28 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:40-45 | NCorbaHelpers::CObjectName SettingsBase::GetServiceName() const
+заметка:28 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:333-336 | if (tc->equal(InfraServer::_tc_ServiceReference))
+заметка:28 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:380-382 | result.Properties[blProp.Name] = blProp;
+заметка:29 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1609-1617 | void operator()(const VideoStreaming& vs)
+заметка:33 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:683-692 | CObjectName Qualify() const
+заметка:33 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:575-576 | auto const& qualifiedServiceName = settings.GetServiceName().Qualify();
+заметка:34 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605 | videoUnit->set_uid(reqUnit.id);
+заметка:35 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:712-716 | for (int streamIndex = 0; streamIndex < static_cast<int>(vc.streamings.size()); ++streamIn
+заметка:36 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:186-191 | const auto* component = topology->Get().GetComponent<NComponents::VideoStreaming>(streamAP
+заметка:37 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:518-524 | // MAP1: partition the incoming request
+заметка:41 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-389 | message Camera
+заметка:41 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:135-139 | void fillIpDeviceDetails(const IpComponentConnectionInfo& info, bl::domain::Camera& camera
+заметка:42 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1955-1968 | std::string composeUid(const NCorbaHelpers::CObjectName& on)
+заметка:42 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1310-1320 | {
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:148-152 | message ListUnitsByAccessPointsRequest
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:424 | rpc ListUnitsByAccessPoints (ListUnitsByAccessPointsRequest) returns (ListUnitsResponse) {
+заметка:43 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-206 | std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoad
+заметка:43 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1916-1934 | for (const std::string& ap : aps)
+заметка:43 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:458-463 | else if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:44 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1836-1840 | NNativeBL::TNodeRequestMap<bl::config::ListUnitsByAccessPointsRequest> perNodeRequests;
+заметка:45 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:161-162 | if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+заметка:45 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:177-178 | if (!checker->HasFeatureAccess(bl::security::FEATURE_ACCESS_DEVICES_SETUP, session))
+заметка:45 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1942-1945 | else
+заметка:49 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:477-486 | enum EViewMode
+заметка:49 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611-614 | message ListCamerasRequest
+заметка:50 ../ngp.axxon/BL/NativeBL/NodeService.cpp:886 | const auto& view = req.view();
+заметка:50 ../ngp.axxon/BL/NativeBL/NodeService.cpp:937 | fillCamera(camera, resp.add_items(), devices, view, session, converter, topology, access.s
+заметка:50 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2145-2151 | if (mode == bl::domain::VIEW_MODE_FULL)
+заметка:51 internal/ngp/cameras.go:37 | stream, err := client.ListCameras(pageCtx, &domainpb.ListCamerasRequest{PageToken: pageTok
+заметка:52 ../ngp.axxon/BL/NativeBL/NodeService.cpp:405-414 | void operator()(const NComponents::VideoStreaming& v)
+заметка:77 tests/fakengp/fixture.go:229 | camera := Camera{Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID}
+заметка:94 internal/index/load.go:54 | nodeUnits, _, unreachable, err := src.ListUnits(ctx, nodeUIDs, 5)
+заметка:94 internal/index/load.go:84-93 | case "AVDetector":
+заметка:94 internal/index/snapshot.go:72-79 | type Detector struct {
+заметка:94 internal/ngp/units.go:15 | AccessPoint string
+заметка:98 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:159-162 | for (const NCorbaHelpers::CObjectName& n : configNames)
+заметка:98 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173-181 | else if (objectType == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:99 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3073-3078 | const auto serviceName = CObjectName::FromString(reqUnit.id);
+заметка:99 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3083-3091 | const auto& offersCache = scoppedAccess.Offers();
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:752-755 | auto const& serviceName = current.GetServiceName().Qualify();
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-805 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:754 | auto cameraAP = CObjectName::FromString(mainConf.sourceOrigin).Qualify().ToString();
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:837 | setStringProp(detectorUnit->add_traits(), PROP_CAMERA_REF, cameraAP);
+заметка:101 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:490 | auto detectorEventSupplier = serviceName.ReplaceAccessPoint(EVENT_SUPPLIER).ToString();
+заметка:101 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:503-516 | auto detectorEventOffer =
+заметка:101 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:333-336 | if (tc->equal(InfraServer::_tc_ServiceReference))
+заметка:102 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1104-1107 | NNativeBL::NComponents::Detector detector = Detector(
+заметка:102 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:646-648 | void ConvertComponent(const Detector& in, bl::domain::Detector* detector) const override
+заметка:102 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:93-100 | void fillPrimaryInfo(
+заметка:103 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:807-811 | std::string detectorUid(const std::string& det)
+заметка:103 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:886 | const auto detectorAp = req.uid() + "/EventSupplier";
+заметка:104 ../ngp.axxon/BL/NativeBL/TopologyProvider.h:161-191 | void VisitComponent(const Topology& scopedAccess,
+заметка:104 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:179-196 | void AddFacilityOffer(DECLARE_LOGGER_ARG, const Offer& o, FacilitiesList& addedFacilities,
+заметка:104 ../ngp.axxon/BL/NativeBL/NodeService.cpp:418-425 | void operator()(const NComponents::Detector& d)
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1890-1894 | 
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2923-2936 | const std::string sourceAP = composeAnalyticsAP(serviceName, chIndex, getDetectorDisplayId
+заметка:109 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:712-713 | // hosts/Node_Name/AVDetector.1/EventSupplier
+заметка:109 internal/index/load.go:84 | case "AVDetector":
+заметка:115 tests/fakengp/config.go:462-469 | func detectorUnit(detector Detector, properties bool) *configpb.UnitDescriptor {
+заметка:115 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3073-3078 | const auto serviceName = CObjectName::FromString(reqUnit.id);
+заметка:125 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:241-266 | message DetectorEventInfo
+заметка:125 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1155-1168 | const char* const IGNORE_EVENT = "IDL:ovsoft.ru/MMSS/DetectorEvent:1.0";
+заметка:125 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:718-722 | for (const auto& s : in.Events)
+заметка:126 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:317 | {
+заметка:126 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:489-497 | service LogicService
+заметка:126 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3003 | impl->Camera = ptz.camera();
+заметка:126 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3077 | impl->Camera = archive_write.camera();
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:526 | rpc ChangeArmState (ChangeArmStateRequest) returns (ChangeArmStateResponse) {
+
+Всего ссылок-диапазонов: 80, ошибок: 0
+
+ИТОГ: расхождений 0

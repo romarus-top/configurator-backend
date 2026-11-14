@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 // ListCameras возвращает страницу камер и, если есть продолжение, отдельный пакет с курсором.
@@ -38,6 +39,10 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 			memberships[membership.VideoAP] = append(memberships[membership.VideoAP], membership.GroupID)
 		}
 		cameras = make([]*domainpb.Camera, 0, len(s.store.Cameras))
+		detectorsByCamera := map[string][]Detector{}
+		for _, detector := range s.store.Detectors {
+			detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
+		}
 		for _, camera := range s.store.Cameras {
 			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:905-910 — камеры без доступа пропускаются.
 			if s.store.Hidden[camera.VideoAP] {
@@ -52,7 +57,9 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 			if !matchesCameraGroups(groupIDs, req.GetGroupIds()) {
 				continue
 			}
-			cameras = append(cameras, makeDomainCamera(camera, groupIDs))
+			cameras = append(cameras, makeDomainCamera(
+				camera, groupIDs, detectorsByCamera[camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
+			))
 		}
 	}
 	s.mu.Unlock()
@@ -97,12 +104,12 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:121-139, :252-258
-func makeDomainCamera(camera Camera, groupIDs []string) *domainpb.Camera {
+func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full bool) *domainpb.Camera {
 	displayID, _ := camera.Props["identifier"].(string)
 	ipAddress, _ := camera.Props["ip"].(string)
 	vendor, _ := camera.Props["vendor"].(string)
 	model, _ := camera.Props["model"].(string)
-	return &domainpb.Camera{
+	result := &domainpb.Camera{
 		AccessPoint: camera.VideoAP,
 		DeviceId:    camera.DeviceUID,
 		DisplayName: camera.Name,
@@ -114,6 +121,42 @@ func makeDomainCamera(camera Camera, groupIDs []string) *domainpb.Camera {
 		Enabled:     enabled(camera.Props),
 		GroupIds:    groupIDs,
 	}
+	if !full {
+		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:2145-2151 — дети добавляются только в VIEW_MODE_FULL.
+		return result
+	}
+	for _, stream := range camera.Streams {
+		displayID, _ := stream.Props["streamId"].(string)
+		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:635-644 — поля VideoStreaming.
+		result.VideoStreams = append(result.VideoStreams, &domainpb.VideoStreaming{
+			StreamAcessPoint: streamAccessPoint(camera, stream),
+			Enabled:          stream.Enabled,
+			DisplayName:      stream.Name,
+			DisplayId:        displayID,
+			Fps:              stream.FPS,
+		})
+	}
+	if camera.Telemetry {
+		result.Ptzs = append(result.Ptzs, &domainpb.Telemetry{Enabled: enabled(camera.Props)})
+	}
+	for _, detector := range detectors {
+		kind, _ := detector.Props["detectorKind"].(string)
+		item := &domainpb.Detector{
+			AccessPoint: detectorAccessPoint(detector),
+			DisplayName: detector.Name,
+			DisplayId:   detector.UID,
+			Type:        kind,
+			Enabled:     enabled(detector.Props),
+		}
+		// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:153-178 — группы детекторов.
+		for _, group := range detector.Groups {
+			if value, ok := eventspb.EDetectorsGroup_value[group]; ok {
+				item.Groups = append(item.Groups, eventspb.EDetectorsGroup(value))
+			}
+		}
+		result.Detectors = append(result.Detectors, item)
+	}
+	return result
 }
 
 func cameraGroupIDs(memberships []string) []string {
