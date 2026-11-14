@@ -188,7 +188,7 @@ prototypes:
       - {test: "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", until: owner, reason: "решение 4.2.5: тест вызывает listRuleFires"}
       - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
   - id: "0.1b"
-    state: draft
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p01.out.txt
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths], features: []}
     forbidden_fail:
@@ -201,7 +201,6 @@ prototypes:
       - "Стенд: fixturePatch меняет набор только на этот прогон"
       - "Стенд: actAs — прогон от имени другого администратора"
       - "Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»"
-      - "Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices"
       - "Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется"
       - "Объекты: total только без фильтра, папки объекта — Unit.folders по uid"
       - "Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов"
@@ -216,6 +215,7 @@ prototypes:
       - "Неподдержанные операции отвечают 404 NO_ROUTE"
     allowed_skip: []
     known_fail:
+      - {test: "Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices", until: owner, reason: "в NGP нет хранилища инцидентов: у MultimediaStorage только storage_type block/object — Н-15, К-6"}
       - {test: "Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", until: owner, reason: "в NGP нет камеры без узла; патч старой таблицы devices — К-5, К-6, Н-13"}
       - {test: "Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля", until: "0.3", reason: "связь и сбой камер — Н-14; device.signal, unread, summaryOff — К-5"}
       - {test: "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", until: owner, reason: "П-10, В-5: решение 4.2.5 запрещает объявлять часть операций"}

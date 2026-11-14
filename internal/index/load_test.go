@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net"
 	"reflect"
@@ -29,7 +30,7 @@ const (
 	loadNodeUID       = "20000001-0000-4000-8000-000000000000"
 )
 
-func TestLoadOneDomainMakesFiveRPC(t *testing.T) {
+func TestLoadOneDomainMakesSixRPC(t *testing.T) {
 	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
 	server.ResetCalls()
 
@@ -42,11 +43,14 @@ func TestLoadOneDomainMakesFiveRPC(t *testing.T) {
 	for _, count := range calls {
 		total += count
 	}
-	if total != 5 {
-		t.Errorf("всего RPC = %d, ожидали 5; вызовы: %v", total, calls)
+	if total != 6 {
+		t.Errorf("всего RPC = %d, ожидали 6; вызовы: %v", total, calls)
 	}
 	if got := calls[configpb.ConfigurationService_ListUnits_FullMethodName]; got != 3 {
 		t.Errorf("ListUnits = %d, ожидали 3", got)
+	}
+	if got := calls[domainpb.DomainManager_EnumerateNodes_FullMethodName]; got != 1 {
+		t.Errorf("EnumerateNodes = %d, ожидали 1", got)
 	}
 	if got := calls[groupspb.GroupManager_ListGroups_FullMethodName]; got != 1 {
 		t.Errorf("ListGroups = %d, ожидали 1", got)
@@ -139,7 +143,7 @@ func TestLoadCallsStepsInADROrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := source.calls, []string{"units", "units", "units", "groups", "cameras"}; !reflect.DeepEqual(got, want) {
+	if got, want := source.calls, []string{"units", "free", "units", "units", "groups", "cameras"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("порядок = %v, ожидали %v", got, want)
 	}
 	if got, want := source.masks, []int32{0, 5, 5}; !reflect.DeepEqual(got, want) {
@@ -210,9 +214,71 @@ func TestLoadWarnsWhenDevicesExistWithoutCameras(t *testing.T) {
 	}
 }
 
+func TestLoadAddsFreeNodes(t *testing.T) {
+	source := newFakeLoadSource()
+	source.freeNodes = []ngp.FreeNode{
+		{Name: "free-node", DisplayName: "Свободный узел"},
+		{Name: "unnamed-node"},
+	}
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []index.Node{
+		{UID: "node", Name: "Узел", Allocated: true},
+		{UID: "hosts/free-node", Name: "Свободный узел", Allocated: false},
+		{UID: "hosts/unnamed-node", Name: "unnamed-node", Allocated: false},
+	}
+	if !reflect.DeepEqual(snapshot.Nodes, want) {
+		t.Errorf("Nodes = %+v, ожидали %+v", snapshot.Nodes, want)
+	}
+	if got, want := source.uids[1], []string{"node"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("ListUnits детей получил uid %v, ожидали только %v", got, want)
+	}
+	for _, node := range snapshot.Nodes[1:] {
+		for _, missing := range snapshot.MissingNodes {
+			if node.UID == missing {
+				t.Errorf("свободный узел %q попал в MissingNodes", node.UID)
+			}
+		}
+	}
+}
+
+func TestLoadSkipsFreeNodeAlreadyInDomain(t *testing.T) {
+	source := newFakeLoadSource()
+	source.unitResponses[0][0].Children[0].Children[0].UID = "hosts/node"
+	source.unitResponses[1][0].UID = "hosts/node"
+	source.freeNodes = []ngp.FreeNode{{Name: "node", DisplayName: "Повтор"}}
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []index.Node{{UID: "hosts/node", Name: "Узел", Allocated: true}}
+	if !reflect.DeepEqual(snapshot.Nodes, want) {
+		t.Errorf("Nodes = %+v, ожидали %+v без повтора", snapshot.Nodes, want)
+	}
+}
+
+func TestLoadFreeNodesError(t *testing.T) {
+	source := newFakeLoadSource()
+	source.freeErr = errors.New("EnumerateNodes failed")
+
+	_, err := index.Load(t.Context(), source)
+	if err == nil || !strings.Contains(err.Error(), "загрузка свободных узлов") || !errors.Is(err, source.freeErr) {
+		t.Fatalf("err = %v, ожидали ошибку загрузки свободных узлов", err)
+	}
+	if got, want := source.calls, []string{"units", "free"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("вызовы = %v, ожидали останов после %v", got, want)
+	}
+}
+
 type fakeLoadSource struct {
 	unitResponses   [][]ngp.Unit
 	unitUnreachable [][]string
+	freeNodes       []ngp.FreeNode
+	freeErr         error
 	groups          []ngp.Group
 	cameras         []ngp.Camera
 	calls           []string
@@ -243,7 +309,7 @@ func newFakeLoadSource() *fakeLoadSource {
 }
 
 func (s *fakeLoadSource) ListUnits(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
-	call := len(s.calls)
+	call := len(s.uids)
 	s.calls = append(s.calls, "units")
 	s.uids = append(s.uids, append([]string(nil), uids...))
 	s.masks = append(s.masks, mask)
@@ -252,6 +318,11 @@ func (s *fakeLoadSource) ListUnits(_ context.Context, uids []string, mask int32)
 		unreachable = s.unitUnreachable[call]
 	}
 	return s.unitResponses[call], nil, unreachable, nil
+}
+
+func (s *fakeLoadSource) FreeNodes(context.Context) ([]ngp.FreeNode, error) {
+	s.calls = append(s.calls, "free")
+	return s.freeNodes, s.freeErr
 }
 
 func (s *fakeLoadSource) ListGroups(context.Context) ([]ngp.Group, error) {

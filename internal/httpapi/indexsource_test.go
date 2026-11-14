@@ -134,6 +134,47 @@ func TestWarmIndexMakesNoRPC(t *testing.T) {
 	}
 }
 
+func TestTreeChildrenIncludesFreeServers(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	defer stopTreeFake(t, &f)
+	h, _, _ := newTreeIntegration(t, &f)
+	const domainUID = "10000001-0000-4000-8000-000000000000"
+	const unallocUID = "unalloc:" + domainUID
+
+	rec := doReq(h, http.MethodGet, "/tree/children?layout=servers&parentId="+domainUID, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("дети домена: статус %d, тело %s", rec.Code, rec.Body)
+	}
+	body := decodeHandlerResponse(t, rec, "getTreeChildren")
+	if got := len(body["items"].([]any)); got != 13 {
+		t.Fatalf("детей домена = %d, ожидали 12 серверов и unalloc", got)
+	}
+	if body["parentCount"] != float64(13) {
+		t.Errorf("parentCount = %#v, ожидали 13", body["parentCount"])
+	}
+	unalloc := responseItemByID(t, body, "id", unallocUID)
+	if unalloc["kind"] != "unalloc" || unalloc["hasChildren"] != true {
+		t.Errorf("unalloc = %#v, ожидали kind=unalloc и hasChildren=true", unalloc)
+	}
+
+	rec = doReq(h, http.MethodGet, "/tree/children?layout=servers&parentId="+url.QueryEscape(unallocUID), "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("дети unalloc: статус %d, тело %s", rec.Code, rec.Body)
+	}
+	body = decodeHandlerResponse(t, rec, "getTreeChildren")
+	items := body["items"].([]any)
+	if len(items) != 12 || body["parentCount"] != float64(12) {
+		t.Fatalf("детей unalloc = %d, parentCount = %#v, ожидали 12", len(items), body["parentCount"])
+	}
+	for _, raw := range items {
+		node := raw.(map[string]any)
+		if node["kind"] != "server" || node["parentId"] != unallocUID || node["hasChildren"] != false {
+			t.Errorf("свободный узел = %#v, ожидали server без детей под unalloc", node)
+		}
+	}
+}
+
 func TestTreeWhenNGPDown(t *testing.T) {
 	t.Run("без индекса", func(t *testing.T) {
 		var f restartableFake
@@ -258,6 +299,9 @@ type failedSnapshotSource struct{}
 
 func (failedSnapshotSource) ListUnits(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
 	return nil, nil, nil, errors.New("чтение не удалось")
+}
+func (failedSnapshotSource) FreeNodes(context.Context) ([]ngp.FreeNode, error) {
+	return nil, nil
 }
 func (failedSnapshotSource) ListGroups(context.Context) ([]ngp.Group, error) {
 	return nil, nil

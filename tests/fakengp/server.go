@@ -67,6 +67,7 @@ type Server struct {
 	configpb.UnimplementedConfigurationServiceServer
 	groupspb.UnimplementedGroupManagerServer
 	domainpb.UnimplementedDomainServiceServer
+	domainpb.UnimplementedDomainManagerServer
 
 	opts    Options
 	mu      sync.Mutex // защищает tokens, users, store и calls
@@ -155,6 +156,7 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	configpb.RegisterConfigurationServiceServer(gs, s)
 	groupspb.RegisterGroupManagerServer(gs, s)
 	domainpb.RegisterDomainServiceServer(gs, s)
+	domainpb.RegisterDomainManagerServer(gs, s)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
 	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
 	return gs

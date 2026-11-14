@@ -136,3 +136,16 @@ func TestReturnedSlicesDoNotChangeTables(t *testing.T) {
 		t.Fatalf("изменение результата Searchable изменило таблицу: %q", got)
 	}
 }
+
+// Узел unalloc и другие виды без профилей: implements — пустой массив, а не null (схема TreeNode).
+func TestImplementsWithoutProfilesIsEmptyArray(t *testing.T) {
+	for _, kind := range []string{"unalloc", "нет такого"} {
+		got, err := json.Marshal(Implements(kind))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != "[]" {
+			t.Errorf("Implements(%q) в JSON = %s, ожидали []", kind, got)
+		}
+	}
+}

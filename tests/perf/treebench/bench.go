@@ -133,8 +133,8 @@ func runBench(cfg benchConfig, stdout, stderr io.Writer) int {
 			calls, err := rpcCalls(cfg.Client, cfg.ControlURL, authenticateEx2Method)
 			if err != nil {
 				result.err = fmt.Errorf("построение индекса: %w", err)
-			} else if calls != 5 {
-				result.err = fmt.Errorf("построение индекса: RPC %d, ожидалось 5", calls)
+			} else if calls != 6 {
+				result.err = fmt.Errorf("построение индекса: RPC %d, ожидалось 6", calls)
 			}
 		}
 		results = append(results, result)

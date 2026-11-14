@@ -13,11 +13,12 @@ import (
 // Токен пользователя уже содержится в контексте вызова.
 type SnapshotSource interface {
 	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	FreeNodes(ctx context.Context) ([]ngp.FreeNode, error)
 	ListGroups(ctx context.Context) ([]ngp.Group, error)
 	ListCameras(ctx context.Context, pageSize int32) ([]ngp.Camera, error)
 }
 
-// Load читает снимок домена пятью шагами ADR-005.
+// Load читает снимок домена шестью шагами ADR-005.
 func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	roots, _, _, err := src.ListUnits(ctx, nil, 0)
 	if err != nil {
@@ -34,6 +35,21 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	for _, node := range nodes {
 		nodeUIDs = append(nodeUIDs, node.UID)
 		knownNodes[node.UID] = true
+	}
+	freeNodes, err := src.FreeNodes(ctx)
+	if err != nil {
+		return Snapshot{}, fmt.Errorf("загрузка свободных узлов: %w", err)
+	}
+	for _, node := range freeNodes {
+		uid := "hosts/" + node.Name
+		if knownNodes[uid] {
+			continue
+		}
+		name := node.DisplayName
+		if name == "" {
+			name = node.Name
+		}
+		snapshot.Nodes = append(snapshot.Nodes, Node{UID: uid, Name: name, Allocated: false})
 	}
 	nodeUnits, _, unreachable, err := src.ListUnits(ctx, nodeUIDs, 5)
 	if err != nil {

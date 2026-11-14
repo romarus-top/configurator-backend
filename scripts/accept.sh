@@ -48,7 +48,8 @@ python3 tests/acceptance/run.py \
   --stand http://127.0.0.1:18080 \
   --manifest tests/acceptance/manifest.yaml \
   --prototype "${PROTOTYPE:-0.1a}" \
-  --alternator-summary .run/summary.json
+  --alternator-summary .run/summary.json \
+  ${WRITE_PASSED:+--write-passed}
 status=$?
 set -e
 exit "$status"

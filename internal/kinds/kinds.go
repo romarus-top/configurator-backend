@@ -54,7 +54,8 @@ func Of(ngpType string) (string, bool) {
 }
 
 func Implements(kind string) []string {
-	return append([]string(nil), implements[kind]...)
+	// Пустой срез, а не nil: схема TreeNode.implements — массив, null в JSON её нарушает (узел unalloc).
+	return append([]string{}, implements[kind]...)
 }
 
 func Searchable(kind string) []string {

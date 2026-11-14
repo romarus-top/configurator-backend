@@ -191,3 +191,10 @@
 - **Проверка:** обязательная цепочка brief и `make bench` прошли, оба прогона и сравнение задержки — код 0. Полный `go test -race ./...` падает только на несвязанном `tests/acceptance/alternator.TestRetriesOnlyDialErrors/dial_error`.
 - **Следующей задаче:** `scripts/bench.sh` не менялся: он уже пересоздаёт поддельный NGP на каждый прогон и вызывает замер сразу после `/health`.
 - **Ревью:** принято координатором; `make bench` в основном дереве — код 0. Ограничение: бакенд прогревает индекс при старте (ADR-005), поэтому «холодный старт» (0,8 мс) меряет уже построенный индекс; время самого построения порогом 2 с не проверено — нужна строка журнала «индекс построен за N мс» (предложено в 0.2).
+
+### 2026-11-14 · p01b-1 · Нераспределённые серверы из EnumerateNodes
+- **Сделано:** поддельный `DomainManager.EnumerateNodes`, адаптер `Conn.FreeNodes`, загрузка свободных узлов в снимок; HTTP-тест подтверждает `unalloc` и 12 его детей на `one-domain`.
+- **Файлы:** `tests/fakengp/{domainmanager,server}.go` и тесты; `internal/ngp/nodes.go` и тест; `internal/index/{load,load_test}.go`; `internal/httpapi/indexsource_test.go`; `tests/perf/treebench/{bench,bench_test}.go`.
+- **Решения:** `Load` вызывает `FreeNodes` после корня и до детей узлов; свободный узел получает uid `hosts/<name>`, не передаётся в дочерний `ListUnits` и пропускается при совпадении uid с узлом домена. Построение на `one-domain` — 6 RPC.
+- **UNVERIFIED:** поведение проверено только на поддельном NGP, живого стенда нет.
+- **Следующей задаче:** `SnapshotSource` теперь требует `FreeNodes(ctx)`; `TestWarmIndexMakesNoRPC` по-прежнему проходит без RPC после прогрева.
