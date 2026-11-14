@@ -134,6 +134,42 @@ func TestWarmIndexMakesNoRPC(t *testing.T) {
 	}
 }
 
+func TestStreamsUnderCamera(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	defer stopTreeFake(t, &f)
+	h, source, sessions := newTreeIntegration(t, &f)
+	if err := WarmIndex(context.Background(), source, sessions); err != nil {
+		t.Fatalf("прогрев: %v", err)
+	}
+	f.server.ResetCalls()
+
+	const cameraUID = "30000013-0000-4000-8000-000000000000"
+	rec := doReq(h, http.MethodGet, "/units?parentId="+cameraUID+"&implements="+url.QueryEscape("vms.stream/1"), "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("статус %d, тело %s", rec.Code, rec.Body)
+	}
+	body := decodeHandlerResponse(t, rec, "listUnits")
+	items := body["items"].([]any)
+	if len(items) != 2 {
+		t.Fatalf("потоков = %d, ожидали 2", len(items))
+	}
+	for i, want := range []string{"main", "sub"} {
+		item := items[i].(map[string]any)
+		properties := item["properties"].(map[string]any)
+		if properties["streamId"] != want || item["parentId"] != cameraUID || item["kind"] != "stream" {
+			t.Errorf("поток %d = %#v", i, item)
+		}
+		rec := doReq(h, http.MethodGet, "/units/"+url.PathEscape(item["uid"].(string)), "")
+		if rec.Code != http.StatusOK {
+			t.Errorf("карточка потока %s: статус %d, тело %s", want, rec.Code, rec.Body)
+		}
+	}
+	for method, count := range f.server.Calls() {
+		t.Errorf("после прогрева %s: %d RPC, ожидали 0", method, count)
+	}
+}
+
 func TestTreeChildrenIncludesFreeServers(t *testing.T) {
 	var f restartableFake
 	f.start(t)
@@ -309,6 +345,9 @@ func (failedSnapshotSource) ListGroups(context.Context) ([]ngp.Group, error) {
 func (failedSnapshotSource) ListCameras(context.Context, int32) ([]ngp.Camera, error) {
 	return nil, nil
 }
+func (failedSnapshotSource) ListUnitsByAccessPoints(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
+	return nil, nil, nil, nil
+}
 
 func TestIndexSourceBuildFailureWarnsWithoutToken(t *testing.T) {
 	cache := index.NewCache(time.Now)
@@ -335,4 +374,35 @@ func captureIndexLogs(t *testing.T) *bytes.Buffer {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, nil)))
 	t.Cleanup(func() { slog.SetDefault(previous) })
 	return &logs
+}
+
+// TestCameraCardFromFakeNGP — карточка камеры через индекс на поддельном NGP: свойства по таблице
+// источников, привязка к хранилищу (day_depth → retentionDays), основной поток, признак пароля.
+func TestCameraCardFromFakeNGP(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	defer stopTreeFake(t, &f)
+	h, source, sessions := newTreeIntegration(t, &f)
+	if err := WarmIndex(context.Background(), source, sessions); err != nil {
+		t.Fatalf("прогрев: %v", err)
+	}
+
+	const cameraUID = "30000013-0000-4000-8000-000000000000"
+	rec := doReq(h, http.MethodGet, "/units/"+cameraUID, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("статус %d, тело %s", rec.Code, rec.Body)
+	}
+	body := decodeHandlerResponse(t, rec, "getUnit")
+	properties := body["properties"].(map[string]any)
+	if properties["retentionDays"] != float64(45) {
+		t.Errorf("retentionDays = %#v, ожидали 45 из ArchiveContext.day_depth", properties["retentionDays"])
+	}
+	for _, name := range []string{"fps", "res", "codec"} {
+		if properties[name] == nil {
+			t.Errorf("нет свойства основного потока %q: %v", name, properties)
+		}
+	}
+	if _, ok := properties["password"]; ok {
+		t.Error("пароль попал в properties")
+	}
 }

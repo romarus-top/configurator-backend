@@ -197,14 +197,14 @@ func TestColdStartRequiresAndChecksRPC(t *testing.T) {
 	cfg.Measurements = 1
 	cfg.Scenarios = []string{"cold"}
 	var stderr bytes.Buffer
-	if got := runBench(cfg, io.Discard, &stderr); got != 1 || !strings.Contains(stderr.String(), "RPC 0, ожидалось 6") {
+	if got := runBench(cfg, io.Discard, &stderr); got != 1 || !strings.Contains(stderr.String(), "RPC 0, ожидалось 7") {
 		t.Fatalf("нулевое число RPC построения принято: код %d, ошибка %q", got, stderr.String())
 	}
 
-	calls = 6
+	calls = 7
 	stderr.Reset()
 	if got := runBench(cfg, io.Discard, &stderr); got != 0 {
-		t.Fatalf("построение за 6 RPC не принято: код %d, ошибка %q", got, stderr.String())
+		t.Fatalf("построение за 7 RPC не принято: код %d, ошибка %q", got, stderr.String())
 	}
 	calls = 4
 	stderr.Reset()
@@ -251,7 +251,7 @@ func TestColdStartKeepsStartupRPC(t *testing.T) {
 			return
 		}
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = io.WriteString(w, `{"/axxonsoft.bl.auth.AuthenticationService/AuthenticateEx2":1,"/axxonsoft.bl.config.ConfigurationService/ListUnits":3,"/axxonsoft.bl.domain.DomainManager/EnumerateNodes":1,"/axxonsoft.bl.domain.DomainService/ListCameras":1,"/axxonsoft.bl.groups.GroupManager/ListGroups":1}`)
+		_, _ = io.WriteString(w, `{"/axxonsoft.bl.auth.AuthenticationService/AuthenticateEx2":1,"/axxonsoft.bl.config.ConfigurationService/ListUnits":3,"/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPoints":1,"/axxonsoft.bl.domain.DomainManager/EnumerateNodes":1,"/axxonsoft.bl.domain.DomainService/ListCameras":1,"/axxonsoft.bl.groups.GroupManager/ListGroups":1}`)
 	}))
 	defer control.Close()
 
@@ -261,7 +261,7 @@ func TestColdStartKeepsStartupRPC(t *testing.T) {
 	cfg.Measurements = 1
 	cfg.Scenarios = []string{"cold"}
 	if got := runBench(cfg, io.Discard, io.Discard); got != 0 {
-		t.Fatalf("код выхода = %d, ожидался 0 при шести RPC построения и одном входе", got)
+		t.Fatalf("код выхода = %d, ожидался 0 при семи RPC построения и одном входе", got)
 	}
 	if resets.Load() != 0 {
 		t.Fatalf("сбросов счётчиков %d, ожидалось 0", resets.Load())

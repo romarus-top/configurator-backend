@@ -30,7 +30,7 @@ const (
 	loadNodeUID       = "20000001-0000-4000-8000-000000000000"
 )
 
-func TestLoadOneDomainMakesSixRPC(t *testing.T) {
+func TestIndexBuildRPCCount(t *testing.T) {
 	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
 	server.ResetCalls()
 
@@ -43,8 +43,8 @@ func TestLoadOneDomainMakesSixRPC(t *testing.T) {
 	for _, count := range calls {
 		total += count
 	}
-	if total != 6 {
-		t.Errorf("всего RPC = %d, ожидали 6; вызовы: %v", total, calls)
+	if total != 7 {
+		t.Errorf("всего RPC = %d, ожидали 7; вызовы: %v", total, calls)
 	}
 	if got := calls[configpb.ConfigurationService_ListUnits_FullMethodName]; got != 3 {
 		t.Errorf("ListUnits = %d, ожидали 3", got)
@@ -57,6 +57,9 @@ func TestLoadOneDomainMakesSixRPC(t *testing.T) {
 	}
 	if got := calls[domainpb.DomainService_ListCameras_FullMethodName]; got != 1 {
 		t.Errorf("ListCameras = %d, ожидали 1", got)
+	}
+	if got := calls[configpb.ConfigurationService_ListUnitsByAccessPoints_FullMethodName]; got != 1 {
+		t.Errorf("ListUnitsByAccessPoints = %d, ожидали 1", got)
 	}
 }
 
@@ -136,6 +139,49 @@ func TestLoadBuildsIndex(t *testing.T) {
 	}
 }
 
+func TestCameraCardProperties(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Полное устройство не входит в семь RPC: присутствие секрета проверяем на явной отметке адаптера.
+	snapshot.Devices[0].SecretsSet = map[string]bool{"password": true}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, err := idx.Get(loadHiddenCamera)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{
+		"identifier": "1",
+		"ip":         "192.168.1.21",
+		"port":       int32(80),
+		"vendor":     "Hikvision",
+		"model":      "DS-2CD2143G2",
+		"enabled":    true,
+		"serverId":   loadNodeUID,
+		"fps":        int32(25),
+		"res":        "1920x1080",
+		"codec":      "H.264",
+		"ptz":        true,
+		"archiveId":  "50000001-0000-4000-8000-000000000000",
+		// ArchiveContext.day_depth привязки к основному хранилищу (retentionDays камеры набора).
+		"retentionDays": int32(45),
+	}
+	if !reflect.DeepEqual(entry.Properties, want) {
+		t.Errorf("свойства камеры:\n got %#v\nwant %#v", entry.Properties, want)
+	}
+	if _, ok := entry.Properties["password"]; ok {
+		t.Error("password попал в свойства камеры")
+	}
+	if !entry.Secrets["password"] || len(entry.Secrets) != 1 {
+		t.Errorf("secrets = %v, ожидали только password", entry.Secrets)
+	}
+}
+
 func TestLoadCallsStepsInADROrder(t *testing.T) {
 	source := newFakeLoadSource()
 
@@ -143,7 +189,7 @@ func TestLoadCallsStepsInADROrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := source.calls, []string{"units", "free", "units", "units", "groups", "cameras"}; !reflect.DeepEqual(got, want) {
+	if got, want := source.calls, []string{"units", "free", "units", "units", "groups", "cameras", "access"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("порядок = %v, ожидали %v", got, want)
 	}
 	if got, want := source.masks, []int32{0, 5, 5}; !reflect.DeepEqual(got, want) {
@@ -157,6 +203,12 @@ func TestLoadCallsStepsInADROrder(t *testing.T) {
 	}
 	if source.pageSize != 1000 {
 		t.Errorf("page_size = %d, ожидали 1000", source.pageSize)
+	}
+	if got, want := source.accessPoints, [][]string{{"camera"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("точки доступа каналов = %v, ожидали %v", got, want)
+	}
+	if got, want := source.accessMasks, []int32{5}; !reflect.DeepEqual(got, want) {
+		t.Errorf("маски каналов = %v, ожидали %v", got, want)
 	}
 }
 
@@ -173,27 +225,74 @@ func TestLoadDeduplicatesCameraAccessPoints(t *testing.T) {
 	}
 }
 
-func TestLoadMapsDetectorKind(t *testing.T) {
+func TestDetectorKindFromGroups(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		groups []string
+		want   string
+	}{
+		{name: "motion", groups: []string{"DG_MOTION_DETECTOR"}, want: "motion"},
+		{name: "lpr", groups: []string{"DG_LPR_DETECTOR"}, want: "lpr"},
+		{name: "другая группа", groups: []string{"DG_FACE_DETECTOR"}, want: "other"},
+		{name: "без групп", want: "other"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := newFakeLoadSource()
+			const accessPoint = "detector-access-point"
+			source.unitResponses[1][0].Children[1].AccessPoint = accessPoint
+			source.cameras[0].Detectors = []ngp.Detector{{AccessPoint: accessPoint, Groups: tc.groups}}
+
+			snapshot, err := index.Load(t.Context(), source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			idx, err := index.Build(snapshot)
+			if err != nil {
+				t.Fatal(err)
+			}
+			entry, err := idx.Get(snapshot.Detectors[0].UID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := entry.Properties["detectorKind"]; got != tc.want {
+				t.Errorf("detectorKind = %v, ожидали %s", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestIndexWithoutChannelBatch(t *testing.T) {
+	logs := captureLoadLogs(t)
 	source := newFakeLoadSource()
-	source.unitResponses[1][0].Children[1].Properties["detector_type"] = "motion"
+	source.cameras[0].Streams = []ngp.VideoStream{{AccessPoint: "stream-0", DisplayName: "Основной", FPS: 25}}
+	source.channelErr = errors.New("канал недоступен")
 
 	snapshot, err := index.Load(t.Context(), source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := snapshot.Detectors[0].Kind; got != "motion" {
-		t.Fatalf("Detector.Kind = %q, ожидали motion", got)
-	}
 	idx, err := index.Build(snapshot)
 	if err != nil {
 		t.Fatal(err)
 	}
-	entry, err := idx.Get(snapshot.Detectors[0].UID)
+	page, err := idx.List(index.Filter{Kinds: []string{"camera"}}, "", 10)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := entry.Properties["detectorKind"]; got != "motion" {
-		t.Errorf("detectorKind = %v, ожидали motion", got)
+	if len(page.Items) != 1 {
+		t.Fatalf("камер = %d, ожидали 1", len(page.Items))
+	}
+	entry := page.Items[0].Entry
+	if entry.Properties["fps"] != int32(25) {
+		t.Errorf("fps = %v, ожидали значение из ListCameras", entry.Properties["fps"])
+	}
+	for _, name := range []string{"res", "codec"} {
+		if _, ok := entry.Properties[name]; ok {
+			t.Errorf("%s появился после ошибки пакетного RPC", name)
+		}
+	}
+	if !strings.Contains(logs.String(), "outcome=error") || !strings.Contains(logs.String(), "access_points=1") {
+		t.Errorf("нет WARN с итогом и числом точек доступа: %s", logs.String())
 	}
 }
 
@@ -285,6 +384,11 @@ type fakeLoadSource struct {
 	uids            [][]string
 	masks           []int32
 	pageSize        int32
+	channelUnits    []ngp.Unit
+	channelNotFound []string
+	channelErr      error
+	accessPoints    [][]string
+	accessMasks     []int32
 }
 
 func newFakeLoadSource() *fakeLoadSource {
@@ -334,6 +438,13 @@ func (s *fakeLoadSource) ListCameras(_ context.Context, pageSize int32) ([]ngp.C
 	s.calls = append(s.calls, "cameras")
 	s.pageSize = pageSize
 	return s.cameras, nil
+}
+
+func (s *fakeLoadSource) ListUnitsByAccessPoints(_ context.Context, accessPoints []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+	s.calls = append(s.calls, "access")
+	s.accessPoints = append(s.accessPoints, append([]string(nil), accessPoints...))
+	s.accessMasks = append(s.accessMasks, mask)
+	return s.channelUnits, s.channelNotFound, nil, s.channelErr
 }
 
 func startLoadFake(t *testing.T, patch []byte, opts fakengp.Options) (*ngp.Conn, *fakengp.Server, context.Context) {
@@ -412,7 +523,7 @@ func TestLoadNodeAbsentFromStepTwoIsMissing(t *testing.T) {
 	}
 }
 
-func TestLoadOneDomainMapsConsoleDetectorCodes(t *testing.T) {
+func TestLoadOneDomainMapsDetectorGroups(t *testing.T) {
 	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
 	snapshot, err := index.Load(ctx, conn)
 	if err != nil {
@@ -422,10 +533,7 @@ func TestLoadOneDomainMapsConsoleDetectorCodes(t *testing.T) {
 	for _, detector := range snapshot.Detectors {
 		got[detector.Kind]++
 	}
-	want := map[string]int{
-		"motion": 3, "linecross": 3, "abandoned": 3, "disappeared": 2,
-		"crowd": 2, "other": 1,
-	}
+	want := map[string]int{"motion": 3, "other": 11}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("коды детекторов = %v, ожидали %v", got, want)
 	}

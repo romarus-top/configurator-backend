@@ -407,6 +407,13 @@ func TestFakeStorageHasVolumesAndBindings(t *testing.T) {
 	if prop := fakeProperty(binding, "archive_name"); prop == nil || prop.GetValueString() != "Хранилище — Офис" {
 		t.Error("у ArchiveContext неверный archive_name")
 	}
+	// retentionDays: 45 у камеры набора → day_depth привязки; prerecord_sec и streaming_id набор не задаёт.
+	if prop := fakeProperty(binding, "day_depth"); prop == nil || prop.GetValueInt32() != 45 {
+		t.Error("у ArchiveContext day_depth != 45")
+	}
+	if fakeProperty(binding, "prerecord_sec") != nil || fakeProperty(binding, "streaming_id") != nil {
+		t.Error("у ArchiveContext свойство, которого нет в наборе")
+	}
 
 	again := listFakeUnits(t, e, tok, 0, fakeStorageUID)
 	if !reflect.DeepEqual(fakeChildUIDs(storage), fakeChildUIDs(again.GetUnits()[0])) {

@@ -111,7 +111,7 @@ func defaultBenchConfig() benchConfig {
 		CardStreamsP95: 100 * time.Millisecond,
 		SchemaP95:      20 * time.Millisecond,
 		KindsMaxBytes:  100 * 1024,
-		BuildRPC:       6,
+		BuildRPC:       7,
 		RPCMax:         0,
 	}
 }

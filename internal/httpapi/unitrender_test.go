@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/index"
 )
 
@@ -18,6 +19,7 @@ const (
 	renderVolumeUID   = "60000000-0000-4000-8000-000000000000"
 	renderDetectorUID = "70000000-0000-4000-8000-000000000000"
 	renderDeviceUID   = "hosts/server/DeviceIpint.1"
+	renderStreamAP    = "hosts/server/DeviceIpint.1/SourceEndpoint.video:0:0"
 )
 
 func renderTestEntries(t *testing.T) []index.Entry {
@@ -25,11 +27,15 @@ func renderTestEntries(t *testing.T) []index.Entry {
 	idx, err := index.Build(index.Snapshot{
 		Domain:  index.Domain{UID: renderDomainUID, Name: "Домен"},
 		Nodes:   []index.Node{{UID: renderNodeUID, Name: "Сервер", Allocated: true}},
-		Devices: []index.Device{{UID: renderDeviceUID, NodeUID: renderNodeUID}},
+		Devices: []index.Device{{UID: renderDeviceUID, NodeUID: renderNodeUID, SecretsSet: map[string]bool{"password": true}}},
 		Cameras: []index.Camera{{
 			AccessPoint: renderCameraUID, DeviceID: renderDeviceUID, Name: "Камера",
 			DisplayID: "1", IPAddress: "192.0.2.1", Port: 554, Vendor: "Axis", Model: "P3245",
 			GroupIDs: []string{renderFolderUID}, Enabled: true,
+			Streams: []index.Stream{{
+				AccessPoint: renderStreamAP, DisplayName: "Основной", DisplayID: "main", FPS: 25, Number: 1,
+				Properties: map[string]any{"resolution": "1920x1080", "videoCodec": "H.264"},
+			}},
 		}},
 		Groups: []index.Group{{UID: renderFolderUID, Name: "Папка"}},
 		Storages: []index.Storage{{
@@ -47,7 +53,7 @@ func renderTestEntries(t *testing.T) []index.Entry {
 	entries := make([]index.Entry, 0, 7)
 	for _, uid := range []string{
 		renderDomainUID, renderNodeUID, renderFolderUID, renderCameraUID,
-		renderDetectorUID, renderStorageUID, renderVolumeUID,
+		renderDetectorUID, renderStorageUID, renderVolumeUID, extid.FromNGP(renderStreamAP),
 	} {
 		entry, err := idx.Get(uid)
 		if err != nil {
@@ -123,6 +129,22 @@ func TestRenderUnitFiltersProperties(t *testing.T) {
 	}
 }
 
+func TestRenderUnitSecrets(t *testing.T) {
+	for _, entry := range renderTestEntries(t) {
+		unit := renderUnit(entry)
+		secrets, hasSecrets := unit["secrets"].(map[string]bool)
+		if entry.Kind == "camera" {
+			if !hasSecrets || !secrets["password"] || len(secrets) != 1 {
+				t.Errorf("camera secrets = %#v, ожидали password", unit["secrets"])
+			}
+			continue
+		}
+		if _, ok := unit["secrets"]; ok {
+			t.Errorf("%s: неожиданные secrets = %#v", entry.Kind, unit["secrets"])
+		}
+	}
+}
+
 func TestRenderBriefFieldsByKind(t *testing.T) {
 	for _, entry := range renderTestEntries(t) {
 		brief, hasBrief := renderBrief(entry)["brief"].(map[string]any)
@@ -136,9 +158,9 @@ func TestRenderBriefFieldsByKind(t *testing.T) {
 				t.Errorf("%s: brief = %#v, ожидали отсутствие brief", entry.Kind, brief)
 			}
 		}
-		if entry.Kind == "camera" {
+		if entry.Kind == "camera" || entry.Kind == "det" {
 			if brief["serverId"] != renderNodeUID {
-				t.Errorf("camera: brief.serverId = %#v, ожидали %q", brief["serverId"], renderNodeUID)
+				t.Errorf("%s: brief.serverId = %#v, ожидали %q", entry.Kind, brief["serverId"], renderNodeUID)
 			}
 		} else if hasBrief {
 			if _, ok := brief["serverId"]; ok {

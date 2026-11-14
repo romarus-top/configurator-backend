@@ -555,6 +555,16 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 			stringProperty("archive_name", storage.DisplayName),
 			stringProperty("camera_ref", binding.CameraRef),
 		}
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587, :593 — prerecord_sec и day_depth целые;
+		// :621 — streaming_id строкой. Набор задаёт их не у всех камер: нет значения — нет свойства.
+		for _, name := range []string{"day_depth", "prerecord_sec"} {
+			if value, ok := binding.Props[name].(float64); ok {
+				unit.Properties = append(unit.Properties, intProperty(name, int32(value)))
+			}
+		}
+		if value, ok := binding.Props["streaming_id"].(string); ok {
+			unit.Properties = append(unit.Properties, stringProperty("streaming_id", value))
+		}
 	}
 	return unit
 }

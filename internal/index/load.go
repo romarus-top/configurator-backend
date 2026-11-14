@@ -2,9 +2,11 @@ package index
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sort"
+	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
@@ -16,9 +18,10 @@ type SnapshotSource interface {
 	FreeNodes(ctx context.Context) ([]ngp.FreeNode, error)
 	ListGroups(ctx context.Context) ([]ngp.Group, error)
 	ListCameras(ctx context.Context, pageSize int32) ([]ngp.Camera, error)
+	ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 }
 
-// Load читает снимок домена шестью шагами ADR-005.
+// Load читает снимок домена семью шагами ADR-005.
 func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	roots, _, _, err := src.ListUnits(ctx, nil, 0)
 	if err != nil {
@@ -78,18 +81,20 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		for _, child := range node.Children {
 			switch child.Type {
 			case "DeviceIpint":
-				snapshot.Devices = append(snapshot.Devices, Device{UID: child.UID, NodeUID: node.UID})
+				snapshot.Devices = append(snapshot.Devices, Device{
+					UID: child.UID, NodeUID: node.UID, Properties: child.Properties, SecretsSet: child.SecretsSet,
+				})
 			case "MultimediaStorage":
 				storageNodes[child.UID] = node.UID
 			case "AVDetector":
-				kind, _ := child.Properties["detector_type"].(string)
 				cameraAP, _ := child.Traits["camera_ref"].(string)
 				snapshot.Detectors = append(snapshot.Detectors, Detector{
-					UID:      child.UID,
-					Name:     child.DisplayName,
-					CameraAP: cameraAP,
-					Enabled:  child.Status == "UNIT_STATUS_ACTIVE",
-					Kind:     kind,
+					UID:         child.UID,
+					Name:        child.DisplayName,
+					CameraAP:    cameraAP,
+					AccessPoint: child.AccessPoint,
+					Enabled:     child.Status == "UNIT_STATUS_ACTIVE",
+					Kind:        "other",
 				})
 			}
 		}
@@ -129,10 +134,14 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 				if name == "" {
 					name = child.DisplayID
 				}
-				snapshot.Volumes = append(snapshot.Volumes, Volume{UID: child.UID, StorageUID: storage.UID, Name: name})
+				snapshot.Volumes = append(snapshot.Volumes, Volume{
+					UID: child.UID, StorageUID: storage.UID, Name: name, SecretsSet: child.SecretsSet,
+				})
 			case "ArchiveContext":
 				cameraRef, _ := child.Properties["camera_ref"].(string)
-				snapshot.Bindings = append(snapshot.Bindings, Binding{StorageUID: storage.UID, CameraRef: cameraRef})
+				snapshot.Bindings = append(snapshot.Bindings, Binding{
+					StorageUID: storage.UID, CameraRef: cameraRef, Properties: child.Properties,
+				})
 			}
 		}
 	}
@@ -155,7 +164,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			continue
 		}
 		seenCameras[camera.AccessPoint] = true
-		snapshot.Cameras = append(snapshot.Cameras, Camera{
+		converted := Camera{
 			AccessPoint: camera.AccessPoint,
 			DeviceID:    camera.DeviceID,
 			Name:        camera.DisplayName,
@@ -166,8 +175,21 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			Model:       camera.Model,
 			GroupIDs:    append([]string(nil), camera.GroupIDs...),
 			Enabled:     camera.Enabled,
-		})
+			Telemetry:   camera.Telemetry,
+		}
+		for i, stream := range camera.Streams {
+			converted.Streams = append(converted.Streams, Stream{
+				AccessPoint: stream.AccessPoint,
+				DisplayName: stream.DisplayName,
+				DisplayID:   stream.DisplayID,
+				FPS:         stream.FPS,
+				Number:      i + 1,
+			})
+		}
+		snapshot.Cameras = append(snapshot.Cameras, converted)
 	}
+	loadChannelBatch(ctx, src, &snapshot)
+	applyDetectorGroups(&snapshot, cameras)
 	for uid := range missingNodes {
 		snapshot.MissingNodes = append(snapshot.MissingNodes, uid)
 	}
@@ -179,6 +201,88 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		slog.Warn("камер нет, устройства есть", "devices", len(snapshot.Devices))
 	}
 	return snapshot, nil
+}
+
+func loadChannelBatch(ctx context.Context, src SnapshotSource, snapshot *Snapshot) {
+	accessPoints := make([]string, 0, len(snapshot.Cameras))
+	cameraByAP := make(map[string]int, len(snapshot.Cameras))
+	type streamRef struct {
+		camera int
+		stream int
+	}
+	streamByAP := map[string]streamRef{}
+	streamCount := 0
+	for i, camera := range snapshot.Cameras {
+		accessPoints = append(accessPoints, camera.AccessPoint)
+		cameraByAP[camera.AccessPoint] = i
+		for j, stream := range camera.Streams {
+			streamByAP[stream.AccessPoint] = streamRef{camera: i, stream: j}
+			streamCount++
+		}
+	}
+	if len(accessPoints) == 0 {
+		return
+	}
+	batchCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
+	channels, notFound, unreachable, err := src.ListUnitsByAccessPoints(batchCtx, accessPoints, 5)
+	cancel()
+	outcome := "ok"
+	if err != nil || len(notFound) > 0 || len(unreachable) > 0 {
+		outcome = "error"
+		if errors.Is(err, context.DeadlineExceeded) || errors.Is(batchCtx.Err(), context.DeadlineExceeded) {
+			outcome = "timeout"
+		}
+	}
+	if outcome != "ok" {
+		slog.Warn("пакетное чтение видеоканалов NGP не выполнено",
+			"access_points", len(accessPoints), "outcome", outcome,
+			"not_found", len(notFound), "unreachable", len(unreachable))
+		return
+	}
+	slog.Info("пакетное чтение видеоканалов NGP выполнено",
+		"access_points", len(accessPoints), "outcome", outcome, "streams", streamCount)
+	for _, channel := range channels {
+		cameraIndex, ok := cameraByAP[channel.AccessPoint]
+		if !ok {
+			continue
+		}
+		snapshot.Cameras[cameraIndex].ChannelProperties = channel.Properties
+		for _, child := range channel.Children {
+			if child.Type != "Streaming" {
+				continue
+			}
+			ref, ok := streamByAP[child.AccessPoint]
+			if !ok {
+				continue
+			}
+			snapshot.Cameras[ref.camera].Streams[ref.stream].Properties = child.Properties
+		}
+	}
+}
+
+func applyDetectorGroups(snapshot *Snapshot, cameras []ngp.Camera) {
+	byAccessPoint := map[string]ngp.Detector{}
+	for _, camera := range cameras {
+		for _, detector := range camera.Detectors {
+			byAccessPoint[detector.AccessPoint] = detector
+		}
+	}
+	for i := range snapshot.Detectors {
+		// Н-26: связываем только точным access_point; детекторы ListCameras без пары не создают объектов.
+		domainDetector, ok := byAccessPoint[snapshot.Detectors[i].AccessPoint]
+		if !ok {
+			continue
+		}
+		// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:153-178.
+		for _, group := range domainDetector.Groups {
+			switch group {
+			case "DG_MOTION_DETECTOR":
+				snapshot.Detectors[i].Kind = "motion"
+			case "DG_LPR_DETECTOR":
+				snapshot.Detectors[i].Kind = "lpr"
+			}
+		}
+	}
 }
 
 func domainFromRoots(roots []ngp.Unit) (Domain, []Node, error) {

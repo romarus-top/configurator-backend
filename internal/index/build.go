@@ -79,8 +79,12 @@ func Build(snapshot Snapshot) (*Index, error) {
 	}
 
 	deviceNodes := make(map[string]string, len(snapshot.Devices))
+	deviceProperties := make(map[string]map[string]any, len(snapshot.Devices))
+	deviceSecrets := make(map[string]map[string]bool, len(snapshot.Devices))
 	for _, device := range snapshot.Devices {
 		deviceNodes[device.UID] = device.NodeUID
+		deviceProperties[device.UID] = device.Properties
+		deviceSecrets[device.UID] = device.SecretsSet
 	}
 
 	groupIDs := make(map[string]string, len(snapshot.Groups))
@@ -160,6 +164,7 @@ func Build(snapshot Snapshot) (*Index, error) {
 			Name:       volume.Name,
 			DomainID:   domainID,
 			Properties: map[string]any{},
+			Secrets:    secretPresence("volume", volume.SecretsSet),
 		}
 		parentID, ok := storageIDs[volume.StorageUID]
 		if ok {
@@ -180,6 +185,7 @@ func Build(snapshot Snapshot) (*Index, error) {
 		cameraIDs[camera.AccessPoint] = extid.FromNGP(camera.AccessPoint)
 	}
 	archivesByCamera := make(map[string][]string)
+	bindingProperties := make(map[string]map[string]map[string]any)
 	var brokenBindings []Binding
 	for _, binding := range snapshot.Bindings {
 		_, cameraOK := cameraIDs[binding.CameraRef]
@@ -188,6 +194,10 @@ func Build(snapshot Snapshot) (*Index, error) {
 			brokenBindings = append(brokenBindings, binding)
 			continue
 		}
+		if bindingProperties[binding.CameraRef] == nil {
+			bindingProperties[binding.CameraRef] = map[string]map[string]any{}
+		}
+		bindingProperties[binding.CameraRef][storageID] = binding.Properties
 		if contains(archivesByCamera[binding.CameraRef], storageID) {
 			continue
 		}
@@ -220,6 +230,10 @@ func Build(snapshot Snapshot) (*Index, error) {
 		if len(archives) > 0 {
 			// UNVERIFIED: Н-16: основной архив — с наименьшим внешним uid, остальные — extraArchives.
 			properties["archiveId"] = archives[0]
+			bindingValues := bindingProperties[camera.AccessPoint][archives[0]]
+			for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
+				addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindingValues)
+			}
 			if len(archives) > 1 {
 				extra := make([]any, 0, len(archives)-1)
 				for _, archiveID := range archives[1:] {
@@ -228,6 +242,20 @@ func Build(snapshot Snapshot) (*Index, error) {
 				properties["extraArchives"] = extra
 			}
 		}
+		for _, prop := range []string{"firmware", "mac", "lat", "lon", "azimuth"} {
+			addSourcedProperty(properties, "camera", prop, kinds.SourceDevice, deviceProperties[camera.DeviceID])
+		}
+		addSourcedProperty(properties, "camera", "videoChannel", kinds.SourceVideoChannel, camera.ChannelProperties)
+		if len(camera.Streams) > 0 {
+			values := streamNGPProperties(camera.Streams[0])
+			for _, prop := range []string{"fps", "res", "codec"} {
+				addSourcedProperty(properties, "camera", prop, kinds.SourceStream, values)
+			}
+		}
+		if camera.Telemetry {
+			addSourcedValue(properties, "camera", "ptz", kinds.SourceTelemetry, true)
+		}
+
 		folders := make([]string, 0, len(camera.GroupIDs))
 		var missingGroups []string
 		for _, groupUID := range camera.GroupIDs {
@@ -252,6 +280,7 @@ func Build(snapshot Snapshot) (*Index, error) {
 			Folders:    folders,
 			Archives:   append([]string(nil), archives...),
 			Properties: properties,
+			Secrets:    secretPresence("camera", deviceSecrets[camera.DeviceID]),
 		}); err != nil {
 			return nil, err
 		}
@@ -262,6 +291,24 @@ func Build(snapshot Snapshot) (*Index, error) {
 		}
 		for _, groupUID := range missingGroups {
 			if err := b.noteDangling("domain.Camera", camera.AccessPoint, groupUID); err != nil {
+				return nil, err
+			}
+		}
+		for _, stream := range camera.Streams {
+			values := streamNGPProperties(stream)
+			streamProperties := map[string]any{}
+			for _, prop := range []string{"streamId", "fps", "res", "codec"} {
+				addSourcedProperty(streamProperties, "stream", prop, kinds.SourceStream, values)
+			}
+			if err := b.add("Streaming", Entry{
+				UID:        extid.FromNGP(stream.AccessPoint),
+				NGPUID:     stream.AccessPoint,
+				Name:       stream.DisplayName,
+				ParentID:   cameraID,
+				DomainID:   domainID,
+				Properties: streamProperties,
+				Order:      stream.Number,
+			}); err != nil {
 				return nil, err
 			}
 		}
@@ -287,9 +334,14 @@ func Build(snapshot Snapshot) (*Index, error) {
 			continue
 		}
 		properties := map[string]any{"enabled": detector.Enabled}
-		// B6: код вида нужен отбору noDetector=<код>.
-		if detector.Kind != "" {
-			properties["detectorKind"] = detector.Kind
+		kind := detector.Kind
+		if kind == "" {
+			kind = "other"
+		}
+		// Код вида нужен отбору noDetector=<код>.
+		properties["detectorKind"] = kind
+		if serverID := b.cameraServer[cameraID]; serverID != "" {
+			properties["serverId"] = serverID
 		}
 		if err := b.add("AVDetector", Entry{
 			UID:        extid.FromNGP(detector.UID),
@@ -311,7 +363,23 @@ func Build(snapshot Snapshot) (*Index, error) {
 		entry.Version = version
 		b.byUID[uid] = entry
 	}
-	return newIndex(b.byUID, b.cameraServer, b.danglingList()), nil
+	idx := newIndex(b.byUID, b.cameraServer, b.danglingList())
+	for _, camera := range snapshot.Cameras {
+		children := idx.children[cameraIDs[camera.AccessPoint]]
+		sort.SliceStable(children, func(a, b int) bool {
+			if children[a].Kind == "stream" && children[b].Kind == "stream" {
+				return children[a].Order < children[b].Order
+			}
+			if children[a].Kind == "stream" {
+				return true
+			}
+			if children[b].Kind == "stream" {
+				return false
+			}
+			return nameKey(children[a]) < nameKey(children[b])
+		})
+	}
+	return idx, nil
 }
 
 // Get возвращает независимую копию объекта по внешнему uid.
@@ -377,6 +445,49 @@ func (b *builder) danglingList() []Dangling {
 	return result
 }
 
+func streamNGPProperties(stream Stream) map[string]any {
+	values := make(map[string]any, len(stream.Properties)+2)
+	values["fps"] = stream.FPS
+	values["streaming_id"] = stream.DisplayID
+	for name, value := range stream.Properties {
+		values[name] = value
+	}
+	return values
+}
+
+func addSourcedProperty(properties map[string]any, kind, prop, from string, values map[string]any) {
+	source, ok := kinds.Source(kind, prop)
+	if !ok || source.SecretPresence || source.From != from {
+		return
+	}
+	if value, ok := values[source.Name]; ok {
+		properties[prop] = value
+	}
+}
+
+func addSourcedValue(properties map[string]any, kind, prop, from string, value any) {
+	source, ok := kinds.Source(kind, prop)
+	if !ok || source.SecretPresence || source.From != from || value == nil {
+		return
+	}
+	properties[prop] = value
+}
+
+func secretPresence(kind string, values map[string]bool) map[string]bool {
+	var result map[string]bool
+	for prop, present := range values {
+		source, ok := kinds.Source(kind, prop)
+		if !ok || !source.SecretPresence || !present {
+			continue
+		}
+		if result == nil {
+			result = map[string]bool{}
+		}
+		result[prop] = true
+	}
+	return result
+}
+
 func consoleKind(ngpType string) (string, error) {
 	kind, ok := kinds.Of(ngpType)
 	if !ok {
@@ -402,6 +513,11 @@ func validateSnapshot(snapshot Snapshot) error {
 	for _, camera := range snapshot.Cameras {
 		if err := validateNGPUID("domain.Camera", camera.AccessPoint); err != nil {
 			return err
+		}
+		for _, stream := range camera.Streams {
+			if err := validateNGPUID("Streaming", stream.AccessPoint); err != nil {
+				return err
+			}
 		}
 	}
 	for _, group := range snapshot.Groups {
@@ -484,6 +600,13 @@ func cloneEntry(entry Entry) Entry {
 	entry.Folders = append([]string(nil), entry.Folders...)
 	entry.Archives = append([]string(nil), entry.Archives...)
 	entry.Properties = cloneProperties(entry.Properties)
+	if entry.Secrets != nil {
+		secrets := entry.Secrets
+		entry.Secrets = make(map[string]bool, len(secrets))
+		for name, present := range secrets {
+			entry.Secrets[name] = present
+		}
+	}
 	return entry
 }
 

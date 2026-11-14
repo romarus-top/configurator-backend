@@ -20,6 +20,13 @@ func renderUnit(entry index.Entry) map[string]any {
 	if len(entry.Folders) > 0 {
 		out["folders"] = append([]string(nil), entry.Folders...)
 	}
+	if len(entry.Secrets) > 0 {
+		secrets := make(map[string]bool, len(entry.Secrets))
+		for name, present := range entry.Secrets {
+			secrets[name] = present
+		}
+		out["secrets"] = secrets
+	}
 	if entry.Kind == "server" {
 		// WebUI при запуске читает r.disks.map у каждого сервера и без массива падает
 		// (../consolem/index.html:4321; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
