@@ -1,0 +1,26 @@
+api-assist.js:142  Ассистент: команда «Включить» у вида не перехватывает правку свойства — «включи запись» ос
+    needs=['assistTurn']
+    без видов плагинов не выполнится из-за: ['assistTurn']
+api-storage.js:198  Хранилище: удалить путём ядра — ссылка без keep (onDelete по умолчанию — clear) снимается
+    needs=['deleteUnit', 'kind:test.unknown']
+    без видов плагинов не выполнится из-за: ['kind:test.unknown']
+api-units.js:283  домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — пе
+    needs=['deleteUnit', 'cap:domain:delete', 'getUnit', 'kind:test.unknown', 'kind:test.perunit', 'kind:w2c.example/rows', 'kind:domain.shared']
+    без видов плагинов не выполнится из-за: ['cap:domain:delete', 'kind:test.unknown', 'kind:test.perunit', 'kind:w2c.example/rows', 'kind:domain.shared']
+api-units.js:511  действие instant: событие вида с тем же смыслом — в журнал и поток journal.event
+    needs=['runUnitAction', 'kind:security_controller/CONTROLLER']
+    без видов плагинов не выполнится из-за: ['kind:security_controller/CONTROLLER']
+api-units.js:663  PUT /test/kinds добавляет поле — kinds.changed, новый ETag, PATCH с новым полем проходит
+    needs=['patchUnit', 'listKinds', 'createUnits', 'kind:security_controller/CONTROLLER']
+    без видов плагинов не выполнится из-за: ['kind:security_controller/CONTROLLER']
+api-units.js:756  test.perunit: части allOf решаются по свойствам объекта, ветки слиты, PATCH проверяется по
+    needs=['getUnitSchema', 'patchUnit', 'kind:test.perunit']
+    без видов плагинов не выполнится из-за: ['kind:test.perunit']
+api-units.js:783  запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+    needs=['patchUnit', 'deleteUnit', 'createUnits']
+    без видов плагинов не выполнится из-за: — (может выполниться)
+api-units.js:816  вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+    needs=['createUnits', 'patchUnit']
+    без видов плагинов не выполнится из-за: — (может выполниться)
+
+тестов, вызывающих PUT /test/kinds: 8; без видов плагинов, тестовых видов, cap:domain:delete и assistTurn: 2

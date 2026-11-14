@@ -1,0 +1,176 @@
+тестов всего: 426; касаются видов/схем/creatable: 44
+
+SKIP  api-access.js:454  Роль: kindAccess {класс: уровень} вместо dCam, dSens…; уровни не беднеют — классы и уровни из описаний видов, tel — дополнительный класс камеры
+      needs=['class:tel']  вне среза=['class:tel']  ключи=['/kinds']
+      причина: система не умеет: class:tel
+
+SKIP  api-archive.js:38  Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind
+      needs=['createUnits', 'kind:archive.edge']  вне среза=['createUnits', 'kind:archive.edge']  ключи=['/kinds']
+      причина: система не умеет: createUnits
+
+SKIP  api-assist.js:142  Ассистент: команда «Включить» у вида не перехватывает правку свойства — «включи запись» остаётся правкой, «Включить контроллеры» — отбор с action
+      needs=['assistTurn']  вне среза=['assistTurn']  ключи=['/kinds', '/test/kinds']
+      причина: система не умеет: assistTurn, kind:security_controller/CONTROLLER
+
+PASS  api-automation.js:36  Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта
+      needs=[]  вне среза=[]  ключи=['/kinds']
+
+FAIL  api-automation.js:166  Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске
+      needs=[]  вне среза=[]  ключи=['/kinds']
+      причина: POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+
+FAIL  api-automation.js:532  Тревожные виды на весь домен: Settings.values, только из событий видов (UnitKind.events)
+      needs=[]  вне среза=[]  ключи=['/kinds']
+      причина: GET /settings → 404 NO_ROUTE GET /settings: getSettings нет в capabilities
+
+FAIL  api-automation.js:729  Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго
+      needs=['kind:camera']  вне среза=['kind:camera']  ключи=['/kinds']
+      причина: POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+
+FAIL  api-automation.js:765  Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска
+      needs=['kind:camera']  вне среза=['kind:camera']  ключи=['/kinds']
+      причина: POST /rules → 404 NO_ROUTE POST /rules: createRule нет в capabilities
+
+SKIP  api-bulk.js:12  Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено
+      needs=['deleteObjects', 'getKind']  вне среза=['deleteObjects']  ключи=['/kinds', 'getKind']
+      причина: система не умеет: deleteObjects
+
+SKIP  api-cluster.js:102  Определение модели: логин и пароль необязательны, без них система вправе не назвать
+      needs=['runKindAction', 'kind:camera']  вне среза=['runKindAction', 'kind:camera']  ключи=['/kinds']
+      причина: система не умеет: runKindAction
+
+SKIP  api-devices.js:125  Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+      needs=['deleteUnit', 'listKinds', 'implements:vms.camera/1']  вне среза=['deleteUnit', 'implements:vms.camera/1']  ключи=['/kinds', 'listKinds']
+      причина: система не умеет: deleteUnit
+
+SKIP  api-devices.js:217  Схемы видов: параметров pulse, debounce, gain, vol, acodec нет; у входа и выхода — norm
+      needs=['getKind', 'kind:sensor']  вне среза=['kind:sensor']  ключи=['/kinds', 'getKind']
+      причина: система не умеет: kind:sensor
+
+SKIP  api-devices.js:720  Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой»
+      needs=['createUnits', 'kind:det', 'kind:subdet', 'patchSettings']  вне среза=['createUnits', 'kind:det', 'kind:subdet', 'patchSettings']  ключи=['/kinds']
+      причина: система не умеет: createUnits, kind:subdet, patchSettings
+
+SKIP  api-devices.js:815  Правило: событие text у источника, уточнение по слову; номера нет
+      needs=['kind:eventsrc']  вне среза=['kind:eventsrc']  ключи=['/kinds']
+      причина: система не умеет: kind:eventsrc
+
+SKIP  api-devices.js:865  Команда единицы: выполняется; нет у единицы — 409 DEVICE_REFUSED; нет у вида — 404, у реле замка on — 409 DEVICE_REFUSED; без связи — 409 DEVICE_OFFLI
+      needs=['runUnitAction', 'getKind', 'kind:acfa_lock']  вне среза=['runUnitAction', 'kind:acfa_lock']  ключи=['/kinds', 'getKind']
+      причина: система не умеет: runUnitAction, kind:acfa_lock
+
+SKIP  api-devices.js:922  Правило: действие unit с operation, событие unit с word; output на реле двери — 422 NOT_SUPPORTED
+      needs=['implements:vms.acs/1']  вне среза=['implements:vms.acs/1']  ключи=['/kinds']
+      причина: система не умеет: implements:vms.acs/1
+
+SKIP  api-devices.js:940  Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; template — копия с камеры той же модели
+      needs=['createUnits', 'patchUnit', 'kind:camera']  вне среза=['createUnits', 'patchUnit', 'kind:camera']  ключи=['/kinds']
+      причина: система не умеет: createUnits, patchUnit
+
+SKIP  api-devices.js:1077  Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+      needs=['patchUnit', 'kind:camera']  вне среза=['patchUnit', 'kind:camera']  ключи=['/kinds']
+      причина: система не умеет: patchUnit
+
+SKIP  api-edge.js:272  Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида
+      needs=['createRule', 'kind:camera']  вне среза=['createRule', 'kind:camera']  ключи=['/kinds']
+      причина: система не умеет: patchUnit, implements:vms.edge/1, createRule
+
+SKIP  api-hardware.js:511  Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409
+      needs=['runUnitAction', 'kind:camera', 'action:camera/defaults', 'action:camera/readConfig']  вне среза=['runUnitAction', 'kind:camera', 'action:camera/defaults', 'action:camera/readConfig']  ключи=['/kinds']
+      причина: система не умеет: runUnitAction
+
+SKIP  api-journal.js:106  Журнал: каталог видов — код, подпись Text, группа; коды не повторяются
+      needs=['listJournalKinds']  вне среза=['listJournalKinds']  ключи=['/kinds']
+      причина: система не умеет: listJournalKinds
+
+SKIP  api-journal.js:137  Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0)
+      needs=['feature:journalSearch', 'feature:journalAudit', 'listJournal', 'patchUnit']  вне среза=['listJournal', 'patchUnit']  ключи=['/kinds']
+      причина: система не умеет: feature:journalSearch, feature:journalAudit, listJournal, patchUnit
+
+PASS  api-read.js:74  Справочники: коды, без подписей
+      needs=[]  вне среза=[]  ключи=['/kinds']
+
+FAIL  api-read.js:89  Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+      needs=[]  вне среза=[]  ключи=['/kinds', 'listKinds']
+      причина: как в наборе: {"operations":["getMe","getReference","stream","listUnits","getUnit","getTreeChildren","getTreePaths","listKinds","getKind","getCreatable","getUnitSchema"],"features":[]} вместо {"operations":["getMe","getE
+
+FAIL  api-read.js:101  Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+      needs=[]  вне среза=[]  ключи=['/kinds', 'listKinds']
+      причина: serverRoles: 404 NO_ROUTE вместо 422 NOT_SUPPORTED — PATCH /units/20000001-0000-4000-8000-000000000000: patchUnit нет в capabilities
+
+SKIP  api-rules.js:305  Правило: варианты уточнения входа — начало и конец тревоги, номера нет; у события есть конец
+      needs=['kind:sensor']  вне среза=['kind:sensor']  ключи=['/kinds']
+      причина: система не умеет: kind:sensor
+
+SKIP  api-rules.js:320  Правило на ALARM датчика security_controller → unitAction ARM контроллера срабатывает
+      needs=['kind:security_controller/SENSOR', 'kind:security_controller/CONTROLLER']  вне среза=['kind:security_controller/SENSOR', 'kind:security_controller/CONTROLLER']  ключи=['/kinds']
+      причина: система не умеет: kind:security_controller/SENSOR, kind:security_controller/CONTROLLER
+
+FAIL  api-rules.js:397  Событие с rule:false (abandoned камеры) триггером правила не берут; с rule по умолчанию (motion) — берут
+      needs=['kind:camera']  вне среза=['kind:camera']  ключи=['/kinds']
+      причина: rule:false — отказ: 404 NO_ROUTE вместо 422 — POST /rules: createRule нет в capabilities
+
+SKIP  api-storage.js:61  Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED
+      needs=['createUnits', 'getKind', 'createOperation', 'implements:vms.volume/1']  вне среза=['createUnits', 'createOperation', 'implements:vms.volume/1']  ключи=['/kinds', 'getKind']
+      причина: система не умеет: createUnits, createOperation
+
+SKIP  api-storage.js:180  Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть
+      needs=['deleteUnit', 'revertOperation', 'implements:vms.archive/1']  вне среза=['deleteUnit', 'revertOperation', 'implements:vms.archive/1']  ключи=['/kinds']
+      причина: система не умеет: deleteUnit, revertOperation
+
+SKIP  api-storage.js:198  Хранилище: удалить путём ядра — ссылка без keep (onDelete по умолчанию — clear) снимается
+      needs=['deleteUnit', 'kind:test.unknown']  вне среза=['deleteUnit', 'kind:test.unknown']  ключи=['/kinds', '/test/kinds']
+      причина: система не умеет: deleteUnit, kind:test.unknown
+
+SKIP  api-units.js:56  /kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304
+      needs=['listKinds', 'getKind']  вне среза=[]  ключи=['/kinds', 'getKind', 'listKinds']
+      причина: система не умеет: kind:security_controller/CONTROLLER
+
+PASS  api-units.js:134  объект вида без описания читается (kind есть, properties как есть)
+      needs=['getUnit', 'getKind']  вне среза=[]  ключи=['getKind']
+
+SKIP  api-units.js:146  /tree/children layout=servers — узлы с kind=вид объекта, icon, implements
+      needs=['getTreeChildren', 'listKinds']  вне среза=[]  ключи=['/kinds', 'listKinds']
+      причина: система не умеет: kind:security_controller/CONTROLLER, kind:domain.shared
+
+SKIP  api-units.js:189  /units/{uid}/creatable под контроллером — только SENSOR
+      needs=['getCreatable']  вне среза=[]  ключи=['/creatable', 'getCreatable']
+      причина: система не умеет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+
+SKIP  api-units.js:201  /units/{uid}/schema — схема объекта у вида со schemaPerUnit, у остальных — 422
+      needs=['getUnitSchema']  вне среза=[]  ключи=['/schema', 'getUnitSchema']
+      причина: система не умеет: kind:security_controller/CONTROLLER, kind:test.perunit
+
+SKIP  api-units.js:283  домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся
+      needs=['deleteUnit', 'cap:domain:delete', 'getUnit']  вне среза=['deleteUnit', 'cap:domain:delete']  ключи=['/test/kinds']
+      причина: система не умеет: deleteUnit, cap:domain:delete
+
+SKIP  api-units.js:663  PUT /test/kinds добавляет поле — kinds.changed, новый ETag, PATCH с новым полем проходит
+      needs=['patchUnit', 'listKinds', 'createUnits']  вне среза=['patchUnit', 'createUnits']  ключи=['/kinds', '/test/kinds', 'listKinds']
+      причина: система не умеет: patchUnit, createUnits, kind:security_controller/CONTROLLER
+
+SKIP  api-units.js:744  test.perunit: /units/{uid}/schema отдаёт схему объекта, PATCH проверяется по ней
+      needs=['getUnitSchema', 'patchUnit']  вне среза=['patchUnit']  ключи=['/schema', 'getUnitSchema']
+      причина: система не умеет: patchUnit, kind:test.perunit
+
+SKIP  api-units.js:756  test.perunit: части allOf решаются по свойствам объекта, ветки слиты, PATCH проверяется по ним
+      needs=['getUnitSchema', 'patchUnit']  вне среза=['patchUnit']  ключи=['/schema', 'getUnitSchema']
+      причина: система не умеет: patchUnit, kind:test.perunit
+
+SKIP  api-units.js:891  Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистратора, сервера, check хранилища
+      needs=['runKindAction', 'kind:camera', 'kind:server', 'kind:ipsrv', 'kind:relay']  вне среза=['runKindAction', 'kind:camera', 'kind:server', 'kind:ipsrv', 'kind:relay']  ключи=['/kinds']
+      причина: система не умеет: runKindAction, kind:ipsrv, kind:relay
+
+PASS  api-units.js:919  Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1
+      needs=['listKinds']  вне среза=[]  ключи=['/kinds', 'listKinds']
+
+SKIP  api-units.js:962  EventDescriptor.rule и alarm: по умолчанию true; abandoned, disappeared, crowd — не триггеры; other и segment.lost — не тревоги
+      needs=['listKinds', 'getKind', 'patchSettings']  вне среза=['patchSettings']  ключи=['/kinds', 'getKind', 'listKinds']
+      причина: система не умеет: patchSettings
+
+SKIP  api-webserver.js:143  Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции
+      needs=['createOperation']  вне среза=['createOperation']  ключи=['/kinds']
+      причина: система не умеет: patchUnit, runUnitAction, createOperation
+
+сводка по статусу: {'SKIP': 33, 'PASS': 4, 'FAIL': 7}
+операции из needs вне среза 0.2 (сколько тестов): [('kind:camera', 9), ('patchUnit', 6), ('createUnits', 5), ('deleteUnit', 4), ('runKindAction', 2), ('kind:sensor', 2), ('patchSettings', 2), ('runUnitAction', 2), ('createOperation', 2), ('class:tel', 1), ('kind:archive.edge', 1), ('assistTurn', 1), ('deleteObjects', 1), ('implements:vms.camera/1', 1), ('kind:det', 1), ('kind:subdet', 1), ('kind:eventsrc', 1), ('kind:acfa_lock', 1), ('implements:vms.acs/1', 1), ('createRule', 1), ('action:camera/defaults', 1), ('action:camera/readConfig', 1), ('listJournalKinds', 1), ('listJournal', 1), ('kind:security_controller/SENSOR', 1), ('kind:security_controller/CONTROLLER', 1), ('implements:vms.volume/1', 1), ('revertOperation', 1), ('implements:vms.archive/1', 1), ('kind:test.unknown', 1), ('cap:domain:delete', 1), ('kind:server', 1), ('kind:ipsrv', 1), ('kind:relay', 1)]

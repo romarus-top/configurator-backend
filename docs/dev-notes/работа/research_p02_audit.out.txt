@@ -1,0 +1,115 @@
+== Опорные утверждения ==
+[ok] C/tests/api-units.js:7 ← PLUGIN_NEEDS
+[ok] C/tests/api-units.js:56 ← /kinds отдаёт все виды набора и ETag
+[ok] C/tests/api-units.js:919 ← Профили: свойства ручных экранов
+[ok] C/tests/api-units.js:925 ← has("vms.talk/1"
+[ok] C/tests/api-units.js:930 ← own.some
+[ok] C/tests/api-units.js:783 ← запись ядром: вид без описания
+[ok] C/tests/api-units.js:816 ← вид с обязательным секретом
+[ok] C/tests/harness.js:200 ← const usableKind
+[ok] C/tests/harness.js:302 ← waived.add
+[ok] C/tests/harness.js:334 ← op.id !== "testClock"
+[ok] C/index.html:4113 ← const HAND_SCREENS
+[ok] C/index.html:4213 ← CAPS.writable[kind]
+[ok] C/index.html:4532 ← function hasStreams
+[ok] C/index.html:4562 ← schemaPerUnit
+[ok] C/index.html:4567 ← isSchemaNode(n)
+[ok] C/index.html:13642 ← ЗАГЛУШКА до ответа на запрос
+[ok] C/api/requests/README.md:78 ← | новый |
+[ok] C/api/BACKEND.md:361 ← Свой вид системы берёт из профиля то, что у него есть
+[ok] C/api/openapi.json:17755 ← "schemaPerUnit"
+[ok] P/config/ConfigurationService.proto:129 ← VM_WITH_PROPERTY_RANGES = 0x002
+[ok] P/config/PropertyDescriptor.proto:27 ← bool readonly = 4;
+[ok] NBL/UnitConfigurator.cpp:42 ← VM_WITH_PROPERTY_RANGES
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:114 ← setIntRange(propRange, 0, 65535)
+[ok] NBL/IpintListUnit.cpp:82 ← set_max_int(picture.fpsRange.max)
+[ok] NBL/ArchiveConfigurator.cpp:103 ← DAY_DEPTH_MAX = 10000
+[ok] NBL/ArchiveConfigurator.cpp:106 ← PRERECORD_SEC_MAX = 30
+[ok] NBL/ArchiveConfigurator.cpp:1096 ← getLimited<int>(PROP_DAY_DEPTH
+[ok] NBL/PropertyHelper.h:998 ← INVALID_ARGUMENT
+[ok] NBL/PropertyHelper.h:166 ← prop->set_readonly(readonly)
+[ok] NBL/IpintConfiguratorHelper.cpp:2068 ← prop.set_readonly(true)
+[ok] NBL/NodesConfigurator.cpp:143 ← PropertyName::DISPLAY_NAME
+[ok] NBL/DetectorConfigurator.cpp:1009 ← addPublicParams(detectorUnit
+[ok] NBL/PropertyHelper.cpp:282 ← void addPublicParams
+[ok] tests/acceptance/manifest.yaml:151 ← Каждая объявленная операция покрыта тестами
+Всего опор: 34, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 prompts/разработка-бакенда-конфигуратора.md:137 | | **0.2 Виды и карточки** | Карточки пяти видов (камера, архив, детектор, сервер, папка) с
+заметка:66 ../consolem/tests/api-automation.js:36-44 | test("Каталог: события и действия объектов — в описаниях видов; в справочнике — способы за
+заметка:67 ../consolem/tests/api-units.js:134-144 | test("объект вида без описания читается (kind есть, properties как есть)", async () => {
+заметка:68 ../consolem/tests/api-units.js:919-931 | test("Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, sho
+заметка:69 ../consolem/tests/api-units.js:870-886 | test("Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки 
+заметка:70 ../consolem/tests/api-view.js:144-151 | test("Том: heldBy; события hold и bookmark идут в поток", async () => {
+заметка:74 ../consolem/tests/api-units.js:5-12 | // Виды плагинов и тестовые виды есть не в каждой системе (профиль «один домен» их не объя
+заметка:74 ../consolem/tests/harness.js:200 | const usableKind = (code) => !!KINDS && KINDS.items.some((k) => k.kind === code && ((k.cap
+заметка:74 ../consolem/tests/harness.js:207 | if (n.startsWith("kind:")) return !usableKind(n.slice(5));
+заметка:75 ../consolem/tests/api-units.js:56-75 | test("/kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304", async () => {
+заметка:76 ../consolem/tests/api-units.js:146-187 | test("/tree/children layout=servers — узлы с kind=вид объекта, icon, implements", async ()
+заметка:77 ../consolem/tests/api-units.js:189-199 | test("/units/{uid}/creatable под контроллером — только SENSOR", async () => {
+заметка:78 ../consolem/tests/api-units.js:201-209 | test("/units/{uid}/schema — схема объекта у вида со schemaPerUnit, у остальных — 422", asy
+заметка:80 ../consolem/tests/harness.js:296-303 | const waived = new Set();
+заметка:84 ../consolem/tests/harness.js:333-340 | const called = new Set(recorded.map((r) => `${r.method} ${r.template}`));
+заметка:84 ../consolem/tests/api-units.js:783 | test("запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/ki
+заметка:84 ../consolem/tests/api-units.js:816 | test("вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 requir
+заметка:84 tests/acceptance/manifest.yaml:151 | - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 
+заметка:84 tests/acceptance/manifest.yaml:187 | - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 
+заметка:84 tests/acceptance/manifest.yaml:222 | - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 
+заметка:94 ../consolem/api/openapi.json:17755 | "schemaPerUnit": {
+заметка:95 ../consolem/tests/api-units.js:56-75 | test("/kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304", async () => {
+заметка:95 ../consolem/index.html:4157-4167 | async function kindsLoad(){
+заметка:96 ../consolem/tests/api-units.js:925-926 | has("vms.talk/1", ["channel", "enabled", "short"]);
+заметка:100 ../consolem/index.html:4113-4116 | const HAND_SCREENS=new Set(["domain","server","folder","archive","vol","stream","camera","
+заметка:100 ../consolem/index.html:4187-4236 | function kindsRefApply(){
+заметка:101 ../consolem/index.html:4213 | CAPS.writable[kind]=Object.keys(props).filter(x=>!props[x].readOnly&&!props[x]["x-immutabl
+заметка:102 ../consolem/index.html:4229-4234 | const seen=new Set(SEARCH_FIELDS_BASE.map(([k])=>k).concat(["uid","identifier"]));
+заметка:103 ../consolem/index.html:4187-4193 | function kindsRefApply(){
+заметка:104 ../consolem/index.html:4194 | const det=[...new Set([...KINDS.values()].filter(k=>(k.implements||[]).includes("vms.detec
+заметка:105 ../consolem/index.html:4532 | function hasStreams(kind){return(KINDS.get(kind)?.children||[]).some(k=>screenType(k)==="s
+заметка:107 ../consolem/index.html:4525-4531 | async function hwStreamsGet(id){
+заметка:109 ../consolem/index.html:4725 | const why={maximum:`${i18n("не больше")} ${x.limit}`,exclusiveMaximum:`${i18n("меньше")} $
+заметка:109 ../consolem/index.html:4775 | const lim=[["min",p.minimum],["max",p.maximum]].filter(([,x])=>x!=null).map(([k,x])=>`${k}
+заметка:109 ../consolem/index.html:20054 | return`<div><label>${i18n(label)}</label><input type="number" value="${escHtml(v??"")}" ${
+заметка:111 ../consolem/index.html:4561-4562 | // Схема на объект (schemaPerUnit): форма читает её, а не схему вида
+заметка:111 ../consolem/index.html:4567 | if(isSchemaNode(n)){hwApplySchema(u);if(u._schemaOwn)n._schemaOwn=u._schemaOwn}
+заметка:111 ../consolem/index.html:4668 | function schemaOf(n){return n?n._schemaOwn||KINDS.get(nodeKind(n))?.schema||null:null}
+заметка:111 ../consolem/index.html:13642-13648 | // ── Параметры драйвера камеры (ЗАГЛУШКА до ответа на запрос api/requests/2026-11-09-1828
+заметка:111 ../consolem/api/requests/README.md:78 | | 2026-11-09 | mockup | владелец контракта | [Параметры драйвера камеры: готовые изменения
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:46 | repeated PropertyDescriptor properties = 6;
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyDescriptor.proto:14-85 | message PropertyDescriptor
+заметка:130 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyDescriptor.proto:86 | message RangeConstraint
+заметка:132 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/PropertyAttribute.proto:7-27 | message PropertyAttribute {
+заметка:134 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:127-131 | VM_FULL = 0x000;
+заметка:134 ../ngp.axxon/BL/NativeBL/UnitConfigurator.cpp:37-43 | bool RequestedUnit::WithPropertyRanges() const
+заметка:140 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:111-115 | auto* propRange = addIntPropLocalized(deviceUnit, PROP_NAME_PORT, mainConf.port, trCtx, de
+заметка:141 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-85 | void addFpsPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:142 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:87-115 | void addResolutionPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:143 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:200-245 | {
+заметка:144 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:228-240 | const ITV8::GDRV::PropertiesList* pList = nullptr;
+заметка:144 ../ngp.axxon/BL/NativeBL/PropertyHelper.cpp:282-360 | void addPublicParams(bl::config::UnitDescriptor* unit, const NStructuredConfig::TCustomPar
+заметка:145 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:102-103 | const int DAY_DEPTH_MIN = 0;
+заметка:145 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:926-931 | 
+заметка:146 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:105-106 | const int PRERECORD_SEC_MIN = 0;
+заметка:146 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586-597 | addBoolPropLocalized(ctxUnit, PROP_CONSTANT_REC, context.ConstantRecording, trCtx, keyGett
+заметка:147 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:890-901 | auto* periodPropRange =
+заметка:148 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1009-1010 | addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->propert
+заметка:149 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:140-144 | // Node settings if any
+заметка:151 ../ngp.axxon/BL/NativeBL/PropertyHelper.cpp:282-360 | void addPublicParams(bl::config::UnitDescriptor* unit, const NStructuredConfig::TCustomPar
+заметка:155 ../ngp.axxon/BL/NativeBL/PropertyHelper.h:992-1013 | template<typename TType>
+заметка:155 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1096 | mainConf.nDepthRestriction = getLimited<int>(PROP_DAY_DEPTH, p->value_int32(), DAY_DEPTH_M
+заметка:159 ../ngp.axxon/BL/NativeBL/PropertyHelper.h:155-169 | inline void setPropBody(TProperty* prop, const std::string& id,
+заметка:159 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:100 | addStringPropLocalized(deviceUnit, PropertyName::DISPLAY_ID, settings.GetDisplayId(), trCt
+заметка:159 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:105 | addStringPropLocalized(deviceUnit, PROP_NAME_MODEL, mainConf.model, trCtx, deviceKeyGetter
+заметка:159 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:599-604 | addPropertySpecificFPS(context.Fps, ctxUnit, trCtx, resp, UNIT_TYPE_ARCHIVE_CONTEXT);
+заметка:160 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2064-2087 | void makePropertiesImmutable(google::protobuf::RepeatedPtrField<::axxonsoft::bl::config::P
+заметка:160 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2089-2103 | }
+заметка:162 ../consolem/api/openapi.json:5264 | "operationId": "listKinds",
+заметка:169 ../consolem/tests/api-units.js:928-931 | list.profiles.forEach((p) => {
+заметка:169 ../consolem/api/BACKEND.md:361 | Профиль — имена свойств (`Unit.properties`) и наблюдаемого (`status.observed`) с фиксирова
+заметка:192 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:195-245 | 
+заметка:216 tests/acceptance/manifest.yaml:151 | - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 
+
+Всего ссылок-диапазонов: 73, ошибок: 0
+
+ИТОГ: расхождений 0

@@ -1,0 +1,190 @@
+видов в наборе: 19; объектов: 342; профилей: 16
+  domain                             объектов=  1 shape=-        props=  1 caps=['rename'] impl=['vms.domain/1']
+  server                             объектов= 24 shape=-        props=  9 caps=['create', 'rename', 'move'] impl=['vms.server/1', 'vms.webserver/1']
+  folder                             объектов= 31 shape=-        props=  0 caps=['create', 'rename', 'delete'] impl=['vms.folder/1']
+  archive.local                      объектов=  3 shape=-        props=  5 caps=['create', 'rename', 'delete'] impl=['vms.archive/1']
+  archive.network                    объектов= 13 shape=-        props=  5 caps=['create', 'rename', 'delete'] impl=['vms.archive/1']
+  archive.backup                     объектов=  1 shape=-        props=  5 caps=['create', 'rename', 'delete'] impl=['vms.archive/1']
+  archive.edge                       объектов=  1 shape=-        props=  6 caps=['create', 'rename', 'delete'] impl=['vms.archive/1']
+  archive.incidents                  объектов=  1 shape=-        props=  5 caps=['create', 'rename', 'delete'] impl=['vms.archive/1']
+  volume                             объектов= 19 shape=-        props= 21 caps=['rename', 'enable'] impl=['vms.volume/1']
+  camera                             объектов= 78 shape=-        props= 41 caps=['create', 'rename', 'enable', 'delete', 'folders', 'bulkSet'] impl=['vms.camera/1', 'vms.live/1', 'vms.ptz/1', 'vms.timeline/1']
+  sensor                             объектов=  0 shape=-        props=  4 caps=['rename', 'enable', 'bulkSet'] impl=[]
+  relay                              объектов=  0 shape=-        props=  8 caps=['rename', 'enable', 'delete', 'bulkSet'] impl=[]
+  det                                объектов= 14 shape=-        props= 11 caps=['create', 'rename', 'enable', 'delete', 'folders', 'bulkSet'] impl=['vms.detector/1']
+  eventsrc                           объектов=  0 shape=-        props= 38 caps=['rename', 'enable', 'delete', 'folders', 'bulkSet'] impl=['vms.pos/1']
+  acfa                               объектов=  0 shape=-        props= 11 caps=['rename', 'enable', 'delete', 'folders', 'bulkSet'] impl=['vms.acs/1']
+  acfa_sensor                        объектов=  0 shape=-        props=  6 caps=['rename', 'enable', 'delete', 'bulkSet'] impl=['vms.acs/1']
+  acfa_lock                          объектов=  0 shape=-        props=  6 caps=['rename', 'enable', 'delete', 'bulkSet'] impl=['vms.acs/1']
+  acfa_fence                         объектов=  0 shape=-        props=  6 caps=['rename', 'enable', 'delete', 'bulkSet'] impl=['vms.acs/1']
+  stream                             объектов=156 shape=-        props=  7 caps=['create', 'rename', 'delete'] impl=['vms.stream/1']
+
+профили:
+  vms.domain/1           свойств=1 ['license']
+  vms.server/1           свойств=8 ['allocated', 'dns', 'gateway', 'ip', 'labels', 'netmask', 'port', 'role']
+  vms.folder/1           свойств=0 []
+  vms.camera/1           свойств=41 ['alarmKinds', 'archiveId', 'audioDeviceId', 'azimuth', 'codec', 'configMode', 'detectorOptions', 'enabled', 'extraArchives', 'firmware', 'fps', 'identifier', 'ip', 'labels', 'lat', 'login', 'lon', 'mac', 'minDepthDays', 'model', 'password', 'port', 'preRecordSec', 'presetMax', 'presets', 'ptz', 'recordDetectorIds', 'recordMode', 'recordScheduleId', 'replicaFrom', 'res', 'resOptions', 'retentionDays', 'rtspUrl', 'serverId', 'short', 'stream', 'templateId', 'unitOptions', 'vendor', 'videoChannel']
+  vms.archive/1          свойств=6 ['admits', 'encrypted', 'provider', 'recordMode', 'retentionDays', 'storage']
+  vms.volume/1           свойств=21 ['account', 'bucket', 'confirmShrinkBytes', 'dir', 'disk', 'enabled', 'endpoint', 'file', 'host', 'keyId', 'login', 'mode', 'password', 'path', 'port', 'proto', 'region', 'secret', 'sizeBytes', 'state', 'style']
+  vms.stream/1           свойств=7 ['codec', 'fps', 'height', 'res', 'resOptions', 'streamId', 'width']
+  vms.detector/1         свойств=11 ['alarmKinds', 'builtin', 'detectorKind', 'enabled', 'labels', 'params', 'sensitivity', 'serverId', 'stream', 'template', 'zone']
+  vms.acs/1              свойств=13 ['enabled', 'identifier', 'ip', 'login', 'model', 'operations', 'password', 'path', 'port', 'properties', 'short', 'unitOptions', 'vendor']
+  vms.live/1             свойств=0 []
+  vms.ptz/1              свойств=3 ['ptz', 'presets', 'presetMax']
+  vms.talk/1             свойств=3 ['channel', 'enabled', 'short']
+  vms.timeline/1         свойств=0 []
+  vms.pos/1              свойств=28 ['overlays', 'cameraId', 'overlayDelayMs', 'overlayDurationSec', 'overlayFont', 'overlayFontSize', 'overlayColor', 'overlayBg', 'overlayBgTransparency', 'receiptStartWords', 'receiptEndWords', 'receiptSplit', 'ignoreCase', 'billsOnly', 'eraseOnEnd', 'words', 'protocol', 'comPort', 'baudRate', 'parity', 'udpMaxPacket', 'encoding', 'terminalType', 'parserFile', 'processing', 'timeoutMs', 'timeOffsetMs', 'retalix']
+  vms.edge/1             свойств=1 ['replication']
+  vms.webserver/1        свойств=1 ['webServer']
+
+## domain  ключи описания: ['capabilities', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema']
+   ключи схемы: ['additionalProperties', 'properties', 'type']  required=[]
+   license                {"type": "string"} [] {"x-label": {"key": "field.license", "text": "Лицензия", "lang": "ru"}}
+
+## server  ключи описания: ['actions', 'capabilities', 'children', 'createParents', 'events', 'icon', 'implements', 'kind', 'label', 'parents', 'schema']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['ip', 'port']
+   ip                     {"type": "string"} [] {"x-label": {"key": "field.ip", "text": "IP", "lang": "ru"}}
+   port                   {"type": "integer"} [] {"x-label": {"key": "field.port", "text": "Порт", "lang": "ru"}}
+   role                   {"type": "string", "enum": ["primary", "node", "standby"]} [] {"x-label": {"key": "field.role", "text": "Роль", "lang": "ru"}, "x-enum-labels": {"primary": {"key": "enum.role.primary
+   netmask                {"type": "string"} [] {"x-label": {"key": "field.netmask", "text": "Маска сети", "lang": "ru"}}
+   gateway                {"type": "string"} [] {"x-label": {"key": "field.gateway", "text": "Шлюз", "lang": "ru"}}
+   dns                    {"type": "string"} [] {"x-label": {"key": "field.dns", "text": "DNS", "lang": "ru"}}
+   labels                 {"type": "array", "items": {"type": "string"}} [] {"x-label": {"key": "field.labels", "text": "Метки", "lang": "ru"}}
+   allocated              {"type": "boolean"} ['readOnly'] {"x-label": {"key": "field.allocated", "text": "Распределён", "lang": "ru"}}
+   webServer              {"type": "object"} [] {"x-label": {"key": "field.webServer", "text": "Веб-сервер", "lang": "ru"}}
+
+## folder  ключи описания: ['capabilities', 'children', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema']
+   ключи схемы: ['additionalProperties', 'properties', 'type']  required=[]
+
+## camera  ключи описания: ['access', 'actions', 'capabilities', 'children', 'createParents', 'dynamicCreate', 'events', 'icon', 'implements', 'kind', 'label', 'parents', 'schema', 'x-ui-category']
+   ключи схемы: ['additionalProperties', 'properties', 'type']  required=[]
+   alarmKinds             {"type": "array", "items": {"type": "string"}} [] {"x-label": {"key": "field.alarmKinds", "text": "Тревожные виды", "lang": "ru"}}
+   archiveId              {"type": ["string", "null"], "format": "uuid"} [] {"x-label": {"key": "field.archiveId", "text": "Архив", "lang": "ru"}, "x-ref": {"implements": ["vms.archive/1"]}, "x-ui
+   audioDeviceId          {"type": ["string", "null"], "format": "uuid"} ['readOnly'] {"x-label": {"key": "field.audioDeviceId", "text": "Микрофон записи", "lang": "ru"}, "x-ui-widget": "ref"}
+   azimuth                {"type": ["number", "null"]} [] {"x-label": {"key": "field.azimuth", "text": "Азимут", "lang": "ru"}}
+   codec                  {"type": "string"} ['readOnly'] {"x-label": {"key": "field.codec", "text": "Кодек", "lang": "ru"}}
+   detectorOptions        {"type": "array", "items": {"type": "object"}} ['readOnly'] {}
+   enabled                {"type": "boolean"} [] {"x-label": {"key": "field.enabled", "text": "Включено", "lang": "ru"}}
+   extraArchives          {"type": "array", "items": {"type": "object"}} [] {"x-label": {"key": "field.extraArchives", "text": "Дополнительные архивы", "lang": "ru"}}
+   firmware               {"type": "string"} [] {"x-label": {"key": "field.firmware", "text": "Драйвер", "lang": "ru"}}
+   fps                    {"type": "integer"} [] {"x-label": {"key": "field.fps", "text": "к/с", "lang": "ru"}}
+   identifier             {"type": "string"} [] {"x-label": {"key": "field.identifier", "text": "Номер", "lang": "ru"}, "x-search": true}
+   ip                     {"type": "string"} [] {"x-label": {"key": "field.ip", "text": "IP", "lang": "ru"}, "x-search": true}
+   labels                 {"type": "array", "items": {"type": "string"}} [] {"x-label": {"key": "field.labels", "text": "Метки", "lang": "ru"}}
+   lat                    {"type": ["number", "null"]} [] {"x-label": {"key": "field.lat", "text": "Широта", "lang": "ru"}}
+   login                  {"type": "string"} [] {"x-label": {"key": "field.login", "text": "Имя пользователя", "lang": "ru"}}
+   lon                    {"type": ["number", "null"]} [] {"x-label": {"key": "field.lon", "text": "Долгота", "lang": "ru"}}
+   mac                    {"type": "string"} [] {"x-label": {"key": "field.mac", "text": "MAC", "lang": "ru"}, "x-immutable": true}
+   minDepthDays           {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.minDepthDays", "text": "Глубина не меньше, дней", "lang": "ru"}}
+   model                  {"type": "string"} [] {"x-label": {"key": "field.model", "text": "Модель", "lang": "ru"}, "x-search": true}
+   password               {"type": "string"} ['writeOnly'] {"x-label": {"key": "field.password", "text": "Пароль", "lang": "ru"}, "x-ui-widget": "password"}
+   port                   {"type": "integer"} [] {"x-label": {"key": "field.port", "text": "Порт", "lang": "ru"}}
+   preRecordSec           {"type": "integer"} [] {"x-label": {"key": "field.preRecordSec", "text": "Предзапись, с", "lang": "ru"}}
+   presetMax              {"type": "integer", "minimum": 1} ['readOnly'] {}
+   presets                {"type": "array", "items": {"type": "object"}} ['readOnly'] {}
+   ptz                    {"type": "boolean"} ['readOnly'] {}
+   recordDetectorIds      {"type": "array", "items": {"type": "string", "x-ref": {"implements": ["vms.detector/1"]}}} [] {"x-label": {"key": "field.recordDetectorIds", "text": "Запись по детекторам", "lang": "ru"}, "x-ui-widget": "ref"}
+   recordMode             {"type": "string", "enum": ["none", "always", "motion", "sched", "replica", "backup"]} [] {"x-label": {"key": "field.recordMode", "text": "Когда писать", "lang": "ru"}, "x-enum-labels": {"none": {"key": "enum.r
+   recordScheduleId       {"type": ["string", "null"], "format": "uuid"} [] {"x-label": {"key": "field.recordScheduleId", "text": "Расписание записи", "lang": "ru"}}
+   replicaFrom            {"type": ["string", "null"], "format": "uuid"} [] {"x-label": {"key": "field.replicaFrom", "text": "Откуда забирать", "lang": "ru"}, "x-ref": {"implements": ["vms.archive
+   res                    {"type": "string", "pattern": "^[0-9]+x[0-9]+$"} [] {"x-label": {"key": "field.res", "text": "Разрешение", "lang": "ru"}}
+   resOptions             {"type": "array", "items": {"type": "string"}} ['readOnly'] {}
+   retentionDays          {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.retentionDays", "text": "Срок записи, дней", "lang": "ru"}}
+   rtspUrl                {"type": "string"} [] {"x-label": {"key": "field.rtspUrl", "text": "Адрес RTSP", "lang": "ru"}}
+   serverId               {"type": "string", "format": "uuid"} [] {"x-label": {"key": "field.serverId", "text": "Сервер", "lang": "ru"}, "x-ref": {"kinds": ["server"]}, "x-ui-widget": "r
+   short                  {"type": "string"} [] {"x-label": {"key": "field.short", "text": "Короткое имя", "lang": "ru"}, "x-search": true}
+   stream                 {"type": "string"} [] {"x-label": {"key": "field.stream", "text": "Поток", "lang": "ru"}}
+   unitOptions            {"type": "array", "items": {"type": "object"}} ['readOnly'] {}
+   vendor                 {"type": "string"} [] {"x-label": {"key": "field.vendor", "text": "Производитель", "lang": "ru"}, "x-search": true}
+   videoChannel           {"type": "integer"} [] {"x-label": {"key": "field.videoChannel", "text": "Видеоканал", "lang": "ru"}}
+   configMode             {"type": "string", "enum": ["current", "default", "template"]} [] {"x-immutable": true, "x-transient": true}
+   templateId             {"type": "string", "format": "uuid"} [] {"x-immutable": true, "x-transient": true}
+
+## stream  ключи описания: ['access', 'capabilities', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema']
+   ключи схемы: ['additionalProperties', 'properties', 'type']  required=[]
+   streamId               {"type": "string"} ['readOnly'] {"x-label": {"key": "field.streamId", "text": "Код потока", "lang": "ru"}}
+   res                    {"type": "string", "pattern": "^[0-9]+x[0-9]+$"} [] {"x-label": {"key": "field.res", "text": "Разрешение", "lang": "ru"}}
+   fps                    {"type": "integer", "minimum": 1} [] {"x-label": {"key": "field.fps", "text": "к/с", "lang": "ru"}}
+   codec                  {"type": "string"} ['readOnly'] {"x-label": {"key": "field.codec", "text": "Кодек", "lang": "ru"}}
+   width                  {"type": "integer"} ['readOnly'] {"x-label": {"key": "field.width", "text": "Ширина", "lang": "ru"}}
+   height                 {"type": "integer"} ['readOnly'] {"x-label": {"key": "field.height", "text": "Высота", "lang": "ru"}}
+   resOptions             {"type": "array", "items": {"type": "string"}} ['readOnly'] {}
+
+## det  ключи описания: ['capabilities', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema']
+   ключи схемы: ['additionalProperties', 'properties', 'type']  required=[]
+   alarmKinds             {"type": "array", "items": {"type": "string"}} [] {"x-label": {"key": "field.alarmKinds", "text": "Тревожные виды", "lang": "ru"}}
+   builtin                {"type": "boolean"} [] {}
+   detectorKind           {"type": "string", "enum": ["motion", "linecross", "abandoned", "disappeared", "crowd", "lpr", "other"]} [] {"x-label": {"key": "field.detectorKind", "text": "Вид детектора", "lang": "ru"}, "x-enum-labels": {"motion": {"key": "e
+   enabled                {"type": "boolean"} [] {"x-label": {"key": "field.enabled", "text": "Включено", "lang": "ru"}}
+   labels                 {"type": "array", "items": {"type": "string"}} [] {"x-label": {"key": "field.labels", "text": "Метки", "lang": "ru"}}
+   params                 {"type": "string"} [] {}
+   sensitivity            {"type": "integer"} [] {"x-label": {"key": "field.sensitivity", "text": "Чувствительность", "lang": "ru"}}
+   serverId               {"type": "string", "format": "uuid"} [] {"x-label": {"key": "field.serverId", "text": "Сервер", "lang": "ru"}, "x-ref": {"kinds": ["server"]}, "x-ui-widget": "r
+   stream                 {"type": "string"} [] {"x-label": {"key": "field.stream", "text": "Поток", "lang": "ru"}}
+   template               {"type": "string"} [] {"x-immutable": true}
+   zone                   {"type": "object"} [] {"x-label": {"key": "field.zone", "text": "Зона", "lang": "ru"}}
+
+## archive.local  ключи описания: ['access', 'capabilities', 'children', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema', 'x-archive']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['storage', 'encrypted', 'retentionDays', 'provider']
+   storage                {"type": "string", "enum": ["block", "object"]} [] {"x-label": {"key": "field.storage", "text": "Тип хранения", "lang": "ru"}}
+   encrypted              {"type": "boolean"} [] {"x-label": {"key": "field.encrypted", "text": "Шифрование", "lang": "ru"}}
+   retentionDays          {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.retentionDays", "text": "Срок записи, дней", "lang": "ru"}}
+   provider               {"type": "null"} [] {"x-label": {"key": "field.provider", "text": "Провайдер", "lang": "ru"}, "x-immutable": true}
+   admits                 {"type": "boolean"} [] {"x-label": {"key": "field.admits", "text": "Принимает записи", "lang": "ru"}}
+
+## archive.network  ключи описания: ['access', 'actions', 'capabilities', 'children', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema', 'x-archive']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['storage', 'encrypted', 'retentionDays', 'provider']
+   storage                {"type": "string", "enum": ["block", "object"]} [] {"x-label": {"key": "field.storage", "text": "Тип хранения", "lang": "ru"}}
+   encrypted              {"type": "boolean"} [] {"x-label": {"key": "field.encrypted", "text": "Шифрование", "lang": "ru"}}
+   retentionDays          {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.retentionDays", "text": "Срок записи, дней", "lang": "ru"}}
+   provider               {"type": "null"} [] {"x-label": {"key": "field.provider", "text": "Провайдер", "lang": "ru"}, "x-immutable": true}
+   admits                 {"type": "boolean"} [] {"x-label": {"key": "field.admits", "text": "Принимает записи", "lang": "ru"}}
+
+## archive.backup  ключи описания: ['access', 'capabilities', 'children', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema', 'x-archive']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['storage', 'encrypted', 'retentionDays', 'provider']
+   storage                {"type": "string", "enum": ["block", "object"]} [] {"x-label": {"key": "field.storage", "text": "Тип хранения", "lang": "ru"}}
+   encrypted              {"type": "boolean", "const": false} [] {"x-label": {"key": "field.encrypted", "text": "Шифрование", "lang": "ru"}}
+   retentionDays          {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.retentionDays", "text": "Срок записи, дней", "lang": "ru"}}
+   provider               {"type": "null"} [] {"x-label": {"key": "field.provider", "text": "Провайдер", "lang": "ru"}, "x-immutable": true}
+   admits                 {"type": "boolean"} [] {"x-label": {"key": "field.admits", "text": "Принимает записи", "lang": "ru"}}
+
+## archive.edge  ключи описания: ['access', 'capabilities', 'children', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema', 'x-archive']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['storage', 'encrypted', 'retentionDays', 'provider']
+   storage                {"type": "string", "enum": ["block", "object"]} [] {"x-label": {"key": "field.storage", "text": "Тип хранения", "lang": "ru"}}
+   encrypted              {"type": "boolean", "const": false} [] {"x-label": {"key": "field.encrypted", "text": "Шифрование", "lang": "ru"}}
+   retentionDays          {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.retentionDays", "text": "Срок записи, дней", "lang": "ru"}}
+   provider               {"type": "null"} [] {"x-label": {"key": "field.provider", "text": "Провайдер", "lang": "ru"}, "x-immutable": true}
+   admits                 {"type": "boolean"} [] {"x-label": {"key": "field.admits", "text": "Принимает записи", "lang": "ru"}}
+   recordMode             {"type": "string", "enum": ["backup", "always"], "default": "backup"} [] {"x-label": {"key": "field.recordMode", "text": "Когда писать", "lang": "ru"}, "x-enum-labels": {"backup": {"key": "enum
+
+## archive.incidents  ключи описания: ['access', 'capabilities', 'children', 'createParents', 'icon', 'implements', 'kind', 'label', 'parents', 'schema', 'x-archive']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['storage', 'encrypted', 'retentionDays', 'provider']
+   storage                {"type": "string", "enum": ["block", "object"]} [] {"x-label": {"key": "field.storage", "text": "Тип хранения", "lang": "ru"}}
+   encrypted              {"type": "boolean", "const": false} [] {"x-label": {"key": "field.encrypted", "text": "Шифрование", "lang": "ru"}}
+   retentionDays          {"type": "integer", "minimum": 0} [] {"x-label": {"key": "field.retentionDays", "text": "Срок записи, дней", "lang": "ru"}}
+   provider               {"type": "null"} [] {"x-label": {"key": "field.provider", "text": "Провайдер", "lang": "ru"}, "x-immutable": true}
+   admits                 {"type": "boolean", "const": false} [] {"x-label": {"key": "field.admits", "text": "Принимает записи", "lang": "ru"}}
+
+## volume  ключи описания: ['actions', 'capabilities', 'createParents', 'events', 'icon', 'implements', 'kind', 'label', 'parents', 'schema']
+   ключи схемы: ['additionalProperties', 'properties', 'required', 'type']  required=['disk', 'sizeBytes']
+   disk                   {"type": "string"} [] {"x-label": {"key": "field.disk", "text": "Диск", "lang": "ru"}}
+   sizeBytes              {"type": "integer"} [] {"x-label": {"key": "field.sizeBytes", "text": "Объём", "lang": "ru"}}
+   state                  {"type": "string", "enum": ["ready", "format", "open", "off", "maint", "broken", "unfmt", "error"]} ['readOnly'] {"x-label": {"key": "field.state", "text": "Состояние", "lang": "ru"}, "x-enum-labels": {"ready": {"key": "enum.state.re
+   mode                   {"type": "string", "enum": ["part", "file", "dir"]} [] {"x-label": {"key": "field.mode", "text": "Режим", "lang": "ru"}, "x-enum-labels": {}}
+   dir                    {"type": "string"} [] {"x-label": {"key": "field.dir", "text": "Папка", "lang": "ru"}}
+   file                   {"type": "string"} [] {"x-label": {"key": "field.file", "text": "Файл", "lang": "ru"}}
+   login                  {"type": "string"} [] {"x-label": {"key": "field.login", "text": "Имя пользователя", "lang": "ru"}}
+   password               {"type": "string"} ['writeOnly'] {"x-label": {"key": "field.password", "text": "Пароль", "lang": "ru"}, "x-ui-widget": "password"}
+   bucket                 {"type": "string"} [] {"x-label": {"key": "field.bucket", "text": "Корзина", "lang": "ru"}}
+   region                 {"type": "string"} [] {"x-label": {"key": "field.region", "text": "Регион", "lang": "ru"}}
+   path                   {"type": "string"} [] {"x-label": {"key": "field.path", "text": "Путь", "lang": "ru"}}
+   keyId                  {"type": "string"} [] {"x-label": {"key": "field.keyId", "text": "Ключ доступа", "lang": "ru"}}
+   secret                 {"type": "string"} ['writeOnly'] {"x-label": {"key": "field.secret", "text": "Секретный ключ", "lang": "ru"}, "x-ui-widget": "password"}
+   host                   {"type": "string"} [] {"x-label": {"key": "field.host", "text": "Сервер", "lang": "ru"}}
+   port                   {"type": "integer"} [] {"x-label": {"key": "field.port", "text": "Порт", "lang": "ru"}}
+   proto                  {"type": "string", "enum": ["http", "https"]} [] {"x-label": {"key": "field.proto", "text": "Протокол", "lang": "ru"}}
+   endpoint               {"type": "string"} [] {"x-label": {"key": "field.endpoint", "text": "Адрес", "lang": "ru"}}
+   style                  {"type": "string", "enum": ["path", "vhost"]} [] {"x-label": {"key": "field.style", "text": "Вид адреса", "lang": "ru"}}
+   account                {"type": "string"} [] {"x-label": {"key": "field.account", "text": "Учётная запись", "lang": "ru"}}
+   enabled                {"type": "boolean"} [] {"x-label": {"key": "field.enabled", "text": "Включено", "lang": "ru"}}
+   confirmShrinkBytes     {"type": "integer", "minimum": 0} [] {"x-transient": true}
