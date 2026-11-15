@@ -2,7 +2,11 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"flag"
+	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -18,6 +22,16 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "edit" {
+		if err := runEdit(os.Args[2:], http.DefaultClient, os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	runServer()
+}
+
+func runServer() {
 	listen := flag.String("listen", "127.0.0.1:21109", "адрес gRPC с TLS")
 	control := flag.String("control", "127.0.0.1:21110", "адрес HTTP-управления (только loopback)")
 	caOut := flag.String("ca-out", "", "путь, куда записать PEM центра сертификации")
@@ -67,4 +81,61 @@ func main() {
 	if err := srv.GRPCServer(grpc.Creds(credentials.NewTLS(tlsCfg))).Serve(lis); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func runEdit(args []string, client *http.Client, output io.Writer) error {
+	flags := flag.NewFlagSet("edit", flag.ContinueOnError)
+	flags.SetOutput(output)
+	control := flags.String("control", "127.0.0.1:21110", "адрес HTTP-управления")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
+	args = flags.Args()
+	if len(args) == 0 {
+		return fmt.Errorf("нужна операция rename, disable, enable, delete или signal")
+	}
+
+	path := "/control/edit"
+	var body any
+	switch args[0] {
+	case "rename":
+		if len(args) != 3 {
+			return fmt.Errorf("использование: edit rename <uid> <имя>")
+		}
+		body = map[string]any{"op": "rename", "uid": args[1], "name": args[2]}
+	case "disable", "enable", "delete":
+		if len(args) != 2 {
+			return fmt.Errorf("использование: edit %s <uid>", args[0])
+		}
+		body = map[string]any{"op": args[0], "uid": args[1], "name": ""}
+	case "signal":
+		if len(args) != 3 || (args[2] != "on" && args[2] != "off") {
+			return fmt.Errorf("использование: edit signal <uid> on|off")
+		}
+		path = "/control/events"
+		body = map[string]any{"type": "device.signal", "deviceId": args[1], "online": args[2] == "on"}
+	default:
+		return fmt.Errorf("неизвестная операция %q", args[0])
+	}
+
+	raw, err := json.Marshal(body)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequest(http.MethodPost, "http://"+*control+path, bytes.NewReader(raw))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		message, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+		return fmt.Errorf("управление ответило %s: %s", resp.Status, bytes.TrimSpace(message))
+	}
+	_, err = io.Copy(output, io.LimitReader(resp.Body, 1<<20))
+	return err
 }

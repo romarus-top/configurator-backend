@@ -33,6 +33,34 @@ func TestEnumerateNodesOneDomain(t *testing.T) {
 	}
 }
 
+func TestEnumerateNodesStateFromFixture(t *testing.T) {
+	e, _ := loadedEnv(t)
+	resp, err := domainpb.NewDomainManagerClient(e.conn).EnumerateNodes(withToken(e.login(t).GetTokenValue()), &domainpb.EnumerateNodesRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	stopped := 0
+	for _, node := range append(resp.GetNodes(), resp.GetFreeNodes()...) {
+		if node.GetState() == domainpb.NodeStateEnum_STOPPED {
+			stopped++
+		}
+		switch node.GetName() {
+		case "20000001-0000-4000-8000-000000000000":
+			if node.GetState() != domainpb.NodeStateEnum_STARTED {
+				t.Errorf("онлайн-узел имеет состояние %v", node.GetState())
+			}
+		case "20000005-0000-4000-8000-000000000000", "20000028-0000-4000-8000-000000000000",
+			"20000017-0000-4000-8000-000000000000", "20000024-0000-4000-8000-000000000000":
+			if node.GetState() != domainpb.NodeStateEnum_STOPPED {
+				t.Errorf("офлайн-узел %s имеет состояние %v", node.GetName(), node.GetState())
+			}
+		}
+	}
+	if stopped != 4 {
+		t.Fatalf("узлов STOPPED = %d, want 4", stopped)
+	}
+}
+
 func TestEnumerateNodesWithoutFixture(t *testing.T) {
 	e, _ := newEnvWithOptions(t, fakengp.Options{
 		Users: []fakengp.User{testUser}, Password: testPassword, DomainName: "Домен", Nodes: []string{"NODE-A", "NODE-B"},
@@ -84,8 +112,14 @@ func assertEnumerateNodes(t *testing.T, got []*domainpb.Node, want []fakengp.Uni
 	}
 	for i, unit := range want {
 		node := got[i]
-		if node.GetName() != unit.UID || node.GetDisplayName() != unit.Name || node.GetState() != domainpb.NodeStateEnum_STARTED {
-			t.Errorf("узел %d = %v, ожидали name=%q display_name=%q STARTED", i, node, unit.UID, unit.Name)
+		wantState := domainpb.NodeStateEnum_STARTED
+		switch unit.UID {
+		case "20000005-0000-4000-8000-000000000000", "20000028-0000-4000-8000-000000000000",
+			"20000017-0000-4000-8000-000000000000", "20000024-0000-4000-8000-000000000000":
+			wantState = domainpb.NodeStateEnum_STOPPED
+		}
+		if node.GetName() != unit.UID || node.GetDisplayName() != unit.Name || node.GetState() != wantState {
+			t.Errorf("узел %d = %v, ожидали name=%q display_name=%q state=%v", i, node, unit.UID, unit.Name, wantState)
 		}
 	}
 }

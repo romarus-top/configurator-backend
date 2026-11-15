@@ -421,6 +421,38 @@ func TestFakeStorageHasVolumesAndBindings(t *testing.T) {
 	}
 }
 
+func TestArchiveContextConstantRecordingFromFixture(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		recordMode string
+		want       bool
+	}{
+		{name: "always", recordMode: "always", want: true},
+		{name: "none", recordMode: "none", want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			patch := patchFixtureUnits(t, func(unit map[string]any) {
+				if unit["uid"] == cameraUID {
+					unit["properties"].(map[string]any)["recordMode"] = tc.recordMode
+				}
+			})
+			e, s := newEnvServer(t)
+			if err := s.Load(loadOneDomain(t, patch)); err != nil {
+				t.Fatal(err)
+			}
+			resp := listFakeUnits(t, e, e.login(t).GetTokenValue(), 0, fakeStorageUID)
+			binding := fakeChild(resp.GetUnits()[0], fakeStorageUID+"/ArchiveContext."+cameraUID)
+			if binding == nil {
+				t.Fatal("нет ArchiveContext первой камеры")
+			}
+			prop := fakeProperty(binding, "constant_recording")
+			if prop == nil || prop.GetValueBool() != tc.want {
+				t.Fatalf("constant_recording = %v, want %v", prop, tc.want)
+			}
+		})
+	}
+}
+
 func TestFakeVolumePasswordHasSecretAttribute(t *testing.T) {
 	e, _ := loadedEnv(t)
 	tok := e.login(t).GetTokenValue()

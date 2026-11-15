@@ -103,6 +103,60 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 	return nil
 }
 
+// BatchGetCameras возвращает запрошенные точки доступа; по умолчанию вид FULL.
+// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:1469-1516 и
+// ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:659-684.
+func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream domainpb.DomainService_BatchGetCamerasServer) error {
+	if len(req.GetItems()) == 0 {
+		return nil
+	}
+	s.mu.Lock()
+	resp := &domainpb.BatchGetCamerasResponse{}
+	if s.store != nil {
+		memberships := make(map[string][]string, len(s.store.Cameras))
+		for _, membership := range s.store.Memberships {
+			memberships[membership.VideoAP] = append(memberships[membership.VideoAP], membership.GroupID)
+		}
+		detectorsByCamera := map[string][]Detector{}
+		for _, detector := range s.store.Detectors {
+			detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
+		}
+		unavailable := make(map[string]bool, len(s.opts.UnavailableNodes))
+		for _, nodeUID := range s.opts.UnavailableNodes {
+			unavailable[nodeUID] = true
+		}
+		for _, locator := range req.GetItems() {
+			accessPoint := locator.GetAccessPoint()
+			found := false
+			for _, camera := range s.store.Cameras {
+				if camera.VideoAP != accessPoint {
+					continue
+				}
+				found = true
+				if s.store.Hidden[accessPoint] {
+					resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+				} else if unavailable[camera.NodeUID] {
+					resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
+				} else {
+					resp.Items = append(resp.Items, makeDomainCamera(
+						camera, cameraGroupIDs(memberships[accessPoint]), detectorsByCamera[accessPoint], locator.GetView() != domainpb.ResourceLocator_BASIC,
+					))
+				}
+				break
+			}
+			if !found {
+				// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:1490-1502 — скрытая или неизвестная камера идёт в not_found_objects.
+				resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			}
+		}
+	}
+	s.mu.Unlock()
+	if len(resp.GetItems())+len(resp.GetNotFoundObjects())+len(resp.GetUnreachableObjects()) == 0 {
+		return nil
+	}
+	return stream.Send(resp)
+}
+
 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:121-139, :252-258
 func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full bool) *domainpb.Camera {
 	displayID, _ := camera.Props["identifier"].(string)
@@ -120,6 +174,8 @@ func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, fu
 		Model:       model,
 		Enabled:     enabled(camera.Props),
 		GroupIds:    groupIDs,
+		// UNVERIFIED: связь берётся из status.link набора; соответствие начального is_activated проверяется в П3-4.
+		IsActivated: camera.Link == "online",
 	}
 	if !full {
 		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:2145-2151 — дети добавляются только в VIEW_MODE_FULL.

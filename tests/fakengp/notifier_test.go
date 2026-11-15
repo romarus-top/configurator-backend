@@ -20,6 +20,7 @@ import (
 )
 
 type notifierEnv struct {
+	env    *env
 	server *fakengp.Server
 	client eventspb.DomainNotifierClient
 	token  string
@@ -58,6 +59,7 @@ func newNotifierEnv(t *testing.T, queueSize int) *notifierEnv {
 		EventQueueSize: queueSize,
 	})
 	return &notifierEnv{
+		env:    e,
 		server: server,
 		client: eventspb.NewDomainNotifierClient(e.conn),
 		token:  e.login(t).GetTokenValue(),

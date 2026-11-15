@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept smoke bench
+.PHONY: build gen check-gen test run2 accept smoke bench ngp-edit
 
 build:
 	./scripts/build.sh
@@ -24,3 +24,6 @@ smoke:
 
 bench:
 	./scripts/bench.sh
+
+ngp-edit:
+	go run ./cmd/fakengp edit $(ARGS)

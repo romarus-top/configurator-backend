@@ -204,6 +204,26 @@ func TestFakeListCamerasFields(t *testing.T) {
 	}
 }
 
+func TestFakeListCamerasActivationFromFixture(t *testing.T) {
+	e, _ := loadedEnv(t)
+	items, _, _, _ := readCameraPage(t, domainpb.NewDomainServiceClient(e.conn), withToken(e.login(t).GetTokenValue()), &domainpb.ListCamerasRequest{})
+	offline := 0
+	for _, camera := range items {
+		if !camera.GetIsActivated() {
+			offline++
+		}
+		if camera.GetAccessPoint() == cameraUID && !camera.GetIsActivated() {
+			t.Error("онлайн-камера Главный вход получила is_activated=false")
+		}
+		if camera.GetAccessPoint() == "30000038-0000-4000-8000-000000000000" && camera.GetIsActivated() {
+			t.Error("офлайн-камера Парковка получила is_activated=true")
+		}
+	}
+	if offline != 10 {
+		t.Fatalf("камер с is_activated=false = %d, want 10", offline)
+	}
+}
+
 func TestListCamerasStreams(t *testing.T) {
 	e, s := newEnvServer(t)
 	if err := s.Load(loadOneDomain(t, nil)); err != nil {

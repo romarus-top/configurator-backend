@@ -554,6 +554,8 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 			stringProperty("archive_ref", storage.AccessPoint),
 			stringProperty("archive_name", storage.DisplayName),
 			stringProperty("camera_ref", binding.CameraRef),
+			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:582-586 — признак постоянной записи возвращается всегда.
+			boolProperty("constant_recording", boolValue("constant_recording", binding.Props["constant_recording"])),
 		}
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587, :593 — prerecord_sec и day_depth целые;
 		// :621 — streaming_id строкой. Набор задаёт их не у всех камер: нет значения — нет свойства.

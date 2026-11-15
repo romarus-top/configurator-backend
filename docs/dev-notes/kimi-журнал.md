@@ -345,3 +345,14 @@
 - **UNVERIFIED:** состояния и `constant_recording` живого NGP. Поддельный `ArchiveContext` пока не отдаёт `constant_recording`, поэтому для будущей HTTP-приёмки `noRecord` F2 нужно добавить это свойство.
 - **Следующей задаче:** B4 меняет связь через `WithStatus` и публикует результат `Diff`; `Diff(nil, idx)` намеренно пуст. Событие удаления камеры содержит отдельное `entity.deleted` каждого ребёнка.
 - **Ревью (Claude, 2026-11-15):** принято. `go test -race ./internal/...` и бенчмарк `Diff` повторены координатором. `constant_recording` NGP отдаёт всегда (`../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:582-586`), но `false` → `recordMode=none` — допущение: запись по детектору при `false` не исключена (открытый вопрос в `docs/plans/0.3-передача.md`). Пока поддельный NGP не отдаёт `constant_recording` (задача F2), `noRecord` на нём отбирает все камеры.
+
+### 2026-11-15 · p03-f2 · Состояние и события поддельного NGP
+- **Сделано:** `is_activated` и `Node.state` из `status.link`, `constant_recording` из `recordMode`; события Н-29; `/control/edit`, кэшируемый `device.signal`, разрыв подписок и очистка кэша при reset, `stand` в `/control/state`; `BatchGetCameras`, CLI и `make ngp-edit`.
+- **Файлы:** `tests/fakengp/{events,control,domain,domainmanager,config,fixture}.go` и тесты; `cmd/fakengp/main.go`, `Makefile`; П3-12 в `проверки-на-стенде.md`.
+- **Решения:** пакет камеры и потоков — `DeviceUID`, детектора — его uid; delete шлёт REMOVED камеры и всех потоков/детекторов, etag у REMOVED пустой. Обычные правки получают новый порядковый etag.
+- **TDD:** красные прогоны — 78 offline вместо 10, 0 STOPPED вместо 4, нет constant_recording, построителей и маршрутов, `runEdit`; затем целевые пакеты зелёные.
+- **Проверка:** `go vet` и `go test -race ./tests/fakengp/... ./cmd/...` прошли. Полный `go test -race ./...` падает на старых ожиданиях `internal/index.TestCameraCardProperties` (не ждёт recordMode) и `internal/ngp.TestAdapterEnumerateNodesReadsState` (требует STARTED офлайн-узлам); brief запрещает править internal.
+- **Приёмка:** `make accept PROTOTYPE=0.2` не запустилась — `scripts/accept.sh: Permission denied`.
+- **UNVERIFIED:** числовой etag поддельного NGP и связь с `ListUnits.config_etag` — П3-12; живой NGP не запускался.
+- **Следующей задаче:** `notifier.go` не менялся. Два ожидания в `internal` обновил координатор.
+- **Ревью (Claude, 2026-11-15):** принято. Ссылки на C++ у событий и `UNVERIFIED` с П3-12 на месте; блокировки управления берутся в том же порядке, что при сбросе. Координатор обновил ожидания `TestCameraCardProperties` (`recordMode=always` из `constant_recording`) и `TestAdapterEnumerateNodesReadsState` (4 узла `STOPPED`); полный `go test -race ./...` зелёный. Адаптер подписки B1 (`internal/ngp/events.go`) разбирает события F2 без правок.
