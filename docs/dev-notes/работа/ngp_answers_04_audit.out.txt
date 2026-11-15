@@ -1,0 +1,522 @@
+== Опорные утверждения ==
+[ok] P/config/ConfigurationService.proto:101 ← message Unit
+[ok] P/config/ConfigurationService.proto:110 ← repeated Property properties
+[ok] P/config/ConfigurationService.proto:199 ← message ChangeConfigRequest
+[ok] P/config/ConfigurationService.proto:206 ← repeated Unit changed
+[ok] P/config/ConfigurationService.proto:211 ← message ChangeConfigResponse
+[ok] P/config/ConfigurationService.proto:214 ← repeated Unit failed
+[ok] P/config/Errors.proto:10 ← CONFIG_ERROR_PERMISSION_DENIED
+[ok] P/config/Errors.proto:17 ← EConfigurationError code
+[ok] P/config/SharedKeyValueStorage.proto:49 ← message SharedKVCommitRequest
+[ok] P/config/SharedKeyValueStorage.proto:53 ← repeated SharedKVRecordInfo removed
+[ok] P/config/SharedKeyValueStorage.proto:61 ← EConflict
+[ok] NBL/ConfigurationService.cpp:146 ← on_changeconfig_error
+[ok] NBL/ConfigurationService.cpp:153 ← CONFIG_ERROR_UNKNOWN
+[ok] NBL/ConfigurationService.cpp:154 ← fanout request has failed
+[ok] NBL/ConfigurationService.cpp:176 ← splitChangeConfigRequest
+[ok] NBL/ConfigurationService.cpp:252 ← ChangeConfigRequest filter
+[ok] NBL/ConfigurationService.cpp:261 ← ch.properties_size()
+[ok] NBL/ConfigurationService.cpp:2019 ← MAX_ATTEMPTS = 15
+[ok] NBL/ConfigurationService.cpp:2027 ← changeConfig(GET_LOGGER_PTR
+[ok] NBL/ConfigurationService.cpp:2053 ← XCurrentStateChanged
+[ok] NBL/ConfigurationService.cpp:2074 ← SendFanoutRequest
+[ok] NBL/ConfigurationService.cpp:2456 ← void changeConfig
+[ok] NBL/ConfigurationService.cpp:2504 ← FlushChangedStates
+[ok] NBL/ConfigurationService.cpp:2527 ← ch.empty()
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] NBL/ConfigurationService.cpp:2615 ← waitConfigRepoInSync
+[ok] NBL/ConfigurationService.cpp:2800 ← scheduleChangeUnits
+[ok] NBL/ConfigurationService.cpp:2818 ← ChangeUnit
+[ok] NBL/FanoutCall.h:85 ← !status.ok()
+[ok] NBL/SendFanoutRequest.h:47 ← void onError
+[ok] NBL/SendFanoutRequest.h:51 ← m_makeErrorResponseFunc
+[ok] NBL/IpintConfigurator.cpp:697 ← PrepareChangeUnit
+[ok] NBL/IpintConfigurator.cpp:703 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:817 ← const auto parsedUnitId
+[ok] NBL/IpintConfigurator.cpp:829 ← Some changes could be stored on device
+[ok] NBL/IpintConfigurator.cpp:833 ← PROP_LAST_MODIFICATION_TIME
+[ok] NBL/IpintConfigurator.cpp:884 ← canModifyCameraComponent
+[ok] NBL/IpintConfigurator.cpp:886 ← Insufficient privileges
+[ok] NBL/IpintChangeUnit.cpp:18 ← void changeUnit
+[ok] NBL/IpintChangeUnit.cpp:21 ← getPropertyBoolOrDefault
+[ok] NBL/IpintChangeUnit.cpp:260 ← ChangeDevice
+[ok] NBL/IpintChangeUnit.cpp:285 ← getPropertyStringOrDefault
+[ok] NBL/IpintChangeUnit.cpp:322 ← ChangeVideoChannel
+[ok] NBL/IpintChangeUnit.cpp:333 ← DISPLAY_NAME
+[ok] NBL/IpintChangeUnit.cpp:349 ← changeGeoLocationProperties
+[ok] NBL/IpintChangeUnit.cpp:850 ← ChangeVideoStream
+[ok] NBL/IpintChangeUnit.cpp:874 ← newStreamId >= maxCount
+[ok] NBL/IpintChangeUnit.cpp:920 ← forbidden to switch off the mainstream
+[ok] NBL/IpintChangeUnit.cpp:1044 ← void changeProperty
+[ok] NBL/IpintChangeUnit.cpp:1131 ← kValueString
+[ok] NBL/IpintChangeUnit.cpp:1145 ← kValueInt32
+[ok] NBL/IpintChangeUnit.cpp:1183 ← changePropertiesFromPublicParams
+[ok] NBL/IpintChangeUnit.cpp:1193 ← std::find_if(modelProps
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:36 ← findBoolProperty
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:41 ← PROP_NAME_ADDRESS
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:42 ← PROP_NAME_PORT
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:44 ← PROP_NAME_PASSWORD
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:111 ← PROP_NAME_PORT
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:114 ← setIntRange
+[ok] NBL/IpintConfiguratorHelper.cpp:3468 ← canModifyDevice
+[ok] NBL/IpintConfiguratorHelper.cpp:3473 ← CAMERA_ACCESS_FULL
+[ok] NBL/IpintConfiguratorHelper.cpp:3484 ← canModifyCameraComponent
+[ok] NBL/IpintConfiguratorHelper.cpp:3743 ← set_min_double
+[ok] NBL/IpintConfiguratorHelper.cpp:3789 ← findDoubleProperty
+[ok] NBL/IpintConfiguratorHelper.cpp:3794 ← getLimited<double>
+[ok] NBL/IpintListUnit.cpp:65 ← addIntPropLocalized
+[ok] NBL/IpintListUnit.cpp:81 ← set_min_int
+[ok] NBL/IpintListUnit.cpp:104 ← RESOLUTION_PROP
+[ok] NBL/IpintListUnit.cpp:241 ← PROP_NAME_CODEC_VIDEO
+[ok] NBL/IpintListUnit.cpp:601 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:664 ← listGeoLocationProperties
+[ok] NBL/IpintListUnit.cpp:682 ← ENABLED_PROP
+[ok] NBL/ArchiveConfigurator.cpp:67 ← constant_recording
+[ok] NBL/ArchiveConfigurator.cpp:102 ← DAY_DEPTH_MIN
+[ok] NBL/ArchiveConfigurator.cpp:105 ← PRERECORD_SEC_MIN
+[ok] NBL/ArchiveConfigurator.cpp:586 ← PROP_CONSTANT_REC
+[ok] NBL/ArchiveConfigurator.cpp:587 ← PROP_PRERECORD_SEC
+[ok] NBL/ArchiveConfigurator.cpp:593 ← PROP_DAY_DEPTH
+[ok] NBL/ArchiveConfigurator.cpp:610 ← PROP_BIND_DETECTOR_STORYBOARDS
+[ok] NBL/ArchiveConfigurator.cpp:711 ← FillConfigInfo
+[ok] NBL/ArchiveConfigurator.cpp:2628 ← ctx.ConstantRecording
+[ok] NBL/ArchiveConfigurator.cpp:2630 ← ctx.PreRecording
+[ok] NBL/ArchiveConfigurator.cpp:2633 ← getLimited<int>
+[ok] NBL/ArchiveConfigurator.cpp:2658 ← availableVideoStreams.end()
+[ok] NBL/ArchiveConfigurator.cpp:3355 ← addDefaultState
+[ok] NBL/ConfiguratorUtils.cpp:47 ← SettingsBase::SaveToPacket
+[ok] NBL/ConfiguratorUtils.cpp:51 ← packet.Version = m_version
+[ok] NBL/ConfiguratorUtils.cpp:295 ← FillConfigInfoDFT
+[ok] NBL/ConfiguratorUtils.cpp:303 ← unit.config_name().empty()
+[ok] NBL/ConfiguratorUtils.h:119 ← flushChangedState
+[ok] NBL/ConfiguratorUtils.h:129 ← changeSet.Modified
+[ok] NBL/ConfiguratorUtils.h:187 ← void FillConfigInfo
+[ok] NBL/ConfiguratorUtils.h:190 ← set_config_etag
+[ok] NBL/PropertyHelper.h:998 ← INVALID_ARGUMENT
+[ok] NBL/PropertyHelper.h:1012 ← checkLimits
+[ok] NBL/SharedKVStorageService.cpp:23 ← ROLE_NAME_PREFIX
+[ok] NBL/SharedKVStorageService.cpp:35 ← ROLE_NAME_PREFIX + prefix
+[ok] NBL/SharedKVStorageService.cpp:262 ← void CommitHandler
+[ok] NBL/SharedKVStorageService.cpp:275 ← changeSet.Created
+[ok] NBL/SharedKVStorageService.cpp:277 ← p.Version.Id = r.revision()
+[ok] NBL/SharedKVStorageService.cpp:287 ← changeSet.Removed
+[ok] NBL/SharedKVStorageService.cpp:293 ← m_sharedRepo->Commit
+[ok] NBL/SharedKVStorageService.cpp:302 ← XRetry
+[ok] NBL/SharedKVStorageService.cpp:310 ← XCurrentStateChanged
+[ok] IS/ConfigSnapshot.cpp:101 ← SnapshotChange MakeChange
+[ok] IS/ConfigSnapshot.cpp:103 ← packet.Version.Id
+[ok] IS/ConfigSnapshot.cpp:302 ← CommitOutcome Commit
+[ok] IS/ConfigSnapshot.cpp:306 ← BuildCommitRequest
+[ok] IS/ConfigSnapshot.cpp:308 ← m_backend->Commit
+[ok] IS/ConfigSnapshot.cpp:311 ← ApplyLocalCommit
+[ok] IS/ConfigSnapshot.cpp:377 ← BuildCommitRequest
+[ok] IS/ConfigSnapshot.cpp:380 ← totalChanges == 0
+[ok] IS/ConfigSnapshot.cpp:393 ← incomingVersion != it->second
+[ok] IS/ConfigSnapshot.cpp:396 ← 0.0.0.0.0
+[ok] IS/ConfigSnapshot.cpp:421 ← removedKeys.reserve
+[ok] IS/ConfigSnapshot.cpp:423 ← request.removedKeys.emplace_back
+[ok] IS/ConfigSnapshot.cpp:431 ← duplicate packets
+[ok] IS/ConfigSnapshot.cpp:480 ← m_cache.find(key)
+[ok] IS/ConfigSnapshot.cpp:495 ← changes.modified
+[ok] IS/ConfigSnapshot.cpp:508 ← m_listener
+[ok] IS/ConfigRepo.cpp:645 ← Commit(const nis::SChangeSet
+[ok] IS/ConfigRepo.cpp:668 ← m_commitMutex
+[ok] IS/ConfigRepo.cpp:690 ← XConfigBackendInconsistent
+[ok] IS/ConfigRepo.cpp:693 ← XInconsistentChangeSet
+[ok] IS/ConfigRepo.cpp:818 ← SendChanges
+[ok] IS/ConfigRepo.cpp:837 ← RT_SHARED
+[ok] IS/ConfigRepo.cpp:854 ← packet.revision
+[ok] IS/ConfigBackendHg.cpp:129 ← RepoStorageSnapshot Commit
+[ok] IS/ConfigBackendHg.cpp:170 ← ContainsChanges
+[ok] IS/ConfigBackendHg.cpp:175 ← hg->Commit
+[ok] IS/ConfigBackendHg.cpp:406 ← MakeEmptyIncremental
+[ok] IS/ConfigBackendHg.cpp:447 ← stored.version
+[ok] IS/Hg.cpp:792 ← manifest --debug
+[ok] IS/Hg.cpp:1345 ← combineRevisions
+[ok] IS/Hg.cpp:1356 ← uint8_t l, uint8_t r
+[ok] IS/Hg.cpp:1357 ← boost::algorithm::hex
+[ok] IS/Hg.cpp:1401 ← std::move(revision)
+[ok] IS/ConfigBackendConsul.cpp:54 ← rec.ModifyIndex
+[ok] IS/ConfigBackendConsul.cpp:75 ← VersionToModifyIndex
+[ok] IS/ConfigBackendConsul.cpp:130 ← RepoStorageSnapshot Commit
+[ok] IS/ConfigBackendConsul.cpp:140 ← ExecTransaction
+[ok] IS/ConfigBackendConsul.cpp:174 ← RecordsToSnapshot
+[ok] IS/ConfigBackendConsul.cpp:276 ← MonitorChanges
+[ok] IS/ConfigBackendConsul.cpp:290 ← LoadRecords
+[ok] IS/ConfigBackendConsul.cpp:325 ← RecordsToSnapshot
+[ok] IS/ConfigCodec.cpp:36 ← main.meta.offers.metaoffers.secrets
+[ok] IS/ConfigCodec.cpp:38 ← SplitVersion
+[ok] IS/ConfigCodec.cpp:68 ← fmt::join
+[ok] IS/SharedDBOperations.cpp:192 ← void Prepare
+[ok] IS/SharedDBOperations.cpp:224 ← a new head has been created
+[ok] IS/SharedDBOperations.cpp:233 ← void Commit
+[ok] IS/SharedDBOperations.cpp:242 ← m_onAccepted
+[ok] IS/Domain.cpp:442 ← void Execute
+[ok] IS/Domain.cpp:492 ← CommitRequest
+[ok] IS/Domain.cpp:493 ← CommitPrepare
+[ok] IS/Domain.cpp:497 ← Commit
+[ok] CU/src/KVStore.cpp:100 ← TRIGGER_COMPRESSION_VALUE_SIZE
+[ok] CU/src/KVStore.cpp:435 ← ExecTransaction
+[ok] CU/src/KVStore.cpp:458 ← cas
+[ok] CU/src/KVStore.cpp:564 ← /v1/txn
+[ok] GH/GrpcServer.cpp:117 ← GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH
+[ok] NBL/EventTransform.cpp:1729 ← SConfigChangedEvent
+[ok] NBL/EventTransform.cpp:1741 ← set_etag
+[ok] NBL/EventTransform.cpp:1751 ← SharedConfigChangedEvent
+[ok] NBL/EventTransform.cpp:1753 ← RT_SHARED
+[ok] NBL/DomainNotificationService.cpp:44 ← IsStrictlyLocalEvent
+[ok] NBL/DomainNotificationService.cpp:63 ← ET_SharedConfigChangedEvent
+[ok] MMSS/StorageSettings/StorageSettings.cpp:421 ← bAutoConnect
+[ok] MMSS/MMServer/Storage.cpp:566 ← CStorage::CreateSource
+[ok] MMSS/MMServer/Storage.cpp:603 ← DefaultState
+[ok] MMSS/MMServer/Storage.cpp:628 ← SetState
+[ok] MMSS/MMServer/StorageSource.cpp:680 ← DoStart
+[ok] MMSS/MMServer/StorageSource.cpp:684 ← m_sink->Start
+[ok] LS/WriteArchiveHandler.cpp:54 ← m_binding->Write(true)
+[ok] LS/ArchiveBinding.cpp:64 ← CArchiveBinding::Write
+[ok] LS/ArchiveBinding.cpp:74 ← EStateControlClientDirective
+[ok] LS/ArchiveBinding.cpp:78 ← channel->SetState
+[ok] LS/StateControlClientFactory.cpp:141 ← CreateSharedStateControlClient
+[ok] LS/StateControlClientFactory.cpp:147 ← Notification::StateControl::DAEMON
+[ok] NCN/src/StateControlClient.cpp:37 ← StateControl::ON
+[ok] NCN/src/StatePlanner.h:174 ← m_state = m_defaultState
+[ok] NCN/src/StatePlanner.h:180 ← const PDirective highest
+[ok] NCN/src/StatePlanner.h:186 ← m_state = m_defaultState
+[ok] NCN/src/StatePlanner.h:188 ← (m_state || i->State)
+[ok] NBL/ArchiveConfigurator.cpp:1056 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:2623 ← TODO: check permissions
+[ok] P/events/Events.proto:2096 ← Empty if the packet has been removed
+[ok] C/api/openapi.json:18124 ← writable
+[ok] IS/ConfigSnapshot.cpp:322 ← CopyVersions
+[ok] IS/ConfigSnapshot.cpp:383 ← const auto versions = CopyVersions()
+[ok] IS/ConfigSnapshot.cpp:393 ← incomingVersion != it->second
+[ok] IS/ConfigBackendConsul.cpp:286 ← onRepositoryChanged
+[ok] IS/ConfigBackendConsul.cpp:290 ← LoadRecords
+[ok] IS/ConfigBackendHg.cpp:175 ← hg->Commit
+[ok] IS/Domain.cpp:459 ← GetNodeRefCache
+[ok] IS/Domain.cpp:460 ← if (!refCache)
+[ok] IS/Domain.cpp:495 ← если мы здесь упадем
+[ok] CU/src/KVStore.cpp:474 ← j["Index"]
+[ok] CU/src/KVStore.cpp:482 ← j["Verb"] = "delete"
+[ok] P/logic/Macro.proto:74 ← message DetectorMacroCondition
+[ok] P/logic/Macro.proto:317 ← message WriteArchiveAction
+[ok] tests/fakengp/control.go:303 ← nextETag
+[ok] tests/fakengp/control.go:305 ← UNVERIFIED
+[ok] C/api/BACKEND.md:108 ← Меняется при любом изменении
+[ok] C/api/BACKEND.md:109 ← Никогда не возвращается
+[ok] C/api/BACKEND.md:110 ← Не меняется без изменений
+Всего опор: 206, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] ## 1. Н-43.
+[ok] ## 2. Н-44.
+[ok] ## 3. Н-45.
+[ok] ## 4. Н-46.
+[ok] ## 5. Н-47.
+[ok] ## 6. Н-38.
+[ok] ## 7. Н-48.
+[ok] | Свойство бакенда | Объект и свойство NGP для `changed` |
+[ok] | Кандидат | Формат | Норма 1:
+[ok] ### `SharedKVStorageService.Commit`
+[ok] не проверяет ревизию
+[ok] 8.3 остаётся нужна
+[ok] 8.2 остаётся нужна
+[ok] constant_recording=false
+[ok] configurator/ver/<external-id>
+[ok] Конфликт T-02 ↔ T-03
+[ok] Порядок наблюдений на двух экземплярах
+[ok] CAS `pending{owner, expected n, deadline}`
+[ok] A→B→A — `UNKNOWN`
+[ok] ложный `EConflict`
+[ok] Пересоздание с `n=1`
+[ok] FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] DefaultState=false
+[ok] writable
+[ok] Empty if the packet has been removed
+[ok] не доказывает, что ничего не записалось
+[ok] печатные ASCII
+Всего фрагментов: 27, расхождений: 0
+
+== Запрещённые прежние утверждения ==
+[ok] отсутствует: закрывает три нормы
+[ok] отсутствует: Минимальный вариант версии, который выполняет три нормы
+[ok] отсутствует: Этот вариант не использует монотонность ревизии SharedKV и потому работает одинаково
+[ok] отсутствует: Ревизия Hg не монотонна
+[ok] отсутствует: Hg-ревизия содержимого немонотонна
+[ok] отсутствует: Строка хэша содержимого, не монотонна
+[ok] отсутствует: Ревизия ключа A совпадает с первоначальной
+Всего проверок: 7, расхождений: 0
+
+== Ссылки заметки ==
+заметка:9 ../consolem/api/BACKEND.md:107-111 | Что сервер обязан соблюдать, чтобы версия защищала от затирания чужих правок:
+заметка:9 notes/13-проверка-документа-11-и-сравнение-с-10.md:558-561 | | T-01 | Два бакенда читают один объект, один пишет | Второй видит новую запись и её версию; старый 
+заметка:19 tests/fakengp/control.go:303-306 | func (st *Store) nextETag() string {
+заметка:29 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-216 | message ChangeConfigRequest
+заметка:29 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:101-123 | message Unit
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:697-706 | bool DeviceIpintConfigurator::PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:817-824 | const auto parsedUnitId = FullUnitId::FromString(changed->uid());
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:322-352 | std::string DeviceIpintConfigurator::ChangeVideoChannel(const ::axxonsoft::bl::config::Unit* changed
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:30-52 | void setBaseSettings(Settings& settings,
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1215 | void changePropertiesFromPublicParams(
+заметка:43 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:43 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:47-55 | void SettingsBase::SaveToPacket(nis::SConfigPacket& packet, bool stripped) const
+заметка:43 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:119-131 | void flushChangedState(ChangesHolder& h) const
+заметка:51 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:330-335 | auto const& name = NCorbaHelpers::CObjectName::FromString(changed->uid());
+заметка:52 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:18-23 | void changeUnit(const bl::config::Unit* changed, const ITV8::GDRV::PropertiesList& modelProps, TElem
+заметка:52 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:920-923 | // It is forbidden to switch off the mainstream.
+заметка:53 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:333-335 | settings.names[key] = getPropertyWStringOrDefault(props, PropertyName::DISPLAY_NAME, settings.names[
+заметка:54 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-44 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:55 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-44 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:55 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:110-115 | addStringPropLocalized(deviceUnit, PROP_NAME_ADDRESS, mainConf.host, trCtx, deviceKeyGetter);
+заметка:56 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:269-311 | auto brand = std::cref(mainConf.vendor);
+заметка:57 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:58 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-45 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:59 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:349-352 | changeGeoLocationProperties(param.metaParams, changed->properties());
+заметка:59 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3732-3774 | void listGeoLocationProperties(DECLARE_LOGGER_ARG, ::axxonsoft::bl::config::UnitDescriptor* unit, co
+заметка:59 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3784-3816 | void changeGeoLocationProperties(
+заметка:59 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:660-670 | if (isNVR)
+заметка:60 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-84 | void addFpsPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:60 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1145-1152 | if (prop.value_case() == ::axxonsoft::bl::config::Property::kValueInt32 &&
+заметка:60 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1206 | void changePropertiesFromPublicParams(
+заметка:61 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:87-114 | void addResolutionPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:61 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1131-1143 | if (prop.value_case() == ::axxonsoft::bl::config::Property::kValueString)
+заметка:62 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:188-210 | ITV8::GDRV::PropertiesList listStreamingParams(IPINT30::SVideoStreamingParam& vs,
+заметка:62 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:904-918 | if (settings.IsGeneric())
+заметка:62 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:232-253 | auto it = driverInfo.videoStreamings.find(streamName);
+заметка:63 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:850-899 | std::string DeviceIpintConfigurator::ChangeVideoStream(const ::axxonsoft::bl::config::Unit* changed,
+заметка:64 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:568-607 | void fillLiveContextUnit(DECLARE_LOGGER_ARG,
+заметка:64 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:650-692 | void addLiveContextFactory(bl::config::UnitDescriptor* parentUnit,
+заметка:65 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:102-106 | const int DAY_DEPTH_MIN = 0;
+заметка:65 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1050-1057 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader 
+заметка:65 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2623-2633 | // TODO: check permissions
+заметка:66 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587-592 | auto propPreRecord = addIntPropLocalized(ctxUnit, PROP_PRERECORD_SEC, context.PreRecording / 1000, t
+заметка:66 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1050-1057 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader 
+заметка:66 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2623-2633 | // TODO: check permissions
+заметка:67 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2635-2671 | std::string videoStreaming;
+заметка:68 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:658-705 | std::string DeviceIpintConfigurator::ChangeTelemetry(const ::axxonsoft::bl::config::Unit* changed,
+заметка:69 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:601-605 | videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+заметка:69 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:634-635 | addIntPropLocalized(videoUnit, PropertyName::CHANNEL_ID, vc.id, trCtx, videoSourceKeyGetter, true);
+заметка:70 ../consolem/api/openapi.json:18119-18124 | "writable": {
+заметка:70 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:582-610 | ctxUnit->set_status(context.ConstantRecording ? bl::config::UNIT_STATUS_ACTIVE : bl::config::UNIT_ST
+заметка:70 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3345-3366 | for (auto const& item : m_contexts)
+заметка:74 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Errors.proto:6-20 | enum EConfigurationError
+заметка:74 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2800-2820 | void scheduleChangeUnits(const bl::config::ChangeConfigRequest& req,
+заметка:74 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2716 | void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+заметка:74 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2764-2793 | continuation.connect([&, unitConfigurator, this, session]()
+заметка:76 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2012-2058 | void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+заметка:76 ../ngp.axxon/BL/NativeBL/FanoutCall.h:81-99 | protected:
+заметка:76 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:47-52 | void onError(std::string const& node,
+заметка:76 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:697-704 | bool DeviceIpintConfigurator::PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:876-887 | if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3468-3490 | bool canModifyDevice(Settings const& settings,
+заметка:80 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2806-2818 | for (const bl::config::Unit& changedUnit : req.changed())
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:884-887 | if (!canModifyCameraComponent(cameraAP, session, checker, scoppedAccess))
+заметка:82 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1050-1057 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader 
+заметка:82 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2623 | // TODO: check permissions
+заметка:82 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:82 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:84 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:84 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:88 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:211-224 | message ChangeConfigResponse
+заметка:103 ../ngp.axxon/CIS/InfraServer/Hg.cpp:787-795 | Manifest GetManifest(const std::string &rev) const override
+заметка:103 ../ngp.axxon/CIS/InfraServer/Hg.cpp:1341-1408 | static Manifest Convert(DECLARE_LOGGER_ARG, const IRevisionControl::TOutput& src, uint64_t& repoFile
+заметка:103 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-175 | hg->AddRemove();
+заметка:105 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:41-56 | RepoStorageSnapshot RecordsToSnapshot(const NConsulUtils::RecordsList_t& records, std::int64_t index
+заметка:105 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:21-38 | constexpr std::size_t VERSION_PARTS = 5;
+заметка:105 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:86-104 | VersionTokens TokensFromParts(const std::vector<RepoStoragePart>& parts)
+заметка:105 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-399 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:107 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:185-195 | // Fill in configuration packet info only to current unit
+заметка:107 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:295-314 | void FillConfigInfoDFT(bl::config::UnitDescriptor* const unit, std::string const& configName, std::s
+заметка:107 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-855 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:107 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:113 ../ngp.axxon/CIS/InfraServer/Hg.cpp:1341-1408 | static Manifest Convert(DECLARE_LOGGER_ARG, const IRevisionControl::TOutput& src, uint64_t& repoFile
+заметка:113 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:113 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:295-314 | void FillConfigInfoDFT(bl::config::UnitDescriptor* const unit, std::string const& configName, std::s
+заметка:114 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:60-79 | void AppendObjectParts(const std::vector<RepoStorageObject>& objects, NConsulUtils::RecordsList_t& s
+заметка:114 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-175 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:114 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:36-38 | // Packet.Version for Consul is "main.meta.offers.metaoffers.secrets".
+заметка:115 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:115 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:116 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:211-224 | message ChangeConfigResponse
+заметка:117 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:7-18 | message SharedKVRecord
+заметка:117 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:293-300 | InfraServer::New::SCommitResult_var res = m_sharedRepo->Commit(changeSet, "SharedKVStorage commit fr
+заметка:119 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-269 | bl::config::ChangeConfigRequest filter(bl::config::ChangeConfigRequest req)
+заметка:123 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:123 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:101-123 | message Unit
+заметка:123 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:47-55 | void SettingsBase::SaveToPacket(nis::SConfigPacket& packet, bool stripped) const
+заметка:123 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-399 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:123 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2018-2058 | auto filtered = filter(req);
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-281 | bl::config::ChangeConfigRequest filter(bl::config::ChangeConfigRequest req)
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2497-2549 | // Store any cached state first time
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2018-2058 | auto filtered = filter(req);
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2087-2123 | void ChangeConfigStreamHandler(const bl::config::ChangeConfigRequest& req,
+заметка:129 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2800-2820 | void scheduleChangeUnits(const bl::config::ChangeConfigRequest& req,
+заметка:129 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2497-2534 | // Store any cached state first time
+заметка:131 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-419 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& secretsBlobs
+заметка:151 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2456-2495 | void changeConfig(DECLARE_LOGGER_ARG, const bl::config::ChangeConfigRequest& req, bl::config::intern
+заметка:151 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2018-2058 | auto filtered = filter(req);
+заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:817-824 | const auto parsedUnitId = FullUnitId::FromString(changed->uid());
+заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:876-918 | if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:157 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-711 | bl::config::UnitDescriptor* addStrippedLiveContextUnit(bl::config::UnitDescriptor* parentUnit,
+заметка:157 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:753-755 | auto const& serviceVersion = current.GetVersion();
+заметка:159 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2497-2549 | // Store any cached state first time
+заметка:159 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:129-175 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view comment) override
+заметка:159 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-145 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:159 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:435-513 | IndexedRecords KvStore::Impl::ExecTransaction(
+заметка:159 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-419 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& secretsBlobs
+заметка:161 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:161 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:180 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:23-36 | const std::string ROLE_NAME_PREFIX = "roles/";
+заметка:180 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-291 | void CommitHandler(
+заметка:181 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:272-300 | nis::SChangeSet changeSet;
+заметка:181 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-441 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& secretsBlobs
+заметка:181 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:435-513 | IndexedRecords KvStore::Impl::ExecTransaction(
+заметка:182 ../ngp.axxon/CIS/InfraServer/Hg.cpp:787-795 | Manifest GetManifest(const std::string &rev) const override
+заметка:182 ../ngp.axxon/CIS/InfraServer/Hg.cpp:1341-1408 | static Manifest Convert(DECLARE_LOGGER_ARG, const IRevisionControl::TOutput& src, uint64_t& repoFile
+заметка:182 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-175 | hg->AddRemove();
+заметка:183 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:41-56 | RepoStorageSnapshot RecordsToSnapshot(const NConsulUtils::RecordsList_t& records, std::int64_t index
+заметка:183 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:21-38 | constexpr std::size_t VERSION_PARTS = 5;
+заметка:183 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:86-104 | VersionTokens TokensFromParts(const std::vector<RepoStoragePart>& parts)
+заметка:184 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-399 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:184 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:302-313 | catch (nis::ConfigRepository::XRetry const&)
+заметка:184 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:454-476 | // Add set operations (including empty values — stored as empty blobs).
+заметка:185 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:322-329 | StringMap CopyVersions() const
+заметка:185 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383-419 | const auto versions = CopyVersions();
+заметка:185 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:286-326 | void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+заметка:185 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:272-300 | nis::SChangeSet changeSet;
+заметка:186 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:49-54 | message SharedKVCommitRequest
+заметка:186 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 | request.removedKeys.reserve(changeSet.Removed.length());
+заметка:186 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:478-484 | // Add exact-key remove operations
+заметка:186 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-183 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std
+заметка:187 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-381 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& secretsBlobs
+заметка:187 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:690-694 | catch (const XConfigBackendInconsistent& e)
+заметка:187 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:306-309 | catch (nis::ConfigRepository::XInconsistentChangeSet const&)
+заметка:188 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:99-118 | CGrpcServer(DECLARE_LOGGER_ARG, boost::asio::io_context& ioc) :
+заметка:188 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:100 | const int TRIGGER_COMPRESSION_VALUE_SIZE = 4 * 1024;
+заметка:188 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:454-476 | // Add set operations (including empty values — stored as empty blobs).
+заметка:189 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-318 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view comment)
+заметка:189 ../ngp.axxon/CIS/InfraServer/SharedDBOperations.cpp:233-244 | void Commit() override
+заметка:189 ../ngp.axxon/CIS/InfraServer/Domain.cpp:452-461 | auto node = NodeFromStatus(status);
+заметка:189 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:272-326 | void subscribeLocked()
+заметка:190 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:645-706 | nis::SCommitResult* Commit(const nis::SChangeSet& changeSet, const char* comment) override
+заметка:190 ../ngp.axxon/CIS/InfraServer/Domain.cpp:442-504 | void Execute(const std::string& serviceName, const std::string& operation, const CORBA::Any& dataIn,
+заметка:190 ../ngp.axxon/CIS/InfraServer/SharedDBOperations.cpp:192-230 | void Prepare(const CORBA::Any& data) override
+заметка:190 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:516-576 | IndexedRecords KvStore::Impl::sendTransaction(const std::vector<Json::Value>& operations)
+заметка:191 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:49-66 | message SharedKVCommitRequest
+заметка:191 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-313 | void CommitHandler(
+заметка:192 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-857 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:192 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:192 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:198 ../ngp.axxon/CIS/InfraServer/Domain.cpp:490-503 | try
+заметка:199 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-183 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std
+заметка:213 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-318 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view comment)
+заметка:213 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-857 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:213 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:185-195 | // Fill in configuration packet info only to current unit
+заметка:213 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:215 ../ngp.axxon/CIS/InfraServer/SharedDBOperations.cpp:233-244 | void Commit() override
+заметка:215 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:205-213 | void Reload()
+заметка:215 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:272-326 | void subscribeLocked()
+заметка:215 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2615-2623 | waitConfigRepoInSync(ctx, commitStatus->Result, loader);
+заметка:215 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2661-2692 | void waitConfigRepoInSync(const NGrpcHelpers::RpcContext& ctx,
+заметка:217 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:217 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-269 | bl::config::ChangeConfigRequest filter(bl::config::ChangeConfigRequest req)
+заметка:217 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-175 | hg->AddRemove();
+заметка:217 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-175 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:234 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:568-647 | void fillLiveContextUnit(DECLARE_LOGGER_ARG,
+заметка:234 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3345-3366 | for (auto const& item : m_contexts)
+заметка:234 ../ngp.axxon/mmss/StorageSettings/StorageSettings.cpp:414-432 | //SSourceSettings
+заметка:234 ../ngp.axxon/mmss/MMServer/Storage.cpp:566-604 | void CStorage::CreateSource(
+заметка:234 ../ngp.axxon/mmss/MMServer/Storage.cpp:620-634 | void CStorage::UpdateSource(const VideoFileSystem::UUID& id, float fps, unsigned int preRecording, u
+заметка:234 ../ngp.axxon/mmss/MMServer/StorageSource.cpp:680-692 | void CStorageSource::DoStart()
+заметка:236 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:74 | message DetectorMacroCondition
+заметка:236 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:317-324 | message WriteArchiveAction
+заметка:236 ../ngp.axxon/BL/LogicServer/WriteArchiveHandler.cpp:15-55 | bool CWriteArchiveHandler::Init()
+заметка:236 ../ngp.axxon/BL/LogicServer/ArchiveBinding.cpp:64-79 | void CArchiveBinding::Write(bool on)
+заметка:236 ../ngp.axxon/BL/LogicServer/StateControlClientFactory.cpp:131-148 | auto iter = m_clients.find(ap);
+заметка:236 ../ngp.axxon/Notification/CommonNotificationCpp/src/StateControlClient.cpp:35-39 | switch(directive)
+заметка:236 ../ngp.axxon/Notification/CommonNotificationCpp/src/StatePlanner.h:171-189 | void Process(const boost::mutex::scoped_lock &lock)
+заметка:257 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:322-352 | std::string DeviceIpintConfigurator::ChangeVideoChannel(const ::axxonsoft::bl::config::Unit* changed
+заметка:257 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:258 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2497-2549 | // Store any cached state first time
+заметка:258 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:129-175 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view comment) override
+заметка:259 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-269 | bl::config::ChangeConfigRequest filter(bl::config::ChangeConfigRequest req)
+заметка:259 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2527-2528 | if (ch.empty())
+заметка:260 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:261 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1215 | void changePropertiesFromPublicParams(
+заметка:261 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:262 ../ngp.axxon/BL/NativeBL/PropertyHelper.h:992-1014 | template<typename TType>
+заметка:262 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:262 ../ngp.axxon/BL/NativeBL/FanoutCall.h:81-99 | protected:
+заметка:263 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2627-2633 | const auto& props = changed->properties();
+заметка:263 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:264 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:697-704 | bool DeviceIpintConfigurator::PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader
+заметка:264 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:876-887 | if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:264 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2806-2818 | for (const bl::config::Unit& changedUnit : req.changed())
+заметка:265 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:265 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:266 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2018-2058 | auto filtered = filter(req);
+заметка:267 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:295-314 | void FillConfigInfoDFT(bl::config::UnitDescriptor* const unit, std::string const& configName, std::s
+заметка:267 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-855 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:268 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:101-104 | SnapshotChange MakeChange(const std::string& id, const nis::SConfigPacket& packet)
+заметка:268 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:460-468 | for (const auto& key : storageResult.removedKeys)
+заметка:268 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-855 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:274 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-399 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:274 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:293-300 | InfraServer::New::SCommitResult_var res = m_sharedRepo->Commit(changeSet, "SharedKVStorage commit fr
+заметка:274 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:275 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-419 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:275 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:480-509 | auto old = m_cache.find(key);
+заметка:276 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:396-399 | else if (!incomingVersion.empty() && incomingVersion != "0.0.0.0.0")
+заметка:276 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:310-313 | catch (nis::ConfigRepository::XCurrentStateChanged const&)
+заметка:277 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:391-395 | if (it != versions.end())
+заметка:277 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:310-313 | catch (nis::ConfigRepository::XCurrentStateChanged const&)
+заметка:278 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-419 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& secretsBlobs
+заметка:278 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:435-513 | IndexedRecords KvStore::Impl::ExecTransaction(
+заметка:279 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:425-439 | std::unordered_set<std::string_view> keys;
+заметка:279 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:690-694 | catch (const XConfigBackendInconsistent& e)
+заметка:280 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-381 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& secretsBlobs
+заметка:280 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:306-309 | catch (nis::ConfigRepository::XInconsistentChangeSet const&)
+заметка:281 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 | request.removedKeys.reserve(changeSet.Removed.length());
+заметка:281 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:460-468 | for (const auto& key : storageResult.removedKeys)
+заметка:282 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-175 | hg->AddRemove();
+заметка:282 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:406-413 | RepoStorageSnapshot MakeEmptyIncremental(const PRevisionControl& hg, const std::vector<std::string>&
+заметка:282 ../ngp.axxon/CIS/InfraServer/Hg.cpp:1341-1408 | static Manifest Convert(DECLARE_LOGGER_ARG, const IRevisionControl::TOutput& src, uint64_t& repoFile
+заметка:283 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-199 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:283 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:36-38 | // Packet.Version for Consul is "main.meta.offers.metaoffers.secrets".
+заметка:284 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:322-329 | StringMap CopyVersions() const
+заметка:284 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383-399 | const auto versions = CopyVersions();
+заметка:284 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:454-476 | // Add set operations (including empty values — stored as empty blobs).
+заметка:285 ../ngp.axxon/CIS/InfraServer/Domain.cpp:452-461 | auto node = NodeFromStatus(status);
+заметка:285 ../ngp.axxon/CIS/InfraServer/Domain.cpp:490-503 | try
+заметка:286 ../ngp.axxon/CIS/InfraServer/SharedDBOperations.cpp:233-244 | void Commit() override
+заметка:286 ../ngp.axxon/CIS/InfraServer/Domain.cpp:452-461 | auto node = NodeFromStatus(status);
+заметка:286 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:272-326 | void subscribeLocked()
+заметка:288 tests/fakengp/control.go:303-306 | func (st *Store) nextETag() string {
+заметка:311 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:311 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:311 ../consolem/api/BACKEND.md:109 | 2. **Никогда не возвращается к прежнему значению** той же записи. Устройство изменили, а потом верну
+заметка:311 notes/13-проверка-документа-11-и-сравнение-с-10.md:559 | | T-02 | Прямой NGP-клиент делает A→B→A | Прежняя версия A больше не принимается |
+заметка:315 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:315 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:295-314 | void FillConfigInfoDFT(bl::config::UnitDescriptor* const unit, std::string const& configName, std::s
+заметка:317 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:101-123 | message Unit
+заметка:317 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:321 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:286-326 | void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+заметка:331 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2018-2058 | auto filtered = filter(req);
+заметка:336 ../ngp.axxon/CIS/InfraServer/Domain.cpp:490-503 | try
+заметка:338 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:49-66 | message SharedKVCommitRequest
+заметка:342 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 | request.removedKeys.reserve(changeSet.Removed.length());
+заметка:342 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:478-484 | // Add exact-key remove operations
+заметка:342 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-183 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std
+заметка:348 ../consolem/api/BACKEND.md:110 | 3. **Не меняется без изменений.** Чтение, связь устройства (`online`, `fault`) и нагрузка версию не 
+заметка:348 ../consolem/api/BACKEND.md:105 | - **Версии и 412.** У каждой изменяемой записи есть `version` — **непрозрачная строка**. Клиент срав
+заметка:357 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2095-2096 | // The updated etag of the configuration packet.
+заметка:357 tests/fakengp/events.go:13-17 | func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent_ChangeAction, etag 
+заметка:357 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:101-104 | SnapshotChange MakeChange(const std::string& id, const nis::SConfigPacket& packet)
+заметка:357 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:460-468 | for (const auto& key : storageResult.removedKeys)
+заметка:357 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-855 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+
+Всего ссылок-диапазонов: 268, ошибок: 0
+
+ИТОГ: опор 206, обязательных фрагментов 27, запрещённых утверждений 7, расхождений 0
