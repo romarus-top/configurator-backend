@@ -3,6 +3,7 @@ package httpapi
 import (
 	"context"
 	"net/http"
+	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -27,8 +28,10 @@ func listUnits(src IndexSource, sessions Sessions) http.Handler {
 			filter.IDs = nil
 		}
 		var page index.ListPage
+		var idx *index.Index
 		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			idx, err := src.Index(ctx, session)
+			var err error
+			idx, err = src.Index(ctx, session)
 			if err != nil {
 				return err
 			}
@@ -41,7 +44,7 @@ func listUnits(src IndexSource, sessions Sessions) http.Handler {
 		}
 		items := make([]map[string]any, 0, len(page.Items))
 		for _, item := range page.Items {
-			unit := renderUnit(item.Entry)
+			unit := renderUnitWithSummary(item.Entry, idx, time.Now(), standState(r.Context()))
 			if params.Q != "" && item.Match != "" {
 				unit["match"] = map[string]any{"field": item.Match}
 			}
@@ -61,8 +64,10 @@ func listUnits(src IndexSource, sessions Sessions) http.Handler {
 func getUnit(src IndexSource, sessions Sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var entry index.Entry
+		var idx *index.Index
 		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			idx, err := src.Index(ctx, session)
+			var err error
+			idx, err = src.Index(ctx, session)
 			if err != nil {
 				return err
 			}
@@ -74,6 +79,6 @@ func getUnit(src IndexSource, sessions Sessions) http.Handler {
 			return
 		}
 		w.Header().Set("ETag", `"`+entry.Version+`"`)
-		writeHandlerJSON(w, renderUnit(entry))
+		writeHandlerJSON(w, renderUnitWithSummary(entry, idx, time.Now(), standState(r.Context())))
 	})
 }

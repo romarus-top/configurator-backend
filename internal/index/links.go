@@ -25,6 +25,7 @@ func newIndex(byUID map[string]Entry, cameraServer map[string]string, dangling [
 		cameraDetectors: make(map[string][]Entry),
 		cameraServer:    cameraServer,
 		dangling:        dangling,
+		summary:         newSummaryCache(),
 	}
 	for _, entry := range byUID {
 		idx.byKind[entry.Kind] = append(idx.byKind[entry.Kind], entry)

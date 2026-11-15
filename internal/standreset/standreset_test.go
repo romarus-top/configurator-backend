@@ -49,20 +49,39 @@ func TestResetPassesActAs(t *testing.T) {
 	}
 }
 
-func TestStateReadsGenerationAndActor(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet || r.URL.Path != "/control/state" {
-			t.Errorf("запрос = %s %s", r.Method, r.URL.Path)
-		}
-		_, _ = w.Write([]byte(`{"generation":7,"actor":"admin"}`))
-	}))
-	defer srv.Close()
-	generation, actor, err := (HTTP{URL: srv.URL}).State(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if generation != 7 || actor != "admin" {
-		t.Fatalf("generation = %d, actor = %q", generation, actor)
+func TestStateReadsStandFlags(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		body string
+		want State
+	}{
+		{
+			name: "с флагами",
+			body: `{"generation":7,"actor":"admin","stand":{"unread":3,"summaryOff":true}}`,
+			want: State{Generation: 7, Actor: "admin", Unread: 3, SummaryOff: true},
+		},
+		{
+			name: "старый ответ без stand",
+			body: `{"generation":7,"actor":"admin"}`,
+			want: State{Generation: 7, Actor: "admin"},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet || r.URL.Path != "/control/state" {
+					t.Errorf("запрос = %s %s", r.Method, r.URL.Path)
+				}
+				_, _ = w.Write([]byte(test.body))
+			}))
+			defer srv.Close()
+			got, err := (HTTP{URL: srv.URL}).State(context.Background())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != test.want {
+				t.Fatalf("State() = %+v, ожидали %+v", got, test.want)
+			}
+		})
 	}
 }
 

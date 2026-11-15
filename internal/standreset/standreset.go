@@ -67,11 +67,19 @@ func (h HTTP) Reset(ctx context.Context, fixture string, patch json.RawMessage, 
 	return fmt.Errorf("управление стендом: статус %d", resp.StatusCode)
 }
 
-// State читает поколение данных и логин actAs одним запросом GET <URL>/control/state.
-func (h HTTP) State(ctx context.Context) (uint64, string, error) {
+// State — состояние поддельного NGP и приёмы его стенда.
+type State struct {
+	Generation uint64
+	Actor      string
+	Unread     int
+	SummaryOff bool
+}
+
+// State читает поколение, логин actAs и флаги стенда одним запросом GET <URL>/control/state.
+func (h HTTP) State(ctx context.Context) (State, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(h.URL, "/")+"/control/state", nil)
 	if err != nil {
-		return 0, "", err
+		return State{}, err
 	}
 	c := h.Client
 	if c == nil {
@@ -79,19 +87,28 @@ func (h HTTP) State(ctx context.Context) (uint64, string, error) {
 	}
 	resp, err := c.Do(req)
 	if err != nil {
-		return 0, "", fmt.Errorf("состояние стенда: %w", err)
+		return State{}, fmt.Errorf("состояние стенда: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
-		return 0, "", fmt.Errorf("состояние стенда: статус %d", resp.StatusCode)
+		return State{}, fmt.Errorf("состояние стенда: статус %d", resp.StatusCode)
 	}
 	var body struct {
 		Generation uint64 `json:"generation"`
 		Actor      string `json:"actor"`
+		Stand      *struct {
+			Unread     int  `json:"unread"`
+			SummaryOff bool `json:"summaryOff"`
+		} `json:"stand"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&body); err != nil {
-		return 0, "", fmt.Errorf("состояние стенда: ответ не разобран: %w", err)
+		return State{}, fmt.Errorf("состояние стенда: ответ не разобран: %w", err)
 	}
-	return body.Generation, body.Actor, nil
+	state := State{Generation: body.Generation, Actor: body.Actor}
+	if body.Stand != nil {
+		state.Unread = body.Stand.Unread
+		state.SummaryOff = body.Stand.SummaryOff
+	}
+	return state, nil
 }
