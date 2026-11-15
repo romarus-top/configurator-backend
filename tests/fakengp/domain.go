@@ -11,6 +11,7 @@ import (
 
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 // ListCameras возвращает страницу камер и, если есть продолжение, отдельный пакет с курсором.
@@ -59,6 +60,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 			}
 			cameras = append(cameras, makeDomainCamera(
 				camera, groupIDs, detectorsByCamera[camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
+				s.opts.NoCameraFullAccess,
 			))
 		}
 	}
@@ -140,6 +142,7 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 				} else {
 					resp.Items = append(resp.Items, makeDomainCamera(
 						camera, cameraGroupIDs(memberships[accessPoint]), detectorsByCamera[accessPoint], locator.GetView() != domainpb.ResourceLocator_BASIC,
+						s.opts.NoCameraFullAccess,
 					))
 				}
 				break
@@ -158,22 +161,28 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:121-139, :252-258
-func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full bool) *domainpb.Camera {
-	displayID, _ := camera.Props["identifier"].(string)
+func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full, noFullAccess bool) *domainpb.Camera {
+	displayID := decoratedCameraDisplayID(camera)
 	ipAddress, _ := camera.Props["ip"].(string)
 	vendor, _ := camera.Props["vendor"].(string)
 	model, _ := camera.Props["model"].(string)
+	cameraAccess := securitypb.ECameraAccess_CAMERA_ACCESS_FULL
+	if noFullAccess {
+		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910,2131-2143 — доступ текущей сессии попадает в Camera.camera_access.
+		cameraAccess = securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING
+	}
 	result := &domainpb.Camera{
-		AccessPoint: camera.VideoAP,
-		DeviceId:    camera.DeviceUID,
-		DisplayName: camera.Name,
-		DisplayId:   displayID,
-		IpAddress:   ipAddress,
-		Port:        port(camera.Props),
-		Vendor:      vendor,
-		Model:       model,
-		Enabled:     enabled(camera.Props),
-		GroupIds:    groupIDs,
+		AccessPoint:  camera.VideoAP,
+		DeviceId:     camera.DeviceUID,
+		DisplayName:  camera.Name,
+		DisplayId:    displayID,
+		CameraAccess: cameraAccess,
+		IpAddress:    ipAddress,
+		Port:         port(camera.Props),
+		Vendor:       vendor,
+		Model:        model,
+		Enabled:      enabled(camera.Props),
+		GroupIds:     groupIDs,
 		// UNVERIFIED: связь берётся из status.link набора; соответствие начального is_activated проверяется в П3-4.
 		IsActivated: camera.Link == "online",
 	}

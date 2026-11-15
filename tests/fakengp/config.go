@@ -54,6 +54,37 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 	return resp, nil
 }
 
+// ListUnitsStream отдаёт тот же снимок, что ListUnits, порциями верхних объектов.
+// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1776-1805 — потоковая форма ListUnits.
+func (s *Server) ListUnitsStream(req *configpb.ListUnitsStreamRequest, stream configpb.ConfigurationService_ListUnitsStreamServer) error {
+	resp, err := s.ListUnits(stream.Context(), &configpb.ListUnitsRequest{
+		UnitUids: req.GetUnitUids(), DisplayMode: req.GetDisplayMode(),
+	})
+	if err != nil {
+		return err
+	}
+	portionSize := int(req.GetPortionSize())
+	if portionSize <= 0 {
+		// NGP: ../ngp.axxon/BL/NativeBL/Chunker.h:18-72 — порция по умолчанию содержит 100 верхних объектов.
+		portionSize = 100
+	}
+	for start := 0; start < len(resp.GetUnits()) || start == 0; start += portionSize {
+		end := min(start+portionSize, len(resp.GetUnits()))
+		part := &configpb.ListUnitsResponse{Units: resp.GetUnits()[start:end]}
+		if start == 0 {
+			part.NotFoundObjects = resp.GetNotFoundObjects()
+			part.UnreachableObjects = resp.GetUnreachableObjects()
+		}
+		if err := stream.Send(part); err != nil {
+			return err
+		}
+		if end == len(resp.GetUnits()) {
+			break
+		}
+	}
+	return nil
+}
+
 // ListUnitsByAccessPoints отдаёт видеоканалы по точкам доступа камер.
 func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUnitsByAccessPointsRequest) (*configpb.ListUnitsResponse, error) {
 	s.mu.Lock()
@@ -157,7 +188,8 @@ func objectNodeUID(st *Store, uid string) (string, bool) {
 		return unit.UID, true
 	}
 	for _, camera := range st.Cameras {
-		if camera.DeviceUID == uid || camera.VideoAP == uid {
+		if camera.DeviceUID == uid || camera.VideoAP == uid || videoChannelUID(camera) == uid ||
+			(camera.MicrophoneName != "" && microphoneUID(camera) == uid) {
 			return camera.NodeUID, true
 		}
 	}
@@ -296,6 +328,12 @@ func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescrip
 			}
 			return unit
 		}
+		if videoChannelUID(camera) == uid && camera.NodeUID != "" {
+			return videoChannelUnit(camera, false, mode)
+		}
+		if microphoneUID(camera) == uid && camera.MicrophoneName != "" && camera.NodeUID != "" {
+			return microphoneUnit(camera)
+		}
 	}
 	for _, storage := range st.Storages {
 		if storage.UID == uid {
@@ -366,6 +404,7 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 		AccessPoint: camera.DeviceUID,
 		Type:        "DeviceIpint",
 		Stripped:    stripped,
+		ConfigEtag:  camera.ConfigETag,
 	}
 	// UNVERIFIED: укороченное (stripped) устройство скрытой камеры остаётся обычным; на стенде не проверено.
 	if hidden && !stripped {
@@ -393,11 +432,21 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 		stringProperty("display_name", camera.Name),
 	}
 	if !stripped {
+		user, ok := camera.DeviceProps["user"].(string)
+		if !ok {
+			// UNVERIFIED: фиксированные учётные данные по умолчанию сохранены для прежних тестов набора.
+			user = "fake-user"
+		}
+		password, ok := camera.DeviceProps["password"].(string)
+		if !ok {
+			password = "fake-camera-secret"
+		}
 		unit.Properties = append(unit.Properties,
 			boolProperty("enabled", enabled(camera.Props)),
-			// UNVERIFIED: фиксированные учётные данные нужны тесту вырезания секретов адаптером.
-			stringProperty("user", "fake-user"),
-			secretStringProperty("password", "fake-camera-secret"),
+			stringProperty("user", user),
+			secretStringProperty("password", password),
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46,110-118 — пустой пароль включает вход по умолчанию, свойство остаётся.
+			boolProperty("useDefaultAuthentication", password == ""),
 		)
 	}
 	return unit
@@ -406,6 +455,36 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 func videoChannelUID(camera Camera) string {
 	// UNVERIFIED: у камер набора один видеоканал с номером 0.
 	return camera.DeviceUID + "/VideoChannel.0"
+}
+
+func microphoneUID(camera Camera) string {
+	// UNVERIFIED: тестовый микрофон имеет индекс 0 в пакете устройства.
+	return camera.DeviceUID + "/Microphone.0"
+}
+
+func rawChannelDisplayID(camera Camera) string {
+	value, _ := camera.ChannelProps["display_id"].(string)
+	return value
+}
+
+func decoratedCameraDisplayID(camera Camera) string {
+	if value := rawChannelDisplayID(camera); value != "" {
+		return value
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-41 — одноканальная камера наследует display_id устройства.
+	value, _ := camera.Props["identifier"].(string)
+	return value
+}
+
+func microphoneUnit(camera Camera) *configpb.UnitDescriptor {
+	return &configpb.UnitDescriptor{
+		Uid:         microphoneUID(camera),
+		Type:        "Microphone",
+		DisplayId:   "0",
+		DisplayName: camera.MicrophoneName,
+		ConfigEtag:  camera.ConfigETag,
+		Properties:  []*configpb.PropertyDescriptor{stringProperty("display_name", camera.MicrophoneName)},
+	}
 }
 
 func streamAccessPoint(camera Camera, stream Stream) string {
@@ -419,17 +498,25 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605 — access_point канала равен точке доступа камеры.
 		AccessPoint: camera.VideoAP,
 		Type:        "VideoChannel",
-		DisplayId:   "0",
+		DisplayId:   decoratedCameraDisplayID(camera),
 		DisplayName: camera.Name,
 		Status:      enabledStatus(camera.Props),
 		Stripped:    stripped,
+		ConfigEtag:  camera.ConfigETag,
 	}
 	if stripped {
 		return unit
 	}
 	if withProperties(mode) {
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:682 — включённость видеоканала.
-		unit.Properties = append(unit.Properties, boolProperty("enabled", enabled(camera.Props)))
+		unit.Properties = append(unit.Properties,
+			boolProperty("enabled", enabled(camera.Props)),
+			stringProperty("display_name", camera.Name),
+		)
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 — пустой сохранённый display_id не добавляется.
+		if value := rawChannelDisplayID(camera); value != "" {
+			unit.Properties = append(unit.Properties, stringProperty("display_id", value))
+		}
 	}
 	if !withSubunits(mode) {
 		return unit

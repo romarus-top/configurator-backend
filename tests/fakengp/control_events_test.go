@@ -216,6 +216,9 @@ func TestControlEditDisableEnableAndValidation(t *testing.T) {
 
 func TestControlEditDeletePublishesChildrenAndRemovesCamera(t *testing.T) {
 	n := loadedNotifierEnv(t)
+	if rec := postControlPath(t, n.server.ControlHandler(), "/control/edit", `{"op":"rename","uid":"`+cameraUID+`","name":"Перед удалением"}`); rec.Code != http.StatusOK {
+		t.Fatalf("подготовка ревизии: %d %s", rec.Code, rec.Body)
+	}
 	filters := includeEventTypes(eventspb.EEventType_ET_ConfigChangedEvent, eventspb.EEventType_ET_CameraChangedEvent, eventspb.EEventType_ET_ComponentChangedEvent)
 	stream, _ := n.pull(t, "delete", filters)
 	n.awaitActive(t, "delete", filters)
@@ -232,7 +235,8 @@ func TestControlEditDeletePublishesChildrenAndRemovesCamera(t *testing.T) {
 		case eventspb.EEventType_ET_ConfigChangedEvent:
 			configs++
 			body := decodeConfigEvent(t, event)
-			if body.GetAction() != eventspb.ConfigChangedEvent_REMOVED || body.GetEtag() != "" {
+			if body.GetAction() != eventspb.ConfigChangedEvent_REMOVED ||
+				(body.GetName() == fakeDeviceUID && body.GetEtag() == "") {
 				t.Fatalf("Cfg удаления = %v", body)
 			}
 		case eventspb.EEventType_ET_CameraChangedEvent:

@@ -23,8 +23,8 @@ func TestEventBuilders(t *testing.T) {
 			eventType: eventspb.EEventType_ET_ConfigChangedEvent, subject: "hosts/n1/DeviceIpint.1", packetName: "hosts/n1/DeviceIpint.1", etag: "e1", configAction: eventspb.ConfigChangedEvent_CHANGED,
 		},
 		{
-			name: "camera removed config has empty etag", event: newConfigChangedEvent("hosts/n1/DeviceIpint.1", "n1", eventspb.ConfigChangedEvent_REMOVED, "ignored"),
-			eventType: eventspb.EEventType_ET_ConfigChangedEvent, subject: "hosts/n1/DeviceIpint.1", packetName: "hosts/n1/DeviceIpint.1", configAction: eventspb.ConfigChangedEvent_REMOVED,
+			name: "camera removed config keeps previous etag", event: newConfigChangedEvent("hosts/n1/DeviceIpint.1", "n1", eventspb.ConfigChangedEvent_REMOVED, "previous"),
+			eventType: eventspb.EEventType_ET_ConfigChangedEvent, subject: "hosts/n1/DeviceIpint.1", packetName: "hosts/n1/DeviceIpint.1", etag: "previous", configAction: eventspb.ConfigChangedEvent_REMOVED,
 		},
 		{
 			name: "camera topology", event: newCameraChangedEvent("camera-ap", eventspb.CameraChangedEvent_CHANGED),

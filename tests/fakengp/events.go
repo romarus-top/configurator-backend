@@ -9,12 +9,9 @@ import (
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
-// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — событие пакета несёт имя, узел, действие и новый etag.
+// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — событие пакета несёт имя, узел, действие и etag.
+// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:101-104,460-468 — удаление сохраняет прежнюю ревизию пакета.
 func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent_ChangeAction, etag string) *eventspb.Event {
-	if action == eventspb.ConfigChangedEvent_REMOVED {
-		// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2095-2097 — у удалённого пакета etag пустой.
-		etag = ""
-	}
 	return packEvent(eventspb.EEventType_ET_ConfigChangedEvent, &eventspb.ConfigChangedEvent{
 		Name: name, NodeName: node, Action: action, Etag: etag,
 	}, name)
