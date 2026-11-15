@@ -1,0 +1,190 @@
+== Опорные утверждения ==
+[ok] RC/Envar.cpp:1047 ← NGP_GRPC_MAX_RECEIVE_MESSAGE_LENGTH
+[ok] RC/Envar.cpp:1048 ← NGP_GRPC_MAX_SEND_MESSAGE_LENGTH
+[ok] RC/Envar.cpp:1065 ← 4 * 1024 * 1024
+[ok] RC/Envar.cpp:1073 ← -1
+[ok] GH/GrpcServer.cpp:117 ← GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH
+[ok] GH/GrpcServer.cpp:118 ← GRPC_ARG_MAX_SEND_MESSAGE_LENGTH
+[ok] GH/GrpcServer.cpp:293 ← new CGrpcServer
+[ok] GH/ConnectionManager.cpp:66 ← SetMaxReceiveMessageSize
+[ok] GH/ConnectionManager.cpp:67 ← SetMaxSendMessageSize
+[ok] NBL/Module.cpp:216 ← CreateGrpcServer
+[ok] NBL/Module.cpp:337 ← NativeBLPort
+[ok] NBL/Module.cpp:352 ← m_grpcServer->Start
+[ok] RC/Envar.cpp:580 ← NGP_NATIVE_BL_PORT
+[ok] NBL/HttpServerConfigurator.cpp:102 ← struct HttpServer
+[ok] NBL/HttpServerConfigurator.cpp:158 ← resp.add_units
+[ok] HP/GrpcHelpers.cpp:32 ← CreateGrpcClientBase
+[ok] HP/GrpcHelpers.cpp:72 ← GetLocalBL
+[ok] HP/Service.cpp:208 ← //m_grpcwebproxyManager
+[ok] HP/Service.cpp:392 ← //m_grpcwebproxyManager->Start
+[ok] NBL/ConfigurationService.cpp:536 ← SendFanoutRequest
+[ok] NBL/ConfigurationService.cpp:543 ← AsyncListUnits
+[ok] NBL/ConfigurationService.cpp:548 ← for (const auto& nodeResp
+[ok] P/config/ConfigurationService.proto:137 ← Add paging
+[ok] P/config/ConfigurationService.proto:139 ← repeated string unit_uids
+[ok] P/config/ConfigurationService.proto:157 ← int32 portion_size
+[ok] P/config/ConfigurationService.proto:184 ← int32 portion_size
+[ok] NBL/ConfigurationService.cpp:100 ← DEFAULT_PORTION_SIZE = 100
+[ok] NBL/ConfigurationService.cpp:1756 ← req.unit_uids().begin()
+[ok] NBL/ConfigurationService.cpp:1757 ← listUnits(uidList
+[ok] NBL/ConfigurationService.cpp:584 ← for (const std::string& unitId
+[ok] NBL/ConfigurationService.cpp:600 ← unitConfigurator->ListUnit
+[ok] NBL/ConfigurationService.cpp:1764 ← DEFAULT_PORTION_SIZE
+[ok] NBL/ConfigurationService.cpp:1772 ← currentPosition + portionSize
+[ok] NBL/ConfigurationService.cpp:1773 ← unordered_set<std::string> uidList
+[ok] NBL/ConfigurationService.cpp:1805 ← AsyncListUnits
+[ok] NBL/ConfigurationService.cpp:1807 ← SplitToChunks
+[ok] NBL/ConfigurationService.cpp:1811 ← set_more_data
+[ok] NBL/ConfigurationService.cpp:80 ← message.units_size()
+[ok] NBL/ConfigurationService.cpp:88 ← message.mutable_units()
+[ok] NBL/Chunker.h:21 ← MAX_BYTES_SIZE = 4 * 1024 * 1024
+[ok] NBL/Chunker.h:25 ← ItemsSize(message) < 2
+[ok] NBL/Chunker.h:38 ← item.ByteSizeLong()
+[ok] NBL/Chunker.h:39 ← byteSize > MAX_BYTES_SIZE
+[ok] NBL/Chunker.h:41 ← std::max(1, i)
+[ok] NBL/Chunker.h:50 ← ExtractSubrange
+[ok] NBL/Chunker.h:64 ← chunks.emplace
+[ok] NBL/test/TestChunker.cpp:124 ← SplitToChunks
+[ok] NBL/test/TestChunker.cpp:133 ← chunk.items_size()
+[ok] NBL/test/TestChunker.cpp:146 ← ITEMS_COUNT
+[ok] P/config/ConfigurationService.proto:130 ← VM_WITH_SUB_UNITS = 0x004
+[ok] NBL/UnitConfigurator.cpp:45 ← WithSubunits
+[ok] NBL/UnitConfigurator.cpp:47 ← displayMode == 0
+[ok] NBL/UnitConfigurator.cpp:50 ← VM_WITH_SUB_UNITS
+[ok] NBL/NodesConfigurator.cpp:151 ← reqUnit.WithSubunits()
+[ok] NBL/NodesConfigurator.cpp:159 ← configNames
+[ok] NBL/NodesConfigurator.cpp:166 ← AddStrippedDeviceUnit
+[ok] P/config/ConfigurationService.proto:78 ← bool stripped
+[ok] P/config/ConfigurationService.proto:477 ← rpc ListSimilarUnits
+[ok] NBL/ConfigurationService.cpp:1970 ← req.access_points().begin()
+[ok] NBL/ConfigurationService.cpp:1971 ← listUnitsByAps
+[ok] NBL/ConfigurationService.cpp:1839 ← GetHandlerNodeByUID(ap
+[ok] NBL/ConfigurationService.cpp:1868 ← AsyncListUnitsByAccessPoints
+[ok] NBL/ConfigurationService.cpp:1875 ← nodeResp->units()
+[ok] NBL/ConfigurationService.cpp:1933 ← unitConfigurator->ListUnit
+[ok] NBL/ConfigurationService.cpp:1978 ← DEFAULT_PORTION_SIZE
+[ok] NBL/ConfigurationService.cpp:1986 ← currentPosition + portionSize
+[ok] NBL/ConfigurationService.cpp:1990 ← listUnitsByAps
+[ok] NBL/ConfigurationService.cpp:1991 ← SplitToChunks
+[ok] NBL/ConfigurationService.cpp:1995 ← set_more_data
+[ok] P/config/ConfigurationService.proto:150 ← repeated string access_points
+[ok] P/config/ConfigurationService.proto:183 ← repeated string access_points
+[ok] internal/index/load.go:65 ← src.ListUnits(ctx, nodeUIDs, 5)
+[ok] internal/index/load.go:165 ← src.ListCameras(ctx, 1000)
+[ok] internal/index/load.go:225 ← append(accessPoints, camera.AccessPoint)
+[ok] internal/index/load.go:236 ← src.ListUnitsByAccessPoints
+[ok] NBL/DomainService.cpp:173 ← PerformBroadcastSearch
+[ok] NBL/BroadcastSearch.h:195 ← DEFAULT_PAGE_SIZE = 1000
+[ok] NBL/BroadcastSearch.h:196 ← set_page_size
+[ok] NBL/NodeService.cpp:937 ← fillCamera(camera, resp.add_items()
+[ok] NBL/NodeService.cpp:940 ← resp.items_size() == pageSize
+[ok] NBL/BroadcastSearch.h:136 ← set_next_page
+[ok] NBL/BroadcastSearch.h:137 ← m_rwriter->write(res)
+[ok] NBL/BroadcastSearch.h:149 ← std::make_shared<TResponsePacket>()
+[ok] NBL/ResponseWriter.h:47 ← m_results.push_back(packet)
+[ok] NBL/ResponseWriter.h:81 ← AsyncWrite
+[ok] P/domain/Domain.proto:631 ← repeated Camera items
+[ok] P/domain/Domain.proto:633 ← repeated SearchMetaData search_meta_data
+[ok] P/domain/Domain.proto:634 ← repeated IpDevice ip_devices
+[ok] P/domain/Domain.proto:318 ← message Camera
+[ok] P/domain/Domain.proto:347 ← repeated VideoStreaming video_streams
+[ok] P/domain/Domain.proto:357 ← repeated Detector detectors
+[ok] P/domain/Domain.proto:380 ← repeated CameraPrivacyMask privacy_mask
+[ok] NBL/NodeService.cpp:2145 ← VIEW_MODE_FULL
+[ok] NBL/NodeService.cpp:2150 ← addChilds
+[ok] P/domain/Domain.proto:17 ← string stream_acess_point
+[ok] P/domain/Domain.proto:265 ← repeated SceneDescription scene_descriptions
+[ok] P/domain/Domain.proto:266 ← repeated DetectorEventInfo events
+[ok] P/domain/Domain.proto:286 ← VisualElements visual_elements
+[ok] P/domain/VisualElements.proto:38 ← repeated Property properties
+[ok] P/domain/VisualElements.proto:46 ← repeated VisualElement visual_elements
+[ok] P/domain/OverlayText.proto:22 ← repeated OverlayText texts
+Всего опор: 101, расхождений: 0
+
+== Структура заметки ==
+[ok] ## 1. Н-39.1.
+[ok] ## 2. Н-39.2.
+[ok] ## 3. Н-39.3.
+[ok] ## 4. Н-39.4.
+[ok] ## 5. Сводная таблица RPC
+[ok] ## 6. Что значит для бакенда и поддельного NGP
+[ok] | `ListUnits` |
+[ok] | `ListUnitsStream` |
+[ok] | `ListUnitsByAccessPoints` |
+[ok] | `ListUnitsByAccessPointsStream` |
+[ok] | `ListCameras` |
+[ok] П-БД-1
+[ok] П-БД-2
+[ok] П-БД-3
+[ok] П-БД-4
+Обязательных фрагментов: 15, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/plans/0.3-списки-и-поток.md:310 | | Н-39 | Какой предел размера сообщения gRPC у NativeBL на приём и отдачу и разбивает ли `
+заметка:3 internal/index/load.go:25-213 | func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
+заметка:30 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1043-1049 | namespace
+заметка:30 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1062-1073 | int CEnvar::GrpcMaxReceiveMessageLength()
+заметка:30 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:99-118 | CGrpcServer(DECLARE_LOGGER_ARG, boost::asio::io_context& ioc) :
+заметка:30 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:291-294 | IGrpcServer* CreateGrpcServer(DECLARE_LOGGER_ARG, boost::asio::io_context& ioc)
+заметка:32 ../ngp.axxon/BL/NativeBL/Module.cpp:203-217 | class NativeBLModule : public NBase::IResource, public NLogging::WithLogger
+заметка:32 ../ngp.axxon/BL/NativeBL/Module.cpp:337-360 | const std::string serverAddress = fmt::format("[::]:{}", NRuntimeConfig::CEnvar::NativeBLP
+заметка:32 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:578-585 | uint16_t CEnvar::NativeBLPort()
+заметка:34 ../ngp.axxon/BL/NativeBL/HttpServerConfigurator.cpp:102-190 | struct HttpServer : public IUnitConfigurator
+заметка:34 ../ngp.axxon/mmss/HttpPlugin/GrpcHelpers.cpp:25-34 | class CGrpcManager : public NWebGrpc::IGrpcManager
+заметка:34 ../ngp.axxon/mmss/HttpPlugin/GrpcHelpers.cpp:67-83 | NGrpcHelpers::PBoundGrpcClient GetClient(NGrpcHelpers::PCredentials creds) const override
+заметка:34 ../ngp.axxon/mmss/HttpPlugin/Service.cpp:205-208 | m_grpcManager = NWebGrpc::CreateGrpcManager(cont, m_reactor->GetIO(), m_sharedReactor->Get
+заметка:34 ../ngp.axxon/mmss/HttpPlugin/Service.cpp:384-393 | void Start()
+заметка:38 ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:57-67 | grpc::ChannelArguments makeChannelArguments(
+заметка:38 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:518-551 | // MAP1: partition the incoming request
+заметка:38 docs/plans/0.3-списки-и-поток.md:323 | | В-32 | **Принято.** Предел приёма gRPC 4 МиБ (Н-39) | а) не поднимать; б) поднять в `int
+заметка:57 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:134-146 | message ListUnitsRequest
+заметка:57 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1751-1758 | void ListUnitsHandler(const bl::config::ListUnitsRequest& req,
+заметка:57 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:581-619 | PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+заметка:57 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:518-551 | // MAP1: partition the incoming request
+заметка:59 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:154-164 | message ListUnitsStreamRequest
+заметка:59 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:100 | constexpr auto DEFAULT_PORTION_SIZE = 100;
+заметка:59 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1775 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:59 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1776-1805 | bl::config::ListUnitsResponse packet {};
+заметка:63 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1807-1825 | auto writingQueue = SplitToChunks<bl::config::ListUnitsResponse, bl::config::UnitDescripto
+заметка:63 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:72-89 | template<>
+заметка:65 ../ngp.axxon/BL/NativeBL/Chunker.h:18-40 | template<typename TMessage, typename TItem, typename TTraits = ChunkerTraits<TMessage, TIt
+заметка:65 ../ngp.axxon/BL/NativeBL/Chunker.h:41-72 | int length = std::max(1, i);
+заметка:65 ../ngp.axxon/BL/NativeBL/test/TestChunker.cpp:107-146 | template<std::size_t PAYLOAD_SIZE, int ITEMS_COUNT>
+заметка:69 ../ngp.axxon/BL/NativeBL/Chunker.h:23-29 | TTraits traits = {};
+заметка:70 ../ngp.axxon/BL/NativeBL/Chunker.h:35-65 | for (int i = 0; i < traits.ItemsSize(message); ++i)
+заметка:71 ../ngp.axxon/BL/NativeBL/Chunker.h:34-40 | size_t byteSize = {};
+заметка:71 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:166-179 | message ListUnitsResponse
+заметка:72 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:72-89 | template<>
+заметка:78 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-145 | enum EUnitDisplayMode
+заметка:78 ../ngp.axxon/BL/NativeBL/UnitConfigurator.cpp:45-51 | bool RequestedUnit::WithSubunits() const
+заметка:78 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:146-171 | auto scoppedAccess = loader.GetTopology()->Get();
+заметка:80 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:72-78 | // True if current unit description is incomplete.
+заметка:82 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:475-482 | // Method returns units similar to the specified one.
+заметка:100 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1968-1972 | void ListUnitsByAccessPointsHandler(const bl::config::ListUnitsByAccessPointsRequest& req,
+заметка:100 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1834-1885 | // MAP1: partition the incoming request
+заметка:100 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1913-1954 | PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+заметка:102 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1974-1990 | void ListUnitsByAccessPointsStreamHandler(const bl::config::ListUnitsByAccessPointsStreamR
+заметка:102 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1991-2009 | auto writingQueue = SplitToChunks<bl::config::ListUnitsResponse, bl::config::UnitDescripto
+заметка:104 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:148-152 | message ListUnitsByAccessPointsRequest
+заметка:104 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:181-191 | message ListUnitsByAccessPointsStreamRequest
+заметка:104 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1968-1971 | void ListUnitsByAccessPointsHandler(const bl::config::ListUnitsByAccessPointsRequest& req,
+заметка:110 internal/index/load.go:215-237 | func loadChannelBatch(ctx context.Context, src SnapshotSource, snapshot *Snapshot) {
+заметка:123 ../ngp.axxon/BL/NativeBL/DomainService.cpp:167-181 | void ListCamerasHandler(
+заметка:123 ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:194-204 | auto nodeReq = req;
+заметка:125 ../ngp.axxon/BL/NativeBL/NodeService.cpp:929-945 | // check if object meets search criteria
+заметка:125 ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:124-151 | void onResponse(const std::string& node, PResponsePacket res, grpc::Status const& status)
+заметка:125 ../ngp.axxon/BL/NativeBL/ResponseWriter.h:44-48 | void write(PResponse packet)
+заметка:125 ../ngp.axxon/BL/NativeBL/ResponseWriter.h:56-84 | void wait()
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:629-635 | message ListCamerasResponse
+заметка:133 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-345 | message Camera
+заметка:133 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:347-385 | repeated VideoStreaming video_streams = 16;
+заметка:133 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2151 | void fillCamera(const NComponents::Camera& in,
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15-27 | message VideoStreaming
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:255-286 | message Detector
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/VisualElements.proto:8-46 | message VisualElement
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/OverlayText.proto:9-23 | message OverlayText
+
+Всего ссылок-диапазонов: 63, ошибок: 0
+
+ИТОГ: расхождений 0
