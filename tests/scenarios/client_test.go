@@ -16,16 +16,17 @@ import (
 
 // stand — адреса двух экземпляров и управления поддельного NGP из make run2.
 type stand struct {
-	a, b, control string
+	a, b, control, alternator string
 }
 
 // standFromEnv читает адреса стенда; без них сценарии пропускаются: им нужен make run2.
 func standFromEnv(t *testing.T) stand {
 	t.Helper()
 	s := stand{
-		a:       os.Getenv("SCENARIO_A"),
-		b:       os.Getenv("SCENARIO_B"),
-		control: os.Getenv("SCENARIO_NGP_CONTROL"),
+		a:          os.Getenv("SCENARIO_A"),
+		b:          os.Getenv("SCENARIO_B"),
+		control:    os.Getenv("SCENARIO_NGP_CONTROL"),
+		alternator: os.Getenv("SCENARIO_ALTERNATOR"),
 	}
 	if s.a == "" || s.b == "" || s.control == "" {
 		t.Skip("нужен стенд make run2: задайте SCENARIO_A, SCENARIO_B, SCENARIO_NGP_CONTROL (make scenarios)")
@@ -78,8 +79,16 @@ func mustDo(t *testing.T, method, url string, body any, want int) []byte {
 // поэтому до прогрева выжидаем три опроса.
 func (s stand) reset(t *testing.T) {
 	t.Helper()
-	mustDo(t, http.MethodPost, s.a+"/test/reset",
-		map[string]any{"fixture": "one-domain", "freezeClock": false}, http.StatusOK)
+	s.resetFixture(t, nil)
+}
+
+func (s stand) resetFixture(t *testing.T, patch any) {
+	t.Helper()
+	body := map[string]any{"fixture": "one-domain", "freezeClock": false}
+	if patch != nil {
+		body["fixturePatch"] = patch
+	}
+	mustDo(t, http.MethodPost, s.a+"/test/reset", body, http.StatusOK)
 	time.Sleep(1500 * time.Millisecond)
 	s.warm(t)
 }
@@ -261,5 +270,209 @@ func (s *stream) quiet(t *testing.T, d time.Duration) {
 func entityChanged(uid string) func(message) bool {
 	return func(m message) bool {
 		return m.Type() == "entity.changed" && m.Data["entityId"] == uid
+	}
+}
+
+const changeConfigMethod = "/axxonsoft.bl.config.ConfigurationService/ChangeConfig"
+
+type unitView struct {
+	UID        string         `json:"uid"`
+	Name       string         `json:"name"`
+	Version    string         `json:"version"`
+	Properties map[string]any `json:"properties"`
+}
+
+func (s stand) unit(t *testing.T, base, uid string) unitView {
+	t.Helper()
+	raw := mustDo(t, http.MethodGet, base+"/units/"+uid, nil, http.StatusOK)
+	var unit unitView
+	if err := json.Unmarshal(raw, &unit); err != nil {
+		t.Fatalf("GET %s/units/%s: %v", base, uid, err)
+	}
+	if unit.Version == "" {
+		t.Fatalf("GET %s/units/%s: пустая версия: %s", base, uid, raw)
+	}
+	return unit
+}
+
+type patchResult struct {
+	code     int
+	body     []byte
+	err      error
+	duration time.Duration
+}
+
+func startPatch(t *testing.T, base, uid, version string, body any) <-chan patchResult {
+	t.Helper()
+	raw, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := http.NewRequest(http.MethodPatch, base+"/units/"+uid, bytes.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("If-Match", `"`+version+`"`)
+	result := make(chan patchResult, 1)
+	go func() {
+		started := time.Now()
+		resp, err := httpClient.Do(req)
+		if err != nil {
+			result <- patchResult{err: err, duration: time.Since(started)}
+			return
+		}
+		defer resp.Body.Close()
+		out, err := io.ReadAll(resp.Body)
+		result <- patchResult{code: resp.StatusCode, body: out, err: err, duration: time.Since(started)}
+	}()
+	return result
+}
+
+func awaitPatch(t *testing.T, result <-chan patchResult, want ...int) patchResult {
+	t.Helper()
+	select {
+	case got := <-result:
+		if got.err != nil {
+			t.Fatalf("PATCH: %v", got.err)
+		}
+		for _, code := range want {
+			if got.code == code {
+				return got
+			}
+		}
+		t.Fatalf("PATCH: %d, want %v: %s", got.code, want, got.body)
+	case <-time.After(12 * time.Second):
+		t.Fatal("PATCH не завершился за 12 с")
+	}
+	return patchResult{}
+}
+
+func patchUnit(t *testing.T, base, uid, version string, body any, want ...int) patchResult {
+	t.Helper()
+	return awaitPatch(t, startPatch(t, base, uid, version, body), want...)
+}
+
+func (r patchResult) unit(t *testing.T) unitView {
+	t.Helper()
+	var unit unitView
+	if err := json.Unmarshal(r.body, &unit); err != nil {
+		t.Fatalf("ответ PATCH: %v; %s", err, r.body)
+	}
+	return unit
+}
+
+func problemCurrent(t *testing.T, raw []byte) unitView {
+	t.Helper()
+	var body struct {
+		Current unitView `json:"current"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		t.Fatalf("Problem: %v; %s", err, raw)
+	}
+	if body.Current.Version == "" {
+		t.Fatalf("Problem без current.version: %s", raw)
+	}
+	return body.Current
+}
+
+func (s stand) resetCalls(t *testing.T) {
+	t.Helper()
+	mustDo(t, http.MethodPost, s.control+"/control/calls/reset", nil, http.StatusNoContent)
+}
+
+func (s stand) changeCalls(t *testing.T) int {
+	t.Helper()
+	var calls map[string]int
+	if err := json.Unmarshal(mustDo(t, http.MethodGet, s.control+"/control/calls", nil, http.StatusOK), &calls); err != nil {
+		t.Fatal(err)
+	}
+	return calls[changeConfigMethod]
+}
+
+func (s stand) holdChange(t *testing.T, on, after bool) {
+	t.Helper()
+	mustDo(t, http.MethodPost, s.control+"/control/hold-change", map[string]any{"on": on, "after": after}, http.StatusNoContent)
+}
+
+func (s stand) waitHold(t *testing.T) {
+	t.Helper()
+	eventually(t, 5*time.Second, "ChangeConfig не дошёл до удержания", func() bool {
+		var state struct {
+			Waiting bool `json:"waiting"`
+		}
+		raw := mustDo(t, http.MethodGet, s.control+"/control/hold-change", nil, http.StatusOK)
+		if err := json.Unmarshal(raw, &state); err != nil {
+			t.Fatal(err)
+		}
+		return state.Waiting
+	})
+}
+
+type kvItem struct {
+	Key      string `json:"key"`
+	Revision string `json:"revision"`
+	Value    []byte `json:"value"`
+}
+
+type versionRecord struct {
+	Epoch   string `json:"epoch"`
+	N       int    `json:"n"`
+	Pending *struct {
+		Owner    string    `json:"owner"`
+		Deadline time.Time `json:"deadline"`
+	} `json:"pending"`
+}
+
+func (s stand) versionRecord(t *testing.T, uid string) (kvItem, versionRecord, bool) {
+	t.Helper()
+	var listing struct {
+		Items []kvItem `json:"items"`
+	}
+	raw := mustDo(t, http.MethodGet, s.control+"/control/kv?prefix=configurator", nil, http.StatusOK)
+	if err := json.Unmarshal(raw, &listing); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range listing.Items {
+		if item.Key != "units/"+uid {
+			continue
+		}
+		var record versionRecord
+		if err := json.Unmarshal(item.Value, &record); err != nil {
+			t.Fatalf("запись версии %s: %v", uid, err)
+		}
+		return item, record, true
+	}
+	return kvItem{}, versionRecord{}, false
+}
+
+func (s stand) deleteVersionRecord(t *testing.T, uid string) {
+	t.Helper()
+	mustDo(t, http.MethodPost, s.control+"/control/kv/delete", map[string]any{"key": "units/" + uid}, http.StatusNoContent)
+}
+
+func (s stand) cameraConfigETag(t *testing.T, uid string) string {
+	t.Helper()
+	var body struct {
+		ConfigETag string `json:"configEtag"`
+	}
+	raw := mustDo(t, http.MethodGet, s.control+"/control/camera?uid="+uid, nil, http.StatusOK)
+	if err := json.Unmarshal(raw, &body); err != nil {
+		t.Fatal(err)
+	}
+	return body.ConfigETag
+}
+
+func eventually(t *testing.T, timeout time.Duration, what string, condition func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for {
+		if condition() {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal(what)
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 }

@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.."
 export SCENARIO_A=http://127.0.0.1:18081
 export SCENARIO_B=http://127.0.0.1:18082
 export SCENARIO_NGP_CONTROL=http://127.0.0.1:21110
+export SCENARIO_ALTERNATOR=http://127.0.0.1:18080
 
 run_scenarios() {
   # B запускает чередователь: ждём его /health.
@@ -23,7 +24,7 @@ run_scenarios() {
   for path in "${@:-tests/scenarios}"; do
     packages+=("./${path%/}/")
   done
-  go test -count=1 -v "${packages[@]}"
+  go test -count="${SCENARIOS_COUNT:-1}" -timeout="${SCENARIOS_TIMEOUT:-60m}" -v "${packages[@]}"
 }
 
 if [[ -n "${SCENARIO_STAND_UP:-}" ]]; then

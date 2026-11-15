@@ -74,7 +74,7 @@ func main() {
 		if standEnabled {
 			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now, stand)
 		}
-		versions := unitver.New(unitver.Options{})
+		versions := unitver.New(versionOptions(cfg))
 		cache := index.NewCache(time.Now)
 		defer cache.Close()
 		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
@@ -185,6 +185,10 @@ func newDeps(table *caps.Table, cfg config.Config) (httpapi.Deps, error) {
 			Keepalive: 15 * time.Second, NewClientID: sse.RandomClientID, WatchMax: watchMax,
 		},
 	}, nil
+}
+
+func versionOptions(cfg config.Config) unitver.Options {
+	return unitver.Options{Lease: cfg.TestLease, Skew: cfg.TestSkew}
 }
 
 // warnNullOriginRisk предупреждает о риске Origin: null. При ключе стенда

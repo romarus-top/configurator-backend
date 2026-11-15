@@ -35,7 +35,12 @@ func changeConfig(t *testing.T, e *env, token string, changed ...*configpb.Unit)
 
 func readChangeUnits(t *testing.T, e *env, token string, uids ...string) map[string]*configpb.UnitDescriptor {
 	t.Helper()
-	stream, err := e.cfg.ListUnitsStream(withToken(token), &configpb.ListUnitsStreamRequest{UnitUids: uids})
+	return readChangeUnitsMode(t, e, token, 0, uids...)
+}
+
+func readChangeUnitsMode(t *testing.T, e *env, token string, mode int32, uids ...string) map[string]*configpb.UnitDescriptor {
+	t.Helper()
+	stream, err := e.cfg.ListUnitsStream(withToken(token), &configpb.ListUnitsStreamRequest{UnitUids: uids, DisplayMode: mode})
 	if err != nil {
 		t.Fatalf("ListUnitsStream: %v", err)
 	}
@@ -197,6 +202,46 @@ func TestChangeConfigDeviceCredentialsAndEmptyPassword(t *testing.T) {
 	}
 	if prop := fakeProperty(device, "useDefaultAuthentication"); prop == nil || !prop.GetValueBool() {
 		t.Fatalf("useDefaultAuthentication после очистки = %v", prop)
+	}
+}
+
+func TestChangeConfigMultiChannelDeviceUpdatesBothCameras(t *testing.T) {
+	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword})
+	st := loadOneDomain(t, []byte(`{"stand":{"multiChannel":true}}`))
+	if err := server.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	token := e.login(t).GetTokenValue()
+	deviceUID := st.Cameras[0].DeviceUID
+	resp, err := changeConfig(t, e, token, &configpb.Unit{
+		Uid: deviceUID, Type: "DeviceIpint",
+		Properties: []*configpb.Property{stringChangeProperty("user", "shared-user")},
+	})
+	if err != nil || len(resp.GetFailed()) != 0 {
+		t.Fatalf("ChangeConfig: resp=%v err=%v", resp, err)
+	}
+	for i := range st.Cameras[:2] {
+		if got := st.Cameras[i].DeviceProps["user"]; got != "shared-user" {
+			t.Errorf("user камеры %d = %v", i, got)
+		}
+	}
+	units := readChangeUnitsMode(t, e, token, 0x5, deviceUID, deviceUID+"/VideoChannel.0", deviceUID+"/VideoChannel.1")
+	if got := units[deviceUID].GetUnits(); len(got) != 2 || got[0].GetUid() != deviceUID+"/VideoChannel.0" || got[1].GetUid() != deviceUID+"/VideoChannel.1" {
+		t.Fatalf("каналы общего DeviceIpint = %v", got)
+	}
+	etag := units[deviceUID].GetConfigEtag()
+	if etag == "" {
+		t.Fatal("устройство не получило config_etag")
+	}
+	for _, uid := range []string{deviceUID + "/VideoChannel.0", deviceUID + "/VideoChannel.1"} {
+		if units[uid] == nil || units[uid].GetConfigEtag() != etag {
+			t.Errorf("канал %s = %v, etag пакета %q", uid, units[uid], etag)
+		}
+	}
+	streams0 := units[deviceUID+"/VideoChannel.0"].GetUnits()
+	streams1 := units[deviceUID+"/VideoChannel.1"].GetUnits()
+	if len(streams0) == 0 || len(streams1) == 0 || streams0[0].GetAccessPoint() == streams1[0].GetAccessPoint() {
+		t.Fatalf("точки доступа потоков каналов совпали: %v и %v", streams0, streams1)
 	}
 }
 
@@ -527,6 +572,33 @@ func TestControlEditDirectSet(t *testing.T) {
 	}
 }
 
+func TestControlCameraConfigETag(t *testing.T) {
+	n := loadedNotifierEnv(t)
+	h := n.server.ControlHandler()
+	readETag := func() string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/control/camera?uid="+cameraUID, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET /control/camera: %d %s", rec.Code, rec.Body)
+		}
+		var body struct {
+			ConfigETag string `json:"configEtag"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		return body.ConfigETag
+	}
+	before := readETag()
+	if rec := postControlPath(t, h, "/control/edit", `{"op":"set","uid":"`+cameraUID+`","field":"Microphone.display_name","value":"Другой микрофон","direct":true}`); rec.Code != http.StatusOK {
+		t.Fatalf("set: %d %s", rec.Code, rec.Body)
+	}
+	if after := readETag(); after == "" || after == before {
+		t.Fatalf("config_etag микрофона: было %q, стало %q", before, after)
+	}
+}
+
 func TestControlHoldChange(t *testing.T) {
 	n := loadedNotifierEnv(t)
 	h := n.server.ControlHandler()
@@ -584,5 +656,67 @@ func TestControlHoldChange(t *testing.T) {
 	units := readChangeUnits(t, n.env, n.token, fakeDeviceUID+"/VideoChannel.0")
 	if prop := fakeProperty(units[fakeDeviceUID+"/VideoChannel.0"], "display_name"); prop == nil || prop.GetValueString() != "После удержания" {
 		t.Fatalf("display_name = %v", prop)
+	}
+}
+
+func TestControlHoldChangeAfterApply(t *testing.T) {
+	n := loadedNotifierEnv(t)
+	h := n.server.ControlHandler()
+	if rec := postControlPath(t, h, "/control/hold-change", `{"on":true,"after":true}`); rec.Code != 204 {
+		t.Fatalf("hold on: %d %s", rec.Code, rec.Body)
+	}
+	t.Cleanup(func() { _ = postControlPath(t, h, "/control/hold-change", `{"on":false}`) })
+	type changeResult struct {
+		resp *configpb.ChangeConfigResponse
+		err  error
+	}
+	result := make(chan changeResult, 1)
+	go func() {
+		resp, err := changeConfig(t, n.env, n.token, &configpb.Unit{
+			Uid: fakeDeviceUID + "/VideoChannel.0", Type: "VideoChannel",
+			Properties: []*configpb.Property{stringChangeProperty("display_name", "Записано до удержания")},
+		})
+		result <- changeResult{resp: resp, err: err}
+	}()
+
+	deadline := time.Now().Add(time.Second)
+	for {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/control/hold-change", nil))
+		var state struct {
+			Waiting bool `json:"waiting"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+			t.Fatal(err)
+		}
+		if rec.Code == 200 && state.Waiting {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("ChangeConfig не дошёл до удержания")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	units := readChangeUnits(t, n.env, n.token, fakeDeviceUID+"/VideoChannel.0")
+	if prop := fakeProperty(units[fakeDeviceUID+"/VideoChannel.0"], "display_name"); prop == nil || prop.GetValueString() != "Записано до удержания" {
+		t.Fatalf("при after=true вызов удержан до применения: %v", prop)
+	}
+	if rec := postControlPath(t, h, "/control/edit", `{"op":"set","uid":"`+cameraUID+`","field":"display_name","value":"Прямой клиент","direct":true}`); rec.Code != http.StatusOK {
+		t.Fatalf("прямая правка: %d %s", rec.Code, rec.Body)
+	}
+	if rec := postControlPath(t, h, "/control/hold-change", `{"on":false}`); rec.Code != 204 {
+		t.Fatalf("hold off: %d %s", rec.Code, rec.Body)
+	}
+	select {
+	case got := <-result:
+		if got.err != nil || len(got.resp.GetFailed()) != 0 {
+			t.Fatalf("ChangeConfig после снятия: resp=%v err=%v", got.resp, got.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("ChangeConfig не вернулся после снятия удержания")
+	}
+	units = readChangeUnits(t, n.env, n.token, fakeDeviceUID+"/VideoChannel.0")
+	if prop := fakeProperty(units[fakeDeviceUID+"/VideoChannel.0"], "display_name"); prop == nil || prop.GetValueString() != "Прямой клиент" {
+		t.Fatalf("прямая правка под удержанием потеряна: %v", prop)
 	}
 }

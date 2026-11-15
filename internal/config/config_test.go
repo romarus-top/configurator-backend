@@ -135,3 +135,40 @@ func TestTestSupportReadsEnv(t *testing.T) {
 		t.Fatalf("по умолчанию выключено: %+v %v", cfg, err)
 	}
 }
+
+func TestVersionTimingOnlyWithTestSupport(t *testing.T) {
+	env := map[string]string{
+		"CONFIGURATOR_TEST_SUPPORT": "1",
+		"CONFIGURATOR_TEST_LEASE":   "5s",
+		"CONFIGURATOR_TEST_SKEW":    "100ms",
+	}
+	cfg, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.TestLease != 5*time.Second || cfg.TestSkew != 100*time.Millisecond {
+		t.Fatalf("сроки стенда = %v, %v", cfg.TestLease, cfg.TestSkew)
+	}
+
+	env["CONFIGURATOR_TEST_SUPPORT"] = ""
+	cfg, err = Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil || cfg.TestLease != 0 || cfg.TestSkew != 0 {
+		t.Fatalf("сроки без ключа стенда = %v, %v, err=%v", cfg.TestLease, cfg.TestSkew, err)
+	}
+}
+
+func TestVersionTimingRejectsInvalidValues(t *testing.T) {
+	for _, value := range []string{"", "0s", "-1s", "soon"} {
+		env := map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_LEASE": value}
+		_, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+		if value == "" {
+			if err != nil {
+				t.Fatalf("пустой срок: %v", err)
+			}
+			continue
+		}
+		if err == nil {
+			t.Errorf("CONFIGURATOR_TEST_LEASE=%q принят", value)
+		}
+	}
+}

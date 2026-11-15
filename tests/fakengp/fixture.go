@@ -50,6 +50,7 @@ type Camera struct {
 	ChannelProps   map[string]any
 	MicrophoneName string
 	ConfigETag     string
+	ChannelNumber  int
 	Telemetry      bool
 }
 
@@ -97,17 +98,18 @@ type Store struct {
 	byUID    map[string]Unit
 	byServer map[string][]Unit // камеры по uid сервера
 
-	Folders     []Folder
-	Memberships []Membership
-	Cameras     []Camera
-	Storages    []Storage
-	Volumes     []Volume
-	Bindings    []Binding
-	Detectors   []Detector
-	FreeNodes   []Unit
-	Hidden      map[string]bool
-	Stand       StandState
-	revision    uint64
+	Folders      []Folder
+	Memberships  []Membership
+	Cameras      []Camera
+	Storages     []Storage
+	Volumes      []Volume
+	Bindings     []Binding
+	Detectors    []Detector
+	FreeNodes    []Unit
+	Hidden       map[string]bool
+	Stand        StandState
+	multiChannel bool
+	revision     uint64
 }
 
 type fixtureFile struct {
@@ -135,9 +137,10 @@ type fixtureFile struct {
 		UserID string `json:"userId"`
 	} `json:"me"`
 	Stand struct {
-		HiddenIDs  []string `json:"hiddenIds"`
-		Unread     int      `json:"unread"`
-		SummaryOff bool     `json:"summaryOff"`
+		HiddenIDs    []string `json:"hiddenIds"`
+		Unread       int      `json:"unread"`
+		SummaryOff   bool     `json:"summaryOff"`
+		MultiChannel bool     `json:"multiChannel"`
 	} `json:"stand"`
 }
 
@@ -164,11 +167,12 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		return nil, fmt.Errorf("набор после патча: %w", err)
 	}
 	st := &Store{
-		Timezone: f.Timezone,
-		MeUserID: f.Me.UserID,
-		byUID:    map[string]Unit{},
-		byServer: map[string][]Unit{},
-		Stand:    StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff},
+		Timezone:     f.Timezone,
+		MeUserID:     f.Me.UserID,
+		byUID:        map[string]Unit{},
+		byServer:     map[string][]Unit{},
+		Stand:        StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff},
+		multiChannel: f.Stand.MultiChannel,
 	}
 	for _, u := range f.Access.Users {
 		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})
@@ -316,12 +320,21 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		deviceNumbers[nodeUID]++
 		// UNVERIFIED: номер DeviceIpint — порядковый номер камеры на сервере в порядке набора (ADR-017).
 		deviceUID := fmt.Sprintf("hosts/%s/DeviceIpint.%d", nodeUID, deviceNumbers[nodeUID])
+		sharedDevice := st.multiChannel && len(st.Cameras) == 1
+		if sharedDevice {
+			// UNVERIFIED: fixturePatch stand.multiChannel связывает первые две камеры для T-01б.
+			deviceUID = st.Cameras[0].DeviceUID
+		}
 		// UNVERIFIED: VideoAP камеры — uid набора (ADR-017).
 		ptz, _ := u.Props["ptz"].(bool)
 		camera := Camera{
 			Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID,
 			Streams: streamsByCamera[u.UID], DeviceProps: deviceProperties(u.Props), Telemetry: ptz,
 			ChannelProps: map[string]any{"display_id": u.Props["identifier"], "display_name": u.Name},
+		}
+		if sharedDevice {
+			camera.ChannelNumber = 1
+			camera.DeviceProps = st.Cameras[0].DeviceProps
 		}
 		if len(st.Cameras) == 0 {
 			// UNVERIFIED: первый микрофон — тестовый сосед камеры по пакету DeviceIpint для сценария T-03.

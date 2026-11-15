@@ -18,10 +18,25 @@ type changeGroup struct {
 
 // ChangeConfig частично правит пакеты DeviceIpint и возвращает отказы объектов в теле ответа.
 // NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174,2497-2549 — fanout и группировка изменений по пакетам.
-func (s *Server) ChangeConfig(ctx context.Context, req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
-	if err := s.waitForChangeRelease(ctx); err != nil {
-		return nil, err
+func (s *Server) ChangeConfig(ctx context.Context, req *configpb.ChangeConfigRequest) (resp *configpb.ChangeConfigResponse, err error) {
+	after := s.holdChangeAfter()
+	if !after {
+		if err := s.waitForChangeRelease(ctx); err != nil {
+			return nil, err
+		}
 	}
+	defer func() {
+		if after && err == nil {
+			err = s.waitForChangeRelease(ctx)
+			if err != nil {
+				resp = nil
+			}
+		}
+	}()
+	return s.changeConfig(ctx, req)
+}
+
+func (s *Server) changeConfig(_ context.Context, req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
 	resp := &configpb.ChangeConfigResponse{}
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-269,2527-2528 — пустой changed ничего не меняет.
 	if len(req.GetChanged()) == 0 {
@@ -164,6 +179,11 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 func (st *Store) finishCameraChange(cameraIndex int, topologyChanged bool) []*eventspb.Event {
 	camera := &st.Cameras[cameraIndex]
 	camera.ConfigETag = st.nextETag(camera.DeviceUID)
+	for i := range st.Cameras {
+		if st.Cameras[i].DeviceUID == camera.DeviceUID {
+			st.Cameras[i].ConfigETag = camera.ConfigETag
+		}
+	}
 	events := []*eventspb.Event{
 		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_CHANGED, camera.ConfigETag),
 	}
@@ -201,10 +221,15 @@ func (st *Store) setCameraField(cameraIndex int, field, value string) ([]*events
 }
 
 func (s *Server) setHoldChange(on bool) {
+	s.setHoldChangeMode(on, false)
+}
+
+func (s *Server) setHoldChangeMode(on, after bool) {
 	state := &s.control
 	state.mu.Lock()
 	defer state.mu.Unlock()
 	if on {
+		state.holdAfter = after
 		if !state.holdArmed {
 			state.holdArmed = true
 			state.holdRelease = make(chan struct{})
@@ -212,11 +237,19 @@ func (s *Server) setHoldChange(on bool) {
 		return
 	}
 	state.holdArmed = false
+	state.holdAfter = false
 	state.holdWaiting = false
 	if state.holdRelease != nil {
 		close(state.holdRelease)
 		state.holdRelease = nil
 	}
+}
+
+func (s *Server) holdChangeAfter() bool {
+	state := &s.control
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	return state.holdArmed && state.holdAfter
 }
 
 func (s *Server) waitForChangeRelease(ctx context.Context) error {
