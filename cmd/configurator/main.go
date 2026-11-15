@@ -57,7 +57,8 @@ func main() {
 		log.Warn("включены служебные операции /test/*", "listen", cfg.Listen)
 	}
 	warnNullOriginRisk(log, cfg)
-	var retire func(generation uint64)
+	// afterStandReset — что экземпляр делает со своим живым индексом при смене поколения стенда.
+	var afterStandReset func(generation uint64)
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
@@ -82,7 +83,12 @@ func main() {
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, liveIndex)
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
-		retire = liveIndex.Retire
+		afterStandReset = func(generation uint64) {
+			liveIndex.Retire(generation)
+			// Подписка нового поколения открывается с индексом: без прогрева экземпляр, к которому
+			// не идут запросы (только поток SSE), не получал бы событий до первого чтения.
+			go warmIndex(log, deps.IndexSource, deps.Sessions)
+		}
 	}
 	if deps.Hub == nil {
 		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
@@ -93,7 +99,7 @@ func main() {
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere
 	if standEnabled {
-		watch := standWatch(log, stand, deps.Hub, retire)
+		watch := standWatch(log, stand, deps.Hub, afterStandReset)
 		deps.Tests.Events = stand
 		deps.Tests.AfterReset = watch.Check
 		go watch.Run(ctx, standWatchInterval)
@@ -123,13 +129,13 @@ func main() {
 // на другой экземпляр.
 const standWatchInterval = 500 * time.Millisecond
 
-// standWatch шлёт потокам экземпляра test.reset на смену поколения стенда и останавливает
-// подписки старого поколения (план 0.3, раздел 3.7).
-func standWatch(log *slog.Logger, stand httpapi.StandStateReader, hub *sse.Hub, retire func(uint64)) *httpapi.StandWatch {
+// standWatch шлёт потокам экземпляра test.reset на смену поколения стенда; reset переводит живой
+// индекс на новое поколение (план 0.3, раздел 3.7).
+func standWatch(log *slog.Logger, stand httpapi.StandStateReader, hub *sse.Hub, reset func(uint64)) *httpapi.StandWatch {
 	return &httpapi.StandWatch{Stand: stand, OnChange: func(generation uint64) {
 		log.Info("стенд сброшен: test.reset в потоки", "generation", generation)
-		if retire != nil {
-			retire(generation)
+		if reset != nil {
+			reset(generation)
 		}
 		hub.PublishAll(sse.Message{"type": "test.reset", "payload": map[string]any{}})
 	}}
