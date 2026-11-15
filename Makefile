@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept scenarios smoke bench bench-scale ngp-edit
+.PHONY: build gen check-gen test run2 accept scenarios smoke bench bench-scale ngp-edit webui
 
 build:
 	./scripts/build.sh
@@ -33,3 +33,6 @@ bench-scale:
 
 ngp-edit:
 	go run ./cmd/fakengp edit $(ARGS)
+
+webui:
+	python3 scripts/webui-proxy.py $(ARGS)

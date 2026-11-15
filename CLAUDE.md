@@ -98,6 +98,7 @@ Kimi Code (`kimi-code/k3.1-pro`, effort high) — помощник для бол
 ## Команды
 
 ```bash
+make webui                                        # WebUI consolem на http://127.0.0.1:8000 с прокси к стенду; так запускай WebUI в сценариях показа (tests/demo/README.md)
 python3 notes/diagrams/src/regen.py [номер ...]   # SVG схем 01–11 (только документа 07-v2); нужны d2 и npx
 python3 .claude/evals/check_config.py             # структурная проверка AI-конфигурации
 ```

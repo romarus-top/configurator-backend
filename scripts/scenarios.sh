@@ -47,7 +47,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-./scripts/run2.sh &
+WEBUI=0 ./scripts/run2.sh &
 stand_pid=$!
 for ((i=0; i<300; i++)); do
   if curl --silent --fail --output /dev/null http://127.0.0.1:18080/reference; then

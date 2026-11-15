@@ -64,6 +64,15 @@ for port in 18080 18081 18082 21109 21110; do
   fi
 done
 
+# По умолчанию вместе со стендом поднимается сервер WebUI (scripts/webui-proxy.py) на WEBUI_PORT (8000).
+# WEBUI=0 — только стенд (так запускают accept.sh и scenarios.sh).
+WEBUI=${WEBUI:-1}
+WEBUI_PORT=${WEBUI_PORT:-8000}
+if [[ "$WEBUI" == 1 ]] && port_is_open "$WEBUI_PORT"; then
+  echo "Порт $WEBUI_PORT занят: остановите процесс на нём или задайте WEBUI_PORT." >&2
+  exit 2
+fi
+
 mkdir -p .run
 rm -f .run/ca.pem .run/alternator.jsonl .run/summary.json
 
@@ -197,6 +206,12 @@ names+=("alternator")
 wait_http http://127.0.0.1:18080/reference "${pids[2]}"
 
 echo "Стенд готов: чередователь 18080, A 18081, B 18082, NGP 21109/21110."
+if [[ "$WEBUI" == 1 ]]; then
+  python3 scripts/webui-proxy.py --port "$WEBUI_PORT" --backend 127.0.0.1:18080 &
+  pids+=("$!")
+  names+=("webui")
+  wait_port "$WEBUI_PORT" "${pids[3]}"
+fi
 finished_pid=""
 set +e
 wait -n -p finished_pid "${pids[@]}"

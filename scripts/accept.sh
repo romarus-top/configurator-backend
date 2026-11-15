@@ -19,7 +19,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-./scripts/run2.sh &
+WEBUI=0 ./scripts/run2.sh &
 stand_pid=$!
 
 ready=0
