@@ -51,7 +51,7 @@ func TestKVCommitRoundTrip(t *testing.T) {
 	if updated.Conflict || len(updated.Updated) != 1 || updated.Updated[0].Revision == created.Updated[0].Revision {
 		t.Fatalf("обновление = %+v", updated)
 	}
-	records, err := conn.KVGet(ctx, "configurator", []string{"ver/camera"}, false)
+	records, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: "ver/camera"}}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +69,7 @@ func TestKVGetReassemblesChunks(t *testing.T) {
 	if _, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/large", Value: value}}); err != nil {
 		t.Fatal(err)
 	}
-	records, err := conn.KVGet(ctx, "configurator", []string{"ver/large"}, false)
+	records, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: "ver/large"}}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestKVGetStrippedView(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	records, err := conn.KVGet(ctx, "configurator", []string{"ver/camera"}, true)
+	records, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: "ver/camera"}}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestKVGetByPrefix(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	records, err := conn.KVGet(ctx, "configurator", nil, false)
+	records, err := conn.KVGet(ctx, nil, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -184,7 +184,7 @@ func TestKVGetRejectsIncompleteOrUnorderedValue(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			conn := startMalformedKVAdapter(t, &malformedKVServer{responses: tt.responses})
-			records, err := conn.KVGet(t.Context(), "configurator", []string{"key"}, false)
+			records, err := conn.KVGet(t.Context(), []ngp.KVRecord{{Key: "key"}}, false)
 			if err == nil {
 				t.Fatalf("KVGet = %+v, ожидали ошибку неполного или неупорядоченного значения", records)
 			}
@@ -194,9 +194,36 @@ func TestKVGetRejectsIncompleteOrUnorderedValue(t *testing.T) {
 
 func TestKVGetStreamGRPCErrorBecomesProblem(t *testing.T) {
 	conn := startMalformedKVAdapter(t, &malformedKVServer{err: status.Error(codes.PermissionDenied, "denied")})
-	_, err := conn.KVGet(t.Context(), "configurator", nil, false)
+	_, err := conn.KVGet(t.Context(), nil, false)
 	var p *problem.Problem
 	if !errors.As(err, &p) || p.Status != 403 || p.Code != problem.CodePermissionDenied {
 		t.Fatalf("ошибка = %#v, ожидали Problem 403 PERMISSION_DENIED", err)
+	}
+}
+
+// ADR-008, «Опрос записей»: второй вызов передаёт ключи с прежними ревизиями и получает
+// только изменённые (../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:217-232).
+func TestKVGetPassesRevisionsAndSkipsUnchanged(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{
+		{Key: "units/a", Value: []byte("A")},
+		{Key: "units/b", Value: []byte("B")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	revisions := map[string]string{}
+	for _, record := range created.Updated {
+		revisions[record.Key] = record.Revision
+	}
+	records, err := conn.KVGet(ctx, []ngp.KVRecord{
+		{Key: "units/a", Revision: revisions["units/a"]},
+		{Key: "units/b", Revision: "stale"},
+	}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) != 1 || records[0].Key != "units/b" || records[0].Revision != revisions["units/b"] || len(records[0].Value) != 0 {
+		t.Fatalf("records = %+v, ожидали только units/b с новой ревизией без значения", records)
 	}
 }

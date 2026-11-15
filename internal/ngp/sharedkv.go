@@ -51,19 +51,22 @@ func (c *Conn) KVCommit(ctx context.Context, set []KVRecord) (KVCommitResult, er
 	return result, nil
 }
 
-// KVGet читает записи через GetRecordsStream и собирает значения из порций.
-func (c *Conn) KVGet(ctx context.Context, prefix string, keys []string, stripped bool) ([]KVRecord, error) {
+// KVGet читает записи под префиксом configurator/ через GetRecordsStream и собирает значения из порций.
+// Пустой items — все ключи; в виде stripped их ревизии пустые
+// (../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216). Непустой items — ключи с прежними
+// ревизиями (Value не используется): NGP вернёт только изменённые и отсутствующие (:217-232).
+func (c *Conn) KVGet(ctx context.Context, items []KVRecord, stripped bool) ([]KVRecord, error) {
 	req := &configpb.GetRecordsStreamRequest{
-		Prefix:      prefix,
+		Prefix:      configuratorKVPrefix,
 		View:        configpb.ESharedKVRecordView_ESHKV_FULL,
-		Items:       make([]*configpb.SharedKVRecordInfo, 0, len(keys)),
+		Items:       make([]*configpb.SharedKVRecordInfo, 0, len(items)),
 		ChunkSizeKb: 32,
 	}
 	if stripped {
 		req.View = configpb.ESharedKVRecordView_ESHKV_STRIPPED
 	}
-	for _, key := range keys {
-		req.Items = append(req.Items, &configpb.SharedKVRecordInfo{Key: key})
+	for _, item := range items {
+		req.Items = append(req.Items, &configpb.SharedKVRecordInfo{Key: item.Key, Revision: item.Revision})
 	}
 	stream, err := c.kv.GetRecordsStream(ctx, req)
 	if err != nil {
