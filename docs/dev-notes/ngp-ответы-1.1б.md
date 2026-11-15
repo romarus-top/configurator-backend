@@ -68,11 +68,11 @@ Hg не даёт здесь дополнительной универсальн�
 
 Например, при `display_id` устройства `CAM-17` очистка идентификатора единственного канала даст `ListCameras.display_id = "CAM-17"`, а очистка канала 1 многоканального устройства — `"CAM-17.1"`. Это пример по формуле кода, не результат запуска стенда.
 
-`ListUnitsStream` показывает два представления. `UnitDescriptor.display_id` вычисляется тем же декоратором (`NBL/IpintListUnit.cpp:580-603`). Свойство `display_id` при пустом сохранённом значении у одноканальной камеры не добавляется; у многоканальной добавляется номер канала (`NBL/IpintListUnit.cpp:644-658`).
+`ListUnitsStream` показывает два представления. `UnitDescriptor.display_id` вычисляется тем же декоратором (`NBL/IpintListUnit.cpp:580-603`). Свойство `display_id` при пустом сохранённом значении не добавляется; только у NVR (`isNVR`) вместо него добавляется номер канала (`NBL/IpintListUnit.cpp:644-658`; уточнение координатора при приёме).
 
 #### Что значит для адаптера и поддельного NGP
 
-- Фраза ADR-008 «совпадением считается отсутствие свойства» верна только для свойства `ListUnitsStream` одноканальной камеры. Текущий индекс читает `ListCameras.display_id` (`internal/kinds/source.go:26`, `internal/index/build.go:220-228`) и получит производный идентификатор.
+- Фраза ADR-008 «совпадением считается отсутствие свойства» верна только для свойства `ListUnitsStream` одноканальной камеры. Текущий индекс читает `ListCameras.display_id` (`internal/kinds/source.go:28`, `internal/index/build.go:220-228`) и получит производный идентификатор.
 - W1 должен сравнивать результат очистки с производным значением выбранного RPC, а не всегда с пустой строкой или отсутствием свойства.
 - F2 должен различать сохранённый пустой `friendlyID`, отсутствие свойства у одиночного канала и вычисленный `Camera.display_id`.
 
@@ -152,8 +152,8 @@ Hg не даёт здесь дополнительной универсальн�
 | Тип NGP в пакете | Виден ли в индексе бакенда | Доказательство и пояснение |
 |---|---|---|
 | `DeviceIpint` | Не отдельный объект; источник свойств устройства | Тип корня — `NBL/IpintConfigurator.cpp:302-324`; загрузчик сохраняет устройства отдельно (`internal/index/load.go:87-94`) |
-| `VideoChannel` | Не отдельный объект; источник карточки камеры | Обработчик — `NBL/IpintConfigurator.cpp:458-495`; типа нет в `ngpTypes` (`internal/kinds/source.go:75-84`) |
-| `Streaming` | Да, вид `stream` | Дочерний объект канала — `NBL/IpintConfigurator.cpp:490-495`; отображение — `internal/kinds/source.go:79-81` |
+| `VideoChannel` | Не отдельный объект; источник карточки камеры | Обработчик — `NBL/IpintConfigurator.cpp:458-495`; типа нет в `ngpTypes` (`internal/kinds/source.go:79-88`) |
+| `Streaming` | Да, вид `stream` | Дочерний объект канала — `NBL/IpintConfigurator.cpp:490-495`; отображение — `internal/kinds/source.go:83-85` |
 | `Detector`, `VisualElement` | Нет отдельного объекта индекса | Встроенные детекторы — `NBL/IpintConfigurator.cpp:501-530`, `:923-950`; в `ngpTypes` есть только `AVDetector` |
 | `PrivacyMask` | Нет | Обработчик — `NBL/IpintConfigurator.cpp:496-499`, `:919-922`; в `ngpTypes` отсутствует |
 | `Microphone` | Нет | Обработчик — `NBL/IpintConfigurator.cpp:963-975`; в `ngpTypes` отсутствует |
@@ -161,7 +161,7 @@ Hg не даёт здесь дополнительной универсальн�
 | `Telemetry`, `Tracker` | `Telemetry` не отдельный объект; её наличие даёт `ptz` | Обработчик — `NBL/IpintConfigurator.cpp:977-1000`; адаптер сохраняет только `len(ptzs)>0` (`internal/ngp/cameras.go:102-116`) |
 | `IO`, `Ray`, `Relay` | Нет | Обработчик — `NBL/IpintConfigurator.cpp:1002-1034`; в `ngpTypes` отсутствуют |
 | `TextEventSource`, `FormatLink` | Нет | Обработчик — `NBL/IpintConfigurator.cpp:393-406`, `:1050-1070`; в `ngpTypes` отсутствуют |
-| `EmbeddedStorage` | Нет как `archive.local` из этого типа | Обработчик — `NBL/IpintConfigurator.cpp:388-391`, `:1074-1085`; индекс отображает `MultimediaStorage`, а не `EmbeddedStorage` (`internal/kinds/source.go:81-84`) |
+| `EmbeddedStorage` | Нет как `archive.local` из этого типа | Обработчик — `NBL/IpintConfigurator.cpp:388-391`, `:1074-1085`; индекс отображает `MultimediaStorage`, а не `EmbeddedStorage` (`internal/kinds/source.go:85-88`) |
 
 Полный набор имён типов объявлен в `NBL/IpintConfigurator.cpp:86-100`. `AVDetector` и `AppDataDetector` в этот список не входят: их изменяет отдельный `DetectorConfigurator`, который загружает собственный пакет по `UnqualifiedServiceName` (`NBL/DetectorConfigurator.cpp:1191-1198`, `:1250-1276`). Поэтому `AVDetector` — видимый индексом объект, но не сосед по пакету `DeviceIpint`.
 

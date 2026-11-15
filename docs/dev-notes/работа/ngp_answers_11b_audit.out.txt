@@ -60,7 +60,7 @@
 [ok] NBL/IpintListUnit.cpp:648 ← it->second.empty()
 [ok] NBL/IpintListUnit.cpp:654 ← if (isNVR || !displayId.empty())
 [ok] NBL/IpintListUnit.cpp:656 ← std::to_string(vc.id)
-[ok] internal/kinds/source.go:26 ← display_id
+[ok] internal/kinds/source.go:28 ← display_id
 [ok] internal/index/build.go:222 ← camera.DisplayID
 [ok] NBL/IpintConfigurator_DeviceProperties.cpp:44 ← PROP_NAME_PASSWORD
 [ok] NBL/IpintConfigurator_DeviceProperties.cpp:45 ← useDefaultAuthentication = mainConf.password.empty()
@@ -128,9 +128,9 @@
 [ok] NBL/IpintConfigurator.cpp:930 ← canModifyDetectors
 [ok] internal/ngp/cameras.go:115 ← len(item.GetPtzs()) > 0
 [ok] internal/ngp/cameras.go:117 ← GetVideoStreams
-[ok] internal/kinds/source.go:80 ← "Streaming"
-[ok] internal/kinds/source.go:81 ← "AVDetector"
-[ok] internal/kinds/source.go:82 ← "MultimediaStorage"
+[ok] internal/kinds/source.go:84 ← "Streaming"
+[ok] internal/kinds/source.go:85 ← "AVDetector"
+[ok] internal/kinds/source.go:86 ← "MultimediaStorage"
 [ok] internal/index/load.go:91 ← case "DeviceIpint"
 [ok] proto/ngp/PIN:1 ← commit=13eb1a57fb
 Всего опор: 134, расхождений: 0
@@ -186,7 +186,7 @@
 заметка:63 ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-41 | std::string operator()(NComponents::Camera const& camera) const
 заметка:71 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:580-603 | auto const& fullDisplayId = [&]() -> std::string
 заметка:71 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 | // Publish display ID of the channel in case of NVR or if it's not empty.
-заметка:75 internal/kinds/source.go:26 | {kind: "camera", prop: "identifier", source: PropertySource{From: SourceIndex, Name: "disp
+заметка:75 internal/kinds/source.go:28 | {kind: "camera", prop: "identifier", source: PropertySource{From: SourceIndex, Name: "disp
 заметка:75 internal/index/build.go:220-228 | for _, camera := range snapshot.Cameras {
 заметка:87 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
 заметка:87 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:110-118 | addStringPropLocalized(deviceUnit, PROP_NAME_ADDRESS, mainConf.host, trCtx, deviceKeyGette
@@ -215,9 +215,9 @@
 заметка:154 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:302-324 | bl::config::UnitDescriptor* deviceUnit = resp.add_units();
 заметка:154 internal/index/load.go:87-94 | storageNodes := make(map[string]string)
 заметка:155 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:458-495 | else if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
-заметка:155 internal/kinds/source.go:75-84 | var ngpTypes = map[string]string{
+заметка:155 internal/kinds/source.go:79-88 | var ngpTypes = map[string]string{
 заметка:156 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:490-495 | std::advance(subUnitIt, 1);
-заметка:156 internal/kinds/source.go:79-81 | "domain.Camera":     "camera",
+заметка:156 internal/kinds/source.go:83-85 | "domain.Camera":     "camera",
 заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:501-530 | else if (subUnitIt->Type == VIDEO_DETECTOR_UNITTYPE)
 заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:923-950 | else if (subUnitIt->Type == VIDEO_DETECTOR_UNITTYPE)
 заметка:158 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:496-499 | else if (subUnitIt->Type == PRIVACY_MASK_UNITTYPE)
@@ -231,7 +231,7 @@
 заметка:163 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1050-1070 | else if (subUnitIt->Type == TEXTEVENT_UNITTYPE)
 заметка:164 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:388-391 | else if (subUnitIt->Type == EMBEDDEDSTORAGE_UNITTYPE && isLastSubUnit())
 заметка:164 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1074-1085 | else if (subUnitIt->Type == EMBEDDEDSTORAGE_UNITTYPE && isLastSubUnit())
-заметка:164 internal/kinds/source.go:81-84 | "AVDetector":        "det",
+заметка:164 internal/kinds/source.go:85-88 | "AVDetector":        "det",
 заметка:166 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:86-100 | const std::string VIDEO_CHANNEL_UNITTYPE = "VideoChannel";
 заметка:166 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1191-1198 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSess
 заметка:166 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1250-1276 | virtual void ChangeUnit(const bl::config::Unit* changed,
