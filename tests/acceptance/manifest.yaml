@@ -263,7 +263,7 @@ prototypes:
       - {test: "объект вида без описания читается (kind есть, properties как есть)", until: owner, reason: "В-20: у NGP нет объектов незнакомого типа, бакенд не копирует свойства вне таблицы источников (ADR-018); роутер отвечает NO_ROUTE на %2F в пути"}
       - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", until: "0.3", reason: "источника fault в NGP нет — Н-14, К-6"}
   - id: "0.3"
-    state: draft
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p03.out.txt
     # Проверки вне consolem (план 0.3, раздел 4.3): T-09, T-10, разрыв подписки — make scenarios.
     scenarios: [tests/scenarios]
