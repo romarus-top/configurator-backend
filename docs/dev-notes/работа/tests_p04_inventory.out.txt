@@ -1,0 +1,291 @@
+REPORT p03: PASS=27 FAIL=93 SKIP=319
+REPORT p04: PASS=44 FAIL=103 SKIP=292
+REPORT p04-list: PASS=45 FAIL=103 SKIP=291
+REPORT p04-history: PASS=51 FAIL=98 SKIP=290
+REPORT p04-ops: PASS=80 FAIL=81 SKIP=278
+REPORT p04-delete: PASS=52 FAIL=105 SKIP=282
+
+CHANGES p03 -> p04: 30
+SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+SKIP->FAIL	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->FAIL	C/tests/api-archive.js:314	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP->PASS	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+SKIP->PASS	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+SKIP->FAIL	C/tests/api-automation.js:207	Цели: новое устройство в области входит в правило само, новой версии нет
+SKIP->PASS	C/tests/api-devices.js:901	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+SKIP->PASS	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+SKIP->PASS	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+SKIP->PASS	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+SKIP->PASS	C/tests/api-hardware.js:25	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+SKIP->PASS	C/tests/api-hardware.js:41	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+SKIP->PASS	C/tests/api-hardware.js:53	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+SKIP->PASS	C/tests/api-hardware.js:72	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+SKIP->FAIL	C/tests/api-hardware.js:249	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+SKIP->FAIL	C/tests/api-hardware.js:328	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+SKIP->FAIL	C/tests/api-hardware.js:339	Операция: правка другого поля откату не мешает
+SKIP->FAIL	C/tests/api-hardware.js:350	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+SKIP->FAIL	C/tests/api-hardware.js:376	Откат по стопке: новая правка после отмены становится верхней
+SKIP->FAIL	C/tests/api-hardware.js:421	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+SKIP->FAIL	C/tests/api-hardware.js:442	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+SKIP->FAIL	C/tests/api-hardware.js:456	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+SKIP->FAIL	C/tests/api-hardware.js:467	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	C/tests/api-pages.js:317	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+FAIL->PASS	C/tests/api-pages.js:349	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
+
+CHANGES p03 -> p04-list: 31
+SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+SKIP->FAIL	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->FAIL	C/tests/api-archive.js:314	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP->PASS	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+SKIP->PASS	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+SKIP->FAIL	C/tests/api-automation.js:207	Цели: новое устройство в области входит в правило само, новой версии нет
+SKIP->PASS	C/tests/api-devices.js:901	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+SKIP->PASS	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+SKIP->PASS	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+SKIP->PASS	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+SKIP->PASS	C/tests/api-hardware.js:25	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+SKIP->PASS	C/tests/api-hardware.js:41	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+SKIP->PASS	C/tests/api-hardware.js:53	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+SKIP->PASS	C/tests/api-hardware.js:72	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+SKIP->PASS	C/tests/api-hardware.js:143	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+SKIP->FAIL	C/tests/api-hardware.js:249	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+SKIP->FAIL	C/tests/api-hardware.js:328	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+SKIP->FAIL	C/tests/api-hardware.js:339	Операция: правка другого поля откату не мешает
+SKIP->FAIL	C/tests/api-hardware.js:350	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+SKIP->FAIL	C/tests/api-hardware.js:376	Откат по стопке: новая правка после отмены становится верхней
+SKIP->FAIL	C/tests/api-hardware.js:421	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+SKIP->FAIL	C/tests/api-hardware.js:442	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+SKIP->FAIL	C/tests/api-hardware.js:456	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+SKIP->FAIL	C/tests/api-hardware.js:467	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	C/tests/api-pages.js:317	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+FAIL->PASS	C/tests/api-pages.js:349	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
+
+CHANGES p03 -> p04-history: 32
+SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+SKIP->PASS	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->FAIL	C/tests/api-archive.js:314	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP->PASS	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+SKIP->PASS	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+SKIP->FAIL	C/tests/api-automation.js:207	Цели: новое устройство в области входит в правило само, новой версии нет
+SKIP->PASS	C/tests/api-devices.js:901	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+SKIP->PASS	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+SKIP->PASS	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+SKIP->PASS	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+SKIP->PASS	C/tests/api-hardware.js:25	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+SKIP->PASS	C/tests/api-hardware.js:41	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+SKIP->PASS	C/tests/api-hardware.js:53	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+SKIP->PASS	C/tests/api-hardware.js:72	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+SKIP->PASS	C/tests/api-hardware.js:143	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+SKIP->FAIL	C/tests/api-hardware.js:249	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+SKIP->FAIL	C/tests/api-hardware.js:328	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+SKIP->FAIL	C/tests/api-hardware.js:339	Операция: правка другого поля откату не мешает
+SKIP->FAIL	C/tests/api-hardware.js:350	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+SKIP->PASS	C/tests/api-hardware.js:376	Откат по стопке: новая правка после отмены становится верхней
+SKIP->PASS	C/tests/api-hardware.js:421	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+SKIP->PASS	C/tests/api-hardware.js:442	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+SKIP->PASS	C/tests/api-hardware.js:456	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+SKIP->FAIL	C/tests/api-hardware.js:467	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	C/tests/api-pages.js:317	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+FAIL->PASS	C/tests/api-pages.js:349	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+SKIP->PASS	C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
+SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
+
+CHANGES p03 -> p04-ops: 55
+SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+SKIP->PASS	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+SKIP->PASS	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->FAIL	C/tests/api-archive.js:314	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP->PASS	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+SKIP->PASS	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+SKIP->FAIL	C/tests/api-automation.js:207	Цели: новое устройство в области входит в правило само, новой версии нет
+SKIP->PASS	C/tests/api-bulk.js:40	Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё
+SKIP->PASS	C/tests/api-cluster.js:14	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+SKIP->PASS	C/tests/api-cluster.js:141	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+SKIP->PASS	C/tests/api-cluster.js:175	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+FAIL->PASS	C/tests/api-devices.js:146	Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное
+SKIP->PASS	C/tests/api-devices.js:901	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+SKIP->PASS	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+SKIP->PASS	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+SKIP->PASS	C/tests/api-domains.js:103	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+SKIP->PASS	C/tests/api-domains.js:119	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+SKIP->PASS	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+SKIP->PASS	C/tests/api-domains.js:170	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+SKIP->PASS	C/tests/api-domains.js:192	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+SKIP->PASS	C/tests/api-domains.js:222	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+SKIP->PASS	C/tests/api-hardware.js:25	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+SKIP->PASS	C/tests/api-hardware.js:41	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+SKIP->PASS	C/tests/api-hardware.js:53	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+SKIP->PASS	C/tests/api-hardware.js:72	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+FAIL->PASS	C/tests/api-hardware.js:84	Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+FAIL->PASS	C/tests/api-hardware.js:112	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+FAIL->PASS	C/tests/api-hardware.js:121	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+SKIP->PASS	C/tests/api-hardware.js:143	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+FAIL->PASS	C/tests/api-hardware.js:160	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202
+FAIL->PASS	C/tests/api-hardware.js:186	Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется
+FAIL->PASS	C/tests/api-hardware.js:205	Операция: над объектом уже идёт другая — 409 BUSY
+SKIP->PASS	C/tests/api-hardware.js:249	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+FAIL->PASS	C/tests/api-hardware.js:266	Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel
+FAIL->PASS	C/tests/api-hardware.js:287	Операция: «Повторить неудачные» — новая операция только с неудачными шагами
+FAIL->PASS	C/tests/api-hardware.js:301	Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя
+SKIP->PASS	C/tests/api-hardware.js:328	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+SKIP->PASS	C/tests/api-hardware.js:339	Операция: правка другого поля откату не мешает
+SKIP->PASS	C/tests/api-hardware.js:350	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+SKIP->PASS	C/tests/api-hardware.js:376	Откат по стопке: новая правка после отмены становится верхней
+SKIP->PASS	C/tests/api-hardware.js:421	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+SKIP->PASS	C/tests/api-hardware.js:442	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+SKIP->PASS	C/tests/api-hardware.js:456	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+SKIP->PASS	C/tests/api-hardware.js:467	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	C/tests/api-pages.js:258	Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax
+FAIL->PASS	C/tests/api-pages.js:317	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+FAIL->PASS	C/tests/api-pages.js:349	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+SKIP->PASS	C/tests/api-storage.js:167	Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE
+SKIP->PASS	C/tests/api-storage.js:248	Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready
+SKIP->PASS	C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
+SKIP->PASS	C/tests/api-storage.js:282	Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут
+SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
+
+CHANGES p03 -> p04-delete: 40
+SKIP->PASS	C/tests/api-archive.js:80	Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры
+SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+SKIP->PASS	C/tests/api-archive.js:115	Хранилище снято: резерв на сбой основным не становится
+SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+SKIP->FAIL	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->PASS	C/tests/api-archive.js:202	replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину
+SKIP->FAIL	C/tests/api-archive.js:314	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP->PASS	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+SKIP->PASS	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+SKIP->FAIL	C/tests/api-automation.js:207	Цели: новое устройство в области входит в правило само, новой версии нет
+SKIP->PASS	C/tests/api-devices.js:103	Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта
+SKIP->PASS	C/tests/api-devices.js:125	Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+SKIP->PASS	C/tests/api-devices.js:901	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+SKIP->PASS	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+SKIP->PASS	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+SKIP->PASS	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+SKIP->PASS	C/tests/api-domains.js:252	Папка: удалить вместе с подпапками, устройства остаются; без версии — 428
+SKIP->PASS	C/tests/api-hardware.js:25	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+SKIP->PASS	C/tests/api-hardware.js:41	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+SKIP->PASS	C/tests/api-hardware.js:53	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+SKIP->PASS	C/tests/api-hardware.js:72	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+SKIP->FAIL	C/tests/api-hardware.js:231	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно
+SKIP->FAIL	C/tests/api-hardware.js:249	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+SKIP->FAIL	C/tests/api-hardware.js:328	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+SKIP->FAIL	C/tests/api-hardware.js:339	Операция: правка другого поля откату не мешает
+SKIP->FAIL	C/tests/api-hardware.js:350	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+SKIP->FAIL	C/tests/api-hardware.js:376	Откат по стопке: новая правка после отмены становится верхней
+SKIP->FAIL	C/tests/api-hardware.js:393	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+SKIP->FAIL	C/tests/api-hardware.js:421	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+SKIP->FAIL	C/tests/api-hardware.js:442	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+SKIP->FAIL	C/tests/api-hardware.js:456	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+SKIP->FAIL	C/tests/api-hardware.js:467	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	C/tests/api-pages.js:317	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+FAIL->PASS	C/tests/api-pages.js:349	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+SKIP->PASS	C/tests/api-storage.js:137	Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выключена
+SKIP->PASS	C/tests/api-storage.js:213	Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не archive
+SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
+
+HARDWARE
+C/tests/api-hardware.js:25	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+C/tests/api-hardware.js:41	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+C/tests/api-hardware.js:53	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+C/tests/api-hardware.js:72	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+C/tests/api-hardware.js:84	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+C/tests/api-hardware.js:112	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+C/tests/api-hardware.js:121	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+C/tests/api-hardware.js:143	p03=SKIP p04=SKIP p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=SKIP	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+C/tests/api-hardware.js:160	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202
+C/tests/api-hardware.js:186	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется
+C/tests/api-hardware.js:205	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: над объектом уже идёт другая — 409 BUSY
+C/tests/api-hardware.js:211	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=SKIP	Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно
+C/tests/api-hardware.js:231	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=FAIL	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно
+C/tests/api-hardware.js:249	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+C/tests/api-hardware.js:266	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel
+C/tests/api-hardware.js:287	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: «Повторить неудачные» — новая операция только с неудачными шагами
+C/tests/api-hardware.js:301	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя
+C/tests/api-hardware.js:328	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+C/tests/api-hardware.js:339	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: правка другого поля откату не мешает
+C/tests/api-hardware.js:350	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+C/tests/api-hardware.js:376	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Откат по стопке: новая правка после отмены становится верхней
+C/tests/api-hardware.js:393	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=FAIL	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+C/tests/api-hardware.js:421	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+C/tests/api-hardware.js:442	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+C/tests/api-hardware.js:456	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+C/tests/api-hardware.js:467	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+C/tests/api-hardware.js:511	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=SKIP	Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409
+
+PASSED_03 required_lines=20
+PASSED_03 p03 not_pass=0
+PASSED_03 p04 not_pass=0
+PASSED_03 p04-list not_pass=0
+PASSED_03 p04-history not_pass=0
+PASSED_03 p04-ops not_pass=0
+PASSED_03 p04-delete not_pass=0
+
+CAMERA schema_properties=41 profile_properties=41
+CAMERA alarmKinds	readonly	source=no	flags=readOnly
+CAMERA archiveId	writable	source=yes	flags=-
+CAMERA audioDeviceId	readonly	source=no	flags=readOnly
+CAMERA azimuth	writable	source=yes	flags=-
+CAMERA codec	readonly	source=yes	flags=readOnly
+CAMERA configMode	readonly	source=no	flags=readOnly,x-immutable
+CAMERA detectorOptions	readonly	source=no	flags=readOnly
+CAMERA enabled	writable	source=yes	flags=-
+CAMERA extraArchives	writable	source=yes	flags=-
+CAMERA firmware	writable	source=yes	flags=-
+CAMERA fps	writable	source=yes	flags=-
+CAMERA identifier	writable	source=yes	flags=-
+CAMERA ip	writable	source=yes	flags=-
+CAMERA labels	readonly	source=no	flags=readOnly
+CAMERA lat	writable	source=yes	flags=-
+CAMERA login	readonly	source=no	flags=readOnly
+CAMERA lon	writable	source=yes	flags=-
+CAMERA mac	readonly	source=yes	flags=x-immutable
+CAMERA minDepthDays	readonly	source=no	flags=readOnly
+CAMERA model	writable	source=yes	flags=-
+CAMERA password	secret	source=yes	flags=writeOnly
+CAMERA port	writable	source=yes	flags=-
+CAMERA preRecordSec	writable	source=yes	flags=-
+CAMERA presetMax	readonly	source=no	flags=readOnly
+CAMERA presets	readonly	source=no	flags=readOnly
+CAMERA ptz	readonly	source=yes	flags=readOnly
+CAMERA recordDetectorIds	readonly	source=no	flags=readOnly
+CAMERA recordMode	readonly	source=no	flags=readOnly
+CAMERA recordScheduleId	readonly	source=no	flags=readOnly
+CAMERA replicaFrom	readonly	source=no	flags=readOnly
+CAMERA res	writable	source=yes	flags=-
+CAMERA resOptions	readonly	source=no	flags=readOnly
+CAMERA retentionDays	writable	source=yes	flags=-
+CAMERA rtspUrl	readonly	source=no	flags=readOnly
+CAMERA serverId	writable	source=yes	flags=-
+CAMERA short	readonly	source=no	flags=readOnly
+CAMERA stream	writable	source=yes	flags=-
+CAMERA templateId	readonly	source=no	flags=readOnly,x-immutable
+CAMERA unitOptions	readonly	source=no	flags=readOnly
+CAMERA vendor	writable	source=yes	flags=-
+CAMERA videoChannel	writable	source=yes	flags=-
+CAMERA_WRITABLE count=19 source_yes=19 source_no=0
+CAMERA_READONLY count=21 source_yes=3 source_no=18
+CAMERA_SECRET count=1 source_yes=1 source_no=0
+
+FIXTURE cameras=78 main=30000013-0000-4000-8000-000000000000 version=1 offline=30000166-0000-4000-8000-000000000000 licenseExceeded=0
+FIXTURE main_properties={"alarmKinds": ["motion", "linecross"], "archiveId": "50000001-0000-4000-8000-000000000000", "azimuth": 180.0, "codec": "H.264", "detectorOptions": [{"kind": "motion", "name": "Движение на камере", "sensitivityMax": 100, "sensitivityMin": 1, "template": "tmpl.motion"}, {"kind": "linecross", "name": "Линия на камере", "sensitivityMax": 100, "sensitivityMin": 1, "template": "tmpl.line"}, {"kind": "crowd", "name": "Толпа на камере", "sensitivityMax": 50, "sensitivityMin": 1, "template": "tmpl.crowd"}, {"kind": "abandoned", "name": "Оставленный предмет на камере", "sensitivityMax": 100, "sensitivityMin": 1, "template": "tmpl.abandoned"}, {"conflicts": ["tmpl.face"], "kind": "other", "name": "Вскрытие корпуса", "template": "tmpl.tamper"}, {"conflicts": ["tmpl.tamper"], "kind": "other", "name": "Лица", "sensitivityMax": 90, "sensitivityMin": 10, "template": "tmpl.face"}], "enabled": true, "fps": 25, "identifier": "1", "ip": "192.168.1.21", "labels": ["archive"], "lat": 55.751244, "lon": 37.618423, "mac": "00:11:22:33:44:55", "minDepthDays": 14, "model": "DS-2CD2143G2", "port": 80, "presetMax": 16, "presets": [{"n": 1, "name": "Вход"}, {"n": 2, "name": "Парковка"}], "ptz": true, "recordMode": "always", "res": "1920x1080", "resOptions": ["2560x1440", "1920x1080", "1280x720"], "retentionDays": 45, "serverId": "20000001-0000-4000-8000-000000000000", "short": "1", "vendor": "Hikvision"}
+FIXTURE main_folders=['40000003-0000-4000-8000-000000000000', '40000021-0000-4000-8000-000000000000', '40000022-0000-4000-8000-000000000000', '40000023-0000-4000-8000-000000000000', '40000024-0000-4000-8000-000000000000', '40000025-0000-4000-8000-000000000000', '40000026-0000-4000-8000-000000000000', '40000027-0000-4000-8000-000000000000', '40000028-0000-4000-8000-000000000000', '40000029-0000-4000-8000-000000000000', '40000030-0000-4000-8000-000000000000', '40000031-0000-4000-8000-000000000000']
