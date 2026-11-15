@@ -27,13 +27,22 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 	}
 	for _, unit := range s.store.Units {
 		if unit.Kind == "server" && unit.Props["allocated"] == true {
-			resp.Nodes = append(resp.Nodes, enumerateNode(unit.UID, unit.Name))
+			resp.Nodes = append(resp.Nodes, enumerateFixtureNode(unit))
 		}
 	}
 	for _, unit := range s.store.FreeNodes {
-		resp.FreeNodes = append(resp.FreeNodes, enumerateNode(unit.UID, unit.Name))
+		resp.FreeNodes = append(resp.FreeNodes, enumerateFixtureNode(unit))
 	}
 	return resp, nil
+}
+
+func enumerateFixtureNode(unit Unit) *domainpb.Node {
+	node := enumerateNode(unit.UID, unit.Name)
+	// UNVERIFIED: status.link=offline набора отображается в STOPPED; состояния живого NGP проверяются в П3-5.
+	if unit.Link == "offline" {
+		node.State = domainpb.NodeStateEnum_STOPPED
+	}
+	return node
 }
 
 // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54,85-97

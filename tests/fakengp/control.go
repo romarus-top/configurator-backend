@@ -5,8 +5,10 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"sync"
 
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
 
@@ -26,7 +28,8 @@ type controlState struct {
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
 // POST /control/reset {"fixture","fixturePatch","actAs"}: one-domain → 200 {}, другое имя → 404,
 // ошибка патча или тела → 400, неизвестный actAs → 404. Выданные токены сброс не затрагивает (Server.Load).
-// GET /control/state возвращает поколение успешных сбросов и логин actAs.
+// POST /control/edit меняет камеру, POST /control/events применяет device.signal.
+// GET /control/state возвращает поколение успешных сбросов, логин actAs и состояние stand набора.
 // UNVERIFIED: интерфейс управления придуман для стенда, у настоящего NGP его нет.
 func (s *Server) ControlHandler() http.Handler {
 	state := &s.control
@@ -35,10 +38,17 @@ func (s *Server) ControlHandler() http.Handler {
 		state.mu.Lock()
 		defer state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
+		s.mu.Lock()
+		stand := StandState{}
+		if s.store != nil {
+			stand = s.store.Stand
+		}
+		s.mu.Unlock()
 		if err := json.NewEncoder(w).Encode(struct {
-			Generation uint64 `json:"generation"`
-			Actor      string `json:"actor"`
-		}{Generation: state.generation, Actor: state.actor}); err != nil {
+			Generation uint64     `json:"generation"`
+			Actor      string     `json:"actor"`
+			Stand      StandState `json:"stand"`
+		}{Generation: state.generation, Actor: state.actor, Stand: stand}); err != nil {
 			slog.Error("fakengp: не удалось записать состояние стенда", "error", err)
 		}
 	})
@@ -91,6 +101,10 @@ func (s *Server) ControlHandler() http.Handler {
 			http.Error(w, "загрузка набора: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		s.DisconnectEventChannels()
+		s.notifier.mu.Lock()
+		clear(s.notifier.cached)
+		s.notifier.mu.Unlock()
 		state.actor = b.ActAs
 		state.generation++
 		w.Header().Set("Content-Type", "application/json")
@@ -98,5 +112,217 @@ func (s *Server) ControlHandler() http.Handler {
 			slog.Error("fakengp: не удалось записать ответ сброса", "error", err)
 		}
 	})
+	mux.HandleFunc("POST /control/edit", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Op   string `json:"op"`
+			UID  string `json:"uid"`
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		if body.Op != "rename" && body.Op != "disable" && body.Op != "enable" && body.Op != "delete" {
+			http.Error(w, "неизвестная операция", http.StatusBadRequest)
+			return
+		}
+		if body.Op == "rename" && body.Name == "" {
+			http.Error(w, "для rename нужно name", http.StatusBadRequest)
+			return
+		}
+
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.store == nil {
+			http.Error(w, "камера не найдена", http.StatusNotFound)
+			return
+		}
+		cameraIndex := -1
+		for i := range s.store.Cameras {
+			if s.store.Cameras[i].VideoAP == body.UID {
+				cameraIndex = i
+				break
+			}
+		}
+		if cameraIndex < 0 {
+			http.Error(w, "камера не найдена", http.StatusNotFound)
+			return
+		}
+		events := s.store.editCamera(cameraIndex, body.Op, body.Name)
+		for _, event := range events {
+			s.PublishEvent(event)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
+	})
+	mux.HandleFunc("POST /control/events", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Type     string `json:"type"`
+			DeviceID string `json:"deviceId"`
+			Online   any    `json:"online"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		online, ok := body.Online.(bool)
+		if body.Type != "device.signal" || !ok {
+			http.Error(w, "нужны type=device.signal и логическое online", http.StatusUnprocessableEntity)
+			return
+		}
+
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.store == nil {
+			http.Error(w, "камера не найдена", http.StatusNotFound)
+			return
+		}
+		for i := range s.store.Cameras {
+			camera := &s.store.Cameras[i]
+			if camera.VideoAP != body.DeviceID {
+				continue
+			}
+			if online {
+				camera.Link = "online"
+			} else {
+				camera.Link = "offline"
+			}
+			event := newObjectActivatedEvent(camera.VideoAP, camera.NodeUID, online)
+			s.PublishCachedEvent(objectActivatedCacheTag(camera.VideoAP), event)
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte("{}"))
+			return
+		}
+		http.Error(w, "камера не найдена", http.StatusNotFound)
+	})
 	return mux
+}
+
+func (st *Store) editCamera(index int, op, name string) []*eventspb.Event {
+	camera := &st.Cameras[index]
+	switch op {
+	case "rename":
+		camera.Name = name
+		for i := range st.Units {
+			if st.Units[i].UID == camera.UID {
+				st.Units[i].Name = name
+			}
+		}
+		unit := st.byUID[camera.UID]
+		unit.Name = name
+		st.byUID[camera.UID] = unit
+		for node, units := range st.byServer {
+			for i := range units {
+				if units[i].UID == camera.UID {
+					units[i].Name = name
+				}
+			}
+			st.byServer[node] = units
+		}
+	case "disable", "enable":
+		camera.Props["enabled"] = op == "enable"
+	case "delete":
+		return st.deleteCamera(index)
+	}
+
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 — изменение пакета порождает ConfigChangedEvent с новой ревизией.
+	etag := st.nextETag()
+	return []*eventspb.Event{
+		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_CHANGED, etag),
+		newCameraChangedEvent(camera.VideoAP, eventspb.CameraChangedEvent_CHANGED),
+	}
+}
+
+func (st *Store) deleteCamera(index int) []*eventspb.Event {
+	camera := st.Cameras[index]
+	var detectors []Detector
+	for _, detector := range st.Detectors {
+		if detector.CameraRef == camera.VideoAP {
+			detectors = append(detectors, detector)
+		}
+	}
+
+	removedUIDs := map[string]bool{camera.UID: true}
+	for _, stream := range camera.Streams {
+		removedUIDs[stream.UID] = true
+	}
+	for _, detector := range detectors {
+		removedUIDs[detector.UID] = true
+	}
+	st.Cameras = append(st.Cameras[:index], st.Cameras[index+1:]...)
+	st.Units = filterUnits(st.Units, removedUIDs)
+	for uid := range removedUIDs {
+		delete(st.byUID, uid)
+	}
+	for node, units := range st.byServer {
+		st.byServer[node] = filterUnits(units, removedUIDs)
+	}
+	st.Memberships = filterMemberships(st.Memberships, camera.VideoAP)
+	st.Bindings = filterBindings(st.Bindings, camera.VideoAP)
+	st.Detectors = filterDetectors(st.Detectors, camera.VideoAP)
+	delete(st.Hidden, camera.VideoAP)
+
+	events := []*eventspb.Event{
+		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_REMOVED, ""),
+		newCameraChangedEvent(camera.VideoAP, eventspb.CameraChangedEvent_REMOVED),
+	}
+	for _, stream := range camera.Streams {
+		events = append(events,
+			newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_REMOVED, ""),
+			newComponentChangedEvent(streamAccessPoint(camera, stream), eventspb.ComponentChangedEvent_REMOVED),
+		)
+	}
+	for _, detector := range detectors {
+		events = append(events,
+			newConfigChangedEvent(detector.UID, detector.NodeUID, eventspb.ConfigChangedEvent_REMOVED, ""),
+			newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_REMOVED),
+		)
+	}
+	return events
+}
+
+func (st *Store) nextETag() string {
+	st.revision++
+	// UNVERIFIED: etag поддельного пакета — порядковый номер правки; формат и связь с ListUnits проверяются в П3-12.
+	return strconv.FormatUint(st.revision, 10)
+}
+
+func filterUnits(units []Unit, removed map[string]bool) []Unit {
+	result := units[:0]
+	for _, unit := range units {
+		if !removed[unit.UID] {
+			result = append(result, unit)
+		}
+	}
+	return result
+}
+
+func filterMemberships(items []Membership, cameraRef string) []Membership {
+	result := items[:0]
+	for _, item := range items {
+		if item.VideoAP != cameraRef {
+			result = append(result, item)
+		}
+	}
+	return result
+}
+
+func filterBindings(items []Binding, cameraRef string) []Binding {
+	result := items[:0]
+	for _, item := range items {
+		if item.CameraRef != cameraRef {
+			result = append(result, item)
+		}
+	}
+	return result
+}
+
+func filterDetectors(items []Detector, cameraRef string) []Detector {
+	result := items[:0]
+	for _, item := range items {
+		if item.CameraRef != cameraRef {
+			result = append(result, item)
+		}
+	}
+	return result
 }

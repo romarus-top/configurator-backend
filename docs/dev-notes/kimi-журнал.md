@@ -355,3 +355,14 @@
 - **Приёмка:** `make accept PROTOTYPE=0.2` после временного `chmod +x scripts/*.sh` остановлен на отсутствующем `deploy/dev.env`; файл не создавался и не читался, режимы восстановлены. Сравнить ответы с прежней приёмкой не удалось.
 - **Следующей задаче:** F2 должен отдавать `/control/state` с необязательным `stand.unread` и `stand.summaryOff`; без `CONFIGURATOR_TEST_SUPPORT` бакенд состояние не запрашивает. Полный сервер сохраняет прежний пустой `status.observed.disks`.
 - **Ревью (Claude, 2026-11-15):** принято с правкой: `At` = начало круга `floor(now / 20 мин)` вместо момента расчёта — иначе два экземпляра отдают разный `at` (план, раздел 3.6). Кэш итога живёт в `Index`: полная пересборка начинает новый круг расчёта сразу — B4 должен переносить кэш между снимками, иначе «отставание на круг» нарушается после каждой пересборки. `go test -race ./internal/...` повторён координатором; `make accept PROTOTYPE=0.2` — в `main` после слияния.
+
+### 2026-11-15 · p03-f2 · Состояние и события поддельного NGP
+- **Сделано:** `is_activated` и `Node.state` из `status.link`, `constant_recording` из `recordMode`; события Н-29; `/control/edit`, кэшируемый `device.signal`, разрыв подписок и очистка кэша при reset, `stand` в `/control/state`; `BatchGetCameras`, CLI и `make ngp-edit`.
+- **Файлы:** `tests/fakengp/{events,control,domain,domainmanager,config,fixture}.go` и тесты; `cmd/fakengp/main.go`, `Makefile`; П3-12 в `проверки-на-стенде.md`.
+- **Решения:** пакет камеры и потоков — `DeviceUID`, детектора — его uid; delete шлёт REMOVED камеры и всех потоков/детекторов, etag у REMOVED пустой. Обычные правки получают новый порядковый etag.
+- **TDD:** красные прогоны — 78 offline вместо 10, 0 STOPPED вместо 4, нет constant_recording, построителей и маршрутов, `runEdit`; затем целевые пакеты зелёные.
+- **Проверка:** `go vet` и `go test -race ./tests/fakengp/... ./cmd/...` прошли. Полный `go test -race ./...` падает на старых ожиданиях `internal/index.TestCameraCardProperties` (не ждёт recordMode) и `internal/ngp.TestAdapterEnumerateNodesReadsState` (требует STARTED офлайн-узлам); brief запрещает править internal.
+- **Приёмка:** `make accept PROTOTYPE=0.2` не запустилась — `scripts/accept.sh: Permission denied`.
+- **UNVERIFIED:** числовой etag поддельного NGP и связь с `ListUnits.config_etag` — П3-12; живой NGP не запускался.
+- **Следующей задаче:** `notifier.go` не менялся. Два ожидания в `internal` обновил координатор.
+- **Ревью (Claude, 2026-11-15):** принято. Ссылки на C++ у событий и `UNVERIFIED` с П3-12 на месте; блокировки управления берутся в том же порядке, что при сбросе. Координатор обновил ожидания `TestCameraCardProperties` (`recordMode=always` из `constant_recording`) и `TestAdapterEnumerateNodesReadsState` (4 узла `STOPPED`); полный `go test -race ./...` зелёный. Адаптер подписки B1 (`internal/ngp/events.go`) разбирает события F2 без правок.

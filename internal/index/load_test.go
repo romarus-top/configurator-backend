@@ -168,6 +168,8 @@ func TestCameraCardProperties(t *testing.T) {
 		"codec":      "H.264",
 		"ptz":        true,
 		"archiveId":  "50000001-0000-4000-8000-000000000000",
+		// ArchiveContext.constant_recording=true привязки (recordMode=always набора, задача F2).
+		"recordMode": "always",
 		// ArchiveContext.day_depth привязки к основному хранилищу (retentionDays камеры набора).
 		"retentionDays": int32(45),
 	}

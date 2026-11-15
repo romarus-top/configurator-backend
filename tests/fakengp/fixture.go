@@ -13,6 +13,7 @@ type Unit struct {
 	ParentID        string
 	Folders         []string
 	Props           map[string]any
+	Link            string
 }
 
 // Folder — папка набора в форме группы NGP.
@@ -76,6 +77,12 @@ type Detector struct {
 	Groups    []string
 }
 
+// StandState — служебные счётчики стенда из набора.
+type StandState struct {
+	Unread     int  `json:"unread"`
+	SummaryOff bool `json:"summaryOff"`
+}
+
 // Store — данные поддельного NGP, разобранные из набора.
 type Store struct {
 	Users    []User
@@ -96,6 +103,8 @@ type Store struct {
 	Detectors   []Detector
 	FreeNodes   []Unit
 	Hidden      map[string]bool
+	Stand       StandState
+	revision    uint64
 }
 
 type fixtureFile struct {
@@ -107,6 +116,9 @@ type fixtureFile struct {
 		ParentID   string         `json:"parentId"`
 		Folders    []string       `json:"folders"`
 		Properties map[string]any `json:"properties"`
+		Status     struct {
+			Link string `json:"link"`
+		} `json:"status"`
 	} `json:"units"`
 	Access struct {
 		Users []struct {
@@ -120,7 +132,9 @@ type fixtureFile struct {
 		UserID string `json:"userId"`
 	} `json:"me"`
 	Stand struct {
-		HiddenIDs []string `json:"hiddenIds"`
+		HiddenIDs  []string `json:"hiddenIds"`
+		Unread     int      `json:"unread"`
+		SummaryOff bool     `json:"summaryOff"`
 	} `json:"stand"`
 }
 
@@ -151,12 +165,13 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		MeUserID: f.Me.UserID,
 		byUID:    map[string]Unit{},
 		byServer: map[string][]Unit{},
+		Stand:    StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff},
 	}
 	for _, u := range f.Access.Users {
 		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})
 	}
 	for _, u := range f.Units {
-		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, ParentID: u.ParentID, Folders: u.Folders, Props: u.Properties}
+		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, ParentID: u.ParentID, Folders: u.Folders, Props: u.Properties, Link: u.Status.Link}
 		st.Units = append(st.Units, unit)
 		st.byUID[u.UID] = unit
 		if u.Kind == "domain" && st.Domain == "" {
@@ -211,6 +226,8 @@ func bindingProperties(cameraProps map[string]any) map[string]any {
 			props[names[1]] = value
 		}
 	}
+	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:582-586 — привязка всегда содержит constant_recording.
+	props["constant_recording"] = cameraProps["recordMode"] == "always"
 	return props
 }
 

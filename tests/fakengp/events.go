@@ -1,0 +1,86 @@
+package fakengp
+
+import (
+	"fmt"
+
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/anypb"
+
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+)
+
+// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — событие пакета несёт имя, узел, действие и новый etag.
+func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent_ChangeAction, etag string) *eventspb.Event {
+	if action == eventspb.ConfigChangedEvent_REMOVED {
+		// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2095-2097 — у удалённого пакета etag пустой.
+		etag = ""
+	}
+	return packEvent(eventspb.EEventType_ET_ConfigChangedEvent, &eventspb.ConfigChangedEvent{
+		Name: name, NodeName: node, Action: action, Etag: etag,
+	}, name)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 — событие топологии называет точку доступа без etag.
+func newCameraChangedEvent(id string, action eventspb.CameraChangedEvent_ChangeAction) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_CameraChangedEvent, &eventspb.CameraChangedEvent{Id: id, Action: action}, id)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1374 — потоки и детекторы дают ComponentChangedEvent.
+func newComponentChangedEvent(id string, action eventspb.ComponentChangedEvent_ChangeAction) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_ComponentChangedEvent, &eventspb.ComponentChangedEvent{Id: id, Action: action}, id)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-287 — хранилище даёт ArchiveChangedEvent.
+func newArchiveChangedEvent(id string, action eventspb.ArchiveChangedEvent_ChangeAction) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_ArchiveChangedEvent, &eventspb.ArchiveChangedEvent{Id: id, Action: action}, id)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 — папка является общим пакетом groups/Group.<uuid>.
+func newSharedConfigChangedEvent(name string, action eventspb.SharedConfigChangedEvent_ChangeAction, etag string) *eventspb.Event {
+	if action == eventspb.SharedConfigChangedEvent_REMOVED {
+		etag = ""
+	}
+	return packEvent(eventspb.EEventType_ET_SharedConfigChangedEvent, &eventspb.SharedConfigChangedEvent{
+		Name: name, Action: action, Etag: etag,
+	}, name)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2372-2377 — событие состава содержит только group_id.
+func newGroupMembershipChangedEvent(groupID string) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_GroupMembershipChangedEvent, &eventspb.GroupMembershipChangedEvent{GroupId: groupID}, groupID)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-547 — локальный watchdog сообщает состояние любого узла домена.
+func newHostStatusChangedEvent(node, displayName string, state eventspb.HostStatus_EHostState) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_HostStatusChangedEvent, &eventspb.HostStatus{
+		NodeName: node, NodeDisplayName: displayName, Status: state,
+	}, node)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 — состояние связи содержит точку доступа, узел и is_activated.
+func newObjectActivatedEvent(id, node string, activated bool) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_ObjectActivatedEvent, &eventspb.ObjectActivatedEvent{
+		IsActivated: activated,
+		ObjectIdExt: &eventspb.ComponentRef{AccessPoint: id},
+		NodeInfo:    &eventspb.NodeRef{Name: node},
+	}, id)
+}
+
+func packEvent(eventType eventspb.EEventType, body proto.Message, subjects ...string) *eventspb.Event {
+	packed, err := anypb.New(body)
+	if err != nil {
+		panic(fmt.Sprintf("fakengp: не удалось упаковать событие %v: %v", eventType, err))
+	}
+	return &eventspb.Event{
+		EventType: eventType,
+		EventName: string(body.ProtoReflect().Descriptor().FullName()),
+		Body:      packed,
+		Subjects:  subjects,
+	}
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:52-63 и Events.cpp:371-405 —
+// тег кэша состоит из точки доступа, имени типа и числового типа gRPC-события.
+func objectActivatedCacheTag(id string) string {
+	return fmt.Sprintf("%s_ET_ObjectActivatedEvent_%d", id, eventspb.EEventType_ET_ObjectActivatedEvent)
+}

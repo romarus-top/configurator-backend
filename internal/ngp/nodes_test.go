@@ -42,10 +42,14 @@ func TestAdapterEnumerateNodesReadsState(t *testing.T) {
 	if len(nodes) != 24 {
 		t.Fatalf("EnumerateNodes вернул %d узлов, ожидали 24", len(nodes))
 	}
-	allocated := 0
+	// Набор one-domain: 4 сервера со status.link=offline поддельный NGP отдаёт STOPPED (задача F2).
+	allocated, stopped := 0, 0
 	for _, node := range nodes {
-		if node.UID == "" || node.State != "STARTED" {
-			t.Errorf("узел = %+v, ожидали UID и STARTED", node)
+		if node.UID == "" || (node.State != "STARTED" && node.State != "STOPPED") {
+			t.Errorf("узел = %+v, ожидали UID и STARTED или STOPPED", node)
+		}
+		if node.State == "STOPPED" {
+			stopped++
 		}
 		if node.Allocated {
 			allocated++
@@ -53,6 +57,9 @@ func TestAdapterEnumerateNodesReadsState(t *testing.T) {
 	}
 	if allocated != 12 {
 		t.Errorf("выделенных узлов = %d, ожидали 12", allocated)
+	}
+	if stopped != 4 {
+		t.Errorf("остановленных узлов = %d, ожидали 4", stopped)
 	}
 }
 

@@ -22,8 +22,14 @@ func postControl(t *testing.T, h http.Handler, body string) *httptest.ResponseRe
 }
 
 type standState struct {
-	Generation int    `json:"generation"`
-	Actor      string `json:"actor"`
+	Generation int       `json:"generation"`
+	Actor      string    `json:"actor"`
+	Stand      standInfo `json:"stand"`
+}
+
+type standInfo struct {
+	Unread     int  `json:"unread"`
+	SummaryOff bool `json:"summaryOff"`
 }
 
 func getControlState(t *testing.T, h http.Handler) standState {
