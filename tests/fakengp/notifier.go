@@ -3,6 +3,7 @@ package fakengp
 import (
 	"context"
 	"fmt"
+	"sort"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -29,6 +30,8 @@ type notifier struct {
 	mu     sync.Mutex
 	subs   map[string]*eventSubscription
 	cached map[string]*eventspb.Event
+	// pausedUntil — конец разрыва событий (POST /control/events/break).
+	pausedUntil time.Time
 }
 
 type eventSubscription struct {
@@ -66,6 +69,28 @@ func (s *Server) PublishCachedEvent(tag string, ev *eventspb.Event) {
 // DisconnectEventChannels разрывает все подписки для сброса стенда.
 func (s *Server) DisconnectEventChannels() {
 	s.notifier.DisconnectAll()
+}
+
+// BreakEventChannels рвёт все подписки и до конца паузы отвечает на PullEvents UNAVAILABLE.
+// Это средство сценария A2 (разрыв сети), а не поведение NGP: обычные события в паузе
+// теряются, как у NGP без активных подписчиков.
+func (s *Server) BreakEventChannels(pause time.Duration) {
+	s.notifier.mu.Lock()
+	s.notifier.pausedUntil = time.Now().Add(pause)
+	s.notifier.mu.Unlock()
+	s.notifier.DisconnectAll()
+}
+
+// ids — отсортированные идентификаторы активных подписок (GET /control/state).
+func (n *notifier) ids() []string {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	out := make([]string, 0, len(n.subs))
+	for id := range n.subs {
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	return out
 }
 
 func (n *notifier) Publish(ev *eventspb.Event) {
@@ -122,6 +147,10 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 	}
 
 	n.mu.Lock()
+	if time.Now().Before(n.pausedUntil) {
+		n.mu.Unlock()
+		return status.Error(codes.Unavailable, "поддельный NGP: разрыв событий")
+	}
 	if _, exists := n.subs[id]; exists {
 		n.mu.Unlock()
 		// NGP: ../ngp.axxon/BL/NativeBL/NotifierImpl.h:211-218 — активный id нельзя открыть дважды.

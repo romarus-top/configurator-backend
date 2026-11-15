@@ -265,6 +265,8 @@ prototypes:
   - id: "0.3"
     state: draft
     baseline: docs/dev-notes/работа/simulate_caps.p03.out.txt
+    # Проверки вне consolem (план 0.3, раздел 4.3): T-09, T-10, разрыв подписки — make scenarios.
+    scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch], features: []}
     forbidden_fail:
       - "Тестовый стенд доступен"

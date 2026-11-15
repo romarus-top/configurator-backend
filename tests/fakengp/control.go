@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"strconv"
 	"sync"
+	"time"
 
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
@@ -45,10 +46,11 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		s.mu.Unlock()
 		if err := json.NewEncoder(w).Encode(struct {
-			Generation uint64     `json:"generation"`
-			Actor      string     `json:"actor"`
-			Stand      StandState `json:"stand"`
-		}{Generation: state.generation, Actor: state.actor, Stand: stand}); err != nil {
+			Generation    uint64     `json:"generation"`
+			Actor         string     `json:"actor"`
+			Stand         StandState `json:"stand"`
+			Subscriptions []string   `json:"subscriptions"`
+		}{Generation: state.generation, Actor: state.actor, Stand: stand, Subscriptions: s.notifier.ids()}); err != nil {
 			slog.Error("fakengp: не удалось записать состояние стенда", "error", err)
 		}
 	})
@@ -194,6 +196,23 @@ func (s *Server) ControlHandler() http.Handler {
 			return
 		}
 		http.Error(w, "камера не найдена", http.StatusNotFound)
+	})
+	// POST /control/events/break {"ms": 1…60000} — разрыв подписок на ms миллисекунд (сценарий A2).
+	mux.HandleFunc("POST /control/events/break", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MS int `json:"ms"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		if body.MS < 1 || body.MS > 60000 {
+			http.Error(w, "ms — от 1 до 60000", http.StatusBadRequest)
+			return
+		}
+		s.BreakEventChannels(time.Duration(body.MS) * time.Millisecond)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
 	})
 	return mux
 }

@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept smoke bench ngp-edit
+.PHONY: build gen check-gen test run2 accept scenarios smoke bench ngp-edit
 
 build:
 	./scripts/build.sh
@@ -18,6 +18,9 @@ run2:
 
 accept:
 	./scripts/accept.sh
+
+scenarios:
+	./scripts/scenarios.sh
 
 smoke:
 	python3 tests/smoke/webui_smoke.py

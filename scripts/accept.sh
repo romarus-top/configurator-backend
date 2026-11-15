@@ -43,13 +43,26 @@ if [[ "$ready" != 1 ]]; then
   exit 1
 fi
 
+# Сценарии вне consolem (make scenarios) — до приёмки, пока стенд свежий; итог решает run.py.
+mapfile -t scenarios < <(python3 tests/acceptance/run.py \
+  --manifest tests/acceptance/manifest.yaml --prototype "${PROTOTYPE:-0.1a}" --print-scenarios)
+scenario_args=()
+if [[ ${#scenarios[@]} -gt 0 ]]; then
+  if SCENARIO_STAND_UP=1 ./scripts/scenarios.sh "${scenarios[@]}"; then
+    scenario_args=(--scenarios pass)
+  else
+    scenario_args=(--scenarios fail)
+  fi
+fi
+
 set +e
 python3 tests/acceptance/run.py \
   --stand http://127.0.0.1:18080 \
   --manifest tests/acceptance/manifest.yaml \
   --prototype "${PROTOTYPE:-0.1a}" \
   --alternator-summary .run/summary.json \
-  ${WRITE_PASSED:+--write-passed}
+  ${WRITE_PASSED:+--write-passed} \
+  "${scenario_args[@]}"
 status=$?
 set -e
 exit "$status"

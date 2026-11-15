@@ -22,6 +22,7 @@ func TestRunEditCommands(t *testing.T) {
 		{name: "enable", args: []string{"enable", "cam-1"}, wantPath: "/control/edit", wantBody: map[string]any{"op": "enable", "uid": "cam-1", "name": ""}},
 		{name: "delete", args: []string{"delete", "cam-1"}, wantPath: "/control/edit", wantBody: map[string]any{"op": "delete", "uid": "cam-1", "name": ""}},
 		{name: "signal off", args: []string{"signal", "cam-1", "off"}, wantPath: "/control/events", wantBody: map[string]any{"type": "device.signal", "deviceId": "cam-1", "online": false}},
+		{name: "break", args: []string{"break", "2000"}, wantPath: "/control/events/break", wantBody: map[string]any{"ms": float64(2000)}},
 		{name: "signal on", args: []string{"signal", "cam-1", "on"}, wantPath: "/control/events", wantBody: map[string]any{"type": "device.signal", "deviceId": "cam-1", "online": true}},
 	}
 	for _, tc := range tests {

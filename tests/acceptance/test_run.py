@@ -175,6 +175,39 @@ class RunAcceptanceTests(unittest.TestCase):
         self.assertTrue(any("stream" in error for error in errors))
         self.assertTrue(any("assist" in error for error in errors))
 
+    def scenario_manifest(self, earlier_state="accepted-fake"):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"] = [
+            {"id": "0.2", "state": earlier_state, "scenarios": ["tests/scenarios"]},
+            {"id": "0.3", "state": "draft"},
+            {"id": "0.4", "state": "draft", "scenarios": ["tests/other"]},
+        ]
+        return manifest
+
+    def test_scenarios_of_current_and_accepted_before(self):
+        manifest = self.scenario_manifest()
+        self.assertEqual(["tests/scenarios"], run.required_scenarios(manifest, "0.3"))
+        self.assertEqual(["tests/scenarios", "tests/other"], run.required_scenarios(manifest, "0.4"))
+        self.assertEqual([], run.required_scenarios(self.scenario_manifest("draft"), "0.3"))
+
+    def test_scenarios_result_checked(self):
+        manifest = self.scenario_manifest()
+        self.assertEqual([], run.scenario_errors(manifest, "0.3", "pass"))
+        self.assertEqual(["сценарии tests/scenarios: FAIL"], run.scenario_errors(manifest, "0.3", "fail"))
+        self.assertEqual(["сценарии tests/scenarios: не запускались (--scenarios)"],
+                         run.scenario_errors(manifest, "0.3", None))
+        self.assertEqual([], run.scenario_errors(self.scenario_manifest("draft"), "0.3", None))
+
+    def test_print_scenarios(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "manifest.yaml"
+            path.write_text(yaml.safe_dump(self.scenario_manifest(), allow_unicode=True), encoding="utf-8")
+            out = io.StringIO()
+            with redirect_stdout(out):
+                code = run.main(["--manifest", str(path), "--prototype", "0.4", "--print-scenarios"])
+        self.assertEqual(0, code)
+        self.assertEqual("tests/scenarios\ntests/other\n", out.getvalue())
+
     def test_stand_missing_manifest_capability_fails(self):
         declared = {"operations": ["getMe", "putStreamWatch"], "features": []}
         stand = {"operations": ["getMe"], "features": []}

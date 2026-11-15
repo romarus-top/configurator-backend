@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"time"
 
 	"google.golang.org/grpc"
@@ -92,7 +93,7 @@ func runEdit(args []string, client *http.Client, output io.Writer) error {
 	}
 	args = flags.Args()
 	if len(args) == 0 {
-		return fmt.Errorf("нужна операция rename, disable, enable, delete или signal")
+		return fmt.Errorf("нужна операция rename, disable, enable, delete, signal или break")
 	}
 
 	path := "/control/edit"
@@ -114,6 +115,13 @@ func runEdit(args []string, client *http.Client, output io.Writer) error {
 		}
 		path = "/control/events"
 		body = map[string]any{"type": "device.signal", "deviceId": args[1], "online": args[2] == "on"}
+	case "break":
+		ms, err := strconv.Atoi(argOr(args, 1))
+		if len(args) != 2 || err != nil {
+			return fmt.Errorf("использование: edit break <миллисекунды>")
+		}
+		path = "/control/events/break"
+		body = map[string]any{"ms": ms}
 	default:
 		return fmt.Errorf("неизвестная операция %q", args[0])
 	}
@@ -138,4 +146,11 @@ func runEdit(args []string, client *http.Client, output io.Writer) error {
 	}
 	_, err = io.Copy(output, io.LimitReader(resp.Body, 1<<20))
 	return err
+}
+
+func argOr(args []string, n int) string {
+	if n < len(args) {
+		return args[n]
+	}
+	return ""
 }

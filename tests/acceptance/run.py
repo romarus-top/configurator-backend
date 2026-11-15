@@ -200,6 +200,26 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary):
     return errors
 
 
+def required_scenarios(manifest, prototype):
+    """Пакеты сценариев (make scenarios) текущего прототипа и принятых раньше, без повторов."""
+    current = manifest["prototypes"][_prototype_index(manifest, prototype)]
+    out = []
+    for item in _accepted_before(manifest, prototype) + [current]:
+        for path in item.get("scenarios", []):
+            if path not in out:
+                out.append(path)
+    return out
+
+
+def scenario_errors(manifest, prototype, result):
+    """Ошибки приёмки по итогу сценариев: result — pass, fail или None (не запускались)."""
+    paths = required_scenarios(manifest, prototype)
+    if not paths or result == "pass":
+        return []
+    status = "FAIL" if result == "fail" else "не запускались (--scenarios)"
+    return [f"сценарии {', '.join(paths)}: {status}"]
+
+
 def missing_capabilities(declared, stand):
     """Возможности прототипа из манифеста, которых стенд не объявил в /reference."""
     errors = []
@@ -324,17 +344,33 @@ def _print_summary(summary):
 
 def _parser():
     parser = argparse.ArgumentParser(description="Приёмка прототипа по манифесту ADR-004")
-    parser.add_argument("--stand", required=True)
+    parser.add_argument("--stand")
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--prototype", required=True)
     parser.add_argument("--alternator-summary")
     parser.add_argument("--report-out")
     parser.add_argument("--write-passed", action="store_true")
+    parser.add_argument("--scenarios", choices=["pass", "fail"],
+                        help="итог make scenarios, прогнанных accept.sh на этом стенде")
+    parser.add_argument("--print-scenarios", action="store_true",
+                        help="напечатать пакеты сценариев прототипа и выйти")
     return parser
 
 
 def main(argv=None):
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.print_scenarios:
+        try:
+            manifest = _load_manifest(Path(args.manifest))
+            for path in required_scenarios(manifest, args.prototype):
+                print(path)
+        except (OSError, ValueError, KeyError) as error:
+            print(f"Отказ запуска: {error}", file=sys.stderr)
+            return 2
+        return 0
+    if not args.stand:
+        parser.error("нужен --stand")
     try:
         manifest = _load_manifest(Path(args.manifest))
         current = manifest["prototypes"][_prototype_index(manifest, args.prototype)]
@@ -411,6 +447,7 @@ def main(argv=None):
     errors.extend(evaluate(
         evaluation_manifest, args.prototype, report, baseline, passed_before, summary
     ))
+    errors.extend(scenario_errors(manifest, args.prototype, args.scenarios))
     _print_summary(summary)
     if errors:
         for error in errors:

@@ -7,6 +7,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
@@ -372,4 +376,55 @@ func TestControlStateIncludesPatchedStand(t *testing.T) {
 	if _, ok := raw.Stand["summaryOff"]; !ok {
 		t.Fatalf("нет ключа summaryOff: %s", rec.Body)
 	}
+}
+
+// Разрыв событий для сценария A2: каналы закрываются, PullEvents отвечает UNAVAILABLE
+// до конца паузы, правка в паузе подписчику не приходит.
+func TestControlEventsBreakRefusesUntilPauseEnds(t *testing.T) {
+	n := loadedNotifierEnv(t)
+	filters := includeEventTypes(eventspb.EEventType_ET_ObjectActivatedEvent)
+	stream, _ := n.pull(t, "break-old", filters)
+	n.awaitActive(t, "break-old", filters)
+
+	h := n.server.ControlHandler()
+	if subs := controlSubscriptions(t, h); len(subs) != 1 || subs[0] != "break-old" {
+		t.Fatalf("subscriptions = %v, want [break-old]", subs)
+	}
+	for _, body := range []string{`{}`, `{"ms":0}`, `{"ms":60001}`, `не json`} {
+		if rec := postControlPath(t, h, "/control/events/break", body); rec.Code != http.StatusBadRequest {
+			t.Fatalf("break %s: %d, want 400", body, rec.Code)
+		}
+	}
+	if rec := postControlPath(t, h, "/control/events/break", `{"ms":300}`); rec.Code != http.StatusOK {
+		t.Fatalf("break: %d %s", rec.Code, rec.Body)
+	}
+	expectStreamEnd(t, stream)
+	if subs := controlSubscriptions(t, h); len(subs) != 0 {
+		t.Fatalf("subscriptions после разрыва = %v, want []", subs)
+	}
+
+	refused, _ := n.pull(t, "break-new", filters)
+	if _, err := refused.Recv(); status.Code(err) != codes.Unavailable {
+		t.Fatalf("PullEvents в паузе: %v, want UNAVAILABLE", err)
+	}
+
+	time.Sleep(350 * time.Millisecond)
+	reopened, _ := n.pull(t, "break-new", filters)
+	expectHeartbeat(t, reopened)
+}
+
+func controlSubscriptions(t *testing.T, h http.Handler) []string {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/control/state", nil))
+	var state struct {
+		Subscriptions []string `json:"subscriptions"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+		t.Fatal(err)
+	}
+	if state.Subscriptions == nil {
+		t.Fatalf("нет ключа subscriptions: %s", rec.Body)
+	}
+	return state.Subscriptions
 }
