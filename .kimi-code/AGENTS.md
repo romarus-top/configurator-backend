@@ -135,6 +135,7 @@ ADR-003 (вход) отложен: вход закрыт заглушкой З-1
 - `make accept` — приёмка на двух экземплярах через чередователь `:18080` (нужен `deploy/dev.env`; не создавай его и не читай);
 - `make smoke` — дымовая проверка WebUI на уже запущенном `make run2`;
 - `make bench` — замер дерева через `scripts/bench.sh`;
+- `make bench-scale ARGS="--cameras 1000 --nodes 10"` — замер индекса на синтетическом наборе; по умолчанию 250 000 камер и 2 500 узлов;
 - `make ngp-edit ARGS="rename <uid> Новое"` — правка камеры через управление поддельным NGP; также `disable`, `enable`, `delete`, `signal <uid> on|off`;
 - обязательная проверка любой задачи на Go: `go vet ./... && gofmt -l . | grep -c . ; go test -race ./...` — `gofmt` печатает 0.
 

@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept scenarios smoke bench ngp-edit
+.PHONY: build gen check-gen test run2 accept scenarios smoke bench bench-scale ngp-edit
 
 build:
 	./scripts/build.sh
@@ -27,6 +27,9 @@ smoke:
 
 bench:
 	./scripts/bench.sh
+
+bench-scale:
+	go run ./tests/perf/scale $(ARGS)
 
 ngp-edit:
 	go run ./cmd/fakengp edit $(ARGS)
