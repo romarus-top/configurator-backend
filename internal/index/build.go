@@ -263,7 +263,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 				properties["extraArchives"] = extra
 			}
 		}
-		for _, prop := range []string{"firmware", "mac", "lat", "lon", "azimuth"} {
+		for _, prop := range []string{"firmware", "mac", "lat", "lon", "azimuth", "login"} {
 			addSourcedProperty(properties, "camera", prop, kinds.SourceDevice, deviceProperties[camera.DeviceID])
 		}
 		addSourcedProperty(properties, "camera", "videoChannel", kinds.SourceVideoChannel, camera.ChannelProperties)

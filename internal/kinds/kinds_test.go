@@ -100,7 +100,8 @@ func TestOnlyAllowlistedPropertiesPass(t *testing.T) {
 		{kind: "det", prop: "enabled", want: true},
 		{kind: "camera", prop: "password", want: false},
 		{kind: "camera", prop: "user", want: false},
-		{kind: "camera", prop: "short", want: false},
+		{kind: "camera", prop: "short", want: true}, // ADR-007: значение из записи SharedKV
+		{kind: "camera", prop: "login", want: true}, // ADR-018, правка 1.1
 		{kind: "volume", prop: "password", want: false},
 		{kind: "volume", prop: "user", want: false},
 		{kind: "volume", prop: "secret", want: false},
@@ -117,7 +118,7 @@ func TestOnlyAllowlistedPropertiesPass(t *testing.T) {
 }
 
 func TestSearchableCamera(t *testing.T) {
-	want := []string{"identifier", "ip", "vendor", "model"}
+	want := []string{"identifier", "ip", "vendor", "model", "short"}
 	if got := Searchable("camera"); !slices.Equal(got, want) {
 		t.Fatalf("Searchable(camera) = %v; ожидалось %v", got, want)
 	}

@@ -75,6 +75,8 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"camera.stream":               {From: "archiveBinding", Name: "streaming_id"},
 		"camera.ptz":                  {From: "Telemetry", Name: "Telemetry"},
 		"camera.password":             {Name: "password", SecretPresence: true},
+		"camera.login":                {From: "device", Name: "user"},
+		"camera.short":                {From: "serviceData", Name: "short"},
 		"server.allocated":            {From: "index", Name: "free_nodes"},
 		"det.enabled":                 {From: "detector", Name: "enabled"},
 		"det.detectorKind":            {From: "detector", Name: "groups"},
@@ -124,9 +126,6 @@ func TestSecretsHavePresenceWithoutValueSource(t *testing.T) {
 			t.Errorf("Allowed(%q, %q) = true; значение секрета копировать нельзя", item.kind, item.name)
 		}
 	}
-	if _, ok := Source("camera", "login"); ok {
-		t.Error("login камеры имеет источник, хотя ADR-018 отбрасывает user")
-	}
 	if _, ok := Source("volume", "secret"); ok {
 		t.Error("volume.secret не должен копироваться")
 	}
@@ -148,4 +147,23 @@ func splitSourceKey(t *testing.T, key string) (string, string) {
 	}
 	t.Fatalf("неизвестный вид в ключе %q", key)
 	return "", ""
+}
+
+// План 1.1, раздел 2.2: камера правит пять полей; у остальных видов записи нет.
+func TestWritable(t *testing.T) {
+	want := []string{"name", "short", "identifier", "login", "password"}
+	if got := Writable("camera"); !reflect.DeepEqual(got, want) {
+		t.Errorf("Writable(camera) = %v; ожидалось %v", got, want)
+	}
+	for _, kind := range []string{"domain", "server", "folder", "stream", "det", "archive.local", "volume"} {
+		got := Writable(kind)
+		if got == nil || len(got) != 0 {
+			t.Errorf("Writable(%s) = %#v; ожидался пустой срез", kind, got)
+		}
+	}
+	got := Writable("camera")
+	got[0] = "x"
+	if Writable("camera")[0] != "name" {
+		t.Error("Writable отдаёт общий срез: вызывающий код может его испортить")
+	}
 }

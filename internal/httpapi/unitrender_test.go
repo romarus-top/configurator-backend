@@ -264,3 +264,21 @@ func TestRenderStatusLinkByKind(t *testing.T) {
 		})
 	}
 }
+
+// План 1.1, раздел 2.2: Unit.writable — что правится сейчас (../consolem/api/openapi.json:18119-18124).
+func TestRenderUnitWritable(t *testing.T) {
+	for _, entry := range renderTestEntries(t) {
+		got, ok := renderUnit(entry)["writable"].([]string)
+		if !ok {
+			t.Errorf("%s: writable = %#v, ожидали []string", entry.Kind, renderUnit(entry)["writable"])
+			continue
+		}
+		want := []string{}
+		if entry.Kind == "camera" {
+			want = []string{"name", "short", "identifier", "login", "password"}
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: writable = %v, ожидали %v", entry.Kind, got, want)
+		}
+	}
+}

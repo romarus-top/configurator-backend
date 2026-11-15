@@ -2,10 +2,21 @@ package ngp
 
 import configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 
-func publicProperties(properties []*configpb.PropertyDescriptor) map[string]any {
+// publicNames — имена из secretNames, которые у этого типа объекта NGP не секрет.
+// ADR-018, правка 1.1: user устройства — логин камеры, его читает и правит WebUI
+// (../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:43, :117). user сетевого тома
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1923) остаётся под фильтром.
+func publicNames(unitType string) map[string]bool {
+	if unitType == "DeviceIpint" {
+		return map[string]bool{"user": true}
+	}
+	return nil
+}
+
+func publicProperties(properties []*configpb.PropertyDescriptor, public map[string]bool) map[string]any {
 	result := make(map[string]any, len(properties))
 	for _, property := range properties {
-		if secretProperty(property) {
+		if secretProperty(property, public) {
 			continue
 		}
 		if value, ok := scalarPropertyValue(property); ok {
@@ -15,7 +26,7 @@ func publicProperties(properties []*configpb.PropertyDescriptor) map[string]any 
 	return result
 }
 
-// secretNames — имена учётных данных, которые адаптер всегда отсеивает (ADR-018, правило 1).
+// secretNames — имена учётных данных, которые адаптер отсеивает (ADR-018, правило 1), кроме publicNames.
 var secretNames = map[string]bool{"password": true, "passcode": true, "user": true, "login": true}
 
 // secretsSet отмечает секреты с непустым значением. Значение не читается дальше проверки на пустоту.
@@ -35,14 +46,19 @@ func secretsSet(properties []*configpb.PropertyDescriptor) map[string]bool {
 	return result
 }
 
-func secretProperty(property *configpb.PropertyDescriptor) bool {
+// secretProperty: имя из secretNames (если тип объекта его не открывает) или атрибут secret.
+func secretProperty(property *configpb.PropertyDescriptor, public map[string]bool) bool {
 	if property == nil {
 		return true
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/PropertyHelper.h:101-110 — атрибут есть не у всех учётных данных.
-	if secretNames[property.GetId()] {
+	if secretNames[property.GetId()] && !public[property.GetId()] {
 		return true
 	}
+	return hasSecretAttribute(property)
+}
+
+func hasSecretAttribute(property *configpb.PropertyDescriptor) bool {
 	for _, attribute := range property.GetAttributes() {
 		if attribute.GetSecret() != nil {
 			// NGP: ../ngp.axxon/BL/NativeBL/PropertyHelper.h:189-205 — атрибут secret не скрывает значение.

@@ -18,6 +18,7 @@ func renderUnit(entry index.Entry) map[string]any {
 		"uid": entry.UID, "kind": entry.Kind, "name": entry.Name,
 		"parentId": nullableID(entry.ParentID), "domainId": nullableID(entry.DomainID),
 		"version": entry.Version, "properties": properties,
+		"writable": kinds.Writable(entry.Kind),
 	}
 	if len(entry.Folders) > 0 {
 		out["folders"] = append([]string(nil), entry.Folders...)

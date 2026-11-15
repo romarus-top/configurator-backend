@@ -28,6 +28,17 @@ func Searchable(kind string) []string {
 	return result
 }
 
+// writable — поля UnitPatch, которые бакенд правит (план 1.1, раздел 2.2). Вид без строки
+// не правится ничем: Unit.writable = [] (../consolem/api/openapi.json:18119-18124).
+var writable = map[string][]string{
+	"camera": {"name", "short", "identifier", "login", "password"},
+}
+
+// Writable возвращает копию списка полей UnitPatch, которые бакенд правит у вида.
+func Writable(kind string) []string {
+	return append([]string{}, writable[kind]...)
+}
+
 func Allowed(kind, prop string) bool {
 	source, ok := Source(kind, prop)
 	return ok && !source.SecretPresence

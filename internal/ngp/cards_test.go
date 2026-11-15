@@ -112,5 +112,5 @@ func TestSecretPresenceWithoutValue(t *testing.T) {
 	if dump := fmt.Sprintf("%#v", device); strings.Contains(dump, "fake-camera-secret") {
 		t.Error("значение пароля попало в структуру адаптера")
 	}
-	assertNoSecretProperties(t, device)
+	assertNoSecretProperties(t, device, "user")
 }

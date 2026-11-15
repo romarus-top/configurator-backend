@@ -62,8 +62,8 @@ func convertUnit(descriptor *configpb.UnitDescriptor) Unit {
 		AccessPoint: descriptor.GetAccessPoint(),
 		Status:      descriptor.GetStatus().String(),
 		Stripped:    descriptor.GetStripped(),
-		Properties:  publicProperties(descriptor.GetProperties()),
-		Traits:      publicProperties(descriptor.GetTraits()),
+		Properties:  publicProperties(descriptor.GetProperties(), publicNames(descriptor.GetType())),
+		Traits:      publicProperties(descriptor.GetTraits(), nil),
 		SecretsSet:  secretsSet(descriptor.GetProperties()),
 	}
 	for _, child := range descriptor.GetUnits() {

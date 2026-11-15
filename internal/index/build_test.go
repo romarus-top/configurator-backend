@@ -387,3 +387,13 @@ func TestIndexConcurrentReads(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+// План 1.1, K1: login камеры — свойство user её устройства (ADR-018, правка 1.1).
+func TestCameraLoginFromDeviceUser(t *testing.T) {
+	snapshot := testSnapshot()
+	snapshot.Devices[0].Properties = map[string]any{"user": "admin"}
+	camera := getTestEntry(t, buildTestIndex(t, snapshot), testCameraUID)
+	if got := camera.Properties["login"]; got != "admin" {
+		t.Errorf("login = %#v, ожидали \"admin\"", got)
+	}
+}

@@ -8,6 +8,8 @@ const (
 	SourceDetector       = "detector"
 	SourceTelemetry      = "Telemetry"
 	SourceIndex          = "index"
+	// SourceServiceData — запись бакенда в SharedKV `configurator/units/<uid>`, поле props (ADR-007).
+	SourceServiceData = "serviceData"
 )
 
 type PropertySource struct {
@@ -46,6 +48,8 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "stream", source: PropertySource{From: SourceArchiveBinding, Name: "streaming_id"}},        // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:621
 	{kind: "camera", prop: "ptz", source: PropertySource{From: SourceTelemetry, Name: "Telemetry"}},                   // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1853
 	{kind: "camera", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:118
+	{kind: "camera", prop: "login", source: PropertySource{From: SourceDevice, Name: "user"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:117
+	{kind: "camera", prop: "short", source: PropertySource{From: SourceServiceData, Name: "short"}},                   // ADR-007: у short нет источника в NGP
 	{kind: "server", prop: "allocated", source: PropertySource{From: SourceIndex, Name: "free_nodes"}},                // NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:111
 	{kind: "det", prop: "enabled", source: PropertySource{From: SourceDetector, Name: "enabled"}},                     // NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3091
 	{kind: "det", prop: "detectorKind", source: PropertySource{From: SourceDetector, Name: "groups"}},                 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:713

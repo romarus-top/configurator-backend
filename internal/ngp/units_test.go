@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"slices"
 	"testing"
 
 	"google.golang.org/grpc"
@@ -89,17 +90,24 @@ func TestAdapterStripsSecretProperties(t *testing.T) {
 		if len(units) != 1 {
 			t.Fatalf("units = %d, ожидали 1", len(units))
 		}
-		assertNoSecretProperties(t, units[0])
+		// ADR-018, правка 1.1: user устройства — логин камеры, не секрет (план 1.1, K1).
+		if got := units[0].Properties["user"]; got != "fake-user" {
+			t.Errorf("user устройства = %#v, ожидали \"fake-user\"", got)
+		}
+		assertNoSecretProperties(t, units[0], "user")
 		if units[0].Properties["vendor"] == "" {
 			t.Error("обычное свойство vendor потеряно")
 		}
 	})
 }
 
-func assertNoSecretProperties(t *testing.T, unit ngp.Unit) {
+func assertNoSecretProperties(t *testing.T, unit ngp.Unit, allowed ...string) {
 	t.Helper()
 	for _, properties := range []map[string]any{unit.Properties, unit.Traits} {
 		for _, name := range []string{"password", "passcode", "user", "login"} {
+			if slices.Contains(allowed, name) {
+				continue
+			}
 			if _, ok := properties[name]; ok {
 				t.Errorf("свойство %q не отсеяно у %s", name, unit.UID)
 			}
