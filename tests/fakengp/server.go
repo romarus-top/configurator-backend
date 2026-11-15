@@ -69,6 +69,7 @@ type token struct {
 type Server struct {
 	authpb.UnimplementedAuthenticationServiceServer
 	configpb.UnimplementedConfigurationServiceServer
+	configpb.UnimplementedSharedKVStorageServiceServer
 	groupspb.UnimplementedGroupManagerServer
 	domainpb.UnimplementedDomainServiceServer
 	domainpb.UnimplementedDomainManagerServer
@@ -79,6 +80,8 @@ type Server struct {
 	users    []User
 	store    *Store // nil, пока набор не загружен
 	calls    map[string]int
+	kv       map[string]sharedKVEntry
+	kvSeq    uint64
 	control  controlState
 	notifier *notifier
 }
@@ -106,6 +109,7 @@ func New(opts Options) *Server {
 		tokens:   map[string]token{},
 		users:    append([]User(nil), opts.Users...),
 		calls:    map[string]int{},
+		kv:       map[string]sharedKVEntry{},
 		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize),
 	}
 }
@@ -160,6 +164,7 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	gs := grpc.NewServer(opts...)
 	authpb.RegisterAuthenticationServiceServer(gs, s)
 	configpb.RegisterConfigurationServiceServer(gs, s)
+	configpb.RegisterSharedKVStorageServiceServer(gs, s)
 	groupspb.RegisterGroupManagerServer(gs, s)
 	domainpb.RegisterDomainServiceServer(gs, s)
 	domainpb.RegisterDomainManagerServer(gs, s)

@@ -64,6 +64,8 @@ func (s *Server) ControlHandler() http.Handler {
 		s.ResetCalls()
 		w.WriteHeader(http.StatusNoContent)
 	})
+	mux.HandleFunc("GET /control/kv", s.controlKVList)
+	mux.HandleFunc("POST /control/kv/delete", s.controlKVDelete)
 	mux.HandleFunc("POST /control/reset", func(w http.ResponseWriter, r *http.Request) {
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		var b controlBody
@@ -103,6 +105,10 @@ func (s *Server) ControlHandler() http.Handler {
 			http.Error(w, "загрузка набора: "+err.Error(), http.StatusInternalServerError)
 			return
 		}
+		s.mu.Lock()
+		clear(s.kv)
+		s.kvSeq = 0
+		s.mu.Unlock()
 		s.DisconnectEventChannels()
 		s.notifier.mu.Lock()
 		clear(s.notifier.cached)

@@ -110,6 +110,7 @@ ADR-003 (вход) отложен: вход закрыт заглушкой З-1
 - **0.1а «Дерево»** — принят владельцем на поддельном NGP 2026-11-14 (`accepted-fake`, храповик `passed-0.1a.txt`): все 17 обязательных строк, включая `actAs` и перестроение индекса после сброса на другом экземпляре. Сделано: манифест 0.1a/0.1b (A1), поддельный NGP — счётчик RPC, набор, `ListUnits`, группы и камеры, `RenewSession2`, состояние стенда (F0–F5), адаптер единиц, групп и камер (B1a/B1b), таблица видов (B2), ядро индекса (B3), дерево индекса (B4), списки и поиск индекса (B5), кэш индексов (B7), загрузчик снимка (B6), разбор параметров и запись объектов HTTP (B8), обработчики дерева, списков и объекта (B9a/B9b), связка четырёх операций (B10), продление токена (B11), `actAs` и поколение стенда (B12), замер `treebench` (B13). Следующий — 0.1б (`known_fail` 0.1а → обязательные: Н-12, Н-13, Н-15).
 - **0.2 «Виды и карточки»** — K1 подготовил 8 видов и 16 профилей с правками ADR-006; K2 встраивает `data/kinds.json`, отдаёт `Catalog` с компактными байтами и `ETag`, а `Source` заменяет белый список свойств.
 - **0.3 «Списки и поток»** — F1 реализовал в поддельном NGP `DomainNotifier`: подписки, фильтры, heartbeat 5 с, очередь 1024, разрывы и кэш состояний; публикация для F2 — `Server.PublishEvent` и `Server.PublishCachedEvent`. F2 добавил связь камер и узлов из набора, `constant_recording`, события правок и связи, `/control/edit`, `/control/events`, очистку подписок и кэша при сбросе, поля `stand` и команду `make ngp-edit`. B1 (координатор) — `(*ngp.Conn).Subscribe`: белый список, `resync` после каждого открытия, переоткрытие, пульс 15 с, продление токена. B2 добавил состояние записей, фильтры `status`, `noFolder`, `noRecord` и `WithStatus`; B3 — чистый `Diff` объектов и раскладок. B5 добавил `DomainSummary` с круговым кэшем 20 мин, `stateSummary` домена, `status.link` камеры и сервера; `standreset.State` теперь несёт `unread` и `summaryOff`. `SnapshotSource` теперь требует `EnumerateNodes`, который возвращает выделенные и свободные узлы с `Node.state`. S1 добавил `sse.Hub` (ADR-019): реестр потоков, `id` `<эпоха>.<номер>`, история 500, досылка, `PUT watch`, маршрутизация по `Change.Near`.
+- **1.1 «Одна правка»** — F1/N1 реализованы: поддельный NGP обслуживает SharedKV `Commit` и `GetRecordsStream` в режиме Hg, включая CAS, атомарные группы, no-op, stripped и порции; адаптер имеет `ChangeConfig`, `KVGet` и `KVCommit`. Полный `go test -race ./...` зелёный; `make accept PROTOTYPE=0.3` в worktree остановлен на отсутствующем `deploy/dev.env`.
 - **A2 «Дымовая проверка WebUI»** — `make smoke` ждёт `appReadyDone` и `#tree .n` через CDP (`--remote-debugging-pipe`), открывает карточки камеры, детектора, сервера и `archive.local`; поток `stream` проверяется списком `.cv-sp` камеры, отдельный `#node` для него не используется. С начала страницы включены Network/Page; разрешён только сопоставленный `POST /domains/<uid>/discovery → 404`, диалоги принимаются и пишутся в INFO К-9. 20 юнит-тестов. `make bench` вызывает `scripts/bench.sh`.
 - Стенда NGP нет: всё проверяется на поддельном NGP.
 
@@ -123,7 +124,7 @@ ADR-003 (вход) отложен: вход закрыт заглушкой З-1
 | `cmd/fakengp` | запуск поддельного NGP (пароль — `FAKENGP_PASSWORD`) |
 | `internal/config` | настройки из окружения (`CONFIGURATOR_*`) |
 | `internal/httpapi` | HTTP: маршруты по operationId, CORS, проверка Host, `/me`, `/reference`, заглушка входа З-1 (`devlogin.go`), служебные `/test/*` (`testsupport.go`) |
-| `internal/ngp` | адаптер к NGP: канал gRPC с TLS, вход, продление (`renew.go`), единицы, группы, камеры и свободные узлы без секретов и типов protobuf, перевод ошибок в `Problem` (`errors.go`) |
+| `internal/ngp` | адаптер к NGP: канал gRPC с TLS, вход, продление (`renew.go`), единицы, группы, камеры и свободные узлы без секретов и типов protobuf, запись `ChangeConfig` и SharedKV, перевод ошибок в `Problem` (`errors.go`) |
 | `internal/index` | индекс домена: снимок, построение, предвычисленные связи, оборванные ссылки, курсор, дерево, списки и поиск, кэш, загрузчик снимка из NGP |
 | `internal/kinds` | `Of`, `Implements`, `Searchable`, `Allowed`; `Catalog` поверх встроенного `data/kinds.json`, таблица `Source` и `PropertySource` по ADR-006 |
 | `internal/caps` | `capabilities` и `reference.json` |
@@ -132,7 +133,7 @@ ADR-003 (вход) отложен: вход закрыт заглушкой З-1
 | `internal/sse` | поток событий `/stream` |
 | `internal/standreset`, `internal/netutil` | сброс и состояние стенда; сетевые утилиты |
 | `gen/ngp` | сгенерированный клиент NGP. **Руками не правится**: `make gen`, проверка — `make check-gen` |
-| `tests/fakengp` | поддельный NGP: gRPC с TLS, набор `one-domain`, `DomainNotifier`, управление по HTTP |
+| `tests/fakengp` | поддельный NGP: gRPC с TLS, набор `one-domain`, `DomainNotifier`, SharedKV в режиме Hg, управление по HTTP |
 | `tests/acceptance` | манифест, `run.py`, чередователь `alternator/` |
 | `tests/smoke` | дымовая проверка запуска WebUI в headless Chrome |
 | `tests/perf/treebench` | замер времени ответа дерева |

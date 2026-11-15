@@ -1,0 +1,233 @@
+package fakengp
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha1"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"sort"
+	"strconv"
+	"strings"
+
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+)
+
+const zeroSharedKVRevision = "0.0.0.0.0"
+
+type sharedKVEntry struct {
+	revision string
+	value    []byte
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:23-36 — SharedKV живёт под roles/.
+func sharedKVPrefix(prefix string) string {
+	if prefix == "" {
+		return "roles/"
+	}
+	return "roles/" + prefix + "/"
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-321 — Commit и его error_code в теле.
+func (s *Server) Commit(_ context.Context, req *configpb.SharedKVCommitRequest) (*configpb.SharedKVCommitResponse, error) {
+	prefix := sharedKVPrefix(req.GetPrefix())
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	conflict := &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EConflict}
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-381 — пустой changeset отклоняется.
+	if len(req.GetSet()) == 0 && len(req.GetRemoved()) == 0 {
+		return conflict, nil
+	}
+
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:425-439 — повтор ключа делает changeset некорректным.
+	seen := make(map[string]bool, len(req.GetSet())+len(req.GetRemoved()))
+	for _, record := range req.GetSet() {
+		key := prefix + record.GetKey()
+		if seen[key] {
+			return conflict, nil
+		}
+		seen[key] = true
+	}
+	for _, record := range req.GetRemoved() {
+		key := prefix + record.GetKey()
+		if seen[key] {
+			return conflict, nil
+		}
+		seen[key] = true
+	}
+
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383-419 — все ревизии set проверяются до фиксации группы.
+	for _, record := range req.GetSet() {
+		current, exists := s.kv[prefix+record.GetKey()]
+		if exists {
+			if record.GetRevision() != current.revision {
+				return conflict, nil
+			}
+		} else if record.GetRevision() != "" && record.GetRevision() != zeroSharedKVRevision {
+			return conflict, nil
+		}
+	}
+
+	changed := false
+	for _, record := range req.GetSet() {
+		current, exists := s.kv[prefix+record.GetKey()]
+		if !exists || !bytes.Equal(current.value, record.GetValue()) {
+			changed = true
+			break
+		}
+	}
+	for _, record := range req.GetRemoved() {
+		if _, exists := s.kv[prefix+record.GetKey()]; exists {
+			changed = true
+			break
+		}
+	}
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-175 — no-op не создаёт фиксацию Hg.
+	if !changed {
+		return &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}, nil
+	}
+
+	s.kvSeq++
+	resp := &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}
+	for _, record := range req.GetSet() {
+		key := prefix + record.GetKey()
+		current, exists := s.kv[key]
+		if exists && bytes.Equal(current.value, record.GetValue()) {
+			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: current.revision})
+			continue
+		}
+		// UNVERIFIED: настоящую ревизию вычисляет Hg из node id; здесь 40 hex от счётчика, ключа и значения, без модели A→B→A.
+		digest := sha1.Sum([]byte(strconv.FormatUint(s.kvSeq, 10) + "\x00" + key + "\x00" + string(record.GetValue())))
+		revision := hex.EncodeToString(digest[:])
+		s.kv[key] = sharedKVEntry{revision: revision, value: bytes.Clone(record.GetValue())}
+		resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: revision})
+	}
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 — removed не проверяет ревизию.
+	for _, record := range req.GetRemoved() {
+		key := prefix + record.GetKey()
+		if current, exists := s.kv[key]; exists {
+			delete(s.kv, key)
+			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: current.revision})
+		}
+	}
+	return resp, nil
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:198-259 — prefix/items, stripped и поток порций.
+func (s *Server) GetRecordsStream(req *configpb.GetRecordsStreamRequest, stream configpb.SharedKVStorageService_GetRecordsStreamServer) error {
+	prefix := sharedKVPrefix(req.GetPrefix())
+	type record struct {
+		key      string
+		revision string
+		value    []byte
+	}
+	var records []record
+
+	s.mu.Lock()
+	if len(req.GetItems()) == 0 {
+		for fullKey, entry := range s.kv {
+			if strings.HasPrefix(fullKey, prefix) {
+				item := record{key: strings.TrimPrefix(fullKey, prefix)}
+				// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216 — stripped по префиксу отдаёт только имена.
+				if req.GetView() != configpb.ESharedKVRecordView_ESHKV_STRIPPED {
+					item.revision = entry.revision
+					item.value = entry.value
+				}
+				records = append(records, item)
+			}
+		}
+		// NGP: ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:393-401 — GetAllNames отдаёт отсортированные имена.
+		sort.Slice(records, func(i, j int) bool { return records[i].key < records[j].key })
+	} else {
+		for _, requested := range req.GetItems() {
+			entry, exists := s.kv[prefix+requested.GetKey()]
+			// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:271-279 — совпавшая ревизия исключает запись из ответа.
+			if exists && requested.GetRevision() == entry.revision {
+				continue
+			}
+			item := record{key: requested.GetKey()}
+			if exists {
+				item.revision = entry.revision
+				// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:103-116,178-186,231 — stripped по items оставляет ревизию, но не Main.Data.
+				if req.GetView() != configpb.ESharedKVRecordView_ESHKV_STRIPPED {
+					item.value = entry.value
+				}
+			}
+			records = append(records, item)
+		}
+	}
+	s.mu.Unlock()
+
+	for _, item := range records {
+		info := &configpb.SharedKVRecordInfo{Key: item.key, Revision: item.revision}
+		if len(item.value) == 0 {
+			if err := stream.Send(&configpb.GetRecordsStreamResponse{Info: info}); err != nil {
+				return err
+			}
+			continue
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/GrpcHelperFunctions.h:10-35 — 32 КиБ по умолчанию, chunk_size_kb в КиБ, индексы с нуля.
+		chunkSize := int(req.GetChunkSizeKb() << 10)
+		if chunkSize == 0 {
+			chunkSize = 32 << 10
+		}
+		for offset, index := 0, uint64(0); offset < len(item.value); offset, index = offset+chunkSize, index+1 {
+			end := min(offset+chunkSize, len(item.value))
+			if err := stream.Send(&configpb.GetRecordsStreamResponse{
+				Info:           info,
+				TotalSizeBytes: uint64(len(item.value)),
+				ChunkIndex:     index,
+				ChunkData:      item.value[offset:end],
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// UNVERIFIED: HTTP-просмотр SharedKV — интерфейс тестового стенда, у NGP его нет.
+func (s *Server) controlKVList(w http.ResponseWriter, r *http.Request) {
+	prefix := sharedKVPrefix(r.URL.Query().Get("prefix"))
+	type item struct {
+		Key      string `json:"key"`
+		Revision string `json:"revision"`
+		Value    []byte `json:"value"`
+	}
+	result := struct {
+		Items []item `json:"items"`
+	}{Items: []item{}}
+	s.mu.Lock()
+	for fullKey, entry := range s.kv {
+		if strings.HasPrefix(fullKey, prefix) {
+			result.Items = append(result.Items, item{
+				Key:      strings.TrimPrefix(fullKey, prefix),
+				Revision: entry.revision,
+				Value:    entry.value,
+			})
+		}
+	}
+	s.mu.Unlock()
+	sort.Slice(result.Items, func(i, j int) bool { return result.Items[i].Key < result.Items[j].Key })
+	w.Header().Set("Content-Type", "application/json")
+	if err := json.NewEncoder(w).Encode(result); err != nil {
+		http.Error(w, "не удалось записать SharedKV", http.StatusInternalServerError)
+	}
+}
+
+// UNVERIFIED: удаление SharedKV для сценариев — прямой доступ стенда без CAS и события.
+func (s *Server) controlKVDelete(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Key string `json:"key"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || body.Key == "" {
+		http.Error(w, "нужен непустой key", http.StatusBadRequest)
+		return
+	}
+	s.mu.Lock()
+	delete(s.kv, sharedKVPrefix("configurator")+body.Key)
+	s.mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
+}
