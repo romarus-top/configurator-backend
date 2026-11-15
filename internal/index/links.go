@@ -25,9 +25,11 @@ func newIndex(byUID map[string]Entry, cameraServer map[string]string, dangling [
 		cameraDetectors: make(map[string][]Entry),
 		cameraServer:    cameraServer,
 		dangling:        dangling,
+		byNGP:           make(map[string]string, len(byUID)),
 		summary:         newSummaryCache(),
 	}
 	for _, entry := range byUID {
+		idx.byNGP[entry.NGPUID] = entry.UID
 		idx.byKind[entry.Kind] = append(idx.byKind[entry.Kind], entry)
 		idx.children[entry.ParentID] = append(idx.children[entry.ParentID], entry)
 		for _, folderID := range entry.Folders {

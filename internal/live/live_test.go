@@ -1,0 +1,520 @@
+package live
+
+import (
+	"context"
+	"errors"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+const (
+	domainUID = "10000000-0000-4000-8000-000000000000"
+	nodeName  = "Server1"
+	nodeUID   = "hosts/" + nodeName
+	deviceUID = "hosts/Server1/DeviceIpint.1"
+	cameraAP  = "hosts/Server1/DeviceIpint.1/SourceEndpoint.video:0:0"
+)
+
+// --- ручные часы ---
+
+type fakeClock struct {
+	mu     sync.Mutex
+	now    time.Time
+	timers []*fakeTimer
+}
+
+type fakeTimer struct {
+	clock   *fakeClock
+	c       chan time.Time
+	at      time.Time
+	stopped bool
+	fired   bool
+}
+
+func (t *fakeTimer) C() <-chan time.Time { return t.c }
+
+func (t *fakeTimer) Stop() bool {
+	t.clock.mu.Lock()
+	defer t.clock.mu.Unlock()
+	was := !t.stopped && !t.fired
+	t.stopped = true
+	return was
+}
+
+func newFakeClock() *fakeClock {
+	return &fakeClock{now: time.Date(2026, 11, 15, 12, 0, 0, 0, time.UTC)}
+}
+
+func (c *fakeClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *fakeClock) NewTimer(d time.Duration) Timer {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	t := &fakeTimer{clock: c, c: make(chan time.Time, 1), at: c.now.Add(d)}
+	c.timers = append(c.timers, t)
+	return t
+}
+
+// Advance двигает часы и срабатывает таймеры, срок которых наступил.
+func (c *fakeClock) Advance(d time.Duration) {
+	c.mu.Lock()
+	c.now = c.now.Add(d)
+	for _, t := range c.timers {
+		if !t.stopped && !t.fired && !t.at.After(c.now) {
+			t.fired = true
+			t.c <- c.now
+		}
+	}
+	c.mu.Unlock()
+}
+
+// --- поддельный NGP ---
+
+type fakeSource struct {
+	mu    sync.Mutex
+	opens []ngp.SubscribeOptions
+	chans []chan ngp.Event
+}
+
+func (s *fakeSource) Subscribe(ctx context.Context, opts ngp.SubscribeOptions) (<-chan ngp.Event, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	ch := make(chan ngp.Event) // небуферизованный: отправка возвращается, когда наблюдатель принял событие
+	s.opens = append(s.opens, opts)
+	s.chans = append(s.chans, ch)
+	return ch, nil
+}
+
+func (s *fakeSource) last(t *testing.T) chan ngp.Event {
+	t.Helper()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.chans) == 0 {
+		t.Fatal("подписка не открыта")
+	}
+	return s.chans[len(s.chans)-1]
+}
+
+func (s *fakeSource) count() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.opens)
+}
+
+type fakeNGP struct {
+	mu        sync.Mutex
+	builds    int
+	cameraNm  string
+	activated bool
+	fail      bool
+}
+
+func (f *fakeNGP) snapshot() index.Snapshot {
+	return index.Snapshot{
+		Domain:  index.Domain{UID: domainUID, Name: "Домен"},
+		Nodes:   []index.Node{{UID: nodeUID, Name: nodeName, Allocated: true, State: "STARTED"}},
+		Devices: []index.Device{{UID: deviceUID, NodeUID: nodeUID}},
+		Cameras: []index.Camera{{AccessPoint: cameraAP, DeviceID: deviceUID, Name: f.cameraNm, Enabled: true, Activated: f.activated}},
+	}
+}
+
+func (f *fakeNGP) build(_ context.Context, _ ngp.Session, prev *index.Index) (*index.Index, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.builds++
+	if f.fail {
+		return nil, errors.New("NGP недоступен")
+	}
+	return index.Rebuild(f.snapshot(), prev)
+}
+
+func (f *fakeNGP) rebuilds() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.builds
+}
+
+func (f *fakeNGP) set(fn func(*fakeNGP)) {
+	f.mu.Lock()
+	fn(f)
+	f.mu.Unlock()
+}
+
+type fakeHub struct {
+	mu      sync.Mutex
+	changes []index.Change
+}
+
+func (h *fakeHub) Publish(user string, changes []index.Change) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.changes = append(h.changes, changes...)
+}
+
+func (h *fakeHub) take() []index.Change {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	out := h.changes
+	h.changes = nil
+	return out
+}
+
+// recStore — кэш, который запоминает переключения живого режима.
+type recStore struct {
+	*index.Cache
+	mu   sync.Mutex
+	live []bool
+}
+
+func (s *recStore) SetLive(key index.Key, live bool) {
+	s.Cache.SetLive(key, live)
+	s.mu.Lock()
+	s.live = append(s.live, live)
+	s.mu.Unlock()
+}
+
+func (s *recStore) lastLive() (bool, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.live) == 0 {
+		return false, false
+	}
+	return s.live[len(s.live)-1], true
+}
+
+// --- стенд теста ---
+
+type rig struct {
+	t     *testing.T
+	clock *fakeClock
+	src   *fakeSource
+	ngp   *fakeNGP
+	hub   *fakeHub
+	cache *index.Cache
+	store *recStore
+	m     *Manager
+	key   index.Key
+}
+
+func newRig(t *testing.T) *rig {
+	t.Helper()
+	r := &rig{
+		t:     t,
+		clock: newFakeClock(),
+		src:   &fakeSource{},
+		ngp:   &fakeNGP{cameraNm: "Камера", activated: true},
+		hub:   &fakeHub{},
+		key:   index.Key{UserID: "u1", Generation: 1},
+	}
+	r.cache = index.NewCache(r.clock.Now)
+	t.Cleanup(r.cache.Close)
+	r.store = &recStore{Cache: r.cache}
+	r.m = New(Options{
+		Instance: "i1", Source: r.src, Store: r.store, Publisher: r.hub, Build: r.ngp.build, Clock: r.clock,
+	})
+	t.Cleanup(r.m.Close)
+	// Первое построение — по запросу, как в httpapi.cachedIndexSource.
+	if _, err := r.cache.Get(context.Background(), r.key, func(ctx context.Context) (*index.Index, error) {
+		return r.ngp.build(ctx, ngp.Session{}, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	r.m.Ensure(r.key, ngp.Session{UserID: "u1", Token: "t1"})
+	return r
+}
+
+func (r *rig) send(ev ngp.Event) {
+	r.t.Helper()
+	select {
+	case r.src.last(r.t) <- ev:
+	case <-time.After(time.Second):
+		r.t.Fatalf("наблюдатель не принял событие %+v", ev)
+	}
+}
+
+// settle ждёт, пока наблюдатель обработает всё отправленное: второй пульс принят, только когда
+// run обработал первый и вернулся к select.
+func (r *rig) settle() {
+	r.t.Helper()
+	r.send(ngp.Event{Kind: ngp.KindHeartbeat})
+	r.send(ngp.Event{Kind: ngp.KindHeartbeat})
+}
+
+func (r *rig) waitRebuilds(want int) {
+	r.t.Helper()
+	deadline := time.Now().Add(time.Second)
+	for r.ngp.rebuilds() < want {
+		if time.Now().After(deadline) {
+			r.t.Fatalf("пересборок %d, ожидали %d", r.ngp.rebuilds(), want)
+		}
+		time.Sleep(time.Millisecond)
+	}
+	r.settle()
+	if got := r.ngp.rebuilds(); got != want {
+		r.t.Fatalf("пересборок %d, ожидали %d", got, want)
+	}
+}
+
+func (r *rig) camera() index.Entry {
+	r.t.Helper()
+	entry, ok := r.cache.Current(r.key).ByNGP(cameraAP)
+	if !ok {
+		r.t.Fatal("камеры нет в индексе")
+	}
+	return entry
+}
+
+// --- тесты карточки B4 ---
+
+func TestSubscriptionID(t *testing.T) {
+	r := newRig(t)
+	opts := r.src.opens[0]
+	if opts.ID != ngp.SubscriptionID("i1", "u1/1") || opts.Session.Token != "t1" || opts.OnSession == nil {
+		t.Errorf("подписка открыта с %+v", opts)
+	}
+}
+
+func TestResyncRebuildsAndGoesLive(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2) // первое построение + сверка после открытия
+
+	// Живой индекс не устаревает по сроку.
+	r.clock.Advance(15 * time.Minute)
+	if _, err := r.cache.Get(context.Background(), r.key, func(context.Context) (*index.Index, error) {
+		t.Error("живой индекс перестроен по сроку")
+		return nil, errors.New("не ждали")
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Красный тест карточки: десять событий за 100 мс — одна пересборка.
+func TestTenEventsOneRebuild(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+
+	r.ngp.set(func(f *fakeNGP) { f.cameraNm = "Переименована" })
+	for range 10 {
+		r.send(ngp.Event{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Action: ngp.ActionChanged})
+		r.settle()
+		r.clock.Advance(10 * time.Millisecond)
+	}
+	r.settle()
+	if got := r.ngp.rebuilds(); got != 2 {
+		t.Fatalf("пересборка до конца склейки: %d", got)
+	}
+	r.clock.Advance(200 * time.Millisecond) // 300 мс от первого события
+	r.waitRebuilds(3)
+	r.clock.Advance(time.Second)
+	r.waitRebuilds(3)
+
+	if r.camera().Name != "Переименована" {
+		t.Error("индекс не обновился")
+	}
+	changes := r.hub.take()
+	if len(changes) != 1 || changes[0].Type != index.ChangeChanged || changes[0].StatusOnly {
+		t.Errorf("в поток ушло %+v, ожидали одно entity.changed", changes)
+	}
+}
+
+// Красный тест карточки: потерянное событие ловит страховочная сверка.
+func TestAuditCatchesLostEvent(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+
+	r.ngp.set(func(f *fakeNGP) { f.cameraNm = "Без события" })
+	for range 59 {
+		r.clock.Advance(10 * time.Second)
+		r.settle() // пульс держит подписку
+	}
+	if got := r.ngp.rebuilds(); got != 2 {
+		t.Fatalf("сверка раньше 10 мин: пересборок %d", got)
+	}
+	r.clock.Advance(10 * time.Second)
+	r.waitRebuilds(3)
+	if r.camera().Name != "Без события" {
+		t.Error("сверка не подтянула правку")
+	}
+	if changes := r.hub.take(); len(changes) != 1 || changes[0].Type != index.ChangeChanged {
+		t.Errorf("в поток ушло %+v", changes)
+	}
+}
+
+// Красный тест карточки: разрыв — пересборка после переоткрытия; правка за разрыв видна.
+func TestReconnectRebuilds(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+
+	r.ngp.set(func(f *fakeNGP) { f.cameraNm = "За разрыв" })
+	r.send(ngp.Event{Kind: ngp.KindResync}) // адаптер переоткрыл подписку
+	r.waitRebuilds(3)
+	if r.camera().Name != "За разрыв" {
+		t.Error("правка за разрыв не видна")
+	}
+	if changes := r.hub.take(); len(changes) != 1 {
+		t.Errorf("в поток ушло %+v", changes)
+	}
+}
+
+func TestStateEventWithoutRPC(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+	version := r.camera().Version
+
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceActivated, Name: cameraAP, Link: "offline"})
+	r.settle()
+	if got := r.ngp.rebuilds(); got != 2 {
+		t.Errorf("событие связи вызвало пересборку: %d", got)
+	}
+	camera := r.camera()
+	if camera.Status.Link != "offline" || camera.Version != version {
+		t.Errorf("камера после события: link=%q version=%q (было %q)", camera.Status.Link, camera.Version, version)
+	}
+	changes := r.hub.take()
+	if len(changes) != 1 || !changes[0].StatusOnly || changes[0].UID != extid.FromNGP(cameraAP) {
+		t.Errorf("в поток ушло %+v, ожидали entity.changed со status", changes)
+	}
+
+	// Узел по имени из HostStatus.
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Link: "offline"})
+	r.settle()
+	node, _ := r.cache.Current(r.key).ByNGP(nodeUID)
+	if node.Status.Link != "offline" {
+		t.Errorf("узел после HostStatus: %q", node.Status.Link)
+	}
+
+	// Пересборка не теряет связь, которую NGP в снимке не знает (is_activated=false).
+	r.ngp.set(func(f *fakeNGP) { f.activated = false })
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(3)
+	if got := r.camera().Status.Link; got != "offline" {
+		t.Errorf("связь после пересборки = %q, ожидали offline", got)
+	}
+}
+
+func TestStoppedFallsBackToTTLAndRestarts(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.send(ngp.Event{Kind: ngp.KindStopped, Err: ngp.ErrLoginRequired})
+	waitFor(t, func() bool { r.m.mu.Lock(); defer r.m.mu.Unlock(); return len(r.m.watchers) == 0 })
+
+	// Режим 0.1: после мягкого срока Get запускает построение.
+	r.clock.Advance(61 * time.Second)
+	built := make(chan struct{})
+	if _, err := r.cache.Get(context.Background(), r.key, func(context.Context) (*index.Index, error) {
+		close(built)
+		return nil, errors.New("достаточно")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-built:
+	case <-time.After(time.Second):
+		t.Fatal("после stopped индекс не перестраивается по сроку")
+	}
+
+	// Следующий запрос снова открывает подписку.
+	r.m.Ensure(r.key, ngp.Session{UserID: "u1", Token: "t2"})
+	if r.src.count() != 2 {
+		t.Errorf("подписок открыто %d, ожидали 2", r.src.count())
+	}
+}
+
+func TestSilenceFallsBackToTTL(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	if live, _ := r.store.lastLive(); !live {
+		t.Fatal("после resync индекс не живой")
+	}
+	// Таймер тишины пересоздаётся после приёма пульса, поэтому часы идут шагами по 1 с.
+	quiet := func() bool { live, ok := r.store.lastLive(); return ok && !live }
+	for step := 0; !quiet(); step++ {
+		if step == 2*int(DefaultSilence/time.Second) {
+			t.Fatal("тишина не выключила живой режим")
+		}
+		r.clock.Advance(time.Second)
+		time.Sleep(2 * time.Millisecond)
+	}
+	r.clock.Advance(61 * time.Second)
+	built := make(chan struct{}, 1)
+	_, _ = r.cache.Get(context.Background(), r.key, func(context.Context) (*index.Index, error) {
+		built <- struct{}{}
+		return nil, errors.New("достаточно")
+	})
+	select {
+	case <-built:
+	case <-time.After(time.Second):
+		t.Fatal("после тишины индекс не перестраивается по сроку")
+	}
+	r.send(ngp.Event{Kind: ngp.KindHeartbeat})
+	r.waitRebuilds(3)
+}
+
+func TestFailedRebuildRetries(t *testing.T) {
+	r := newRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.fail = true })
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.ngp.set(func(f *fakeNGP) { f.fail = false; f.cameraNm = "После сбоя" })
+	r.clock.Advance(DefaultRetry)
+	r.waitRebuilds(3)
+	if r.camera().Name != "После сбоя" {
+		t.Error("повтор не обновил индекс")
+	}
+}
+
+func TestNewGenerationStopsOld(t *testing.T) {
+	r := newRig(t)
+	next := index.Key{UserID: "u1", Generation: 2}
+	if _, err := r.cache.Get(context.Background(), next, func(ctx context.Context) (*index.Index, error) {
+		return r.ngp.build(ctx, ngp.Session{}, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	r.m.Ensure(next, ngp.Session{UserID: "u1", Token: "t1"})
+	waitFor(t, func() bool {
+		r.m.mu.Lock()
+		defer r.m.mu.Unlock()
+		_, old := r.m.watchers[r.key]
+		_, cur := r.m.watchers[next]
+		return !old && cur
+	})
+}
+
+func TestEvictedKeyStopsWatcher(t *testing.T) {
+	r := newRig(t)
+	r.cache.Reset()
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	waitFor(t, func() bool { r.m.mu.Lock(); defer r.m.mu.Unlock(); return len(r.m.watchers) == 0 })
+}
+
+func waitFor(t *testing.T, cond func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(time.Second)
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatal("условие не выполнилось за 1 с")
+		}
+		time.Sleep(time.Millisecond)
+	}
+}

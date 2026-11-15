@@ -19,6 +19,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/httpapi"
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/live"
 	"github.com/romarus-top/configurator-backend/internal/netutil"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/sse"
@@ -72,7 +73,13 @@ func main() {
 		}
 		cache := index.NewCache(time.Now)
 		defer cache.Close()
-		deps.IndexSource = httpapi.NewIndexSource(cache, conn)
+		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
+		liveIndex := live.New(live.Options{
+			Instance: sse.RandomClientID()[:8], Source: conn, Store: cache, Publisher: deps.Hub,
+			Build: httpapi.BuildIndex(conn), Log: log,
+		})
+		defer liveIndex.Close()
+		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, liveIndex)
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
 	}
 

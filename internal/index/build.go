@@ -31,6 +31,7 @@ type Index struct {
 	archiveCameras  map[string][]Entry
 	cameraDetectors map[string][]Entry
 	cameraServer    map[string]string
+	byNGP           map[string]string
 	dangling        []Dangling
 
 	// B5: порядок обхода и обратный индекс ссылок для List.
@@ -41,6 +42,17 @@ type Index struct {
 
 // Build переводит идентификаторы NGP во внешние и строит связи объектов.
 func Build(snapshot Snapshot) (*Index, error) {
+	return Rebuild(snapshot, nil)
+}
+
+// Rebuild строит индекс, как Build, и переносит из prev то, чего снимок не знает (B4, план 0.3, раздел 3.3):
+//   - состояние записи, если в снимке оно unknown, а в prev известно. is_activated=false в ответе NGP
+//     может значить «состояния ещё нет» (план 0.3, раздел 3.6), а связь, выставленная событием, иначе
+//     терялась бы при каждой пересборке;
+//   - кэш итога домена: итог отстаёт на круг и не пересчитывается от пересборки (раздел 3.6).
+//
+// prev == nil — то же, что Build.
+func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	if err := validateSnapshot(snapshot); err != nil {
 		return nil, err
 	}
@@ -366,6 +378,11 @@ func Build(snapshot Snapshot) (*Index, error) {
 	}
 
 	for uid, entry := range b.byUID {
+		if prev != nil && entry.Status.Link == "unknown" {
+			if old, ok := prev.byUID[uid]; ok && old.Status.Link != "" && old.Status.Link != "unknown" {
+				entry.Status = old.Status
+			}
+		}
 		version, err := versionEntry(entry)
 		if err != nil {
 			return nil, fmt.Errorf("версия объекта %q: %w", uid, err)
@@ -374,6 +391,9 @@ func Build(snapshot Snapshot) (*Index, error) {
 		b.byUID[uid] = entry
 	}
 	idx := newIndex(b.byUID, b.cameraServer, b.danglingList())
+	if prev != nil {
+		idx.summary = prev.summary
+	}
 	for _, camera := range snapshot.Cameras {
 		children := idx.children[cameraIDs[camera.AccessPoint]]
 		sort.SliceStable(children, func(a, b int) bool {
@@ -390,6 +410,17 @@ func Build(snapshot Snapshot) (*Index, error) {
 		})
 	}
 	return idx, nil
+}
+
+// ByNGP находит запись по идентификатору NGP: точке доступа камеры, uid узла, группы и т. п.
+// Нужен событиям состояния, которые называют объект на языке NGP.
+func (i *Index) ByNGP(ngpUID string) (Entry, bool) {
+	uid, ok := i.byNGP[ngpUID]
+	if !ok {
+		return Entry{}, false
+	}
+	entry, ok := i.byUID[uid]
+	return entry, ok
 }
 
 // Get возвращает независимую копию объекта по внешнему uid.

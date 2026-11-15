@@ -1,0 +1,426 @@
+// Пакет live держит индекс домена живым по событиям NGP (B4, план 0.3, раздел 3.3; ADR-005, правка 0.3;
+// ADR-012). На каждый ключ индекса — одна подписка DomainNotifier и одна горутина-наблюдатель:
+//
+//   - KindResync (подписка открыта или переоткрыта) — немедленная полная пересборка: события
+//     за разрыв NGP не повторяет;
+//   - KindConfig и KindTopology склеиваются Debounce (300 мс от первого события) в одну пересборку;
+//   - KindState меняет связь записи в копии индекса без RPC и без смены version;
+//   - раз в Audit (10 мин) — страховочная пересборка: ловит события, потерянные очередью NGP, и смену прав;
+//   - тишина дольше Silence, KindStopped или неудачная пересборка выключают живой режим ключа:
+//     индекс снова живёт по сроку 60 с (index.Cache).
+//
+// Разница старого и нового индекса (index.Diff) уходит в поток пользователя (Publisher).
+package live
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+// Значения по умолчанию Options (план 0.3, раздел 3.3; В-28).
+const (
+	DefaultDebounce       = 300 * time.Millisecond
+	DefaultAudit          = 10 * time.Minute
+	DefaultSilence        = 20 * time.Second // адаптер сам рвёт подписку после 15 с без пульса
+	DefaultRetry          = 5 * time.Second
+	DefaultRebuildTimeout = 10 * time.Second
+)
+
+// Причины пересборки — для журнала (ADR-012, index_rebuilds_total{reason}).
+const (
+	reasonEvent     = "event"
+	reasonReconnect = "reconnect"
+	reasonAudit     = "audit"
+	reasonRetry     = "retry"
+)
+
+// Source открывает подписку на события NGP; *ngp.Conn подходит.
+type Source interface {
+	Subscribe(ctx context.Context, opts ngp.SubscribeOptions) (<-chan ngp.Event, error)
+}
+
+// Store — кэш индексов; *index.Cache подходит.
+type Store interface {
+	Refresh(ctx context.Context, key index.Key, build func(context.Context, *index.Index) (*index.Index, error)) (old, updated *index.Index, err error)
+	Update(key index.Key, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error)
+	SetLive(key index.Key, live bool)
+}
+
+// Publisher отдаёт разницу индекса потокам пользователя; *sse.Hub подходит.
+type Publisher interface {
+	Publish(user string, changes []index.Change)
+}
+
+// BuildFunc строит индекс заново от имени сеанса; prev — текущий индекс для index.Rebuild.
+type BuildFunc func(ctx context.Context, session ngp.Session, prev *index.Index) (*index.Index, error)
+
+// Timer — таймер Clock.
+type Timer interface {
+	C() <-chan time.Time
+	Stop() bool
+}
+
+// Clock — часы наблюдателя; в тестах — ручные.
+type Clock interface {
+	Now() time.Time
+	NewTimer(d time.Duration) Timer
+}
+
+// Options — настройки Manager. Source, Store, Build обязательны.
+type Options struct {
+	// Instance — часть subscription_id (ngp.SubscriptionID).
+	Instance  string
+	Source    Source
+	Store     Store
+	Publisher Publisher
+	Build     BuildFunc
+	Clock     Clock
+	Log       *slog.Logger
+
+	Debounce, Audit, Silence, Retry, RebuildTimeout time.Duration
+	// Subscribe — настройки подписки сверх ID, Session и OnSession (задержки, пульс); для тестов.
+	Subscribe ngp.SubscribeOptions
+}
+
+// Manager держит наблюдателей ключей индекса.
+type Manager struct {
+	o      Options
+	ctx    context.Context
+	cancel context.CancelFunc
+
+	mu       sync.Mutex
+	watchers map[index.Key]*watcher
+	closed   bool
+	wg       sync.WaitGroup
+}
+
+// New создаёт Manager. Close обязателен.
+func New(o Options) *Manager {
+	if o.Clock == nil {
+		o.Clock = realClock{}
+	}
+	if o.Log == nil {
+		o.Log = slog.Default()
+	}
+	if o.Publisher == nil {
+		o.Publisher = nopPublisher{}
+	}
+	if o.Debounce <= 0 {
+		o.Debounce = DefaultDebounce
+	}
+	if o.Audit <= 0 {
+		o.Audit = DefaultAudit
+	}
+	if o.Silence <= 0 {
+		o.Silence = DefaultSilence
+	}
+	if o.Retry <= 0 {
+		o.Retry = DefaultRetry
+	}
+	if o.RebuildTimeout <= 0 {
+		o.RebuildTimeout = DefaultRebuildTimeout
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	return &Manager{o: o, ctx: ctx, cancel: cancel, watchers: make(map[index.Key]*watcher)}
+}
+
+// Ensure запускает наблюдателя ключа, если его нет, и обновляет сеанс, если есть.
+// Наблюдатели того же пользователя со старшим поколением стенда останавливаются: их индексы
+// больше не читаются (З-2). Вызывается на каждый запрос индекса — быстрый.
+func (m *Manager) Ensure(key index.Key, session ngp.Session) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.closed {
+		return
+	}
+	if w, ok := m.watchers[key]; ok {
+		w.offerSession(session)
+		return
+	}
+	for other, w := range m.watchers {
+		if other.UserID == key.UserID && other.Generation < key.Generation {
+			w.stop()
+			delete(m.watchers, other)
+		}
+	}
+	ctx, cancel := context.WithCancel(m.ctx)
+	w := &watcher{m: m, key: key, session: session, cancel: cancel, log: m.o.Log.With("key", keyHash(key))}
+	opts := m.o.Subscribe
+	opts.ID = ngp.SubscriptionID(m.o.Instance, keyString(key))
+	opts.Session = session
+	opts.OnSession = w.setSession
+	events, err := m.o.Source.Subscribe(ctx, opts)
+	if err != nil {
+		cancel()
+		w.log.Warn("подписка на события NGP не открыта: индекс живёт по сроку", "error", err)
+		return
+	}
+	m.watchers[key] = w
+	m.wg.Add(1)
+	go func() {
+		defer m.wg.Done()
+		w.run(ctx, events)
+		m.forget(key, w)
+	}()
+}
+
+// Close останавливает всех наблюдателей и ждёт их.
+func (m *Manager) Close() {
+	m.mu.Lock()
+	m.closed = true
+	m.cancel()
+	m.mu.Unlock()
+	m.wg.Wait()
+}
+
+func (m *Manager) forget(key index.Key, w *watcher) {
+	m.mu.Lock()
+	if m.watchers[key] == w {
+		delete(m.watchers, key)
+	}
+	m.mu.Unlock()
+}
+
+type watcher struct {
+	m      *Manager
+	key    index.Key
+	cancel context.CancelFunc
+	log    *slog.Logger
+
+	mu      sync.Mutex
+	session ngp.Session
+
+	// Только горутина run.
+	subscribed bool // подписка открыта (был resync, нет тишины)
+	built      bool // последняя пересборка удалась
+	live       bool // значение, переданное Store.SetLive
+}
+
+func (w *watcher) stop() { w.cancel() }
+
+func (w *watcher) setSession(s ngp.Session) {
+	w.mu.Lock()
+	w.session = s
+	w.mu.Unlock()
+}
+
+// offerSession берёт сеанс запроса, если он новее: З-1 перевходит сам, а продлённый токен подписки
+// приходит в setSession.
+func (w *watcher) offerSession(s ngp.Session) {
+	w.mu.Lock()
+	if s.Token != "" && s.ExpiresAt.After(w.session.ExpiresAt) {
+		w.session = s
+	}
+	w.mu.Unlock()
+}
+
+func (w *watcher) currentSession() ngp.Session {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.session
+}
+
+func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
+	o := w.m.o
+	w.log.Info("живой индекс: подписка запущена")
+	defer func() {
+		w.cancel()
+		w.setLive(false)
+		w.log.Info("живой индекс: подписка закрыта")
+	}()
+
+	var debounce, retry Timer
+	audit := o.Clock.NewTimer(o.Audit)
+	silence := o.Clock.NewTimer(o.Silence)
+	defer func() {
+		for _, t := range []Timer{debounce, retry, audit, silence} {
+			if t != nil {
+				t.Stop()
+			}
+		}
+	}()
+
+	rebuild := func(reason string) bool {
+		if debounce != nil {
+			debounce.Stop()
+			debounce = nil
+		}
+		if retry != nil {
+			retry.Stop()
+			retry = nil
+		}
+		err := w.rebuild(ctx, reason)
+		switch {
+		case errors.Is(err, index.ErrGone):
+			w.log.Info("живой индекс: ключа больше нет в кэше")
+			return false
+		case err != nil:
+			if ctx.Err() != nil {
+				return false
+			}
+			w.built = false
+			w.log.Warn("живой индекс: пересборка не удалась, индекс живёт по сроку", "reason", reason, "error", err)
+			retry = o.Clock.NewTimer(o.Retry)
+		default:
+			w.built = true
+		}
+		w.syncLive()
+		audit.Stop()
+		audit = o.Clock.NewTimer(o.Audit)
+		return true
+	}
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case ev, ok := <-events:
+			if !ok {
+				return
+			}
+			silence.Stop()
+			silence = o.Clock.NewTimer(o.Silence)
+			switch ev.Kind {
+			case ngp.KindResync:
+				w.subscribed = true
+				if !rebuild(reasonReconnect) {
+					return
+				}
+			case ngp.KindHeartbeat:
+				if !w.subscribed {
+					// Пульс после тишины без resync: события могли потеряться.
+					w.subscribed = true
+					if !rebuild(reasonReconnect) {
+						return
+					}
+				}
+			case ngp.KindConfig, ngp.KindTopology:
+				if debounce == nil {
+					debounce = o.Clock.NewTimer(o.Debounce)
+				}
+			case ngp.KindState:
+				if err := w.applyState(ev); errors.Is(err, index.ErrGone) {
+					return
+				}
+			case ngp.KindStopped:
+				w.log.Warn("живой индекс: подписка остановлена, индекс живёт по сроку", "error", ev.Err)
+				return
+			}
+		case <-timerC(debounce):
+			debounce = nil
+			if !rebuild(reasonEvent) {
+				return
+			}
+		case <-timerC(retry):
+			retry = nil
+			if !rebuild(reasonRetry) {
+				return
+			}
+		case <-audit.C():
+			audit = o.Clock.NewTimer(o.Audit)
+			if !rebuild(reasonAudit) {
+				return
+			}
+		case <-silence.C():
+			silence = o.Clock.NewTimer(o.Silence)
+			if w.subscribed {
+				w.subscribed = false
+				w.log.Warn("живой индекс: нет событий и пульса, индекс живёт по сроку", "silence", o.Silence)
+				w.syncLive()
+			}
+		}
+	}
+}
+
+func (w *watcher) syncLive() { w.setLive(w.subscribed && w.built) }
+
+func (w *watcher) setLive(live bool) {
+	if w.live == live {
+		return
+	}
+	w.live = live
+	w.m.o.Store.SetLive(w.key, live)
+}
+
+func (w *watcher) rebuild(ctx context.Context, reason string) error {
+	o := w.m.o
+	started := o.Clock.Now()
+	ctx, cancel := context.WithTimeout(ctx, o.RebuildTimeout)
+	defer cancel()
+	session := w.currentSession()
+	old, updated, err := o.Store.Refresh(ctx, w.key, func(ctx context.Context, prev *index.Index) (*index.Index, error) {
+		return o.Build(ctx, session, prev)
+	})
+	if err != nil {
+		return err
+	}
+	changes := index.Diff(old, updated)
+	w.log.Info("живой индекс: пересборка", "reason", reason, "duration", o.Clock.Now().Sub(started), "changes", len(changes))
+	w.publish(changes)
+	return nil
+}
+
+// applyState меняет связь объекта без RPC. Объект, которого нет в индексе, пропускается:
+// его состояние придёт с ближайшей пересборкой.
+func (w *watcher) applyState(ev ngp.Event) error {
+	ngpUID := ev.Name
+	if ev.Source == ngp.SourceHost {
+		ngpUID = "hosts/" + ev.Name // uid узла — hosts/<имя> (internal/ngp/nodes.go:44)
+	}
+	old, updated, err := w.m.o.Store.Update(w.key, func(idx *index.Index) *index.Index {
+		entry, ok := idx.ByNGP(ngpUID)
+		if !ok {
+			return idx
+		}
+		status := entry.Status
+		status.Link = ev.Link
+		return idx.WithStatus(entry.UID, status)
+	})
+	if err != nil {
+		return err
+	}
+	if old != updated {
+		w.publish(index.Diff(old, updated))
+	}
+	return nil
+}
+
+func (w *watcher) publish(changes []index.Change) {
+	if len(changes) > 0 {
+		w.m.o.Publisher.Publish(w.key.UserID, changes)
+	}
+}
+
+func keyString(key index.Key) string { return fmt.Sprintf("%s/%d", key.UserID, key.Generation) }
+
+// keyHash — ключ в журнале без user_id в открытом виде (ADR-012, «Журнал»).
+func keyHash(key index.Key) string { return ngp.SubscriptionID("", keyString(key))[len("cfg--"):] }
+
+func timerC(t Timer) <-chan time.Time {
+	if t == nil {
+		return nil
+	}
+	return t.C()
+}
+
+type nopPublisher struct{}
+
+func (nopPublisher) Publish(string, []index.Change) {}
+
+type realClock struct{}
+
+func (realClock) Now() time.Time { return time.Now() }
+
+func (realClock) NewTimer(d time.Duration) Timer { return realTimer{time.NewTimer(d)} }
+
+type realTimer struct{ t *time.Timer }
+
+func (t realTimer) C() <-chan time.Time { return t.t.C }
+func (t realTimer) Stop() bool          { return t.t.Stop() }

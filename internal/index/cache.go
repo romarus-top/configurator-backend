@@ -2,6 +2,7 @@ package index
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -15,6 +16,9 @@ const (
 	cacheBuildBudget = 10 * time.Second
 	cacheMaxEntries  = 8
 )
+
+// ErrGone — ключа нет в кэше: его вытеснили или сбросили. Живой индекс (B4) по нему останавливается.
+var ErrGone = errors.New("индекса нет в кэше")
 
 // Key отделяет индексы пользователей и поколений стенда.
 type Key struct {
@@ -39,12 +43,17 @@ type cacheEntry struct {
 	builtAt  time.Time
 	lastUsed uint64
 	build    *cacheBuild
+	// live — индекс держит подписка на события (B4): сроки ADR-005 не действуют.
+	live bool
+	// seq растёт с каждой записью индекса; построение по сроку, начатое при другом seq, не записывается.
+	seq uint64
 }
 
 type cacheBuild struct {
 	done  chan struct{}
 	index *Index
 	err   error
+	seq   uint64
 }
 
 // NewCache создаёт кэш с часами now. Close обязателен для остановки построений.
@@ -81,6 +90,11 @@ func (c *Cache) Get(ctx context.Context, key Key, build func(context.Context) (*
 	}
 
 	stale := false
+	if entry.index != nil && entry.live {
+		idx := entry.index
+		c.mu.Unlock()
+		return idx, nil
+	}
 	if entry.index != nil {
 		age := now.Sub(entry.builtAt)
 		if age >= cacheSoftTTL && entry.build == nil {
@@ -114,6 +128,65 @@ func (c *Cache) Get(ctx context.Context, key Key, build func(context.Context) (*
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
+}
+
+// SetLive включает и выключает живой режим ключа (план 0.3, раздел 3.3). Пока он включён, индекс
+// не устаревает по сроку: его обновляют Refresh и Update. При выключении срок считается от этого момента:
+// до него индекс держала подписка. Неизвестный ключ пропускается.
+func (c *Cache) SetLive(key Key, live bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	entry, ok := c.entries[key]
+	if !ok || entry.live == live {
+		return
+	}
+	entry.live = live
+	if !live && entry.index != nil {
+		entry.builtAt = c.now()
+	}
+}
+
+// Current возвращает текущий индекс ключа без построения; nil — индекса нет.
+func (c *Cache) Current(key Key) *Index {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if entry, ok := c.entries[key]; ok {
+		return entry.index
+	}
+	return nil
+}
+
+// Refresh строит индекс ключа сейчас и записывает его. build получает текущий индекс (для Rebuild).
+// Возвращает индекс до записи и новый — их разница уходит в поток. Ключа нет или у него ещё нет
+// индекса — ErrGone: живой индекс не создаёт ключи сам.
+func (c *Cache) Refresh(ctx context.Context, key Key, build func(context.Context, *Index) (*Index, error)) (old, updated *Index, err error) {
+	prev := c.Current(key)
+	if prev == nil {
+		return nil, nil, ErrGone
+	}
+	idx, err := build(ctx, prev)
+	if err != nil {
+		return nil, nil, err
+	}
+	return c.Update(key, func(*Index) *Index { return idx })
+}
+
+// Update заменяет индекс ключа на fn(текущий) под замком кэша. fn должна быть быстрой и без RPC.
+func (c *Cache) Update(key Key, fn func(*Index) *Index) (old, updated *Index, err error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	entry, ok := c.entries[key]
+	if !ok || entry.index == nil || c.closed {
+		return nil, nil, ErrGone
+	}
+	old = entry.index
+	updated = fn(old)
+	if updated != old {
+		entry.index = updated
+		entry.builtAt = c.now()
+		entry.seq++
+	}
+	return old, updated, nil
 }
 
 // Invalidate удаляет один ключ. Уже запущенное построение не возвращает его в кэш.
@@ -160,7 +233,7 @@ func (c *Cache) evictLocked() {
 }
 
 func (c *Cache) startBuildLocked(key Key, entry *cacheEntry, build func(context.Context) (*Index, error)) {
-	call := &cacheBuild{done: make(chan struct{})}
+	call := &cacheBuild{done: make(chan struct{}), seq: entry.seq}
 	entry.build = call
 	ctx, cancel := context.WithTimeout(c.ctx, cacheBuildBudget)
 	c.wg.Add(1)
@@ -178,9 +251,10 @@ func (c *Cache) runBuild(ctx context.Context, cancel context.CancelFunc, key Key
 		switch {
 		case err != nil && entry.index == nil:
 			delete(c.entries, key)
-		case err == nil && !c.closed:
+		case err == nil && !c.closed && entry.seq == call.seq:
 			entry.index = idx
 			entry.builtAt = c.now()
+			entry.seq++
 		}
 	}
 	call.index = idx

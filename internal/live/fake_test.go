@@ -1,0 +1,144 @@
+package live
+
+import (
+	"context"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+)
+
+// chanHub пересылает разницу в канал.
+type chanHub chan []index.Change
+
+func (h chanHub) Publish(_ string, changes []index.Change) { h <- changes }
+
+func (h chanHub) wait(t *testing.T, match func(index.Change) bool) index.Change {
+	t.Helper()
+	deadline := time.After(3 * time.Second) // порог T-09 (В-30)
+	for {
+		select {
+		case changes := <-h:
+			for _, c := range changes {
+				if match(c) {
+					return c
+				}
+			}
+		case <-deadline:
+			t.Fatal("изменение не дошло до потока за 3 с")
+			return index.Change{}
+		}
+	}
+}
+
+// Живой индекс против поддельного NGP с настоящей подпиской: правка, связь и разрыв.
+func TestLiveAgainstFakeNGP(t *testing.T) {
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := fakengp.New(fakengp.Options{Password: "secret", EventHeartbeat: 200 * time.Millisecond})
+	if err := s.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(s)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) { return dialBuf(ctx, addr) }))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close(); stop() })
+	control := httptest.NewServer(s.ControlHandler())
+	t.Cleanup(control.Close)
+	post := func(path, body string) {
+		t.Helper()
+		resp, err := http.Post(control.URL+path, "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("%s: %d", path, resp.StatusCode)
+		}
+	}
+
+	session, err := conn.Authenticate(t.Context(), "root", "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	store := &recStore{Cache: cache}
+	hub := make(chanHub, 64)
+	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: buildFromNGP(conn)})
+	t.Cleanup(m.Close)
+
+	key := index.Key{UserID: session.UserID, Generation: 1}
+	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
+		return buildFromNGP(conn)(ctx, session, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	m.Ensure(key, session)
+	waitFor3s(t, func() bool { live, _ := store.lastLive(); return live })
+
+	camera := st.Cameras[0].VideoAP
+	cameraUID := extid.FromNGP(camera)
+
+	post("/control/edit", `{"op":"rename","uid":"`+camera+`","name":"Живая"}`)
+	got := hub.wait(t, func(c index.Change) bool { return c.UID == cameraUID && c.Type == index.ChangeChanged })
+	if got.StatusOnly {
+		t.Error("переименование пришло как смена состояния")
+	}
+	if entry, _ := cache.Current(key).Get(cameraUID); entry.Name != "Живая" {
+		t.Errorf("имя в индексе %q", entry.Name)
+	}
+
+	post("/control/events", `{"type":"device.signal","deviceId":"`+camera+`","online":false}`)
+	got = hub.wait(t, func(c index.Change) bool { return c.UID == cameraUID && c.StatusOnly })
+	if entry, _ := cache.Current(key).Get(cameraUID); entry.Status.Link != "offline" {
+		t.Errorf("связь в индексе %q", entry.Status.Link)
+	}
+
+	// Разрыв: правка, сделанная, пока подписки нет, видна после переоткрытия.
+	s.DisconnectEventChannels()
+	post("/control/edit", `{"op":"rename","uid":"`+camera+`","name":"За разрывом"}`)
+	hub.wait(t, func(c index.Change) bool { return c.UID == cameraUID && c.Type == index.ChangeChanged && !c.StatusOnly })
+	if entry, _ := cache.Current(key).Get(cameraUID); entry.Name != "За разрывом" || entry.Status.Link != "offline" {
+		t.Errorf("после разрыва: имя %q, связь %q", entry.Name, entry.Status.Link)
+	}
+}
+
+func buildFromNGP(conn *ngp.Conn) BuildFunc {
+	return func(ctx context.Context, session ngp.Session, prev *index.Index) (*index.Index, error) {
+		snapshot, err := index.Load(ngp.WithToken(ctx, session.Token), conn)
+		if err != nil {
+			return nil, err
+		}
+		return index.Rebuild(snapshot, prev)
+	}
+}
+
+func waitFor3s(t *testing.T, cond func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for !cond() {
+		if time.Now().After(deadline) {
+			t.Fatal("условие не выполнилось за 3 с")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}

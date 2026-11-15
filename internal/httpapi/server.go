@@ -43,13 +43,19 @@ type Deps struct {
 // поэтому маршрутизацию по operationId он не проходит.
 func New(d Deps) http.Handler {
 	if d.Hub == nil {
-		d.Hub = sse.NewHub(sse.HubOptions{Options: d.Stream, UserOf: streamUser(d.Sessions)})
+		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
 	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}
 	return h
+}
+
+// NewHub создаёт реестр потоков, где поток принадлежит пользователю сеанса NGP. Нужен снаружи
+// New, когда тот же Hub получает разницу живого индекса (B4).
+func NewHub(stream sse.Options, sessions Sessions) *sse.Hub {
+	return sse.NewHub(sse.HubOptions{Options: stream, UserOf: streamUser(sessions)})
 }
 
 func streamUser(sessions Sessions) func(*http.Request) (string, error) {
