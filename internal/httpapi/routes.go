@@ -14,14 +14,15 @@ import (
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource, catalog *kinds.Catalog) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog) map[string]http.Handler {
 	source = indexSourceOrUnavailable(source)
 	if catalog == nil {
 		catalog = kinds.Default()
 	}
 	h := map[string]http.Handler{
 		"getReference":    getReference(),
-		"stream":          sse.Handler(stream),
+		"stream":          hub.Handler(),
+		"putStreamWatch":  hub.WatchHandler(),
 		"getTreeChildren": getTreeChildren(source, sessions),
 		"getTreePaths":    getTreePaths(source, sessions),
 		"listUnits":       listUnits(source, sessions),
@@ -46,8 +47,8 @@ type router struct {
 	sessions Sessions
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, stream sse.Options, source IndexSource, catalog *kinds.Catalog) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, stream, source, catalog), declared: map[string]bool{}, sessions: sessions}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog), declared: map[string]bool{}, sessions: sessions}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}

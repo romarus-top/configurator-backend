@@ -67,7 +67,45 @@ func parse(t *testing.T, lines []string) (id string, data map[string]any) {
 			}
 		}
 	}
+	validateMessage(t, id, data)
 	return id, data
+}
+
+func validateMessage(t *testing.T, id string, data map[string]any) {
+	t.Helper()
+	if id == "" || data["id"] != id {
+		t.Errorf("id строки и data не совпадают или пусты: id=%q data=%v", id, data)
+	}
+	typeName, _ := data["type"].(string)
+	if typeName == "" {
+		t.Errorf("нет type: %v", data)
+	}
+	at, _ := data["at"].(string)
+	if _, err := time.Parse(time.RFC3339, at); err != nil {
+		t.Errorf("at = %q: %v", at, err)
+	}
+	requireString := func(name string) {
+		t.Helper()
+		if value, _ := data[name].(string); value == "" {
+			t.Errorf("%s: поле %s отсутствует или пусто: %v", typeName, name, data)
+		}
+	}
+	switch typeName {
+	case "stream.hello":
+		requireString("clientId")
+	case "entity.created", "entity.changed", "entity.deleted":
+		requireString("kind")
+		requireString("entityId")
+		requireString("version")
+	case "tree.changed":
+		requireString("layout")
+		if _, ok := data["parentIds"].([]any); !ok {
+			t.Errorf("tree.changed: parentIds не массив: %v", data)
+		}
+	case "stream.reset", "test.reset":
+	default:
+		t.Errorf("неожиданный type = %q", typeName)
+	}
 }
 
 func TestStreamSendsHelloFirst(t *testing.T) {
@@ -80,9 +118,9 @@ func TestStreamSendsHelloFirst(t *testing.T) {
 		t.Errorf("Cache-Control = %q", cc)
 	}
 	sc := bufio.NewScanner(resp.Body)
-	id, d := parse(t, readMessage(t, sc))
-	if id != "1" || d["id"] != "1" || d["type"] != "stream.hello" {
-		t.Errorf("id=%q data=%v", id, d)
+	_, d := parse(t, readMessage(t, sc))
+	if d["type"] != "stream.hello" {
+		t.Errorf("data=%v", d)
 	}
 	if d["clientId"] != "cid-1" {
 		t.Errorf("clientId = %v", d["clientId"])
@@ -107,12 +145,9 @@ func TestStreamResetOnLastEventID(t *testing.T) {
 	resp := open(t, srv.URL, map[string]string{"Last-Event-ID": "5"})
 	sc := bufio.NewScanner(resp.Body)
 	readMessage(t, sc)
-	id, d := parse(t, readMessage(t, sc))
-	if id != "2" || d["id"] != "2" || d["type"] != "stream.reset" {
-		t.Errorf("id=%q data=%v", id, d)
-	}
-	if _, ok := d["at"]; !ok {
-		t.Errorf("нет at: %v", d)
+	_, d := parse(t, readMessage(t, sc))
+	if d["type"] != "stream.reset" {
+		t.Errorf("data=%v", d)
 	}
 }
 
