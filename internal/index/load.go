@@ -117,15 +117,18 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("загрузка хранилищ: %w", err)
 	}
+	storagesUnreachable := len(unreachable) > 0
 	for _, uid := range unreachable {
 		if nodeUID, ok := storageNodes[uid]; ok {
 			missingNodes[nodeUID] = true
 		}
 	}
+	storagesSeen := 0
 	for _, storage := range storageUnits {
 		if storage.Type != "MultimediaStorage" {
 			continue
 		}
+		storagesSeen++
 		retentionDays, _ := storage.Properties["day_depth"].(int32)
 		storageType, _ := storage.Properties["storage_type"].(string)
 		snapshot.Storages = append(snapshot.Storages, Storage{
@@ -203,6 +206,8 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		snapshot.MissingNodes = append(snapshot.MissingNodes, uid)
 	}
 	sort.Strings(snapshot.MissingNodes)
+	snapshot.ArchivesComplete = storagesSeen > 0 && storagesSeen == len(storageUIDs) &&
+		!storagesUnreachable && len(snapshot.MissingNodes) == 0
 	if len(snapshot.MissingNodes) > 0 {
 		slog.Warn("при построении снимка выпали узлы NGP", "uids", snapshot.MissingNodes)
 	}
@@ -256,6 +261,7 @@ func loadChannelBatch(ctx context.Context, src SnapshotSource, snapshot *Snapsho
 			continue
 		}
 		snapshot.Cameras[cameraIndex].ChannelProperties = channel.Properties
+		snapshot.Cameras[cameraIndex].ChannelLoaded = true
 		for _, child := range channel.Children {
 			if child.Type != "Streaming" {
 				continue

@@ -38,6 +38,10 @@ type Index struct {
 	ordered []Entry
 	byRef   map[string][]Entry
 	summary *summaryCache
+
+	// 1.1: полнота групп хэша версии камер и ревизии записей SharedKV (versions.go).
+	cameraMeta map[string]cameraMeta
+	kvRev      map[string]string
 }
 
 // Build переводит идентификаторы NGP во внешние и строит связи объектов.
@@ -60,6 +64,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		byUID:        make(map[string]Entry),
 		cameraServer: make(map[string]string),
 		dangling:     make(map[Dangling]struct{}),
+		cameraMeta:   make(map[string]cameraMeta),
 	}
 	domainID := extid.FromNGP(snapshot.Domain.UID)
 	if err := b.add("Domain", Entry{
@@ -227,6 +232,21 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			"enabled":    camera.Enabled,
 		}
 		cameraID := cameraIDs[camera.AccessPoint]
+		// К-20: identifier — сырое display_id видеоканала, когда группа channel прочитана; пустое
+		// NGP не отдаёт (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658), и очистка даёт отсутствие поля.
+		// Без группы channel — ListCameras.display_id с подстановкой декоратора.
+		meta := cameraMeta{listDisplayID: camera.DisplayID, channel: camera.ChannelLoaded, archive: snapshot.ArchivesComplete}
+		if camera.ChannelLoaded {
+			delete(properties, "identifier")
+			if raw, ok := camera.ChannelProperties["display_id"].(string); ok && raw != "" {
+				properties["identifier"] = raw
+				meta.rawDisplayID = raw
+			}
+		}
+		if nodeUID, ok := deviceNodes[camera.DeviceID]; ok && !missingNodes[nodeUID] {
+			meta.device = true
+		}
+		b.cameraMeta[cameraID] = meta
 		danglingTarget := ""
 		serverMissing := false
 		if nodeUID, ok := deviceNodes[camera.DeviceID]; !ok {
@@ -394,8 +414,15 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	if prev != nil {
 		idx.summary = prev.summary
 	}
-	for _, camera := range snapshot.Cameras {
-		children := idx.children[cameraIDs[camera.AccessPoint]]
+	idx.cameraMeta = b.cameraMeta
+	sortCameraChildren(idx)
+	return idx, nil
+}
+
+// sortCameraChildren ставит потоки камеры первыми по номеру, остальных детей — по имени.
+func sortCameraChildren(idx *Index) {
+	for cameraID := range idx.cameraMeta {
+		children := idx.children[cameraID]
 		sort.SliceStable(children, func(a, b int) bool {
 			if children[a].Kind == "stream" && children[b].Kind == "stream" {
 				return children[a].Order < children[b].Order
@@ -409,7 +436,6 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			return nameKey(children[a]) < nameKey(children[b])
 		})
 	}
-	return idx, nil
 }
 
 // ByNGP находит запись по идентификатору NGP: точке доступа камеры, uid узла, группы и т. п.
@@ -475,6 +501,7 @@ type builder struct {
 	byUID        map[string]Entry
 	cameraServer map[string]string
 	dangling     map[Dangling]struct{}
+	cameraMeta   map[string]cameraMeta
 }
 
 func (b *builder) add(ngpType string, entry Entry) error {

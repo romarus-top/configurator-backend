@@ -1,0 +1,309 @@
+package index_test
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+)
+
+// timeoutChannels — пакет видеоканалов не дочитан за 3 с (internal/index/load.go, loadChannelBatch).
+type timeoutChannels struct{ *ngp.Conn }
+
+func (timeoutChannels) ListUnitsByAccessPoints(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
+	return nil, nil, nil, context.DeadlineExceeded
+}
+
+func buildFrom(t *testing.T, ctx context.Context, src index.SnapshotSource) *index.Index {
+	t.Helper()
+	snapshot, err := index.Load(ctx, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return idx
+}
+
+func hashes(t *testing.T, idx *index.Index) map[string]unitver.Hashes {
+	t.Helper()
+	h, err := idx.HashGroups(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(h) == 0 {
+		t.Fatal("нет камер для хэшей")
+	}
+	return h
+}
+
+func TestHashGroupsIndependentOfDeviceRights(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	limitedConn, _, limitedCtx := startLoadFake(t, nil, fakengp.Options{NoDeviceSetup: true})
+
+	full := hashes(t, buildFrom(t, ctx, conn))
+	limited := hashes(t, buildFrom(t, limitedCtx, limitedConn))
+	for uid, h := range full {
+		l, ok := limited[uid]
+		if !ok {
+			t.Fatalf("камера %s не видна без права настройки устройств", uid)
+		}
+		if h.Core == "" || h.Device == "" || h.Channel == "" || h.Archive == "" {
+			t.Fatalf("%s: полный снимок дал неполные группы %+v", uid, h)
+		}
+		if l.Core != h.Core || l.Archive != h.Archive {
+			t.Fatalf("%s: core/archive зависят от прав: %+v и %+v", uid, h, l)
+		}
+		// Без права NGP не отдаёт видеоканалы (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-178).
+		// DeviceIpint по uid тоже скрыт (:161), а среди детей узла подделка его отдаёт: группа device
+		// либо пуста, либо равна полной — в обоих случаях не «изменилась».
+		if l.Channel != "" || (l.Device != "" && l.Device != h.Device) {
+			t.Fatalf("%s: группы без права: %+v, полный снимок %+v", uid, l, h)
+		}
+		if h.Differs(l) {
+			t.Fatalf("%s: хэши без права считаются изменением", uid)
+		}
+	}
+}
+
+func TestChannelTimeoutLeavesGroupEmpty(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	full := hashes(t, buildFrom(t, ctx, conn))
+	timedOut := hashes(t, buildFrom(t, ctx, timeoutChannels{conn}))
+	for uid, h := range full {
+		got := timedOut[uid]
+		if got.Channel != "" || got.Core != h.Core || got.Device != h.Device || got.Archive != h.Archive {
+			t.Fatalf("%s: тайм-аут каналов: %+v, полный %+v", uid, got, h)
+		}
+	}
+}
+
+func TestIdentifierFromRawChannelProperty(t *testing.T) {
+	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
+	idx := buildFrom(t, ctx, conn)
+	camera := byKind(t, idx, "camera")[0]
+
+	control := httptest.NewServer(server.ControlHandler())
+	t.Cleanup(control.Close)
+	resp, err := http.Post(control.URL+"/control/edit", "application/json", strings.NewReader(
+		`{"op":"set","uid":"`+camera.NGPUID+`","field":"display_id","value":"","direct":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("правка display_id: %d", resp.StatusCode)
+	}
+
+	cleared, err := buildFrom(t, ctx, conn).Get(camera.UID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := cleared.Properties["identifier"]; ok {
+		t.Fatalf("очищенный identifier = %v, ожидали отсутствие (К-20)", cleared.Properties["identifier"])
+	}
+	// Без группы channel — ListCameras.display_id с подстановкой декоратора.
+	fallback, err := buildFrom(t, ctx, timeoutChannels{conn}).Get(camera.UID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id, _ := fallback.Properties["identifier"].(string); id == "" {
+		t.Fatalf("без пакета каналов identifier пуст: %+v", fallback.Properties)
+	}
+}
+
+func TestWithVersionsRejectsLowerN(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	idx := buildFrom(t, ctx, conn)
+	camera := byKind(t, idx, "camera")[0]
+	stream := byKind(t, idx, "stream")[0]
+
+	v5, rejected := idx.WithVersions(map[string]unitver.Record{
+		camera.UID: {Epoch: "aaaa0001", N: 5, Props: map[string]any{"short": "1a"}, Revision: "r5"},
+		stream.UID: {Epoch: "aaaa0002", N: 1, Revision: "rs"},
+		"orphan":   {Epoch: "aaaa0003", N: 1, Revision: "ro"},
+	}, idx)
+	if len(rejected) != 0 {
+		t.Fatalf("rejected = %v", rejected)
+	}
+	got, _ := v5.Get(camera.UID)
+	if got.Version != "aaaa0001.5" || got.Properties["short"] != "1a" {
+		t.Fatalf("камера после записи: version %q, short %v", got.Version, got.Properties["short"])
+	}
+	if s, _ := v5.Get(stream.UID); s.Version != stream.Version {
+		t.Fatalf("версия потока сменилась: %q", s.Version)
+	}
+	if rev := v5.KVRevisions(); rev[camera.UID] != "r5" || rev["orphan"] != "ro" {
+		t.Fatalf("ревизии = %v", rev)
+	}
+	if changes := index.Diff(idx, v5); len(changes) != 1 || changes[0].UID != camera.UID {
+		t.Fatalf("разница = %+v, ожидали одну камеру", changes)
+	}
+
+	v4, rejected := v5.WithVersions(map[string]unitver.Record{camera.UID: {Epoch: "aaaa0001", N: 4, Revision: "r4"}}, v5)
+	if len(rejected) != 1 || rejected[0] != camera.UID {
+		t.Fatalf("меньший n принят: rejected = %v", rejected)
+	}
+	if got, _ := v4.Get(camera.UID); got.Version != "aaaa0001.5" || got.Properties["short"] != "1a" {
+		t.Fatalf("после отказа: %q %v", got.Version, got.Properties["short"])
+	}
+
+	// Пересборка: свежий индекс с меньшим n берёт запись floor целиком.
+	fresh, rejected := idx.WithVersions(map[string]unitver.Record{camera.UID: {Epoch: "aaaa0001", N: 3}}, v5)
+	if got, _ := fresh.Get(camera.UID); len(rejected) != 1 || got.Version != "aaaa0001.5" || got.Properties["short"] != "1a" {
+		t.Fatalf("пересборка с меньшим n: %v %q", rejected, got.Version)
+	}
+
+	// Новая epoch (запись пересоздана) принимается с любым n; null в props убирает short.
+	newEpoch, rejected := v5.WithVersions(map[string]unitver.Record{camera.UID: {Epoch: "bbbb0001", N: 1}}, v5)
+	if got, _ := newEpoch.Get(camera.UID); len(rejected) != 0 || got.Version != "bbbb0001.1" || got.Properties["short"] != nil {
+		t.Fatalf("новая epoch: %v %q %v", rejected, got.Version, got.Properties["short"])
+	}
+}
+
+func TestBuildVersionedStableAndBumpsOnRename(t *testing.T) {
+	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
+	versions := unitver.New(unitver.Options{})
+	build := func(src index.SnapshotSource, prev *index.Index) *index.Index {
+		t.Helper()
+		idx, err := index.BuildVersioned(ctx, src, conn, versions, prev)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return idx
+	}
+	first := build(conn, nil)
+	cameras := byKind(t, first, "camera")
+	for _, c := range cameras {
+		if _, n, ok := unitver.ParseVersion(c.Version); !ok || n != 1 {
+			t.Fatalf("%s: версия %q, ожидали <epoch>.1", c.UID, c.Version)
+		}
+	}
+	// Повтор и неполный снимок (тайм-аут пакета каналов) версию не меняют.
+	second := build(conn, first)
+	third := build(timeoutChannels{conn}, second)
+	for _, c := range cameras {
+		for _, idx := range []*index.Index{second, third} {
+			if got, _ := idx.Get(c.UID); got.Version != c.Version {
+				t.Fatalf("%s: версия %q → %q без изменения", c.UID, c.Version, got.Version)
+			}
+		}
+	}
+
+	target := cameras[0]
+	control := httptest.NewServer(server.ControlHandler())
+	t.Cleanup(control.Close)
+	resp, err := http.Post(control.URL+"/control/edit", "application/json", strings.NewReader(
+		`{"op":"rename","uid":"`+target.NGPUID+`","name":"Новое имя"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+
+	renamed := build(conn, third)
+	for _, c := range cameras {
+		got, _ := renamed.Get(c.UID)
+		epoch, n, _ := unitver.ParseVersion(got.Version)
+		wantN := 1
+		if c.UID == target.UID {
+			wantN = 2
+		}
+		if oldEpoch, _, _ := unitver.ParseVersion(c.Version); epoch != oldEpoch || n != wantN {
+			t.Fatalf("%s: версия %q, ожидали n=%d", c.UID, got.Version, wantN)
+		}
+	}
+}
+
+func TestBuildVersionedAppliesShortFromRecord(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	versions := unitver.New(unitver.Options{})
+	first, err := index.BuildVersioned(ctx, conn, conn, versions, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	camera := byKind(t, first, "camera")[0]
+	held, _, err := versions.Acquire(ctx, conn, mustReadKeys(t, ctx, versions, conn, camera.UID), []string{camera.UID}, "w/1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := first.HashGroups(map[string]map[string]any{camera.UID: {"short": "7"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := versions.Finish(ctx, conn, held, "w/1", map[string]unitver.Update{camera.UID: {
+		Hashes: h[camera.UID], Props: map[string]any{"short": "7"}, SetProps: true, Bump: true,
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	// Наблюдатель с props из записи считает тот же хэш core, что и писатель: n не растёт второй раз.
+	next, err := index.BuildVersioned(ctx, conn, conn, versions, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, _ := next.Get(camera.UID)
+	if _, n, _ := unitver.ParseVersion(got.Version); n != 2 || got.Properties["short"] != "7" {
+		t.Fatalf("после правки short: %q %v", got.Version, got.Properties["short"])
+	}
+}
+
+func mustReadKeys(t *testing.T, ctx context.Context, s *unitver.Store, kv unitver.KV, uid string) map[string]unitver.Record {
+	t.Helper()
+	recs, err := s.ReadKeys(ctx, kv, []string{uid})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return recs
+}
+
+func TestRefreshDropsStaleBuild(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	key := index.Key{UserID: "u"}
+	base := buildFrom(t, ctx, conn)
+	if _, err := cache.Get(ctx, key, func(context.Context) (*index.Index, error) { return base, nil }); err != nil {
+		t.Fatal(err)
+	}
+	camera := byKind(t, base, "camera")[0]
+	var written *index.Index
+	_, _, err := cache.Refresh(ctx, key, func(context.Context, *index.Index) (*index.Index, error) {
+		// Писатель подставил новую версию, пока шла пересборка.
+		_, written, _ = cache.Update(key, func(idx *index.Index) *index.Index {
+			next, _ := idx.WithVersions(map[string]unitver.Record{camera.UID: {Epoch: "cccc0001", N: 2}}, idx)
+			return next
+		})
+		return buildFrom(t, ctx, conn), nil
+	})
+	if !errors.Is(err, index.ErrStaleBuild) {
+		t.Fatalf("Refresh: %v, ожидали ErrStaleBuild", err)
+	}
+	if cache.Current(key) != written {
+		t.Fatal("устаревшая пересборка заменила запись писателя")
+	}
+}
+
+func byKind(t *testing.T, idx *index.Index, kind string) []index.Entry {
+	t.Helper()
+	page, err := idx.List(index.Filter{Kinds: []string{kind}}, "", 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries := make([]index.Entry, 0, len(page.Items))
+	for _, item := range page.Items {
+		entries = append(entries, item.Entry)
+	}
+	if len(entries) == 0 {
+		t.Fatalf("нет объектов вида %s", kind)
+	}
+	return entries
+}

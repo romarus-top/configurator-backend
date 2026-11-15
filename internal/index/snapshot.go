@@ -13,6 +13,10 @@ type Snapshot struct {
 	Bindings     []Binding
 	Detectors    []Detector
 	MissingNodes []string
+	// ArchivesComplete — хранилища прочитаны полностью: видно хотя бы одно, ни одно не выпало,
+	// выпавших узлов нет. Иначе группа archive хэша версии камеры — «неизвестно» (ADR-008, «Модель»).
+	// Без FEATURE_ACCESS_ARCHIVES_SETUP NGP хранилищ не отдаёт (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:817).
+	ArchivesComplete bool
 }
 
 type Domain struct {
@@ -48,7 +52,9 @@ type Camera struct {
 	Activated         bool
 	Streams           []Stream
 	ChannelProperties map[string]any
-	Telemetry         bool
+	// ChannelLoaded — пакет видеоканалов прочитан и канал камеры в нём есть: группа channel полная.
+	ChannelLoaded bool
+	Telemetry     bool
 }
 
 type Stream struct {

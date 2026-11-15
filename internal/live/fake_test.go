@@ -15,6 +15,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
@@ -140,5 +141,84 @@ func waitFor3s(t *testing.T, cond func() bool) {
 			t.Fatal("условие не выполнилось за 3 с")
 		}
 		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+// TestPollPublishesShortChange — правка только short на другом экземпляре не даёт события NGP;
+// опрос записей SharedKV доставляет её в поток за 3 с (ADR-008, «Опрос записей»).
+func TestPollPublishesShortChange(t *testing.T) {
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := fakengp.New(fakengp.Options{Password: "secret", EventHeartbeat: 200 * time.Millisecond})
+	if err := s.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(s)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) { return dialBuf(ctx, addr) }))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close(); stop() })
+	session, err := conn.Authenticate(t.Context(), "root", "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := ngp.WithToken(t.Context(), session.Token)
+
+	versions := unitver.New(unitver.Options{Poll: 100 * time.Millisecond})
+	build := func(ctx context.Context, session ngp.Session, prev *index.Index) (*index.Index, error) {
+		return index.BuildVersioned(ngp.WithToken(ctx, session.Token), conn, conn, versions, prev)
+	}
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	store := &recStore{Cache: cache}
+	hub := make(chanHub, 64)
+	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: build, Versions: versions, KV: conn})
+	t.Cleanup(m.Close)
+	key := index.Key{UserID: session.UserID, Generation: 1}
+	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
+		return build(ctx, session, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	m.Ensure(key, session)
+	waitFor3s(t, func() bool { live, _ := store.lastLive(); return live })
+
+	// Другой экземпляр правит только short: захват и итог в SharedKV, без ChangeConfig.
+	cameraUID := extid.FromNGP(st.Cameras[0].VideoAP)
+	before, _ := cache.Current(key).Get(cameraUID)
+	recs, err := versions.ReadKeys(ctx, conn, []string{cameraUID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, conflict, err := versions.Acquire(ctx, conn, recs, []string{cameraUID}, "other/1")
+	if err != nil || conflict {
+		t.Fatalf("Acquire: %v %v", err, conflict)
+	}
+	hashes, err := cache.Current(key).HashGroups(map[string]map[string]any{cameraUID: {"short": "9z"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := versions.Finish(ctx, conn, held, "other/1", map[string]unitver.Update{cameraUID: {
+		Hashes: hashes[cameraUID], Props: map[string]any{"short": "9z"}, SetProps: true, Bump: true,
+	}}); err != nil {
+		t.Fatal(err)
+	}
+
+	got := hub.wait(t, func(c index.Change) bool { return c.UID == cameraUID && c.Type == index.ChangeChanged })
+	if got.StatusOnly {
+		t.Error("правка short пришла как смена состояния")
+	}
+	after, _ := cache.Current(key).Get(cameraUID)
+	if after.Properties["short"] != "9z" || after.Version == before.Version {
+		t.Fatalf("индекс после опроса: short %v, версия %q → %q", after.Properties["short"], before.Version, after.Version)
+	}
+	if _, n, _ := unitver.ParseVersion(after.Version); n != 2 {
+		t.Fatalf("версия %q, ожидали n=2", after.Version)
 	}
 }

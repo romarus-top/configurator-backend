@@ -54,6 +54,13 @@ func compare(recorded, seen Hashes) (merged Hashes, changed, filled bool) {
 	return merged, changed, filled
 }
 
+// Differs — хэш полной группы seen отличается от записанного в h: запись описывает другое содержимое.
+// Группа, пустая с любой стороны, не сравнивается.
+func (h Hashes) Differs(seen Hashes) bool {
+	_, changed, _ := compare(h, seen)
+	return changed
+}
+
 func (h *Hashes) ptrs() [4]*string { return [4]*string{&h.Core, &h.Device, &h.Channel, &h.Archive} }
 
 // HashGroup — первые 16 hex SHA-256 от JSON полей группы (ADR-008, «Модель»).

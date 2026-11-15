@@ -20,6 +20,9 @@ const (
 // ErrGone — ключа нет в кэше: его вытеснили или сбросили. Живой индекс (B4) по нему останавливается.
 var ErrGone = errors.New("индекса нет в кэше")
 
+// ErrStaleBuild — индекс ключа сменился, пока Refresh строил новый: результат отброшен, нужна новая пересборка.
+var ErrStaleBuild = errors.New("индекс сменился за время пересборки")
+
 // Key отделяет индексы пользователей и поколений стенда.
 type Key struct {
 	UserID     string
@@ -158,17 +161,37 @@ func (c *Cache) Current(key Key) *Index {
 
 // Refresh строит индекс ключа сейчас и записывает его. build получает текущий индекс (для Rebuild).
 // Возвращает индекс до записи и новый — их разница уходит в поток. Ключа нет или у него ещё нет
-// индекса — ErrGone: живой индекс не создаёт ключи сам.
+// индекса — ErrGone: живой индекс не создаёт ключи сам. Индекс сменился за время построения
+// (Update писателя, другое построение) — ErrStaleBuild: результат построен по старым данным
+// и не записывается (план 1.1, раздел 3.1).
 func (c *Cache) Refresh(ctx context.Context, key Key, build func(context.Context, *Index) (*Index, error)) (old, updated *Index, err error) {
-	prev := c.Current(key)
-	if prev == nil {
+	c.mu.Lock()
+	entry, ok := c.entries[key]
+	if !ok || entry.index == nil {
+		c.mu.Unlock()
 		return nil, nil, ErrGone
 	}
+	prev, seq := entry.index, entry.seq
+	c.mu.Unlock()
+
 	idx, err := build(ctx, prev)
 	if err != nil {
 		return nil, nil, err
 	}
-	return c.Update(key, func(*Index) *Index { return idx })
+
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.entries[key] != entry || entry.index == nil || c.closed {
+		return nil, nil, ErrGone
+	}
+	if entry.seq != seq {
+		return nil, nil, ErrStaleBuild
+	}
+	old = entry.index
+	entry.index = idx
+	entry.builtAt = c.now()
+	entry.seq++
+	return old, idx, nil
 }
 
 // Update заменяет индекс ключа на fn(текущий) под замком кэша. fn должна быть быстрой и без RPC.

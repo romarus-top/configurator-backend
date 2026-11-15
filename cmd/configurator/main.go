@@ -24,6 +24,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/sse"
 	"github.com/romarus-top/configurator-backend/internal/standreset"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
 func main() {
@@ -73,15 +74,16 @@ func main() {
 		if standEnabled {
 			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now, stand)
 		}
+		versions := unitver.New(unitver.Options{})
 		cache := index.NewCache(time.Now)
 		defer cache.Close()
 		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
 		liveIndex := live.New(live.Options{
 			Instance: sse.RandomClientID()[:8], Source: conn, Store: cache, Publisher: deps.Hub,
-			Build: httpapi.BuildIndex(conn), Log: log,
+			Build: httpapi.BuildIndex(conn, versions), Log: log, Versions: versions, KV: conn,
 		})
 		defer liveIndex.Close()
-		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, liveIndex)
+		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, versions, liveIndex)
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
