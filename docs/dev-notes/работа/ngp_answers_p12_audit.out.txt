@@ -1,0 +1,168 @@
+== Опорные утверждения ==
+[ok] prompts/разработка-бакенда-конфигуратора.md:203 ← Токен дольше 300 с
+[ok] P/config/ConfigurationService.proto:199 ← message ChangeConfigRequest
+[ok] P/config/ConfigurationService.proto:206 ← repeated Unit changed = 2
+[ok] P/config/ConfigurationService.proto:214 ← repeated Unit failed = 1
+[ok] NBL/ConfigurationService.cpp:176 ← splitChangeConfigRequest
+[ok] NBL/ConfigurationService.cpp:184 ← req.changed()
+[ok] NBL/ConfigurationService.cpp:187 ← add_changed()->CopyFrom(u)
+[ok] NBL/ConfigurationService.cpp:157 ← req.changed()
+[ok] NBL/ConfigurationService.cpp:161 ← CONFIG_ERROR_UNKNOWN
+[ok] NBL/ConfigurationService.cpp:162 ← fanout request has failed
+[ok] NBL/ConfigurationService.cpp:2074 ← SendFanoutRequest
+[ok] NBL/ConfigurationService.cpp:2487 ← scheduleChangeUnits
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] NBL/ConfigurationService.cpp:2615 ← waitConfigRepoInSync
+[ok] NBL/ConfigurationService.cpp:2619 ← ForceSyncConfigSnapshot
+[ok] GH/src/GrpcServer.cpp:117 ← GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH
+[ok] RC/src/Envar.cpp:1065 ← 4 * 1024 * 1024
+[ok] P/config/SharedKeyValueStorage.proto:9 ← string key
+[ok] P/config/SharedKeyValueStorage.proto:10 ← string revision
+[ok] P/config/SharedKeyValueStorage.proto:11 ← bytes value
+[ok] P/config/SharedKeyValueStorage.proto:52 ← repeated SharedKVRecord set = 2
+[ok] NBL/SharedKVStorageService.cpp:35 ← ROLE_NAME_PREFIX + prefix
+[ok] NBL/SharedKVStorageService.cpp:276 ← prefix + r.key()
+[ok] NBL/SharedKVStorageService.cpp:277 ← p.Version.Id = r.revision()
+[ok] NBL/SharedKVStorageService.cpp:293 ← m_sharedRepo->Commit
+[ok] IS/ConfigSnapshot.cpp:393 ← incomingVersion != it->second
+[ok] IS/ConfigSnapshot.cpp:396 ← incomingVersion.empty()
+[ok] IS/ConfigSnapshot.cpp:423 ← removedKeys.emplace_back
+[ok] NBL/SharedKVStorageService.cpp:304 ← EConflict
+[ok] NBL/SharedKVStorageService.cpp:208 ← req.items_size() == 0
+[ok] NBL/SharedKVStorageService.cpp:211 ← getNames(prefix)
+[ok] NBL/SharedKVStorageService.cpp:231 ← loadRecordsIfChanged
+[ok] NBL/SharedKVStorageService.cpp:242 ← make_range(packets.in())
+[ok] NBL/SharedKVStorageService.cpp:246 ← set_key
+[ok] NBL/SharedKVStorageService.cpp:247 ← set_revision
+[ok] NBL/SharedKVStorageService.cpp:257 ← AsyncWriteAll
+[ok] IS/ConfigRepo.cpp:837 ← nis::RT_SHARED
+[ok] IS/ConfigRepo.cpp:848 ← configChanged.ServiceName
+[ok] IS/ConfigRepo.cpp:854 ← configChanged.Version.Id
+[ok] IS/ConfigRepo.cpp:855 ← MakeEvent
+[ok] NCN/include/CommonNotificationCpp/EventsFactory.h:42 ← details::MakeEvent
+[ok] NCN/include/CommonNotificationCpp/EventsFactory.h:78 ← CacheableEvent cacheablePrefix
+[ok] NBL/EventTransform.cpp:1753 ← RT_SHARED
+[ok] NBL/EventTransform.cpp:1773 ← out.set_name
+[ok] NBL/EventTransform.cpp:1774 ← out.set_action
+[ok] NBL/EventTransform.cpp:1775 ← out.set_etag
+[ok] P/events/Events.proto:2103 ← message SharedConfigChangedEvent
+[ok] NBL/EventTypeTraits.h:814 ← t.name()
+[ok] NBL/EventSupplier.cpp:211 ← fSubject.empty()
+[ok] NBL/DomainNotificationService.cpp:63 ← ET_SharedConfigChangedEvent
+[ok] NBL/DomainNotificationService.cpp:102 ← IsStrictlyLocalEvent
+[ok] IS/SharedDBOperations.cpp:233 ← void Commit()
+[ok] IS/SharedDBOperations.cpp:242 ← m_onAccepted
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:239 ← cleanAndGet
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:271 ← sendToDynamicSubscribers(events)
+[ok] P/config/ConfigurationService.proto:196 ← string operation_id = 2
+[ok] NBL/ConfigurationService.cpp:261 ← ch.properties_size() != 0
+[ok] NBL/ConfigurationService.cpp:2818 ← unitConfigurator->ChangeUnit
+[ok] NBL/IpintConfigurator.cpp:829 ← Some changes could be stored on device
+[ok] NBL/IpintConfigurator.cpp:833 ← PROP_LAST_MODIFICATION_TIME
+[ok] NBL/IpintConfigurator.cpp:834 ← changeProperty
+[ok] RC/src/Envar.cpp:1435 ← DEFAULT_AUTH_TOKEN_TTL = 300
+[ok] RC/src/Envar.cpp:1436 ← NGP_AUTH_TOKEN_TTL_SECONDS
+[ok] SM/TokenManager.cpp:53 ← claims.IssuedAt + m_defaultAuthTokenTtl
+[ok] P/auth/Authentication.proto:319 ← rpc RenewSession2
+[ok] NBL/AuthenticateService.cpp:765 ← GetNGPAuthToken
+[ok] NBL/AuthenticateService.cpp:785 ← sm->RenewSession2
+[ok] NBL/AuthenticateService.cpp:790 ← fillResponse
+[ok] SM/SecurityManagerImpl.cpp:862 ← IssueToken(sessionInfo.sid
+[ok] NBL/AuthMetadataProcessor.cpp:158 ← reader->IsExpired()
+[ok] NBL/NotifierImpl.h:208 ← m_checker->GetReader
+[ok] NBL/EventSender.cpp:163 ← AsyncWaitForAny
+[ok] SM/SessionImpl.cpp:124 ← m_claims.ExpirationTime
+Всего опор: 73, расхождений: 0
+
+== Обязательные и запрещённые фрагменты ==
+[ok] обязательный: Н-51 — да
+[ok] обязательный: Н-52 — частично
+[ok] обязательный: Н-53 — частично
+[ok] обязательный: Н-54 — нет
+[ok] обязательный: Н-55 — да
+[ok] обязательный: по умолчанию 4 МиБ
+[ok] обязательный: roles/configurator/leases/op-42
+[ok] обязательный: "deadline": "2026-11-16T12:30:00Z"
+[ok] обязательный: SharedConfigChangedEvent
+[ok] обязательный: last_modification_time
+[ok] обязательный: Срок токена по умолчанию — 300 секунд
+[ok] обязательный: RenewSession2
+[ok] обязательный: П-53
+[ok] обязательный: П-54
+[ok] обязательный: П-55
+[ok] отсутствует: Итог будет внесён после прогона скрипта
+[ok] отсутствует: SharedKV автоматически удаляет просроченный ключ
+[ok] отсутствует: ChangeConfig атомарен для всего домена
+[ok] отсутствует: повтор одинаковой правки камеры является no-op
+[ok] отсутствует: RenewSession2 обновляет токен внутри открытого потока
+Обязательных: 15, запрещённых: 5, расхождений: 0
+
+== RPC SharedKVStorageService ==
+[ok] RPC: 4 — ListRecords, BatchGetRecords, Commit, GetRecordsStream
+[ok] watch/subscribe/lease/renew: 0
+Расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 prompts/разработка-бакенда-конфигуратора.md:203 | 2. **Токен дольше 300 с.** Как держать подписку `PullEvents` и длительные операции без слу
+заметка:23 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-188 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:37 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2481-2505 | boost::signals2::signal<void()> continuation;
+заметка:37 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2533-2549 | auto const& changeSet = ch.changeSet;
+заметка:37 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2615-2623 | waitConfigRepoInSync(ctx, commitStatus->Result, loader);
+заметка:39 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-163 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::Chan
+заметка:39 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:223-249 | struct MergingOutputIteratorChangeConfig
+заметка:39 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:211-224 | message ChangeConfigResponse
+заметка:41 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:99-118 | CGrpcServer(DECLARE_LOGGER_ARG, boost::asio::io_context& ioc) :
+заметка:41 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1062-1065 | int CEnvar::GrpcMaxReceiveMessageLength()
+заметка:62 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:7-18 | message SharedKVRecord
+заметка:62 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:49-54 | message SharedKVCommitRequest
+заметка:62 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:85-90 | service SharedKVStorageService
+заметка:62 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-300 | void CommitHandler(
+заметка:64 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383-399 | const auto versions = CopyVersions();
+заметка:64 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-441 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& se
+заметка:64 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:302-313 | catch (nis::ConfigRepository::XRetry const&)
+заметка:66 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 | request.removedKeys.reserve(changeSet.Removed.length());
+заметка:70 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:23-36 | const std::string ROLE_NAME_PREFIX = "roles/";
+заметка:70 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:267-289 | const std::string prefix = qualify(req.prefix());
+заметка:89 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:110 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-231 | if (req.items_size() == 0 && req.view() == axxonsoft::bl::config::ESHKV_STRIPPED)
+заметка:110 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:242-258 | for (const auto& packet : NCorbaHelpers::make_range(packets.in()))
+заметка:112 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216 | if (req.items_size() == 0 && req.view() == axxonsoft::bl::config::ESHKV_STRIPPED)
+заметка:112 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:242-251 | for (const auto& packet : NCorbaHelpers::make_range(packets.in()))
+заметка:116 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-857 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:116 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl
+заметка:116 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2102-2128 | // This event indicates that a shared configuration packet has been changed.
+заметка:116 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:802-816 | template<>
+заметка:116 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:193-215 | private:
+заметка:118 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 | // Returns true if the event type must always be treated as strictly local
+заметка:118 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:101-110 | const bool unspecified = i.subject().empty();
+заметка:118 ../ngp.axxon/CIS/InfraServer/SharedDBOperations.cpp:233-244 | void Commit() override
+заметка:120 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:239-242 | auto cache = TTraits::CopyCache(m_store.cleanAndGet());
+заметка:120 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:259-272 | void SendEvents(TPEvents events)
+заметка:120 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:831-857 | Notification::Events_var events(new Notification::Events());
+заметка:120 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/EventsFactory.h:36-43 | template<typename TCorbaEvent>
+заметка:120 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/EventsFactory.h:73-85 | inline void AppendCachedEvent(TPCorbaEvents& events, const Notification::Event& ev,
+заметка:120 docs/dev-notes/ngp-ответы-0.3.md:20-47 | ## 1. Н-28. Жизнь подписки
+заметка:140 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:193-209 | message ResetUnit
+заметка:142 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-269 | bl::config::ChangeConfigRequest filter(bl::config::ChangeConfigRequest req)
+заметка:142 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2800-2820 | void scheduleChangeUnits(const bl::config::ChangeConfigRequest& req,
+заметка:142 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2533-2549 | auto const& changeSet = ch.changeSet;
+заметка:144 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:811-834 | void DeviceIpintConfigurator::ChangeUnit(const bl::config::Unit* changed,
+заметка:144 docs/dev-notes/ngp-ответы-1.1.md:209-228 | ## 5. Н-47. Собственная запись в потоке событий
+заметка:167 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1431-1446 | std::chrono::seconds CEnvar::AuthTokenTTL() noexcept
+заметка:167 ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:40-58 | std::string IssueToken(std::string sessionId,
+заметка:167 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:931-955 | void fillResponse(TResp& resp, const std::string& token, const bool isPasswordExpired = fa
+заметка:169 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:288-323 | // Refresh user session token (auth token)
+заметка:169 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:755-790 | void RenewSessionHandler(const bl::auth::RenewSessionRequest& req,
+заметка:169 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:831-889 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std:
+заметка:169 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-183 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken,
+заметка:169 docs/dev-notes/ngp-ответы-0.1.md:213-251 | ## 4. Н-10. `RenewSession2`
+заметка:171 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:192-209 | void runPullEventsWriter(
+заметка:171 ../ngp.axxon/BL/NativeBL/EventSender.cpp:156-216 | void Run()
+заметка:171 ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:117-130 | boost::posix_time::ptime GetCreationTime() const override
+заметка:171 docs/dev-notes/ngp-ответы-0.3.md:146-170 | ## 4. Н-30. Токен и подписка
+
+Всего ссылок-диапазонов: 59, ошибок: 0
+
+ИТОГ: расхождений 0
