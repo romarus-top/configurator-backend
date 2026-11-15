@@ -1,0 +1,131 @@
+== Опорные утверждения ==
+[ok] NBL/ConfigurationService.cpp:1970 ← std::unordered_set<std::string> aps
+[ok] NBL/ConfigurationService.cpp:1971 ← listUnitsByAps(aps, req.display_mode()
+[ok] NBL/ConfigurationService.cpp:1922 ← PrepareListUnitByAPs(ap
+[ok] NBL/ConfigurationService.cpp:1933 ← ListUnit(RequestedUnit(uid, displayMode)
+[ok] NBL/ConfigurationService.cpp:600 ← ListUnit(RequestedUnit(unitId, displayMode)
+[ok] NBL/IpintConfigurator.cpp:177 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:193 ← composeUid(on)
+[ok] NBL/IpintConfiguratorHelper.cpp:1961 ← starts_with(ap, "SourceEndpoint.video:"
+[ok] NBL/IpintConfiguratorHelper.cpp:1967 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/ConfigurationService.cpp:612 ← add_not_found_objects(unitId)
+[ok] NBL/ConfigurationService.cpp:1945 ← add_not_found_objects(ap)
+[ok] NBL/IpintConfigurator.cpp:463 ← GetVideoSourceUnit(resp, channelId
+[ok] NBL/IpintListUnit.cpp:822 ← FillVideoSourceUnit(resp.add_units()
+[ok] NBL/IpintConfigurator.h:417 ← bool stripped = false
+[ok] NBL/IpintListUnit.cpp:620 ← if (stripped)
+[ok] P/config/ConfigurationService.proto:128 ← VM_WITH_PROPERTIES = 0x001
+[ok] P/config/ConfigurationService.proto:130 ← VM_WITH_SUB_UNITS = 0x004
+[ok] NBL/IpintListUnit.cpp:632 ← if (reqUnit.WithProperties())
+[ok] NBL/IpintListUnit.cpp:709 ← if (reqUnit.WithSubunits())
+[ok] NBL/IpintListUnit.cpp:712 ← streamIndex < static_cast<int>(vc.streamings.size())
+[ok] NBL/IpintListUnit.cpp:716 ← VIDEO_STREAMING_UNITTYPE, std::to_string(streamIndex)
+[ok] NBL/IpintListUnit.cpp:718 ← RequestedUnit {fullStreamId, reqUnit.displayMode}
+[ok] NBL/ConfigurationService.cpp:141 ← add_unreachable_objects(uid)
+[ok] NBL/ConfigurationService.cpp:1857 ← add_unreachable_objects(ap)
+[ok] NBL/ConfigurationService.cpp:605 ← add_unreachable_objects(unitId)
+[ok] NBL/ConfigurationService.cpp:1938 ← add_unreachable_objects(ap)
+[ok] NBL/ConfigurationService.cpp:499 ← result.add_units()->CopyFrom(ud)
+[ok] NBL/ConfigurationService.cpp:1876 ← resp.add_units()->CopyFrom(ud)
+[ok] NBL/ConfigurationService.cpp:1882 ← extern_enum_constraints
+[ok] NBL/NodeService.cpp:2145 ← mode == bl::domain::VIEW_MODE_FULL
+[ok] NBL/NodeService.cpp:2150 ← addChilds(in, filler, topology)
+[ok] NBL/TopologyProvider.h:275 ← device->Linked()
+[ok] NBL/TopologyProvider.h:277 ← VisitComponent(scopedAccess, comp
+[ok] NBL/TopologyProvider.h:187 ← BackwardLinks(comp)
+[ok] NBLO/src/OffersCache.cpp:191 ← boost::get<ReferenceProperty>
+[ok] NBLO/src/OffersCache.cpp:194 ← Link link(o.ServiceConfig
+[ok] NBL/ComponentModel.cpp:1525 ← DETECTOR_EVENT_OFFER, &createDetectorComponent
+[ok] NBL/ComponentModel.cpp:1105 ← f.AccessPoint()
+[ok] NBL/NodeService.cpp:420 ← d.IsOfflineAnalytics
+[ok] NBL/NodeService.cpp:421 ← add_offline_detectors()
+[ok] NBL/NodeService.cpp:422 ← add_detectors()
+[ok] NBL/ComponentConverter.cpp:648 ← fillPrimaryInfo(in, detector
+[ok] NBL/ComponentConverter.cpp:100 ← set_access_point(inLogical.Id())
+[ok] NBL/ComponentModel.h:793 ← UNIT_TYPE_OFFLINE_ANALYTICS
+[ok] NBL/ComponentModel.h:794 ← IsOfflineAnalytics = true
+[ok] NBL/ComponentModel.h:798 ← if (isEmbedded)
+[ok] P/domain/Domain.proto:357 ← repeated Detector detectors
+[ok] P/domain/Domain.proto:359 ← repeated Detector offline_detectors
+[ok] NBL/DetectorConfigurator.cpp:673 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/DetectorConfigurator.cpp:675 ← UNIT_TYPE_APP_DATA_DETECTOR
+[ok] NBL/DetectorConfigurator.cpp:504 ← CreateOffer(OffersConsts::DETECTOR_EVENT_OFFER)
+[ok] NBL/DetectorConfigurator.cpp:505 ← addMedia_Source(mainConf.sourceName)
+[ok] NBL/DetectorConfigurator.cpp:516 ← addAccessPoint(detectorEventSupplier)
+[ok] NBL/DetectorConfigurator.cpp:2312 ← GetComponent<NComponents::AppDataSource>(streamId)
+[ok] NBL/DetectorConfigurator.cpp:2316 ← sourceName = streamId
+[ok] NBL/DetectorConfigurator.cpp:2317 ← s.ParentDetector = streaming->ParentDetector
+[ok] NBL/DetectorConfigurator.cpp:2421 ← detector->AppDataSources
+[ok] NBL/DetectorConfigurator.cpp:2429 ← s.ParentDetector = detectorId
+[ok] NBL/NodesConfigurator.cpp:173 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/NodesConfigurator.cpp:174 ← UNIT_TYPE_APP_DATA_DETECTOR
+[ok] NBL/DetectorConfigurator.cpp:3074 ← ReplaceAccessPoint(EVENT_SUPPLIER)
+[ok] NBL/DetectorConfigurator.cpp:3078 ← set_access_point(accessPoint)
+[ok] NBL/DetectorConfigurator.cpp:3079 ← set_type(serviceName.GetObjectType())
+[ok] NBL/IpintConfiguratorHelper.cpp:2925 ← CreateOffer(DETECTOR_EVENT_OFFER)
+[ok] NBL/IpintConfiguratorHelper.cpp:2926 ← addMedia_Source(origin)
+[ok] NBL/IpintConfiguratorHelper.cpp:2923 ← composeAnalyticsAP(serviceName
+[ok] NBL/IpintConfiguratorHelper.cpp:2935 ← addAccessPoint(sourceAP)
+[ok] NBL/IpintConfiguratorHelper.cpp:1894 ← ANALYTICS
+[ok] NBL/IpintListUnit.cpp:733 ← vc.detectors
+[ok] NBL/IpintListUnit.cpp:743 ← VIDEO_DETECTOR_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:401 ← composeAnalyticsAP(serviceNameQualified
+[ok] NBL/IpintListUnit.cpp:414 ← set_access_point(accessPoint)
+[ok] NBL/IpintConfigurator.cpp:90 ← VIDEO_DETECTOR_UNITTYPE = "Detector"
+Всего опор: 74, расхождений: 0
+
+== Ссылки заметки ==
+заметка:20 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1968-1972 | void ListUnitsByAccessPointsHandler(const bl::config::ListUnitsByAccessPointsRequest& req,
+заметка:21 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1916-1934 | for (const std::string& ap : aps)
+заметка:21 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-600 | for (const std::string& unitId : uidList)
+заметка:22 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-206 | std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoad
+заметка:22 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1955-1968 | std::string composeUid(const NCorbaHelpers::CObjectName& on)
+заметка:23 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& load
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:609-613 | else
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1942-1946 | else
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:458-464 | else if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:807-823 | bool DeviceIpintConfigurator::GetVideoSourceUnit(bl::config::ListUnitsResponse& resp,
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintConfigurator.h:407-417 | void FillVideoSourceUnit(::axxonsoft::bl::config::UnitDescriptor* videoUnit,
+заметка:27 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621 | if (stripped)
+заметка:28 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-131 | enum EUnitDisplayMode
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:632-634 | if (reqUnit.WithProperties())
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:709-729 | if (reqUnit.WithSubunits())
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:717-719 | FillVideoStreamingUnit(videoUnit->add_units(),
+заметка:33 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:135-143 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsRequest 
+заметка:33 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1852-1859 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsByAccess
+заметка:33 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:602-606 | catch (std::exception const& e)
+заметка:33 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1935-1939 | catch (std::exception const& e)
+заметка:34 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:496-505 | MergingOutputIteratorListUnits& operator=(std::shared_ptr<bl::config::ListUnitsResponse> o
+заметка:34 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1872-1883 | // REDUCE: merge responses
+заметка:59 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2151 | void fillCamera(const NComponents::Camera& in,
+заметка:59 ../ngp.axxon/BL/NativeBL/TopologyProvider.h:257-280 | template<typename THandler>
+заметка:59 ../ngp.axxon/BL/NativeBL/TopologyProvider.h:161-191 | void VisitComponent(const Topology& scopedAccess,
+заметка:60 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:179-196 | void AddFacilityOffer(DECLARE_LOGGER_ARG, const Offer& o, FacilitiesList& addedFacilities,
+заметка:60 ../ngp.axxon/BL/NativeBL/TopologyProvider.h:178-191 | const auto& components = scopedAccess.Components();
+заметка:61 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1507-1526 | Components_t convertToComponents(DECLARE_LOGGER_ARG,
+заметка:61 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1079-1107 | ComponentNamePair createDetectorComponent(DECLARE_LOGGER_ARG, const Facility& f, const Off
+заметка:62 ../ngp.axxon/BL/NativeBL/NodeService.cpp:418-425 | void operator()(const NComponents::Detector& d)
+заметка:62 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:646-650 | void ConvertComponent(const Detector& in, bl::domain::Detector* detector) const override
+заметка:62 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:92-103 | template<typename TEntry, typename TGrpsMessage>
+заметка:63 ../ngp.axxon/BL/NativeBL/ComponentModel.h:773-800 | struct Detector : public LogicalEntry
+заметка:63 ../ngp.axxon/BL/NativeBL/ComponentModel.h:826-832 | bool IsOfflineAnalytics = false;
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:356-359 | // Live detectors
+заметка:67 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:660-676 | struct DetectorConfigurator : public IUnitConfigurator
+заметка:68 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:480-518 | void saveOffers(const DetectorInfoRef& detectorInfoRef, nis::TOffers& out) const
+заметка:69 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2312-2318 | else if (auto const* streaming = scopedAccess.GetComponent<NComponents::AppDataSource>(str
+заметка:69 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2421-2429 | for (auto const& appDataId : detector->AppDataSources)
+заметка:70 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:150-181 | // Node children
+заметка:70 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3066-3081 | bl::config::UnitDescriptor* AddStrippedDetectorUnit(DECLARE_LOGGER_ARG,
+заметка:75 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2900-2906 | auto const& detectors = SupportedDetectors(chIndex);
+заметка:75 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2923-2938 | const std::string sourceAP = composeAnalyticsAP(serviceName, chIndex, getDetectorDisplayId
+заметка:76 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1891-1895 | std::string composeAnalyticsAP(const NCorbaHelpers::CObjectName& objectName,  const int ch
+заметка:77 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:732-754 | // Embedded detectors
+заметка:77 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:399-415 | auto const& serviceNameQualified = settings.GetServiceName().Qualify();
+заметка:77 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:90 | const std::string VIDEO_DETECTOR_UNITTYPE = "Detector";
+заметка:90 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3073-3078 | const auto serviceName = CObjectName::FromString(reqUnit.id);
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1891-1895 | std::string composeAnalyticsAP(const NCorbaHelpers::CObjectName& objectName,  const int ch
+
+Всего ссылок-диапазонов: 49, ошибок: 0
+
+ИТОГ: расхождений 0

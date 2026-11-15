@@ -72,6 +72,8 @@
 - `ChangeConfig` при статусе OK может вернуть `CONFIG_ERROR_UNKNOWN` по объектам. Конфликт SharedKV — `EConflict` в теле при статусе OK.
 - Папок, страниц, порядка и поиска у NGP нет — их даёт индекс бакенда (ADR-005).
 - NGP отдаёт пароли камер и томов открытым текстом — отсекаются в адаптере (ADR-018).
+- `ListUnitsByAccessPoints` на точке доступа камеры вызывает тот же `ListUnit`, что `ListUnits` на uid канала: маска `0x5` даёт полный канал и потоки; в `not_found_objects`/`unreachable_objects` возвращается исходная точка доступа.
+- `ListCameras` с `VIEW_MODE_FULL` помещает связанные `AVDetector`, встроенные детекторы и `AppDataDetector` в `detectors`; их `access_point` совпадает с `ListUnits`. В `offline_detectors` попадает только `OfflineAnalytics`.
 - Подробно и со ссылками — `notes/14-работа/ngp-подключение.md`, `docs/dev-notes/ngp-ответы-0.*.md`.
 
 ## Принятые ADR (кратко)

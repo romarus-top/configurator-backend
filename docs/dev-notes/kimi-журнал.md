@@ -247,6 +247,16 @@
 - **Следующей задаче:** B1 вызывает `ListCameras` с `VIEW_MODE_FULL`, B3 — `ListUnitsByAccessPoints` с маской `0x5`; живой NGP не проверялся.
 - **Ревью (Claude, 2026-11-15):** принято без раунда исправлений. Отличие от NGP: в поддельном NGP `Camera.access_point` — uid набора (ADR-017), а не точка доступа потока 0, как в NGP (`../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605`). B3 связывает потоки только через ответ `ListUnitsByAccessPoints` (равенства 1 и 2), не через это совпадение.
 
+### 2026-11-15 · ngp-p02c · Полнота канала и виды детекторов
+- **Сделано:** ответы П2-5 и П2-7 по коду NGP; заметка, скрипт аудита, его вывод и строка оглавления.
+- **Ответы:** `ListUnitsByAccessPoints` после перевода точки доступа в uid вызывает тот же `ListUnit`, что `ListUnits`; маска `0x5` даёт полный канал со свойствами и потоками. Ошибки содержат исходную точку доступа, право то же `FEATURE_ACCESS_DEVICES_SETUP`.
+- **Детекторы:** связанные `AVDetector`, встроенные и `AppDataDetector` попадают в `ListCameras.detectors`; только `OfflineAnalytics` идёт в `offline_detectors`. Точки доступа совпадают с детьми узла (`AVDetector`, `AppDataDetector`) или канала (встроенные).
+- **Файлы:** `docs/dev-notes/ngp-ответы-0.2в.md`, `работа/ngp_answers_02c_audit.{py,out.txt}`, `README.md`; раздел «Что знать о NGP» в `.kimi-code/AGENTS.md`.
+- **Проверка:** аудит — 74 опоры, 49 ссылок-диапазонов, расхождений 0.
+- **UNVERIFIED:** состав ответов, права и связи на живом NGP; время пакетного RPC на 78 и 1000 точек доступа. События и действия (Н-27) не исследовались.
+- **Следующей задаче:** B1 может брать потоки пакетным RPC; B3 связывает детекторы точным равенством `access_point`; F2 воспроизводит полный канал и одинаковые строки для трёх видов детекторов.
+- **Ревью (Claude, 2026-11-15):** принято без раунда исправлений; ключевые ссылки сверены с кодом (`IpintConfigurator.h:417`, `IpintListUnit.cpp:620-621`, `TopologyProvider.h:161-191`, `NodeService.cpp:418-425`, `DetectorConfigurator.cpp:480-518`, `ComponentModel.h:792-794`). Упущено: `DetectorEx` тоже обслуживается `DetectorConfigurator` (`DetectorConfigurator.cpp:672-676`) и идёт в `detectors` с `IsExternal`. Первый пробный запуск роли researcher.
+
 ### 2026-11-15 · p02-b3 · Потоки и свойства карточек в индексе
 - **Сделано:** снимок и индекс содержат `stream` под камерой; камера получает свойства основного потока и PTZ, детектор — вид из групп, камера и том — `secrets` без значений секретов. HTTP-список потоков работает на прогретом индексе без RPC.
 - **Файлы:** `internal/index/{snapshot,load,build}.go`, `internal/httpapi/unitrender.go`, тесты рядом; `tests/perf/treebench/{bench,bench_test}.go`.
