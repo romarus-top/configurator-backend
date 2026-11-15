@@ -11,6 +11,7 @@ import (
 
 	"github.com/romarus-top/configurator-backend/api"
 	"github.com/romarus-top/configurator-backend/internal/caps"
+	"github.com/romarus-top/configurator-backend/internal/sse"
 )
 
 // newTestServer — обработчик с тестовой реализацией Sessions (вход «выполнен»).
@@ -115,6 +116,16 @@ func TestStreamIsServedBySSEHandler(t *testing.T) {
 func TestStreamWithoutSessionsReturns401(t *testing.T) {
 	h, _ := newTestServerWith(t, Deps{})
 	wantProblem(t, doReq(h, "GET", "/stream", ""), 401, "UNAUTHORIZED")
+}
+
+func TestPutStreamWatchUsesHub(t *testing.T) {
+	hub := sse.NewHub(sse.HubOptions{UserOf: func(*http.Request) (string, error) { return "alice", nil }})
+	h := handlers(nil, stubSessions{}, TestSupport{}, hub, nil, nil)
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodPut, "/stream/missing/watch", strings.NewReader(`{"ids":[]}`))
+	req.SetPathValue("clientId", "missing")
+	h["putStreamWatch"].ServeHTTP(rec, req)
+	wantProblem(t, rec, http.StatusNotFound, "NOT_FOUND")
 }
 
 func TestUnknownPathReturnsNoRoute(t *testing.T) {

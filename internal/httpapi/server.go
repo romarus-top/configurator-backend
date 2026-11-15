@@ -2,6 +2,7 @@
 package httpapi
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/romarus-top/configurator-backend/internal/caps"
@@ -30,8 +31,10 @@ type Deps struct {
 	IndexSource IndexSource
 	// Tests — служебные операции /test/*; выключены, пока Enabled == false.
 	Tests TestSupport
-	// Stream — настройки потока GET /stream.
+	// Stream — настройки потока GET /stream при создании Hub по умолчанию.
 	Stream sse.Options
+	// Hub — общий реестр потоков; nil — создать из Stream и Sessions.
+	Hub *sse.Hub
 	// Kinds — каталог описаний видов; nil — встроенный kinds.Default().
 	Kinds *kinds.Catalog
 }
@@ -39,11 +42,28 @@ type Deps struct {
 // New собирает корневой обработчик. /health — не операция контракта,
 // поэтому маршрутизацию по operationId он не проходит.
 func New(d Deps) http.Handler {
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Stream, d.IndexSource, d.Kinds))
+	if d.Hub == nil {
+		d.Hub = sse.NewHub(sse.HubOptions{Options: d.Stream, UserOf: streamUser(d.Sessions)})
+	}
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}
 	return h
+}
+
+func streamUser(sessions Sessions) func(*http.Request) (string, error) {
+	return func(r *http.Request) (string, error) {
+		var user string
+		err := sessions.Do(r.Context(), func(_ context.Context, session ngp.Session) error {
+			user = session.UserID
+			return nil
+		})
+		if err != nil {
+			return "", ngp.ToProblem(err)
+		}
+		return user, nil
+	}
 }
 
 // health отвечает на проверку живости процесса. Зависимости не опрашивает.
