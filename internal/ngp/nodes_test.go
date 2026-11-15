@@ -32,6 +32,30 @@ func TestAdapterFreeNodes(t *testing.T) {
 	}
 }
 
+func TestAdapterEnumerateNodesReadsState(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+
+	nodes, err := conn.EnumerateNodes(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(nodes) != 24 {
+		t.Fatalf("EnumerateNodes вернул %d узлов, ожидали 24", len(nodes))
+	}
+	allocated := 0
+	for _, node := range nodes {
+		if node.UID == "" || node.State != "STARTED" {
+			t.Errorf("узел = %+v, ожидали UID и STARTED", node)
+		}
+		if node.Allocated {
+			allocated++
+		}
+	}
+	if allocated != 12 {
+		t.Errorf("выделенных узлов = %d, ожидали 12", allocated)
+	}
+}
+
 func TestAdapterFreeNodesError(t *testing.T) {
 	conn, _, _ := startAdapterFake(t, nil, fakengp.Options{})
 

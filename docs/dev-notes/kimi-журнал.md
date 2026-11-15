@@ -318,3 +318,30 @@
 - **Проверка:** аудит — 126 опор, 94 ссылки-диапазона, 14 состояний, расхождений 0.
 - **Следующей задаче:** B2/F2 обновляют связь и причину независимо; F2 повторяет кэшируемый `SIGNAL_LOST`, но не однократный `AUTHORIZATION_FAILED`. Раздел «Что знать о NGP» в `.kimi-code/AGENTS.md` обновлён теми же фактами.
 - **Ревью (Claude, 2026-11-15):** принято. Аудит перезапущен координатором — расхождений 0; ссылки `DI/DeviceNode.cpp:221-248` (ошибки драйвера → состояния), `MC/GrabberCallback.cpp:143-151`, `:203-217` (кэшируются только четыре состояния связи), `NBL/EventTransform.cpp:1327-1346` (точка доступа) подтверждены. Выдержку из Jira ACR-83264 передал координатор: Kimi серверы MCP отключены.
+
+
+### 2026-11-15 · p03-f1 · Поддельный DomainNotifier
+- **Сделано:** `PullEvents`, `UpdateSubscription`, `DisconnectEventChannel`; клиентский id и `ALREADY_EXISTS`, include/exclude/subject/маски, heartbeat, потеря лишнего при переполнении, разрывы без повтора обычных событий и кэш по тегу.
+- **Файлы:** `tests/fakengp/{notifier,notifier_test,server}.go`; состояние 0.3 в `.kimi-code/AGENTS.md`.
+- **Контракт для F2:** `Server.PublishEvent(ev)`, `Server.PublishCachedEvent(tag, ev)`, `Server.DisconnectEventChannels()`; настройки `Options.EventHeartbeat` и `Options.EventQueueSize`, умолчания 5 с и 1024.
+- **Решения:** `UpdateSubscription` заменяет фильтры и повторяет подходящий кэш; `DisconnectEventChannels` удаляет подписки, но сохраняет кэш. Обычные события не хранятся.
+- **TDD:** первый прогон не собрался на отсутствующих Options и методах публикации. Тест переполнения использует перехватчик `SendMsg`: транспортный буфер grpc-go сам не создаёт надёжного противодавления.
+- **Проверка:** пакет `tests/fakengp`, тест переполнения 20 повторов, `go vet`, `gofmt=0`, полный `go test -race ./...` — зелёные. Живой NGP не запускался.
+- **Следующей задаче:** F2 публикует события через методы `Server`, данные набора и `/control/*` в F1 не менялись.
+- **Ревью (Claude, 2026-11-15):** принято. Ссылки `NBL/NotifierImpl.h:196-233` (клиентский id, `ALREADY_EXISTS`, удаление после потока) и `NBL/EventSupplier.cpp:165-234` (include/exclude, `current_node_events_only`, маски) сверены с C++; `go test -race ./tests/fakengp/...` повторён координатором.
+### 2026-11-15 · p03-s1 · Поток SSE: Hub по ADR-019
+- **Сделано:** `internal/sse/hub.go` — реестр `clientId → {пользователь, watch, канал}`, `id` вида `<эпоха>.<номер>`, кольцо истории 500 с адресатом, досылка по `Last-Event-ID`, `stream.reset` на чужую эпоху и вытесненный `id`, маршрутизация `entity.*` по `Change.Near`, склейка `tree.changed` раз в секунду на раскладку, `PublishAll`, `MarkElsewhere`, `PUT /stream/{clientId}/watch` (`404` неизвестному, чужому и ушедшему, `422` сверх `watchMax`). `stream.go` оставил `Handler(Options)` обёрткой над `Hub`; `httpapi.Deps.Hub`, маршрут `putStreamWatch`.
+- **Раунд оборван по таймауту** на запуске `make accept` (в worktree у `scripts/*.sh` нет права исполнения, нет `deploy/dev.env`); отчёт Kimi не написал, запись внёс координатор.
+- **Ревью (Claude, 2026-11-15):** принято с правками координатора. (1) `stream.hello` и `stream.reset` занимали новый номер вне истории, поэтому переподключение с `id` приветствия при чужом трафике давало ложный `stream.reset`; теперь они несут номер последнего сообщения, как эталон (`../consolem/api/server.js:1155-1158`), а досылка опирается на наибольший вытесненный номер, а не на поиск `id` в кольце; тест `TestHubReplayAfterHelloIDIgnoresOtherUsersTraffic`. (2) `422` у `PUT watch` — `field: ids` (`../consolem/api/openapi.json:4837`, `../consolem/api/server.js:5194`), а не `watch`. `go test -race ./...` зелёный; `make accept PROTOTYPE=0.2` — после слияния в `main`.
+
+
+### 2026-11-15 · p03-b2-b3 · Состояние, фильтры и Diff индекса
+- **Сделано:** `Entry.Status` вне `Version`, начальная связь камер и узлов, дешёвый `WithStatus`; формулы `status`, общий `noFolder`, `noRecord` по основной и дополнительным привязкам; детерминированный `Diff` с `Near` и `tree.changed`.
+- **Файлы:** `internal/index/{snapshot,build,list,load,diff}.go`, тесты рядом; `internal/ngp/{cameras,nodes}.go` и тесты; тестовый источник `internal/httpapi/indexsource_test.go`.
+- **Контракт:** `SnapshotSource.EnumerateNodes` возвращает `[]ngp.NodeInfo` для выделенных и свободных узлов; прежний `Conn.FreeNodes` сохранён как обёртка. `WithStatus` копирует карту записей и только затронутые срезы связей, не свойства объектов.
+- **Решения:** `constant_recording` привязки отображается во внутренний `recordMode=always|none` для `noRecord`; `licenseExceeded` и `Fault` не заполняются. Порядок `Diff`: uid объектов, затем `folders`, `servers`, `archives`, `detectors`; родители отсортированы.
+- **TDD и проверка:** красные прогоны — отсутствующие поля/методы B2 и `Diff`; затем `go vet`, `gofmt=0`, полный `go test -race ./...` зелёные. `BenchmarkDiffOneDomain` — 49 648 нс/оп, 20 аллокаций.
+- **Приёмка:** `make accept PROTOTYPE=0.2` запущен с временным исполняемым битом скриптов; остановлен на отсутствующем `deploy/dev.env`. Файл не создавался и не читался, режимы скриптов восстановлены.
+- **UNVERIFIED:** состояния и `constant_recording` живого NGP. Поддельный `ArchiveContext` пока не отдаёт `constant_recording`, поэтому для будущей HTTP-приёмки `noRecord` F2 нужно добавить это свойство.
+- **Следующей задаче:** B4 меняет связь через `WithStatus` и публикует результат `Diff`; `Diff(nil, idx)` намеренно пуст. Событие удаления камеры содержит отдельное `entity.deleted` каждого ребёнка.
+- **Ревью (Claude, 2026-11-15):** принято. `go test -race ./internal/...` и бенчмарк `Diff` повторены координатором. `constant_recording` NGP отдаёт всегда (`../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:582-586`), но `false` → `recordMode=none` — допущение: запись по детектору при `false` не исключена (открытый вопрос в `docs/plans/0.3-передача.md`). Пока поддельный NGP не отдаёт `constant_recording` (задача F2), `noRecord` на нём отбирает все камеры.

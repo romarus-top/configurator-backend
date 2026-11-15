@@ -73,6 +73,7 @@ func Build(snapshot Snapshot) (*Index, error) {
 			DomainID:    domainID,
 			Properties:  map[string]any{"allocated": node.Allocated},
 			Unreachable: missingNodes[node.UID],
+			Status:      Status{Link: nodeLink(node.State)},
 		}); err != nil {
 			return nil, err
 		}
@@ -234,10 +235,17 @@ func Build(snapshot Snapshot) (*Index, error) {
 			for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
 				addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindingValues)
 			}
+			if mode, ok := bindingRecordMode(bindingValues); ok {
+				properties["recordMode"] = mode
+			}
 			if len(archives) > 1 {
 				extra := make([]any, 0, len(archives)-1)
 				for _, archiveID := range archives[1:] {
-					extra = append(extra, map[string]any{"archiveId": archiveID})
+					values := map[string]any{"archiveId": archiveID}
+					if mode, ok := bindingRecordMode(bindingProperties[camera.AccessPoint][archiveID]); ok {
+						values["recordMode"] = mode
+					}
+					extra = append(extra, values)
 				}
 				properties["extraArchives"] = extra
 			}
@@ -281,6 +289,7 @@ func Build(snapshot Snapshot) (*Index, error) {
 			Archives:   append([]string(nil), archives...),
 			Properties: properties,
 			Secrets:    secretPresence("camera", deviceSecrets[camera.DeviceID]),
+			Status:     Status{Link: cameraLink(camera.Activated)},
 		}); err != nil {
 			return nil, err
 		}
@@ -391,6 +400,36 @@ func (i *Index) Get(uid string) (Entry, error) {
 	return cloneEntry(entry), nil
 }
 
+func nodeLink(state string) string {
+	switch state {
+	case "STARTED":
+		return "online"
+	case "STOPPED", "CRASHED":
+		return "offline"
+	default:
+		return "unknown"
+	}
+}
+
+func cameraLink(activated bool) string {
+	if activated {
+		return "online"
+	}
+	return "unknown"
+}
+
+func bindingRecordMode(properties map[string]any) (string, bool) {
+	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586 — constant_recording различает постоянную запись и её отсутствие.
+	constant, ok := properties["constant_recording"].(bool)
+	if !ok {
+		return "", false
+	}
+	if constant {
+		return "always", true
+	}
+	return "none", true
+}
+
 func versionEntry(entry Entry) (string, error) {
 	data, err := json.Marshal(entry)
 	if err != nil {
@@ -407,6 +446,9 @@ type builder struct {
 }
 
 func (b *builder) add(ngpType string, entry Entry) error {
+	if entry.Status.Link == "" {
+		entry.Status.Link = "unknown"
+	}
 	kind, err := consoleKind(ngpType)
 	if err != nil {
 		return err
@@ -636,4 +678,75 @@ func cloneProperty(value any) any {
 	default:
 		return value
 	}
+}
+
+// WithStatus возвращает копию индекса с новым состоянием одной записи.
+// Записи и их свойства не копируются глубоко: меняются только затронутые срезы связей.
+func (i *Index) WithStatus(uid string, status Status) *Index {
+	entry, ok := i.byUID[uid]
+	if !ok || entry.Status == status {
+		return i
+	}
+	entry.Status = status
+
+	updated := *i
+	updated.byUID = make(map[string]Entry, len(i.byUID))
+	for id, current := range i.byUID {
+		updated.byUID[id] = current
+	}
+	updated.byUID[uid] = entry
+	updated.ordered = replaceEntry(i.ordered, entry)
+
+	updated.byKind = cloneEntrySlices(i.byKind)
+	updated.byKind[entry.Kind] = replaceEntry(updated.byKind[entry.Kind], entry)
+	updated.children = cloneEntrySlices(i.children)
+	updated.children[entry.ParentID] = replaceEntry(updated.children[entry.ParentID], entry)
+
+	if len(entry.Folders) > 0 {
+		updated.folderMembers = cloneEntrySlices(i.folderMembers)
+		for _, folderID := range entry.Folders {
+			updated.folderMembers[folderID] = replaceEntry(updated.folderMembers[folderID], entry)
+		}
+	}
+	if serverID := i.cameraServer[uid]; serverID != "" {
+		updated.serverCameras = cloneEntrySlices(i.serverCameras)
+		updated.serverCameras[serverID] = replaceEntry(updated.serverCameras[serverID], entry)
+	}
+	if len(entry.Archives) > 0 {
+		updated.archiveCameras = cloneEntrySlices(i.archiveCameras)
+		for _, archiveID := range entry.Archives {
+			updated.archiveCameras[archiveID] = replaceEntry(updated.archiveCameras[archiveID], entry)
+		}
+	}
+	if entry.Kind == "det" && entry.ParentID != "" {
+		updated.cameraDetectors = cloneEntrySlices(i.cameraDetectors)
+		updated.cameraDetectors[entry.ParentID] = replaceEntry(updated.cameraDetectors[entry.ParentID], entry)
+	}
+	if refs := entryReferences(entry); len(refs) > 0 {
+		updated.byRef = cloneEntrySlices(i.byRef)
+		for _, ref := range refs {
+			updated.byRef[ref] = replaceEntry(updated.byRef[ref], entry)
+		}
+	}
+	return &updated
+}
+
+func cloneEntrySlices(source map[string][]Entry) map[string][]Entry {
+	cloned := make(map[string][]Entry, len(source))
+	for key, entries := range source {
+		cloned[key] = entries
+	}
+	return cloned
+}
+
+func replaceEntry(entries []Entry, updated Entry) []Entry {
+	for n, entry := range entries {
+		if entry.UID != updated.UID {
+			continue
+		}
+		cloned := append([]Entry(nil), entries...)
+		cloned[n] = updated
+		return cloned
+	}
+	return entries
 }
