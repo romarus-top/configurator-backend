@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сводит тесты и срезы 0.4, свойства камеры и данные one-domain; только читает источники."""
+"""Сводит тесты и срезы 1.1, свойства камеры и данные one-domain; только читает источники."""
 import json
 import pathlib
 import re
@@ -40,7 +40,7 @@ def status_of(rows, name):
 
 
 all_tests = [item for path in sorted((C / "tests").glob("api-*.js")) for item in tests(path)]
-names = ["p03", "p04"] + [name for name in ("p04-list", "p04-history", "p04-ops", "p04-delete") if (W / f"simulate_caps.{name}.out.txt").exists()]
+names = ["p03", "p11"] + [name for name in ("p11-list", "p11-history", "p11-ops", "p11-delete") if (W / f"simulate_caps.{name}.out.txt").exists()]
 reports = {name: report(name) for name in names}
 for name, (_, counts) in reports.items():
     print(f"REPORT {name}: " + " ".join(f"{key}={value}" for key, value in counts.items()))

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Проверяет опорные строки, ссылки и обязательные выводы заметки контракта 0.4."""
+"""Проверяет опорные строки, ссылки и обязательные выводы заметки контракта 1.1."""
 import os
 import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-NOTE = os.path.join(ROOT, "docs", "dev-notes", "контракт-0.4-одна-правка.md")
+NOTE = os.path.join(ROOT, "docs", "dev-notes", "контракт-1.1-одна-правка.md")
 ABBR = {"C": "../consolem", "W": "docs/dev-notes/работа"}
 
 ANCHORS = [
@@ -83,16 +83,16 @@ ANCHORS = [
     ("internal/kinds/data/kinds.json", 1477, '"readOnly": true'),
     ("internal/kinds/source.go", 86, "func Source"),
     ("W/simulate_caps.p03.out.txt", 2, "PASS 27, FAIL 93, SKIP 319"),
-    ("W/simulate_caps.p04.out.txt", 2, "PASS 44, FAIL 103, SKIP 292"),
-    ("W/simulate_caps.p04-list.out.txt", 2, "PASS 45, FAIL 103, SKIP 291"),
-    ("W/simulate_caps.p04-history.out.txt", 2, "PASS 51, FAIL 98, SKIP 290"),
-    ("W/simulate_caps.p04-ops.out.txt", 2, "PASS 80, FAIL 81, SKIP 278"),
-    ("W/simulate_caps.p04-delete.out.txt", 2, "PASS 52, FAIL 105, SKIP 282"),
-    ("W/tests_p04_inventory.out.txt", 8, "CHANGES p03 -> p04: 30"),
-    ("W/tests_p04_inventory.out.txt", 235, "PASSED_03 required_lines=20"),
-    ("W/tests_p04_inventory.out.txt", 285, "CAMERA_WRITABLE count=19"),
-    ("W/tests_p04_inventory.out.txt", 286, "CAMERA_READONLY count=21"),
-    ("W/tests_p04_inventory.out.txt", 287, "CAMERA_SECRET count=1"),
+    ("W/simulate_caps.p11.out.txt", 2, "PASS 44, FAIL 103, SKIP 292"),
+    ("W/simulate_caps.p11-list.out.txt", 2, "PASS 45, FAIL 103, SKIP 291"),
+    ("W/simulate_caps.p11-history.out.txt", 2, "PASS 51, FAIL 98, SKIP 290"),
+    ("W/simulate_caps.p11-ops.out.txt", 2, "PASS 80, FAIL 81, SKIP 278"),
+    ("W/simulate_caps.p11-delete.out.txt", 2, "PASS 52, FAIL 105, SKIP 282"),
+    ("W/tests_p11_inventory.out.txt", 8, "CHANGES p03 -> p11: 30"),
+    ("W/tests_p11_inventory.out.txt", 235, "PASSED_03 required_lines=20"),
+    ("W/tests_p11_inventory.out.txt", 285, "CAMERA_WRITABLE count=19"),
+    ("W/tests_p11_inventory.out.txt", 286, "CAMERA_READONLY count=21"),
+    ("W/tests_p11_inventory.out.txt", 287, "CAMERA_SECRET count=1"),
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md", 558, "T-01"),
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md", 559, "T-02"),
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md", 560, "T-03"),

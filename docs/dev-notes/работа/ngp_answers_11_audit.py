@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Самопроверка заметки docs/dev-notes/ngp-ответы-0.4.md (Н-38, Н-43…Н-48).
+"""Самопроверка заметки docs/dev-notes/ngp-ответы-1.1.md (Н-38, Н-43…Н-48).
 
 1. Опорные утверждения: в указанной строке есть ожидаемый текст.
 2. Все ссылки `путь:строка` заметки: файл существует, диапазон не выходит за файл.
 3. Обязательные разделы, таблицы и выводы присутствуют.
 
 Запуск из корня configurator-backend:
-    python3 docs/dev-notes/работа/ngp_answers_04_audit.py > docs/dev-notes/работа/ngp_answers_04_audit.out.txt
+    python3 docs/dev-notes/работа/ngp_answers_11_audit.py > docs/dev-notes/работа/ngp_answers_11_audit.out.txt
 """
 import os
 import re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-NOTE = os.path.join(ROOT, "docs", "dev-notes", "ngp-ответы-0.4.md")
+NOTE = os.path.join(ROOT, "docs", "dev-notes", "ngp-ответы-1.1.md")
 ABBR = {
     "P": "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl",
     "NBL": "../ngp.axxon/BL/NativeBL",

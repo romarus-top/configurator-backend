@@ -74,16 +74,16 @@
 [ok] internal/kinds/data/kinds.json:1477 ← "readOnly": true
 [ok] internal/kinds/source.go:86 ← func Source
 [ok] W/simulate_caps.p03.out.txt:2 ← PASS 27, FAIL 93, SKIP 319
-[ok] W/simulate_caps.p04.out.txt:2 ← PASS 44, FAIL 103, SKIP 292
-[ok] W/simulate_caps.p04-list.out.txt:2 ← PASS 45, FAIL 103, SKIP 291
-[ok] W/simulate_caps.p04-history.out.txt:2 ← PASS 51, FAIL 98, SKIP 290
-[ok] W/simulate_caps.p04-ops.out.txt:2 ← PASS 80, FAIL 81, SKIP 278
-[ok] W/simulate_caps.p04-delete.out.txt:2 ← PASS 52, FAIL 105, SKIP 282
-[ok] W/tests_p04_inventory.out.txt:8 ← CHANGES p03 -> p04: 30
-[ok] W/tests_p04_inventory.out.txt:235 ← PASSED_03 required_lines=20
-[ok] W/tests_p04_inventory.out.txt:285 ← CAMERA_WRITABLE count=19
-[ok] W/tests_p04_inventory.out.txt:286 ← CAMERA_READONLY count=21
-[ok] W/tests_p04_inventory.out.txt:287 ← CAMERA_SECRET count=1
+[ok] W/simulate_caps.p11.out.txt:2 ← PASS 44, FAIL 103, SKIP 292
+[ok] W/simulate_caps.p11-list.out.txt:2 ← PASS 45, FAIL 103, SKIP 291
+[ok] W/simulate_caps.p11-history.out.txt:2 ← PASS 51, FAIL 98, SKIP 290
+[ok] W/simulate_caps.p11-ops.out.txt:2 ← PASS 80, FAIL 81, SKIP 278
+[ok] W/simulate_caps.p11-delete.out.txt:2 ← PASS 52, FAIL 105, SKIP 282
+[ok] W/tests_p11_inventory.out.txt:8 ← CHANGES p03 -> p11: 30
+[ok] W/tests_p11_inventory.out.txt:235 ← PASSED_03 required_lines=20
+[ok] W/tests_p11_inventory.out.txt:285 ← CAMERA_WRITABLE count=19
+[ok] W/tests_p11_inventory.out.txt:286 ← CAMERA_READONLY count=21
+[ok] W/tests_p11_inventory.out.txt:287 ← CAMERA_SECRET count=1
 [ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:558 ← T-01
 [ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:559 ← T-02
 [ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:560 ← T-03
@@ -102,14 +102,14 @@
 заметка:8 ../consolem/api/BACKEND.md:107-110 | Что сервер обязан соблюдать, чтобы версия защищала от затирания чужих правок:
 заметка:26 tests/acceptance/manifest.yaml:270 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTre
 заметка:30 docs/dev-notes/работа/simulate_caps.p03.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
-заметка:31 docs/dev-notes/работа/simulate_caps.p04.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
-заметка:32 docs/dev-notes/работа/simulate_caps.p04-list.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
-заметка:33 docs/dev-notes/работа/simulate_caps.p04-history.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
-заметка:34 docs/dev-notes/работа/simulate_caps.p04-ops.out.txt:1-4 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
-заметка:35 docs/dev-notes/работа/simulate_caps.p04-delete.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
-заметка:37 docs/dev-notes/работа/tests_p04_inventory.out.txt:1-40 | REPORT p03: PASS=27 FAIL=93 SKIP=319
-заметка:37 docs/dev-notes/работа/tests_p04_inventory.out.txt:235-241 | PASSED_03 required_lines=20
-заметка:43 docs/dev-notes/работа/tests_p04_inventory.out.txt:8-38 | CHANGES p03 -> p04: 30
+заметка:31 docs/dev-notes/работа/simulate_caps.p11.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:32 docs/dev-notes/работа/simulate_caps.p11-list.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:33 docs/dev-notes/работа/simulate_caps.p11-history.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:34 docs/dev-notes/работа/simulate_caps.p11-ops.out.txt:1-4 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:35 docs/dev-notes/работа/simulate_caps.p11-delete.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:37 docs/dev-notes/работа/tests_p11_inventory.out.txt:1-40 | REPORT p03: PASS=27 FAIL=93 SKIP=319
+заметка:37 docs/dev-notes/работа/tests_p11_inventory.out.txt:235-241 | PASSED_03 required_lines=20
+заметка:43 docs/dev-notes/работа/tests_p11_inventory.out.txt:8-38 | CHANGES p03 -> p11: 30
 заметка:47 ../consolem/tests/api-archive.js:96-106 | test("Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязывают
 заметка:48 ../consolem/tests/api-archive.js:125-136 | test("Архив не принимает записи: новая привязка — отказ, инциденты всегда false", async () => {
 заметка:49 ../consolem/tests/api-archive.js:330-343 | test("Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает", async
@@ -140,7 +140,7 @@
 заметка:67 tests/acceptance/manifest.yaml:224 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
 заметка:67 tests/acceptance/manifest.yaml:262 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
 заметка:67 tests/acceptance/manifest.yaml:304 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
-заметка:67 docs/dev-notes/работа/simulate_caps.p04.out.txt:15 | PASS  Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется — проверено:
+заметка:67 docs/dev-notes/работа/simulate_caps.p11.out.txt:15 | PASS  Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется — проверено:
 заметка:69 ../consolem/tests/api-read.js:115-127 | const srv = FX.servers.find((s) => s.allocated && s.online);
 заметка:69 ../consolem/tests/api-read.js:105-114 | // Вид, которого система не объявила (нет в /kinds), — NOT_SUPPORTED с указателем /kind
 заметка:77 ../consolem/tests/api-archive.js:138-150 | test("Том: меньший объём — второе подтверждение, то же число; не хранится", async () => {
@@ -156,8 +156,8 @@
 заметка:87 ../consolem/tests/api-hardware.js:442-454 | test("Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B", async () => {
 заметка:88 ../consolem/tests/api-hardware.js:456-465 | test("Повтор: новая правка очищает его целиком, откат отменённого не очищает", async () => {
 заметка:89 ../consolem/tests/api-hardware.js:467-507 | test("Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся зано
-заметка:91 docs/dev-notes/работа/simulate_caps.p04-delete.out.txt:2 | # строк PASS 52, FAIL 105, SKIP 282; 52 с
-заметка:91 docs/dev-notes/работа/simulate_caps.p04-delete.out.txt:46-60 | SKIP  Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:91 docs/dev-notes/работа/simulate_caps.p11-delete.out.txt:2 | # строк PASS 52, FAIL 105, SKIP 282; 52 с
+заметка:91 docs/dev-notes/работа/simulate_caps.p11-delete.out.txt:46-60 | SKIP  Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
 заметка:110 ../consolem/api/openapi.json:5717-5723 | "patch": {
 заметка:110 ../consolem/api/openapi.json:5734-5742 | {
 заметка:110 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
@@ -171,7 +171,7 @@
 заметка:114 ../consolem/tests/api-units.js:691-703 | test("PATCH отвечает сразу; status.observedVersion догоняет version, условие Applied", async () => {
 заметка:118 internal/kinds/data/kinds.json:842-872 | "kind": "camera",
 заметка:118 internal/kinds/data/kinds.json:3737-3785 | "id": "vms.camera/1",
-заметка:118 docs/dev-notes/работа/tests_p04_inventory.out.txt:243-287 | CAMERA schema_properties=41 profile_properties=41
+заметка:118 docs/dev-notes/работа/tests_p11_inventory.out.txt:243-287 | CAMERA schema_properties=41 profile_properties=41
 заметка:122 internal/kinds/data/kinds.json:1242-1251 | "password": {
 заметка:124 internal/kinds/source.go:25-60 | var sourceEntries = []sourceEntry{
 заметка:124 internal/kinds/source.go:86-89 | func Source(kind, prop string) (PropertySource, bool) {
@@ -215,8 +215,8 @@
 заметка:156 ../consolem/api/openapi.json:188-195 | "/operations": {
 заметка:156 ../consolem/api/server.js:2305-2315 | // Одиночная правка — законченная операция из одного шага. Так откат идёт цепочкой назад и через пра
 заметка:156 ../consolem/api/server.js:4259-4262 | const before = applyUnitPatch(u, patch);
-заметка:158 docs/dev-notes/работа/simulate_caps.p04-history.out.txt:55-59 | PASS  Откат по стопке: новая правка после отмены становится верхней
-заметка:158 docs/dev-notes/работа/simulate_caps.p04-ops.out.txt:39-60 | PASS  Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+заметка:158 docs/dev-notes/работа/simulate_caps.p11-history.out.txt:55-59 | PASS  Откат по стопке: новая правка после отмены становится верхней
+заметка:158 docs/dev-notes/работа/simulate_caps.p11-ops.out.txt:39-60 | PASS  Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
 заметка:160 ../consolem/api/BACKEND.md:721 | - **Объявленное работает по контракту целиком.** Объявил `patchUnit` и вид с `rename` — значит, и 41
 заметка:160 ../consolem/api/openapi.json:5717-5751 | "patch": {
 заметка:160 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
@@ -273,8 +273,8 @@
 заметка:252 ../consolem/api/openapi.json:5717-5751 | "patch": {
 заметка:252 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
 заметка:252 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
-заметка:267 docs/dev-notes/работа/tests_p04_inventory.out.txt:1-6 | REPORT p03: PASS=27 FAIL=93 SKIP=319
-заметка:267 docs/dev-notes/работа/tests_p04_inventory.out.txt:289-291 | FIXTURE cameras=78 main=30000013-0000-4000-8000-000000000000 version=1 offline=30000166-0000-4000-80
+заметка:267 docs/dev-notes/работа/tests_p11_inventory.out.txt:1-6 | REPORT p03: PASS=27 FAIL=93 SKIP=319
+заметка:267 docs/dev-notes/работа/tests_p11_inventory.out.txt:289-291 | FIXTURE cameras=78 main=30000013-0000-4000-8000-000000000000 version=1 offline=30000166-0000-4000-80
 заметка:286 tests/acceptance/manifest.yaml:2 | pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
 
 Всего ссылок-диапазонов: 185, ошибок: 0

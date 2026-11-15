@@ -1,11 +1,11 @@
 REPORT p03: PASS=27 FAIL=93 SKIP=319
-REPORT p04: PASS=44 FAIL=103 SKIP=292
-REPORT p04-list: PASS=45 FAIL=103 SKIP=291
-REPORT p04-history: PASS=51 FAIL=98 SKIP=290
-REPORT p04-ops: PASS=80 FAIL=81 SKIP=278
-REPORT p04-delete: PASS=52 FAIL=105 SKIP=282
+REPORT p11: PASS=44 FAIL=103 SKIP=292
+REPORT p11-list: PASS=45 FAIL=103 SKIP=291
+REPORT p11-history: PASS=51 FAIL=98 SKIP=290
+REPORT p11-ops: PASS=80 FAIL=81 SKIP=278
+REPORT p11-delete: PASS=52 FAIL=105 SKIP=282
 
-CHANGES p03 -> p04: 30
+CHANGES p03 -> p11: 30
 SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
 SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
 SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
@@ -37,7 +37,7 @@ FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устр�
 SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
 SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
 
-CHANGES p03 -> p04-list: 31
+CHANGES p03 -> p11-list: 31
 SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
 SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
 SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
@@ -70,7 +70,7 @@ FAIL->PASS	C/tests/api-read.js:101	Неподдержанные вид устр�
 SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
 SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
 
-CHANGES p03 -> p04-history: 32
+CHANGES p03 -> p11-history: 32
 SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
 SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
 SKIP->FAIL	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
@@ -104,7 +104,7 @@ SKIP->PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с ве
 SKIP->PASS	C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
 SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
 
-CHANGES p03 -> p04-ops: 55
+CHANGES p03 -> p11-ops: 55
 SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
 SKIP->PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
 SKIP->PASS	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
@@ -161,7 +161,7 @@ SKIP->PASS	C/tests/api-storage.js:266	Откат: правка хранилищ�
 SKIP->PASS	C/tests/api-storage.js:282	Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут
 SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
 
-CHANGES p03 -> p04-delete: 40
+CHANGES p03 -> p11-delete: 40
 SKIP->PASS	C/tests/api-archive.js:80	Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры
 SKIP->PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
 SKIP->PASS	C/tests/api-archive.js:115	Хранилище снято: резерв на сбой основным не становится
@@ -204,41 +204,41 @@ SKIP->PASS	C/tests/api-storage.js:213	Удаление хранилища пут
 SKIP->PASS	C/tests/api-units.js:401	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
 
 HARDWARE
-C/tests/api-hardware.js:25	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
-C/tests/api-hardware.js:41	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
-C/tests/api-hardware.js:53	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
-C/tests/api-hardware.js:72	p03=SKIP p04=PASS p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=PASS	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
-C/tests/api-hardware.js:84	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
-C/tests/api-hardware.js:112	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
-C/tests/api-hardware.js:121	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
-C/tests/api-hardware.js:143	p03=SKIP p04=SKIP p04-list=PASS p04-history=PASS p04-ops=PASS p04-delete=SKIP	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
-C/tests/api-hardware.js:160	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202
-C/tests/api-hardware.js:186	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется
-C/tests/api-hardware.js:205	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: над объектом уже идёт другая — 409 BUSY
-C/tests/api-hardware.js:211	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=SKIP	Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно
-C/tests/api-hardware.js:231	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=FAIL	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно
-C/tests/api-hardware.js:249	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
-C/tests/api-hardware.js:266	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel
-C/tests/api-hardware.js:287	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: «Повторить неудачные» — новая операция только с неудачными шагами
-C/tests/api-hardware.js:301	p03=FAIL p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя
-C/tests/api-hardware.js:328	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
-C/tests/api-hardware.js:339	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Операция: правка другого поля откату не мешает
-C/tests/api-hardware.js:350	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
-C/tests/api-hardware.js:376	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Откат по стопке: новая правка после отмены становится верхней
-C/tests/api-hardware.js:393	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=FAIL	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
-C/tests/api-hardware.js:421	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
-C/tests/api-hardware.js:442	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
-C/tests/api-hardware.js:456	p03=SKIP p04=FAIL p04-list=FAIL p04-history=PASS p04-ops=PASS p04-delete=FAIL	Повтор: новая правка очищает его целиком, откат отменённого не очищает
-C/tests/api-hardware.js:467	p03=SKIP p04=FAIL p04-list=FAIL p04-history=FAIL p04-ops=PASS p04-delete=FAIL	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
-C/tests/api-hardware.js:511	p03=SKIP p04=SKIP p04-list=SKIP p04-history=SKIP p04-ops=SKIP p04-delete=SKIP	Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409
+C/tests/api-hardware.js:25	p03=SKIP p11=PASS p11-list=PASS p11-history=PASS p11-ops=PASS p11-delete=PASS	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+C/tests/api-hardware.js:41	p03=SKIP p11=PASS p11-list=PASS p11-history=PASS p11-ops=PASS p11-delete=PASS	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+C/tests/api-hardware.js:53	p03=SKIP p11=PASS p11-list=PASS p11-history=PASS p11-ops=PASS p11-delete=PASS	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+C/tests/api-hardware.js:72	p03=SKIP p11=PASS p11-list=PASS p11-history=PASS p11-ops=PASS p11-delete=PASS	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+C/tests/api-hardware.js:84	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+C/tests/api-hardware.js:112	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+C/tests/api-hardware.js:121	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+C/tests/api-hardware.js:143	p03=SKIP p11=SKIP p11-list=PASS p11-history=PASS p11-ops=PASS p11-delete=SKIP	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+C/tests/api-hardware.js:160	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202
+C/tests/api-hardware.js:186	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется
+C/tests/api-hardware.js:205	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: над объектом уже идёт другая — 409 BUSY
+C/tests/api-hardware.js:211	p03=SKIP p11=SKIP p11-list=SKIP p11-history=SKIP p11-ops=SKIP p11-delete=SKIP	Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно
+C/tests/api-hardware.js:231	p03=SKIP p11=SKIP p11-list=SKIP p11-history=SKIP p11-ops=SKIP p11-delete=FAIL	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно
+C/tests/api-hardware.js:249	p03=SKIP p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+C/tests/api-hardware.js:266	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel
+C/tests/api-hardware.js:287	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: «Повторить неудачные» — новая операция только с неудачными шагами
+C/tests/api-hardware.js:301	p03=FAIL p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя
+C/tests/api-hardware.js:328	p03=SKIP p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+C/tests/api-hardware.js:339	p03=SKIP p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Операция: правка другого поля откату не мешает
+C/tests/api-hardware.js:350	p03=SKIP p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+C/tests/api-hardware.js:376	p03=SKIP p11=FAIL p11-list=FAIL p11-history=PASS p11-ops=PASS p11-delete=FAIL	Откат по стопке: новая правка после отмены становится верхней
+C/tests/api-hardware.js:393	p03=SKIP p11=SKIP p11-list=SKIP p11-history=SKIP p11-ops=SKIP p11-delete=FAIL	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+C/tests/api-hardware.js:421	p03=SKIP p11=FAIL p11-list=FAIL p11-history=PASS p11-ops=PASS p11-delete=FAIL	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+C/tests/api-hardware.js:442	p03=SKIP p11=FAIL p11-list=FAIL p11-history=PASS p11-ops=PASS p11-delete=FAIL	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+C/tests/api-hardware.js:456	p03=SKIP p11=FAIL p11-list=FAIL p11-history=PASS p11-ops=PASS p11-delete=FAIL	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+C/tests/api-hardware.js:467	p03=SKIP p11=FAIL p11-list=FAIL p11-history=FAIL p11-ops=PASS p11-delete=FAIL	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+C/tests/api-hardware.js:511	p03=SKIP p11=SKIP p11-list=SKIP p11-history=SKIP p11-ops=SKIP p11-delete=SKIP	Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409
 
 PASSED_03 required_lines=20
 PASSED_03 p03 not_pass=0
-PASSED_03 p04 not_pass=0
-PASSED_03 p04-list not_pass=0
-PASSED_03 p04-history not_pass=0
-PASSED_03 p04-ops not_pass=0
-PASSED_03 p04-delete not_pass=0
+PASSED_03 p11 not_pass=0
+PASSED_03 p11-list not_pass=0
+PASSED_03 p11-history not_pass=0
+PASSED_03 p11-ops not_pass=0
+PASSED_03 p11-delete not_pass=0
 
 CAMERA schema_properties=41 profile_properties=41
 CAMERA alarmKinds	readonly	source=no	flags=readOnly
