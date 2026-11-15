@@ -518,3 +518,11 @@ func waitFor(t *testing.T, cond func() bool) {
 		time.Sleep(time.Millisecond)
 	}
 }
+
+// Retire останавливает наблюдателей старших поколений стенда (test.reset, план 0.3, раздел 3.7).
+func TestRetireStopsOlderGenerations(t *testing.T) {
+	r := newRig(t)
+	r.m.Retire(2)
+	waitFor(t, func() bool { r.m.mu.Lock(); defer r.m.mu.Unlock(); return len(r.m.watchers) == 0 })
+	r.m.Retire(2) // повтор безопасен
+}

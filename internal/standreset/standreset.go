@@ -18,6 +18,8 @@ var (
 	ErrUnknownFixture = errors.New("стенд не знает такой набор")
 	// ErrBadPatch — стенд отклонил fixturePatch.
 	ErrBadPatch = errors.New("стенд отклонил fixturePatch")
+	// ErrUnknownDevice — поддельный NGP не знает устройство события.
+	ErrUnknownDevice = errors.New("стенд не знает устройство")
 )
 
 // defaultClient — клиент по умолчанию, таймаут 3 с.
@@ -63,6 +65,42 @@ func (h HTTP) Reset(ctx context.Context, fixture string, patch json.RawMessage, 
 		return ErrUnknownFixture
 	case http.StatusBadRequest:
 		return ErrBadPatch
+	}
+	return fmt.Errorf("управление стендом: статус %d", resp.StatusCode)
+}
+
+// Signal просит поддельный NGP сменить связь камеры и разослать событие всем подписчикам:
+// POST <URL>/control/events {type: device.signal}. Так событие доходит и до экземпляра,
+// на который запрос не пришёл (план 0.3, раздел 3.7).
+func (h HTTP) Signal(ctx context.Context, deviceID string, online bool) error {
+	body, err := json.Marshal(struct {
+		Type     string `json:"type"`
+		DeviceID string `json:"deviceId"`
+		Online   bool   `json:"online"`
+	}{Type: "device.signal", DeviceID: deviceID, Online: online})
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(h.URL, "/")+"/control/events", bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	c := h.Client
+	if c == nil {
+		c = defaultClient
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return fmt.Errorf("управление стендом: %w", err)
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
+	switch resp.StatusCode {
+	case http.StatusOK:
+		return nil
+	case http.StatusNotFound:
+		return ErrUnknownDevice
 	}
 	return fmt.Errorf("управление стендом: статус %d", resp.StatusCode)
 }

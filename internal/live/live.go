@@ -171,6 +171,19 @@ func (m *Manager) Ensure(key index.Key, session ngp.Session) {
 	}()
 }
 
+// Retire останавливает наблюдателей поколений стенда младше generation: после /test/reset их индексы
+// больше не читаются, а переоткрытая подписка иначе слала бы в поток разницу со старым ключом (З-2).
+func (m *Manager) Retire(generation uint64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for key, w := range m.watchers {
+		if key.Generation < generation {
+			w.stop()
+			delete(m.watchers, key)
+		}
+	}
+}
+
 // Close останавливает всех наблюдателей и ждёт их.
 func (m *Manager) Close() {
 	m.mu.Lock()

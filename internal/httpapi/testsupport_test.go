@@ -3,13 +3,18 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/standreset"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
 
 type fakeResetter struct {
@@ -137,6 +142,7 @@ func TestStreamElsewhereReturns204(t *testing.T) {
 
 func TestOtherTestOpsReturn404NotFound(t *testing.T) {
 	h := enabled(t, nil)
+	// /test/events без управления поддельного NGP — тоже 404: событие некуда передать.
 	for _, op := range [][2]string{{"POST", "/test/clock"}, {"POST", "/test/events"}, {"PUT", "/test/kinds/camera"}} {
 		wantProblem(t, doReq(h, op[0], op[1], `{}`), 404, "NOT_FOUND")
 	}
@@ -167,5 +173,94 @@ func TestResetTrailingGarbageIs422(t *testing.T) {
 	// Пробелы и перевод строки после объекта — не мусор.
 	if rec := doReq(enabled(t, f), "POST", "/test/reset", "{\"fixture\":\"one-domain\",\"freezeClock\":false}\n "); rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+}
+
+// T1 (план 0.3, раздел 3.7): device.signal уходит в управление поддельного NGP.
+func TestEventSignalGoesToFakeNGP(t *testing.T) {
+	fake := fakengp.New(fakengp.Options{Password: "p"})
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := fake.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	ctl := httptest.NewServer(fake.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{Enabled: true, Resetter: stand, Events: stand}})
+	camera := st.Cameras[0].VideoAP
+
+	rec := doReq(h, "POST", "/test/events", `{"type":"device.signal","deviceId":"`+camera+`","online":false,"fault":"auth"}`)
+	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"applied":true}` {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	fake.ResetCalls()
+
+	wantProblem(t, doReq(h, "POST", "/test/events", `{"type":"device.signal","deviceId":"30009999-0000-4000-8000-000000000000","online":true}`), 404, "NOT_FOUND")
+	rec = doReq(h, "POST", "/test/events", `{"type":"device.signal","deviceId":"`+camera+`"}`)
+	wantProblem(t, rec, 422, "VALIDATION_FAILED")
+	assertField(t, rec, "online")
+	// fault NGP новому подписчику не повторяет (В-26 «б»): device.fault стенд не умеет.
+	rec = doReq(h, "POST", "/test/events", `{"type":"device.fault","deviceId":"`+camera+`","fault":"drv"}`)
+	wantProblem(t, rec, 422, "VALIDATION_FAILED")
+	assertField(t, rec, "type")
+	rec = doReq(h, "POST", "/test/events", `{"type":"device.signal","deviceId":"не-uuid","online":true}`)
+	wantProblem(t, rec, 422, "VALIDATION_FAILED")
+	assertField(t, rec, "deviceId")
+	rec = doReq(h, "POST", "/test/events", `[]`)
+	wantProblem(t, rec, 422, "VALIDATION_FAILED")
+}
+
+type fakeStand struct {
+	mu  sync.Mutex
+	gen uint64
+	err error
+}
+
+func (f *fakeStand) State(context.Context) (standreset.State, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return standreset.State{Generation: f.gen}, f.err
+}
+
+func (f *fakeStand) set(gen uint64) {
+	f.mu.Lock()
+	f.gen = gen
+	f.mu.Unlock()
+}
+
+// test.reset по смене поколения (план 0.3, раздел 3.7): первое чтение — опора, не смена.
+func TestStandWatchReportsGenerationChange(t *testing.T) {
+	stand := &fakeStand{gen: 3}
+	var got []uint64
+	w := &StandWatch{Stand: stand, OnChange: func(gen uint64) { got = append(got, gen) }}
+	w.Check(context.Background())
+	w.Check(context.Background())
+	stand.set(4)
+	w.Check(context.Background())
+	w.Check(context.Background())
+	stand.err = errors.New("стенд недоступен")
+	stand.set(5)
+	w.Check(context.Background())
+	stand.err = nil
+	w.Check(context.Background())
+	if fmt.Sprint(got) != "[4 5]" {
+		t.Errorf("смены поколения: %v", got)
+	}
+}
+
+// Экземпляр, принявший /test/reset, сверяет поколение сразу, до ответа.
+func TestResetCallsAfterReset(t *testing.T) {
+	called := 0
+	h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{
+		Enabled: true, Resetter: &fakeResetter{}, AfterReset: func(context.Context) { called++ },
+	}})
+	if rec := doReq(h, "POST", "/test/reset", `{"fixture":"one-domain","freezeClock":false}`); rec.Code != 200 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if called != 1 {
+		t.Errorf("AfterReset вызван %d раз", called)
 	}
 }

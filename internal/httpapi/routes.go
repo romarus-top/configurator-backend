@@ -32,7 +32,7 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		"getUnitSchema":   getUnitSchema(source, sessions),
 	}
 	h["getMe"] = getMe(conn, sessions)
-	for id, th := range testHandlers(tests) {
+	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}
 	return h

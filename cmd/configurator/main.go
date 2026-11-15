@@ -57,6 +57,7 @@ func main() {
 		log.Warn("включены служебные операции /test/*", "listen", cfg.Listen)
 	}
 	warnNullOriginRisk(log, cfg)
+	var retire func(generation uint64)
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
@@ -81,6 +82,21 @@ func main() {
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, liveIndex)
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
+		retire = liveIndex.Retire
+	}
+	if deps.Hub == nil {
+		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere
+	if standEnabled {
+		watch := standWatch(log, stand, deps.Hub, retire)
+		deps.Tests.Events = stand
+		deps.Tests.AfterReset = watch.Check
+		go watch.Run(ctx, standWatchInterval)
 	}
 
 	srv := &http.Server{
@@ -89,9 +105,6 @@ func main() {
 		ReadHeaderTimeout: 5 * time.Second,
 		// WriteTimeout не задан: иначе поток SSE рвётся.
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
-	defer stop()
 
 	ln, err := net.Listen("tcp", cfg.Listen)
 	if err != nil {
@@ -104,6 +117,22 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("сервер остановлен")
+}
+
+// standWatchInterval — как часто экземпляр сверяет поколение стенда, если /test/reset пришёл
+// на другой экземпляр.
+const standWatchInterval = 500 * time.Millisecond
+
+// standWatch шлёт потокам экземпляра test.reset на смену поколения стенда и останавливает
+// подписки старого поколения (план 0.3, раздел 3.7).
+func standWatch(log *slog.Logger, stand httpapi.StandStateReader, hub *sse.Hub, retire func(uint64)) *httpapi.StandWatch {
+	return &httpapi.StandWatch{Stand: stand, OnChange: func(generation uint64) {
+		log.Info("стенд сброшен: test.reset в потоки", "generation", generation)
+		if retire != nil {
+			retire(generation)
+		}
+		hub.PublishAll(sse.Message{"type": "test.reset", "payload": map[string]any{}})
+	}}
 }
 
 func warmIndex(log *slog.Logger, source httpapi.IndexSource, sessions httpapi.Sessions) {

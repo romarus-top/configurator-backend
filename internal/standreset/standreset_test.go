@@ -122,3 +122,35 @@ func TestDefaultClientTimeoutIs3s(t *testing.T) {
 		t.Fatalf("таймаут %v", defaultClient.Timeout)
 	}
 }
+
+func TestSignalPostsDeviceSignal(t *testing.T) {
+	var got map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/control/events" {
+			t.Errorf("%s %s", r.Method, r.URL.Path)
+		}
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		_, _ = w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	if err := (HTTP{URL: srv.URL}).Signal(context.Background(), "cam-1", false); err != nil {
+		t.Fatal(err)
+	}
+	if got["type"] != "device.signal" || got["deviceId"] != "cam-1" || got["online"] != false {
+		t.Errorf("тело %v", got)
+	}
+}
+
+func TestSignalMapsStatuses(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(404) }))
+	err := HTTP{URL: srv.URL}.Signal(context.Background(), "x", true)
+	srv.Close()
+	if !errors.Is(err, ErrUnknownDevice) {
+		t.Errorf("404: %v", err)
+	}
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(500) }))
+	defer srv.Close()
+	if err := (HTTP{URL: srv.URL}).Signal(context.Background(), "x", true); err == nil || errors.Is(err, ErrUnknownDevice) {
+		t.Errorf("500: %v", err)
+	}
+}

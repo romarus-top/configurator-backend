@@ -7,8 +7,10 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"regexp"
 	"time"
 
+	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/problem"
 	"github.com/romarus-top/configurator-backend/internal/standreset"
 )
@@ -18,10 +20,22 @@ type Resetter interface {
 	Reset(ctx context.Context, fixture string, patch json.RawMessage, actAs string) error
 }
 
+// Signaler меняет связь устройства в поддельном NGP; standreset.HTTP подходит.
+type Signaler interface {
+	Signal(ctx context.Context, deviceID string, online bool) error
+}
+
 // TestSupport — служебные операции /test/* (CONFIGURATOR_TEST_SUPPORT=1).
 type TestSupport struct {
 	Enabled  bool
 	Resetter Resetter
+	// Events — управление событиями поддельного NGP для /test/events; nil — 404.
+	Events Signaler
+	// AfterReset вызывается после удачного /test/reset до ответа: экземпляр сразу видит новое
+	// поколение и шлёт test.reset (StandWatch.Check).
+	AfterReset func(context.Context)
+	// Elsewhere помечает открытые потоки экземпляра ушедшими (sse.Hub.MarkElsewhere).
+	Elsewhere func()
 	// Now — часы для ответа testReset; по умолчанию time.Now.
 	Now func() time.Time
 }
@@ -29,9 +43,13 @@ type TestSupport struct {
 // Перечень fixture схемы TestResetRequest.
 var resetFixtures = map[string]bool{"demo": true, "one-domain": true, "large": true, "xl": true}
 
+// linkAwait — сколько /test/events ждёт, пока событие дойдёт до индекса своего экземпляра.
+const linkAwait = 2 * time.Second
+
 // testHandlers — обработчики пяти служебных операций. Образец —
 // ../consolem/api/server.js:6003 и ../consolem/api/BACKEND.md:729-737.
-func testHandlers(t TestSupport) map[string]http.Handler {
+// sessions и source нужны /test/events: ответ уходит, когда связь видна в индексе экземпляра.
+func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[string]http.Handler {
 	if !t.Enabled {
 		return nil
 	}
@@ -41,14 +59,79 @@ func testHandlers(t TestSupport) map[string]http.Handler {
 	})
 	return map[string]http.Handler{
 		"testReset": http.HandlerFunc(t.reset),
-		// В 0.0 у экземпляра нет watch, сделать нечего.
+		// Уже открытые потоки уходят «на другой экземпляр»: их PUT watch — 404 (план 0.3, раздел 3.5).
 		"testStreamElsewhere": http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			if t.Elsewhere != nil {
+				t.Elsewhere()
+			}
 			w.WriteHeader(http.StatusNoContent)
 		}),
 		"testClock":   notFound,
-		"testEvent":   notFound,
+		"testEvent":   t.event(notFound, linkSeen(sessions, source)),
 		"testPutKind": notFound,
 	}
+}
+
+var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// event — POST /test/events (план 0.3, раздел 3.7). device.signal уходит в управление поддельного NGP:
+// тот меняет связь камеры и шлёт ObjectActivatedEvent всем подписчикам, и запись меняет живой индекс
+// каждого экземпляра. deviceId поддельного NGP — uid набора, он же внешний uid (ADR-017), поэтому
+// передаётся как есть. fault тела не применяется, device.fault — 422: причину NGP новому подписчику
+// не повторяет (В-26 «б»). Остальные типы стенд не умеет. Образец — ../consolem/api/server.js:5494-5518.
+// Эталон меняет запись до ответа (../consolem/api/server.js:5498-5517), и тест читает её сразу.
+// Здесь запись меняет событие подписки, поэтому ответ ждёт его в индексе своего экземпляра
+// не дольше linkAwait. Другой экземпляр получает то же событие одновременно, но не ждётся.
+func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool) http.Handler {
+	if t.Events == nil {
+		return fallback
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Type     string `json:"type"`
+			DeviceID string `json:"deviceId"`
+			Online   any    `json:"online"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
+			problem.Write(w, invalid("", "тело не подходит под TestEventRequest: "+err.Error()))
+			return
+		}
+		if req.Type != "device.signal" {
+			problem.Write(w, invalid("type", "стенд поддельного NGP умеет только device.signal"))
+			return
+		}
+		if !uuidPattern.MatchString(req.DeviceID) {
+			problem.Write(w, invalid("deviceId", "нужен uuid устройства"))
+			return
+		}
+		online, ok := req.Online.(bool)
+		if !ok {
+			problem.Write(w, invalid("online", "Нужно online"))
+			return
+		}
+		if err := t.Events.Signal(r.Context(), req.DeviceID, online); err != nil {
+			if errors.Is(err, standreset.ErrUnknownDevice) {
+				problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "Устройство не найдено"))
+				return
+			}
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "событие стенда не передано"))
+			return
+		}
+		link := "offline"
+		if online {
+			link = "online"
+		}
+		deadline := time.Now().Add(linkAwait)
+		for seen != nil && !seen(r.Context(), req.DeviceID, link) && time.Now().Before(deadline) {
+			select {
+			case <-r.Context().Done():
+				return
+			case <-time.After(20 * time.Millisecond):
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"applied":true}` + "\n"))
+	})
 }
 
 func invalid(field, msg string) *problem.Problem {
@@ -113,6 +196,9 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if t.AfterReset != nil {
+		t.AfterReset(r.Context())
+	}
 	now := time.Now
 	if t.Now != nil {
 		now = t.Now
@@ -123,4 +209,25 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
 		"now":     now().UTC().Format(time.RFC3339),
 		"frozen":  false,
 	})
+}
+
+// linkSeen проверяет связь объекта в индексе пользователя запроса; нет входа или индекса — «видно»:
+// ждать нечего.
+func linkSeen(sessions Sessions, source IndexSource) func(ctx context.Context, uid, link string) bool {
+	if sessions == nil || source == nil {
+		return nil
+	}
+	return func(ctx context.Context, uid, link string) bool {
+		seen := true
+		_ = sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+			idx, err := source.Index(ctx, session)
+			if err != nil {
+				return err
+			}
+			entry, err := idx.Get(uid)
+			seen = err != nil || entry.Status.Link == link
+			return nil
+		})
+		return seen
+	}
 }
