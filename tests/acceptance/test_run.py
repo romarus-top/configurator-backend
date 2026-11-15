@@ -175,6 +175,17 @@ class RunAcceptanceTests(unittest.TestCase):
         self.assertTrue(any("stream" in error for error in errors))
         self.assertTrue(any("assist" in error for error in errors))
 
+    def test_stand_missing_manifest_capability_fails(self):
+        declared = {"operations": ["getMe", "putStreamWatch"], "features": []}
+        stand = {"operations": ["getMe"], "features": []}
+        errors = run.missing_capabilities(declared, stand)
+        self.assertEqual(["стенд не объявил capabilities.operations: putStreamWatch"], errors)
+
+    def test_stand_with_all_manifest_capabilities_passes(self):
+        declared = {"operations": ["getMe"], "features": []}
+        stand = {"operations": ["getMe", "stream"], "features": ["assist"]}
+        self.assertEqual([], run.missing_capabilities(declared, stand))
+
     def test_alternator_share_below_30_fails(self):
         summary = copy.deepcopy(self.summary)
         summary["total"] = 10

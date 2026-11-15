@@ -200,6 +200,17 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary):
     return errors
 
 
+def missing_capabilities(declared, stand):
+    """Возможности прототипа из манифеста, которых стенд не объявил в /reference."""
+    errors = []
+    for kind, values in (declared or {}).items():
+        actual = set((stand or {}).get(kind, []))
+        missing = [value for value in values if value not in actual]
+        if missing:
+            errors.append(f"стенд не объявил capabilities.{kind}: {', '.join(missing)}")
+    return errors
+
+
 def consolem_commit():
     try:
         result = subprocess.run(
@@ -394,6 +405,7 @@ def main(argv=None):
     evaluated_current = evaluation_manifest["prototypes"][
         _prototype_index(evaluation_manifest, args.prototype)
     ]
+    errors.extend(missing_capabilities(evaluated_current.get("capabilities"), capabilities))
     evaluated_current["capabilities"] = capabilities
 
     errors.extend(evaluate(
