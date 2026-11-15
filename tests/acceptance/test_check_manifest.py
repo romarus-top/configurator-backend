@@ -84,7 +84,7 @@ class CheckManifestTest(unittest.TestCase):
         prototypes = load()["prototypes"]
         self.assertEqual(["0.0", "0.1a", "0.1b", "0.2"], [p["id"] for p in prototypes])
         self.assertEqual("accepted-fake", prototypes[0]["state"])
-        self.assertEqual("draft", prototypes[3]["state"])
+        self.assertEqual("accepted-fake", prototypes[3]["state"])
         with open(os.path.join(ROOT, "scripts", "accept.sh"), encoding="utf-8") as f:
             self.assertIn('--prototype "${PROTOTYPE:-0.1a}"', f.read())
 

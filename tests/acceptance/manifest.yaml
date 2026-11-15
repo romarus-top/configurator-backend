@@ -223,7 +223,7 @@ prototypes:
       - {test: "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", until: owner, reason: "решение 4.2.5: тест вызывает listRuleFires"}
       - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: "1.1", reason: "В-4: нужен patchUnit; в 0.0 поведение проверяет go test"}
   - id: "0.2"
-    state: draft
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p02b.out.txt
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema], features: []}
     forbidden_fail:
