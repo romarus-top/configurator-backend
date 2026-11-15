@@ -50,13 +50,14 @@ type Options struct {
 	Now      func() time.Time // по умолчанию time.Now
 	// Домен и узлы корня ListUnits; по умолчанию Domain1 и NODE1.
 	// Набор one-domain подставляет Task 8.
-	DomainName       string
-	Nodes            []string
-	Delay            time.Duration
-	UnavailableNodes []string
-	NoDeviceSetup    bool          // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
-	EventHeartbeat   time.Duration // по умолчанию 5 с
-	EventQueueSize   int           // по умолчанию 1024
+	DomainName         string
+	Nodes              []string
+	Delay              time.Duration
+	UnavailableNodes   []string
+	NoDeviceSetup      bool          // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
+	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
+	EventHeartbeat     time.Duration // по умолчанию 5 с
+	EventQueueSize     int           // по умолчанию 1024
 }
 
 type token struct {

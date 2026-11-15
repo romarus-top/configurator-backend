@@ -6,6 +6,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
@@ -57,6 +58,22 @@ func (ss securityServer) GetRestrictedConfig(ctx context.Context, _ *securitypb.
 	return &securitypb.GetRestrictedConfigResponse{
 		CurrentUser: &securitypb.User{Index: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled},
 	}, nil
+}
+
+// ListUserGlobalPermissions отдаёт глобальное право настройки устройств по выключателю стенда.
+// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4012-4035 — ответ содержит GlobalPermissions активных ролей.
+func (ss securityServer) ListUserGlobalPermissions(_ context.Context, _ *emptypb.Empty) (*securitypb.ListUserGlobalPermissionsResponse, error) {
+	ss.s.mu.Lock()
+	noDeviceSetup := ss.s.opts.NoDeviceSetup
+	ss.s.mu.Unlock()
+	permissions := &securitypb.GlobalPermissions{}
+	if !noDeviceSetup {
+		permissions.FeatureAccess = append(permissions.FeatureAccess, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
+	}
+	// UNVERIFIED: в наборе нет ролей, поэтому единственная запись имеет служебный идентификатор fake-role.
+	return &securitypb.ListUserGlobalPermissionsResponse{Permissions: map[string]*securitypb.GlobalPermissions{
+		"fake-role": permissions,
+	}}, nil
 }
 
 // GetTimeZone отдаёт пояс из набора (Store.Timezone, с учётом патча набора).

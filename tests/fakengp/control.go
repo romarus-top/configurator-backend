@@ -1,6 +1,8 @@
 package fakengp
 
 import (
+	"crypto/sha1"
+	"encoding/hex"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -15,15 +17,20 @@ import (
 
 // controlBody — тело POST /control/reset.
 type controlBody struct {
-	Fixture      string          `json:"fixture"`
-	FixturePatch json.RawMessage `json:"fixturePatch"`
-	ActAs        string          `json:"actAs"`
+	Fixture            string          `json:"fixture"`
+	FixturePatch       json.RawMessage `json:"fixturePatch"`
+	ActAs              string          `json:"actAs"`
+	NoDeviceSetup      bool            `json:"noDeviceSetup"`
+	NoCameraFullAccess bool            `json:"noCameraFullAccess"`
 }
 
 type controlState struct {
-	mu         sync.Mutex
-	generation uint64
-	actor      string
+	mu          sync.Mutex
+	generation  uint64
+	actor       string
+	holdArmed   bool
+	holdWaiting bool
+	holdRelease chan struct{}
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -99,6 +106,7 @@ func (s *Server) ControlHandler() http.Handler {
 				return
 			}
 		}
+		s.setHoldChange(false)
 		state.mu.Lock()
 		defer state.mu.Unlock()
 		if err := s.Load(st); err != nil {
@@ -106,6 +114,8 @@ func (s *Server) ControlHandler() http.Handler {
 			return
 		}
 		s.mu.Lock()
+		s.opts.NoDeviceSetup = b.NoDeviceSetup
+		s.opts.NoCameraFullAccess = b.NoCameraFullAccess
 		clear(s.kv)
 		s.kvSeq = 0
 		s.mu.Unlock()
@@ -122,20 +132,32 @@ func (s *Server) ControlHandler() http.Handler {
 	})
 	mux.HandleFunc("POST /control/edit", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Op   string `json:"op"`
-			UID  string `json:"uid"`
-			Name string `json:"name"`
+			Op     string `json:"op"`
+			UID    string `json:"uid"`
+			Name   string `json:"name"`
+			Field  string `json:"field"`
+			Value  any    `json:"value"`
+			Direct bool   `json:"direct"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
 			return
 		}
-		if body.Op != "rename" && body.Op != "disable" && body.Op != "enable" && body.Op != "delete" {
+		if body.Op != "rename" && body.Op != "disable" && body.Op != "enable" && body.Op != "delete" && body.Op != "set" {
 			http.Error(w, "неизвестная операция", http.StatusBadRequest)
 			return
 		}
 		if body.Op == "rename" && body.Name == "" {
 			http.Error(w, "для rename нужно name", http.StatusBadRequest)
+			return
+		}
+		if body.Op == "set" && !body.Direct {
+			http.Error(w, "для set нужно direct=true", http.StatusBadRequest)
+			return
+		}
+		value, valueIsString := body.Value.(string)
+		if body.Op == "set" && !valueIsString {
+			http.Error(w, "для set нужно строковое value", http.StatusBadRequest)
 			return
 		}
 
@@ -156,7 +178,17 @@ func (s *Server) ControlHandler() http.Handler {
 			http.Error(w, "камера не найдена", http.StatusNotFound)
 			return
 		}
-		events := s.store.editCamera(cameraIndex, body.Op, body.Name)
+		var events []*eventspb.Event
+		if body.Op == "set" {
+			var ok bool
+			events, ok = s.store.setCameraField(cameraIndex, body.Field, value)
+			if !ok {
+				http.Error(w, "неизвестное поле", http.StatusBadRequest)
+				return
+			}
+		} else {
+			events = s.store.editCamera(cameraIndex, body.Op, body.Name)
+		}
 		for _, event := range events {
 			s.PublishEvent(event)
 		}
@@ -220,6 +252,27 @@ func (s *Server) ControlHandler() http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte("{}"))
 	})
+	// UNVERIFIED: удержание ChangeConfig — интерфейс тестового стенда для сценария неизвестного исхода.
+	mux.HandleFunc("POST /control/hold-change", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			On bool `json:"on"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		s.setHoldChange(body.On)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("GET /control/hold-change", func(w http.ResponseWriter, _ *http.Request) {
+		state.mu.Lock()
+		waiting := state.holdWaiting
+		state.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(struct {
+			Waiting bool `json:"waiting"`
+		}{Waiting: waiting})
+	})
 	return mux
 }
 
@@ -227,34 +280,35 @@ func (st *Store) editCamera(index int, op, name string) []*eventspb.Event {
 	camera := &st.Cameras[index]
 	switch op {
 	case "rename":
-		camera.Name = name
-		for i := range st.Units {
-			if st.Units[i].UID == camera.UID {
-				st.Units[i].Name = name
-			}
-		}
-		unit := st.byUID[camera.UID]
-		unit.Name = name
-		st.byUID[camera.UID] = unit
-		for node, units := range st.byServer {
-			for i := range units {
-				if units[i].UID == camera.UID {
-					units[i].Name = name
-				}
-			}
-			st.byServer[node] = units
-		}
+		st.setCameraName(index, name)
 	case "disable", "enable":
 		camera.Props["enabled"] = op == "enable"
 	case "delete":
 		return st.deleteCamera(index)
 	}
 
-	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 — изменение пакета порождает ConfigChangedEvent с новой ревизией.
-	etag := st.nextETag()
-	return []*eventspb.Event{
-		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_CHANGED, etag),
-		newCameraChangedEvent(camera.VideoAP, eventspb.CameraChangedEvent_CHANGED),
+	return st.finishCameraChange(index, true)
+}
+
+func (st *Store) setCameraName(index int, name string) {
+	camera := &st.Cameras[index]
+	camera.Name = name
+	camera.ChannelProps["display_name"] = name
+	for i := range st.Units {
+		if st.Units[i].UID == camera.UID {
+			st.Units[i].Name = name
+		}
+	}
+	unit := st.byUID[camera.UID]
+	unit.Name = name
+	st.byUID[camera.UID] = unit
+	for node, units := range st.byServer {
+		for i := range units {
+			if units[i].UID == camera.UID {
+				units[i].Name = name
+			}
+		}
+		st.byServer[node] = units
 	}
 }
 
@@ -288,12 +342,12 @@ func (st *Store) deleteCamera(index int) []*eventspb.Event {
 	delete(st.Hidden, camera.VideoAP)
 
 	events := []*eventspb.Event{
-		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_REMOVED, ""),
+		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_REMOVED, camera.ConfigETag),
 		newCameraChangedEvent(camera.VideoAP, eventspb.CameraChangedEvent_REMOVED),
 	}
 	for _, stream := range camera.Streams {
 		events = append(events,
-			newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_REMOVED, ""),
+			newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_REMOVED, camera.ConfigETag),
 			newComponentChangedEvent(streamAccessPoint(camera, stream), eventspb.ComponentChangedEvent_REMOVED),
 		)
 	}
@@ -306,10 +360,12 @@ func (st *Store) deleteCamera(index int) []*eventspb.Event {
 	return events
 }
 
-func (st *Store) nextETag() string {
+func (st *Store) nextETag(packet string) string {
 	st.revision++
-	// UNVERIFIED: etag поддельного пакета — порядковый номер правки; формат и связь с ListUnits проверяются в П3-12.
-	return strconv.FormatUint(st.revision, 10)
+	// NGP: ../ngp.axxon/CIS/InfraServer/Hg.cpp:1341-1408 — Hg-ревизия пакета имеет 40 hex и собирается XOR node id файлов.
+	// Подделка сохраняет формат и новую ревизию на каждую фиксацию, но не моделирует node id содержимого.
+	digest := sha1.Sum([]byte(packet + "\x00" + strconv.FormatUint(st.revision, 10)))
+	return hex.EncodeToString(digest[:])
 }
 
 func filterUnits(units []Unit, removed map[string]bool) []Unit {

@@ -41,13 +41,16 @@ type Stream struct {
 // Camera — камера набора и связанные с ней идентификаторы NGP.
 type Camera struct {
 	Unit
-	DeviceUID   string
-	VideoAP     string
-	NodeUID     string
-	GroupIDs    []string
-	Streams     []Stream
-	DeviceProps map[string]any
-	Telemetry   bool
+	DeviceUID      string
+	VideoAP        string
+	NodeUID        string
+	GroupIDs       []string
+	Streams        []Stream
+	DeviceProps    map[string]any
+	ChannelProps   map[string]any
+	MicrophoneName string
+	ConfigETag     string
+	Telemetry      bool
 }
 
 // Storage — хранилище на узле.
@@ -318,6 +321,11 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		camera := Camera{
 			Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID,
 			Streams: streamsByCamera[u.UID], DeviceProps: deviceProperties(u.Props), Telemetry: ptz,
+			ChannelProps: map[string]any{"display_id": u.Props["identifier"], "display_name": u.Name},
+		}
+		if len(st.Cameras) == 0 {
+			// UNVERIFIED: первый микрофон — тестовый сосед камеры по пакету DeviceIpint для сценария T-03.
+			camera.MicrophoneName = "Микрофон"
 		}
 		seenGroups := map[string]bool{}
 		for _, groupID := range u.Folders {
