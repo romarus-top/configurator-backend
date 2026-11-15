@@ -29,6 +29,7 @@ type controlState struct {
 	generation  uint64
 	actor       string
 	holdArmed   bool
+	holdAfter   bool
 	holdWaiting bool
 	holdRelease chan struct{}
 }
@@ -129,6 +130,26 @@ func (s *Server) ControlHandler() http.Handler {
 		if _, err := w.Write([]byte("{}")); err != nil {
 			slog.Error("fakengp: не удалось записать ответ сброса", "error", err)
 		}
+	})
+	// UNVERIFIED: чтение config_etag — интерфейс стенда для проверки соседа по пакету T-03.
+	mux.HandleFunc("GET /control/camera", func(w http.ResponseWriter, r *http.Request) {
+		uid := r.URL.Query().Get("uid")
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.store != nil {
+			for _, camera := range s.store.Cameras {
+				if camera.VideoAP == uid {
+					w.Header().Set("Content-Type", "application/json")
+					_ = json.NewEncoder(w).Encode(struct {
+						UID        string `json:"uid"`
+						DeviceUID  string `json:"deviceUid"`
+						ConfigETag string `json:"configEtag"`
+					}{UID: camera.VideoAP, DeviceUID: camera.DeviceUID, ConfigETag: camera.ConfigETag})
+					return
+				}
+			}
+		}
+		http.Error(w, "камера не найдена", http.StatusNotFound)
 	})
 	mux.HandleFunc("POST /control/edit", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
@@ -255,13 +276,14 @@ func (s *Server) ControlHandler() http.Handler {
 	// UNVERIFIED: удержание ChangeConfig — интерфейс тестового стенда для сценария неизвестного исхода.
 	mux.HandleFunc("POST /control/hold-change", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			On bool `json:"on"`
+			On    bool `json:"on"`
+			After bool `json:"after"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
 			return
 		}
-		s.setHoldChange(body.On)
+		s.setHoldChangeMode(body.On, body.After)
 		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("GET /control/hold-change", func(w http.ResponseWriter, _ *http.Request) {

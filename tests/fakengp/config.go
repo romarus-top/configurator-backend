@@ -323,8 +323,12 @@ func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescrip
 		if camera.DeviceUID == uid && camera.NodeUID != "" {
 			unit := cameraUnit(camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
 			if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
-				// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
-				unit.Units = append(unit.Units, videoChannelUnit(camera, true, mode))
+				for _, channel := range st.Cameras {
+					if channel.DeviceUID == uid && channel.NodeUID != "" && !st.Hidden[channel.VideoAP] {
+						// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
+						unit.Units = append(unit.Units, videoChannelUnit(channel, true, mode))
+					}
+				}
 			}
 			return unit
 		}
@@ -378,9 +382,11 @@ func nodeFromStore(st *Store, unit Unit, mode int32) *configpb.UnitDescriptor {
 	if !withSubunits(mode) {
 		return node
 	}
+	seenDevices := map[string]bool{}
 	for _, camera := range st.Cameras {
-		if camera.NodeUID == unit.UID && camera.NodeUID != "" {
+		if camera.NodeUID == unit.UID && camera.NodeUID != "" && !seenDevices[camera.DeviceUID] {
 			node.Units = append(node.Units, cameraUnit(camera, true, withProperties(mode), st.Hidden[camera.VideoAP]))
+			seenDevices[camera.DeviceUID] = true
 		}
 	}
 	for _, storage := range st.Storages {
@@ -453,8 +459,8 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 }
 
 func videoChannelUID(camera Camera) string {
-	// UNVERIFIED: у камер набора один видеоканал с номером 0.
-	return camera.DeviceUID + "/VideoChannel.0"
+	// UNVERIFIED: у обычной камеры набора канал 0; второй канал нужен только fixturePatch T-01б.
+	return fmt.Sprintf("%s/VideoChannel.%d", camera.DeviceUID, camera.ChannelNumber)
 }
 
 func microphoneUID(camera Camera) string {
@@ -488,8 +494,8 @@ func microphoneUnit(camera Camera) *configpb.UnitDescriptor {
 }
 
 func streamAccessPoint(camera Camera, stream Stream) string {
-	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:712-714 — индекс потока в точке доступа начинается с 0.
-	return fmt.Sprintf("%s/SourceEndpoint.video:0:%d", camera.DeviceUID, stream.Number-1)
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:712-714 — канал и поток в точке доступа начинаются с 0.
+	return fmt.Sprintf("%s/SourceEndpoint.video:%d:%d", camera.DeviceUID, camera.ChannelNumber, stream.Number-1)
 }
 
 func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDescriptor {

@@ -55,6 +55,16 @@ func TestOriginNullOnlyWithTestSupport(t *testing.T) {
 	}
 }
 
+func TestVersionOptionsUseTestTiming(t *testing.T) {
+	opts := versionOptions(config.Config{TestLease: 5 * time.Second, TestSkew: 100 * time.Millisecond})
+	if opts.Lease != 5*time.Second || opts.Skew != 100*time.Millisecond {
+		t.Fatalf("Options = %+v", opts)
+	}
+	if got := versionOptions(config.Config{}); got.Lease != 0 || got.Skew != 0 {
+		t.Fatalf("по умолчанию сроки не должны задаваться: %+v", got)
+	}
+}
+
 func TestDevLoginEnablesLocalOriginsOnly(t *testing.T) {
 	env := map[string]string{
 		"CONFIGURATOR_DEV_LOGIN":        "1",

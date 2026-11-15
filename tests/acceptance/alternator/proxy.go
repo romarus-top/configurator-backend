@@ -149,6 +149,9 @@ func backendURL(raw string) (*url.URL, error) {
 }
 
 func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if p.serveControl(w, r) {
+		return
+	}
 	defer func() {
 		if err := p.writeSummary(p.summaryPath); err != nil {
 			log.Printf("запись summary.json: %v", err)
@@ -216,6 +219,33 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			p.recordBadGateway()
 		}
 	}
+}
+
+func (p *alternator) serveControl(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path != "/control/b/stop" && r.URL.Path != "/control/b/start" {
+		return false
+	}
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "нужен POST", http.StatusMethodNotAllowed)
+		return true
+	}
+	if p.supervisor == nil {
+		http.Error(w, "управление B не настроено", http.StatusServiceUnavailable)
+		return true
+	}
+	var err error
+	if r.URL.Path == "/control/b/stop" {
+		err = p.supervisor.stop()
+	} else {
+		err = p.supervisor.start()
+	}
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return true
+	}
+	w.WriteHeader(http.StatusNoContent)
+	return true
 }
 
 func readRequestBody(w http.ResponseWriter, r *http.Request) ([]byte, int, error) {

@@ -143,6 +143,22 @@ func TestFixtureCameraIdentity(t *testing.T) {
 	}
 }
 
+func TestFixtureMultiChannelOnlyWithPatch(t *testing.T) {
+	st := loadOneDomain(t, []byte(`{"stand":{"multiChannel":true}}`))
+	first, second := st.Cameras[0], st.Cameras[1]
+	if first.DeviceUID != second.DeviceUID {
+		t.Fatalf("камеры не на одном устройстве: %q и %q", first.DeviceUID, second.DeviceUID)
+	}
+	if first.VideoAP == second.VideoAP {
+		t.Fatal("у двух каналов совпала внешняя камера")
+	}
+
+	plain := loadOneDomain(t, nil)
+	if plain.Cameras[0].DeviceUID == plain.Cameras[1].DeviceUID {
+		t.Fatal("обычный набор one-domain стал многоканальным")
+	}
+}
+
 func TestFixtureStorageAndDetectorLinks(t *testing.T) {
 	st := loadOneDomain(t, nil)
 	if got := st.Folders[0].Parent; got != defaultGroupID {

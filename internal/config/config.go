@@ -3,6 +3,8 @@ package config
 
 import (
 	"errors"
+	"fmt"
+	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/netutil"
 
@@ -21,6 +23,9 @@ type Config struct {
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
 	TestResetURL string
+	// TestLease и TestSkew — короткие сроки захвата для сценариев; читаются только при TestSupport.
+	TestLease time.Duration
+	TestSkew  time.Duration
 }
 
 // DevLogin — настройки заглушки З-1 (docs/dev-notes/заглушки.md).
@@ -53,6 +58,15 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		TestSupport:  getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
 		TestResetURL: getenv("CONFIGURATOR_TEST_RESET_URL"),
 	}
+	if cfg.TestSupport {
+		var err error
+		if cfg.TestLease, err = testDuration(getenv, "CONFIGURATOR_TEST_LEASE"); err != nil {
+			return Config{}, err
+		}
+		if cfg.TestSkew, err = testDuration(getenv, "CONFIGURATOR_TEST_SKEW"); err != nil {
+			return Config{}, err
+		}
+	}
 	if cfg.TestSupport && !netutil.IsLoopbackAddr(listen) {
 		return Config{}, errors.New("служебные операции /test/* на адресе не loopback запрещены")
 	}
@@ -65,4 +79,16 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		}
 	}
 	return cfg, nil
+}
+
+func testDuration(getenv func(string) string, key string) (time.Duration, error) {
+	raw := getenv(key)
+	if raw == "" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(raw)
+	if err != nil || d <= 0 {
+		return 0, fmt.Errorf("%s: нужен положительный срок, получено %q", key, raw)
+	}
+	return d, nil
 }

@@ -99,6 +99,49 @@ func TestRestartAfterNRequests(t *testing.T) {
 	}
 }
 
+func TestControlStopStartB(t *testing.T) {
+	t.Setenv("ALTERNATOR_TEST_HELPER", "1")
+	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, "A")
+	}))
+	defer a.Close()
+	bAddress := unusedTCPAddress(t)
+	command := fmt.Sprintf("%s -test.run=TestMain -- -listen %s", strconv.Quote(os.Args[0]), bAddress)
+	alternator, err := newAlternator(config{aURL: a.URL, bURL: "http://" + bAddress, bCmd: command})
+	if err != nil {
+		t.Fatalf("запуск прокси и B: %v", err)
+	}
+	proxy := httptest.NewServer(alternator)
+	t.Cleanup(func() {
+		proxy.Close()
+		if err := alternator.Close(); err != nil {
+			t.Errorf("закрытие прокси: %v", err)
+		}
+	})
+
+	control := func(path string) {
+		t.Helper()
+		resp, err := http.Post(proxy.URL+path, "application/json", nil)
+		if err != nil {
+			t.Fatalf("POST %s: %v", path, err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusNoContent {
+			t.Fatalf("POST %s: статус %d", path, resp.StatusCode)
+		}
+	}
+	control("/control/b/stop")
+	client := &http.Client{Timeout: 200 * time.Millisecond}
+	if resp, err := client.Get("http://" + bAddress + "/health"); err == nil {
+		resp.Body.Close()
+		t.Fatal("B продолжает отвечать после /control/b/stop")
+	}
+	control("/control/b/start")
+	if got := requestBody(t, "http://"+bAddress); got == "" {
+		t.Fatal("B не отвечает после /control/b/start")
+	}
+}
+
 func TestRestartStartsWhileStreamOpen(t *testing.T) {
 	t.Setenv("ALTERNATOR_TEST_HELPER", "1")
 	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

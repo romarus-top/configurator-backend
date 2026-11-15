@@ -78,6 +78,18 @@ func (s *supervisor) stop() error {
 	return s.terminateLocked()
 }
 
+func (s *supervisor) start() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.process != nil {
+		return nil
+	}
+	if err := s.startLocked(); err != nil {
+		return err
+	}
+	return s.waitHealthy()
+}
+
 func (s *supervisor) terminateLocked() error {
 	if s.process == nil {
 		return nil

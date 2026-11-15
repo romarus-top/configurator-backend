@@ -51,6 +51,9 @@ export CONFIGURATOR_NGP_SERVER_NAME=localhost
 export CONFIGURATOR_DEV_LOGIN=1
 export CONFIGURATOR_TEST_SUPPORT=1
 export CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:21110
+# Сценарий падения писателя ждёт фактический deadline записи, а не фиксированную паузу.
+export CONFIGURATOR_TEST_LEASE="${CONFIGURATOR_TEST_LEASE:-5s}"
+export CONFIGURATOR_TEST_SKEW="${CONFIGURATOR_TEST_SKEW:-100ms}"
 
 port_is_open() {
   (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
