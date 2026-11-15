@@ -1,0 +1,246 @@
+== Опорные утверждения ==
+[ok] docs/plans/1.1-одна-правка.md:310 ← Н-49. Чтение после записи и очистка полей
+[ok] docs/plans/1.1-одна-правка.md:311 ← Н-50. Права заранее и сосед по пакету
+[ok] NBL/DomainService.cpp:173 ← PerformBroadcastSearch
+[ok] NBL/DomainService.cpp:180 ← AsyncListCameras
+[ok] NBL/BroadcastSearch.h:194 ← nodeReq
+[ok] NBL/BroadcastSearch.h:201 ← MAX_BATCH
+[ok] NBL/BroadcastSearch.h:220 ← InheritNGPAuthToken
+[ok] NBL/NodeService.cpp:879 ← m_repLoader
+[ok] NBL/NodeService.cpp:893 ← m_provider->Get()
+[ok] NBL/NodeService.cpp:894 ← CamerasSorted
+[ok] NBL/NodeService.cpp:937 ← fillCamera
+[ok] NBL/TopologyProvider.cpp:519 ← SubscribeLocal
+[ok] NBL/TopologyProvider.cpp:524 ← SubscribeShared
+[ok] NBL/ConfigSnapshot.cpp:84 ← std::any_of
+[ok] NBL/ConfigSnapshot.cpp:99 ← SConfigChangedEvent
+[ok] NBL/ConfigSnapshot.cpp:175 ← needLaunchTask
+[ok] NBL/ConfigSnapshot.cpp:195 ← boost::asio::post
+[ok] NBL/ConfigSnapshot.cpp:235 ← loadObjectsUnsafe
+[ok] NBL/ConfigSnapshot.cpp:320 ← GetChangedConfig
+[ok] NBL/ConfigSnapshot.cpp:343 ← h.handler
+[ok] NBL/TopologyProvider.cpp:466 ← parseOffers
+[ok] NBL/ComponentConverter.cpp:101 ← set_display_id
+[ok] NBL/ComponentConverter.cpp:102 ← set_display_name
+[ok] NBL/ComponentModel.cpp:623 ← ChannelDisplayName
+[ok] NBL/ComponentModel.cpp:624 ← ChannelDisplayId
+[ok] NBL/ComponentModel.cpp:627 ← ChannelDisplayId.empty()
+[ok] NBL/ComponentModel.cpp:628 ← accessPointIds.front()
+[ok] NBL/ComponentModel.cpp:1620 ← SetDisplayName
+[ok] NBL/ComponentModel.cpp:1621 ← SetDisplayId
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] NBL/ConfigurationService.cpp:2566 ← commitStatus->Done
+[ok] NBL/ConfigurationService.cpp:2615 ← waitConfigRepoInSync
+[ok] NBL/ConfigurationService.cpp:2619 ← ForceSyncConfigSnapshot
+[ok] NBL/ConfigurationService.cpp:2684 ← current->Number >= cr.RepoRevision.Number
+[ok] NBL/ConfigSnapshot.cpp:387 ← cs->Sync
+[ok] NBL/ConfigSnapshot.cpp:388 ← future.get()
+[ok] NBL/ConfigurationService.cpp:2074 ← SendFanoutRequest
+[ok] NBL/ConfigurationService.cpp:2084 ← runMacrosRequest
+[ok] NBL/ConfigurationService.cpp:1782 ← GetHandlerNodeByUID
+[ok] NBL/ConfigurationService.cpp:1805 ← AsyncListUnits
+[ok] NBL/BatchLoader.cpp:247 ← GetSeveralConfigs
+[ok] IS/ConfigRepo.cpp:415 ← WithFillConfig
+[ok] IS/ConfigRepo.cpp:422 ← fill(packet, mask, empty)
+[ok] NBL/NodeService.cpp:970 ← m_provider->Get()
+[ok] NBL/NodeService.cpp:999 ← fillCamera
+[ok] IS/Domain.cpp:459 ← GetNodeRefCache
+[ok] IS/Domain.cpp:460 ← if (!refCache)
+[ok] IS/Domain.cpp:497 ← commit->Execute
+[ok] NBL/IpintChangeUnit.cpp:333 ← DISPLAY_NAME
+[ok] NBL/IpintChangeUnit.cpp:335 ← DISPLAY_ID
+[ok] NBL/FriendlyNameDecorator.cpp:12 ← DEFAULT_SEPARATOR
+[ok] NBL/FriendlyNameDecorator.cpp:13 ← DEFAULT_CHANNEL_ID
+[ok] NBL/FriendlyNameDecorator.cpp:34 ← IsSingleChannelCamera
+[ok] NBL/FriendlyNameDecorator.cpp:37 ← deviceComp->DisplayId()
+[ok] NBL/FriendlyNameDecorator.cpp:39 ← DEFAULT_SEPARATOR
+[ok] NBL/FriendlyNameDecorator.cpp:41 ← extractObjectId
+[ok] NBL/IpintListUnit.cpp:588 ← DisplayIdDecorator
+[ok] NBL/IpintListUnit.cpp:602 ← set_display_id
+[ok] NBL/IpintListUnit.cpp:648 ← it->second.empty()
+[ok] NBL/IpintListUnit.cpp:654 ← if (isNVR || !displayId.empty())
+[ok] NBL/IpintListUnit.cpp:656 ← std::to_string(vc.id)
+[ok] internal/kinds/source.go:26 ← display_id
+[ok] internal/index/build.go:222 ← camera.DisplayID
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:44 ← PROP_NAME_PASSWORD
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:45 ← useDefaultAuthentication = mainConf.password.empty()
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:116 ← PROP_NAME_USE_DEFAULT_AUTHENTICATION
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:118 ← PROP_NAME_PASSWORD
+[ok] NBL/SharedKVStorageService.cpp:208 ← req.items_size() == 0
+[ok] NBL/SharedKVStorageService.cpp:213 ← AppendBack
+[ok] NBL/SharedKVStorageService.cpp:231 ← loadRecordsIfChanged
+[ok] NBL/SharedKVStorageService.cpp:114 ← stripped ? nis::CONF_NONE : nis::CONF_MAIN
+[ok] NBL/SharedKVStorageService.cpp:116 ← GetChangedConfig
+[ok] NBL/SharedKVStorageService.cpp:246 ← set_key
+[ok] NBL/SharedKVStorageService.cpp:247 ← set_revision
+[ok] NBL/SharedKVStorageService.cpp:249 ← packet.Main.Data.length() == 0
+[ok] NBL/SharedKVStorageService.cpp:257 ← AsyncWriteAll
+[ok] IS/ConfigSnapshot.cpp:278 ← std::strcmp
+[ok] IS/ConfigSnapshot.cpp:279 ← EIsNotChanged
+[ok] IS/ConfigRepo.cpp:504 ← fill(packet, mask, info.Version)
+[ok] ISIDL/ConfigManagement.idl:122 ← CONF_NONE
+[ok] ISIDL/ConfigManagement.idl:123 ← CONF_MAIN
+[ok] P/config/SharedKeyValueStorage.proto:68 ← GetRecordsStreamRequest
+[ok] P/config/SharedKeyValueStorage.proto:78 ← SharedKVRecordInfo info
+[ok] P/config/SharedKeyValueStorage.proto:81 ← chunk_data
+[ok] P/security/SecurityService.proto:162 ← ListUserGlobalPermissions
+[ok] NBL/SecurityService.cpp:4025 ← GetActiveRoles
+[ok] NBL/SecurityService.cpp:4031 ← MergeUpdate
+[ok] P/security/GlobalPermissions.proto:16 ← feature_access
+[ok] P/security/GlobalPermissions.proto:57 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/NodeService.cpp:906 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:2142 ← set_camera_access
+[ok] P/domain/Domain.proto:333 ← camera_access
+[ok] P/security/ObjectsPermissions.proto:41 ← CAMERA_ACCESS_FULL = 60
+[ok] NBL/SecurityService.cpp:4172 ← USER_RIGHTS_SETUP_ACCESS_DEVICES_RIGHTS_ONLY
+[ok] NBL/SecurityService.cpp:4219 ← req.role_id()
+[ok] P/security/SecurityService.Internal.proto:32 ← CheckObjectsAccessGranted
+[ok] NBL/IpintConfigurator.cpp:818 ← UnqualifiedServiceName
+[ok] NBL/IpintConfigurator.cpp:833 ← PROP_LAST_MODIFICATION_TIME
+[ok] NBL/IpintConfigurator.cpp:876 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:896 ← VIDEO_STREAMING_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:923 ← VIDEO_DETECTOR_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:963 ← MICROPHONE_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:970 ← canModifyCameraComponent
+[ok] NBL/IpintConfigurator.cpp:977 ← TELEMETRY_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1002 ← IODEVICE_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1036 ← SPEAKER_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1050 ← TEXTEVENT_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1074 ← EMBEDDEDSTORAGE_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:86 ← VideoChannel
+[ok] NBL/IpintConfigurator.cpp:87 ← Streaming
+[ok] NBL/IpintConfigurator.cpp:88 ← Ray
+[ok] NBL/IpintConfigurator.cpp:89 ← Relay
+[ok] NBL/IpintConfigurator.cpp:90 ← Detector
+[ok] NBL/IpintConfigurator.cpp:91 ← Microphone
+[ok] NBL/IpintConfigurator.cpp:92 ← EmbeddedStorage
+[ok] NBL/IpintConfigurator.cpp:93 ← FormatLink
+[ok] NBL/IpintConfigurator.cpp:94 ← TextEventSource
+[ok] NBL/IpintConfigurator.cpp:95 ← Speaker
+[ok] NBL/IpintConfigurator.cpp:96 ← IO
+[ok] NBL/IpintConfigurator.cpp:97 ← Telemetry
+[ok] NBL/IpintConfigurator.cpp:98 ← Tracker
+[ok] NBL/IpintConfigurator.cpp:99 ← VisualElement
+[ok] NBL/IpintConfigurator.cpp:100 ← PrivacyMask
+[ok] NBL/DetectorConfigurator.cpp:1197 ← ConfigPackets()->Order
+[ok] NBL/DetectorConfigurator.cpp:1264 ← DetectorConfigState
+[ok] NBL/IpintChangeUnit.cpp:434 ← DISPLAY_NAME
+[ok] NBL/IpintConfigurator.cpp:930 ← canModifyDetectors
+[ok] internal/ngp/cameras.go:115 ← len(item.GetPtzs()) > 0
+[ok] internal/ngp/cameras.go:117 ← GetVideoStreams
+[ok] internal/kinds/source.go:80 ← "Streaming"
+[ok] internal/kinds/source.go:81 ← "AVDetector"
+[ok] internal/kinds/source.go:82 ← "MultimediaStorage"
+[ok] internal/index/load.go:91 ← case "DeviceIpint"
+[ok] proto/ngp/PIN:1 ← commit=13eb1a57fb
+Всего опор: 134, расхождений: 0
+
+== Обязательные и запрещённые фрагменты ==
+[ok] обязательный: Н-49 (а) — частично
+[ok] обязательный: Н-49 (б) — да, пустая строка принимается
+[ok] обязательный: Н-49 (в) — частично
+[ok] обязательный: Н-49 (г) — частично
+[ok] обязательный: Н-50 (а) — да
+[ok] обязательный: Н-50 (б) — да
+[ok] обязательный: info.revision` пуст
+[ok] обязательный: одного такого запроса для опроса изменений недостаточно
+[ok] обязательный: Microphone.display_name
+[ok] обязательный: CAM-17.1
+[ok] обязательный: П-52
+[ok] отсутствует: Результат будет внесён после прогона скрипта
+[ok] отсутствует: ListUnitsStream` не отдаёт пароль» верно
+[ok] отсутствует: хотя бы одна активная роль не даёт нужных прав
+Обязательных: 11, запрещённых: 3, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/plans/1.1-одна-правка.md:310-311 | * **Н-49. Чтение после записи и очистка полей.** (а) Отражают ли `ListCameras` (`display_i
+заметка:20 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:44-45 | mainConf.password = getPropertyStringOrDefault(props, PROP_NAME_PASSWORD, mainConf.passwor
+заметка:28 ../ngp.axxon/BL/NativeBL/DomainService.cpp:167-181 | void ListCamerasHandler(
+заметка:28 ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:194-205 | auto nodeReq = req;
+заметка:28 ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:210-233 | template<typename TInterface, typename TRequest, typename TResponse, typename TAsyncReques
+заметка:29 ../ngp.axxon/BL/NativeBL/NodeService.cpp:879-900 | auto const& repo = m_repLoader->Get(ctx.yield()).get();
+заметка:29 ../ngp.axxon/BL/NativeBL/NodeService.cpp:929-949 | // check if object meets search criteria
+заметка:30 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:516-528 | void TopologyProvider::Init(PConfigSnapshot configSnapshot)
+заметка:30 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:77-107 | auto weakThis = weak_from_this();
+заметка:30 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:169-201 | void Sync(TSyncHandler handler) override
+заметка:30 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:222-237 | void load()
+заметка:30 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:320-344 | nis::TConfigPackets_var packets = repo->GetChangedConfig(request,
+заметка:30 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:437-472 | void TopologyProvider::OnConfigChanges(const nis::TConfigPackets& updates)
+заметка:31 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:92-104 | template<typename TEntry, typename TGrpsMessage>
+заметка:31 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:617-628 | std::deque<std::string> accessPointIds;
+заметка:31 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1616-1624 | if (vs.Camera == vs.Id())
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542-2568 | // Commit to configuration repository
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2615 | waitConfigRepoInSync(ctx, commitStatus->Result, loader);
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2661-2692 | void waitConfigRepoInSync(const NGrpcHelpers::RpcContext& ctx,
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2617-2623 | launchTasks(ctx, loader);
+заметка:35 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:380-388 | void ForceSyncConfigSnapshot(const NGrpcHelpers::RpcContext& ctx, PConfigSnapshot cs)
+заметка:37 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:39 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1805 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:39 ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:229-249 | void Load(NGrpcHelpers::YieldContext const& yield,
+заметка:39 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:404-425 | nis::TConfigPackets* GetSeveralConfigs(const InfraServer::TNames& servicesNames) override
+заметка:45 ../ngp.axxon/CIS/InfraServer/Domain.cpp:442-497 | void Execute(const std::string& serviceName, const std::string& operation, const CORBA::An
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeService.cpp:967-1007 | auto operation = [&]()
+заметка:61 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:330-335 | auto const& name = NCorbaHelpers::CObjectName::FromString(changed->uid());
+заметка:61 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:623-628 | streaming.ChannelDisplayName = NUnicode::ToUtf8(f.FriendlyName());
+заметка:63 ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:12-13 | constexpr auto* DEFAULT_SEPARATOR = ".";
+заметка:63 ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-41 | std::string operator()(NComponents::Camera const& camera) const
+заметка:71 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:580-603 | auto const& fullDisplayId = [&]() -> std::string
+заметка:71 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 | // Publish display ID of the channel in case of NVR or if it's not empty.
+заметка:75 internal/kinds/source.go:26 | {kind: "camera", prop: "identifier", source: PropertySource{From: SourceIndex, Name: "disp
+заметка:75 internal/index/build.go:220-228 | for _, camera := range snapshot.Cameras {
+заметка:87 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:87 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:110-118 | addStringPropLocalized(deviceUnit, PROP_NAME_ADDRESS, mainConf.host, trCtx, deviceKeyGette
+заметка:104 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216 | if (req.items_size() == 0 && req.view() == axxonsoft::bl::config::ESHKV_STRIPPED)
+заметка:104 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:242-257 | for (const auto& packet : NCorbaHelpers::make_range(packets.in()))
+заметка:105 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:103-116 | nis::TConfigPackets_var loadRecordsIfChanged(const std::vector<RecInfo>& objects, bool str
+заметка:105 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:217-232 | else
+заметка:105 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:242-257 | for (const auto& packet : NCorbaHelpers::make_range(packets.in()))
+заметка:106 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:275-283 | const auto& cached = *it->second;
+заметка:106 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:494-508 | nis::TConfigPackets* GetChangedConfig(const nis::TConfigPacketsInfo& packetsInfo, nis::TMa
+заметка:108 ../ngp.axxon/CIS/InfraServer_IDL/ConfigManagement.idl:121-129 | typedef long TMask;
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:68-90 | message GetRecordsStreamRequest
+заметка:130 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:161-166 | // Method for unprivileged users
+заметка:130 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4012-4035 | void ListUserGlobalPermissionsHandler(
+заметка:130 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalPermissions.proto:10-16 | message GlobalPermissions
+заметка:130 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalPermissions.proto:53-58 | enum EFeatureAccess
+заметка:132 ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910 | const auto& session = m_permissions->GetReader(ctx.client_metadata());
+заметка:132 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2143 | void fillCamera(const NComponents::Camera& in,
+заметка:132 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:329-334 | string display_name = 2;
+заметка:132 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:37-42 | CAMERA_ACCESS_MONITORING_ON_PROTECTION = 20;
+заметка:134 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4165-4173 | void ListObjectPermissionsHandler(
+заметка:134 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4214-4227 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:134 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.Internal.proto:19-32 | message CheckObjectsAccessGrantedRequest
+заметка:150 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:811-834 | void DeviceIpintConfigurator::ChangeUnit(const bl::config::Unit* changed,
+заметка:150 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:856-975 | if (parsedUnitId.UnitPath.empty())
+заметка:154 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:302-324 | bl::config::UnitDescriptor* deviceUnit = resp.add_units();
+заметка:154 internal/index/load.go:87-94 | storageNodes := make(map[string]string)
+заметка:155 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:458-495 | else if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:155 internal/kinds/source.go:75-84 | var ngpTypes = map[string]string{
+заметка:156 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:490-495 | std::advance(subUnitIt, 1);
+заметка:156 internal/kinds/source.go:79-81 | "domain.Camera":     "camera",
+заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:501-530 | else if (subUnitIt->Type == VIDEO_DETECTOR_UNITTYPE)
+заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:923-950 | else if (subUnitIt->Type == VIDEO_DETECTOR_UNITTYPE)
+заметка:158 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:496-499 | else if (subUnitIt->Type == PRIVACY_MASK_UNITTYPE)
+заметка:158 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:919-922 | else if (subUnitIt->Type == PRIVACY_MASK_UNITTYPE)
+заметка:159 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:963-975 | else if (subUnitIt->Type == MICROPHONE_UNITTYPE && isLastSubUnit())
+заметка:160 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1036-1048 | else if (subUnitIt->Type == SPEAKER_UNITTYPE && isLastSubUnit())
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:977-1000 | else if (subUnitIt->Type == TELEMETRY_UNITTYPE)
+заметка:161 internal/ngp/cameras.go:102-116 | func convertCamera(item *domainpb.Camera) Camera {
+заметка:162 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1002-1034 | else if (subUnitIt->Type == IODEVICE_UNITTYPE)
+заметка:163 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:393-406 | else if (subUnitIt->Type == TEXTEVENT_UNITTYPE)
+заметка:163 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1050-1070 | else if (subUnitIt->Type == TEXTEVENT_UNITTYPE)
+заметка:164 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:388-391 | else if (subUnitIt->Type == EMBEDDEDSTORAGE_UNITTYPE && isLastSubUnit())
+заметка:164 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1074-1085 | else if (subUnitIt->Type == EMBEDDEDSTORAGE_UNITTYPE && isLastSubUnit())
+заметка:164 internal/kinds/source.go:81-84 | "AVDetector":        "det",
+заметка:166 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:86-100 | const std::string VIDEO_CHANNEL_UNITTYPE = "VideoChannel";
+заметка:166 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1191-1198 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSess
+заметка:166 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1250-1276 | virtual void ChangeUnit(const bl::config::Unit* changed,
+заметка:172 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:425-435 | std::string DeviceIpintConfigurator::ChangeMicrophone(const ::axxonsoft::bl::config::Unit*
+заметка:172 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:829-834 | // Some changes could be stored on device(generic devices) itself rather than in Settings.
+заметка:173 internal/ngp/cameras.go:102-139 | func convertCamera(item *domainpb.Camera) Camera {
+заметка:174 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:963-975 | else if (subUnitIt->Type == MICROPHONE_UNITTYPE && isLastSubUnit())
+заметка:174 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:923-933 | else if (subUnitIt->Type == VIDEO_DETECTOR_UNITTYPE)
+
+Всего ссылок-диапазонов: 87, ошибок: 0
+
+ИТОГ: расхождений 0
