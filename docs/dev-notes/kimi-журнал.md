@@ -318,3 +318,14 @@
 - **Проверка:** аудит — 126 опор, 94 ссылки-диапазона, 14 состояний, расхождений 0.
 - **Следующей задаче:** B2/F2 обновляют связь и причину независимо; F2 повторяет кэшируемый `SIGNAL_LOST`, но не однократный `AUTHORIZATION_FAILED`. Раздел «Что знать о NGP» в `.kimi-code/AGENTS.md` обновлён теми же фактами.
 - **Ревью (Claude, 2026-11-15):** принято. Аудит перезапущен координатором — расхождений 0; ссылки `DI/DeviceNode.cpp:221-248` (ошибки драйвера → состояния), `MC/GrabberCallback.cpp:143-151`, `:203-217` (кэшируются только четыре состояния связи), `NBL/EventTransform.cpp:1327-1346` (точка доступа) подтверждены. Выдержку из Jira ACR-83264 передал координатор: Kimi серверы MCP отключены.
+
+
+### 2026-11-15 · p03-f1 · Поддельный DomainNotifier
+- **Сделано:** `PullEvents`, `UpdateSubscription`, `DisconnectEventChannel`; клиентский id и `ALREADY_EXISTS`, include/exclude/subject/маски, heartbeat, потеря лишнего при переполнении, разрывы без повтора обычных событий и кэш по тегу.
+- **Файлы:** `tests/fakengp/{notifier,notifier_test,server}.go`; состояние 0.3 в `.kimi-code/AGENTS.md`.
+- **Контракт для F2:** `Server.PublishEvent(ev)`, `Server.PublishCachedEvent(tag, ev)`, `Server.DisconnectEventChannels()`; настройки `Options.EventHeartbeat` и `Options.EventQueueSize`, умолчания 5 с и 1024.
+- **Решения:** `UpdateSubscription` заменяет фильтры и повторяет подходящий кэш; `DisconnectEventChannels` удаляет подписки, но сохраняет кэш. Обычные события не хранятся.
+- **TDD:** первый прогон не собрался на отсутствующих Options и методах публикации. Тест переполнения использует перехватчик `SendMsg`: транспортный буфер grpc-go сам не создаёт надёжного противодавления.
+- **Проверка:** пакет `tests/fakengp`, тест переполнения 20 повторов, `go vet`, `gofmt=0`, полный `go test -race ./...` — зелёные. Живой NGP не запускался.
+- **Следующей задаче:** F2 публикует события через методы `Server`, данные набора и `/control/*` в F1 не менялись.
+- **Ревью (Claude, 2026-11-15):** принято. Ссылки `NBL/NotifierImpl.h:196-233` (клиентский id, `ALREADY_EXISTS`, удаление после потока) и `NBL/EventSupplier.cpp:165-234` (include/exclude, `current_node_events_only`, маски) сверены с C++; `go test -race ./tests/fakengp/...` повторён координатором.

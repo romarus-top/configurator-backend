@@ -20,6 +20,7 @@ import (
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
@@ -53,7 +54,9 @@ type Options struct {
 	Nodes            []string
 	Delay            time.Duration
 	UnavailableNodes []string
-	NoDeviceSetup    bool // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
+	NoDeviceSetup    bool          // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
+	EventHeartbeat   time.Duration // по умолчанию 5 с
+	EventQueueSize   int           // по умолчанию 1024
 }
 
 type token struct {
@@ -70,13 +73,14 @@ type Server struct {
 	domainpb.UnimplementedDomainServiceServer
 	domainpb.UnimplementedDomainManagerServer
 
-	opts    Options
-	mu      sync.Mutex // защищает tokens, users, store и calls
-	tokens  map[string]token
-	users   []User
-	store   *Store // nil, пока набор не загружен
-	calls   map[string]int
-	control controlState
+	opts     Options
+	mu       sync.Mutex // защищает tokens, users, store и calls
+	tokens   map[string]token
+	users    []User
+	store    *Store // nil, пока набор не загружен
+	calls    map[string]int
+	control  controlState
+	notifier *notifier
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
@@ -98,10 +102,11 @@ func New(opts Options) *Server {
 		opts.Nodes = []string{defaultNode}
 	}
 	return &Server{
-		opts:   opts,
-		tokens: map[string]token{},
-		users:  append([]User(nil), opts.Users...),
-		calls:  map[string]int{},
+		opts:     opts,
+		tokens:   map[string]token{},
+		users:    append([]User(nil), opts.Users...),
+		calls:    map[string]int{},
+		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize),
 	}
 }
 
@@ -158,6 +163,7 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	groupspb.RegisterGroupManagerServer(gs, s)
 	domainpb.RegisterDomainServiceServer(gs, s)
 	domainpb.RegisterDomainManagerServer(gs, s)
+	eventspb.RegisterDomainNotifierServer(gs, s.notifier)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
 	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
 	return gs
