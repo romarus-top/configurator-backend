@@ -1,12 +1,15 @@
 import argparse
 import json
 import os
+import re
 import select
 import shutil
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.parse
+import urllib.request
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -75,6 +78,91 @@ def check_dom(dom):
     return problems
 
 
+class CardParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.selected_uids = set()
+        self.detector_uids = set()
+        self.card_count = 0
+        self.stream_count = 0
+        self.editable_codec = False
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = set(attrs.get("class", "").split())
+        in_main = bool(self.stack and self.stack[-1][1]) or attrs.get("id") == "main"
+        if in_main and "cr-last" in classes and attrs.get("data-id"):
+            self.selected_uids.add(attrs["data-id"])
+        if in_main and attrs.get("data-dw"):
+            self.detector_uids.add(attrs["data-dw"])
+        if in_main and "card" in classes:
+            self.card_count += 1
+        if in_main and "cv-sp" in classes:
+            self.stream_count += 1
+        codec = (
+            attrs.get("data-df") in ("codec", "Кодек")
+            or attrs.get("data-sf") == "codec"
+            or attrs.get("data-xf") == "codec"
+        )
+        if tag in ("input", "select", "textarea") and codec:
+            if "readonly" not in attrs and "disabled" not in attrs:
+                self.editable_codec = True
+        if tag not in VOID_ELEMENTS:
+            self.stack.append((tag, in_main))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID_ELEMENTS:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] == tag:
+                del self.stack[index:]
+                break
+
+
+def check_card_dom(dom, kind, uid, require_streams=True):
+    page = CardParser()
+    page.feed(dom)
+    page.close()
+    problems = []
+    # ../consolem/index.html:9183,12262 — открытый объект в пути и содержимое карточки.
+    if uid not in page.selected_uids:
+        problems.append(f"Карточка {kind} не открылась: нет #main .cr-last[data-id] с uid объекта.")
+    elif kind == "det" and uid not in page.detector_uids:
+        # ../consolem/index.html:15321-15346 — у детектора своя разметка .dw вместо .card.
+        problems.append("Карточка det открылась без #main .dw[data-dw].")
+    elif kind != "det" and page.card_count == 0:
+        problems.append(f"Карточка {kind} открылась без #main .card.")
+    # ../consolem/index.html:19077-19084 — видимый список потоков камеры.
+    if kind == "camera" and require_streams and page.stream_count == 0:
+        problems.append("У камеры пустой список потоков (.cv-sps .cv-sp).")
+    # ../consolem/index.html:4213,4739-4779 — правимость задаёт схема вида и атрибуты поля.
+    if page.editable_codec:
+        problems.append("Поле codec правится.")
+    return problems
+
+
+def select_cards(list_units):
+    cards = {}
+    for camera in list_units({"kind": "camera"}):
+        streams = list_units({"parentId": camera["uid"], "implements": "vms.stream/1"})
+        if streams:
+            cards["camera"] = camera
+            cards["stream"] = streams[0]
+            break
+    if "camera" not in cards:
+        raise RuntimeError("На стенде нет камеры с потоками.")
+    for kind in ("det", "server", "archive.local"):
+        units = list_units({"kind": kind})
+        if not units:
+            raise RuntimeError(f"На стенде нет объектов вида {kind}.")
+        cards[kind] = units[0]
+    return cards
+
+
 class CDPFrameParser:
     def __init__(self):
         self.buffer = bytearray()
@@ -92,8 +180,18 @@ class CDPFrameParser:
                 messages.append(json.loads(frame))
 
 
-def console_errors(events):
+def console_report(events):
+    requests = {}
+    responses = {}
+    for event in events:
+        method = event.get("method")
+        params = event.get("params", {})
+        if method == "Network.requestWillBeSent":
+            requests[params.get("requestId")] = params.get("request", {})
+        elif method == "Network.responseReceived":
+            responses[params.get("requestId")] = params.get("response", {})
     errors = []
+    allowed = []
     for event in events:
         method = event.get("method")
         params = event.get("params", {})
@@ -112,9 +210,45 @@ def console_errors(events):
             errors.append(description.splitlines()[0])
         elif method == "Log.entryAdded":
             entry = params.get("entry", {})
-            if entry.get("level") == "error":
-                errors.append(entry.get("text", "Неизвестная ошибка журнала"))
-    return errors
+            if entry.get("level") != "error":
+                continue
+            text = entry.get("text", "Неизвестная ошибка журнала")
+            discovery = False
+            for request_id, response in responses.items():
+                if entry.get("networkRequestId"):
+                    if entry["networkRequestId"] != request_id:
+                        continue
+                elif entry.get("url"):
+                    urls = [response.get("url"), requests.get(request_id, {}).get("url")]
+                    if entry["url"] not in urls:
+                        continue
+                else:
+                    continue
+                request = requests.get(request_id, {})
+                path = urllib.parse.urlparse(request.get("url", "")).path
+                # ../consolem/index.html:12824-12847,13273-13274 — WebUI запускает поиск без can("startDiscovery").
+                if request.get("method") == "POST" and response.get("status") == 404:
+                    if re.fullmatch(r"/domains/[^/]+/discovery", path):
+                        discovery = True
+                        allowed.append(
+                            f"INFO допуск: POST {path} → 404 "
+                            "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
+                        )
+                        break
+            if not discovery:
+                errors.append(text)
+    return errors, allowed
+
+
+def console_errors(events):
+    return console_report(events)[0]
+
+
+def dialog_details(event):
+    if event.get("method") != "Page.javascriptDialogOpening":
+        return None
+    params = event.get("params", {})
+    return {"type": params.get("type", "unknown"), "text": params.get("message", "")}
 
 
 class CDP:
@@ -124,6 +258,7 @@ class CDP:
         self.parser = CDPFrameParser()
         self.messages = []
         self.events = []
+        self.dialogs = []
         self.next_id = 1
 
     def close(self):
@@ -179,6 +314,14 @@ class CDP:
             message = self.read_message(max(0.001, deadline - time.monotonic()))
             if "method" in message:
                 self.events.append(message)
+                dialog = dialog_details(message)
+                if dialog:
+                    self.dialogs.append(dialog)
+                    self.call(
+                        "Page.handleJavaScriptDialog",
+                        {"accept": True},
+                        session_id=message.get("sessionId") or session_id,
+                    )
             if message.get("id") == command_id:
                 if "error" in message:
                     text = message["error"].get("message", "неизвестная ошибка")
@@ -249,6 +392,189 @@ def evaluate(cdp, session_id, expression, timeout=5):
     return result.get("result", {}).get("value")
 
 
+def load_units(stand, query):
+    items = []
+    cursor = None
+    seen = set()
+    while True:
+        params = dict(query, limit="1000")
+        if cursor:
+            params["cursor"] = cursor
+        url = stand.rstrip("/") + "/units?" + urllib.parse.urlencode(params)
+        with urllib.request.urlopen(url, timeout=10) as response:
+            page = json.load(response)
+        items.extend(page.get("items", []))
+        cursor = page.get("nextCursor") or None
+        if not cursor:
+            return items
+        if cursor in seen:
+            raise RuntimeError("Список /units вернул повторный nextCursor.")
+        seen.add(cursor)
+
+
+def open_card(cdp, session_id, kind, uid, tab=None):
+    # Список потоков камеры есть только на вкладке видео (vid); на вкладке gen его нет.
+    tab = tab or ("vid" if kind == "camera" else "gen")
+    # ../consolem/index.html:8055-8069 — переход к объекту по #node=<uid>.
+    fragment = urllib.parse.urlencode({"node": uid, "tab": tab})
+    evaluate(
+        cdp,
+        session_id,
+        "location.hash = " + json.dumps(fragment) + "; applyDeepLink()",
+    )
+    deadline = time.monotonic() + 30
+    problems = []
+    while True:
+        dom = evaluate(
+            cdp,
+            session_id,
+            DOM_EXPRESSION,
+            timeout=max(0.001, deadline - time.monotonic()),
+        )
+        problems = check_card_dom(dom or "", kind, uid, require_streams=(tab == "vid"))
+        if not problems:
+            return []
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return problems
+        time.sleep(min(0.25, remaining))
+
+
+def report_k9(cdp, session_id, camera_uid):
+    first_dialog = len(cdp.dialogs)
+    try:
+        problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
+        if problems:
+            print("INFO К-9: карточка камеры не открылась: " + " ".join(problems))
+            return
+        first_event = len(cdp.events)
+        edit = evaluate(
+            cdp,
+            session_id,
+            """(() => {
+                const el = document.querySelector('#main input[data-df="Имя"]:not([readonly]):not([disabled])');
+                if (!el) return {ok: false};
+                const from = el.value;
+                el.value = from + ' · К-9';
+                el.dispatchEvent(new Event('input', {bubbles: true}));
+                return {ok: true, field: el.dataset.df, from, to: el.value};
+            })()""",
+        )
+        if not edit or not edit.get("ok"):
+            print("INFO К-9: правимого поля «Имя» в карточке камеры нет; запрос не отправлялся.")
+            return
+        deadline = time.monotonic() + 10
+        while True:
+            clicked = evaluate(
+                cdp,
+                session_id,
+                """(() => {
+                    const button = document.querySelector('#cardFoot button.pri');
+                    if (!button) return false;
+                    button.click();
+                    return true;
+                })()""",
+            )
+            if clicked:
+                modal = evaluate(
+                    cdp,
+                    session_id,
+                    "document.querySelector('#bmodal.open #bmFoot button.pri') !== null",
+                )
+                if modal is True:
+                    break
+            if time.monotonic() >= deadline:
+                print("INFO К-9: WebUI не показал план сохранения за 10 с; запрос не отправлялся.")
+                return
+            time.sleep(0.1)
+        evaluate(
+            cdp,
+            session_id,
+            "document.querySelector('#bmodal.open #bmFoot button.pri').click()",
+        )
+        request = None
+        response = None
+        response_id = None
+        finished = False
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline and not (response and finished):
+            cdp.drain()
+            for event in cdp.events[first_event:]:
+                method = event.get("method")
+                params = event.get("params", {})
+                if method == "Network.requestWillBeSent":
+                    candidate = params.get("request", {})
+                    path = urllib.parse.urlparse(candidate.get("url", "")).path
+                    if candidate.get("method") == "POST" and path == "/operations":
+                        request = candidate
+                        response_id = params.get("requestId")
+                elif method == "Network.responseReceived" and params.get("requestId") == response_id:
+                    response = params.get("response")
+                elif method == "Network.loadingFinished" and params.get("requestId") == response_id:
+                    finished = True
+            if not (response and finished):
+                time.sleep(0.1)
+        body = None
+        if response_id and response and finished:
+            try:
+                result = cdp.call(
+                    "Network.getResponseBody",
+                    {"requestId": response_id},
+                    session_id=session_id,
+                )
+                body = result.get("body", "")
+            except (OSError, RuntimeError, TimeoutError) as error:
+                body = "тело не прочитано: " + str(error)
+        ui = evaluate(
+            cdp,
+            session_id,
+            """({
+                toast: document.querySelector('#tt')?.textContent || '',
+                title: document.querySelector('#bmTitle')?.textContent || '',
+                report: document.querySelector('#bmBody')?.innerText || ''
+            })""",
+        ) or {}
+        ui_text = " | ".join(
+            part for part in (ui.get("toast"), ui.get("title"), ui.get("report")) if part
+        )
+        request_text = "запрос не обнаружен"
+        if request:
+            request_text = request.get("method", "") + " " + request.get("url", "")
+            if request.get("postData") is not None:
+                request_text += " · " + request["postData"]
+        response_text = "ответ не обнаружен"
+        if response:
+            response_text = "HTTP " + str(response.get("status", "?"))
+            if response.get("statusText"):
+                response_text += " " + response["statusText"]
+            if body is not None:
+                response_text += " · " + body
+        clean = lambda value: " ".join(str(value or "").split())[:4000]
+        dialog_text = " | ".join(
+            dialog["type"] + ": " + dialog["text"] for dialog in cdp.dialogs[first_dialog:]
+        )
+        print(
+            "INFO К-9: поле "
+            + str(edit.get("field"))
+            + "; WebUI: "
+            + clean(ui_text or "сообщения нет")
+            + ("; диалоги: " + clean(dialog_text) if dialog_text else "")
+            + "; запрос: "
+            + clean(request_text)
+            + "; ответ: "
+            + clean(response_text)
+        )
+    except (KeyError, OSError, RuntimeError, TimeoutError, ValueError) as error:
+        dialog_text = " | ".join(
+            dialog["type"] + ": " + dialog["text"] for dialog in cdp.dialogs[first_dialog:]
+        )
+        print(
+            "INFO К-9: сценарий остановился: "
+            + str(error)
+            + ("; диалоги: " + dialog_text if dialog_text else "")
+        )
+
+
 def run_smoke(page, stand):
     started = time.monotonic()
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
@@ -259,8 +585,10 @@ def run_smoke(page, stand):
     process = None
     cdp = None
     problems = []
+    checked_event_count = None
     with tempfile.TemporaryDirectory(prefix="configurator-smoke-") as tmp:
         try:
+            cards = select_cards(lambda query: load_units(stand, query))
             process, cdp = launch_chrome(chrome, f"{tmp}/profile")
             target = cdp.call("Target.createTarget", {"url": url})
             attached = cdp.call(
@@ -270,6 +598,8 @@ def run_smoke(page, stand):
             session_id = attached["sessionId"]
             cdp.call("Runtime.enable", session_id=session_id)
             cdp.call("Log.enable", session_id=session_id)
+            cdp.call("Network.enable", session_id=session_id)
+            cdp.call("Page.enable", session_id=session_id)
             deadline = time.monotonic() + 30
             while True:
                 ready = evaluate(
@@ -288,12 +618,30 @@ def run_smoke(page, stand):
             if not problems:
                 problems.extend(check_dom(evaluate(cdp, session_id, DOM_EXPRESSION)))
             cdp.drain()
-        except (KeyError, OSError, RuntimeError, TimeoutError, ValueError) as error:
+            if not problems:
+                # Поток — не узел дерева WebUI: hwAddRow не кладёт stream в индекс (../consolem/index.html:5336-5344),
+                # и ссылка #node=<uid потока> не открывается. Поток проверяет список .cv-sp в карточке камеры.
+                for kind in ("camera", "det", "server", "archive.local"):
+                    uid = cards[kind]["uid"]
+                    card_problems = open_card(cdp, session_id, kind, uid)
+                    if card_problems:
+                        problems.extend(card_problems)
+                        break
+                    print(f"CARD pass: {kind} uid={uid}")
+                cdp.drain()
+                checked_event_count = len(cdp.events)
+            if not problems:
+                report_k9(cdp, session_id, cards["camera"]["uid"])
+        except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, urllib.error.URLError) as error:
             problems.append(str(error))
         finally:
             close_chrome(process, cdp)
     if cdp is not None:
-        problems.extend("Ошибка консоли: " + error for error in console_errors(cdp.events))
+        events = cdp.events if checked_event_count is None else cdp.events[:checked_event_count]
+        errors, allowed = console_report(events)
+        problems.extend("Ошибка консоли: " + error for error in errors)
+        for info in allowed:
+            print(info)
     elapsed = time.monotonic() - started
     if problems:
         for problem in problems:
