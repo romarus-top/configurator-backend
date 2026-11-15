@@ -1,0 +1,293 @@
+== Опорные утверждения ==
+[ok] tests/acceptance/manifest.yaml:2 ← consolem: 590e3cc
+[ok] tests/acceptance/manifest.yaml:154 ← until: "1.1"
+[ok] tests/acceptance/manifest.yaml:189 ← until: "1.1"
+[ok] tests/acceptance/manifest.yaml:224 ← until: "1.1"
+[ok] tests/acceptance/manifest.yaml:262 ← until: "1.1"
+[ok] tests/acceptance/manifest.yaml:270 ← putStreamWatch
+[ok] C/api/openapi.json:190 ← "operationId": "listOperations"
+[ok] C/api/openapi.json:195 ← одиночные правки объектов
+[ok] C/api/openapi.json:5718 ← "operationId": "patchUnit"
+[ok] C/api/openapi.json:5723 ← JSON Merge Patch
+[ok] C/api/openapi.json:5735 ← "name": "If-Match"
+[ok] C/api/openapi.json:5765 ← "ETag"
+[ok] C/api/openapi.json:10601 ← "idempotencyKey"
+[ok] C/api/openapi.json:10622 ← "pattern": "^[!#-~]+$"
+[ok] C/api/openapi.json:10816 ← "PERMISSION_DENIED"
+[ok] C/api/openapi.json:10817 ← "PRECONDITION_REQUIRED"
+[ok] C/api/openapi.json:10818 ← "VERSION_MISMATCH"
+[ok] C/api/openapi.json:10826 ← "SERVER_OFFLINE"
+[ok] C/api/openapi.json:10828 ← "LICENSE_EXCEEDED"
+[ok] C/api/openapi.json:10829 ← "BUSY"
+[ok] C/api/openapi.json:18071 ← "version"
+[ok] C/api/openapi.json:18198 ← "UnitPatch"
+[ok] C/api/openapi.json:18201 ← JSON Merge Patch
+[ok] C/api/BACKEND.md:105 ← Версии и 412
+[ok] C/api/BACKEND.md:108 ← Меняется при любом изменении
+[ok] C/api/BACKEND.md:109 ← Никогда не возвращается
+[ok] C/api/BACKEND.md:110 ← Не меняется без изменений
+[ok] C/api/BACKEND.md:111 ← Пригодна для заголовка
+[ok] C/api/BACKEND.md:117 ← Одиночная правка
+[ok] C/api/BACKEND.md:119 ← Идемпотентность
+[ok] C/api/BACKEND.md:121 ← Шлёт и своё
+[ok] C/api/BACKEND.md:301 ← перечитывания
+[ok] C/api/BACKEND.md:706 ← readOnly
+[ok] C/api/BACKEND.md:721 ← idempotencyKey
+[ok] C/api/server.js:1179 ← newVersion
+[ok] C/api/server.js:1189 ← PRECONDITION_REQUIRED
+[ok] C/api/server.js:1190 ← VERSION_MISMATCH
+[ok] C/api/server.js:2307 ← recordSingle
+[ok] C/api/server.js:2311 ← single: true
+[ok] C/api/server.js:3143 ← PRECONDITION_REQUIRED
+[ok] C/api/server.js:3144 ← current: unitView
+[ok] C/api/server.js:3240 ← applyUnitPatch
+[ok] C/api/server.js:3285 ← entity.changed
+[ok] C/api/server.js:4248 ← ["PATCH", "/units/{uid}"
+[ok] C/api/server.js:4261 ← recordSingle
+[ok] C/api/server.js:5489 ← dev.parentId
+[ok] C/api/server.js:5490 ← bump(dev)
+[ok] C/api/server.js:5515 ← версия не растёт
+[ok] C/api/profiles.js:608 ← SERVER_OFFLINE
+[ok] C/api/profiles.js:798 ← LICENSE_EXCEEDED
+[ok] C/api/fixtures/one-domain.json:2285 ← "login"
+[ok] C/api/fixtures/one-domain.json:2550 ← "short"
+[ok] C/tests/api-hardware.js:25 ← Устройство: переименовать
+[ok] C/tests/api-hardware.js:41 ← без If-Match
+[ok] C/tests/api-hardware.js:53 ← пустое имя
+[ok] C/tests/api-hardware.js:72 ← null убирает поле
+[ok] C/tests/api-hardware.js:350 ← Одиночная правка
+[ok] C/tests/api-pages.js:317 ← Поток: stream.hello
+[ok] C/tests/api-pages.js:349 ← PUT не тому экземпляру
+[ok] C/tests/api-read.js:101 ← Неподдержанные вид
+[ok] C/tests/api-read.js:202 ← устройство потеряло
+[ok] C/tests/api-units.js:401 ← readOnly: null
+[ok] C/index.html:5639 ← API.get(`/units/${m.entityId}`)
+[ok] C/index.html:5700 ← объект изменился
+[ok] C/index.html:5730 ← сервер недоступен
+[ok] C/index.html:7451 ← API.post("/operations"
+[ok] C/index.html:4585 ← wait:true
+[ok] C/index.html:8839 ← API.patch
+[ok] internal/kinds/data/kinds.json:842 ← "kind": "camera"
+[ok] internal/kinds/data/kinds.json:1189 ← "login"
+[ok] internal/kinds/data/kinds.json:1196 ← "readOnly": true
+[ok] internal/kinds/data/kinds.json:1468 ← "short"
+[ok] internal/kinds/data/kinds.json:1477 ← "readOnly": true
+[ok] internal/kinds/source.go:86 ← func Source
+[ok] W/simulate_caps.p03.out.txt:2 ← PASS 27, FAIL 93, SKIP 319
+[ok] W/simulate_caps.p04.out.txt:2 ← PASS 44, FAIL 103, SKIP 292
+[ok] W/simulate_caps.p04-list.out.txt:2 ← PASS 45, FAIL 103, SKIP 291
+[ok] W/simulate_caps.p04-history.out.txt:2 ← PASS 51, FAIL 98, SKIP 290
+[ok] W/simulate_caps.p04-ops.out.txt:2 ← PASS 80, FAIL 81, SKIP 278
+[ok] W/simulate_caps.p04-delete.out.txt:2 ← PASS 52, FAIL 105, SKIP 282
+[ok] W/tests_p04_inventory.out.txt:8 ← CHANGES p03 -> p04: 30
+[ok] W/tests_p04_inventory.out.txt:235 ← PASSED_03 required_lines=20
+[ok] W/tests_p04_inventory.out.txt:285 ← CAMERA_WRITABLE count=19
+[ok] W/tests_p04_inventory.out.txt:286 ← CAMERA_READONLY count=21
+[ok] W/tests_p04_inventory.out.txt:287 ← CAMERA_SECRET count=1
+[ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:558 ← T-01
+[ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:559 ← T-02
+[ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:560 ← T-03
+[ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:561 ← T-04
+Всего опор: 89, расхождений: 0
+
+== Ссылки заметки ==
+заметка:5 tests/acceptance/manifest.yaml:266-300 | state: accepted-fake
+заметка:5 tests/acceptance/manifest.yaml:270 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTre
+заметка:5 tests/acceptance/manifest.yaml:154 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:5 tests/acceptance/manifest.yaml:189 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:5 tests/acceptance/manifest.yaml:224 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:5 tests/acceptance/manifest.yaml:262 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:6 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:6 ../consolem/api/BACKEND.md:721 | - **Объявленное работает по контракту целиком.** Объявил `patchUnit` и вид с `rename` — значит, и 41
+заметка:8 ../consolem/api/BACKEND.md:107-110 | Что сервер обязан соблюдать, чтобы версия защищала от затирания чужих правок:
+заметка:26 tests/acceptance/manifest.yaml:270 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTre
+заметка:30 docs/dev-notes/работа/simulate_caps.p03.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:31 docs/dev-notes/работа/simulate_caps.p04.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:32 docs/dev-notes/работа/simulate_caps.p04-list.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:33 docs/dev-notes/работа/simulate_caps.p04-history.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:34 docs/dev-notes/работа/simulate_caps.p04-ops.out.txt:1-4 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:35 docs/dev-notes/работа/simulate_caps.p04-delete.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:37 docs/dev-notes/работа/tests_p04_inventory.out.txt:1-40 | REPORT p03: PASS=27 FAIL=93 SKIP=319
+заметка:37 docs/dev-notes/работа/tests_p04_inventory.out.txt:235-241 | PASSED_03 required_lines=20
+заметка:43 docs/dev-notes/работа/tests_p04_inventory.out.txt:8-38 | CHANGES p03 -> p04: 30
+заметка:47 ../consolem/tests/api-archive.js:96-106 | test("Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязывают
+заметка:48 ../consolem/tests/api-archive.js:125-136 | test("Архив не принимает записи: новая привязка — отказ, инциденты всегда false", async () => {
+заметка:49 ../consolem/tests/api-archive.js:330-343 | test("Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает", async
+заметка:49 internal/kinds/data/kinds.json:1221-1230 | "minDepthDays": {
+заметка:50 ../consolem/tests/api-archive.js:345-358 | test("Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры", a
+заметка:50 internal/kinds/source.go:45 | {kind: "camera", prop: "preRecordSec", source: PropertySource{From: SourceArchiveBinding, Name: "pre
+заметка:51 ../consolem/tests/api-devices.js:901-920 | test("Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, с
+заметка:52 ../consolem/tests/api-devices.js:1077-1088 | test("Метки, тревожные виды, строка записи: хранятся; состояние только чтение", async () => {
+заметка:52 internal/kinds/data/kinds.json:893-905 | "alarmKinds": {
+заметка:52 internal/kinds/data/kinds.json:1163-1174 | "labels": {
+заметка:53 ../consolem/tests/api-domains.js:40-53 | test("Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409", async () => {
+заметка:54 ../consolem/tests/api-domains.js:157-168 | test("Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422", async () =>
+заметка:55 ../consolem/tests/api-hardware.js:25-39 | test("Устройство: переименовать — 200, версия +1, ETag, изменение в потоке", async () => {
+заметка:56 ../consolem/tests/api-hardware.js:41-51 | test("Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом", async () => {
+заметка:56 internal/kinds/data/kinds.json:1468-1477 | "short": {
+заметка:56 ../consolem/api/fixtures/one-domain.json:2550-2559 | "short": {
+заметка:57 ../consolem/tests/api-hardware.js:53-70 | test("Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет ус
+заметка:58 ../consolem/tests/api-hardware.js:72-80 | test("Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читаетс
+заметка:58 internal/kinds/data/kinds.json:1189-1197 | "login": {
+заметка:58 ../consolem/api/fixtures/one-domain.json:2285-2292 | "login": {
+заметка:59 ../consolem/tests/api-pages.js:317-347 | test("Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, пр
+заметка:60 ../consolem/tests/api-pages.js:349-377 | test("Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел wat
+заметка:61 ../consolem/tests/api-read.js:101-130 | test("Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", async () =
+заметка:62 ../consolem/tests/api-storage.js:95-108 | test("Хранилище и том: PATCH с версией; пароль NAS — только запись", async () => {
+заметка:63 ../consolem/tests/api-units.js:401-416 | test("readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)", async () 
+заметка:67 tests/acceptance/manifest.yaml:154 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:67 tests/acceptance/manifest.yaml:189 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:67 tests/acceptance/manifest.yaml:224 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:67 tests/acceptance/manifest.yaml:262 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:67 tests/acceptance/manifest.yaml:304 | - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until:
+заметка:67 docs/dev-notes/работа/simulate_caps.p04.out.txt:15 | PASS  Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется — проверено:
+заметка:69 ../consolem/tests/api-read.js:115-127 | const srv = FX.servers.find((s) => s.allocated && s.online);
+заметка:69 ../consolem/tests/api-read.js:105-114 | // Вид, которого система не объявила (нет в /kinds), — NOT_SUPPORTED с указателем /kind
+заметка:77 ../consolem/tests/api-archive.js:138-150 | test("Том: меньший объём — второе подтверждение, то же число; не хранится", async () => {
+заметка:78 ../consolem/tests/api-archive.js:152-164 | test("Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off", async () => {
+заметка:79 ../consolem/tests/api-archive.js:320-328 | const ok = await set(env, c, { recordMode: "sched", recordScheduleId: sc.id });
+заметка:80 ../consolem/tests/api-automation.js:207-218 | test("Цели: новое устройство в области входит в правило само, новой версии нет", async () => {
+заметка:81 ../consolem/tests/api-hardware.js:249-264 | test("Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальн
+заметка:82 ../consolem/tests/api-hardware.js:328-337 | test("Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое
+заметка:83 ../consolem/tests/api-hardware.js:339-348 | test("Операция: правка другого поля откату не мешает", async () => {
+заметка:84 ../consolem/tests/api-hardware.js:350-374 | test("Одиночная правка — операция из одного шага: откат строго по стопке, с верхней", async () => {
+заметка:85 ../consolem/tests/api-hardware.js:376-391 | test("Откат по стопке: новая правка после отмены становится верхней", async () => {
+заметка:86 ../consolem/tests/api-hardware.js:421-440 | test("Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется", a
+заметка:87 ../consolem/tests/api-hardware.js:442-454 | test("Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B", async () => {
+заметка:88 ../consolem/tests/api-hardware.js:456-465 | test("Повтор: новая правка очищает его целиком, откат отменённого не очищает", async () => {
+заметка:89 ../consolem/tests/api-hardware.js:467-507 | test("Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся зано
+заметка:91 docs/dev-notes/работа/simulate_caps.p04-delete.out.txt:2 | # строк PASS 52, FAIL 105, SKIP 282; 52 с
+заметка:91 docs/dev-notes/работа/simulate_caps.p04-delete.out.txt:46-60 | SKIP  Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:110 ../consolem/api/openapi.json:5717-5723 | "patch": {
+заметка:110 ../consolem/api/openapi.json:5734-5742 | {
+заметка:110 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
+заметка:112 ../consolem/api/openapi.json:18201-18216 | "description": "JSON Merge Patch (RFC 7396): null удаляет свойство, объекты сливаются, массивы замен
+заметка:112 ../consolem/api/server.js:3246-3250 | if (patch.folders !== undefined) {
+заметка:112 ../consolem/tests/api-units.js:356-370 | test("PATCH merge-patch с If-Match; без If-Match — 428; чужая версия — 412 с current", async () => {
+заметка:114 ../consolem/api/openapi.json:5754-5768 | "responses": {
+заметка:114 ../consolem/tests/api-hardware.js:30-35 | const res = await env.call("PATCH", U(cam.id), { name: "Главный вход — новый" }, { "If-Match": await
+заметка:114 ../consolem/api/openapi.json:5723 | "description": "JSON Merge Patch по name, folders, properties. Отвечает сразу: «ещё не применилось» 
+заметка:114 ../consolem/api/server.js:3268-3286 | // Правку система применяет не сразу: status.observedVersion отстаёт от version, условие Applied: fa
+заметка:114 ../consolem/tests/api-units.js:691-703 | test("PATCH отвечает сразу; status.observedVersion догоняет version, условие Applied", async () => {
+заметка:118 internal/kinds/data/kinds.json:842-872 | "kind": "camera",
+заметка:118 internal/kinds/data/kinds.json:3737-3785 | "id": "vms.camera/1",
+заметка:118 docs/dev-notes/работа/tests_p04_inventory.out.txt:243-287 | CAMERA schema_properties=41 profile_properties=41
+заметка:122 internal/kinds/data/kinds.json:1242-1251 | "password": {
+заметка:124 internal/kinds/source.go:25-60 | var sourceEntries = []sourceEntry{
+заметка:124 internal/kinds/source.go:86-89 | func Source(kind, prop string) (PropertySource, bool) {
+заметка:126 ../consolem/api/BACKEND.md:699-707 | **Объявление** — `GET /reference` → `capabilities` (схема `Capabilities`: `operations`, `features`) 
+заметка:126 ../consolem/api/openapi.json:18119-18131 | "writable": {
+заметка:126 ../consolem/api/BACKEND.md:706 | | `readOnly`, `Unit.writable` | что у объекта правится: поле `readOnly` в схеме вида заполняет серве
+заметка:126 ../consolem/tests/api-units.js:401-416 | test("readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)", async () 
+заметка:128 internal/kinds/data/kinds.json:1189-1197 | "login": {
+заметка:128 internal/kinds/data/kinds.json:1468-1477 | "short": {
+заметка:128 ../consolem/api/fixtures/one-domain.json:2285-2292 | "login": {
+заметка:128 ../consolem/api/fixtures/one-domain.json:2550-2559 | "short": {
+заметка:134 ../consolem/api/openapi.json:5734-5742 | {
+заметка:134 ../consolem/tests/api-hardware.js:41-44 | test("Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом", async () => {
+заметка:135 ../consolem/api/BACKEND.md:105 | - **Версии и 412.** У каждой изменяемой записи есть `version` — **непрозрачная строка**. Клиент срав
+заметка:135 ../consolem/tests/api-hardware.js:44-50 | const stale = await env.etag(U(cam.id));
+заметка:136 ../consolem/api/openapi.json:7725-7764 | "Problem": {
+заметка:136 ../consolem/tests/api-units.js:309-315 | // 422 ядра: code, field — JSON Pointer в теле, params.keyword — слово схемы; errors[0] — та же ошиб
+заметка:136 ../consolem/tests/api-units.js:373-392 | test("нарушение схемы — 422 VALIDATION_FAILED, field=/properties/<имя>, params.keyword", async () =>
+заметка:137 ../consolem/tests/api-hardware.js:53-62 | test("Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет ус
+заметка:138 ../consolem/api/BACKEND.md:703-707 | | `operations` | `operationId` операций контракта, которые система выполняет. `getMe`, `getReference
+заметка:139 ../consolem/api/BACKEND.md:115 | - **Долгая** — `POST /operations`. Шаги выполняются по одному; шаг — `uid` объекта и ровно одно из: 
+заметка:139 ../consolem/api/server.js:1185-1197 | // Версия из If-Match: нет заголовка — 428, не совпала — 412 с актуальной записью; над записью идёт
+заметка:139 ../consolem/tests/api-hardware.js:211-229 | test("Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:140 ../consolem/api/profiles.js:604-608 | const offline = (s) => !!s && s.online === false && s.allocated;
+заметка:140 ../consolem/tests/api-cluster.js:82-87 | test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", 
+заметка:141 ../consolem/api/BACKEND.md:116 | - **Отказы по шагу:** сервер-исполнитель объекта без связи — `SERVER_OFFLINE` (папки объекта — не за
+заметка:141 ../consolem/api/profiles.js:792-799 | // Перед тем как правка применится (PATCH и шаг операции, не /units/validate): камера за NAT применя
+заметка:142 ../consolem/api/openapi.json:10810-10869 | "ProblemCode": {
+заметка:142 ../consolem/index.html:5723-5746 | PERMISSION_DENIED:permText(e?.problem?.params||e?.params||{}),
+заметка:143 ../consolem/api/BACKEND.md:300-301 | - **Коды ошибок** — схема `ProblemCode`, тело — `application/problem+json`: `{code, message, field?,
+заметка:144 ../consolem/tests/api-hardware.js:68-69 | assert.status(await env.call("PATCH", U(UNKNOWN), { name: "x" }, h), 404, "NOT_FOUND");
+заметка:146 ../consolem/api/openapi.json:10879 | "SERVER_OFFLINE": "Сервер без связи: изменение не применено (409, или по объекту в групповой операци
+заметка:146 ../consolem/api/profiles.js:682-695 | // Камера за NAT применяет правку сама, с периодом отчёта: правка хранится, а ответ — 409 SERVER_OFF
+заметка:150 ../consolem/api/BACKEND.md:120-123 | - **Поток событий и досылка.** `GET /stream` — SSE. На сообщение — строки `id:` и `data:` (JSON по с
+заметка:150 ../consolem/api/server.js:3276-3286 | function unitChanged(u, pending) {
+заметка:150 ../consolem/api/openapi.json:10214-10225 | "kind": {
+заметка:152 ../consolem/api/server.js:1100-1116 | function send(type, fields) {
+заметка:152 ../consolem/tests/api-hardware.js:25-39 | test("Устройство: переименовать — 200, версия +1, ETag, изменение в потоке", async () => {
+заметка:152 ../consolem/tests/api-pages.js:317-377 | test("Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, пр
+заметка:156 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:156 ../consolem/api/openapi.json:188-195 | "/operations": {
+заметка:156 ../consolem/api/server.js:2305-2315 | // Одиночная правка — законченная операция из одного шага. Так откат идёт цепочкой назад и через пра
+заметка:156 ../consolem/api/server.js:4259-4262 | const before = applyUnitPatch(u, patch);
+заметка:158 docs/dev-notes/работа/simulate_caps.p04-history.out.txt:55-59 | PASS  Откат по стопке: новая правка после отмены становится верхней
+заметка:158 docs/dev-notes/работа/simulate_caps.p04-ops.out.txt:39-60 | PASS  Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+заметка:160 ../consolem/api/BACKEND.md:721 | - **Объявленное работает по контракту целиком.** Объявил `patchUnit` и вид с `rename` — значит, и 41
+заметка:160 ../consolem/api/openapi.json:5717-5751 | "patch": {
+заметка:160 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
+заметка:160 ../consolem/api/openapi.json:10600-10610 | "required": [
+заметка:160 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:162 ../consolem/api/BACKEND.md:301 | - **Отказ инфраструктуры (5xx).** Перед бэкендом может стоять консоль или прокси: `502`, `503`, `504
+заметка:170 ../consolem/index.html:4565-4570 | function unitFullApply(u){
+заметка:171 ../consolem/index.html:8869-8877 | // Уход фокуса сохраняет имя. Перерисовка заменяет поле, и Chrome шлёт blur полю, которое уходит из 
+заметка:172 ../consolem/index.html:8823-8839 | // Переименование — PATCH /units/{uid} для объекта любого вида: имя сверху, короткое имя — свойство;
+заметка:173 ../consolem/index.html:8839 | API.patch(`/units/${id}`,renamePatch(field,v),hwVer.get(id)).then(u=>{
+заметка:173 ../consolem/api/client.js:223-232 | const ifMatch = (version) => (version === undefined || version === null ? {} : { "If-Match": `"${ver
+заметка:174 ../consolem/index.html:8839-8844 | API.patch(`/units/${id}`,renamePatch(field,v),hwVer.get(id)).then(u=>{
+заметка:174 ../consolem/index.html:4489-4504 | // Объект пришёл с сервера (ответ, событие): узел меняется на месте
+заметка:175 ../consolem/index.html:5633-5642 | // Устройства нет в кэше — читать нечего: кэш неполный, перечитывание целиком отменено
+заметка:177 ../consolem/index.html:5700 | VERSION_MISMATCH:n&&KEPT_WAIT.has(n.id)?i18n("предыдущее изменение камеры ещё не применено. Подождат
+заметка:177 ../consolem/index.html:8844-8853 | }).catch(e=>{
+заметка:177 ../consolem/index.html:5692-5703 | // Код ошибки сервера → текст для показа: интерфейс говорит своими словами
+заметка:177 ../consolem/index.html:5733 | }[code]||(e?.status===0||!code?i18n("сервер не ответил"):`${i18n("ошибка")}: ${code}`);
+заметка:177 ../consolem/index.html:5730 | UPSTREAM_UNAVAILABLE:i18n("сервер недоступен, повторите"),
+заметка:190 ../consolem/index.html:7421-7451 | function cardApply(ok){
+заметка:190 ../consolem/index.html:37513-37538 | const opTouched=new Set();
+заметка:192 ../consolem/index.html:4578-4588 | // ── Запись по uid: операция ядра, удаление, перенос ────────────────────────
+заметка:200 ../consolem/tests/api-hardware.js:30-35 | const res = await env.call("PATCH", U(cam.id), { name: "Главный вход — новый" }, { "If-Match": await
+заметка:200 ../consolem/tests/api-hardware.js:41-50 | test("Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом", async () => {
+заметка:200 ../consolem/tests/api-hardware.js:72-80 | test("Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читаетс
+заметка:200 ../consolem/tests/api-pages.js:208-219 | test("/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax", asy
+заметка:200 ../consolem/tests/api-archive.js:80-94 | test("Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удалени
+заметка:201 ../consolem/tests/api-rules.js:82-101 | test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглуш
+заметка:201 ../consolem/tests/api-hardware.js:376-391 | test("Откат по стопке: новая правка после отмены становится верхней", async () => {
+заметка:202 ../consolem/tests/api-read.js:202-220 | test("Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", async () => {
+заметка:202 ../consolem/tests/api-hardware.js:53-70 | test("Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет ус
+заметка:202 ../consolem/tests/api-units.js:373-416 | test("нарушение схемы — 422 VALIDATION_FAILED, field=/properties/<имя>, params.keyword", async () =>
+заметка:202 ../consolem/tests/api-hardware.js:511-560 | test("Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без
+заметка:203 ../consolem/api/BACKEND.md:111 | 4. **Пригодна для заголовка:** печатные символы ASCII без пробела и кавычек (схема контракта проверя
+заметка:203 ../consolem/api/openapi.json:18071-18073 | "version": {
+заметка:203 ../consolem/api/openapi.json:10618-10625 | "expectedVersions": {
+заметка:203 ../consolem/api/contract.js:175-196 | check(spec, { $ref: "#/components/schemas/StreamMessage" }, r.body, `поток ${r.body && r.body.type}`
+заметка:205 ../consolem/api/server.js:1175-1182 | // Версия записи — непрозрачная строка (контракт): клиенты сравнивают её только на равенство. Встрое
+заметка:205 ../consolem/api/BACKEND.md:113 | Встроенный сервер выдаёт версии из общего счётчика (`v1`, `v2`, … `v3k`): у одной записи они идут ск
+заметка:209 ../consolem/api/server.js:5488-5492 | if (body.type === "device.parent") {
+заметка:209 ../consolem/tests/api-devices.js:255-265 | kindTest("ipsrv", "Записи появляются и пропадают сами, у камеры меняется родитель", async () => {
+заметка:210 ../consolem/tests/api-hardware.js:322-348 | // Чужая правка — мимо стопки отката. Правка путём API всегда в стопке (и становится верхней), мимо 
+заметка:210 ../consolem/api/server.js:5468-5470 | if (body.type === "device.lost") {
+заметка:211 ../consolem/api/server.js:5494-5516 | if (body.type === "device.signal") {
+заметка:211 ../consolem/tests/api-read.js:202-220 | test("Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", async () => {
+заметка:219 ../consolem/tests/api-hardware.js:41-51 | test("Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом", async () => {
+заметка:224 notes/13-проверка-документа-11-и-сравнение-с-10.md:558-561 | | T-01 | Два бакенда читают один объект, один пишет | Второй видит новую запись и её версию; старый 
+заметка:224 notes/14-работа/архитектура-и-решения.md:104-105 | | 3 | Алгоритм `ETag` повторяет версию при A→B→A (`:206-227`, F-10) | ADR «Версия объекта» обязан вы
+заметка:233 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:234 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:251 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:251 ../consolem/api/BACKEND.md:721 | - **Объявленное работает по контракту целиком.** Объявил `patchUnit` и вид с `rename` — значит, и 41
+заметка:252 ../consolem/api/BACKEND.md:721 | - **Объявленное работает по контракту целиком.** Объявил `patchUnit` и вид с `rename` — значит, и 41
+заметка:252 ../consolem/api/openapi.json:5717-5751 | "patch": {
+заметка:252 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
+заметка:252 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:267 docs/dev-notes/работа/tests_p04_inventory.out.txt:1-6 | REPORT p03: PASS=27 FAIL=93 SKIP=319
+заметка:267 docs/dev-notes/работа/tests_p04_inventory.out.txt:289-291 | FIXTURE cameras=78 main=30000013-0000-4000-8000-000000000000 version=1 offline=30000166-0000-4000-80
+заметка:286 tests/acceptance/manifest.yaml:2 | pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
+
+Всего ссылок-диапазонов: 185, ошибок: 0
+
+== Обязательные выводы ==
+[ok] Итого 28 обязательных строк
+[ok] FORBIDDEN` в контракте нет
+[ok] П-41
+[ok] П-42
+[ok] Fatal Python error
+[ok] A→B→A
+[ok] no-op
+[ok] 0.3 + `patchUnit`
+Обязательных фраз: 8, расхождений: 0
+
+ИТОГ: расхождений 0
