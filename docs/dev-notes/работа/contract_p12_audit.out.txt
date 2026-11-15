@@ -1,0 +1,399 @@
+== Опорные утверждения ==
+[ok] tests/acceptance/manifest.yaml:2 ← consolem: 590e3cc
+[ok] tests/acceptance/manifest.yaml:8 ← listOperations: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:9 ← createOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:10 ← getOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:11 ← pauseOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:12 ← resumeOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:13 ← cancelOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:14 ← retryFailedOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:15 ← revertOperation: {prototype: "1.2"
+[ok] tests/acceptance/manifest.yaml:16 ← redoOperation: {prototype: "1.2"
+[ok] C/api/openapi.json:190 ← "operationId": "listOperations"
+[ok] C/api/openapi.json:195 ← Хранятся последние 50
+[ok] C/api/openapi.json:204 ← maximum
+[ok] C/api/openapi.json:206 ← по умолчанию 200
+[ok] C/api/openapi.json:215 ← INVALID_CURSOR
+[ok] C/api/openapi.json:254 ← "operationId": "createOperation"
+[ok] C/api/openapi.json:259 ← expectedVersions
+[ok] C/api/openapi.json:265 ← OperationRequest
+[ok] C/api/openapi.json:272 ← wait
+[ok] C/api/openapi.json:282 ← Принята
+[ok] C/api/openapi.json:317 ← "operationId": "getOperation"
+[ok] C/api/openapi.json:398 ← Устарело
+[ok] C/api/openapi.json:444 ← deprecated
+[ok] C/api/openapi.json:540 ← "operationId": "revertOperation"
+[ok] C/api/openapi.json:545 ← revertOf
+[ok] C/api/openapi.json:558 ← 202
+[ok] C/api/openapi.json:585 ← "operationId": "redoOperation"
+[ok] C/api/openapi.json:590 ← stale
+[ok] C/api/openapi.json:10549 ← OperationItemRequest
+[ok] C/api/openapi.json:10553 ← "uid"
+[ok] C/api/openapi.json:10555 ← Ровно одно
+[ok] C/api/openapi.json:10579 ← "folders"
+[ok] C/api/openapi.json:10585 ← "createUnit"
+[ok] C/api/openapi.json:10597 ← OperationRequest
+[ok] C/api/openapi.json:10601 ← "idempotencyKey"
+[ok] C/api/openapi.json:10608 ← minLength
+[ok] C/api/openapi.json:10609 ← 10 минут
+[ok] C/api/openapi.json:10613 ← minItems
+[ok] C/api/openapi.json:10618 ← "expectedVersions"
+[ok] C/api/openapi.json:10622 ← pattern
+[ok] C/api/openapi.json:10627 ← "wait"
+[ok] C/api/openapi.json:10635 ← OperationItem
+[ok] C/api/openapi.json:10639 ← "index"
+[ok] C/api/openapi.json:10640 ← "targetId"
+[ok] C/api/openapi.json:10656 ← enum
+[ok] C/api/openapi.json:10657 ← "wait"
+[ok] C/api/openapi.json:10658 ← "run"
+[ok] C/api/openapi.json:10659 ← "ok"
+[ok] C/api/openapi.json:10660 ← "fail"
+[ok] C/api/openapi.json:10661 ← "cancel"
+[ok] C/api/openapi.json:10664 ← "code"
+[ok] C/api/openapi.json:10673 ← Почему шаг
+[ok] C/api/openapi.json:10679 ← "createdId"
+[ok] C/api/openapi.json:10689 ← JSON Pointer
+[ok] C/api/openapi.json:10705 ← "Operation"
+[ok] C/api/openapi.json:10709 ← "id"
+[ok] C/api/openapi.json:10722 ← "revertible"
+[ok] C/api/openapi.json:10727 ← "id"
+[ok] C/api/openapi.json:10729 ← uuid
+[ok] C/api/openapi.json:10734 ← running
+[ok] C/api/openapi.json:10735 ← paused
+[ok] C/api/openapi.json:10736 ← done
+[ok] C/api/openapi.json:10772 ← "ok"
+[ok] C/api/openapi.json:10775 ← "failed"
+[ok] C/api/openapi.json:10787 ← "single"
+[ok] C/api/openapi.json:10803 ← "redoable"
+[ok] C/api/openapi.json:10897 ← NOT_REVERTIBLE
+[ok] C/api/openapi.json:18148 ← "UnitCreate"
+[ok] C/api/openapi.json:18152 ← "kind"
+[ok] C/api/openapi.json:18153 ← "properties"
+[ok] C/api/openapi.json:18198 ← "UnitPatch"
+[ok] C/api/openapi.json:18201 ← JSON Merge Patch
+[ok] C/api/BACKEND.md:115 ← Долгая
+[ok] C/api/BACKEND.md:116 ← SERVER_OFFLINE
+[ok] C/api/BACKEND.md:117 ← Отменить
+[ok] C/api/BACKEND.md:119 ← Идемпотентность
+[ok] C/api/BACKEND.md:122 ← operation.progress
+[ok] C/api/BACKEND.md:704 ← создать объект вида
+[ok] C/api/BACKEND.md:705 ← UnitKind.capabilities
+[ok] C/api/server.js:75 ← UNDO_MS
+[ok] C/api/server.js:2292 ← function undoTop
+[ok] C/api/server.js:2298 ← revertReason
+[ok] C/api/server.js:2301 ← function redoReason
+[ok] C/api/server.js:2307 ← function recordSingle
+[ok] C/api/server.js:2311 ← single: true
+[ok] C/api/server.js:2332 ← total:
+[ok] C/api/server.js:2338 ← index
+[ok] C/api/server.js:2347 ← const pending
+[ok] C/api/server.js:2352 ← holds
+[ok] C/api/server.js:2357 ← function startOperation
+[ok] C/api/server.js:2359 ← redoStack = []
+[ok] C/api/server.js:4248 ← ["PATCH", "/units/{uid}"
+[ok] C/api/server.js:4261 ← recordSingle
+[ok] C/api/server.js:5218 ← targets
+[ok] C/api/server.js:5222 ← PRECONDITION_REQUIRED
+[ok] C/api/server.js:5226 ← VERSION_MISMATCH
+[ok] C/api/server.js:5232 ← Только команды
+[ok] C/api/server.js:5236 ← unitStepInstant
+[ok] C/api/server.js:5248 ← ["GET", "/operations"
+[ok] C/api/server.js:5251 ← pageList
+[ok] C/api/server.js:5314 ← NOT_REVERTIBLE
+[ok] C/api/server.js:5323 ← revertOf
+[ok] C/api/server.js:5333 ← NOT_REVERTIBLE
+[ok] C/api/server.js:5341 ← redoOf
+[ok] C/api/server.js:6021 ← idempotencyKey
+[ok] C/api/server.js:6023 ← answered.get
+[ok] C/api/server.js:6043 ← answered.set
+[ok] C/tests/api-bulk.js:12 ← Групповое удаление
+[ok] C/tests/api-bulk.js:28 ← deleteObjects
+[ok] C/tests/api-bulk.js:30 ← Групповое удаление
+[ok] C/tests/api-bulk.js:38 ← deleteObjects
+[ok] C/tests/api-bulk.js:40 ← Правка выборки
+[ok] C/tests/api-bulk.js:50 ← [op.ok, op.failed], [6, 0]
+[ok] C/tests/api-bulk.js:54 ← [done.ok, done.failed], [2, 4]
+[ok] C/tests/api-bulk.js:58 ← createOperation
+[ok] C/tests/api-hardware.js:84 ← план карточки
+[ok] C/tests/api-hardware.js:95 ← 202
+[ok] C/tests/api-hardware.js:102 ← done
+[ok] C/tests/api-hardware.js:109 ← operation.progress
+[ok] C/tests/api-hardware.js:112 ← версия объекта
+[ok] C/tests/api-hardware.js:115 ← 412
+[ok] C/tests/api-hardware.js:117 ← 428
+[ok] C/tests/api-hardware.js:121 ← шаг с patch
+[ok] C/tests/api-hardware.js:129 ← /items/1/uid
+[ok] C/tests/api-hardware.js:131 ← items: []
+[ok] C/tests/api-hardware.js:143 ← проверяются до запуска
+[ok] C/tests/api-hardware.js:157 ← операции не было
+[ok] C/tests/api-hardware.js:160 ← Операция с wait
+[ok] C/tests/api-hardware.js:170 ← 200
+[ok] C/tests/api-hardware.js:172 ← SERVER_OFFLINE
+[ok] C/tests/api-hardware.js:182 ← 202
+[ok] C/tests/api-hardware.js:186 ← idempotencyKey
+[ok] C/tests/api-hardware.js:192 ← b.body.id, a.body.id
+[ok] C/tests/api-hardware.js:205 ← 409 BUSY
+[ok] C/tests/api-hardware.js:208 ← 409
+[ok] C/tests/api-hardware.js:211 ← другими запросами
+[ok] C/tests/api-hardware.js:229 ← deleteObjects
+[ok] C/tests/api-hardware.js:231 ← папку
+[ok] C/tests/api-hardware.js:247 ← deleteUnit
+[ok] C/tests/api-hardware.js:249 ← частичный успех
+[ok] C/tests/api-hardware.js:259 ← SERVER_OFFLINE
+[ok] C/tests/api-hardware.js:266 ← пауза
+[ok] C/tests/api-hardware.js:271 ← paused
+[ok] C/tests/api-hardware.js:282 ← cancelled
+[ok] C/tests/api-hardware.js:287 ← Повторить неудачные
+[ok] C/tests/api-hardware.js:295 ← retryOf
+[ok] C/tests/api-hardware.js:301 ← Отменить
+[ok] C/tests/api-hardware.js:310 ← revertOf
+[ok] C/tests/api-hardware.js:318 ← reverted
+[ok] C/tests/api-hardware.js:328 ← чужой правки
+[ok] C/tests/api-hardware.js:335 ← VERSION_MISMATCH
+[ok] C/tests/api-hardware.js:339 ← другого поля
+[ok] C/tests/api-hardware.js:350 ← Одиночная правка
+[ok] C/tests/api-hardware.js:355 ← single
+[ok] C/tests/api-hardware.js:361 ← notLast
+[ok] C/tests/api-hardware.js:373 ← isRevert
+[ok] C/tests/api-hardware.js:376 ← Откат по стопке
+[ok] C/tests/api-hardware.js:389 ← reverted
+[ok] C/tests/api-hardware.js:393 ← Откат одиночных
+[ok] C/tests/api-hardware.js:405 ← deleteUnit
+[ok] C/tests/api-hardware.js:421 ← Повтор: после отмены
+[ok] C/tests/api-hardware.js:424 ← stale
+[ok] C/tests/api-hardware.js:430 ← redoOf
+[ok] C/tests/api-hardware.js:442 ← Повтор: цепочка
+[ok] C/tests/api-hardware.js:449 ← notLast
+[ok] C/tests/api-hardware.js:456 ← новая правка очищает
+[ok] C/tests/api-hardware.js:464 ← stale
+[ok] C/tests/api-hardware.js:467 ← Повтор: чужая правка
+[ok] C/tests/api-hardware.js:474 ← VERSION_MISMATCH
+[ok] C/tests/api-hardware.js:484 ← NOT_SUPPORTED
+[ok] C/tests/api-hardware.js:494 ← NOT_SUPPORTED
+[ok] C/tests/api-pages.js:258 ← Папка: состав
+[ok] C/tests/api-pages.js:267 ← ok
+[ok] C/tests/api-pages.js:275 ← folders
+[ok] C/tests/api-pages.js:283 ← selectMax
+[ok] C/tests/harness.js:174 ← /operations/${id}
+[ok] C/tests/harness.js:179 ← POST", "/operations
+[ok] C/index.html:4475 ← Шаги операции
+[ok] C/index.html:4481 ← patch
+[ok] C/index.html:4483 ← folders
+[ok] C/index.html:4484 ← createUnit
+[ok] C/index.html:4578 ← Запись по uid
+[ok] C/index.html:4585 ← wait:true
+[ok] C/index.html:4587 ← API.get
+[ok] C/index.html:7451 ← API.post("/operations"
+[ok] C/index.html:8823 ← PATCH /units/{uid}
+[ok] C/index.html:8839 ← API.patch
+[ok] C/index.html:15883 ← API.post("/operations"
+[ok] C/index.html:37312 ← API.post("/operations"
+[ok] C/index.html:37524 ← operation.progress
+[ok] C/index.html:37538 ← operation.finished
+[ok] W/simulate_caps.p12.out.txt:2 ← PASS 80, FAIL 81, SKIP 278
+[ok] W/simulate_caps.p12.out.txt:421 ← SKIP  set по разным видам
+[ok] W/simulate_caps.p12.out.txt:422 ← SKIP  шаги операции по uid
+[ok] W/tests_p12_inventory.out.txt:1 ← PASS=44
+[ok] W/tests_p12_inventory.out.txt:2 ← PASS=80
+[ok] W/tests_p12_inventory.out.txt:4 ← CHANGES p11 -> p12: 36
+[ok] W/tests_p12_inventory.out.txt:42 ← SELECTED total=21
+[ok] W/tests_p12_inventory.out.txt:68 ← NEW_PASS_OUTSIDE total=15
+[ok] W/tests_p12_inventory.out.txt:85 ← API_BULK total=3
+[ok] W/tests_p12_inventory.out.txt:90 ← CAPABILITIES operations=9 features=0
+[ok] W/tests_p12_inventory.out.txt:91 ← REQUIRED inherited_1.1=21 new_1.2=21 total=42
+Всего опор: 202, расхождений: 0
+
+== Ссылки заметки ==
+заметка:6 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:27 docs/dev-notes/работа/tests_p12_inventory.out.txt:85-88 | API_BULK total=3 deleteObjects=2 createOperation=1
+заметка:31 ../consolem/tests/api-bulk.js:12 | test("Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже
+заметка:32 ../consolem/tests/api-bulk.js:30 | test("Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у один
+заметка:33 ../consolem/tests/api-bulk.js:40 | test("Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвра
+заметка:33 ../consolem/tests/api-bulk.js:44-57 | const items = cams.flatMap((c) => [
+заметка:39 docs/dev-notes/работа/tests_p12_inventory.out.txt:47-66 | PASS	C/tests/api-hardware.js:84	needs=["kind:camera"]	Операция: план карточки — шаги по одному, итог
+заметка:43 ../consolem/tests/api-hardware.js:84 | test("Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке", asy
+заметка:43 ../consolem/tests/api-hardware.js:90-109 | const res = await env.call("POST", "/operations", plan([
+заметка:44 ../consolem/tests/api-hardware.js:112 | test("Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428", a
+заметка:44 ../consolem/tests/api-hardware.js:114-118 | const res = await env.call("POST", "/operations", plan([named(cam.id, "x")], { [cam.id]: "stale" }))
+заметка:45 ../consolem/tests/api-hardware.js:121 | test("Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ
+заметка:45 ../consolem/tests/api-hardware.js:124-139 | assert.status(await env.call("POST", "/operations", plan([{ uid: cam.id, patch: { name: "x" }, folde
+заметка:46 ../consolem/tests/api-hardware.js:143 | test("Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, проше
+заметка:46 ../consolem/tests/api-hardware.js:149-157 | const res = await env.call("POST", "/operations", plan([
+заметка:47 ../consolem/tests/api-hardware.js:160 | test("Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог 
+заметка:47 ../consolem/tests/api-hardware.js:165-183 | const res = await env.call("POST", "/operations", Object.assign(plan([
+заметка:48 ../consolem/tests/api-hardware.js:186 | test("Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется", async (
+заметка:48 ../consolem/tests/api-hardware.js:188-194 | const body = plan([props(cam.id, { short: "1b" })], { [cam.id]: cam.version });
+заметка:49 ../consolem/tests/api-hardware.js:205 | test("Операция: над объектом уже идёт другая — 409 BUSY", async () => {
+заметка:49 ../consolem/tests/api-hardware.js:207-208 | await env.ok("POST", "/operations", longPlan());
+заметка:50 ../consolem/tests/api-hardware.js:249 | test("Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальн
+заметка:50 ../consolem/tests/api-hardware.js:251-263 | const items = [props(cam.id, { short: "1e" }), props(camOffline.id, { short: "9z" })];
+заметка:51 ../consolem/tests/api-hardware.js:266 | test("Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel", async () => {
+заметка:51 ../consolem/tests/api-hardware.js:268-284 | const res = await env.ok("POST", "/operations", longPlan());
+заметка:52 ../consolem/tests/api-hardware.js:287 | test("Операция: «Повторить неудачные» — новая операция только с неудачными шагами", async () => {
+заметка:52 ../consolem/tests/api-hardware.js:289-298 | const op = await env.runOperation(plan([
+заметка:53 ../consolem/tests/api-hardware.js:301 | test("Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя", asy
+заметка:53 ../consolem/tests/api-hardware.js:304-319 | const op = await env.runOperation(plan([
+заметка:54 ../consolem/tests/api-hardware.js:328 | test("Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое
+заметка:54 ../consolem/tests/api-hardware.js:330-336 | const c = await recordBy(env, []);
+заметка:55 ../consolem/tests/api-hardware.js:339 | test("Операция: правка другого поля откату не мешает", async () => {
+заметка:55 ../consolem/tests/api-hardware.js:341-347 | const c = await recordBy(env, [dets[0]]);
+заметка:56 ../consolem/tests/api-hardware.js:350 | test("Одиночная правка — операция из одного шага: откат строго по стопке, с верхней", async () => {
+заметка:56 ../consolem/tests/api-hardware.js:352-373 | const group = await env.runOperation(plan([named(cam.id, "Групповое")], { [cam.id]: cam.version }));
+заметка:57 ../consolem/tests/api-hardware.js:376 | test("Откат по стопке: новая правка после отмены становится верхней", async () => {
+заметка:57 ../consolem/tests/api-hardware.js:378-390 | const a = await env.ok("PATCH", U(cam.id), { name: "Первое" }, at(cam.version));
+заметка:58 ../consolem/tests/api-hardware.js:421 | test("Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется", a
+заметка:58 ../consolem/tests/api-hardware.js:423-439 | const [a] = await edits(env, "Первое");
+заметка:59 ../consolem/tests/api-hardware.js:442 | test("Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B", async () => {
+заметка:59 ../consolem/tests/api-hardware.js:444-453 | const [a, b] = await edits(env, "A", "B");
+заметка:60 ../consolem/tests/api-hardware.js:456 | test("Повтор: новая правка очищает его целиком, откат отменённого не очищает", async () => {
+заметка:60 ../consolem/tests/api-hardware.js:458-464 | const [a, b] = await edits(env, "A", "B");
+заметка:61 ../consolem/tests/api-hardware.js:467 | test("Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся зано
+заметка:61 ../consolem/tests/api-hardware.js:469-506 | const c0 = await recordBy(env, [dets[1]]);
+заметка:62 ../consolem/tests/api-pages.js:258 | test("Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, 
+заметка:62 ../consolem/tests/api-pages.js:263-286 | const run = await env.runOperation({ idempotencyKey: ApiTest.key(), items: [
+заметка:64 docs/dev-notes/работа/tests_p12_inventory.out.txt:42-45 | SELECTED total=21
+заметка:64 ../consolem/tests/api-hardware.js:211 | test("Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:64 ../consolem/tests/api-hardware.js:231 | test("Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; пе
+заметка:64 ../consolem/tests/api-hardware.js:393 | test("Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без ша
+заметка:64 docs/dev-notes/работа/simulate_caps.p12.out.txt:421-422 | SKIP  set по разным видам — частичный успех, failed с указателем — система не умеет: kind:security_c
+заметка:66 docs/dev-notes/работа/tests_p12_inventory.out.txt:68-83 | NEW_PASS_OUTSIDE total=15
+заметка:72 ../consolem/api/openapi.json:253-266 | "post": {
+заметка:72 ../consolem/api/openapi.json:10597-10604 | "OperationRequest": {
+заметка:76 ../consolem/api/openapi.json:10606-10610 | "idempotencyKey": {
+заметка:76 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:76 ../consolem/tests/api-hardware.js:186-194 | test("Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется", async (
+заметка:77 ../consolem/api/openapi.json:10611-10616 | "items": {
+заметка:77 ../consolem/api/openapi.json:10549-10555 | "OperationItemRequest": {
+заметка:77 ../consolem/tests/api-hardware.js:121-131 | test("Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ
+заметка:78 ../consolem/api/openapi.json:10618-10625 | "expectedVersions": {
+заметка:78 ../consolem/api/openapi.json:259 | "description": "Шаги выполняются по одному; ход приходит в поток (operation.progress, operation.fini
+заметка:78 ../consolem/api/server.js:5218-5227 | const targets = [...new Set(body.items.map((r) => r.uid))];
+заметка:79 ../consolem/api/openapi.json:10627-10630 | "wait": {
+заметка:85 ../consolem/api/openapi.json:18198-18217 | "UnitPatch": {
+заметка:85 ../consolem/api/openapi.json:259 | "description": "Шаги выполняются по одному; ход приходит в поток (operation.progress, operation.fini
+заметка:86 ../consolem/api/openapi.json:10579-10583 | "folders": {
+заметка:86 ../consolem/tests/api-pages.js:263-271 | const run = await env.runOperation({ idempotencyKey: ApiTest.key(), items: [
+заметка:86 ../consolem/api/BACKEND.md:115 | - **Долгая** — `POST /operations`. Шаги выполняются по одному; шаг — `uid` объекта и ровно одно из: 
+заметка:87 ../consolem/api/openapi.json:18148-18195 | "UnitCreate": {
+заметка:87 ../consolem/api/BACKEND.md:704-705 | | виды (`GET /kinds`) | какие виды объектов есть у системы, в том числе плагинов; вид, которого нет,
+заметка:87 ../consolem/api/openapi.json:10679-10682 | "createdId": {
+заметка:89 ../consolem/api/openapi.json:259 | "description": "Шаги выполняются по одному; ход приходит в поток (operation.progress, operation.fini
+заметка:89 ../consolem/tests/api-hardware.js:143-157 | test("Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, проше
+заметка:89 ../consolem/api/BACKEND.md:115-116 | - **Долгая** — `POST /operations`. Шаги выполняются по одному; шаг — `uid` объекта и ровно одно из: 
+заметка:89 ../consolem/tests/api-hardware.js:249-263 | test("Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальн
+заметка:93 ../consolem/api/openapi.json:270-289 | "responses": {
+заметка:97 ../consolem/api/openapi.json:10727-10730 | "id": {
+заметка:97 ../consolem/api/openapi.json:315-340 | "/operations/{operationId}": {
+заметка:98 ../consolem/api/openapi.json:10772-10774 | "ok": {
+заметка:98 ../consolem/api/server.js:2332-2336 | total: op.items.length,
+заметка:99 ../consolem/api/openapi.json:10775-10777 | "failed": {
+заметка:100 ../consolem/api/openapi.json:10654-10662 | "state": {
+заметка:101 ../consolem/api/openapi.json:10664-10673 | "code": {
+заметка:101 ../consolem/tests/api-hardware.js:170-172 | assert.status(res, 200, null, "выполнена в запросе");
+заметка:103 ../consolem/api/openapi.json:10635-10652 | "OperationItem": {
+заметка:103 ../consolem/api/openapi.json:10675-10701 | "version": {
+заметка:103 ../consolem/api/openapi.json:10684-10701 | "params": {
+заметка:105 ../consolem/api/BACKEND.md:122 | - Долгие операции шлют ход: `operation.progress` на каждый шаг, `discovery.progress` на каждую наход
+заметка:105 ../consolem/tests/api-hardware.js:101-109 | const done = await env.finished(res.body.id);
+заметка:105 ../consolem/tests/harness.js:171-181 | // Операция завершилась
+заметка:109 ../consolem/api/openapi.json:188-206 | "/operations": {
+заметка:109 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:109 ../consolem/api/openapi.json:196-239 | "parameters": [
+заметка:111 ../consolem/api/openapi.json:229-234 | "properties": {
+заметка:111 ../consolem/api/openapi.json:10705-10725 | "Operation": {
+заметка:111 ../consolem/api/openapi.json:10731-10765 | "state": {
+заметка:111 ../consolem/api/openapi.json:10795-10805 | "redoOf": {
+заметка:113 ../consolem/tests/api-hardware.js:350-357 | test("Одиночная правка — операция из одного шага: откат строго по стопке, с верхней", async () => {
+заметка:113 ../consolem/api/server.js:4248-4262 | ["PATCH", "/units/{uid}", (p, q, body, headers) => {
+заметка:113 ../consolem/api/openapi.json:195 | "description": "Групповые операции и одиночные правки объектов (POST, PATCH, DELETE /units, POST /un
+заметка:113 ../consolem/api/server.js:2305-2315 | // Одиночная правка — законченная операция из одного шага. Так откат идёт цепочкой назад и через пра
+заметка:119 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:119 ../consolem/api/server.js:2290-2299 | // Стопка отката — законченные операции с удачными шагами, не откачанные и не сами откаты. Откатить 
+заметка:119 ../consolem/api/openapi.json:538-567 | "/operations/{operationId}/revert": {
+заметка:119 ../consolem/tests/api-hardware.js:308-311 | const res = await env.call("POST", `/operations/${op.id}/revert`);
+заметка:121 ../consolem/api/openapi.json:545 | "description": "Откат — новая операция с revertOf, шаги в обратном порядке. Шаг сверяет значения изм
+заметка:121 ../consolem/tests/api-hardware.js:328-348 | test("Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое
+заметка:121 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:121 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:121 ../consolem/tests/api-hardware.js:478-496 | // Создание с правкой той же камеры: откат создания сверяет созданный детектор, а не камеру — снимае
+заметка:125 ../consolem/api/openapi.json:583-590 | "/operations/{operationId}/redo": {
+заметка:125 ../consolem/tests/api-hardware.js:442-453 | test("Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B", async () => {
+заметка:125 ../consolem/api/openapi.json:602-611 | "responses": {
+заметка:125 ../consolem/tests/api-hardware.js:429-434 | const res = await env.ok("POST", `/operations/${a.id}/redo`);
+заметка:127 ../consolem/api/openapi.json:590 | "description": "Как повтор в редакторе. Доступно только для последней отменённой операции: отменили 
+заметка:127 ../consolem/tests/api-hardware.js:467-506 | test("Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся зано
+заметка:127 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:131 ../consolem/api/openapi.json:568-574 | "404": {
+заметка:131 ../consolem/api/openapi.json:613-619 | "404": {
+заметка:131 ../consolem/api/openapi.json:10897 | "NOT_REVERTIBLE": "Операцию нельзя откатить или повторить (409), причина в params.reason: notLast — 
+заметка:135 ../consolem/api/server.js:2292-2303 | function undoTop() {
+заметка:135 ../consolem/tests/api-hardware.js:359-364 | const early = await env.call("POST", `/operations/${group.id}/revert`);
+заметка:135 ../consolem/tests/api-hardware.js:447-449 | const early = await env.call("POST", `/operations/${b.id}/redo`);
+заметка:136 ../consolem/tests/api-hardware.js:369-373 | assert.eq(after.items[0].revertOf, list.items[0].id, "откат — строкой списка");
+заметка:137 ../consolem/api/server.js:75 | const UNDO_MS = 7 * 86400000;
+заметка:137 ../consolem/api/server.js:2298-2299 | const revertReason = (op) =>
+заметка:138 ../consolem/tests/api-hardware.js:316-318 | const twice = await env.call("POST", `/operations/${op.id}/revert`);
+заметка:139 ../consolem/api/server.js:2298-2299 | const revertReason = (op) =>
+заметка:140 ../consolem/api/server.js:2298-2299 | const revertReason = (op) =>
+заметка:140 ../consolem/api/server.js:5232-5234 | // Только команды — назад не вернуть: такая операция в стопку отката не попадает
+заметка:141 ../consolem/api/server.js:2300-2303 | // Почему отменённую операцию нельзя повторить: null — можно. Очищенное и просроченное — stale
+заметка:141 ../consolem/tests/api-hardware.js:423-425 | const [a] = await edits(env, "Первое");
+заметка:141 ../consolem/tests/api-hardware.js:456-464 | test("Повтор: новая правка очищает его целиком, откат отменённого не очищает", async () => {
+заметка:143 ../consolem/api/openapi.json:10791-10805 | "revertible": {
+заметка:143 ../consolem/tests/api-hardware.js:350-390 | test("Одиночная правка — операция из одного шага: откат строго по стопке, с верхней", async () => {
+заметка:143 ../consolem/tests/api-hardware.js:421-464 | test("Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется", a
+заметка:147 ../consolem/index.html:7439-7451 | if(items){
+заметка:147 ../consolem/index.html:15875-15883 | // Шаг очереди на шаг операции, по порядку: ход операции приходит по номеру шага
+заметка:147 ../consolem/index.html:37305-37313 | // Выполняет сервер: одна операция, ход — в потоке; пропущенные и исключённые не уходят
+заметка:147 ../consolem/index.html:37513-37538 | const opTouched=new Set();
+заметка:151 ../consolem/api/openapi.json:253-289 | "post": {
+заметка:151 ../consolem/index.html:4475-4487 | // Шаги операции: правка, папки, новое дочернее — по uid (OperationItemRequest), из формы записи экр
+заметка:152 ../consolem/api/openapi.json:259 | "description": "Шаги выполняются по одному; ход приходит в поток (operation.progress, operation.fini
+заметка:152 ../consolem/index.html:8839 | API.patch(`/units/${id}`,renamePatch(field,v),hwVer.get(id)).then(u=>{
+заметка:153 ../consolem/index.html:8823-8844 | // Переименование — PATCH /units/{uid} для объекта любого вида: имя сверху, короткое имя — свойство;
+заметка:155 ../consolem/index.html:4578-4588 | // ── Запись по uid: операция ядра, удаление, перенос ────────────────────────
+заметка:159 tests/acceptance/manifest.yaml:8-16 | listOperations: {prototype: "1.2", status: planned}
+заметка:169 docs/dev-notes/работа/tests_p12_inventory.out.txt:47-66 | PASS	C/tests/api-hardware.js:84	needs=["kind:camera"]	Операция: план карточки — шаги по одному, итог
+заметка:169 docs/dev-notes/работа/tests_p12_inventory.out.txt:90 | CAPABILITIES operations=9 features=0 list=listOperations,createOperation,getOperation,pauseOperation
+заметка:171 docs/dev-notes/работа/simulate_caps.p12.out.txt:1-2 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'lis
+заметка:173 ../consolem/api/openapi.json:398-399 | "description": "Устарело: паузы не будет — операцию можно только отменить (cancel); в прототипе 11 н
+заметка:173 ../consolem/api/openapi.json:444-445 | "deprecated": true,
+заметка:173 ../consolem/tests/api-hardware.js:266-285 | test("Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel", async () => {
+заметка:179 ../consolem/api/openapi.json:10705-10808 | "Operation": {
+заметка:180 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:180 ../consolem/tests/api-hardware.js:328-348 | test("Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое
+заметка:181 ../consolem/api/server.js:2289-2303 | const undoing = (x) => (x.revertOf || x.redoOf) && x.state !== "done";
+заметка:181 ../consolem/api/server.js:2357-2359 | function startOperation(requests, extra) {
+заметка:182 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:182 ../consolem/api/server.js:6021-6043 | const key = method === "POST" && body && body.idempotencyKey ? `${method} ${path} ${body.idempotency
+заметка:183 ../consolem/api/BACKEND.md:115 | - **Долгая** — `POST /operations`. Шаги выполняются по одному; шаг — `uid` объекта и ровно одно из: 
+заметка:183 ../consolem/api/server.js:2345-2355 | // Шаг долгой команды, которая объект не держит (req.free: format тома — как в базе, где том на врем
+заметка:185 ../consolem/api/openapi.json:10635-10701 | "OperationItem": {
+заметка:186 ../consolem/api/BACKEND.md:117-119 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:188 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:188 ../consolem/api/openapi.json:10781-10785 | "items": {
+заметка:195 ../consolem/tests/api-bulk.js:40 | test("Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвра
+заметка:195 ../consolem/tests/api-hardware.js:467 | test("Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся зано
+заметка:197 ../consolem/tests/api-hardware.js:322-337 | // Чужая правка — мимо стопки отката. Правка путём API всегда в стопке (и становится верхней), мимо 
+заметка:201 ../consolem/tests/api-hardware.js:266-285 | test("Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel", async () => {
+заметка:202 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:202 ../consolem/tests/api-hardware.js:186-194 | test("Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется", async (
+заметка:213 docs/dev-notes/работа/tests_p12_inventory.out.txt:1-4 | REPORT p11: PASS=44 FAIL=103 SKIP=292
+заметка:213 docs/dev-notes/работа/tests_p12_inventory.out.txt:42-45 | SELECTED total=21
+заметка:213 docs/dev-notes/работа/tests_p12_inventory.out.txt:68-91 | NEW_PASS_OUTSIDE total=15
+заметка:236 tests/acceptance/manifest.yaml:2 | pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
+
+Всего ссылок-диапазонов: 178, ошибок: 0
+
+== Обязательные выводы ==
+[ok] 21 новая строка
+[ok] 42 обязательные строки
+[ok] features: []
+[ok] П-53
+[ok] П-54
+[ok] 80 `PASS`, 81 `FAIL`, 278 `SKIP`
+[ok] 409 NOT_REVERTIBLE
+[ok] Данные без источника в NGP
+Обязательных фраз: 8, расхождений: 0
+
+ИТОГ: расхождений 0

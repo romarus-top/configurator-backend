@@ -1,0 +1,91 @@
+REPORT p11: PASS=44 FAIL=103 SKIP=292
+REPORT p12: PASS=80 FAIL=81 SKIP=278
+
+CHANGES p11 -> p12: 36
+FAIL->PASS	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+FAIL->PASS	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->PASS	C/tests/api-bulk.js:40	Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё
+SKIP->PASS	C/tests/api-cluster.js:14	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+SKIP->PASS	C/tests/api-cluster.js:141	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+SKIP->PASS	C/tests/api-cluster.js:175	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+FAIL->PASS	C/tests/api-devices.js:146	Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное
+SKIP->PASS	C/tests/api-domains.js:103	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+SKIP->PASS	C/tests/api-domains.js:119	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+SKIP->PASS	C/tests/api-domains.js:170	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+SKIP->PASS	C/tests/api-domains.js:192	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+SKIP->PASS	C/tests/api-domains.js:222	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+FAIL->PASS	C/tests/api-hardware.js:84	Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+FAIL->PASS	C/tests/api-hardware.js:112	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+FAIL->PASS	C/tests/api-hardware.js:121	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+SKIP->PASS	C/tests/api-hardware.js:143	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+FAIL->PASS	C/tests/api-hardware.js:160	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202
+FAIL->PASS	C/tests/api-hardware.js:186	Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется
+FAIL->PASS	C/tests/api-hardware.js:205	Операция: над объектом уже идёт другая — 409 BUSY
+FAIL->PASS	C/tests/api-hardware.js:249	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+FAIL->PASS	C/tests/api-hardware.js:266	Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel
+FAIL->PASS	C/tests/api-hardware.js:287	Операция: «Повторить неудачные» — новая операция только с неудачными шагами
+FAIL->PASS	C/tests/api-hardware.js:301	Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя
+FAIL->PASS	C/tests/api-hardware.js:328	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+FAIL->PASS	C/tests/api-hardware.js:339	Операция: правка другого поля откату не мешает
+FAIL->PASS	C/tests/api-hardware.js:350	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+FAIL->PASS	C/tests/api-hardware.js:376	Откат по стопке: новая правка после отмены становится верхней
+FAIL->PASS	C/tests/api-hardware.js:421	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+FAIL->PASS	C/tests/api-hardware.js:442	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+FAIL->PASS	C/tests/api-hardware.js:456	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+FAIL->PASS	C/tests/api-hardware.js:467	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	C/tests/api-pages.js:258	Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax
+SKIP->PASS	C/tests/api-storage.js:167	Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE
+SKIP->PASS	C/tests/api-storage.js:248	Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready
+SKIP->PASS	C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
+SKIP->PASS	C/tests/api-storage.js:282	Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут
+
+SELECTED total=21
+SELECTED api-hardware.js=19
+SELECTED api-pages.js=1
+SELECTED api-bulk.js=1
+PASS	C/tests/api-bulk.js:40	needs=["createOperation", "revertOperation"]	Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё
+PASS	C/tests/api-hardware.js:84	needs=["kind:camera"]	Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке
+PASS	C/tests/api-hardware.js:112	needs=["kind:camera"]	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+PASS	C/tests/api-hardware.js:121	needs=["kind:camera"]	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+PASS	C/tests/api-hardware.js:143	needs=["kind:camera", "listOperations"]	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+PASS	C/tests/api-hardware.js:160	needs=["kind:camera"]	Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202
+PASS	C/tests/api-hardware.js:186	needs=["kind:camera"]	Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется
+PASS	C/tests/api-hardware.js:205	needs=["kind:camera"]	Операция: над объектом уже идёт другая — 409 BUSY
+PASS	C/tests/api-hardware.js:249	needs=["patchUnit", "kind:camera"]	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+PASS	C/tests/api-hardware.js:266	needs=["kind:camera"]	Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel
+PASS	C/tests/api-hardware.js:287	needs=["kind:camera"]	Операция: «Повторить неудачные» — новая операция только с неудачными шагами
+PASS	C/tests/api-hardware.js:301	needs=["kind:camera"]	Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя
+PASS	C/tests/api-hardware.js:328	needs=["patchUnit", "kind:camera", "kind:det"]	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+PASS	C/tests/api-hardware.js:339	needs=["patchUnit", "kind:camera", "kind:det"]	Операция: правка другого поля откату не мешает
+PASS	C/tests/api-hardware.js:350	needs=["patchUnit", "kind:camera"]	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+PASS	C/tests/api-hardware.js:376	needs=["patchUnit", "kind:camera"]	Откат по стопке: новая правка после отмены становится верхней
+PASS	C/tests/api-hardware.js:421	needs=["patchUnit", "kind:camera"]	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+PASS	C/tests/api-hardware.js:442	needs=["patchUnit", "kind:camera"]	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+PASS	C/tests/api-hardware.js:456	needs=["patchUnit", "kind:camera"]	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+PASS	C/tests/api-hardware.js:467	needs=["patchUnit", "kind:camera", "kind:det"]	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+PASS	C/tests/api-pages.js:258	needs=[]	Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax
+
+NEW_PASS_OUTSIDE total=15
+C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+C/tests/api-cluster.js:14	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+C/tests/api-cluster.js:141	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+C/tests/api-cluster.js:175	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+C/tests/api-devices.js:146	Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное
+C/tests/api-domains.js:103	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+C/tests/api-domains.js:119	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+C/tests/api-domains.js:170	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+C/tests/api-domains.js:192	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+C/tests/api-domains.js:222	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+C/tests/api-storage.js:167	Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE
+C/tests/api-storage.js:248	Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready
+C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
+C/tests/api-storage.js:282	Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут
+
+API_BULK total=3 deleteObjects=2 createOperation=1
+C/tests/api-bulk.js:12	needs=["deleteObjects", "getKind"]	Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено
+C/tests/api-bulk.js:30	needs=["deleteObjects"]	Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного
+C/tests/api-bulk.js:40	needs=["createOperation", "revertOperation"]	Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё
+
+CAPABILITIES operations=9 features=0 list=listOperations,createOperation,getOperation,pauseOperation,resumeOperation,cancelOperation,retryFailedOperation,revertOperation,redoOperation
+REQUIRED inherited_1.1=21 new_1.2=21 total=42
