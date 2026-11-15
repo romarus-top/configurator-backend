@@ -306,7 +306,7 @@ prototypes:
       - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36"}
       - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv"}
   - id: "1.1"
-    state: draft
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p11.out.txt
     # Проверки вне consolem (план 1.1, раздел 4.3): T-01…T-04, no-op, восстановление захвата; сценарии 0.3 остаются — make scenarios.
     scenarios: [tests/scenarios]
