@@ -15,6 +15,7 @@ const (
 	CodeUnauthorized        = "UNAUTHORIZED"
 	CodePermissionDenied    = "PERMISSION_DENIED"
 	CodeValidationFailed    = "VALIDATION_FAILED"
+	CodeNameRequired        = "NAME_REQUIRED"
 	CodeUpstreamUnavailable = "UPSTREAM_UNAVAILABLE"
 	CodeNotSupported        = "NOT_SUPPORTED"
 )
@@ -26,6 +27,14 @@ type Problem struct {
 	Message string         `json:"message"`
 	Field   string         `json:"field,omitempty"`
 	Params  map[string]any `json:"params,omitempty"`
+	Errors  []ProblemError `json:"errors,omitempty"`
+}
+
+// ProblemError — одна ошибка проверки внутри Problem.
+type ProblemError struct {
+	Code   string         `json:"code"`
+	Field  string         `json:"field,omitempty"`
+	Params map[string]any `json:"params,omitempty"`
 }
 
 // New создаёт Problem с обязательными полями.
