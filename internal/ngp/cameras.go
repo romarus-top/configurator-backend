@@ -6,6 +6,7 @@ import (
 	"io"
 
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 const maxCameraPages = 10000
@@ -26,6 +27,9 @@ type Camera struct {
 	Streams     []VideoStream
 	Detectors   []Detector
 	Telemetry   bool
+	// Access — Camera.camera_access текущей сессии (ECameraAccess); запись требует CameraAccessFull.
+	// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910, :2131-2143
+	Access int32
 }
 
 // VideoStream — поток видеоканала из ListCameras.
@@ -113,6 +117,7 @@ func convertCamera(item *domainpb.Camera) Camera {
 		Enabled:     item.GetEnabled(),
 		Activated:   item.GetIsActivated(),
 		Telemetry:   len(item.GetPtzs()) > 0,
+		Access:      int32(item.GetCameraAccess()),
 	}
 	for _, stream := range item.GetVideoStreams() {
 		camera.Streams = append(camera.Streams, VideoStream{
@@ -137,4 +142,49 @@ func convertCamera(item *domainpb.Camera) Camera {
 		camera.Detectors = append(camera.Detectors, converted)
 	}
 	return camera
+}
+
+// CameraAccessFull — ECameraAccess.CAMERA_ACCESS_FULL: право на запись камеры.
+// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:37-42
+const CameraAccessFull = int32(securitypb.ECameraAccess_CAMERA_ACCESS_FULL)
+
+// BatchGetCameras читает камеры по точкам доступа в виде FULL — свежее чтение одной камеры для записи
+// (ADR-008, шаги 2 и 8) без обхода всех страниц ListCameras. Скрытая или неизвестная камера —
+// в notFound, камера выпавшего узла — в unreachable; это не ошибка RPC.
+// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:1469-1516; вид по умолчанию FULL —
+// ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:659-663.
+func (c *Conn) BatchGetCameras(ctx context.Context, accessPoints []string) (cameras []Camera, notFound, unreachable []string, err error) {
+	if len(accessPoints) == 0 {
+		return nil, nil, nil, nil
+	}
+	client := domainpb.NewDomainServiceClient(c.cc)
+	req := &domainpb.BatchGetCamerasRequest{Items: make([]*domainpb.ResourceLocator, 0, len(accessPoints))}
+	for _, ap := range accessPoints {
+		req.Items = append(req.Items, &domainpb.ResourceLocator{AccessPoint: ap})
+	}
+	callCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	stream, err := client.BatchGetCameras(callCtx, req)
+	if err != nil {
+		return nil, nil, nil, ToProblem(err)
+	}
+	seen := make(map[string]bool, len(accessPoints))
+	for {
+		resp, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			return cameras, notFound, unreachable, nil
+		}
+		if err != nil {
+			return nil, nil, nil, ToProblem(err)
+		}
+		for _, item := range resp.GetItems() {
+			if seen[item.GetAccessPoint()] {
+				continue
+			}
+			seen[item.GetAccessPoint()] = true
+			cameras = append(cameras, convertCamera(item))
+		}
+		notFound = append(notFound, resp.GetNotFoundObjects()...)
+		unreachable = append(unreachable, resp.GetUnreachableObjects()...)
+	}
 }

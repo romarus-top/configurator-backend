@@ -233,7 +233,7 @@ func TestFakeFullDeviceHasCredentials(t *testing.T) {
 	if prop := fakeProperty(device, "enabled"); prop == nil || !prop.GetValueBool() {
 		t.Error("enabled != true")
 	}
-	if prop := fakeProperty(device, "user"); prop == nil || prop.GetValueString() != "fake-user" {
+	if prop := fakeProperty(device, "user"); prop == nil || prop.GetValueString() != "fake-camera-login" {
 		t.Error("user не совпадает с тестовой учётной записью")
 	}
 	password := fakeProperty(device, "password")

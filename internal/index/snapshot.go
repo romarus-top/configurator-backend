@@ -36,6 +36,10 @@ type Device struct {
 	NodeUID    string
 	Properties map[string]any
 	SecretsSet map[string]bool
+	// Full — устройство дочитано по uid: среди детей узла NGP отдаёт его укороченным, без user и
+	// password (../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:162-170). Без Full группа device
+	// хэша версии — «неизвестно», login и secrets.password не видны.
+	Full bool
 }
 
 type Camera struct {
@@ -54,7 +58,9 @@ type Camera struct {
 	ChannelProperties map[string]any
 	// ChannelLoaded — пакет видеоканалов прочитан и канал камеры в нём есть: группа channel полная.
 	ChannelLoaded bool
-	Telemetry     bool
+	// ChannelUID — uid видеоканала NGP из пакета каналов; по нему пишутся name и identifier (план 1.1, раздел 3.2).
+	ChannelUID string
+	Telemetry  bool
 }
 
 type Stream struct {

@@ -59,7 +59,14 @@ func TestDiff(t *testing.T) {
 			},
 			want: func(t *testing.T, _, newIdx *Index) []Change {
 				entry := getTestEntry(t, newIdx, testCameraUID)
-				return []Change{wantEntity(ChangeChanged, entry, testCameraUID, testNodeUID, testFolderUID)}
+				// Имя — подпись узла дерева: ветки камеры получают tree.changed (план 1.1, W1).
+				return []Change{
+					wantEntity(ChangeChanged, entry, testCameraUID, testNodeUID, testFolderUID),
+					wantTree("folders", testFolderUID),
+					wantTree("servers", testNodeUID),
+					wantTree("archives", testNodeUID, testStorageUID),
+					wantTree("detectors", testNodeUID),
+				}
 			},
 		},
 		{

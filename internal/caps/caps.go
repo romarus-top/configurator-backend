@@ -9,11 +9,13 @@ import (
 )
 
 // Declared — операции, которые бакенд объявляет в capabilities.operations:
-// 0.1 — дерево и объекты, 0.2 — описания видов и схема объекта (план 0.2, раздел 2.2).
+// 0.1 — дерево и объекты, 0.2 — описания видов и схема объекта (план 0.2, раздел 2.2),
+// 1.1 — правка камеры (план 1.1, раздел 2.2).
 var Declared = []string{
 	"getMe", "getReference", "stream", "putStreamWatch",
 	"getTreeChildren", "getTreePaths", "listUnits", "getUnit",
 	"listKinds", "getKind", "getUnitSchema",
+	"patchUnit",
 }
 
 // Operation — одна операция контракта.

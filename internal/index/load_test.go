@@ -43,11 +43,12 @@ func TestIndexBuildRPCCount(t *testing.T) {
 	for _, count := range calls {
 		total += count
 	}
-	if total != 7 {
-		t.Errorf("всего RPC = %d, ожидали 7; вызовы: %v", total, calls)
+	// Семь шагов ADR-005 и дочитывание устройств по uid (план 1.1, W1: login и secrets.password).
+	if total != 8 {
+		t.Errorf("всего RPC = %d, ожидали 8; вызовы: %v", total, calls)
 	}
-	if got := calls[configpb.ConfigurationService_ListUnits_FullMethodName]; got != 3 {
-		t.Errorf("ListUnits = %d, ожидали 3", got)
+	if got := calls[configpb.ConfigurationService_ListUnits_FullMethodName]; got != 4 {
+		t.Errorf("ListUnits = %d, ожидали 4", got)
 	}
 	if got := calls[domainpb.DomainManager_EnumerateNodes_FullMethodName]; got != 1 {
 		t.Errorf("EnumerateNodes = %d, ожидали 1", got)
@@ -172,6 +173,8 @@ func TestCameraCardProperties(t *testing.T) {
 		"recordMode": "always",
 		// ArchiveContext.day_depth привязки к основному хранилищу (retentionDays камеры набора).
 		"retentionDays": int32(45),
+		// DeviceIpint.user полного устройства (план 1.1, раздел 3.2); подделка по умолчанию — fake-camera-login.
+		"login": "fake-camera-login",
 	}
 	if !reflect.DeepEqual(entry.Properties, want) {
 		t.Errorf("свойства камеры:\n got %#v\nwant %#v", entry.Properties, want)
@@ -191,7 +194,7 @@ func TestLoadCallsStepsInADROrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := source.calls, []string{"units", "free", "units", "units", "groups", "cameras", "access"}; !reflect.DeepEqual(got, want) {
+	if got, want := source.calls, []string{"units", "free", "units", "devices", "units", "groups", "cameras", "access"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("порядок = %v, ожидали %v", got, want)
 	}
 	if got, want := source.masks, []int32{0, 5, 5}; !reflect.DeepEqual(got, want) {
@@ -435,6 +438,15 @@ func newFakeLoadSource() *fakeLoadSource {
 }
 
 func (s *fakeLoadSource) ListUnits(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+	if mask == 1 {
+		// Дочитывание устройств по uid (VM_WITH_PROPERTIES): полное устройство с логином.
+		s.calls = append(s.calls, "devices")
+		units := make([]ngp.Unit, 0, len(uids))
+		for _, uid := range uids {
+			units = append(units, ngp.Unit{Type: "DeviceIpint", UID: uid, Properties: map[string]any{"user": "admin"}})
+		}
+		return units, nil, nil, nil
+	}
 	call := len(s.uids)
 	s.calls = append(s.calls, "units")
 	s.uids = append(s.uids, append([]string(nil), uids...))

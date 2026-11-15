@@ -67,6 +67,13 @@ func (s *cachedIndexSource) Index(ctx context.Context, session ngp.Session) (*in
 	return idx, err
 }
 
+// Update подставляет итог записи в индекс пользователя (план 1.1, раздел 3.1): писатель не ждёт события
+// NGP. Индекса ключа ещё нет — index.ErrGone.
+func (s *cachedIndexSource) Update(ctx context.Context, session ngp.Session, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error) {
+	key := index.Key{UserID: session.UserID, Generation: standGeneration(ctx)}
+	return s.cache.Update(key, fn)
+}
+
 func warnDangling(idx *index.Index) {
 	dangling := idx.Dangling()
 	if len(dangling) == 0 {

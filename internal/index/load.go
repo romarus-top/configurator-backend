@@ -108,6 +108,8 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		}
 	}
 
+	loadFullDevices(ctx, src, snapshot.Devices)
+
 	storageUIDs := make([]string, 0, len(storageNodes))
 	for uid := range storageNodes {
 		storageUIDs = append(storageUIDs, uid)
@@ -175,29 +177,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			continue
 		}
 		seenCameras[camera.AccessPoint] = true
-		converted := Camera{
-			AccessPoint: camera.AccessPoint,
-			DeviceID:    camera.DeviceID,
-			Name:        camera.DisplayName,
-			DisplayID:   camera.DisplayID,
-			IPAddress:   camera.IPAddress,
-			Port:        camera.Port,
-			Vendor:      camera.Vendor,
-			Model:       camera.Model,
-			GroupIDs:    append([]string(nil), camera.GroupIDs...),
-			Enabled:     camera.Enabled,
-			Activated:   camera.Activated,
-			Telemetry:   camera.Telemetry,
-		}
-		for i, stream := range camera.Streams {
-			converted.Streams = append(converted.Streams, Stream{
-				AccessPoint: stream.AccessPoint,
-				DisplayName: stream.DisplayName,
-				DisplayID:   stream.DisplayID,
-				FPS:         stream.FPS,
-				Number:      i + 1,
-			})
-		}
+		converted := snapshotCamera(camera)
 		snapshot.Cameras = append(snapshot.Cameras, converted)
 	}
 	loadChannelBatch(ctx, src, &snapshot)
@@ -217,7 +197,81 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	return snapshot, nil
 }
 
-func loadChannelBatch(ctx context.Context, src SnapshotSource, snapshot *Snapshot) {
+// deviceSource — чтение устройств по uid; SnapshotSource и CameraSource подходят.
+type deviceSource interface {
+	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+}
+
+// vmWithProperties — EUnitDisplayMode.VM_WITH_PROPERTIES: свойства без детей
+// (../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-132).
+const vmWithProperties = 1
+
+// loadFullDevices дочитывает устройства по uid: укороченное устройство из детей узла не несёт
+// user и password (план 1.1, раздел 3.2: login ← DeviceIpint.user). Без права настройки устройств
+// NGP скрывает устройство по uid (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-162): такое
+// устройство остаётся укороченным, Full = false. Ошибка RPC не срывает снимок.
+func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
+	if len(devices) == 0 {
+		return
+	}
+	uids := make([]string, 0, len(devices))
+	for _, device := range devices {
+		uids = append(uids, device.UID)
+	}
+	units, _, _, err := src.ListUnits(ctx, uids, vmWithProperties)
+	if err != nil {
+		slog.Warn("чтение устройств NGP по uid не выполнено", "devices", len(uids), "error", err)
+		return
+	}
+	full := make(map[string]ngp.Unit, len(units))
+	for _, unit := range units {
+		if unit.Type == "DeviceIpint" && !unit.Stripped {
+			full[unit.UID] = unit
+		}
+	}
+	for i := range devices {
+		if unit, ok := full[devices[i].UID]; ok {
+			devices[i].Properties = unit.Properties
+			devices[i].SecretsSet = unit.SecretsSet
+			devices[i].Full = true
+		}
+	}
+}
+
+// snapshotCamera переводит камеру ListCameras или BatchGetCameras в камеру снимка.
+func snapshotCamera(camera ngp.Camera) Camera {
+	converted := Camera{
+		AccessPoint: camera.AccessPoint,
+		DeviceID:    camera.DeviceID,
+		Name:        camera.DisplayName,
+		DisplayID:   camera.DisplayID,
+		IPAddress:   camera.IPAddress,
+		Port:        camera.Port,
+		Vendor:      camera.Vendor,
+		Model:       camera.Model,
+		GroupIDs:    append([]string(nil), camera.GroupIDs...),
+		Enabled:     camera.Enabled,
+		Activated:   camera.Activated,
+		Telemetry:   camera.Telemetry,
+	}
+	for i, stream := range camera.Streams {
+		converted.Streams = append(converted.Streams, Stream{
+			AccessPoint: stream.AccessPoint,
+			DisplayName: stream.DisplayName,
+			DisplayID:   stream.DisplayID,
+			FPS:         stream.FPS,
+			Number:      i + 1,
+		})
+	}
+	return converted
+}
+
+// channelSource — чтение пакета видеоканалов; SnapshotSource и CameraSource подходят.
+type channelSource interface {
+	ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+}
+
+func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot) {
 	accessPoints := make([]string, 0, len(snapshot.Cameras))
 	cameraByAP := make(map[string]int, len(snapshot.Cameras))
 	type streamRef struct {
@@ -261,6 +315,7 @@ func loadChannelBatch(ctx context.Context, src SnapshotSource, snapshot *Snapsho
 			continue
 		}
 		snapshot.Cameras[cameraIndex].ChannelProperties = channel.Properties
+		snapshot.Cameras[cameraIndex].ChannelUID = channel.UID
 		snapshot.Cameras[cameraIndex].ChannelLoaded = true
 		for _, child := range channel.Children {
 			if child.Type != "Streaming" {

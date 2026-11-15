@@ -78,12 +78,14 @@ func main() {
 		cache := index.NewCache(time.Now)
 		defer cache.Close()
 		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
+		instance := sse.RandomClientID()[:8]
 		liveIndex := live.New(live.Options{
-			Instance: sse.RandomClientID()[:8], Source: conn, Store: cache, Publisher: deps.Hub,
+			Instance: instance, Source: conn, Store: cache, Publisher: deps.Hub,
 			Build: httpapi.BuildIndex(conn, versions), Log: log, Versions: versions, KV: conn,
 		})
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, versions, liveIndex)
+		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)

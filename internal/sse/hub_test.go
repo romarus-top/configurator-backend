@@ -269,6 +269,11 @@ func TestHubCoalescesTreeChangesAndUnionsParents(t *testing.T) {
 	_, sc := openHub(t, srv, "alice", "camera-1", "")
 	nextMessage(t, sc)
 
+	// Первая правка уходит сразу (передний фронт, как эталон), следующие в интервале копятся.
+	hub.Publish("alice", []index.Change{{Type: index.ChangeTreeChanged, Layout: "servers", ParentIDs: []string{"s1"}}})
+	if _, msg := nextMessage(t, sc); msg["type"] != "tree.changed" || msg["layout"] != "servers" || flush != nil {
+		t.Fatalf("первый tree.changed: %v, таймер %v", msg, flush != nil)
+	}
 	hub.Publish("alice", []index.Change{
 		{Type: index.ChangeTreeChanged, Layout: "folders", ParentIDs: []string{"p2", "p1"}},
 		{Type: index.ChangeTreeChanged, Layout: "folders", ParentIDs: []string{"p3", "p1"}},

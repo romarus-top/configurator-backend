@@ -91,8 +91,8 @@ func TestAdapterStripsSecretProperties(t *testing.T) {
 			t.Fatalf("units = %d, ожидали 1", len(units))
 		}
 		// ADR-018, правка 1.1: user устройства — логин камеры, не секрет (план 1.1, K1).
-		if got := units[0].Properties["user"]; got != "fake-user" {
-			t.Errorf("user устройства = %#v, ожидали \"fake-user\"", got)
+		if got := units[0].Properties["user"]; got != "fake-camera-login" {
+			t.Errorf("user устройства = %#v, ожидали \"fake-camera-login\"", got)
 		}
 		assertNoSecretProperties(t, units[0], "user")
 		if units[0].Properties["vendor"] == "" {

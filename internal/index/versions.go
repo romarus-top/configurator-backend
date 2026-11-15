@@ -17,6 +17,8 @@ type cameraMeta struct {
 	device        bool   // устройство найдено, узел не выпал
 	channel       bool   // пакет видеоканалов прочитан, канал есть
 	archive       bool   // Snapshot.ArchivesComplete
+	deviceUID     string // DeviceIpint NGP: захват по устройству и запись login, password
+	channelUID    string // VideoChannel NGP: запись name, identifier
 }
 
 const (
@@ -86,11 +88,25 @@ func hashCamera(entry Entry, meta cameraMeta, props map[string]any) (unitver.Has
 			service[name] = value
 		}
 	}
+	// Пустые срезы и карты — в том виде, что даёт Rebuild: копия записи (cloneEntry) делает пустые
+	// папки nil, а хэш не должен зависеть от того, копия это или запись индекса.
+	folders := entry.Folders
+	if len(folders) == 0 {
+		folders = []string{}
+	}
+	archives := entry.Archives
+	if len(archives) == 0 {
+		archives = nil
+	}
+	secrets := entry.Secrets
+	if len(secrets) == 0 {
+		secrets = nil
+	}
 	groups := map[string]map[string]any{
-		groupCore:    {"name": entry.Name, "folders": entry.Folders, "listDisplayId": meta.listDisplayID, "props": service},
-		groupDevice:  {"secrets": entry.Secrets},
+		groupCore:    {"name": entry.Name, "folders": folders, "listDisplayId": meta.listDisplayID, "props": service},
+		groupDevice:  {"secrets": secrets},
 		groupChannel: {"displayId": meta.rawDisplayID},
-		groupArchive: {"archives": entry.Archives},
+		groupArchive: {"archives": archives},
 	}
 	for name, value := range entry.Properties {
 		if group := cameraGroup(name); group != "" {
@@ -157,19 +173,7 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 				}
 			}
 		}
-		properties := cloneProperties(entry.Properties)
-		for name := range properties {
-			if isServiceData(name) {
-				delete(properties, name)
-			}
-		}
-		for name, value := range rec.Props {
-			if isServiceData(name) && value != nil {
-				properties[name] = cloneProperty(value)
-			}
-		}
-		entry.Properties = properties
-		entry.Version = version
+		entry = applyRecord(entry, rec, version)
 		if byUID == nil {
 			byUID = maps.Clone(i.byUID)
 		}
@@ -186,6 +190,37 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 	idx.kvRev = kvRev
 	sortCameraChildren(idx)
 	return idx, rejected
+}
+
+// ApplyRecord подставляет в камеру версию <epoch>.<n> и props записи SharedKV — как WithVersions,
+// но для одной записи вне индекса: ответ PATCH и current в 412 (план 1.1, раздел 3.1).
+// Запись без версии (незнакомый формат) оставляет entry как есть.
+func ApplyRecord(entry Entry, rec unitver.Record) Entry {
+	version := unitver.Version(rec)
+	if version == "" {
+		return cloneEntry(entry)
+	}
+	return applyRecord(cloneEntry(entry), rec, version)
+}
+
+func applyRecord(entry Entry, rec unitver.Record, version string) Entry {
+	properties := cloneProperties(entry.Properties)
+	if properties == nil {
+		properties = map[string]any{}
+	}
+	for name := range properties {
+		if isServiceData(name) {
+			delete(properties, name)
+		}
+	}
+	for name, value := range rec.Props {
+		if isServiceData(name) && value != nil {
+			properties[name] = cloneProperty(value)
+		}
+	}
+	entry.Properties = properties
+	entry.Version = version
+	return entry
 }
 
 // BuildVersioned строит индекс со версиями камер из SharedKV (план 1.1, раздел 3.5): записи читаются

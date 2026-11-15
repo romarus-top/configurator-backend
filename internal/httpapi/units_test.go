@@ -15,7 +15,7 @@ func TestGetUnitETagEqualsVersion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Get() error = %v", err)
 	}
-	h := getUnit(staticIndexSource{idx: idx}, stubSessions{})
+	h := getUnit(staticIndexSource{idx: idx}, stubSessions{}, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/units/"+renderCameraUID, nil)
 	req.SetPathValue("uid", renderCameraUID)
 	rr := httptest.NewRecorder()
@@ -34,7 +34,7 @@ func TestGetUnitETagEqualsVersion(t *testing.T) {
 }
 
 func TestGetUnitUnknown404(t *testing.T) {
-	h := getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	h := getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/units/missing", nil)
 	req.SetPathValue("uid", "missing")
 	rr := httptest.NewRecorder()
@@ -127,7 +127,7 @@ func TestUnitsIndexSourceError(t *testing.T) {
 }
 
 func TestGetUnitDomainStateSummary(t *testing.T) {
-	h := getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	h := getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/units/"+renderDomainUID, nil)
 	req.SetPathValue("uid", renderDomainUID)
 	rr := httptest.NewRecorder()
@@ -170,7 +170,7 @@ func TestGetUnitDomainStandFlags(t *testing.T) {
 		{name: "summaryOff", stand: stubStandState{summaryOff: true}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			h := WithStandState(getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}), &test.stand, true)
+			h := WithStandState(getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil, nil), &test.stand, true)
 			req := httptest.NewRequest(http.MethodGet, "/units/"+renderDomainUID, nil)
 			req.SetPathValue("uid", renderDomainUID)
 			rr := httptest.NewRecorder()
@@ -197,7 +197,7 @@ func TestGetUnitDomainStandFlags(t *testing.T) {
 
 func TestGetUnitDomainStandFlagsDisabled(t *testing.T) {
 	stand := &stubStandState{unread: 3, summaryOff: true}
-	h := WithStandState(getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}), stand, false)
+	h := WithStandState(getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil, nil), stand, false)
 	req := httptest.NewRequest(http.MethodGet, "/units/"+renderDomainUID, nil)
 	req.SetPathValue("uid", renderDomainUID)
 	rr := httptest.NewRecorder()

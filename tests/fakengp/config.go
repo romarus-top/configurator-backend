@@ -435,7 +435,7 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 		user, ok := camera.DeviceProps["user"].(string)
 		if !ok {
 			// UNVERIFIED: фиксированные учётные данные по умолчанию сохранены для прежних тестов набора.
-			user = "fake-user"
+			user = "fake-camera-login"
 		}
 		password, ok := camera.DeviceProps["password"].(string)
 		if !ok {

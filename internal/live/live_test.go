@@ -323,7 +323,7 @@ func TestTenEventsOneRebuild(t *testing.T) {
 	if r.camera().Name != "Переименована" {
 		t.Error("индекс не обновился")
 	}
-	changes := r.hub.take()
+	changes := entityChanges(r.hub.take())
 	if len(changes) != 1 || changes[0].Type != index.ChangeChanged || changes[0].StatusOnly {
 		t.Errorf("в поток ушло %+v, ожидали одно entity.changed", changes)
 	}
@@ -349,7 +349,7 @@ func TestAuditCatchesLostEvent(t *testing.T) {
 	if r.camera().Name != "Без события" {
 		t.Error("сверка не подтянула правку")
 	}
-	if changes := r.hub.take(); len(changes) != 1 || changes[0].Type != index.ChangeChanged {
+	if changes := entityChanges(r.hub.take()); len(changes) != 1 || changes[0].Type != index.ChangeChanged {
 		t.Errorf("в поток ушло %+v", changes)
 	}
 }
@@ -367,9 +367,20 @@ func TestReconnectRebuilds(t *testing.T) {
 	if r.camera().Name != "За разрыв" {
 		t.Error("правка за разрыв не видна")
 	}
-	if changes := r.hub.take(); len(changes) != 1 {
+	if changes := entityChanges(r.hub.take()); len(changes) != 1 {
 		t.Errorf("в поток ушло %+v", changes)
 	}
+}
+
+// entityChanges отбрасывает tree.changed: переименование трогает ветки дерева (index.Diff).
+func entityChanges(changes []index.Change) []index.Change {
+	var out []index.Change
+	for _, c := range changes {
+		if c.Type != index.ChangeTreeChanged {
+			out = append(out, c)
+		}
+	}
+	return out
 }
 
 func TestStateEventWithoutRPC(t *testing.T) {

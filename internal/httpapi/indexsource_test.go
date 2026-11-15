@@ -253,6 +253,7 @@ func TestNoSecretInResponses(t *testing.T) {
 		if rec.Code != http.StatusOK {
 			t.Fatalf("статус %d, тело %s", rec.Code, rec.Body)
 		}
+		// fake-user — пользователь сетевого тома; логин камеры не секрет (ADR-018, правка 1.1).
 		for _, secret := range []string{"fake-volume-secret", "fake-camera-secret", "fake-user"} {
 			if strings.Contains(rec.Body.String(), secret) {
 				t.Fatalf("в ответе найден секрет: %s", rec.Body.String())

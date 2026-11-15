@@ -61,7 +61,9 @@ func listUnits(src IndexSource, sessions Sessions) http.Handler {
 	})
 }
 
-func getUnit(src IndexSource, sessions Sessions) http.Handler {
+// getUnit читает объект из индекса. Камеру при настроенной записи сверяет с записью SharedKV
+// (UnitWriter.catchUp): правка через другой экземпляр видна сразу, а не после события NGP.
+func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePublisher) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var entry index.Entry
 		var idx *index.Index
@@ -72,6 +74,13 @@ func getUnit(src IndexSource, sessions Sessions) http.Handler {
 				return err
 			}
 			entry, err = idx.Get(r.PathValue("uid"))
+			if err == nil && entry.Kind == "camera" && wr != nil && wr.NGP != nil && wr.Versions != nil {
+				publisher := wr.Publisher
+				if publisher == nil {
+					publisher = hub
+				}
+				entry, idx = wr.catchUp(ctx, src, publisher, session, idx, entry)
+			}
 			return err
 		})
 		if err != nil {

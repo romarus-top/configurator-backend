@@ -19,7 +19,11 @@ import (
 const (
 	historyDepth = 500
 	streamBuffer = 512
-	treeInterval = time.Second
+	// treeInterval — не чаще одного tree.changed на пользователя за интервал: частота не зависит от
+	// размера домена (../consolem/api/BACKEND.md:237). 250 мс, а не секунда эталона: тесты ждут
+	// 400 мс (../consolem/tests/harness.js:363), а эталон при остановленных часах не склеивает вовсе
+	// (../consolem/api/server.js:1132). План 1.1, отступление W1.
+	treeInterval = 250 * time.Millisecond
 )
 
 // Message — сообщение StreamMessage до обязательных id и at, которые задаёт Hub.
@@ -70,6 +74,7 @@ type Hub struct {
 	evicted       uint64 // наибольший номер, вытесненный из истории
 	treePending   map[string]map[string]map[string]struct{}
 	treeScheduled map[string]bool
+	treeSentAt    map[string]time.Time // последняя отправка tree.changed пользователю
 }
 
 // NewHub создаёт реестр потоков с новой эпохой сообщений.
@@ -97,6 +102,7 @@ func NewHub(o HubOptions) *Hub {
 		history:       make([]storedMessage, historyDepth),
 		treePending:   make(map[string]map[string]map[string]struct{}),
 		treeScheduled: make(map[string]bool),
+		treeSentAt:    make(map[string]time.Time),
 	}
 }
 
@@ -104,9 +110,16 @@ func NewHub(o HubOptions) *Hub {
 func (h *Hub) Publish(user string, changes []index.Change) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	tree := false
+	defer func() {
+		if tree {
+			h.scheduleTreesLocked(user)
+		}
+	}()
 	for _, change := range changes {
 		if change.Type == index.ChangeTreeChanged {
 			h.addTreeLocked(user, change)
+			tree = true
 			continue
 		}
 		msg := Message{
@@ -221,17 +234,38 @@ func (h *Hub) addTreeLocked(user string, change index.Change) {
 	for _, id := range change.ParentIDs {
 		parents[id] = struct{}{}
 	}
+}
+
+// scheduleTreesLocked отправляет накопленные tree.changed сразу, если с прошлой отправки прошло
+// treeInterval, иначе — по таймеру в конце интервала. Так первая правка видна без задержки,
+// а частота не зависит от размера домена (как эталон, ../consolem/api/server.js:1130-1136).
+func (h *Hub) scheduleTreesLocked(user string) {
 	if h.treeScheduled[user] {
 		return
 	}
+	wait := treeInterval
+	if sent, ok := h.treeSentAt[user]; ok {
+		wait -= h.options.Now().Sub(sent)
+	} else {
+		wait = 0
+	}
+	if wait <= 0 {
+		h.flushTreesLocked(user)
+		return
+	}
 	h.treeScheduled[user] = true
-	h.afterFunc(treeInterval, func() { h.flushTrees(user) })
+	h.afterFunc(wait, func() { h.flushTrees(user) })
 }
 
 func (h *Hub) flushTrees(user string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	h.flushTreesLocked(user)
+}
+
+func (h *Hub) flushTreesLocked(user string) {
 	delete(h.treeScheduled, user)
+	h.treeSentAt[user] = h.options.Now()
 	layouts := h.treePending[user]
 	delete(h.treePending, user)
 	names := make([]string, 0, len(layouts))

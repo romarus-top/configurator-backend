@@ -18,6 +18,10 @@ const (
 	CodeNameRequired        = "NAME_REQUIRED"
 	CodeUpstreamUnavailable = "UPSTREAM_UNAVAILABLE"
 	CodeNotSupported        = "NOT_SUPPORTED"
+	// 1.1, PATCH /units/{uid} (план 1.1, раздел 3.4).
+	CodePreconditionRequired = "PRECONDITION_REQUIRED"
+	CodeVersionMismatch      = "VERSION_MISMATCH"
+	CodeBusy                 = "BUSY"
 )
 
 // Problem — ошибка в форме контракта. Status в тело не попадает.
@@ -28,6 +32,8 @@ type Problem struct {
 	Field   string         `json:"field,omitempty"`
 	Params  map[string]any `json:"params,omitempty"`
 	Errors  []ProblemError `json:"errors,omitempty"`
+	// Current — актуальная запись при 412 VERSION_MISMATCH (../consolem/api/openapi.json:7745).
+	Current any `json:"current,omitempty"`
 }
 
 // ProblemError — одна ошибка проверки внутри Problem.

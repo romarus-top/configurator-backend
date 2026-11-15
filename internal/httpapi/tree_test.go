@@ -163,11 +163,12 @@ func TestTreeIndexSourceError(t *testing.T) {
 }
 
 type handlerSchema struct {
-	Ref                  string                     `json:"$ref"`
-	Required             []string                   `json:"required"`
-	Properties           map[string]json.RawMessage `json:"properties"`
-	Items                *handlerSchema             `json:"items"`
-	AdditionalProperties *bool                      `json:"additionalProperties"`
+	Ref        string                     `json:"$ref"`
+	Required   []string                   `json:"required"`
+	Properties map[string]json.RawMessage `json:"properties"`
+	Items      *handlerSchema             `json:"items"`
+	// AdditionalProperties — false или схема значений (Unit.secrets); проверке нужен только false.
+	AdditionalProperties json.RawMessage `json:"additionalProperties"`
 }
 
 type handlerAPIDoc struct {
@@ -236,7 +237,7 @@ func assertHandlerSchemaKeys(t *testing.T, doc handlerAPIDoc, schema handlerSche
 		for key := range object {
 			raw, known := schema.Properties[key]
 			if !known {
-				if schema.AdditionalProperties != nil && !*schema.AdditionalProperties {
+				if string(schema.AdditionalProperties) == "false" {
 					t.Errorf("%s: лишний ключ %q", path, key)
 				}
 				continue

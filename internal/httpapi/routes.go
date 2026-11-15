@@ -1,7 +1,9 @@
 package httpapi
 
 import (
+	"context"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"strings"
 
@@ -14,28 +16,48 @@ import (
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter) map[string]http.Handler {
 	source = indexSourceOrUnavailable(source)
 	if catalog == nil {
 		catalog = kinds.Default()
 	}
 	h := map[string]http.Handler{
 		"getReference":    getReference(),
-		"stream":          hub.Handler(),
+		"stream":          warmOnStream(hub.Handler(), source, sessions),
 		"putStreamWatch":  hub.WatchHandler(),
 		"getTreeChildren": getTreeChildren(source, sessions),
 		"getTreePaths":    getTreePaths(source, sessions),
 		"listUnits":       listUnits(source, sessions),
-		"getUnit":         getUnit(source, sessions),
+		"getUnit":         getUnit(source, sessions, writer, hub),
 		"listKinds":       listKinds(catalog, sessions),
 		"getKind":         getKind(catalog, sessions),
 		"getUnitSchema":   getUnitSchema(source, sessions),
+		"patchUnit":       patchUnit(source, sessions, catalog, writer, hub),
 	}
 	h["getMe"] = getMe(conn, sessions)
 	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}
 	return h
+}
+
+// warmOnStream прогревает индекс пользователя при открытии потока: прогрев включает живой индекс
+// (подписку на события NGP) текущего поколения стенда. Без него экземпляр, к которому после
+// /test/reset пришёл только поток, узнаёт о новом поколении опросом раз в 500 мс и строит индекс
+// уже после чужой правки — правка не попадает в разницу и в поток (приёмка 1.1, К-1).
+// Прогрев идёт в фоне: hello потока не ждёт сборки индекса.
+func warmOnStream(stream http.Handler, source IndexSource, sessions Sessions) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && sessions != nil {
+			ctx := context.WithoutCancel(r.Context())
+			go func() {
+				if err := WarmIndex(ctx, source, sessions); err != nil {
+					slog.Debug("прогрев индекса при открытии потока не удался", "error", err)
+				}
+			}()
+		}
+		stream.ServeHTTP(w, r)
+	})
 }
 
 // router разбирает запрос в порядке из ../consolem/api/BACKEND.md:703
@@ -47,8 +69,8 @@ type router struct {
 	sessions Sessions
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog), declared: map[string]bool{}, sessions: sessions}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer), declared: map[string]bool{}, sessions: sessions}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}

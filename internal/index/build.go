@@ -100,7 +100,9 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	deviceNodes := make(map[string]string, len(snapshot.Devices))
 	deviceProperties := make(map[string]map[string]any, len(snapshot.Devices))
 	deviceSecrets := make(map[string]map[string]bool, len(snapshot.Devices))
+	deviceFull := make(map[string]bool, len(snapshot.Devices))
 	for _, device := range snapshot.Devices {
+		deviceFull[device.UID] = device.Full
 		deviceNodes[device.UID] = device.NodeUID
 		deviceProperties[device.UID] = device.Properties
 		deviceSecrets[device.UID] = device.SecretsSet
@@ -235,7 +237,10 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		// К-20: identifier — сырое display_id видеоканала, когда группа channel прочитана; пустое
 		// NGP не отдаёт (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658), и очистка даёт отсутствие поля.
 		// Без группы channel — ListCameras.display_id с подстановкой декоратора.
-		meta := cameraMeta{listDisplayID: camera.DisplayID, channel: camera.ChannelLoaded, archive: snapshot.ArchivesComplete}
+		meta := cameraMeta{
+			listDisplayID: camera.DisplayID, channel: camera.ChannelLoaded, archive: snapshot.ArchivesComplete,
+			deviceUID: camera.DeviceID, channelUID: camera.ChannelUID,
+		}
 		if camera.ChannelLoaded {
 			delete(properties, "identifier")
 			if raw, ok := camera.ChannelProperties["display_id"].(string); ok && raw != "" {
@@ -243,7 +248,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 				meta.rawDisplayID = raw
 			}
 		}
-		if nodeUID, ok := deviceNodes[camera.DeviceID]; ok && !missingNodes[nodeUID] {
+		if nodeUID, ok := deviceNodes[camera.DeviceID]; ok && !missingNodes[nodeUID] && deviceFull[camera.DeviceID] {
 			meta.device = true
 		}
 		b.cameraMeta[cameraID] = meta

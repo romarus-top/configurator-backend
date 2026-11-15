@@ -1,0 +1,553 @@
+package httpapi
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"io"
+	"log/slog"
+	"maps"
+	"net/http"
+	"reflect"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/unitpatch"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
+)
+
+// maxPatchBody — предел тела UnitPatch; правка камеры — несколько полей.
+const maxPatchBody = 1 << 20
+
+// WriteNGP — вызовы NGP, которые нужны записи камеры (W1); *ngp.Conn подходит.
+type WriteNGP interface {
+	index.CameraSource
+	unitver.KV
+	ChangeConfig(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
+	CanSetupDevices(ctx context.Context) (bool, error)
+}
+
+// ChangePublisher отдаёт разницу индекса потокам пользователя; *sse.Hub подходит.
+type ChangePublisher interface {
+	Publish(user string, changes []index.Change)
+}
+
+// IndexUpdater подставляет итог записи в кэш индекса пользователя; источник NewLiveIndexSource подходит.
+type IndexUpdater interface {
+	Update(ctx context.Context, session ngp.Session, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error)
+}
+
+// UnitWriter — зависимости PATCH /units/{uid} (план 1.1, задача W1). nil в Deps — запись не настроена: 503.
+type UnitWriter struct {
+	NGP      WriteNGP
+	Versions *unitver.Store
+	// Instance — имя экземпляра в owner захвата: <Instance>/<id запроса> (план 1.1, раздел 6.2).
+	Instance string
+	// Publisher — куда уходит разница индекса после записи; nil — Hub из Deps.
+	Publisher ChangePublisher
+}
+
+// patchOutcome — ответ записи. Шаги после захвата не возвращают ошибку в Sessions.Do:
+// иначе повтор на UNAUTHENTICATED прошёл бы протокол записи второй раз.
+type patchOutcome struct {
+	problem *problem.Problem
+	entry   index.Entry
+	idx     *index.Index
+	retry   bool // 503 с Retry-After
+}
+
+func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *UnitWriter, hub ChangePublisher) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Шаг 1: 428 → 404 → 422 (план 1.1, раздел 3.4). Без If-Match тело не читается.
+		ifMatch, ok := parseIfMatch(r.Header.Get("If-Match"))
+		if !ok {
+			problem.Write(w, problem.New(http.StatusPreconditionRequired, problem.CodePreconditionRequired,
+				"Нужен заголовок If-Match с версией объекта"))
+			return
+		}
+		body, err := io.ReadAll(io.LimitReader(r.Body, maxPatchBody+1))
+		if err != nil || len(body) > maxPatchBody {
+			problem.Write(w, invalid("", "Тело правки не прочитано или слишком велико"))
+			return
+		}
+		if wr == nil || wr.NGP == nil || wr.Versions == nil {
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "запись объектов не настроена"))
+			return
+		}
+		publisher := wr.Publisher
+		if publisher == nil {
+			publisher = hub
+		}
+		uid := r.PathValue("uid")
+		var out patchOutcome
+		err = sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+			out = patchOutcome{}
+			p := &patchRun{
+				w: wr, src: src, catalog: catalog, publisher: publisher, session: session,
+				uid: uid, ifMatch: ifMatch, body: body, owner: wr.Instance + "/" + requestID(),
+			}
+			return p.run(ctx, &out)
+		})
+		if err != nil {
+			writeIndexProblem(w, err, "Объект")
+			return
+		}
+		if out.problem != nil {
+			if out.retry {
+				w.Header().Set("Retry-After", "1")
+			}
+			problem.Write(w, out.problem)
+			return
+		}
+		w.Header().Set("ETag", `"`+out.entry.Version+`"`)
+		writeHandlerJSON(w, renderUnitWithSummary(out.entry, out.idx, time.Now(), standState(r.Context())))
+	})
+}
+
+// parseIfMatch — версия из If-Match, как parseMatch мок-сервера: без W/ и кавычек
+// (../consolem/api/server.js:1184). Пустая — false (428).
+func parseIfMatch(header string) (string, bool) {
+	v := strings.TrimSpace(strings.ReplaceAll(strings.TrimPrefix(strings.TrimSpace(header), "W/"), `"`, ""))
+	return v, v != ""
+}
+
+func requestID() string {
+	var b [6]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+type patchRun struct {
+	w         *UnitWriter
+	src       IndexSource
+	catalog   *kinds.Catalog
+	publisher ChangePublisher
+	session   ngp.Session
+	uid       string
+	ifMatch   string
+	body      []byte
+	owner     string
+}
+
+// writeTarget — что правка пишет: свойства видеоканала и устройства NGP и props записи SharedKV.
+type writeTarget struct {
+	channel map[string]any
+	device  map[string]any
+	props   map[string]any // props камеры после правки
+	setProp bool           // правка меняет props
+}
+
+func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
+	idx, err := p.src.Index(ctx, p.session)
+	if err != nil {
+		return err
+	}
+	cached, err := idx.Get(p.uid)
+	if err != nil {
+		return err // 404
+	}
+	kindJSON, ok := p.catalog.Kind(cached.Kind)
+	if !ok {
+		pr := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Вид объекта не пишется")
+		pr.Field = "/kind"
+		out.problem = pr
+		return nil
+	}
+	patch, pr := unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx})
+	if pr != nil {
+		out.problem = pr
+		return nil
+	}
+
+	// Право на запись — до захвата (план 1.1, раздел 3.4): NGP отвечает на отказ прав тем же
+	// CONFIG_ERROR_UNKNOWN, что на сбой узла.
+	can, err := p.w.NGP.CanSetupDevices(ctx)
+	if err != nil {
+		return err
+	}
+	if !can {
+		out.problem = permissionDenied()
+		return nil
+	}
+
+	// Захват по устройству, если правка меняет поля устройства (ADR-008, шаг 5).
+	targets := []string{p.uid}
+	if _, login := patch.Properties["login"]; login || patch.PasswordSet {
+		targets = idx.DeviceCameras(p.uid)
+	}
+	store := p.w.Versions
+	kv := p.w.NGP
+	busyUntil := time.Now().Add(store.Options().BusyWait)
+	for attempt := 0; ; attempt++ {
+		// Шаг 2: запись SharedKV, затем камера из NGP.
+		recs, fresh, stale, err := p.readFresh(ctx, idx, targets)
+		if err != nil {
+			return err
+		}
+		if fresh[p.uid].Access < ngp.CameraAccessFull {
+			out.problem = permissionDenied()
+			return nil
+		}
+		for _, uid := range targets {
+			if rec, ok := recs[uid]; ok && rec.Unknown {
+				out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable,
+					"запись версии камеры в незнакомом формате")
+				return nil
+			}
+		}
+		if !stale && !p.foreignPending(recs, targets) {
+			// Шаг 3: версия.
+			current := index.ApplyRecord(fresh[p.uid].Entry, recs[p.uid])
+			if current.Version != p.ifMatch {
+				pr := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
+				pr.Current = renderUnit(current)
+				out.problem = pr
+				return nil
+			}
+			// Шаг 4: слияние со свежим объектом; без видимых изменений и секретов — 200 без записи.
+			merged, changed := unitpatch.Merge(current, patch)
+			if !changed {
+				out.entry, out.idx = current, idx
+				return nil
+			}
+			target := writeTargets(current, merged, patch, recs[p.uid].Props)
+			if len(target.channel) > 0 && fresh[p.uid].ChannelUID == "" {
+				out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
+					"видеоканал камеры не прочитан, повторите")
+				out.retry = true
+				return nil
+			}
+			// Шаг 5: захват.
+			held, conflict, err := store.Acquire(ctx, kv, recs, targets, p.owner)
+			if errors.Is(err, unitver.ErrUnknownFormat) {
+				out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, err.Error())
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			if !conflict {
+				p.write(ctx, idx, held, fresh[p.uid], merged, patch, target, targets, out)
+				return nil
+			}
+		}
+		if time.Now().After(busyUntil) || attempt > 50 {
+			pr := problem.New(http.StatusConflict, problem.CodeBusy, "Объект правит другой запрос, повторите")
+			pr.Params = map[string]any{"targetId": p.uid}
+			out.problem = pr
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ngp.ToProblem(ctx.Err())
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+}
+
+// readFresh — шаг 2: записи SharedKV, затем камеры из NGP и сверка наблюдателя: хэш полной группы
+// свежего объекта не равен записанному — n поднимается до сверки If-Match; просроченный чужой захват
+// восстанавливается (unitver.Observe). stale — запись сменилась во время чтения: читать заново.
+func (p *patchRun) readFresh(ctx context.Context, idx *index.Index, targets []string) (map[string]unitver.Record, map[string]index.FreshCamera, bool, error) {
+	store, kv := p.w.Versions, p.w.NGP
+	read, err := store.ReadKeys(ctx, kv, targets)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	fresh, err := index.LoadCameras(ctx, kv, idx, targets)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	seen := make(map[string]unitver.Hashes, len(fresh))
+	for uid, f := range fresh {
+		if seen[uid], err = f.Hashes(read[uid].Props); err != nil {
+			return nil, nil, false, err
+		}
+	}
+	observed, err := store.Observe(ctx, kv, read, seen)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	return observed.Records, fresh, len(observed.Stale) > 0, nil
+}
+
+func (p *patchRun) foreignPending(recs map[string]unitver.Record, targets []string) bool {
+	for _, uid := range targets {
+		if rec, ok := recs[uid]; ok && p.w.Versions.State(rec, p.owner) == unitver.PendingActive {
+			return true
+		}
+	}
+	return false
+}
+
+// write — шаги 6–8 под своим захватом. Ошибок не возвращает: исход записан в out.
+func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]unitver.Record, fresh index.FreshCamera,
+	merged index.Entry, patch unitpatch.Patch, target writeTarget, targets []string, out *patchOutcome) {
+	store, kv := p.w.Versions, p.w.NGP
+	// Шаг 6: только props — без ChangeConfig.
+	if len(target.channel) == 0 && len(target.device) == 0 {
+		hashes, err := fresh.Hashes(target.props)
+		if err != nil {
+			p.release(ctx, held, nil, out, err)
+			return
+		}
+		recs, err := store.Finish(ctx, kv, held, p.owner, map[string]unitver.Update{
+			p.uid: {Hashes: hashes, Props: target.props, SetProps: true, Bump: true},
+		})
+		if err != nil {
+			p.finishFailed(err, out)
+			return
+		}
+		p.publish(ctx, idx, map[string]index.FreshCamera{p.uid: fresh}, recs, out)
+		return
+	}
+
+	// Шаг 7: ChangeConfig со сроком захвата.
+	budget := store.CallBudget(held[p.uid].Pending)
+	if budget <= 0 {
+		p.release(ctx, held, nil, out, nil)
+		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "срок захвата истёк до записи, повторите")
+		out.retry = true
+		return
+	}
+	var changes []ngp.UnitChange
+	if len(target.channel) > 0 {
+		changes = append(changes, ngp.UnitChange{UID: fresh.ChannelUID, Type: "VideoChannel", Props: target.channel})
+	}
+	if len(target.device) > 0 {
+		changes = append(changes, ngp.UnitChange{UID: fresh.DeviceUID, Type: "DeviceIpint", Props: target.device})
+	}
+	callCtx, cancel := context.WithTimeout(ctx, budget)
+	result, callErr := kv.ChangeConfig(callCtx, changes)
+	cancel()
+	ok := callErr == nil && len(result.Failed) == 0
+	if !ok {
+		slog.Warn("ChangeConfig камеры не подтверждён", "uid", p.uid, "error", callErr, "failed", result.Failed)
+	}
+
+	// Шаг 8: перечитать камеры и записать итог по таблице исходов.
+	again, readErr := index.LoadCameras(ctx, kv, idx, targets)
+	if readErr != nil {
+		bump := make(map[string]unitver.Update, len(held))
+		for uid := range held {
+			bump[uid] = unitver.Update{Bump: true}
+		}
+		recs, err := store.Finish(ctx, kv, held, p.owner, bump)
+		if err != nil {
+			p.finishFailed(err, out)
+			return
+		}
+		p.publish(ctx, idx, nil, recs, out)
+		out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "исход записи неизвестен: камера не перечитана")
+		return
+	}
+	applied := !patch.PasswordSet && patchApplied(merged, again[p.uid].Entry, patch)
+	success := ok || applied
+	updates := make(map[string]unitver.Update, len(held))
+	for uid := range held {
+		props := held[uid].Props
+		u := unitver.Update{Bump: true}
+		if uid == p.uid && success && target.setProp {
+			props, u.Props, u.SetProps = target.props, target.props, true
+		}
+		hashes, err := again[uid].Hashes(props)
+		if err != nil {
+			p.release(ctx, held, nil, out, err)
+			return
+		}
+		u.Hashes = hashes
+		updates[uid] = u
+	}
+	recs, err := store.Finish(ctx, kv, held, p.owner, updates)
+	if err != nil {
+		p.finishFailed(err, out)
+		return
+	}
+	p.publish(ctx, idx, again, recs, out)
+	if !success {
+		out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "NGP не подтвердил запись, повторите")
+	}
+}
+
+// release снимает захват без итога (шаг 7: срок истёк) или после внутренней ошибки.
+func (p *patchRun) release(ctx context.Context, held map[string]unitver.Record, upd map[string]unitver.Update, out *patchOutcome, cause error) {
+	if _, err := p.w.Versions.Finish(ctx, p.w.NGP, held, p.owner, upd); err != nil {
+		slog.Warn("не удалось снять захват записи камеры", "uid", p.uid, "error", err)
+	}
+	if cause != nil {
+		slog.Error("запись камеры прервана", "uid", p.uid, "error", cause)
+		out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "запись прервана, повторите")
+	}
+}
+
+// finishFailed — CAS итога не прошёл: захват перехвачен (ErrLost) или SharedKV недоступен — 502.
+func (p *patchRun) finishFailed(err error, out *patchOutcome) {
+	slog.Warn("итог записи камеры не записан", "uid", p.uid, "error", err)
+	out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "исход записи неизвестен, повторите")
+}
+
+// publish подставляет свежие камеры и новые версии в свой индекс, публикует разницу и готовит ответ.
+func (p *patchRun) publish(ctx context.Context, idx *index.Index, fresh map[string]index.FreshCamera, recs map[string]unitver.Record, out *patchOutcome) {
+	updated := applyToIndex(ctx, p.src, p.publisher, p.session, idx, fresh, recs)
+	if f, ok := fresh[p.uid]; ok {
+		out.entry = index.ApplyRecord(f.Entry, recs[p.uid])
+	} else if entry, err := updated.Get(p.uid); err == nil {
+		out.entry = index.ApplyRecord(entry, recs[p.uid])
+	}
+	out.idx = updated
+}
+
+// applyToIndex подставляет свежие камеры и записи SharedKV в кэш индекса пользователя и публикует
+// разницу (ADR-008: писатель не ждёт события NGP). Источник без IndexUpdater или ключа без индекса — idx.
+func applyToIndex(ctx context.Context, src IndexSource, publisher ChangePublisher, session ngp.Session,
+	idx *index.Index, fresh map[string]index.FreshCamera, recs map[string]unitver.Record) *index.Index {
+	up, ok := src.(IndexUpdater)
+	if !ok {
+		return idx
+	}
+	old, next, err := up.Update(ctx, session, func(cur *index.Index) *index.Index {
+		withVersions, _ := cur.WithCameras(fresh).WithVersions(recs, cur)
+		return withVersions
+	})
+	if err != nil {
+		if !errors.Is(err, index.ErrGone) {
+			slog.Warn("итог записи не подставлен в индекс", "error", err)
+		}
+		return idx
+	}
+	if publisher != nil {
+		publisher.Publish(session.UserID, index.Diff(old, next))
+	}
+	return next
+}
+
+// catchUp — чтение камеры на экземпляре, который ещё не узнал о чужой записи: событие NGP и опрос
+// записей приходят позже ответа писателя, а клиент читает через другой экземпляр (чередователь К-1,
+// ../consolem/tests/api-hardware.js:35). Одна сверка записи SharedKV по ключу; версия записи новее
+// индекса и хэши свежей камеры с ней сходятся — камера и версия подставляются в индекс.
+// Любой сбой — запись индекса как есть: живой индекс догонит её сам.
+func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher ChangePublisher, session ngp.Session,
+	idx *index.Index, entry index.Entry) (index.Entry, *index.Index) {
+	recs, err := wr.Versions.ReadKeys(ctx, wr.NGP, []string{entry.UID})
+	if err != nil {
+		slog.Warn("сверка версии камеры не выполнена", "uid", entry.UID, "error", err)
+		return entry, idx
+	}
+	rec, ok := recs[entry.UID]
+	version := unitver.Version(rec)
+	if !ok || rec.Unknown || rec.Pending != nil || version == "" || version == entry.Version {
+		return entry, idx
+	}
+	if epoch, n, ok := unitver.ParseVersion(entry.Version); ok && epoch == rec.Epoch && n > rec.N {
+		return entry, idx
+	}
+	fresh, err := index.LoadCameras(ctx, wr.NGP, idx, []string{entry.UID})
+	if err != nil {
+		slog.Warn("свежее чтение камеры не выполнено", "uid", entry.UID, "error", err)
+		return entry, idx
+	}
+	hashes, err := fresh[entry.UID].Hashes(rec.Props)
+	if err != nil || rec.Hashes.Differs(hashes) {
+		// NGP изменился после записи: версию поднимет наблюдатель при пересборке.
+		return entry, idx
+	}
+	updated := applyToIndex(ctx, src, publisher, session, idx, fresh, map[string]unitver.Record{entry.UID: rec})
+	return index.ApplyRecord(fresh[entry.UID].Entry, rec), updated
+}
+
+// writeTargets раскладывает изменённые поля по объектам NGP (план 1.1, раздел 3.2).
+func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps map[string]any) writeTarget {
+	t := writeTarget{channel: map[string]any{}, device: map[string]any{}}
+	if merged.Name != current.Name {
+		t.channel["display_name"] = merged.Name
+	}
+	for name := range patch.Properties {
+		before, after := current.Properties[name], merged.Properties[name]
+		if reflect.DeepEqual(before, after) {
+			continue
+		}
+		switch name {
+		case "identifier":
+			t.channel["display_id"] = stringOrEmpty(after)
+		case "login":
+			t.device["user"] = stringOrEmpty(after)
+		default:
+			if source, ok := kinds.Source(merged.Kind, name); ok && source.From == kinds.SourceServiceData {
+				t.setProp = true
+			}
+		}
+	}
+	if patch.PasswordSet {
+		t.device["password"] = ""
+		if patch.Password != nil {
+			t.device["password"] = *patch.Password
+		}
+	}
+	t.props = maps.Clone(recProps)
+	if t.setProp {
+		if t.props == nil {
+			t.props = map[string]any{}
+		}
+		for name := range patch.Properties {
+			if source, ok := kinds.Source(merged.Kind, name); ok && source.From == kinds.SourceServiceData {
+				if value, ok := merged.Properties[name]; ok {
+					t.props[name] = value
+				} else {
+					delete(t.props, name)
+				}
+			}
+		}
+	}
+	return t
+}
+
+func stringOrEmpty(v any) string {
+	s, _ := v.(string)
+	return s
+}
+
+// patchApplied — все несекретные поля правки, записываемые в NGP, совпали с перечитанной камерой
+// (ADR-008, таблица исходов). identifier: null — отсутствие сырого свойства (К-20).
+func patchApplied(merged, again index.Entry, patch unitpatch.Patch) bool {
+	if patch.Name != nil && merged.Name != again.Name {
+		return false
+	}
+	for _, name := range slices.Sorted(maps.Keys(patch.Properties)) {
+		if source, ok := kinds.Source(merged.Kind, name); ok && source.From == kinds.SourceServiceData {
+			continue
+		}
+		if !reflect.DeepEqual(merged.Properties[name], again.Properties[name]) {
+			return false
+		}
+	}
+	return true
+}
+
+func permissionDenied() *problem.Problem {
+	return problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Нет права на настройку камеры")
+}
+
+// indexLookup проверяет ссылки x-ref по индексу пользователя.
+type indexLookup struct{ idx *index.Index }
+
+func (l indexLookup) Exists(uid string, ref unitpatch.Ref) bool {
+	entry, err := l.idx.Get(uid)
+	if err != nil {
+		return false
+	}
+	if slices.Contains(ref.Kinds, entry.Kind) {
+		return true
+	}
+	for _, profile := range kinds.Implements(entry.Kind) {
+		if slices.Contains(ref.Implements, profile) {
+			return true
+		}
+	}
+	return len(ref.Kinds) == 0 && len(ref.Implements) == 0
+}
