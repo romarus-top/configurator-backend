@@ -235,6 +235,16 @@ def console_report(events):
                             "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
                         )
                         break
+                # ../consolem/api/BACKEND.md:236 — PUT watch не тому экземпляру — 404, форма переоткрывает
+                # поток с ?watch=. За чередователем стенда так уходит около половины PUT (ADR-019).
+                if request.get("method") == "PUT" and response.get("status") == 404:
+                    if re.fullmatch(r"/stream/[^/]+/watch", path):
+                        discovery = True
+                        allowed.append(
+                            "INFO допуск: PUT /stream/{clientId}/watch → 404 — поток на другом экземпляре "
+                            "(../consolem/api/BACKEND.md:236, ADR-019)"
+                        )
+                        break
             if not discovery:
                 errors.append(text)
     return errors, allowed
@@ -440,6 +450,90 @@ def open_card(cdp, session_id, kind, uid, tab=None):
         time.sleep(min(0.25, remaining))
 
 
+# Порог A4 и T-09: правка NGP видна в WebUI за 3 с (план 0.3, В-30).
+LIVE_DEADLINE = 3
+
+
+def post_json(url, body):
+    request = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        response.read()
+
+
+def wait_stream_settled(cdp, quiet=1.0, timeout=10):
+    """Ждать, пока WebUI quiet секунд не открывает поток и не шлёт PUT watch.
+
+    После открытия карточки форма меняет список наблюдаемых; PUT на чужой экземпляр получает 404,
+    и форма переоткрывает поток и перечитывает кэш (../consolem/api/BACKEND.md:236). Правка в это окно
+    проверяет перечитывание, а не событие потока."""
+    started = time.monotonic()
+    last = started
+    seen = len(cdp.events)
+    while True:
+        cdp.drain()
+        for event in cdp.events[seen:]:
+            if event.get("method") != "Network.requestWillBeSent":
+                continue
+            url = event.get("params", {}).get("request", {}).get("url", "")
+            if re.fullmatch(r"/stream(/[^/]+/watch)?", urllib.parse.urlparse(url).path):
+                last = time.monotonic()
+        seen = len(cdp.events)
+        now = time.monotonic()
+        if now - last >= quiet:
+            return True
+        if now - started >= timeout:
+            return False
+        time.sleep(0.1)
+
+
+def live_rename(cdp, session_id, control, uid, name):
+    """Переименовать камеру в поддельном NGP и ждать новое имя в дереве без перезагрузки.
+
+    Метка window.__smokeLive переживает только живое обновление: перезагрузка страницы её стирает.
+    Возвращает (проблемы, секунды до появления имени)."""
+    evaluate(cdp, session_id, "window.__smokeLive=true")
+    started = time.monotonic()
+    post_json(control.rstrip("/") + "/control/edit", {"op": "rename", "uid": uid, "name": name})
+    expression = (
+        "({shown: [...document.querySelectorAll('#tree .n')].some(n => n.textContent.includes("
+        + json.dumps(name, ensure_ascii=False)
+        + ")), live: window.__smokeLive === true})"
+    )
+    deadline = started + LIVE_DEADLINE
+    while True:
+        state = evaluate(cdp, session_id, expression) or {}
+        elapsed = time.monotonic() - started
+        if not state.get("live", True):
+            return ["WebUI перезагрузил страницу, а не применил событие потока."], elapsed
+        if state.get("shown"):
+            return [], elapsed
+        if time.monotonic() >= deadline:
+            return [f"За {LIVE_DEADLINE} с новое имя «{name}» не появилось в дереве WebUI."
+                    + late_name(cdp, session_id, name, started)], elapsed
+        time.sleep(0.1)
+
+
+def late_name(cdp, session_id, name, started, wait=10):
+    """Диагностика отказа A4: где и когда имя всё же появилось за следующие wait секунд."""
+    expression = (
+        "({tree: (document.querySelector('#tree')?.textContent || '').includes(" + json.dumps(name, ensure_ascii=False)
+        + "), page: document.body.textContent.includes(" + json.dumps(name, ensure_ascii=False) + ")})"
+    )
+    deadline = time.monotonic() + wait
+    while time.monotonic() < deadline:
+        state = evaluate(cdp, session_id, expression) or {}
+        if state.get("tree") or state.get("page"):
+            where = "в дереве" if state.get("tree") else "на странице, но не в #tree"
+            return f" Появилось {where} через {time.monotonic() - started:.1f} с."
+        time.sleep(0.2)
+    return f" Не появилось и за {LIVE_DEADLINE + wait} с."
+
+
 def report_k9(cdp, session_id, camera_uid):
     first_dialog = len(cdp.dialogs)
     try:
@@ -575,7 +669,7 @@ def report_k9(cdp, session_id, camera_uid):
         )
 
 
-def run_smoke(page, stand):
+def run_smoke(page, stand, control):
     started = time.monotonic()
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
@@ -632,6 +726,20 @@ def run_smoke(page, stand):
                 checked_event_count = len(cdp.events)
             if not problems:
                 report_k9(cdp, session_id, cards["camera"]["uid"])
+            if not problems:
+                # Карточка камеры открыта, и её узел раскрыт в дереве (open_card): имя видно в #tree.
+                camera_uid = cards["camera"]["uid"]
+                open_card(cdp, session_id, "camera", camera_uid)
+                if not wait_stream_settled(cdp):
+                    problems.append("За 10 с WebUI не перестал переоткрывать поток.")
+                else:
+                    name = "Дым " + time.strftime("%H%M%S")
+                    live_problems, elapsed = live_rename(cdp, session_id, control, camera_uid, name)
+                    problems.extend(live_problems)
+                    if not live_problems:
+                        print(f"LIVE pass: camera uid={camera_uid} новое имя в дереве через {elapsed:.2f} с")
+                cdp.drain()
+                checked_event_count = len(cdp.events)
         except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, urllib.error.URLError) as error:
             problems.append(str(error))
         finally:
@@ -657,8 +765,10 @@ def main():
     parser = argparse.ArgumentParser(description="Дымовая проверка запуска WebUI consolem.")
     parser.add_argument("--page", type=Path, default=root.parent / "consolem" / "index.html")
     parser.add_argument("--stand", default="http://127.0.0.1:18080")
+    parser.add_argument("--control", default="http://127.0.0.1:21110",
+                        help="управление поддельного NGP (make run2)")
     args = parser.parse_args()
-    return run_smoke(args.page, args.stand)
+    return run_smoke(args.page, args.stand, args.control)
 
 
 if __name__ == "__main__":

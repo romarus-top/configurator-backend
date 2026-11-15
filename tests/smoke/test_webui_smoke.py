@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import webui_smoke as smoke
@@ -99,6 +100,21 @@ class WebuiSmokeTest(unittest.TestCase):
             "INFO допуск: POST /domains/x/discovery → 404 "
             "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
         ]))
+
+    def test_console_foreign_watch_put_404_is_allowed(self):
+        errors, allowed = self.production(
+            "console_report", self.network_events(method="PUT", path="/stream/abc123/watch")
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            allowed,
+            ["INFO допуск: PUT /stream/{clientId}/watch → 404 — поток на другом экземпляре "
+             "(../consolem/api/BACKEND.md:236, ADR-019)"],
+        )
+
+    def test_console_watch_get_404_fails(self):
+        errors, _ = self.production("console_report", self.network_events(method="GET", path="/stream/abc/watch"))
+        self.assertEqual(len(errors), 1)
 
     def test_console_discovery_get_404_fails(self):
         errors, allowed = self.production("console_report", self.network_events(method="GET"))
@@ -261,3 +277,87 @@ class WebuiSmokeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiveRenameTest(unittest.TestCase):
+    """A4 (план 0.3): правка в поддельном NGP видна в дереве WebUI за 3 с без перезагрузки."""
+
+    def run_rename(self, answers, clock_step=0.5):
+        posted = []
+        calls = []
+        now = [0.0]
+
+        def fake_evaluate(cdp, session_id, expression, timeout=5):
+            calls.append(expression)
+            if "__smokeLive=" in expression:
+                return None
+            if "body.textContent" in expression:
+                return {"tree": False, "page": False}
+            return answers.pop(0) if answers else {"shown": False, "live": True}
+
+        def fake_post(url, body):
+            posted.append((url, body))
+
+        def fake_sleep(seconds):
+            now[0] += clock_step
+
+        with unittest.mock.patch.object(smoke, "evaluate", fake_evaluate), \
+                unittest.mock.patch.object(smoke, "post_json", fake_post), \
+                unittest.mock.patch.object(smoke.time, "monotonic", lambda: now[0]), \
+                unittest.mock.patch.object(smoke.time, "sleep", fake_sleep):
+            problems, elapsed = smoke.live_rename(None, "s", "http://ngp", "cam-1", "Новое имя")
+        return problems, elapsed, posted, calls
+
+    def test_name_shown_in_time(self):
+        problems, elapsed, posted, calls = self.run_rename(
+            [{"shown": False, "live": True}, {"shown": True, "live": True}]
+        )
+        self.assertEqual([], problems)
+        self.assertEqual(
+            [("http://ngp/control/edit", {"op": "rename", "uid": "cam-1", "name": "Новое имя"})],
+            posted,
+        )
+        self.assertIn('"Новое имя"', calls[-1])
+        self.assertLessEqual(elapsed, 3)
+
+    def test_name_not_shown_fails(self):
+        problems, _, _, _ = self.run_rename([])
+        self.assertEqual(["За 3 с новое имя «Новое имя» не появилось в дереве WebUI. Не появилось и за 13 с."], problems)
+
+    def test_page_reload_fails(self):
+        problems, _, _, _ = self.run_rename([{"shown": True, "live": False}])
+        self.assertEqual(["WebUI перезагрузил страницу, а не применил событие потока."], problems)
+
+
+class StreamSettledTest(unittest.TestCase):
+    def request(self, path):
+        return {"method": "Network.requestWillBeSent",
+                "params": {"request": {"method": "GET", "url": "http://127.0.0.1:18080" + path}}}
+
+    def test_waits_for_quiet_after_last_stream_request(self):
+        now = [0.0]
+        cdp = unittest.mock.Mock()
+        cdp.events = []
+        batches = [[self.request("/stream")], [self.request("/units")], [], [], [], [], [], []]
+
+        def drain():
+            cdp.events.extend(batches.pop(0) if batches else [])
+
+        cdp.drain = drain
+
+        def sleep(seconds):
+            now[0] += seconds
+
+        with unittest.mock.patch.object(smoke.time, "monotonic", lambda: now[0]), \
+                unittest.mock.patch.object(smoke.time, "sleep", sleep):
+            self.assertTrue(smoke.wait_stream_settled(cdp, quiet=1.0, timeout=10))
+        self.assertGreaterEqual(now[0], 1.0)
+
+    def test_gives_up_when_stream_keeps_reopening(self):
+        now = [0.0]
+        cdp = unittest.mock.Mock()
+        cdp.events = []
+        cdp.drain = lambda: cdp.events.append(self.request("/stream/x/watch"))
+        with unittest.mock.patch.object(smoke.time, "monotonic", lambda: now[0]), \
+                unittest.mock.patch.object(smoke.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
+            self.assertFalse(smoke.wait_stream_settled(cdp, quiet=1.0, timeout=3))
