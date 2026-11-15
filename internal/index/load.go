@@ -15,7 +15,7 @@ import (
 // Токен пользователя уже содержится в контексте вызова.
 type SnapshotSource interface {
 	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
-	FreeNodes(ctx context.Context) ([]ngp.FreeNode, error)
+	EnumerateNodes(ctx context.Context) ([]ngp.NodeInfo, error)
 	ListGroups(ctx context.Context) ([]ngp.Group, error)
 	ListCameras(ctx context.Context, pageSize int32) ([]ngp.Camera, error)
 	ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
@@ -39,20 +39,28 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		nodeUIDs = append(nodeUIDs, node.UID)
 		knownNodes[node.UID] = true
 	}
-	freeNodes, err := src.FreeNodes(ctx)
+	nodeInfos, err := src.EnumerateNodes(ctx)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("загрузка свободных узлов: %w", err)
 	}
-	for _, node := range freeNodes {
-		uid := "hosts/" + node.Name
-		if knownNodes[uid] {
+	nodeStates := make(map[string]string, len(nodeInfos))
+	for _, node := range nodeInfos {
+		if node.Allocated {
+			nodeStates[node.UID] = node.State
+		}
+	}
+	for n := range snapshot.Nodes {
+		snapshot.Nodes[n].State = nodeStates[snapshot.Nodes[n].UID]
+	}
+	for _, node := range nodeInfos {
+		if node.Allocated || knownNodes[node.UID] {
 			continue
 		}
 		name := node.DisplayName
 		if name == "" {
 			name = node.Name
 		}
-		snapshot.Nodes = append(snapshot.Nodes, Node{UID: uid, Name: name, Allocated: false})
+		snapshot.Nodes = append(snapshot.Nodes, Node{UID: node.UID, Name: name, Allocated: false, State: node.State})
 	}
 	nodeUnits, _, unreachable, err := src.ListUnits(ctx, nodeUIDs, 5)
 	if err != nil {
@@ -175,6 +183,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			Model:       camera.Model,
 			GroupIDs:    append([]string(nil), camera.GroupIDs...),
 			Enabled:     camera.Enabled,
+			Activated:   camera.Activated,
 			Telemetry:   camera.Telemetry,
 		}
 		for i, stream := range camera.Streams {

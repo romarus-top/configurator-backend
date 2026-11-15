@@ -34,6 +34,27 @@ func TestAdapterListCamerasFollowsPageToken(t *testing.T) {
 	}
 }
 
+func TestAdapterListCamerasReadsActivated(t *testing.T) {
+	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{}, grpc.WithChainStreamInterceptor(
+		func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+			stream, err := streamer(ctx, desc, cc, method, opts...)
+			return &mutatingClientStream{ClientStream: stream, mutate: func(msg any) {
+				resp := msg.(*domainpb.ListCamerasResponse)
+				for _, camera := range resp.Items {
+					camera.IsActivated = true
+				}
+			}}, err
+		}))
+
+	cameras, err := c.ListCameras(ctx, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cameras) == 0 || !cameras[0].Activated {
+		t.Errorf("первая камера Activated = false, ожидали true из is_activated")
+	}
+}
+
 func TestAdapterListCamerasFullLastPage(t *testing.T) {
 	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 80), fakengp.Options{})
 

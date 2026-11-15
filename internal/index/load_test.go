@@ -313,10 +313,27 @@ func TestLoadWarnsWhenDevicesExistWithoutCameras(t *testing.T) {
 	}
 }
 
+func TestLoadCopiesNodeAndCameraState(t *testing.T) {
+	source := newFakeLoadSource()
+	source.nodes[0].State = "STOPPED"
+	source.cameras[0].Activated = true
+
+	snapshot, err := index.Load(t.Context(), source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := snapshot.Nodes[0].State; got != "STOPPED" {
+		t.Errorf("Node.State = %q, ожидали STOPPED", got)
+	}
+	if !snapshot.Cameras[0].Activated {
+		t.Error("Camera.Activated = false, ожидали true из адаптера")
+	}
+}
+
 func TestLoadAddsFreeNodes(t *testing.T) {
 	source := newFakeLoadSource()
 	source.freeNodes = []ngp.FreeNode{
-		{Name: "free-node", DisplayName: "Свободный узел"},
+		{Name: "free-node", DisplayName: "Свободный узел", State: "STOPPED"},
 		{Name: "unnamed-node"},
 	}
 
@@ -325,8 +342,8 @@ func TestLoadAddsFreeNodes(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []index.Node{
-		{UID: "node", Name: "Узел", Allocated: true},
-		{UID: "hosts/free-node", Name: "Свободный узел", Allocated: false},
+		{UID: "node", Name: "Узел", Allocated: true, State: "STARTED"},
+		{UID: "hosts/free-node", Name: "Свободный узел", Allocated: false, State: "STOPPED"},
 		{UID: "hosts/unnamed-node", Name: "unnamed-node", Allocated: false},
 	}
 	if !reflect.DeepEqual(snapshot.Nodes, want) {
@@ -348,13 +365,14 @@ func TestLoadSkipsFreeNodeAlreadyInDomain(t *testing.T) {
 	source := newFakeLoadSource()
 	source.unitResponses[0][0].Children[0].Children[0].UID = "hosts/node"
 	source.unitResponses[1][0].UID = "hosts/node"
+	source.nodes[0].UID = "hosts/node"
 	source.freeNodes = []ngp.FreeNode{{Name: "node", DisplayName: "Повтор"}}
 
 	snapshot, err := index.Load(t.Context(), source)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []index.Node{{UID: "hosts/node", Name: "Узел", Allocated: true}}
+	want := []index.Node{{UID: "hosts/node", Name: "Узел", Allocated: true, State: "STARTED"}}
 	if !reflect.DeepEqual(snapshot.Nodes, want) {
 		t.Errorf("Nodes = %+v, ожидали %+v без повтора", snapshot.Nodes, want)
 	}
@@ -376,6 +394,7 @@ func TestLoadFreeNodesError(t *testing.T) {
 type fakeLoadSource struct {
 	unitResponses   [][]ngp.Unit
 	unitUnreachable [][]string
+	nodes           []ngp.NodeInfo
 	freeNodes       []ngp.FreeNode
 	freeErr         error
 	groups          []ngp.Group
@@ -404,6 +423,7 @@ func newFakeLoadSource() *fakeLoadSource {
 			}}},
 			{},
 		},
+		nodes:  []ngp.NodeInfo{{UID: "node", Name: "node", DisplayName: "Узел", State: "STARTED", Allocated: true}},
 		groups: []ngp.Group{{UID: "e2f20843-7ce5-d04c-8a4f-826e8b16d39c", Name: "Домен"}},
 		cameras: []ngp.Camera{{
 			AccessPoint: "camera", DeviceID: "device", DisplayName: "Камера", Enabled: true,
@@ -424,9 +444,15 @@ func (s *fakeLoadSource) ListUnits(_ context.Context, uids []string, mask int32)
 	return s.unitResponses[call], nil, unreachable, nil
 }
 
-func (s *fakeLoadSource) FreeNodes(context.Context) ([]ngp.FreeNode, error) {
+func (s *fakeLoadSource) EnumerateNodes(context.Context) ([]ngp.NodeInfo, error) {
 	s.calls = append(s.calls, "free")
-	return s.freeNodes, s.freeErr
+	nodes := append([]ngp.NodeInfo(nil), s.nodes...)
+	for _, free := range s.freeNodes {
+		nodes = append(nodes, ngp.NodeInfo{
+			UID: "hosts/" + free.Name, Name: free.Name, DisplayName: free.DisplayName, State: free.State,
+		})
+	}
+	return nodes, s.freeErr
 }
 
 func (s *fakeLoadSource) ListGroups(context.Context) ([]ngp.Group, error) {

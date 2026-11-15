@@ -22,6 +22,7 @@ type Camera struct {
 	Model       string
 	GroupIDs    []string
 	Enabled     bool
+	Activated   bool
 	Streams     []VideoStream
 	Detectors   []Detector
 	Telemetry   bool
@@ -110,6 +111,7 @@ func convertCamera(item *domainpb.Camera) Camera {
 		Model:       item.GetModel(),
 		GroupIDs:    append([]string(nil), item.GetGroupIds()...),
 		Enabled:     item.GetEnabled(),
+		Activated:   item.GetIsActivated(),
 		Telemetry:   len(item.GetPtzs()) > 0,
 	}
 	for _, stream := range item.GetVideoStreams() {

@@ -24,6 +24,7 @@ type Node struct {
 	UID       string
 	Name      string
 	Allocated bool
+	State     string
 }
 
 type Device struct {
@@ -44,6 +45,7 @@ type Camera struct {
 	Model             string
 	GroupIDs          []string
 	Enabled           bool
+	Activated         bool
 	Streams           []Stream
 	ChannelProperties map[string]any
 	Telemetry         bool
@@ -95,6 +97,12 @@ type Detector struct {
 	Kind string
 }
 
+// Status — наблюдаемое состояние объекта; оно не входит в Version записи.
+type Status struct {
+	Link  string
+	Fault string
+}
+
 // Entry — объект консоли и его связи внутри домена. Пустой ParentID означает null.
 // Version считается от JSON записи индекса, а не от Unit контракта; это допустимо в 0.1 и подлежит пересмотру в 0.2.
 type Entry struct {
@@ -109,6 +117,7 @@ type Entry struct {
 	Properties  map[string]any  `json:"properties"`
 	Secrets     map[string]bool `json:"secrets,omitempty"`
 	Unreachable bool            `json:"unreachable,omitempty"`
+	Status      Status          `json:"-"`
 	Version     string          `json:"-"`
 	Order       int             `json:"-"`
 }

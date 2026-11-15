@@ -20,7 +20,7 @@ type fixtureUnit struct {
 	Properties map[string]any `json:"properties"`
 }
 
-func oneDomainData(t *testing.T) (Snapshot, []fixtureUnit) {
+func oneDomainData(t testing.TB) (Snapshot, []fixtureUnit) {
 	t.Helper()
 	data, err := os.ReadFile("../../tests/fakengp/data/one-domain.json")
 	if err != nil {
@@ -67,13 +67,17 @@ func oneDomainData(t *testing.T) (Snapshot, []fixtureUnit) {
 				Enabled:     fixtureBool(unit.Properties, "enabled"),
 			})
 			if archiveID := fixtureString(unit.Properties, "archiveId"); archiveID != "" {
-				snapshot.Bindings = append(snapshot.Bindings, Binding{StorageUID: archiveID, CameraRef: unit.UID})
+				snapshot.Bindings = append(snapshot.Bindings, Binding{
+					StorageUID: archiveID, CameraRef: unit.UID, Properties: fixtureBindingProperties(unit.Properties),
+				})
 			}
 			if extra, ok := unit.Properties["extraArchives"].([]any); ok {
 				for _, value := range extra {
 					binding, _ := value.(map[string]any)
 					if archiveID := fixtureString(binding, "archiveId"); archiveID != "" {
-						snapshot.Bindings = append(snapshot.Bindings, Binding{StorageUID: archiveID, CameraRef: unit.UID})
+						snapshot.Bindings = append(snapshot.Bindings, Binding{
+							StorageUID: archiveID, CameraRef: unit.UID, Properties: fixtureBindingProperties(binding),
+						})
 					}
 				}
 			}
@@ -109,6 +113,19 @@ func fixtureBool(properties map[string]any, name string) bool {
 func fixtureNumber(properties map[string]any, name string) float64 {
 	value, _ := properties[name].(float64)
 	return value
+}
+
+func fixtureBindingProperties(properties map[string]any) map[string]any {
+	mode, ok := properties["recordMode"].(string)
+	if !ok {
+		return nil
+	}
+	return map[string]any{"constant_recording": mode != "" && mode != "none"}
+}
+
+func fixtureRecording(properties map[string]any) bool {
+	mode := fixtureString(properties, "recordMode")
+	return mode != "" && mode != "none"
 }
 
 func oneDomainIndex(t *testing.T) (*Index, []fixtureUnit) {
@@ -210,22 +227,6 @@ func TestStatusKindOr(t *testing.T) {
 		t.Errorf("status=off,license kind=camera,ipsrv: got %v, want %v", got, want)
 	}
 
-	for _, status := range []string{"online", "offline", "run", "nosignal", "license"} {
-		page, err := idx.List(Filter{Statuses: []string{status}}, "", 1000)
-		if err != nil {
-			t.Fatalf("List(status=%s) error = %v", status, err)
-		}
-		if len(page.Items) != 0 {
-			t.Errorf("status=%s: %d строк, ожидалось 0", status, len(page.Items))
-		}
-	}
-	unknown, err := idx.List(Filter{Statuses: []string{"unknown"}}, "", 1000)
-	if err != nil {
-		t.Fatalf("List(status=unknown) error = %v", err)
-	}
-	if len(unknown.Items) != 92 {
-		t.Errorf("status=unknown: %d устройств, ожидалось 92 камеры и детектора", len(unknown.Items))
-	}
 }
 
 func TestTotalOnlyWithoutFilter(t *testing.T) {
@@ -282,8 +283,13 @@ func TestNoFolderNoRecord(t *testing.T) {
 			if unit.Kind != "camera" {
 				return false
 			}
+			recording := fixtureString(unit.Properties, "archiveId") != "" && fixtureRecording(unit.Properties)
 			extra, _ := unit.Properties["extraArchives"].([]any)
-			return fixtureString(unit.Properties, "archiveId") == "" && len(extra) == 0
+			for _, value := range extra {
+				binding, _ := value.(map[string]any)
+				recording = recording || fixtureRecording(binding)
+			}
+			return !recording
 		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {

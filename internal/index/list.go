@@ -47,6 +47,23 @@ type listCandidate struct {
 	key   string
 }
 
+var folderCapableKinds = func() map[string]bool {
+	var catalog struct {
+		Items []struct {
+			Kind         string   `json:"kind"`
+			Capabilities []string `json:"capabilities"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(kinds.Default().List(), &catalog); err != nil {
+		panic(fmt.Sprintf("разобрать возможности видов: %v", err))
+	}
+	result := make(map[string]bool, len(catalog.Items))
+	for _, kind := range catalog.Items {
+		result[kind.Kind] = contains(kind.Capabilities, "folders")
+	}
+	return result
+}()
+
 // List возвращает страницу в порядке, определённом режимом отбора.
 func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 	if f.IDs != nil {
@@ -257,10 +274,10 @@ func (i *Index) matchListEntry(entry Entry, f Filter) (string, bool) {
 	if len(f.Statuses) > 0 && !matchesStatus(entry, f.Statuses) {
 		return "", false
 	}
-	if f.NoFolder && !(entry.ParentID == "" && len(entry.Folders) == 0 && (entry.Kind == "camera" || entry.Kind == "det")) {
+	if f.NoFolder && !(entry.ParentID == "" && len(entry.Folders) == 0 && folderCapableKinds[entry.Kind]) {
 		return "", false
 	}
-	if f.NoRecord && !(entry.Kind == "camera" && len(entry.Archives) == 0) {
+	if f.NoRecord && !(entry.Kind == "camera" && !hasRecording(entry)) {
 		return "", false
 	}
 	if activeNoDetector(f.NoDetector) && !(entry.Kind == "camera" && withoutDetector(i.cameraDetectors[entry.UID], f.NoDetector)) {
@@ -280,20 +297,46 @@ func matchesProfiles(kind string, profiles []string) bool {
 }
 
 func matchesStatus(entry Entry, statuses []string) bool {
+	link := entry.Status.Link
+	if link == "" {
+		link = "unknown"
+	}
+	on := true
+	if enabled, ok := entry.Properties["enabled"].(bool); ok && !enabled {
+		on = false
+	}
+	licenseExceeded := false
 	for _, status := range statuses {
-		switch status {
-		case "off":
-			if enabled, ok := entry.Properties["enabled"].(bool); ok && !enabled {
-				return true
-			}
-		case "unknown":
-			// UNVERIFIED: Н-14: до появления состояния связи все устройства имеют status=unknown.
-			if entry.Kind == "camera" || entry.Kind == "det" {
-				return true
-			}
+		if status == link ||
+			(status == "off" && !on) ||
+			(status == "license" && on && licenseExceeded) ||
+			(status == "nosignal" && on && !licenseExceeded && link == "offline") ||
+			(status == "run" && on && !licenseExceeded && link != "offline") {
+			return true
 		}
 	}
 	return false
+}
+
+func hasRecording(entry Entry) bool {
+	archiveID, _ := entry.Properties["archiveId"].(string)
+	mode, _ := entry.Properties["recordMode"].(string)
+	if archiveID != "" && activeRecordMode(mode) {
+		return true
+	}
+	extra, _ := entry.Properties["extraArchives"].([]any)
+	for _, value := range extra {
+		binding, _ := value.(map[string]any)
+		mode, _ := binding["recordMode"].(string)
+		if activeRecordMode(mode) {
+			return true
+		}
+	}
+	return false
+}
+
+func activeRecordMode(mode string) bool {
+	return mode != "" && mode != "none"
 }
 
 func withoutDetector(detectors []Entry, code string) bool {

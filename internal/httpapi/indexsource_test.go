@@ -336,7 +336,7 @@ type failedSnapshotSource struct{}
 func (failedSnapshotSource) ListUnits(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
 	return nil, nil, nil, errors.New("чтение не удалось")
 }
-func (failedSnapshotSource) FreeNodes(context.Context) ([]ngp.FreeNode, error) {
+func (failedSnapshotSource) EnumerateNodes(context.Context) ([]ngp.NodeInfo, error) {
 	return nil, nil
 }
 func (failedSnapshotSource) ListGroups(context.Context) ([]ngp.Group, error) {
