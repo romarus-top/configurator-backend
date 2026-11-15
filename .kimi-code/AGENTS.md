@@ -126,6 +126,7 @@ ADR-003 (вход) отложен: вход закрыт заглушкой З-1
 | `internal/ngp` | адаптер к NGP: канал gRPC с TLS, вход, продление (`renew.go`), единицы, группы, камеры и свободные узлы без секретов и типов protobuf, перевод ошибок в `Problem` (`errors.go`) |
 | `internal/index` | индекс домена: снимок, построение, предвычисленные связи, оборванные ссылки, курсор, дерево, списки и поиск, кэш, загрузчик снимка из NGP |
 | `internal/kinds` | `Of`, `Implements`, `Searchable`, `Allowed`; `Catalog` поверх встроенного `data/kinds.json`, таблица `Source` и `PropertySource` по ADR-006 |
+| `internal/unitpatch` | Проверка `UnitPatch` по схеме вида и JSON Merge Patch для `index.Entry`; секрет `password` отделён от обычных свойств |
 | `internal/caps` | `capabilities` и `reference.json` |
 | `internal/extid` | внешний uid (ADR-015) |
 | `internal/problem` | ответы `Problem` |
