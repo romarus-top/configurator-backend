@@ -213,3 +213,54 @@ func TestRenderServerHasEmptyDisks(t *testing.T) {
 		t.Fatalf("status.observed.disks = %#v, ожидали пустой массив: WebUI читает r.disks.map", observed["disks"])
 	}
 }
+
+func TestRenderStatusLinkByKind(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		kind       string
+		link       string
+		wantStatus bool
+	}{
+		{name: "камера online", kind: "camera", link: "online", wantStatus: true},
+		{name: "камера unknown", kind: "camera", link: "unknown", wantStatus: true},
+		{name: "сервер offline", kind: "server", link: "offline", wantStatus: true},
+		{name: "папка без собственной связи", kind: "folder", link: "online"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			entry := index.Entry{
+				UID: "u1", Kind: test.kind, Name: "Объект", Status: index.Status{Link: test.link},
+				Properties: map[string]any{"allocated": true},
+			}
+			for _, rendered := range []struct {
+				name string
+				body map[string]any
+			}{
+				{name: "Unit", body: renderUnit(entry)},
+				{name: "UnitBrief", body: renderBrief(entry)},
+			} {
+				status, hasStatus := rendered.body["status"].(map[string]any)
+				if hasStatus != test.wantStatus {
+					t.Errorf("%s.status = %#v, присутствие %v; ожидали %v", rendered.name, rendered.body["status"], hasStatus, test.wantStatus)
+					continue
+				}
+				if !test.wantStatus {
+					continue
+				}
+				if status["link"] != test.link {
+					t.Errorf("%s.status.link = %#v, ожидали %q", rendered.name, status["link"], test.link)
+				}
+				observed, _ := status["observed"].(map[string]any)
+				for _, name := range []string{"fault", "licenseExceeded"} {
+					if _, ok := observed[name]; ok {
+						t.Errorf("%s.status.observed.%s не должен заполняться", rendered.name, name)
+					}
+				}
+				if test.kind == "server" && rendered.name == "Unit" {
+					if _, ok := observed["disks"].([]any); !ok {
+						t.Errorf("Unit сервера потерял status.observed.disks: %#v", observed["disks"])
+					}
+				}
+			}
+		})
+	}
+}

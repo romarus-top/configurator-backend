@@ -36,6 +36,7 @@ type Index struct {
 	// B5: порядок обхода и обратный индекс ссылок для List.
 	ordered []Entry
 	byRef   map[string][]Entry
+	summary *summaryCache
 }
 
 // Build переводит идентификаторы NGP во внешние и строит связи объектов.

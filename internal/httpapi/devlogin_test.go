@@ -590,12 +590,16 @@ type stubStandState struct {
 	calls      int
 	generation uint64
 	actor      string
+	unread     int
+	summaryOff bool
 	err        error
 }
 
-func (s *stubStandState) State(context.Context) (uint64, string, error) {
+func (s *stubStandState) State(context.Context) (standreset.State, error) {
 	s.calls++
-	return s.generation, s.actor, s.err
+	return standreset.State{
+		Generation: s.generation, Actor: s.actor, Unread: s.unread, SummaryOff: s.summaryOff,
+	}, s.err
 }
 
 func TestDevLoginUsesStandActor(t *testing.T) {

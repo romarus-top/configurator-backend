@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 )
 
 func TestGetUnitETagEqualsVersion(t *testing.T) {
@@ -123,4 +124,92 @@ func TestUnitsIndexSourceError(t *testing.T) {
 	h := listUnits(staticIndexSource{err: errors.New("источник недоступен")}, stubSessions{})
 	rr := serveHandler(h, "/units")
 	requireHandlerProblem(t, rr, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "")
+}
+
+func TestGetUnitDomainStateSummary(t *testing.T) {
+	h := getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	req := httptest.NewRequest(http.MethodGet, "/units/"+renderDomainUID, nil)
+	req.SetPathValue("uid", renderDomainUID)
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rr.Code, rr.Body.String())
+	}
+	body := decodeHandlerResponse(t, rr, "getUnit")
+	status, _ := body["status"].(map[string]any)
+	observed, _ := status["observed"].(map[string]any)
+	summary, ok := observed["stateSummary"].(map[string]any)
+	if !ok {
+		t.Fatalf("status.observed.stateSummary = %#v, ожидали объект", observed["stateSummary"])
+	}
+	if summary["total"] != float64(1) || summary["offline"] != float64(0) || summary["silent"] != float64(0) {
+		t.Errorf("stateSummary = %#v, ожидали total=1 offline=0 silent=0", summary)
+	}
+	at, _ := summary["at"].(string)
+	if _, err := time.Parse(time.RFC3339Nano, at); err != nil {
+		t.Errorf("stateSummary.at = %q: %v", at, err)
+	}
+	if _, ok := summary["unread"]; ok {
+		t.Errorf("unread без флага стенда = %#v, ожидали отсутствие", summary["unread"])
+	}
+	for _, name := range []string{"fault", "licenseExceeded"} {
+		if _, ok := observed[name]; ok {
+			t.Errorf("status.observed.%s не должен заполняться", name)
+		}
+	}
+}
+
+func TestGetUnitDomainStandFlags(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		stand      stubStandState
+		wantUnread any
+		wantStatus bool
+	}{
+		{name: "unread", stand: stubStandState{unread: 3}, wantUnread: float64(3), wantStatus: true},
+		{name: "summaryOff", stand: stubStandState{summaryOff: true}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			h := WithStandState(getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}), &test.stand, true)
+			req := httptest.NewRequest(http.MethodGet, "/units/"+renderDomainUID, nil)
+			req.SetPathValue("uid", renderDomainUID)
+			rr := httptest.NewRecorder()
+			h.ServeHTTP(rr, req)
+			if rr.Code != http.StatusOK {
+				t.Fatalf("status = %d, body = %s", rr.Code, rr.Body.String())
+			}
+			body := decodeHandlerResponse(t, rr, "getUnit")
+			status, hasStatus := body["status"].(map[string]any)
+			if hasStatus != test.wantStatus {
+				t.Fatalf("status = %#v, присутствие %v; ожидали %v", body["status"], hasStatus, test.wantStatus)
+			}
+			if !test.wantStatus {
+				return
+			}
+			observed := status["observed"].(map[string]any)
+			summary := observed["stateSummary"].(map[string]any)
+			if got := summary["unread"]; got != test.wantUnread {
+				t.Errorf("unread = %#v, ожидали %#v", got, test.wantUnread)
+			}
+		})
+	}
+}
+
+func TestGetUnitDomainStandFlagsDisabled(t *testing.T) {
+	stand := &stubStandState{unread: 3, summaryOff: true}
+	h := WithStandState(getUnit(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}), stand, false)
+	req := httptest.NewRequest(http.MethodGet, "/units/"+renderDomainUID, nil)
+	req.SetPathValue("uid", renderDomainUID)
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	body := decodeHandlerResponse(t, rr, "getUnit")
+	status := body["status"].(map[string]any)
+	observed := status["observed"].(map[string]any)
+	summary := observed["stateSummary"].(map[string]any)
+	if _, ok := summary["unread"]; ok {
+		t.Errorf("unread прочитан без CONFIGURATOR_TEST_SUPPORT: %#v", summary["unread"])
+	}
+	if stand.calls != 0 {
+		t.Errorf("State вызван %d раз без CONFIGURATOR_TEST_SUPPORT", stand.calls)
+	}
 }

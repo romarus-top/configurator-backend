@@ -12,6 +12,7 @@ import (
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/standreset"
 )
 
 // Sessions даёт обработчикам сеанс NGP. Это единственное место, где архитектура знает
@@ -25,12 +26,21 @@ type Sessions interface {
 
 // StandStateReader читает состояние поддельного NGP для заглушки З-2.
 type StandStateReader interface {
-	State(ctx context.Context) (generation uint64, actor string, err error)
+	State(ctx context.Context) (standreset.State, error)
 }
 
 type standRequest struct {
 	generation uint64
 	actor      string
+	unread     int
+	summaryOff bool
+}
+
+func newStandRequest(state standreset.State) standRequest {
+	return standRequest{
+		generation: state.Generation, actor: state.Actor,
+		unread: state.Unread, summaryOff: state.SummaryOff,
+	}
 }
 
 type standRequestKey struct{}
@@ -46,20 +56,24 @@ func WithStandState(next http.Handler, stand StandStateReader, enabled bool) htt
 			next.ServeHTTP(w, r)
 			return
 		}
-		generation, actor, err := stand.State(r.Context())
+		state, err := stand.State(r.Context())
 		if err != nil {
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
 				"не удалось прочитать состояние стенда"))
 			return
 		}
-		ctx := context.WithValue(r.Context(), standRequestKey{}, standRequest{generation: generation, actor: actor})
+		ctx := context.WithValue(r.Context(), standRequestKey{}, newStandRequest(state))
 		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 
-func standGeneration(ctx context.Context) uint64 {
+func standState(ctx context.Context) standRequest {
 	state, _ := ctx.Value(standRequestKey{}).(standRequest)
-	return state.generation
+	return state
+}
+
+func standGeneration(ctx context.Context) uint64 {
+	return standState(ctx).generation
 }
 
 // reloginMargin — за сколько до ExpiresAt токен считается истёкшим.
@@ -114,12 +128,12 @@ type devLogin struct {
 func (d *devLogin) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
 	state, ok := ctx.Value(standRequestKey{}).(standRequest)
 	if !ok && d.stand != nil {
-		generation, actor, err := d.stand.State(ctx)
+		standState, err := d.stand.State(ctx)
 		if err != nil {
 			return problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
 				"не удалось прочитать состояние стенда")
 		}
-		state = standRequest{generation: generation, actor: actor}
+		state = newStandRequest(standState)
 		ok = true
 		ctx = context.WithValue(ctx, standRequestKey{}, state)
 	}

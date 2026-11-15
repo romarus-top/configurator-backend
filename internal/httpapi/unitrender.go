@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"time"
+
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 )
@@ -33,6 +35,24 @@ func renderUnit(entry index.Entry) map[string]any {
 		// UNVERIFIED: источник дисков сервера в NGP не найден — вопрос 0.2; пока пустой массив.
 		out["status"] = map[string]any{"observed": map[string]any{"disks": []any{}}}
 	}
+	addStatusLink(out, entry)
+	return out
+}
+
+func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, stand standRequest) map[string]any {
+	out := renderUnit(entry)
+	if entry.Kind != "domain" || stand.summaryOff {
+		return out
+	}
+	summary := idx.DomainSummary(entry.UID, now)
+	body := map[string]any{
+		"total": summary.Total, "offline": summary.Offline, "silent": summary.Silent,
+		"at": summary.At.UTC().Format(time.RFC3339Nano),
+	}
+	if stand.unread > 0 {
+		body["unread"] = stand.unread
+	}
+	out["status"] = map[string]any{"observed": map[string]any{"stateSummary": body}}
 	return out
 }
 
@@ -64,7 +84,23 @@ func renderBrief(entry index.Entry) map[string]any {
 	if len(brief) > 0 {
 		out["brief"] = brief
 	}
+	addStatusLink(out, entry)
 	return out
+}
+
+func addStatusLink(out map[string]any, entry index.Entry) {
+	if entry.Kind != "camera" && entry.Kind != "server" {
+		return
+	}
+	status, _ := out["status"].(map[string]any)
+	if status == nil {
+		status = make(map[string]any)
+	}
+	status["link"] = entry.Status.Link
+	if status["link"] == "" {
+		status["link"] = "unknown"
+	}
+	out["status"] = status
 }
 
 func renderNode(entry index.Entry, parentID string, hasChildren bool) map[string]any {
