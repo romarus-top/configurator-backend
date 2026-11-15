@@ -44,6 +44,7 @@ type Conn struct {
 	cc      *grpc.ClientConn
 	auth    authpb.AuthenticationServiceClient
 	config  configpb.ConfigurationServiceClient
+	kv      configpb.SharedKVStorageServiceClient
 	sec     securitypb.SecurityServiceClient
 	tz      tzpb.TimeZoneManagerClient
 	timeout time.Duration
@@ -86,6 +87,7 @@ func Dial(cfg Config, extra ...grpc.DialOption) (*Conn, error) {
 		cc:      cc,
 		auth:    authpb.NewAuthenticationServiceClient(cc),
 		config:  configpb.NewConfigurationServiceClient(cc),
+		kv:      configpb.NewSharedKVStorageServiceClient(cc),
 		sec:     securitypb.NewSecurityServiceClient(cc),
 		tz:      tzpb.NewTimeZoneManagerClient(cc),
 		timeout: timeout,
