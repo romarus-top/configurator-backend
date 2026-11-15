@@ -1,0 +1,370 @@
+== Опорные утверждения ==
+[ok] P/events/Notification.proto:126 ← Unique id provided by client
+[ok] P/events/Notification.proto:53 ← message Event
+[ok] NBL/NotifierImpl.h:36 ← genSubscriptionId
+[ok] NBL/NotifierImpl.h:39 ← GenerateUUIDString
+[ok] NBL/NotifierImpl.h:153 ← UpdateFilter
+[ok] NBL/NotifierImpl.h:156 ← NOT_FOUND
+[ok] NBL/NotifierImpl.h:198 ← req.subscription_id().empty()
+[ok] NBL/NotifierImpl.h:208 ← m_checker->GetReader
+[ok] NBL/NotifierImpl.h:213 ← m_supplier->Connect
+[ok] NBL/NotifierImpl.h:216 ← ALREADY_EXISTS
+[ok] NBL/NotifierImpl.h:225 ← m_supplier->Disconnect
+[ok] NBL/NotifierImpl.h:230 ← writer->Run()
+[ok] NBL/DomainNotificationService.cpp:44 ← IsStrictlyLocalEvent
+[ok] NBL/DomainNotificationService.cpp:57 ← ET_HostStatusChangedEvent
+[ok] NBL/DomainNotificationService.cpp:63 ← ET_SharedConfigChangedEvent
+[ok] NBL/DomainNotificationService.cpp:105 ← m_domainWideEvents.insert
+[ok] NBL/DomainNotificationService.cpp:199 ← m_sessionsMap[subscription] = filters
+[ok] NBL/DomainNotificationService.cpp:205 ← m_sessionsMap.erase
+[ok] NBL/DomainNotificationService.cpp:212 ← m_sessionsMap.end()
+[ok] NBL/DomainNotificationService.cpp:336 ← m_client->Bind
+[ok] NBL/DomainNotificationService.cpp:350 ← supplier->SendEvents
+[ok] NBL/DomainNotificationService.cpp:416 ← m_observer->Remove
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:223 ← m_jobs.emplace
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:228 ← IsShutdown()
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:239 ← CopyCache
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:253 ← m_jobs.erase
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:271 ← sendToDynamicSubscribers(events)
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:283 ← job->UpdateFilter
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:391 ← sendToDynamicSubscribers(m_heartbeatMessage)
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:398 ← m_heartbeatTimeout / 2
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:468 ← droppedEventsCounter
+[ok] NCN/include/CommonNotificationCpp/GenericEventSenderJob.h:224 ← m_events.size() > m_limit
+[ok] NCN/include/CommonNotificationCpp/GenericEventSenderJob.h:229 ← nrTotalEventsDropped
+[ok] NCN/include/CommonNotificationCpp/GenericEventSenderJob.h:293 ← m_shutdownOnError
+[ok] NCN/include/CommonNotificationCpp/GenericEventSenderJob.h:362 ← EventsSenderQueueLimit
+[ok] NBC/AsyncEventReader.h:153 ← req.set_subscription_id
+[ok] NBC/AsyncEventReader.h:169 ← m_persistentSubscriptionId
+[ok] NBC/AsyncEventReader.h:208 ← grpc::ALREADY_EXISTS
+[ok] NBC/AsyncEventReader.h:231 ← m_onreconnect()
+[ok] NCN/src/EventSupplierServer.cpp:39 ← EventsSupplierCacheableTTLMinutes
+[ok] RC/src/Envar.cpp:1594 ← NGP_EVENTS_SUPPLIER_WAITING_TOLERANCE_MS
+[ok] RC/src/Envar.cpp:1599 ← NGP_EVENTS_SUPPLIER_CACHEABLE_TTL_MINUTES
+[ok] RC/src/Envar.cpp:1604 ← NGP_EVENTS_SENDER_QUEUE_LIMIT
+[ok] ../ngp.axxon/Notification/Notification_IDL/Notification.idl:73 ← HEARTBEAT_TIMEOUT_MS = 10000
+[ok] P/events/Events.proto:79 ← ET_ConfigChangedEvent = 44
+[ok] P/events/Events.proto:2068 ← message ConfigChangedEvent
+[ok] P/events/Events.proto:2097 ← string etag = 3
+[ok] P/events/Events.proto:2099 ← google.protobuf.Timestamp timestamp = 10
+[ok] NBL/EventTransform.cpp:1731 ← RT_LOCAL
+[ok] NBL/EventTransform.cpp:1736 ← out.set_name
+[ok] NBL/EventTransform.cpp:1741 ← out.set_etag
+[ok] NBL/EventTransform.cpp:1753 ← RT_SHARED
+[ok] IS/ConfigRepo.cpp:821 ← NotifyStatus(changes.removed
+[ok] IS/ConfigRepo.cpp:822 ← NotifyStatus(changes.modified
+[ok] IS/ConfigRepo.cpp:823 ← NotifyStatus(changes.created
+[ok] IS/ConfigRepo.cpp:837 ← RT_SHARED
+[ok] IS/ConfigRepo.cpp:854 ← packet.revision
+[ok] IS/ConfigSnapshot.h:25 ← struct SnapshotChanges
+[ok] IS/ConfigSnapshot.h:50 ← RepoRevision Revision() const
+[ok] P/config/ConfigurationService.proto:95 ← string config_name = 17
+[ok] P/config/ConfigurationService.proto:98 ← string config_etag = 18
+[ok] NBL/ConfiguratorUtils.h:189 ← set_config_name
+[ok] NBL/ConfiguratorUtils.h:190 ← set_config_etag
+[ok] NBL/TopologyProvider.cpp:184 ← changed.set_action(action)
+[ok] NBL/TopologyProvider.cpp:185 ← changed.set_id(c)
+[ok] NBL/TopologyProvider.cpp:268 ← CameraChangedEvent
+[ok] NBL/TopologyProvider.cpp:270 ← ArchiveChangedEvent
+[ok] NBL/TopologyProvider.cpp:272 ← ComponentChangedEvent
+[ok] NBL/TopologyProvider.cpp:296 ← SGroupMembershipChangedEvent evt
+[ok] NBL/TopologyProvider.cpp:405 ← m_offersCache.Load(offers)
+[ok] NBL/TopologyProvider.cpp:419 ← found->second != logicalEntry.CalculateHash()
+[ok] NBL/TopologyProvider.cpp:452 ← make_range(updates)
+[ok] NBL/TopologyProvider.cpp:470 ← m_configVersions[configName]
+[ok] NBL/ComponentModel.h:1331 ← VideoStreaming
+[ok] NBL/ComponentModel.h:1342 ← StorageSource
+[ok] NBL/ComponentModel.h:1344 ← Detector
+[ok] NBL/ComponentModel.h:1632 ← m_addedComponentsHashed
+[ok] NBL/ComponentModel.h:1704 ← set_symmetric_difference
+[ok] NBL/EventTypeTraits.h:77 ← t.id()
+[ok] NBL/EventTypeTraits.h:435 ← t.group_id()
+[ok] NBL/EventTypeTraits.h:449 ← o.object_id_ext().access_point()
+[ok] NBL/EventTypeTraits.h:505 ← s.node_name()
+[ok] NBL/EventTypeTraits.h:796 ← t.name()
+[ok] NBL/EventTypeTraits.h:797 ← t.type()
+[ok] NBL/EventTypeTraits.h:798 ← t.node_name()
+[ok] NBL/GroupsProvider.cpp:108 ← SubscribeShared
+[ok] NBL/GroupsProvider.cpp:115 ← groups/Group.
+[ok] NBL/GroupsProvider.cpp:116 ← relations/Relation.
+[ok] NBL/GroupManager.cpp:166 ← m_configRepo->Commit
+[ok] NBL/GroupManager.cpp:421 ← auto group = convert(g)
+[ok] NBL/GroupManager.cpp:471 ← STATE_DEAD
+[ok] NBL/GroupManager.cpp:481 ← gManager->Apply
+[ok] NBL/NodeStatesWatchdog.cpp:409 ← EnumerateHostStatuses
+[ok] NBL/NodeStatesWatchdog.cpp:445 ← bl::events::HostStatus out
+[ok] NBL/NodeStatesWatchdog.cpp:515 ← NativeBLEndpoints
+[ok] NBL/NodeStatesWatchdog.cpp:544 ← InfraServer::HOST_STOPPED
+[ok] NBL/NodeStatesWatchdog.cpp:584 ← InternalHostStatus internalHostEv
+[ok] P/domain/DomainManager.proto:50 ← NodeStateEnum.NodeState state = 2
+[ok] P/domain/DomainManager.proto:93 ← repeated Node free_nodes = 3
+[ok] NBL/DomainManager.cpp:84 ← out.set_state
+[ok] NBL/DomainManager.cpp:114 ← resp.add_nodes()
+[ok] NBL/DomainManager.cpp:119 ← resp.add_free_nodes()
+[ok] NBL/ComponentConverter.cpp:223 ← camera->set_is_activated
+[ok] NBL/ComponentConverter.cpp:243 ← states.GetState(streaming->Id())
+[ok] NBL/StateEventsBroker.cpp:32 ← bl::events::ObjectActivatedEvent out
+[ok] NBL/StateEventsBroker.cpp:41 ← set_access_point(id)
+[ok] NBL/StateEventsBroker.cpp:62 ← SendCachedEvent
+[ok] NBL/StateEventsBroker.cpp:64 ← SendOneShotEvent
+[ok] NBL/StateEventsBroker.cpp:121 ← IPDS_DISCONNECTED
+[ok] NBL/StateEventsBroker.cpp:239 ← bool GetState
+[ok] NBL/StateEventsBroker.cpp:246 ← return false
+[ok] NBL/StateEventsBroker.cpp:304 ← value["state"].asInt()
+[ok] P/events/Events.proto:1173 ← message IpDeviceStateChangedEvent
+[ok] P/events/Events.proto:1188 ← IPDS_AUTHORIZATION_FAILED
+[ok] P/events/Events.proto:1720 ← message ObjectActivatedEvent
+[ok] P/events/Events.proto:2031 ← EAlertType alert_type = 7
+[ok] P/events/Events.proto:2032 ← string alert_description = 6
+[ok] NBL/AuthMetadataProcessor.cpp:121 ← checkAuthToken
+[ok] NBL/AuthMetadataProcessor.cpp:158 ← reader->IsExpired()
+[ok] NBL/AuthMetadataProcessor.cpp:176 ← GetActiveRoles
+[ok] NBL/EventSender.cpp:156 ← void Run()
+[ok] NBL/EventSender.cpp:197 ← WRITE_TIMEOUT(8)
+[ok] NBL/EventSender.cpp:318 ← HasUnrestrictedAccess
+[ok] NBL/EventSender.cpp:358 ← item.has_required_permissions()
+[ok] NBL/EventSender.cpp:359 ← CheckOnlyGlobalAccessGranted
+[ok] NBL/EventPermissions.h:20 ← RestrictedEvents_t
+[ok] NBL/EventPermissions.h:37 ← buildPermissions(T const& t)
+[ok] NBL/EventPermissions.h:41 ← return boost::none
+[ok] NBL/PermissionsChecker.cpp:1755 ← CheckOnlyGlobalAccessGranted
+[ok] NBL/PermissionsChecker.cpp:1758 ← has_required_global_permissions()
+[ok] SM/SecurityManagerImpl.cpp:862 ← IssueToken(sessionInfo.sid
+[ok] SM/SecurityManagerImpl.cpp:878 ← newSessionInfo.expires
+[ok] SM/SessionImpl.cpp:127 ← bool IsExpired() const override
+[ok] SM/SessionImpl.cpp:132 ← RolesRange GetActiveRoles() const override
+[ok] NBL/EventSupplier.cpp:181 ← contains(item, m_filter.include())
+[ok] NBL/EventSupplier.cpp:205 ← fCurrent && eExternal
+[ok] NBL/EventSupplier.cpp:211 ← fSubject.empty()
+[ok] NBL/EventSupplier.cpp:223 ← required_mask()
+[ok] NBL/EventSupplier.cpp:228 ← excluded_mask()
+[ok] P/maintenance/ConfigurationManager.proto:112 ← rpc GetRevisionInfo
+[ok] NBL/ConfigurationManager.cpp:96 ← UNIMPLEMENTED
+[ok] NBL/ConfigurationService.cpp:521 ← for (const std::string& uid : uidList)
+[ok] NBL/ConfigurationService.cpp:524 ← perNodeRequests[nodeId].add_unit_uids(uid)
+[ok] NBL/ConfigurationService.cpp:1837 ← for (const std::string& ap : aps)
+[ok] NBL/ConfigurationService.cpp:1840 ← perNodeRequests[nodeId].add_access_points(ap)
+[ok] NBL/BroadcastSearch.h:195 ← DEFAULT_PAGE_SIZE = 1000
+[ok] NBL/BroadcastSearch.h:196 ← req.page_size() ? req.page_size() : DEFAULT_PAGE_SIZE
+[ok] NBL/NodeService.cpp:940 ← resp.items_size() == pageSize
+[ok] RC/src/Envar.cpp:1065 ← 4 * 1024 * 1024
+[ok] RC/src/Envar.cpp:1073 ← NGP_GRPC_MAX_SEND_MESSAGE_LENGTH, -1
+[ok] GH/src/GrpcServer.cpp:117 ← GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH
+[ok] GH/src/GrpcServer.cpp:118 ← GRPC_ARG_MAX_SEND_MESSAGE_LENGTH
+[ok] GH/src/ConnectionManager.cpp:66 ← SetMaxReceiveMessageSize
+[ok] P/config/ConfigurationService.proto:420 ← rpc ListUnitsStream
+[ok] P/config/ConfigurationService.proto:430 ← rpc ListUnitsByAccessPointsStream
+[ok] NBL/ComponentModel.cpp:1157 ← EVENT_TYPES_PROP
+[ok] NBL/ComponentModel.cpp:1167 ← detector.Events.push_back
+[ok] NBL/ComponentConverter.cpp:720 ← detector->add_events()
+[ok] P/logic/Macro.proto:698 ← message Action
+[ok] P/logic/Macro.proto:700 ← oneof type
+[ok] P/logic/Macro.proto:801 ← message MacroConfig
+[ok] P/logic/Macro.proto:811 ← repeated string camera_bindings = 6
+[ok] P/logic/LogicService.proto:491 ← rpc ListMacros
+Всего опор: 163, расхождений: 0
+
+== Ссылки заметки ==
+заметка:26 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:124-132 | message PullEventsRequest
+заметка:26 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:36-40 | inline std::string genSubscriptionId(NGrpcHelpers::RpcContext const& ctx)
+заметка:26 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:198-205 | const std::string& subscription_id = req.subscription_id().empty() ? detail::genSubscriptionId(ctx)
+заметка:26 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:53-86 | message Event
+заметка:27 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:211-218 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [this, &subscription_id, &writer,
+заметка:27 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:28 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:144-161 | void UpdateSubscriptionHandler(
+заметка:28 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:197-217 | void Add(const TSubscriptionId& subscription, const bl::events::EventFilters& filters) override
+заметка:28 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:303-310 | void Update(const std::string& subscription, bl::events::EventFilters filter)
+заметка:29 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:123-142 | void DisconnectHandler(
+заметка:29 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:414-417 | void OnDisconnect(const std::string& subscription_id) override
+заметка:29 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:245-257 | void Disconnect(const std::string& clientId)
+заметка:33 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:223-233 | auto disconnectFn = [this, &subscription_id]()
+заметка:33 ../ngp.axxon/BL/NativeBL/EventSender.cpp:184-215 | bool isError = false;
+заметка:33 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:281-297 | void onEventSendingFinished(TPEvents ev, bool error, SenderStats const& stats)
+заметка:34 ../ngp.axxon/BL/NativeBLClient/include/NativeBLClient/AsyncEventReader.h:143-175 | ::axxonsoft::bl::events::PullEventsRequest req;
+заметка:34 ../ngp.axxon/BL/NativeBLClient/include/NativeBLClient/AsyncEventReader.h:199-233 | grpc::Status status(grpc::UNKNOWN, "unknown error");
+заметка:35 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:259-272 | void SendEvents(TPEvents events)
+заметка:35 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:315-358 | void sendToDynamicSubscribers(TPEvents in)
+заметка:35 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:239-242 | auto cache = TTraits::CopyCache(m_store.cleanAndGet());
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:831-857 | Notification::Events_var events(new Notification::Events());
+заметка:36 ../ngp.axxon/Notification/CommonNotificationCpp/src/EventSupplierServer.cpp:37-40 | NBpt::time_duration GetCacheableEventDefaultTimeOut()
+заметка:36 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1597-1600 | unsigned CEnvar::EventsSupplierCacheableTTLMinutes() noexcept
+заметка:37 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:222-239 | void initiateSending(TPEvents ev)
+заметка:37 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:359-362 | std::deque<std::pair<TPEvents, std::chrono::steady_clock::time_point>> m_events;
+заметка:37 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1602-1605 | size_t CEnvar::EventsSenderQueueLimit() noexcept
+заметка:37 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:442-479 | static const auto WAITING_TIME_TOLERANCE = [&]()
+заметка:38 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:127-130 | auto heartbeat = std::make_shared<bl::events::Events>();
+заметка:38 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:380-405 | void onHeartBeat()
+заметка:38 ../ngp.axxon/Notification/Notification_IDL/Notification.idl:73 | const unsigned long HEARTBEAT_TIMEOUT_MS = 10000;
+заметка:42 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:53-81 | message Event
+заметка:42 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2067-2100 | // This event indicates that a local configuration packet has been changed.
+заметка:61 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2067-2100 | // This event indicates that a local configuration packet has been changed.
+заметка:61 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:61 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:61 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:94-98 | // A name of the packet that stores configuration of the unit.
+заметка:61 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:185-195 | // Fill in configuration packet info only to current unit
+заметка:63 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:63 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:187-195 | NGrpcNotification::FiltersByNode_t GetFiltersSplittedByNode() override
+заметка:63 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:314-359 | void onChanged()
+заметка:63 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:63 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:393-427 | static InfraServer::HostStatusSeq* GetNodes(
+заметка:63 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:494-552 | std::unordered_set<std::string> actualNodesList;
+заметка:65 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:65 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:261-279 | private:
+заметка:65 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1065-1136 | message CommonDeviceChangedEvent
+заметка:65 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:68-79 | struct EventTypeTraits<::axxonsoft::bl::events::CameraChangedEvent>
+заметка:65 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:96-121 | struct EventTypeTraits<::axxonsoft::bl::events::ArchiveChangedEvent>
+заметка:65 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1374 | using __compPart1 = boost::variant<
+заметка:65 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:65 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:67 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:410-428 | // Collecting only changed components by comparing old and new hashes
+заметка:71 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1682-1706 | message HostStatus
+заметка:71 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-531 | for (auto const& currentStatus : NCorbaHelpers::make_range(currentNodes))
+заметка:72 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:439-475 | auto makeEvent = [&events, this](
+заметка:72 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:507-531 | auto const it = nodes.find(currentStatus.HostName.in());
+заметка:73 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:534-547 | for (auto it = nodes.begin(); it != nodes.end();)
+заметка:73 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:572-601 | // Send events
+заметка:74 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2102-2128 | // This event indicates that a shared configuration packet has been changed.
+заметка:74 ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 | void Subscribe(PConfigSnapshot cs)
+заметка:75 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:418-452 | // Change groups.
+заметка:75 ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 | void Subscribe(PConfigSnapshot cs)
+заметка:76 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:455-482 | // Removing Groups.
+заметка:76 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:77 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:191-198 | template<class TComponent, class TEvent>
+заметка:77 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-279 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:77 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:78 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:367-428 | void TopologyProvider::applyConfigChanges(const std::unordered_set<std::string>& removedServices,
+заметка:78 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:68-79 | struct EventTypeTraits<::axxonsoft::bl::events::CameraChangedEvent>
+заметка:79 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:79 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2067-2100 | // This event indicates that a local configuration packet has been changed.
+заметка:80 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1350 | using __compPart1 = boost::variant<
+заметка:80 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:272-287 | addAllComponentEvents<ComponentChangedEvent>(corbaEvents);
+заметка:81 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:367-428 | void TopologyProvider::applyConfigChanges(const std::unordered_set<std::string>& removedServices,
+заметка:81 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:110-121 | struct EventTypeTraits<::axxonsoft::bl::events::ComponentChangedEvent>
+заметка:82 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:82 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1110-1122 | message ComponentChangedEvent
+заметка:83 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1342-1350 | StorageSource,
+заметка:83 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:272-287 | addAllComponentEvents<ComponentChangedEvent>(corbaEvents);
+заметка:84 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:367-428 | void TopologyProvider::applyConfigChanges(const std::unordered_set<std::string>& removedServices,
+заметка:84 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:110-121 | struct EventTypeTraits<::axxonsoft::bl::events::ComponentChangedEvent>
+заметка:85 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:85 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1110-1122 | message ComponentChangedEvent
+заметка:86 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-287 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:86 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:96-121 | struct EventTypeTraits<::axxonsoft::bl::events::ArchiveChangedEvent>
+заметка:87 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:367-428 | void TopologyProvider::applyConfigChanges(const std::unordered_set<std::string>& removedServices,
+заметка:87 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1124-1136 | message ArchiveChangedEvent
+заметка:88 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:88 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-279 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:89 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:840-899 | if (on.GetObjectType() != UNIT_TYPE_ARCHIVE)
+заметка:89 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:90 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1054-1120 | return false;
+заметка:90 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:185-195 | // Fill in configuration packet info only to current unit
+заметка:91 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1130-1200 | return false;
+заметка:91 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:92 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:697-711 | const std::string& archiveServiceName,
+заметка:92 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1004-1037 | auto const& parsedId = FullUnitId::FromString(getArchiveServiceName(parent, added));
+заметка:93 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1054-1120 | return false;
+заметка:93 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:185-195 | // Fill in configuration packet info only to current unit
+заметка:94 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1172-1200 | RemoveObjectStorageVolume(it.volumeId, removed, current, yield, loader, parsedId.ServiceName());
+заметка:94 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:95 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:276 | addGroupMembershipChangedEvents(m_observer.GetChanged(), corbaEvents);
+заметка:95 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:289-300 | void addGroupMembershipChangedEvents(std::set<std::string> groups,
+заметка:95 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2372-2377 | bool Converter::transform(
+заметка:97 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-389 | message Camera
+заметка:103 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1616-1619 | using Members = std::set<std::string>;
+заметка:103 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1701-1710 | Groups GetChanged()
+заметка:124 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-365 | message Camera
+заметка:124 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:223-246 | camera->set_is_activated(states.GetState(c.Id()));
+заметка:124 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 | void sendEvent(const std::string& id,
+заметка:125 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-68 | message Node
+заметка:125 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85-97 | message EnumerateNodesResponse
+заметка:125 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:79-126 | void fillNode(SNode const& node, bl::domain::Node& out)
+заметка:125 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:439-475 | auto makeEvent = [&events, this](
+заметка:126 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1173-1207 | message IpDeviceStateChangedEvent //Deprecated, use ObjectActivatedEvent
+заметка:126 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1720-1728 | message ObjectActivatedEvent
+заметка:126 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:113-127 | bool isActive(const axxonsoft::bl::events::IpDeviceStateChangedEvent_State& state, bool current)
+заметка:126 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:296-315 | void processJsonEvent(const ORM::JsonEvent* const jsonEv)
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-78 | message Node
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1682-1706 | message HostStatus
+заметка:128 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:53-81 | message Event
+заметка:130 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:239-247 | bool GetState(const std::string& ap) const override
+заметка:132 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2002-2041 | // Represents self-diagnosis alert rule activation.
+заметка:152 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:100-128 | grpc::Status Process(
+заметка:152 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-183 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std
+заметка:153 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:198-209 | const std::string& subscription_id = req.subscription_id().empty() ? detail::genSubscriptionId(ctx)
+заметка:153 ../ngp.axxon/BL/NativeBL/EventSender.cpp:308-319 | ContextAwareEventFilterHolder(
+заметка:153 ../ngp.axxon/BL/NativeBL/EventSender.cpp:156-216 | void Run()
+заметка:154 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:831-889 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std::uint32_t
+заметка:154 ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:117-135 | boost::posix_time::ptime GetCreationTime() const override
+заметка:158 ../ngp.axxon/BL/NativeBL/EventPermissions.h:17-42 | boost::optional<::axxonsoft::bl::security::EventPermissions> doBuildPermissions(::axxonsoft::bl::eve
+заметка:159 ../ngp.axxon/BL/NativeBL/EventSender.cpp:342-365 | boost::optional<TopologyProvider::ScoppedAccess> scopedAccess;
+заметка:159 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1755-1762 | bool CheckOnlyGlobalAccessGranted(const bl::security::EventPermissions& requiredPermissions,
+заметка:180 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:165-217 | struct EventFilterFunctor
+заметка:181 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:110-122 | message EventFilters
+заметка:181 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:219-234 | bool matchesMask(const bl::events::Event& event) const
+заметка:182 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:786-800 | template<>
+заметка:182 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:425-437 | template<>
+заметка:183 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:179-216 | for (const auto& item : ev->items())
+заметка:183 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:78-100 | // Changes of the local configuration packet.
+заметка:183 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2153-2165 | // This event indicates that some links to the current configuration packet
+заметка:184 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:13-20 | enum EEventType
+заметка:184 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:197-216 | return std::any_of(filters.begin(), filters.end(), [&event](const bl::events::EventFilter& filter)
+заметка:188 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-855 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:188 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.h:19-30 | struct SnapshotChange
+заметка:188 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:367-428 | void TopologyProvider::applyConfigChanges(const std::unordered_set<std::string>& removedServices,
+заметка:188 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:437-473 | void TopologyProvider::OnConfigChanges(const nis::TConfigPackets& updates)
+заметка:207 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:94-98 | // A name of the packet that stores configuration of the unit.
+заметка:208 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611-635 | message ListCamerasRequest
+заметка:208 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:81-97 | message EnumerateNodesRequest
+заметка:209 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/maintenance/ConfigurationManager.proto:12-42 | message Revision
+заметка:209 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/maintenance/ConfigurationManager.proto:110-117 | service ConfigurationManager
+заметка:209 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:92-104 | void GetRevisionInfoHandler(const maintenance::GetRevisionInfoRequest&,
+заметка:210 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.h:35-55 | class ConfigSnapshot final
+заметка:228 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:134-146 | message ListUnitsRequest
+заметка:228 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:511-548 | void listUnits(std::unordered_set<std::string>& uidList, const int displayMode, bl::config::ListUnit
+заметка:229 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:148-152 | message ListUnitsByAccessPointsRequest
+заметка:229 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1829-1885 | void listUnitsByAps(std::unordered_set<std::string>& aps, const int displayMode, bl::config::ListUni
+заметка:229 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1913-1954 | PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+заметка:230 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:154-184 | message ListUnitsStreamRequest
+заметка:230 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:410-430 | service ConfigurationService
+заметка:231 ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:194-204 | auto nodeReq = req;
+заметка:231 ../ngp.axxon/BL/NativeBL/DomainService.cpp:167-181 | void ListCamerasHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/NodeService.cpp:872-950 | void ListCamerasHandler(const bl::domain::ListCamerasRequest& req,
+заметка:233 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1062-1073 | int CEnvar::GrpcMaxReceiveMessageLength()
+заметка:233 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:117-118 | m_builder.AddChannelArgument(GRPC_ARG_MAX_RECEIVE_MESSAGE_LENGTH, NRuntimeConfig::CEnvar::GrpcMaxRec
+заметка:234 ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:66-67 | channelArgs.SetMaxReceiveMessageSize(NRuntimeConfig::CEnvar::GrpcMaxReceiveMessageLength());
+заметка:254 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1155-1168 | const char* const IGNORE_EVENT = "IDL:ovsoft.ru/MMSS/DetectorEvent:1.0";
+заметка:254 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:718-729 | for (const auto& s : in.Events)
+заметка:254 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:241-266 | message DetectorEventInfo
+заметка:255 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:698-727 | message Action
+заметка:256 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:489-507 | service LogicService
+заметка:256 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:258 ../ngp.axxon/BL/NativeBL/LogicService.cpp:2999-3007 | NEventMacro::PMacroCondition fromGrpcPtzMacroCondition(const bl::logic::MacroCondition& in, const bl
+заметка:258 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3048-3058 | NEventMacro::PMacroCondition fromGrpcDeviceStateMacroCondition(
+заметка:258 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3071-3080 | NEventMacro::PMacroCondition fromGrpcWriteArchiveMacroCondition(
+заметка:258 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:317-727 | message WriteArchiveAction
+
+Всего ссылок-диапазонов: 177, ошибок: 0
+
+== Структура ответов ==
+[ok] краткий ответ Н-28
+[ok] краткий ответ Н-29
+[ok] краткий ответ Н-14
+[ok] краткий ответ Н-30
+[ok] краткий ответ Н-31
+[ok] краткий ответ Н-32
+[ok] краткий ответ Н-33
+[ok] краткий ответ Н-34
+[ok] Н-29, Детектор: действий 3
+[ok] Н-29, Камера (видеоканал): действий 3
+[ok] Н-29, Папка (группа): действий 3
+[ok] Н-29, Поток: действий 3
+[ok] Н-29, Привязка к архиву: действий 3
+[ok] Н-29, Сервер (узел): действий 3
+[ok] Н-29, Том: действий 3
+[ok] Н-29, Хранилище: действий 3
+[ok] Н-29, всего строк с учётом состава папки: 25
+[ok] Н-14, строк: 5
+[ok] итог для планировщика
+Структурных расхождений: 0
+
+ИТОГ: расхождений 0

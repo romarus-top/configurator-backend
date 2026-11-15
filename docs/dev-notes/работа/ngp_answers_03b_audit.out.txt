@@ -1,0 +1,237 @@
+== Опорные утверждения ==
+[ok] P/events/Events.proto:22 ← ET_IpDeviceStateChangedEvent = 4 [deprecated = true]
+[ok] P/events/Events.proto:54 ← ET_SItemStatus = 24 [deprecated = true]
+[ok] P/events/Events.proto:84 ← ET_ServiceStatus = 81
+[ok] P/events/Events.proto:1183 ← IPDS_CONNECTED = 0
+[ok] P/events/Events.proto:1196 ← IPDS_NOT_ENOUGH_BANDWIDTH = 13
+[ok] P/events/Events.proto:1201 ← State state = 3
+[ok] P/events/Events.proto:1203 ← ComponentRef object_id_ext = 5
+[ok] P/events/Events.proto:2003 ← message DiagnosticAlertEvent
+[ok] P/events/Events.proto:2021 ← AT_IPINT_NO_SAMPLES
+[ok] P/events/Events.proto:2132 ← message ServiceStatus
+[ok] P/events/Events.proto:2134 ← string service_name = 1
+[ok] P/events/Events.proto:2143 ← ABENDED = 4
+[ok] P/events/Events.Internal.proto:28 ← message SItemStatus
+[ok] P/events/Events.Internal.proto:33 ← option deprecated = true
+[ok] P/events/Notification.proto:27 ← bool current_node_events_only = 3
+[ok] P/events/Notification.proto:35 ← bool domain_wide = 4 [deprecated = true]
+[ok] P/events/Notification.proto:214 ← service NodeNotifier
+[ok] P/events/Internal/Notification.Internal.proto:26 ← rpc TransformJsonEvents
+[ok] P/domain/Domain.proto:362 ← bool is_activated = 25
+[ok] P/domain/Domain.proto:388 ← reserved "version"
+[ok] NBL/ComponentConverter.cpp:223 ← camera->set_is_activated(states.GetState(c.Id()))
+[ok] NBL/ComponentConverter.cpp:243 ← states.GetState(streaming->Id())
+[ok] NBL/StateEventsBroker.cpp:33 ← out.set_is_activated(isActive)
+[ok] NBL/StateEventsBroker.cpp:62 ← SendCachedEvent
+[ok] NBL/StateEventsBroker.cpp:64 ← SendOneShotEvent
+[ok] NBL/StateEventsBroker.cpp:113 ← bool isActive(const axxonsoft::bl::events::IpDeviceStateChangedEvent_State
+[ok] NBL/StateEventsBroker.cpp:122 ← IPDS_NETWORK_FAILURE
+[ok] NBL/StateEventsBroker.cpp:123 ← IPDS_ALL_CONSUMERS_DISCONNECTED
+[ok] NBL/StateEventsBroker.cpp:246 ← return false
+[ok] NBL/StateEventsBroker.cpp:298 ← if (jsonEv->Type != ORM::JE_Device)
+[ok] NBL/EventTypeTraits.h:124 ← EventTypeTraits<::axxonsoft::bl::events::IpDeviceStateChangedEvent>
+[ok] NBL/EventTypeTraits.h:133 ← t.object_id_ext().access_point()
+[ok] NBL/EventTypeTraits.h:152 ← EventTypeTraits<::axxonsoft::bl::events::ServiceStatus>
+[ok] NBL/EventTypeTraits.h:163 ← t.service_name()
+[ok] NBL/EventTypeTraits.h:440 ← EventTypeTraits<::axxonsoft::bl::events::ObjectActivatedEvent>
+[ok] NBL/EventTypeTraits.h:449 ← o.object_id_ext().access_point()
+[ok] NBL/EventTypeTraits.h:753 ← sub.access_point()
+[ok] NBL/EventTransform.cpp:1297 ← Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::IpDeviceStateChangedEvent
+[ok] NBL/EventTransform.cpp:1309 ← IPDS_AUTHORIZATION_FAILED
+[ok] NBL/EventTransform.cpp:1323 ← if (in.Type != ORM::JE_Device)
+[ok] NBL/EventTransform.cpp:1334 ← set_access_point(id)
+[ok] NBL/EventTransform.cpp:1694 ← Converter::transform(const InfraServer::SServiceStatus& in, ::axxonsoft::bl::events::ServiceStatus
+[ok] NBL/EventTransform.cpp:1723 ← out.set_service_name(in.ServiceName.in())
+[ok] NBL/EventTransform.cpp:1751 ← Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::SharedConfigChangedEvent
+[ok] NBL/EventTransform.cpp:1753 ← RT_SHARED
+[ok] NBL/EventTransform.cpp:3172 ← Legacy::Convert(const ::axxonsoft::bl::events::ServiceStatus& in, ::axxonsoft::bl::events::SItemStatus
+[ok] NBL/Events.cpp:64 ← IpDeviceStateChangedEvent
+[ok] NBL/Events.cpp:120 ← InfraServer::SServiceStatus
+[ok] NBL/Events.cpp:141 ← ServiceStatus
+[ok] NBL/Events.cpp:194 ← accept(grpcEv)
+[ok] NBL/Events.cpp:195 ← acceptLegacyConversions
+[ok] NBL/Events.cpp:382 ← void appendCached
+[ok] NBL/Events.cpp:398 ← AppendCachedEvent
+[ok] NBL/Events.cpp:486 ← appendOrdinaryEvents
+[ok] NBL/NodeNotificationService.cpp:48 ← APPLYED_SERVICES_EVENT_CHANNEL = "EventChannel.0/EventSupplier"
+[ok] NBL/NodeNotificationService.cpp:52 ← for (const char* channel
+[ok] NBL/DomainNotificationService.cpp:44 ← inline bool IsStrictlyLocalEvent
+[ok] NBL/DomainNotificationService.cpp:57 ← ET_HostStatusChangedEvent
+[ok] NBL/DomainNotificationService.cpp:63 ← ET_SharedConfigChangedEvent
+[ok] NBL/DomainNotificationService.cpp:101 ← i.subject().empty()
+[ok] NBL/DomainNotificationService.cpp:102 ← i.current_node_events_only() || IsStrictlyLocalEvent
+[ok] NBL/DomainNotificationService.cpp:105 ← m_domainWideEvents.insert
+[ok] NBL/DomainNotificationService.cpp:109 ← strictlyCurrentNode) ? m_nodeName : GetNodeName
+[ok] NBL/DomainNotificationService.cpp:163 ← m_domainWideEvents
+[ok] NBL/DomainNotificationService.cpp:191 ← m_cm->GetAvailableNodes()
+[ok] NBL/DomainNotificationService.cpp:337 ← AsyncEventReader_t
+[ok] NBL/DomainNotificationService.cpp:339 ← nodeId != m_nodeName
+[ok] NBL/DomainNotificationService.cpp:348 ← ev.set_external(external)
+[ok] NBL/DomainNotificationService.cpp:401 ← INFRA_EVENT_CHANNEL = "ExecutionManager/EventChannel"
+[ok] NBL/DomainNotificationService.cpp:411 ← m_observer->Add(req.subscription_id(), req.filters())
+[ok] NBL/DomainNotificationService.cpp:424 ← OnPushDiagnosticEvents
+[ok] NBL/DomainNotificationService.cpp:437 ← MakeSystemError(alert)
+[ok] NBL/NodeStatesWatchdog.cpp:409 ← EnumerateHostStatuses(false, false)
+[ok] NBL/NodeStatesWatchdog.cpp:501 ← currentNodes
+[ok] NBL/NodeStatesWatchdog.cpp:581 ← MakeBinaryEvent(hostEv)
+[ok] NBL/NodeStatesWatchdog.cpp:597 ← AppendCachedEvent
+[ok] NBL/NotifierImpl.h:198 ← req.subscription_id().empty()
+[ok] NBL/NotifierImpl.h:213 ← m_supplier->Connect(subscription_id
+[ok] NBL/NotifierImpl.h:216 ← grpc::StatusCode::ALREADY_EXISTS
+[ok] NBL/NotifierImpl.h:225 ← m_supplier->Disconnect(subscription_id)
+[ok] NBL/EventSupplier.cpp:205 ← if (fCurrent && eExternal)
+[ok] NBL/EventSupplier.cpp:208 ← if (fType != eType)
+[ok] NBL/EventSupplier.cpp:211 ← fSubject.empty()
+[ok] NBL/test/TestNotifier.cpp:1500 ← Include("", bl::events::ET_StateControlStateChangeEvent, true)
+[ok] NBL/test/TestNotifier.cpp:1508 ← Include("", bl::events::ET_StateControlStateChangeEvent, false)
+[ok] NBL/test/TestNotifier.cpp:1537 ← BOOST_CHECK_EQUAL(s3, 3)
+[ok] NBL/test/TestNotifier.cpp:1710 ← TestDomainCachedEvent
+[ok] NBL/test/TestNotifier.cpp:1737 ← client.update(filters)
+[ok] NBC/AsyncEventReader.h:138 ← NewStub<TGrpcService>
+[ok] NBC/AsyncEventReader.h:158 ← AsyncPullEvents
+[ok] NBC/AsyncEventReader.h:208 ← grpc::ALREADY_EXISTS
+[ok] NBC/AsyncEventReader.h:229 ← wait_for(RECONNECT_TIMEOUT)
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:220 ← bool Connect
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:239 ← CopyCache
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:259 ← void SendEvents
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:284 ← CopyCache
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:357 ← job->Send(in)
+[ok] EM/HostProcessSynchronizer.cpp:629 ← void NotifyCached
+[ok] EM/HostProcessSynchronizer.cpp:634 ← SendCachedEvent
+[ok] EM/HostProcessSynchronizer.cpp:647 ← void Notify(const std::string& hostProcessName
+[ok] EM/HostProcessSynchronizer.cpp:875 ← void sendEvents
+[ok] EM/HostProcessSynchronizer.cpp:885 ← NotifyCached
+[ok] IS/ConfigRepo.cpp:837 ← RT_LOCAL : nis::RT_SHARED
+[ok] IS/ConfigRepo.cpp:855 ← MakeEvent(configChanged, m_eventsScope)
+[ok] IS/SharedDatabaseManagerConsul.cpp:60 ← Notification::SCOPE_NODE
+[ok] IDL/ExecutionManager.idl:56 ← EStatus GetStatus
+[ok] IDL/ExecutionManager.idl:57 ← TServiceStatuses GetStatuses
+[ok] DI/DeviceNode.cpp:230 ← EAuthorizationFailed
+[ok] DI/DeviceNode.cpp:236 ← EHostUnreachable
+[ok] DI/DeviceNode.cpp:240 ← EGeneralConnectionError
+[ok] DI/DeviceNode.cpp:244 ← IPDS_IpintInternalFailure
+[ok] DI/Notify.cpp:119 ← if (m_lastReported == state
+[ok] DI/Notify.cpp:144 ← sp->OnNotify
+[ok] MC/GrabberCallback.cpp:143 ← static bool isCacheableEvent
+[ok] MC/GrabberCallback.cpp:148 ← IPDS_Connected
+[ok] MC/GrabberCallback.cpp:149 ← IPDS_Disconnected
+[ok] MC/GrabberCallback.cpp:150 ← IPDS_SignalRestored
+[ok] MC/GrabberCallback.cpp:151 ← IPDS_SignalLost
+[ok] MC/GrabberCallback.cpp:161 ← e.Type = ORM::JE_Device
+[ok] MC/GrabberCallback.cpp:203 ← Send(e, isCacheableEvent(st), unitId)
+[ok] MC/GrabberCallback.cpp:212 ← SendCachedEvent
+[ok] MG/Grabber.h:41 ← inline bool IsPersistent
+[ok] MG/Grabber.h:49 ← IPDS_SerialNumberValidationFailed
+[ok] MG/Grabber.h:50 ← IPDS_AllConsumersDisconnected
+[ok] MG/Grabber.h:51 ← IPDS_NetworkFailure
+[ok] GH/src/ConnectionManager.cpp:884 ← GetAvailableNodes() const override
+Всего опор: 126, расхождений: 0
+
+== Структура и 14 состояний ==
+[ok] ## 1. Н-36.
+[ok] ## 2. Н-35.
+[ok] ## 3. Н-37.
+[ok] Рекомендация для В-26
+[ok] Проверить на стенде
+[ok] ## 5. Открытые вопросы
+Состояний в таблице: 14 из 14; отсутствуют: нет
+
+== Ссылки заметки ==
+заметка:30 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:223-246 | camera->set_is_activated(states.GetState(c.Id()));
+заметка:30 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:239-247 | bool GetState(const std::string& ap) const override
+заметка:31 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 | void sendEvent(const std::string& id,
+заметка:31 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:439-451 | template<>
+заметка:32 ../ngp.axxon/mmss/DeviceIpint_3/Notify.cpp:105-155 | void NotifyStateImpl::Notify(NMMSS::EIpDeviceState inState, Json::Value&& data)
+заметка:32 ../ngp.axxon/mmss/MMClient/GrabberCallback.cpp:158-204 | void OnNotify(const char* unitId, NMMSS::EIpDeviceState state, const char* when, const cha
+заметка:32 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:123-135 | template<>
+заметка:33 ../ngp.axxon/CIS/ExecManager2/HostProcessSynchronizer.cpp:647-688 | void Notify(const std::string& hostProcessName, const InfraServer::TActualStatuses& status
+заметка:33 ../ngp.axxon/CIS/ExecManager2/HostProcessSynchronizer.cpp:875-886 | void sendEvents(const std::vector<InfraServer::SServiceStatus>& eventsToSend)
+заметка:33 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1694-1726 | bool Converter::transform(const InfraServer::SServiceStatus& in, ::axxonsoft::bl::events::
+заметка:34 ../ngp.axxon/BL/NativeBL/Events.cpp:139-195 | // Additional conversions for backward compatibility
+заметка:34 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:3172-3210 | bool Legacy::Convert(const ::axxonsoft::bl::events::ServiceStatus& in, ::axxonsoft::bl::ev
+заметка:34 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.Internal.proto:28-39 | message SItemStatus
+заметка:35 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:424-465 | void OnPushDiagnosticEvents(const bl::events::PushDiagnosticEventsRequest& req) override
+заметка:35 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2002-2041 | // Represents self-diagnosis alert rule activation.
+заметка:35 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:742-755 | template<>
+заметка:37 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2131-2151 | // The status of the service (the server's app)
+заметка:37 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:51-54 | // Deprecated:
+заметка:37 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.Internal.proto:28-39 | message SItemStatus
+заметка:43 ../ngp.axxon/mmss/DeviceIpint_3/DeviceNode.cpp:221-248 | void DeviceNode::Failed(ITV8::IContract* source, ITV8::hresult_t error)
+заметка:43 ../ngp.axxon/mmss/DeviceIpint_3/CVideoSource.cpp:373-404 | //ITV8::GDRV::IVideoSourceHandler implementation
+заметка:44 ../ngp.axxon/mmss/DeviceIpint_3/Notify.cpp:105-155 | void NotifyStateImpl::Notify(NMMSS::EIpDeviceState inState, Json::Value&& data)
+заметка:44 ../ngp.axxon/mmss/MMClient/GrabberCallback.cpp:158-217 | void OnNotify(const char* unitId, NMMSS::EIpDeviceState state, const char* when, const cha
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeNotificationService.cpp:45-61 | if (container)
+заметка:45 ../ngp.axxon/BL/NativeBL/Events.cpp:61-82 | using TypesFromJsonEvent_part1 = boost::mpl::vector<
+заметка:45 ../ngp.axxon/BL/NativeBL/Events.cpp:198-220 | template<typename TResultAcceptor>
+заметка:45 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1297-1367 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::IpDeviceState
+заметка:46 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:46 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:46 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:159-195 | NGrpcNotification::FilterBuilder GetFiltersForTheNode(const TNodeId& node) override
+заметка:46 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:332-350 | auto it = m_readers.find(nodeId);
+заметка:46 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:165-217 | struct EventFilterFunctor
+заметка:48 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:296-309 | void processJsonEvent(const ORM::JsonEvent* const jsonEv)
+заметка:48 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:365-398 | template<typename TState, typename TType>
+заметка:52 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1181-1197 | enum State
+заметка:52 ../ngp.axxon/mmss/Grabber/Grabber.h:19-37 | enum EIpDeviceState
+заметка:52 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:113-127 | bool isActive(const axxonsoft::bl::events::IpDeviceStateChangedEvent_State& state, bool cu
+заметка:75 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-389 | message Camera
+заметка:75 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611-635 | message ListCamerasRequest
+заметка:77 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:47-58 | {
+заметка:77 ../ngp.axxon/CIS/ExecManager2/HostProcessSynchronizer.cpp:629-635 | void NotifyCached(NCommonNotification::CEventSupplier* connector,
+заметка:82 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1327-1346 | out.set_guid(ToString(in.Id));
+заметка:82 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:123-135 | template<>
+заметка:98 ../ngp.axxon/mmss/MMClient/GrabberCallback.cpp:143-156 | static bool isCacheableEvent(Equipment::EIpDeviceState state)
+заметка:98 ../ngp.axxon/mmss/MMClient/GrabberCallback.cpp:203-217 | Send(e, isCacheableEvent(st), unitId);
+заметка:100 ../ngp.axxon/mmss/Grabber/Grabber.h:39-56 | // Returns *true* if value represents actual object state
+заметка:102 ../ngp.axxon/BL/NativeBL/Events.cpp:371-405 | // Ensures uniqueness of tags per gRPC event type when several events are produced from on
+заметка:102 ../ngp.axxon/BL/NativeBL/Events.cpp:354-368 | void appendOrdinaryEvents(DECLARE_LOGGER_ARG, const Notification::Events& input, bl::event
+заметка:102 ../ngp.axxon/BL/NativeBL/Events.cpp:476-493 | bool transformEvents(DECLARE_LOGGER_ARG, const Notification::Events& input, bl::events::Ev
+заметка:106 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:106 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:332-353 | auto it = m_readers.find(nodeId);
+заметка:106 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:239-242 | auto cache = TTraits::CopyCache(m_store.cleanAndGet());
+заметка:106 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:274-287 | bool UpdateChannelFilter(const std::string& clientId, const TFilterType & filter)
+заметка:106 ../ngp.axxon/BL/NativeBL/test/TestNotifier.cpp:1710-1740 | BOOST_AUTO_TEST_CASE(TestDomainCachedEvent)
+заметка:108 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:259-272 | void SendEvents(TPEvents events)
+заметка:108 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:315-358 | void sendToDynamicSubscribers(TPEvents in)
+заметка:108 ../ngp.axxon/BL/NativeBLClient/include/NativeBLClient/AsyncEventReader.h:120-233 | while (!m_cancelled)
+заметка:118 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:52-65 | const std::string tag = id + SEPARATOR + bl::events::EEventType_Name(bl::events::ET_Object
+заметка:137 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:17-36 | message EventFilter
+заметка:137 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:139 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:159-195 | NGrpcNotification::FilterBuilder GetFiltersForTheNode(const TNodeId& node) override
+заметка:139 ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:884-889 | std::vector<std::string> GetAvailableNodes() const override
+заметка:139 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:314-360 | void onChanged()
+заметка:139 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:178-250 | service DomainNotifier
+заметка:139 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Internal/Notification.Internal.proto:19-27 | message TransformJsonEventsRequest
+заметка:141 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:363-417 | class DomainNotifierImpl final :
+заметка:143 ../ngp.axxon/BL/NativeBL/test/TestNotifier.cpp:1489-1537 | BOOST_AUTO_TEST_CASE(TestDomainNotifier_MultipleClients_DomainWideFilter)
+заметка:149 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:211-233 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [this, &subscription_id,
+заметка:149 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:149 ../ngp.axxon/BL/NativeBLClient/include/NativeBLClient/AsyncEventReader.h:120-233 | while (!m_cancelled)
+заметка:150 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:123-161 | void DisconnectHandler(
+заметка:150 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:192-233 | void runPullEventsWriter(
+заметка:150 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:274-287 | bool UpdateChannelFilter(const std::string& clientId, const TFilterType & filter)
+заметка:151 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:151 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:151 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:393-427 | static InfraServer::HostStatusSeq* GetNodes(
+заметка:152 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:152 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:159-195 | NGrpcNotification::FilterBuilder GetFiltersForTheNode(const TNodeId& node) override
+заметка:152 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:17-36 | message EventFilter
+заметка:153 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:153 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-857 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:153 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:57-61 | private:
+заметка:154 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:339-350 | const bool external = nodeId != m_nodeName;
+заметка:154 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:165-217 | struct EventFilterFunctor
+заметка:155 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:314-417 | void onChanged()
+заметка:155 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:214-250 | service NodeNotifier
+заметка:159 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl
+заметка:159 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:57-61 | private:
+заметка:159 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:826-857 | void NotifyStatus(const std::vector<SnapshotChange>& packets, nis::EConfigStatus status)
+заметка:161 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:393-427 | static InfraServer::HostStatusSeq* GetNodes(
+заметка:161 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-552 | for (auto const& currentStatus : NCorbaHelpers::make_range(currentNodes))
+заметка:161 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:572-601 | // Send events
+заметка:163 ../ngp.axxon/BL/NativeBL/Events.cpp:139-195 | // Additional conversions for backward compatibility
+заметка:163 ../ngp.axxon/BL/NativeBL/Events.cpp:191-196 | template<class TGrpc, class TResultAcceptor>
+
+Всего ссылок-диапазонов: 94, ошибок: 0
+
+ИТОГ: расхождений 0

@@ -1,0 +1,108 @@
+REPORT p02b: PASS=26 FAIL=94 SKIP=319
+REPORT p03: PASS=27 FAIL=93 SKIP=319
+REPORT p03-patch: PASS=44 FAIL=103 SKIP=292
+
+CHANGES p02b -> p03: 1
+FAIL->PASS	Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт
+
+CHANGES p03 -> p03-patch: 30
+SKIP->PASS	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+SKIP->PASS	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+SKIP->FAIL	Том: меньший объём — второе подтверждение, то же число; не хранится
+SKIP->FAIL	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+SKIP->FAIL	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP->PASS	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+SKIP->PASS	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+SKIP->FAIL	Цели: новое устройство в области входит в правило само, новой версии нет
+SKIP->PASS	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+SKIP->PASS	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+SKIP->PASS	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+SKIP->PASS	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+SKIP->PASS	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+SKIP->PASS	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+SKIP->PASS	Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404
+SKIP->PASS	Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается
+SKIP->FAIL	Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется
+SKIP->FAIL	Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается
+SKIP->FAIL	Операция: правка другого поля откату не мешает
+SKIP->FAIL	Одиночная правка — операция из одного шага: откат строго по стопке, с верхней
+SKIP->FAIL	Откат по стопке: новая правка после отмены становится верхней
+SKIP->FAIL	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+SKIP->FAIL	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+SKIP->FAIL	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+SKIP->FAIL	Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется
+FAIL->PASS	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+FAIL->PASS	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+FAIL->PASS	Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется
+SKIP->PASS	Хранилище и том: PATCH с версией; пароль NAS — только запись
+SKIP->PASS	readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)
+
+API-PAGES tests=23
+API-PAGES p02b: PASS=11 FAIL=7 SKIP=5 NOT_FOUND=0
+API-PAGES p03: PASS=11 FAIL=7 SKIP=5 NOT_FOUND=0
+API-PAGES p03-patch: PASS=13 FAIL=5 SKIP=5 NOT_FOUND=0
+1	C/tests/api-pages.js:27	p02b=FAIL p03=FAIL p03-patch=FAIL	Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор
+2	C/tests/api-pages.js:47	p02b=SKIP p03=SKIP p03-patch=SKIP	Страницы: курсор живёт круг вида, просроченный — 422 INVALID_CURSOR
+3	C/tests/api-pages.js:54	p02b=FAIL p03=FAIL p03-patch=FAIL	Страницы: вставка не сдвигает, строки не теряются и не повторяются
+4	C/tests/api-pages.js:65	p02b=PASS p03=PASS p03-patch=PASS	Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices
+5	C/tests/api-pages.js:99	p02b=PASS p03=PASS p03-patch=PASS	Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется
+6	C/tests/api-pages.js:116	p02b=PASS p03=PASS p03-patch=PASS	Объекты: total только без фильтра, папки объекта — Unit.folders по uid
+7	C/tests/api-pages.js:139	p02b=PASS p03=PASS p03-patch=PASS	Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов
+8	C/tests/api-pages.js:156	p02b=PASS p03=PASS p03-patch=PASS	Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё
+9	C/tests/api-pages.js:172	p02b=PASS p03=PASS p03-patch=PASS	Объекты: status и kind — ИЛИ внутри себя
+10	C/tests/api-pages.js:179	p02b=PASS p03=PASS p03-patch=PASS	Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+11	C/tests/api-pages.js:197	p02b=PASS p03=PASS p03-patch=PASS	Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом
+12	C/tests/api-pages.js:207	p02b=SKIP p03=SKIP p03-patch=SKIP	/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax
+13	C/tests/api-pages.js:220	p02b=PASS p03=PASS p03-patch=PASS	Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404
+14	C/tests/api-pages.js:244	p02b=PASS p03=PASS p03-patch=PASS	Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax
+15	C/tests/api-pages.js:257	p02b=FAIL p03=FAIL p03-patch=FAIL	Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax
+16	C/tests/api-pages.js:288	p02b=PASS p03=PASS p03-patch=PASS	Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля
+17	C/tests/api-pages.js:316	p02b=FAIL p03=FAIL p03-patch=PASS	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+18	C/tests/api-pages.js:348	p02b=FAIL p03=FAIL p03-patch=PASS	Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch
+19	C/tests/api-pages.js:378	p02b=FAIL p03=FAIL p03-patch=FAIL	Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412
+20	C/tests/api-pages.js:399	p02b=SKIP p03=SKIP p03-patch=SKIP	Поиск в сети: страницы у candidates
+21	C/tests/api-pages.js:407	p02b=FAIL p03=FAIL p03-patch=FAIL	Запуски правила: страницы
+22	C/tests/api-pages.js:420	p02b=SKIP p03=SKIP p03-patch=SKIP	Документ V/07.5: чтение, запись целиком, версия, 412 на чужую правку, отказы формы, состояние из пульса
+23	C/tests/api-pages.js:445	p02b=SKIP p03=SKIP p03-patch=SKIP	Документ V/07.5: без admin домена — 403, без связи с доменом — 409
+
+STREAM TESTS OUTSIDE API-PAGES
+C/tests/api-automation.js:291	p03=SKIP	Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409
+C/tests/api-automation.js:899	p03=SKIP	Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова расписание, и об этом событие
+C/tests/api-automation.js:993	p03=SKIP	Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима
+C/tests/api-cluster.js:111	p03=SKIP	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+C/tests/api-devices.js:102	p03=SKIP	Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта
+C/tests/api-devices.js:547	p03=SKIP	Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим видом — 422 NOT_SUPPORTED /parentId; abandoned только под трекером
+C/tests/api-devices.js:637	p03=SKIP	Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операции; поддетектор шагом — «Отменить» возвращает его
+C/tests/api-devices.js:900	p03=SKIP	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera
+C/tests/api-domains.js:275	p03=SKIP	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset; ретрансляторы
+C/tests/api-export.js:91	p03=SKIP	Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410
+C/tests/api-hardware.js:24	p03=SKIP	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+C/tests/api-read.js:201	p03=PASS	Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт
+C/tests/api-storage.js:212	p03=SKIP	Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не archive
+C/tests/api-units.js:326	p03=SKIP	создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не создаёт
+C/tests/api-units.js:490	p03=SKIP	действие instant ARM — 200 result, status.observed.armed, событие
+C/tests/api-units.js:618	p03=SKIP	DELETE с детьми — каскад по parents, откат стопкой
+STREAM outside total=16 p03_pass=1
+STREAM types=18 required=id,type,at
+
+LISTUNITS parameters=17
+limit
+cursor
+q
+fields
+kind
+implements
+status
+domainId
+parentId
+archiveId
+serverId
+folderId
+ref
+ids
+noFolder
+noRecord
+noDetector
+PASSED_02 required_lines=20
+FIXTURE cameras=78 enabled=76 enabled_offline=10
+FIXTURE watchMax=200 idsMax=200

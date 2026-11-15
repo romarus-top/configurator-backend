@@ -1,0 +1,217 @@
+== Опорные утверждения ==
+[ok] C/api/openapi.json:5428 ← "operationId": "listUnits"
+[ok] C/api/openapi.json:5436 ← "name": "limit"
+[ok] C/api/openapi.json:5582 ← "name": "noDetector"
+[ok] C/api/openapi.json:3187 ← "operationId": "stream"
+[ok] C/api/openapi.json:3217 ← "name": "Last-Event-ID"
+[ok] C/api/openapi.json:4832 ← "operationId": "putStreamWatch"
+[ok] C/api/openapi.json:5162 ← "operationId": "testStreamElsewhere"
+[ok] C/api/openapi.json:10159 ← "StreamMessage"
+[ok] C/api/openapi.json:10255 ← "id"
+[ok] C/api/openapi.json:18521 ← "UnitBrief"
+[ok] C/api/BACKEND.md:120 ← Поток событий и досылка
+[ok] C/api/BACKEND.md:123 ← Last-Event-ID
+[ok] C/api/BACKEND.md:236 ← PUT /stream/{clientId}/watch
+[ok] C/api/BACKEND.md:238 ← Domain.stateSummary
+[ok] C/api/BACKEND.md:450 ← status.observed.fault
+[ok] C/api/BACKEND.md:722 ← licenseExceeded
+[ok] C/api/BACKEND.md:737 ← POST /test/stream-elsewhere
+[ok] C/api/server.js:2586 ← const recording
+[ok] C/api/server.js:2843 ← function unitStatusHit
+[ok] C/api/server.js:2860 ← folderFree
+[ok] C/api/server.js:2842 ← hasDetector
+[ok] C/api/server.js:1152 ← function subscribe
+[ok] C/api/server.js:1158 ← stream.reset
+[ok] C/api/server.js:5194 ← watchMax
+[ok] C/api/server.js:5382 ← POST", "/test/stream-elsewhere
+[ok] C/api/server.js:5516 ← payload: { status: true }
+[ok] C/api/profiles.js:55 ← function domainSummary
+[ok] C/api/profiles.js:68 ← s.silent++
+[ok] C/tests/api-pages.js:317 ← Поток: stream.hello
+[ok] C/tests/api-pages.js:349 ← Поток: PUT не тому
+[ok] C/tests/api-read.js:202 ← Стенд: устройство
+[ok] C/tests/api-units.js:870 ← Узел дерева
+[ok] C/tests/api-assist.js:281 ← GET /units?noDetector
+[ok] C/tools/check_api.py:868 ← Досылка потока
+[ok] C/index.html:5639 ← API.get(`/units/${m.entityId}`)
+[ok] C/index.html:5596 ← tree.changed
+[ok] C/index.html:5604 ← stream.reset
+[ok] C/index.html:10057 ← function watchReopen
+[ok] W/simulate_caps.p02b.out.txt:2 ← PASS 26, FAIL 94, SKIP 319
+[ok] W/simulate_caps.p03.out.txt:2 ← PASS 27, FAIL 93, SKIP 319
+[ok] W/simulate_caps.p03-patch.out.txt:2 ← PASS 44, FAIL 103, SKIP 292
+[ok] W/tests_p03_inventory.out.txt:40 ← API-PAGES tests=23
+[ok] W/tests_p03_inventory.out.txt:85 ← STREAM outside total=16
+[ok] W/tests_p03_inventory.out.txt:86 ← STREAM types=18
+[ok] W/tests_p03_inventory.out.txt:88 ← LISTUNITS parameters=17
+[ok] internal/index/list.go:282 ← func matchesStatus
+[ok] internal/index/list.go:260 ← f.NoFolder
+[ok] internal/index/list.go:263 ← f.NoRecord
+[ok] internal/sse/stream.go:96 ← Last-Event-ID
+[ok] internal/httpapi/testsupport.go:45 ← testStreamElsewhere
+[ok] tests/acceptance/manifest.yaml:258 ← until: "0.3"
+[ok] tests/acceptance/manifest.yaml:264 ← until: "0.3"
+Всего опор: 52, расхождений: 0
+
+== Ссылки заметки ==
+заметка:6 docs/plans/0.1-дерево.md:465-472 | #### B5. Индекс: списки и поиск
+заметка:27 tests/acceptance/manifest.yaml:228 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTre
+заметка:35 docs/dev-notes/работа/tests_p03_inventory.out.txt:1-38 | REPORT p02b: PASS=26 FAIL=94 SKIP=319
+заметка:35 docs/dev-notes/работа/simulate_caps.p03.out.txt:23 | PASS  Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт
+заметка:35 ../consolem/tests/harness.js:355-363 | // Сообщения потока для одного теста; возвращает «отписаться». По сети поток подключается не сразу, 
+заметка:35 docs/dev-notes/работа/simulate_caps.p03.out.txt:445 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind}
+заметка:43 ../consolem/tests/api-pages.js:28-46 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курс
+заметка:44 ../consolem/tests/api-pages.js:48-53 | test("Страницы: курсор живёт круг вида, просроченный — 422 INVALID_CURSOR", async () => {
+заметка:45 ../consolem/tests/api-pages.js:55-64 | test("Страницы: вставка не сдвигает, строки не теряются и не повторяются", async () => {
+заметка:46 ../consolem/tests/api-pages.js:66-98 | test("Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind
+заметка:46 tests/acceptance/manifest.yaml:256 | - {test: "Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; 
+заметка:47 ../consolem/tests/api-pages.js:100-115 | test("Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, мод
+заметка:48 ../consolem/tests/api-pages.js:117-124 | test("Объекты: total только без фильтра, папки объекта — Unit.folders по uid", async () => {
+заметка:49 ../consolem/tests/api-pages.js:140-155 | test("Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени и
+заметка:50 ../consolem/tests/api-pages.js:157-171 | test("Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход на
+заметка:51 ../consolem/tests/api-pages.js:173-178 | test("Объекты: status и kind — ИЛИ внутри себя", async () => {
+заметка:52 ../consolem/tests/api-pages.js:180-196 | test("Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не по
+заметка:53 ../consolem/tests/api-pages.js:198-206 | test("Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", a
+заметка:53 tests/acceptance/manifest.yaml:257 | - {test: "Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом
+заметка:54 ../consolem/tests/api-pages.js:208-219 | test("/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax", asy
+заметка:55 ../consolem/tests/api-pages.js:221-243 | test("Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404", async () => {
+заметка:56 ../consolem/tests/api-pages.js:245-256 | test("Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax", async () => {
+заметка:57 ../consolem/tests/api-pages.js:258-287 | test("Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, 
+заметка:58 ../consolem/tests/api-pages.js:289-315 | test("Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание
+заметка:59 ../consolem/tests/api-pages.js:317-347 | test("Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, пр
+заметка:60 ../consolem/tests/api-pages.js:349-377 | test("Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел wat
+заметка:61 ../consolem/tests/api-pages.js:379-398 | test("Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 4
+заметка:62 ../consolem/tests/api-pages.js:400-406 | test("Поиск в сети: страницы у candidates", async () => {
+заметка:63 ../consolem/tests/api-pages.js:408-414 | test("Запуски правила: страницы", async () => {
+заметка:64 ../consolem/tests/api-pages.js:420-444 | test("Документ V/07.5: чтение, запись целиком, версия, 412 на чужую правку, отказы формы, состояние 
+заметка:65 ../consolem/tests/api-pages.js:445-454 | test("Документ V/07.5: без admin домена — 403, без связи с доменом — 409", async () => {
+заметка:67 docs/dev-notes/работа/tests_p03_inventory.out.txt:40-66 | API-PAGES tests=23
+заметка:67 docs/dev-notes/работа/tests_p03_inventory.out.txt:43 | API-PAGES p03-patch: PASS=13 FAIL=5 SKIP=5 NOT_FOUND=0
+заметка:67 docs/dev-notes/работа/tests_p03_inventory.out.txt:60-61 | 17	C/tests/api-pages.js:316	p02b=FAIL p03=FAIL p03-patch=PASS	Поток: stream.hello первым, события ус
+заметка:71 docs/dev-notes/работа/tests_p03_inventory.out.txt:68-85 | STREAM TESTS OUTSIDE API-PAGES
+заметка:75 ../consolem/tests/api-read.js:202-220 | test("Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", async () => {
+заметка:76 ../consolem/tests/api-automation.js:291 | 
+заметка:77 ../consolem/tests/api-automation.js:899 | 
+заметка:78 ../consolem/tests/api-automation.js:993 | 
+заметка:79 ../consolem/tests/api-cluster.js:111 | 
+заметка:80 ../consolem/tests/api-devices.js:102 | 
+заметка:81 ../consolem/tests/api-devices.js:547 | 
+заметка:82 ../consolem/tests/api-devices.js:637 | 
+заметка:83 ../consolem/tests/api-devices.js:900 | 
+заметка:84 ../consolem/tests/api-domains.js:275-299 | 
+заметка:85 ../consolem/tests/api-export.js:91 | 
+заметка:86 ../consolem/tests/api-hardware.js:24 | 
+заметка:87 ../consolem/tests/api-storage.js:212 | 
+заметка:88 ../consolem/tests/api-units.js:326 | 
+заметка:89 ../consolem/tests/api-units.js:490 | 
+заметка:90 ../consolem/tests/api-units.js:618 | 
+заметка:94 ../consolem/tools/check_api.py:868-893 | # Досылка потока после переподключения: по Last-Event-ID — пропущенное по порядку, по неизвестному —
+заметка:96 notes/13-проверка-документа-11-и-сравнение-с-10.md:566-567 | | T-09 | Изменение через другой экземпляр и прямой NGP | Событие или resync обнаруживает его в задан
+заметка:106 tests/acceptance/manifest.yaml:258 | - {test: "Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отстав
+заметка:106 tests/acceptance/manifest.yaml:264 | - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row не
+заметка:112 ../consolem/api/openapi.json:5426-5589 | "/units": {
+заметка:112 internal/index/list.go:13-30 | // Filter — параметры listUnits в разобранном виде.
+заметка:112 internal/httpapi/unitparams.go:36-54 | type listParams struct {
+заметка:116 ../consolem/api/BACKEND.md:229 | - **Общее правило страницы.** `limit` 1–1000, по умолчанию 200, `cursor`. Ответ `{items, nextCursor?
+заметка:117 ../consolem/api/server.js:2825-2835 | function searchNamesOf(k) {
+заметка:117 ../consolem/tests/api-units.js:212-227 | test("/units?q= находит камеру по адресу и контроллер security_controller по ip_address, match.field
+заметка:118 ../consolem/api/server.js:2830-2835 | function matchOf(u, text, fields) {
+заметка:118 ../consolem/tests/api-units.js:229-239 | test("/units?q=&fields=vendor — только по производителю", async () => {
+заметка:118 ../consolem/tests/api-units.js:241-250 | test("/units?q= не ищет по свойству без x-search", async () => {
+заметка:119 ../consolem/api/server.js:2850-2853 | const list = (v) => String(v).split(",").filter(Boolean);
+заметка:119 ../consolem/api/server.js:2993-3000 | // kind= вместе с domainId (и без других отборов): объекты названных видов одного домена — из индекс
+заметка:120 ../consolem/api/server.js:2984-2992 | // Только implements (можно с domainId): строки из индекса вида, порядок тот же (раздел, uid), стран
+заметка:121 ../consolem/api/server.js:2843-2847 | function unitStatusHit(u, words) {
+заметка:121 ../consolem/tests/api-assist.js:231-241 | const none = await check("выведи камеры без записи", ["тип: камера", "запись: нет"], await units("ki
+заметка:122 ../consolem/api/server.js:2862-2865 | const filtered = !!(q.q || kindSet || implSet || words || q.domainId || noFolder || noRecord || noDe
+заметка:122 ../consolem/tests/api-units.js:90-114 | test("/units?parentId=, ?domainId=, ?implements=vms.camera/1, ?ref=<uid камеры>, ?folderId=, ?ids= —
+заметка:123 ../consolem/api/server.js:2971-2982 | const MEMBER = {
+заметка:123 ../consolem/tests/api-units.js:90-114 | test("/units?parentId=, ?domainId=, ?implements=vms.camera/1, ?ref=<uid камеры>, ?folderId=, ?ids= —
+заметка:124 ../consolem/api/server.js:2975-2976 | serverId: [(v) => store.byRef(v).filter((u) => serverOfUnit(u) === v), (u, v) => serverOfUnit(u) ===
+заметка:125 ../consolem/api/server.js:2975-2976 | serverId: [(v) => store.byRef(v).filter((u) => serverOfUnit(u) === v), (u, v) => serverOfUnit(u) ===
+заметка:126 ../consolem/api/server.js:2972-2974 | parentId: [(v) => store.byParent(v), (u, v) => u.parentId === v],
+заметка:127 ../consolem/api/server.js:2974 | ref: [(v) => store.byRef(v), (u, v) => kinds.refsOf(u).some((r) => r.uid === v)],
+заметка:127 ../consolem/tests/api-units.js:99-102 | const cam = ctrl.properties.primary_camera;
+заметка:128 ../consolem/api/server.js:2964-2967 | if (q.ids !== undefined) {
+заметка:129 ../consolem/api/server.js:2855-2865 | const noFolder = q.noFolder === "true", noRecord = q.noRecord === "true";
+заметка:129 ../consolem/index.html:9836-9843 | // Ветка дерева: узлы GET /tree/children. Виртуальные группы «Без папки» и «Без записи» — отбором GE
+заметка:130 ../consolem/api/server.js:2586 | const recording = (d) => (!!d.archiveId && !!d.recordMode && d.recordMode !== "none") || (d.extraArc
+заметка:130 ../consolem/api/server.js:2865 | if ((words && !unitStatusHit(u, words)) || (noFolder && !folderFree(u)) || (noRecord && !(isCamera(u
+заметка:130 ../consolem/index.html:9836-9843 | // Ветка дерева: узлы GET /tree/children. Виртуальные группы «Без папки» и «Без записи» — отбором GE
+заметка:130 ../consolem/tests/api-assist.js:268-279 | test("Отбор больше selectMax: фильтр GET /units, если условия выражаются фильтром; иначе первые ids 
+заметка:131 ../consolem/api/server.js:2837-2842 | // noDetector — флаг или код вида детектора: перечень свойства detectorKind видов профиля vms.detect
+заметка:131 ../consolem/api/server.js:2855-2865 | const noFolder = q.noFolder === "true", noRecord = q.noRecord === "true";
+заметка:131 ../consolem/tests/api-assist.js:281-298 | test("GET /units?noDetector — без детектора вообще (true) или без детектора этого вида (код из переч
+заметка:135 internal/index/list.go:282-297 | func matchesStatus(entry Entry, statuses []string) bool {
+заметка:135 ../consolem/api/server.js:2843-2847 | function unitStatusHit(u, words) {
+заметка:136 internal/index/list.go:260-261 | if f.NoFolder && !(entry.ParentID == "" && len(entry.Folders) == 0 && (entry.Kind == "camera" || ent
+заметка:136 ../consolem/api/server.js:2860-2865 | const folderFree = (u) => !u.parentId && !(u.folders || []).length &&
+заметка:137 internal/index/list.go:263-264 | if f.NoRecord && !(entry.Kind == "camera" && len(entry.Archives) == 0) {
+заметка:137 ../consolem/api/server.js:2586 | const recording = (d) => (!!d.archiveId && !!d.recordMode && d.recordMode !== "none") || (d.extraArc
+заметка:146 ../consolem/api/openapi.json:10159-10258 | "StreamMessage": {
+заметка:146 docs/dev-notes/работа/tests_p03_inventory.out.txt:86 | STREAM types=18 required=id,type,at
+заметка:146 ../consolem/api/BACKEND.md:120 | - **Поток событий и досылка.** `GET /stream` — SSE. На сообщение — строки `id:` и `data:` (JSON по с
+заметка:152 ../consolem/api/openapi.json:3214 | "description": "Изменения от других администраторов, статусы, ход длительных операций. После перепод
+заметка:153 ../consolem/api/BACKEND.md:121 | - Каждое изменение записи шлёт `entity.changed` / `created` / `deleted` с `kind`, `entityId`, `versi
+заметка:154 ../consolem/api/BACKEND.md:237 | - **Поток.** Первое сообщение — `stream.hello {clientId}`. `PUT /stream/{clientId}/watch {ids}`, до 
+заметка:155 ../consolem/api/openapi.json:10189 | "stream.reset": "Пропущенное не дослать (Last-Event-ID слишком старый): клиент перечитывает то, что 
+заметка:156 ../consolem/api/BACKEND.md:734 | | `POST /test/reset` | Загружает набор `fixture` заново: `demo` — [`fixtures/demo.json`](fixtures/de
+заметка:158 ../consolem/api/openapi.json:10209-10212 | "at": {
+заметка:162 ../consolem/api/server.js:1149-1161 | // Переподключение с Last-Event-ID: пропущенное досылается; если его уже нет — stream.reset,
+заметка:163 ../consolem/api/server.js:70 | const STREAM_DEPTH = 500;
+заметка:163 ../consolem/api/server.js:1113-1115 | history.push(message);
+заметка:163 ../consolem/api/BACKEND.md:124 | - Встроенный сервер хранит 500 последних сообщений.
+заметка:164 ../consolem/api/openapi.json:4830-4874 | "/stream/{clientId}/watch": {
+заметка:164 ../consolem/api/server.js:5191-5196 | ["PUT", "/stream/{clientId}/watch", (p, q, body) => {
+заметка:165 ../consolem/api/openapi.json:3226-3233 | "name": "watch",
+заметка:166 ../consolem/api/server.js:1088-1107 | // Кто рядом с устройством: оно, родитель, сервер, папки; домен — только у лежащих прямо под ним
+заметка:166 ../consolem/api/server.js:1117-1136 | // Ветка изменилась: tree.changed копится и уходит одним сообщением на раскладку, частота от размера
+заметка:166 ../consolem/api/BACKEND.md:237 | - **Поток.** Первое сообщение — `stream.hello {clientId}`. `PUT /stream/{clientId}/watch {ids}`, до 
+заметка:170 ../consolem/api/openapi.json:5160-5173 | "/test/stream-elsewhere": {
+заметка:170 ../consolem/tests/api-pages.js:349-375 | test("Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел wat
+заметка:176 ../consolem/tests/api-read.js:202-212 | test("Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", async () => {
+заметка:177 ../consolem/tests/api-read.js:212-220 | assert.status(await env.call("POST", "/test/events", { type: "device.signal", deviceId: cam.uid, onl
+заметка:178 ../consolem/tests/api-read.js:215-216 | assert.status(await env.call("POST", "/test/events", { type: "device.fault", deviceId: cam.uid, faul
+заметка:179 ../consolem/tests/api-read.js:217 | assert.status(await env.call("POST", "/test/events", { type: "device.signal", deviceId: "30009999-00
+заметка:180 ../consolem/api/server.js:5494-5498 | if (body.type === "device.signal") {
+заметка:182 ../consolem/api/server.js:5511-5517 | } else {
+заметка:182 ../consolem/tests/api-pages.js:304-310 | const cam = cams.find((d) => d.enabled !== false && d.online !== false);
+заметка:186 internal/sse/stream.go:80-100 | seq := 0
+заметка:186 internal/sse/stream.go:64-74 | // Предел судится до открытия потока: ../consolem/api/server.js:5198-5201.
+заметка:188 internal/httpapi/testsupport.go:42-50 | return map[string]http.Handler{
+заметка:192 ../consolem/index.html:5590-5594 | if(m.type==="stream.hello"){
+заметка:192 ../consolem/index.html:10031-10051 | // Поток: раскрытые ветки и открытая карточка, не больше watchMax. Свежее важнее: при переполнении у
+заметка:193 ../consolem/index.html:5636-5642 | if(m.type!=="entity.changed")return;
+заметка:193 ../consolem/index.html:5637 | if(hwVer.get(m.entityId)===m.version&&!m.payload?.status)return;
+заметка:194 ../consolem/index.html:5625-5635 | const dev=hwEventDevice(m.kind);
+заметка:195 ../consolem/index.html:10021-10030 | // tree.changed: ветка изменилась вне наблюдения. Загруженная и открытая перечитывается, закрытая — 
+заметка:195 ../consolem/index.html:9881-9901 | async function treeNeed(){
+заметка:196 ../consolem/index.html:5601-5604 | // Стенд сброшен — черновики и введённое в «Найденных» тоже; поток потерян — остаются
+заметка:196 ../consolem/index.html:5644-5653 | // Поток потерян: перечитывается только то, что есть в кэше. Весь перечень не читается никогда
+заметка:197 ../consolem/index.html:10047-10060 | API.put(`/stream/${client}/watch`,{ids}).catch(e=>{
+заметка:197 ../consolem/api/client.js:102-128 | // onReconnect — поток переподключился после обрыва: пока он стоял, могло пропасть то, что сервер
+заметка:205 ../consolem/api/openapi.json:17966-17977 | "UnitStatus": {
+заметка:205 ../consolem/api/BACKEND.md:167 | - **`replica` и `backup`.** `replica` забирает записи без постоянного потока. `replicaFrom` у камеры
+заметка:206 ../consolem/api/BACKEND.md:450-452 | | `status.observed.fault` | строка: `auth`, `conn`, `drv` | почему нет связи: вход, сеть, драйвер |
+заметка:206 ../consolem/api/BACKEND.md:110 | 3. **Не меняется без изменений.** Чтение, связь устройства (`online`, `fault`) и нагрузка версию не 
+заметка:206 ../consolem/api/BACKEND.md:738 | | `POST /test/events` | Событие извне (`deviceId` — `uid` объекта): `device.signal` — пропало или ве
+заметка:207 ../consolem/api/openapi.json:18521-18597 | "UnitBrief": {
+заметка:207 ../consolem/tests/api-units.js:870-889 | test("Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", 
+заметка:208 ../consolem/api/BACKEND.md:238 | - **`Domain.stateSummary?`** `{total, offline, silent, at, unread?}`: числа не пересекаются, выключе
+заметка:209 ../consolem/api/profiles.js:51-75 | // Итог круга по камерам домена: числа не пересекаются, выключенные вне total; отстаёт на круг (VIEW
+заметка:209 ../consolem/api/server.js:2490 | const VIEW_ROUND_MS = 20 * 60000;
+заметка:209 ../consolem/tests/api-pages.js:304-306 | const cam = cams.find((d) => d.enabled !== false && d.online !== false);
+заметка:210 ../consolem/tests/api-pages.js:311-314 | const part = await makeEnv({ fixturePatch: { stand: { unread: 3 } } });
+заметка:211 ../consolem/api/BACKEND.md:722 | - **Данные не противоречат объявленному.** Нет `archiveEncryption` — все хранилища `encrypted: false
+заметка:213 ../consolem/api/BACKEND.md:242 | - **Потеря связи:** `status.link: offline` домена и `stream.reset`, ответы несут только свой кластер
+заметка:222 docs/dev-notes/контракт-0.1-дерево.md:70-76 | | Тест | Данные | Почему вопрос | Вопрос |
+заметка:222 internal/index/snapshot.go:100-113 | type Entry struct {
+заметка:262 docs/dev-notes/работа/tests_p03_inventory.out.txt:1-8 | REPORT p02b: PASS=26 FAIL=94 SKIP=319
+заметка:262 docs/dev-notes/работа/tests_p03_inventory.out.txt:40-43 | API-PAGES tests=23
+заметка:262 docs/dev-notes/работа/tests_p03_inventory.out.txt:85-105 | STREAM outside total=16 p03_pass=1
+заметка:264 docs/dev-notes/работа/tests_p03_inventory.out.txt:106-108 | PASSED_02 required_lines=20
+заметка:285 tests/acceptance/manifest.yaml:2 | pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
+
+Всего ссылок-диапазонов: 157, ошибок: 0
+
+ИТОГ: расхождений 0
