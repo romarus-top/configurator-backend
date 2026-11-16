@@ -41,11 +41,38 @@ type Source interface {
 	Kind(code string) ([]byte, bool)
 }
 
+// Factory — сопоставление консольного детектора свойствам factory NGP.
+type Factory struct {
+	Detector            string
+	SensitivityProperty string
+}
+
+var detectorFactories = map[string]Factory{
+	// UNVERIFIED: значения тестовой factory подтверждаются на стенде в П12-8.
+	"linecross": {Detector: "linecross", SensitivityProperty: "sensitivity"},
+}
+
+// FactoryFor возвращает сопоставление detectorKind с идентификатором и свойствами factory.
+func FactoryFor(detectorKind string) (Factory, bool) {
+	factory, ok := detectorFactories[detectorKind]
+	return factory, ok
+}
+
+// CreateUnit — проверенное создание серверного AVDetector.
+type CreateUnit struct {
+	Kind                string
+	DisplayName         string
+	Detector            string
+	SensitivityProperty string
+	Properties          map[string]any
+}
+
 // Item — проверенный шаг и снимок его цели.
 type Item struct {
 	Request OperationItemRequest
 	Entry   index.Entry
 	Patch   unitpatch.Patch
+	Create  *CreateUnit
 }
 
 // Plan — проверенный запрос, готовый для записи операции.
@@ -88,6 +115,13 @@ func Validate(req OperationRequest, source Source, selectMax int) (Plan, *proble
 			})
 		}
 		item := Item{Request: request, Entry: entry}
+		if len(request.CreateUnit) > 0 {
+			created, validation := validateCreateUnit(request.CreateUnit, base+"/createUnit")
+			if validation != nil {
+				return Plan{}, validation
+			}
+			item.Create = created
+		}
 		if request.Folders != nil {
 			if problem := validateFolders(*request.Folders, entry, base, request.UID, source); problem != nil {
 				return Plan{}, problem
@@ -117,6 +151,33 @@ func Validate(req OperationRequest, source Source, selectMax int) (Plan, *proble
 		plan.Items = append(plan.Items, item)
 	}
 	return plan, nil
+}
+
+func validateCreateUnit(raw json.RawMessage, base string) (*CreateUnit, *problem.Problem) {
+	var body struct {
+		Kind       string         `json:"kind"`
+		Name       string         `json:"name"`
+		Properties map[string]any `json:"properties"`
+	}
+	if json.Unmarshal(raw, &body) != nil || body.Kind == "" || body.Properties == nil {
+		return nil, validationProblem(base, map[string]any{"keyword": "required"})
+	}
+	if body.Kind != "det" {
+		return nil, validationProblem(base+"/kind", map[string]any{"keyword": "enum"})
+	}
+	detectorKind, _ := body.Properties["detectorKind"].(string)
+	factory, ok := FactoryFor(detectorKind)
+	if !ok {
+		return nil, validationProblem(base+"/properties/detectorKind", map[string]any{"keyword": "enum"})
+	}
+	name := body.Name
+	if name == "" {
+		name = "Пересечение линии"
+	}
+	return &CreateUnit{
+		Kind: body.Kind, DisplayName: name, Detector: factory.Detector,
+		SensitivityProperty: factory.SensitivityProperty, Properties: body.Properties,
+	}, nil
 }
 
 func actionCount(item OperationItemRequest) int {

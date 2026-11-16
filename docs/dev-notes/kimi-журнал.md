@@ -578,3 +578,22 @@
 - **Тесты:** `TestObserverReleasesHeldTargetBumpsN`, `TestObserverReleasesUnexecutedTargetKeepsN`; красный прогон показал лишние `n=2` и 412 до исправления, затем оба пакета зелёные.
 - **Проверка:** `go test -race -count=10 ./internal/oprec ./internal/unitver ./internal/httpapi` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
 - **Ревью (Claude, 2026-11-16):** точка U1+O1 принята после раундов 3–4. `Create` атомарен (пустая ревизия = только создать, `tests/fakengp/sharedkv.go:61-70`); `targetId` — занятый объект; наблюдатель снимает `op/<id>` с ростом `n` только у цели из `holds` (ADR-009 п. 5, ADR-010). `go test -race -count=10` oprec/unitver, `make accept PROTOTYPE=1.1` на ветке — принят.
+
+### 2026-11-16 · p12-x1 · Шаги операций и разбор intent
+- **Сделано:** новый `internal/opstep.Stepper` реализует принятый `oprun.Stepper` без изменений интерфейса. `Prepare` отвечает `SERVER_OFFLINE` по узлу индекса и сохраняет uid детей канала; `Exec` выполняет patch/folders/createUnit и откат/redo; `Resolve` возвращает итог или `Unknown/WaitUntil=intent.at+Q`.
+- **Файлы:** `internal/opstep/{stepper,camera,detector,opstep_test}.go`; factory и её предварительная проверка в `internal/opplan`; потоковые чтения и `ConfigETag` в `internal/ngp/units.go`; потоковый `ListUnitsByAccessPointsStream` подделки; обновлены счётчики RPC тестов ngp/index.
+- **Patch/folders:** no-op не вызывает ChangeConfig; короткое `short` меняет только UnitUpdate; папки записываются разностью пар без Default. Перед/после сравниваются только по полям шага, поэтому чужая правка другого поля не мешает откату, а того же — даёт VERSION_MISMATCH. Папки и пароль не откатываются.
+- **Create/revert:** создание после неизвестного исхода не повторяется; один новый ребёнок ищется по Before+detector+display_name, несколько — unknownOutcome. Retry сначала ищет orphan. Созданный получает внешний createdId и CreatedVersion=config_etag; откат отсутствующего — ok без RPC, изменённого — NOT_SUPPORTED.
+- **NGP:** прежние адаптерные `ListUnits` и `ListUnitsByAccessPoints` теперь вызывают только потоковые RPC; добавлены публичные потоковые варианты. Число RPC построения индекса осталось 8, изменились имена методов.
+- **TDD:** красные прогоны — пакет opstep отсутствовал, no-op вызывал ChangeConfig, шаг использовал унарные ListUnits. После реализации 15 обязательных и 2 дополнительных теста opstep, factory-тесты opplan зелёные.
+- **Проверка:** `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. Стенд не поднимался; Runner не требовался, ожидание проверено StepResult и часами аргументом.
+- **UNVERIFIED:** `detectorKind=linecross → detector=linecross`, `sensitivity → sensitivity` и имя по умолчанию «Пересечение линии» — П12-8.
+- **Следующей задаче:** Runner владеет intent/holds/записью итога; opstep не вызывает KVCommit и не меняет аренду. W2 передаёт `oprec.Item.Req`: UnitPatch для patch, массив uid для folders, UnitCreate для createUnit; снимки before/after — JSON объекта изменённых полей.
+
+### 2026-11-16 · p12-x1-review · Reexec и Hold в разборе intent
+- **Сделано:** все шесть прямых вызовов `execPatch`, `execFolders`, `execRevertCreated` из `Resolve` заменены на `oprun.StepResult{Reexec:true}`. Теперь запись повторяет только Runner после нового intent/holds; `Resolve` лишь читает NGP.
+- **Hold:** единый выходной шлюз `Resolve` ставит `Hold=true` каждому финальному fail и успешному removed; успех «после» у patch/folders и один найденный ребёнок остаются без Hold. Ожидания и Reexec финальными не считаются.
+- **Файлы:** `internal/opstep/{stepper,camera,detector}.go`, обновлён `opstep_test.go`, добавлен `resolve_review_test.go`; правило X1 в `.kimi-code/AGENTS.md`.
+- **TDD:** красный прогон показал записывающие RPC и `Hold=false` у third/unknownOutcome/removed. Новые тесты проверяют Reexec без ChangeConfig/SetMembership для patch, folders, password и removed, а также Hold каждой строки таблицы ADR-010 п. 5.
+- **Проверка:** `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. Стенд не поднимался.
+- **Для отчёта:** унарные→потоковые вызовы перечислены по `internal/index/load.go`, `fresh.go`; proto — `ConfigurationService.proto:413-430`. Интерфейс Runner не менялся.

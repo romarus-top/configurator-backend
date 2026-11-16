@@ -1,0 +1,430 @@
+package opstep
+
+import (
+	"context"
+	"encoding/json"
+	"maps"
+	"reflect"
+	"slices"
+	"sort"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
+)
+
+const defaultGroupID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
+
+type patchSpec struct {
+	Name       *string        `json:"name"`
+	Folders    *[]string      `json:"folders"`
+	Properties map[string]any `json:"properties"`
+}
+
+type cameraRead struct {
+	fresh     index.FreshCamera
+	entry     index.Entry
+	record    unitver.Record
+	hasRecord bool
+}
+
+func parsePatch(item oprec.Item) (patchSpec, error) {
+	var spec patchSpec
+	err := json.Unmarshal(item.Req, &spec)
+	return spec, err
+}
+
+func (s *Stepper) readCamera(ctx context.Context, conn *ngp.Conn, uid string) (cameraRead, error) {
+	records, err := unitver.New(unitver.Options{}).ReadKeys(ctx, conn, []string{uid})
+	if err != nil {
+		return cameraRead{}, err
+	}
+	fresh, err := index.LoadCameras(ctx, conn, s.idx, []string{uid})
+	if err != nil {
+		return cameraRead{}, err
+	}
+	current := fresh[uid]
+	record, ok := records[uid]
+	entry := current.Entry
+	if ok {
+		entry = index.ApplyRecord(entry, record)
+	}
+	return cameraRead{fresh: current, entry: entry, record: record, hasRecord: ok}, nil
+}
+
+func currentValues(entry index.Entry, spec patchSpec) map[string]any {
+	values := map[string]any{}
+	if spec.Name != nil {
+		values["name"] = entry.Name
+	}
+	if spec.Folders != nil {
+		values["folders"] = withoutDefault(entry.Folders)
+	}
+	for name := range spec.Properties {
+		if name == "password" {
+			continue
+		}
+		values[name] = entry.Properties[name]
+	}
+	return values
+}
+
+func desiredValues(before map[string]any, spec patchSpec) map[string]any {
+	after := maps.Clone(before)
+	if after == nil {
+		after = map[string]any{}
+	}
+	if spec.Name != nil {
+		after["name"] = *spec.Name
+	}
+	if spec.Folders != nil {
+		after["folders"] = withoutDefault(*spec.Folders)
+	}
+	for name, value := range spec.Properties {
+		if name != "password" {
+			after[name] = value
+		}
+	}
+	return after
+}
+
+func decodeFields(raw json.RawMessage) map[string]any {
+	var fields map[string]any
+	if json.Unmarshal(raw, &fields) == nil && fields != nil {
+		return fields
+	}
+	var folders []string
+	if json.Unmarshal(raw, &folders) == nil {
+		return map[string]any{"folders": folders}
+	}
+	return map[string]any{}
+}
+
+func valuesMatch(entry index.Entry, spec patchSpec, wanted map[string]any) bool {
+	current := currentValues(entry, spec)
+	for name, expected := range wanted {
+		actual := current[name]
+		if name == "folders" {
+			if !folderSetsEqual(asStrings(actual), asStrings(expected)) {
+				return false
+			}
+			continue
+		}
+		if expected == nil && actual == nil {
+			continue
+		}
+		if !reflect.DeepEqual(actual, expected) {
+			return false
+		}
+	}
+	return true
+}
+
+func valuesEqual(current, wanted map[string]any, spec patchSpec) bool {
+	for name, expected := range wanted {
+		actual := current[name]
+		if name == "folders" {
+			if !folderSetsEqual(asStrings(actual), asStrings(expected)) {
+				return false
+			}
+			continue
+		}
+		if expected == nil && actual == nil {
+			continue
+		}
+		if !reflect.DeepEqual(actual, expected) {
+			return false
+		}
+	}
+	return true
+}
+
+func asStrings(value any) []string {
+	switch values := value.(type) {
+	case []string:
+		return values
+	case []any:
+		result := make([]string, 0, len(values))
+		for _, value := range values {
+			text, _ := value.(string)
+			result = append(result, text)
+		}
+		return result
+	default:
+		return nil
+	}
+}
+
+func withoutDefault(folders []string) []string {
+	result := make([]string, 0, len(folders))
+	seen := map[string]bool{}
+	for _, folder := range folders {
+		if folder != "" && folder != defaultGroupID && !seen[folder] {
+			seen[folder] = true
+			result = append(result, folder)
+		}
+	}
+	sort.Strings(result)
+	return result
+}
+
+func folderSetsEqual(a, b []string) bool {
+	return slices.Equal(withoutDefault(a), withoutDefault(b))
+}
+
+func folderDiff(current, desired []string) (add, remove []string) {
+	currentSet := map[string]bool{}
+	desiredSet := map[string]bool{}
+	for _, id := range withoutDefault(current) {
+		currentSet[id] = true
+	}
+	for _, id := range withoutDefault(desired) {
+		desiredSet[id] = true
+		if !currentSet[id] {
+			add = append(add, id)
+		}
+	}
+	for id := range currentSet {
+		if !desiredSet[id] {
+			remove = append(remove, id)
+		}
+	}
+	sort.Strings(add)
+	sort.Strings(remove)
+	return add, remove
+}
+
+func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec, release, bump bool) oprun.StepResult {
+	result := okResult(item)
+	if !read.hasRecord {
+		return result
+	}
+	props := maps.Clone(read.record.Props)
+	setProps := false
+	if spec.Properties != nil {
+		if value, ok := spec.Properties["short"]; ok {
+			setProps = true
+			if value == nil {
+				delete(props, "short")
+			} else {
+				props["short"] = value
+			}
+		}
+	}
+	hashes, err := read.fresh.Hashes(props)
+	if err != nil {
+		return unknownResult(item)
+	}
+	result.Item.Version = unitver.Version(read.record)
+	if bump {
+		result.Item.Version = versionNext(read.record)
+	}
+	result.Unit = map[string]oprec.UnitUpdate{item.TargetID: {
+		Record:  read.record,
+		Update:  unitver.Update{Bump: bump, Hashes: hashes, Props: props, SetProps: setProps},
+		Release: release,
+	}}
+	return result
+}
+
+func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, resolved bool) oprun.StepResult {
+	spec, err := parsePatch(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	beforeRead, err := s.readCamera(ctx, conn, item.TargetID)
+	if err != nil {
+		return unknownResult(item)
+	}
+	before := currentValues(beforeRead.entry, spec)
+	after := desiredValues(before, spec)
+	if op.RevertOf == nil && op.RedoOf == nil {
+		item.Undo.Before = rawJSON(before)
+		item.Undo.After = rawJSON(after)
+		if !hasPassword(spec) && valuesMatch(beforeRead.entry, spec, after) {
+			return s.finishCamera(item, beforeRead, spec, true, false)
+		}
+	}
+
+	var changes []ngp.UnitChange
+	channelProps := map[string]any{}
+	deviceProps := map[string]any{}
+	if spec.Name != nil {
+		channelProps["display_name"] = *spec.Name
+	}
+	for name, value := range spec.Properties {
+		switch name {
+		case "identifier":
+			text := ""
+			if value != nil {
+				text, _ = value.(string)
+			}
+			channelProps["display_id"] = text
+		case "login", "password":
+			text := ""
+			if value != nil {
+				text, _ = value.(string)
+			}
+			if name == "login" {
+				deviceProps["user"] = text
+			} else {
+				deviceProps["password"] = text
+			}
+		}
+	}
+	if len(channelProps) > 0 {
+		changes = append(changes, ngp.UnitChange{UID: beforeRead.fresh.ChannelUID, Type: "VideoChannel", Props: channelProps})
+	}
+	if len(deviceProps) > 0 {
+		changes = append(changes, ngp.UnitChange{UID: beforeRead.fresh.DeviceUID, Type: "DeviceIpint", Props: deviceProps})
+	}
+	writeFailed := false
+	if len(changes) > 0 {
+		result, err := conn.ChangeConfig(ctx, nil, changes, nil)
+		writeFailed = err != nil || len(result.Failed) > 0
+	}
+	if spec.Folders != nil {
+		failed, err := s.applyFolders(ctx, conn, beforeRead, *spec.Folders)
+		writeFailed = writeFailed || err != nil || failed
+	}
+	afterRead, readErr := s.readCamera(ctx, conn, item.TargetID)
+	if readErr != nil {
+		return unknownResult(item)
+	}
+	if writeFailed && !valuesMatch(afterRead.entry, spec, after) {
+		return unknownResult(item)
+	}
+	return s.finishCamera(item, afterRead, spec, true, true)
+}
+
+func (s *Stepper) applyFolders(ctx context.Context, conn *ngp.Conn, read cameraRead, desired []string) (bool, error) {
+	current, err := conn.GroupIDs(ctx, read.entry.NGPUID)
+	if err != nil {
+		return false, err
+	}
+	add, remove := folderDiff(current, desired)
+	return conn.SetMembership(ctx, read.entry.NGPUID, add, remove)
+}
+
+func parseFolders(item oprec.Item) []string {
+	var folders []string
+	if json.Unmarshal(item.Req, &folders) == nil {
+		return folders
+	}
+	return asStrings(decodeFields(item.Req)["folders"])
+}
+
+func (s *Stepper) execFolders(ctx context.Context, conn *ngp.Conn, item oprec.Item) oprun.StepResult {
+	desired := withoutDefault(parseFolders(item))
+	beforeRead, err := s.readCamera(ctx, conn, item.TargetID)
+	if err != nil {
+		return unknownResult(item)
+	}
+	before := withoutDefault(beforeRead.entry.Folders)
+	item.Undo.Before = rawJSON(map[string]any{"folders": before})
+	item.Undo.After = rawJSON(map[string]any{"folders": desired})
+	failed, callErr := s.applyFolders(ctx, conn, beforeRead, desired)
+	afterRead, readErr := s.readCamera(ctx, conn, item.TargetID)
+	if readErr != nil {
+		return unknownResult(item)
+	}
+	if (callErr != nil || failed) && !folderSetsEqual(afterRead.entry.Folders, desired) {
+		return unknownResult(item)
+	}
+	return s.finishCamera(item, afterRead, patchSpec{}, true, true)
+}
+
+func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	spec, err := parsePatch(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	read, err := s.readCamera(ctx, conn, item.TargetID)
+	if err != nil {
+		if now.Before(waitUntil) {
+			return waitResult(item, waitUntil)
+		}
+		if passwordOnly(spec) {
+			return reexecResult()
+		}
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+	}
+	if passwordOnly(spec) {
+		if now.Before(waitUntil) {
+			return waitResult(item, waitUntil)
+		}
+		return reexecResult()
+	}
+	current := currentValues(read.entry, spec)
+	after := decodeFields(item.Undo.After)
+	before := decodeFields(item.Undo.Before)
+	if len(after) == 0 || len(before) == 0 {
+		if now.Before(waitUntil) {
+			return waitResult(item, waitUntil)
+		}
+		return reexecResult()
+	}
+	if valuesEqual(current, after, spec) {
+		return s.finishCamera(item, read, spec, true, true)
+	}
+	if !valuesEqual(current, before, spec) {
+		result := s.finishCamera(item, read, spec, false, true)
+		failed := failResult(item, "VERSION_MISMATCH", nil)
+		failed.Unit = result.Unit
+		failed.Item.Version = result.Item.Version
+		return failed
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	return reexecResult()
+}
+
+func hasPassword(spec patchSpec) bool {
+	_, ok := spec.Properties["password"]
+	return ok
+}
+
+func passwordOnly(spec patchSpec) bool {
+	if spec.Name != nil || spec.Folders != nil || len(spec.Properties) != 1 {
+		return false
+	}
+	_, ok := spec.Properties["password"]
+	return ok
+}
+
+func (s *Stepper) resolveFolders(ctx context.Context, conn *ngp.Conn, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	read, err := s.readCamera(ctx, conn, item.TargetID)
+	if err != nil {
+		if now.Before(waitUntil) {
+			return waitResult(item, waitUntil)
+		}
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+	}
+	current, err := conn.GroupIDs(ctx, read.entry.NGPUID)
+	if err != nil {
+		if now.Before(waitUntil) {
+			return waitResult(item, waitUntil)
+		}
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+	}
+	before := asStrings(decodeFields(item.Undo.Before)["folders"])
+	after := asStrings(decodeFields(item.Undo.After)["folders"])
+	if folderSetsEqual(current, after) {
+		return s.finishCamera(item, read, patchSpec{}, true, true)
+	}
+	if !folderSetsEqual(current, before) {
+		result := s.finishCamera(item, read, patchSpec{}, false, true)
+		failed := failResult(item, "VERSION_MISMATCH", nil)
+		failed.Unit = result.Unit
+		failed.Item.Version = result.Item.Version
+		return failed
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	return reexecResult()
+}

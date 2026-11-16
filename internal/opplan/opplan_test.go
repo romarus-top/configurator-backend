@@ -211,6 +211,37 @@ func TestValidateNonFolderPatchesHaveNoSelectMax(t *testing.T) {
 		t.Fatalf("разобранный план = %+v", plan)
 	}
 }
+func TestValidateCreateUnitFactoryMapping(t *testing.T) {
+	plan, validation := opplan.Validate(request(opplan.OperationItemRequest{
+		UID: cameraUID,
+		CreateUnit: raw(t, map[string]any{
+			"kind":       "det",
+			"properties": map[string]any{"detectorKind": "linecross", "sensitivity": 12},
+		}),
+	}), planSource(), 10)
+	if validation != nil {
+		t.Fatalf("известная factory отклонена: %+v", validation)
+	}
+	created := plan.Items[0].Create
+	if created == nil || created.Detector != "linecross" || created.SensitivityProperty != "sensitivity" ||
+		created.DisplayName != "Пересечение линии" {
+		t.Fatalf("сопоставление factory = %+v", created)
+	}
+}
+
+func TestValidateCreateUnitUnknownFactory(t *testing.T) {
+	_, validation := opplan.Validate(request(opplan.OperationItemRequest{
+		UID: cameraUID,
+		CreateUnit: raw(t, map[string]any{
+			"kind":       "det",
+			"properties": map[string]any{"detectorKind": "unknown"},
+		}),
+	}), planSource(), 10)
+	if validation == nil || validation.Code != problemCodeValidation ||
+		validation.Field != "/items/0/createUnit/properties/detectorKind" || validation.Params["keyword"] != "enum" {
+		t.Fatalf("неизвестная factory = %+v", validation)
+	}
+}
 
 func TestValidateMixedPatchDoesNotCountAsFolderOnly(t *testing.T) {
 	_, problem := opplan.Validate(request(

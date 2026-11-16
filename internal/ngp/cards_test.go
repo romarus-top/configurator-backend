@@ -64,13 +64,13 @@ func TestListUnitsByAccessPointsStreams(t *testing.T) {
 	if camera.AccessPoint == "" {
 		t.Fatal("нет камеры с потоками")
 	}
-	before := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPoints"]
+	before := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPointsStream"]
 	units, notFound, unreachable, err := c.ListUnitsByAccessPoints(ctx, []string{camera.AccessPoint, "no/such/ap"}, 0x5)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPoints"] - before; got != 1 {
-		t.Errorf("ListUnitsByAccessPoints вызван %d раз, ожидали 1", got)
+	if got := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPointsStream"] - before; got != 1 {
+		t.Errorf("ListUnitsByAccessPointsStream вызван %d раз, ожидали 1", got)
 	}
 	if len(units) != 1 || len(unreachable) != 0 || len(notFound) != 1 || notFound[0] != "no/such/ap" {
 		t.Fatalf("units %d, notFound %v, unreachable %v", len(units), notFound, unreachable)

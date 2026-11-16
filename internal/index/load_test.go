@@ -47,8 +47,8 @@ func TestIndexBuildRPCCount(t *testing.T) {
 	if total != 8 {
 		t.Errorf("всего RPC = %d, ожидали 8; вызовы: %v", total, calls)
 	}
-	if got := calls[configpb.ConfigurationService_ListUnits_FullMethodName]; got != 4 {
-		t.Errorf("ListUnits = %d, ожидали 4", got)
+	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 4 {
+		t.Errorf("ListUnitsStream = %d, ожидали 4", got)
 	}
 	if got := calls[domainpb.DomainManager_EnumerateNodes_FullMethodName]; got != 1 {
 		t.Errorf("EnumerateNodes = %d, ожидали 1", got)
@@ -59,8 +59,8 @@ func TestIndexBuildRPCCount(t *testing.T) {
 	if got := calls[domainpb.DomainService_ListCameras_FullMethodName]; got != 1 {
 		t.Errorf("ListCameras = %d, ожидали 1", got)
 	}
-	if got := calls[configpb.ConfigurationService_ListUnitsByAccessPoints_FullMethodName]; got != 1 {
-		t.Errorf("ListUnitsByAccessPoints = %d, ожидали 1", got)
+	if got := calls[configpb.ConfigurationService_ListUnitsByAccessPointsStream_FullMethodName]; got != 1 {
+		t.Errorf("ListUnitsByAccessPointsStream = %d, ожидали 1", got)
 	}
 }
 

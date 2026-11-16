@@ -127,6 +127,36 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 	return resp, nil
 }
 
+// ListUnitsByAccessPointsStream отдаёт видеоканалы порциями по точкам доступа.
+// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1776-1805 — потоковая форма и порции верхних объектов.
+func (s *Server) ListUnitsByAccessPointsStream(req *configpb.ListUnitsByAccessPointsStreamRequest, stream configpb.ConfigurationService_ListUnitsByAccessPointsStreamServer) error {
+	resp, err := s.ListUnitsByAccessPoints(stream.Context(), &configpb.ListUnitsByAccessPointsRequest{
+		AccessPoints: req.GetAccessPoints(), DisplayMode: req.GetDisplayMode(),
+	})
+	if err != nil {
+		return err
+	}
+	portionSize := int(req.GetPortionSize())
+	if portionSize <= 0 {
+		portionSize = 100
+	}
+	for start := 0; start < len(resp.GetUnits()) || start == 0; start += portionSize {
+		end := min(start+portionSize, len(resp.GetUnits()))
+		part := &configpb.ListUnitsResponse{Units: resp.GetUnits()[start:end]}
+		if start == 0 {
+			part.NotFoundObjects = resp.GetNotFoundObjects()
+			part.UnreachableObjects = resp.GetUnreachableObjects()
+		}
+		if err := stream.Send(part); err != nil {
+			return err
+		}
+		if end == len(resp.GetUnits()) {
+			break
+		}
+	}
+	return nil
+}
+
 func withProperties(mode int32) bool {
 	// NGP: ../ngp.axxon/BL/NativeBL/UnitConfigurator.cpp:29-43
 	return mode == 0 || mode&int32(configpb.EUnitDisplayMode_VM_WITH_PROPERTIES) != 0 ||
