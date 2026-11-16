@@ -41,4 +41,11 @@ type StepResult struct {
 	// WaitUntil — итога ещё нет: Runner продлевает аренду, не начинает следующий шаг
 	// и зовёт Resolve не раньше этого момента (ADR-010 п. 5, строки «ждать до intent.at + Q»).
 	WaitUntil time.Time
+	// Hold — окончательный итог, но объект остаётся в holds до своего срока: шаг разобран
+	// из неизвестного исхода и итог не «после» (ADR-010 п. 5, столбец «Удержание»).
+	// Без Hold Runner снимает holds[uid] тем же Commit, что пишет итог.
+	Hold bool
+	// Reexec — Resolve после intent.at + Q увидел «до»: Runner пишет новый intent
+	// (пп. 1–2, новый holds от нового at) и вызывает Exec заново. Item и Unit не используются.
+	Reexec bool
 }
