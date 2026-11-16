@@ -222,7 +222,9 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *alternator) serveControl(w http.ResponseWriter, r *http.Request) bool {
-	if r.URL.Path != "/control/b/stop" && r.URL.Path != "/control/b/start" {
+	switch r.URL.Path {
+	case "/control/b/stop", "/control/b/start", "/control/b/pause", "/control/b/resume":
+	default:
 		return false
 	}
 	if r.Method != http.MethodPost {
@@ -235,10 +237,15 @@ func (p *alternator) serveControl(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	}
 	var err error
-	if r.URL.Path == "/control/b/stop" {
+	switch r.URL.Path {
+	case "/control/b/stop":
 		err = p.supervisor.stop()
-	} else {
+	case "/control/b/start":
 		err = p.supervisor.start()
+	case "/control/b/pause":
+		err = p.supervisor.pause()
+	case "/control/b/resume":
+		err = p.supervisor.resume()
 	}
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

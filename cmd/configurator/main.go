@@ -95,12 +95,13 @@ func main() {
 		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records}
 		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
 		stepper.Source = deps.IndexSource
+		stepper.Sessions = deps.Sessions
 		stepper.Records = records
 		local := oprun.NewLocalOperations()
 		runner = &oprun.Runner{
 			Instance: instance, Sessions: deps.Sessions, KV: conn, Conn: conn,
 			Records: records, Stepper: stepper, Publisher: oprun.NewLocalPublisher(deps.Hub, local),
-			Options: operationOptions(cfg),
+			OnDone: stepper.Forget, Options: operationOptions(cfg),
 		}
 		deps.Operations = &httpapi.OperationService{
 			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,

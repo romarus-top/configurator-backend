@@ -73,6 +73,9 @@ func (o Options) withDefaults() Options {
 	if o.Skew <= 0 {
 		o.Skew = 5 * time.Second
 	}
+	if window := o.Lease - o.Skew; window > 0 && o.Renew > window {
+		o.Renew = window
+	}
 	if o.Call <= 0 {
 		o.Call = 8 * time.Second
 	}
@@ -95,6 +98,7 @@ type Runner struct {
 	Records   *oprec.Store
 	Stepper   Stepper
 	Publisher ChangePublisher
+	OnDone    func(opID string)
 	Options   Options
 
 	mu     sync.Mutex
@@ -108,21 +112,28 @@ func (r *Runner) Start(op oprec.Op) {
 	}
 	go func() {
 		defer r.markDone(op.ID)
-		if err := r.Run(context.Background(), op); err != nil && !errors.Is(err, errRunStopped) {
+		if _, err := r.Run(context.Background(), op); err != nil && !errors.Is(err, errRunStopped) {
 			slog.Warn("исполнение операции остановлено", "operation_id", op.ID, "error", err)
 		}
 	}()
 }
 
 // Run исполняет операцию от next и разбирает intent. Сессия выдаётся заново на каждый шаг и Resolve.
-func (r *Runner) Run(ctx context.Context, op oprec.Op) error {
+func (r *Runner) Run(ctx context.Context, op oprec.Op) (oprec.Op, error) {
 	if r.Stepper == nil {
-		return ErrStepperRequired
+		return op, ErrStepperRequired
 	}
 	if r.Sessions == nil {
-		return errors.New("oprun: не настроены Sessions")
+		return op, errors.New("oprun: не настроены Sessions")
 	}
-	return r.run(ctx, op)
+	final, err := r.run(ctx, op)
+	// Ошибка — не конец операции: Poll запустит её снова на этом экземпляре, и OperationStepper
+	// должен сохранить секреты шага (пароль есть только в памяти). Без ошибки run возвращается,
+	// когда операция закончена или аренда ушла другому экземпляру.
+	if r.OnDone != nil && err == nil {
+		r.OnDone(op.ID)
+	}
+	return final, err
 }
 
 func (r *Runner) withSession(ctx context.Context, actor string, fn func(context.Context) error) error {
@@ -134,43 +145,45 @@ func (r *Runner) withSession(ctx context.Context, actor string, fn func(context.
 	})
 }
 
-func (r *Runner) run(ctx context.Context, operation oprec.Op) error {
-	var op oprec.Op
-	err := r.withSession(ctx, operation.Actor, func(ctx context.Context) error {
-		var err error
-		op, err = r.records().Read(ctx, r.KV, operation.ID)
-		return err
-	})
-	if err != nil {
-		return err
+func (r *Runner) run(ctx context.Context, operation oprec.Op) (oprec.Op, error) {
+	op := operation
+	if op.Revision == "" {
+		err := r.withSession(ctx, operation.Actor, func(ctx context.Context) error {
+			var err error
+			op, err = r.records().Read(ctx, r.KV, operation.ID)
+			return err
+		})
+		if err != nil {
+			return op, err
+		}
 	}
 	for op.State == "running" {
 		if !r.owned(op) {
-			return nil
+			return op, nil
 		}
 		if op.Intent != nil {
 			stopped, err := r.resolveLoop(ctx, &op)
 			if err != nil {
-				return err
+				return op, err
 			}
 			if stopped {
-				return nil
+				return op, nil
 			}
 			continue
 		}
 		_, found := nextItem(op)
 		if !found {
-			return r.finish(ctx, &op)
+			return op, r.finish(ctx, &op)
 		}
 		stopped, err := r.runStep(ctx, &op)
 		if err != nil {
-			return err
+			return op, err
 		}
 		if stopped {
-			return nil
+			return op, nil
 		}
 	}
-	return nil
+	return op, nil
 }
 
 func (r *Runner) runStep(ctx context.Context, op *oprec.Op) (bool, error) {
@@ -338,7 +351,7 @@ func (r *Runner) waitResolve(ctx context.Context, op *oprec.Op, result StepResul
 		var stopped bool
 		err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
 			var err error
-			stopped, err = r.renewIfDue(ctx, op)
+			stopped, err = r.renewBeforeCall(ctx, op)
 			if err != nil || stopped {
 				return err
 			}
@@ -399,11 +412,33 @@ func (r *Runner) renewIfDue(ctx context.Context, op *oprec.Op) (bool, error) {
 	if op.Lease == nil {
 		return true, nil
 	}
-	now := r.clock().Now()
-	renewAt := op.Lease.Deadline.Add(-r.options().Lease + r.options().Renew)
-	if now.Before(renewAt) {
+	if r.clock().Now().Before(op.Lease.Deadline.Add(-r.options().Lease + r.options().Renew)) {
 		return false, nil
 	}
+	return r.renew(ctx, op)
+}
+
+// renewBeforeCall продлевает аренду перед вызовом NGP из Resolve, если до deadline−S осталось
+// меньше полного срока вызова min(C, L−S) (ADR-010, протокол шага, п. 2). Иначе Resolve,
+// пришедшийся перед точкой продления, получает срок в миллисекунды, чтение объекта истекает
+// и шаг завершается unknownOutcome вместо повтора (находка T-06б).
+func (r *Runner) renewBeforeCall(ctx context.Context, op *oprec.Op) (bool, error) {
+	if op.Lease == nil {
+		return true, nil
+	}
+	if op.Lease.Deadline.Add(-r.options().Skew).Sub(r.clock().Now()) >= r.callBudget() {
+		return r.renewIfDue(ctx, op)
+	}
+	return r.renew(ctx, op)
+}
+
+// callBudget — полный срок вызова NGP при свежей аренде: min(C, L−S).
+func (r *Runner) callBudget() time.Duration {
+	o := r.options()
+	return min(o.Call, o.Lease-o.Skew)
+}
+
+func (r *Runner) renew(ctx context.Context, op *oprec.Op) (bool, error) {
 	for range 3 {
 		op.Lease.Deadline = r.clock().Now().Add(r.options().Lease)
 		rev, lost, err := r.records().Renew(ctx, r.KV, *op, op.Revision, *op.Lease)

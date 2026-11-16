@@ -162,11 +162,7 @@ func (s *OperationService) create(r *http.Request, session ngp.Session) (any, in
 	if !created {
 		return s.render(r.Context(), *existing), http.StatusAccepted, nil
 	}
-	stored, err := s.Records.Read(r.Context(), s.KV, op.ID)
-	if err != nil {
-		return nil, 0, err
-	}
-	return s.start(r.Context(), stored, idx, secrets, req.Wait, session)
+	return s.start(r.Context(), *existing, idx, secrets, req.Wait, session)
 }
 
 func (s *OperationService) unitRecords(ctx context.Context, plan opplan.Plan) (map[string]unitver.Record, error) {
@@ -275,10 +271,7 @@ func rawJSONValue(value any) json.RawMessage {
 func (s *OperationService) start(ctx context.Context, op oprec.Op, idx *index.Index, secrets map[int]json.RawMessage, wait bool, session ngp.Session) (any, int, error) {
 	s.Stepper.Register(op, idx, secrets, session)
 	if wait && instantOperation(op) {
-		if err := s.Runner.Run(context.Background(), op); err != nil {
-			return nil, 0, err
-		}
-		finished, err := s.Records.Read(ctx, s.KV, op.ID)
+		finished, err := s.Runner.Run(context.Background(), op)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -422,18 +415,14 @@ func (s *OperationService) retryFailed(r *http.Request, session ngp.Session) (an
 		return nil, 0, err
 	}
 	idem := oprec.Idem{Key: oprec.IdemKey(op.Actor, "retry/"+retry.ID), BodyHash: oprec.BodyHash(retry.ID), At: now}
-	created, _, err := s.Records.Create(r.Context(), s.KV, retry, idem, recs, s.Runner.Instance)
+	created, stored, err := s.Records.Create(r.Context(), s.KV, retry, idem, recs, s.Runner.Instance)
 	if err != nil {
 		return nil, 0, err
 	}
 	if !created {
 		return nil, 0, problem.New(http.StatusConflict, problem.CodeBusy, "Повтор уже создан")
 	}
-	stored, err := s.Records.Read(r.Context(), s.KV, retry.ID)
-	if err != nil {
-		return nil, 0, err
-	}
-	return s.start(r.Context(), stored, idx, nil, false, session)
+	return s.start(r.Context(), *stored, idx, nil, false, session)
 }
 
 func retryVersion(items []oprec.Item, failed oprec.Item) string {
@@ -510,18 +499,14 @@ func (s *OperationService) revertRedo(r *http.Request, session ngp.Session, redo
 		return nil, 0, err
 	}
 	idem := oprec.Idem{Key: oprec.IdemKey(op.Actor, "history/"+newOp.ID), BodyHash: oprec.BodyHash(newOp.ID), At: now}
-	created, _, err := s.Records.Create(r.Context(), s.KV, newOp, idem, recs, s.Runner.Instance)
+	created, stored, err := s.Records.Create(r.Context(), s.KV, newOp, idem, recs, s.Runner.Instance)
 	if err != nil {
 		return nil, 0, err
 	}
 	if !created {
 		return nil, 0, problem.New(http.StatusConflict, problem.CodeBusy, "Откат или повтор уже создан")
 	}
-	stored, err := s.Records.Read(r.Context(), s.KV, newOp.ID)
-	if err != nil {
-		return nil, 0, err
-	}
-	return s.start(r.Context(), stored, idx, nil, false, session)
+	return s.start(r.Context(), *stored, idx, nil, false, session)
 }
 
 func (s *OperationService) render(ctx context.Context, op oprec.Op) map[string]any {

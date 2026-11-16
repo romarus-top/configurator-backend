@@ -33,6 +33,7 @@ type controlState struct {
 	holdWaiting  bool
 	holdRelease  chan struct{}
 	offlineNodes map[string]bool
+	kvOffline    bool
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -75,6 +76,20 @@ func (s *Server) ControlHandler() http.Handler {
 	})
 	mux.HandleFunc("GET /control/kv", s.controlKVList)
 	mux.HandleFunc("POST /control/kv/delete", s.controlKVDelete)
+	// UNVERIFIED: потеря SharedKV одной репликой — управление стендом для T-07.
+	mux.HandleFunc("POST /control/kv/offline", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Offline bool `json:"offline"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.kvOffline = body.Offline
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
 	mux.HandleFunc("POST /control/reset", func(w http.ResponseWriter, r *http.Request) {
 		raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		var b controlBody
@@ -126,6 +141,7 @@ func (s *Server) ControlHandler() http.Handler {
 		state.mu.Lock()
 		state.actor = b.ActAs
 		clear(state.offlineNodes)
+		state.kvOffline = false
 		state.generation++
 		state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sync"
 	"time"
@@ -20,18 +21,20 @@ import (
 type OperationStepper struct {
 	resolve  time.Duration
 	Source   IndexSource
+	Sessions Sessions
 	Records  *oprec.Store
 	mu       sync.RWMutex
 	byOp     map[string]*index.Index
 	byActor  map[string]*index.Index
 	secrets  map[string]map[int]json.RawMessage
 	sessions map[string]ngp.Session
+	actors   map[string]string
 }
 
 func NewOperationStepper(resolve time.Duration) *OperationStepper {
 	return &OperationStepper{
 		resolve: resolve, byOp: map[string]*index.Index{}, byActor: map[string]*index.Index{},
-		secrets: map[string]map[int]json.RawMessage{}, sessions: map[string]ngp.Session{},
+		secrets: map[string]map[int]json.RawMessage{}, sessions: map[string]ngp.Session{}, actors: map[string]string{},
 	}
 }
 
@@ -40,19 +43,59 @@ func (s *OperationStepper) Register(op oprec.Op, idx *index.Index, secrets map[i
 	s.byOp[op.ID] = idx
 	s.byActor[op.Actor] = idx
 	s.sessions[op.ID] = session
+	s.actors[op.ID] = op.Actor
 	if len(secrets) > 0 {
 		s.secrets[op.ID] = secrets
 	}
 	s.mu.Unlock()
 }
 
-func (s *OperationStepper) stepper(op oprec.Op) (*opstep.Stepper, error) {
+// Forget освобождает данные завершённой или потерянной операции.
+func (s *OperationStepper) Forget(opID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	actor := s.actors[opID]
+	delete(s.byOp, opID)
+	delete(s.secrets, opID)
+	delete(s.sessions, opID)
+	delete(s.actors, opID)
+	for _, otherActor := range s.actors {
+		if otherActor == actor {
+			return
+		}
+	}
+	delete(s.byActor, actor)
+}
+
+func (s *OperationStepper) stepper(ctx context.Context, op oprec.Op) (*opstep.Stepper, error) {
 	s.mu.RLock()
 	idx := s.byOp[op.ID]
 	if idx == nil {
 		idx = s.byActor[op.Actor]
 	}
 	s.mu.RUnlock()
+	if idx == nil && s.Source != nil && s.Sessions != nil {
+		err := s.Sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+			if session.Login != "" && op.Actor != "" && session.Login != op.Actor {
+				return fmt.Errorf("httpapi: нет сессии actor %q", op.Actor)
+			}
+			var err error
+			idx, err = s.Source.Index(ctx, session)
+			if err != nil {
+				return err
+			}
+			s.mu.Lock()
+			s.byOp[op.ID] = idx
+			s.byActor[op.Actor] = idx
+			s.sessions[op.ID] = session
+			s.actors[op.ID] = op.Actor
+			s.mu.Unlock()
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
 	if idx == nil {
 		return nil, errors.New("httpapi: индекс операции не зарегистрирован")
 	}
@@ -70,7 +113,7 @@ func (s *OperationStepper) item(op oprec.Op, item oprec.Item) oprec.Item {
 }
 
 func (s *OperationStepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (oprun.Prepared, error) {
-	stepper, err := s.stepper(op)
+	stepper, err := s.stepper(ctx, op)
 	if err != nil {
 		return oprun.Prepared{}, err
 	}
@@ -78,7 +121,7 @@ func (s *OperationStepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec
 }
 
 func (s *OperationStepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
-	stepper, err := s.stepper(op)
+	stepper, err := s.stepper(ctx, op)
 	if err != nil {
 		return oprun.StepResult{Item: item, Unknown: true}
 	}
@@ -108,7 +151,7 @@ func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, o
 		_, _, err := updater.Update(ctx, session, func(*index.Index) *index.Index {
 			return updated
 		})
-		if err != nil {
+		if err != nil && !errors.Is(err, index.ErrGone) {
 			return err
 		}
 	}
@@ -120,7 +163,7 @@ func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, o
 }
 
 func (s *OperationStepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now time.Time) oprun.StepResult {
-	stepper, err := s.stepper(op)
+	stepper, err := s.stepper(ctx, op)
 	if err != nil {
 		return oprun.StepResult{Item: item, Unknown: true}
 	}

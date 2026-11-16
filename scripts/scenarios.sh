@@ -11,6 +11,9 @@ export SCENARIO_A=http://127.0.0.1:18081
 export SCENARIO_B=http://127.0.0.1:18082
 export SCENARIO_NGP_CONTROL=http://127.0.0.1:21110
 export SCENARIO_ALTERNATOR=http://127.0.0.1:18080
+if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
+  export SCENARIO_REPLICA_CONTROL=http://127.0.0.1:21112
+fi
 
 run_scenarios() {
   # B запускает чередователь: ждём его /health.

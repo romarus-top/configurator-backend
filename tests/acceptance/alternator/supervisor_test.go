@@ -142,6 +142,58 @@ func TestControlStopStartB(t *testing.T) {
 	}
 }
 
+func TestControlPauseResumeB(t *testing.T) {
+	t.Setenv("ALTERNATOR_TEST_HELPER", "1")
+	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, "A")
+	}))
+	defer a.Close()
+	bAddress := unusedTCPAddress(t)
+	command := fmt.Sprintf("%s -test.run=TestMain -- -listen %s", strconv.Quote(os.Args[0]), bAddress)
+	alternator, err := newAlternator(config{aURL: a.URL, bURL: "http://" + bAddress, bCmd: command})
+	if err != nil {
+		t.Fatalf("запуск прокси и B: %v", err)
+	}
+	proxy := httptest.NewServer(alternator)
+	t.Cleanup(func() {
+		proxy.Close()
+		if err := alternator.Close(); err != nil {
+			t.Errorf("закрытие прокси: %v", err)
+		}
+	})
+
+	before := requestBody(t, "http://"+bAddress)
+	control := func(path string) {
+		t.Helper()
+		resp, err := http.Post(proxy.URL+path, "application/json", nil)
+		if err != nil {
+			t.Fatalf("POST %s: %v", path, err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusNoContent {
+			t.Fatalf("POST %s: статус %d", path, resp.StatusCode)
+		}
+	}
+	control("/control/b/pause")
+	t.Cleanup(func() { control("/control/b/resume") })
+	response := make(chan string, 1)
+	go func() { response <- requestBody(t, "http://"+bAddress) }()
+	select {
+	case got := <-response:
+		t.Fatalf("B ответил %q во время SIGSTOP", got)
+	case <-time.After(200 * time.Millisecond):
+	}
+	control("/control/b/resume")
+	select {
+	case got := <-response:
+		if got != before {
+			t.Fatalf("PID B после SIGCONT = %q, был %q", got, before)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("B не ответил после SIGCONT")
+	}
+}
+
 func TestRestartStartsWhileStreamOpen(t *testing.T) {
 	t.Setenv("ALTERNATOR_TEST_HELPER", "1")
 	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

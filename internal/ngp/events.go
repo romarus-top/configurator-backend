@@ -233,8 +233,7 @@ func (s *subscriber) renewLoop(ctx context.Context) {
 				continue
 			}
 		}
-		wait := exp.Add(-s.opts.RenewBefore).Sub(s.opts.Now())
-		t := time.NewTimer(max(wait, 0))
+		t := time.NewTimer(renewWait(exp, s.opts.Now(), s.opts.RenewBefore))
 		select {
 		case <-ctx.Done():
 			t.Stop()
@@ -498,4 +497,19 @@ func sleepCtx(ctx context.Context, d time.Duration) bool {
 	case <-t.C:
 		return true
 	}
+}
+
+// renewWait — через сколько продлевать токен со сроком exp: за before до срока, а у токена,
+// которому осталось меньше 2·before, — на половине остатка. Иначе при сроке жизни короче before
+// (стенд: TokenTTL=2 с при before=1 мин) ожидание всегда ≤ 0, и каждый новый токен продлевается
+// сразу же — шторм RenewSession2 (около 26 тыс. вызовов за 4 с в сценарии «токен короче операции»).
+func renewWait(exp, now time.Time, before time.Duration) time.Duration {
+	left := exp.Sub(now)
+	if left <= 0 {
+		return 0
+	}
+	if left < 2*before {
+		return left / 2
+	}
+	return left - before
 }
