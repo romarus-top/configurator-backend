@@ -1,0 +1,224 @@
+package opplan_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/opplan"
+)
+
+const (
+	cameraUID = "camera-1"
+	otherUID  = "camera-2"
+	domainID  = "domain-1"
+	folderUID = "folder-1"
+	alienUID  = "folder-alien"
+)
+
+const testCameraKind = `{
+  "kind":"camera",
+  "schema":{
+    "type":"object",
+    "additionalProperties":false,
+    "properties":{
+      "short":{"type":"string"}
+    }
+  }
+}`
+
+type fakeSource struct {
+	units map[string]index.Entry
+}
+
+func (s fakeSource) Unit(uid string) (index.Entry, bool) {
+	entry, ok := s.units[uid]
+	return entry, ok
+}
+
+func (s fakeSource) Kind(code string) ([]byte, bool) {
+	if code != "camera" {
+		return nil, false
+	}
+	return []byte(testCameraKind), true
+}
+
+func planSource() fakeSource {
+	return fakeSource{units: map[string]index.Entry{
+		cameraUID: {UID: cameraUID, Kind: "camera", DomainID: domainID, Properties: map[string]any{}},
+		otherUID:  {UID: otherUID, Kind: "camera", DomainID: domainID, Properties: map[string]any{}},
+		folderUID: {UID: folderUID, Kind: "folder", DomainID: domainID, Properties: map[string]any{}},
+		alienUID:  {UID: alienUID, Kind: "folder", DomainID: "domain-2", Properties: map[string]any{}},
+	}}
+}
+
+func raw(t *testing.T, value any) json.RawMessage {
+	t.Helper()
+	data, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func folders(ids ...string) *[]string {
+	return &ids
+}
+
+func request(items ...opplan.OperationItemRequest) opplan.OperationRequest {
+	return opplan.OperationRequest{
+		IdempotencyKey: "test-key-123",
+		Items:          items,
+		ExpectedVersions: map[string]string{
+			cameraUID: "1",
+			otherUID:  "1",
+			"missing": "1",
+		},
+	}
+}
+
+func TestValidateRejectsHardwarePlanCases(t *testing.T) {
+	tests := []struct {
+		name        string
+		items       []opplan.OperationItemRequest
+		wantField   string
+		wantTarget  string
+		wantKeyword string
+	}{
+		{
+			name: "step with two actions",
+			items: []opplan.OperationItemRequest{{
+				UID: cameraUID, Patch: raw(t, map[string]any{"name": "x"}), Folders: folders(),
+			}},
+			wantField: "/items/0",
+		},
+		{
+			name:      "empty step",
+			items:     []opplan.OperationItemRequest{{UID: cameraUID}},
+			wantField: "/items/0",
+		},
+		{
+			name: "missing unit in second step",
+			items: []opplan.OperationItemRequest{
+				{UID: cameraUID, Folders: folders(folderUID)},
+				{UID: "missing", Folders: folders(folderUID)},
+			},
+			wantField: "/items/1/uid", wantTarget: "missing", wantKeyword: "x-ref",
+		},
+		{
+			name:        "alien folder",
+			items:       []opplan.OperationItemRequest{{UID: cameraUID, Folders: folders(alienUID)}},
+			wantField:   "/items/0/folders/0",
+			wantTarget:  cameraUID,
+			wantKeyword: "x-ref",
+		},
+		{
+			name: "alien folder in patch",
+			items: []opplan.OperationItemRequest{{
+				UID: cameraUID, Patch: raw(t, map[string]any{"folders": []string{alienUID}}),
+			}},
+			wantField: "/items/0/patch/folders/0", wantTarget: cameraUID, wantKeyword: "x-ref",
+		},
+		{
+			name: "alien folder rejects whole plan at second step",
+			items: []opplan.OperationItemRequest{
+				{UID: otherUID, Folders: folders(folderUID)},
+				{UID: cameraUID, Folders: folders(folderUID, alienUID)},
+			},
+			wantField: "/items/1/folders/1", wantTarget: cameraUID, wantKeyword: "x-ref",
+		},
+		{
+			name: "unitpatch property error gets request pointer",
+			items: []opplan.OperationItemRequest{{
+				UID: cameraUID, Patch: raw(t, map[string]any{"properties": map[string]any{"short": 12}}),
+			}},
+			wantField: "/items/0/patch/properties/short", wantTarget: cameraUID, wantKeyword: "type",
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			plan, problem := opplan.Validate(request(test.items...), planSource(), 10)
+			if problem == nil {
+				t.Fatalf("план прошёл проверку: %+v", plan)
+			}
+			if problem.Status != 422 || problem.Code != problemCodeValidation || problem.Field != test.wantField {
+				t.Fatalf("Problem = %+v, ожидали 422 VALIDATION_FAILED field=%q", problem, test.wantField)
+			}
+			if got := fmt.Sprint(problem.Params["targetId"]); got != test.wantTarget && test.wantTarget != "" {
+				t.Fatalf("targetId = %q, ожидали %q", got, test.wantTarget)
+			}
+			if test.wantTarget == "" && problem.Params["targetId"] != nil {
+				t.Fatalf("неожиданный targetId: %v", problem.Params)
+			}
+			if got := fmt.Sprint(problem.Params["keyword"]); got != test.wantKeyword && test.wantKeyword != "" {
+				t.Fatalf("keyword = %q, ожидали %q", got, test.wantKeyword)
+			}
+		})
+	}
+}
+
+const problemCodeValidation = "VALIDATION_FAILED"
+
+func TestValidateEmptyPlan(t *testing.T) {
+	_, problem := opplan.Validate(request(), planSource(), 10)
+	if problem == nil || problem.Code != problemCodeValidation || problem.Field != "items" || problem.Params["keyword"] != "minItems" {
+		t.Fatalf("пустой план = %+v", problem)
+	}
+}
+
+func TestValidateFolderStepsSelectMax(t *testing.T) {
+	for _, test := range []struct {
+		name  string
+		items []opplan.OperationItemRequest
+	}{
+		{
+			name: "folders",
+			items: []opplan.OperationItemRequest{
+				{UID: cameraUID, Folders: folders(folderUID)},
+				{UID: cameraUID, Folders: folders(folderUID)},
+				{UID: cameraUID, Folders: folders(folderUID)},
+			},
+		},
+		{
+			name: "patch only folders",
+			items: []opplan.OperationItemRequest{
+				{UID: cameraUID, Patch: raw(t, map[string]any{"folders": []string{folderUID}})},
+				{UID: cameraUID, Patch: raw(t, map[string]any{"folders": []string{folderUID}})},
+				{UID: cameraUID, Patch: raw(t, map[string]any{"folders": []string{folderUID}})},
+			},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, problem := opplan.Validate(request(test.items...), planSource(), 2)
+			if problem == nil || problem.Code != problemCodeValidation || problem.Field != "items" {
+				t.Fatalf("selectMax Problem = %+v", problem)
+			}
+		})
+	}
+}
+
+func TestValidateNonFolderPatchesHaveNoSelectMax(t *testing.T) {
+	plan, problem := opplan.Validate(request(
+		opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"name": "Имя 0"})},
+		opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"name": "Имя 1"})},
+		opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"name": "Имя 2"})},
+	), planSource(), 2)
+	if problem != nil {
+		t.Fatalf("обычные patch получили предел папок: %+v", problem)
+	}
+	if len(plan.Items) != 3 || plan.Items[0].Entry.UID != cameraUID || plan.Items[0].Patch.Name == nil || *plan.Items[0].Patch.Name != "Имя 0" {
+		t.Fatalf("разобранный план = %+v", plan)
+	}
+}
+
+func TestValidateMixedPatchDoesNotCountAsFolderOnly(t *testing.T) {
+	_, problem := opplan.Validate(request(
+		opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"name": "0", "folders": []string{folderUID}})},
+		opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"name": "1", "folders": []string{folderUID}})},
+		opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"name": "2", "folders": []string{folderUID}})},
+	), planSource(), 2)
+	if problem != nil {
+		t.Fatalf("смешанный patch ошибочно посчитан шагом только папок: %+v", problem)
+	}
+}

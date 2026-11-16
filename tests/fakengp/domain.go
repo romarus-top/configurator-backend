@@ -27,11 +27,6 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 		}
 	}
 
-	unavailable := make(map[string]bool, len(s.opts.UnavailableNodes))
-	for _, nodeUID := range s.opts.UnavailableNodes {
-		unavailable[nodeUID] = true
-	}
-
 	s.mu.Lock()
 	cameras := make([]*domainpb.Camera, 0)
 	if s.store != nil {
@@ -50,7 +45,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 				continue
 			}
 			// NGP: ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:124-130 — недоступный узел молча выпадает.
-			if unavailable[camera.NodeUID] {
+			if s.nodeUnavailable(camera.NodeUID) {
 				continue
 			}
 			groupIDs := cameraGroupIDs(memberships[camera.VideoAP])
@@ -123,10 +118,6 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 		for _, detector := range s.store.Detectors {
 			detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
 		}
-		unavailable := make(map[string]bool, len(s.opts.UnavailableNodes))
-		for _, nodeUID := range s.opts.UnavailableNodes {
-			unavailable[nodeUID] = true
-		}
 		for _, locator := range req.GetItems() {
 			accessPoint := locator.GetAccessPoint()
 			found := false
@@ -137,7 +128,7 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 				found = true
 				if s.store.Hidden[accessPoint] {
 					resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
-				} else if unavailable[camera.NodeUID] {
+				} else if s.nodeUnavailable(camera.NodeUID) {
 					resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 				} else {
 					resp.Items = append(resp.Items, makeDomainCamera(

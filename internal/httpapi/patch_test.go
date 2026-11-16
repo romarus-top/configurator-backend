@@ -31,14 +31,14 @@ type changeHook struct {
 	hook func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
 }
 
-func (c *changeHook) ChangeConfig(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error) {
+func (c *changeHook) ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error) {
 	c.mu.Lock()
 	hook := c.hook
 	c.mu.Unlock()
 	if hook != nil {
 		return hook(ctx, changed)
 	}
-	return c.WriteNGP.ChangeConfig(ctx, changed)
+	return c.WriteNGP.ChangeConfig(ctx, added, changed, removed)
 }
 
 type patchEnv struct {
@@ -270,7 +270,7 @@ func TestPatchForbiddenBeforeWrite(t *testing.T) {
 }
 
 func TestPatchUnknownOutcome(t *testing.T) {
-	unknown := ngp.ChangeResult{Failed: []ngp.ChangeFailure{{Code: "CONFIG_ERROR_UNKNOWN"}}}
+	unknown := ngp.ChangeResult{Failed: []ngp.ChangeFailure{{Reason: "CONFIG_ERROR_UNKNOWN"}}}
 	for name, tc := range map[string]struct {
 		apply bool
 		code  int
@@ -282,7 +282,7 @@ func TestPatchUnknownOutcome(t *testing.T) {
 			e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 			e.ngp.hook = func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error) {
 				if tc.apply {
-					if _, err := e.conn.ChangeConfig(ctx, changed); err != nil {
+					if _, err := e.conn.ChangeConfig(ctx, nil, changed, nil); err != nil {
 						return ngp.ChangeResult{}, err
 					}
 				}

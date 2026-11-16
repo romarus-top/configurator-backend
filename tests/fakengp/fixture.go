@@ -76,9 +76,10 @@ type Binding struct {
 // Detector — серверный детектор камеры на узле.
 type Detector struct {
 	Unit
-	NodeUID   string
-	CameraRef string
-	Groups    []string
+	NodeUID    string
+	CameraRef  string
+	Groups     []string
+	ConfigETag string
 }
 
 // StandState — служебные счётчики стенда из набора.
@@ -110,6 +111,7 @@ type Store struct {
 	Stand        StandState
 	multiChannel bool
 	revision     uint64
+	detectorSeq  uint64
 }
 
 type fixtureFile struct {

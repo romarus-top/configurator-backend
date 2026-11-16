@@ -25,13 +25,14 @@ type controlBody struct {
 }
 
 type controlState struct {
-	mu          sync.Mutex
-	generation  uint64
-	actor       string
-	holdArmed   bool
-	holdAfter   bool
-	holdWaiting bool
-	holdRelease chan struct{}
+	mu           sync.Mutex
+	generation   uint64
+	actor        string
+	holdArmed    bool
+	holdAfter    bool
+	holdWaiting  bool
+	holdRelease  chan struct{}
+	offlineNodes map[string]bool
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -44,8 +45,6 @@ func (s *Server) ControlHandler() http.Handler {
 	state := &s.control
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /control/state", func(w http.ResponseWriter, _ *http.Request) {
-		state.mu.Lock()
-		defer state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		s.mu.Lock()
 		stand := StandState{}
@@ -53,6 +52,8 @@ func (s *Server) ControlHandler() http.Handler {
 			stand = s.store.Stand
 		}
 		s.mu.Unlock()
+		state.mu.Lock()
+		defer state.mu.Unlock()
 		if err := json.NewEncoder(w).Encode(struct {
 			Generation    uint64     `json:"generation"`
 			Actor         string     `json:"actor"`
@@ -108,8 +109,6 @@ func (s *Server) ControlHandler() http.Handler {
 			}
 		}
 		s.setHoldChange(false)
-		state.mu.Lock()
-		defer state.mu.Unlock()
 		if err := s.Load(st); err != nil {
 			http.Error(w, "загрузка набора: "+err.Error(), http.StatusInternalServerError)
 			return
@@ -124,8 +123,11 @@ func (s *Server) ControlHandler() http.Handler {
 		s.notifier.mu.Lock()
 		clear(s.notifier.cached)
 		s.notifier.mu.Unlock()
+		state.mu.Lock()
 		state.actor = b.ActAs
+		clear(state.offlineNodes)
 		state.generation++
+		state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
 		if _, err := w.Write([]byte("{}")); err != nil {
 			slog.Error("fakengp: не удалось записать ответ сброса", "error", err)
@@ -273,6 +275,58 @@ func (s *Server) ControlHandler() http.Handler {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte("{}"))
 	})
+	// UNVERIFIED: node-offline, token-ttl и replicas — управление тестовым стендом, не API NGP.
+	mux.HandleFunc("POST /control/node-offline", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Node    string `json:"node"`
+			Offline bool   `json:"offline"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.Node == "" {
+			http.Error(w, "нужен непустой node", http.StatusBadRequest)
+			return
+		}
+		s.mu.Lock()
+		known := false
+		if s.store != nil {
+			for _, unit := range s.store.Units {
+				if unit.Kind == "server" && unit.UID == body.Node {
+					known = true
+					break
+				}
+			}
+		}
+		s.mu.Unlock()
+		if !known {
+			http.Error(w, "узел не найден", http.StatusNotFound)
+			return
+		}
+		state.mu.Lock()
+		if state.offlineNodes == nil {
+			state.offlineNodes = map[string]bool{}
+		}
+		state.offlineNodes[body.Node] = body.Offline
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/token-ttl", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Seconds int64 `json:"seconds"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.Seconds < 1 || body.Seconds > 86400 {
+			http.Error(w, "seconds — от 1 до 86400", http.StatusBadRequest)
+			return
+		}
+		// NGP: ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1431-1446 — срок токена настраивается на узле.
+		s.mu.Lock()
+		s.opts.TokenTTL = time.Duration(body.Seconds) * time.Second
+		s.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/replicas", s.controlReplicas)
+	mux.HandleFunc("POST /control/internal/replica-snapshot", s.controlReplicaSnapshot)
+	mux.HandleFunc("POST /control/internal/change-config", s.controlInternalChangeConfig)
+	mux.HandleFunc("POST /control/internal/shared-kv-commit", s.controlInternalKVCommit)
+	mux.HandleFunc("POST /control/internal/membership", s.controlInternalMembership)
 	// UNVERIFIED: удержание ChangeConfig — интерфейс тестового стенда для сценария неизвестного исхода.
 	mux.HandleFunc("POST /control/hold-change", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {

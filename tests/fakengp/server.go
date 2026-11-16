@@ -85,6 +85,7 @@ type Server struct {
 	kvSeq    uint64
 	control  controlState
 	notifier *notifier
+	replica  *replicaState
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
@@ -112,6 +113,7 @@ func New(opts Options) *Server {
 		calls:    map[string]int{},
 		kv:       map[string]sharedKVEntry{},
 		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize),
+		replica:  newReplicaState(),
 	}
 }
 

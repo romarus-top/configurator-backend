@@ -1,0 +1,229 @@
+// Пакет opplan проверяет план групповой операции до создания записи и вызовов NGP.
+package opplan
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"slices"
+	"strconv"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/unitpatch"
+)
+
+// OperationRequest — тело POST /operations.
+type OperationRequest struct {
+	IdempotencyKey   string                 `json:"idempotencyKey"`
+	Items            []OperationItemRequest `json:"items"`
+	ExpectedVersions map[string]string      `json:"expectedVersions"`
+	Wait             bool                   `json:"wait"`
+}
+
+// OperationItemRequest — шаг над одним объектом. RawMessage сохраняет присутствие
+// patch/createUnit/move, включая явный null у move.
+type OperationItemRequest struct {
+	UID        string          `json:"uid"`
+	Patch      json.RawMessage `json:"patch,omitempty"`
+	Action     *string         `json:"action,omitempty"`
+	Params     map[string]any  `json:"params,omitempty"`
+	Delete     *bool           `json:"delete,omitempty"`
+	Folders    *[]string       `json:"folders,omitempty"`
+	CreateUnit json.RawMessage `json:"createUnit,omitempty"`
+	Move       json.RawMessage `json:"move,omitempty"`
+}
+
+// Source — данные индекса и каталога видов, нужные проверке. Реализация не вызывает NGP.
+type Source interface {
+	Unit(uid string) (index.Entry, bool)
+	Kind(code string) ([]byte, bool)
+}
+
+// Item — проверенный шаг и снимок его цели.
+type Item struct {
+	Request OperationItemRequest
+	Entry   index.Entry
+	Patch   unitpatch.Patch
+}
+
+// Plan — проверенный запрос, готовый для записи операции.
+type Plan struct {
+	Request OperationRequest
+	Items   []Item
+}
+
+// Validate проверяет весь план до выполнения первого шага.
+func Validate(req OperationRequest, source Source, selectMax int) (Plan, *problem.Problem) {
+	if len(req.Items) == 0 {
+		return Plan{}, validationProblem("items", map[string]any{"keyword": "minItems"})
+	}
+	folderSteps := 0
+	for _, item := range req.Items {
+		if item.Folders != nil || patchOnlyFolders(item.Patch) {
+			folderSteps++
+		}
+	}
+	if folderSteps > selectMax {
+		return Plan{}, validationProblem("items", nil)
+	}
+
+	plan := Plan{Request: req, Items: make([]Item, 0, len(req.Items))}
+	for i, request := range req.Items {
+		base := fmt.Sprintf("/items/%d", i)
+		if actionCount(request) != 1 {
+			return Plan{}, validationProblem(base, nil)
+		}
+		if request.Params != nil && request.Action == nil && len(request.Move) == 0 {
+			return Plan{}, validationProblem(base+"/params", map[string]any{"keyword": "additionalProperties"})
+		}
+		if request.Delete != nil && !*request.Delete {
+			return Plan{}, validationProblem(base+"/delete", map[string]any{"keyword": "enum"})
+		}
+		entry, ok := source.Unit(request.UID)
+		if !ok {
+			return Plan{}, validationProblem(base+"/uid", map[string]any{
+				"keyword": "x-ref", "targetId": request.UID,
+			})
+		}
+		item := Item{Request: request, Entry: entry}
+		if request.Folders != nil {
+			if problem := validateFolders(*request.Folders, entry, base, request.UID, source); problem != nil {
+				return Plan{}, problem
+			}
+		}
+		if len(request.Patch) > 0 {
+			patchFolders, hasFolders := foldersFromPatch(request.Patch)
+			if hasFolders {
+				if problem := validateFolders(patchFolders, entry, base+"/patch", request.UID, source); problem != nil {
+					return Plan{}, problem
+				}
+			}
+			kindJSON, ok := source.Kind(entry.Kind)
+			if !ok {
+				return Plan{}, problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Вид объекта не пишется")
+			}
+			writable := kinds.Writable(entry.Kind)
+			if len(writable) > 0 && hasFolders {
+				writable = append(writable, "folders")
+			}
+			patch, validation := unitpatch.Validate(kindJSON, writable, nil, entry.Properties, request.Patch, refLookup{source: source})
+			if validation != nil {
+				return Plan{}, requestProblem(validation, base+"/patch", request.UID)
+			}
+			item.Patch = patch
+		}
+		plan.Items = append(plan.Items, item)
+	}
+	return plan, nil
+}
+
+func actionCount(item OperationItemRequest) int {
+	count := 0
+	if len(item.Patch) > 0 {
+		count++
+	}
+	if item.Action != nil {
+		count++
+	}
+	if item.Delete != nil {
+		count++
+	}
+	if item.Folders != nil {
+		count++
+	}
+	if len(item.CreateUnit) > 0 {
+		count++
+	}
+	if len(item.Move) > 0 {
+		count++
+	}
+	return count
+}
+
+func patchOnlyFolders(raw json.RawMessage) bool {
+	if len(raw) == 0 {
+		return false
+	}
+	var object map[string]json.RawMessage
+	if json.Unmarshal(raw, &object) != nil || len(object) == 0 {
+		return false
+	}
+	for name := range object {
+		if name != "folders" {
+			return false
+		}
+	}
+	_, ok := object["folders"]
+	return ok
+}
+
+func foldersFromPatch(raw json.RawMessage) ([]string, bool) {
+	var object map[string]json.RawMessage
+	if json.Unmarshal(raw, &object) != nil {
+		return nil, false
+	}
+	value, ok := object["folders"]
+	if !ok {
+		return nil, false
+	}
+	var folders []string
+	if json.Unmarshal(value, &folders) != nil {
+		return nil, false
+	}
+	return folders, true
+}
+
+func validateFolders(folders []string, entry index.Entry, base, targetID string, source Source) *problem.Problem {
+	for i, uid := range folders {
+		folder, ok := source.Unit(uid)
+		if ok && folder.Kind == "folder" && folder.DomainID == entry.DomainID {
+			continue
+		}
+		return validationProblem(base+"/folders/"+strconv.Itoa(i), map[string]any{
+			"keyword": "x-ref", "targetId": targetID,
+		})
+	}
+	return nil
+}
+
+func requestProblem(validation *problem.Problem, base, targetID string) *problem.Problem {
+	validation.Field = base + validation.Field
+	if validation.Params == nil {
+		validation.Params = map[string]any{}
+	}
+	validation.Params["targetId"] = targetID
+	for i := range validation.Errors {
+		validation.Errors[i].Field = base + validation.Errors[i].Field
+	}
+	return validation
+}
+
+func validationProblem(field string, params map[string]any) *problem.Problem {
+	result := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "план операции не прошёл проверку")
+	result.Field = field
+	result.Params = params
+	result.Errors = []problem.ProblemError{{Code: problem.CodeValidationFailed, Field: field, Params: params}}
+	return result
+}
+
+type refLookup struct {
+	source Source
+}
+
+func (l refLookup) Exists(uid string, ref unitpatch.Ref) bool {
+	entry, ok := l.source.Unit(uid)
+	if !ok {
+		return false
+	}
+	if slices.Contains(ref.Kinds, entry.Kind) {
+		return true
+	}
+	for _, profile := range kinds.Implements(entry.Kind) {
+		if slices.Contains(ref.Implements, profile) {
+			return true
+		}
+	}
+	return len(ref.Kinds) == 0 && len(ref.Implements) == 0
+}

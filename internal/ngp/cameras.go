@@ -5,6 +5,9 @@ import (
 	"errors"
 	"io"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
@@ -142,6 +145,22 @@ func convertCamera(item *domainpb.Camera) Camera {
 		camera.Detectors = append(camera.Detectors, converted)
 	}
 	return camera
+}
+
+// GroupIDs читает фактический состав папок одной камеры через BatchGetCameras.
+// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:248-258 — GroupIds переносится в Camera.group_ids.
+func (c *Conn) GroupIDs(ctx context.Context, uid string) ([]string, error) {
+	cameras, notFound, unreachable, err := c.BatchGetCameras(ctx, []string{uid})
+	if err != nil {
+		return nil, err
+	}
+	if len(cameras) == 1 && len(notFound) == 0 && len(unreachable) == 0 {
+		return append([]string(nil), cameras[0].GroupIDs...), nil
+	}
+	if len(unreachable) > 0 {
+		return nil, ToProblem(status.Error(codes.Unavailable, "владелец камеры недоступен"))
+	}
+	return nil, ToProblem(status.Error(codes.NotFound, "камера не найдена"))
 }
 
 // CameraAccessFull — ECameraAccess.CAMERA_ACCESS_FULL: право на запись камеры.

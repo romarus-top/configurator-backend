@@ -15,58 +15,112 @@ type UnitChange struct {
 	Props map[string]any
 }
 
+// UnitAdd — новый дочерний объект. ParentUID называет существующий видеоканал,
+// а Type и Props — добавляемый AVDetector.
+type UnitAdd struct {
+	ParentUID string
+	UID       string
+	Type      string
+	Props     map[string]any
+}
+
+// UnitRemove — удаляемый объект NGP.
+type UnitRemove struct {
+	UID  string
+	Type string
+}
+
+// AddResult — uid, выданный NGP новому объекту.
+type AddResult struct {
+	UID string
+}
+
 // ChangeFailure — объект, который NGP вернул в failed, и подробности из failed_reason.
 type ChangeFailure struct {
 	UID         string
 	Type        string
-	Code        string
+	Reason      string
 	Description string
 	Properties  []string
 }
 
 // ChangeResult — результат ChangeConfig. Отказы по объектам не являются ошибкой Go.
 type ChangeResult struct {
+	Added  []AddResult
 	Failed []ChangeFailure
 }
 
-// ChangeConfig частично изменяет объекты через ConfigurationService.ChangeConfig.
-func (c *Conn) ChangeConfig(ctx context.Context, changed []UnitChange) (ChangeResult, error) {
-	req := &configpb.ChangeConfigRequest{Changed: make([]*configpb.Unit, 0, len(changed))}
-	for _, change := range changed {
-		unit := &configpb.Unit{Uid: change.UID, Type: change.Type}
-		names := make([]string, 0, len(change.Props))
-		for name := range change.Props {
-			names = append(names, name)
+// ChangeConfig добавляет, частично изменяет и удаляет объекты одним вызовом ConfigurationService.ChangeConfig.
+func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []UnitChange, removed []UnitRemove) (ChangeResult, error) {
+	req := &configpb.ChangeConfigRequest{
+		Added:         make([]*configpb.Unit, 0, len(added)),
+		Changed:       make([]*configpb.Unit, 0, len(changed)),
+		Removed:       make([]*configpb.Unit, 0, len(removed)),
+		ForceAddUnits: len(added) > 0,
+	}
+	for _, add := range added {
+		child, err := changeUnit(add.UID, add.Type, add.Props)
+		if err != nil {
+			return ChangeResult{}, err
 		}
-		sort.Strings(names)
-		for _, name := range names {
-			property, err := changeProperty(name, change.Props[name])
-			if err != nil {
-				return ChangeResult{}, err
-			}
-			unit.Properties = append(unit.Properties, property)
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаётся ребёнок внешнего видеоканала.
+		req.Added = append(req.Added, &configpb.Unit{
+			Uid: add.ParentUID, Type: "VideoChannel", Units: []*configpb.Unit{child},
+		})
+	}
+	for _, change := range changed {
+		unit, err := changeUnit(change.UID, change.Type, change.Props)
+		if err != nil {
+			return ChangeResult{}, err
 		}
 		req.Changed = append(req.Changed, unit)
+	}
+	for _, remove := range removed {
+		req.Removed = append(req.Removed, &configpb.Unit{Uid: remove.UID, Type: remove.Type})
 	}
 
 	resp, err := c.config.ChangeConfig(ctx, req)
 	if err != nil {
+		// Таймаут — неизвестный исход записи, а не ChangeResult.Failed (Н-60).
 		return ChangeResult{}, ToProblem(err)
 	}
-	result := ChangeResult{Failed: make([]ChangeFailure, 0, len(resp.GetFailed()))}
+	result := ChangeResult{
+		Added:  make([]AddResult, 0, len(resp.GetAdded())),
+		Failed: make([]ChangeFailure, 0, len(resp.GetFailed())),
+	}
+	for _, uid := range resp.GetAdded() {
+		result.Added = append(result.Added, AddResult{UID: uid})
+	}
 	for i, unit := range resp.GetFailed() {
 		failure := ChangeFailure{UID: unit.GetUid(), Type: unit.GetType()}
 		if i < len(resp.GetFailedReason()) {
 			reason := resp.GetFailedReason()[i]
-			failure.Code = reason.GetCode().String()
+			failure.Reason = reason.GetCode().String()
 			failure.Description = reason.GetDescription()
 			failure.Properties = append([]string(nil), reason.GetProperties()...)
 		} else {
-			failure.Code = configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN.String()
+			failure.Reason = configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN.String()
 		}
 		result.Failed = append(result.Failed, failure)
 	}
 	return result, nil
+}
+
+func changeUnit(uid, unitType string, props map[string]any) (*configpb.Unit, error) {
+	unit := &configpb.Unit{Uid: uid, Type: unitType}
+	names := make([]string, 0, len(props))
+	for name := range props {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		property, err := changeProperty(name, props[name])
+		if err != nil {
+			return nil, err
+		}
+		unit.Properties = append(unit.Properties, property)
+	}
+	return unit, nil
 }
 
 func changeProperty(name string, value any) (*configpb.Property, error) {

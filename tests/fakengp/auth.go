@@ -47,7 +47,8 @@ func (s *Server) AuthenticateEx2(_ context.Context, req *authpb.AuthenticateRequ
 	}
 
 	now := s.opts.Now().UTC().Truncate(time.Second)
-	exp := now.Add(s.opts.TokenTTL)
+	ttl := s.tokenTTL()
+	exp := now.Add(ttl)
 	val := newTokenValue()
 	s.mu.Lock()
 	s.tokens[val] = token{userID: u.ID, expires: exp}
@@ -58,7 +59,7 @@ func (s *Server) AuthenticateEx2(_ context.Context, req *authpb.AuthenticateRequ
 		TokenName:  authTokenName,
 		TokenValue: val,
 		ExpiresAt:  exp.Format(expiresAtLayout),
-		ExpiresIn:  int64(s.opts.TokenTTL / time.Second),
+		ExpiresIn:  int64(ttl / time.Second),
 		UserId:     u.ID,
 	}, nil
 }
@@ -101,7 +102,8 @@ func (s *Server) RenewSession2(ctx context.Context, _ *authpb.RenewSessionReques
 	}
 
 	now := s.opts.Now().UTC().Truncate(time.Second)
-	exp := now.Add(s.opts.TokenTTL)
+	ttl := s.opts.TokenTTL
+	exp := now.Add(ttl)
 	val := newTokenValue()
 	// UNVERIFIED: П1-9 — старый токен не отзывается и действует до собственного срока.
 	s.tokens[val] = token{userID: u.ID, expires: exp}
@@ -113,9 +115,15 @@ func (s *Server) RenewSession2(ctx context.Context, _ *authpb.RenewSessionReques
 		TokenName:  authTokenName,
 		TokenValue: val,
 		ExpiresAt:  exp.Format(expiresAtLayout),
-		ExpiresIn:  int64(s.opts.TokenTTL / time.Second),
+		ExpiresIn:  int64(ttl / time.Second),
 		UserId:     u.ID,
 	}, nil
+}
+
+func (s *Server) tokenTTL() time.Duration {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.opts.TokenTTL
 }
 
 func denied(code authpb.AuthenticateResponseEx_EAuthenticateCode) *authpb.AuthenticateResponseEx {
