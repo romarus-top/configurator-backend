@@ -364,7 +364,7 @@ prototypes:
       - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36"}
       - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv"}
   - id: "1.2"
-    state: draft
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p12.no-pause.out.txt
     # Эталон без pauseOperation/resumeOperation (В-46). Строки 1.1 обязательны через accepted_before.
     # api-hardware.js:249: в one-domain нет камеры с licenseExceeded (api-hardware.js:11) — нужен только SERVER_OFFLINE (В-53).

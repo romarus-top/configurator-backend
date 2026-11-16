@@ -534,139 +534,108 @@ def late_name(cdp, session_id, name, started, wait=10):
     return f" Не появилось и за {LIVE_DEADLINE + wait} с."
 
 
-def report_k9(cdp, session_id, camera_uid):
+def check_k9(cdp, session_id, camera_uid):
+    """К-9 (план 1.2, D2): «Изменить» в карточке камеры → новое имя → «Добавить в план» → сохранить.
+
+    WebUI отправляет правку карточки как POST /operations (../consolem/index.html:7451).
+    Ждём 200/202 и новое имя в дереве; NO_ROUTE и любой другой ответ — провал.
+    """
+    problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
+    if problems:
+        return ["К-9: карточка камеры не открылась: " + " ".join(problems)]
+    first_event = len(cdp.events)
     first_dialog = len(cdp.dialogs)
-    try:
-        problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
-        if problems:
-            print("INFO К-9: карточка камеры не открылась: " + " ".join(problems))
-            return
-        first_event = len(cdp.events)
+    name_suffix = " К9 " + time.strftime("%H%M%S")
+    # Кнопки «Изменить» секций карточки — csEditBtns (../consolem/index.html:13581-13585);
+    # поле «Имя» — в секции ident (CS_SEC_FIELDS). Жмём «Изменить», пока поле не станет правимым.
+    deadline = time.monotonic() + 10
+    edit = None
+    while time.monotonic() < deadline:
         edit = evaluate(
             cdp,
             session_id,
             """(() => {
-                const el = document.querySelector('#main input[data-df="Имя"]:not([readonly]):not([disabled])');
+                const sel = '#main input[data-df="Имя"]:not([readonly]):not([disabled])';
+                let el = document.querySelector(sel);
+                if (!el) {
+                    for (const b of document.querySelectorAll('#main .cs-acts button')) {
+                        if (b.textContent.trim() !== 'Изменить') continue;
+                        b.click();
+                        el = document.querySelector(sel);
+                        if (el) break;
+                    }
+                }
                 if (!el) return {ok: false};
                 const from = el.value;
-                el.value = from + ' · К-9';
+                el.value = from + """ + json.dumps(name_suffix, ensure_ascii=False) + """;
                 el.dispatchEvent(new Event('input', {bubbles: true}));
-                return {ok: true, field: el.dataset.df, from, to: el.value};
+                const add = el.closest('.card')?.querySelector('.cs-acts button.pri');
+                if (!add) return {ok: false, why: 'нет кнопки «Добавить в план»'};
+                add.click();
+                return {ok: true, from, to: el.value};
             })()""",
         )
-        if not edit or not edit.get("ok"):
-            print("INFO К-9: правимого поля «Имя» в карточке камеры нет; запрос не отправлялся.")
-            return
-        deadline = time.monotonic() + 10
-        while True:
-            clicked = evaluate(
-                cdp,
-                session_id,
-                """(() => {
-                    const button = document.querySelector('#cardFoot button.pri');
-                    if (!button) return false;
-                    button.click();
-                    return true;
-                })()""",
-            )
-            if clicked:
-                modal = evaluate(
-                    cdp,
-                    session_id,
-                    "document.querySelector('#bmodal.open #bmFoot button.pri') !== null",
-                )
-                if modal is True:
-                    break
-            if time.monotonic() >= deadline:
-                print("INFO К-9: WebUI не показал план сохранения за 10 с; запрос не отправлялся.")
-                return
+        if edit and edit.get("ok"):
+            break
+        time.sleep(0.2)
+    if not edit or not edit.get("ok"):
+        return ["К-9: кнопка «Изменить» не открыла поле «Имя» за 10 с" + (": " + edit["why"] if edit and edit.get("why") else "")]
+    new_name = edit["to"]
+    deadline = time.monotonic() + 10
+    while True:
+        evaluate(cdp, session_id, "document.querySelector('#cardFoot button.pri')?.click()")
+        if evaluate(cdp, session_id, "document.querySelector('#bmodal.open #bmFoot button.pri') !== null") is True:
+            break
+        if time.monotonic() >= deadline:
+            return ["К-9: WebUI не показал план сохранения за 10 с."]
+        time.sleep(0.1)
+    started = time.monotonic()
+    evaluate(cdp, session_id, "document.querySelector('#bmodal.open #bmFoot button.pri').click()")
+    response = None
+    response_id = None
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and response is None:
+        cdp.drain()
+        for event in cdp.events[first_event:]:
+            method = event.get("method")
+            params = event.get("params", {})
+            if method == "Network.requestWillBeSent":
+                candidate = params.get("request", {})
+                path = urllib.parse.urlparse(candidate.get("url", "")).path
+                if candidate.get("method") == "POST" and path.endswith("/operations"):
+                    response_id = params.get("requestId")
+            elif method == "Network.responseReceived" and response_id and params.get("requestId") == response_id:
+                response = params.get("response")
+        if response is None:
             time.sleep(0.1)
-        evaluate(
-            cdp,
-            session_id,
-            "document.querySelector('#bmodal.open #bmFoot button.pri').click()",
-        )
-        request = None
-        response = None
-        response_id = None
-        finished = False
-        deadline = time.monotonic() + 10
-        while time.monotonic() < deadline and not (response and finished):
-            cdp.drain()
-            for event in cdp.events[first_event:]:
-                method = event.get("method")
-                params = event.get("params", {})
-                if method == "Network.requestWillBeSent":
-                    candidate = params.get("request", {})
-                    path = urllib.parse.urlparse(candidate.get("url", "")).path
-                    if candidate.get("method") == "POST" and path == "/operations":
-                        request = candidate
-                        response_id = params.get("requestId")
-                elif method == "Network.responseReceived" and params.get("requestId") == response_id:
-                    response = params.get("response")
-                elif method == "Network.loadingFinished" and params.get("requestId") == response_id:
-                    finished = True
-            if not (response and finished):
-                time.sleep(0.1)
-        body = None
-        if response_id and response and finished:
-            try:
-                result = cdp.call(
-                    "Network.getResponseBody",
-                    {"requestId": response_id},
-                    session_id=session_id,
-                )
-                body = result.get("body", "")
-            except (OSError, RuntimeError, TimeoutError) as error:
-                body = "тело не прочитано: " + str(error)
-        ui = evaluate(
-            cdp,
-            session_id,
-            """({
-                toast: document.querySelector('#tt')?.textContent || '',
-                title: document.querySelector('#bmTitle')?.textContent || '',
-                report: document.querySelector('#bmBody')?.innerText || ''
-            })""",
-        ) or {}
-        ui_text = " | ".join(
-            part for part in (ui.get("toast"), ui.get("title"), ui.get("report")) if part
-        )
-        request_text = "запрос не обнаружен"
-        if request:
-            request_text = request.get("method", "") + " " + request.get("url", "")
-            if request.get("postData") is not None:
-                request_text += " · " + request["postData"]
-        response_text = "ответ не обнаружен"
-        if response:
-            response_text = "HTTP " + str(response.get("status", "?"))
-            if response.get("statusText"):
-                response_text += " " + response["statusText"]
-            if body is not None:
-                response_text += " · " + body
-        clean = lambda value: " ".join(str(value or "").split())[:4000]
-        dialog_text = " | ".join(
-            dialog["type"] + ": " + dialog["text"] for dialog in cdp.dialogs[first_dialog:]
-        )
-        print(
-            "INFO К-9: поле "
-            + str(edit.get("field"))
-            + "; WebUI: "
-            + clean(ui_text or "сообщения нет")
-            + ("; диалоги: " + clean(dialog_text) if dialog_text else "")
-            + "; запрос: "
-            + clean(request_text)
-            + "; ответ: "
-            + clean(response_text)
-        )
-    except (KeyError, OSError, RuntimeError, TimeoutError, ValueError) as error:
-        dialog_text = " | ".join(
-            dialog["type"] + ": " + dialog["text"] for dialog in cdp.dialogs[first_dialog:]
-        )
-        print(
-            "INFO К-9: сценарий остановился: "
-            + str(error)
-            + ("; диалоги: " + dialog_text if dialog_text else "")
-        )
+    if response_id is None:
+        return ["К-9: WebUI не отправил POST /operations за 10 с."]
+    if response is None:
+        return ["К-9: нет ответа на POST /operations за 10 с."]
+    status = response.get("status")
+    if status not in (200, 202):
+        body = ""
+        try:
+            body = cdp.call("Network.getResponseBody", {"requestId": response_id}, session_id=session_id).get("body", "")
+        except (OSError, RuntimeError, TimeoutError) as error:
+            body = "тело не прочитано: " + str(error)
+        dialogs = " | ".join(d["type"] + ": " + d["text"] for d in cdp.dialogs[first_dialog:])
+        return [
+            f"К-9: POST /operations → {status}: " + " ".join(body.split())[:500]
+            + ("; диалоги: " + dialogs if dialogs else "")
+        ]
+    expression = "(document.querySelector('#tree')?.textContent || '').includes(" + json.dumps(new_name, ensure_ascii=False) + ")"
+    deadline = time.monotonic() + LIVE_DEADLINE
+    while time.monotonic() < deadline:
+        if evaluate(cdp, session_id, expression) is True:
+            print(
+                f"K9 pass: «Изменить» → POST /operations → {status}; "
+                f"новое имя в дереве через {time.monotonic() - started:.2f} с"
+            )
+            evaluate(cdp, session_id, "document.querySelector('#bmodal.open') && closeBulkModal()")
+            return []
+        time.sleep(0.1)
+    return [f"К-9: POST /operations → {status}, но имя «{new_name}» не появилось в дереве за {LIVE_DEADLINE} с."]
 
 
 def run_smoke(page, stand, control):
@@ -725,7 +694,7 @@ def run_smoke(page, stand, control):
                 cdp.drain()
                 checked_event_count = len(cdp.events)
             if not problems:
-                report_k9(cdp, session_id, cards["camera"]["uid"])
+                problems.extend(check_k9(cdp, session_id, cards["camera"]["uid"]))
             if not problems:
                 # Карточка камеры открыта, и её узел раскрыт в дереве (open_card): имя видно в #tree.
                 camera_uid = cards["camera"]["uid"]
