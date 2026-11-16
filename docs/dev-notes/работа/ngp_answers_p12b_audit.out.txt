@@ -1,0 +1,328 @@
+== Опорные утверждения ==
+[ok] C/tests/api-bulk.js:47 ← createUnit: { kind: "det"
+[ok] C/api/BACKEND.md:116 ← SERVER_OFFLINE
+[ok] P/config/ConfigurationService.proto:199 ← message ChangeConfigRequest
+[ok] P/config/ConfigurationService.proto:201 ← repeated Unit added
+[ok] P/config/ConfigurationService.proto:204 ← bool force_add_units
+[ok] P/config/ConfigurationService.proto:213 ← TODO: add unit id
+[ok] P/config/ConfigurationService.proto:219 ← repeated string added
+[ok] P/config/Property.proto:20 ← string id
+[ok] P/config/Property.proto:28 ← string value_string
+[ok] P/config/Property.proto:29 ← int32 value_int32
+[ok] P/config/Errors.proto:8 ← CONFIG_ERROR_UNKNOWN
+[ok] P/groups/GroupManager.proto:34 ← message SetObjectsMembershipRequest
+[ok] P/groups/GroupManager.proto:41 ← message SetObjectsMembershipResponse
+[ok] P/domain/Domain.proto:360 ← repeated string group_ids
+[ok] P/domain/Domain.proto:652 ← string access_point
+[ok] P/domain/Domain.proto:659 ← message BatchGetCamerasRequest
+[ok] NBL/ConfigurationService.cpp:146 ← on_changeconfig_error
+[ok] NBL/ConfigurationService.cpp:153 ← CONFIG_ERROR_UNKNOWN
+[ok] NBL/ConfigurationService.cpp:154 ← fanout request has failed
+[ok] NBL/ConfigurationService.cpp:165 ← req.removed()
+[ok] NBL/ConfigurationService.cpp:176 ← splitChangeConfigRequest
+[ok] NBL/ConfigurationService.cpp:179 ← req.added()
+[ok] NBL/ConfigurationService.cpp:223 ← struct MergingOutputIteratorChangeConfig
+[ok] NBL/ConfigurationService.cpp:231 ← operator=
+[ok] NBL/ConfigurationService.cpp:239 ← other->added()
+[ok] NBL/ConfigurationService.cpp:2012 ← ChangeConfigInternalHandler
+[ok] NBL/ConfigurationService.cpp:2044 ← catch (const std::exception& ex)
+[ok] NBL/ConfigurationService.cpp:2062 ← ChangeConfigHandler
+[ok] NBL/ConfigurationService.cpp:2081 ← std::chrono::seconds(60)
+[ok] NBL/ConfigurationService.cpp:2486 ← scheduleAddUnits
+[ok] NBL/ConfigurationService.cpp:2492 ← loader.Load
+[ok] NBL/ConfigurationService.cpp:2544 ← commitAsyncOp
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] NBL/ConfigurationService.cpp:2549 ← AsyncRun
+[ok] NBL/ConfigurationService.cpp:2558 ← CancelPromise
+[ok] NBL/ConfigurationService.cpp:2563 ← grpc::ABORTED
+[ok] NBL/ConfigurationService.cpp:2577 ← toReload.length()
+[ok] NBL/ConfigurationService.cpp:2596 ← toRestart.length()
+[ok] NBL/ConfigurationService.cpp:2695 ← scheduleAddUnits
+[ok] NBL/ConfigurationService.cpp:2707 ← force_add_units
+[ok] NBL/ConfigurationService.cpp:2720 ← req.added()
+[ok] NBL/ConfigurationService.cpp:2722 ← parentUnit.units()
+[ok] NBL/ConfigurationService.cpp:2728 ← PrepareAddUnit
+[ok] NBL/ConfigurationService.cpp:2768 ← unitConfigurator->AddUnit
+[ok] NBL/ConfigurationService.cpp:2776 ← force_add_units
+[ok] NBL/ConfigurationService.cpp:1819 ← IsCancelled
+[ok] NBL/ConfigurationService.cpp:2002 ← IsCancelled
+[ok] NBL/ConfigurationService.cpp:361 ← void Run
+[ok] NBL/ConfigurationService.cpp:369 ← MakeSpawn
+[ok] NBL/NodesConfigurator.cpp:288 ← PrepareAddUnit
+[ok] NBL/NodesConfigurator.cpp:290 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/NodesConfigurator.cpp:294 ← PrepareAddDetectorUnit
+[ok] NBL/NodesConfigurator.cpp:336 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/NodesConfigurator.cpp:340 ← AddDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:99 ← MOTION_DETECTOR = "MotionDetection"
+[ok] NBL/DetectorConfigurator.cpp:1555 ← RemoveUnit
+[ok] NBL/DetectorConfigurator.cpp:1584 ← MarkRemoved
+[ok] NBL/DetectorConfigurator.cpp:2019 ← SUBDETECTORS_ONLY_FOR_FULL_TRACKER
+[ok] NBL/DetectorConfigurator.cpp:2020 ← crossoneline
+[ok] NBL/DetectorConfigurator.cpp:2117 ← AddDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:2121 ← SuggestObjectId
+[ok] NBL/DetectorConfigurator.cpp:2183 ← displayName.empty()
+[ok] NBL/DetectorConfigurator.cpp:2206 ← CreateNewState
+[ok] NBL/DetectorConfigurator.cpp:2208 ← Qualify().ToString()
+[ok] NBL/DetectorConfigurator.cpp:2218 ← return ap
+[ok] NBL/DetectorConfigurator.cpp:2258 ← boost::optional<std::string const&> detector
+[ok] NBL/DetectorConfigurator.cpp:2281 ← cit == index.end()
+[ok] NBL/DetectorConfigurator.cpp:2283 ← PROP_DETECTOR_TYPE
+[ok] NBL/DetectorConfigurator.cpp:2288 ← DISPLAY_NAME
+[ok] NBL/DetectorConfigurator.cpp:2295 ← PROP_STREAMING_ID
+[ok] NBL/DetectorConfigurator.cpp:2333 ← else
+[ok] NBL/DetectorConfigurator.cpp:2346 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/DetectorConfigurator.cpp:2365 ← can't find camera
+[ok] NBL/DetectorConfigurator.cpp:2442 ← streamsMap.empty()
+[ok] NBL/DetectorConfigurator.cpp:2536 ← changePropertiesFromPublicParams
+[ok] NBL/DetectorConfigurator.cpp:2633 ← RemoveDetectorsOnCameraRemove
+[ok] NBL/DetectorConfigurator.cpp:2675 ← MarkRemoved
+[ok] NBL/DetectorConfigurator.cpp:2689 ← RemoveSubDetectorsOnDetectorRemove
+[ok] NBL/DetectorConfigurator.cpp:2732 ← MarkRemoved
+[ok] NBL/DetectorConfigurator.cpp:2742 ← RemoveTrackersOnDetectorRemove
+[ok] NBL/DetectorConfigurator.cpp:2780 ← DeleteDetectorTrakers
+[ok] NBL/DetectorConfigurator.cpp:2791 ← ListAVDetectors
+[ok] NBL/DetectorConfigurator.cpp:2800 ← WithSubunits
+[ok] NBL/DetectorConfigurator.cpp:2849 ← AddStrippedDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:2939 ← add_factory
+[ok] NBL/DetectorConfigurator.cpp:2942 ← PROP_DETECTOR_TYPE
+[ok] NBL/DetectorConfigurator.cpp:2965 ← detectorInfoRef.detector
+[ok] NBL/DetectorConfigurator.cpp:3306 ← CreateDetectorInterceptors
+[ok] NBL/DetectorConfigurator.cpp:3310 ← RemoveSubDetectorsOnDetectorRemove
+[ok] NBL/DetectorConfigurator.cpp:1274 ← lastModificationTime
+[ok] NBL/DetectorConfigurator.cpp:1305 ← DISPLAY_NAME
+[ok] NBL/DetectorConfigurator.cpp:440 ← saveToPacketFull
+[ok] NBL/DetectorConfigurator.cpp:471 ← FriendlyName.LongForm
+[ok] NBL/IpintConfigurator.cpp:541 ← PrepareAddUnit
+[ok] NBL/IpintConfigurator.cpp:560 ← VIDEO_DETECTOR_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1143 ← std::string groupName
+[ok] NBL/IpintConfigurator.cpp:1157 ← coalesceApply
+[ok] NBL/IpintAddUnit.cpp:94 ← AddVideoDetectorUnit
+[ok] NBL/IpintAddUnit.cpp:116 ← dName.empty()
+[ok] NBL/IpintAddUnit.cpp:150 ← Find free ID
+[ok] NBL/IpintAddUnit.cpp:197 ← qualify(parentUnit
+[ok] NBL/IpintAddUnit.cpp:204 ← AddVideoDetector
+[ok] NBL/IpintAddUnit.cpp:208 ← DETECTOR_NAME
+[ok] NBL/IpintChangeUnit.cpp:18 ← changeUnit
+[ok] NBL/IpintChangeUnit.cpp:22 ← changePropertiesFromPublicParams
+[ok] NBL/IpintChangeUnit.cpp:322 ← ChangeVideoChannel
+[ok] NBL/IpintChangeUnit.cpp:351 ← changeUnit
+[ok] NBL/IpintChangeUnit.cpp:957 ← ChangeVideoDetector
+[ok] NBL/IpintChangeUnit.cpp:968 ← DISPLAY_NAME
+[ok] NBL/IpintChangeUnit.cpp:1183 ← changePropertiesFromPublicParams
+[ok] NBL/IpintChangeUnit.cpp:1193 ← modelProps
+[ok] NBL/IpintRemoveUnit.cpp:31 ← RemoveVideoDetector
+[ok] NBL/IpintRemoveUnit.cpp:43 ← detectors.end()
+[ok] NBL/IpintRemoveUnit.cpp:49 ← detectors.erase
+[ok] NBL/IpintConfiguratorHelper.cpp:1267 ← initVideoDetector
+[ok] NBL/IpintConfiguratorHelper.cpp:1281 ← initVideoDetectorProperties
+[ok] NBL/IpintConfiguratorHelper.cpp:1310 ← newDevice.detectors
+[ok] NBL/IpintListUnit.cpp:804 ← ListAVDetectors
+[ok] NBL/UnitConfigurator.cpp:93 ← DISPLAY_NAME = "display_name"
+[ok] NBL/UnitConfigurator.cpp:101 ← DETECTOR_NAME = "detector_name"
+[ok] NBL/BatchLoader.h:183 ← AcquireExistingState
+[ok] NBL/BatchLoader.h:189 ← Loaded(id)
+[ok] NBL/BatchLoader.h:191 ← configuration packet is not found
+[ok] NBL/BatchLoader.cpp:541 ← SuggestObjectId
+[ok] NBL/BatchLoader.cpp:546 ← SuggestObjectId
+[ok] NBL/ConfiguratorUtils.h:87 ← ConfigStateAction
+[ok] NBL/ConfiguratorUtils.h:112 ← MarkRemoved
+[ok] NBL/ConfiguratorUtils.h:126 ← ConfigStateAction::Removing
+[ok] NBL/ConfiguratorUtils.h:127 ← changeSet.Removed
+[ok] NBL/SendFanoutRequest.h:39 ← onResponse
+[ok] NBL/SendFanoutRequest.h:47 ← onError
+[ok] NBL/SendFanoutRequest.h:51 ← m_makeErrorResponseFunc
+[ok] NBL/GroupManager.cpp:53 ← addOffer
+[ok] NBL/GroupManager.cpp:67 ← std::set<std::string> groups
+[ok] NBL/GroupManager.cpp:74 ← req.removed_objects()
+[ok] NBL/GroupManager.cpp:81 ← req.added_objects()
+[ok] NBL/GroupManager.cpp:89 ← DEFUALT_GROUP_ID
+[ok] NBL/GroupManager.cpp:224 ← executeOnAnotherNode
+[ok] NBL/GroupManager.cpp:233 ← on_error
+[ok] NBL/GroupManager.cpp:238 ← failed_added_objects
+[ok] NBL/GroupManager.cpp:241 ← failed_removed_objects
+[ok] NBL/GroupManager.cpp:254 ← nodeResp
+[ok] NBL/GroupManager.cpp:269 ← executeOnCurrentNode
+[ok] NBL/GroupManager.cpp:275 ← MAX_ATTEMPTS
+[ok] NBL/GroupManager.cpp:286 ← grpc::StatusCode::INTERNAL
+[ok] NBL/GroupManager.cpp:334 ← SetObjectsMembershipHandler
+[ok] NBL/GroupManager.cpp:351 ← GetNodeName
+[ok] NBL/GroupManager.cpp:360 ← GetNodeName
+[ok] NBL/GroupManager.cpp:370 ← ForceSyncConfigSnapshot
+[ok] NBL/ArchiveInterceptors.cpp:49 ← RemoveBindingOnCameraChange
+[ok] NBL/ArchiveInterceptors.cpp:58 ← VIDEO_SOURCE_OFFER
+[ok] NBL/ArchiveInterceptors.cpp:111 ← RemoveStorageSourceOnOriginRemove
+[ok] NBL/ArchiveInterceptors.cpp:120 ← APPLICATION_DATA_SOURCE_OFFER
+[ok] NBL/ArchiveInterceptors.cpp:164 ← sources.erase
+[ok] NBL/ArchiveInterceptors.cpp:168 ← src.Reserve
+[ok] NBL/ArchiveInterceptors.cpp:343 ← RemoveStorageSourceOnOriginRemove
+[ok] NBL/ComponentConverter.cpp:252 ← GroupIds
+[ok] NBL/ComponentConverter.cpp:256 ← add_group_ids
+[ok] NBL/NodeService.cpp:1469 ← BatchGetCamerasHandler
+[ok] NBL/NodeService.cpp:1498 ← cameras.find
+[ok] NBL/NodeService.cpp:1505 ← fillCamera
+[ok] NBL/DomainService.cpp:301 ← BatchGetCamerasHandler
+[ok] NBL/DomainService.cpp:306 ← split_request_by_node
+[ok] NBL/RequestSender.h:167 ← callTimeout
+[ok] NBL/RequestSender.h:178 ← AsyncSimpleGrpcCall
+[ok] IS/ConfigRepo.cpp:208 ← CommitAsync
+[ok] IS/ConfigRepo.cpp:213 ← commitOp
+[ok] IS/ConfigRepo.cpp:221 ← Commit(changeset
+[ok] IS/ConfigRepo.cpp:511 ← SuggestObjectId
+[ok] IS/ConfigRepo.cpp:547 ← ++objectId
+[ok] IS/ConfigRepo.cpp:552 ← GenerateUUIDString
+[ok] IS/ConfigRepo.cpp:554 ← fmt::to_string(objectId)
+[ok] DI3/DeviceIpintApp.cpp:126 ← GetLicenseChecker
+[ok] DI3/DeviceIpintApp.cpp:138 ← Acquire("DeviceIpint"
+[ok] DI3/DeviceIpintApp.cpp:151 ← Acquire("DeviceNVR"
+[ok] DI3/CVideoSource.cpp:594 ← setTimerLicense
+[ok] DI3/CVideoSource.cpp:627 ← OnStreamEnabled
+[ok] DI3/CVideoSource.cpp:628 ← NotEnough
+[ok] DI3/VideoChannelLeaseManager.cpp:88 ← ELeaseAcquireResult acquire
+[ok] DI3/VideoChannelLeaseManager.cpp:118 ← Acquire("DeviceIpint"
+[ok] DI3/VideoChannelLeaseManager.cpp:123 ← NotEnough
+[ok] AH/HostProcess/HostProcessImpl.cpp:409 ← OnLicenseFailed
+[ok] AH/HostProcess/HostProcessImpl.cpp:413 ← ESSLicenseFailed
+[ok] GH/src/GrpcServer.cpp:255 ← m_cancellation.GetToken
+[ok] GH/src/GrpcServer.cpp:261 ← cancellationToken
+[ok] GH/include/GrpcHelpers/GrpcSpawnCommon.h:21 ← struct CancelPromise
+[ok] GH/include/GrpcHelpers/GrpcSpawnCommon.h:30 ← get_cancellable_token
+[ok] GH/include/GrpcHelpers/GrpcSpawnCommon.h:288 ← make_cancellation
+[ok] GH/include/GrpcHelpers/GrpcSpawnCommon.h:290 ← DummyFinalTag
+[ok] GH/include/GrpcHelpers/GrpcSpawnCommon.h:292 ← Proceed(bool)
+[ok] GH/include/GrpcHelpers/GrpcSpawnCommon.h:295 ← AsyncNotifyWhenDone
+[ok] internal/ngp/cameras.go:151 ← BatchGetCameras
+[ok] internal/ngp/cameras.go:156 ← func (c *Conn) BatchGetCameras
+Всего опор: 193, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] ## 1. Н-56. Создание детектора
+[ok] ## 2. Н-57. Удаление и имя детектора
+[ok] ## 3. Н-58. Коды отказа по шагу
+[ok] ## 4. Н-59. Состав папок
+[ok] ## 5. Н-60. Срок обработки `ChangeConfig`
+[ok] type: "AVDetector"
+[ok] id: "detector" value_string: "MotionDetection"
+[ok] CONFIG_ERROR_UNKNOWN
+[ok] SERVER_OFFLINE
+[ok] LICENSE_EXCEEDED
+[ok] failed_added_objects
+[ok] removed=C\D
+[ok] added=D\C
+[ok] DummyFinalTag::Proceed
+[ok] П12-8
+[ok] П12-9
+[ok] П12-10
+[ok] П12-11
+[ok] П12-12
+[ok] П-56
+[ok] П-57
+Всего фрагментов: 21, расхождений: 0
+
+== Ссылки заметки ==
+заметка:21 ../consolem/tests/api-bulk.js:47 | { uid: c.id, createUnit: { kind: "det", name: "Пересечение линии", properties: { detectorKind: "line
+заметка:27 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 | void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+заметка:27 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2764-2769 | continuation.connect([&, unitConfigurator, this, session]()
+заметка:29 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:288-295 | bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loade
+заметка:29 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:336-341 | else if (added->type() == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:29 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2333-2368 | else
+заметка:29 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2442-2461 | if (streamsMap.empty())
+заметка:33 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:336-340 | else if (added->type() == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:34 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2258-2283 | boost::optional<std::string const&> detector;
+заметка:34 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2934-2943 | bl::config::EnumerationConstraints* detectorEnum = nullptr;
+заметка:35 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2287-2291 | DetectorSettings s;
+заметка:35 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2183-2188 | if (settings.displayName.empty())
+заметка:36 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2293-2332 | // Fill source name and origin
+заметка:36 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2344-2368 | std::map<StringRef, StringRef> streamsMap;
+заметка:37 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2531-2537 | if (mayHaveKeyFramesProperty(settings))
+заметка:37 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1208 | void changePropertiesFromPublicParams(
+заметка:37 docs/dev-notes/ngp-ответы-0.2.md:79-88 | ## 4. Н-23. Вид детектора и чувствительность
+заметка:39 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2964-2967 | auto* detectorItem = detectorEnum->add_items();
+заметка:39 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:99-103 | const char* const MOTION_DETECTOR = "MotionDetection";
+заметка:39 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2019-2038 | static const std::unordered_set<std::string> SUBDETECTORS_ONLY_FOR_FULL_TRACKER = {"lostobject"};
+заметка:43 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:99 | const char* const MOTION_DETECTOR = "MotionDetection";
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Property.proto:17-31 | message Property
+заметка:58 ../consolem/tests/api-bulk.js:40-57 | test("Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвра
+заметка:58 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Property.proto:27-31 | oneof value {
+заметка:60 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2700-2716 | auto addErrorResp = [](const bl::config::ChangeConfigRequest& req,
+заметка:60 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2770-2794 | catch (const NGrpcHelpers::XGrpcServiceException& grpcErr)
+заметка:64 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2205-2218 | // Set new config
+заметка:64 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:211-220 | message ChangeConfigResponse
+заметка:64 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124 | std::string AddDetectorUnit(DECLARE_LOGGER_ARG, DetectorSettings const& essentialSettings,
+заметка:64 ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:541-549 | std::string SuggestObjectId(DECLARE_LOGGER_ARG, BatchLoader& loader, const std::string& objectType,
+заметка:64 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:511-554 | char* SuggestObjectId(const char* objectType) override
+заметка:66 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:801-805 | auto const& loc = trDrvCtx->GetLocalization();
+заметка:66 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2791-2857 | void ListAVDetectors(DECLARE_LOGGER_ARG,
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:541-574 | bool DeviceIpintConfigurator::PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* 
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:94-129 | std::string AddVideoDetectorUnit(DECLARE_LOGGER_ARG, NGrpcHelpers::YieldContext const& yield,
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:204-225 | std::string DeviceIpintConfigurator::AddVideoDetector(const unit_t* added, NGrpcHelpers::YieldContex
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:150-201 | // Find free ID for new embedded detector
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:204-225 | std::string DeviceIpintConfigurator::AddVideoDetector(const unit_t* added, NGrpcHelpers::YieldContex
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1267-1310 | void initVideoDetector(DECLARE_LOGGER_ARG,
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:17-23 | template<typename TElemType>
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:957-980 | std::string DeviceIpintConfigurator::ChangeVideoDetector(const ::axxonsoft::bl::config::Unit* change
+заметка:94 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1555-1592 | virtual void RemoveUnit(const bl::config::Unit* removed,
+заметка:94 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:87-131 | enum struct ConfigStateAction
+заметка:98 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2633-2682 | class RemoveDetectorsOnCameraRemove : public IOffersChangeInterceptor, public NLogging::WithLogger
+заметка:99 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2689-2739 | class RemoveSubDetectorsOnDetectorRemove
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2742-2786 | class RemoveTrackersOnDetectorRemove : public IOffersChangeInterceptor, public NLogging::WithLogger
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3306-3312 | std::vector<PIOffersChangeInterceptor> CreateDetectorInterceptors(DECLARE_LOGGER_ARG)
+заметка:102 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 | class RemoveStorageSourceOnOriginRemove
+заметка:102 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:339-346 | std::vector<PIOffersChangeInterceptor> CreateArchiveInterceptors(DECLARE_LOGGER_ARG)
+заметка:102 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:49-108 | class RemoveBindingOnCameraChange
+заметка:104 ../ngp.axxon/BL/NativeBL/IpintRemoveUnit.cpp:31-50 | void DeviceIpintConfigurator::RemoveVideoDetector(const std::string& errorMessage,
+заметка:104 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1143-1162 | std::string groupName;
+заметка:108 ../ngp.axxon/BL/NativeBL/BatchLoader.h:182-205 | template<typename TConfigState>
+заметка:108 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2012-2048 | void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+заметка:108 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:39-52 | void onResponse(std::string const& /*node*/,
+заметка:108 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-171 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:110 ../ngp.axxon/BL/NativeBL/IpintRemoveUnit.cpp:38-44 | auto chIt = findUnitByIndex(params, cIndex);
+заметка:114 ../ngp.axxon/BL/NativeBL/UnitConfigurator.cpp:90-94 | namespace PropertyName
+заметка:114 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1274-1306 | ::axxonsoft::bl::config::Property lastModificationTime;
+заметка:114 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:440-472 | void saveToPacketFull(nis::SConfigPacket& packet) const override
+заметка:116 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:957-979 | std::string DeviceIpintConfigurator::ChangeVideoDetector(const ::axxonsoft::bl::config::Unit* change
+заметка:116 docs/dev-notes/ngp-ответы-1.1.md:153-157 | Собственный CAS SharedKV сериализует только экземпляры бакенда. Прямой клиент не захватывает ключ `c
+заметка:131 ../consolem/api/BACKEND.md:116 | - **Отказы по шагу:** сервер-исполнитель объекта без связи — `SERVER_OFFLINE` (папки объекта — не за
+заметка:142 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:28-45 | message Membership
+заметка:146 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:146 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:39-52 | void onResponse(std::string const& /*node*/,
+заметка:146 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:146 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:223-249 | struct MergingOutputIteratorChangeConfig
+заметка:148 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:334-364 | void SetObjectsMembershipHandler(const bl::groups::SetObjectsMembershipRequest& req,
+заметка:148 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:224-263 | bool executeOnAnotherNode(NNativeBL::TNodeRequestMap<bl::groups::SetObjectsMembershipRequest>& perNo
+заметка:148 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:41-45 | message SetObjectsMembershipResponse
+заметка:152 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Errors.proto:6-20 | enum EConfigurationError
+заметка:152 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:322-352 | std::string DeviceIpintConfigurator::ChangeVideoChannel(const ::axxonsoft::bl::config::Unit* changed
+заметка:154 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542-2568 | // Commit to configuration repository
+заметка:154 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2570-2613 | // Notify EM about changed services
+заметка:154 ../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:116-160 | CDeviceIpintApp::CDeviceIpintApp(const char* szObjectID, NCorbaHelpers::IContainerNamed* pContainer,
+заметка:154 ../ngp.axxon/mmss/DeviceIpint_3/CVideoSource.cpp:594-638 | void CVideoSource::setTimerLicense()
+заметка:154 ../ngp.axxon/mmss/DeviceIpint_3/VideoChannelLeaseManager.cpp:88-131 | ELeaseAcquireResult acquire()
+заметка:154 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:409-414 | void OnLicenseFailed() override
+заметка:170 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:334-373 | void SetObjectsMembershipHandler(const bl::groups::SetObjectsMembershipRequest& req,
+заметка:176 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:53-102 | void addOffer(DECLARE_LOGGER_ARG, InfraServer::New::TOffers& metaOffers, const InfraServer::New::SOf
+заметка:178 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:334-364 | void SetObjectsMembershipHandler(const bl::groups::SetObjectsMembershipRequest& req,
+заметка:178 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:224-263 | bool executeOnAnotherNode(NNativeBL::TNodeRequestMap<bl::groups::SetObjectsMembershipRequest>& perNo
+заметка:180 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:366-371 | if (!executeOnAnotherNode(perNodeRequests, currentNode, ctx, resp))
+заметка:180 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:269-287 | bool executeOnCurrentNode(const NNativeBL::TNodeRequestMap<bl::groups::SetObjectsMembershipRequest>&
+заметка:184 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-360 | message Camera
+заметка:184 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:637-663 | message ResourceLocator
+заметка:184 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1469-1516 | void BatchGetCamerasHandler(
+заметка:184 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:248-258 | camera->set_comment(NUnicode::ToUtf8(c.GetComment()));
+заметка:184 ../ngp.axxon/BL/NativeBL/DomainService.cpp:301-318 | void BatchGetCamerasHandler(
+заметка:184 internal/ngp/cameras.go:151-189 | // BatchGetCameras читает камеры по точкам доступа в виде FULL — свежее чтение одной камеры для запи
+заметка:200 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2481-2549 | boost::signals2::signal<void()> continuation;
+заметка:206 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:247-262 | m_grpcServer = m_builder.BuildAndStart();
+заметка:206 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:361-380 | void Run(
+заметка:206 ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/GrpcSpawnCommon.h:21-64 | struct CancelPromise
+заметка:208 ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/GrpcSpawnCommon.h:288-301 | inline std::function<void()> make_cancellation(const std::shared_ptr<::grpc::ServerContext>& sc)
+заметка:208 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1819 | if (cancel.GetFuture().is_ready() || ctx.serverContext().IsCancelled())
+заметка:208 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2002 | if (cancel.GetFuture().is_ready() || ctx.serverContext().IsCancelled())
+заметка:212 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2481-2549 | boost::signals2::signal<void()> continuation;
+заметка:214 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2551-2568 | auto checkCommitStatusOp = [&configRepo, &commitCtx]() -> nis::SAsyncCommitStatus_var
+заметка:214 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:208-235 | char* CommitAsync(const ::InfraServer::New::SChangeSet& changeset, const char* comment) override
+заметка:216 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:216 ../ngp.axxon/BL/NativeBL/RequestSender.h:161-184 | template<typename F>
+
+Всего ссылок-диапазонов: 103, ошибок: 0
+
+ИТОГ: расхождений 0
