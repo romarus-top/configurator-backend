@@ -104,6 +104,27 @@ func readIdem(ctx context.Context, kv KV, key string) (idemRecord, bool, error) 
 	return idemRecord{}, false, nil
 }
 
+// LookupIdem возвращает существующую операцию повтора до проверки нового плана (ADR-011, правило 3).
+// wait повторяет исходный флаг запроса; nil означает, что ключ свободен или уже истёк.
+func (s *Store) LookupIdem(ctx context.Context, kv KV, key, bodyHash string, now time.Time) (*Op, bool, error) {
+	previous, found, err := readIdem(ctx, kv, key)
+	if err != nil {
+		return nil, false, err
+	}
+	if !found || !now.Before(previous.At.Add(10*time.Minute)) {
+		return nil, false, nil
+	}
+	if previous.BodyHash != bodyHash {
+		return nil, false, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed,
+			"Ключ идемпотентности уже использован для другого тела")
+	}
+	op, err := s.Read(ctx, kv, previous.OpID)
+	if err != nil {
+		return nil, false, err
+	}
+	return &op, previous.Wait, nil
+}
+
 // Create атомарно создаёт операцию, ключ идемпотентности и захваты целей одним Commit.
 // op.CreatedAt — время запроса; оно же проверяет десятиминутный срок idem.At.
 func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs map[string]unitver.Record, owner string) (bool, *Op, error) {

@@ -265,7 +265,7 @@ func TestRenderStatusLinkByKind(t *testing.T) {
 	}
 }
 
-// План 1.1, раздел 2.2: Unit.writable — что правится сейчас (../consolem/api/openapi.json:18119-18124).
+// План 1.2: Unit.writable — поля 1.1, recordDetectorIds и имя детектора (../consolem/api/openapi.json:18119-18124).
 func TestRenderUnitWritable(t *testing.T) {
 	for _, entry := range renderTestEntries(t) {
 		got, ok := renderUnit(entry)["writable"].([]string)
@@ -275,7 +275,10 @@ func TestRenderUnitWritable(t *testing.T) {
 		}
 		want := []string{}
 		if entry.Kind == "camera" {
-			want = []string{"name", "short", "identifier", "login", "password"}
+			want = []string{"name", "short", "identifier", "login", "password", "recordDetectorIds"}
+		}
+		if entry.Kind == "det" {
+			want = []string{"name"}
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: writable = %v, ожидали %v", entry.Kind, got, want)

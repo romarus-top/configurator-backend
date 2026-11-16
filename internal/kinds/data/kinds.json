@@ -1321,8 +1321,7 @@
               }
             },
             "description": "Детекторы, по которым пишется (recordMode=motion)",
-            "x-ui-widget": "ref",
-            "readOnly": true
+            "x-ui-widget": "ref"
           },
           "recordMode": {
             "x-label": {

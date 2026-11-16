@@ -472,15 +472,19 @@ func (r *Runner) commit(ctx context.Context, op *oprec.Op, result StepResult, ca
 		}
 		op.Revision = rev
 		op.Intent = nil
+		previousState := ""
 		for i := range op.Items {
 			if op.Items[i].Index == result.Item.Index {
+				previousState = op.Items[i].State
 				op.Items[i] = result.Item
 			}
 		}
 		if result.Item.Index >= op.Next {
 			op.Next = result.Item.Index + 1
 		}
-		r.publishProgress(*op, result.Item)
+		if !cancellation || (previousState != "" && previousState != "wait") {
+			r.publishProgress(*op, result.Item)
+		}
 		return false, nil
 	}
 	return false, oprec.ErrConflict

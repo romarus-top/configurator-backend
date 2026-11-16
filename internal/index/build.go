@@ -744,6 +744,28 @@ func cloneProperty(value any) any {
 	}
 }
 
+// ServerOffline сообщает, что сервер камеры недоступен, даже если его свойства скрыты правами или связью.
+func (i *Index) ServerOffline(uid string) bool {
+	serverID := i.cameraServer[uid]
+	if serverID == "" {
+		return false
+	}
+	server, ok := i.byUID[serverID]
+	if ok && server.Status.Link == "offline" {
+		return true
+	}
+	entry, hasEntry := i.byUID[uid]
+	for _, dangling := range i.dangling {
+		if hasEntry && dangling.Kind == "camera" && dangling.NGPUID == entry.NGPUID {
+			server, ok := i.byUID[dangling.Target]
+			if ok && server.Status.Link == "offline" {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // WithStatus возвращает копию индекса с новым состоянием одной записи.
 // Записи и их свойства не копируются глубоко: меняются только затронутые срезы связей.
 func (i *Index) WithStatus(uid string, status Status) *Index {

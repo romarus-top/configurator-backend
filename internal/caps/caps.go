@@ -16,6 +16,8 @@ var Declared = []string{
 	"getTreeChildren", "getTreePaths", "listUnits", "getUnit",
 	"listKinds", "getKind", "getUnitSchema",
 	"patchUnit",
+	"listOperations", "createOperation", "getOperation", "cancelOperation",
+	"retryFailedOperation", "revertOperation", "redoOperation",
 }
 
 // Operation — одна операция контракта.

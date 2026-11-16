@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -74,6 +75,12 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 				return err
 			}
 			entry, err = idx.Get(r.PathValue("uid"))
+			if errors.Is(err, index.ErrNotFound) && wr != nil && wr.NGP != nil && wr.Versions != nil {
+				idx, err = wr.refreshUnitIndex(ctx, src, hub, session, idx)
+				if err == nil {
+					entry, err = idx.Get(r.PathValue("uid"))
+				}
+			}
 			if err == nil && entry.Kind == "camera" && wr != nil && wr.NGP != nil && wr.Versions != nil {
 				publisher := wr.Publisher
 				if publisher == nil {
@@ -90,4 +97,26 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 		w.Header().Set("ETag", `"`+entry.Version+`"`)
 		writeHandlerJSON(w, renderUnitWithSummary(entry, idx, time.Now(), standState(r.Context())))
 	})
+}
+
+// refreshUnitIndex перечитывает домен потоковыми RPC, когда индекс не знает uid: созданный объект
+// мог появиться на другом экземпляре после последней пересборки (В-41).
+func (wr *UnitWriter) refreshUnitIndex(ctx context.Context, src IndexSource, publisher ChangePublisher,
+	session ngp.Session, previous *index.Index) (*index.Index, error) {
+	updated, err := index.BuildVersioned(ctx, wr.NGP, wr.NGP, wr.Versions, previous)
+	if err != nil {
+		return nil, err
+	}
+	updater, ok := src.(IndexUpdater)
+	if !ok {
+		return updated, nil
+	}
+	old, next, err := updater.Update(ctx, session, func(*index.Index) *index.Index { return updated })
+	if err != nil {
+		return nil, err
+	}
+	if publisher != nil {
+		publisher.Publish(session.UserID, index.Diff(old, next))
+	}
+	return next, nil
 }

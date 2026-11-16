@@ -205,12 +205,14 @@ func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec,
 	props := maps.Clone(read.record.Props)
 	setProps := false
 	if spec.Properties != nil {
-		if value, ok := spec.Properties["short"]; ok {
-			setProps = true
-			if value == nil {
-				delete(props, "short")
-			} else {
-				props["short"] = value
+		for _, name := range []string{"short", "recordDetectorIds"} {
+			if value, ok := spec.Properties[name]; ok {
+				setProps = true
+				if value == nil {
+					delete(props, name)
+				} else {
+					props[name] = value
+				}
 			}
 		}
 	}
@@ -240,8 +242,14 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		return unknownResult(item)
 	}
 	before := currentValues(beforeRead.entry, spec)
-	after := desiredValues(before, spec)
-	if op.RevertOf == nil && op.RedoOf == nil {
+	var after map[string]any
+	switch {
+	case op.RevertOf != nil:
+		after = decodeFields(item.Undo.Before)
+	case op.RedoOf != nil:
+		after = decodeFields(item.Undo.After)
+	default:
+		after = desiredValues(before, spec)
 		item.Undo.Before = rawJSON(before)
 		item.Undo.After = rawJSON(after)
 		if !hasPassword(spec) && valuesMatch(beforeRead.entry, spec, after) {
@@ -249,13 +257,27 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		}
 	}
 
+	writeSpec := spec
+	if op.RevertOf != nil || op.RedoOf != nil {
+		if name, ok := after["name"].(string); ok {
+			writeSpec.Name = &name
+		}
+		if folders := asStrings(after["folders"]); folders != nil {
+			writeSpec.Folders = &folders
+		}
+		for name, value := range after {
+			if name != "name" && name != "folders" {
+				writeSpec.Properties[name] = value
+			}
+		}
+	}
 	var changes []ngp.UnitChange
 	channelProps := map[string]any{}
 	deviceProps := map[string]any{}
-	if spec.Name != nil {
-		channelProps["display_name"] = *spec.Name
+	if writeSpec.Name != nil {
+		channelProps["display_name"] = *writeSpec.Name
 	}
-	for name, value := range spec.Properties {
+	for name, value := range writeSpec.Properties {
 		switch name {
 		case "identifier":
 			text := ""
@@ -286,8 +308,8 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		result, err := conn.ChangeConfig(ctx, nil, changes, nil)
 		writeFailed = err != nil || len(result.Failed) > 0
 	}
-	if spec.Folders != nil {
-		failed, err := s.applyFolders(ctx, conn, beforeRead, *spec.Folders)
+	if writeSpec.Folders != nil {
+		failed, err := s.applyFolders(ctx, conn, beforeRead, *writeSpec.Folders)
 		writeFailed = writeFailed || err != nil || failed
 	}
 	afterRead, readErr := s.readCamera(ctx, conn, item.TargetID)
@@ -297,7 +319,7 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 	if writeFailed && !valuesMatch(afterRead.entry, spec, after) {
 		return unknownResult(item)
 	}
-	return s.finishCamera(item, afterRead, spec, true, true)
+	return s.finishCamera(item, afterRead, writeSpec, true, true)
 }
 
 func (s *Stepper) applyFolders(ctx context.Context, conn *ngp.Conn, read cameraRead, desired []string) (bool, error) {

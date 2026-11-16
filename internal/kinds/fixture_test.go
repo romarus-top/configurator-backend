@@ -234,6 +234,9 @@ func TestKindsMatchFixture(t *testing.T) {
 		t.Run("правка ADR-006: свойства без источника readOnly/"+code, func(t *testing.T) {
 			kind := gotByCode[code]
 			for _, name := range properties {
+				if code == "camera" && name == "recordDetectorIds" {
+					continue // План 1.2: свойство стало записываемым и хранится в SharedKV (В-48).
+				}
 				raw, ok := kind.Schema.Properties[name]
 				if !ok {
 					t.Errorf("свойства %q нет в схеме", name)

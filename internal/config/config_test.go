@@ -157,6 +157,27 @@ func TestVersionTimingOnlyWithTestSupport(t *testing.T) {
 	}
 }
 
+func TestOperationTimingOnlyWithTestSupport(t *testing.T) {
+	env := map[string]string{
+		"CONFIGURATOR_TEST_SUPPORT":    "1",
+		"CONFIGURATOR_TEST_OP_LEASE":   "4s",
+		"CONFIGURATOR_TEST_OP_SKEW":    "200ms",
+		"CONFIGURATOR_TEST_OP_RESOLVE": "2s",
+	}
+	cfg, err := Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.TestOpLease != 4*time.Second || cfg.TestOpSkew != 200*time.Millisecond || cfg.TestOpResolve != 2*time.Second {
+		t.Fatalf("сроки операций = %v, %v, %v", cfg.TestOpLease, cfg.TestOpSkew, cfg.TestOpResolve)
+	}
+	env["CONFIGURATOR_TEST_SUPPORT"] = ""
+	cfg, err = Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil || cfg.TestOpLease != 0 || cfg.TestOpSkew != 0 || cfg.TestOpResolve != 0 {
+		t.Fatalf("сроки без ключа = %v, %v, %v, err=%v", cfg.TestOpLease, cfg.TestOpSkew, cfg.TestOpResolve, err)
+	}
+}
+
 func TestVersionTimingRejectsInvalidValues(t *testing.T) {
 	for _, value := range []string{"", "0s", "-1s", "soon"} {
 		env := map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_LEASE": value}

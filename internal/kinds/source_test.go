@@ -18,12 +18,11 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 	}
 
 	sourcedReadOnly := map[string]bool{
-		"server.allocated":         true,
-		"camera.codec":             true,
-		"camera.ptz":               true,
-		"camera.recordDetectorIds": true,
-		"stream.codec":             true,
-		"stream.streamId":          true,
+		"server.allocated": true,
+		"camera.codec":     true,
+		"camera.ptz":       true,
+		"stream.codec":     true,
+		"stream.streamId":  true,
 	}
 	for _, kind := range catalog.Items {
 		for name, raw := range kind.Schema.Properties {
@@ -151,13 +150,16 @@ func splitSourceKey(t *testing.T, key string) (string, string) {
 	return "", ""
 }
 
-// План 1.1, раздел 2.2: камера правит пять полей; у остальных видов записи нет.
+// План 1.2: камера правит пять полей 1.1 и recordDetectorIds, детектор — name.
 func TestWritable(t *testing.T) {
-	want := []string{"name", "short", "identifier", "login", "password"}
+	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds"}
 	if got := Writable("camera"); !reflect.DeepEqual(got, want) {
 		t.Errorf("Writable(camera) = %v; ожидалось %v", got, want)
 	}
-	for _, kind := range []string{"domain", "server", "folder", "stream", "det", "archive.local", "volume"} {
+	if got := Writable("det"); !reflect.DeepEqual(got, []string{"name"}) {
+		t.Errorf("Writable(det) = %v; ожидалось [name]", got)
+	}
+	for _, kind := range []string{"domain", "server", "folder", "stream", "archive.local", "volume"} {
 		got := Writable(kind)
 		if got == nil || len(got) != 0 {
 			t.Errorf("Writable(%s) = %#v; ожидался пустой срез", kind, got)

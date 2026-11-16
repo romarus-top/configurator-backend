@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"io"
 	"log/slog"
@@ -17,6 +18,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/problem"
 	"github.com/romarus-top/configurator-backend/internal/unitpatch"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
@@ -28,8 +30,10 @@ const maxPatchBody = 1 << 20
 // WriteNGP — вызовы NGP, которые нужны записи камеры (W1); *ngp.Conn подходит.
 type WriteNGP interface {
 	index.CameraSource
+	index.SnapshotSource
 	unitver.KV
 	ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error)
+	KVRemove(ctx context.Context, keys []string) (ngp.KVCommitResult, error)
 	CanSetupDevices(ctx context.Context) (bool, error)
 }
 
@@ -51,6 +55,9 @@ type UnitWriter struct {
 	Instance string
 	// Publisher — куда уходит разница индекса после записи; nil — Hub из Deps.
 	Publisher ChangePublisher
+	// Operations — история одиночных правок; nil — запись single не ведётся.
+	Operations *oprec.Store
+	Now        func() time.Time
 }
 
 // patchOutcome — ответ записи. Шаги после захвата не возвращают ошибку в Sessions.Do:
@@ -311,9 +318,9 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 			p.release(ctx, held, nil, out, err)
 			return
 		}
-		recs, err := store.Finish(ctx, kv, held, p.owner, map[string]unitver.Update{
+		recs, err := p.finishRecords(ctx, held, map[string]unitver.Update{
 			p.uid: {Hashes: hashes, Props: target.props, SetProps: true, Bump: true},
-		})
+		}, true, fresh.Entry, merged)
 		if err != nil {
 			p.finishFailed(err, out)
 			return
@@ -378,7 +385,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 		u.Hashes = hashes
 		updates[uid] = u
 	}
-	recs, err := store.Finish(ctx, kv, held, p.owner, updates)
+	recs, err := p.finishRecords(ctx, held, updates, success, fresh.Entry, merged)
 	if err != nil {
 		p.finishFailed(err, out)
 		return
@@ -387,6 +394,48 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 	if !success {
 		out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "NGP не подтвердил запись, повторите")
 	}
+}
+
+func (p *patchRun) finishRecords(ctx context.Context, held map[string]unitver.Record, updates map[string]unitver.Update,
+	success bool, before, after index.Entry) (map[string]unitver.Record, error) {
+	if p.w.Operations == nil || !success {
+		return p.w.Versions.Finish(ctx, p.w.NGP, held, p.owner, updates)
+	}
+	now := time.Now()
+	if p.w.Now != nil {
+		now = p.w.Now()
+	}
+	op := oprec.Op{
+		V: oprec.FormatV, ID: operationID(), Actor: p.session.Login, Single: true,
+		CreatedAt: now, State: "done", FinishedAt: &now,
+		Items: []oprec.Item{{
+			Index: 0, TargetID: p.uid, Action: "patch", Req: redactJSON(p.body), State: "ok",
+			Undo: oprec.Undo{Before: rawJSONValue(patchFields(before, p.body)), After: rawJSONValue(patchFields(after, p.body))},
+		}},
+	}
+	history, err := p.w.Operations.ReadHistory(ctx, p.w.NGP)
+	if err != nil {
+		return nil, err
+	}
+	return p.w.Operations.FinishSingle(ctx, p.w.NGP, op, history, now, held, p.owner, updates)
+}
+
+func patchFields(entry index.Entry, body json.RawMessage) map[string]any {
+	var patch unitpatch.Patch
+	_ = json.Unmarshal(body, &patch)
+	fields := map[string]any{}
+	if patch.Name != nil {
+		fields["name"] = entry.Name
+	}
+	if patch.Folders != nil {
+		fields["folders"] = entry.Folders
+	}
+	for name := range patch.Properties {
+		if name != "password" {
+			fields[name] = entry.Properties[name]
+		}
+	}
+	return fields
 }
 
 // release снимает захват без итога (шаг 7: срок истёк) или после внутренней ошибки.

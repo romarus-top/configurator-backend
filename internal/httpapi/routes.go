@@ -16,7 +16,7 @@ import (
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService) map[string]http.Handler {
 	source = indexSourceOrUnavailable(source)
 	if catalog == nil {
 		catalog = kinds.Default()
@@ -35,6 +35,9 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		"patchUnit":       patchUnit(source, sessions, catalog, writer, hub),
 	}
 	h["getMe"] = getMe(conn, sessions)
+	for id, handler := range operationHandlers(operations, sessions) {
+		h[id] = handler
+	}
 	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}
@@ -69,8 +72,8 @@ type router struct {
 	sessions Sessions
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer), declared: map[string]bool{}, sessions: sessions}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations), declared: map[string]bool{}, sessions: sessions}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}

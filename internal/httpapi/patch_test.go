@@ -13,7 +13,11 @@ import (
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/sse"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
@@ -27,8 +31,33 @@ const patchCamera = "30000013-0000-4000-8000-000000000000"
 // changeHook подменяет ответ ChangeConfig: неизвестный исход (ADR-008, таблица исходов).
 type changeHook struct {
 	WriteNGP
-	mu   sync.Mutex
-	hook func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
+	mu        sync.Mutex
+	hook      func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
+	kvCommits int
+}
+
+func (c *changeHook) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
+	c.mu.Lock()
+	for _, record := range set {
+		if strings.HasPrefix(record.Key, "ops/") || record.Key == "history" {
+			c.kvCommits++
+			break
+		}
+	}
+	c.mu.Unlock()
+	return c.WriteNGP.KVCommit(ctx, set)
+}
+
+func (c *changeHook) resetKVCommits() {
+	c.mu.Lock()
+	c.kvCommits = 0
+	c.mu.Unlock()
+}
+
+func (c *changeHook) kvCommitCount() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.kvCommits
 }
 
 func (c *changeHook) ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error) {
@@ -76,6 +105,8 @@ type patchEnv struct {
 	versions *unitver.Store
 	ctx      context.Context // с токеном root
 	pubs     *recordingPublisher
+	runner   *oprun.Runner
+	records  *oprec.Store
 }
 
 type recordingPublisher struct {
@@ -88,6 +119,8 @@ func (p *recordingPublisher) Publish(_ string, changes []index.Change) {
 	p.changes = append(p.changes, changes...)
 	p.mu.Unlock()
 }
+
+func (p *recordingPublisher) PublishAll(sse.Message) {}
 
 func (p *recordingPublisher) changed(uid string) bool {
 	p.mu.Lock()
@@ -124,18 +157,31 @@ func newPatchEnv(t *testing.T, fake fakengp.Options, vopts unitver.Options) *pat
 	if err != nil {
 		t.Fatal(err)
 	}
+	records := oprec.New()
+	if vopts.OpLookup == nil {
+		vopts.OpLookup = records
+	}
 	versions := unitver.New(vopts)
 	cache := index.NewCache(time.Now)
 	t.Cleanup(cache.Close)
 	hooked := &changeHook{WriteNGP: conn}
 	pubs := &recordingPublisher{}
+	source := NewLiveIndexSource(cache, conn, versions, nil)
+	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
+	stepper := NewOperationStepper(120 * time.Second)
+	stepper.Source = source
+	stepper.Records = records
+	runner := &oprun.Runner{Instance: "test", Sessions: sessions, KV: conn, Conn: conn,
+		Records: records, Stepper: stepper, Publisher: pubs}
+	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default()}
 	h, _ := newTestServerWith(t, Deps{
-		Conn: conn, Sessions: NewDevLogin(conn, "root", devPassword, time.Now),
-		IndexSource: NewLiveIndexSource(cache, conn, versions, nil),
-		Writer:      &UnitWriter{NGP: hooked, Versions: versions, Instance: "test", Publisher: pubs},
+		Conn: conn, Sessions: sessions,
+		IndexSource: source,
+		Writer:      &UnitWriter{NGP: hooked, Versions: versions, Instance: "test", Publisher: pubs, Operations: records},
+		Operations:  operations,
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,
-		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs}
+		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records}
 }
 
 func (e *patchEnv) get(t *testing.T, uid string) (map[string]any, string) {

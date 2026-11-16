@@ -395,6 +395,27 @@ func createdChildren(t *testing.T, e *stepEnv) map[string]string {
 	return result
 }
 
+func TestStepServerOfflineWithoutServerProperty(t *testing.T) {
+	e := newStepEnv(t)
+	camera, err := e.idx.Get(stepCamera)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delete(camera.Properties, "serverId")
+	withoutProperty := e.idx.WithCameras(map[string]index.FreshCamera{stepCamera: {Entry: camera}})
+	e.idx = withoutProperty.WithStatus(stepServer, index.Status{Link: "offline"})
+	stepper := e.stepper(time.Minute)
+	item := stepItem(t, "patch", map[string]any{"name": "x"})
+	prepared, err := stepper.Prepare(e.ctx, e.conn, stepOp(item), item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if prepared.Final == nil {
+		t.Fatal("offline-узел без serverId не дал итог Prepare")
+	}
+	assertStepCode(t, *prepared.Final, "fail", "SERVER_OFFLINE")
+}
+
 func TestStepServerOfflineByNodeState(t *testing.T) {
 	e := newStepEnv(t)
 	e.idx = e.idx.WithStatus(stepServer, index.Status{Link: "offline"})

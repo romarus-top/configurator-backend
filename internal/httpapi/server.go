@@ -39,6 +39,8 @@ type Deps struct {
 	Kinds *kinds.Catalog
 	// Writer — запись камер PATCH /units/{uid} (план 1.1, W1); nil — 503.
 	Writer *UnitWriter
+	// Operations — групповые операции 1.2; nil — 503.
+	Operations *OperationService
 }
 
 // New собирает корневой обработчик. /health — не операция контракта,
@@ -47,7 +49,7 @@ func New(d Deps) http.Handler {
 	if d.Hub == nil {
 		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

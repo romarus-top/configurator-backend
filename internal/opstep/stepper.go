@@ -72,12 +72,7 @@ func (s *Stepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec.Op, item
 }
 
 func (s *Stepper) nodeOffline(entry index.Entry) bool {
-	serverID, _ := entry.Properties["serverId"].(string)
-	if serverID == "" {
-		return false
-	}
-	server, err := s.idx.Get(serverID)
-	return err == nil && server.Status.Link == "offline"
+	return s.idx.ServerOffline(entry.UID)
 }
 
 // Exec выполняет новый шаг, откат или повтор.

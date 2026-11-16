@@ -87,6 +87,7 @@ type Idem struct {
 	Actor    string    `json:"actor"`
 	BodyHash string    `json:"bodyHash"`
 	At       time.Time `json:"at"`
+	Wait     bool      `json:"wait,omitempty"`
 }
 
 // UnitUpdate — итог одной записи объекта для атомарного Step. Шаг пишет один объект (ADR-010).

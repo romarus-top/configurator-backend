@@ -22,6 +22,8 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/live"
 	"github.com/romarus-top/configurator-backend/internal/netutil"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
 	"github.com/romarus-top/configurator-backend/internal/sse"
 	"github.com/romarus-top/configurator-backend/internal/standreset"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
@@ -60,6 +62,8 @@ func main() {
 	warnNullOriginRisk(log, cfg)
 	// afterStandReset — что экземпляр делает со своим живым индексом при смене поколения стенда.
 	var afterStandReset func(generation uint64)
+	var runner *oprun.Runner
+	var observer *oprun.Observer
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
@@ -74,7 +78,10 @@ func main() {
 		if standEnabled {
 			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now, stand)
 		}
-		versions := unitver.New(versionOptions(cfg))
+		records := oprec.New()
+		vopts := versionOptions(cfg)
+		vopts.OpLookup = records
+		versions := unitver.New(vopts)
 		cache := index.NewCache(time.Now)
 		defer cache.Close()
 		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
@@ -85,7 +92,21 @@ func main() {
 		})
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, versions, liveIndex)
-		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance}
+		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records}
+		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
+		stepper.Source = deps.IndexSource
+		stepper.Records = records
+		local := oprun.NewLocalOperations()
+		runner = &oprun.Runner{
+			Instance: instance, Sessions: deps.Sessions, KV: conn, Conn: conn,
+			Records: records, Stepper: stepper, Publisher: oprun.NewLocalPublisher(deps.Hub, local),
+			Options: operationOptions(cfg),
+		}
+		deps.Operations = &httpapi.OperationService{
+			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,
+			Catalog: deps.Kinds, Stepper: stepper,
+		}
+		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
@@ -100,6 +121,9 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	if runner != nil && observer != nil {
+		go pollOperations(ctx, runner, observer)
+	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere
 	if standEnabled {
@@ -189,6 +213,32 @@ func newDeps(table *caps.Table, cfg config.Config) (httpapi.Deps, error) {
 
 func versionOptions(cfg config.Config) unitver.Options {
 	return unitver.Options{Lease: cfg.TestLease, Skew: cfg.TestSkew}
+}
+
+func operationOptions(cfg config.Config) oprun.Options {
+	return oprun.Options{Lease: cfg.TestOpLease, Skew: cfg.TestOpSkew, Resolve: cfg.TestOpResolve}
+}
+
+func pollOperations(ctx context.Context, runner *oprun.Runner, observer *oprun.Observer) {
+	interval := runner.Options.Poll
+	if interval <= 0 {
+		interval = 2 * time.Second
+	}
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+	for {
+		if err := runner.Poll(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("опрос исполнителя операций не удался", "error", err)
+		}
+		if err := observer.Poll(ctx); err != nil && ctx.Err() == nil {
+			slog.Warn("опрос событий операций не удался", "error", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
 }
 
 // warnNullOriginRisk предупреждает о риске Origin: null. При ключе стенда

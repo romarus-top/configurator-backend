@@ -616,3 +616,36 @@
 - **Проверка:** `go test -race -count=20 ./internal/oprun` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
 - **Ревью (Claude, 2026-11-16):** точка L1 принята после раунда 2 (Hold, Release после последнего шага цели, Reexec с новым intent, сессия на шаг). Сам: `go test -race -count=20 ./internal/oprun`, `go test -race ./...`, `make accept PROTOTYPE=1.1` на ветке — принят.
 - **Ревью (Claude, 2026-11-16):** точка X1 принята после раунда 2: `Resolve` не пишет в NGP (повтор — `Reexec`), `Hold` по столбцу «Удержание» ADR-010 п. 5. Переход `ListUnits*` на потоковые RPC (В-41) проверен приёмкой: `make accept PROTOTYPE=1.1` после слияния с L1 — принят.
+
+
+### 2026-11-16 · p12-w2-e1 · HTTP операций и ход в потоке
+- **W2:** добавлены семь операций и capabilities; `OperationService` проверяет план/версии, идемпотентность, список/cursor, cancel/retry/revert/redo и гонку отката. `wait:true` отвечает 200 с done, pause/resume — `NO_ROUTE`. `Unit.writable` пополнен `recordDetectorIds` и `det.name`.
+- **Одиночный PATCH:** `oprec.FinishSingle` пишет units+ops+history одним Commit; тест подтверждает одну итоговую фиксацию и `single:true`. `oprec.LookupIdem` нужен для ответа до проверки плана, `Idem.Wait` — для исходного 200/202. Это единственные расширения `oprec` в задаче.
+- **Секреты:** `OperationStepper` выбирает индекс операции и подставляет исходный req с паролем только из памяти; SharedKV хранит redacted req, retry секрета получает `NOT_SUPPORTED`.
+- **E1:** `oprun.Observer` выпускает каждый итог чужой операции один раз, `LocalPublisher` исключает дубли своего исполнителя; cancel из `wait` не даёт progress. Runner и Observer собраны в `main` с опросом каждые 2 с.
+- **A3:** при `CONFIGURATOR_TEST_SUPPORT=1` доступны `CONFIGURATOR_TEST_OP_LEASE`, `CONFIGURATOR_TEST_OP_SKEW`, `CONFIGURATOR_TEST_OP_RESOLVE`; без ключа игнорируются, по умолчанию ADR 15 с/5 с/120 с.
+- **TDD:** красные прогоны — отсутствовали Observer, Runner/records в patchEnv и HTTP-обработчики; затем тесты W2, single-атомарности, observer payload и дедупликации зелёные.
+- **Проверка:** `go vet ./...`, `go test -race ./...`, `gofmt=0` — зелёные. `deploy/dev.env` нет: `make accept PROTOTYPE=1.2` и 1.1 не запускались, файл не создавался; приёмка остаётся Claude.
+
+
+### 2026-11-16 · p12-w2-e1-review · Исправления приёмки
+- **Схема:** `operationHandler` ставит `Content-Type: application/json` до `WriteHeader`; это устранило шесть ошибок «string вместо object» в 1.1 и 1.2, включая `/operations/undefined` у folders.
+- **Откаты:** `opstep.execPatch` применяет `undo.before` для revert и `undo.after` для redo, включая `recordDetectorIds`; `oprec.finishHistory` ставит redo-операцию наверх `Top`. `FinishSingle` получает `fresh.Entry` до записи, а не перечитанную камеру.
+- **Детекторы:** `motion` отображён на тестовую factory `linecross`; `OperationStepper` перечитывает индекс после create/remove и обновляет его сессией с настоящим `UserID`.
+- **Связь:** `Index.ServerOffline` использует `cameraServer`, поэтому не зависит от скрытого `serverId`; `opstep` переведён на него.
+- **Проверка:** новые тесты revert/redo, single revert/redo, createUnit motion и offline без serverProperty красные → зелёные. `go vet ./...`, `go test -race ./...` — зелёные; `make accept PROTOTYPE=1.1` — «Прототип 1.1 принят».
+- **Итог 1.2:** из 17 исходных required исправлены схема, createUnit и redo; последний прогон оставил 12 required из-за версии набора и `recordMode`/`preRecordSec` (К-18). Манифест и consolem не менялись; `.kimi-tmp` удалён из индекса `git rm --cached`.
+
+
+### 2026-11-16 · p12-w2-e1-review-final · Обновление индекса шагов
+- **Состав папок:** `OperationStepper` после patch/folders/create/remove перестраивает индекс через `index.BuildVersioned`, поэтому `GET /units?folderId` видит новый состав, а версии объектов сохраняются. `refreshCreated` использует настоящую `ngp.Session` с `UserID`.
+- **Итог:** последний `make accept PROTOTYPE=1.2` оставил 12 required только из-за версии набора и `recordMode`/`preRecordSec` (К-18); `createUnit`, redo и folders проходят. `make accept PROTOTYPE=1.1` — принят; полный Go-набор зелёный.
+- **Уборка:** `.kimi-tmp` удалён из индекса `git rm --cached`; диагностический тест `TestOperationServerOfflineFromIndex` удалён, потому что fakengp скрывает камеру выпавшего узла и сценарий был невалиден.
+
+
+### 2026-11-16 · p12-created-uid · Созданный детектор на другом экземпляре
+- **Причина:** `api-devices.js:146-153` сначала ищет `createdId`, а затем ждёт 404 после отката. Индекс второго экземпляра, построенный до создания, не знал новый uid.
+- **Исправление:** `getUnit` при `index.ErrNotFound` вызывает `UnitWriter.refreshUnitIndex`: `index.BuildVersioned` по потоковым `ListUnits*` (В-41) и обновление кэша через `IndexUpdater`. После перечитывания отсутствующий uid по-прежнему `404`.
+- **TDD:** `TestCreatedUnitVisibleOnOtherInstance` с индексом, прогретым до создания, был красным 404, затем зелёным 200 с `parentId` камеры.
+- **Проверка:** `make accept PROTOTYPE=1.2` — «Прототип 1.2 принят» два прогона подряд; `make accept PROTOTYPE=1.1` — принят; `go vet ./...` и `go test -race ./...` — зелёные.
+- **Ревью (Claude, 2026-11-16):** точка W2+E1 принята после раундов 2–4 (раунд 2 оборван по таймауту 60 мин и продолжен). Сам: `go test -race ./...`, `make accept PROTOTYPE=1.1` и `1.2` — приняты. 13 строк версии набора и вне среза — `known_fail` по решению владельца (коммит манифеста `d1d9f95`). Свежая пересборка индекса на `GET` неизвестного uid — компромисс К-28.

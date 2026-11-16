@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
 const historyLifetime = 7 * 24 * time.Hour
@@ -182,6 +183,68 @@ func (s *Store) Finish(ctx context.Context, kv KV, op Op, rev string, history Hi
 	return op, history, ErrConflict
 }
 
+// FinishSingle записывает итог одиночного PATCH, его операцию и историю одним Commit (ADR-009).
+func (s *Store) FinishSingle(ctx context.Context, kv KV, op Op, history History, at time.Time,
+	unitRecs map[string]unitver.Record, owner string, updates map[string]unitver.Update) (map[string]unitver.Record, error) {
+	if !op.Single || len(op.Items) != 1 {
+		return nil, errors.New("oprec: одиночная операция должна содержать один шаг")
+	}
+	for range 3 {
+		nextOp := op
+		nextOp.State = "done"
+		nextOp.FinishedAt = &at
+		nextOp.Lease = nil
+		nextOp.Intent = nil
+		nextOp.V = FormatV
+		nextHistory, err := finishHistory(history, nextOp)
+		if err != nil {
+			return nil, err
+		}
+		versions := unitver.New(unitver.Options{})
+		nextRecords, unitSet, err := versions.PrepareFinish(unitRecs, owner, updates, true)
+		if err != nil {
+			return nil, err
+		}
+		nextOp.Items[0].State = "ok"
+		nextOp.Items[0].Code = nil
+		nextOp.Items[0].Version = unitver.Version(nextRecords[nextOp.Items[0].TargetID])
+		opValue, err := json.Marshal(nextOp)
+		if err != nil {
+			return nil, err
+		}
+		historyValue, err := json.Marshal(nextHistory)
+		if err != nil {
+			return nil, err
+		}
+		set := []ngp.KVRecord{
+			{Key: OpKey(op.ID), Value: opValue},
+			{Key: HistoryKey, Revision: history.Revision, Value: historyValue},
+		}
+		set = append(set, unitSet...)
+		result, err := kv.KVCommit(ctx, set)
+		if err != nil {
+			return nil, err
+		}
+		if !result.Conflict {
+			for uid, record := range nextRecords {
+				record.Revision = revision(result, unitver.Key(uid), record.Revision)
+				nextRecords[uid] = record
+			}
+			return nextRecords, nil
+		}
+		history, err = s.ReadHistory(ctx, kv)
+		if err != nil {
+			return nil, err
+		}
+		uids := slices.Sorted(maps.Keys(unitRecs))
+		unitRecs, err = versions.ReadKeys(ctx, kv, uids)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return nil, ErrConflict
+}
+
 func finishHistory(history History, op Op) (History, error) {
 	next := history
 	next.V = FormatV
@@ -208,7 +271,7 @@ func finishHistory(history History, op Op) (History, error) {
 		id := *op.RedoOf
 		next.Running = ""
 		next.Redo = removeID(next.Redo, id)
-		next.Top = appendID(next.Top, id)
+		next.Top = appendID(next.Top, op.ID)
 		delete(next.Reverted, id)
 	default:
 		next.Top = appendID(next.Top, op.ID)

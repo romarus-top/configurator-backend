@@ -50,6 +50,8 @@ type Factory struct {
 var detectorFactories = map[string]Factory{
 	// UNVERIFIED: значения тестовой factory подтверждаются на стенде в П12-8.
 	"linecross": {Detector: "linecross", SensitivityProperty: "sensitivity"},
+	// UNVERIFIED: консольный motion в тестовой factory представлен linecross, подтверждение — П12-8.
+	"motion": {Detector: "linecross", SensitivityProperty: "sensitivity"},
 }
 
 // FactoryFor возвращает сопоставление detectorKind с идентификатором и свойствами factory.

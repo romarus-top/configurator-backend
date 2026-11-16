@@ -81,8 +81,8 @@ func TestEveryUndeclaredOperationReturnsNoRoute(t *testing.T) {
 			t.Errorf("%s %s (%s): code %q", op.Method, path, op.ID, p.Code)
 		}
 	}
-	if n != 113 {
-		t.Errorf("продуктовых операций вне Declared: %d, ожидали 113 (130 операций контракта минус служебные и 12 объявленных)", n)
+	if n != 106 {
+		t.Errorf("продуктовых операций вне Declared: %d, ожидали 106 (130 операций контракта минус служебные и 19 объявленных)", n)
 	}
 }
 
@@ -120,7 +120,7 @@ func TestStreamWithoutSessionsReturns401(t *testing.T) {
 
 func TestPutStreamWatchUsesHub(t *testing.T) {
 	hub := sse.NewHub(sse.HubOptions{UserOf: func(*http.Request) (string, error) { return "alice", nil }})
-	h := handlers(nil, stubSessions{}, TestSupport{}, hub, nil, nil, nil)
+	h := handlers(nil, stubSessions{}, TestSupport{}, hub, nil, nil, nil, nil)
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodPut, "/stream/missing/watch", strings.NewReader(`{"ids":[]}`))
 	req.SetPathValue("clientId", "missing")

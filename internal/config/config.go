@@ -26,6 +26,10 @@ type Config struct {
 	// TestLease и TestSkew — короткие сроки захвата для сценариев; читаются только при TestSupport.
 	TestLease time.Duration
 	TestSkew  time.Duration
+	// TestOpLease, TestOpSkew и TestOpResolve — сроки аренды и Q групповых операций; только при TestSupport.
+	TestOpLease   time.Duration
+	TestOpSkew    time.Duration
+	TestOpResolve time.Duration
 }
 
 // DevLogin — настройки заглушки З-1 (docs/dev-notes/заглушки.md).
@@ -64,6 +68,15 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			return Config{}, err
 		}
 		if cfg.TestSkew, err = testDuration(getenv, "CONFIGURATOR_TEST_SKEW"); err != nil {
+			return Config{}, err
+		}
+		if cfg.TestOpLease, err = testDuration(getenv, "CONFIGURATOR_TEST_OP_LEASE"); err != nil {
+			return Config{}, err
+		}
+		if cfg.TestOpSkew, err = testDuration(getenv, "CONFIGURATOR_TEST_OP_SKEW"); err != nil {
+			return Config{}, err
+		}
+		if cfg.TestOpResolve, err = testDuration(getenv, "CONFIGURATOR_TEST_OP_RESOLVE"); err != nil {
 			return Config{}, err
 		}
 	}
