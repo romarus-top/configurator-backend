@@ -11,6 +11,9 @@ import (
 	"strconv"
 	"strings"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
@@ -30,8 +33,17 @@ func sharedKVPrefix(prefix string) string {
 	return "roles/" + prefix + "/"
 }
 
+func (s *Server) sharedKVOffline() bool {
+	s.control.mu.Lock()
+	defer s.control.mu.Unlock()
+	return s.control.kvOffline
+}
+
 // NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-321 — Commit и его error_code в теле.
 func (s *Server) Commit(ctx context.Context, req *configpb.SharedKVCommitRequest) (*configpb.SharedKVCommitResponse, error) {
+	if s.sharedKVOffline() {
+		return nil, status.Error(codes.Unavailable, "SharedKV offline")
+	}
 	if forwarded, resp, err := s.forwardKVCommit(ctx, req); forwarded {
 		return resp, err
 	}
@@ -141,6 +153,9 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 
 // NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:198-259 — prefix/items, stripped и поток порций.
 func (s *Server) GetRecordsStream(req *configpb.GetRecordsStreamRequest, stream configpb.SharedKVStorageService_GetRecordsStreamServer) error {
+	if s.sharedKVOffline() {
+		return status.Error(codes.Unavailable, "SharedKV offline")
+	}
 	prefix := sharedKVPrefix(req.GetPrefix())
 	type record struct {
 		key      string

@@ -17,16 +17,18 @@ import (
 // stand — адреса двух экземпляров и управления поддельного NGP из make run2.
 type stand struct {
 	a, b, control, alternator string
+	replicaControl            string
 }
 
 // standFromEnv читает адреса стенда; без них сценарии пропускаются: им нужен make run2.
 func standFromEnv(t *testing.T) stand {
 	t.Helper()
 	s := stand{
-		a:          os.Getenv("SCENARIO_A"),
-		b:          os.Getenv("SCENARIO_B"),
-		control:    os.Getenv("SCENARIO_NGP_CONTROL"),
-		alternator: os.Getenv("SCENARIO_ALTERNATOR"),
+		a:              os.Getenv("SCENARIO_A"),
+		b:              os.Getenv("SCENARIO_B"),
+		control:        os.Getenv("SCENARIO_NGP_CONTROL"),
+		alternator:     os.Getenv("SCENARIO_ALTERNATOR"),
+		replicaControl: os.Getenv("SCENARIO_REPLICA_CONTROL"),
 	}
 	if s.a == "" || s.b == "" || s.control == "" {
 		t.Skip("нужен стенд make run2: задайте SCENARIO_A, SCENARIO_B, SCENARIO_NGP_CONTROL (make scenarios)")
@@ -89,6 +91,15 @@ func (s stand) resetFixture(t *testing.T, patch any) {
 		body["fixturePatch"] = patch
 	}
 	mustDo(t, http.MethodPost, s.a+"/test/reset", body, http.StatusOK)
+	if s.replicaControl != "" {
+		mustDo(t, http.MethodPost, s.replicaControl+"/control/reset", body, http.StatusOK)
+		quietUntil := time.Now().Add(6500 * time.Millisecond)
+		eventually(t, 8*time.Second, "не закончились отложенные снимки реплики", func() bool {
+			return time.Now().After(quietUntil)
+		})
+		mustDo(t, http.MethodPost, s.a+"/test/reset", body, http.StatusOK)
+		mustDo(t, http.MethodPost, s.replicaControl+"/control/reset", body, http.StatusOK)
+	}
 	time.Sleep(1500 * time.Millisecond)
 	s.warm(t)
 }
@@ -104,7 +115,7 @@ func (s stand) warm(t *testing.T) {
 	var last []string
 	stableSince := time.Now()
 	for time.Now().Before(deadline) {
-		subs := s.subscriptions(t)
+		subs := s.allSubscriptions(t)
 		if strings.Join(subs, ",") != strings.Join(last, ",") {
 			last, stableSince = subs, time.Now()
 		}
@@ -125,6 +136,21 @@ func (s stand) subscriptions(t *testing.T) []string {
 		t.Fatal(err)
 	}
 	return state.Subscriptions
+}
+
+func (s stand) allSubscriptions(t *testing.T) []string {
+	t.Helper()
+	result := s.subscriptions(t)
+	if s.replicaControl == "" {
+		return result
+	}
+	var state struct {
+		Subscriptions []string `json:"subscriptions"`
+	}
+	if err := json.Unmarshal(mustDo(t, http.MethodGet, s.replicaControl+"/control/state", nil, http.StatusOK), &state); err != nil {
+		t.Fatal(err)
+	}
+	return append(result, state.Subscriptions...)
 }
 
 func (s stand) edit(t *testing.T, body map[string]any) {
@@ -475,4 +501,257 @@ func eventually(t *testing.T, timeout time.Duration, what string, condition func
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+}
+
+type operationItem struct {
+	Index     int            `json:"index"`
+	TargetID  string         `json:"targetId"`
+	State     string         `json:"state"`
+	Code      *string        `json:"code"`
+	Version   string         `json:"version"`
+	CreatedID string         `json:"createdId"`
+	Params    map[string]any `json:"params"`
+}
+
+type operationView struct {
+	ID         string          `json:"id"`
+	State      string          `json:"state"`
+	CreatedAt  time.Time       `json:"createdAt"`
+	FinishedAt *time.Time      `json:"finishedAt"`
+	Total      int             `json:"total"`
+	Done       int             `json:"done"`
+	OK         int             `json:"ok"`
+	Failed     int             `json:"failed"`
+	Cancelled  int             `json:"cancelled"`
+	Items      []operationItem `json:"items"`
+	RevertOf   *string         `json:"revertOf"`
+}
+
+type operationResult struct {
+	code     int
+	body     []byte
+	err      error
+	duration time.Duration
+}
+
+func startOperation(t *testing.T, base string, body any) <-chan operationResult {
+	t.Helper()
+	raw, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req, err := http.NewRequest(http.MethodPost, base+"/operations", bytes.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	result := make(chan operationResult, 1)
+	go func() {
+		started := time.Now()
+		resp, err := httpClient.Do(req)
+		if err != nil {
+			result <- operationResult{err: err, duration: time.Since(started)}
+			return
+		}
+		defer resp.Body.Close()
+		out, err := io.ReadAll(resp.Body)
+		result <- operationResult{code: resp.StatusCode, body: out, err: err, duration: time.Since(started)}
+	}()
+	return result
+}
+
+func awaitOperation(t *testing.T, result <-chan operationResult, want ...int) operationResult {
+	t.Helper()
+	select {
+	case got := <-result:
+		if got.err != nil {
+			t.Fatalf("POST /operations: %v", got.err)
+		}
+		for _, code := range want {
+			if got.code == code {
+				return got
+			}
+		}
+		t.Fatalf("POST /operations: %d, want %v: %s", got.code, want, got.body)
+	case <-time.After(15 * time.Second):
+		t.Fatal("POST /operations не завершился за 15 с")
+	}
+	return operationResult{}
+}
+
+func decodeOperationResult(t *testing.T, result operationResult) operationView {
+	t.Helper()
+	var op operationView
+	if err := json.Unmarshal(result.body, &op); err != nil {
+		t.Fatalf("ответ операции: %v; %s", err, result.body)
+	}
+	if op.ID == "" {
+		t.Fatalf("операция без id: %s", result.body)
+	}
+	return op
+}
+
+func createOperation(t *testing.T, base string, body any, want ...int) operationView {
+	t.Helper()
+	return decodeOperationResult(t, awaitOperation(t, startOperation(t, base, body), want...))
+}
+
+func getOperation(t *testing.T, base, id string) operationView {
+	t.Helper()
+	raw := mustDo(t, http.MethodGet, base+"/operations/"+id, nil, http.StatusOK)
+	var op operationView
+	if err := json.Unmarshal(raw, &op); err != nil {
+		t.Fatalf("GET /operations/%s: %v; %s", id, err, raw)
+	}
+	return op
+}
+
+func waitOperation(t *testing.T, base, id string, timeout time.Duration) operationView {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for {
+		op := getOperation(t, base, id)
+		if op.State == "done" {
+			return op
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("операция %s не завершилась за %s: %+v", id, timeout, op)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+func operationProblemCode(t *testing.T, result operationResult) string {
+	t.Helper()
+	var body struct {
+		Code string `json:"code"`
+	}
+	if err := json.Unmarshal(result.body, &body); err != nil {
+		t.Fatalf("Problem операции: %v; %s", err, result.body)
+	}
+	return body.Code
+}
+
+type storedOperation struct {
+	State string `json:"state"`
+	Lease *struct {
+		Owner    string    `json:"owner"`
+		Gen      int       `json:"gen"`
+		Deadline time.Time `json:"deadline"`
+	} `json:"lease"`
+	Intent *struct {
+		Index int       `json:"index"`
+		Gen   int       `json:"gen"`
+		At    time.Time `json:"at"`
+	} `json:"intent"`
+	Holds map[string]time.Time `json:"holds"`
+}
+
+func storedOperationAt(t *testing.T, control, id string) (kvItem, storedOperation, bool) {
+	t.Helper()
+	var listing struct {
+		Items []kvItem `json:"items"`
+	}
+	raw := mustDo(t, http.MethodGet, control+"/control/kv?prefix=configurator", nil, http.StatusOK)
+	if err := json.Unmarshal(raw, &listing); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range listing.Items {
+		if item.Key != "ops/"+id {
+			continue
+		}
+		var record storedOperation
+		if err := json.Unmarshal(item.Value, &record); err != nil {
+			t.Fatalf("запись операции %s: %v", id, err)
+		}
+		return item, record, true
+	}
+	return kvItem{}, storedOperation{}, false
+}
+
+func (s stand) storedOperation(t *testing.T, id string) (kvItem, storedOperation, bool) {
+	t.Helper()
+	return storedOperationAt(t, s.control, id)
+}
+
+// waitLeaseGeneration ждёт аренду поколения не ниже generation или конец операции; Lease в итоге может быть nil.
+func (s stand) waitLeaseGeneration(t *testing.T, id string, generation int, timeout time.Duration) storedOperation {
+	t.Helper()
+	var got storedOperation
+	started := time.Now()
+	var trace []string
+	t.Cleanup(func() {
+		if t.Failed() && len(trace) > 0 {
+			t.Logf("аренда по опросу теста (с момента ожидания):\n%s", strings.Join(trace, "\n"))
+		}
+	})
+	eventually(t, timeout, "аренда операции не перешла следующему владельцу", func() bool {
+		_, record, ok := s.storedOperation(t, id)
+		got = record
+		if record.Lease != nil {
+			line := fmt.Sprintf("%v gen=%d owner=%s deadline=%v state=%s", time.Since(started).Round(10*time.Millisecond),
+				record.Lease.Gen, record.Lease.Owner, record.Lease.Deadline.Sub(started).Round(10*time.Millisecond), record.State)
+			if len(trace) == 0 || trace[len(trace)-1][strings.Index(trace[len(trace)-1], " "):] != line[strings.Index(line, " "):] {
+				trace = append(trace, line)
+			}
+		}
+		// Новый владелец может перехватить аренду и закончить операцию между двумя опросами
+		// теста: завершение удаляет lease (ADR-009, п. 6). Вышедшая из running операция — тоже итог.
+		return ok && (record.State != "running" || record.Lease != nil && record.Lease.Gen >= generation)
+	})
+	return got
+}
+
+func (s stand) stopB(t *testing.T) {
+	t.Helper()
+	if s.alternator == "" {
+		t.Fatal("нужен SCENARIO_ALTERNATOR для остановки B")
+	}
+	mustDo(t, http.MethodPost, s.alternator+"/control/b/stop", nil, http.StatusNoContent)
+}
+
+func (s stand) startB(t *testing.T) {
+	t.Helper()
+	mustDo(t, http.MethodPost, s.alternator+"/control/b/start", nil, http.StatusNoContent)
+}
+
+func (s stand) pauseB(t *testing.T) {
+	t.Helper()
+	mustDo(t, http.MethodPost, s.alternator+"/control/b/pause", nil, http.StatusNoContent)
+}
+
+func (s stand) resumeB(t *testing.T) {
+	t.Helper()
+	mustDo(t, http.MethodPost, s.alternator+"/control/b/resume", nil, http.StatusNoContent)
+}
+
+func patchOperationBody(t *testing.T, s stand, base, key, prefix string, uids []string, wait bool) map[string]any {
+	t.Helper()
+	items := make([]map[string]any, 0, len(uids))
+	versions := make(map[string]string, len(uids))
+	for i, uid := range uids {
+		unit := s.unit(t, base, uid)
+		versions[uid] = unit.Version
+		items = append(items, map[string]any{
+			"uid": uid, "patch": map[string]any{"name": fmt.Sprintf("%s %02d", prefix, i+1)},
+		})
+	}
+	return map[string]any{
+		"idempotencyKey": key, "items": items, "expectedVersions": versions, "wait": wait,
+	}
+}
+
+func operationEvent(id, eventType string) func(message) bool {
+	return func(m message) bool {
+		return m.Type() == eventType && m.Data["kind"] == "operation" && m.Data["entityId"] == id
+	}
+}
+
+func callsAt(t *testing.T, control string) map[string]int {
+	t.Helper()
+	var calls map[string]int
+	if err := json.Unmarshal(mustDo(t, http.MethodGet, control+"/control/calls", nil, http.StatusOK), &calls); err != nil {
+		t.Fatal(err)
+	}
+	return calls
 }

@@ -126,6 +126,7 @@ func (s *Store) LookupIdem(ctx context.Context, kv KV, key, bodyHash string, now
 }
 
 // Create атомарно создаёт операцию, ключ идемпотентности и захваты целей одним Commit.
+// Возвращает записанную или уже существующую операцию; ревизия новой — из Updated ответа Commit.
 // op.CreatedAt — время запроса; оно же проверяет десятиминутный срок idem.At.
 func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs map[string]unitver.Record, owner string) (bool, *Op, error) {
 	if op.ID == "" || op.Actor == "" || idem.Key == "" || idem.BodyHash == "" {
@@ -199,10 +200,11 @@ func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs ma
 			return false, nil, err
 		}
 		if !result.Conflict {
-			return true, nil, nil
+			op.Revision = revision(result, OpKey(op.ID), "")
+			return true, &op, nil
 		}
 		if landed, found, readErr := readOp(ctx, kv, op.ID); readErr == nil && found && landed.State == op.State {
-			return true, nil, nil
+			return true, &landed, nil
 		}
 	}
 	// ADR-009, жизненный цикл, п. 2: после трёх EConflict — 409 BUSY; чужой pending выше возвращает targetId.

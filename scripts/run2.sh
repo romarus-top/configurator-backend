@@ -54,13 +54,21 @@ export CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:21110
 # Сценарий падения писателя ждёт фактический deadline записи, а не фиксированную паузу.
 export CONFIGURATOR_TEST_LEASE="${CONFIGURATOR_TEST_LEASE:-5s}"
 export CONFIGURATOR_TEST_SKEW="${CONFIGURATOR_TEST_SKEW:-100ms}"
+# Сценарии 1.2 проверяют перехват и отложенный разбор за секунды; без ключа прод-сроки не меняются.
+export CONFIGURATOR_TEST_OP_LEASE="${CONFIGURATOR_TEST_OP_LEASE:-3s}"
+export CONFIGURATOR_TEST_OP_SKEW="${CONFIGURATOR_TEST_OP_SKEW:-1s}"
+export CONFIGURATOR_TEST_OP_RESOLVE="${CONFIGURATOR_TEST_OP_RESOLVE:-4s}"
 
 port_is_open() {
   (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
 }
 # Порты стенда общие: занятый порт значит, что работает другой стенд или чужой
 # процесс. Проверяем до установки обработчика выхода, чтобы не тронуть чужое.
-for port in 18080 18081 18082 21109 21110; do
+ports=(18080 18081 18082 21109 21110)
+if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
+  ports+=(21111 21112)
+fi
+for port in "${ports[@]}"; do
   if port_is_open "$port"; then
     echo "Порт $port занят: остановите процесс на нём (ss -ltnp 'sport = :$port') и запустите стенд заново." >&2
     exit 2
@@ -137,7 +145,7 @@ cleanup() {
     wait "$killer_pid" 2>/dev/null
   fi
   ports_busy=0
-  for port in 18080 18081 18082 21109 21110; do
+  for port in "${ports[@]}"; do
     if port_is_open "$port"; then
       echo "Порт $port занят после остановки стенда." >&2
       ports_busy=1
@@ -191,29 +199,47 @@ pids+=("$!")
 names+=("fakengp")
 wait_port 21109 "${pids[0]}"
 
+b_cmd="bin/configurator --listen 127.0.0.1:18082"
+if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
+  bin/fakengp --listen 127.0.0.1:21111 --control 127.0.0.1:21112 --ca-out .run/replica-ca.pem &
+  pids+=("$!")
+  names+=("fakengp replica")
+  wait_port 21111 "${pids[1]}"
+  curl --silent --fail --request POST --header 'Content-Type: application/json' \
+    --data '{"peer":"http://127.0.0.1:21112","delayMs":6000,"primary":true}' \
+    http://127.0.0.1:21110/control/replicas >/dev/null
+  curl --silent --fail --request POST --header 'Content-Type: application/json' \
+    --data '{"peer":"http://127.0.0.1:21110"}' \
+    http://127.0.0.1:21112/control/replicas >/dev/null
+  b_cmd="env CONFIGURATOR_NGP_ADDR=127.0.0.1:21111 CONFIGURATOR_NGP_CA_FILE=.run/replica-ca.pem CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:21112 bin/configurator --listen 127.0.0.1:18082"
+fi
+
 bin/configurator --listen 127.0.0.1:18081 &
-pids+=("$!")
+a_pid=$!
+pids+=("$a_pid")
 names+=("configurator A")
-wait_http http://127.0.0.1:18081/health "${pids[1]}"
+wait_http http://127.0.0.1:18081/health "$a_pid"
 
 bin/alternator \
   --listen 127.0.0.1:18080 \
   --a http://127.0.0.1:18081 \
   --b http://127.0.0.1:18082 \
-  --b-cmd "bin/configurator --listen 127.0.0.1:18082" \
+  --b-cmd "$b_cmd" \
   --restart-after "${RESTART_AFTER:-100}" \
   --log .run/alternator.jsonl \
   --summary .run/summary.json &
-pids+=("$!")
+alternator_pid=$!
+pids+=("$alternator_pid")
 names+=("alternator")
-wait_http http://127.0.0.1:18080/reference "${pids[2]}"
+wait_http http://127.0.0.1:18080/reference "$alternator_pid"
 
 echo "Стенд готов: чередователь 18080, A 18081, B 18082, NGP 21109/21110."
 if [[ "$WEBUI" == 1 ]]; then
   python3 scripts/webui-proxy.py --port "$WEBUI_PORT" --backend 127.0.0.1:18080 &
-  pids+=("$!")
+  webui_pid=$!
+  pids+=("$webui_pid")
   names+=("webui")
-  wait_port "$WEBUI_PORT" "${pids[3]}"
+  wait_port "$WEBUI_PORT" "$webui_pid"
 fi
 finished_pid=""
 set +e

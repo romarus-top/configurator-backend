@@ -68,7 +68,7 @@ func testIdem(op oprec.Op, key string, body any) oprec.Idem {
 func create(t *testing.T, s *oprec.Store, kv oprec.KV, ctx context.Context, op oprec.Op, idem oprec.Idem, units map[string]unitver.Record) {
 	t.Helper()
 	created, existing, err := s.Create(ctx, kv, op, idem, units, "instance-a")
-	if err != nil || !created || existing != nil {
+	if err != nil || !created || existing == nil || existing.Revision == "" {
 		t.Fatalf("Create: created=%v existing=%+v err=%v", created, existing, err)
 	}
 }
@@ -231,7 +231,7 @@ func TestIdemExpiredReused(t *testing.T) {
 	second := testOp("op-expired-2", at.Add(11*time.Minute))
 	secondIdem := testIdem(second, "expired", map[string]any{"items": []any{1}})
 	created, existing, err := s.Create(ctx, conn, second, secondIdem, map[string]unitver.Record{testUID: unit}, "instance-b")
-	if err != nil || !created || existing != nil {
+	if err != nil || !created || existing == nil || existing.Revision == "" {
 		t.Fatalf("повтор после срока: created=%v existing=%+v err=%v", created, existing, err)
 	}
 	if got := readOp(t, s, conn, ctx, second.ID); got.ID != second.ID {
@@ -451,4 +451,21 @@ func readUnit(t *testing.T, kv unitver.KV, ctx context.Context, uid string) unit
 		t.Fatal(err)
 	}
 	return records[uid]
+}
+
+func TestCreateReturnsStoredOperationAndRevision(t *testing.T) {
+	conn, ctx := startFake(t)
+	store := oprec.New()
+	op := testOp("create-returned", time.Now())
+	created, stored, err := store.Create(ctx, conn, op, testIdem(op, "create-returned", op.ID), nil, "instance-a")
+	if err != nil || !created {
+		t.Fatalf("Create: created=%v err=%v", created, err)
+	}
+	if stored == nil || stored.Revision == "" {
+		t.Fatalf("созданная операция без ревизии: %+v", stored)
+	}
+	if stored.Lease == nil || stored.Lease.Owner != "instance-a" || stored.Lease.Gen != 1 ||
+		!stored.Lease.Deadline.Equal(op.CreatedAt.Add(15*time.Second)) {
+		t.Fatalf("аренда созданной операции: %+v", stored.Lease)
+	}
 }

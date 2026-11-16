@@ -72,6 +72,13 @@ func (c *testClock) NewTimer(d time.Duration) Timer {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	timer := &testTimer{clock: c, ch: make(chan time.Time, 1), at: c.now.Add(d)}
+	// Как time.Timer: срок уже прошёл — срабатывает сразу. Иначе таймер, созданный после
+	// Advance с отрицательной задержкой, ждал бы следующего Advance, и тест висел до таймаута.
+	if d <= 0 {
+		timer.at = time.Time{}
+		timer.ch <- c.now
+		return timer
+	}
 	c.timers = append(c.timers, timer)
 	return timer
 }
@@ -319,7 +326,7 @@ func TestNoTakeoverBeforeDeadlinePlusSkew(t *testing.T) {
 func TestCallDeadlineInsideLease(t *testing.T) {
 	e := newRunnerEnv(t)
 	op := e.create(t, "op-call-deadline", 1)
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatalf("Run: %v; op=%+v; events=%+v", err, e.read(t, op.ID), e.publisher.all())
 	}
 	e.stepper.mu.Lock()
@@ -341,7 +348,7 @@ func TestStopsOnForeignGen(t *testing.T) {
 	if err != nil || !taken {
 		t.Fatalf("TakeOver: taken=%v err=%v", taken, err)
 	}
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	if execs, _ := e.stepper.counts(); execs != 0 {
@@ -360,7 +367,7 @@ func TestCancelLeavesCurrentStep(t *testing.T) {
 		current.Items[0].State = "ok"
 		return StepResult{Item: current.Items[0]}
 	}
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	got := e.read(t, op.ID)
@@ -380,7 +387,7 @@ func TestResumeFromNext(t *testing.T) {
 	if _, _, err := e.records.Renew(e.ctx, e.conn, op, op.Revision, *op.Lease); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	if execs, _ := e.stepper.counts(); execs != 1 || e.stepper.execs[0].Index != 1 {
@@ -399,7 +406,7 @@ func TestWaitsResolveKeepsLeaseAndCapture(t *testing.T) {
 		return StepResult{Item: item}
 	}
 	done := make(chan error, 1)
-	go func() { done <- e.runner.Run(context.Background(), op) }()
+	go func() { _, err := e.runner.Run(context.Background(), op); done <- err }()
 	await(t, func() bool {
 		current := e.read(t, op.ID)
 		return current.Intent != nil && current.Holds[testUID].Equal(e.clock.Now().Add(120*time.Second))
@@ -434,7 +441,7 @@ func TestWallClockJumpStopsBeforeSend(t *testing.T) {
 		e.clock.nowHook = func() { e.clock.Advance(11 * time.Second) }
 		return Prepared{}, nil
 	}
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	if execs, _ := e.stepper.counts(); execs != 0 {
@@ -467,7 +474,7 @@ func TestTakeoverResolvesForeignIntent(t *testing.T) {
 func TestOperationEventsPublished(t *testing.T) {
 	e := newRunnerEnv(t)
 	op := e.create(t, "op-events", 1)
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	messages := e.publisher.all()
@@ -497,7 +504,7 @@ func TestHoldKeptWhenResolvedNotAfter(t *testing.T) {
 		item.State = "fail"
 		return StepResult{Item: item, Hold: true}
 	}
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	got := e.read(t, op.ID)
@@ -515,7 +522,7 @@ func TestCancelKeepsExistingHold(t *testing.T) {
 		t.Fatal(err)
 	}
 	op = e.read(t, op.ID)
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	if got := e.read(t, op.ID); !got.Holds[testUID].Equal(op.Holds[testUID]) {
@@ -551,7 +558,7 @@ func TestReleaseOnlyAfterLastStepOfTarget(t *testing.T) {
 		}}}
 	}
 	done := make(chan error, 1)
-	go func() { done <- e.runner.Run(context.Background(), op) }()
+	go func() { _, err := e.runner.Run(context.Background(), op); done <- err }()
 	await(t, func() bool { return e.read(t, op.ID).Next == 1 })
 	if pending := e.readUnit(t).Pending; pending == nil || pending.Owner != "op/"+op.ID {
 		t.Fatalf("захват снят между шагами одной цели: %+v", pending)
@@ -586,7 +593,7 @@ func TestReexecWritesNewIntentBeforeCall(t *testing.T) {
 		item.State = "ok"
 		return StepResult{Item: item}
 	}
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	if execs, resolves := e.stepper.counts(); execs != 1 || resolves != 1 {
@@ -599,7 +606,7 @@ func TestSessionPerStep(t *testing.T) {
 	op := e.create(t, "op-session-per-step", 3)
 	sessions := &countingSessions{conn: e.conn}
 	e.runner.Sessions = sessions
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	if calls := sessions.count(); calls < 3 {
@@ -614,7 +621,14 @@ func TestRunnerRequiresStepper(t *testing.T) {
 	e := newRunnerEnv(t)
 	e.runner.Stepper = nil
 	op := e.create(t, "op-no-stepper", 1)
-	if err := e.runner.Run(context.Background(), op); !errors.Is(err, ErrStepperRequired) {
+	if _, err := e.runner.Run(context.Background(), op); !errors.Is(err, ErrStepperRequired) {
 		t.Fatalf("Run без Stepper: %v", err)
+	}
+}
+
+func TestShortLeaseDefaultsRenewInsideCallWindow(t *testing.T) {
+	opts := (Options{Lease: 3 * time.Second, Skew: time.Second}).withDefaults()
+	if opts.Renew > opts.Lease-opts.Skew {
+		t.Fatalf("Renew=%s позже окна вызова Lease-Skew=%s", opts.Renew, opts.Lease-opts.Skew)
 	}
 }

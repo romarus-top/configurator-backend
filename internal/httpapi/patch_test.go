@@ -107,6 +107,8 @@ type patchEnv struct {
 	pubs     *recordingPublisher
 	runner   *oprun.Runner
 	records  *oprec.Store
+	source   IndexSource
+	sessions Sessions
 }
 
 type recordingPublisher struct {
@@ -170,9 +172,10 @@ func newPatchEnv(t *testing.T, fake fakengp.Options, vopts unitver.Options) *pat
 	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
 	stepper := NewOperationStepper(120 * time.Second)
 	stepper.Source = source
+	stepper.Sessions = sessions
 	stepper.Records = records
 	runner := &oprun.Runner{Instance: "test", Sessions: sessions, KV: conn, Conn: conn,
-		Records: records, Stepper: stepper, Publisher: pubs}
+		Records: records, Stepper: stepper, Publisher: pubs, OnDone: stepper.Forget}
 	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default()}
 	h, _ := newTestServerWith(t, Deps{
 		Conn: conn, Sessions: sessions,
@@ -181,7 +184,8 @@ func newPatchEnv(t *testing.T, fake fakengp.Options, vopts unitver.Options) *pat
 		Operations:  operations,
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,
-		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records}
+		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records,
+		source: source, sessions: sessions}
 }
 
 func (e *patchEnv) get(t *testing.T, uid string) (map[string]any, string) {

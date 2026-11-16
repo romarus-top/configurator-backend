@@ -1,11 +1,18 @@
 package httpapi
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
@@ -354,5 +361,160 @@ func (e *patchEnv) finishOperation(t *testing.T, id string) {
 	}
 	if _, _, err := e.records.Finish(e.ctx, e.conn, op, op.Revision, history, time.Now()); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestOperationStepperResolveUsesCurrentIndexAfterTakeover(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	stepper := NewOperationStepper(120 * time.Second)
+	stepper.Source = NewLiveIndexSource(cache, e.conn, e.versions, nil)
+	stepper.Sessions = NewDevLogin(e.conn, "root", devPassword, time.Now)
+	item := oprec.Item{
+		Index: 0, TargetID: patchCamera, Action: "patch",
+		Req: json.RawMessage(`{"name":"Главный вход"}`),
+		Undo: oprec.Undo{
+			Before: json.RawMessage(`{"name":"Прежнее имя"}`),
+			After:  json.RawMessage(`{"name":"Главный вход"}`),
+		},
+	}
+	op := oprec.Op{ID: "foreign-operation", Actor: "root", State: "running", Items: []oprec.Item{item}}
+	result := stepper.Resolve(e.ctx, e.conn, op, item, oprec.Intent{Index: 0, Gen: 1, At: time.Now().Add(-time.Second)}, time.Now())
+	if result.Unknown || result.Item.State != "ok" {
+		t.Fatalf("разбор на новом владельце без Register: %+v", result)
+	}
+}
+
+type goneUpdateIndexSource struct{ IndexSource }
+
+func (goneUpdateIndexSource) Update(context.Context, ngp.Session, func(*index.Index) *index.Index) (old, updated *index.Index, err error) {
+	return nil, nil, index.ErrGone
+}
+
+func TestRefreshCreatedAllowsGoneSharedCache(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	source := NewLiveIndexSource(cache, e.conn, e.versions, nil)
+	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := source.Index(e.ctx, session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stepper := NewOperationStepper(time.Second)
+	stepper.Source = goneUpdateIndexSource{IndexSource: source}
+	stepper.Records = e.records
+	op := oprec.Op{ID: "cache-gone", Actor: "root"}
+	stepper.Register(op, idx, nil, session)
+	if err := stepper.refreshCreated(e.ctx, e.conn, op); err != nil {
+		t.Fatalf("обновление byOp при сброшенном общем кэше: %v", err)
+	}
+}
+
+type laggingCreateKV struct {
+	*ngp.Conn
+	mu  sync.Mutex
+	lag bool
+}
+
+func (k *laggingCreateKV) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
+	result, err := k.Conn.KVCommit(ctx, set)
+	if err == nil && !result.Conflict {
+		k.mu.Lock()
+		k.lag = true
+		k.mu.Unlock()
+	}
+	return result, err
+}
+
+func (k *laggingCreateKV) KVGet(ctx context.Context, items []ngp.KVRecord, stripped bool) ([]ngp.KVRecord, error) {
+	records, err := k.Conn.KVGet(ctx, items, stripped)
+	k.mu.Lock()
+	lag := k.lag
+	k.mu.Unlock()
+	if err != nil || !lag {
+		return records, err
+	}
+	filtered := records[:0]
+	for _, record := range records {
+		if !strings.HasPrefix(record.Key, oprec.OpPrefix) {
+			filtered = append(filtered, record)
+		}
+	}
+	return filtered, nil
+}
+
+func TestCreateOperationDoesNotReadBackFromLaggingReplica(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	_, version := e.get(t, patchCamera)
+	stepper := NewOperationStepper(time.Second)
+	stepper.Source = e.source
+	stepper.Sessions = e.sessions
+	stepper.Records = e.records
+	e.runner.Stepper = stepper
+	service := &OperationService{
+		Records: e.records, Runner: e.runner, KV: &laggingCreateKV{Conn: e.conn},
+		Source: e.source, Catalog: kinds.Default(), Stepper: stepper,
+	}
+	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/operations", strings.NewReader(operationBody("lagging-create", version, false))).WithContext(e.ctx)
+	_, status, err := service.create(req, session)
+	if err != nil || status != http.StatusAccepted {
+		t.Fatalf("создание при отставании read-your-write: status=%d err=%v", status, err)
+	}
+}
+
+func TestCreateOperationWaitOnLaggingReplica(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	_, version := e.get(t, patchCamera)
+	stepper := NewOperationStepper(time.Second)
+	stepper.Source = e.source
+	stepper.Sessions = e.sessions
+	stepper.Records = e.records
+	e.runner.Stepper = stepper
+	service := &OperationService{
+		Records: e.records, Runner: e.runner, KV: &laggingCreateKV{Conn: e.conn},
+		Source: e.source, Catalog: kinds.Default(), Stepper: stepper,
+	}
+	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := httptest.NewRequest(http.MethodPost, "/operations", strings.NewReader(operationBody("lagging-wait", version, true))).WithContext(e.ctx)
+	value, status, err := service.create(req, session)
+	if err != nil || status != http.StatusOK {
+		t.Fatalf("wait:true при отставании реплики: status=%d err=%v", status, err)
+	}
+	op := value.(map[string]any)
+	if op["state"] != "done" {
+		t.Fatalf("wait:true вернул state=%v вместо done", op["state"])
+	}
+}
+
+func TestOperationStepperForgetsFinishedOperation(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	stepper := e.runner.Stepper.(*OperationStepper)
+	e.runner.OnDone = stepper.Forget
+	_, version := e.get(t, patchCamera)
+	rec := doReq(e.h, http.MethodPost, "/operations", operationBody("forget-finished", version, true))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("create wait: %d %s", rec.Code, rec.Body)
+	}
+	op := decodeOperation(t, rec.Body.String())
+	stepper.mu.RLock()
+	defer stepper.mu.RUnlock()
+	_, byOp := stepper.byOp[op["id"].(string)]
+	_, byActor := stepper.byActor["root"]
+	_, secrets := stepper.secrets[op["id"].(string)]
+	_, sessions := stepper.sessions[op["id"].(string)]
+	if byOp || byActor || secrets || sessions {
+		t.Fatalf("записи завершённой операции остались: byOp=%v byActor=%v secrets=%v sessions=%v", byOp, byActor, secrets, sessions)
 	}
 }

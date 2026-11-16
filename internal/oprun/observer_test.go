@@ -12,7 +12,7 @@ func TestObserverPublishesEveryStepOnceAndPayload(t *testing.T) {
 	op := e.create(t, "op-observer", 3)
 	local := NewLocalOperations()
 	e.runner.Publisher = NewLocalPublisher(e.publisher, local)
-	if err := e.runner.Run(context.Background(), op); err != nil {
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
 		t.Fatal(err)
 	}
 	observer := &Observer{Sessions: e.runner.Sessions, KV: e.conn, Records: e.records, Publisher: e.publisher, Local: local}

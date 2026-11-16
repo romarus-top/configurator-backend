@@ -13,6 +13,9 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 )
@@ -380,5 +383,30 @@ func TestControlKVResetAndDelete(t *testing.T) {
 	}
 	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
 		t.Fatalf("reset не очистил SharedKV: %v", got)
+	}
+}
+
+func TestSharedKVOfflineControl(t *testing.T) {
+	e := newSharedKVEnv(t)
+	h := e.server.ControlHandler()
+	if rec := postControlPath(t, h, "/control/kv/offline", `{"offline":true}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("kv offline on: %d %s", rec.Code, rec.Body)
+	}
+	_, err := e.client.Commit(e.ctx, &configpb.SharedKVCommitRequest{Prefix: "configurator"})
+	if status.Code(err) != codes.Unavailable {
+		t.Fatalf("Commit при offline: %v, want Unavailable", err)
+	}
+	stream, err := e.client.GetRecordsStream(e.ctx, &configpb.GetRecordsStreamRequest{Prefix: "configurator"})
+	if err == nil {
+		_, err = stream.Recv()
+	}
+	if status.Code(err) != codes.Unavailable {
+		t.Fatalf("GetRecordsStream при offline: %v, want Unavailable", err)
+	}
+	if rec := postControlPath(t, h, "/control/kv/offline", `{"offline":false}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("kv offline off: %d %s", rec.Code, rec.Body)
+	}
+	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
+		t.Fatalf("после восстановления: %v", got)
 	}
 }

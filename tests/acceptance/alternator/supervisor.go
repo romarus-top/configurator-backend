@@ -18,6 +18,7 @@ type supervisor struct {
 	mu      sync.Mutex
 	process *exec.Cmd
 	done    chan struct{}
+	paused  bool
 }
 
 func startSupervisor(command, baseURL string) (*supervisor, error) {
@@ -90,14 +91,48 @@ func (s *supervisor) start() error {
 	return s.waitHealthy()
 }
 
+func (s *supervisor) pause() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.process == nil {
+		return fmt.Errorf("B не запущен")
+	}
+	if s.paused {
+		return nil
+	}
+	if err := s.process.Process.Signal(syscall.SIGSTOP); err != nil {
+		return err
+	}
+	s.paused = true
+	return nil
+}
+
+func (s *supervisor) resume() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.process == nil || !s.paused {
+		return nil
+	}
+	if err := s.process.Process.Signal(syscall.SIGCONT); err != nil {
+		return err
+	}
+	s.paused = false
+	return nil
+}
+
 func (s *supervisor) terminateLocked() error {
 	if s.process == nil {
 		return nil
 	}
 	process := s.process
 	done := s.done
+	paused := s.paused
 	s.process = nil
 	s.done = nil
+	s.paused = false
+	if paused {
+		_ = process.Process.Signal(syscall.SIGCONT)
+	}
 	err := process.Process.Signal(syscall.SIGTERM)
 	if errors.Is(err, os.ErrProcessDone) {
 		err = nil
