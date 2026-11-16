@@ -1,4 +1,4 @@
-// Пакет unitver ведёт версию камеры в SharedKV: запись configurator/units/<uid> (ADR-007),
+// Пакет unitver ведёт версию объекта в SharedKV: запись configurator/units/<uid> (ADR-007),
 // версию <epoch>.<n>, наблюдателя по хэшам групп и захват записи (ADR-008).
 // Пакет не импортирует index: хэши групп ему передаёт вызывающий.
 package unitver
@@ -17,13 +17,13 @@ import (
 // FormatV — версия формата значения записи, которую пишет этот бакенд (ADR-007, «Формат»).
 const FormatV = 1
 
-// KeyPrefix — начало ключей камер внутри префикса configurator SharedKV.
+// KeyPrefix — начало ключей объектов внутри префикса configurator SharedKV.
 const KeyPrefix = "units/"
 
-// Key возвращает ключ записи камеры без префикса configurator (его добавляет ngp.KVCommit).
+// Key возвращает ключ записи объекта без префикса configurator (его добавляет ngp.KVCommit).
 func Key(uid string) string { return KeyPrefix + uid }
 
-// Hashes — хэши групп источников камеры (ADR-008, «Модель»).
+// Hashes — хэши групп источников объекта; у детектора заполнена только Core (ADR-008).
 // Пустая строка — группа не прочитана полностью: «неизвестно», а не «изменилось».
 type Hashes struct {
 	Core    string `json:"core,omitempty"`
@@ -81,7 +81,20 @@ type Pending struct {
 	Deadline time.Time `json:"deadline"`
 }
 
-// Record — запись версии камеры. Revision — ревизия ключа SharedKV, в значение не пишется.
+// MarshalJSON опускает срок и ожидаемую версию у бессрочного захвата op/<id>.
+func (p Pending) MarshalJSON() ([]byte, error) {
+	var deadline *time.Time
+	if !p.Deadline.IsZero() {
+		deadline = &p.Deadline
+	}
+	return json.Marshal(struct {
+		Owner    string     `json:"owner"`
+		Expected int        `json:"expected,omitempty"`
+		Deadline *time.Time `json:"deadline,omitempty"`
+	}{Owner: p.Owner, Expected: p.Expected, Deadline: deadline})
+}
+
+// Record — запись версии объекта. Revision — ревизия ключа SharedKV, в значение не пишется.
 // Unknown — значение с незнакомой v или не JSON: такую запись бакенд не трогает (ADR-007, «Формат»).
 type Record struct {
 	V       int

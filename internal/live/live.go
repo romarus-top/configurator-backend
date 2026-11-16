@@ -419,7 +419,7 @@ func (w *watcher) rebuild(ctx context.Context, reason string) error {
 	return nil
 }
 
-// poll сверяет записи версий камер в SharedKV с индексом (ADR-008, «Опрос записей»). Первый вызов
+// poll сверяет записи версий объектов в SharedKV с индексом (ADR-008, «Опрос записей»). Первый вызов
 // ESHKV_STRIPPED с пустым items даёт ключи, второй с прежними ревизиями — только изменённые ключи;
 // их значения дочитываются целиком. Хэши записей совпали с индексом — версия и props подставляются
 // в индекс без пересборки; иначе, а также при удалении ключа, need = true.
@@ -490,8 +490,8 @@ func (w *watcher) poll(ctx context.Context) (need bool, err error) {
 		return false, err
 	}
 	for uid, rec := range recs {
-		if h, camera := seen[uid]; camera && !rec.Unknown && rec.Hashes.Differs(h) {
-			return true, nil // запись описывает другое содержимое камеры: индекс устарел
+		if h, object := seen[uid]; object && !rec.Unknown && rec.Hashes.Differs(h) {
+			return true, nil // запись описывает другое содержимое объекта: индекс устарел
 		}
 	}
 	old, updated, err := o.Store.Update(w.key, func(idx *index.Index) *index.Index {

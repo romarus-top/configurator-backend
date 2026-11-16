@@ -18,11 +18,12 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 	}
 
 	sourcedReadOnly := map[string]bool{
-		"server.allocated": true,
-		"camera.codec":     true,
-		"camera.ptz":       true,
-		"stream.codec":     true,
-		"stream.streamId":  true,
+		"server.allocated":         true,
+		"camera.codec":             true,
+		"camera.ptz":               true,
+		"camera.recordDetectorIds": true,
+		"stream.codec":             true,
+		"stream.streamId":          true,
 	}
 	for _, kind := range catalog.Items {
 		for name, raw := range kind.Schema.Properties {
@@ -77,6 +78,7 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"camera.password":             {Name: "password", SecretPresence: true},
 		"camera.login":                {From: "device", Name: "user"},
 		"camera.short":                {From: "serviceData", Name: "short"},
+		"camera.recordDetectorIds":    {From: "serviceData", Name: "recordDetectorIds"},
 		"server.allocated":            {From: "index", Name: "free_nodes"},
 		"det.enabled":                 {From: "detector", Name: "enabled"},
 		"det.detectorKind":            {From: "detector", Name: "groups"},

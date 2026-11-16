@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -37,9 +38,19 @@ func buildFrom(t *testing.T, ctx context.Context, src index.SnapshotSource) *ind
 
 func hashes(t *testing.T, idx *index.Index) map[string]unitver.Hashes {
 	t.Helper()
-	h, err := idx.HashGroups(nil)
+	all, err := idx.HashGroups(nil)
 	if err != nil {
 		t.Fatal(err)
+	}
+	h := make(map[string]unitver.Hashes, len(all))
+	for uid, hashes := range all {
+		entry, err := idx.Get(uid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if entry.Kind == "camera" {
+			h[uid] = hashes
+		}
 	}
 	if len(h) == 0 {
 		t.Fatal("нет камер для хэшей")
@@ -221,6 +232,113 @@ func TestBuildVersionedStableAndBumpsOnRename(t *testing.T) {
 		if oldEpoch, _, _ := unitver.ParseVersion(c.Version); epoch != oldEpoch || n != wantN {
 			t.Fatalf("%s: версия %q, ожидали n=%d", c.UID, got.Version, wantN)
 		}
+	}
+}
+
+type detectorEditSource struct {
+	index.SnapshotSource
+	renameUID string
+	newName   string
+	lostUID   string
+}
+
+func (s detectorEditSource) ListUnits(ctx context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+	units, notFound, unreachable, err := s.SnapshotSource.ListUnits(ctx, uids, mask)
+	for i := range units {
+		children := make([]ngp.Unit, 0, len(units[i].Children))
+		for _, child := range units[i].Children {
+			if child.Type == "AVDetector" {
+				if child.UID == s.lostUID {
+					continue
+				}
+				if child.UID == s.renameUID {
+					child.DisplayName = s.newName
+				}
+			}
+			children = append(children, child)
+		}
+		units[i].Children = children
+	}
+	return units, notFound, unreachable, err
+}
+
+func TestDetectorVersionChangesOnRename(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	versions := unitver.New(unitver.Options{})
+	first, err := index.BuildVersioned(ctx, conn, conn, versions, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	detector := byKind(t, first, "det")[0]
+	oldEpoch, oldN, ok := unitver.ParseVersion(detector.Version)
+	if !ok {
+		t.Fatalf("версия детектора %q не <epoch>.<n>", detector.Version)
+	}
+	edited := detectorEditSource{SnapshotSource: conn, renameUID: detector.NGPUID, newName: "Переименованный детектор"}
+	second, err := index.BuildVersioned(ctx, edited, conn, versions, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := second.Get(detector.UID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	epoch, n, ok := unitver.ParseVersion(got.Version)
+	if !ok || epoch != oldEpoch || n != oldN+1 || got.Name != "Переименованный детектор" {
+		t.Fatalf("после переименования: версия %q → %q, имя %q", detector.Version, got.Version, got.Name)
+	}
+}
+
+func TestLostDetectorRemovedFromRecordProps(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	versions := unitver.New(unitver.Options{})
+	first, err := index.BuildVersioned(ctx, conn, conn, versions, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	detectors := byKind(t, first, "det")
+	cameraUID := detectors[0].ParentID
+	ids := []string{detectors[0].UID, detectors[1].UID}
+	held, conflict, err := versions.Acquire(ctx, conn, mustReadKeys(t, ctx, versions, conn, cameraUID), []string{cameraUID}, "w/1")
+	if err != nil || conflict {
+		t.Fatalf("захват записи камеры: conflict=%v err=%v", conflict, err)
+	}
+	props := map[string]any{"recordDetectorIds": ids}
+	hashes, err := first.HashGroups(map[string]map[string]any{cameraUID: props})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := versions.Finish(ctx, conn, held, "w/1", map[string]unitver.Update{cameraUID: {
+		Hashes: hashes[cameraUID], Props: props, SetProps: true, Bump: true,
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	second, err := index.BuildVersioned(ctx, conn, conn, versions, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, _ := second.Get(cameraUID)
+	if !reflect.DeepEqual(before.Properties["recordDetectorIds"], []any{ids[0], ids[1]}) {
+		t.Fatalf("recordDetectorIds до пропажи: %#v", before.Properties["recordDetectorIds"])
+	}
+	_, oldN, _ := unitver.ParseVersion(before.Version)
+
+	edited := detectorEditSource{SnapshotSource: conn, lostUID: detectors[1].NGPUID}
+	third, err := index.BuildVersioned(ctx, edited, conn, versions, second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, _ := third.Get(cameraUID)
+	if !reflect.DeepEqual(after.Properties["recordDetectorIds"], []any{ids[0]}) {
+		t.Fatalf("recordDetectorIds после пропажи: %#v", after.Properties["recordDetectorIds"])
+	}
+	_, n, _ := unitver.ParseVersion(after.Version)
+	if n != oldN+1 {
+		t.Fatalf("версия камеры после чужой правки props: %q → %q", before.Version, after.Version)
+	}
+	stored := mustReadKeys(t, ctx, versions, conn, cameraUID)[cameraUID]
+	if !reflect.DeepEqual(stored.Props["recordDetectorIds"], []any{ids[0]}) {
+		t.Fatalf("props в SharedKV после пропажи: %#v", stored.Props["recordDetectorIds"])
 	}
 }
 

@@ -41,6 +41,33 @@ func (c *changeHook) ChangeConfig(ctx context.Context, changed []ngp.UnitChange)
 	return c.WriteNGP.ChangeConfig(ctx, changed)
 }
 
+type fakeOpLookup struct{ info unitver.OpInfo }
+
+func (f fakeOpLookup) LookupOp(context.Context, unitver.KV, string) (unitver.OpInfo, error) {
+	return f.info, nil
+}
+
+type patchClock struct {
+	mu  sync.Mutex
+	now time.Time
+}
+
+func newPatchClock() *patchClock {
+	return &patchClock{now: time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)}
+}
+
+func (c *patchClock) Now() time.Time {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.now
+}
+
+func (c *patchClock) Advance(d time.Duration) {
+	c.mu.Lock()
+	c.now = c.now.Add(d)
+	c.mu.Unlock()
+}
+
 type patchEnv struct {
 	h        http.Handler
 	server   *fakengp.Server
@@ -350,6 +377,79 @@ func TestPatchBusyUnderForeignPending(t *testing.T) {
 	}
 	if e.changeCalls() != 0 {
 		t.Fatal("ChangeConfig вызван под чужим захватом")
+	}
+}
+
+func (e *patchEnv) acquireOp(t *testing.T, id string) unitver.Record {
+	t.Helper()
+	recs, err := e.versions.ReadKeys(e.ctx, e.conn, []string{patchCamera})
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, conflict, err := e.versions.Acquire(e.ctx, e.conn, recs, []string{patchCamera}, "op/"+id)
+	if err != nil || conflict {
+		t.Fatalf("захват операции: conflict=%v err=%v", conflict, err)
+	}
+	return held[patchCamera]
+}
+
+func TestPatchSeesOpPendingBusy(t *testing.T) {
+	clk := newPatchClock()
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{
+		BusyWait: 20 * time.Millisecond,
+		Now:      clk.Now,
+		OpLookup: fakeOpLookup{info: unitver.OpInfo{Running: true}},
+	})
+	_, version := e.get(t, patchCamera)
+	held := e.acquireOp(t, "busy")
+	if !held.Pending.Deadline.IsZero() || e.versions.State(held, "") != unitver.PendingOp {
+		t.Fatalf("захват операции имеет срок или другое состояние: %+v", held.Pending)
+	}
+	clk.Advance(24 * time.Hour)
+	wantProblem(t, e.patch(patchCamera, version, `{"name":"Не снять"}`), http.StatusConflict, "BUSY")
+	if e.changeCalls() != 0 {
+		t.Fatal("ChangeConfig вызван под захватом работающей операции")
+	}
+}
+
+func TestOpPendingOfDoneOpIsReleased(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{
+		OpLookup: fakeOpLookup{info: unitver.OpInfo{Running: false}},
+	})
+	_, version := e.get(t, patchCamera)
+	e.acquireOp(t, "done")
+	rec := e.patch(patchCamera, version, `{"name":"После операции"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("PATCH после завершенной операции: %d %s", rec.Code, rec.Body)
+	}
+	if got := e.record(t, patchCamera); got.Pending != nil || unitver.Version(got) != strings.Trim(rec.Header().Get("ETag"), `"`) {
+		t.Fatalf("запись после снятия захвата завершенной операции: %+v", got)
+	}
+}
+
+func TestOpPendingHeldUntilQ(t *testing.T) {
+	clk := newPatchClock()
+	holdUntil := clk.Now().Add(120 * time.Second)
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{
+		BusyWait: 20 * time.Millisecond,
+		Now:      clk.Now,
+		OpLookup: fakeOpLookup{info: unitver.OpInfo{
+			Running: false,
+			Holds:   map[string]time.Time{patchCamera: holdUntil},
+		}},
+	})
+	_, version := e.get(t, patchCamera)
+	e.acquireOp(t, "held")
+	wantProblem(t, e.patch(patchCamera, version, `{"name":"Рано"}`), http.StatusConflict, "BUSY")
+	clk.Advance(121 * time.Second)
+	wantProblem(t, e.patch(patchCamera, version, `{"name":"После Q"}`), http.StatusPreconditionFailed, "VERSION_MISMATCH")
+	_, current := e.get(t, patchCamera)
+	rec := e.patch(patchCamera, current, `{"name":"После Q"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("PATCH после holds: %d %s", rec.Code, rec.Body)
+	}
+	if got := e.record(t, patchCamera); got.Pending != nil {
+		t.Fatalf("захват после истечения holds не снят: %+v", got.Pending)
 	}
 }
 

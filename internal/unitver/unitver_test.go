@@ -196,6 +196,65 @@ func TestObserveKeepsVersionUnderForeignPending(t *testing.T) {
 	}
 }
 
+type staticOpLookup struct{ info unitver.OpInfo }
+
+func (l *staticOpLookup) LookupOp(context.Context, unitver.KV, string) (unitver.OpInfo, error) {
+	return l.info, nil
+}
+
+func TestObserverReleasesHeldTargetBumpsN(t *testing.T) {
+	kv, _, ctx := startFake(t)
+	clk := newClock()
+	lookup := staticOpLookup{info: unitver.OpInfo{Running: true}}
+	s := unitver.New(unitver.Options{Now: clk.Now, OpLookup: &lookup})
+	mustObserve(t, s, kv, ctx, nil, map[string]unitver.Hashes{camA: full})
+	held, conflict, err := s.Acquire(ctx, kv, mustRead(t, s, kv, ctx), []string{camA}, "op/done")
+	if err != nil || conflict {
+		t.Fatalf("захват операции: conflict=%v err=%v", conflict, err)
+	}
+	lookup.info = unitver.OpInfo{Running: false, Holds: map[string]time.Time{camA: clk.Now().Add(-time.Second)}}
+	changed := full
+	changed.Core = "c2"
+	got := mustObserve(t, s, kv, ctx, mustRead(t, s, kv, ctx), map[string]unitver.Hashes{camA: changed}).Records[camA]
+	if got.N != held[camA].N+1 || got.Pending != nil || got.Hashes != changed {
+		t.Fatalf("наблюдатель после завершения операции: %+v", got)
+	}
+}
+
+func TestObserverReleasesUnexecutedTargetKeepsN(t *testing.T) {
+	kv, _, ctx := startFake(t)
+	clk := newClock()
+	lookup := staticOpLookup{info: unitver.OpInfo{Running: true}}
+	s := unitver.New(unitver.Options{Now: clk.Now, OpLookup: &lookup})
+	mustObserve(t, s, kv, ctx, nil, map[string]unitver.Hashes{camA: full})
+	held, conflict, err := s.Acquire(ctx, kv, mustRead(t, s, kv, ctx), []string{camA}, "op/cancelled")
+	if err != nil || conflict {
+		t.Fatalf("захват операции: conflict=%v err=%v", conflict, err)
+	}
+	lookup.info = unitver.OpInfo{Running: false}
+	got := mustObserve(t, s, kv, ctx, mustRead(t, s, kv, ctx), map[string]unitver.Hashes{camA: full}).Records[camA]
+	if got.N != held[camA].N || got.Pending != nil || got.Hashes != full {
+		t.Fatalf("наблюдатель невыполненной цели: %+v", got)
+	}
+}
+
+func TestObserverKeepsRunningOpPending(t *testing.T) {
+	kv, _, ctx := startFake(t)
+	clk := newClock()
+	s := unitver.New(unitver.Options{Now: clk.Now, OpLookup: &staticOpLookup{info: unitver.OpInfo{Running: true}}})
+	mustObserve(t, s, kv, ctx, nil, map[string]unitver.Hashes{camA: full})
+	held, conflict, err := s.Acquire(ctx, kv, mustRead(t, s, kv, ctx), []string{camA}, "op/running")
+	if err != nil || conflict {
+		t.Fatalf("захват операции: conflict=%v err=%v", conflict, err)
+	}
+	changed := full
+	changed.Core = "c2"
+	got := mustObserve(t, s, kv, ctx, mustRead(t, s, kv, ctx), map[string]unitver.Hashes{camA: changed}).Records[camA]
+	if got.N != held[camA].N || got.Pending == nil || got.Revision != held[camA].Revision {
+		t.Fatalf("наблюдатель под работающей операцией: %+v", got)
+	}
+}
+
 func TestAcquireDeviceCamerasAtomic(t *testing.T) {
 	kv, _, ctx := startFake(t)
 	clk := newClock()

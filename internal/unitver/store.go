@@ -25,16 +25,28 @@ var (
 	ErrLost = errors.New("unitver: захват перехвачен")
 )
 
+// OpInfo — часть записи операции, которая держит захват объекта (ADR-009, ADR-010).
+type OpInfo struct {
+	Running bool
+	Holds   map[string]time.Time
+}
+
+// OpLookup читает запись операции для проверки захвата op/<id>. Отсутствующая операция — пустой OpInfo.
+type OpLookup interface {
+	LookupOp(ctx context.Context, kv KV, id string) (OpInfo, error)
+}
+
 // Options — сроки ADR-008. Нулевые поля получают значения по умолчанию.
 type Options struct {
 	Poll     time.Duration // опрос записей живым индексом, 2 с
 	BusyWait time.Duration // ожидание чужого захвата до 409, 3 с
-	Lease    time.Duration // срок захвата, 30 с
+	Lease    time.Duration // срок захвата PATCH, 30 с
 	Skew     time.Duration // запас на расхождение часов узлов, 5 с
 	Now      func() time.Time
+	OpLookup OpLookup
 }
 
-// Store — операции с записями версий камер. Безопасен для одновременного использования.
+// Store — операции с записями версий объектов. Безопасен для одновременного использования.
 type Store struct{ opts Options }
 
 // New возвращает Store с заполненными сроками.
@@ -66,8 +78,9 @@ type PendingState int
 const (
 	PendingNone    PendingState = iota // захвата нет
 	PendingOwn                         // захват этого owner
-	PendingActive                      // чужой захват в сроке
-	PendingExpired                     // чужой захват просрочен: now > deadline + Skew
+	PendingActive                      // чужой захват PATCH в сроке
+	PendingExpired                     // чужой захват PATCH просрочен: now > deadline + Skew
+	PendingOp                          // захват операции: срок задают запись операции и holds
 )
 
 // State сообщает, кто держит запись. Пустой owner — наблюдатель: любой захват чужой.
@@ -77,11 +90,43 @@ func (s *Store) State(r Record, owner string) PendingState {
 		return PendingNone
 	case owner != "" && r.Pending.Owner == owner:
 		return PendingOwn
+	case strings.HasPrefix(r.Pending.Owner, "op/"):
+		return PendingOp
 	case s.opts.Now().After(r.Pending.Deadline.Add(s.opts.Skew)):
 		return PendingExpired
 	default:
 		return PendingActive
 	}
+}
+
+// OpStatus сообщает, действует ли захват и был ли объект в holds операции, даже истёкшем.
+// Без OpLookup оба признака выставляются консервативно: снимать такой захват небезопасно.
+func (s *Store) OpStatus(ctx context.Context, kv KV, r Record, uid string) (busy, held bool, err error) {
+	if s.State(r, "") != PendingOp {
+		return false, false, nil
+	}
+	if s.opts.OpLookup == nil {
+		return true, true, nil
+	}
+	id := strings.TrimPrefix(r.Pending.Owner, "op/")
+	if id == "" {
+		return true, true, nil
+	}
+	op, err := s.opts.OpLookup.LookupOp(ctx, kv, id)
+	if err != nil {
+		return false, false, err
+	}
+	until, held := op.Holds[uid]
+	if op.Running {
+		return true, held, nil
+	}
+	return held && s.opts.Now().Before(until), held, nil
+}
+
+// OpBusy проверяет, держит ли op/<id> объект: операция работает или holds[uid] ещё не истёк.
+func (s *Store) OpBusy(ctx context.Context, kv KV, r Record, uid string) (bool, error) {
+	busy, _, err := s.OpStatus(ctx, kv, r, uid)
+	return busy, err
 }
 
 // CallBudget — срок вызова ChangeConfig под захватом: deadline − сейчас − Skew (ADR-008, шаг 7).
@@ -93,7 +138,7 @@ func (s *Store) CallBudget(p *Pending) time.Duration {
 	return p.Deadline.Sub(s.opts.Now()) - s.opts.Skew
 }
 
-// Read читает все записи камер по префиксу. Наблюдатель вызывает его до снимка NGP (ADR-008).
+// Read читает все записи объектов по префиксу. Наблюдатель вызывает его до снимка NGP (ADR-008).
 func (s *Store) Read(ctx context.Context, kv KV) (map[string]Record, error) {
 	records, err := kv.KVGet(ctx, nil, false)
 	if err != nil {
@@ -110,7 +155,7 @@ func (s *Store) Read(ctx context.Context, kv KV) (map[string]Record, error) {
 	return out, nil
 }
 
-// ReadKeys свежо читает записи указанных камер. Камеры без записи в ответ не попадают.
+// ReadKeys свежо читает записи указанных объектов. Объекты без записи в ответ не попадают.
 func (s *Store) ReadKeys(ctx context.Context, kv KV, uids []string) (map[string]Record, error) {
 	items := make([]ngp.KVRecord, 0, len(uids))
 	for _, uid := range uids {
@@ -131,8 +176,8 @@ func (s *Store) ReadKeys(ctx context.Context, kv KV, uids []string) (map[string]
 	return out, nil
 }
 
-// Observed — итог наблюдателя. Records — версия каждой камеры из seen, которую удалось определить.
-// Stale — камеры, чья запись изменилась после чтения и не совпала со снимком: нужна пересборка.
+// Observed — итог наблюдателя. Records — версия каждого объекта из seen, которую удалось определить.
+// Stale — объекты, чья запись изменилась после чтения и не совпала со снимком: нужна пересборка.
 type Observed struct {
 	Records map[string]Record
 	Stale   []string
@@ -148,7 +193,7 @@ func (s *Store) Observe(ctx context.Context, kv KV, read map[string]Record, seen
 			out.Records[uid] = r
 			continue
 		}
-		next, write, err := s.observeNext(r, have, seen[uid])
+		next, write, err := s.observeNext(ctx, kv, uid, r, have, seen[uid])
 		if err != nil {
 			return out, err
 		}
@@ -188,8 +233,8 @@ func (s *Store) Observe(ctx context.Context, kv KV, read map[string]Record, seen
 	return out, nil
 }
 
-// observeNext решает, что наблюдатель пишет в запись камеры по хэшам снимка.
-func (s *Store) observeNext(r Record, have bool, seen Hashes) (Record, bool, error) {
+// observeNext решает, что наблюдатель пишет в запись объекта по хэшам снимка.
+func (s *Store) observeNext(ctx context.Context, kv KV, uid string, r Record, have bool, seen Hashes) (Record, bool, error) {
 	if !have {
 		epoch, err := newEpoch()
 		if err != nil {
@@ -204,6 +249,26 @@ func (s *Store) observeNext(r Record, have bool, seen Hashes) (Record, bool, err
 	case PendingActive:
 		// Писатель держит запись: любая запись наблюдателя сломала бы CAS писателя. Ждём опроса.
 		return r, false, nil
+	case PendingOp:
+		busy, held, err := s.OpStatus(ctx, kv, r, uid)
+		if err != nil {
+			return Record{}, false, err
+		}
+		if busy {
+			return r, false, nil
+		}
+		next.Pending = nil
+		next.Writer = ""
+		if held {
+			// Объект был в holds: вызов с неизвестным исходом мог лечь поздно (ADR-010).
+			next.N++
+			return next, true, nil
+		}
+		// Шаг не выполнялся или завершился известным исходом: рост только по хэшам.
+		if changed {
+			next.N++
+		}
+		return next, true, nil
 	case PendingExpired:
 		// Восстановление: исход чужой записи неизвестен, n растёт даже при равных хэшах.
 		next.Pending = nil
@@ -222,28 +287,41 @@ func (s *Store) observeNext(r Record, have bool, seen Hashes) (Record, bool, err
 	}
 }
 
-// Acquire берёт захват на записи всех uids одним Commit (ADR-008, шаг 5).
-// recs — свежие записи шага 2; камера без записи получает новую запись с n=1.
-// conflict=true — захват не взят, вернуться к шагу 2. Свой захват, записанный при EConflict, — успех.
-func (s *Store) Acquire(ctx context.Context, kv KV, recs map[string]Record, uids []string, owner string) (map[string]Record, bool, error) {
+// PrepareAcquire готовит записи захвата, не отправляя Commit: вызывающий может дополнить их другими ключами.
+// При чужом захвате возвращает его uid в conflictUID; пустая строка означает отсутствие конфликта.
+func (s *Store) PrepareAcquire(ctx context.Context, kv KV, recs map[string]Record, uids []string, owner string) (map[string]Record, []ngp.KVRecord, string, error) {
 	if owner == "" || len(uids) == 0 {
-		return nil, false, errors.New("unitver: Acquire без owner или камер")
+		return nil, nil, "", errors.New("unitver: Acquire без owner или объектов")
 	}
-	deadline := s.opts.Now().Add(s.opts.Lease).UTC()
+	deadline := time.Time{}
+	if !strings.HasPrefix(owner, "op/") {
+		deadline = s.opts.Now().Add(s.opts.Lease).UTC()
+	}
 	next := make(map[string]Record, len(uids))
 	set := make([]ngp.KVRecord, 0, len(uids))
 	for _, uid := range uids {
 		r, have := recs[uid]
 		if have && r.Unknown {
-			return nil, false, fmt.Errorf("%w: %s", ErrUnknownFormat, uid)
+			return nil, nil, "", fmt.Errorf("%w: %s", ErrUnknownFormat, uid)
 		}
-		if have && s.State(r, owner) == PendingActive {
-			return nil, true, nil // чужой захват в сроке: ждать на шаге 2, а не перехватывать
+		if have {
+			switch s.State(r, owner) {
+			case PendingActive:
+				return nil, nil, uid, nil // чужой захват в сроке: ждать на шаге 2, а не перехватывать
+			case PendingOp:
+				busy, err := s.OpBusy(ctx, kv, r, uid)
+				if err != nil {
+					return nil, nil, "", err
+				}
+				if busy {
+					return nil, nil, uid, nil
+				}
+			}
 		}
 		if !have {
 			epoch, err := newEpoch()
 			if err != nil {
-				return nil, false, err
+				return nil, nil, "", err
 			}
 			r = Record{V: FormatV, Epoch: epoch, N: 1}
 		}
@@ -251,10 +329,21 @@ func (s *Store) Acquire(ctx context.Context, kv KV, recs map[string]Record, uids
 		n.Pending = &Pending{Owner: owner, Expected: r.N, Deadline: deadline}
 		value, err := encode(n)
 		if err != nil {
-			return nil, false, err
+			return nil, nil, "", err
 		}
 		next[uid] = n
 		set = append(set, ngp.KVRecord{Key: Key(uid), Revision: r.Revision, Value: value})
+	}
+	return next, set, "", nil
+}
+
+// Acquire берёт захват на записи всех uids одним Commit (ADR-008, шаг 5).
+// recs — свежие записи шага 2; объект без записи получает новую запись с n=1.
+// conflict=true — захват не взят, вернуться к шагу 2. Свой захват, записанный при EConflict, — успех.
+func (s *Store) Acquire(ctx context.Context, kv KV, recs map[string]Record, uids []string, owner string) (map[string]Record, bool, error) {
+	next, set, conflictUID, err := s.PrepareAcquire(ctx, kv, recs, uids, owner)
+	if err != nil || conflictUID != "" {
+		return nil, conflictUID != "", err
 	}
 	res, err := kv.KVCommit(ctx, set)
 	if err != nil {
@@ -279,12 +368,47 @@ func (s *Store) Acquire(ctx context.Context, kv KV, recs map[string]Record, uids
 	return fresh, false, nil
 }
 
-// Update — итог записи одной камеры (ADR-008, шаги 6 и 8).
+// Update — итог записи одного объекта (ADR-008, шаги 6 и 8).
 type Update struct {
-	Hashes   Hashes         // полные группы перечитанной камеры; пустые группы остаются прежними
+	Hashes   Hashes         // полные группы перечитанного объекта; пустые группы остаются прежними
 	Props    map[string]any // новые props, если SetProps
 	SetProps bool
 	Bump     bool // n+1: запись изменила камеру или исход неизвестен
+}
+
+// PrepareFinish готовит итог записей под своим захватом, не отправляя Commit.
+// release=false оставляет захват операции; Bump поднимает n от последнего прочитанного значения.
+func (s *Store) PrepareFinish(recs map[string]Record, owner string, upd map[string]Update, release bool) (map[string]Record, []ngp.KVRecord, error) {
+	uids := slices.Sorted(maps.Keys(recs))
+	next := make(map[string]Record, len(uids))
+	set := make([]ngp.KVRecord, 0, len(uids))
+	for _, uid := range uids {
+		r := recs[uid]
+		if r.Pending == nil || r.Pending.Owner != owner {
+			return nil, nil, fmt.Errorf("%w: %s", ErrLost, uid)
+		}
+		n := r
+		if release {
+			n.Pending = nil
+		}
+		n.Writer = owner
+		if u, ok := upd[uid]; ok {
+			n.Hashes, _, _ = compare(r.Hashes, u.Hashes)
+			if u.SetProps {
+				n.Props = maps.Clone(u.Props)
+			}
+			if u.Bump {
+				n.N = r.N + 1
+			}
+		}
+		value, err := encode(n)
+		if err != nil {
+			return nil, nil, err
+		}
+		next[uid] = n
+		set = append(set, ngp.KVRecord{Key: Key(uid), Revision: r.Revision, Value: value})
+	}
+	return next, set, nil
 }
 
 // Finish записывает итог и снимает свой захват со всех recs одним CAS.
@@ -293,33 +417,13 @@ func (s *Store) Finish(ctx context.Context, kv KV, recs map[string]Record, owner
 	uids := slices.Sorted(maps.Keys(recs))
 	current := recs
 	for range 3 {
-		next := make(map[string]Record, len(uids))
-		want := make(map[string][]byte, len(uids))
-		set := make([]ngp.KVRecord, 0, len(uids))
-		for _, uid := range uids {
-			r := current[uid]
-			if r.Pending == nil || r.Pending.Owner != owner {
-				return nil, fmt.Errorf("%w: %s", ErrLost, uid)
-			}
-			n := r
-			n.Pending = nil
-			n.Writer = owner
-			if u, ok := upd[uid]; ok {
-				n.Hashes, _, _ = compare(r.Hashes, u.Hashes)
-				if u.SetProps {
-					n.Props = maps.Clone(u.Props)
-				}
-				if u.Bump {
-					n.N = r.Pending.Expected + 1
-				}
-			}
-			value, err := encode(n)
-			if err != nil {
-				return nil, err
-			}
-			next[uid] = n
-			want[uid] = value
-			set = append(set, ngp.KVRecord{Key: Key(uid), Revision: r.Revision, Value: value})
+		next, set, err := s.PrepareFinish(current, owner, upd, true)
+		if err != nil {
+			return nil, err
+		}
+		want := make(map[string][]byte, len(set))
+		for _, record := range set {
+			want[strings.TrimPrefix(record.Key, KeyPrefix)] = record.Value
 		}
 		res, err := kv.KVCommit(ctx, set)
 		if err != nil {
