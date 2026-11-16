@@ -299,7 +299,10 @@ func (s *Store) writeLease(ctx context.Context, kv KV, op Op, rev string) (strin
 	}
 	fresh, found, readErr := readOp(ctx, kv, op.ID)
 	if readErr == nil && found {
-		return fresh.Revision, true, nil
+		if !sameLease(op.Lease, fresh.Lease) {
+			return fresh.Revision, true, nil
+		}
+		return fresh.Revision, false, ErrConflict
 	}
 	return rev, true, readErr
 }

@@ -1,0 +1,630 @@
+package oprun
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"maps"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/sse"
+)
+
+var (
+	ErrStepperRequired = errors.New("oprun: не настроен Stepper")
+	errRunStopped      = errors.New("oprun: аренда потеряна")
+)
+
+// Timer — таймер Clock.
+type Timer interface {
+	C() <-chan time.Time
+	Stop() bool
+}
+
+// Clock — часы исполнителя; в тестах подменяются ручными.
+type Clock interface {
+	Now() time.Time
+	NewTimer(d time.Duration) Timer
+}
+
+type realClock struct{}
+
+func (realClock) Now() time.Time                 { return time.Now() }
+func (realClock) NewTimer(d time.Duration) Timer { return realTimer{timer: time.NewTimer(d)} }
+
+type realTimer struct{ timer *time.Timer }
+
+func (t realTimer) C() <-chan time.Time { return t.timer.C }
+func (t realTimer) Stop() bool          { return t.timer.Stop() }
+
+// Sessions — тот же контракт, что httpapi.Sessions; *httpapi.devLogin подходит без адаптера.
+type Sessions interface {
+	Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error
+}
+
+// ChangePublisher — поток операций; *sse.Hub подходит через PublishAll.
+type ChangePublisher interface {
+	PublishAll(message sse.Message)
+}
+
+// Options — сроки ADR-010. Нулевые поля получают значения по умолчанию.
+type Options struct {
+	Lease   time.Duration
+	Renew   time.Duration
+	Skew    time.Duration
+	Call    time.Duration
+	Poll    time.Duration
+	Resolve time.Duration
+}
+
+func (o Options) withDefaults() Options {
+	if o.Lease <= 0 {
+		o.Lease = 15 * time.Second
+	}
+	if o.Renew <= 0 {
+		o.Renew = 5 * time.Second
+	}
+	if o.Skew <= 0 {
+		o.Skew = 5 * time.Second
+	}
+	if o.Call <= 0 {
+		o.Call = 8 * time.Second
+	}
+	if o.Poll <= 0 {
+		o.Poll = 2 * time.Second
+	}
+	if o.Resolve <= 0 {
+		o.Resolve = 120 * time.Second
+	}
+	return o
+}
+
+// Runner исполняет операции токеном actor. Start запускает фоном, Run — синхронно (для wait:true).
+type Runner struct {
+	Instance  string
+	Sessions  Sessions
+	KV        oprec.KV
+	Conn      *ngp.Conn
+	Clock     Clock
+	Records   *oprec.Store
+	Stepper   Stepper
+	Publisher ChangePublisher
+	Options   Options
+
+	mu     sync.Mutex
+	active map[string]bool
+}
+
+// Start запускает операцию фоном; повторный запуск той же операции на экземпляре игнорируется.
+func (r *Runner) Start(op oprec.Op) {
+	if !r.markActive(op.ID) {
+		return
+	}
+	go func() {
+		defer r.markDone(op.ID)
+		if err := r.Run(context.Background(), op); err != nil && !errors.Is(err, errRunStopped) {
+			slog.Warn("исполнение операции остановлено", "operation_id", op.ID, "error", err)
+		}
+	}()
+}
+
+// Run исполняет операцию от next и разбирает intent. Сессия выдаётся заново на каждый шаг и Resolve.
+func (r *Runner) Run(ctx context.Context, op oprec.Op) error {
+	if r.Stepper == nil {
+		return ErrStepperRequired
+	}
+	if r.Sessions == nil {
+		return errors.New("oprun: не настроены Sessions")
+	}
+	return r.run(ctx, op)
+}
+
+func (r *Runner) withSession(ctx context.Context, actor string, fn func(context.Context) error) error {
+	return r.Sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+		if session.Login != "" && actor != "" && session.Login != actor {
+			return fmt.Errorf("oprun: нет сессии actor %q", actor)
+		}
+		return fn(ctx)
+	})
+}
+
+func (r *Runner) run(ctx context.Context, operation oprec.Op) error {
+	var op oprec.Op
+	err := r.withSession(ctx, operation.Actor, func(ctx context.Context) error {
+		var err error
+		op, err = r.records().Read(ctx, r.KV, operation.ID)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	for op.State == "running" {
+		if !r.owned(op) {
+			return nil
+		}
+		if op.Intent != nil {
+			stopped, err := r.resolveLoop(ctx, &op)
+			if err != nil {
+				return err
+			}
+			if stopped {
+				return nil
+			}
+			continue
+		}
+		_, found := nextItem(op)
+		if !found {
+			return r.finish(ctx, &op)
+		}
+		stopped, err := r.runStep(ctx, &op)
+		if err != nil {
+			return err
+		}
+		if stopped {
+			return nil
+		}
+	}
+	return nil
+}
+
+func (r *Runner) runStep(ctx context.Context, op *oprec.Op) (bool, error) {
+	var stopped bool
+	err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
+		item, _ := nextItem(*op)
+		if op.CancelRequested {
+			item.State = "cancel"
+			var err error
+			stopped, err = r.commitCancellation(ctx, op, item)
+			return err
+		}
+		prepared, err := r.Stepper.Prepare(ctx, r.Conn, *op, item)
+		if err != nil {
+			return err
+		}
+		if prepared.Final != nil {
+			stopped, err = r.commitResult(ctx, op, *prepared.Final)
+			return err
+		}
+		stopped, err = r.writeIntent(ctx, op, item, prepared)
+		if err != nil || stopped {
+			return err
+		}
+		result, sent := r.exec(ctx, *op, item, prepared)
+		if !sent {
+			stopped = true
+			return nil
+		}
+		if result.Unknown {
+			return nil
+		}
+		stopped, err = r.commitResult(ctx, op, result)
+		return err
+	})
+	return stopped, err
+}
+
+func (r *Runner) records() *oprec.Store {
+	if r.Records != nil {
+		return r.Records
+	}
+	return oprec.New()
+}
+
+func (r *Runner) clock() Clock {
+	if r.Clock != nil {
+		return r.Clock
+	}
+	return realClock{}
+}
+
+func (r *Runner) options() Options { return r.Options.withDefaults() }
+
+func (r *Runner) owned(op oprec.Op) bool {
+	return op.Lease != nil && op.Lease.Owner == r.Instance
+}
+
+func nextItem(op oprec.Op) (oprec.Item, bool) {
+	for _, item := range op.Items {
+		if item.Index == op.Next {
+			return item, true
+		}
+	}
+	return oprec.Item{}, false
+}
+
+func (r *Runner) writeIntent(ctx context.Context, op *oprec.Op, item oprec.Item, prepared Prepared) (bool, error) {
+	for range 3 {
+		if !r.owned(*op) {
+			return true, nil
+		}
+		now := r.clock().Now()
+		op.Intent = &oprec.Intent{Index: item.Index, Gen: op.Lease.Gen, At: now, Before: append([]string(nil), prepared.Before...)}
+		op.Holds = maps.Clone(op.Holds)
+		if op.Holds == nil {
+			op.Holds = map[string]time.Time{}
+		}
+		until := now.Add(r.options().Resolve)
+		if previous := op.Holds[item.TargetID]; previous.After(until) {
+			until = previous
+		}
+		op.Holds[item.TargetID] = until
+		op.Lease.Deadline = now.Add(r.options().Lease)
+		rev, lost, err := r.records().Renew(ctx, r.KV, *op, op.Revision, *op.Lease)
+		if lost {
+			return true, nil
+		}
+		if errors.Is(err, oprec.ErrConflict) {
+			fresh, readErr := r.records().Read(ctx, r.KV, op.ID)
+			if readErr != nil {
+				return false, readErr
+			}
+			*op = fresh
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+		op.Revision = rev
+		return false, nil
+	}
+	return false, oprec.ErrConflict
+}
+
+func (r *Runner) exec(ctx context.Context, op oprec.Op, item oprec.Item, prepared Prepared) (StepResult, bool) {
+	callCtx, cancel, ok := r.callContext(ctx, op)
+	if !ok {
+		return StepResult{}, false
+	}
+	defer cancel()
+	return r.Stepper.Exec(callCtx, r.Conn, op, item, prepared), true
+}
+
+func (r *Runner) callContext(ctx context.Context, op oprec.Op) (context.Context, context.CancelFunc, bool) {
+	if op.Lease == nil {
+		return ctx, func() {}, false
+	}
+	now := r.clock().Now()
+	limit := op.Lease.Deadline.Add(-r.options().Skew)
+	if !now.Before(limit) {
+		return ctx, func() {}, false
+	}
+	deadline := now.Add(r.options().Call)
+	if limit.Before(deadline) {
+		deadline = limit
+	}
+	callCtx, cancel := context.WithDeadline(ctx, deadline)
+	return callCtx, cancel, true
+}
+
+func (r *Runner) waitResolve(ctx context.Context, op *oprec.Op, result StepResult) (bool, error) {
+	waitUntil := result.WaitUntil
+	if waitUntil.IsZero() {
+		waitUntil = op.Intent.At.Add(r.options().Resolve)
+	}
+	for {
+		if !r.owned(*op) {
+			return true, nil
+		}
+		now := r.clock().Now()
+		if now.Before(waitUntil) {
+			var stopped bool
+			err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
+				var err error
+				stopped, err = r.renewIfDue(ctx, op)
+				return err
+			})
+			if err != nil || stopped {
+				return stopped, err
+			}
+			delay := r.options().Renew
+			if remaining := waitUntil.Sub(r.clock().Now()); remaining < delay {
+				delay = remaining
+			}
+			timer := r.clock().NewTimer(delay)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return false, ctx.Err()
+			case <-timer.C():
+			}
+			continue
+		}
+		var stopped bool
+		err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
+			var err error
+			stopped, err = r.renewIfDue(ctx, op)
+			if err != nil || stopped {
+				return err
+			}
+			callCtx, cancel, ok := r.callContext(ctx, *op)
+			if !ok {
+				stopped = true
+				return nil
+			}
+			result = r.Stepper.Resolve(callCtx, r.Conn, *op, op.Items[op.Intent.Index], *op.Intent, r.clock().Now())
+			cancel()
+			if result.Reexec || result.Unknown {
+				return nil
+			}
+			stopped, err = r.commitResult(ctx, op, result)
+			return err
+		})
+		if err != nil || stopped {
+			return stopped, err
+		}
+		if result.Reexec {
+			err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
+				item := op.Items[op.Intent.Index]
+				prepared := Prepared{Before: append([]string(nil), op.Intent.Before...)}
+				var err error
+				stopped, err = r.writeIntent(ctx, op, item, prepared)
+				if err != nil || stopped {
+					return err
+				}
+				result, sent := r.exec(ctx, *op, item, prepared)
+				if !sent {
+					stopped = true
+					return nil
+				}
+				if !result.Unknown {
+					stopped, err = r.commitResult(ctx, op, result)
+				}
+				return err
+			})
+			if err != nil || stopped {
+				return stopped, err
+			}
+		}
+		if !result.Unknown {
+			return false, nil
+		}
+		waitUntil = result.WaitUntil
+		if !waitUntil.After(r.clock().Now()) {
+			waitUntil = r.clock().Now().Add(r.options().Resolve)
+		}
+	}
+}
+
+func (r *Runner) resolveLoop(ctx context.Context, op *oprec.Op) (bool, error) {
+	return r.waitResolve(ctx, op, StepResult{Unknown: true, WaitUntil: op.Intent.At.Add(r.options().Resolve)})
+}
+
+func (r *Runner) renewIfDue(ctx context.Context, op *oprec.Op) (bool, error) {
+	if op.Lease == nil {
+		return true, nil
+	}
+	now := r.clock().Now()
+	renewAt := op.Lease.Deadline.Add(-r.options().Lease + r.options().Renew)
+	if now.Before(renewAt) {
+		return false, nil
+	}
+	for range 3 {
+		op.Lease.Deadline = r.clock().Now().Add(r.options().Lease)
+		rev, lost, err := r.records().Renew(ctx, r.KV, *op, op.Revision, *op.Lease)
+		if lost {
+			return true, nil
+		}
+		if errors.Is(err, oprec.ErrConflict) {
+			fresh, readErr := r.records().Read(ctx, r.KV, op.ID)
+			if readErr != nil {
+				return false, readErr
+			}
+			if !r.owned(fresh) {
+				return true, nil
+			}
+			*op = fresh
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+		op.Revision = rev
+		return false, nil
+	}
+	return false, oprec.ErrConflict
+}
+
+func (r *Runner) commitCancellation(ctx context.Context, op *oprec.Op, item oprec.Item) (bool, error) {
+	return r.commit(ctx, op, StepResult{Item: item}, true)
+}
+
+func (r *Runner) commitResult(ctx context.Context, op *oprec.Op, result StepResult) (bool, error) {
+	return r.commit(ctx, op, result, false)
+}
+
+func (r *Runner) commit(ctx context.Context, op *oprec.Op, result StepResult, cancellation bool) (bool, error) {
+	for range 3 {
+		if !r.owned(*op) {
+			return true, nil
+		}
+		if !cancellation && !result.Hold {
+			op.Holds = maps.Clone(op.Holds)
+			delete(op.Holds, result.Item.TargetID)
+		}
+		release := !result.Hold && lastTargetStep(*op, result.Item)
+		for uid, update := range result.Unit {
+			update.Release = release
+			result.Unit[uid] = update
+		}
+		rev, lost, err := r.records().Step(ctx, r.KV, *op, op.Revision, result.Item, result.Unit)
+		if lost {
+			return true, nil
+		}
+		if errors.Is(err, oprec.ErrConflict) {
+			fresh, readErr := r.records().Read(ctx, r.KV, op.ID)
+			if readErr != nil {
+				return false, readErr
+			}
+			if !r.owned(fresh) {
+				return true, nil
+			}
+			*op = fresh
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+		op.Revision = rev
+		op.Intent = nil
+		for i := range op.Items {
+			if op.Items[i].Index == result.Item.Index {
+				op.Items[i] = result.Item
+			}
+		}
+		if result.Item.Index >= op.Next {
+			op.Next = result.Item.Index + 1
+		}
+		r.publishProgress(*op, result.Item)
+		return false, nil
+	}
+	return false, oprec.ErrConflict
+}
+
+func lastTargetStep(op oprec.Op, current oprec.Item) bool {
+	for _, item := range op.Items {
+		if item.Index > current.Index && item.TargetID == current.TargetID {
+			return false
+		}
+	}
+	return true
+}
+
+func (r *Runner) finish(ctx context.Context, op *oprec.Op) error {
+	return r.withSession(ctx, op.Actor, func(ctx context.Context) error {
+		history, err := r.records().ReadHistory(ctx, r.KV)
+		if err != nil {
+			return err
+		}
+		finished, _, err := r.records().Finish(ctx, r.KV, *op, op.Revision, history, r.clock().Now())
+		if errors.Is(err, oprec.ErrLostLease) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		*op = finished
+		r.publishFinished(finished)
+		return r.records().Cleanup(ctx, r.KV, r.clock().Now())
+	})
+}
+
+// Poll находит running-операции, возобновляет свои и перехватывает чужие после deadline+skew.
+func (r *Runner) Poll(ctx context.Context) error {
+	var records []ngp.KVRecord
+	err := r.Sessions.Do(ctx, func(ctx context.Context, _ ngp.Session) error {
+		var err error
+		records, err = r.KV.KVGet(ctx, nil, false)
+		return err
+	})
+	if err != nil {
+		return err
+	}
+	for _, record := range records {
+		if !strings.HasPrefix(record.Key, oprec.OpPrefix) || record.Revision == "" {
+			continue
+		}
+		var op oprec.Op
+		if err := json.Unmarshal(record.Value, &op); err != nil {
+			return fmt.Errorf("oprun: запись %s: %w", record.Key, err)
+		}
+		op.Revision = record.Revision
+		if op.State != "running" || r.isActive(op.ID) {
+			continue
+		}
+		if r.owned(op) {
+			r.Start(op)
+			continue
+		}
+		err := r.Sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+			if session.Login != "" && op.Actor != "" && session.Login != op.Actor {
+				return nil
+			}
+			lease := oprec.Lease{Owner: r.Instance, Deadline: r.clock().Now().Add(r.options().Lease)}
+			rev, taken, err := r.records().TakeOver(ctx, r.KV, op, op.Revision, lease, r.clock().Now(), r.options().Skew)
+			if errors.Is(err, oprec.ErrConflict) {
+				return nil
+			}
+			if err != nil || !taken {
+				return err
+			}
+			fresh, err := r.records().Read(ctx, r.KV, op.ID)
+			if err != nil {
+				return err
+			}
+			fresh.Revision = rev
+			r.Start(fresh)
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (r *Runner) markActive(id string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.active == nil {
+		r.active = map[string]bool{}
+	}
+	if r.active[id] {
+		return false
+	}
+	r.active[id] = true
+	return true
+}
+
+func (r *Runner) markDone(id string) {
+	r.mu.Lock()
+	delete(r.active, id)
+	r.mu.Unlock()
+}
+
+func (r *Runner) isActive(id string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.active[id]
+}
+
+func (r *Runner) publishProgress(op oprec.Op, item oprec.Item) {
+	if r.Publisher == nil {
+		return
+	}
+	r.Publisher.PublishAll(sse.Message{
+		"type": "operation.progress", "kind": "operation", "entityId": op.ID,
+		"payload": map[string]any{"item": item, "done": countItems(op.Items, "ok", "fail", "cancel"), "total": len(op.Items)},
+	})
+}
+
+func (r *Runner) publishFinished(op oprec.Op) {
+	if r.Publisher == nil {
+		return
+	}
+	r.Publisher.PublishAll(sse.Message{
+		"type": "operation.finished", "kind": "operation", "entityId": op.ID,
+		"payload": map[string]any{
+			"state": op.State, "ok": countItems(op.Items, "ok"),
+			"failed": countItems(op.Items, "fail"), "cancelled": countItems(op.Items, "cancel"),
+		},
+	})
+}
+
+func countItems(items []oprec.Item, states ...string) int {
+	count := 0
+	for _, item := range items {
+		for _, state := range states {
+			if item.State == state {
+				count++
+				break
+			}
+		}
+	}
+	return count
+}

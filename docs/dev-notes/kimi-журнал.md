@@ -578,3 +578,22 @@
 - **Тесты:** `TestObserverReleasesHeldTargetBumpsN`, `TestObserverReleasesUnexecutedTargetKeepsN`; красный прогон показал лишние `n=2` и 412 до исправления, затем оба пакета зелёные.
 - **Проверка:** `go test -race -count=10 ./internal/oprec ./internal/unitver ./internal/httpapi` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
 - **Ревью (Claude, 2026-11-16):** точка U1+O1 принята после раундов 3–4. `Create` атомарен (пустая ревизия = только создать, `tests/fakengp/sharedkv.go:61-70`); `targetId` — занятый объект; наблюдатель снимает `op/<id>` с ростом `n` только у цели из `holds` (ADR-009 п. 5, ADR-010). `go test -race -count=10` oprec/unitver, `make accept PROTOTYPE=1.1` на ветке — принят.
+
+
+### 2026-11-16 · p12-l1 · Исполнитель операций и аренда
+- **Сделано:** `internal/oprun.Runner` исполняет шаги только через неизменённый `Stepper`; `Start` — фоном, `Run` — синхронно для `wait:true`, `Poll` — один проход `ops/` с возобновлением своих и перехватом чужих после `deadline+S`.
+- **Fencing:** `intent` и `holds` фиксируются до вызова; срок контекста — `min(now+C, deadline−S)`, чужой `gen`/`lostLease` останавливает без NGP. Неизвестный исход ждёт `Q`, продлевает аренду и вызывает `Resolve`, следующий шаг не начинается. Отмена завершает текущий шаг.
+- **События:** `operation.progress` после каждого итога и `operation.finished` после завершения идут через `ChangePublisher`, совместимый с `sse.Hub.PublishAll`; payload соответствует контракту-1.2б.
+- **API для W2/E1:** `Runner{Instance,Sessions,KV,Conn,Clock,Records,Stepper,Publisher,Options}`, `Start(op)`, `Run(ctx,op) error`, `Poll(ctx) error`; `Sessions` совместим с `httpapi.Sessions`.
+- **Файлы:** `internal/oprun/{runner.go,runner_test.go}`; `internal/oprec/store.go` теперь отличает `ErrConflict` той же аренды от её потери при продлении.
+- **TDD:** красный прогон — отсутствовали Runner/Options/Timer; затем все обязательные тесты, перехват чужого `Resolve` и публикация зелёные. Тесты используют ручные часы, `time.Sleep` нет.
+- **Проверка:** `go test -race -count=20 ./internal/oprun` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`. Стенд не поднимался.
+
+
+### 2026-11-16 · p12-l1-review · Hold, Release, Reexec и сессии
+- **Итоги:** `commit` удаляет `holds[uid]` только при отсутствии `Hold`, а отмена не трогает сроки. `UnitUpdate.Release` ставится только для последнего шага цели и при отсутствии `Hold`; между шагами одной цели захват сохраняется.
+- **Reexec:** после «до» Runner пишет новый `intent` с новым `at` и `max` срока `holds`, затем повторяет `Exec`; итог обрабатывается обычным путём.
+- **Сессии:** каждый шаг и каждая попытка `Resolve` получают новый `Sessions.Do`; ожидание `Q` вышло из `Do`. `Unknown` возвращается в основной цикл, чтобы не вкладывать Resolve в сессию шага.
+- **TDD:** пять новых тестов были красными (`holds` исчезал, захват снимался между шагами, не было Reexec, один `Do` на три шага); после исправлений весь пакет зелёный.
+- **Проверка:** `go test -race -count=20 ./internal/oprun` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
+- **Ревью (Claude, 2026-11-16):** точка L1 принята после раунда 2 (Hold, Release после последнего шага цели, Reexec с новым intent, сессия на шаг). Сам: `go test -race -count=20 ./internal/oprun`, `go test -race ./...`, `make accept PROTOTYPE=1.1` на ветке — принят.
