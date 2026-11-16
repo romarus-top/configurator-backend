@@ -8,8 +8,8 @@ operations:
   listOperations: {prototype: "1.2", status: planned}
   createOperation: {prototype: "1.2", status: planned}
   getOperation: {prototype: "1.2", status: planned}
-  pauseOperation: {prototype: "1.2", status: planned}
-  resumeOperation: {prototype: "1.2", status: planned}
+  pauseOperation: {status: owner-pending, reason: "В-46"}
+  resumeOperation: {status: owner-pending, reason: "В-46"}
   cancelOperation: {prototype: "1.2", status: planned}
   retryFailedOperation: {prototype: "1.2", status: planned}
   revertOperation: {prototype: "1.2", status: planned}
@@ -363,3 +363,63 @@ prototypes:
       - {test: "объект вида без описания читается (kind есть, properties как есть)", until: owner, reason: "В-20: у NGP нет объектов незнакомого типа, бакенд не копирует свойства вне таблицы источников (ADR-018); роутер отвечает NO_ROUTE на %2F в пути"}
       - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36"}
       - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv"}
+  - id: "1.2"
+    state: draft
+    baseline: docs/dev-notes/работа/simulate_caps.p12.no-pause.out.txt
+    # Эталон без pauseOperation/resumeOperation (В-46). Строки 1.1 обязательны через accepted_before.
+    # api-hardware.js:249: в one-domain нет камеры с licenseExceeded (api-hardware.js:11) — нужен только SERVER_OFFLINE (В-53).
+    # Проверки вне consolem (план 1.2, раздел 4.3) — make scenarios.
+    scenarios: [tests/scenarios]
+    capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation], features: []}
+    forbidden_fail:
+      - "Тестовый стенд доступен"
+      - "Система объявляет возможности"
+    required:
+      - "Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё"
+      - "Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке"
+      - "Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428"
+      - "Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения"
+      - "Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены"
+      - "Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без wait — 202"
+      - "Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется"
+      - "Операция: над объектом уже идёт другая — 409 BUSY"
+      - "Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется"
+      - "Операция: «Повторить неудачные» — новая операция только с неудачными шагами"
+      - "Операция: «Отменить» — объекты возвращаются к «до» обратной операцией, второй раз нельзя"
+      - "Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается"
+      - "Операция: правка другого поля откату не мешает"
+      - "Одиночная правка — операция из одного шага: откат строго по стопке, с верхней"
+      - "Откат по стопке: новая правка после отмены становится верхней"
+      - "Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется"
+      - "Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B"
+      - "Повтор: новая правка очищает его целиком, откат отменённого не очищает"
+      - "Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется"
+      - "Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax"
+    allowed_skip:
+      - {test: "Том: heldBy; события hold и bookmark идут в поток", reason: "нужен вид archive.incidents; хранилища инцидентов в NGP нет — Н-15, К-6"}
+    known_fail:
+      - {test: "Устройство: переименовать — 200, версия +1, ETag, изменение в потоке", until: owner, reason: "200, версия, ETag и чтение через другой экземпляр проходят; поток без наблюдения, если PUT watch из subscribeForTest ушёл на другой экземпляр (harness.js:358-362, ADR-019, В-34); запрос 2026-11-15-204822Z-ngp-fixture-version, п. 3"}
+      - {test: "Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409", until: owner, reason: "запись домена и сервера вне среза 1.1 (план 1.1, раздел 2.2: пишется только камера); прототип не назначен"}
+      - {test: "Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422", until: owner, reason: "запись домена и сервера вне среза 1.1 (план 1.1, раздел 2.2: пишется только камера); прототип не назначен"}
+      - {test: "Хранилище и том: PATCH с версией; пароль NAS — только запись", until: owner, reason: "запись хранилища и тома вне среза 1.1 (план 1.1, раздел 2.2); прототип не назначен"}
+      - {test: "Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются", until: owner, reason: "привязки к архиву и поля записи камеры вне среза 1.1 (план 1.1, раздел 2.2; recordMode — К-18); прототип не назначен"}
+      - {test: "Архив не принимает записи: новая привязка — отказ, инциденты всегда false", until: owner, reason: "привязки к архиву и поля записи камеры вне среза 1.1 (план 1.1, раздел 2.2; recordMode — К-18); прототип не назначен"}
+      - {test: "Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает", until: owner, reason: "привязки к архиву и поля записи камеры вне среза 1.1 (план 1.1, раздел 2.2; recordMode — К-18); прототип не назначен"}
+      - {test: "Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры", until: owner, reason: "привязки к архиву и поля записи камеры вне среза 1.1 (план 1.1, раздел 2.2; recordMode — К-18); прототип не назначен"}
+      - {test: "Метки, тревожные виды, строка записи: хранятся; состояние только чтение", until: owner, reason: "метки, тревожные виды и строки записи камеры вне среза 1.1 (план 1.1, раздел 2.2): пишутся пять полей, остальное — 422 NOT_SUPPORTED"}
+      - {test: "Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404", until: owner, reason: "проверки 422 и 404 проходят; тест сравнивает версию с version набора (\"1\", api-hardware.js:69), а версия непрозрачна — <epoch>.<n> (ADR-008); запрос 2026-11-15-204822Z-ngp-fixture-version, п. 1"}
+      - {test: "Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается", until: owner, reason: "If-Match из version набора (\"1\", api-hardware.js:74) даёт 412 до записи; поведение проверяет go test TestPatchNullIdentifierLoginPassword; запрос 2026-11-15-204822Z-ngp-fixture-version, п. 1"}
+      - {test: "Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется", until: owner, reason: "422 NOT_SUPPORTED приходят; тест сравнивает версию хранилища с version набора (api-read.js:126); запрос 2026-11-15-204822Z-ngp-fixture-version, п. 1"}
+      - {test: "readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)", until: owner, reason: "uid потока берётся из набора (api-units.js:18-20), а у NGP uid потока выводится из точки доступа (extid.FromNGP); запрос 2026-11-15-204822Z-ngp-fixture-version, п. 2"}
+      - {test: "Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax", until: owner, reason: "PUT /stream/{clientId}/watch попадает на экземпляр по чётности номера запроса чередователя; на чужом — 404 (ADR-019, Bad: закрепление /stream/* за экземпляром — В-34); запрос 2026-11-15-204822Z-ngp-fixture-version, п. 3"}
+      - {test: "Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch", until: owner, reason: "последний PUT /stream/{clientId}/watch (api-pages.js:375) попадает на экземпляр по чётности номера запроса чередователя; на чужом — 404 (ADR-019, В-34); запрос 2026-11-15-204822Z-ngp-fixture-version, п. 3"}
+      - {test: "Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices", until: owner, reason: "в NGP нет хранилища инцидентов: у MultimediaStorage только storage_type block/object — Н-15, К-6"}
+      - {test: "Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", until: owner, reason: "в NGP нет камеры без узла; патч старой таблицы devices — К-5, К-6, Н-13"}
+      - {test: "Домен: status.observed.stateSummary — числа не пересекаются, выключенные вне total, отставание на круг, unread, нет круга — нет поля", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; silent по fault=drv"}
+      - {test: "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", until: owner, reason: "П-10, В-5: решение 4.2.5 запрещает объявлять часть операций"}
+      - {test: "Каждая объявленная операция покрыта тестами", until: "1.3", reason: "П-11, П-33 (В-19): эталон 1.1 — без тестов только PUT /test/kinds/{kind}: вызывающий его тест api-units ждёт вид контроллера (SKIP: createUnits, simulate_caps.p11.out.txt:426)"}
+      - {test: "Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", until: owner, reason: "решение 4.2.5: тест вызывает listRuleFires"}
+      - {test: "объект вида без описания читается (kind есть, properties как есть)", until: owner, reason: "В-20: у NGP нет объектов незнакомого типа, бакенд не копирует свойства вне таблицы источников (ADR-018); роутер отвечает NO_ROUTE на %2F в пути"}
+      - {test: "Узел дерева: краткий объект несёт enabled, serverId, fault, licenseExceeded; строки row нет", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36"}
+      - {test: "Стенд: устройство потеряло и вернуло связь — запись и поток, версия не растёт", until: owner, reason: "fault не заполняется: единственный источник — устаревший IpDeviceStateChangedEvent, начальные auth и drv NGP не повторяет — В-26 «б», Н-35, Н-36; тест требует fault=auth и drv"}
+      - {test: "Операция: пауза — шаги стоят; продолжить — идут; отменить оставшееся — cancel", until: owner, reason: "В-46: pauseOperation и resumeOperation устарели, К-21"}
