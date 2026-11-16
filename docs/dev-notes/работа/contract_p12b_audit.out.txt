@@ -1,0 +1,217 @@
+== Количества ==
+[ok] required_1.1=21 (ожидалось 21)
+[ok] progress_payload_fields=3 (ожидалось 3)
+[ok] operation_item_required=4 (ожидалось 4)
+[ok] finished_payload_fields=4 (ожидалось 4)
+[ok] api_event_count_assertions=2 (ожидалось 2)
+[ok] request_drafts=2 (ожидалось 2)
+[ok] note_required_rows=21 (ожидалось 21)
+Всего количеств: 7, расхождений: 0
+
+== Опорные утверждения ==
+[ok] tests/acceptance/manifest.yaml:2 ← consolem: 590e3cc
+[ok] tests/acceptance/manifest.yaml:308 ← id: "1.1"
+[ok] tests/acceptance/manifest.yaml:317 ← required:
+[ok] tests/acceptance/manifest.yaml:338 ← Устройство: без If-Match
+[ok] tests/acceptance/manifest.yaml:339 ← allowed_skip:
+[ok] tests/acceptance/manifest.yaml:341 ← known_fail:
+[ok] C/api/openapi.json:10194 ← payload — шаг (OperationItem) и счётчики
+[ok] C/api/openapi.json:10195 ← payload — итог (state, ok, failed, cancelled)
+[ok] C/api/openapi.json:10226 ← "payload"
+[ok] C/api/openapi.json:10229 ← additionalProperties
+[ok] C/api/openapi.json:10254 ← required
+[ok] C/api/openapi.json:10255 ← "id"
+[ok] C/api/openapi.json:10256 ← "type"
+[ok] C/api/openapi.json:10257 ← "at"
+[ok] C/api/openapi.json:10635 ← "OperationItem"
+[ok] C/api/openapi.json:10639 ← "index"
+[ok] C/api/openapi.json:10640 ← "targetId"
+[ok] C/api/openapi.json:10641 ← "state"
+[ok] C/api/openapi.json:10642 ← "code"
+[ok] C/api/openapi.json:10675 ← "version"
+[ok] C/api/openapi.json:10679 ← "createdId"
+[ok] C/api/openapi.json:10684 ← "params"
+[ok] C/api/openapi.json:448 ← "/operations/{operationId}/cancel"
+[ok] C/api/openapi.json:450 ← "operationId": "cancelOperation"
+[ok] C/api/openapi.json:467 ← "200"
+[ok] C/api/openapi.json:477 ← "404"
+[ok] C/api/openapi.json:480 ← "409"
+[ok] C/api/openapi.json:490 ← невыполненные шаги — cancel
+[ok] C/api/openapi.json:495 ← "operationId": "retryFailedOperation"
+[ok] C/api/openapi.json:499 ← новой операцией
+[ok] C/api/openapi.json:500 ← свежая версия не подставляется
+[ok] C/api/openapi.json:513 ← "202"
+[ok] C/api/openapi.json:523 ← "404"
+[ok] C/api/openapi.json:526 ← "409"
+[ok] C/api/openapi.json:545 ← стопка
+[ok] C/api/openapi.json:590 ← последней отменённой
+[ok] C/api/openapi.json:10705 ← "Operation"
+[ok] C/api/openapi.json:10758 ← "retryOf"
+[ok] C/api/BACKEND.md:115 ← текущий доходит до конца
+[ok] C/api/BACKEND.md:119 ← Повтор с тем же ключом
+[ok] C/api/BACKEND.md:122 ← operation.progress
+[ok] C/api/server.js:583 ← let ops = new Map()
+[ok] C/api/server.js:585 ← let redoStack = []
+[ok] C/api/server.js:599 ← ops = new Map()
+[ok] C/api/server.js:600 ← redoStack = []
+[ok] C/api/server.js:2292 ← function undoTop
+[ok] C/api/server.js:2301 ← function redoReason
+[ok] C/api/server.js:2305 ← Одиночная правка
+[ok] C/api/server.js:2315 ← "operation.finished"
+[ok] C/api/server.js:2384 ← function finish
+[ok] C/api/server.js:2391 ← payload: { state: v.state, ok: v.ok, failed: v.failed, cancelled: v.cancelled }
+[ok] C/api/server.js:2446 ← payload: { item: v.items[item.index], done: v.done, total: v.total }
+[ok] C/api/server.js:5279 ← "/operations/{id}/cancel"
+[ok] C/api/server.js:5283 ← "BUSY"
+[ok] C/api/server.js:5285 ← state: "cancel", code: null
+[ok] C/api/server.js:5288 ← status: 200
+[ok] C/api/server.js:5293 ← "/operations/{id}/retry-failed"
+[ok] C/api/server.js:5297 ← x.state === "fail"
+[ok] C/api/server.js:5298 ← "BUSY"
+[ok] C/api/server.js:5303 ← const again
+[ok] C/api/server.js:5304 ← retryOf: op.id
+[ok] C/api/server.js:6021 ← idempotencyKey
+[ok] C/api/server.js:6023 ← answered.get
+[ok] C/tests/api-hardware.js:41 ← без If-Match
+[ok] C/tests/api-hardware.js:43 ← 428
+[ok] C/tests/api-hardware.js:47 ← 412
+[ok] C/tests/api-hardware.js:84 ← план карточки
+[ok] C/tests/api-hardware.js:101 ← env.finished
+[ok] C/tests/api-hardware.js:109 ← [3, 1]
+[ok] C/tests/api-hardware.js:160 ← Операция с wait
+[ok] C/tests/api-hardware.js:179 ← [3, 1]
+[ok] C/tests/api-hardware.js:186 ← idempotencyKey
+[ok] C/tests/api-hardware.js:192 ← b.body.id, a.body.id
+[ok] C/tests/api-hardware.js:225 ← /cancel
+[ok] C/tests/api-hardware.js:226 ← state, "cancel"
+[ok] C/tests/api-hardware.js:228 ← после отмены
+[ok] C/tests/api-hardware.js:280 ← /cancel
+[ok] C/tests/api-hardware.js:282 ← cancelled
+[ok] C/tests/api-hardware.js:284 ← "BUSY"
+[ok] C/tests/api-hardware.js:287 ← Повторить неудачные
+[ok] C/tests/api-hardware.js:294 ← 202
+[ok] C/tests/api-hardware.js:295 ← retryOf
+[ok] C/tests/api-hardware.js:296 ← SERVER_OFFLINE
+[ok] C/tests/api-hardware.js:298 ← "BUSY"
+[ok] C/tests/harness.js:171 ← Операция завершилась
+[ok] C/tests/harness.js:174 ← /operations/${id}
+[ok] C/tests/harness.js:179 ← POST", "/operations
+[ok] C/tests/harness.js:316 ← ConsolemContract.problems
+[ok] C/tests/harness.js:324 ← for (const op of undeclared)
+[ok] C/tests/ui-cluster.js:170 ← operation.progress
+[ok] C/tests/ui-cluster.js:172 ← operation.progress
+[ok] C/index.html:7451 ← API.post("/operations"
+[ok] C/index.html:8823 ← PATCH /units/{uid}
+[ok] C/index.html:8839 ← API.patch
+[ok] C/index.html:35123 ← function opFollow
+[ok] C/index.html:35124 ← op.state
+[ok] C/index.html:35127 ← opWait.set
+[ok] C/index.html:37504 ← function apiQueueCall
+[ok] C/index.html:37506 ← q.api=op.id
+[ok] C/index.html:37515 ← payload?.item?.targetId
+[ok] C/index.html:37525 ← m.payload.item
+[ok] C/index.html:37528 ← createdId
+[ok] C/index.html:37538 ← queueFinish
+[ok] C/index.html:37581 ← function queueFinish
+[ok] C/index.html:37644 ← только шаги, которые ещё не начались
+[ok] C/index.html:4585 ← wait:true
+[ok] C/index.html:4587 ← cur.state
+Всего опор: 107, расхождений: 0
+
+== Ссылки заметки ==
+заметка:5 ../consolem/tests/api-hardware.js:101-109 | const done = await env.finished(res.body.id);
+заметка:23 ../consolem/api/openapi.json:10253-10259 | "additionalProperties": false,
+заметка:23 ../consolem/api/openapi.json:10194-10195 | "operation.progress": "Шаг операции завершён: kind=operation, entityId — операция, payload — шаг (Op
+заметка:23 ../consolem/api/server.js:2390-2392 | const v = opView(op);
+заметка:23 ../consolem/api/server.js:2444-2448 | runItem(op, item);
+заметка:27 ../consolem/api/openapi.json:10194 | "operation.progress": "Шаг операции завершён: kind=operation, entityId — операция, payload — шаг (Op
+заметка:27 ../consolem/api/BACKEND.md:122 | - Долгие операции шлют ход: `operation.progress` на каждый шаг, `discovery.progress` на каждую наход
+заметка:27 ../consolem/api/server.js:2444-2448 | runItem(op, item);
+заметка:28 ../consolem/api/openapi.json:10195 | "operation.finished": "Операция завершена: payload — итог (state, ok, failed, cancelled)",
+заметка:28 ../consolem/api/server.js:2384-2392 | function finish(op, fired) {
+заметка:28 ../consolem/api/openapi.json:10195 | "operation.finished": "Операция завершена: payload — итог (state, ok, failed, cancelled)",
+заметка:28 ../consolem/api/server.js:2390-2392 | const v = opView(op);
+заметка:30 ../consolem/api/openapi.json:10635-10643 | "OperationItem": {
+заметка:30 ../consolem/api/openapi.json:10664-10673 | "code": {
+заметка:30 ../consolem/api/openapi.json:10675-10701 | "version": {
+заметка:32 ../consolem/api/openapi.json:10226-10230 | "payload": {
+заметка:77 ../consolem/tests/api-hardware.js:84-109 | test("Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке", asy
+заметка:77 ../consolem/tests/api-hardware.js:160-179 | test("Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог 
+заметка:77 ../consolem/tests/api-hardware.js:101-105 | const done = await env.finished(res.body.id);
+заметка:77 ../consolem/tests/api-hardware.js:170-176 | assert.status(res, 200, null, "выполнена в запросе");
+заметка:77 ../consolem/tests/harness.js:171-181 | // Операция завершилась
+заметка:79 ../consolem/tests/ui-cluster.js:167-173 | // Групповая: строка элемента, не отказ, «Отменить» нет
+заметка:83 ../consolem/index.html:37513-37519 | const opTouched=new Set();
+заметка:84 ../consolem/index.html:37524-37537 | if(m.type==="operation.progress"){
+заметка:85 ../consolem/index.html:37538 | }else if(m.type==="operation.finished")queueFinish();
+заметка:85 ../consolem/index.html:37581-37589 | function queueFinish(){
+заметка:86 ../consolem/index.html:35123-35127 | function opFollow(op,done){
+заметка:88 ../consolem/api/server.js:5277-5288 | [
+заметка:88 ../consolem/api/server.js:2305-2315 | // Одиночная правка — законченная операция из одного шага. Так откат идёт цепочкой назад и через пра
+заметка:94 ../consolem/api/openapi.json:448-465 | "/operations/{operationId}/cancel": {
+заметка:98 ../consolem/api/openapi.json:466-475 | "responses": {
+заметка:98 ../consolem/api/server.js:5277-5288 | [
+заметка:99 ../consolem/api/BACKEND.md:115 | - **Долгая** — `POST /operations`. Шаги выполняются по одному; шаг — `uid` объекта и ровно одно из: 
+заметка:99 ../consolem/index.html:37640-37644 | }).join("");
+заметка:100 ../consolem/api/openapi.json:477-487 | "404": {
+заметка:100 ../consolem/tests/api-hardware.js:280-284 | const cancelled = await env.ok("POST", `/operations/${res.id}/cancel`);
+заметка:101 ../consolem/api/openapi.json:477-479 | "404": {
+заметка:101 ../consolem/api/server.js:5281-5283 | const op = opById(p.id);
+заметка:103 ../consolem/tests/api-hardware.js:280-284 | const cancelled = await env.ok("POST", `/operations/${res.id}/cancel`);
+заметка:103 ../consolem/tests/api-hardware.js:224-228 | // cam — последний шаг: при любых часах к отмене он ещё ждёт
+заметка:103 ../consolem/api/openapi.json:490 | "description": "Выполненное остаётся, невыполненные шаги — cancel"
+заметка:107 ../consolem/api/openapi.json:493-511 | "/operations/{operationId}/retry-failed": {
+заметка:111 ../consolem/api/openapi.json:512-521 | "responses": {
+заметка:111 ../consolem/api/server.js:5292-5305 | "POST",
+заметка:112 ../consolem/api/server.js:5295-5298 | const op = opById(p.id);
+заметка:112 ../consolem/tests/api-hardware.js:297-299 | const clean = await env.runOperation(plan([props(cam.id, { short: "1g" })], { [cam.id]: (await env.o
+заметка:113 ../consolem/api/openapi.json:500 | "description": "Если над одним из объектов уже выполняется другая операция — 409 BUSY с params.targe
+заметка:113 ../consolem/api/server.js:5299-5301 | // Повтор и откат — новые операции: занятый другой операцией объект они тоже не трогают
+заметка:114 ../consolem/api/openapi.json:523-525 | "404": {
+заметка:116 ../consolem/tests/api-hardware.js:287-296 | test("Операция: «Повторить неудачные» — новая операция только с неудачными шагами", async () => {
+заметка:116 ../consolem/tests/api-hardware.js:293-296 | const res = await env.call("POST", `/operations/${op.id}/retry-failed`);
+заметка:118 ../consolem/api/openapi.json:500 | "description": "Если над одним из объектов уже выполняется другая операция — 409 BUSY с params.targe
+заметка:124 ../consolem/index.html:7421-7451 | function cardApply(ok){
+заметка:124 ../consolem/index.html:8823-8844 | // Переименование — PATCH /units/{uid} для объекта любого вида: имя сверху, короткое имя — свойство;
+заметка:126 ../consolem/api/openapi.json:253-289 | "post": {
+заметка:126 ../consolem/tests/api-hardware.js:41-51 | test("Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом", async () => {
+заметка:130 tests/acceptance/manifest.yaml:317-339 | required:
+заметка:152 ../consolem/tests/harness.js:314-320 | // Поток: последние сообщения могли ещё не дойти
+заметка:153 ../consolem/tests/harness.js:322-331 | // Необъявленные операции — 404 NO_ROUTE до разбора тела и адреса: клиент так узнаёт «не поддержано»
+заметка:154 ../consolem/tests/api-hardware.js:41-51 | test("Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом", async () => {
+заметка:156 tests/acceptance/manifest.yaml:341-356 | known_fail:
+заметка:160 ../consolem/index.html:37504-37510 | function apiQueueCall(q,call){
+заметка:160 ../consolem/index.html:37505-37506 | opEarly=[];
+заметка:160 ../consolem/index.html:37520-37525 | if(!bq)return;
+заметка:162 ../consolem/index.html:37506-37510 | call().then(op=>{q.api=op.id;const early=opEarly;opEarly=[];early.forEach(opOnEvent);if(q.cancelled&
+заметка:162 ../consolem/index.html:37524-37538 | if(m.type==="operation.progress"){
+заметка:164 ../consolem/index.html:4578-4588 | // ── Запись по uid: операция ядра, удаление, перенос ────────────────────────
+заметка:175 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:175 ../consolem/api/openapi.json:10606-10610 | "idempotencyKey": {
+заметка:175 ../consolem/api/server.js:6021-6023 | const key = method === "POST" && body && body.idempotencyKey ? `${method} ${path} ${body.idempotency
+заметка:176 ../consolem/api/openapi.json:196-216 | "parameters": [
+заметка:176 ../consolem/api/openapi.json:545 | "description": "Откат — новая операция с revertOf, шаги в обратном порядке. Шаг сверяет значения изм
+заметка:176 ../consolem/api/openapi.json:10705-10725 | "Operation": {
+заметка:176 ../consolem/api/server.js:583-600 | let ops = new Map();
+заметка:176 ../consolem/api/server.js:2292-2303 | function undoTop() {
+заметка:205 tests/acceptance/manifest.yaml:2 | pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
+
+Всего ссылок-диапазонов: 76, ошибок: 0
+
+== Обязательные выводы ==
+[ok] 21 обязательной строки
+[ok] payload.item`, `done`, `total
+[ok] `state`, `ok`, `failed`, `cancelled
+[ok] три `operation.progress` и один `operation.finished`
+[ok] 409 BUSY
+[ok] новым id и `retryOf`
+[ok] Ни одну не нужно переносить в `known_fail`
+[ok] только `op.id`
+[ok] П-54
+[ok] П-56
+[ok] 2026-11-16-105437Z-ngp-idempotency-key-body-request.md
+[ok] 2026-11-16-105437Z-ngp-operation-undo-scope-request.md
+[ok] 107 опор, 76 ссылок-диапазонов, 13 обязательных фраз, 7 проверок количеств; расхождений 0
+Обязательных фраз: 13, расхождений: 0
+
+ИТОГ: расхождений 0
