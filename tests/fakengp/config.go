@@ -177,7 +177,10 @@ func (s *Server) nodeUnavailable(nodeUID string) bool {
 			return true
 		}
 	}
-	return false
+	s.control.mu.Lock()
+	offline := s.control.offlineNodes[nodeUID]
+	s.control.mu.Unlock()
+	return offline
 }
 
 func objectNodeUID(st *Store, uid string) (string, bool) {
@@ -333,7 +336,9 @@ func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescrip
 			return unit
 		}
 		if videoChannelUID(camera) == uid && camera.NodeUID != "" {
-			return videoChannelUnit(camera, false, mode)
+			unit := videoChannelUnit(camera, false, mode)
+			addDetectorUnits(st, unit, camera, mode)
+			return unit
 		}
 		if microphoneUID(camera) == uid && camera.MicrophoneName != "" && camera.NodeUID != "" {
 			return microphoneUnit(camera)
@@ -674,6 +679,18 @@ func detectorAccessPoint(detector Detector) string {
 
 // detectorUnit — укороченный серверный детектор.
 // NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3066-3091, :3138-3139
+func addDetectorUnits(st *Store, channel *configpb.UnitDescriptor, camera Camera, mode int32) {
+	if !withSubunits(mode) {
+		return
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:801-805 — серверные детекторы входят в детей видеоканала.
+	for _, detector := range st.Detectors {
+		if _, createdByChange := detector.Props["detector"]; createdByChange && detector.CameraRef == camera.VideoAP {
+			channel.Units = append(channel.Units, detectorUnit(detector, withProperties(mode)))
+		}
+	}
+}
+
 func detectorUnit(detector Detector, properties bool) *configpb.UnitDescriptor {
 	unit := &configpb.UnitDescriptor{
 		Uid: detector.UID,
@@ -684,12 +701,23 @@ func detectorUnit(detector Detector, properties bool) *configpb.UnitDescriptor {
 		DisplayName: detector.Name,
 		Status:      enabledStatus(detector.Props),
 		Stripped:    true,
+		ConfigEtag:  detector.ConfigETag,
 	}
 	if properties {
 		kind, _ := detector.Props["detectorKind"].(string)
 		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3114 — detector_type содержит идентификатор детектора.
 		// UNVERIFIED: поддельный NGP использует коды detectorKind консоли как идентификаторы NGP.
 		unit.Properties = []*configpb.PropertyDescriptor{stringProperty("detector_type", kind)}
+		if factory, ok := detector.Props["detector"].(string); ok {
+			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2287-2291,2531-2537 — имя и свойства factory.
+			unit.Properties = append(unit.Properties,
+				stringProperty("detector", factory),
+				stringProperty("display_name", detector.Name),
+			)
+			if value, ok := detector.Props[fakeSensitivityProperty]; ok {
+				unit.Properties = append(unit.Properties, intProperty(fakeSensitivityProperty, int32Value(fakeSensitivityProperty, value)))
+			}
+		}
 		unit.Traits = []*configpb.PropertyDescriptor{stringProperty("camera_ref", detector.CameraRef)}
 	}
 	return unit

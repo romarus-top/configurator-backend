@@ -29,7 +29,7 @@ const maxPatchBody = 1 << 20
 type WriteNGP interface {
 	index.CameraSource
 	unitver.KV
-	ChangeConfig(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
+	ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error)
 	CanSetupDevices(ctx context.Context) (bool, error)
 }
 
@@ -324,7 +324,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 		changes = append(changes, ngp.UnitChange{UID: fresh.DeviceUID, Type: "DeviceIpint", Props: target.device})
 	}
 	callCtx, cancel := context.WithTimeout(ctx, budget)
-	result, callErr := kv.ChangeConfig(callCtx, changes)
+	result, callErr := kv.ChangeConfig(callCtx, nil, changes, nil)
 	cancel()
 	ok := callErr == nil && len(result.Failed) == 0
 	if !ok {

@@ -2,120 +2,226 @@ package fakengp
 
 import (
 	"context"
-
-	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/status"
+	"fmt"
+	"strings"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
+const (
+	// UNVERIFIED: идентификатор linecross и целое свойство sensitivity задаёт тестовая factory; подтверждение — П12-8.
+	fakeLineCrossFactory    = "linecross"
+	fakeSensitivityProperty = "sensitivity"
+)
+
 type changeGroup struct {
-	cameraIndex int
-	unitIndices []int
-	failed      bool
+	cameraIndex   int
+	detectorIndex int
+	unitIndices   []int
+	nodeUID       string
+	failed        bool
 }
 
-// ChangeConfig частично правит пакеты DeviceIpint и возвращает отказы объектов в теле ответа.
-// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174,2497-2549 — fanout и группировка изменений по пакетам.
-func (s *Server) ChangeConfig(ctx context.Context, req *configpb.ChangeConfigRequest) (resp *configpb.ChangeConfigResponse, err error) {
+// ChangeConfig применяет added/changed/removed и возвращает отказы объектов в теле ответа.
+// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-206,2481-2549 — fanout и фиксация по узлам.
+func (s *Server) ChangeConfig(ctx context.Context, req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
 	after := s.holdChangeAfter()
 	if !after {
-		if err := s.waitForChangeRelease(ctx); err != nil {
+		if err := s.waitForChangeRelease(); err != nil {
 			return nil, err
 		}
 	}
-	defer func() {
-		if after && err == nil {
-			err = s.waitForChangeRelease(ctx)
-			if err != nil {
-				resp = nil
-			}
-		}
-	}()
-	return s.changeConfig(ctx, req)
+	resp, err := s.changeConfig(ctx, req)
+	if after && err == nil {
+		err = s.waitForChangeRelease()
+	}
+	return resp, err
 }
 
-func (s *Server) changeConfig(_ context.Context, req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
+func (s *Server) changeConfig(ctx context.Context, req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
+	if forwarded, resp, err := s.forwardChangeConfig(ctx, req); forwarded {
+		return resp, err
+	}
+	resp, err := s.changeConfigLocal(req)
+	if err == nil {
+		s.scheduleReplicaSync()
+	}
+	return resp, err
+}
+
+func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
 	resp := &configpb.ChangeConfigResponse{}
-	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-269,2527-2528 — пустой changed ничего не меняет.
-	if len(req.GetChanged()) == 0 {
+	if len(req.GetAdded()) == 0 && len(req.GetChanged()) == 0 && len(req.GetRemoved()) == 0 {
 		return resp, nil
 	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.store == nil {
-		return changeFailure(req.GetChanged()), nil
+		return changeFailure(req), nil
 	}
+
+	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаются дети внешнего родителя added.
+	for _, parent := range req.GetAdded() {
+		cameraIndex := -1
+		for i := range s.store.Cameras {
+			if videoChannelUID(s.store.Cameras[i]) == parent.GetUid() {
+				cameraIndex = i
+				break
+			}
+		}
+		if cameraIndex < 0 {
+			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+			continue
+		}
+		camera := s.store.Cameras[cameraIndex]
+		if s.nodeUnavailable(camera.NodeUID) {
+			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+			continue
+		}
+		for _, child := range parent.GetUnits() {
+			if child.GetType() != "AVDetector" {
+				addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+				continue
+			}
+			factory := changeStringProperty(child, "detector")
+			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2258-2283 — detector обязателен и ищется в factory.
+			if factory != fakeLineCrossFactory {
+				addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "detector is not found")
+				continue
+			}
+			name := changeStringProperty(child, "display_name")
+			if name == "" {
+				// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2287-2291 — пустое имя берётся из каталога.
+				name = "Пересечение линии"
+			}
+			s.store.detectorSeq++
+			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124,2205-2218 — uid выдаёт сервер и возвращает в response.added.
+			uid := fmt.Sprintf("hosts/%s/AVDetector.%d", camera.NodeUID, s.store.detectorSeq)
+			props := map[string]any{"detectorKind": fakeLineCrossFactory, "detector": factory, "display_name": name}
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1208 — свойства factory применяются при добавлении.
+			for _, property := range child.GetProperties() {
+				if property.GetId() == fakeSensitivityProperty {
+					if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok {
+						props[fakeSensitivityProperty] = value.ValueInt32
+					}
+				}
+			}
+			detector := Detector{
+				Unit:      Unit{UID: uid, Kind: "det", Name: name, ParentID: camera.VideoAP, Props: props},
+				NodeUID:   camera.NodeUID,
+				CameraRef: camera.VideoAP,
+			}
+			detector.ConfigETag = s.store.nextETag(uid)
+			s.store.Detectors = append(s.store.Detectors, detector)
+			s.store.Units = append(s.store.Units, detector.Unit)
+			s.store.byUID[uid] = detector.Unit
+			resp.Added = append(resp.Added, uid)
+			s.PublishEvent(newConfigChangedEvent(uid, detector.NodeUID, eventspb.ConfigChangedEvent_ADDED, detector.ConfigETag))
+			s.PublishEvent(newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_ADDED))
+		}
+	}
+
 	groups := map[string]*changeGroup{}
 	var ordered []*changeGroup
 	failedUnits := make([]bool, len(req.GetChanged()))
 	for i, unit := range req.GetChanged() {
-		cameraIndex, ok := changeCameraIndex(s.store, unit.GetUid())
-		if !ok {
+		var group *changeGroup
+		if cameraIndex, ok := changeCameraIndex(s.store, unit.GetUid()); ok {
+			camera := s.store.Cameras[cameraIndex]
+			group = groups[camera.DeviceUID]
+			if group == nil {
+				group = &changeGroup{cameraIndex: cameraIndex, detectorIndex: -1, nodeUID: camera.NodeUID}
+				groups[camera.DeviceUID] = group
+				ordered = append(ordered, group)
+			}
+		} else if detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid()); ok {
+			detector := s.store.Detectors[detectorIndex]
+			group = groups[detector.UID]
+			if group == nil {
+				group = &changeGroup{cameraIndex: -1, detectorIndex: detectorIndex, nodeUID: detector.NodeUID}
+				groups[detector.UID] = group
+				ordered = append(ordered, group)
+			}
+		} else {
 			failedUnits[i] = true
 			continue
-		}
-		deviceUID := s.store.Cameras[cameraIndex].DeviceUID
-		group := groups[deviceUID]
-		if group == nil {
-			group = &changeGroup{cameraIndex: cameraIndex}
-			groups[deviceUID] = group
-			ordered = append(ordered, group)
 		}
 		group.unitIndices = append(group.unitIndices, i)
 	}
 	for _, group := range ordered {
-		camera := s.store.Cameras[group.cameraIndex]
-		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:697-704,876-887 — перед записью нужны оба права.
-		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 — недоступный узел даёт failed в теле.
-		group.failed = s.opts.NoDeviceSetup || s.opts.NoCameraFullAccess || s.nodeUnavailable(camera.NodeUID)
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 — отказ узла превращается в generic failed.
+		group.failed = s.opts.NoDeviceSetup || s.opts.NoCameraFullAccess || s.nodeUnavailable(group.nodeUID)
 		for _, i := range group.unitIndices {
 			failedUnits[i] = group.failed
 		}
 	}
-
 	for _, group := range ordered {
 		if group.failed {
 			continue
 		}
+		if group.detectorIndex >= 0 {
+			for _, i := range group.unitIndices {
+				applyDetectorChange(&s.store.Detectors[group.detectorIndex], req.GetChanged()[i])
+			}
+			events := s.store.finishDetectorChange(group.detectorIndex)
+			for _, event := range events {
+				s.PublishEvent(event)
+			}
+			continue
+		}
 		topologyChanged := false
 		for _, i := range group.unitIndices {
-			unit := req.GetChanged()[i]
-			if applyUnitChange(s.store, group.cameraIndex, unit) {
+			if applyUnitChange(s.store, group.cameraIndex, req.GetChanged()[i]) {
 				topologyChanged = true
 			}
 		}
 		// NGP: ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 — одна фиксация пакета даёт одну ревизию и событие.
-		events := s.store.finishCameraChange(group.cameraIndex, topologyChanged)
-		for _, event := range events {
+		for _, event := range s.store.finishCameraChange(group.cameraIndex, topologyChanged) {
 			s.PublishEvent(event)
 		}
 	}
-
 	for i, failed := range failedUnits {
-		if !failed {
+		if failed {
+			addChangeFailure(resp, req.GetChanged()[i], configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		}
+	}
+
+	for _, unit := range req.GetRemoved() {
+		detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid())
+		if !ok || s.nodeUnavailable(s.store.Detectors[detectorIndex].NodeUID) {
+			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-171,2012-2048 — повторное removed даёт generic failed.
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 			continue
 		}
-		unit := req.GetChanged()[i]
-		resp.Failed = append(resp.Failed, unit)
-		resp.FailedReason = append(resp.FailedReason, &configpb.DetailedConfigurationError{
-			Code:        configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN,
-			Description: "fanout request has failed",
-		})
+		for _, event := range s.store.removeDetector(detectorIndex) {
+			s.PublishEvent(event)
+		}
 	}
 	return resp, nil
 }
 
-func changeFailure(units []*configpb.Unit) *configpb.ChangeConfigResponse {
+func addChangeFailure(resp *configpb.ChangeConfigResponse, unit *configpb.Unit, code configpb.EConfigurationError, description string) {
+	resp.Failed = append(resp.Failed, unit)
+	resp.FailedReason = append(resp.FailedReason, &configpb.DetailedConfigurationError{Code: code, Description: description})
+}
+
+func changeStringProperty(unit *configpb.Unit, id string) string {
+	for _, property := range unit.GetProperties() {
+		if property.GetId() == id {
+			return property.GetValueString()
+		}
+	}
+	return ""
+}
+
+func changeFailure(req *configpb.ChangeConfigRequest) *configpb.ChangeConfigResponse {
 	resp := &configpb.ChangeConfigResponse{}
-	for _, unit := range units {
-		resp.Failed = append(resp.Failed, unit)
-		resp.FailedReason = append(resp.FailedReason, &configpb.DetailedConfigurationError{
-			Code:        configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN,
-			Description: "fanout request has failed",
-		})
+	for _, units := range [][]*configpb.Unit{req.GetAdded(), req.GetChanged(), req.GetRemoved()} {
+		for _, unit := range units {
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		}
 	}
 	return resp
 }
@@ -125,6 +231,15 @@ func changeCameraIndex(st *Store, uid string) (int, bool) {
 		camera := &st.Cameras[i]
 		if uid == camera.DeviceUID || uid == videoChannelUID(*camera) ||
 			(camera.MicrophoneName != "" && uid == microphoneUID(*camera)) {
+			return i, true
+		}
+	}
+	return -1, false
+}
+
+func changeDetectorIndex(st *Store, uid string) (int, bool) {
+	for i := range st.Detectors {
+		if st.Detectors[i].UID == uid {
 			return i, true
 		}
 	}
@@ -193,6 +308,97 @@ func (st *Store) finishCameraChange(cameraIndex int, topologyChanged bool) []*ev
 	return events
 }
 
+func applyDetectorChange(detector *Detector, unit *configpb.Unit) {
+	for _, property := range unit.GetProperties() {
+		if property.GetId() != "display_name" {
+			continue
+		}
+		if value, ok := property.GetValue().(*configpb.Property_ValueString); ok {
+			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1274-1306 — display_name хранится в пакете AVDetector.
+			detector.Name = value.ValueString
+			detector.Props["display_name"] = value.ValueString
+		}
+	}
+}
+
+func (st *Store) finishDetectorChange(detectorIndex int) []*eventspb.Event {
+	detector := &st.Detectors[detectorIndex]
+	detector.ConfigETag = st.nextETag(detector.UID)
+	detector.Unit.Name = detector.Name
+	for i := range st.Units {
+		if st.Units[i].UID == detector.UID {
+			st.Units[i].Name = detector.Name
+		}
+	}
+	unit := st.byUID[detector.UID]
+	unit.Name = detector.Name
+	st.byUID[detector.UID] = unit
+	return []*eventspb.Event{
+		newConfigChangedEvent(detector.UID, detector.NodeUID, eventspb.ConfigChangedEvent_CHANGED, detector.ConfigETag),
+		newComponentChangedEvent(detectorAccessPoint(*detector), eventspb.ComponentChangedEvent_CHANGED),
+	}
+}
+
+func (st *Store) removeDetector(detectorIndex int) []*eventspb.Event {
+	detector := st.Detectors[detectorIndex]
+	removed := map[string]bool{detector.UID: true}
+	for _, child := range st.Detectors {
+		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2689-2739 — поддетекторы удаляются вместе с источником.
+		if child.ParentID == detector.UID {
+			removed[child.UID] = true
+		}
+	}
+	remaining := st.Detectors[:0]
+	for _, item := range st.Detectors {
+		if !removed[item.UID] {
+			remaining = append(remaining, item)
+		}
+	}
+	st.Detectors = remaining
+	st.Units = filterUnits(st.Units, removed)
+	for uid := range removed {
+		delete(st.byUID, uid)
+	}
+	for i := range st.Bindings {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 — удаляются источники детектора, не привязка камеры.
+		st.Bindings[i].Props["sources"] = withoutDetectorSources(st.Bindings[i].Props["sources"], removed)
+	}
+	events := []*eventspb.Event{
+		newConfigChangedEvent(detector.UID, detector.NodeUID, eventspb.ConfigChangedEvent_REMOVED, detector.ConfigETag),
+		newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_REMOVED),
+	}
+	for uid := range removed {
+		if uid != detector.UID {
+			events = append(events, newConfigChangedEvent(uid, detector.NodeUID, eventspb.ConfigChangedEvent_REMOVED, ""))
+		}
+	}
+	return events
+}
+
+func withoutDetectorSources(value any, removed map[string]bool) any {
+	switch sources := value.(type) {
+	case []string:
+		result := sources[:0]
+		for _, source := range sources {
+			if !removed[source] && !removed[strings.TrimSuffix(source, "/EventSupplier")] {
+				result = append(result, source)
+			}
+		}
+		return result
+	case []any:
+		result := sources[:0]
+		for _, item := range sources {
+			source, _ := item.(string)
+			if !removed[source] && !removed[strings.TrimSuffix(source, "/EventSupplier")] {
+				result = append(result, item)
+			}
+		}
+		return result
+	default:
+		return value
+	}
+}
+
 // UNVERIFIED: setCameraField обслуживает прямой HTTP-клиент стенда в обход прав пользователя gRPC.
 func (st *Store) setCameraField(cameraIndex int, field, value string) ([]*eventspb.Event, bool) {
 	camera := &st.Cameras[cameraIndex]
@@ -252,7 +458,7 @@ func (s *Server) holdChangeAfter() bool {
 	return state.holdArmed && state.holdAfter
 }
 
-func (s *Server) waitForChangeRelease(ctx context.Context) error {
+func (s *Server) waitForChangeRelease() error {
 	state := &s.control
 	state.mu.Lock()
 	if !state.holdArmed {
@@ -261,22 +467,18 @@ func (s *Server) waitForChangeRelease(ctx context.Context) error {
 	}
 	if state.holdWaiting {
 		state.mu.Unlock()
-		// UNVERIFIED: удерживается только следующий вызов; конкурирующий вызов отклоняется, чтобы не усложнять стенд.
-		return status.Error(codes.Aborted, "fakengp: уже есть удержанный ChangeConfig")
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:361-380 — RPC обслуживаются независимо; ждёт только первый вызов стенда.
+		return nil
 	}
 	state.holdWaiting = true
 	release := state.holdRelease
 	state.mu.Unlock()
 
-	select {
-	case <-release:
-		return nil
-	case <-ctx.Done():
-		state.mu.Lock()
-		state.holdArmed = false
-		state.holdWaiting = false
-		state.holdRelease = nil
-		state.mu.Unlock()
-		return status.FromContextError(ctx.Err()).Err()
-	}
+	// NGP: ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/GrpcSpawnCommon.h:288-301 и
+	// ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:208-235 — клиентская отмена не останавливает подготовку и фоновую фиксацию.
+	<-release
+	state.mu.Lock()
+	state.holdWaiting = false
+	state.mu.Unlock()
+	return nil
 }

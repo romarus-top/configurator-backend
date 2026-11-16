@@ -56,6 +56,95 @@ func (s *Server) BatchGetGroups(_ context.Context, req *groupspb.BatchGetGroupsR
 	return resp, nil
 }
 
+// SetObjectsMembership удаляет и добавляет отдельные пары, сохраняя остальные группы.
+// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:53-102,224-263,334-364 — инкрементальная запись и fanout по узлам.
+func (s *Server) SetObjectsMembership(ctx context.Context, req *groupspb.SetObjectsMembershipRequest) (*groupspb.SetObjectsMembershipResponse, error) {
+	if forwarded, resp, err := s.forwardMembership(ctx, req); forwarded {
+		return resp, err
+	}
+	resp := s.setMembershipLocal(req)
+	s.scheduleReplicaSync()
+	return resp, nil
+}
+
+func (s *Server) setMembershipLocal(req *groupspb.SetObjectsMembershipRequest) *groupspb.SetObjectsMembershipResponse {
+	resp := &groupspb.SetObjectsMembershipResponse{}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.store == nil {
+		resp.FailedRemovedObjects = append(resp.FailedRemovedObjects, req.GetRemovedObjects()...)
+		resp.FailedAddedObjects = append(resp.FailedAddedObjects, req.GetAddedObjects()...)
+		return resp
+	}
+	apply := func(membership *groupspb.Membership, add bool) bool {
+		cameraIndex := -1
+		for i := range s.store.Cameras {
+			camera := &s.store.Cameras[i]
+			if membership.GetObject() == camera.VideoAP || membership.GetObject() == videoChannelUID(*camera) || membership.GetObject() == camera.DeviceUID {
+				cameraIndex = i
+				break
+			}
+		}
+		if cameraIndex < 0 || s.nodeUnavailable(s.store.Cameras[cameraIndex].NodeUID) {
+			return false
+		}
+		videoAP := s.store.Cameras[cameraIndex].VideoAP
+		changed := false
+		if !add {
+			kept := s.store.Memberships[:0]
+			for _, current := range s.store.Memberships {
+				if current.VideoAP == videoAP && current.GroupID == membership.GetGroupId() {
+					changed = true
+					continue
+				}
+				kept = append(kept, current)
+			}
+			s.store.Memberships = kept
+		} else {
+			found := false
+			for _, current := range s.store.Memberships {
+				if current.VideoAP == videoAP && current.GroupID == membership.GetGroupId() {
+					found = true
+					break
+				}
+			}
+			if !found {
+				s.store.Memberships = append(s.store.Memberships, Membership{VideoAP: videoAP, GroupID: membership.GetGroupId()})
+				changed = true
+			}
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:88-89 — Default сохраняется всегда.
+		if membership.GetGroupId() == defaultGroupID {
+			found := false
+			for _, current := range s.store.Memberships {
+				if current.VideoAP == videoAP && current.GroupID == defaultGroupID {
+					found = true
+					break
+				}
+			}
+			if !found {
+				s.store.Memberships = append(s.store.Memberships, Membership{VideoAP: videoAP, GroupID: defaultGroupID})
+			}
+		}
+		if changed || add {
+			s.PublishEvent(newGroupMembershipChangedEvent(membership.GetGroupId()))
+		}
+		return true
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:69-102 — внутри offer сначала удаление, затем добавление.
+	for _, membership := range req.GetRemovedObjects() {
+		if !apply(membership, false) {
+			resp.FailedRemovedObjects = append(resp.FailedRemovedObjects, membership)
+		}
+	}
+	for _, membership := range req.GetAddedObjects() {
+		if !apply(membership, true) {
+			resp.FailedAddedObjects = append(resp.FailedAddedObjects, membership)
+		}
+	}
+	return resp
+}
+
 func (s *Server) groupsLocked() (map[string]*groupspb.Group, map[string][]string) {
 	domainName := s.opts.DomainName
 	if s.store != nil && s.store.Domain != "" {

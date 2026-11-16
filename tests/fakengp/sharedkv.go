@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 const zeroSharedKVRevision = "0.0.0.0.0"
@@ -30,7 +31,18 @@ func sharedKVPrefix(prefix string) string {
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-321 — Commit и его error_code в теле.
-func (s *Server) Commit(_ context.Context, req *configpb.SharedKVCommitRequest) (*configpb.SharedKVCommitResponse, error) {
+func (s *Server) Commit(ctx context.Context, req *configpb.SharedKVCommitRequest) (*configpb.SharedKVCommitResponse, error) {
+	if forwarded, resp, err := s.forwardKVCommit(ctx, req); forwarded {
+		return resp, err
+	}
+	resp, err := s.commitLocal(req)
+	if err == nil {
+		s.scheduleReplicaSync()
+	}
+	return resp, err
+}
+
+func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.SharedKVCommitResponse, error) {
 	prefix := sharedKVPrefix(req.GetPrefix())
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -91,6 +103,7 @@ func (s *Server) Commit(_ context.Context, req *configpb.SharedKVCommitRequest) 
 
 	s.kvSeq++
 	resp := &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}
+	var events []*eventspb.Event
 	for _, record := range req.GetSet() {
 		key := prefix + record.GetKey()
 		current, exists := s.kv[key]
@@ -102,6 +115,11 @@ func (s *Server) Commit(_ context.Context, req *configpb.SharedKVCommitRequest) 
 		digest := sha1.Sum([]byte(strconv.FormatUint(s.kvSeq, 10) + "\x00" + key + "\x00" + string(record.GetValue())))
 		revision := hex.EncodeToString(digest[:])
 		s.kv[key] = sharedKVEntry{revision: revision, value: bytes.Clone(record.GetValue())}
+		action := eventspb.SharedConfigChangedEvent_CHANGED
+		if !exists {
+			action = eventspb.SharedConfigChangedEvent_ADDED
+		}
+		events = append(events, newSharedConfigChangedEvent(key, action, revision))
 		resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: revision})
 	}
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 — removed не проверяет ревизию.
@@ -109,7 +127,13 @@ func (s *Server) Commit(_ context.Context, req *configpb.SharedKVCommitRequest) 
 		key := prefix + record.GetKey()
 		if current, exists := s.kv[key]; exists {
 			delete(s.kv, key)
+			events = append(events, newSharedConfigChangedEvent(key, eventspb.SharedConfigChangedEvent_REMOVED, current.revision))
 			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: current.revision})
+		}
+	}
+	if s.replica.enabled.Load() {
+		for _, event := range events {
+			s.PublishEvent(event)
 		}
 	}
 	return resp, nil

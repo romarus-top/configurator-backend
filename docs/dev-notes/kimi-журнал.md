@@ -512,3 +512,33 @@
 - **Следующей задаче:** F3 не должен смешивать `AVDetector` и `Detector`; N2 вычисляет разницу папок; X1 не полагается на таймаут как fencing. В `.kimi-code/AGENTS.md` добавлены только доказанные факты.
 - **Ревью (Claude, 2026-11-16):** принято. Аудит перезапущен — расхождений 0; сверены `GH/include/GrpcHelpers/GrpcSpawnCommon.h:288-301`, `NBL/ConfigurationService.cpp:2551-2568`, `IS/ConfigRepo.cpp:208-235` (Н-60).
 
+
+### 2026-11-16 · p12-f3 · Поддельный NGP для групповой записи
+- **Сделано:** `ChangeConfig` обслуживает `added/changed/removed` серверного `AVDetector`, разбивает правки по узлам и возвращает частичный generic-отказ; повторное удаление не является no-op, имя меняет пакет детектора. Добавлены пары `SetObjectsMembership` и фактические `BatchGetCameras.group_ids`.
+- **Файлы:** `tests/fakengp/{change,config,control,domain,fixture,groups,server,sharedkv,auth,replica}.go`, `group_write_test.go`; П12-8 в `проверки-на-стенде.md`; состояние F3 в `.kimi-code/AGENTS.md`.
+- **Реплики:** `/control/replicas` принимает `peer`, `delayMs`, `primary`; непервичная реплика пересылает `ChangeConfig`, SharedKV CAS и членство первичной. Полный снимок конфигурации/SharedKV и локальное `SharedConfigChangedEvent` на соседе появляются после задержки; устаревший CAS проверяется по первичной и даёт `EConflict`.
+- **Управление:** `/control/node-offline {"node":uid,"offline":bool}` и `/control/token-ttl {"seconds":N}`. Оба удержания `hold-change` игнорируют отмену клиента и заканчиваются записью после `on=false`.
+- **Совместимость:** без `/control/replicas` пересылка и SharedKV-события выключены; прежние свойства и дети существующих детекторов набора не расширяются, новые поля появляются только у созданных через `added`.
+- **TDD:** красный прогон — пустые ответы `added/removed`, `Unimplemented` членства, 404 control-маршрутов и снятие удержания deadline; затем целевые 15 тестов и весь пакет стали зелёными.
+- **Проверка:** `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. `make accept` не запускался: нет `deploy/dev.env`, файл не создавался и не читался.
+- **UNVERIFIED:** тестовая factory использует `detector="linecross"`, целое `sensitivity` и имя «Пересечение линии» до П12-8; величина задержки Hg задаётся стендом, не воспроизводит замер П12-3/П12-4.
+- **Следующей задаче:** N2 получает uid только из `response.added`; членство — инкрементальные пары, не полная замена. Для двух реплик нужно запустить два fakengp с разными gRPC/control-адресами и назначить ровно одну `primary`.
+
+### 2026-11-16 · p12-n2-v2 · Адаптер групповой записи и проверка плана
+- **Сделано:** `internal/ngp.ChangeConfig` принимает `added`, `changed`, `removed`; `UnitAdd` вкладывается в внешний видеоканал, `response.added` возвращается как `[]AddResult`. Добавлены `GroupIDs` и `SetMembership`; последний не вызывает RPC при пустой разнице. Поле `ChangeFailure.Code` заменено на `Reason`.
+- **Файлы:** `internal/ngp/{change,cameras,groups}.go`, тесты `change_test.go`, `group_write_test.go`; существующий `WriteNGP` и вызов W1 в `internal/httpapi/patch.go` согласованы с новой сигнатурой, тестовый hook обновлён. Новый пакет `internal/opplan` и его тесты.
+- **Ошибки:** `failed_reason` сохраняется без толкования; `CONFIG_ERROR_*` остаётся `ChangeResult.Failed`, ошибка gRPC/deadline — Go error `Problem` и неизвестный исход. Истёкший контекст не отправляет вызов поддельному NGP.
+- **V2 API:** `opplan.Validate(req, source, selectMax) (Plan, *problem.Problem)`; `Source.Unit` и `Source.Kind` отдают запись индекса и JSON вида. `Plan.Items[]` содержит исходный шаг, `index.Entry` и разобранный `unitpatch.Patch`.
+- **V2 правила:** непустой план и одно действие; неизвестный uid — `/items/i/uid`, папка другого домена — точный указатель элемента, ошибки `unitpatch` получают префикс `/items/i/patch`; в params сохраняются `keyword` и `targetId`. Лимит считают `folders` и patch только с `folders`, смешанный patch не считается.
+- **TDD:** красные прогоны — отсутствовали типы/аргументы N2 и пакет opplan; дополнительный `TestSetMembershipEmptyNoSend` поймал один лишний RPC. Затем целевые тесты стали зелёными.
+- **Проверка:** `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. Стенд не поднимался по brief; поддельный NGP и соседние репозитории не менялись.
+- **Следующей задаче:** X1 использует `UnitAdd.ParentUID`, серверный uid только из `ChangeResult.Added`; W2 декодирует тело в `opplan.OperationRequest` и адаптирует индекс/catalog к `opplan.Source`. HTTP-обработчики 1.2 здесь не добавлялись.
+
+### 2026-11-16 · p12-f3-review · Блокировки сброса и параллельный ChangeConfig
+- **Сделано:** `/control/reset` и `GET /control/state` больше не держат `control.mu` при захвате `s.mu`; вложенность остаётся только в порядке `s.mu → control.mu` у `nodeUnavailable`. Проверены все места `state.mu`, `control.mu`, `s.mu.Lock` пакета.
+- **Удержание:** `waitForChangeRelease` при уже удержанном первом вызове пропускает остальные без ожидания и без `Aborted`; после `on=false` первый применяется поверх них, как требует T-06.
+- **Файлы:** `tests/fakengp/{control,change}.go`, регрессии в `group_write_test.go`; устойчивое правило в `.kimi-code/AGENTS.md`.
+- **TDD:** красный прогон — `TestResetConcurrentWithListCamerasNoDeadlock` завис, `TestHoldLetsOtherCallsThrough` получил `Aborted`; после исправлений оба зелёные. Тест сброса делает 200 итераций, параллельно вызывая reset, node-offline, ListCameras и BatchGetCameras; 10-секундный предел действует на итерацию, чтобы не считать полный разбор большого набора deadlock.
+- **Проверка:** `go test -race -count=5 ./tests/fakengp/` — зелёный за 281 с; `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. Стенд не поднимался, приёмка оставлена Claude.
+- **Следующей задаче:** сценарии могут запускать новый `ChangeConfig`, пока старый удержан; отказ `Aborted` больше не является допустимым ожиданием стенда.
+- **Ревью (Claude, 2026-11-16):** точка F3+N2+V2 принята. Адаптер сверен с `ConfigurationService.cpp:2695-2729` и ответами-1.2б §1.3; `opplan` — с `api-hardware.js:121-157`, `api-pages.js:258-286`. Взаимную блокировку `/control/reset` и `nodeUnavailable` нашёл прогон стенда, а не `go test`: после правок подделки гонять `make accept`. На ветке `make accept PROTOTYPE=1.1` — «Прототип 1.1 принят».

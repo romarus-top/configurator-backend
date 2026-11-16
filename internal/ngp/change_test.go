@@ -72,7 +72,7 @@ func TestChangeConfigUnknownIsResultNotError(t *testing.T) {
 		}},
 	}}
 	conn := startChangeConfigAdapter(t, server)
-	result, err := conn.ChangeConfig(t.Context(), []ngp.UnitChange{{
+	result, err := conn.ChangeConfig(t.Context(), nil, []ngp.UnitChange{{
 		UID:  "hosts/node/DeviceIpint.1/VideoChannel.1",
 		Type: "VideoChannel",
 		Props: map[string]any{
@@ -82,7 +82,7 @@ func TestChangeConfigUnknownIsResultNotError(t *testing.T) {
 			"display_id":   int64(4),
 			"fps":          float64(25),
 		},
-	}})
+	}}, nil)
 	if err != nil {
 		t.Fatalf("ChangeConfig: %v", err)
 	}
@@ -91,7 +91,7 @@ func TestChangeConfigUnknownIsResultNotError(t *testing.T) {
 	}
 	failure := result.Failed[0]
 	if failure.UID != "hosts/node/DeviceIpint.1/VideoChannel.1" || failure.Type != "VideoChannel" ||
-		failure.Code != "CONFIG_ERROR_UNKNOWN" || failure.Description != "fanout request has failed" ||
+		failure.Reason != "CONFIG_ERROR_UNKNOWN" || failure.Description != "fanout request has failed" ||
 		len(failure.Properties) != 1 || failure.Properties[0] != "display_name" {
 		t.Fatalf("failure = %+v", failure)
 	}
@@ -115,9 +115,9 @@ func TestChangeConfigUnknownIsResultNotError(t *testing.T) {
 func TestChangeConfigUnsupportedPropertyTypeBeforeCall(t *testing.T) {
 	server := &changeConfigServer{response: &configpb.ChangeConfigResponse{}}
 	conn := startChangeConfigAdapter(t, server)
-	_, err := conn.ChangeConfig(t.Context(), []ngp.UnitChange{{
+	_, err := conn.ChangeConfig(t.Context(), nil, []ngp.UnitChange{{
 		UID: "uid", Type: "VideoChannel", Props: map[string]any{"bad": 42},
-	}})
+	}}, nil)
 	if err == nil {
 		t.Fatal("int должен отклоняться до вызова: контракт допускает только int32/int64")
 	}
@@ -129,7 +129,7 @@ func TestChangeConfigUnsupportedPropertyTypeBeforeCall(t *testing.T) {
 func TestChangeConfigGRPCErrorBecomesProblem(t *testing.T) {
 	server := &changeConfigServer{err: status.Error(codes.PermissionDenied, "denied")}
 	conn := startChangeConfigAdapter(t, server)
-	_, err := conn.ChangeConfig(t.Context(), []ngp.UnitChange{{UID: "uid", Type: "VideoChannel"}})
+	_, err := conn.ChangeConfig(t.Context(), nil, []ngp.UnitChange{{UID: "uid", Type: "VideoChannel"}}, nil)
 	var p *problem.Problem
 	if !errors.As(err, &p) || p.Status != 403 || p.Code != problem.CodePermissionDenied {
 		t.Fatalf("ошибка = %#v, ожидали Problem 403 PERMISSION_DENIED", err)

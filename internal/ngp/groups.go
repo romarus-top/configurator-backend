@@ -14,6 +14,30 @@ type Group struct {
 	ParentID    string
 }
 
+// SetMembership добавляет и удаляет пары членства, не заменяя остальные группы.
+// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:53-102,224-263 — инкрементальная операция и failed_* без причины.
+func (c *Conn) SetMembership(ctx context.Context, uid string, add, remove []string) (bool, error) {
+	if len(add) == 0 && len(remove) == 0 {
+		return false, nil
+	}
+	client := groupspb.NewGroupManagerClient(c.cc)
+	req := &groupspb.SetObjectsMembershipRequest{
+		AddedObjects:   make([]*groupspb.Membership, 0, len(add)),
+		RemovedObjects: make([]*groupspb.Membership, 0, len(remove)),
+	}
+	for _, groupID := range add {
+		req.AddedObjects = append(req.AddedObjects, &groupspb.Membership{Object: uid, GroupId: groupID})
+	}
+	for _, groupID := range remove {
+		req.RemovedObjects = append(req.RemovedObjects, &groupspb.Membership{Object: uid, GroupId: groupID})
+	}
+	resp, err := client.SetObjectsMembership(ctx, req)
+	if err != nil {
+		return false, ToProblem(err)
+	}
+	return len(resp.GetFailedAddedObjects()) > 0 || len(resp.GetFailedRemovedObjects()) > 0, nil
+}
+
 // ListGroups возвращает плоский список всех групп домена.
 // NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:489-516 — VIEW_MODE_DEFAULT отдаёт плоский список.
 func (c *Conn) ListGroups(ctx context.Context) ([]Group, error) {
