@@ -597,3 +597,22 @@
 - **TDD:** красный прогон показал записывающие RPC и `Hold=false` у third/unknownOutcome/removed. Новые тесты проверяют Reexec без ChangeConfig/SetMembership для patch, folders, password и removed, а также Hold каждой строки таблицы ADR-010 п. 5.
 - **Проверка:** `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. Стенд не поднимался.
 - **Для отчёта:** унарные→потоковые вызовы перечислены по `internal/index/load.go`, `fresh.go`; proto — `ConfigurationService.proto:413-430`. Интерфейс Runner не менялся.
+
+### 2026-11-16 · p12-l1 · Исполнитель операций и аренда
+- **Сделано:** `internal/oprun.Runner` исполняет шаги только через неизменённый `Stepper`; `Start` — фоном, `Run` — синхронно для `wait:true`, `Poll` — один проход `ops/` с возобновлением своих и перехватом чужих после `deadline+S`.
+- **Fencing:** `intent` и `holds` фиксируются до вызова; срок контекста — `min(now+C, deadline−S)`, чужой `gen`/`lostLease` останавливает без NGP. Неизвестный исход ждёт `Q`, продлевает аренду и вызывает `Resolve`, следующий шаг не начинается. Отмена завершает текущий шаг.
+- **События:** `operation.progress` после каждого итога и `operation.finished` после завершения идут через `ChangePublisher`, совместимый с `sse.Hub.PublishAll`; payload соответствует контракту-1.2б.
+- **API для W2/E1:** `Runner{Instance,Sessions,KV,Conn,Clock,Records,Stepper,Publisher,Options}`, `Start(op)`, `Run(ctx,op) error`, `Poll(ctx) error`; `Sessions` совместим с `httpapi.Sessions`.
+- **Файлы:** `internal/oprun/{runner.go,runner_test.go}`; `internal/oprec/store.go` теперь отличает `ErrConflict` той же аренды от её потери при продлении.
+- **TDD:** красный прогон — отсутствовали Runner/Options/Timer; затем все обязательные тесты, перехват чужого `Resolve` и публикация зелёные. Тесты используют ручные часы, `time.Sleep` нет.
+- **Проверка:** `go test -race -count=20 ./internal/oprun` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`. Стенд не поднимался.
+
+
+### 2026-11-16 · p12-l1-review · Hold, Release, Reexec и сессии
+- **Итоги:** `commit` удаляет `holds[uid]` только при отсутствии `Hold`, а отмена не трогает сроки. `UnitUpdate.Release` ставится только для последнего шага цели и при отсутствии `Hold`; между шагами одной цели захват сохраняется.
+- **Reexec:** после «до» Runner пишет новый `intent` с новым `at` и `max` срока `holds`, затем повторяет `Exec`; итог обрабатывается обычным путём.
+- **Сессии:** каждый шаг и каждая попытка `Resolve` получают новый `Sessions.Do`; ожидание `Q` вышло из `Do`. `Unknown` возвращается в основной цикл, чтобы не вкладывать Resolve в сессию шага.
+- **TDD:** пять новых тестов были красными (`holds` исчезал, захват снимался между шагами, не было Reexec, один `Do` на три шага); после исправлений весь пакет зелёный.
+- **Проверка:** `go test -race -count=20 ./internal/oprun` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
+- **Ревью (Claude, 2026-11-16):** точка L1 принята после раунда 2 (Hold, Release после последнего шага цели, Reexec с новым intent, сессия на шаг). Сам: `go test -race -count=20 ./internal/oprun`, `go test -race ./...`, `make accept PROTOTYPE=1.1` на ветке — принят.
+- **Ревью (Claude, 2026-11-16):** точка X1 принята после раунда 2: `Resolve` не пишет в NGP (повтор — `Reexec`), `Hold` по столбцу «Удержание» ADR-010 п. 5. Переход `ListUnits*` на потоковые RPC (В-41) проверен приёмкой: `make accept PROTOTYPE=1.1` после слияния с L1 — принят.
