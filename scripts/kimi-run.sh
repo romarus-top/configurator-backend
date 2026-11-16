@@ -44,7 +44,7 @@
 #
 # Переменные: KIMI_AGENT — implementer | researcher | contract-analyst, по умолчанию implementer;
 #             KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
-#             KIMI_TIMEOUT (сек, по умолчанию 1200); KIMI_MODEL (kimi-code/k3.1-pro);
+#             KIMI_TIMEOUT (сек, по умолчанию 3600); KIMI_MODEL (kimi-code/k3.1-pro);
 #             KIMI_ADD_DIRS — соседние репозитории для чтения, по умолчанию ADD_DIRS ниже.
 #
 # Блок состояния (== kimi rc, сессия, кэш, раунд оборван, память) скрипт печатает
@@ -247,7 +247,7 @@ done
 start_ms=$(date +%s%3N)
 set +e
 ( cd "$WT" && KIMI_MODEL_THINKING_EFFORT="$effort" KIMI_CODE_TRUST_WORKSPACE=1 \
-    timeout "${KIMI_TIMEOUT:-1200}" kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
+    timeout "${KIMI_TIMEOUT:-3600}" kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
     "${session_args[@]}" \
     --skills-dir "$REPO/.kimi-code/skills" \
     --output-format stream-json "${add_dirs[@]}" -p "$(cat "$brief")" ) >"$LOG" 2>"$LOG.err"
