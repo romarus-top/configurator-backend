@@ -22,6 +22,7 @@ const (
 	CodePreconditionRequired = "PRECONDITION_REQUIRED"
 	CodeVersionMismatch      = "VERSION_MISMATCH"
 	CodeBusy                 = "BUSY"
+	CodeNotRevertible        = "NOT_REVERTIBLE"
 )
 
 // Problem — ошибка в форме контракта. Status в тело не попадает.

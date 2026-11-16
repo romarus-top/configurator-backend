@@ -1,0 +1,454 @@
+package oprec_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"sync"
+	"testing"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+)
+
+const testPassword = "test-pass-not-a-secret"
+const testUID = "10000001-0000-4000-8000-000000000000"
+
+func startFake(t *testing.T) (*ngp.Conn, context.Context) {
+	t.Helper()
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := fakengp.New(fakengp.Options{Password: testPassword})
+	if err := server.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	dial, stop := fakengp.ServeBufconn(server)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) { return dial(ctx, addr) }))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close(); stop() })
+	session, err := conn.Authenticate(t.Context(), "root", testPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return conn, ngp.WithToken(t.Context(), session.Token)
+}
+
+func testOp(id string, at time.Time) oprec.Op {
+	return oprec.Op{
+		V: 1, ID: id, Actor: "root", CreatedAt: at, State: "running", Next: 0,
+		Items: []oprec.Item{{
+			Index: 0, TargetID: testUID, Action: "patch", Req: json.RawMessage(`{"name":"Новое"}`),
+			Undo: oprec.Undo{Before: json.RawMessage(`{"name":"Старое"}`), After: json.RawMessage(`{"name":"Новое"}`)},
+		}},
+	}
+}
+
+func testIdem(op oprec.Op, key string, body any) oprec.Idem {
+	return oprec.Idem{Key: oprec.IdemKey(op.Actor, key), BodyHash: oprec.BodyHash(body), At: op.CreatedAt}
+}
+
+func create(t *testing.T, s *oprec.Store, kv oprec.KV, ctx context.Context, op oprec.Op, idem oprec.Idem, units map[string]unitver.Record) {
+	t.Helper()
+	created, existing, err := s.Create(ctx, kv, op, idem, units, "instance-a")
+	if err != nil || !created || existing != nil {
+		t.Fatalf("Create: created=%v existing=%+v err=%v", created, existing, err)
+	}
+}
+
+func readOp(t *testing.T, s *oprec.Store, kv oprec.KV, ctx context.Context, id string) oprec.Op {
+	t.Helper()
+	op, err := s.Read(ctx, kv, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return op
+}
+
+func finish(t *testing.T, s *oprec.Store, kv oprec.KV, ctx context.Context, id string, at time.Time) oprec.History {
+	t.Helper()
+	op := readOp(t, s, kv, ctx, id)
+	for i := range op.Items {
+		op.Items[i].State = "ok"
+	}
+	history, err := s.ReadHistory(ctx, kv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, history, err = s.Finish(ctx, kv, op, op.Revision, history, at)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return history
+}
+
+type countingKV struct {
+	*ngp.Conn
+	mu      sync.Mutex
+	commits int
+}
+
+func (k *countingKV) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
+	k.mu.Lock()
+	k.commits++
+	k.mu.Unlock()
+	return k.Conn.KVCommit(ctx, set)
+}
+
+func TestCreateAtomicWithIdemAndPending(t *testing.T) {
+	conn, ctx := startFake(t)
+	kv := &countingKV{Conn: conn}
+	s := oprec.New()
+	op := testOp("op-atomic", time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC))
+	idem := testIdem(op, "request-1", map[string]any{"items": []any{map[string]any{"name": "Новое"}}, "wait": true})
+	create(t, s, kv, ctx, op, idem, map[string]unitver.Record{
+		testUID: {V: 1, Epoch: "abcd0001", N: 1},
+	})
+	if kv.commits != 1 {
+		t.Fatalf("Commit при создании = %d, ожидали один", kv.commits)
+	}
+	stored := readOp(t, s, kv, ctx, op.ID)
+	if stored.State != "running" || stored.Lease == nil || stored.Lease.Owner != "instance-a" || stored.Lease.Gen != 1 {
+		t.Fatalf("запись операции: %+v", stored)
+	}
+	records, err := kv.KVGet(ctx, []ngp.KVRecord{{Key: "idem/" + idem.Key}, {Key: "units/" + testUID}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) != 2 {
+		t.Fatalf("записи idem/units: %+v", records)
+	}
+	for _, record := range records {
+		switch record.Key {
+		case "idem/" + idem.Key:
+			var value oprec.Idem
+			if err := json.Unmarshal(record.Value, &value); err != nil {
+				t.Fatal(err)
+			}
+			if value.OpID != op.ID || value.Actor != op.Actor || value.BodyHash != idem.BodyHash {
+				t.Fatalf("idem: %+v", value)
+			}
+		case "units/" + testUID:
+			var value struct {
+				Pending *unitver.Pending `json:"pending"`
+			}
+			if err := json.Unmarshal(record.Value, &value); err != nil {
+				t.Fatal(err)
+			}
+			if value.Pending == nil || value.Pending.Owner != "op/"+op.ID || !value.Pending.Deadline.IsZero() {
+				t.Fatalf("pending: %+v", value.Pending)
+			}
+		}
+	}
+}
+
+func TestCreateBusyTargetID(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	uids := []string{
+		"10000001-0000-4000-8000-000000000000",
+		"10000002-0000-4000-8000-000000000000",
+		"10000003-0000-4000-8000-000000000000",
+	}
+	units := map[string]unitver.Record{}
+	for _, uid := range uids {
+		units[uid] = unitver.Record{V: 1, Epoch: "abcd0001", N: 1}
+	}
+	versions := unitver.New(unitver.Options{})
+	held, conflict, err := versions.Acquire(ctx, conn, units, []string{uids[1]}, "other/writer")
+	if err != nil || conflict {
+		t.Fatalf("чужой захват: conflict=%v err=%v", conflict, err)
+	}
+	units[uids[1]] = held[uids[1]]
+	op := testOp("op-busy-target", at)
+	created, _, err := s.Create(ctx, conn, op, testIdem(op, "busy-target", nil), units, "instance-a")
+	var p *problem.Problem
+	if created || !errors.As(err, &p) || p.Status != http.StatusConflict || p.Params["targetId"] != uids[1] {
+		t.Fatalf("BUSY второго объекта: created=%v err=%#v", created, err)
+	}
+}
+
+func TestCreateConflictReturnsExisting(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	first := testOp("op-first", at)
+	idem := testIdem(first, "same", map[string]any{"items": []any{1}})
+	create(t, s, conn, ctx, first, idem, nil)
+	second := testOp("op-second", at.Add(time.Second))
+	secondIdem := testIdem(second, "same", map[string]any{"items": []any{1}, "wait": true})
+	created, existing, err := s.Create(ctx, conn, second, secondIdem, nil, "instance-b")
+	if err != nil || created || existing == nil || existing.ID != first.ID {
+		t.Fatalf("повтор: created=%v existing=%+v err=%v", created, existing, err)
+	}
+}
+
+func TestIdemOtherBody422(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	first := testOp("op-body-1", at)
+	create(t, s, conn, ctx, first, testIdem(first, "body", map[string]any{"items": []any{1}}), nil)
+	second := testOp("op-body-2", at.Add(time.Second))
+	created, _, err := s.Create(ctx, conn, second, testIdem(second, "body", map[string]any{"items": []any{2}}), nil, "instance-b")
+	var p *problem.Problem
+	if created || !errors.As(err, &p) || p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeValidationFailed {
+		t.Fatalf("другое тело: created=%v err=%#v", created, err)
+	}
+	if _, readErr := s.Read(ctx, conn, second.ID); readErr == nil {
+		t.Fatal("операция с другим телом создана")
+	}
+}
+
+func TestIdemExpiredReused(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	first := testOp("op-expired-1", at)
+	idem := testIdem(first, "expired", map[string]any{"items": []any{1}})
+	create(t, s, conn, ctx, first, idem, map[string]unitver.Record{testUID: {V: 1, Epoch: "abcd0001", N: 1}})
+	finish(t, s, conn, ctx, first.ID, at.Add(time.Second))
+	unit := readUnit(t, conn, ctx, testUID)
+
+	second := testOp("op-expired-2", at.Add(11*time.Minute))
+	secondIdem := testIdem(second, "expired", map[string]any{"items": []any{1}})
+	created, existing, err := s.Create(ctx, conn, second, secondIdem, map[string]unitver.Record{testUID: unit}, "instance-b")
+	if err != nil || !created || existing != nil {
+		t.Fatalf("повтор после срока: created=%v existing=%+v err=%v", created, existing, err)
+	}
+	if got := readOp(t, s, conn, ctx, second.ID); got.ID != second.ID {
+		t.Fatalf("новая операция: %+v", got)
+	}
+}
+
+func TestStepCASLostLease(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-step", at)
+	create(t, s, conn, ctx, op, testIdem(op, "step", nil), nil)
+	current := readOp(t, s, conn, ctx, op.ID)
+	_, taken, err := s.TakeOver(ctx, conn, current, current.Revision, oprec.Lease{
+		Owner: "instance-b", Deadline: at.Add(time.Minute),
+	}, at.Add(21*time.Second), 5*time.Second)
+	if err != nil || !taken {
+		t.Fatalf("TakeOver: taken=%v err=%v", taken, err)
+	}
+	item := current.Items[0]
+	item.State = "ok"
+	_, lost, err := s.Step(ctx, conn, current, current.Revision, item, nil)
+	if err != nil || !lost {
+		t.Fatalf("Step после перехвата: lost=%v err=%v", lost, err)
+	}
+	if got := readOp(t, s, conn, ctx, op.ID); got.Items[0].State != "" || got.Lease.Owner != "instance-b" || got.Lease.Gen != 2 {
+		t.Fatalf("запись после потери аренды: %+v", got)
+	}
+}
+
+func TestStepAfterForeignCancelRetries(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-step-cancel", at)
+	create(t, s, conn, ctx, op, testIdem(op, "step-cancel", nil), nil)
+	current := readOp(t, s, conn, ctx, op.ID)
+	if _, err := s.Cancel(ctx, conn, current, current.Revision); err != nil {
+		t.Fatal(err)
+	}
+	item := current.Items[0]
+	item.State = "ok"
+	_, lost, err := s.Step(ctx, conn, current, current.Revision, item, nil)
+	if lost || !errors.Is(err, oprec.ErrConflict) {
+		t.Fatalf("Step со старой ревизией после Cancel: lost=%v err=%v", lost, err)
+	}
+	fresh := readOp(t, s, conn, ctx, op.ID)
+	newRev, lost, err := s.Step(ctx, conn, fresh, fresh.Revision, item, nil)
+	if err != nil || lost || newRev == "" {
+		t.Fatalf("повтор Step: rev=%q lost=%v err=%v", newRev, lost, err)
+	}
+	stored := readOp(t, s, conn, ctx, op.ID)
+	if !stored.CancelRequested || stored.Items[0].State != "ok" {
+		t.Fatalf("после повтора: cancel=%v item=%+v", stored.CancelRequested, stored.Items[0])
+	}
+}
+
+func TestHistoryTopAndRedoClear(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	first := testOp("op-history-1", at)
+	create(t, s, conn, ctx, first, testIdem(first, "history-1", 1), nil)
+	finish(t, s, conn, ctx, first.ID, at.Add(time.Second))
+	first = readOp(t, s, conn, ctx, first.ID)
+	history, err := s.ReadHistory(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	revertID := "op-history-revert"
+	if _, err := s.StartRevert(ctx, conn, first, history, revertID, at.Add(2*time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	revert := testOp(revertID, at.Add(2*time.Second))
+	revert.RevertOf = &first.ID
+	create(t, s, conn, ctx, revert, testIdem(revert, "history-revert", 2), nil)
+	history = finish(t, s, conn, ctx, revertID, at.Add(3*time.Second))
+	if len(history.Top) != 0 || len(history.Redo) != 1 || history.Redo[0] != first.ID || !history.Reverted[first.ID] {
+		t.Fatalf("история после отката: %+v", history)
+	}
+
+	second := testOp("op-history-2", at.Add(4*time.Second))
+	create(t, s, conn, ctx, second, testIdem(second, "history-2", 3), nil)
+	history = finish(t, s, conn, ctx, second.ID, at.Add(5*time.Second))
+	if len(history.Top) != 1 || history.Top[0] != second.ID || len(history.Redo) != 0 {
+		t.Fatalf("история после новой правки: %+v", history)
+	}
+}
+
+func TestConcurrentRevertOneWins(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-race", at)
+	create(t, s, conn, ctx, op, testIdem(op, "race", 1), nil)
+	finish(t, s, conn, ctx, op.ID, at.Add(time.Second))
+	op = readOp(t, s, conn, ctx, op.ID)
+	history, err := s.ReadHistory(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := make(chan struct{})
+	results := make(chan error, 2)
+	for _, id := range []string{"revert-a", "revert-b"} {
+		go func() {
+			<-start
+			_, err := s.StartRevert(ctx, conn, op, history, id, at.Add(2*time.Second))
+			results <- err
+		}()
+	}
+	close(start)
+	var success, conflict int
+	for range 2 {
+		err := <-results
+		if err == nil {
+			success++
+			continue
+		}
+		var p *problem.Problem
+		if errors.As(err, &p) && p.Status == http.StatusConflict && p.Params["reason"] == "notLast" {
+			conflict++
+		} else {
+			t.Fatalf("неожиданная ошибка гонки: %#v", err)
+		}
+	}
+	if success != 1 || conflict != 1 {
+		t.Fatalf("гонка отката: success=%d conflict=%d", success, conflict)
+	}
+}
+
+func TestCleanup50And7Days(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	now := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	idemKeys := map[string]string{}
+	for i := 0; i < 52; i++ {
+		at := now.Add(time.Duration(i) * time.Second)
+		op := testOp(fmt.Sprintf("op-recent-%02d", i), at)
+		idem := testIdem(op, "recent-"+op.ID, i)
+		create(t, s, conn, ctx, op, idem, nil)
+		finish(t, s, conn, ctx, op.ID, at)
+		idemKeys[op.ID] = idem.Key
+	}
+	old := testOp("op-old", now.Add(-8*24*time.Hour))
+	oldIdem := testIdem(old, "old", "old")
+	create(t, s, conn, ctx, old, oldIdem, nil)
+	finish(t, s, conn, ctx, old.ID, old.CreatedAt)
+	held := testOp("op-held", now.Add(-9*24*time.Hour))
+	held.Holds = map[string]time.Time{testUID: now.Add(time.Hour)}
+	heldIdem := testIdem(held, "held", "held")
+	create(t, s, conn, ctx, held, heldIdem, nil)
+	finish(t, s, conn, ctx, held.ID, held.CreatedAt)
+
+	if err := s.Cleanup(ctx, conn, now); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"op-recent-00", "op-recent-01", old.ID} {
+		if _, err := s.Read(ctx, conn, id); err == nil {
+			t.Fatalf("%s не удалён", id)
+		}
+	}
+	for _, id := range []string{"op-recent-02", "op-recent-51", held.ID} {
+		if _, err := s.Read(ctx, conn, id); err != nil {
+			t.Fatalf("%s удалён: %v", id, err)
+		}
+	}
+	checks := []struct {
+		key    string
+		exists bool
+	}{
+		{idemKeys["op-recent-00"], false},
+		{oldIdem.Key, false},
+		{idemKeys["op-recent-02"], true},
+		{idemKeys["op-recent-51"], true},
+		{heldIdem.Key, true},
+	}
+	for _, check := range checks {
+		records, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: "idem/" + check.key}}, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		exists := len(records) == 1 && records[0].Revision != ""
+		if exists != check.exists {
+			t.Fatalf("idem/%s: exists=%v, ожидали %v", check.key, exists, check.exists)
+		}
+	}
+}
+
+func TestOpLookupRunningAndHolds(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-lookup", at)
+	op.Holds = map[string]time.Time{testUID: at.Add(2 * time.Minute)}
+	create(t, s, conn, ctx, op, testIdem(op, "lookup", nil), nil)
+	info, err := s.LookupOp(ctx, conn, op.ID)
+	if err != nil || !info.Running || !info.Holds[testUID].Equal(op.Holds[testUID]) {
+		t.Fatalf("LookupOp: %+v, err=%v", info, err)
+	}
+	versions := unitver.New(unitver.Options{OpLookup: s, Now: func() time.Time { return at }})
+	pending := unitver.Record{Pending: &unitver.Pending{Owner: "op/" + op.ID}}
+	busy, err := versions.OpBusy(ctx, conn, pending, testUID)
+	if err != nil || !busy {
+		t.Fatalf("unitver через oprec: busy=%v err=%v", busy, err)
+	}
+	missing, err := s.LookupOp(ctx, conn, "missing")
+	if err != nil || missing.Running || len(missing.Holds) != 0 {
+		t.Fatalf("отсутствующая операция: %+v, err=%v", missing, err)
+	}
+}
+
+func readUnit(t *testing.T, kv unitver.KV, ctx context.Context, uid string) unitver.Record {
+	t.Helper()
+	records, err := unitver.New(unitver.Options{}).ReadKeys(ctx, kv, []string{uid})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return records[uid]
+}

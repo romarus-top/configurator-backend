@@ -542,3 +542,39 @@
 - **Проверка:** `go test -race -count=5 ./tests/fakengp/` — зелёный за 281 с; `go vet ./...`, `gofmt=0`, полный `go test -race ./...` — зелёные. Стенд не поднимался, приёмка оставлена Claude.
 - **Следующей задаче:** сценарии могут запускать новый `ChangeConfig`, пока старый удержан; отказ `Aborted` больше не является допустимым ожиданием стенда.
 - **Ревью (Claude, 2026-11-16):** точка F3+N2+V2 принята. Адаптер сверен с `ConfigurationService.cpp:2695-2729` и ответами-1.2б §1.3; `opplan` — с `api-hardware.js:121-157`, `api-pages.js:258-286`. Взаимную блокировку `/control/reset` и `nodeUnavailable` нашёл прогон стенда, а не `go test`: после правок подделки гонять `make accept`. На ветке `make accept PROTOTYPE=1.1` — «Прототип 1.1 принят».
+
+### 2026-11-16 · p12-u1 · Записи объектов для групповых операций
+- **Сделано:** захват `op/<id>` без `deadline`, состояние `PendingOp`, проверка `running`/`holds` в PATCH; завершённая операция и истёкший `holds` позволяют PATCH атомарно заменить захват своим.
+- **API для O1/L1:** `OpInfo{Running, Holds}`, `OpLookup.LookupOp(ctx, kv, id)`, `Options.OpLookup`, `Store.OpBusy(ctx, kv, rec, uid)`; `Acquire`/`Finish` работают с владельцем `op/<id>`.
+- **Детекторы:** `index.HashGroups` и `WithVersions` включают `det`; переименование поднимает `n` в записи `<epoch>.<n>`. `recordDetectorIds` отнесён к `serviceData`; наблюдатель удаляет пропавшие uid из `props` камеры и поднимает её версию.
+- **Файлы:** `internal/unitver`, `internal/httpapi/{patch.go,patch_test.go,indexsource.go}`, `internal/index/versions*`, `internal/kinds/source*`, `internal/live/live.go`, ADR-005, `.kimi-code/AGENTS.md`.
+- **TDD:** красный прогон — нет `OpInfo`/`PendingOp`, версия детектора остаётся хэшем, `recordDetectorIds` не применяется; затем все пять обязательных тестов стали зелёными. Старый помощник `hashes` ограничен камерами, потому что `HashGroups` теперь включает и детекторы.
+- **Проверка:** `go vet ./...`, `go test -race ./...`, `gofmt=0` — зелёные; стенд по brief не поднимался.
+- **Следующей задаче:** O1 возвращает пустой `OpInfo` для отсутствующей или завершённой записи без действующего `holds`; без настроенного `OpLookup` чужой `PendingOp` намеренно считается занятым.
+
+
+### 2026-11-16 · p12-o1 · Записи операций
+- **Сделано:** новый `internal/oprec` хранит `ops/<id>`, `idem/<хэш>` и `history`; создание делает один Commit с операцией, ключом и захватами целей. Другое тело ключа даёт 422, повтор до 10 минут возвращает прежнюю операцию, после срока ключ перезаписывается CAS.
+- **Переходы:** `Step` объединяет итог шага и объекта, проверяет аренду после конфликта; добавлены `Renew`, `TakeOver`, `Finish`, `Cancel`. Время приходит аргументами, глобальных часов нет.
+- **История:** `Top`/`Redo`, причины `NOT_REVERTIBLE`, CAS-метка `running` для отката/повтора; новая правка очищает `Redo`. Уборка удаляет операции и idem после 50 записей или 7 суток, сохраняя действующие `holds`.
+- **API стыков:** `unitver.PrepareAcquire`/`PrepareFinish` готовят ключи для общего Commit без изменения старых `Acquire`/`Finish`; `ngp.Conn.KVRemove` оборачивает `removed`. `oprec.Store.LookupOp` реализует U1.
+- **Файлы:** `internal/oprec/{record,store,history,oprec_test}.go`, `internal/unitver/store.go`, `internal/ngp/sharedkv.go`, `internal/problem/problem.go`, `.kimi-code/AGENTS.md`.
+- **TDD:** красный прогон — нет реализации пакета; затем девять обязательных тестов и `TestOpLookupRunningAndHolds` зелёные. Ожидание теста истории исправлено: откаченная операция не возвращается в `Top` без redo.
+- **Проверка:** `go vet ./...`, `go test -race ./...`, `gofmt=0` — зелёные; стенд по brief не поднимался.
+- **Следующей задаче:** сигнатуры L1/X1/W2 — в отчёте O1 и публичных методах `internal/oprec`; исполнителя, таймеров и HTTP здесь намеренно нет.
+
+
+### 2026-11-16 · p12-u1-o1-review · Исправления ревью U1+O1
+- **Наблюдатель:** `observeNext` получил `ctx`, `kv` и uid; `PendingOp` проверяется через `OpBusy`. Работающая операция удерживает запись, завершённая с истёкшим `holds` освобождается с `n+1`, поэтому прежний `If-Match` в двух тестах PATCH теперь получает 412 и повторяется после чтения.
+- **Создание:** `unitver.PrepareAcquire` возвращает `conflictUID` вместо bool; `oprec.Create` кладёт занятый uid в `params.targetId`. Последний `busy("")` оставлен по ADR-009 п. 2 с поясняющим комментарием.
+- **Шаг:** doc `Step` требует после `ErrConflict` с прежней арендой перечитать запись и повторить с новой ревизией; тест подтверждает сохранение чужого `cancelRequested`.
+- **TDD:** красные — наблюдатель не снимал захват и `targetId` указывал на первый объект; затем четыре новые проверки зелёные. Подделка `OpLookup` переведена на указатель, чтобы смена состояния операции была видна Store.
+- **Проверка:** `go test -race -count=10 ./internal/oprec ./internal/unitver` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
+
+
+### 2026-11-16 · p12-u1-review4 · Версия при снятии захвата операции
+- **Правило:** `unitver.OpStatus` возвращает `busy` и `held`; `held` означает наличие uid в `holds`, включая истёкший срок. Наблюдатель поднимает `n` при снятии `PendingOp` только для held-цели; у невыполненной цели рост идёт лишь по изменённым хэшам.
+- **PATCH:** цель без `holds` снова принимает прежний `If-Match`; цель после `holds` сначала получает 412 из-за неизвестного исхода и повторяется с новой версией.
+- **Тесты:** `TestObserverReleasesHeldTargetBumpsN`, `TestObserverReleasesUnexecutedTargetKeepsN`; красный прогон показал лишние `n=2` и 412 до исправления, затем оба пакета зелёные.
+- **Проверка:** `go test -race -count=10 ./internal/oprec ./internal/unitver ./internal/httpapi` и `go vet ./... && go test -race ./...` — зелёные; `gofmt=0`.
+- **Ревью (Claude, 2026-11-16):** точка U1+O1 принята после раундов 3–4. `Create` атомарен (пустая ревизия = только создать, `tests/fakengp/sharedkv.go:61-70`); `targetId` — занятый объект; наблюдатель снимает `op/<id>` с ростом `n` только у цели из `holds` (ADR-009 п. 5, ADR-010). `go test -race -count=10` oprec/unitver, `make accept PROTOTYPE=1.1` на ветке — принят.

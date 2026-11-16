@@ -51,6 +51,29 @@ func (c *Conn) KVCommit(ctx context.Context, set []KVRecord) (KVCommitResult, er
 	return result, nil
 }
 
+// KVRemove атомарно удаляет ключи под префиксом configurator/. Ревизии removed NGP не проверяет.
+func (c *Conn) KVRemove(ctx context.Context, keys []string) (KVCommitResult, error) {
+	req := &configpb.SharedKVCommitRequest{
+		Prefix:  configuratorKVPrefix,
+		Removed: make([]*configpb.SharedKVRecordInfo, 0, len(keys)),
+	}
+	for _, key := range keys {
+		req.Removed = append(req.Removed, &configpb.SharedKVRecordInfo{Key: key})
+	}
+	resp, err := c.kv.Commit(ctx, req)
+	if err != nil {
+		return KVCommitResult{}, ToProblem(err)
+	}
+	result := KVCommitResult{
+		Conflict: resp.GetErrorCode() == configpb.SharedKVCommitResponse_EConflict,
+		Updated:  make([]KVRecord, 0, len(resp.GetUpdated())),
+	}
+	for _, record := range resp.GetUpdated() {
+		result.Updated = append(result.Updated, KVRecord{Key: record.GetKey(), Revision: record.GetRevision()})
+	}
+	return result, nil
+}
+
 // KVGet читает записи под префиксом configurator/ через GetRecordsStream и собирает значения из порций.
 // Пустой items — все ключи; в виде stripped их ревизии пустые
 // (../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216). Непустой items — ключи с прежними

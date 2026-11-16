@@ -201,7 +201,11 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 				return nil
 			}
 		}
-		if !stale && !p.foreignPending(recs, targets) {
+		foreign, err := p.foreignPending(ctx, recs, targets)
+		if err != nil {
+			return err
+		}
+		if !stale && !foreign {
 			// Шаг 3: версия.
 			current := index.ApplyRecord(fresh[p.uid].Entry, recs[p.uid])
 			if current.Version != p.ifMatch {
@@ -277,13 +281,23 @@ func (p *patchRun) readFresh(ctx context.Context, idx *index.Index, targets []st
 	return observed.Records, fresh, len(observed.Stale) > 0, nil
 }
 
-func (p *patchRun) foreignPending(recs map[string]unitver.Record, targets []string) bool {
+func (p *patchRun) foreignPending(ctx context.Context, recs map[string]unitver.Record, targets []string) (bool, error) {
 	for _, uid := range targets {
-		if rec, ok := recs[uid]; ok && p.w.Versions.State(rec, p.owner) == unitver.PendingActive {
-			return true
+		rec, ok := recs[uid]
+		if !ok {
+			continue
+		}
+		switch p.w.Versions.State(rec, p.owner) {
+		case unitver.PendingActive:
+			return true, nil
+		case unitver.PendingOp:
+			busy, err := p.w.Versions.OpBusy(ctx, p.w.NGP, rec, uid)
+			if err != nil || busy {
+				return busy, err
+			}
 		}
 	}
-	return false
+	return false, nil
 }
 
 // write — шаги 6–8 под своим захватом. Ошибок не возвращает: исход записан в out.

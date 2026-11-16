@@ -62,11 +62,11 @@ func isServiceData(prop string) bool {
 	return ok && source.From == kinds.SourceServiceData
 }
 
-// HashGroups считает хэши групп каждой камеры индекса. props — поля бакенда из записей SharedKV
+// HashGroups считает хэши групп камер и детекторов индекса. props — поля бакенда из записей SharedKV
 // (ADR-007): хэш core считается после их подстановки, иначе хэш писателя и наблюдателя не совпадут.
 // Группа, которую снимок прочитал не полностью, остаётся пустой.
 func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.Hashes, error) {
-	out := make(map[string]unitver.Hashes, len(i.cameraMeta))
+	out := make(map[string]unitver.Hashes, len(i.cameraMeta)+len(i.byKind["det"]))
 	for uid, meta := range i.cameraMeta {
 		entry, ok := i.byUID[uid]
 		if !ok {
@@ -77,6 +77,13 @@ func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.
 			return nil, fmt.Errorf("хэш камеры %q: %w", uid, err)
 		}
 		out[uid] = h
+	}
+	for _, entry := range i.byKind["det"] {
+		sum, err := versionEntry(entry)
+		if err != nil {
+			return nil, fmt.Errorf("хэш детектора %q: %w", entry.UID, err)
+		}
+		out[entry.UID] = unitver.Hashes{Core: sum}
 	}
 	return out, nil
 }
@@ -139,10 +146,10 @@ func hashCamera(entry Entry, meta cameraMeta, props map[string]any) (unitver.Has
 // KVRevisions — ревизии записей SharedKV, из которых взяты версии индекса; для опроса записей.
 func (i *Index) KVRevisions() map[string]string { return maps.Clone(i.kvRev) }
 
-// WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры (ADR-008, план 1.1, раздел 3.5).
+// WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры и детекторы (ADR-008).
 // floor — индекс, версии которого нельзя откатить: запись той же epoch с меньшим n отвергается,
-// и камера остаётся с записью floor (содержимое и версия вместе). floor == nil — без сверки.
-// rejected — камеры с отвергнутой записью: индексу нужна пересборка.
+// и объект остаётся с записью floor (содержимое и версия вместе). floor == nil — без сверки.
+// rejected — объекты с отвергнутой записью: индексу нужна пересборка.
 func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (updated *Index, rejected []string) {
 	kvRev := maps.Clone(i.kvRev)
 	if kvRev == nil {
@@ -151,12 +158,10 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 	var byUID map[string]Entry
 	for uid, rec := range recs {
 		kvRev[uid] = rec.Revision
-		if _, camera := i.cameraMeta[uid]; !camera {
-			continue
-		}
 		entry, ok := i.byUID[uid]
+		_, camera := i.cameraMeta[uid]
 		version := unitver.Version(rec)
-		if !ok || version == "" {
+		if !ok || (!camera && entry.Kind != "det") || version == "" {
 			continue
 		}
 		if floor != nil {
@@ -192,7 +197,7 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 	return idx, rejected
 }
 
-// ApplyRecord подставляет в камеру версию <epoch>.<n> и props записи SharedKV — как WithVersions,
+// ApplyRecord подставляет в объект версию <epoch>.<n> и props записи SharedKV — как WithVersions,
 // но для одной записи вне индекса: ответ PATCH и current в 412 (план 1.1, раздел 3.1).
 // Запись без версии (незнакомый формат) оставляет entry как есть.
 func ApplyRecord(entry Entry, rec unitver.Record) Entry {
@@ -223,7 +228,62 @@ func applyRecord(entry Entry, rec unitver.Record, version string) Entry {
 	return entry
 }
 
-// BuildVersioned строит индекс со версиями камер из SharedKV (план 1.1, раздел 3.5): записи читаются
+// withoutLostDetectors убирает из props камер детекторы, которых больше нет в снимке (В-48).
+// Под активным захватом запись не меняется: её итог принадлежит писателю или операции.
+func withoutLostDetectors(idx *Index, read map[string]unitver.Record, versions *unitver.Store) map[string]unitver.Record {
+	detectors := make(map[string]bool, len(idx.byKind["det"]))
+	for _, detector := range idx.byKind["det"] {
+		detectors[detector.UID] = true
+	}
+	var out map[string]unitver.Record
+	for uid, rec := range read {
+		state := versions.State(rec, "")
+		if state == unitver.PendingActive || state == unitver.PendingOp {
+			continue
+		}
+		raw, ok := rec.Props["recordDetectorIds"]
+		if !ok {
+			continue
+		}
+		var ids []any
+		switch value := raw.(type) {
+		case []any:
+			ids = value
+		case []string:
+			ids = make([]any, len(value))
+			for i, id := range value {
+				ids[i] = id
+			}
+		default:
+			continue
+		}
+		kept := make([]any, 0, len(ids))
+		changed := false
+		for _, rawID := range ids {
+			id, _ := rawID.(string)
+			if id != "" && !detectors[id] {
+				changed = true
+				continue
+			}
+			kept = append(kept, rawID)
+		}
+		if !changed {
+			continue
+		}
+		if out == nil {
+			out = maps.Clone(read)
+		}
+		rec.Props = maps.Clone(rec.Props)
+		rec.Props["recordDetectorIds"] = kept
+		out[uid] = rec
+	}
+	if out != nil {
+		return out
+	}
+	return read
+}
+
+// BuildVersioned строит индекс со версиями камер и детекторов из SharedKV: записи читаются
 // до снимка, затем Load, Rebuild, unitver.Observe и WithVersions. kv == nil — версии-хэши ADR-005.
 // Ctx несёт токен пользователя.
 func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, versions *unitver.Store, prev *Index) (*Index, error) {
@@ -243,6 +303,7 @@ func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, v
 	if err != nil || kv == nil {
 		return idx, err
 	}
+	read = withoutLostDetectors(idx, read, versions)
 	props := make(map[string]map[string]any, len(read))
 	for uid, rec := range read {
 		props[uid] = rec.Props
@@ -255,7 +316,7 @@ func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, v
 	if err != nil {
 		return nil, err
 	}
-	// Сироты (записи без камеры в индексе) тоже попадают в ревизии: опрос не дочитывает их каждый раз.
+	// Сироты (записи без объекта в индексе) тоже попадают в ревизии: опрос не дочитывает их каждый раз.
 	recs := make(map[string]unitver.Record, len(read)+len(observed.Records))
 	for uid, rec := range read {
 		recs[uid] = rec
@@ -266,7 +327,7 @@ func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, v
 	idx, rejected := idx.WithVersions(recs, prev)
 	if len(observed.Stale) > 0 || len(rejected) > 0 {
 		// Опрос записей увидит расхождение ревизий и хэшей и пересоберёт индекс.
-		slog.Info("версии камер устарели во время пересборки", "stale", len(observed.Stale), "rejected", len(rejected))
+		slog.Info("версии объектов устарели во время пересборки", "stale", len(observed.Stale), "rejected", len(rejected))
 	}
 	return idx, nil
 }
