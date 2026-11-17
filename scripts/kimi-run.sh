@@ -44,7 +44,11 @@
 #
 # Переменные: KIMI_AGENT — implementer | researcher | contract-analyst, по умолчанию implementer;
 #             KIMI_EFFORT — low | high | max, по умолчанию high (выбор — CLAUDE.md);
-#             KIMI_TIMEOUT (сек, по умолчанию 3600); KIMI_MODEL (kimi-code/k3.1-pro);
+#             KIMI_IDLE (сек, по умолчанию 1200) — простой без новых событий в логе, после
+#               которого сторож снимает раунд; KIMI_IDLE_GRACE (600) — ещё столько ждать,
+#               если в группе Kimi работает инструмент; KIMI_HEARTBEAT (600) — как часто
+#               печатать «== идёт»; KIMI_TIMEOUT (10800, 0 — нет) — общий предел раунда;
+#             KIMI_MODEL (kimi-code/k3.1-pro);
 #             KIMI_ADD_DIRS — соседние репозитории для чтения, по умолчанию ADD_DIRS ниже.
 #
 # Блок состояния (== kimi rc, сессия, кэш, раунд оборван, память) скрипт печатает
@@ -66,7 +70,7 @@ SESSIONS="$REPO/.kimi/sessions"
 ADD_DIRS="consolem ngp.axxon server-vms-course"
 
 # Процессы, у которых текущий каталог внутри worktree: kimi (запускается через
-# cd "$WT"), его timeout, go test, чужой shell. По командной строке их не найти:
+# cd "$WT"), его инструменты, go test, чужой shell. По командной строке их не найти:
 # slug в ней не стоит, а kimi-run.sh со slug нашёл бы сам себя.
 # Один find вместо readlink на каждый процесс: ~15 мс против ~1,5 с на 500 процессах.
 procs_in() {
@@ -96,7 +100,7 @@ if [[ "${1:-}" == "--cleanup" ]]; then
   exit 0
 fi
 
-for c in jq timeout kimi; do   # без них запуск падает дальше без внятного сообщения
+for c in jq setsid pgrep kimi; do   # без них запуск падает дальше без внятного сообщения
   command -v "$c" >/dev/null || { echo "нужен $c в PATH" >&2; exit 3; }
 done
 
@@ -246,12 +250,70 @@ done
 # --skills-dir отключает автоподхват чужих skills (~/.claude, ~/.agents).
 start_ms=$(date +%s%3N)
 set +e
+# Kimi — в своей группе процессов (setsid): сторож снимает её целиком, вместе с
+# инструментами (go test …), а не только сам kimi.
 ( cd "$WT" && KIMI_MODEL_THINKING_EFFORT="$effort" KIMI_CODE_TRUST_WORKSPACE=1 \
-    timeout "${KIMI_TIMEOUT:-3600}" kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
+    exec setsid kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
     "${session_args[@]}" \
     --skills-dir "$REPO/.kimi-code/skills" \
-    --output-format stream-json "${add_dirs[@]}" -p "$(cat "$brief")" ) >"$LOG" 2>"$LOG.err"
+    --output-format stream-json "${add_dirs[@]}" -p "$(cat "$brief")" ) >"$LOG" 2>"$LOG.err" &
+kpid=$!
+
+# Сторож вместо жёсткого таймаута. Признак жизни — рост лога stream-json (строка на
+# каждое сообщение и вызов инструмента) и журнала сессии wire.jsonl. Раз в
+# KIMI_HEARTBEAT секунд сторож печатает строку «== идёт». Простой дольше KIMI_IDLE —
+# раунд снимается; если в группе Kimi ещё работает дочерний процесс (инструмент),
+# сторож ждёт ещё KIMI_IDLE_GRACE. KIMI_TIMEOUT — общий предел от зацикливания (0 — нет).
+idle_limit=${KIMI_IDLE:-1200}
+grace=${KIMI_IDLE_GRACE:-600}
+beat=${KIMI_HEARTBEAT:-600}
+hard=${KIMI_TIMEOUT:-10800}
+t0=$(date +%s)
+next_beat=$((t0 + beat))
+stop_reason=""
+grace_noted=""
+wire_live=$(wire_of "$session_id")
+while kill -0 "$kpid" 2>/dev/null; do
+  sleep 15
+  kill -0 "$kpid" 2>/dev/null || break
+  now=$(date +%s)
+  last=$(stat -c %Y "$LOG" 2>/dev/null || echo "$t0")
+  (( last < t0 )) && last=$t0
+  if [[ -n "$wire_live" ]]; then
+    lw=$(stat -c %Y "$wire_live" 2>/dev/null || echo 0)
+    (( lw > last )) && last=$lw
+  fi
+  idle=$((now - last))
+  if (( now >= next_beat )); then
+    what=$(tail -n 20 "$LOG" 2>/dev/null | jq -Rr 'fromjson? | objects |
+      if .tool_calls then "инструмент " + (.tool_calls[-1].function.name // "?")
+      elif .role == "tool" then "ответ инструмента" else (.role // .type // "?") end' 2>/dev/null | tail -1)
+    echo "== идёт: $(( (now - t0) / 60 )) мин, без новых событий $(( idle / 60 )) мин, строк лога $(wc -l <"$LOG"), последнее: ${what:-нет}"
+    next_beat=$((next_beat + beat))
+  fi
+  if (( hard > 0 && now - t0 >= hard )); then
+    stop_reason="общий предел ${hard} с (KIMI_TIMEOUT)"; break
+  fi
+  if (( idle >= idle_limit )); then
+    children=$(pgrep -g "$kpid" 2>/dev/null | grep -vx "$kpid" | wc -l)
+    if (( children > 0 && idle < idle_limit + grace )); then
+      [[ -z "$grace_noted" ]] && echo "== простой $(( idle / 60 )) мин, но в группе Kimi $children дочерних процессов: жду ещё до $(( grace / 60 )) мин"
+      grace_noted=1
+      continue
+    fi
+    stop_reason="простой $(( idle / 60 )) мин без новых событий (KIMI_IDLE=${idle_limit} с)"; break
+  fi
+  (( idle < idle_limit )) && grace_noted=""
+done
+if [[ -n "$stop_reason" ]]; then
+  echo "== сторож снимает раунд: $stop_reason"
+  kill -TERM -- "-$kpid" 2>/dev/null
+  for _ in 1 2 3 4 5 6; do kill -0 "$kpid" 2>/dev/null || break; sleep 5; done
+  kill -KILL -- "-$kpid" 2>/dev/null
+fi
+wait "$kpid"
 rc=$?
+[[ -n "$stop_reason" ]] && rc=124
 set -e
 
 # id сессии Kimi пишет в конце потока: {"type":"session.resume_hint","session_id":…}
@@ -308,7 +370,7 @@ git -C "$WT" add -N . 2>/dev/null || true
 git -C "$WT" diff --stat "$base" || true
 
 # Блок состояния — последним: см. шапку.
-echo "== kimi rc=$rc$([[ $rc == 124 ]] && echo ' (ТАЙМАУТ)')  agent=$agent  effort=$effort  worktree=$WT  log=$LOG"
+echo "== kimi rc=$rc$([[ -n "$stop_reason" ]] && echo " (СНЯТ СТОРОЖЕМ: $stop_reason)")  agent=$agent  effort=$effort  worktree=$WT  log=$LOG"
 echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$id_note$effort_note"
 echo "== кэш: $cache_line"
 if [[ -n "$turn_line" ]]; then
