@@ -1,0 +1,679 @@
+package opstep
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/unitid"
+)
+
+type createHeader struct {
+	Kind       string         `json:"kind"`
+	Name       string         `json:"name"`
+	Properties map[string]any `json:"properties"`
+}
+
+func parseCreateHeader(item oprec.Item) (createHeader, error) {
+	var body createHeader
+	if err := json.Unmarshal(item.Req, &body); err != nil {
+		return createHeader{}, err
+	}
+	if body.Properties == nil {
+		body.Properties = map[string]any{}
+	}
+	return body, nil
+}
+
+func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, body createHeader) (oprun.Prepared, error) {
+	owner := "op/" + op.ID
+	identifier, _ := body.Properties["identifier"].(string)
+	auto := identifier == ""
+	reserved := 0
+	if auto {
+		for {
+			n, err := unitid.NextFree(ctx, s.idx, conn)
+			if err != nil {
+				return oprun.Prepared{}, err
+			}
+			if err := unitid.Reserve(ctx, conn, n, owner); err == nil {
+				reserved = n
+				break
+			} else if !errors.Is(err, unitid.ErrConflict) {
+				return oprun.Prepared{}, err
+			}
+		}
+	} else {
+		n, err := strconv.Atoi(identifier)
+		if err != nil || n < 1 {
+			result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/properties/identifier"})
+			return oprun.Prepared{Final: &result}, nil
+		}
+		if s.identifierExists(identifier) {
+			result := failResult(item, "IDENTIFIER_TAKEN", map[string]any{"field": "/properties/identifier"})
+			return oprun.Prepared{Final: &result}, nil
+		}
+		if err := unitid.Reserve(ctx, conn, n, owner); err != nil {
+			if errors.Is(err, unitid.ErrConflict) {
+				result := failResult(item, "IDENTIFIER_TAKEN", map[string]any{"field": "/properties/identifier"})
+				return oprun.Prepared{Final: &result}, nil
+			}
+			return oprun.Prepared{}, err
+		}
+		reserved = n
+	}
+	// ADR-020, п. 6: Probe не резервирует лицензию и выполняется до added.
+	possible, err := conn.IsPossibleToLaunch(ctx, "DeviceIpint", 1)
+	if err != nil {
+		return oprun.Prepared{}, err
+	}
+	if !possible {
+		_ = unitid.Release(ctx, conn, reserved, owner)
+		result := failResult(item, "LICENSE_EXCEEDED", nil)
+		return oprun.Prepared{Final: &result}, nil
+	}
+	return oprun.Prepared{Before: []string{"identifier:" + strconv.Itoa(reserved)}}, nil
+}
+
+func (s *Stepper) identifierExists(identifier string) bool {
+	cursor := ""
+	for {
+		page, err := s.idx.List(index.Filter{}, cursor, 1000)
+		if err != nil {
+			return false
+		}
+		for _, item := range page.Items {
+			if item.Entry.Kind != "camera" {
+				continue
+			}
+			value, _ := item.Entry.Properties["identifier"].(string)
+			if value == "" {
+				value, _ = item.Entry.Properties["short"].(string)
+			}
+			if value == identifier {
+				return true
+			}
+		}
+		if page.NextCursor == "" {
+			return false
+		}
+		cursor = page.NextCursor
+	}
+}
+
+func reservedIdentifier(before []string) string {
+	for _, value := range before {
+		if n, ok := strings.CutPrefix(value, "identifier:"); ok {
+			return n
+		}
+	}
+	return ""
+}
+
+func (s *Stepper) execCreateAny(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
+	body, err := parseCreateHeader(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	if body.Kind == "det" {
+		return s.execCreate(ctx, conn, op, item, prepared)
+	}
+	if identifier := reservedIdentifier(prepared.Before); identifier != "" {
+		body.Properties["identifier"] = identifier
+		item.Undo.Before = rawJSON(map[string]any{"identifier": identifier})
+	}
+	return s.execCreateRoot(ctx, conn, op, item, body)
+}
+
+func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, body createHeader) oprun.StepResult {
+	name := body.Name
+	if name == "" {
+		name = s.defaultName(body.Kind)
+	}
+	switch body.Kind {
+	case "camera":
+		uid, created, err := conn.AddDevice(ctx, item.TargetID, cameraCreateProperties(body.Properties, name))
+		if err != nil {
+			return unknownResult(item)
+		}
+		return creationCallResult(ctx, conn, item, uid, created.Failed)
+	case "archive.local":
+		color := stringOr(body.Properties["color"], "")
+		if color == "" {
+			color = "archive-" + op.ID + "-" + strconv.Itoa(item.Index)
+		}
+		body.Properties["color"] = color
+		item.Undo.Before = rawJSON(map[string]any{"color": color})
+		props := map[string]any{
+			"color": color, "display_name": name,
+			"storage_type": stringOr(body.Properties["storage"], "block"),
+			"day_depth":    int32Or(body.Properties["retentionDays"], 30),
+		}
+		uid, created, err := conn.AddStorage(ctx, item.TargetID, props)
+		if err != nil {
+			return unknownResult(item)
+		}
+		return creationCallResult(ctx, conn, item, uid, created.Failed)
+	case "volume":
+		parent, err := s.createdParent(ctx, conn, op, item)
+		if err != nil {
+			return unknownResult(item)
+		}
+		props := map[string]any{
+			"volume_type": "block", "path": body.Properties["disk"],
+			"volume_size": uint64Or(body.Properties["sizeBytes"], 1<<30), "format": true,
+		}
+		uid, created, err := conn.AddVolume(ctx, parent.root.UID, props)
+		if err != nil {
+			return unknownResult(item)
+		}
+		return creationCallResult(ctx, conn, item, uid, created.Failed)
+	case "stream":
+		parent, err := s.createdParent(ctx, conn, op, item)
+		if err != nil || parent.channel.UID == "" {
+			return unknownResult(item)
+		}
+		streamingID := int32Or(body.Properties["streaming_id"], 1)
+		call, err := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
+			ParentUID: parent.channel.UID, ParentType: "VideoChannel", Type: "Streaming",
+			Props: map[string]any{"streaming_id": streamingID},
+		}}, nil, nil)
+		if err == nil && len(call.Failed) == 0 {
+			for _, child := range parent.channel.Children {
+				if child.Type == "Streaming" && child.DisplayID == strconv.Itoa(int(streamingID)) {
+					return createdResult(ctx, conn, item, child, false)
+				}
+			}
+			units, _, _, readErr := conn.ListUnitsStream(ctx, []string{parent.channel.UID}, 5)
+			if readErr == nil && len(units) == 1 {
+				for _, child := range units[0].Children {
+					if child.Type == "Streaming" && child.DisplayID == strconv.Itoa(int(streamingID)) {
+						return createdResult(ctx, conn, item, child, false)
+					}
+				}
+			}
+		}
+		return unknownResult(item)
+	case "folder":
+		id := folderGUID(op, item)
+		parent := ""
+		err := conn.ChangeGroups(ctx, []ngp.Group{{UID: id, Name: name, ParentID: parent}}, nil)
+		if err != nil {
+			return unknownResult(item)
+		}
+		item.CreatedID = &id
+		item.Undo.CreatedVersion = new(string)
+		return okResult(item)
+	default:
+		return unsupported(item, body.Kind)
+	}
+}
+
+func (s *Stepper) execCreatedFolders(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) oprun.StepResult {
+	parent, err := s.createdParent(ctx, conn, op, item)
+	if err != nil || parent.channel.AccessPoint == "" {
+		return unknownResult(item)
+	}
+	desired := withoutDefault(parseFolders(item))
+	current, err := conn.GroupIDs(ctx, parent.channel.AccessPoint)
+	if err != nil {
+		return unknownResult(item)
+	}
+	item.Undo.Before = rawJSON(map[string]any{"folders": withoutDefault(current)})
+	item.Undo.After = rawJSON(map[string]any{"folders": desired})
+	add, remove := folderDiff(current, desired)
+	failed, err := conn.SetMembership(ctx, parent.channel.AccessPoint, add, remove)
+	if err != nil || failed {
+		return unknownResult(item)
+	}
+	return okResult(item)
+}
+
+func (s *Stepper) resolveCreatedFolders(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	parent, err := s.createdParent(ctx, conn, op, item)
+	if err == nil {
+		current, readErr := conn.GroupIDs(ctx, parent.channel.AccessPoint)
+		if readErr == nil {
+			before := asStrings(decodeFields(item.Undo.Before)["folders"])
+			after := asStrings(decodeFields(item.Undo.After)["folders"])
+			if folderSetsEqual(current, after) {
+				return okResult(item)
+			}
+			if !folderSetsEqual(current, before) {
+				return failResult(item, "VERSION_MISMATCH", nil)
+			}
+		}
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	return reexecResult()
+}
+
+func creationCallResult(ctx context.Context, conn *ngp.Conn, item oprec.Item, uid string, failed []ngp.ChangeFailure) oprun.StepResult {
+	if len(failed) == 0 && uid != "" {
+		return createdResultByUID(ctx, conn, item, uid)
+	}
+	for _, failure := range failed {
+		if failure.Reason == "CONFIG_ERROR_UNKNOWN" {
+			return unknownResult(item)
+		}
+	}
+	if len(failed) > 0 {
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": failed[0].Reason, "description": failed[0].Description})
+	}
+	return unknownResult(item)
+}
+
+func cameraCreateProperties(properties map[string]any, name string) map[string]any {
+	props := map[string]any{
+		"vendor": properties["vendor"], "model": properties["model"],
+		"display_id": properties["identifier"], "display_name": name,
+		"address": properties["ip"], "port": int32Or(properties["port"], 80),
+		"user": properties["login"], "password": properties["password"],
+		"enabled":        boolOr(properties["enabled"], true),
+		"archiveBinding": properties["archiveId"], "recordingMode": properties["recordMode"],
+	}
+	for key, value := range props {
+		if value == nil {
+			delete(props, key)
+		}
+	}
+	return props
+}
+
+func (s *Stepper) defaultName(kind string) string {
+	label := kind
+	if raw, ok := kinds.Default().Kind(kind); ok {
+		var document struct {
+			Label struct {
+				Text string `json:"text"`
+			} `json:"label"`
+		}
+		if json.Unmarshal(raw, &document) == nil && document.Label.Text != "" {
+			label = document.Label.Text
+		}
+	}
+	count := 0
+	cursor := ""
+	for {
+		page, err := s.idx.List(index.Filter{Kinds: []string{kind}}, cursor, 1000)
+		if err != nil {
+			break
+		}
+		count += len(page.Items)
+		if page.NextCursor == "" {
+			break
+		}
+		cursor = page.NextCursor
+	}
+	// Шаблон consolem: <label вида> <число объектов вида + 1> (api/server.js:3368,3379).
+	return label + " " + strconv.Itoa(count+1)
+}
+
+type createdParent struct {
+	root    ngp.Unit
+	channel ngp.Unit
+}
+
+func (s *Stepper) createdParent(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (createdParent, error) {
+	if item.ParentRef == nil {
+		return createdParent{}, fmt.Errorf("opstep: шаг %d без parentRef", item.Index)
+	}
+	for _, parent := range op.Items {
+		if parent.Index != *item.ParentRef {
+			continue
+		}
+		if parent.CreatedID == nil {
+			return createdParent{}, fmt.Errorf("opstep: родитель шага %d не создан", parent.Index)
+		}
+		units, _, _, err := conn.ListUnitsStream(ctx, []string{parent.TargetID}, 5)
+		if err != nil {
+			return createdParent{}, err
+		}
+		for _, root := range units {
+			for _, child := range root.Children {
+				if extid.FromNGP(child.UID) != *parent.CreatedID {
+					continue
+				}
+				result := createdParent{root: child}
+				for _, channel := range child.Children {
+					if channel.Type == "VideoChannel" {
+						result.channel = channel
+						break
+					}
+				}
+				if child.Type == "DeviceIpint" || child.Type == "MultimediaStorage" {
+					full, _, _, readErr := conn.ListUnitsStream(ctx, []string{child.UID}, 5)
+					if readErr != nil {
+						return createdParent{}, readErr
+					}
+					if len(full) == 1 {
+						result.root = full[0]
+						for _, channel := range full[0].Children {
+							if channel.Type == "VideoChannel" {
+								result.channel = channel
+								break
+							}
+						}
+					}
+				}
+				if result.channel.UID != "" {
+					full, _, _, readErr := conn.ListUnitsStream(ctx, []string{result.channel.UID}, 5)
+					if readErr != nil {
+						return createdParent{}, readErr
+					}
+					if len(full) == 1 {
+						result.channel = full[0]
+					}
+				}
+				return result, nil
+			}
+		}
+	}
+	return createdParent{}, fmt.Errorf("opstep: созданный родитель шага %d не найден", item.Index)
+}
+
+func (s *Stepper) resolveCreatedRoot(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	body, err := parseCreateHeader(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	if body.Kind == "det" {
+		if item.ParentRef != nil {
+			return s.resolveCreatedDetector(ctx, conn, op, item, intent, now, waitUntil)
+		}
+		return s.resolveCreate(ctx, conn, item, intent, now, waitUntil)
+	}
+	if identifier := reservedIdentifier(intent.Before); identifier != "" {
+		body.Properties["identifier"] = identifier
+		item.Undo.Before = rawJSON(map[string]any{"identifier": identifier})
+	}
+	if body.Kind == "folder" {
+		groups, err := conn.ListGroups(ctx)
+		if err == nil {
+			id := folderGUID(op, item)
+			for _, group := range groups {
+				if group.UID == id {
+					item.CreatedID = &id
+					item.Undo.CreatedVersion = new(string)
+					return okResult(item)
+				}
+			}
+		}
+	} else {
+		unit, found, err := s.findCreatedRoot(ctx, conn, op, item, body)
+		if err == nil && found {
+			return createdResult(ctx, conn, item, unit, true)
+		}
+		if err != nil && !now.Before(waitUntil) {
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+		}
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	// ADR-020, п. 4: added после неизвестного исхода не повторяется.
+	return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+}
+
+func (s *Stepper) resolveCreatedDetector(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	spec, err := parseCreate(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	parent, err := s.createdParent(ctx, conn, op, item)
+	if err == nil {
+		matches := matchingChildren(detectorChildren(parent.channel), intent.Before, spec)
+		if len(matches) == 1 {
+			return createdResult(ctx, conn, item, matches[0], true)
+		}
+		if len(matches) > 1 {
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+		}
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+}
+
+func (s *Stepper) findCreatedRoot(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, body createHeader) (ngp.Unit, bool, error) {
+	if body.Kind == "camera" && (body.Properties["identifier"] == nil || body.Properties["identifier"] == "") {
+		var undo map[string]any
+		if json.Unmarshal(item.Undo.Before, &undo) == nil {
+			if identifier, _ := undo["identifier"].(string); identifier != "" {
+				body.Properties["identifier"] = identifier
+			}
+		}
+	}
+	if body.Kind == "archive.local" && (body.Properties["color"] == nil || body.Properties["color"] == "") {
+		body.Properties["color"] = "archive-" + op.ID + "-" + strconv.Itoa(item.Index)
+		var undo map[string]any
+		if json.Unmarshal(item.Undo.Before, &undo) == nil {
+			if color, _ := undo["color"].(string); color != "" {
+				body.Properties["color"] = color
+			}
+		}
+	}
+	if item.ParentRef != nil {
+		parent, err := s.createdParent(ctx, conn, op, item)
+		if err != nil {
+			return ngp.Unit{}, false, err
+		}
+		if body.Kind == "volume" {
+			for _, child := range parent.root.Children {
+				if child.Type == "ArchiveVolume" &&
+					(child.Properties["path"] == body.Properties["disk"] || child.Properties["volume_id"] == body.Properties["volume_id"]) {
+					return child, true, nil
+				}
+			}
+		}
+		if body.Kind == "stream" {
+			for _, child := range parent.channel.Children {
+				if child.Type == "Streaming" && child.DisplayID == strconv.Itoa(int(int32Or(body.Properties["streaming_id"], 1))) {
+					return child, true, nil
+				}
+			}
+		}
+		return ngp.Unit{}, false, nil
+	}
+	targetID := item.TargetID
+	if item.Action == "removed" {
+		for _, parent := range op.Items {
+			if sameCreationRow(parent.Row, item.Row) && parent.Action == "createUnit" {
+				targetID = parent.TargetID
+				break
+			}
+		}
+	}
+	units, _, _, err := conn.ListUnitsStream(ctx, []string{targetID}, 5)
+	if err != nil {
+		return ngp.Unit{}, false, err
+	}
+	for _, root := range units {
+		for _, child := range root.Children {
+			switch body.Kind {
+			case "camera":
+				if child.Type == "DeviceIpint" && child.Properties["display_id"] == body.Properties["identifier"] {
+					return child, true, nil
+				}
+			case "archive.local":
+				if child.Type == "MultimediaStorage" {
+					full, _, _, readErr := conn.ListUnitsStream(ctx, []string{child.UID}, 5)
+					if readErr != nil {
+						return ngp.Unit{}, false, readErr
+					}
+					if len(full) == 1 && full[0].Properties["color"] == body.Properties["color"] {
+						return full[0], true, nil
+					}
+				}
+			}
+		}
+	}
+	return ngp.Unit{}, false, nil
+}
+
+func sameCreationRow(a, b *int) bool {
+	return a != nil && b != nil && *a == *b
+}
+
+func folderGUID(op oprec.Op, item oprec.Item) string {
+	digest := sha256.Sum256([]byte(op.ID + "\x00" + strconv.Itoa(item.Index)))
+	value := digest[:16]
+	value[6] = value[6]&0x0f | 0x40
+	value[8] = value[8]&0x3f | 0x80
+	hexValue := hex.EncodeToString(value)
+	return hexValue[0:8] + "-" + hexValue[8:12] + "-" + hexValue[12:16] + "-" + hexValue[16:20] + "-" + hexValue[20:32]
+}
+
+func stringOr(value any, fallback string) string {
+	if text, ok := value.(string); ok && text != "" {
+		return text
+	}
+	return fallback
+}
+
+func int32Or(value any, fallback int32) int32 {
+	switch value := value.(type) {
+	case int:
+		return int32(value)
+	case int32:
+		return value
+	case int64:
+		return int32(value)
+	case float64:
+		return int32(value)
+	default:
+		return fallback
+	}
+}
+
+func uint64Or(value any, fallback uint64) uint64 {
+	switch value := value.(type) {
+	case uint64:
+		return value
+	case int:
+		return uint64(value)
+	case int64:
+		return uint64(value)
+	case float64:
+		return uint64(value)
+	default:
+		return fallback
+	}
+}
+
+func boolOr(value any, fallback bool) bool {
+	if result, ok := value.(bool); ok {
+		return result
+	}
+	return fallback
+}
+
+func (s *Stepper) execRemoveRoot(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) oprun.StepResult {
+	body, err := parseCreateHeader(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	if body.Kind == "det" {
+		return s.execRevertCreated(ctx, conn, item)
+	}
+	if body.Kind == "folder" {
+		id := ""
+		if item.CreatedID != nil {
+			id = *item.CreatedID
+		} else {
+			id = folderGUID(op, item)
+		}
+		groups, readErr := conn.ListGroups(ctx)
+		if readErr != nil {
+			return unknownResult(item)
+		}
+		exists := false
+		if readErr == nil {
+			for _, group := range groups {
+				if group.UID == id {
+					exists = true
+				}
+			}
+		}
+		if !exists {
+			return okResult(item)
+		}
+		if err := conn.ChangeGroups(ctx, nil, []ngp.Group{{UID: id}}); err != nil {
+			return unknownResult(item)
+		}
+		return okResult(item)
+	}
+	unit, found, err := s.findCreatedRoot(ctx, conn, op, item, body)
+	if err != nil {
+		return unknownResult(item)
+	}
+	if !found {
+		return okResult(item)
+	}
+	result, err := conn.Remove(ctx, []ngp.UnitRemove{{UID: unit.UID, Type: unit.Type}})
+	if err != nil || len(result.Failed) > 0 {
+		return unknownResult(item)
+	}
+	return okResult(item)
+}
+
+func (s *Stepper) resolveRemoveRoot(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	body, err := parseCreateHeader(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	if body.Kind == "det" {
+		return s.resolveRemoved(ctx, conn, op, item, intent, now, waitUntil)
+	}
+	if body.Kind == "folder" {
+		groups, err := conn.ListGroups(ctx)
+		if err != nil {
+			if now.Before(waitUntil) {
+				return waitResult(item, waitUntil)
+			}
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+		}
+		if err == nil {
+			found := false
+			id := folderGUID(op, item)
+			for _, group := range groups {
+				if group.UID == id {
+					found = true
+				}
+			}
+			if !found {
+				return okResult(item)
+			}
+		}
+	} else {
+		_, found, err := s.findCreatedRoot(ctx, conn, op, item, body)
+		if err != nil {
+			if now.Before(waitUntil) {
+				return waitResult(item, waitUntil)
+			}
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+		}
+		if !found {
+			return okResult(item)
+		}
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	return reexecResult()
+}

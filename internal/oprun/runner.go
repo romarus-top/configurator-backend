@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -14,6 +15,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/sse"
+	"github.com/romarus-top/configurator-backend/internal/unitid"
 )
 
 var (
@@ -190,6 +192,7 @@ func (r *Runner) runStep(ctx context.Context, op *oprec.Op) (bool, error) {
 	var stopped bool
 	err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
 		item, _ := nextItem(*op)
+		item = substituteCreatedParent(*op, item)
 		if op.CancelRequested {
 			item.State = "cancel"
 			var err error
@@ -478,6 +481,16 @@ func (r *Runner) commit(ctx context.Context, op *oprec.Op, result StepResult, ca
 		if !r.owned(*op) {
 			return true, nil
 		}
+		if !cancellation {
+			var action struct {
+				ID string `json:"id"`
+			}
+			if result.Item.Action == "action" && json.Unmarshal(result.Item.Req, &action) == nil && action.ID == "format" {
+				op.NoUndo = true
+			}
+			applyGroupOutcome(op, &result)
+			result.Remove = append(result.Remove, finishedReservationKeys(*op, result.Item)...)
+		}
 		if !cancellation && !result.Hold {
 			op.Holds = maps.Clone(op.Holds)
 			delete(op.Holds, result.Item.TargetID)
@@ -487,7 +500,7 @@ func (r *Runner) commit(ctx context.Context, op *oprec.Op, result StepResult, ca
 			update.Release = release
 			result.Unit[uid] = update
 		}
-		rev, lost, err := r.records().Step(ctx, r.KV, *op, op.Revision, result.Item, result.Unit)
+		rev, lost, err := r.records().StepWithCleanup(ctx, r.KV, *op, op.Revision, result.Item, result.Unit, result.Set, result.Remove)
 		if lost {
 			return true, nil
 		}
@@ -532,6 +545,101 @@ func lastTargetStep(op oprec.Op, current oprec.Item) bool {
 		}
 	}
 	return true
+}
+
+func substituteCreatedParent(op oprec.Op, item oprec.Item) oprec.Item {
+	if item.ParentRef == nil {
+		return item
+	}
+	for _, parent := range op.Items {
+		if parent.Index == *item.ParentRef && parent.CreatedID != nil {
+			item.TargetID = *parent.CreatedID
+			break
+		}
+	}
+	return item
+}
+
+func sameRow(a, b *int) bool {
+	return a != nil && b != nil && *a == *b
+}
+
+func applyGroupOutcome(op *oprec.Op, result *StepResult) {
+	if result.Item.State != "fail" || result.Item.Action == "removed" || !hasGroupChildren(*op, result.Item.Row) {
+		return
+	}
+	var root *oprec.Item
+	maxIndex := result.Item.Index
+	for i := range op.Items {
+		item := &op.Items[i]
+		if item.Index > maxIndex {
+			maxIndex = item.Index
+		}
+		if !sameRow(item.Row, result.Item.Row) {
+			continue
+		}
+		if root == nil {
+			root = item
+		}
+		if item.Index > result.Item.Index && item.State != "ok" && item.State != "fail" {
+			item.State = "cancel"
+		}
+	}
+	if root == nil || root.CreatedID == nil || root.Action == "removed" {
+		return
+	}
+	for _, item := range op.Items {
+		if sameRow(item.Row, root.Row) && item.Action == "removed" {
+			return
+		}
+	}
+	// ADR-020, п. 3: после отказа группы корень снимается отдельным шагом после чтения.
+	op.Items = append(op.Items, oprec.Item{
+		Index: maxIndex + 1, TargetID: *root.CreatedID, Action: "removed", Req: root.Req,
+		Row: root.Row, State: "wait", Undo: root.Undo,
+	})
+}
+
+func hasGroupChildren(op oprec.Op, row *int) bool {
+	for _, item := range op.Items {
+		if sameRow(item.Row, row) && item.ParentRef != nil {
+			return true
+		}
+	}
+	return false
+}
+
+func finishedReservationKeys(op oprec.Op, current oprec.Item) []string {
+	if current.Row == nil {
+		return nil
+	}
+	for _, item := range op.Items {
+		if sameRow(item.Row, current.Row) && item.Index > current.Index && item.State != "ok" && item.State != "fail" && item.State != "cancel" {
+			return nil
+		}
+	}
+	for _, item := range op.Items {
+		if !sameRow(item.Row, current.Row) {
+			continue
+		}
+		var body struct {
+			Kind       string         `json:"kind"`
+			Properties map[string]any `json:"properties"`
+		}
+		if json.Unmarshal(item.Req, &body) != nil || body.Kind != "camera" {
+			continue
+		}
+		var undo map[string]any
+		identifier := ""
+		if json.Unmarshal(item.Undo.Before, &undo) == nil {
+			identifier, _ = undo["identifier"].(string)
+		}
+		n, err := strconv.Atoi(identifier)
+		if err == nil && n > 0 {
+			return []string{unitid.Key(n)}
+		}
+	}
+	return nil
 }
 
 func (r *Runner) finish(ctx context.Context, op *oprec.Op) error {

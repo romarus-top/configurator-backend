@@ -145,6 +145,9 @@ func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsReque
 			s.publishGroupEvent("groups/Relation."+folder.Parent+"."+id, eventspb.SharedConfigChangedEvent_REMOVED)
 		}
 	}
+	if err := s.consumeFailAfter("ChangeGroups"); err != nil {
+		return nil, err
+	}
 	return &emptypb.Empty{}, nil
 }
 

@@ -1,0 +1,235 @@
+package opstep_test
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
+)
+
+const (
+	stepDetPackage   = "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"
+	stepBlockVolume  = "60000020-0000-4000-8000-000000000000"
+	stepBlockStorage = "50000007-0000-4000-8000-000000000000"
+	otherStepCamera  = "30000038-0000-4000-8000-000000000000"
+)
+
+func deleteItem(t *testing.T, target string) oprec.Item {
+	t.Helper()
+	return withItemTarget(stepItem(t, "delete", map[string]any{}), target)
+}
+
+func withItemTarget(item oprec.Item, target string) oprec.Item {
+	item.TargetID = target
+	return item
+}
+
+func TestDeleteCascadeSingleRemoved(t *testing.T) {
+	e := newStepEnv(t)
+	detector := e.createDirect(t, "Каскадное удаление")
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{deleteItem(t, stepCamera)})
+	if final.Items[0].State != "ok" {
+		t.Fatalf("delete = %+v", final.Items[0])
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 1 {
+		t.Fatalf("ChangeConfig = %d, want one root removed", got)
+	}
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepDetPackage, detector}, 0)
+	if err != nil || len(units) != 0 {
+		t.Fatalf("camera or detector survived: units=%v err=%v", units, err)
+	}
+}
+
+func TestDeleteAlreadyGoneNoCall(t *testing.T) {
+	e := newStepEnv(t)
+	result, err := e.conn.Remove(e.ctx, []ngp.UnitRemove{{UID: stepDetPackage, Type: "DeviceIpint"}})
+	if err != nil || len(result.Failed) != 0 {
+		t.Fatalf("direct remove: result=%+v err=%v", result, err)
+	}
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{deleteItem(t, stepCamera)})
+	if final.Items[0].State != "ok" {
+		t.Fatalf("delete gone = %+v", final.Items[0])
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 0 {
+		t.Fatalf("removed sent for missing root: %d", got)
+	}
+}
+
+func TestDeleteBusyDescendant(t *testing.T) {
+	e := newStepEnv(t)
+	detector := e.createDirect(t, "Занятый потомок")
+	createdID := extid.FromNGP(detector)
+	other := oprec.Op{V: 1, ID: "op-busy-descendant", Actor: "root", CreatedAt: time.Now(), Items: []oprec.Item{{Index: 0, TargetID: createdID, Action: "patch", State: "wait"}}}
+	records := oprec.New()
+	_, _, err := records.Create(e.ctx, e.conn, other, oprec.Idem{Key: "idem-busy-descendant", BodyHash: "body"}, map[string]unitver.Record{
+		createdID: {V: 1, Epoch: "busy0001", N: 1},
+	}, "other-instance")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{deleteItem(t, stepCamera)})
+	item := final.Items[0]
+	if item.State != "fail" || item.Code == nil || *item.Code != "BUSY" || item.Params["targetId"] != createdID {
+		t.Fatalf("busy descendant = %+v", item)
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 0 {
+		t.Fatalf("busy delete reached NGP: %d", got)
+	}
+}
+
+func TestRevertDeleteNotSupported(t *testing.T) {
+	e := newStepEnv(t)
+	item := deleteItem(t, stepCamera)
+	op := stepOp(item)
+	revertOf := "op-delete-original"
+	op.RevertOf = &revertOf
+	e.server.ResetCalls()
+	result := e.stepper(time.Second).Exec(e.ctx, e.conn, op, item, oprun.Prepared{})
+	assertStepCode(t, result, "fail", "NOT_SUPPORTED")
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 0 {
+		t.Fatalf("delete revert called NGP: %d", got)
+	}
+}
+
+func TestDeleteCleanupSameCommit(t *testing.T) {
+	e := newStepEnv(t)
+	detector := e.createDirect(t, "Чистка ссылок")
+	detectorID := extid.FromNGP(detector)
+	streamID := extid.FromNGP(stepChannel + "/Streaming.0")
+	seed := []ngp.KVRecord{}
+	for _, uid := range []string{stepCamera, streamID, detectorID} {
+		seed = append(seed, ngp.KVRecord{Key: unitver.Key(uid), Value: rawStep(t, map[string]any{
+			"v": 1, "epoch": "clean001", "n": 1, "hashes": map[string]any{},
+		})})
+	}
+	seed = append(seed, ngp.KVRecord{Key: unitver.Key(otherStepCamera), Value: rawStep(t, map[string]any{
+		"v": 1, "epoch": "clean002", "n": 4, "hashes": map[string]any{},
+		"props": map[string]any{"recordDetectorIds": []string{detectorID}},
+	})})
+	if _, err := e.conn.KVCommit(e.ctx, seed); err != nil {
+		t.Fatal(err)
+	}
+	final := runCreation(t, e, []oprec.Item{deleteItem(t, stepCamera)})
+	if final.Items[0].State != "ok" {
+		t.Fatalf("delete cleanup = %+v", final.Items[0])
+	}
+	found := false
+	for _, commit := range e.commits {
+		removed := map[string]bool{}
+		for _, record := range commit.GetRemoved() {
+			removed[record.GetKey()] = true
+		}
+		if !removed[unitver.Key(stepCamera)] || !removed[unitver.Key(streamID)] || !removed[unitver.Key(detectorID)] {
+			continue
+		}
+		set := map[string]bool{}
+		for _, record := range commit.GetSet() {
+			set[record.GetKey()] = true
+			if record.GetKey() == unitver.Key(otherStepCamera) && strings.Contains(string(record.GetValue()), detectorID) {
+				t.Fatalf("other camera still references deleted detector: %s", record.GetValue())
+			}
+		}
+		if !set[oprec.OpKey(final.ID)] || !set[unitver.Key(otherStepCamera)] {
+			t.Fatalf("cleanup and step result are not in one Commit: %v", commit)
+		}
+		found = true
+	}
+	if !found {
+		t.Fatal("no single Commit with operation result, subtree removal and recordDetectorIds update")
+	}
+	records, err := unitver.New(unitver.Options{}).ReadKeys(e.ctx, e.conn, []string{otherStepCamera})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := records[otherStepCamera].N; got != 5 {
+		t.Fatalf("other camera version n = %d, want 5", got)
+	}
+}
+
+func TestMoveServerAcceptExclude(t *testing.T) {
+	e := newStepEnv(t)
+	nodes, err := e.conn.FreeNodes(e.ctx)
+	if err != nil || len(nodes) == 0 {
+		t.Fatalf("FreeNodes = %v, err=%v", nodes, err)
+	}
+	name := nodes[0].Name
+	domainID := stepDomainID(t, e)
+	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": domainID}), name)
+	final := runCreation(t, e, []oprec.Item{item})
+	if final.Items[0].State != "ok" {
+		t.Fatalf("move accept = %+v", final.Items[0])
+	}
+	revertOp := stepOp(item)
+	revertOp.RevertOf = &final.ID
+	reverted := e.stepper(time.Second).Exec(e.ctx, e.conn, revertOp, item, oprun.Prepared{})
+	assertStepCode(t, reverted, "ok", "")
+	free, err := e.conn.FreeNodes(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, node := range free {
+		if node.Name == name {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("node %s was not excluded on revert", name)
+	}
+}
+
+func TestFormatLongRunning(t *testing.T) {
+	e := newStepEnv(t)
+	postStepControl(t, e, "/control/format-duration", `{"ms":120}`)
+	item := withItemTarget(stepItem(t, "action", map[string]any{"id": "format", "params": map[string]any{}}), extid.FromNGP(stepBlockVolume))
+	started := time.Now()
+	final := runCreation(t, e, []oprec.Item{item})
+	if final.Items[0].State != "ok" || time.Since(started) < 80*time.Millisecond {
+		t.Fatalf("format finished before MOUNTED: %+v, elapsed %v", final.Items[0], time.Since(started))
+	}
+	if !final.NoUndo {
+		t.Fatal("format operation must be revertible:false")
+	}
+}
+
+func TestFormatDoneIsNotFinished(t *testing.T) {
+	e := newStepEnv(t)
+	postStepControl(t, e, "/control/format-duration", `{"ms":150}`)
+	item := withItemTarget(stepItem(t, "action", map[string]any{"id": "format", "params": map[string]any{}}), extid.FromNGP(stepBlockVolume))
+	result := e.stepper(time.Second).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, result, "ok", "")
+	states, err := e.conn.VolumesState(e.ctx, stepBlockStorage+"/MultimediaStorage", []string{stepBlockVolume})
+	if err != nil || states[stepBlockVolume].State != "MOUNTED" {
+		t.Fatalf("DONE treated as finished: states=%+v err=%v", states, err)
+	}
+}
+
+func TestProbeInstant(t *testing.T) {
+	e := newStepEnv(t)
+	item := withItemTarget(stepItem(t, "action", map[string]any{"id": "probe", "params": map[string]any{
+		"connectionInfo": "192.0.2.190:80:u:p|UnknownVendor",
+	}}), stepCamera)
+	final := runCreation(t, e, []oprec.Item{item})
+	if final.Items[0].State != "ok" || final.Items[0].Params["result"] == nil {
+		t.Fatalf("probe = %+v", final.Items[0])
+	}
+}
+
+func stepDomainID(t *testing.T, e *stepEnv) string {
+	t.Helper()
+	page, err := e.idx.List(index.Filter{Kinds: []string{"domain"}}, "", 10)
+	if err != nil || len(page.Items) != 1 {
+		t.Fatalf("domain = %v, err=%v", page.Items, err)
+	}
+	return page.Items[0].Entry.UID
+}

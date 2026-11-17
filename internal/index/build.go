@@ -179,12 +179,16 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	}
 
 	for _, volume := range snapshot.Volumes {
+		properties := cloneProperties(volume.Properties)
+		if properties == nil {
+			properties = map[string]any{}
+		}
 		entry := Entry{
 			UID:        extid.FromNGP(volume.UID),
 			NGPUID:     volume.UID,
 			Name:       volume.Name,
 			DomainID:   domainID,
-			Properties: map[string]any{},
+			Properties: properties,
 			Secrets:    secretPresence("volume", volume.SecretsSet),
 		}
 		parentID, ok := storageIDs[volume.StorageUID]
@@ -347,8 +351,12 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			for _, prop := range []string{"streamId", "fps", "res", "codec"} {
 				addSourcedProperty(streamProperties, "stream", prop, kinds.SourceStream, values)
 			}
+			streamUID := stream.UID
+			if streamUID == "" {
+				streamUID = stream.AccessPoint
+			}
 			if err := b.add("Streaming", Entry{
-				UID:        extid.FromNGP(stream.AccessPoint),
+				UID:        extid.FromNGP(streamUID),
 				NGPUID:     stream.AccessPoint,
 				Name:       stream.DisplayName,
 				ParentID:   cameraID,

@@ -30,6 +30,13 @@ func (c *Conn) addCreatedUnit(ctx context.Context, parentUID, parentType, unitTy
 	if err := ctx.Err(); err != nil {
 		return "", AddResult{}, ToProblem(err)
 	}
+	if parentType == "Node" {
+		resolved, err := c.resolveNodeUID(ctx, parentUID)
+		if err != nil {
+			return "", AddResult{}, err
+		}
+		parentUID = resolved
+	}
 	if err := c.readCreationFactory(ctx, parentUID, unitType); err != nil {
 		return "", AddResult{}, err
 	}
@@ -72,6 +79,19 @@ func (c *Conn) readCreationFactory(ctx context.Context, parentUID, unitType stri
 		}
 	}
 	return problem.New(422, problem.CodeNotSupported, fmt.Sprintf("NGP не отдал factory %s для %s", unitType, parentUID))
+}
+
+func (c *Conn) resolveNodeUID(ctx context.Context, node string) (string, error) {
+	nodes, err := c.EnumerateNodes(ctx)
+	if err != nil {
+		return "", err
+	}
+	for _, candidate := range nodes {
+		if candidate.UID == node || candidate.Name == node {
+			return candidate.UID, nil
+		}
+	}
+	return node, nil
 }
 
 // Remove удаляет корневые объекты через ChangeConfig и сохраняет failed как есть.

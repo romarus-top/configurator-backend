@@ -1,0 +1,424 @@
+package opstep_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/unitid"
+)
+
+type stepSessions struct{ ctx context.Context }
+
+func (s stepSessions) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
+	return fn(s.ctx, ngp.Session{Login: "root"})
+}
+
+var operationSequence atomic.Int64
+
+func parentRef(index int) *int { return &index }
+
+func rowNumber(index int) *int { return &index }
+
+func createRootItem(t *testing.T, kind string, properties map[string]any) oprec.Item {
+	t.Helper()
+	return oprec.Item{Index: 0, TargetID: stepServer, Action: "createUnit", Req: rawStep(t, map[string]any{
+		"kind": kind, "properties": properties,
+	})}
+}
+
+func cameraProperties(identifier string) map[string]any {
+	return map[string]any{
+		"vendor": "ACME", "model": "Camera1", "identifier": identifier,
+		"ip": "192.0.2.150", "port": 80, "enabled": true,
+		"login": "operator", "password": "camera-secret",
+	}
+}
+
+func newOperationRunner(t *testing.T, e *stepEnv, items []oprec.Item, resolve time.Duration) (oprec.Op, *oprun.Runner) {
+	id := fmt.Sprintf("op-create-%d", operationSequence.Add(1))
+	grouped := false
+	for _, item := range items {
+		grouped = grouped || item.ParentRef != nil
+	}
+	for i := range items {
+		if grouped && items[i].Row == nil {
+			items[i].Row = rowNumber(0)
+		}
+		items[i].Index = i
+		if items[i].State == "" {
+			items[i].State = "wait"
+		}
+	}
+	op := oprec.Op{V: 1, ID: id, Actor: "root", CreatedAt: time.Now(), Items: items}
+	records := oprec.New()
+	_, created, err := records.Create(e.ctx, e.conn, op, oprec.Idem{Key: "idem-" + id, BodyHash: "body"}, nil, "instance-create")
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner := &oprun.Runner{
+		Instance: "instance-create", Sessions: stepSessions{ctx: e.ctx}, KV: e.conn, Conn: e.conn,
+		Records: records, Stepper: e.stepper(resolve),
+		Options: oprun.Options{Lease: 2 * time.Second, Renew: 20 * time.Millisecond, Skew: 50 * time.Millisecond, Call: 500 * time.Millisecond, Resolve: resolve},
+	}
+	return *created, runner
+}
+
+func runCreation(t *testing.T, e *stepEnv, items []oprec.Item) oprec.Op {
+	t.Helper()
+	op, runner := newOperationRunner(t, e, items, 80*time.Millisecond)
+	final, err := runner.Run(context.Background(), op)
+	if err != nil {
+		t.Fatalf("Runner.Run: %v", err)
+	}
+	return final
+}
+
+func postStepControl(t *testing.T, e *stepEnv, path, body string) {
+	t.Helper()
+	recorder := httptest.NewRecorder()
+	e.server.ControlHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, path, bytes.NewBufferString(body)))
+	if recorder.Code != http.StatusNoContent {
+		t.Fatalf("POST %s: %d %s", path, recorder.Code, recorder.Body)
+	}
+}
+
+func TestCreateCameraThreeCalls(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	root.Req = rawStep(t, map[string]any{"kind": "camera", "name": "Новая камера", "properties": cameraProperties("")})
+	root.Row = rowNumber(0)
+	folders := stepItem(t, "folders", []string{"40000002-0000-4000-8000-000000000000"})
+	folders.TargetID = stepServer
+	folders.ParentRef = parentRef(0)
+	detector := createStep(t, "Дочерний детектор")
+	detector.TargetID = stepServer
+	detector.ParentRef = parentRef(0)
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{root, folders, detector})
+	for i, item := range final.Items {
+		if item.State != "ok" {
+			t.Fatalf("item %d = %+v", i, item)
+		}
+	}
+	if final.Items[0].CreatedID == nil || final.Items[2].CreatedID == nil {
+		t.Fatalf("createdId missing: %+v", final.Items)
+	}
+	calls := e.server.Calls()
+	if got := calls[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 2 {
+		t.Fatalf("ChangeConfig = %d, want device and detector = 2", got)
+	}
+	if got := calls[groupspb.GroupManager_SetObjectsMembership_FullMethodName]; got != 1 {
+		t.Fatalf("SetObjectsMembership = %d, want 1", got)
+	}
+}
+
+func TestCreateCameraWithStreamAndDefaultName(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	stream := stepItem(t, "createUnit", map[string]any{"kind": "stream", "properties": map[string]any{"streaming_id": 1}})
+	stream.TargetID = stepServer
+	stream.ParentRef = parentRef(0)
+	final := runCreation(t, e, []oprec.Item{root, stream})
+	if final.Items[0].State != "ok" || final.Items[1].State != "ok" || final.Items[1].CreatedID == nil {
+		t.Fatalf("stream creation = %+v", final.Items)
+	}
+	devices, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer}, 5)
+	if err != nil || len(devices) != 1 {
+		t.Fatalf("read node: units=%v err=%v", devices, err)
+	}
+	rawKind, ok := kinds.Default().Kind("camera")
+	if !ok {
+		t.Fatal("camera kind missing from catalog")
+	}
+	var kindDoc struct {
+		Label struct {
+			Text string `json:"text"`
+		} `json:"label"`
+	}
+	if err := json.Unmarshal(rawKind, &kindDoc); err != nil {
+		t.Fatal(err)
+	}
+	wantName := kindDoc.Label.Text + " 79"
+	found := false
+	for _, device := range devices[0].Children {
+		if device.Properties["vendor"] == "ACME" {
+			found = device.DisplayName == wantName
+			full, _, _, readErr := e.conn.ListUnitsStream(e.ctx, []string{device.UID}, 5)
+			if readErr != nil || len(full) != 1 || len(full[0].Children) != 1 {
+				t.Fatalf("camera channel = %v, err=%v", full, readErr)
+			}
+			channel, _, _, readErr := e.conn.ListUnitsStream(e.ctx, []string{full[0].Children[0].UID}, 5)
+			if readErr != nil || len(channel) != 1 || len(channel[0].Children) != 2 {
+				t.Fatalf("camera streams = %v, err=%v", channel, readErr)
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("default camera name is not %q: %v", wantName, devices[0].Children)
+	}
+}
+
+func TestCreateCompensateOnDetectorFail(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	detector := createStep(t, "Отказный детектор")
+	detector.TargetID = stepServer
+	detector.ParentRef = parentRef(0)
+	postStepControl(t, e, "/control/fail-next", `{"method":"ChangeConfig","n":2}`)
+	final := runCreation(t, e, []oprec.Item{root, detector})
+	if final.Items[0].State != "ok" || final.Items[1].State != "fail" {
+		t.Fatalf("group result = %+v", final.Items)
+	}
+	if len(final.Items) != 3 || final.Items[2].Action != "removed" || final.Items[2].State != "ok" {
+		t.Fatalf("compensation = %+v", final.Items)
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 3 {
+		t.Fatalf("ChangeConfig = %d, want create, failed detector, remove = 3", got)
+	}
+	assertDeviceDisplayIDAbsent(t, e, "79")
+}
+
+func TestCreateStorageCompensateOnVolumeFail(t *testing.T) {
+	e := newStepEnv(t)
+	storage := createRootItem(t, "archive.local", map[string]any{"color": "compensate-storage", "storage": "block", "retentionDays": 30})
+	volume := stepItem(t, "createUnit", map[string]any{"kind": "volume", "properties": map[string]any{
+		"disk": "/var/lib/ngp/compensate.afs", "sizeBytes": 1 << 30, "mode": "part",
+	}})
+	volume.TargetID = stepServer
+	volume.ParentRef = parentRef(0)
+	postStepControl(t, e, "/control/fail-next", `{"method":"ChangeConfig","n":2}`)
+	final := runCreation(t, e, []oprec.Item{storage, volume})
+	if final.Items[0].State != "ok" || final.Items[1].State != "fail" || len(final.Items) != 3 || final.Items[2].State != "ok" {
+		t.Fatalf("storage compensation = %+v", final.Items)
+	}
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer + "/MultimediaStorage.compensate-storage"}, 0)
+	if err != nil || len(units) != 0 {
+		t.Fatalf("compensated storage still exists: units=%v err=%v", units, err)
+	}
+}
+
+func TestCreateUnknownOutcomeFindsByDisplayID(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	postStepControl(t, e, "/control/hold-change", `{"on":true,"after":true}`)
+	op, runner := newOperationRunner(t, e, []oprec.Item{root}, 60*time.Millisecond)
+	runner.Options.Call = 30 * time.Millisecond
+	result := make(chan struct {
+		op  oprec.Op
+		err error
+	}, 1)
+	go func() {
+		final, err := runner.Run(context.Background(), op)
+		result <- struct {
+			op  oprec.Op
+			err error
+		}{final, err}
+	}()
+	e.waitHold(t)
+	time.Sleep(60 * time.Millisecond)
+	postStepControl(t, e, "/control/hold-change", `{"on":false}`)
+	got := <-result
+	if got.err != nil || got.op.Items[0].State != "ok" || got.op.Items[0].CreatedID == nil {
+		t.Fatalf("unknown outcome = op %+v, err %v", got.op, got.err)
+	}
+	if calls := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; calls != 1 {
+		t.Fatalf("added repeated after unknown outcome: %d calls", calls)
+	}
+}
+
+func TestCreateStorageUnknownOutcomeFindsByColor(t *testing.T) {
+	e := newStepEnv(t)
+	storage := createRootItem(t, "archive.local", map[string]any{"storage": "block"})
+	postStepControl(t, e, "/control/hold-change", `{"on":true,"after":true}`)
+	op, runner := newOperationRunner(t, e, []oprec.Item{storage}, 60*time.Millisecond)
+	runner.Options.Call = 30 * time.Millisecond
+	result := make(chan struct {
+		op  oprec.Op
+		err error
+	}, 1)
+	go func() {
+		final, err := runner.Run(context.Background(), op)
+		result <- struct {
+			op  oprec.Op
+			err error
+		}{final, err}
+	}()
+	e.waitHold(t)
+	time.Sleep(60 * time.Millisecond)
+	postStepControl(t, e, "/control/hold-change", `{"on":false}`)
+	got := <-result
+	if got.err != nil || got.op.Items[0].State != "ok" || got.op.Items[0].CreatedID == nil {
+		t.Fatalf("storage unknown outcome = op %+v, err %v", got.op, got.err)
+	}
+	wantID := extid.FromNGP("hosts/" + stepServer + "/MultimediaStorage.archive-" + got.op.ID + "-0")
+	if *got.op.Items[0].CreatedID != wantID {
+		t.Fatalf("resolved storage id = %q, want generated color id %q", *got.op.Items[0].CreatedID, wantID)
+	}
+	if calls := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; calls != 1 {
+		t.Fatalf("storage added repeated: %d calls", calls)
+	}
+}
+
+func TestCreateLicenseExceededNoCall(t *testing.T) {
+	e := newStepEnv(t)
+	postStepControl(t, e, "/control/license-limit", `{"service":"DeviceIpint","limit":0}`)
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(""))})
+	item := final.Items[0]
+	if item.State != "fail" || item.Code == nil || *item.Code != "LICENSE_EXCEEDED" {
+		t.Fatalf("license result = %+v", item)
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 0 {
+		t.Fatalf("camera created despite license limit: %d calls", got)
+	}
+}
+
+func TestCreateIdentifierReserveConflictTakesNext(t *testing.T) {
+	e := newStepEnv(t)
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := unitid.Reserve(e.ctx, e.conn, n, "op/other"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = unitid.Release(e.ctx, e.conn, n, "op/other") })
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(""))})
+	if final.Items[0].State != "ok" {
+		t.Fatalf("create = %+v", final.Items[0])
+	}
+	assertDeviceDisplayIDAbsent(t, e, strconv.Itoa(n))
+	if !deviceDisplayIDExists(t, e, strconv.Itoa(n+1)) {
+		t.Fatalf("next free identifier %d not created", n+1)
+	}
+}
+
+func TestCreateReleasesReserveAfterGroup(t *testing.T) {
+	e := newStepEnv(t)
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := createRootItem(t, "camera", cameraProperties(""))
+	detector := createStep(t, "После резерва")
+	detector.TargetID = stepServer
+	detector.ParentRef = parentRef(0)
+	final := runCreation(t, e, []oprec.Item{root, detector})
+	if final.Items[0].State != "ok" || final.Items[1].State != "ok" {
+		t.Fatalf("group = %+v", final.Items)
+	}
+	records, err := e.conn.KVGet(e.ctx, []ngp.KVRecord{{Key: unitid.Key(n)}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, record := range records {
+		if record.Key == unitid.Key(n) && record.Revision != "" {
+			t.Fatalf("reservation %s remains: %+v", unitid.Key(n), record)
+		}
+	}
+}
+
+func TestCreateIdentifierTakenNoCall(t *testing.T) {
+	e := newStepEnv(t)
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := unitid.Reserve(e.ctx, e.conn, n, "op/other"); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = unitid.Release(e.ctx, e.conn, n, "op/other") })
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(strconv.Itoa(n)))})
+	item := final.Items[0]
+	if item.State != "fail" || item.Code == nil || *item.Code != "IDENTIFIER_TAKEN" || item.Params["field"] != "/properties/identifier" {
+		t.Fatalf("identifier result = %+v", item)
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 0 {
+		t.Fatalf("taken identifier reached NGP: %d calls", got)
+	}
+}
+
+func TestCreateFolderUnknownOutcomeReadsGroups(t *testing.T) {
+	e := newStepEnv(t)
+	folder := stepItem(t, "createUnit", map[string]any{"kind": "folder", "name": "Папка неизвестного исхода", "properties": map[string]any{}})
+	folder.TargetID = stepCamera
+	postStepControl(t, e, "/control/fail-next", `{"method":"ChangeGroups","n":1,"after":true}`)
+	final := runCreation(t, e, []oprec.Item{folder})
+	if final.Items[0].State != "ok" || final.Items[0].CreatedID == nil {
+		t.Fatalf("folder unknown outcome = %+v", final.Items[0])
+	}
+	groups, err := e.conn.ListGroups(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, group := range groups {
+		if group.UID == *final.Items[0].CreatedID && group.Name == "Папка неизвестного исхода" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("created folder not found: %v", groups)
+	}
+	if got := e.server.Calls()[groupspb.GroupManager_ChangeGroups_FullMethodName]; got != 1 {
+		t.Fatalf("ChangeGroups repeated with same GUID: %d calls", got)
+	}
+}
+
+func TestRevertCreatedCameraCascade(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	detector := createStep(t, "Откат вместе с камерой")
+	detector.TargetID = stepServer
+	detector.ParentRef = parentRef(0)
+	created := runCreation(t, e, []oprec.Item{root, detector})
+	if created.Items[0].State != "ok" || created.Items[1].State != "ok" {
+		t.Fatalf("create = %+v", created.Items)
+	}
+	item := created.Items[0]
+	op := stepOp(item)
+	op.RevertOf = &created.ID
+	result := e.stepper(time.Second).Exec(e.ctx, e.conn, op, item, oprun.Prepared{})
+	assertStepCode(t, result, "ok", "")
+	if result.Unknown {
+		t.Fatal("created root revert has unknown outcome")
+	}
+	assertDeviceDisplayIDAbsent(t, e, "23")
+}
+
+func assertDeviceDisplayIDAbsent(t *testing.T, e *stepEnv, id string) {
+	t.Helper()
+	if deviceDisplayIDExists(t, e, id) {
+		t.Fatalf("device with display_id %s still exists", id)
+	}
+}
+
+func deviceDisplayIDExists(t *testing.T, e *stepEnv, id string) bool {
+	t.Helper()
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer}, 5)
+	if err != nil || len(units) != 1 {
+		t.Fatalf("read node: units=%v err=%v", units, err)
+	}
+	for _, device := range units[0].Children {
+		if device.Type == "DeviceIpint" && device.Properties["display_id"] == id {
+			return true
+		}
+	}
+	return false
+}

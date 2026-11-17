@@ -339,7 +339,10 @@ func parseFolders(item oprec.Item) []string {
 	return asStrings(decodeFields(item.Req)["folders"])
 }
 
-func (s *Stepper) execFolders(ctx context.Context, conn *ngp.Conn, item oprec.Item) oprun.StepResult {
+func (s *Stepper) execFolders(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) oprun.StepResult {
+	if item.ParentRef != nil {
+		return s.execCreatedFolders(ctx, conn, op, item)
+	}
 	desired := withoutDefault(parseFolders(item))
 	beforeRead, err := s.readCamera(ctx, conn, item.TargetID)
 	if err != nil {

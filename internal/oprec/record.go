@@ -54,6 +54,8 @@ type Item struct {
 	Params    map[string]any  `json:"params"`
 	Version   string          `json:"version"`
 	CreatedID *string         `json:"createdId"`
+	Row       *int            `json:"row,omitempty"`
+	ParentRef *int            `json:"parentRef,omitempty"`
 	Undo      Undo            `json:"undo"`
 }
 

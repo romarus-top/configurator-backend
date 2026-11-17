@@ -40,6 +40,7 @@ type controlState struct {
 	kvOffline      bool
 	licenseLimits  map[string]int
 	failNext       map[string]int
+	failAfter      map[string]bool
 	formatDuration time.Duration
 }
 
@@ -152,6 +153,7 @@ func (s *Server) ControlHandler() http.Handler {
 		state.kvOffline = false
 		clear(state.licenseLimits)
 		clear(state.failNext)
+		clear(state.failAfter)
 		state.formatDuration = 0
 		state.generation++
 		state.mu.Unlock()
@@ -419,6 +421,7 @@ func (s *Server) ControlHandler() http.Handler {
 			Call   string `json:"call"`
 			RPC    string `json:"rpc"`
 			N      int    `json:"n"`
+			After  bool   `json:"after"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
@@ -440,6 +443,10 @@ func (s *Server) ControlHandler() http.Handler {
 			state.failNext = map[string]int{}
 		}
 		state.failNext[method] = body.N
+		if state.failAfter == nil {
+			state.failAfter = map[string]bool{}
+		}
+		state.failAfter[method] = body.After
 		state.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})
@@ -454,9 +461,30 @@ func (s *Server) consumeFailNext(fullMethod string) error {
 		if method != fullMethod && !strings.HasSuffix(fullMethod, "/"+method) {
 			continue
 		}
+		if state.failAfter[method] {
+			continue
+		}
 		if remaining <= 1 {
 			delete(state.failNext, method)
 			return status.Error(codes.Unavailable, "injected failure")
+		}
+		state.failNext[method] = remaining - 1
+	}
+	return nil
+}
+
+func (s *Server) consumeFailAfter(fullMethod string) error {
+	state := &s.control
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	for method, remaining := range state.failNext {
+		if !state.failAfter[method] || (method != fullMethod && !strings.HasSuffix(fullMethod, "/"+method)) {
+			continue
+		}
+		if remaining <= 1 {
+			delete(state.failNext, method)
+			delete(state.failAfter, method)
+			return status.Error(codes.Unavailable, "injected failure after apply")
 		}
 		state.failNext[method] = remaining - 1
 	}

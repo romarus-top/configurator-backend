@@ -148,7 +148,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 					name = child.DisplayID
 				}
 				snapshot.Volumes = append(snapshot.Volumes, Volume{
-					UID: child.UID, StorageUID: storage.UID, Name: name, SecretsSet: child.SecretsSet,
+					UID: child.UID, StorageUID: storage.UID, Name: name, Properties: child.Properties, SecretsSet: child.SecretsSet,
 				})
 			case "ArchiveContext":
 				cameraRef, _ := child.Properties["camera_ref"].(string)
@@ -325,6 +325,7 @@ func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot
 			if !ok {
 				continue
 			}
+			snapshot.Cameras[ref.camera].Streams[ref.stream].UID = child.UID
 			snapshot.Cameras[ref.camera].Streams[ref.stream].Properties = child.Properties
 		}
 	}

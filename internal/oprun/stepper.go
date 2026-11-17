@@ -36,6 +36,9 @@ type StepResult struct {
 	Item oprec.Item
 	// Unit — запись объекта для oprec.Step (не больше одного объекта, ADR-010 «Д»).
 	Unit map[string]oprec.UnitUpdate
+	// Set и Remove — дополнительные изменения SharedKV тем же Commit, что итог шага.
+	Set    []ngp.KVRecord
+	Remove []string
 	// Unknown — исход неизвестен: Runner держит holds[uid] не меньше intent.at + Q и зовёт Resolve.
 	Unknown bool
 	// WaitUntil — итога ещё нет: Runner продлевает аренду, не начинает следующий шаг

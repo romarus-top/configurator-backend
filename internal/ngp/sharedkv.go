@@ -26,38 +26,27 @@ type KVCommitResult struct {
 
 // KVCommit атомарно записывает записи под префиксом configurator/.
 func (c *Conn) KVCommit(ctx context.Context, set []KVRecord) (KVCommitResult, error) {
-	req := &configpb.SharedKVCommitRequest{
-		Prefix: configuratorKVPrefix,
-		Set:    make([]*configpb.SharedKVRecord, 0, len(set)),
-	}
-	for _, record := range set {
-		req.Set = append(req.Set, &configpb.SharedKVRecord{
-			Key:      record.Key,
-			Revision: record.Revision,
-			Value:    record.Value,
-		})
-	}
-	resp, err := c.kv.Commit(ctx, req)
-	if err != nil {
-		return KVCommitResult{}, ToProblem(err)
-	}
-	result := KVCommitResult{
-		Conflict: resp.GetErrorCode() == configpb.SharedKVCommitResponse_EConflict,
-		Updated:  make([]KVRecord, 0, len(resp.GetUpdated())),
-	}
-	for _, record := range resp.GetUpdated() {
-		result.Updated = append(result.Updated, KVRecord{Key: record.GetKey(), Revision: record.GetRevision()})
-	}
-	return result, nil
+	return c.KVCommitBatch(ctx, set, nil)
 }
 
 // KVRemove атомарно удаляет ключи под префиксом configurator/. Ревизии removed NGP не проверяет.
 func (c *Conn) KVRemove(ctx context.Context, keys []string) (KVCommitResult, error) {
+	return c.KVCommitBatch(ctx, nil, keys)
+}
+
+// KVCommitBatch атомарно записывает set и удаляет remove одним SharedKV Commit.
+func (c *Conn) KVCommitBatch(ctx context.Context, set []KVRecord, remove []string) (KVCommitResult, error) {
 	req := &configpb.SharedKVCommitRequest{
 		Prefix:  configuratorKVPrefix,
-		Removed: make([]*configpb.SharedKVRecordInfo, 0, len(keys)),
+		Set:     make([]*configpb.SharedKVRecord, 0, len(set)),
+		Removed: make([]*configpb.SharedKVRecordInfo, 0, len(remove)),
 	}
-	for _, key := range keys {
+	for _, record := range set {
+		req.Set = append(req.Set, &configpb.SharedKVRecord{
+			Key: record.Key, Revision: record.Revision, Value: record.Value,
+		})
+	}
+	for _, key := range remove {
 		req.Removed = append(req.Removed, &configpb.SharedKVRecordInfo{Key: key})
 	}
 	resp, err := c.kv.Commit(ctx, req)

@@ -10,6 +10,7 @@ import (
 
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/opplan"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/oprun"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
@@ -31,19 +32,59 @@ func New(idx *index.Index, resolve time.Duration) *Stepper {
 	return &Stepper{idx: idx, resolve: resolve}
 }
 
-// Prepare проверяет состояние узла и сохраняет детей канала для createUnit.
+// Prepare проверяет состояние узла и сохраняет данные для intent.
 func (s *Stepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (oprun.Prepared, error) {
+	if item.Action == "removed" {
+		return oprun.Prepared{}, nil
+	}
+	if item.Action == "delete" {
+		return s.prepareDelete(ctx, conn, op, item)
+	}
+	if item.Action == "move" {
+		return s.prepareMove(ctx, conn, item)
+	}
+	if item.Action == "action" {
+		return s.prepareAction(item)
+	}
+	if item.ParentRef != nil {
+		if item.Action != "createUnit" || op.RevertOf != nil || op.RedoOf != nil {
+			return oprun.Prepared{}, nil
+		}
+		body, err := parseCreateHeader(item)
+		if err != nil {
+			return oprun.Prepared{}, err
+		}
+		if body.Kind != "det" {
+			return oprun.Prepared{}, nil
+		}
+		return s.prepareCreatedDetector(ctx, conn, op, item)
+	}
 	entry, err := s.idx.Get(item.TargetID)
 	if err != nil {
 		return oprun.Prepared{}, err
 	}
-	if s.nodeOffline(entry) {
+	if entry.Status.Link == "offline" || s.nodeOffline(entry) {
 		result := failResult(item, "SERVER_OFFLINE", nil)
 		return oprun.Prepared{Final: &result}, nil
 	}
 	if item.Action != "createUnit" || op.RevertOf != nil || op.RedoOf != nil {
 		return oprun.Prepared{}, nil
 	}
+	body, err := parseCreateHeader(item)
+	if err != nil {
+		return oprun.Prepared{}, err
+	}
+	switch body.Kind {
+	case "camera":
+		return s.prepareCamera(ctx, conn, op, item, body)
+	case "det":
+		return s.prepareDetector(ctx, conn, op, item)
+	default:
+		return oprun.Prepared{}, nil
+	}
+}
+
+func (s *Stepper) prepareDetector(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (oprun.Prepared, error) {
 	spec, err := parseCreate(item)
 	if err != nil {
 		return oprun.Prepared{}, err
@@ -52,6 +93,25 @@ func (s *Stepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec.Op, item
 	if err != nil {
 		return oprun.Prepared{}, err
 	}
+	return prepareDetectorChannel(ctx, conn, op, item, channel, spec)
+}
+
+func (s *Stepper) prepareCreatedDetector(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (oprun.Prepared, error) {
+	spec, err := parseCreate(item)
+	if err != nil {
+		return oprun.Prepared{}, err
+	}
+	parent, err := s.createdParent(ctx, conn, op, item)
+	if err != nil {
+		return oprun.Prepared{}, err
+	}
+	if parent.channel.UID == "" {
+		return oprun.Prepared{}, missingParent(item)
+	}
+	return prepareDetectorChannel(ctx, conn, op, item, parent.channel, spec)
+}
+
+func prepareDetectorChannel(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, channel ngp.Unit, spec opplan.CreateUnit) (oprun.Prepared, error) {
 	children := detectorChildren(channel)
 	before := childUIDs(children)
 	if op.RetryOf != nil && len(item.Undo.Before) > 0 {
@@ -87,11 +147,17 @@ func (s *Stepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op, item op
 	case "patch":
 		return s.execPatch(ctx, conn, op, item, false)
 	case "folders":
-		return s.execFolders(ctx, conn, item)
+		return s.execFolders(ctx, conn, op, item)
 	case "createUnit":
-		return s.execCreate(ctx, conn, item, p)
+		return s.execCreateAny(ctx, conn, op, item, p)
 	case "removed":
-		return s.execRevertCreated(ctx, conn, item)
+		return s.execRemoveRoot(ctx, conn, op, item)
+	case "delete":
+		return s.execDelete(ctx, conn, op, item, p)
+	case "move":
+		return s.execMove(ctx, conn, op, item)
+	case "action":
+		return s.execAction(ctx, conn, item)
 	default:
 		return failResult(item, "NOT_SUPPORTED", map[string]any{"reason": item.Action})
 	}
@@ -118,11 +184,20 @@ func (s *Stepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec.Op, item
 	case "patch":
 		return s.resolvePatch(ctx, conn, op, item, intent, now, waitUntil)
 	case "folders":
+		if item.ParentRef != nil {
+			return s.resolveCreatedFolders(ctx, conn, op, item, intent, now, waitUntil)
+		}
 		return s.resolveFolders(ctx, conn, item, intent, now, waitUntil)
 	case "createUnit":
-		return s.resolveCreate(ctx, conn, item, intent, now, waitUntil)
+		return s.resolveCreatedRoot(ctx, conn, op, item, intent, now, waitUntil)
 	case "removed":
-		return s.resolveRemoved(ctx, conn, op, item, intent, now, waitUntil)
+		return s.resolveRemoveRoot(ctx, conn, op, item, intent, now, waitUntil)
+	case "delete":
+		return s.resolveDelete(ctx, conn, op, item, intent, now, waitUntil)
+	case "move":
+		return s.resolveMove(ctx, conn, op, item, intent, now, waitUntil)
+	case "action":
+		return s.resolveAction(ctx, conn, item, intent, now, waitUntil)
 	default:
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
 	}
@@ -147,6 +222,7 @@ func waitResult(item oprec.Item, until time.Time) oprun.StepResult {
 }
 
 func unknownResult(item oprec.Item) oprun.StepResult {
+	item.State = "wait"
 	return oprun.StepResult{Item: item, Unknown: true}
 }
 

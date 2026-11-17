@@ -633,6 +633,10 @@ func storageFromStore(st *Store, storage Storage, mode int32) *configpb.UnitDesc
 			stringProperty("storage_type", storageType),
 			intProperty("day_depth", int32Value("day_depth", storage.Props["day_depth"])),
 		}
+		if color, ok := storage.Props["color"].(string); ok {
+			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 — color становится id хранилища.
+			unit.Properties = append(unit.Properties, stringProperty("color", color))
+		}
 	}
 	if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 {
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2060-2082 — factory тома читается у хранилища.
@@ -685,6 +689,12 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 	}
 	if volumeType, ok := volume.Props["volume_type"].(string); ok {
 		unit.Properties = append(unit.Properties, stringProperty("volume_type", volumeType))
+	}
+	for _, name := range []string{"disk", "mode"} {
+		if value, ok := volume.Props[name].(string); ok {
+			// UNVERIFIED П13-20: соответствие полей консоли disk/mode свойствам NGP и пути тома.
+			unit.Properties = append(unit.Properties, stringProperty(name, value))
+		}
 	}
 	if user, ok := volume.Props["user"].(string); ok {
 		unit.Properties = append(unit.Properties, stringProperty("user", user))

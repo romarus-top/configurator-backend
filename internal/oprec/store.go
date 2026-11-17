@@ -223,6 +223,11 @@ func busy(uid string) *problem.Problem {
 // ErrConflict с сохранённой арендой (например, после Cancel) требует от вызывающего перечитать операцию
 // и повторить Step с новой ревизией, чтобы сохранить чужие изменения записи.
 func (s *Store) Step(ctx context.Context, kv KV, op Op, rev string, item Item, unitUpd map[string]UnitUpdate) (string, bool, error) {
+	return s.StepWithCleanup(ctx, kv, op, rev, item, unitUpd, nil, nil)
+}
+
+// StepWithCleanup дополнительно пишет Set и удаляет Remove тем же Commit, что итог шага.
+func (s *Store) StepWithCleanup(ctx context.Context, kv KV, op Op, rev string, item Item, unitUpd map[string]UnitUpdate, extraSet []ngp.KVRecord, remove []string) (string, bool, error) {
 	found := false
 	for i := range op.Items {
 		if op.Items[i].Index == item.Index {
@@ -257,7 +262,19 @@ func (s *Store) Step(ctx context.Context, kv KV, op Op, rev string, item Item, u
 		}
 		set = append(set, unitSet...)
 	}
-	result, err := kv.KVCommit(ctx, set)
+	set = append(set, extraSet...)
+	var result ngp.KVCommitResult
+	if len(remove) > 0 {
+		batch, ok := kv.(interface {
+			KVCommitBatch(context.Context, []ngp.KVRecord, []string) (ngp.KVCommitResult, error)
+		})
+		if !ok {
+			return rev, false, errors.New("oprec: SharedKV не поддерживает Commit с Set и Removed")
+		}
+		result, err = batch.KVCommitBatch(ctx, set, remove)
+	} else {
+		result, err = kv.KVCommit(ctx, set)
+	}
 	if err != nil {
 		return rev, false, err
 	}

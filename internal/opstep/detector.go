@@ -139,20 +139,38 @@ func createProperties(spec opplan.CreateUnit) map[string]any {
 	return props
 }
 
-func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
+func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
 	spec, err := parseCreate(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
 	item.Undo.Before = rawJSON(prepared.Before)
-	read, err := s.readCamera(ctx, conn, item.TargetID)
-	if err != nil {
-		return unknownResult(item)
+	channelUID := ""
+	if item.ParentRef != nil {
+		parent, err := s.createdParent(ctx, conn, op, item)
+		if err != nil {
+			return unknownResult(item)
+		}
+		channelUID = parent.channel.UID
+	} else {
+		read, err := s.readCamera(ctx, conn, item.TargetID)
+		if err != nil {
+			return unknownResult(item)
+		}
+		channelUID = read.fresh.ChannelUID
 	}
 	call, callErr := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
-		ParentUID: read.fresh.ChannelUID, Type: "AVDetector", Props: createProperties(spec),
+		ParentUID: channelUID, Type: "AVDetector", Props: createProperties(spec),
 	}}, nil, nil)
-	_, channel, readErr := s.freshChannel(ctx, conn, item.TargetID)
+	var channel ngp.Unit
+	var readErr error
+	if item.ParentRef != nil {
+		var parent createdParent
+		parent, readErr = s.createdParent(ctx, conn, op, item)
+		channel = parent.channel
+	} else {
+		_, channel, readErr = s.freshChannel(ctx, conn, item.TargetID)
+	}
 	if readErr == nil {
 		matches := matchingChildren(detectorChildren(channel), prepared.Before, spec)
 		if len(matches) == 1 {
@@ -250,7 +268,40 @@ func (s *Stepper) resolveRemoved(ctx context.Context, conn *ngp.Conn, op oprec.O
 }
 
 func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
-	if item.Action == "createUnit" || item.Action == "removed" {
+	if item.Action == "delete" || item.Action == "action" {
+		return unsupported(item, item.Action)
+	}
+	if item.Action == "move" {
+		return s.execMove(ctx, conn, op, item)
+	}
+	if item.Action == "createUnit" {
+		body, err := parseCreateHeader(item)
+		if err != nil {
+			return failResult(item, "VALIDATION_FAILED", nil)
+		}
+		if body.Kind == "det" {
+			return s.execRevertCreated(ctx, conn, item)
+		}
+		if body.Kind != "folder" {
+			unit, found, err := s.findCreatedRoot(ctx, conn, op, item, body)
+			if err != nil {
+				return unknownResult(item)
+			}
+			if !found {
+				item.Undo.Reverted = true
+				return okResult(item)
+			}
+			if item.Undo.CreatedVersion != nil && *item.Undo.CreatedVersion != unit.ConfigETag {
+				return unsupported(item, "createdModified")
+			}
+		}
+		result := s.execRemoveRoot(ctx, conn, op, item)
+		if !result.Unknown && result.Item.State == "ok" {
+			result.Item.Undo.Reverted = true
+		}
+		return result
+	}
+	if item.Action == "removed" {
 		return s.execRevertCreated(ctx, conn, item)
 	}
 	if item.Action == "folders" {
@@ -284,6 +335,12 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 }
 
 func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
+	if item.Action == "delete" || item.Action == "action" {
+		return unsupported(item, item.Action)
+	}
+	if item.Action == "move" {
+		return s.execMove(ctx, conn, op, item)
+	}
 	if item.Action == "createUnit" || item.Action == "removed" {
 		return unsupported(item, "createUnit")
 	}

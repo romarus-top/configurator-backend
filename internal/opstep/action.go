@@ -1,0 +1,164 @@
+package opstep
+
+import (
+	"context"
+	"encoding/json"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/oprun"
+)
+
+type actionSpec struct {
+	ID     string         `json:"id"`
+	Params map[string]any `json:"params"`
+}
+
+func parseAction(item oprec.Item) (actionSpec, error) {
+	var spec actionSpec
+	if err := json.Unmarshal(item.Req, &spec); err != nil {
+		return actionSpec{}, err
+	}
+	return spec, nil
+}
+
+func (s *Stepper) prepareAction(item oprec.Item) (oprun.Prepared, error) {
+	entry, err := s.idx.Get(item.TargetID)
+	if err != nil {
+		return oprun.Prepared{}, err
+	}
+	if s.entryOffline(entry) {
+		result := failResult(item, "SERVER_OFFLINE", nil)
+		return oprun.Prepared{Final: &result}, nil
+	}
+	return oprun.Prepared{}, nil
+}
+
+func (s *Stepper) execAction(ctx context.Context, conn *ngp.Conn, item oprec.Item) oprun.StepResult {
+	spec, err := parseAction(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	switch spec.ID {
+	case "format":
+		return s.execFormat(ctx, conn, item)
+	case "probe":
+		connectionInfo, _ := spec.Params["connectionInfo"].(string)
+		brand, _ := spec.Params["brand"].(string)
+		node, _ := spec.Params["node"].(string)
+		descriptions, err := conn.Probe(ctx, connectionInfo, brand, node)
+		if err != nil {
+			return unknownResult(item)
+		}
+		result := make([]any, 0, len(descriptions))
+		for _, description := range descriptions {
+			result = append(result, map[string]any{
+				"vendor": description.Vendor, "model": description.Model, "supportMode": description.SupportMode,
+				"ip": description.IPAddress, "port": description.IPPort, "mac": description.MACAddress,
+			})
+		}
+		item.Params = map[string]any{"result": result}
+		finished := okResult(item)
+		finished.Item.Params = item.Params
+		return finished
+	default:
+		return unsupported(item, spec.ID)
+	}
+}
+
+func (s *Stepper) execFormat(ctx context.Context, conn *ngp.Conn, item oprec.Item) oprun.StepResult {
+	entry, err := s.idx.Get(item.TargetID)
+	if err != nil {
+		return failResult(item, "NOT_FOUND", nil)
+	}
+	storage, err := s.idx.Get(entry.ParentID)
+	if err != nil {
+		return failResult(item, "PARENT_MISMATCH", nil)
+	}
+	if storage.Properties["storage"] == "object" {
+		return unsupported(item, "formatObject")
+	}
+	volumeID := entry.NGPUID
+	if value, _ := entry.Properties["volume_id"].(string); value != "" {
+		volumeID = value
+	}
+	accessPoint := storage.NGPUID + "/MultimediaStorage"
+	result, err := conn.FormatVolumes(ctx, accessPoint, []string{volumeID})
+	if err != nil {
+		return unknownResult(item)
+	}
+	if result[volumeID] != "DONE" {
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": result[volumeID]})
+	}
+	return s.waitVolumeMounted(ctx, conn, item, accessPoint, volumeID)
+}
+
+func (s *Stepper) waitVolumeMounted(ctx context.Context, conn *ngp.Conn, item oprec.Item, accessPoint, volumeID string) oprun.StepResult {
+	for {
+		states, err := conn.VolumesState(ctx, accessPoint, []string{volumeID})
+		if err == nil {
+			state := states[volumeID].State
+			switch state {
+			case "MOUNTED":
+				return okResult(item)
+			case "ERROR_STATE", "FILE_ERROR_STATE":
+				return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"state": state})
+			}
+		}
+		timer := time.NewTimer(time.Second)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return unknownResult(item)
+		case <-timer.C:
+		}
+	}
+}
+
+func (s *Stepper) resolveVolumeMounted(ctx context.Context, conn *ngp.Conn, item oprec.Item, accessPoint, volumeID string, now, waitUntil time.Time) oprun.StepResult {
+	states, err := conn.VolumesState(ctx, accessPoint, []string{volumeID})
+	if err == nil {
+		switch states[volumeID].State {
+		case "MOUNTED":
+			return okResult(item)
+		case "ERROR_STATE", "FILE_ERROR_STATE":
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"state": states[volumeID].State})
+		}
+	}
+	if now.Before(waitUntil) {
+		next := now.Add(time.Second)
+		if next.After(waitUntil) {
+			next = waitUntil
+		}
+		return waitResult(item, next)
+	}
+	// DONE только ставит форматирование в очередь: после Q читаем исход, а не форматируем повторно.
+	return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+}
+
+func (s *Stepper) resolveAction(ctx context.Context, conn *ngp.Conn, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	spec, err := parseAction(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	if spec.ID != "format" {
+		if now.Before(waitUntil) {
+			return waitResult(item, waitUntil)
+		}
+		return reexecResult()
+	}
+	entry, err := s.idx.Get(item.TargetID)
+	if err != nil {
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+	}
+	storage, err := s.idx.Get(entry.ParentID)
+	if err != nil {
+		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
+	}
+	volumeID := entry.NGPUID
+	if value, _ := entry.Properties["volume_id"].(string); value != "" {
+		volumeID = value
+	}
+	return s.resolveVolumeMounted(ctx, conn, item, storage.NGPUID+"/MultimediaStorage", volumeID, now, waitUntil)
+}

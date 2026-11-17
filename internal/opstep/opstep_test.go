@@ -39,6 +39,7 @@ type stepEnv struct {
 	ctx        context.Context
 	idx        *index.Index
 	membership *groupspb.SetObjectsMembershipRequest
+	commits    []*configpb.SharedKVCommitRequest
 }
 
 func newStepEnv(t *testing.T) *stepEnv {
@@ -59,6 +60,9 @@ func newStepEnv(t *testing.T) *stepEnv {
 		grpc.WithChainUnaryInterceptor(func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
 			if membership, ok := req.(*groupspb.SetObjectsMembershipRequest); ok {
 				e.membership = proto.Clone(membership).(*groupspb.SetObjectsMembershipRequest)
+			}
+			if commit, ok := req.(*configpb.SharedKVCommitRequest); ok {
+				e.commits = append(e.commits, proto.Clone(commit).(*configpb.SharedKVCommitRequest))
 			}
 			return invoker(ctx, method, req, reply, cc, opts...)
 		}))

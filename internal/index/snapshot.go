@@ -64,6 +64,7 @@ type Camera struct {
 }
 
 type Stream struct {
+	UID         string
 	AccessPoint string
 	DisplayName string
 	DisplayID   string
@@ -90,6 +91,7 @@ type Volume struct {
 	UID        string
 	StorageUID string
 	Name       string
+	Properties map[string]any
 	SecretsSet map[string]bool
 }
 

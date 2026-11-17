@@ -211,6 +211,7 @@ func (s *Server) addStorageLocked(resp *configpb.ChangeConfigResponse, parent, c
 	}
 	name := changeStringProperty(child, "display_name")
 	props := creationProps(child)
+	props["color"] = color
 	props["storage"] = storageType
 	props["storage_type"] = storageType
 	props["retentionDays"] = changeInt32Property(child, "day_depth", 0)

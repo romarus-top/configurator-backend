@@ -231,6 +231,9 @@ func (s *Server) streamAuth(srv any, ss grpc.ServerStream, info *grpc.StreamServ
 		return err
 	}
 	s.recordCall(info.FullMethod)
+	if err := s.consumeFailNext(info.FullMethod); err != nil {
+		return err
+	}
 	if err := s.delay(ss.Context()); err != nil {
 		return err
 	}

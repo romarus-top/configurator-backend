@@ -117,7 +117,11 @@ func (s *OperationStepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec
 	if err != nil {
 		return oprun.Prepared{}, err
 	}
-	return stepper.Prepare(ctx, conn, op, s.item(op, item))
+	prepared, err := stepper.Prepare(ctx, conn, op, s.item(op, item))
+	if prepared.Final != nil {
+		prepared.Final.Item.Req = item.Req
+	}
+	return prepared, err
 }
 
 func (s *OperationStepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
@@ -126,6 +130,8 @@ func (s *OperationStepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		return oprun.StepResult{Item: item, Unknown: true}
 	}
 	result := stepper.Exec(ctx, conn, op, s.item(op, item), prepared)
+	// Секрет нужен только вызову NGP; запись операции сохраняет тело без него.
+	result.Item.Req = item.Req
 	if result.Item.State == "ok" && (item.Action == "patch" || item.Action == "folders" || item.Action == "createUnit" || item.Action == "removed") {
 		if err := s.refreshCreated(ctx, conn, op); err != nil {
 			slog.Warn("индекс после создания детектора не обновлён", "operation_id", op.ID, "error", err)
@@ -167,5 +173,7 @@ func (s *OperationStepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec
 	if err != nil {
 		return oprun.StepResult{Item: item, Unknown: true}
 	}
-	return stepper.Resolve(ctx, conn, op, s.item(op, item), intent, now)
+	result := stepper.Resolve(ctx, conn, op, s.item(op, item), intent, now)
+	result.Item.Req = item.Req
+	return result
 }
