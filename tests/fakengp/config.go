@@ -354,6 +354,11 @@ func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescrip
 		// UNVERIFIED: свободный узел (allocated=false) отдаём как Node без детей; ответ NativeBL на такой uid не проверен.
 		return nodeFromStore(st, unit, mode)
 	}
+	if nodeName, ok := strings.CutPrefix(uid, "hosts/"); ok && !strings.Contains(nodeName, "/") {
+		if unit, exists := st.byUID[nodeName]; exists && unit.Kind == "server" {
+			return nodeFromStore(st, unit, mode)
+		}
+	}
 	for _, camera := range st.Cameras {
 		if camera.DeviceUID == uid && camera.NodeUID != "" {
 			unit := cameraUnit(camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
@@ -415,6 +420,17 @@ func nodeFromStore(st *Store, unit Unit, mode int32) *configpb.UnitDescriptor {
 	node := nodeUnit(unit.UID, unit.Name, false)
 	if withProperties(mode) {
 		node.Properties = []*configpb.PropertyDescriptor{stringProperty("display_name", unit.Name)}
+	}
+	if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 {
+		// NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:263-273,
+		// ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1558-1572 и
+		// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3811-3829 — factory создания читается у узла.
+		node.Factory = append(node.Factory,
+			&configpb.UnitDescriptor{Type: "DeviceIpint"},
+			&configpb.UnitDescriptor{Type: "MultimediaStorage", Properties: []*configpb.PropertyDescriptor{
+				stringProperty("color", ""), stringProperty("storage_type", "block"),
+			}},
+		)
 	}
 	if !withSubunits(mode) {
 		return node
@@ -618,6 +634,10 @@ func storageFromStore(st *Store, storage Storage, mode int32) *configpb.UnitDesc
 			intProperty("day_depth", int32Value("day_depth", storage.Props["day_depth"])),
 		}
 	}
+	if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2060-2082 — factory тома читается у хранилища.
+		unit.Factory = append(unit.Factory, &configpb.UnitDescriptor{Type: "ArchiveVolume"})
+	}
 	if !withSubunits(mode) {
 		return unit
 	}
@@ -660,6 +680,12 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 		return unit
 	}
 	unit.Properties = append(unit.Properties, boolProperty("readonly", boolValue("readonly", volume.Props["readonly"])))
+	if path, ok := volume.Props["path"].(string); ok {
+		unit.Properties = append(unit.Properties, stringProperty("path", path))
+	}
+	if volumeType, ok := volume.Props["volume_type"].(string); ok {
+		unit.Properties = append(unit.Properties, stringProperty("volume_type", volumeType))
+	}
 	if user, ok := volume.Props["user"].(string); ok {
 		unit.Properties = append(unit.Properties, stringProperty("user", user))
 	}

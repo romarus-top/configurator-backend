@@ -48,7 +48,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 			if s.nodeUnavailable(camera.NodeUID) {
 				continue
 			}
-			groupIDs := cameraGroupIDs(memberships[camera.VideoAP])
+			groupIDs := cameraGroupIDs(s.store, memberships[camera.VideoAP])
 			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927 — достаточно одной общей группы.
 			if !matchesCameraGroups(groupIDs, req.GetGroupIds()) {
 				continue
@@ -132,7 +132,7 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 					resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 				} else {
 					resp.Items = append(resp.Items, makeDomainCamera(
-						camera, cameraGroupIDs(memberships[accessPoint]), detectorsByCamera[accessPoint], locator.GetView() != domainpb.ResourceLocator_BASIC,
+						camera, cameraGroupIDs(s.store, memberships[accessPoint]), detectorsByCamera[accessPoint], locator.GetView() != domainpb.ResourceLocator_BASIC,
 						s.opts.NoCameraFullAccess,
 					))
 				}
@@ -215,11 +215,16 @@ func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, fu
 	return result
 }
 
-func cameraGroupIDs(memberships []string) []string {
+func cameraGroupIDs(st *Store, memberships []string) []string {
+	existing := map[string]bool{defaultGroupID: true}
+	for _, folder := range st.Folders {
+		existing[folder.UID] = true
+	}
 	seen := make(map[string]bool, len(memberships)+1)
 	groupIDs := make([]string, 0, len(memberships)+1)
 	for _, groupID := range memberships {
-		if !seen[groupID] {
+		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:252-258 — удалённые группы скрываются, сырое членство остаётся.
+		if existing[groupID] && !seen[groupID] {
 			seen[groupID] = true
 			groupIDs = append(groupIDs, groupID)
 		}

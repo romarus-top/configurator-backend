@@ -180,4 +180,11 @@ func TestExpiredContextNoSend(t *testing.T) {
 	if calls[configpb.ConfigurationService_ChangeConfig_FullMethodName] != 0 {
 		t.Fatalf("вызов с истёкшим контекстом дошёл до NGP: %v", calls)
 	}
+	_, _, err = conn.AddDevice(expired, adapterNode, map[string]any{"display_name": "Не отправлено"})
+	if err == nil {
+		t.Fatal("AddDevice с истёкшим контекстом не вернул ошибку")
+	}
+	if calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName] != 0 || calls[configpb.ConfigurationService_ChangeConfig_FullMethodName] != 0 {
+		t.Fatalf("AddDevice с истёкшим контекстом дошёл до NGP: %v", calls)
+	}
 }

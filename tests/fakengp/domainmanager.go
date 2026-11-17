@@ -49,3 +49,68 @@ func enumerateFixtureNode(unit Unit) *domainpb.Node {
 func enumerateNode(name, displayName string) *domainpb.Node {
 	return &domainpb.Node{Name: name, DisplayName: displayName, State: domainpb.NodeStateEnum_STARTED}
 }
+
+// AddNode принимает только известный свободный узел.
+// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:267-368 — проверка HostName, DomainName и adding-ticket.
+func (s *Server) AddNode(_ context.Context, req *domainpb.AddNodeRequest) (*domainpb.AddNodeResponse, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.store == nil {
+		return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_FAILED}, nil
+	}
+	for i := range s.store.Units {
+		unit := &s.store.Units[i]
+		if unit.Kind != "server" || unit.UID != req.GetNodeName() {
+			continue
+		}
+		if allocated, _ := unit.Props["allocated"].(bool); allocated {
+			// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:295-313 — повторный приём не является no-op.
+			return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_NODE_IS_NOT_FREE, NodeName: unit.UID}, nil
+		}
+		if unit.Props == nil {
+			unit.Props = map[string]any{}
+		}
+		unit.Props["allocated"] = true
+		stored := s.store.byUID[unit.UID]
+		stored.Props = unit.Props
+		s.store.byUID[unit.UID] = stored
+		s.refreshFreeNodesLocked()
+		return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_OK, NodeName: unit.UID}, nil
+	}
+	return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_FAILED}, nil
+}
+
+// DropNode исключает члена текущего домена обратно в свободные узлы.
+// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:370-463 — removing-ticket и обновление снимка.
+func (s *Server) DropNode(_ context.Context, req *domainpb.DropNodeRequest) (*domainpb.DropNodeResponse, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.store == nil {
+		return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_FAILED}, nil
+	}
+	for i := range s.store.Units {
+		unit := &s.store.Units[i]
+		if unit.Kind != "server" || unit.UID != req.GetNodeName() {
+			continue
+		}
+		if allocated, _ := unit.Props["allocated"].(bool); !allocated {
+			return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_FAILED}, nil
+		}
+		unit.Props["allocated"] = false
+		stored := s.store.byUID[unit.UID]
+		stored.Props = unit.Props
+		s.store.byUID[unit.UID] = stored
+		s.refreshFreeNodesLocked()
+		return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_OK}, nil
+	}
+	return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_FAILED}, nil
+}
+
+func (s *Server) refreshFreeNodesLocked() {
+	s.store.FreeNodes = s.store.FreeNodes[:0]
+	for _, unit := range s.store.Units {
+		if unit.Kind == "server" && unit.Props["allocated"] != true {
+			s.store.FreeNodes = append(s.store.FreeNodes, unit)
+		}
+	}
+}

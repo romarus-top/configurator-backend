@@ -7,14 +7,29 @@ import (
 	"strings"
 	"testing"
 
+	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
 )
 
 // Выражения методов проверяются компилятором: если RPC исчезнет, тест не соберётся.
 func TestGeneratedServicesHaveRequiredRPCs(t *testing.T) {
 	_ = authpb.AuthenticationServiceClient.AuthenticateEx2
 	_ = configpb.ConfigurationServiceClient.ListUnits
+	_ = configpb.ConfigurationServiceClient.ListUnitsStream
+	_ = configpb.ConfigurationServiceClient.ChangeConfig
+	_ = configpb.FileSystemBrowserClient.ListDirectory
+	_ = archivepb.ArchiveServiceClient.FormatVolumes
+	_ = archivepb.ArchiveServiceClient.GetVolumesState
+	_ = discoverypb.DiscoveryServiceClient.Probe
+	_ = domainpb.DomainManagerClient.AddNode
+	_ = domainpb.DomainManagerClient.DropNode
+	_ = groupspb.GroupManagerClient.ChangeGroups
+	_ = licensepb.LicenseServiceClient.IsPossibleToLaunch
 	const want = "axxonsoft.bl.auth.AuthenticationService"
 	if got := authpb.AuthenticationService_ServiceDesc.ServiceName; got != want {
 		t.Fatalf("ServiceName = %q, ожидалось %q", got, want)

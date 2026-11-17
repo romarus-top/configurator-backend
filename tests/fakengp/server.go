@@ -17,11 +17,14 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
+	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
 )
@@ -74,6 +77,10 @@ type Server struct {
 	groupspb.UnimplementedGroupManagerServer
 	domainpb.UnimplementedDomainServiceServer
 	domainpb.UnimplementedDomainManagerServer
+	archivepb.UnimplementedArchiveServiceServer
+	discoverypb.UnimplementedDiscoveryServiceServer
+	licensepb.UnimplementedLicenseServiceServer
+	configpb.UnimplementedFileSystemBrowserServer
 
 	opts     Options
 	mu       sync.Mutex // защищает tokens, users, store и calls
@@ -86,6 +93,7 @@ type Server struct {
 	control  controlState
 	notifier *notifier
 	replica  *replicaState
+	formats  map[string]time.Time
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
@@ -171,6 +179,10 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	groupspb.RegisterGroupManagerServer(gs, s)
 	domainpb.RegisterDomainServiceServer(gs, s)
 	domainpb.RegisterDomainManagerServer(gs, s)
+	archivepb.RegisterArchiveServiceServer(gs, s)
+	discoverypb.RegisterDiscoveryServiceServer(gs, s)
+	licensepb.RegisterLicenseServiceServer(gs, s)
+	configpb.RegisterFileSystemBrowserServer(gs, s)
 	eventspb.RegisterDomainNotifierServer(gs, s.notifier)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
 	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
@@ -205,6 +217,9 @@ func (s *Server) unaryAuth(ctx context.Context, req any, info *grpc.UnaryServerI
 		return nil, err
 	}
 	s.recordCall(info.FullMethod)
+	if err := s.consumeFailNext(info.FullMethod); err != nil {
+		return nil, err
+	}
 	if err := s.delay(ctx); err != nil {
 		return nil, err
 	}

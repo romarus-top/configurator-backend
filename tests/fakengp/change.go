@@ -64,6 +64,9 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаются дети внешнего родителя added.
 	for _, parent := range req.GetAdded() {
+		if s.addCreationLocked(resp, parent) {
+			continue
+		}
 		cameraIndex := -1
 		for i := range s.store.Cameras {
 			if videoChannelUID(s.store.Cameras[i]) == parent.GetUid() {
@@ -189,6 +192,9 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	}
 
 	for _, unit := range req.GetRemoved() {
+		if s.removeCreationLocked(resp, unit) {
+			continue
+		}
 		detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid())
 		if !ok || s.nodeUnavailable(s.store.Detectors[detectorIndex].NodeUID) {
 			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-171,2012-2048 — повторное removed даёт generic failed.

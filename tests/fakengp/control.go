@@ -8,8 +8,12 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
@@ -25,15 +29,18 @@ type controlBody struct {
 }
 
 type controlState struct {
-	mu           sync.Mutex
-	generation   uint64
-	actor        string
-	holdArmed    bool
-	holdAfter    bool
-	holdWaiting  bool
-	holdRelease  chan struct{}
-	offlineNodes map[string]bool
-	kvOffline    bool
+	mu             sync.Mutex
+	generation     uint64
+	actor          string
+	holdArmed      bool
+	holdAfter      bool
+	holdWaiting    bool
+	holdRelease    chan struct{}
+	offlineNodes   map[string]bool
+	kvOffline      bool
+	licenseLimits  map[string]int
+	failNext       map[string]int
+	formatDuration time.Duration
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -133,6 +140,7 @@ func (s *Server) ControlHandler() http.Handler {
 		s.opts.NoCameraFullAccess = b.NoCameraFullAccess
 		clear(s.kv)
 		s.kvSeq = 0
+		clear(s.formats)
 		s.mu.Unlock()
 		s.DisconnectEventChannels()
 		s.notifier.mu.Lock()
@@ -142,6 +150,9 @@ func (s *Server) ControlHandler() http.Handler {
 		state.actor = b.ActAs
 		clear(state.offlineNodes)
 		state.kvOffline = false
+		clear(state.licenseLimits)
+		clear(state.failNext)
+		state.formatDuration = 0
 		state.generation++
 		state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
@@ -365,7 +376,91 @@ func (s *Server) ControlHandler() http.Handler {
 			Waiting bool `json:"waiting"`
 		}{Waiting: waiting})
 	})
+	// UNVERIFIED: предел лицензии, длительность форматирования и отказ N-го вызова — управление стендом.
+	mux.HandleFunc("POST /control/license-limit", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Service string         `json:"service"`
+			Limit   *int           `json:"limit"`
+			Limits  map[string]int `json:"limits"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		if state.licenseLimits == nil {
+			state.licenseLimits = map[string]int{}
+		}
+		for service, limit := range body.Limits {
+			state.licenseLimits[service] = limit
+		}
+		if body.Service != "" && body.Limit != nil {
+			state.licenseLimits[body.Service] = *body.Limit
+		}
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/format-duration", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MS int `json:"ms"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.MS < 0 || body.MS > 60000 {
+			http.Error(w, "ms — от 0 до 60000", http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.formatDuration = time.Duration(body.MS) * time.Millisecond
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/fail-next", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Method string `json:"method"`
+			Call   string `json:"call"`
+			RPC    string `json:"rpc"`
+			N      int    `json:"n"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		method := body.Method
+		if method == "" {
+			method = body.Call
+		}
+		if method == "" {
+			method = body.RPC
+		}
+		if method == "" || body.N < 1 {
+			http.Error(w, "нужны method и n >= 1", http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		if state.failNext == nil {
+			state.failNext = map[string]int{}
+		}
+		state.failNext[method] = body.N
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
 	return mux
+}
+
+func (s *Server) consumeFailNext(fullMethod string) error {
+	state := &s.control
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	for method, remaining := range state.failNext {
+		if method != fullMethod && !strings.HasSuffix(fullMethod, "/"+method) {
+			continue
+		}
+		if remaining <= 1 {
+			delete(state.failNext, method)
+			return status.Error(codes.Unavailable, "injected failure")
+		}
+		state.failNext[method] = remaining - 1
+	}
+	return nil
 }
 
 func (st *Store) editCamera(index int, op, name string) []*eventspb.Event {

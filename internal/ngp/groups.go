@@ -38,6 +38,32 @@ func (c *Conn) SetMembership(ctx context.Context, uid string, add, remove []stri
 	return len(resp.GetFailedAddedObjects()) > 0 || len(resp.GetFailedRemovedObjects()) > 0, nil
 }
 
+// ChangeGroups создаёт и удаляет группы с клиентскими GUID.
+// Повторное создание и удаление отсутствующей группы возвращают ошибку NGP, а не no-op.
+func (c *Conn) ChangeGroups(ctx context.Context, add, remove []Group) error {
+	if err := ctx.Err(); err != nil {
+		return ToProblem(err)
+	}
+	if len(add) == 0 && len(remove) == 0 {
+		return nil
+	}
+	req := &groupspb.ChangeGroupsRequest{}
+	for _, group := range add {
+		req.AddedGroups = append(req.AddedGroups, &groupspb.Group{
+			GroupId: group.UID, Name: group.Name, Description: group.Description, Parent: group.ParentID,
+		})
+	}
+	for _, group := range remove {
+		req.RemovedGroups = append(req.RemovedGroups, group.UID)
+	}
+	client := groupspb.NewGroupManagerClient(c.cc)
+	_, err := client.ChangeGroups(ctx, req)
+	if err != nil {
+		return ToProblem(err)
+	}
+	return nil
+}
+
 // ListGroups возвращает плоский список всех групп домена.
 // NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:489-516 — VIEW_MODE_DEFAULT отдаёт плоский список.
 func (c *Conn) ListGroups(ctx context.Context) ([]Group, error) {

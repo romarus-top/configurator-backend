@@ -49,6 +49,38 @@ func convertNodeInfo(node *domainpb.Node, allocated bool) NodeInfo {
 	}
 }
 
+// AddNode принимает свободный узел в домен и возвращает статус ответа NGP.
+func (c *Conn) AddNode(ctx context.Context, node string, endpoints []string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", ToProblem(err)
+	}
+	req := &domainpb.AddNodeRequest{NodeName: node}
+	if len(endpoints) > 0 {
+		req.Option = &domainpb.AddNodeRequest_CorbaInterface{CorbaInterface: &domainpb.AddNodeRequest_CorbaInterfaceOption{
+			Endpoints: append([]string(nil), endpoints...),
+		}}
+	}
+	client := domainpb.NewDomainManagerClient(c.cc)
+	resp, err := client.AddNode(ctx, req)
+	if err != nil {
+		return "", ToProblem(err)
+	}
+	return resp.GetStatus().String(), nil
+}
+
+// DropNode исключает узел из домена и возвращает статус ответа NGP.
+func (c *Conn) DropNode(ctx context.Context, node string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", ToProblem(err)
+	}
+	client := domainpb.NewDomainManagerClient(c.cc)
+	resp, err := client.DropNode(ctx, &domainpb.DropNodeRequest{NodeName: node})
+	if err != nil {
+		return "", ToProblem(err)
+	}
+	return resp.GetStatus().String(), nil
+}
+
 // FreeNodes возвращает известные NGP узлы без домена.
 // NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-127 — узлы с пустым DomainName попадают в free_nodes.
 func (c *Conn) FreeNodes(ctx context.Context) ([]FreeNode, error) {

@@ -1,0 +1,658 @@
+package fakengp_test
+
+import (
+	"errors"
+	"io"
+	"net/http"
+	"slices"
+	"testing"
+	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+)
+
+const (
+	testNodeUID = "20000001-0000-4000-8000-000000000000"
+	testNode    = "hosts/" + testNodeUID
+)
+
+func boolChangeProperty(id string, value bool) *configpb.Property {
+	return &configpb.Property{Id: id, Value: &configpb.Property_ValueBool{ValueBool: value}}
+}
+
+func uint64ChangeProperty(id string, value uint64) *configpb.Property {
+	return &configpb.Property{Id: id, Value: &configpb.Property_ValueUint64{ValueUint64: value}}
+}
+
+func addFakeDevice(t *testing.T, e *env, token, id, name string) string {
+	t.Helper()
+	return addFakeDeviceWithProps(t, e, token, []*configpb.Property{
+		stringChangeProperty("vendor", "ACME"),
+		stringChangeProperty("model", "Camera1"),
+		stringChangeProperty("display_id", id),
+		stringChangeProperty("display_name", name),
+		stringChangeProperty("address", "192.0.2.90"),
+		int32ChangeProperty("port", 80),
+		boolChangeProperty("enabled", true),
+	})
+}
+
+func addFakeDeviceWithProps(t *testing.T, e *env, token string, props []*configpb.Property) string {
+	t.Helper()
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{
+			Uid: testNode, Type: "Node",
+			Units: []*configpb.Unit{{Type: "DeviceIpint", Properties: props}},
+		}},
+	})
+	if err != nil {
+		t.Fatalf("ChangeConfig(add device): %v", err)
+	}
+	if len(resp.GetFailed()) != 0 || len(resp.GetAdded()) != 1 {
+		t.Fatalf("ChangeConfig(add device) = %v", resp)
+	}
+	return resp.GetAdded()[0]
+}
+
+func removeFakeUnit(t *testing.T, e *env, token, uid, unitType string) *configpb.ChangeConfigResponse {
+	t.Helper()
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		Removed: []*configpb.Unit{{Uid: uid, Type: unitType}},
+	})
+	if err != nil {
+		t.Fatalf("ChangeConfig(remove %s): %v", uid, err)
+	}
+	return resp
+}
+
+func addFakeStorage(t *testing.T, e *env, token, color, storageType string) string {
+	t.Helper()
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{
+			Uid: testNode, Type: "Node",
+			Units: []*configpb.Unit{{Type: "MultimediaStorage", Properties: []*configpb.Property{
+				stringChangeProperty("color", color),
+				stringChangeProperty("display_name", "Архив "+color),
+				stringChangeProperty("storage_type", storageType),
+				int32ChangeProperty("day_depth", 30),
+			}}},
+		}},
+	})
+	if err != nil {
+		t.Fatalf("ChangeConfig(add storage): %v", err)
+	}
+	if len(resp.GetFailed()) != 0 || len(resp.GetAdded()) != 1 {
+		t.Fatalf("ChangeConfig(add storage) = %v", resp)
+	}
+	return resp.GetAdded()[0]
+}
+
+func addFakeVolume(t *testing.T, e *env, token, storageUID, volumeType, path string) (*configpb.ChangeConfigResponse, error) {
+	t.Helper()
+	return e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{
+			Uid: storageUID, Type: "MultimediaStorage",
+			Units: []*configpb.Unit{{Type: "ArchiveVolume", Properties: []*configpb.Property{
+				stringChangeProperty("volume_type", volumeType),
+				stringChangeProperty("path", path),
+				uint64ChangeProperty("volume_size", 1<<30),
+				boolChangeProperty("format", true),
+			}}},
+		}},
+	})
+}
+
+func TestAddDeviceBuildsChildren(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	storageUID := "50000001-0000-4000-8000-000000000000"
+	uid := addFakeDeviceWithProps(t, e, token, []*configpb.Property{
+		stringChangeProperty("vendor", "ACME"),
+		stringChangeProperty("model", "Camera1"),
+		stringChangeProperty("display_id", "9001"),
+		stringChangeProperty("display_name", "Новая камера"),
+		stringChangeProperty("address", "192.0.2.91"),
+		stringChangeProperty("archiveBinding", storageUID),
+		stringChangeProperty("recordingMode", "always"),
+	})
+	if want := testNode + "/DeviceIpint.9001"; uid != want {
+		t.Fatalf("created uid = %q, want %q", uid, want)
+	}
+	channelUID := uid + "/VideoChannel.0"
+	streamUID := channelUID + "/Streaming.0"
+	units := readChangeUnits(t, e, token, uid, channelUID, storageUID)
+	device := units[uid]
+	if device == nil || device.GetType() != "DeviceIpint" || device.GetDisplayName() != "Новая камера" {
+		t.Fatalf("device = %v", device)
+	}
+	if len(device.GetUnits()) != 1 || device.GetUnits()[0].GetUid() != channelUID {
+		t.Fatalf("model children = %v", device.GetUnits())
+	}
+	channel := units[channelUID]
+	if channel == nil || channel.GetType() != "VideoChannel" || channel.GetAccessPoint() == "" || len(channel.GetUnits()) != 1 {
+		t.Fatalf("channel = %v", channel)
+	}
+	if stream := channel.GetUnits()[0]; stream.GetUid() != streamUID || stream.GetType() != "Streaming" {
+		t.Fatalf("primary stream = %v", stream)
+	}
+	foundBinding := false
+	for _, child := range units[storageUID].GetUnits() {
+		if child.GetType() == "ArchiveContext" && fakeProperty(child, "camera_ref").GetValueString() == channel.GetAccessPoint() {
+			foundBinding = fakeProperty(child, "constant_recording").GetValueBool()
+		}
+	}
+	if !foundBinding {
+		t.Fatalf("archiveBinding not applied: %v", units[storageUID].GetUnits())
+	}
+	if camera := findDomainCamera(t, e, channel.GetAccessPoint()); camera == nil || camera.GetDisplayName() != "Новая камера" {
+		t.Fatalf("ListCameras after create = %v", camera)
+	}
+}
+
+func TestAddDeviceTakenDisplayIDOverwrites(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	first := addFakeDevice(t, e, token, "9002", "Первая запись")
+	second := addFakeDevice(t, e, token, "9002", "Поверх первой")
+	if first != second {
+		t.Fatalf("taken display_id produced another uid: %q and %q", first, second)
+	}
+	units := readChangeUnits(t, e, token, first)
+	if got := units[first]; got == nil || got.GetDisplayName() != "Поверх первой" || len(got.GetUnits()) != 1 {
+		t.Fatalf("overwritten package = %v", got)
+	}
+}
+
+func TestRemoveDeviceCascade(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	uid := addFakeDevice(t, e, token, "9003", "Удаляемая камера")
+	channelUID := uid + "/VideoChannel.0"
+	channel := readChangeUnits(t, e, token, channelUID)[channelUID]
+	detectorResp, err := e.cfg.ChangeConfig(withToken(token), addDetectorRequest(channelUID, "", "Каскадный детектор"))
+	if err != nil || len(detectorResp.GetAdded()) != 1 {
+		t.Fatalf("add detector: resp=%v err=%v", detectorResp, err)
+	}
+	detectorUID := detectorResp.GetAdded()[0]
+	folder := "40000002-0000-4000-8000-000000000000"
+	membership, err := groupspb.NewGroupManagerClient(e.conn).SetObjectsMembership(withToken(token), &groupspb.SetObjectsMembershipRequest{
+		AddedObjects: []*groupspb.Membership{{Object: channel.GetAccessPoint(), GroupId: folder}},
+	})
+	if err != nil || len(membership.GetFailedAddedObjects()) != 0 {
+		t.Fatalf("membership: resp=%v err=%v", membership, err)
+	}
+
+	if resp := removeFakeUnit(t, e, token, uid, "DeviceIpint"); len(resp.GetFailed()) != 0 {
+		t.Fatalf("remove device = %v", resp)
+	}
+	units := readChangeUnits(t, e, token, uid, channelUID, channelUID+"/Streaming.0", detectorUID, folder)
+	for _, gone := range []string{uid, channelUID, channelUID + "/Streaming.0", detectorUID} {
+		if units[gone] != nil {
+			t.Errorf("%s survived device removal", gone)
+		}
+	}
+	if groups, err := groupspb.NewGroupManagerClient(e.conn).ListGroups(withToken(token), &groupspb.ListGroupsRequest{}); err != nil {
+		t.Fatal(err)
+	} else if !slices.ContainsFunc(groups.GetGroups(), func(g *groupspb.Group) bool { return g.GetGroupId() == folder }) {
+		t.Fatal("device removal deleted a group")
+	}
+}
+
+func TestRemoveTwiceFails(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	uid := addFakeDevice(t, e, token, "9004", "Два удаления")
+	if resp := removeFakeUnit(t, e, token, uid, "DeviceIpint"); len(resp.GetFailed()) != 0 {
+		t.Fatalf("first remove = %v", resp)
+	}
+	resp := removeFakeUnit(t, e, token, uid, "DeviceIpint")
+	if len(resp.GetFailed()) != 1 || len(resp.GetFailedReason()) != 1 ||
+		resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN {
+		t.Fatalf("second remove = %v", resp)
+	}
+}
+
+func TestChangeGroupsSubtree(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	client := groupspb.NewGroupManagerClient(e.conn)
+	const (
+		root     = "41000001-0000-4000-8000-000000000001"
+		child    = "41000001-0000-4000-8000-000000000002"
+		survivor = "40000002-0000-4000-8000-000000000000"
+	)
+	_, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{AddedGroups: []*groupspb.Group{
+		{GroupId: root, Name: "Корень"},
+		{GroupId: child, Name: "Потомок", Parent: root},
+	}})
+	if err != nil {
+		t.Fatalf("ChangeGroups(add): %v", err)
+	}
+	groups, err := client.ListGroups(withToken(token), &groupspb.ListGroupsRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ id, parent string }{{root, defaultGroupID}, {child, root}} {
+		if !slices.ContainsFunc(groups.GetGroups(), func(g *groupspb.Group) bool {
+			return g.GetGroupId() == tc.id && g.GetParent() == tc.parent
+		}) {
+			t.Errorf("group %s with parent %s not created: %v", tc.id, tc.parent, groups.GetGroups())
+		}
+	}
+	if _, err := client.SetObjectsMembership(withToken(token), &groupspb.SetObjectsMembershipRequest{AddedObjects: []*groupspb.Membership{
+		{Object: cameraUID, GroupId: root}, {Object: cameraUID, GroupId: survivor},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{RemovedGroups: []string{root}}); err != nil {
+		t.Fatalf("ChangeGroups(remove): %v", err)
+	}
+	groups, _ = client.ListGroups(withToken(token), &groupspb.ListGroupsRequest{})
+	for _, id := range []string{root, child} {
+		if slices.ContainsFunc(groups.GetGroups(), func(g *groupspb.Group) bool { return g.GetGroupId() == id }) {
+			t.Errorf("group %s survived subtree removal", id)
+		}
+	}
+	camera, notFound := batchGetFakeCamera(t, e, cameraUID)
+	if camera == nil || len(notFound) != 0 || slices.Contains(camera.GetGroupIds(), root) || !slices.Contains(camera.GetGroupIds(), survivor) {
+		t.Fatalf("camera membership after folder removal = %v, not_found=%v", camera, notFound)
+	}
+	if _, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{RemovedGroups: []string{root}}); status.Code(err) != codes.Internal {
+		t.Fatalf("remove missing group = %v, want INTERNAL", err)
+	}
+	if _, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{AddedGroups: []*groupspb.Group{{Name: "Без id"}}}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("empty group id = %v, want INVALID_ARGUMENT", err)
+	}
+}
+
+func TestChangeGroupsRejectsDuplicateAndUnknownParentAtomically(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	client := groupspb.NewGroupManagerClient(e.conn)
+	const id = "41000002-0000-4000-8000-000000000001"
+	if _, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{AddedGroups: []*groupspb.Group{{GroupId: id, Name: "Первый"}}}); err != nil {
+		t.Fatal(err)
+	}
+	_, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{AddedGroups: []*groupspb.Group{
+		{GroupId: "41000002-0000-4000-8000-000000000002", Name: "Не должно записаться"},
+		{GroupId: id, Name: "Повтор"},
+	}})
+	if status.Code(err) != codes.Internal {
+		t.Fatalf("duplicate = %v, want INTERNAL", err)
+	}
+	groups, _ := client.ListGroups(withToken(token), &groupspb.ListGroupsRequest{})
+	if slices.ContainsFunc(groups.GetGroups(), func(g *groupspb.Group) bool { return g.GetGroupId() == "41000002-0000-4000-8000-000000000002" }) {
+		t.Fatal("failed ChangeGroups committed a partial set")
+	}
+	if _, err := client.ChangeGroups(withToken(token), &groupspb.ChangeGroupsRequest{AddedGroups: []*groupspb.Group{{
+		GroupId: "41000002-0000-4000-8000-000000000003", Parent: "missing", Name: "Нет родителя",
+	}}}); status.Code(err) != codes.Internal {
+		t.Fatalf("unknown parent = %v, want INTERNAL", err)
+	}
+}
+
+func TestStorageThenVolume(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	storageUID := addFakeStorage(t, e, token, "fake-archive-a", "block")
+	if want := testNode + "/MultimediaStorage.fake-archive-a"; storageUID != want {
+		t.Fatalf("storage uid = %q, want %q", storageUID, want)
+	}
+	resp, err := addFakeVolume(t, e, token, storageUID, "block", "/var/lib/ngp/fake-archive-a.afs")
+	if err != nil || len(resp.GetFailed()) != 0 || len(resp.GetAdded()) != 1 {
+		t.Fatalf("add volume: resp=%v err=%v", resp, err)
+	}
+	volumeUID := resp.GetAdded()[0]
+	units := readChangeUnits(t, e, token, storageUID, volumeUID)
+	if units[storageUID] == nil || units[volumeUID] == nil || units[volumeUID].GetType() != "ArchiveVolume" {
+		t.Fatalf("storage/volume = %v", units)
+	}
+	if prop := fakeProperty(units[volumeUID], "path"); prop == nil || prop.GetValueString() != "/var/lib/ngp/fake-archive-a.afs" {
+		t.Fatalf("volume path = %v", prop)
+	}
+}
+
+func TestVolumeWithoutStorageNotFound(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	resp, err := addFakeVolume(t, e, token, testNode+"/MultimediaStorage.missing", "block", "/var/lib/ngp/missing.afs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.GetFailed()) != 1 || len(resp.GetFailedReason()) != 1 ||
+		resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND || len(resp.GetAdded()) != 0 {
+		t.Fatalf("volume without storage = %v", resp)
+	}
+}
+
+func TestRemoveStorageSwitchesDefaultArchive(t *testing.T) {
+	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword})
+	st := loadOneDomain(t, nil)
+	const (
+		mainStorage  = "50000001-0000-4000-8000-000000000000"
+		extraStorage = "50000004-0000-4000-8000-000000000000"
+	)
+	st.Bindings = append(st.Bindings, fakengp.Binding{StorageUID: extraStorage, CameraRef: cameraUID, Props: map[string]any{"constant_recording": false}})
+	if err := server.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	token := e.login(t).GetTokenValue()
+	if resp := removeFakeUnit(t, e, token, mainStorage, "MultimediaStorage"); len(resp.GetFailed()) != 0 {
+		t.Fatalf("remove storage = %v", resp)
+	}
+	units := readChangeUnits(t, e, token, mainStorage, extraStorage, st.Cameras[0].DeviceUID)
+	if units[mainStorage] != nil || units[extraStorage] == nil {
+		t.Fatalf("storages after removal = %v", units)
+	}
+	if got := st.Cameras[0].Props["archiveId"]; got != extraStorage {
+		t.Fatalf("default archive = %v, want %s", got, extraStorage)
+	}
+	found := false
+	for _, child := range units[extraStorage].GetUnits() {
+		if child.GetType() == "ArchiveContext" && fakeProperty(child, "camera_ref").GetValueString() == cameraUID {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("existing extra binding did not survive")
+	}
+}
+
+func TestFormatBlockThenMounted(t *testing.T) {
+	e, server := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	h := server.ControlHandler()
+	if rec := postControlPath(t, h, "/control/format-duration", `{"ms":200}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("format-duration: %d %s", rec.Code, rec.Body)
+	}
+	client := archivepb.NewArchiveServiceClient(e.conn)
+	const (
+		storageAP = "50000007-0000-4000-8000-000000000000/MultimediaStorage"
+		volumeID  = "60000020-0000-4000-8000-000000000000"
+	)
+	resp, err := client.FormatVolumes(withToken(token), &archivepb.FormatVolumesRequest{
+		AccessPoint: storageAP, Volumes: []*archivepb.FormatVolumesRequest_Volume{{Id: volumeID}},
+	})
+	if err != nil || len(resp.GetResults()) != 1 || resp.GetResults()[0].GetStatusCode() != archivepb.FormatVolumesResponse_DONE {
+		t.Fatalf("FormatVolumes: resp=%v err=%v", resp, err)
+	}
+	state, err := client.GetVolumesState(withToken(token), &archivepb.GetVolumesStateRequest{AccessPoint: storageAP, VolumeIds: []string{volumeID}})
+	if err != nil || state.GetVolumesState()[volumeID].GetState() != archivepb.VolumeState_FORMATTING {
+		t.Fatalf("initial state: resp=%v err=%v", state, err)
+	}
+	deadline := time.Now().Add(time.Second)
+	for {
+		state, err = client.GetVolumesState(withToken(token), &archivepb.GetVolumesStateRequest{AccessPoint: storageAP, VolumeIds: []string{volumeID}})
+		if err == nil && state.GetVolumesState()[volumeID].GetState() == archivepb.VolumeState_MOUNTED {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("volume did not mount: resp=%v err=%v", state, err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestFormatObjectDoneNoop(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	client := archivepb.NewArchiveServiceClient(e.conn)
+	const (
+		storageAP = "50000001-0000-4000-8000-000000000000/MultimediaStorage"
+		volumeID  = "60000001-0000-4000-8000-000000000000"
+	)
+	resp, err := client.FormatVolumes(withToken(token), &archivepb.FormatVolumesRequest{
+		AccessPoint: storageAP, Volumes: []*archivepb.FormatVolumesRequest_Volume{{Id: volumeID}},
+	})
+	if err != nil || len(resp.GetResults()) != 1 || resp.GetResults()[0].GetStatusCode() != archivepb.FormatVolumesResponse_DONE {
+		t.Fatalf("object FormatVolumes: resp=%v err=%v", resp, err)
+	}
+	state, err := client.GetVolumesState(withToken(token), &archivepb.GetVolumesStateRequest{AccessPoint: storageAP, VolumeIds: []string{volumeID}})
+	if err != nil || state.GetVolumesState()[volumeID].GetState() != archivepb.VolumeState_MOUNTED {
+		t.Fatalf("object state changed: resp=%v err=%v", state, err)
+	}
+}
+
+func TestAddDropNode(t *testing.T) {
+	e, _ := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	client := domainpb.NewDomainManagerClient(e.conn)
+	st := loadOneDomain(t, nil)
+	if len(st.FreeNodes) == 0 {
+		t.Fatal("no free node in fixture")
+	}
+	name := st.FreeNodes[0].UID
+	resp, err := client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: name})
+	if err != nil || resp.GetStatus() != domainpb.AddNodeResponse_OK || resp.GetNodeName() != name {
+		t.Fatalf("AddNode: resp=%v err=%v", resp, err)
+	}
+	resp, err = client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: name})
+	if err != nil || resp.GetStatus() != domainpb.AddNodeResponse_NODE_IS_NOT_FREE {
+		t.Fatalf("second AddNode: resp=%v err=%v", resp, err)
+	}
+	nodes, err := client.EnumerateNodes(withToken(token), &domainpb.EnumerateNodesRequest{})
+	if err != nil || !slices.ContainsFunc(nodes.GetNodes(), func(n *domainpb.Node) bool { return n.GetName() == name }) ||
+		slices.ContainsFunc(nodes.GetFreeNodes(), func(n *domainpb.Node) bool { return n.GetName() == name }) {
+		t.Fatalf("EnumerateNodes after add: resp=%v err=%v", nodes, err)
+	}
+	drop, err := client.DropNode(withToken(token), &domainpb.DropNodeRequest{NodeName: name})
+	if err != nil || drop.GetStatus() != domainpb.DropNodeResponse_OK {
+		t.Fatalf("DropNode: resp=%v err=%v", drop, err)
+	}
+	drop, err = client.DropNode(withToken(token), &domainpb.DropNodeRequest{NodeName: name})
+	if err != nil || drop.GetStatus() != domainpb.DropNodeResponse_FAILED {
+		t.Fatalf("second DropNode: resp=%v err=%v", drop, err)
+	}
+}
+
+func TestLicenseLimit(t *testing.T) {
+	e, server := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	h := server.ControlHandler()
+	if rec := postControlPath(t, h, "/control/license-limit", `{"service":"DeviceIpint","limit":1}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("license-limit: %d %s", rec.Code, rec.Body)
+	}
+	client := licensepb.NewLicenseServiceClient(e.conn)
+	resp, err := client.IsPossibleToLaunch(withToken(token), &licensepb.IsPossibleToLaunchRequest{ServiceName: "DeviceIpint", Quantity: 1})
+	if err != nil || !resp.GetIsPossible() {
+		t.Fatalf("within limit: resp=%v err=%v", resp, err)
+	}
+	resp, err = client.IsPossibleToLaunch(withToken(token), &licensepb.IsPossibleToLaunchRequest{ServiceName: "DeviceIpint", Quantity: 2})
+	if err != nil || resp.GetIsPossible() || resp.GetError().GetCode() != int32(licensepb.Code_LIMIT_EXCEEDED) {
+		t.Fatalf("over limit: resp=%v err=%v", resp, err)
+	}
+}
+
+func TestControlFailNext(t *testing.T) {
+	e, server := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	h := server.ControlHandler()
+	if rec := postControlPath(t, h, "/control/fail-next", `{"method":"ChangeConfig","n":2}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("fail-next: %d %s", rec.Code, rec.Body)
+	}
+	change := &configpb.Unit{Uid: fakeDeviceUID + "/VideoChannel.0", Type: "VideoChannel", Properties: []*configpb.Property{
+		stringChangeProperty("display_name", "После отказа"),
+	}}
+	if resp, err := changeConfig(t, e, token, change); err != nil || len(resp.GetFailed()) != 0 {
+		t.Fatalf("first call: resp=%v err=%v", resp, err)
+	}
+	if _, err := changeConfig(t, e, token, change); status.Code(err) != codes.Unavailable {
+		t.Fatalf("second call = %v, want UNAVAILABLE", err)
+	}
+	if resp, err := changeConfig(t, e, token, change); err != nil || len(resp.GetFailed()) != 0 {
+		t.Fatalf("third call: resp=%v err=%v", resp, err)
+	}
+}
+
+func TestAdditionalStreamOnlyLastRemovable(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	deviceUID := addFakeDevice(t, e, token, "9005", "Потоки")
+	channelUID := deviceUID + "/VideoChannel.0"
+	addStream := func(id int32) string {
+		t.Helper()
+		resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{ForceAddUnits: true, Added: []*configpb.Unit{{
+			Uid: channelUID, Type: "VideoChannel", Units: []*configpb.Unit{{Type: "Streaming", Properties: []*configpb.Property{
+				int32ChangeProperty("streaming_id", id),
+			}}},
+		}}})
+		if err != nil || len(resp.GetAdded()) != 1 || len(resp.GetFailed()) != 0 {
+			t.Fatalf("add stream %d: resp=%v err=%v", id, resp, err)
+		}
+		return resp.GetAdded()[0]
+	}
+	// UNVERIFIED П13-13: response.added на единицу больше нулевой позиции ListUnitsStream.
+	if got, want := addStream(1), channelUID+"/Streaming.2"; got != want {
+		t.Fatalf("second stream response = %q, want %q", got, want)
+	}
+	if got, want := addStream(2), channelUID+"/Streaming.3"; got != want {
+		t.Fatalf("third stream response = %q, want %q", got, want)
+	}
+	for _, uid := range []string{channelUID + "/Streaming.0", channelUID + "/Streaming.1"} {
+		if resp := removeFakeUnit(t, e, token, uid, "Streaming"); len(resp.GetFailed()) != 1 {
+			t.Fatalf("remove non-last %s = %v", uid, resp)
+		}
+	}
+	if resp := removeFakeUnit(t, e, token, channelUID+"/Streaming.2", "Streaming"); len(resp.GetFailed()) != 0 {
+		t.Fatalf("remove last = %v", resp)
+	}
+	channel := readChangeUnits(t, e, token, channelUID)[channelUID]
+	if len(channel.GetUnits()) != 2 || channel.GetUnits()[0].GetUid() != channelUID+"/Streaming.0" || channel.GetUnits()[1].GetUid() != channelUID+"/Streaming.1" {
+		t.Fatalf("streams after removal = %v", channel.GetUnits())
+	}
+}
+
+func TestProbeUnsupportedAndListDirectory(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	discovery := discoverypb.NewDiscoveryServiceClient(e.conn)
+	resp, err := discovery.Probe(withToken(token), &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p|UnknownVendor"})
+	if err != nil || len(resp.GetDeviceDescription()) != 1 || resp.GetDeviceDescription()[0].GetSupportMode() != discoverypb.ESupportMode_UNSUPPORTED {
+		t.Fatalf("unknown probe: resp=%v err=%v", resp, err)
+	}
+	resp, err = discovery.Probe(withToken(token), &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p|ACME"})
+	if err != nil || len(resp.GetDeviceDescription()) != 1 || resp.GetDeviceDescription()[0].GetSupportMode() != discoverypb.ESupportMode_FULL_SUPPORT {
+		t.Fatalf("known probe: resp=%v err=%v", resp, err)
+	}
+	if _, err := discovery.Probe(withToken(token), &discoverypb.ProbeRequest{}); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("empty probe = %v, want INVALID_ARGUMENT", err)
+	}
+
+	fs := configpb.NewFileSystemBrowserClient(e.conn)
+	disks, err := fs.ListDirectory(withToken(token), &configpb.ListDirectoryRequest{NodeName: testNodeUID, Type: configpb.EFileType_BLOCK_DEVICE})
+	if err != nil || len(disks.GetEntries()) == 0 {
+		t.Fatalf("ListDirectory: resp=%v err=%v", disks, err)
+	}
+	for _, entry := range disks.GetEntries() {
+		if entry.GetType() != configpb.EFileType_BLOCK_DEVICE || entry.GetPath() == "" || entry.GetSizeBytes() == 0 {
+			t.Errorf("disk = %v", entry)
+		}
+	}
+}
+
+func TestNodeFactoryAvailableThroughStream(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	stream, err := e.cfg.ListUnitsStream(withToken(token), &configpb.ListUnitsStreamRequest{
+		UnitUids: []string{testNode}, DisplayMode: int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var factories []*configpb.UnitDescriptor
+	for {
+		resp, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, unit := range resp.GetUnits() {
+			factories = append(factories, unit.GetFactory()...)
+		}
+	}
+	for _, unitType := range []string{"DeviceIpint", "MultimediaStorage"} {
+		if !slices.ContainsFunc(factories, func(u *configpb.UnitDescriptor) bool { return u.GetType() == unitType }) {
+			t.Errorf("factory %s missing: %v", unitType, factories)
+		}
+	}
+}
+
+func TestChangeGroupsEmitsSharedEventsWithoutMembershipEvent(t *testing.T) {
+	n := loadedNotifierEnv(t)
+	filters := includeEventTypes(eventspb.EEventType_ET_SharedConfigChangedEvent)
+	stream, cancel := n.pull(t, "groups-13", filters)
+	defer cancel()
+	n.awaitActive(t, "groups-13", filters)
+	membershipFilters := includeEventTypes(eventspb.EEventType_ET_GroupMembershipChangedEvent)
+	membershipStream, membershipCancel := n.pull(t, "groups-13-membership", membershipFilters)
+	n.awaitActive(t, "groups-13-membership", membershipFilters)
+	client := groupspb.NewGroupManagerClient(n.env.conn)
+	const id = "41000003-0000-4000-8000-000000000001"
+	if _, err := client.ChangeGroups(withToken(n.token), &groupspb.ChangeGroupsRequest{AddedGroups: []*groupspb.Group{{GroupId: id, Name: "События"}}}); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		event := nextEvent(t, stream)
+		if event.GetEventType() != eventspb.EEventType_ET_SharedConfigChangedEvent {
+			t.Fatalf("add event %d = %v", i, event)
+		}
+	}
+	if _, err := client.ChangeGroups(withToken(n.token), &groupspb.ChangeGroupsRequest{RemovedGroups: []string{id}}); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		event := nextEvent(t, stream)
+		if event.GetEventType() != eventspb.EEventType_ET_SharedConfigChangedEvent {
+			t.Fatalf("remove event %d = %v", i, event)
+		}
+	}
+	expectNoEvent(t, membershipStream, membershipCancel)
+}
+
+func TestFormatVolumeRejectsUnknown(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	client := archivepb.NewArchiveServiceClient(e.conn)
+	resp, err := client.FormatVolumes(withToken(token), &archivepb.FormatVolumesRequest{
+		AccessPoint: "50000007-0000-4000-8000-000000000000/MultimediaStorage",
+		Volumes:     []*archivepb.FormatVolumesRequest_Volume{{Id: "missing"}},
+	})
+	if err != nil || len(resp.GetResults()) != 1 || resp.GetResults()[0].GetStatusCode() != archivepb.FormatVolumesResponse_NOT_FOUND {
+		t.Fatalf("unknown volume: resp=%v err=%v", resp, err)
+	}
+}
+
+func TestLicenseLimitZero(t *testing.T) {
+	e, server := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	if rec := postControlPath(t, server.ControlHandler(), "/control/license-limit", `{"service":"DeviceIpint","limit":0}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("license-limit: %d %s", rec.Code, rec.Body)
+	}
+	resp, err := licensepb.NewLicenseServiceClient(e.conn).IsPossibleToLaunch(withToken(token), &licensepb.IsPossibleToLaunchRequest{ServiceName: "DeviceIpint", Quantity: 1})
+	if err != nil || resp.GetIsPossible() || resp.GetError().GetCode() != 5 {
+		t.Fatalf("zero limit: resp=%v err=%v", resp, err)
+	}
+}
+
+func TestStorageCreationDoesNotAcceptNestedVolume(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{ForceAddUnits: true, Added: []*configpb.Unit{{
+		Uid: testNode, Type: "Node", Units: []*configpb.Unit{{
+			Type: "MultimediaStorage",
+			Properties: []*configpb.Property{
+				stringChangeProperty("color", "nested-volume"), stringChangeProperty("storage_type", "block"),
+			},
+			Units: []*configpb.Unit{{Type: "ArchiveVolume", Properties: []*configpb.Property{stringChangeProperty("path", "/x")}}},
+		}},
+	}}})
+	if err != nil || len(resp.GetFailed()) != 0 || len(resp.GetAdded()) != 1 {
+		t.Fatalf("nested add: resp=%v err=%v", resp, err)
+	}
+	storageUID := resp.GetAdded()[0]
+	storage := readChangeUnits(t, e, token, storageUID)[storageUID]
+	if storage == nil || len(storage.GetUnits()) != 0 {
+		t.Fatalf("nested volume was accepted in one call: %v", storage)
+	}
+}

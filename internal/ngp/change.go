@@ -15,13 +15,14 @@ type UnitChange struct {
 	Props map[string]any
 }
 
-// UnitAdd — новый дочерний объект. ParentUID называет существующий видеоканал,
-// а Type и Props — добавляемый AVDetector.
+// UnitAdd — новый дочерний объект. ParentUID называет существующего родителя,
+// ParentType по умолчанию VideoChannel, а Type и Props — добавляемый объект.
 type UnitAdd struct {
-	ParentUID string
-	UID       string
-	Type      string
-	Props     map[string]any
+	ParentUID  string
+	ParentType string
+	UID        string
+	Type       string
+	Props      map[string]any
 }
 
 // UnitRemove — удаляемый объект NGP.
@@ -32,7 +33,8 @@ type UnitRemove struct {
 
 // AddResult — uid, выданный NGP новому объекту.
 type AddResult struct {
-	UID string
+	UID    string
+	Failed []ChangeFailure
 }
 
 // ChangeFailure — объект, который NGP вернул в failed, и подробности из failed_reason.
@@ -63,9 +65,13 @@ func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []Unit
 		if err != nil {
 			return ChangeResult{}, err
 		}
-		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаётся ребёнок внешнего видеоканала.
+		parentType := add.ParentType
+		if parentType == "" {
+			parentType = "VideoChannel"
+		}
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаётся ребёнок внешнего родителя.
 		req.Added = append(req.Added, &configpb.Unit{
-			Uid: add.ParentUID, Type: "VideoChannel", Units: []*configpb.Unit{child},
+			Uid: add.ParentUID, Type: parentType, Units: []*configpb.Unit{child},
 		})
 	}
 	for _, change := range changed {
@@ -134,6 +140,8 @@ func changeProperty(name string, value any) (*configpb.Property, error) {
 		property.Value = &configpb.Property_ValueInt32{ValueInt32: value}
 	case int64:
 		property.Value = &configpb.Property_ValueInt64{ValueInt64: value}
+	case uint64:
+		property.Value = &configpb.Property_ValueUint64{ValueUint64: value}
 	case float64:
 		property.Value = &configpb.Property_ValueDouble{ValueDouble: value}
 	default:
