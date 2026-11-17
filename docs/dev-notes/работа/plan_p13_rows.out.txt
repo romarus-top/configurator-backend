@@ -1,0 +1,263 @@
+S1	RISK	C/tests/api-access.js:295	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+	признаки: FXver
+S1	SKIP	C/tests/api-archive.js:53	Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет
+	нет: kind:archive.edge
+	признаки: noNGP
+S1	SKIP	C/tests/api-archive.js:80	Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и уда
+	нет: kind:archive.edge
+	признаки: noNGP
+S1	RISK	C/tests/api-archive.js:108	Создание камеры: те же правила записи
+	признаки: noNGP
+S1	RISK	C/tests/api-archive.js:115	Хранилище снято: резерв на сбой основным не становится
+	признаки: noNGP
+S1	RISK	C/tests/api-archive.js:202	replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждё
+	признаки: noNGP
+S1	CLEAN	C/tests/api-bulk.js:12	Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — 
+S1	RISK	C/tests/api-bulk.js:30	Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у 
+	признаки: FXver
+S1	RISK	C/tests/api-cluster.js:157	Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail S
+	признаки: FXver, noNGP
+S1	RISK	C/tests/api-devices.js:34	Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор с
+	признаки: noNGP
+S1	CLEAN	C/tests/api-devices.js:46	Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена
+S1	CLEAN	C/tests/api-devices.js:63	Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй ра
+S1	RISK	C/tests/api-devices.js:103	Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с ви
+	признаки: stream
+S1	CLEAN	C/tests/api-devices.js:125	Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удале
+S1	RISK	C/tests/api-devices.js:267	Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять пос
+	признаки: noNGP
+S1	RISK	C/tests/api-devices.js:278	MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422
+	признаки: noNGP
+S1	CLEAN	C/tests/api-devices.js:299	Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на 
+S1	CLEAN	C/tests/api-devices.js:327	Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у п
+S1	RISK	C/tests/api-devices.js:403	Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазо
+	признаки: noNGP
+S1	RISK	C/tests/api-devices.js:415	Несовместимые детекторы: включение — 409 BUSY с params.reason, шаг операции — fail BUSY
+	признаки: FXver
+S1	RISK	C/tests/api-devices.js:430	Зона: rect, polygon, line в долях кадра, неверная — 422 field: /properties/zone; два детек
+	признаки: noNGP
+S1	RISK	C/tests/api-devices.js:458	Детектор без полей 0.12.0 — как раньше: новых ключей нет, чувствительность и зона правятся
+	признаки: noNGP
+S1	RISK	C/tests/api-devices.js:940	Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчани
+	признаки: noNGP
+S1	CLEAN	C/tests/api-domains.js:212	Папка: создать корневую и вложенную; родитель в другом домене — 422
+S1	CLEAN	C/tests/api-domains.js:252	Папка: удалить вместе с подпапками, устройства остаются; без версии — 428
+S1	RISK	C/tests/api-domains.js:263	Метки сервера: PATCH, попадают в reference.serverLabels; детектор просит метку, сервера не
+	признаки: noNGP
+S1	RISK	C/tests/api-hardware.js:211	Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом уд
+	признаки: FXver
+S1	RISK	C/tests/api-hardware.js:231	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY
+	признаки: FXver
+S1	RISK	C/tests/api-hardware.js:393	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции бе
+	признаки: FXver
+S1	CLEAN	C/tests/api-pages.js:55	Страницы: вставка не сдвигает, строки не теряются и не повторяются
+S1	RISK	C/tests/api-pages.js:208	/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax
+	признаки: testKind
+S1	RISK	C/tests/api-storage.js:34	Хранилище: создать локальное с первым томом — 200, оба в списках
+	признаки: storage
+S1	CLEAN	C/tests/api-storage.js:61	Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, то
+S1	RISK	C/tests/api-storage.js:84	Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, н
+	признаки: storage
+S1	RISK	C/tests/api-storage.js:137	Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись 
+	признаки: noNGP
+S1	RISK	C/tests/api-storage.js:180	Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waitin
+	признаки: noNGP
+S1	SKIP	C/tests/api-storage.js:213	Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не 
+	нет: kind:archive.network
+	признаки: stream
+S1	CLEAN	C/tests/api-units.js:816	вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+S2	SKIP	C/tests/api-archive.js:38	Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind
+	нет: kind:archive.edge
+S2	RISK	C/tests/api-cluster.js:102	Определение модели: логин и пароль необязательны, без них система вправе не назвать
+	признаки: testKind
+S2	RISK	C/tests/api-cluster.js:112	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера ста
+	признаки: FXver, noNGP, stream
+S2	CLEAN	C/tests/api-devices.js:90	Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производи
+S2	RISK	C/tests/api-domains.js:88	Серверы: принять в домен и исключить — перенос (move): версия +1
+	признаки: FXver, noNGP
+S2	CLEAN	C/tests/api-domains.js:129	Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 42
+S2	CLEAN	C/tests/api-domains.js:146	Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неве
+S2	RISK	C/tests/api-hardware.js:511	Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422,
+	признаки: noNGP, testKind
+S2	RISK	C/tests/api-storage.js:110	Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во вр
+	признаки: storage
+S2	CLEAN	C/tests/api-storage.js:153	Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подклю
+S2	RISK	C/tests/api-storage.js:328	Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не п
+	признаки: storage
+S2	RISK	C/tests/api-units.js:783	запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+	признаки: testKind
+DEF	RISK	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязы
+	признаки: noNGP
+DEF	RISK	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+	признаки: noNGP
+DEF	RISK	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+	признаки: noNGP
+DEF	RISK	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+	признаки: noNGP
+DEF	RISK	C/tests/api-cluster.js:141	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId
+	признаки: noNGP
+DEF	RISK	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+	признаки: noNGP
+DEF	CLEAN	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+DEF	RISK	C/tests/api-domains.js:103	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до
+	признаки: FXver, noNGP
+DEF	RISK	C/tests/api-domains.js:119	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+	признаки: FXver, noNGP
+DEF	CLEAN	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+DEF	RISK	C/tests/api-domains.js:192	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, при
+	признаки: FXver, noNGP
+DEF	RISK	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+	признаки: FXver, storage
+DEF	CLEAN	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+DEF	RISK	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+	признаки: noNGP
+DEF	CLEAN	C/tests/api-domains.js:170	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+DEF	RISK	C/tests/api-domains.js:222	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — о
+	признаки: FXver
+DEF	SKIP	C/tests/api-domains.js:303	Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в
+	нет: cap:domain:create
+	признаки: noNGP
+DEF	RISK	C/tests/api-storage.js:167	Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLIN
+	признаки: FXver
+DEF	RISK	C/tests/api-storage.js:248	Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready
+	признаки: storage
+DEF	CLEAN	C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
+DEF	RISK	C/tests/api-storage.js:282	Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут
+	признаки: FXver
+DEF	SKIP	C/tests/api-storage.js:303	Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTE
+	нет: under:volume
+	признаки: noNGP
+DEF	SKIP	C/tests/api-devices.js:80	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+	нет: getDiscovery
+	признаки: noNGP
+DEF	SKIP	C/tests/api-devices.js:157	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; 
+	нет: startDiscovery, getDiscovery, stopDiscovery
+	признаки: FXver, stream
+DEF	SKIP	C/tests/api-devices.js:186	Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind
+	нет: kind:sensor
+	признаки: FXver
+DEF	SKIP	C/tests/api-devices.js:202	Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вид
+	нет: kind:sensor
+DEF	SKIP	C/tests/api-devices.js:229	ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет камеры без
+	нет: kind:ipsrv
+DEF	SKIP	C/tests/api-devices.js:246	ipsrv без записи: PATCH, DELETE, папки — 422 NOT_SUPPORTED
+	нет: kind:ipsrv
+DEF	SKIP	C/tests/api-devices.js:255	Записи появляются и пропадают сами, у камеры меняется родитель
+	нет: kind:ipsrv
+DEF	SKIP	C/tests/api-devices.js:470	objectSize, plateWidth: min выше max — 422 /properties/<имя>/min, reason minAboveMax; верн
+	нет: kind:subdet
+DEF	SKIP	C/tests/api-devices.js:492	extraZones: in и ex сохраняются, zone не меняется; две точки — 422 /properties/extraZones/
+	нет: kind:subdet
+	признаки: noNGP
+DEF	SKIP	C/tests/api-devices.js:511	direction, classes, confidence, minDurationSec, crowdMin, crowdHoldSec, stillSec: вне допу
+	нет: kind:subdet
+DEF	SKIP	C/tests/api-devices.js:533	analyticsKind: только при detectorKind other — иначе 422; detectorKind: motion у трекера п
+	нет: kind:subdet
+DEF	SKIP	C/tests/api-devices.js:548	Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим вид
+	нет: kind:subdet
+	признаки: stream
+DEF	SKIP	C/tests/api-devices.js:579	Поддетектор: вид родителя сменили после создания — поддетектор правится; правило родителя 
+	нет: kind:subdet
+	признаки: noNGP
+DEF	SKIP	C/tests/api-devices.js:595	Поддетектор: геометрия по виду (line — line, a2a — rect/polygon и zoneTo, остальные — rect
+	нет: kind:subdet
+	признаки: noNGP
+DEF	SKIP	C/tests/api-devices.js:625	Поддетектор: правка без If-Match — 428, чужая версия — 412 с current
+	нет: kind:subdet
+DEF	SKIP	C/tests/api-devices.js:638	Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операц
+	нет: kind:subdet
+	признаки: FXver, stream
+DEF	SKIP	C/tests/api-devices.js:666	План одной операцией: patch детектора, createUnit, patch и delete поддетектора — все шаги 
+	нет: kind:subdet
+DEF	SKIP	C/tests/api-devices.js:704	/tree/children: у трекера hasChildren, дети в раскладках detectors и servers — вид subdet
+	нет: kind:subdet
+DEF	SKIP	C/tests/api-devices.js:720	Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в
+	нет: kind:subdet, patchSettings
+	признаки: FXver
+DEF	SKIP	C/tests/api-devices.js:801	Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупр
+	нет: kind:eventsrc
+DEF	SKIP	C/tests/api-devices.js:865	Команда единицы: выполняется; нет у единицы — 409 DEVICE_REFUSED; нет у вида — 404, у реле
+	нет: kind:acfa_lock
+	признаки: testKind
+DEF	SKIP	C/tests/api-devices.js:966	Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка
+	нет: kind:eventsrc, implements:vms.pos/1
+DEF	SKIP	C/tests/api-devices.js:1007	Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений
+	нет: kind:eventsrc, implements:vms.pos/1
+DEF	SKIP	C/tests/api-devices.js:1024	Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правк
+	нет: kind:eventsrc, implements:vms.pos/1
+DEF	SKIP	C/tests/api-devices.js:1050	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+	нет: kind:eventsrc, implements:vms.pos/1
+DEF	SKIP	C/tests/api-storage.js:43	Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатиров
+	нет: kind:archive.cloud
+DEF	SKIP	C/tests/api-storage.js:51	Хранилище: отказы — нет имени, домен не сервера, локальное без сервера, облако без бакета,
+	нет: kind:archive.cloud
+DEF	SKIP	C/tests/api-storage.js:73	Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — 
+	нет: under:volume
+	признаки: storage
+DEF	SKIP	C/tests/api-storage.js:129	Том: удалить — 204, его нет; хранилище остаётся
+	нет: cap:volume:delete
+DEF	SKIP	C/tests/api-storage.js:198	Хранилище: удалить путём ядра — ссылка без keep (onDelete по умолчанию — clear) снимается
+	нет: kind:test.unknown
+	признаки: FXver, testKind
+DEF	SKIP	C/tests/api-storage.js:228	Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete,
+	нет: clock, cap:volume:delete
+	признаки: storage
+DEF	SKIP	C/tests/api-units.js:189	/units/{uid}/creatable под контроллером — только SENSOR
+	нет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+DEF	SKIP	C/tests/api-units.js:253	сервер в другой домен — его хранилища и тома в /units с новым domainId
+	нет: cap:domain:create
+DEF	SKIP	C/tests/api-units.js:270	после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в
+	нет: cap:domain:delete
+DEF	SKIP	C/tests/api-units.js:283	домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — пе
+	нет: cap:domain:delete, kind:test.unknown, kind:test.perunit, kind:w2c.example/rows, kind:domain.shared
+	признаки: stream, testKind
+DEF	SKIP	C/tests/api-units.js:327	создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не созда
+	нет: kind:test.unknown
+	признаки: stream
+DEF	SKIP	C/tests/api-units.js:394	readOnly в теле — 422
+	нет: kind:test.unknown
+DEF	SKIP	C/tests/api-units.js:418	x-immutable после создания — 422
+	нет: kind:test.unknown, kind:test.perunit
+DEF	SKIP	C/tests/api-units.js:441	запись: секрет не возвращается — ни при создании, ни в правке, ни в 412, ни в потоке
+	нет: kind:test.unknown
+DEF	SKIP	C/tests/api-units.js:458	parent не из parents — 422 PARENT_MISMATCH, field=/parentId
+	нет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR, kind:test.unknown
+	признаки: noNGP
+DEF	SKIP	C/tests/api-units.js:473	move: дочерний test.unknown в корень домена и обратно; вид без move — 422
+	нет: kind:security_controller/CONTROLLER, kind:test.unknown
+DEF	SKIP	C/tests/api-units.js:491	действие instant ARM — 200 result, status.observed.armed, событие
+	нет: kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
+	признаки: stream
+DEF	SKIP	C/tests/api-units.js:511	действие instant: событие вида с тем же смыслом — в журнал и поток journal.event
+	нет: kind:security_controller/CONTROLLER
+DEF	SKIP	C/tests/api-units.js:525	действие longRunning — 202, операция доходит до ok
+	нет: kind:test.unknown
+	признаки: FXver
+DEF	SKIP	C/tests/api-units.js:539	действие с параметрами не по схеме — 422 field=/params/<имя>
+	нет: kind:test.unknown
+DEF	SKIP	C/tests/api-units.js:593	validate не пишет
+	нет: kind:security_controller/SENSOR, kind:test.unknown
+DEF	SKIP	C/tests/api-units.js:619	DELETE с детьми — каскад по parents, откат стопкой
+	нет: kind:test.unknown
+	признаки: stream
+DEF	SKIP	C/tests/api-units.js:650	/objects/delete по uid любого вида: с дочерними, откат возвращает
+	нет: kind:security_controller/SENSOR, kind:test.unknown, kind:w2c.example/rows
+	признаки: FXver
+DEF	SKIP	C/tests/api-units.js:663	PUT /test/kinds добавляет поле — kinds.changed, новый ETag, PATCH с новым полем проходит
+	нет: kind:security_controller/CONTROLLER
+	признаки: testKind
+DEF	SKIP	C/tests/api-units.js:706	строка w2c.example/rows создаётся под хозяином, без хозяина — 422
+	нет: kind:w2c.example/rows
+DEF	SKIP	C/tests/api-units.js:801	откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые
+	нет: kind:test.unknown
+DEF	SKIP	C/tests/api-units.js:891	Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, реги
+	нет: kind:ipsrv, kind:relay
+DEF	SKIP	C/tests/api-pages.js:400	Поиск в сети: страницы у candidates
+	нет: getDiscovery
+DEF	SKIP	C/tests/api-read.js:165	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+	нет: getDiscovery
+
+S1 CLEAN=11 RISK=24 SKIP=3
+S2 CLEAN=4 RISK=7 SKIP=1
+DEF CLEAN=5 RISK=15 SKIP=56
+ВСЕГО строк 126

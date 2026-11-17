@@ -1,0 +1,348 @@
+REPORT p12: PASS=80 FAIL=81 SKIP=278
+REPORT p13-s1: PASS=118 FAIL=82 SKIP=239
+REPORT p13-s2: PASS=130 FAIL=86 SKIP=223
+REPORT p13-s3: PASS=129 FAIL=91 SKIP=219
+PARSED tests=435
+
+NEW_PASS p12->p13-s1: total=38 target=37
+SKIP/PASS/PASS/PASS	C/tests/api-access.js:295	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+  needs=["createUnits", "patchUnit", "deleteUnit", "createOperation", "implements:vms.folder/1"] FX=domains,folders
+SKIP/PASS/PASS/PASS	C/tests/api-archive.js:53	Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет
+  needs=["createUnits", "patchUnit", "kind:archive.edge"] FX=archives,domains
+SKIP/PASS/PASS/PASS	C/tests/api-archive.js:80	Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры
+  needs=["patchUnit", "deleteUnit", "kind:archive.edge", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-archive.js:108	Создание камеры: те же правила записи
+  needs=["createUnits", "kind:camera"] FX=domains
+SKIP/PASS/PASS/PASS	C/tests/api-archive.js:115	Хранилище снято: резерв на сбой основным не становится
+  needs=["patchUnit", "deleteUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-archive.js:202	replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину
+  needs=["patchUnit", "deleteUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-bulk.js:12	Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено
+  needs=["deleteObjects", "getKind"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-bulk.js:30	Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного
+  needs=["deleteObjects"] FX=archives,devices
+SKIP/PASS/PASS/PASS	C/tests/api-cluster.js:157	Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders
+  needs=["patchUnit", "deleteUnit", "createOperation", "createUnits", "implements:vms.folder/1"] FX=folders
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:34	Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор создан
+  needs=["createUnits", "kind:camera", "kind:det"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:46	Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена
+  needs=["createUnits", "kind:camera"] FX=domains,folders
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:63	Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт
+  needs=["createUnits", "kind:det"] FX=servers
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:103	Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта
+  needs=["deleteUnit", "patchUnit", "kind:camera"] FX=devices,folders
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:125	Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+  needs=["deleteUnit", "listKinds", "implements:vms.camera/1"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:267	Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последний адрес нельзя
+  needs=["createUnits", "patchUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:278	MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422
+  needs=["createUnits", "patchUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:299	Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код потока
+  needs=["createUnits", "patchUnit", "deleteUnit", "kind:stream"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:327	Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у потока откат
+  needs=["createUnits", "patchUnit", "kind:stream"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:403	Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазону, нет настройки — 422
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:415	Несовместимые детекторы: включение — 409 BUSY с params.reason, шаг операции — fail BUSY
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:430	Зона: rect, polygon, line в долях кадра, неверная — 422 field: /properties/zone; два детектора одного вида; stream и params серверного
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:458	Детектор без полей 0.12.0 — как раньше: новых ключей нет, чувствительность и зона правятся
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:940	Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; template — копия с камеры той же модели
+  needs=["createUnits", "patchUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-domains.js:212	Папка: создать корневую и вложенную; родитель в другом домене — 422
+  needs=["createUnits", "implements:vms.folder/1"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-domains.js:252	Папка: удалить вместе с подпапками, устройства остаются; без версии — 428
+  needs=["deleteUnit", "implements:vms.folder/1"] FX=devices,folders
+SKIP/PASS/PASS/PASS	C/tests/api-domains.js:263	Метки сервера: PATCH, попадают в reference.serverLabels; детектор просит метку, сервера нет — faultText
+  needs=["patchUnit", "createUnits", "implements:vms.server/1", "kind:det"] FX=devices,servers
+SKIP/PASS/PASS/PASS	C/tests/api-hardware.js:211	Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно
+  needs=["patchUnit", "deleteUnit", "deleteObjects", "kind:camera"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-hardware.js:231	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно
+  needs=["patchUnit", "deleteUnit", "kind:folder", "kind:camera"] FX=folders
+SKIP/PASS/PASS/PASS	C/tests/api-hardware.js:393	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+  needs=["patchUnit", "deleteUnit", "kind:camera"] FX=—
+FAIL/PASS/PASS/PASS	C/tests/api-pages.js:55	Страницы: вставка не сдвигает, строки не теряются и не повторяются
+  needs=[] FX=folders
+SKIP/PASS/PASS/PASS	C/tests/api-pages.js:208	/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax
+  needs=["deleteObjects", "patchUnit"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:34	Хранилище: создать локальное с первым томом — 200, оба в списках
+  needs=["createUnits", "implements:vms.archive/1", "implements:vms.volume/1"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:61	Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED
+  needs=["createUnits", "getKind", "createOperation", "implements:vms.volume/1"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:84	Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано
+  needs=["createUnits", "implements:vms.archive/1", "implements:vms.volume/1"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:137	Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выключена
+  needs=["deleteUnit", "patchUnit", "implements:vms.archive/1"] FX=archives,devices
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:180	Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть
+  needs=["deleteUnit", "revertOperation", "implements:vms.archive/1"] FX=archives,devices
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:213	Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не archive
+  needs=["deleteUnit", "kind:archive.network"] FX=archives
+SKIP/PASS/PASS/PASS	C/tests/api-units.js:816	вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+  needs=["createUnits", "patchUnit"] FX=—
+
+NEW_PASS p13-s1->p13-s2: total=12 target=12
+SKIP/FAIL/PASS/PASS	C/tests/api-archive.js:38	Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind
+  needs=["createUnits", "kind:archive.edge"] FX=—
+SKIP/SKIP/PASS/PASS	C/tests/api-cluster.js:102	Определение модели: логин и пароль необязательны, без них система вправе не назвать
+  needs=["runKindAction", "kind:camera"] FX=reference
+SKIP/SKIP/PASS/PASS	C/tests/api-cluster.js:112	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+  needs=["moveUnit", "implements:vms.server/1"] FX=access,servers
+SKIP/SKIP/PASS/PASS	C/tests/api-devices.js:90	Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null
+  needs=["runUnitAction", "kind:camera"] FX=devices,reference
+SKIP/SKIP/PASS/PASS	C/tests/api-domains.js:88	Серверы: принять в домен и исключить — перенос (move): версия +1
+  needs=["moveUnit", "implements:vms.server/1"] FX=folders
+SKIP/SKIP/PASS/PASS	C/tests/api-domains.js:129	Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422
+  needs=["runUnitAction", "implements:vms.server/1"] FX=reference
+SKIP/SKIP/PASS/PASS	C/tests/api-domains.js:146	Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID_IP
+  needs=["createUnits", "runUnitAction", "implements:vms.server/1"] FX=—
+SKIP/SKIP/PASS/PASS	C/tests/api-hardware.js:511	Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409
+  needs=["runUnitAction", "kind:camera", "action:camera/defaults", "action:camera/readConfig"] FX=devices
+SKIP/SKIP/PASS/PASS	C/tests/api-storage.js:110	Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время — 409
+  needs=["runUnitAction", "implements:vms.volume/1"] FX=volumes
+SKIP/SKIP/PASS/PASS	C/tests/api-storage.js:153	Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключились
+  needs=["runUnitAction", "implements:vms.archive/1"] FX=archives
+SKIP/SKIP/PASS/PASS	C/tests/api-storage.js:328	Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попадает
+  needs=["runUnitAction", "deleteUnit", "revertOperation"] FX=archives,volumes
+SKIP/FAIL/PASS/PASS	C/tests/api-units.js:783	запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+  needs=["patchUnit", "deleteUnit", "createUnits"] FX=—
+
+NEW_PASS p13-s2->p13-s3: total=0 target=0
+
+DEFERRED requested rows
+PASS/PASS/PASS/PASS	C/tests/api-archive.js:96	Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+  needs=["patchUnit", "kind:camera"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-archive.js:125	Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+  needs=["patchUnit", "kind:camera"] FX=devices
+PASS/PASS/PASS/PASS	C/tests/api-archive.js:330	Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+  needs=["patchUnit", "kind:camera"] FX=archives
+PASS/PASS/PASS/PASS	C/tests/api-archive.js:345	Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+  needs=["patchUnit", "kind:camera"] FX=archives
+SKIP/PASS/PASS/PASS	C/tests/api-bulk.js:12	Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено
+  needs=["deleteObjects", "getKind"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-bulk.js:30	Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного
+  needs=["deleteObjects"] FX=archives,devices
+PASS/PASS/PASS/PASS	C/tests/api-cluster.js:141	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+  needs=["createOperation", "implements:vms.server/1"] FX=servers
+PASS/PASS/PASS/PASS	C/tests/api-devices.js:1077	Метки, тревожные виды, строка записи: хранятся; состояние только чтение
+  needs=["patchUnit", "kind:camera"] FX=archives
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:40	Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409
+  needs=["patchUnit", "implements:vms.domain/1"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:103	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+  needs=["createOperation", "implements:vms.server/1"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:119	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+  needs=["createOperation", "implements:vms.server/1"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:157	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+  needs=["patchUnit", "implements:vms.server/1"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:192	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+  needs=["createOperation", "implements:vms.server/1", "implements:vms.domain/1"] FX=domains,servers,stand
+SKIP/PASS/PASS/PASS	C/tests/api-hardware.js:211	Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY; после отмены — можно
+  needs=["patchUnit", "deleteUnit", "deleteObjects", "kind:camera"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-hardware.js:231	Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можно
+  needs=["patchUnit", "deleteUnit", "kind:folder", "kind:camera"] FX=folders
+SKIP/PASS/PASS/PASS	C/tests/api-hardware.js:393	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+  needs=["patchUnit", "deleteUnit", "kind:camera"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-storage.js:95	Хранилище и том: PATCH с версией; пароль NAS — только запись
+  needs=["patchUnit", "implements:vms.archive/1", "implements:vms.volume/1"] FX=archives,volumes
+DEFERRED found=17 missing=[]
+
+RELATED manifest rows for write/move/action/revert
+PASS/PASS/PASS/PASS	C/tests/api-archive.js:138	Том: меньший объём — второе подтверждение, то же число; не хранится
+  needs=["patchUnit", "kind:volume"] FX=volumes
+PASS/PASS/PASS/PASS	C/tests/api-archive.js:152	Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off
+  needs=["patchUnit", "kind:volume"] FX=archives,devices,volumes
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:170	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+  needs=["createOperation", "implements:vms.server/1", "implements:vms.domain/1"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-domains.js:222	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+  needs=["patchUnit", "createOperation", "implements:vms.folder/1"] FX=devices,folders
+SKIP/SKIP/SKIP/SKIP	C/tests/api-domains.js:303	Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен — params.domainId
+  needs=["moveUnit", "revertOperation", "implements:vms.server/1", "cap:domain:create"] FX=—
+PASS/PASS/PASS/PASS	C/tests/api-storage.js:167	Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE
+  needs=["createOperation", "implements:vms.archive/1"] FX=archives,volumes
+PASS/PASS/PASS/PASS	C/tests/api-storage.js:248	Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready
+  needs=["createOperation", "implements:vms.volume/1"] FX=volumes
+PASS/PASS/PASS/PASS	C/tests/api-storage.js:266	Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются
+  needs=["patchUnit", "revertOperation"] FX=archives,volumes
+PASS/PASS/PASS/PASS	C/tests/api-storage.js:282	Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут
+  needs=["createOperation", "revertOperation"] FX=archives,volumes
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:303	Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED
+  needs=["createUnits", "patchUnit", "revertOperation", "under:volume"] FX=devices
+RELATED found=10 missing=[]
+
+TARGET tests with new operation in needs (including not passing)
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:34	Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор создан
+  needs=["createUnits", "kind:camera", "kind:det"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:46	Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена
+  needs=["createUnits", "kind:camera"] FX=domains,folders
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:63	Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт
+  needs=["createUnits", "kind:det"] FX=servers
+SKIP/SKIP/SKIP/FAIL	C/tests/api-devices.js:80	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  needs=["getDiscovery", "createUnits"] FX=discovery,network
+SKIP/SKIP/PASS/PASS	C/tests/api-devices.js:90	Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null
+  needs=["runUnitAction", "kind:camera"] FX=devices,reference
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:103	Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта
+  needs=["deleteUnit", "patchUnit", "kind:camera"] FX=devices,folders
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:125	Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+  needs=["deleteUnit", "listKinds", "implements:vms.camera/1"] FX=devices
+SKIP/SKIP/SKIP/FAIL	C/tests/api-devices.js:157	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  needs=["startDiscovery", "getDiscovery", "stopDiscovery"] FX=network
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:186	Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind
+  needs=["kind:sensor", "createUnits", "patchUnit"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:202	Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вида без полей — отказ
+  needs=["kind:sensor", "createUnits", "patchUnit"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:229	ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет камеры без родителя
+  needs=["kind:ipsrv", "createUnits", "patchUnit"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:246	ipsrv без записи: PATCH, DELETE, папки — 422 NOT_SUPPORTED
+  needs=["kind:ipsrv", "createUnits", "patchUnit"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:255	Записи появляются и пропадают сами, у камеры меняется родитель
+  needs=["kind:ipsrv", "createUnits", "patchUnit"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:267	Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последний адрес нельзя
+  needs=["createUnits", "patchUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:278	MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422
+  needs=["createUnits", "patchUnit", "kind:camera"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:299	Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код потока
+  needs=["createUnits", "patchUnit", "deleteUnit", "kind:stream"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:327	Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у потока откат
+  needs=["createUnits", "patchUnit", "kind:stream"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:403	Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазону, нет настройки — 422
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:415	Несовместимые детекторы: включение — 409 BUSY с params.reason, шаг операции — fail BUSY
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:430	Зона: rect, polygon, line в долях кадра, неверная — 422 field: /properties/zone; два детектора одного вида; stream и params серверного
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:458	Детектор без полей 0.12.0 — как раньше: новых ключей нет, чувствительность и зона правятся
+  needs=["createUnits", "patchUnit", "kind:det"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:470	objectSize, plateWidth: min выше max — 422 /properties/<имя>/min, reason minAboveMax; верные сохраняются; null снимает
+  needs=["createUnits", "patchUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:492	extraZones: in и ex сохраняются, zone не меняется; две точки — 422 /properties/extraZones/0/points; null снимает
+  needs=["createUnits", "patchUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:511	direction, classes, confidence, minDurationSec, crowdMin, crowdHoldSec, stillSec: вне допустимого — 422 со словом схемы; верные сохраняются
+  needs=["createUnits", "patchUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:533	analyticsKind: только при detectorKind other — иначе 422; detectorKind: motion у трекера проходит, поле остаётся без действия
+  needs=["createUnits", "patchUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:548	Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим видом — 422 NOT_SUPPORTED /parentId; abandoned только под трекером
+  needs=["createUnits", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:579	Поддетектор: вид родителя сменили после создания — поддетектор правится; правило родителя — только при создании и при subdetectorKind в правке
+  needs=["createUnits", "patchUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:595	Поддетектор: геометрия по виду (line — line, a2a — rect/polygon и zoneTo, остальные — rect/polygon); speed min выше max — 422; objectSize — additionalProperties; subdetectorKind не меняется
+  needs=["createUnits", "patchUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:625	Поддетектор: правка без If-Match — 428, чужая версия — 412 с current
+  needs=["createUnits", "patchUnit", "deleteUnit", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:638	Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операции; поддетектор шагом — «Отменить» возвращает его
+  needs=["createUnits", "deleteUnit", "createOperation", "revertOperation", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:666	План одной операцией: patch детектора, createUnit, patch и delete поддетектора — все шаги ok, в любом порядке; откат возвращает всё
+  needs=["createUnits", "patchUnit", "deleteUnit", "createOperation", "revertOperation", "kind:det", "kind:subdet"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:704	/tree/children: у трекера hasChildren, дети в раскладках detectors и servers — вид subdet
+  needs=["createUnits", "kind:det", "kind:subdet", "getTreeChildren"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:720	Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой»
+  needs=["createUnits", "kind:det", "kind:subdet", "patchSettings"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:801	Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупреждает; второй на порт не запустится
+  needs=["createUnits", "patchUnit", "kind:eventsrc"] FX=servers
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:865	Команда единицы: выполняется; нет у единицы — 409 DEVICE_REFUSED; нет у вида — 404, у реле замка on — 409 DEVICE_REFUSED; без связи — 409 DEVICE_OFFLINE
+  needs=["runUnitAction", "getKind", "kind:acfa_lock"] FX=devices
+SKIP/PASS/PASS/PASS	C/tests/api-devices.js:940	Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; template — копия с камеры той же модели
+  needs=["createUnits", "patchUnit", "kind:camera"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:966	Источник событий: несколько камер титров, cameraId (устарело) — первая камера списка
+  needs=["kind:eventsrc", "implements:vms.pos/1", "patchUnit", "createUnits"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1007	Источник событий: вид титров, разбор чека, флажки слов — хранятся, границы значений
+  needs=["kind:eventsrc", "implements:vms.pos/1", "patchUnit", "createUnits"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1024	Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются
+  needs=["kind:eventsrc", "implements:vms.pos/1", "patchUnit", "createUnits"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1050	Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events
+  needs=["kind:eventsrc", "implements:vms.pos/1", "patchUnit", "createUnits"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:34	Хранилище: создать локальное с первым томом — 200, оба в списках
+  needs=["createUnits", "implements:vms.archive/1", "implements:vms.volume/1"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:43	Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован
+  needs=["createUnits", "kind:archive.cloud"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:51	Хранилище: отказы — нет имени, домен не сервера, локальное без сервера, облако без бакета, чужой диск
+  needs=["createUnits", "kind:archive.cloud"] FX=domains
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:61	Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED
+  needs=["createUnits", "getKind", "createOperation", "implements:vms.volume/1"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:73	Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — DISK_TAKEN
+  needs=["createUnits", "under:volume"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:84	Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано
+  needs=["createUnits", "implements:vms.archive/1", "implements:vms.volume/1"] FX=—
+SKIP/SKIP/PASS/PASS	C/tests/api-storage.js:110	Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время — 409
+  needs=["runUnitAction", "implements:vms.volume/1"] FX=volumes
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:129	Том: удалить — 204, его нет; хранилище остаётся
+  needs=["deleteUnit", "cap:volume:delete"] FX=volumes
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:137	Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выключена
+  needs=["deleteUnit", "patchUnit", "implements:vms.archive/1"] FX=archives,devices
+SKIP/SKIP/PASS/PASS	C/tests/api-storage.js:153	Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключились
+  needs=["runUnitAction", "implements:vms.archive/1"] FX=archives
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:180	Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть
+  needs=["deleteUnit", "revertOperation", "implements:vms.archive/1"] FX=archives,devices
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:198	Хранилище: удалить путём ядра — ссылка без keep (onDelete по умолчанию — clear) снимается
+  needs=["deleteUnit", "kind:test.unknown"] FX=archives
+SKIP/PASS/PASS/PASS	C/tests/api-storage.js:213	Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не archive
+  needs=["deleteUnit", "kind:archive.network"] FX=archives
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:228	Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг delete); повторный format — 409 BUSY
+  needs=["runUnitAction", "deleteUnit", "deleteObjects", "createOperation", "clock", "cap:volume:delete"] FX=volumes
+SKIP/SKIP/SKIP/SKIP	C/tests/api-storage.js:303	Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED
+  needs=["createUnits", "patchUnit", "revertOperation", "under:volume"] FX=devices
+SKIP/SKIP/PASS/PASS	C/tests/api-storage.js:328	Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попадает
+  needs=["runUnitAction", "deleteUnit", "revertOperation"] FX=archives,volumes
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:189	/units/{uid}/creatable под контроллером — только SENSOR
+  needs=["getCreatable", "kind:security_controller/CONTROLLER", "kind:security_controller/SENSOR"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:253	сервер в другой домен — его хранилища и тома в /units с новым domainId
+  needs=["moveUnit", "getUnit", "listUnits", "cap:domain:create"] FX=archives,domains,servers,volumes
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:270	после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом
+  needs=["deleteUnit", "cap:domain:delete", "listUnits"] FX=devices,domains
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:283	домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся
+  needs=["deleteUnit", "cap:domain:delete", "getUnit", "kind:test.unknown", "kind:test.perunit", "kind:w2c.example/rows", "kind:domain.shared"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:327	создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не создаёт
+  needs=["createUnits", "getUnit", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:394	readOnly в теле — 422
+  needs=["patchUnit", "createUnits", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:418	x-immutable после создания — 422
+  needs=["patchUnit", "createUnits", "kind:test.unknown", "kind:test.perunit"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:441	запись: секрет не возвращается — ни при создании, ни в правке, ни в 412, ни в потоке
+  needs=["createUnits", "patchUnit", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:458	parent не из parents — 422 PARENT_MISMATCH, field=/parentId
+  needs=["moveUnit", "createUnits", "kind:security_controller/CONTROLLER", "kind:security_controller/SENSOR", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:473	move: дочерний test.unknown в корень домена и обратно; вид без move — 422
+  needs=["moveUnit", "kind:security_controller/CONTROLLER", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:491	действие instant ARM — 200 result, status.observed.armed, событие
+  needs=["runUnitAction", "kind:security_controller/CONTROLLER", "kind:security_controller/SENSOR"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:511	действие instant: событие вида с тем же смыслом — в журнал и поток journal.event
+  needs=["runUnitAction", "kind:security_controller/CONTROLLER"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:525	действие longRunning — 202, операция доходит до ok
+  needs=["runUnitAction", "getOperation", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:539	действие с параметрами не по схеме — 422 field=/params/<имя>
+  needs=["runUnitAction", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:593	validate не пишет
+  needs=["validateUnits", "kind:security_controller/SENSOR", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:619	DELETE с детьми — каскад по parents, откат стопкой
+  needs=["deleteUnit", "patchUnit", "revertOperation", "redoOperation", "kind:test.unknown"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:650	/objects/delete по uid любого вида: с дочерними, откат возвращает
+  needs=["deleteObjects", "revertOperation", "kind:security_controller/SENSOR", "kind:test.unknown", "kind:w2c.example/rows"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:663	PUT /test/kinds добавляет поле — kinds.changed, новый ETag, PATCH с новым полем проходит
+  needs=["patchUnit", "listKinds", "createUnits", "kind:security_controller/CONTROLLER"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:706	строка w2c.example/rows создаётся под хозяином, без хозяина — 422
+  needs=["createUnits", "kind:w2c.example/rows"] FX=—
+SKIP/FAIL/PASS/PASS	C/tests/api-units.js:783	запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind
+  needs=["patchUnit", "deleteUnit", "createUnits"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:801	откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые
+  needs=["createUnits", "revertOperation", "kind:test.unknown"] FX=—
+SKIP/PASS/PASS/PASS	C/tests/api-units.js:816	вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required
+  needs=["createUnits", "patchUnit"] FX=—
+SKIP/SKIP/SKIP/SKIP	C/tests/api-units.js:891	Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистратора, сервера, check хранилища
+  needs=["runKindAction", "kind:camera", "kind:server", "kind:ipsrv", "kind:relay"] FX=—
+
+SPECIAL report rows
+p12	FAIL	Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind}
+p13-s1	PASS	Каждая объявленная операция покрыта тестами — 28 операций
+p13-s2	PASS	Каждая объявленная операция покрыта тестами — 31 операций
+p13-s3	FAIL	Каждая объявленная операция покрыта тестами — без тестов: GET /domains/{domainId}/discovery, DELETE /domains/{domainId}/discovery
+
+NEW_FAIL p13-s2->p13-s3
+SKIP/SKIP/SKIP/FAIL	C/tests/api-devices.js:80	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  needs=["getDiscovery", "createUnits"] FX=discovery,network
+SKIP/SKIP/SKIP/FAIL	C/tests/api-devices.js:157	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  needs=["startDiscovery", "getDiscovery", "stopDiscovery"] FX=network
+SKIP/SKIP/SKIP/FAIL	C/tests/api-pages.js:400	Поиск в сети: страницы у candidates
+  needs=["getDiscovery"] FX=discovery
+SKIP/SKIP/SKIP/FAIL	C/tests/api-read.js:165	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  needs=["getDiscovery"] FX=discovery,domains
+NEW_FAIL total=4

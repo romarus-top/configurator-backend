@@ -1,0 +1,515 @@
+== Опорные утверждения ==
+[ok] P/license/LicenseService.proto:173 ← message LeaseInfo
+[ok] P/license/LicenseService.proto:201 ← LeasesInfo acquired
+[ok] P/license/LicenseService.proto:202 ← Constraints total
+[ok] P/license/LicenseService.proto:339 ← rpc GetNodeRestrictions
+[ok] NBL/LicenseService.cpp:420 ← GetAcquiredLeasesInfo
+[ok] NBL/LicenseService.cpp:429 ← GetConstraints
+[ok] P/license/LicenseService.proto:360 ← rpc IsPossibleToLaunch
+[ok] NBL/LicenseService.cpp:576 ← m_ls->Probe
+[ok] NBL/LicenseService.cpp:577 ← resp.set_is_possible(true)
+[ok] P/license/Status.proto:31 ← LIMIT_EXCEEDED = 5
+[ok] DI3/DeviceIpintApp.cpp:138 ← Acquire("DeviceIpint"
+[ok] DI3/DeviceIpintApp.cpp:151 ← Acquire("DeviceNVR"
+[ok] AH/HostProcess/HostProcessImpl.cpp:413 ← ESSLicenseFailed
+[ok] EM2/HostProcessSynchronizer.cpp:610 ← S_LicenseFailed
+[ok] NBL/EventTransform.cpp:1714 ← ServiceStatus::LICENSE_FAILED
+[ok] NBL/EventTransform.cpp:1723 ← out.set_service_name
+[ok] NBL/Events.cpp:120 ← InfraServer::SServiceStatus
+[ok] P/events/Notification.proto:180 ← rpc PullEvents
+[ok] P/events/Events.proto:84 ← ET_ServiceStatus = 81
+[ok] NBL/ConfigurationService.cpp:2722 ← parentUnit.units()
+[ok] NBL/NodesConfigurator.cpp:323 ← UNIT_TYPE_DEVICEIPINT
+[ok] NBL/IpintConfiguratorHelper.cpp:930 ← findStringPropertyOrThrow
+[ok] NBL/IpintConfiguratorHelper.cpp:939 ← SuggestObjectId
+[ok] NBL/IpintChangeBrandModel.cpp:36 ← SetEnabled
+[ok] NBL/IpintChangeBrandModel.cpp:66 ← initVideoSources
+[ok] NBL/IpintChangeBrandModel.cpp:67 ← initAudioSources
+[ok] NBL/IpintChangeBrandModel.cpp:70 ← initIoDevices
+[ok] NBL/IpintConfiguratorHelper.cpp:1339 ← std::min(2
+[ok] NBL/IpintConfiguratorHelper.cpp:1201 ← CreateNewState<IpintConfigState>
+[ok] NBL/IpintConfiguratorHelper.cpp:977 ← PROP_NAME_ARCHIVE_BINDING
+[ok] NBL/IpintConfiguratorHelper.cpp:1186 ← archiveSettings.AddContext
+[ok] NBL/GroupManager.cpp:160 ← changeSet.Modified
+[ok] NBL/BatchLoader.h:178 ← std::make_unique<TConfigState>
+[ok] IS/ConfigSnapshot.cpp:396 ← !incomingVersion.empty()
+[ok] IS/ConfigBackendHg.cpp:164 ← writeObjects(request.created)
+[ok] NBL/IpintConfigurator.cpp:1129 ← state->MarkRemoved()
+[ok] NBL/DetectorConfigurator.cpp:2675 ← state->MarkRemoved()
+[ok] NBL/DetectorConfigurator.cpp:2732 ← state->MarkRemoved()
+[ok] NBL/DetectorConfigurator.cpp:2780 ← DeleteDetectorTrakers
+[ok] NBL/ArchiveInterceptors.cpp:91 ← contexts.erase(it)
+[ok] NBL/ArchiveInterceptors.cpp:101 ← replications.erase(replIt)
+[ok] NBL/ConfigurationService.cpp:189 ← req.removed()
+[ok] NBL/ConfigurationService.cpp:165 ← req.removed()
+[ok] NBL/BatchLoader.h:191 ← configuration packet is not found
+[ok] NBL/TopologyProvider.cpp:196 ← TEvent::REMOVED
+[ok] NBL/DetectorConfigurator.cpp:2121 ← SuggestObjectId
+[ok] NBL/DetectorConfigurator.cpp:2201 ← GenerateUUID
+[ok] NBL/ArchiveConfigurator.cpp:3685 ← getPropertyString(props, "color")
+[ok] NBL/ArchiveConfigurator.cpp:3479 ← SettingsBase(color)
+[ok] NBL/ArchiveConfigurator.cpp:1563 ← volumeId.empty()
+[ok] NBL/ArchiveConfigurator.cpp:1565 ← GenerateUUIDString
+[ok] P/config/ConfigurationService.proto:420 ← rpc ListUnitsStream
+[ok] NBL/IpintConfigurator.cpp:323 ← reqUnit.WithProperties()
+[ok] NBL/IpintConfigurator.cpp:358 ← reqUnit.WithSubunits()
+[ok] NBL/ArchiveConfigurator.cpp:1006 ← ConfigPackets()->Loaded
+[ok] NBL/ArchiveConfigurator.cpp:1016 ← UNIT_TYPE_VOLUME
+[ok] NBL/ArchiveConfigurator.cpp:1329 ← file path is empty
+[ok] NBL/ArchiveConfigurator.cpp:1368 ← such volume already exists
+[ok] NBL/ArchiveConfigurator.cpp:1395 ← ResizeVolumeFile
+[ok] NBL/ArchiveConfigurator.cpp:1400 ← FormatVolume
+[ok] NBL/ArchiveConfigurator.cpp:1575 ← connection_params
+[ok] NBL/ArchiveConfigurator.cpp:1601 ← VerifyVolumeParams
+[ok] NBL/ArchiveConfigurator.cpp:1646 ← volume->Format
+[ok] NBL/FileSystemBrowser.cpp:102 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/FileSystemBrowser.cpp:103 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/FileSystemBrowser.cpp:104 ← FEATURE_ACCESS_DETECTORS_SETUP
+[ok] IS/FileBrowser.cpp:207 ← "lsblk"
+[ok] IS/FileBrowser.cpp:2494 ← listRawDevices
+[ok] NBL/ArchiveVolumeService.cpp:83 ← TODO: block volume part
+[ok] NBL/ArchiveVolumeService.cpp:183 ← MountReadOnly
+[ok] NBL/ArchiveSupport.cpp:1088 ← volume->GetState
+[ok] NBL/ArchiveSupport.cpp:1173 ← Format(DEFAULT_BLOCK_SIZE
+[ok] MMS/Storage.cpp:554 ← pFS->CloseVolume(handle)
+[ok] NBL/IpintConfigurator.cpp:1999 ← defaultArchive.empty()
+[ok] P/discovery/Discovery.proto:78 ← rpc DiscoverNode
+[ok] P/discovery/Discovery.proto:81 ← rpc GetNodeDiscoveryProgress
+[ok] P/discovery/Discovery.proto:82 ← rpc Probe
+[ok] P/discovery/Discovery.proto:36 ← string mac_address
+[ok] NBL/DiscoveryService.cpp:306 ← GetDiscoveryProgress()
+[ok] NBL/DiscoveryService.cpp:307 ← GetDiscoveryResult()
+[ok] NBL/DiscoveryService.cpp:322 ← AsyncWrite
+[ok] NBL/DiscoveryService.cpp:379 ← info += "|" + req.brand()
+[ok] DM/DeviceManager.cpp:667 ← parseConnectionInfo
+[ok] CIS/Discovery_IDL/Discovery.idl:62 ← void StopDiscovery()
+[ok] NBL/DetectorConfigurator.cpp:1455 ← cameraAP != currentCameraAP
+[ok] NBL/LogicService.cpp:1336 ← CAMERA_ACCESS_MONITORING_ARCHIVE_MANAGE
+[ok] NBL/LogicService.cpp:1352 ← zone->ChangeArmState
+[ok] P/events/Events.proto:1298 ← message CameraArmStateEvent
+[ok] P/state/StateControl.proto:56 ← rpc SetState
+[ok] NBL/StateControlService.cpp:122 ← etp->SetState
+[ok] NBL/StateControlService.cpp:201 ← etp->CurrentState()
+[ok] NBL/ACFAService.cpp:1017 ← EAccessLevel::MANAGE
+[ok] NBL/ACFAService.cpp:1035 ← etp->PerformAction
+[ok] NBL/ConfigurationService.cpp:2619 ← ForceSyncConfigSnapshot
+[ok] NBL/DetectorConfigurator.cpp:2302 ← GetComponent<NComponents::VideoStreaming>
+[ok] NBL/ComponentModel.cpp:30 ← GENERIC = "generic"
+[ok] NBL/DeviceCategoryHelper.cpp:72 ← deviceIndex.equal_range
+[ok] NBL/GenericDeviceConfigurator.cpp:549 ← dd->Probe
+[ok] NBL/GenericDeviceConfigurator.cpp:594 ← mainConf.host
+[ok] NBL/GenericDeviceConfigurator.cpp:600 ← mainConf.vendor
+[ok] NBL/GenericDeviceConfigurator.cpp:1416 ← settings.mainConf.macAddress
+[ok] NBL/GenericDeviceConfigurator.cpp:1426 ← parseVideoSources
+[ok] P/config/ConfigurationService.proto:122 ← repeated string assigned_templates
+[ok] NBL/IpintConfiguratorHelper.cpp:971 ← OverrideTemplateAssignments
+[ok] NBL/ConfigTemplatesExecutor.cpp:519 ← takeUnassignedN
+[ok] NBL/ConfigTemplatesExecutor.cpp:564 ← applySomeTemplates
+[ok] NBL/ConfigTemplatesExecutor.cpp:567 ← sendChanges
+[ok] NBL/ConfigTemplatesExecutor.cpp:571 ← markTemplatesApplyed
+[ok] NBL/IpintConfiguratorHelper.cpp:2191 ← IP_SERVER
+[ok] NBLO/include/offers/OffersCache.h:441 ← UNIT_TYPE_EMAIL_MODULE = "EMailModule"
+[ok] NBL/BaseConfigurator.h:281 ← SuggestObjectId
+[ok] NBL/IpintConfigurator.cpp:88 ← RAY = "Ray"
+[ok] NBL/IpintConfigurator.cpp:89 ← RELAY = "Relay"
+[ok] NBLO/src/OffersCache.cpp:580 ← UNIT_TYPE_APP_DATA_DETECTOR = "AppDataDetector"
+[ok] IS/ConfigRepo.cpp:520 ← m_snapshot->GetNames
+[ok] IS/ConfigRepo.cpp:525 ← name.GetObjectType() != objectTypeView
+[ok] IS/ConfigRepo.cpp:541 ← m_idMutex
+[ok] IS/ConfigRepo.cpp:542 ← m_suggestedIds.emplace
+[ok] P/discovery/Discovery.proto:36 ← string mac_address
+[ok] DI3/CDiscovery.cpp:693 ← m_deviceInfoCache.length(0)
+[ok] DI3/CDiscovery.cpp:677 ← EP_RUNNING
+[ok] DI3/CDiscovery.cpp:682 ← ENotReady
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:46 ← mainConf.macAddress
+[ok] NBL/DiscoveryService.cpp:119 ← UNSUPPORTED
+[ok] NBL/IpintListUnit.cpp:65 ← addIntPropLocalized(streamUnit, OffersConsts::FPS_PROP
+[ok] NBL/IpintListUnit.cpp:96 ← getValue(OffersConsts::RESOLUTION_PROP
+[ok] NBL/IpintListUnit.cpp:105 ← reqUnit.WithPropertyRanges()
+[ok] NBL/IpintListUnit.cpp:108 ← picture.resolutions
+[ok] NBL/IpintConfiguratorHelper.cpp:572 ← pictureInfo.defaultFPS
+[ok] NBL/IpintConfiguratorHelper.cpp:578 ← pictureInfo.defaultResolution
+[ok] NBL/IpintListUnit.cpp:712 ← vc.streamings.size()
+[ok] NBL/IpintAddUnit.cpp:70 ← PropertyName::STREAMING_ID
+[ok] NBL/IpintAddUnit.cpp:88 ← chIter->streamings.emplace_back
+[ok] NBL/IpintAddUnit.cpp:90 ← chIter->streamings.size()
+[ok] NBL/IpintConfigurator.cpp:1197 ← Don't allow to remove the first or not-the-last stream
+[ok] NBL/IpintConfigurator.cpp:1201 ← chIt->streamings.pop_back()
+[ok] NBL/EncoderDecoderConfigurators.cpp:294 ← vs->Decoder
+[ok] NBL/DetectorConfigurator.cpp:1455 ← cameraAP != currentCameraAP
+[ok] NBL/ArchiveConfigurator.cpp:2847 ← volumes.erase(it)
+[ok] NBL/ArchiveConfigurator.cpp:2849 ← PROP_REMOVE_VOLUME_FILE
+[ok] NBL/ArchiveConfigurator.cpp:2865 ← volumes.erase(it)
+[ok] NBL/ArchiveConfigurator.cpp:2867 ← needEraseVolumeData
+[ok] NBL/ArchiveVolumeService.cpp:121 ← INVALID_ARGUMENT
+[ok] NBL/ArchiveVolumeService.cpp:111 ← permission_denied
+[ok] OS/src/CreateVolume.cpp:226 ← SMB_SHARE, REQUIRED_PARAM
+[ok] OS/src/CreateVolume.cpp:231 ← parameterGetter(USER)
+[ok] OS/src/CreateVolume.cpp:332 ← BUCKET, REQUIRED_PARAM
+[ok] OS/src/CreateVolume.cpp:310 ← USER, REQUIRED_PARAM
+[ok] VFS/newFS.cpp:2284 ← BeginFormat
+[ok] VFS/AsyncVolume.cpp:1564 ← MakeCommand<CFormatCommand>
+[ok] MMS/Storage.cpp:1195 ← Format for ObjectStorage is not supported
+[ok] MMS/Storage.cpp:222 ← IsVolumeMounted
+[ok] MMS/Storage.cpp:246 ← SendCachedEvent
+[ok] NBL/EventTransform.cpp:2152 ← out.mutable_archive()
+[ok] P/events/Events.proto:1025 ← ComponentRef archive
+[ok] NBL/IpintConfigurator.cpp:2000 ← defaultArchive.begin()
+[ok] NBL/ArchiveConfigurator.cpp:1887 ← replCtx.StorageAccessPoint
+[ok] NBL/ArchiveConfigurator.cpp:1772 ← ctx.ConstantRecording
+[ok] NBL/ArchiveConfigurator.cpp:1775 ← ctx.DayDepth
+[ok] P/domain/DomainManager.proto:93 ← repeated Node free_nodes
+[ok] P/domain/DomainManager.proto:102 ← string node_name
+[ok] NBL/DomainManager.cpp:220 ← ensureHasManagingPrivileges
+[ok] NBL/DomainManager.cpp:276 ← GetSelfInfo
+[ok] NBL/DomainManager.cpp:298 ← req.node_name() != realNodeName
+[ok] NBL/DomainManager.cpp:308 ← DomainName.in()
+[ok] NBL/DomainManager.cpp:311 ← NODE_IS_NOT_FREE
+[ok] NBL/DomainManager.cpp:334 ← E_ADDING
+[ok] NBL/DomainManager.cpp:435 ← E_REMOVING
+[ok] NBL/DomainManager.cpp:631 ← FEATURE_ACCESS_DOMAIN_MANAGING_OPS
+[ok] NBL/NodeStatesWatchdog.h:41 ← std::unordered_map<NodeName_t, SNode>
+Всего опор: 170, расхождений: 0
+
+== Ссылки заметки ==
+заметка:35 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:160-170 | // Constraint is a unit of information about licensing functionality (feature) from license.key
+заметка:35 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:184-191 | message GetGlobalRestrictionsRequest
+заметка:35 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:310-340 | void GetGlobalRestrictionsHandler(const bl::license::GetGlobalRestrictionsRequest& req
+заметка:37 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:172-215 | // LeaseInfo is a unit of information about one issued lease by ngp LicenseService
+заметка:37 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:338-344 | // Returns a list of restrictions by the nodes specified in the request
+заметка:37 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:400-457 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(
+заметка:39 ../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:128-160 | if (settingsPtr->videoChannels.size() == 1) // for cameras but not for video channels of video serve
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:131-135 | message IsPossibleToLaunchRequest
+заметка:43 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:557-592 | void IsPossibleToLaunchHandler(const bl::license::IsPossibleToLaunchRequest& req,
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/Status.proto:14-38 | enum Code {
+заметка:52 ../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:147-160 | else if (settingsPtr->videoChannels.size() > 1)
+заметка:58 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:409-414 | void OnLicenseFailed() override
+заметка:59 ../ngp.axxon/CIS/ExecManager2/HostProcessSynchronizer.cpp:603-618 | InfraServer::EStatus convertStatus(DECLARE_LOGGER_ARG, InfraServer::EServiceStatus status)
+заметка:60 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1694-1726 | bool Converter::transform(const InfraServer::SServiceStatus& in, ::axxonsoft::bl::events::ServiceSta
+заметка:60 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2131-2151 | // The status of the service (the server's app)
+заметка:61 ../ngp.axxon/BL/NativeBL/Events.cpp:111-124 | using EventTypesMap = boost::mpl::map<
+заметка:61 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:17-36 | message EventFilter
+заметка:61 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:178-195 | service DomainNotifier
+заметка:61 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:84 | ET_ServiceStatus = 81;
+заметка:61 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:61 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:96-111 | for (const auto& i : eventFilters.include())
+заметка:63 docs/dev-notes/ngp-ответы-0.3.md:33-47 | - После завершения `writer->Run()` сервер всегда вызывает `Disconnect` и `OnDisconnect` (`NBL/Notifi
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1690-1706 | enum EHostState
+заметка:69 docs/dev-notes/ngp-ответы-1.2б.md:150-156 | ### 3.3. Доказательства для лицензии
+заметка:84 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 | void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+заметка:84 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:288-326 | bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoader& loade
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:925-947 | if (added->type() != OffersConsts::UNIT_TYPE_DEVICEIPINT)
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:13-16 | // Find device's model info
+заметка:91 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:943-959 | const std::string& brand = p->value_string();
+заметка:91 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:18-40 | auto cit = std::find_if(
+заметка:92 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:18-33 | auto cit = std::find_if(
+заметка:93 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:138-151 | void listBaseSettingsForFactory(::axxonsoft::bl::config::UnitDescriptor* const ipintFactory, PTransl
+заметка:93 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:53-56 | mainConf.host = getPropertyStringOrDefault(props, PROP_NAME_ADDRESS, mainConf.host);
+заметка:94 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:95 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:35-37 | // Create new config
+заметка:96 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:70-78 | // Set DISPLAY_NAME.
+заметка:96 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2178-2200 | std::string Settings::GetDisplayName() const
+заметка:97 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:929-941 | const auto& props = added->properties();
+заметка:101 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Property.proto:17-57 | message Property
+заметка:122 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1210 | // Set new config
+заметка:122 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:211-220 | message ChangeConfigResponse
+заметка:126 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:58-75 | // Handling subunits
+заметка:126 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1210 | // Set new config
+заметка:126 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542-2549 | // Commit to configuration repository
+заметка:128 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1324-1352 | void initVideoSource(DECLARE_LOGGER_ARG, Settings& settings, const GDRV::VideoSourceRef& sourceRef, 
+заметка:129 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1406-1444 | void initAudioSource(DECLARE_LOGGER_ARG,
+заметка:129 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1472-1559 | void IpintFactory::initPTZs(Settings& settings) const
+заметка:129 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1563-1599 | void initSpeaker(DECLARE_LOGGER_ARG, Settings& settings, const std::string& textRef, const int chann
+заметка:130 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:204-225 | std::string DeviceIpintConfigurator::AddVideoDetector(const unit_t* added, NGrpcHelpers::YieldContex
+заметка:130 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1133-1173 | else if (onEmbeddedMotionRecording)
+заметка:131 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1112-1132 | else if (onMotionRecording)
+заметка:137 ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:541-549 | std::string SuggestObjectId(DECLARE_LOGGER_ARG, BatchLoader& loader, const std::string& objectType,
+заметка:137 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:511-554 | char* SuggestObjectId(const char* objectType) override
+заметка:137 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:957-960 | Settings settings{id};
+заметка:137 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1201 | // Set new config
+заметка:139 ../ngp.axxon/BL/NativeBL/BatchLoader.h:174-180 | template<typename TConfigState, typename TSettings>
+заметка:139 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-410 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:139 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:143-165 | auto writeObjects = [&](const std::vector<RepoStorageObject>& objects)
+заметка:139 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-140 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:145 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:303-312 | // Mark multimedia storage's configuration package for loading
+заметка:145 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:977-1054 | auto const* const bindingProp = findStringProperty(added->properties(), PROP_NAME_ARCHIVE_BINDING);
+заметка:145 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1176-1196 | // Create an archive context
+заметка:145 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:616-619 | constexpr auto* RECORDING_MODE_NO = "";
+заметка:145 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:983-1005 | if (auto const* const recordingModeProp = findStringProperty(added->properties(), PROP_NAME_RECORDIN
+заметка:154 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:123-167 | bool commitChanges(const bl::groups::SetObjectsMembershipRequest& req, NGrpcHelpers::RpcContext cons
+заметка:154 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2757-2776 | void Settings::createMembership(NInfraServer::TOffers& offers) const
+заметка:158 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-145 | enum EUnitDisplayMode
+заметка:158 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:323-365 | if (reqUnit.WithProperties())
+заметка:158 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:181 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1108-1140 | void DeviceIpintConfigurator::RemoveUnit(const bl::config::Unit* removed,
+заметка:181 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:119-132 | void flushChangedState(ChangesHolder& h) const
+заметка:182 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2633-2682 | class RemoveDetectorsOnCameraRemove : public IOffersChangeInterceptor, public NLogging::WithLogger
+заметка:182 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2689-2739 | class RemoveSubDetectorsOnDetectorRemove
+заметка:183 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:123-167 | bool commitChanges(const bl::groups::SetObjectsMembershipRequest& req, NGrpcHelpers::RpcContext cons
+заметка:183 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2757-2796 | void Settings::createMembership(NInfraServer::TOffers& offers) const
+заметка:184 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:49-108 | class RemoveBindingOnCameraChange
+заметка:185 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 | class RemoveStorageSourceOnOriginRemove
+заметка:186 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2742-2786 | class RemoveTrackersOnDetectorRemove : public IOffersChangeInterceptor, public NLogging::WithLogger
+заметка:187 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2283-2326 | bl::config::ChangeConfigResponse runMacrosRequest(const NGrpcHelpers::RpcContext& ctx, bl::config::i
+заметка:187 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:221-224 | // Ids of macroses that was created or removed as a result of local configuration change
+заметка:188 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1139-1173 | virtual void RemoveUnit(const bl::config::Unit* removed,
+заметка:192 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:192 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:192 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:223-249 | struct MergingOutputIteratorChangeConfig
+заметка:192 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2823-2861 | void scheduleRemoveUnits(
+заметка:194 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:194 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2700-2716 | auto addErrorResp = [](const bl::config::ChangeConfigRequest& req,
+заметка:196 ../ngp.axxon/BL/NativeBL/BatchLoader.h:182-205 | template<typename TConfigState>
+заметка:196 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:196 docs/dev-notes/ngp-ответы-1.2б.md:106-110 | ### 2.2. Повторное удаление
+заметка:200 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:200 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:200 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:261-287 | private:
+заметка:202 docs/dev-notes/ngp-ответы-0.3.md:77-82 | | Камера (видеоканал) | создание | `Cfg` (44) + `Camera` (3), оба `ADDED` | Cfg: `name=config_name` 
+заметка:203 docs/dev-notes/ngp-ответы-0.3.md:80-85 | | Поток | создание | `Cfg` + `Component` (49), `ADDED` | Cfg: пакет видеоканала/устройства и `etag`;
+заметка:204 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:282-287 | template<class TEvent>
+заметка:205 docs/dev-notes/ngp-ответы-0.3.md:89-94 | | Том | создание | `Cfg`, `ADDED` или `CHANGED` | `name=config_name` родительского хранилища; отдель
+заметка:227 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:929-960 | const auto& props = added->properties();
+заметка:227 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1210 | // Set new config
+заметка:228 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1324-1352 | void initVideoSource(DECLARE_LOGGER_ARG, Settings& settings, const GDRV::VideoSourceRef& sourceRef, 
+заметка:228 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1406-1444 | void initAudioSource(DECLARE_LOGGER_ARG,
+заметка:229 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124 | std::string AddDetectorUnit(DECLARE_LOGGER_ARG, DetectorSettings const& essentialSettings,
+заметка:229 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2200-2208 | // Set detector GUID in
+заметка:230 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 | std::string AddArchiveUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const bl::config::Unit
+заметка:230 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3478-3488 | ArchiveSettings::ArchiveSettings(std::string const& color)
+заметка:231 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1415-1419 | mainConf.vVolumes.push_back(volume);
+заметка:232 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1558-1571 | OSV objectStorageVolumeSettings;
+заметка:234 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1151-1173 | const auto subUnitIt = parsedId.UnitPath.begin();
+заметка:246 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-163 | enum EUnitDisplayMode
+заметка:246 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:302-365 | bl::config::UnitDescriptor* deviceUnit = resp.add_units();
+заметка:246 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:847-939 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:246 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:312-321 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:246 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:811-821 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session,
+заметка:248 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:410-477 | service ConfigurationService
+заметка:250 docs/dev-notes/ngp-ответы-1.2б.md:62-66 | ### 1.4. uid и неизвестный исход
+заметка:271 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2720-2729 | for (const bl::config::Unit& parentUnit : req.added())
+заметка:271 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 | std::string AddArchiveUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const bl::config::Unit
+заметка:273 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1000-1013 | virtual std::string AddUnit(const std::string& parent, const bl::config::Unit* added,
+заметка:273 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2764-2794 | continuation.connect([&, unitConfigurator, this, session]()
+заметка:277 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3683-3699 | // Create Archive config
+заметка:295 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1281-1419 | std::string addBlockVolume(const bl::config::Property* volumeProps, const std::string& parent, SStor
+заметка:314 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2121-2125 | addIntPropLocalized(out, PROP_FILESIZE, 1, trCtx, keyGetter, false, true);
+заметка:320 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1327-1409 | if (fileName.empty())
+заметка:320 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1333-1353 | if (volumeType == ARCHIVE_TYPE_BLOCK)
+заметка:320 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1360-1370 | if (std::any_of(
+заметка:320 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1415-1419 | mainConf.vVolumes.push_back(volume);
+заметка:321 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1304-1325 | auto readProperties = [&](const auto& properties)
+заметка:321 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2109-2119 | auto fillRemoteVolume = [&](bl::config::EnumerationConstraintsItem* to)
+заметка:321 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1356-1358 | volume.sFileName = NUnicode::FromUtf8(fileName);
+заметка:322 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1547-1595 | std::string addObjectStorageVolume(const bl::config::Property* volumeProps, const std::string& paren
+заметка:322 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2277-2301 | providerParamFiller_t fillFileVolume = [&](bl::config::EnumerationConstraintsItem* to, PTranslationC
+заметка:322 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1563-1614 | if (objectStorageVolumeSettings.volumeId.empty())
+заметка:323 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2390-2408 | providerParamFiller_t fillS3CompatibleVolume = [&](bl::config::EnumerationConstraintsItem* to, PTran
+заметка:323 ../ngp.axxon/mmss/ObjectStorage/Drivers.h:128-169 | namespace ConnectionParams
+заметка:323 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1616-1657 | const bool needFormat = [&]()
+заметка:324 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2303-2316 | providerParamFiller_t fillAzureVolume = [&](bl::config::EnumerationConstraintsItem* to, PTranslation
+заметка:326 ../ngp.axxon/mmss/ObjectStorage/Drivers.h:161-169 | // ObjectStorage connection schema names
+заметка:326 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2423-2439 | static const std::unordered_map<std::string, providerParamFiller_t> PROVIDER_PARAM_FILLER_MAP = {
+заметка:330 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:64-100 | message ListDirectoryRequest
+заметка:330 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:138-156 | service FileSystemBrowser
+заметка:330 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:99-128 | void ensureHasPermissions(const NGrpcHelpers::RpcContext& ctx)
+заметка:332 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2408-2499 | ::InfraServer::Internal::SFileInfoSeq* listRoot(
+заметка:332 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:96-123 | void getRawDevices(DECLARE_LOGGER_ARG, const Json::Value& v, std::set<std::wstring>& devices)
+заметка:332 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:200-224 | std::set<std::wstring> getBlockDevices(DECLARE_LOGGER_ARG, void(*processJsonFunction)(DECLARE_LOGGER
+заметка:332 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:470-535 | vector<wstring> listRawDevices(DECLARE_LOGGER_ARG)
+заметка:332 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:25-32 | message FileInfo
+заметка:334 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1360-1370 | if (std::any_of(
+заметка:338 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9-47 | message ProbeVolumeRequest
+заметка:338 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:62-92 | void ProbeVolumeHandler(const bl::archive::ProbeVolumeRequest& req,
+заметка:338 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:138-185 | void setObjectVolumeParams(const bl::archive::ProbeVolumeRequest& req, bl::archive::ProbeVolumeRespo
+заметка:338 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:77-89 | if (req.volume_type() == "object")
+заметка:342 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1392-1413 | if (volumeSize)
+заметка:342 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1616-1655 | const bool needFormat = [&]()
+заметка:343 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:417-447 | message FormatVolumesRequest
+заметка:343 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103-1181 | void FormatVolumesHandler(bl::archive::FormatVolumesRequest const& req,
+заметка:345 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-415 | message VolumeState
+заметка:345 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1017-1100 | void GetVolumesStateHandler(
+заметка:349 ../ngp.axxon/mmss/MMServer/StorageConfigurator.cpp:698-754 | void CStorageConfigurator::RemoveOutdatedServices(PStorage storage, SStorageSettings& current, const
+заметка:349 ../ngp.axxon/mmss/MMServer/Storage.cpp:539-563 | void CStorage::RemoveVolume(const std::wstring& path)
+заметка:351 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1139-1177 | virtual void RemoveUnit(const bl::config::Unit* removed,
+заметка:351 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:119-132 | void flushChangedState(ChangesHolder& h) const
+заметка:351 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1156-1173 | if (getPropertyBoolOrDefault(removed->properties(), PROP_REMOVE_VOLUME_FILE, false))
+заметка:353 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1948-2004 | class RemoveDefaultArchiveTagOnMultimediaStorage : public IOffersChangeInterceptor, public NLogging:
+заметка:375 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74-83 | service DiscoveryService
+заметка:379 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252-264 | void DiscoverNodeHandler(
+заметка:380 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:48-60 | message DiscoveryRequest
+заметка:381 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:62-72 | message ProbeRequest
+заметка:383 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:32-46 | message DeviceDescription
+заметка:383 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:54-85 | template<typename TO>
+заметка:383 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:88-139 | template<typename TResponse>
+заметка:385 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:266-331 | void GetDiscoveryProgressHandler(
+заметка:385 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:142-157 | void fillRespose(DECLARE_LOGGER_ARG,
+заметка:385 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:291-323 | std::unordered_map<std::string, ITV8::MMD::IpDeviceDescription> uniqueDevices;
+заметка:387 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74-83 | service DiscoveryService
+заметка:387 ../ngp.axxon/CIS/Discovery_IDL/Discovery.idl:56-63 | interface DeviceDiscovery
+заметка:387 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:191-205 | void Run(
+заметка:391 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:348-396 | void ProbeHandler(
+заметка:391 ../ngp.axxon/ITV/DeviceManager/DeviceManager.cpp:640-685 | namespace rex
+заметка:391 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:374-383 | if (req.connection_info().empty())
+заметка:400 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:88-139 | template<typename TResponse>
+заметка:400 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:160-205 | class DiscoveryImpl :
+заметка:420 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:101-123 | message Unit
+заметка:420 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:410-477 | service ConfigurationService
+заметка:422 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1436-1463 | /* BACKWARD COMPATIBILITY: */
+заметка:422 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1396-1435 | // Change streaming ID (available only for video-detectors)
+заметка:426 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:125-137 | message ChangeArmStateRequest
+заметка:426 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:526-531 | rpc ChangeArmState (ChangeArmStateRequest) returns (ChangeArmStateResponse) {
+заметка:426 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1316-1360 | void ChangeArmStateHandler(const bl::logic::ChangeArmStateRequest& req,
+заметка:428 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1298-1312 | message CameraArmStateEvent
+заметка:428 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:47 | ET_CameraArmStateEvent = 21; // JE_Type = 19
+заметка:432 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/state/StateControl.proto:26-58 | message SetStateResponse
+заметка:432 ../ngp.axxon/BL/NativeBL/StateControlService.cpp:94-131 | void SetStateHandler(
+заметка:434 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/state/StateControl.proto:15-23 | message GetCurrentStateRequest
+заметка:434 ../ngp.axxon/BL/NativeBL/StateControlService.cpp:174-210 | void CurrentStateHandler(
+заметка:434 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1037-1063 | message StateControlStateChangeEvent
+заметка:436 ../ngp.axxon/BL/NativeBL/StateControlService.cpp:94-131 | void SetStateHandler(
+заметка:440 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:337-353 | message PerformActionRequest
+заметка:440 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:368-382 | service AcfaService
+заметка:440 ../ngp.axxon/BL/NativeBL/ACFAService.cpp:995-1046 | void PerformActionHandler(
+заметка:440 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/acfa/AcfaService.proto:368-380 | service AcfaService
+заметка:454 docs/dev-notes/ngp-ответы-0.0.md:185-187 | | Тип объекта | латинские буквы без `.` и `/`: `DeviceIpint`, `MultimediaStorage`, `AVDetector` и т.
+заметка:460 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542-2568 | // Commit to configuration repository
+заметка:460 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2615-2623 | waitConfigRepoInSync(ctx, commitStatus->Result, loader);
+заметка:462 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2290-2368 | s.InputType = inputType;
+заметка:462 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:577-627 | std::string DeviceIpintConfigurator::AddUnit(const std::string& parentUnit, const bl::config::Unit* 
+заметка:462 docs/dev-notes/ngp-ответы-1.2б.md:25-80 | ### 1.1. Родитель и вложенность `added`
+заметка:464 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1324-1352 | void initVideoSource(DECLARE_LOGGER_ARG, Settings& settings, const GDRV::VideoSourceRef& sourceRef, 
+заметка:468 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:30 | const char* const  GENERIC = "generic";
+заметка:468 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:65-77 | modelInfoRange_t getDeviceModelInfoRange(
+заметка:468 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:13-16 | // Find device's model info
+заметка:468 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:525-603 | DiscoveryData getDeviceDescription(DECLARE_LOGGER_ARG,
+заметка:468 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1394-1404 | void IpintFactory::initGenericSubUnits(NNativeBL::Config::Settings& settings,
+заметка:468 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1406-1432 | const auto js = parseJsonConf(GET_LOGGER_PTR, dd.deviceDescription);
+заметка:468 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1165-1247 | void parseVideoSources(DECLARE_LOGGER_ARG, NNativeBL::Config::Settings& settings, const Json::Value&
+заметка:470 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1419-1424 | Json::StreamWriterBuilder builder;
+заметка:474 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:115-123 | // User-defined params stored in unit configuration.
+заметка:474 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:970-972 | // Assign given templates
+заметка:476 ../ngp.axxon/BL/NativeBL/ConfigTemplatesExecutor.cpp:493-576 | EResultCode execOnce(boost::mutex::scoped_lock& lock)
+заметка:476 ../ngp.axxon/BL/NativeBL/ConfigTemplatesExecutor.cpp:608-623 | AssignmentsMap_t takeUnassignedN(const TemplatesInfoMap_t& templates,
+заметка:482 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2183-2197 | auto const& deviceCategory = [&]()
+заметка:483 ../ngp.axxon/BL/NativeBL.offers/include/offers/OffersCache.h:439-443 | constexpr const char* UNIT_TYPE_EXPORT_AGENT = "MMExportAgent";
+заметка:483 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:362-365 | else if (added->type() == OffersConsts::UNIT_TYPE_EMAIL_MODULE)
+заметка:483 ../ngp.axxon/BL/NativeBL/BaseConfigurator.h:279-288 | std::string AddUnit(const ::axxonsoft::bl::config::Unit* added, const Context& context) const
+заметка:484 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:87-96 | const std::string VIDEO_STREAMING_UNITTYPE = "Streaming";
+заметка:485 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:87-96 | const std::string VIDEO_STREAMING_UNITTYPE = "Streaming";
+заметка:485 ../ngp.axxon/BL/NativeBL/ACFAService.cpp:995-1046 | void PerformActionHandler(
+заметка:486 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:578-580 | const char* const UNIT_TYPE_AVDETECTOR = "AVDetector";
+заметка:486 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2689-2739 | class RemoveSubDetectorsOnDetectorRemove
+заметка:490 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:511-554 | char* SuggestObjectId(const char* objectType) override
+заметка:490 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:182-205 | std::mutex m_idMutex;
+заметка:492 ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:541-549 | std::string SuggestObjectId(DECLARE_LOGGER_ARG, BatchLoader& loader, const std::string& objectType,
+заметка:494 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:539-549 | // Lookup for suggested ID
+заметка:509 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:157-180 | {
+заметка:509 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:278-286 | catch (const std::exception& e)
+заметка:515 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:32-46 | message DeviceDescription
+заметка:517 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74-83 | service DiscoveryService
+заметка:517 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:142-157 | void fillRespose(DECLARE_LOGGER_ARG,
+заметка:517 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:291-323 | std::unordered_map<std::string, ITV8::MMD::IpDeviceDescription> uniqueDevices;
+заметка:517 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:671-702 | void StartDiscovery(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client, ::CORBA::Long stopIfAb
+заметка:521 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 | IPINT30::SDeviceSettings& mainConf = settings.mainConf;
+заметка:521 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:138-151 | void listBaseSettingsForFactory(::axxonsoft::bl::config::UnitDescriptor* const ipintFactory, PTransl
+заметка:523 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1399-1417 | const auto dd = getDeviceDescription(GET_LOGGER_PTR, yield, loader, getConnectionInfo(settings.mainC
+заметка:527 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:62-83 | message ProbeRequest
+заметка:527 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:348-396 | void ProbeHandler(
+заметка:527 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:364-389 | NCorbaHelpers::PContainer cont = m_container;
+заметка:529 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:88-139 | template<typename TResponse>
+заметка:533 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:671-696 | void StartDiscovery(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client, ::CORBA::Long stopIfAb
+заметка:533 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:675-685 | {
+заметка:533 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74-83 | service DiscoveryService
+заметка:533 ../ngp.axxon/CIS/Discovery_IDL/Discovery.idl:56-63 | interface DeviceDiscovery
+заметка:553 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-145 | enum EUnitDisplayMode
+заметка:553 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:168-264 | void DeviceIpintConfigurator::FillVideoStreamingUnit(bl::config::UnitDescriptor* streamUnit,
+заметка:555 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:87-115 | void addResolutionPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:555 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-84 | void addFpsPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:555 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2477-2527 | Settings::VideoStreams Settings::SupportedVideoStreamings(int const channelId) const
+заметка:557 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:561-582 | void initTVStandardParams(const TInfo& info, const GDRV::TVStandardMap& map, IPINT30::SVideoStreamin
+заметка:561 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-115 | void addFpsPropertyForListing(bl::config::UnitDescriptor* streamUnit,
+заметка:561 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:704-730 | auto const& availableStreams = settings.EnumerateSupportedVideoStreamings(vc.id);
+заметка:563 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:168-264 | void DeviceIpintConfigurator::FillVideoStreamingUnit(bl::config::UnitDescriptor* streamUnit,
+заметка:563 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:850-925 | std::string DeviceIpintConfigurator::ChangeVideoStream(const ::axxonsoft::bl::config::Unit* changed,
+заметка:567 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:59-91 | std::string DeviceIpintConfigurator::AddVideoStream(const unit_t* added, int chIndex, const std::str
+заметка:567 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:762-795 | if (reqUnit.WithFactory())
+заметка:569 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:86-91 | IPINT30::SVideoStreamingParam newStreaming;
+заметка:569 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:709-717 | if (reqUnit.WithSubunits())
+заметка:573 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1188-1202 | std::advance(subUnitIt, 1);
+заметка:575 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 | class RemoveStorageSourceOnOriginRemove
+заметка:575 ../ngp.axxon/BL/NativeBL/EncoderDecoderConfigurators.cpp:258-315 | virtual bool PrepareOfferRemoved(const Offer& offer, BatchLoader& loader) override
+заметка:577 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1396-1463 | // Change streaming ID (available only for video-detectors)
+заметка:597 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1192-1199 | else if (subUnitIt->Type == UNIT_TYPE_VOLUME)
+заметка:599 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2838-2853 | void RemoveBlockVolume(const std::string& volumeId, const bl::config::Unit* removed, ArchiveSettings
+заметка:600 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2855-2904 | void RemoveObjectStorageVolume(const std::string& volumeId, const bl::config::Unit* removed, Archive
+заметка:601 ../ngp.axxon/mmss/MMServer/StorageConfigurator.cpp:698-754 | void CStorageConfigurator::RemoveOutdatedServices(PStorage storage, SStorageSettings& current, const
+заметка:601 ../ngp.axxon/mmss/MMServer/Storage.cpp:539-563 | void CStorage::RemoveVolume(const std::wstring& path)
+заметка:603 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1139-1177 | virtual void RemoveUnit(const bl::config::Unit* removed,
+заметка:603 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1151-1173 | const auto subUnitIt = parsedId.UnitPath.begin();
+заметка:607 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:96-153 | std::shared_ptr<NObjectStorage::IVolume> createObjectVolume(DECLARE_LOGGER_ARG,
+заметка:611 ../ngp.axxon/mmss/ObjectStorage/src/CreateVolume.cpp:219-280 | auto host = parameterGetter(HOST, REQUIRED_PARAM);
+заметка:612 ../ngp.axxon/mmss/ObjectStorage/src/CreateVolume.cpp:325-356 | if (NS3::IsS3Schema(schema))
+заметка:613 ../ngp.axxon/mmss/ObjectStorage/src/CreateVolume.cpp:303-322 | const auto port = parameterGetter(PORT);
+заметка:615 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:77-89 | if (req.volume_type() == "object")
+заметка:619 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103-1181 | void FormatVolumesHandler(bl::archive::FormatVolumesRequest const& req,
+заметка:619 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285 | void Format(size_t nBlockSize, bool bWipe)
+заметка:619 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565 | virtual int BeginFormat(size_t nBlockSize, bool bWipe)
+заметка:621 ../ngp.axxon/mmss/MMServer/Storage.cpp:1183-1198 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:623 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-415 | message VolumeState
+заметка:623 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2265-2276 | {
+заметка:627 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 | std::string AddArchiveUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const bl::config::Unit
+заметка:627 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:919-942 | // Set properties
+заметка:627 ../ngp.axxon/mmss/ObjectStorage/Drivers.h:128-169 | namespace ConnectionParams
+заметка:629 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1831-1895 | std::string addReplication(const std::string& archiveServiceName,
+заметка:650 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1948-2004 | class RemoveDefaultArchiveTagOnMultimediaStorage : public IOffersChangeInterceptor, public NLogging:
+заметка:656 ../ngp.axxon/mmss/MMServer/Storage.cpp:215-249 | void CStorage::CheckIfRecordPossible()
+заметка:656 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2141-2172 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::StorageRecordState& out
+заметка:656 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1020-1035 | message StorageRecordState
+заметка:656 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:269-279 | template<>
+заметка:665 ../ngp.axxon/mmss/MMServer/Storage.cpp:240-246 | Json::Value anyValues;
+заметка:669 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1885-1895 | ArchiveSettings::Replication replCtx;
+заметка:669 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2747-2766 | void removeReplication(const std::string& contextId, ArchiveSettings& current, const std::string& se
+заметка:671 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 | class RemoveStorageSourceOnOriginRemove
+заметка:677 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:977-1005 | auto const* const bindingProp = findStringProperty(added->properties(), PROP_NAME_ARCHIVE_BINDING);
+заметка:677 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1112-1132 | else if (onMotionRecording)
+заметка:678 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1766-1775 | const int DEFAULT_PRERECORD_SEC = 3;
+заметка:678 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1087-1097 | if (subUnitIt == parsedId.UnitPath.end())
+заметка:679 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:317 | message WriteArchiveAction
+заметка:679 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1112-1132 | else if (onMotionRecording)
+заметка:696 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:192-208 | std::make_pair("D2WWV", ""),
+заметка:696 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:303-332 | { PROP_NAME_MODEL_DISPLAY_NAME, std::make_pair("Device_ModelDisplayName", PropertyCategory::OBJECT_S
+заметка:702 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:81-97 | message EnumerateNodesRequest
+заметка:702 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-126 | void fillResponse(SNodesState const& nodesState, bl::domain::EnumerateNodesResponse& resp, const ITr
+заметка:702 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.h:36-44 | struct SNodesState
+заметка:704 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:99-122 | message AddNodeRequest
+заметка:706 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:215-220 | void addNodeHandler(bl::domain::AddNodeRequest const& req, bl::domain::AddNodeResponse& resp, NGrpcH
+заметка:706 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:629-634 | void ensureHasManagingPrivileges(NSecurityManager::PSessionReader const& session)
+заметка:707 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:267-293 | auto requestNodeStatus = [&]() -> InfraServer::HostStatus_var
+заметка:708 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:295-313 | std::string realNodeName = nodeStatus->HostName.in();
+заметка:709 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:315-368 | auto operation = [&]() -> bool
+заметка:711 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:124-137 | message AddNodeResponse
+заметка:715 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:139-153 | message DropNodeRequest
+заметка:715 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:370-463 | void dropNodeHandler(bl::domain::DropNodeRequest const& req, bl::domain::DropNodeResponse& resp, NGr
+заметка:721 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54 | message Node
+заметка:721 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:295-313 | std::string realNodeName = nodeStatus->HostName.in();
+заметка:721 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:129-147 | auto createNodeTicket(InfraServer::ETicketType ticketType,
+заметка:721 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:334-338 | domain->DistributeTickets(createNodeTicket(InfraServer::E_ADDING,
+заметка:727 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.h:36-44 | struct SNodesState
+
+Всего ссылок-диапазонов: 324, ошибок: 0
+
+== Приёмка заметки ==
+[ok] тринадцать вопросов brief
+[ok] краткие ответы Н-61…Н-73
+[ok] пример камеры
+[ok] пример хранилища
+[ok] пример первого тома
+[ok] таблица каскадов
+[ok] однозначный вывод отката
+[ok] итог планировщика
+[ok] открытые вопросы
+[ok] П13-1…П13-16
+Проверок: 10, расхождений: 0
+
+ИТОГ: опор 170, ссылок-диапазонов 324, расхождений 0

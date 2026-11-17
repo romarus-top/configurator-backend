@@ -18,9 +18,10 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:557-558
 		uids = []string{rootUID}
 	}
+	// ChangeConfig меняет карты хранилища на месте под s.mu: обход держит блокировку до конца.
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	st := s.store
-	s.mu.Unlock()
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{} // повтор uid в ответе не нужен: NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1756
 	for _, uid := range uids {
@@ -87,10 +88,11 @@ func (s *Server) ListUnitsStream(req *configpb.ListUnitsStreamRequest, stream co
 
 // ListUnitsByAccessPoints отдаёт видеоканалы по точкам доступа камер.
 func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUnitsByAccessPointsRequest) (*configpb.ListUnitsResponse, error) {
+	// ChangeConfig меняет карты хранилища на месте под s.mu: обход держит блокировку до конца.
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	st := s.store
 	noDeviceSetup := s.opts.NoDeviceSetup
-	s.mu.Unlock()
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{}
 	for _, accessPoint := range req.GetAccessPoints() {

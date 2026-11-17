@@ -1,0 +1,48 @@
+FIXTURE units=342 kinds=19 domains=1
+EMPTY network=0 discovery=0
+KIND acfa objects=0 implements=["vms.acs/1"] capabilities=["rename", "enable", "delete", "folders", "bulkSet"] parents=[null, "acfa"] createParents=[] children=["relay", "acfa", "acfa_sensor", "acfa_lock", "acfa_fence"]
+KIND acfa_fence objects=0 implements=["vms.acs/1"] capabilities=["rename", "enable", "delete", "bulkSet"] parents=["acfa", "camera"] createParents=[] children=["relay"]
+KIND acfa_lock objects=0 implements=["vms.acs/1"] capabilities=["rename", "enable", "delete", "bulkSet"] parents=["acfa", "camera"] createParents=[] children=["relay"]
+KIND acfa_sensor objects=0 implements=["vms.acs/1"] capabilities=["rename", "enable", "delete", "bulkSet"] parents=["acfa", "camera"] createParents=[] children=["relay"]
+KIND archive.backup objects=1 implements=["vms.archive/1"] capabilities=["create", "rename", "delete"] parents=["server"] createParents=["server"] children=["volume"]
+KIND archive.edge objects=1 implements=["vms.archive/1"] capabilities=["create", "rename", "delete"] parents=["server"] createParents=["server"] children=["volume"]
+KIND archive.incidents objects=1 implements=["vms.archive/1"] capabilities=["create", "rename", "delete"] parents=["server"] createParents=["server"] children=["volume"]
+KIND archive.local objects=3 implements=["vms.archive/1"] capabilities=["create", "rename", "delete"] parents=["server"] createParents=["server"] children=["volume"]
+KIND archive.network objects=13 implements=["vms.archive/1"] capabilities=["create", "rename", "delete"] parents=[null, "server"] createParents=[null, "server"] children=["volume"]
+KIND camera objects=78 implements=["vms.camera/1", "vms.live/1", "vms.ptz/1", "vms.timeline/1"] capabilities=["create", "rename", "enable", "delete", "folders", "bulkSet"] parents=[null] createParents=[null] children=["sensor", "relay", "det", "acfa_sensor", "acfa_lock", "acfa_fence", "stream"]
+KIND det objects=14 implements=["vms.detector/1"] capabilities=["create", "rename", "enable", "delete", "folders", "bulkSet"] parents=["camera"] createParents=["camera"] children=[]
+KIND domain objects=1 implements=["vms.domain/1"] capabilities=["rename"] parents=[null] createParents=[] children=[]
+KIND eventsrc objects=0 implements=["vms.pos/1"] capabilities=["rename", "enable", "delete", "folders", "bulkSet"] parents=[null] createParents=[] children=[]
+KIND folder objects=31 implements=["vms.folder/1"] capabilities=["create", "rename", "delete"] parents=[null, "folder"] createParents=[null, "folder"] children=["folder"]
+KIND relay objects=0 implements=[] capabilities=["rename", "enable", "delete", "bulkSet"] parents=["camera", "acfa", "acfa_sensor", "acfa_lock", "acfa_fence"] createParents=[] children=[]
+KIND sensor objects=0 implements=[] capabilities=["rename", "enable", "bulkSet"] parents=["camera"] createParents=[] children=[]
+KIND server objects=24 implements=["vms.server/1", "vms.webserver/1"] capabilities=["create", "rename", "move"] parents=[null] createParents=[null] children=["archive.local", "archive.network", "archive.backup", "archive.edge", "archive.incidents"]
+KIND stream objects=156 implements=["vms.stream/1"] capabilities=["create", "rename", "delete"] parents=["camera"] createParents=["camera"] children=[]
+KIND volume objects=19 implements=["vms.volume/1"] capabilities=["rename", "enable"] parents=["archive.local", "archive.network", "archive.backup", "archive.edge", "archive.incidents"] createParents=[] children=[]
+
+STORAGE candidates: allocated online server with at least three free non-system disks
+SERVER 20000001-0000-4000-8000-000000000000 Центр/Сервер — Офис free=["E:", "F:", "G:", "H:", "I:", "J:", "K:", "L:", "M:", "N:", "O:", "P:"] disks=14
+LOCAL_ARCHIVES ["50000001-0000-4000-8000-000000000000"]
+SERVER 20000004-0000-4000-8000-000000000000 Центр/Сервер — Цех free=["D:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES ["50000004-0000-4000-8000-000000000000"]
+SERVER 20000006-0000-4000-8000-000000000000 Склады/Сервер — Ангар free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000007-0000-4000-8000-000000000000 Периметр/Сервер — Парковка free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000025-0000-4000-8000-000000000000 Периметр/Сервер — Бизнес-центр free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000026-0000-4000-8000-000000000000 Парк/Сервер — Столовая free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000027-0000-4000-8000-000000000000 ТЦ/Сервер — Склад запчастей free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000029-0000-4000-8000-000000000000 Периметр/Сервер — Медпункт free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000030-0000-4000-8000-000000000000 Филиал/Сервер — Учебный центр free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+SERVER 20000031-0000-4000-8000-000000000000 Центр/Сервер — Тестовый стенд free=["D:", "E:", "F:", "G:"] disks=5
+LOCAL_ARCHIVES []
+
+REFERENCE
+deviceModels=348
+limits={"defaultServerPort": 20111, "idsMax": 200, "ipScanMax": 1024, "pageMax": 1000, "scanPartsMax": 8, "scenariosMax": 1000, "selectMax": 500, "watchMax": 200}
+camera identifiers=[1, 2, 16, 21, 22]

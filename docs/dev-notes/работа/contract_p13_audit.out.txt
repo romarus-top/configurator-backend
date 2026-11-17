@@ -1,0 +1,500 @@
+== Опорные утверждения ==
+[ok] tests/acceptance/manifest.yaml:2 ← consolem: 590e3cc
+[ok] tests/acceptance/manifest.yaml:63 ← deleteObjects: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:98 ← runKindAction: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:100 ← createUnits: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:103 ← deleteUnit: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:104 ← moveUnit: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:105 ← runUnitAction: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:131 ← getCreatable: {prototype: "1.3"
+[ok] tests/acceptance/manifest.yaml:133 ← validateUnits: {prototype: "1.3"
+[ok] C/api/openapi.json:3365 ← "operationId": "deleteObjects"
+[ok] C/api/openapi.json:5362 ← "operationId": "runKindAction"
+[ok] C/api/openapi.json:5633 ← "operationId": "createUnits"
+[ok] C/api/openapi.json:5638 ← частичный успех
+[ok] C/api/openapi.json:5794 ← "operationId": "deleteUnit"
+[ok] C/api/openapi.json:5859 ← "operationId": "moveUnit"
+[ok] C/api/openapi.json:5937 ← "operationId": "runUnitAction"
+[ok] C/api/openapi.json:7509 ← "operationId": "getCreatable"
+[ok] C/api/openapi.json:7600 ← "operationId": "validateUnits"
+[ok] C/api/openapi.json:10918 ← "ObjectsDeleteRequest"
+[ok] C/api/openapi.json:10925 ← selectMax
+[ok] C/api/openapi.json:10956 ← "ObjectsDeleteResult"
+[ok] C/api/openapi.json:18148 ← "UnitCreate"
+[ok] C/api/openapi.json:18189 ← "children"
+[ok] C/api/openapi.json:18194 ← createParents
+[ok] C/api/openapi.json:18220 ← "UnitsCreateRequest"
+[ok] C/api/openapi.json:18240 ← "UnitsCreateResult"
+[ok] C/api/openapi.json:18271 ← "failed"
+[ok] C/api/openapi.json:18307 ← "Creatable"
+[ok] C/api/openapi.json:18348 ← "UnitActionRequest"
+[ok] C/api/openapi.json:18381 ← "UnitMoveRequest"
+[ok] C/api/openapi.json:18402 ← "UnitsValidateRequest"
+[ok] C/api/openapi.json:18444 ← "UnitsValidateResult"
+[ok] C/api/BACKEND.md:115 ← Долгая
+[ok] C/api/BACKEND.md:117 ← Удаление, папки, пароль
+[ok] C/api/BACKEND.md:119 ← 10 минут
+[ok] C/api/BACKEND.md:125 ← Удаление и отмена
+[ok] C/api/BACKEND.md:128 ← recordMode: none
+[ok] C/api/BACKEND.md:171 ← DISK_TAKEN
+[ok] C/api/BACKEND.md:172 ← resOptions
+[ok] C/api/BACKEND.md:705 ← UnitKind.capabilities
+[ok] C/api/server.js:3049 ← Что можно создать
+[ok] C/api/server.js:3315 ← родителем
+[ok] C/api/server.js:3320 ← withParent
+[ok] C/api/server.js:3322 ← capOf
+[ok] C/api/server.js:3349 ← spec.children
+[ok] C/api/server.js:3391 ← Удалить объект с потомками
+[ok] C/api/server.js:3487 ← unitRestore
+[ok] C/api/server.js:3512 ← capOf(u.kind, "delete")
+[ok] C/api/server.js:3537 ← PARENT_MISMATCH
+[ok] C/api/profiles.js:830 ← SOURCE_GONE
+[ok] C/api/profiles.js:850 ← recordState
+[ok] C/tests/api-devices.js:34 ← Добавить: камера
+[ok] C/tests/api-devices.js:39 ← String(max + 1)
+[ok] C/tests/api-devices.js:46 ← частичный успех
+[ok] C/tests/api-devices.js:60 ← res.failed
+[ok] C/tests/api-devices.js:63 ← повтор с тем же ключом
+[ok] C/tests/api-devices.js:74 ← assert.eq(b, a
+[ok] C/tests/api-devices.js:80 ← Добавить из найденного
+[ok] C/tests/api-devices.js:90 ← Определить модель
+[ok] C/tests/api-devices.js:103 ← Удалить устройство
+[ok] C/tests/api-devices.js:119 ← recordDetectorIds
+[ok] C/tests/api-devices.js:121 ← k === "det"
+[ok] C/tests/api-devices.js:157 ← Поиск в сети
+[ok] C/tests/api-devices.js:229 ← ipsrv:
+[ok] C/tests/api-devices.js:240 ← parentId, null
+[ok] C/tests/api-devices.js:299 ← Потоки:
+[ok] C/tests/api-devices.js:320 ← основной остаётся
+[ok] C/tests/api-devices.js:327 ← resOptions
+[ok] C/tests/api-devices.js:403 ← detectorOptions
+[ok] C/tests/api-devices.js:548 ← Поддетектор
+[ok] C/tests/api-devices.js:638 ← Удаление детектора
+[ok] C/tests/api-devices.js:647 ← поддетектор вернулся
+[ok] C/tests/api-devices.js:940 ← Профиль при добавлении
+[ok] C/tests/api-devices.js:1077 ← Метки, тревожные виды
+[ok] C/tests/api-storage.js:7 ← Свободный диск
+[ok] C/tests/api-storage.js:34 ← создать локальное
+[ok] C/tests/api-storage.js:37 ← usedPercent
+[ok] C/tests/api-storage.js:61 ← createParents пуст
+[ok] C/tests/api-storage.js:68 ← NOT_SUPPORTED
+[ok] C/tests/api-storage.js:73 ← DISK_TAKEN
+[ok] C/tests/api-storage.js:84 ← одной строкой
+[ok] C/tests/api-storage.js:89 ← /children/1/properties/disk
+[ok] C/tests/api-storage.js:95 ← пароль NAS
+[ok] C/tests/api-storage.js:110 ← команда format
+[ok] C/tests/api-storage.js:126 ← env.finished
+[ok] C/tests/api-storage.js:135 ← cap:volume:delete
+[ok] C/tests/api-storage.js:137 ← камеры остаются
+[ok] C/tests/api-storage.js:146 ← следующее стало основным
+[ok] C/tests/api-storage.js:153 ← команда check
+[ok] C/tests/api-storage.js:164 ← у локального проверки нет
+[ok] C/tests/api-storage.js:180 ← onDelete: keep
+[ok] C/tests/api-storage.js:193 ← recordState
+[ok] C/tests/api-storage.js:195 ← NOT_SUPPORTED
+[ok] C/tests/api-storage.js:213 ← archive.network
+[ok] C/tests/api-storage.js:228 ← во время format
+[ok] C/tests/api-storage.js:248 ← format шагом
+[ok] C/tests/api-storage.js:266 ← Откат: правка хранилища
+[ok] C/tests/api-storage.js:282 ← адрес и размер
+[ok] C/tests/api-storage.js:303 ← созданное хранилище
+[ok] C/tests/api-storage.js:328 ← форматирование в стопку
+[ok] C/tests/api-units.js:189 ← creatable
+[ok] C/tests/api-units.js:327 ← создать test.unknown
+[ok] C/tests/api-units.js:342 ← секрета в ответе нет
+[ok] C/tests/api-units.js:473 ← move:
+[ok] C/tests/api-units.js:564 ← шаги операции
+[ok] C/tests/api-units.js:593 ← validate не пишет
+[ok] C/tests/api-units.js:615 ← VALIDATION_FAILED
+[ok] C/tests/api-units.js:619 ← DELETE с детьми
+[ok] C/tests/api-units.js:634 ← удаление откачено
+[ok] C/tests/api-units.js:650 ← /objects/delete
+[ok] C/tests/api-units.js:659 ← оба удаления откачены
+[ok] C/tests/api-units.js:783 ← запись ядром
+[ok] C/tests/api-units.js:801 ← откат POST /units
+[ok] C/tests/api-units.js:816 ← обязательным секретом
+[ok] C/tests/api-units.js:833 ← потомок занят
+[ok] C/tests/api-units.js:891 ← Команда вида без объекта
+[ok] C/tests/api-bulk.js:12 ← Групповое удаление
+[ok] C/tests/api-bulk.js:23 ← VERSION_MISMATCH
+[ok] C/tests/api-bulk.js:30 ← хранилище
+[ok] C/tests/api-hardware.js:211 ← в групповом удалении
+[ok] C/tests/api-hardware.js:222 ← failed
+[ok] C/tests/api-hardware.js:231 ← папку
+[ok] C/tests/api-hardware.js:393 ← Откат одиночных
+[ok] C/tests/api-hardware.js:404 ← удаление не возвращается
+[ok] C/tests/api-hardware.js:511 ← defaults и readConfig
+[ok] C/tests/api-domains.js:40 ← Домен: переименовать
+[ok] C/tests/api-domains.js:88 ← принять в домен
+[ok] C/tests/api-domains.js:103 ← групповой перенос
+[ok] C/tests/api-domains.js:119 ← повтор операции
+[ok] C/tests/api-domains.js:146 ← завести по адресу
+[ok] C/tests/api-domains.js:192 ← Порядок доменов
+[ok] C/tests/api-domains.js:212 ← Папка: создать
+[ok] C/tests/api-domains.js:252 ← Папка: удалить
+[ok] C/tests/api-domains.js:303 ← откат переноса
+[ok] C/tests/api-cluster.js:112 ← Приём в домен
+[ok] C/tests/api-cluster.js:141 ← Приём шагом move
+[ok] C/tests/api-cluster.js:151 ← createdId
+[ok] C/tests/api-pages.js:208 ← /objects/delete
+[ok] C/tests/api-pages.js:218 ← больше selectMax
+[ok] C/tests/harness.js:197 ← Вид, с которым тест
+[ok] C/tests/harness.js:200 ← usableKind
+[ok] C/tests/harness.js:215 ← cap:
+[ok] C/tests/harness.js:221 ← under:
+[ok] C/tests/harness.js:295 ← Операции из needs
+[ok] C/tests/harness.js:302 ← waived.add
+[ok] C/tests/harness.js:332 ← Покрытие
+[ok] C/tests/harness.js:336 ← uncovered
+[ok] C/tests/api-archive.js:96 ← backup
+[ok] C/tests/api-archive.js:125 ← Архив не принимает
+[ok] C/tests/api-archive.js:330 ← Срок и глубина
+[ok] C/tests/api-archive.js:345 ← Предзапись
+[ok] C/index.html:4439 ← nodeToUnit
+[ok] C/index.html:4623 ← Удалить выбранное
+[ok] C/index.html:4637 ← API.post("/units"
+[ok] C/index.html:4644 ← unitAction
+[ok] C/index.html:4904 ← /units/validate
+[ok] C/index.html:4932 ← creatable
+[ok] C/index.html:4967 ← API.post("/units"
+[ok] C/index.html:5019 ← /actions/
+[ok] C/index.html:5450 ← API.post("/units"
+[ok] C/index.html:31745 ← unitAction(id,"format")
+[ok] C/index.html:32006 ← Хранилище формы
+[ok] C/index.html:32028 ← POST /kinds/{kind}/actions/check
+[ok] C/index.html:32044 ← unitsCreate
+[ok] C/index.html:32069 ← parentId:a.id
+[ok] C/index.html:32962 ← kindAction
+[ok] C/index.html:37773 ← scheduleDelete
+[ok] C/index.html:37808 ← unitsDelete
+[ok] W/simulate_caps.p13-s1.out.txt:2 ← PASS 118, FAIL 82, SKIP 239
+[ok] W/simulate_caps.p13-s2.out.txt:2 ← PASS 130, FAIL 86, SKIP 223
+[ok] W/simulate_caps.p13-s3.out.txt:2 ← PASS 129, FAIL 91, SKIP 219
+[ok] W/tests_p13_inventory.out.txt:7 ← total=38
+[ok] W/tests_p13_inventory.out.txt:85 ← total=12
+[ok] W/tests_p13_inventory.out.txt:111 ← total=0
+[ok] W/fixture_p13_inventory.out.txt:1 ← units=342 kinds=19
+[ok] W/fixture_p13_inventory.out.txt:2 ← network=0 discovery=0
+Всего опор: 176, расхождений: 0
+
+== Ссылки заметки ==
+заметка:38 docs/dev-notes/работа/tests_p13_inventory.out.txt:1-7 | REPORT p12: PASS=80 FAIL=81 SKIP=278
+заметка:38 docs/dev-notes/работа/tests_p13_inventory.out.txt:85 | NEW_PASS p13-s1->p13-s2: total=12 target=12
+заметка:38 docs/dev-notes/работа/tests_p13_inventory.out.txt:111 | NEW_PASS p13-s2->p13-s3: total=0 target=0
+заметка:38 docs/dev-notes/работа/tests_p13_inventory.out.txt:333-337 | SPECIAL report rows
+заметка:38 ../consolem/tests/harness.js:295-303 | // Операции из needs пропущенных тестов: тест не шёл, потому что системе нечего показать (нет вида),
+заметка:40 ../consolem/tests/harness.js:197-226 | // Вид, с которым тест может работать: система его объявила (GET /kinds), и объект этого вида можно 
+заметка:46 ../consolem/tests/api-access.js:295 | test("Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", async 
+заметка:47 ../consolem/tests/api-archive.js:53 | test("Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет", asyn
+заметка:48 ../consolem/tests/api-archive.js:80 | test("Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удалени
+заметка:49 ../consolem/tests/api-archive.js:108 | test("Создание камеры: те же правила записи", async () => {
+заметка:50 ../consolem/tests/api-archive.js:115 | test("Хранилище снято: резерв на сбой основным не становится", async () => {
+заметка:51 ../consolem/tests/api-archive.js:202 | test("replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и 
+заметка:52 ../consolem/tests/api-bulk.js:12 | test("Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже
+заметка:53 ../consolem/tests/api-bulk.js:30 | test("Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у один
+заметка:54 ../consolem/tests/api-cluster.js:157 | test("Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVE
+заметка:55 ../consolem/tests/api-devices.js:34 | test("Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор созда
+заметка:56 ../consolem/tests/api-devices.js:46 | test("Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена", asy
+заметка:57 ../consolem/tests/api-devices.js:63 | test("Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не
+заметка:58 ../consolem/tests/api-devices.js:103 | test("Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом 
+заметка:59 ../consolem/tests/api-devices.js:125 | test("Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+заметка:60 ../consolem/tests/api-devices.js:267 | test("Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последн
+заметка:61 ../consolem/tests/api-devices.js:278 | test("MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422", async () => {
+заметка:62 ../consolem/tests/api-devices.js:299 | test("Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код 
+заметка:63 ../consolem/tests/api-devices.js:327 | test("Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у поток
+заметка:64 ../consolem/tests/api-devices.js:403 | test("Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазону, 
+заметка:65 ../consolem/tests/api-devices.js:415 | test("Несовместимые детекторы: включение — 409 BUSY с params.reason, шаг операции — fail BUSY", asyn
+заметка:66 ../consolem/tests/api-devices.js:430 | test("Зона: rect, polygon, line в долях кадра, неверная — 422 field: /properties/zone; два детектора
+заметка:67 ../consolem/tests/api-devices.js:458 | test("Детектор без полей 0.12.0 — как раньше: новых ключей нет, чувствительность и зона правятся", a
+заметка:68 ../consolem/tests/api-devices.js:940 | test("Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; t
+заметка:69 ../consolem/tests/api-domains.js:212 | test("Папка: создать корневую и вложенную; родитель в другом домене — 422", async () => {
+заметка:70 ../consolem/tests/api-domains.js:252 | test("Папка: удалить вместе с подпапками, устройства остаются; без версии — 428", async () => {
+заметка:71 ../consolem/tests/api-domains.js:263 | test("Метки сервера: PATCH, попадают в reference.serverLabels; детектор просит метку, сервера нет — 
+заметка:72 ../consolem/tests/api-hardware.js:211 | test("Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:73 ../consolem/tests/api-hardware.js:231 | test("Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; пе
+заметка:74 ../consolem/tests/api-hardware.js:393 | test("Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без ша
+заметка:75 ../consolem/tests/api-pages.js:55 | test("Страницы: вставка не сдвигает, строки не теряются и не повторяются", async () => {
+заметка:76 ../consolem/tests/api-pages.js:208 | test("/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax", asy
+заметка:77 ../consolem/tests/api-storage.js:34 | test("Хранилище: создать локальное с первым томом — 200, оба в списках", async () => {
+заметка:78 ../consolem/tests/api-storage.js:61 | test("Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том по
+заметка:79 ../consolem/tests/api-storage.js:84 | test("Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничег
+заметка:80 ../consolem/tests/api-storage.js:137 | test("Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выкл
+заметка:81 ../consolem/tests/api-storage.js:180 | test("Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, S
+заметка:82 ../consolem/tests/api-storage.js:213 | test("Удаление хранилища путём ядра: entity.deleted несёт вид хранилища (archive.network), а не arch
+заметка:83 ../consolem/tests/api-units.js:816 | test("вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", async
+заметка:85 ../consolem/tests/harness.js:332-340 | // Покрытие — по объявленным операциям; служебные стенда — те, что нужны в этом режиме часов
+заметка:85 ../consolem/tests/api-units.js:816-831 | test("вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", async
+заметка:91 ../consolem/tests/api-archive.js:38 | test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", a
+заметка:92 ../consolem/tests/api-cluster.js:102 | test("Определение модели: логин и пароль необязательны, без них система вправе не назвать", async ()
+заметка:93 ../consolem/tests/api-cluster.js:112 | test("Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера станови
+заметка:94 ../consolem/tests/api-devices.js:90 | test("Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель
+заметка:95 ../consolem/tests/api-domains.js:88 | test("Серверы: принять в домен и исключить — перенос (move): версия +1", async () => {
+заметка:96 ../consolem/tests/api-domains.js:129 | test("Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", 
+заметка:97 ../consolem/tests/api-domains.js:146 | test("Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный
+заметка:98 ../consolem/tests/api-hardware.js:511 | test("Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без
+заметка:99 ../consolem/tests/api-storage.js:110 | test("Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время 
+заметка:100 ../consolem/tests/api-storage.js:153 | test("Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключили
+заметка:101 ../consolem/tests/api-storage.js:328 | test("Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попад
+заметка:102 ../consolem/tests/api-units.js:783 | test("запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", async
+заметка:104 ../consolem/tests/api-hardware.js:511 | test("Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без
+заметка:104 ../consolem/tests/harness.js:208-213 | // action:<вид>/<команда> — команду объявил вид (UnitKind.actions): команды, добавленные позже (defa
+заметка:108 ../consolem/tests/api-devices.js:80 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+заметка:108 ../consolem/tests/api-devices.js:157 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; оста
+заметка:108 ../consolem/tests/api-read.js:165 | test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async ()
+заметка:108 ../consolem/tests/api-pages.js:400 | test("Поиск в сети: страницы у candidates", async () => {
+заметка:108 docs/dev-notes/работа/fixture_p13_inventory.out.txt:1-2 | FIXTURE units=342 kinds=19 domains=1
+заметка:108 docs/dev-notes/работа/tests_p13_inventory.out.txt:337 | p13-s3	FAIL	Каждая объявленная операция покрыта тестами — без тестов: GET /domains/{domainId}/discov
+заметка:108 docs/dev-notes/работа/tests_p13_inventory.out.txt:339-348 | NEW_FAIL p13-s2->p13-s3
+заметка:112 ../consolem/tests/api-bulk.js:12 | test("Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже
+заметка:112 ../consolem/tests/api-bulk.js:30 | test("Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у один
+заметка:112 ../consolem/tests/api-hardware.js:211 | test("Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:112 ../consolem/tests/api-hardware.js:231 | test("Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; пе
+заметка:112 ../consolem/tests/api-hardware.js:393 | test("Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без ша
+заметка:118 ../consolem/tests/api-domains.js:103 | test("Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до вып
+заметка:119 ../consolem/tests/api-domains.js:119 | test("Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется", a
+заметка:120 ../consolem/tests/api-domains.js:192 | test("Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, приняты
+заметка:121 ../consolem/tests/api-cluster.js:141 | test("Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId кам
+заметка:127 ../consolem/tests/api-domains.js:40 | test("Домен: переименовать и задать лицензию — PATCH с версией; чужое имя — 409", async () => {
+заметка:128 ../consolem/tests/api-domains.js:157 | test("Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422", async () =>
+заметка:129 ../consolem/tests/api-storage.js:95 | test("Хранилище и том: PATCH с версией; пароль NAS — только запись", async () => {
+заметка:130 ../consolem/tests/api-archive.js:96 | test("Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязывают
+заметка:131 ../consolem/tests/api-archive.js:125 | test("Архив не принимает записи: новая привязка — отказ, инциденты всегда false", async () => {
+заметка:132 ../consolem/tests/api-archive.js:330 | test("Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает", async
+заметка:133 ../consolem/tests/api-archive.js:345 | test("Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры", a
+заметка:134 ../consolem/tests/api-devices.js:1077 | test("Метки, тревожные виды, строка записи: хранятся; состояние только чтение", async () => {
+заметка:136 ../consolem/tests/api-domains.js:170 | test("Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE", async () =>
+заметка:136 ../consolem/tests/api-domains.js:222 | test("Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+заметка:136 ../consolem/tests/api-storage.js:167 | test("Операция: план карточек хранилища и тома; хранилище сервера без связи — fail SERVER_OFFLINE", 
+заметка:136 ../consolem/tests/api-storage.js:248 | test("Том: format шагом групповой операции — шаг ok, том сразу format, по часам — ready", async () =
+заметка:136 ../consolem/tests/api-storage.js:266 | test("Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются", async () =>
+заметка:136 ../consolem/tests/api-storage.js:282 | test("Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут", async 
+заметка:136 ../consolem/tests/api-archive.js:138 | test("Том: меньший объём — второе подтверждение, то же число; не хранится", async () => {
+заметка:136 ../consolem/tests/api-archive.js:152 | test("Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off", async () => {
+заметка:136 docs/dev-notes/работа/tests_p13_inventory.out.txt:150-169 | RELATED manifest rows for write/move/action/revert
+заметка:140 ../consolem/tests/api-storage.js:129 | test("Том: удалить — 204, его нет; хранилище остаётся", async () => {
+заметка:140 ../consolem/tests/api-storage.js:228 | test("Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг
+заметка:140 docs/dev-notes/работа/fixture_p13_inventory.out.txt:21 | KIND volume objects=19 implements=["vms.volume/1"] capabilities=["rename", "enable"] parents=["archi
+заметка:141 ../consolem/tests/api-storage.js:73 | test("Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — DISK
+заметка:141 ../consolem/tests/api-storage.js:303 | test("Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED", 
+заметка:142 ../consolem/tests/api-storage.js:43 | test("Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован",
+заметка:142 ../consolem/tests/api-storage.js:51 | test("Хранилище: отказы — нет имени, домен не сервера, локальное без сервера, облако без бакета, чуж
+заметка:143 ../consolem/tests/harness.js:197-200 | // Вид, с которым тест может работать: система его объявила (GET /kinds), и объект этого вида можно 
+заметка:150 ../consolem/tests/api-devices.js:34-44 | test("Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор созда
+заметка:150 ../consolem/tests/api-devices.js:103-144 | test("Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом 
+заметка:150 ../consolem/tests/api-devices.js:267-286 | test("Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последн
+заметка:150 ../consolem/tests/api-devices.js:940-957 | test("Профиль при добавлении: разовый выбор (x-transient), в объекте его нет; default — умолчания; t
+заметка:150 ../consolem/tests/api-hardware.js:393-405 | test("Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без ша
+заметка:151 ../consolem/tests/api-devices.js:34-44 | test("Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор созда
+заметка:151 ../consolem/tests/api-devices.js:63-78 | test("Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не
+заметка:151 ../consolem/tests/api-devices.js:146-155 | test("Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное", async () => {
+заметка:151 ../consolem/tests/api-devices.js:403-445 | test("Встроенный детектор: шаблон из detectorOptions, без них — 422; чувствительность по диапазону, 
+заметка:152 ../consolem/tests/api-devices.js:548-577 | test("Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим видом —
+заметка:152 ../consolem/tests/api-devices.js:625-702 | test("Поддетектор: правка без If-Match — 428, чужая версия — 412 с current", async () => {
+заметка:153 ../consolem/tests/api-devices.js:299-342 | test("Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код 
+заметка:153 ../consolem/api/BACKEND.md:172 | - **Потоки и разрешение** (`vms.stream/1`). Поток — дочерний объект вида `stream` под камерой: первы
+заметка:154 ../consolem/tests/api-devices.js:186-200 | kindTest("sensor", "Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind", 
+заметка:155 ../consolem/tests/api-devices.js:851-863 | test("Реле: в СКУД заводит оператор, вне СКУД — 422; контроллер: acfa с родителем, без своего подклю
+заметка:155 ../consolem/api/BACKEND.md:159 | - **Единицы СКУД.** `acfa_sensor`, `acfa_lock`, `acfa_fence` и `relay` в СКУД заводит оператор: роди
+заметка:156 ../consolem/tests/api-devices.js:229-253 | kindTest("ipsrv", "ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет к
+заметка:157 ../consolem/tests/api-devices.js:63-78 | test("Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не
+заметка:158 ../consolem/tests/api-storage.js:34-41 | test("Хранилище: создать локальное с первым томом — 200, оба в списках", async () => {
+заметка:158 ../consolem/tests/api-storage.js:137-151 | test("Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выкл
+заметка:159 ../consolem/tests/api-storage.js:95-108 | test("Хранилище и том: PATCH с версией; пароль NAS — только запись", async () => {
+заметка:159 ../consolem/tests/api-storage.js:153-165 | test("Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключили
+заметка:159 ../consolem/tests/api-storage.js:180-226 | test("Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, S
+заметка:159 ../consolem/tests/api-storage.js:328-338 | test("Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попад
+заметка:160 ../consolem/tests/api-archive.js:38-94 | test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", a
+заметка:161 ../consolem/tests/api-storage.js:43-59 | test("Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован",
+заметка:162 ../consolem/tests/api-archive.js:96-136 | test("Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязывают
+заметка:163 ../consolem/tests/api-storage.js:34-93 | test("Хранилище: создать локальное с первым томом — 200, оба в списках", async () => {
+заметка:163 ../consolem/tests/api-storage.js:110-135 | test("Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время 
+заметка:163 ../consolem/tests/api-storage.js:228-259 | test("Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг
+заметка:164 ../consolem/tests/api-domains.js:212-261 | test("Папка: создать корневую и вложенную; родитель в другом домене — 422", async () => {
+заметка:164 ../consolem/tests/api-bulk.js:12-28 | test("Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже
+заметка:165 ../consolem/tests/api-domains.js:88-155 | test("Серверы: принять в домен и исключить — перенос (move): версия +1", async () => {
+заметка:165 ../consolem/tests/api-domains.js:303-332 | test("Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в дру
+заметка:165 ../consolem/api/openapi.json:3365-3370 | "operationId": "deleteObjects",
+заметка:166 ../consolem/tests/api-domains.js:30-76 | test("Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED", a
+заметка:167 ../consolem/tests/api-units.js:327-355 | test("создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не создаёт",
+заметка:167 ../consolem/tests/api-units.js:473-489 | test("move: дочерний test.unknown в корень домена и обратно; вид без move — 422", async () => {
+заметка:167 ../consolem/tests/api-units.js:619-661 | test("DELETE с детьми — каскад по parents, откат стопкой", async () => {
+заметка:167 ../consolem/tests/api-units.js:801-831 | test("откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые", async ()
+заметка:168 ../consolem/tests/api-units.js:458-591 | test("parent не из parents — 422 PARENT_MISMATCH, field=/parentId", async () => {
+заметка:168 ../consolem/tests/api-units.js:706-722 | test("строка w2c.example/rows создаётся под хозяином, без хозяина — 422", async () => {
+заметка:172 docs/dev-notes/работа/fixture_p13_inventory.out.txt:1-21 | FIXTURE units=342 kinds=19 domains=1
+заметка:174 ../consolem/tests/api-units.js:5-12 | // Виды плагинов и тестовые виды есть не в каждой системе (профиль «один домен» их не объявляет): те
+заметка:178 ../consolem/tests/api-units.js:816-831 | test("вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", async
+заметка:179 ../consolem/tests/api-units.js:783-799 | test("запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", async
+заметка:181 ../consolem/tests/harness.js:197-200 | // Вид, с которым тест может работать: система его объявила (GET /kinds), и объект этого вида можно 
+заметка:181 docs/dev-notes/работа/fixture_p13_inventory.out.txt:3-6 | KIND acfa objects=0 implements=["vms.acs/1"] capabilities=["rename", "enable", "delete", "folders", 
+заметка:181 docs/dev-notes/работа/fixture_p13_inventory.out.txt:15 | KIND eventsrc objects=0 implements=["vms.pos/1"] capabilities=["rename", "enable", "delete", "folder
+заметка:181 docs/dev-notes/работа/fixture_p13_inventory.out.txt:17-18 | KIND relay objects=0 implements=[] capabilities=["rename", "enable", "delete", "bulkSet"] parents=["
+заметка:187 ../consolem/api/openapi.json:5633-5669 | "operationId": "createUnits",
+заметка:187 ../consolem/api/openapi.json:18148-18195 | "UnitCreate": {
+заметка:187 ../consolem/api/openapi.json:18220-18238 | "UnitsCreateRequest": {
+заметка:189 ../consolem/api/openapi.json:18240-18305 | "UnitsCreateResult": {
+заметка:189 ../consolem/tests/api-devices.js:46-61 | test("Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена", asy
+заметка:190 ../consolem/api/server.js:3300-3353 | // Новый объект (UnitCreate) — проверка строки целиком, с дочерними: at — указатель строки (/childre
+заметка:190 ../consolem/api/server.js:3369-3389 | // Создать проверенную строку: объект и дочерние. Первый в ответе — сам объект
+заметка:190 ../consolem/tests/api-storage.js:84-93 | test("Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничег
+заметка:191 ../consolem/api/server.js:3315-3323 | // Под этим родителем вид бывает (parents), но заводит его не оператор (находит сервер) — NOT_SUPPOR
+заметка:191 ../consolem/api/openapi.json:18189-18195 | "children": {
+заметка:191 ../consolem/tests/api-storage.js:61-71 | test("Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том по
+заметка:192 ../consolem/tests/api-devices.js:63-78 | test("Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не
+заметка:192 ../consolem/api/BACKEND.md:119 | - **Идемпотентность.** У всех групповых запросов есть `idempotencyKey`. Повтор с тем же ключом в теч
+заметка:192 ../consolem/tests/api-units.js:801-814 | test("откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые", async ()
+заметка:193 ../consolem/tests/api-devices.js:34-44 | test("Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор созда
+заметка:193 ../consolem/tests/api-devices.js:46-61 | test("Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена", asy
+заметка:194 ../consolem/tests/api-devices.js:34-40 | test("Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор созда
+заметка:194 ../consolem/tests/api-units.js:441-456 | test("запись: секрет не возвращается — ни при создании, ни в правке, ни в 412, ни в потоке", async (
+заметка:194 ../consolem/tests/api-units.js:816-831 | test("вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required", async
+заметка:195 ../consolem/tests/api-units.js:327-351 | test("создать test.unknown: 200, version, entity.created; повтор с тем же ключом ничего не создаёт",
+заметка:199 ../consolem/api/openapi.json:5794-5854 | "operationId": "deleteUnit",
+заметка:199 ../consolem/tests/api-devices.js:103-123 | test("Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом 
+заметка:199 ../consolem/api/BACKEND.md:705 | | `UnitKind.capabilities` | что система умеет с видом: `create`, `delete`, `rename`, `enable`, `move
+заметка:203 ../consolem/tests/api-devices.js:103-144 | test("Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом 
+заметка:204 ../consolem/tests/api-devices.js:103-121 | test("Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом 
+заметка:204 ../consolem/api/BACKEND.md:125-127 | - **Удаление и отмена.** Отсчёт «Отменить» ведёт клиент. `DELETE` приходит, когда отсчёт закончился,
+заметка:205 ../consolem/tests/api-devices.js:229-244 | kindTest("ipsrv", "ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет к
+заметка:206 ../consolem/tests/api-domains.js:252-261 | test("Папка: удалить вместе с подпапками, устройства остаются; без версии — 428", async () => {
+заметка:207 ../consolem/tests/api-hardware.js:211-247 | test("Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:207 ../consolem/tests/api-units.js:833-845 | test("шаг delete: потомок занят другой операцией — BUSY", async () => {
+заметка:209 ../consolem/api/openapi.json:10918-10991 | "ObjectsDeleteRequest": {
+заметка:209 ../consolem/tests/api-bulk.js:12-28 | test("Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже
+заметка:209 ../consolem/tests/api-pages.js:208-219 | test("/objects/delete: version — Unit.version, правка любого поля её двигает; предел selectMax", asy
+заметка:209 docs/dev-notes/работа/fixture_p13_inventory.out.txt:47 | limits={"defaultServerPort": 20111, "idsMax": 200, "ipScanMax": 1024, "pageMax": 1000, "scanPartsMax
+заметка:209 ../consolem/api/openapi.json:3365-3370 | "operationId": "deleteObjects",
+заметка:213 ../consolem/api/openapi.json:7507-7546 | "/units/{uid}/creatable": {
+заметка:213 ../consolem/api/openapi.json:18307-18346 | "Creatable": {
+заметка:213 ../consolem/tests/api-units.js:189-199 | test("/units/{uid}/creatable под контроллером — только SENSOR", async () => {
+заметка:213 ../consolem/api/server.js:3049-3058 | // Что можно создать под объектом: виды, у которых его вид — в createParents. Вид устройства, которо
+заметка:215 ../consolem/api/openapi.json:7598-7637 | "/units/validate": {
+заметка:215 ../consolem/api/openapi.json:18402-18476 | "UnitsValidateRequest": {
+заметка:215 ../consolem/tests/api-units.js:593-617 | test("validate не пишет", async () => {
+заметка:219 ../consolem/api/BACKEND.md:115 | - **Долгая** — `POST /operations`. Шаги выполняются по одному; шаг — `uid` объекта и ровно одно из: 
+заметка:219 ../consolem/tests/api-units.js:564-591 | test("шаги операции по uid: action, createUnit, folders, delete; без версии — 428, чужая — 412, заня
+заметка:219 ../consolem/tests/api-cluster.js:141-155 | test("Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId кам
+заметка:221 ../consolem/tests/api-units.js:833-845 | test("шаг delete: потомок занят другой операцией — BUSY", async () => {
+заметка:222 ../consolem/api/openapi.json:5857-5933 | "/units/{uid}/move": {
+заметка:222 ../consolem/api/openapi.json:18381-18399 | "UnitMoveRequest": {
+заметка:222 ../consolem/tests/api-units.js:458-489 | test("parent не из parents — 422 PARENT_MISMATCH, field=/parentId", async () => {
+заметка:222 ../consolem/tests/api-domains.js:103-117 | test("Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до вып
+заметка:222 ../consolem/tests/api-cluster.js:141-155 | test("Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId кам
+заметка:222 ../consolem/tests/api-domains.js:303-332 | test("Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в дру
+заметка:223 ../consolem/api/openapi.json:5935-6009 | "/units/{uid}/actions/{action}": {
+заметка:223 ../consolem/api/openapi.json:18348-18379 | "UnitActionRequest": {
+заметка:223 ../consolem/api/openapi.json:5360-5423 | "/kinds/{kind}/actions/{action}": {
+заметка:223 ../consolem/tests/api-units.js:891-917 | test("Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистра
+заметка:229 ../consolem/tests/api-storage.js:303-326 | test("Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED", 
+заметка:229 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:230 ../consolem/tests/api-hardware.js:393-405 | test("Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без ша
+заметка:231 ../consolem/tests/api-storage.js:180-196 | test("Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, S
+заметка:231 ../consolem/tests/api-storage.js:328-338 | test("Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попад
+заметка:232 ../consolem/tests/api-storage.js:266-280 | test("Откат: правка хранилища и имени тома — одиночные операции, значения возвращаются", async () =>
+заметка:233 ../consolem/tests/api-storage.js:282-301 | test("Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут", async 
+заметка:234 ../consolem/tests/api-storage.js:328-338 | test("Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попад
+заметка:235 ../consolem/tests/api-units.js:619-648 | test("DELETE с детьми — каскад по parents, откат стопкой", async () => {
+заметка:236 ../consolem/tests/api-units.js:650-661 | test("/objects/delete по uid любого вида: с дочерними, откат возвращает", async () => {
+заметка:237 ../consolem/tests/api-devices.js:638-647 | test("Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операции; 
+заметка:239 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:245 ../consolem/tests/api-storage.js:7-23 | // Свободный диск сервера: на нём нет томов локальных хранилищ этого сервера
+заметка:245 docs/dev-notes/работа/fixture_p13_inventory.out.txt:23-43 | STORAGE candidates: allocated online server with at least three free non-system disks
+заметка:245 ../consolem/tests/api-storage.js:34-41 | test("Хранилище: создать локальное с первым томом — 200, оба в списках", async () => {
+заметка:245 ../consolem/tests/api-storage.js:43-49 | test("Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован",
+заметка:247 ../consolem/tests/api-storage.js:73-93 | test("Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — DISK
+заметка:247 ../consolem/api/BACKEND.md:171 | - **Том** (`vms.volume/1`). Меньший `sizeBytes` стирает старое: только с `confirmShrinkBytes`, равны
+заметка:251 ../consolem/tests/api-storage.js:110-127 | test("Том: форматировать (команда format) — сразу format, через 1,5 с ready и 0%; повторно во время 
+заметка:251 ../consolem/tests/api-storage.js:228-259 | test("Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг
+заметка:251 ../consolem/api/BACKEND.md:171 | - **Том** (`vms.volume/1`). Меньший `sizeBytes` стирает старое: только с `confirmShrinkBytes`, равны
+заметка:253 ../consolem/tests/api-storage.js:153-165 | test("Проверка подключения (команда check): NAS без пользователя и облако без бакета — не подключили
+заметка:253 ../consolem/tests/api-units.js:891-917 | test("Команда вида без объекта: scope kind — POST /kinds/{kind}/actions/{id}; probe камеры, регистра
+заметка:257 ../consolem/tests/api-storage.js:137-151 | test("Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выкл
+заметка:257 ../consolem/api/BACKEND.md:128 | - **хранилище** — с томами. У камер, писавших сюда, основным становится первое дополнительное хранил
+заметка:257 ../consolem/tests/api-archive.js:115-123 | test("Хранилище снято: резерв на сбой основным не становится", async () => {
+заметка:259 ../consolem/tests/api-storage.js:180-211 | test("Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, S
+заметка:259 ../consolem/api/profiles.js:829-855 | const RECORD_FIELDS = ["archiveId", "recordMode", "stream", "extraArchives", "replicaFrom", "recordS
+заметка:259 ../consolem/tests/api-storage.js:191-195 | // Состояние записи считает профиль камеры: что система говорит о записи — status.observed
+заметка:259 ../consolem/tests/api-devices.js:1077-1088 | test("Метки, тревожные виды, строка записи: хранятся; состояние только чтение", async () => {
+заметка:265 ../consolem/index.html:32955-32966 | function detectManualModel(){
+заметка:265 ../consolem/index.html:4438-4459 | // Узел → новый объект (POST /units): поля — свойства по схеме вида, дочерние — в children; uid выда
+заметка:265 ../consolem/index.html:5447-5456 | // Добавить объекты одним запросом (POST /units): строки — { node, domainId, parentId, folderId, can
+заметка:265 ../consolem/index.html:32999-33008 | function commitManualDevice(disabled){
+заметка:267 ../consolem/index.html:4635-4641 | // Создать объекты (POST /units): строки UnitCreate → созданные объекты, отказ — исключением с указа
+заметка:267 ../consolem/index.html:4924-4936 | // ── Мастер добавления по схеме: вид — из GET /units/{uid}/creatable (или createParents), поля — сх
+заметка:267 ../consolem/index.html:4956-4975 | async function schemaCreate(){
+заметка:267 ../consolem/index.html:4895-4912 | // Проверка правки сервером до плана: ошибки — на поля формы, план не открывается
+заметка:271 ../consolem/index.html:37773-37804 | function scheduleDelete(ids,opts={}){
+заметка:271 ../consolem/index.html:4623-4633 | // Удалить выбранное одним групповым запросом, как база: POST /objects/delete (до selectMax за раз, 
+заметка:271 ../consolem/index.html:37805-37815 | const kinds=new Set(p.ids.map(id=>find(id)?.n.type));
+заметка:271 ../consolem/index.html:11105-11113 | askConfirm("Удалить папку?",`${i18n("Будет удалена папка")} «${escHtml(f.name)}».`,
+заметка:271 ../consolem/index.html:32133-32175 | // Том удаляется вместе с записями на нём; камеры остаются привязаны к
+заметка:275 ../consolem/index.html:31998-32013 | // Том из формы → тело запроса (VolumeCreate): размер — байтами, имя — как его покажет дерево
+заметка:275 ../consolem/index.html:32040-32057 | function createArchive(){
+заметка:275 ../consolem/index.html:32059-32077 | function addVolume(archId){
+заметка:277 ../consolem/index.html:32024-32038 | // «Проверить подключение» к NAS или бакету — запросом к серверу
+заметка:277 ../consolem/index.html:31739-31746 | function formatVolume(id){
+заметка:283 docs/dev-notes/ngp-ответы-0.0.md:185-187 | | Тип объекта | латинские буквы без `.` и `/`: `DeviceIpint`, `MultimediaStorage`, `AVDetector` и т.
+заметка:283 docs/dev-notes/ngp-ответы-0.2.md:60-66 | | `identifier`, `ip`, `port`, `vendor`, `model`, `serverId` | устройство и индекс (ADR-016) | `docs/
+заметка:283 docs/dev-notes/ngp-ответы-0.1.md:132-135 | **Чего нет.**
+заметка:283 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:32-46 | message DeviceDescription
+заметка:283 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:62-82 | message ProbeRequest
+заметка:283 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-393 | message VolumeState
+заметка:283 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:417-443 | message FormatVolumesRequest
+заметка:285 docs/dev-notes/ngp-ответы-0.2.md:71 | Без источника в `ConfigurationService` остались 16 свойств: `alarmKinds`, `audioDeviceId`, `configMo
+заметка:287 docs/dev-notes/ngp-ответы-0.1б.md:45 | **Короткий ответ.** Нет. NGP различает хранилища только по `storage_type`: `block` или `object`. Вид
+заметка:287 ../consolem/tests/api-domains.js:192-208 | test("Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, приняты
+заметка:291 docs/dev-notes/ngp-ответы-0.0.md:185-187 | | Тип объекта | латинские буквы без `.` и `/`: `DeviceIpint`, `MultimediaStorage`, `AVDetector` и т.
+заметка:292 ../consolem/tests/api-devices.js:80-101 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+заметка:292 ../consolem/tests/api-devices.js:157-180 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; оста
+заметка:292 ../consolem/tests/api-devices.js:278-286 | test("MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422", async () => {
+заметка:293 ../consolem/tests/api-devices.js:299-342 | test("Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код 
+заметка:293 ../consolem/tests/api-hardware.js:511-560 | test("Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без
+заметка:295 ../consolem/tests/api-storage.js:137-211 | test("Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выкл
+заметка:295 ../consolem/tests/api-devices.js:1077-1088 | test("Метки, тревожные виды, строка записи: хранятся; состояние только чтение", async () => {
+заметка:296 ../consolem/tests/api-domains.js:88-155 | test("Серверы: принять в домен и исключить — перенос (move): версия +1", async () => {
+заметка:296 ../consolem/tests/api-domains.js:192-208 | test("Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, приняты
+заметка:296 ../consolem/tests/api-domains.js:303-332 | test("Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в дру
+заметка:296 ../consolem/tests/api-cluster.js:112-155 | test("Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера станови
+заметка:298 docs/plans/1.3-передача.md:11-16 | Перешло из 1.2 (`docs/plans/1.2-групповые-операции.md`):
+заметка:316 ../consolem/tests/api-units.js:783 | test("запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind", async
+заметка:318 ../consolem/api/BACKEND.md:720-723 | - **Форма зовёт только объявленное.** При запуске обязательны `getMe`, `getReference`, `stream`, всё
+заметка:323 ../consolem/tests/api-bulk.js:12 | test("Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже
+заметка:323 ../consolem/tests/api-bulk.js:30 | test("Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у один
+заметка:323 ../consolem/tests/api-hardware.js:211 | test("Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удален
+заметка:323 ../consolem/tests/api-hardware.js:231 | test("Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; пе
+заметка:323 ../consolem/tests/api-hardware.js:393 | test("Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без ша
+заметка:327 ../consolem/tests/harness.js:295-303 | // Операции из needs пропущенных тестов: тест не шёл, потому что системе нечего показать (нет вида),
+заметка:327 ../consolem/tests/harness.js:332-340 | // Покрытие — по объявленным операциям; служебные стенда — те, что нужны в этом режиме часов
+заметка:328 ../consolem/tests/api-storage.js:73 | test("Том: добавить на свободный диск; тот же диск в этом хранилище и раздел на занятом диске — DISK
+заметка:328 ../consolem/tests/api-storage.js:129 | test("Том: удалить — 204, его нет; хранилище остаётся", async () => {
+заметка:328 ../consolem/tests/api-storage.js:228 | test("Том во время format — как в базе: не занят, правится и удаляется (DELETE, /objects/delete, шаг
+заметка:328 ../consolem/tests/api-storage.js:303 | test("Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED", 
+заметка:338 ../consolem/api/BACKEND.md:117 | - **«Отменить»** (`/revert`) — новая операция: сервер помнит значения до и после каждого шага. Шаг о
+заметка:356 docs/dev-notes/работа/simulate_caps.p13-s1.out.txt:2 | # строк PASS 118, FAIL 82, SKIP 239; 99 с
+заметка:356 docs/dev-notes/работа/simulate_caps.p13-s2.out.txt:2 | # строк PASS 130, FAIL 86, SKIP 223; 107 с
+заметка:356 docs/dev-notes/работа/simulate_caps.p13-s3.out.txt:2 | # строк PASS 129, FAIL 91, SKIP 219; 105 с
+заметка:356 docs/dev-notes/работа/tests_p13_inventory.out.txt:5-7 | PARSED tests=435
+заметка:356 docs/dev-notes/работа/tests_p13_inventory.out.txt:85 | NEW_PASS p13-s1->p13-s2: total=12 target=12
+заметка:356 docs/dev-notes/работа/tests_p13_inventory.out.txt:111 | NEW_PASS p13-s2->p13-s3: total=0 target=0
+заметка:356 docs/dev-notes/работа/tests_p13_inventory.out.txt:148 | DEFERRED found=17 missing=[]
+заметка:379 tests/acceptance/manifest.yaml:2 | pins: {consolem: 590e3cc, ngp: 13eb1a57fb}
+
+Всего ссылок-диапазонов: 300, ошибок: 0
+
+== Обязательные выводы ==
+[ok] Рекомендован S2
+[ok] 38 новых `PASS`
+[ok] ещё 12 `PASS`
+[ok] S3 не даёт ни одного нового `PASS`
+[ok] Н-62. Создание устройств и номер.
+[ok] Н-63. Поиск и MAC.
+[ok] Н-64. Потоки и команды камеры.
+[ok] Н-65. Хранилища, тома и форматирование.
+[ok] Н-66. Привязки и состояние записи.
+[ok] Н-67. Приём и перенос серверов.
+[ok] cap:volume:delete
+[ok] createParents
+[ok] 2026-11-17-074420Z-ngp-delete-revert-scope-request.md
+Обязательных фраз: 13, расхождений: 0
+
+ИТОГ: расхождений 0

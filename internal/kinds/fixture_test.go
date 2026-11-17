@@ -21,6 +21,17 @@ var fixtureKindOrder = []string{
 	"volume",
 }
 
+// План 1.3, раздел 2.3 (scripts/kinds-extract.py): вид объявляет только реализованное.
+// Сняты команды runUnitAction без реализации; действия ruleOnly — шаги правил, они остаются.
+var droppedActions = map[string][]string{
+	"server": {"probe", "webcert.set", "webcert.remove"},
+	"camera": {"defaults", "readConfig"},
+}
+
+var droppedCapabilities = map[string][]string{
+	"server": {"create"},
+}
+
 var fixtureUnsourcedProperties = map[string][]string{
 	"camera": {
 		"alarmKinds",
@@ -114,8 +125,9 @@ type fixtureKind struct {
 	Schema        struct {
 		Properties map[string]json.RawMessage `json:"properties"`
 	} `json:"schema"`
-	Events  []fixtureID `json:"events"`
-	Actions []fixtureID `json:"actions"`
+	Events       []fixtureID `json:"events"`
+	Actions      []fixtureID `json:"actions"`
+	Capabilities []string    `json:"capabilities"`
 }
 
 type fixtureID struct {
@@ -188,9 +200,21 @@ func TestKindsMatchFixture(t *testing.T) {
 			if gotEvents := fixtureIDs(got.Events); !slices.Equal(gotEvents, fixtureIDs(want.Events)) {
 				t.Errorf("events[].id = %v; ожидалось %v", gotEvents, fixtureIDs(want.Events))
 			}
-			if gotActions := fixtureIDs(got.Actions); !slices.Equal(gotActions, fixtureIDs(want.Actions)) {
-				t.Errorf("actions[].id = %v; ожидалось %v", gotActions, fixtureIDs(want.Actions))
-			}
+			t.Run("план 1.3, раздел 2.3: только реализованные команды и capabilities", func(t *testing.T) {
+				wantActions := fixtureIDs(want.Actions)
+				wantActions = slices.DeleteFunc(wantActions, func(id string) bool {
+					return slices.Contains(droppedActions[code], id)
+				})
+				if gotActions := fixtureIDs(got.Actions); !slices.Equal(gotActions, wantActions) {
+					t.Errorf("actions[].id = %v; ожидалось %v", gotActions, wantActions)
+				}
+				wantCaps := slices.DeleteFunc(slices.Clone(want.Capabilities), func(c string) bool {
+					return slices.Contains(droppedCapabilities[code], c)
+				})
+				if !slices.Equal(got.Capabilities, wantCaps) {
+					t.Errorf("capabilities = %v; ожидалось %v", got.Capabilities, wantCaps)
+				}
+			})
 
 			t.Run("правка ADR-006: parents, children и createParents только видов 0.2", func(t *testing.T) {
 				for _, relation := range []struct {

@@ -28,7 +28,6 @@ UNSOURCED = {
         "minDepthDays",
         "presetMax",
         "presets",
-        "recordDetectorIds",
         "recordMode",
         "recordScheduleId",
         "replicaFrom",
@@ -79,6 +78,19 @@ UNSOURCED = {
         "style",
     ),
     "stream": ("width", "height", "resOptions"),
+}
+
+# План 1.3, раздел 2.3: вид объявляет только реализованные capabilities и команды
+# (../consolem/api/BACKEND.md:720-723). Сервер не заводится по адресу; из команд runUnitAction
+# у камеры — только probe, у тома — format. Действия ruleOnly — шаги правил, а не команды
+# (POST /units/{uid}/actions/{id} — 404, ActionDescriptor.ruleOnly в openapi.json): они остаются.
+CAPABILITIES_DROP = {
+    "server": ("create",),
+}
+ACTIONS_KEEP = {
+    "server": (),
+    "camera": ("probe",),
+    "volume": ("format",),
 }
 
 RANGES = {
@@ -152,6 +164,16 @@ def extract(fixture):
         for name in UNSOURCED.get(item["kind"], ()):
             if not properties[name].get("writeOnly", False):
                 properties[name]["readOnly"] = True
+
+    for item in items:
+        drop = CAPABILITIES_DROP.get(item["kind"], ())
+        if "capabilities" in item:
+            item["capabilities"] = [c for c in item["capabilities"] if c not in drop]
+        keep = ACTIONS_KEEP.get(item["kind"])
+        if keep is not None and "actions" in item:
+            item["actions"] = [
+                a for a in item["actions"] if a.get("ruleOnly") or a["id"] in keep
+            ]
 
     for (code, name), (minimum, maximum) in RANGES.items():
         item = next(item for item in items if item["kind"] == code)
