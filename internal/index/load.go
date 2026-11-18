@@ -53,14 +53,14 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		snapshot.Nodes[n].State = nodeStates[snapshot.Nodes[n].UID]
 	}
 	for _, node := range nodeInfos {
-		if node.Allocated || knownNodes[node.UID] {
+		if knownNodes[node.UID] || knownNodes[node.Name] || knownNodes["hosts/"+node.Name] {
 			continue
 		}
 		name := node.DisplayName
 		if name == "" {
 			name = node.Name
 		}
-		snapshot.Nodes = append(snapshot.Nodes, Node{UID: node.UID, Name: name, Allocated: false, State: node.State})
+		snapshot.Nodes = append(snapshot.Nodes, Node{UID: node.UID, ID: node.Name, Name: name, Allocated: node.Allocated, State: node.State})
 	}
 	nodeUnits, _, unreachable, err := src.ListUnits(ctx, nodeUIDs, 5)
 	if err != nil {
@@ -133,12 +133,14 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		storagesSeen++
 		retentionDays, _ := storage.Properties["day_depth"].(int32)
 		storageType, _ := storage.Properties["storage_type"].(string)
+		encrypted, _ := storage.Properties["encrypted"].(bool)
 		snapshot.Storages = append(snapshot.Storages, Storage{
 			UID:           storage.UID,
 			NodeUID:       storageNodes[storage.UID],
 			Name:          storage.DisplayName,
 			RetentionDays: int(retentionDays),
 			Storage:       storageType,
+			Encrypted:     encrypted,
 		})
 		for _, child := range storage.Children {
 			switch child.Type {
@@ -148,7 +150,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 					name = child.DisplayID
 				}
 				snapshot.Volumes = append(snapshot.Volumes, Volume{
-					UID: child.UID, StorageUID: storage.UID, Name: name, Properties: child.Properties, SecretsSet: child.SecretsSet,
+					UID: child.UID, StorageUID: storage.UID, Name: name, Properties: volumeProperties(child), SecretsSet: child.SecretsSet,
 				})
 			case "ArchiveContext":
 				cameraRef, _ := child.Properties["camera_ref"].(string)
@@ -380,4 +382,19 @@ func domainFromRoots(roots []ngp.Unit) (Domain, []Node, error) {
 		}
 	}
 	return domain, nodes, nil
+}
+
+func volumeProperties(unit ngp.Unit) map[string]any {
+	properties := cloneProperties(unit.Properties)
+	if properties == nil {
+		properties = map[string]any{}
+	}
+	if _, ok := properties["disk"]; !ok {
+		properties["disk"] = properties["path"]
+	}
+	if _, ok := properties["state"]; !ok {
+		properties["state"] = "ready"
+	}
+	properties["usedPercent"] = float64(0)
+	return properties
 }

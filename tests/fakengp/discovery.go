@@ -36,7 +36,13 @@ func (s *Server) Probe(_ context.Context, req *discoverypb.ProbeRequest) (*disco
 	if vendor == "ACME" {
 		support = discoverypb.ESupportMode_FULL_SUPPORT
 	}
+	model := ""
+	if models := s.store.DeviceModels[vendor]; len(models) > 0 {
+		model = models[0]
+	} else if vendor == "ACME" {
+		model = "Camera1"
+	}
 	return &discoverypb.ProbeResponse{DeviceDescription: []*discoverypb.DeviceDescription{{
-		IpAddress: address, IpPort: port, Vendor: vendor, Model: "Camera1", SupportMode: support,
+		IpAddress: address, IpPort: port, Vendor: vendor, Model: model, SupportMode: support,
 	}}}, nil
 }

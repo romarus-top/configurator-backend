@@ -1,0 +1,1102 @@
+package httpapi
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"maps"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/unitcreate"
+	"github.com/romarus-top/configurator-backend/internal/unitpatch"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
+)
+
+type unitsCreateRequest struct {
+	IdempotencyKey string                  `json:"idempotencyKey"`
+	Items          []unitcreate.UnitCreate `json:"items"`
+}
+
+type objectsDeleteRequest struct {
+	IdempotencyKey string `json:"idempotencyKey"`
+	Items          []struct {
+		ID      string `json:"id"`
+		Version string `json:"version"`
+	} `json:"items"`
+}
+
+func unitsWriteHandlers(service *OperationService, sessions Sessions) map[string]http.Handler {
+	return map[string]http.Handler{
+		"createUnits":   operationHandler(service, sessions, (*OperationService).createUnits),
+		"deleteUnit":    operationHandler(service, sessions, (*OperationService).deleteUnit),
+		"deleteObjects": operationHandler(service, sessions, (*OperationService).deleteObjects),
+		"getCreatable":  operationHandler(service, sessions, (*OperationService).getCreatable),
+		"validateUnits": operationHandler(service, sessions, (*OperationService).validateUnits),
+		"moveUnit":      operationHandler(service, sessions, (*OperationService).moveUnit),
+		"runUnitAction": operationHandler(service, sessions, (*OperationService).runUnitAction),
+		"runKindAction": operationHandler(service, sessions, (*OperationService).runKindAction),
+	}
+}
+
+func decodeWriteBody(r *http.Request, target any) error {
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20+1))
+	if err != nil || len(body) > 1<<20 {
+		return problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "тело запроса не прочитано")
+	}
+	decoder := json.NewDecoder(strings.NewReader(string(body)))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(target); err != nil {
+		return problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, err.Error())
+	}
+	return nil
+}
+
+func namedBodyHash(operation string, body []byte) string {
+	wrapped, _ := json.Marshal(map[string]json.RawMessage{operation: body})
+	return oprec.BodyHash(wrapped)
+}
+
+func rawRequestBody(r *http.Request) ([]byte, error) {
+	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20+1))
+	if err != nil || len(body) > 1<<20 {
+		return nil, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "тело запроса не прочитано")
+	}
+	return body, nil
+}
+
+func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (any, int, error) {
+	body, err := rawRequestBody(r)
+	if err != nil {
+		return nil, 0, err
+	}
+	var req unitsCreateRequest
+	decoder := json.NewDecoder(strings.NewReader(string(body)))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
+		return nil, 0, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, err.Error())
+	}
+	if len(req.Items) == 0 {
+		return nil, 0, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "items пуст")
+	}
+	if len(req.IdempotencyKey) > 0 && len(req.IdempotencyKey) < 8 {
+		return nil, 0, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "idempotencyKey короче восьми символов")
+	}
+	hash := namedBodyHash("createUnits", body)
+	now := s.now()
+	if req.IdempotencyKey != "" {
+		existing, _, err := s.Records.LookupIdem(r.Context(), s.KV, oprec.IdemKey(session.Login, req.IdempotencyKey), hash, now)
+		if err != nil {
+			return nil, 0, err
+		}
+		if existing != nil {
+			if existing.State != "done" {
+				return s.render(r.Context(), *existing), http.StatusAccepted, nil
+			}
+			idx, err := s.Source.Index(r.Context(), session)
+			if err != nil {
+				return nil, 0, err
+			}
+			response, err := s.renderCreatedUnits(r.Context(), *existing, req.Items, idx, session)
+			return response, http.StatusOK, err
+		}
+	}
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	checked, err := unitcreate.Check(req.Items, idx, s.Catalog)
+	if err != nil {
+		return nil, 0, err
+	}
+	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, CreatedAt: now, State: "running"}
+	secrets := map[int]json.RawMessage{}
+	for i, result := range checked {
+		row := i
+		if result.Failed != nil {
+			params := maps.Clone(result.Failed.Params)
+			if params == nil {
+				params = map[string]any{}
+			}
+			params["field"] = result.Failed.Field
+			code := result.Failed.Code
+			op.Pre = append(op.Pre, oprec.Item{Index: len(op.Pre), Row: &row, Action: "createUnit", State: "fail", Code: &code, Params: params})
+			continue
+		}
+		for _, step := range result.Plan {
+			item := oprec.Item{Index: len(op.Items), Row: &row, ParentRef: step.ParentRef, State: "wait"}
+			if step.Create != nil {
+				item.Action = "createUnit"
+				item.TargetID = createTarget(*step.Create)
+				item.Req = rawJSONValue(redactValue(map[string]any{
+					"kind": step.Create.Kind, "name": stringValue(step.Create.Name), "properties": step.Create.Properties,
+				}))
+				if hasPassword(item.Req) {
+					secrets[item.Index] = rawJSONValue(map[string]any{
+						"kind": step.Create.Kind, "name": stringValue(step.Create.Name), "properties": step.Create.Properties,
+					})
+				}
+			} else {
+				item.Action = "folders"
+				item.Req = rawJSONValue(step.Folders)
+			}
+			op.Items = append(op.Items, item)
+		}
+	}
+	idem := oprec.Idem{BodyHash: hash, At: now, Wait: true}
+	if req.IdempotencyKey != "" {
+		idem.Key = oprec.IdemKey(session.Login, req.IdempotencyKey)
+	}
+	// Цели шагов захватываются в unitver вместе с операцией, как в POST /operations (unitRecords):
+	// шаг под существующим родителем (детектор под камерой) отпускает захват родителя
+	// (opstep/detector.go, unitRelease), и без захвата итог шага — ErrLost.
+	targets := map[string]bool{}
+	for _, item := range op.Items {
+		if item.TargetID != "" {
+			targets[item.TargetID] = true
+		}
+	}
+	versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
+	unitRecs, err := versions.ReadKeys(r.Context(), s.KV, slices.Sorted(maps.Keys(targets)))
+	if err != nil {
+		return nil, 0, err
+	}
+	created, existing, err := s.Records.Create(r.Context(), s.KV, op, idem, unitRecs, s.Runner.Instance)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !created {
+		return s.render(r.Context(), *existing), http.StatusAccepted, nil
+	}
+	finished, err := s.runDirect(*existing, idx, secrets, session)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
+	}
+	current, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	response, err := s.renderCreatedUnits(r.Context(), finished, req.Items, current, session)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
+	}
+	return response, http.StatusOK, nil
+}
+
+func createTarget(row unitcreate.UnitCreate) string {
+	if row.ParentID != nil {
+		return *row.ParentID
+	}
+	if server, _ := row.Properties["serverId"].(string); server != "" {
+		return server
+	}
+	return row.DomainID
+}
+
+func stringValue(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
+}
+
+func (s *OperationService) runDirect(op oprec.Op, idx *index.Index, secrets map[int]json.RawMessage, session ngp.Session) (oprec.Op, error) {
+	s.Stepper.Register(op, idx, secrets, session)
+	return s.Runner.Run(context.Background(), op)
+}
+
+type createdUnitsResponse struct {
+	Done   []createdRow       `json:"done"`
+	Failed []createdRowFailed `json:"failed"`
+}
+
+type createdRow struct {
+	Index int              `json:"index"`
+	Units []map[string]any `json:"units"`
+}
+
+type createdRowFailed struct {
+	Index  int            `json:"index"`
+	Code   string         `json:"code"`
+	Field  string         `json:"field,omitempty"`
+	Params map[string]any `json:"params,omitempty"`
+}
+
+func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index) (createdUnitsResponse, error) {
+	response := createdUnitsResponse{Done: []createdRow{}, Failed: []createdRowFailed{}}
+	for row, spec := range rows {
+		items := rowItems(op, row)
+		failed := firstFailed(items)
+		if failed != nil {
+			code := "UPSTREAM_UNAVAILABLE"
+			if failed.Code != nil {
+				code = *failed.Code
+			}
+			params := maps.Clone(failed.Params)
+			field, _ := params["field"].(string)
+			delete(params, "field")
+			if field == "" {
+				field = createdFailureField(op, *failed, spec)
+			}
+			if len(params) == 0 {
+				params = nil
+			}
+			response.Failed = append(response.Failed, createdRowFailed{Index: row, Code: code, Field: field, Params: params})
+			continue
+		}
+		created := createdRow{Index: row, Units: []map[string]any{}}
+		for _, item := range items {
+			if item.Action != "createUnit" || item.CreatedID == nil {
+				continue
+			}
+			entry, err := createdEntry(idx, item)
+			if err != nil {
+				return createdUnitsResponse{}, fmt.Errorf("шаг %d %s %s: %w", item.Index, item.Action, *item.CreatedID, err)
+			}
+			created.Units = append(created.Units, renderUnit(entry))
+		}
+		response.Done = append(response.Done, created)
+	}
+	return response, nil
+}
+
+func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index, session ngp.Session) (createdUnitsResponse, error) {
+	response, err := renderCreatedUnits(op, rows, idx)
+	if err == nil {
+		return response, nil
+	}
+	if refreshErr := s.Stepper.refreshCreated(ctx, s.Runner.Conn, op); refreshErr != nil {
+		return createdUnitsResponse{}, err
+	}
+	current, sourceErr := s.Source.Index(ctx, session)
+	if sourceErr != nil {
+		return createdUnitsResponse{}, sourceErr
+	}
+	return renderCreatedUnits(op, rows, current)
+}
+
+func createdEntry(idx *index.Index, item oprec.Item) (index.Entry, error) {
+	entry, err := idx.Get(*item.CreatedID)
+	if err == nil {
+		return entry, nil
+	}
+	var body struct {
+		Kind string `json:"kind"`
+	}
+	if json.Unmarshal(item.Req, &body) != nil || body.Kind != "camera" {
+		return index.Entry{}, err
+	}
+	var undo map[string]any
+	_ = json.Unmarshal(item.Undo.Before, &undo)
+	identifier, _ := undo["identifier"].(string)
+	if entry, ok := idx.ByIdentifierAndServer(identifier, item.TargetID); ok {
+		return entry, nil
+	}
+	return index.Entry{}, fmt.Errorf("камера %s на %s не найдена: %w", identifier, item.TargetID, err)
+}
+
+func rowItems(op oprec.Op, row int) []oprec.Item {
+	items := make([]oprec.Item, 0, len(op.Pre)+len(op.Items))
+	for _, item := range append(slices.Clone(op.Pre), op.Items...) {
+		if item.Row != nil && *item.Row == row {
+			items = append(items, item)
+		}
+	}
+	return items
+}
+
+func firstFailed(items []oprec.Item) *oprec.Item {
+	for i := range items {
+		if items[i].State == "fail" && items[i].Action != "removed" {
+			return &items[i]
+		}
+	}
+	return nil
+}
+
+func createdFailureField(op oprec.Op, failed oprec.Item, spec unitcreate.UnitCreate) string {
+	if failed.Action == "folders" {
+		return "/folders/0"
+	}
+	local := 0
+	for _, item := range rowItems(op, *failed.Row) {
+		if item.Action != "createUnit" && item.Action != "folders" {
+			continue
+		}
+		if item.Index == failed.Index {
+			path := createStepPath(spec, local)
+			if failed.Code != nil && *failed.Code == "DISK_TAKEN" {
+				path += "/properties/disk"
+			}
+			return path
+		}
+		local++
+	}
+	return ""
+}
+
+func createStepPath(spec unitcreate.UnitCreate, wanted int) string {
+	local := 0
+	var visit func(unitcreate.UnitCreate, string) string
+	visit = func(row unitcreate.UnitCreate, at string) string {
+		if local == wanted {
+			return at
+		}
+		local++
+		if len(row.Folders) > 0 {
+			if local == wanted {
+				return "/folders/0"
+			}
+			local++
+		}
+		for i, child := range row.Children {
+			if path := visit(child, at+"/children/"+strconv.Itoa(i)); path != "" {
+				return path
+			}
+		}
+		return ""
+	}
+	return visit(spec, "")
+}
+
+func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any, int, error) {
+	ifMatch, ok := parseIfMatch(r.Header.Get("If-Match"))
+	if !ok {
+		return nil, 0, problem.New(http.StatusPreconditionRequired, problem.CodePreconditionRequired, "Нужен заголовок If-Match с версией объекта")
+	}
+	uid := r.PathValue("uid")
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	entry, err := idx.Get(uid)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
+	}
+	if err := requireCapability(s, entry.Kind, "delete"); err != nil {
+		return nil, 0, err
+	}
+	children, err := childrenByParent(idx)
+	if err != nil {
+		return nil, 0, err
+	}
+	uids := subtreeIDs(children, uid)
+	versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
+	recs, err := versions.ReadKeys(r.Context(), s.KV, uids)
+	if err != nil {
+		return nil, 0, err
+	}
+	for _, uid := range uids {
+		if _, ok := recs[uid]; !ok {
+			recs[uid] = unitver.Record{}
+		}
+	}
+	current := index.ApplyRecord(entry, recs[uid])
+	if current.Version != ifMatch {
+		pr := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
+		pr.Current = renderUnit(current)
+		return nil, 0, pr
+	}
+	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, CreatedAt: s.now(), State: "running", Items: []oprec.Item{{
+		Index: 0, TargetID: uid, Action: "delete", Req: json.RawMessage(`{}`), State: "wait", Version: ifMatch,
+	}}}
+	_, existing, err := s.Records.Create(r.Context(), s.KV, op, oprec.Idem{}, recs, s.Runner.Instance)
+	if err != nil {
+		return nil, 0, err
+	}
+	finished, err := s.runDirect(*existing, idx, nil, session)
+	if err != nil {
+		return nil, 0, err
+	}
+	if failed := firstFailed(finished.Items); failed != nil {
+		return nil, 0, itemProblem(*failed)
+	}
+	return nil, http.StatusNoContent, nil
+}
+
+func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (any, int, error) {
+	body, err := rawRequestBody(r)
+	if err != nil {
+		return nil, 0, err
+	}
+	var req objectsDeleteRequest
+	decoder := json.NewDecoder(strings.NewReader(string(body)))
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(&req); err != nil {
+		return nil, 0, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, err.Error())
+	}
+	if len(req.IdempotencyKey) < 8 || len(req.Items) == 0 || len(req.Items) > 500 {
+		return nil, 0, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "неверный ключ или число объектов")
+	}
+	hash := namedBodyHash("deleteObjects", body)
+	now := s.now()
+	existing, _, err := s.Records.LookupIdem(r.Context(), s.KV, oprec.IdemKey(session.Login, req.IdempotencyKey), hash, now)
+	if err != nil {
+		return nil, 0, err
+	}
+	if existing != nil {
+		return renderDeletedObjects(*existing), http.StatusOK, nil
+	}
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	children, err := childrenByParent(idx)
+	if err != nil {
+		return nil, 0, err
+	}
+	idSet := map[string]bool{}
+	for _, row := range req.Items {
+		if _, getErr := idx.Get(row.ID); getErr == nil {
+			for _, uid := range subtreeIDs(children, row.ID) {
+				idSet[uid] = true
+			}
+		}
+	}
+	ids := slices.Sorted(maps.Keys(idSet))
+	versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
+	allRecs, err := versions.ReadKeys(r.Context(), s.KV, ids)
+	if err != nil {
+		return nil, 0, err
+	}
+	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, CreatedAt: now, State: "running"}
+	covered := map[string]bool{}
+	unitRecs := map[string]unitver.Record{}
+	for i, row := range req.Items {
+		rowNumber := i
+		entry, getErr := idx.Get(row.ID)
+		if getErr != nil {
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "NOT_FOUND", nil))
+			continue
+		}
+		current := index.ApplyRecord(entry, allRecs[row.ID])
+		if current.Version != row.Version {
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "VERSION_MISMATCH", nil))
+			continue
+		}
+		if !hasCapability(s, entry.Kind, "delete") {
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "NOT_SUPPORTED", map[string]any{"capability": "delete"}))
+			continue
+		}
+		if covered[row.ID] {
+			op.Pre = append(op.Pre, oprec.Item{Index: len(op.Pre), Row: &rowNumber, TargetID: row.ID, Action: "cascade", State: "ok"})
+			continue
+		}
+		uids := subtreeIDs(children, row.ID)
+		recs := map[string]unitver.Record{}
+		for _, uid := range uids {
+			recs[uid] = allRecs[uid]
+		}
+		_, _, conflictUID, acquireErr := versions.PrepareAcquire(r.Context(), s.KV, recs, uids, "op/"+op.ID)
+		if acquireErr != nil {
+			return nil, 0, acquireErr
+		}
+		if conflictUID != "" {
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "BUSY", map[string]any{"targetId": conflictUID}))
+			continue
+		}
+		for _, uid := range uids {
+			covered[uid] = true
+			unitRecs[uid] = recs[uid]
+		}
+		op.Items = append(op.Items, oprec.Item{Index: len(op.Items), Row: &rowNumber, TargetID: row.ID, Action: "delete", Req: json.RawMessage(`{}`), State: "wait", Version: row.Version})
+	}
+	idem := oprec.Idem{Key: oprec.IdemKey(session.Login, req.IdempotencyKey), BodyHash: hash, At: now, Wait: true}
+	created, existing, err := s.Records.Create(r.Context(), s.KV, op, idem, unitRecs, s.Runner.Instance)
+	if err != nil {
+		return nil, 0, err
+	}
+	if !created {
+		return renderDeletedObjects(*existing), http.StatusOK, nil
+	}
+	finished, err := s.runDirect(*existing, idx, nil, session)
+	if err != nil {
+		return nil, 0, err
+	}
+	return renderDeletedObjects(finished), http.StatusOK, nil
+}
+
+func failedDeleteItem(index, row int, uid, code string, params map[string]any) oprec.Item {
+	return oprec.Item{Index: index, Row: &row, TargetID: uid, Action: "delete", State: "fail", Code: &code, Params: params}
+}
+
+func renderDeletedObjects(op oprec.Op) map[string]any {
+	done := []string{}
+	failed := []map[string]any{}
+	for _, item := range append(slices.Clone(op.Pre), op.Items...) {
+		if item.Row == nil {
+			continue
+		}
+		if item.State == "ok" {
+			done = append(done, item.TargetID)
+			continue
+		}
+		if item.State == "fail" && item.Action != "removed" {
+			code := "UPSTREAM_UNAVAILABLE"
+			if item.Code != nil {
+				code = *item.Code
+			}
+			failed = append(failed, map[string]any{"id": item.TargetID, "code": code})
+		}
+	}
+	return map[string]any{"done": done, "failed": failed}
+}
+
+func childrenByParent(idx *index.Index) (map[string][]string, error) {
+	page, err := idx.List(index.Filter{}, "", 10000)
+	if err != nil {
+		return nil, err
+	}
+	if page.NextCursor != "" {
+		return nil, errors.New("httpapi: список объектов домена обрезан")
+	}
+	children := map[string][]string{}
+	for _, item := range page.Items {
+		children[item.Entry.ParentID] = append(children[item.Entry.ParentID], item.Entry.UID)
+	}
+	return children, nil
+}
+
+func subtreeIDs(children map[string][]string, root string) []string {
+	result := []string{}
+	var visit func(string)
+	visit = func(uid string) {
+		result = append(result, uid)
+		for _, child := range children[uid] {
+			visit(child)
+		}
+	}
+	visit(root)
+	return result
+}
+
+func hasCapability(s *OperationService, kind, capability string) bool {
+	raw, ok := s.Catalog.Kind(kind)
+	if !ok {
+		return false
+	}
+	var doc struct {
+		Capabilities []string `json:"capabilities"`
+	}
+	return json.Unmarshal(raw, &doc) == nil && slices.Contains(doc.Capabilities, capability)
+}
+
+func requireCapability(s *OperationService, kind, capability string) error {
+	if hasCapability(s, kind, capability) {
+		return nil
+	}
+	p := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Возможность вида не поддерживается")
+	p.Field = "/kind"
+	p.Params = map[string]any{"capability": capability}
+	return p
+}
+
+func itemProblem(item oprec.Item) error {
+	code := "UPSTREAM_UNAVAILABLE"
+	if item.Code != nil {
+		code = *item.Code
+	}
+	status := http.StatusUnprocessableEntity
+	switch code {
+	case "BUSY":
+		status = http.StatusConflict
+	case "VERSION_MISMATCH":
+		status = http.StatusPreconditionFailed
+	case "NOT_FOUND":
+		status = http.StatusNotFound
+	case "UPSTREAM_UNAVAILABLE":
+		status = http.StatusServiceUnavailable
+	}
+	p := problem.New(status, code, "Шаг операции не выполнен")
+	p.Params = maps.Clone(item.Params)
+	if field, _ := p.Params["field"].(string); field != "" {
+		p.Field = field
+		delete(p.Params, "field")
+	}
+	return p
+}
+
+type eTaggedResponse struct {
+	Body    any
+	Version string
+}
+
+func (s *OperationService) getCreatable(r *http.Request, session ngp.Session) (any, int, error) {
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	parent, err := idx.Get(r.PathValue("uid"))
+	if err != nil {
+		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
+	}
+	var catalog struct {
+		Items []struct {
+			Kind          string          `json:"kind"`
+			CreateParents []*string       `json:"createParents"`
+			Capabilities  []string        `json:"capabilities"`
+			Schema        json.RawMessage `json:"schema"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(s.Catalog.List(), &catalog); err != nil {
+		return nil, 0, err
+	}
+	parentKind := &parent.Kind
+	if parent.Kind == "domain" {
+		parentKind = nil
+	}
+	items := []map[string]any{}
+	for _, kind := range catalog.Items {
+		if !slices.Contains(kind.Capabilities, "create") || !hasParentKind(kind.CreateParents, parentKind) {
+			continue
+		}
+		item := map[string]any{"kind": kind.Kind, "allowed": true}
+		if len(kind.Schema) > 0 {
+			item["schema"] = kind.Schema
+		}
+		items = append(items, item)
+	}
+	return map[string]any{"items": items}, http.StatusOK, nil
+}
+
+func hasParentKind(parents []*string, wanted *string) bool {
+	for _, parent := range parents {
+		if parent == nil && wanted == nil || parent != nil && wanted != nil && *parent == *wanted {
+			return true
+		}
+	}
+	return false
+}
+
+type unitRefLookup struct {
+	idx     *index.Index
+	catalog *kinds.Catalog
+}
+
+func (l unitRefLookup) Exists(uid string, ref unitpatch.Ref) bool {
+	entry, err := l.idx.Get(uid)
+	if err != nil || len(ref.Kinds) > 0 && !slices.Contains(ref.Kinds, entry.Kind) {
+		return false
+	}
+	if len(ref.Implements) == 0 {
+		return true
+	}
+	raw, ok := l.catalog.Kind(entry.Kind)
+	if !ok {
+		return false
+	}
+	var doc struct {
+		Implements []string `json:"implements"`
+	}
+	if json.Unmarshal(raw, &doc) != nil {
+		return false
+	}
+	for _, profile := range ref.Implements {
+		if slices.Contains(doc.Implements, profile) {
+			return true
+		}
+	}
+	return false
+}
+
+type unitsValidateRequest struct {
+	Items []struct {
+		UID    string                 `json:"uid"`
+		Patch  json.RawMessage        `json:"patch"`
+		Create *unitcreate.UnitCreate `json:"create"`
+	} `json:"items"`
+}
+
+type validateRowResult struct {
+	Index  int                    `json:"index"`
+	OK     bool                   `json:"ok"`
+	Errors []problem.ProblemError `json:"errors,omitempty"`
+}
+
+func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (any, int, error) {
+	var req unitsValidateRequest
+	if err := decodeWriteBody(r, &req); err != nil {
+		return nil, 0, err
+	}
+	for i, row := range req.Items {
+		if row.Create != nil && len(row.Patch) > 0 || row.Create == nil && (row.UID == "" || len(row.Patch) == 0) {
+			p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "В строке либо правка, либо создание")
+			p.Field = "/items/" + strconv.Itoa(i)
+			return nil, 0, p
+		}
+	}
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	response := map[string]any{"items": []validateRowResult{}}
+	results := make([]validateRowResult, 0, len(req.Items))
+	for i, row := range req.Items {
+		result := validateRowResult{Index: i}
+		if row.Create != nil {
+			checked, err := unitcreate.Check([]unitcreate.UnitCreate{*row.Create}, idx, s.Catalog)
+			if err != nil {
+				return nil, 0, err
+			}
+			result.OK = checked[0].Failed == nil
+			if checked[0].Failed != nil {
+				result.Errors = []problem.ProblemError{{Code: checked[0].Failed.Code, Field: checked[0].Failed.Field, Params: checked[0].Failed.Params}}
+			}
+		} else {
+			entry, getErr := idx.Get(row.UID)
+			if getErr != nil {
+				result.Errors = []problem.ProblemError{{Code: "NOT_FOUND"}}
+			} else {
+				kindJSON, _ := s.Catalog.Kind(entry.Kind)
+				writable := kinds.Writable(entry.Kind)
+				if len(writable) > 0 {
+					writable = append(writable, "folders")
+				}
+				_, validation := unitpatch.Validate(kindJSON, writable, nil, entry.Properties, row.Patch, unitRefLookup{idx: idx, catalog: s.Catalog})
+				result.OK = validation == nil
+				if validation != nil {
+					result.Errors = validation.Errors
+					if len(result.Errors) == 0 {
+						result.Errors = []problem.ProblemError{{Code: validation.Code, Field: validation.Field, Params: validation.Params}}
+					}
+				}
+			}
+		}
+		results = append(results, result)
+	}
+	response["items"] = results
+	return response, http.StatusOK, nil
+}
+
+type unitMoveRequest struct {
+	ParentID  *string        `json:"parentId"`
+	Endpoints []string       `json:"endpoints,omitempty"`
+	Params    map[string]any `json:"params,omitempty"`
+}
+
+func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, int, error) {
+	ifMatch, ok := parseIfMatch(r.Header.Get("If-Match"))
+	if !ok {
+		return nil, 0, problem.New(http.StatusPreconditionRequired, problem.CodePreconditionRequired, "Нужен заголовок If-Match с версией объекта")
+	}
+	var req unitMoveRequest
+	if err := decodeWriteBody(r, &req); err != nil {
+		return nil, 0, err
+	}
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	uid := r.PathValue("uid")
+	entry, err := idx.Get(uid)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
+	}
+	if err := requireCapability(s, entry.Kind, "move"); err != nil {
+		return nil, 0, err
+	}
+	if req.ParentID != nil {
+		parent, getErr := idx.Get(*req.ParentID)
+		if getErr != nil || parent.Kind != "domain" || parent.UID != entry.DomainID {
+			p := problem.New(http.StatusUnprocessableEntity, "PARENT_MISMATCH", "Сервер принимают только в домен")
+			p.Field = "/parentId"
+			return nil, 0, p
+		}
+	}
+	if entry.Kind != "server" {
+		p := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Перенос поддерживается только для сервера")
+		p.Field = "/kind"
+		p.Params = map[string]any{"capability": "move"}
+		return nil, 0, p
+	}
+	versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
+	recs, err := versions.ReadKeys(r.Context(), s.KV, []string{uid})
+	if err != nil {
+		return nil, 0, err
+	}
+	current := index.ApplyRecord(entry, recs[uid])
+	if current.Version != ifMatch {
+		p := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
+		p.Current = renderUnit(current)
+		return nil, 0, p
+	}
+	moveTarget := entry.NGPUID
+	nodes, err := s.Runner.Conn.EnumerateNodes(r.Context())
+	if err != nil {
+		return nil, 0, err
+	}
+	for _, node := range nodes {
+		if node.UID == entry.NGPUID {
+			moveTarget = node.Name
+			break
+		}
+	}
+	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, CreatedAt: s.now(), State: "running", Items: []oprec.Item{{
+		Index: 0, TargetID: moveTarget, Action: "move", Req: rawJSONValue(req), State: "wait", Version: ifMatch,
+	}}}
+	_, existing, err := s.Records.Create(r.Context(), s.KV, op, oprec.Idem{}, recs, s.Runner.Instance)
+	if err != nil {
+		return nil, 0, err
+	}
+	finished, err := s.runDirect(*existing, idx, nil, session)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
+	}
+	if failed := firstFailed(finished.Items); failed != nil {
+		return nil, 0, itemProblem(*failed)
+	}
+	currentIndex, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	updated, err := currentIndex.Get(uid)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
+	}
+	response := renderUnit(updated)
+	response["version"] = updated.Version
+	return eTaggedResponse{Body: response, Version: updated.Version}, http.StatusOK, nil
+}
+
+type unitActionRequest struct {
+	Params         map[string]any `json:"params"`
+	IdempotencyKey string         `json:"idempotencyKey"`
+}
+
+type actionDescriptor struct {
+	ID        string   `json:"id"`
+	Execution string   `json:"execution"`
+	Scope     []string `json:"scope"`
+	RuleOnly  bool     `json:"ruleOnly"`
+}
+
+func (s *OperationService) actionDescriptor(kind, action string) (actionDescriptor, bool) {
+	raw, ok := s.Catalog.Kind(kind)
+	if !ok {
+		return actionDescriptor{}, false
+	}
+	var doc struct {
+		Actions []actionDescriptor `json:"actions"`
+	}
+	if json.Unmarshal(raw, &doc) != nil {
+		return actionDescriptor{}, false
+	}
+	for _, descriptor := range doc.Actions {
+		if descriptor.ID == action && !descriptor.RuleOnly {
+			return descriptor, true
+		}
+	}
+	return actionDescriptor{}, false
+}
+
+func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (any, int, error) {
+	var req unitActionRequest
+	if err := decodeWriteBody(r, &req); err != nil {
+		return nil, 0, err
+	}
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	uid := r.PathValue("uid")
+	entry, err := idx.Get(uid)
+	if err != nil {
+		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
+	}
+	action := r.PathValue("action")
+	if action == "format" {
+		storage, getErr := idx.Get(entry.ParentID)
+		if getErr == nil && storage.Properties["storage"] == "object" {
+			return nil, 0, problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "NGP не форматирует object-том")
+		}
+	}
+	descriptor, ok := s.actionDescriptor(entry.Kind, action)
+	if !ok || len(descriptor.Scope) > 0 && !slices.Contains(descriptor.Scope, "unit") {
+		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Команда не найдена")
+	}
+	params := maps.Clone(req.Params)
+	if action == "probe" {
+		serverID, _ := params["serverId"].(string)
+		if serverID == "" {
+			serverID, _ = entry.Properties["serverId"].(string)
+		}
+		if serverID != "" {
+			node, err := s.probeNode(r.Context(), idx, serverID)
+			if err != nil {
+				return nil, 0, err
+			}
+			params["serverId"] = node
+		}
+	}
+	op, err := s.actionOperation(session, uid, action, params, descriptor.Execution == "longRunning")
+	if err != nil {
+		return nil, 0, err
+	}
+	var recs map[string]unitver.Record
+	if descriptor.Execution == "longRunning" {
+		versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
+		recs, err = versions.ReadKeys(r.Context(), s.KV, []string{uid})
+		if err != nil {
+			return nil, 0, err
+		}
+		if _, ok := recs[uid]; !ok {
+			recs[uid] = unitver.Record{}
+		}
+	}
+	_, existing, err := s.Records.Create(r.Context(), s.KV, op, oprec.Idem{}, recs, s.Runner.Instance)
+	if err != nil {
+		return nil, 0, err
+	}
+	if descriptor.Execution == "longRunning" {
+		s.Stepper.Register(*existing, idx, nil, session)
+		s.Runner.Start(backgroundOperation(*existing))
+		return s.render(r.Context(), *existing), http.StatusAccepted, nil
+	}
+	finished, err := s.runDirect(*existing, idx, nil, session)
+	if err != nil {
+		return nil, 0, err
+	}
+	if failed := firstFailed(finished.Items); failed != nil {
+		return nil, 0, itemProblem(*failed)
+	}
+	return map[string]any{"result": actionResult(finished.Items[0])}, http.StatusOK, nil
+}
+
+func (s *OperationService) runKindAction(r *http.Request, session ngp.Session) (any, int, error) {
+	var req unitActionRequest
+	if err := decodeWriteBody(r, &req); err != nil {
+		return nil, 0, err
+	}
+	kind := r.PathValue("kind")
+	action := r.PathValue("action")
+	descriptor, ok := s.actionDescriptor(kind, action)
+	if !ok || !slices.Contains(descriptor.Scope, "kind") {
+		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Команда вида не найдена")
+	}
+	idx, err := s.Source.Index(r.Context(), session)
+	if err != nil {
+		return nil, 0, err
+	}
+	target, params, err := s.kindActionTarget(r.Context(), idx, kind, req.Params)
+	if err != nil {
+		return nil, 0, err
+	}
+	op, err := s.actionOperation(session, target, action, params, false)
+	if err != nil {
+		return nil, 0, err
+	}
+	_, existing, err := s.Records.Create(r.Context(), s.KV, op, oprec.Idem{}, nil, s.Runner.Instance)
+	if err != nil {
+		return nil, 0, err
+	}
+	finished, err := s.runDirect(*existing, idx, nil, session)
+	if err != nil {
+		return nil, 0, err
+	}
+	if failed := firstFailed(finished.Items); failed != nil {
+		return nil, 0, itemProblem(*failed)
+	}
+	return map[string]any{"result": actionResult(finished.Items[0])}, http.StatusOK, nil
+}
+
+func (s *OperationService) kindActionTarget(ctx context.Context, idx *index.Index, kind string, input map[string]any) (string, map[string]any, error) {
+	params := maps.Clone(input)
+	if kind != "camera" {
+		return "", nil, problem.New(http.StatusNotFound, problem.CodeNotFound, "Команда вида не найдена")
+	}
+	serverID, _ := params["serverId"].(string)
+	if serverID == "" {
+		page, err := idx.List(index.Filter{Kinds: []string{"server"}}, "", 10000)
+		if err != nil {
+			return "", nil, err
+		}
+		for _, item := range page.Items {
+			allocated, _ := item.Entry.Properties["allocated"].(bool)
+			if allocated && item.Entry.Status.Link != "offline" {
+				serverID = item.Entry.UID
+				break
+			}
+		}
+	}
+	if serverID == "" {
+		return "", nil, problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Нет сервера для probe")
+	}
+	node, err := s.probeNode(ctx, idx, serverID)
+	if err != nil {
+		return "", nil, err
+	}
+	params["serverId"] = node
+	return node, params, nil
+}
+
+func (s *OperationService) probeNode(ctx context.Context, idx *index.Index, serverUID string) (string, error) {
+	server, err := idx.Get(serverUID)
+	if err == nil && server.Kind != "server" {
+		return "", problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "serverId не сервер")
+	}
+	nodes, err := s.Runner.Conn.EnumerateNodes(ctx)
+	if err != nil {
+		return "", err
+	}
+	for _, node := range nodes {
+		if node.UID == serverUID || node.Name == serverUID || err == nil && (node.UID == server.NGPUID || node.Name == server.NGPUID) {
+			return node.Name, nil
+		}
+	}
+	return "", problem.New(http.StatusNotFound, problem.CodeNotFound, "Сервер для probe не найден")
+}
+
+func (s *OperationService) actionOperation(session ngp.Session, uid, action string, params map[string]any, noUndo bool) (oprec.Op, error) {
+	if action == "probe" {
+		mapped, err := probeParams(params)
+		if err != nil {
+			return oprec.Op{}, err
+		}
+		params = mapped
+	}
+	return oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, NoUndo: noUndo, CreatedAt: s.now(), State: "running", Items: []oprec.Item{{
+		Index: 0, TargetID: uid, Action: "action", Req: rawJSONValue(map[string]any{"id": action, "params": params}), State: "wait",
+	}}}, nil
+}
+
+func probeParams(params map[string]any) (map[string]any, error) {
+	ip, _ := params["ip"].(string)
+	port, ok := numericParam(params["port"])
+	vendor, _ := params["vendor"].(string)
+	if ip == "" || !ok || vendor == "" {
+		p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Нужны ip, port и vendor")
+		p.Field = "/params/ip"
+		return nil, p
+	}
+	return map[string]any{"connectionInfo": ip + ":" + strconv.Itoa(port), "brand": vendor, "node": params["serverId"]}, nil
+}
+
+func numericParam(value any) (int, bool) {
+	number, ok := value.(float64)
+	return int(number), ok && number > 0 && number <= 65535
+}
+
+func actionResult(item oprec.Item) any {
+	value, ok := item.Params["result"]
+	if !ok {
+		return map[string]any{}
+	}
+	descriptions, ok := value.([]any)
+	if !ok || len(descriptions) == 0 {
+		return map[string]any{"model": nil}
+	}
+	result := descriptions[0]
+	if object, ok := result.(map[string]any); ok && object["model"] == "" {
+		object["model"] = nil
+	}
+	return result
+}

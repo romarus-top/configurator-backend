@@ -150,7 +150,7 @@ func TestDevLoginOffByDefaultReturns401(t *testing.T) {
 
 func TestDevLoginUndeclaredStaysNoRoute(t *testing.T) {
 	h, _ := newTestServerWith(t, Deps{})
-	wantProblem(t, doReq(h, "POST", "/units", ""), 404, "NO_ROUTE")
+	wantProblem(t, doReq(h, "POST", "/domains/x/discovery", ""), 404, "NO_ROUTE")
 }
 
 func TestDevLoginOnUsesEnvCredentials(t *testing.T) {

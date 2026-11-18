@@ -164,6 +164,13 @@ func validateCreateUnit(raw json.RawMessage, base string) (*CreateUnit, *problem
 	if json.Unmarshal(raw, &body) != nil || body.Kind == "" || body.Properties == nil {
 		return nil, validationProblem(base, map[string]any{"keyword": "required"})
 	}
+	if body.Kind == "volume" {
+		name := body.Name
+		if name == "" {
+			name = "Том"
+		}
+		return &CreateUnit{Kind: body.Kind, DisplayName: name, Properties: body.Properties}, nil
+	}
 	if body.Kind != "det" {
 		return nil, validationProblem(base+"/kind", map[string]any{"keyword": "enum"})
 	}

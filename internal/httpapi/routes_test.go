@@ -81,8 +81,8 @@ func TestEveryUndeclaredOperationReturnsNoRoute(t *testing.T) {
 			t.Errorf("%s %s (%s): code %q", op.Method, path, op.ID, p.Code)
 		}
 	}
-	if n != 106 {
-		t.Errorf("продуктовых операций вне Declared: %d, ожидали 106 (130 операций контракта минус служебные и 19 объявленных)", n)
+	if n != 98 {
+		t.Errorf("продуктовых операций вне Declared: %d, ожидали 98 (130 операций контракта минус служебные и 27 объявленных)", n)
 	}
 }
 
@@ -164,10 +164,10 @@ func (s *spyBody) Read([]byte) (int, error) {
 func TestBodyNotReadBeforeRouteDecision(t *testing.T) {
 	h, _ := newTestServer(t)
 	for _, c := range [][2]string{
-		{"POST", "/units"},         // необъявленная операция
-		{"POST", "/no-such-thing"}, // неизвестный путь
-		{"POST", "/test/reset"},    // служебная без поддержки
-		{"POST", "/health"},        // не-GET на /health
+		{"POST", "/domains/x/discovery"}, // необъявленная операция
+		{"POST", "/no-such-thing"},       // неизвестный путь
+		{"POST", "/test/reset"},          // служебная без поддержки
+		{"POST", "/health"},              // не-GET на /health
 	} {
 		spy := &spyBody{}
 		rec := httptest.NewRecorder()

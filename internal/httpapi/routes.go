@@ -38,6 +38,9 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 	for id, handler := range operationHandlers(operations, sessions) {
 		h[id] = handler
 	}
+	for id, handler := range unitsWriteHandlers(operations, sessions) {
+		h[id] = handler
+	}
 	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}

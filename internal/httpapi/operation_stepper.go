@@ -132,9 +132,9 @@ func (s *OperationStepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	result := stepper.Exec(ctx, conn, op, s.item(op, item), prepared)
 	// Секрет нужен только вызову NGP; запись операции сохраняет тело без него.
 	result.Item.Req = item.Req
-	if result.Item.State == "ok" && (item.Action == "patch" || item.Action == "folders" || item.Action == "createUnit" || item.Action == "removed") {
+	if result.Item.State == "ok" && (item.Action == "patch" || item.Action == "folders" || item.Action == "createUnit" || item.Action == "removed" || item.Action == "delete" || item.Action == "move" || item.Action == "action") {
 		if err := s.refreshCreated(ctx, conn, op); err != nil {
-			slog.Warn("индекс после создания детектора не обновлён", "operation_id", op.ID, "error", err)
+			slog.Warn("индекс после шага не обновлён", "operation_id", op.ID, "error", err)
 			result.Unknown = true
 		}
 	}

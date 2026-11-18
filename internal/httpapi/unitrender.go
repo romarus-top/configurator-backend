@@ -1,6 +1,8 @@
 package httpapi
 
 import (
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/index"
@@ -11,6 +13,18 @@ func renderUnit(entry index.Entry) map[string]any {
 	properties := make(map[string]any)
 	for name, value := range entry.Properties {
 		if kinds.Allowed(entry.Kind, name) {
+			properties[name] = value
+		}
+	}
+	var additional []string
+	switch entry.Kind {
+	case "archive.local":
+		additional = []string{"encrypted"}
+	case "volume":
+		additional = []string{"disk", "mode", "state", "volume_id"}
+	}
+	for _, name := range additional {
+		if value, ok := entry.Properties[name]; ok {
 			properties[name] = value
 		}
 	}
@@ -35,6 +49,26 @@ func renderUnit(entry index.Entry) map[string]any {
 		// (../consolem/index.html:4321; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
 		// UNVERIFIED: источник дисков сервера в NGP не найден — вопрос 0.2; пока пустой массив.
 		out["status"] = map[string]any{"observed": map[string]any{"disks": []any{}}}
+	}
+	if entry.Kind == "stream" {
+		if res, _ := properties["res"].(string); res != "" {
+			parts := strings.Split(res, "x")
+			if len(parts) == 2 {
+				if _, ok := properties["width"]; !ok {
+					properties["width"], _ = strconv.Atoi(parts[0])
+				}
+				if _, ok := properties["height"]; !ok {
+					properties["height"], _ = strconv.Atoi(parts[1])
+				}
+			}
+		}
+	}
+	if entry.Kind == "volume" {
+		usedPercent := any(float64(0))
+		if value, ok := entry.Properties["usedPercent"]; ok {
+			usedPercent = value
+		}
+		out["status"] = map[string]any{"observed": map[string]any{"usedPercent": usedPercent}}
 	}
 	addStatusLink(out, entry)
 	return out

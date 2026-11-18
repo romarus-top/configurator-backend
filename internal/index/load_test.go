@@ -348,8 +348,8 @@ func TestLoadAddsFreeNodes(t *testing.T) {
 	}
 	want := []index.Node{
 		{UID: "node", Name: "Узел", Allocated: true, State: "STARTED"},
-		{UID: "hosts/free-node", Name: "Свободный узел", Allocated: false, State: "STOPPED"},
-		{UID: "hosts/unnamed-node", Name: "unnamed-node", Allocated: false},
+		{UID: "hosts/free-node", ID: "free-node", Name: "Свободный узел", Allocated: false, State: "STOPPED"},
+		{UID: "hosts/unnamed-node", ID: "unnamed-node", Name: "unnamed-node", Allocated: false},
 	}
 	if !reflect.DeepEqual(snapshot.Nodes, want) {
 		t.Errorf("Nodes = %+v, ожидали %+v", snapshot.Nodes, want)

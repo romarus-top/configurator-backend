@@ -49,6 +49,19 @@ func Build(snapshot Snapshot) (*Index, error) {
 	return Rebuild(snapshot, nil)
 }
 
+func serverUIDsByName(prev *Index) map[string]string {
+	if prev == nil {
+		return nil
+	}
+	byName := make(map[string]string, len(prev.byUID))
+	for _, entry := range prev.byUID {
+		if entry.Kind == "server" {
+			byName[entry.Name] = entry.UID
+		}
+	}
+	return byName
+}
+
 // Rebuild строит индекс, как Build, и переносит из prev то, чего снимок не знает (B4, план 0.3, раздел 3.3):
 //   - состояние записи, если в снимке оно unknown, а в prev известно. is_activated=false в ответе NGP
 //     может значить «состояния ещё нет» (план 0.3, раздел 3.6), а связь, выставленная событием, иначе
@@ -81,8 +94,17 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		missingNodes[uid] = true
 	}
 	nodeIDs := make(map[string]string, len(snapshot.Nodes))
+	previousServerUIDs := serverUIDsByName(prev)
 	for _, node := range snapshot.Nodes {
 		uid := extid.FromNGP(node.UID)
+		// В-65: у свободного узла поддельного NGP имя — id набора; живой NGP использует имена хостов.
+		if !node.Allocated && node.ID != "" && extid.FromNGP(node.ID) == node.ID {
+			uid = node.ID
+		}
+		// При приёме свободный узел меняет NGP uid; внешний uid сохраняем по имени прежнего сервера.
+		if previousUID := previousServerUIDs[node.Name]; previousUID != "" {
+			uid = previousUID
+		}
 		nodeIDs[node.UID] = uid
 		if err := b.add("Node", Entry{
 			UID:         uid,
@@ -157,7 +179,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			NGPUID:     storage.UID,
 			Name:       storage.Name,
 			DomainID:   domainID,
-			Properties: map[string]any{"retentionDays": storage.RetentionDays, "storage": storage.Storage},
+			Properties: map[string]any{"retentionDays": storage.RetentionDays, "storage": storage.Storage, "encrypted": storage.Encrypted},
 		}
 		nodeMissing := false
 		if storage.NodeUID != "" {
@@ -348,7 +370,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		for _, stream := range camera.Streams {
 			values := streamNGPProperties(stream)
 			streamProperties := map[string]any{}
-			for _, prop := range []string{"streamId", "fps", "res", "codec"} {
+			for _, prop := range []string{"streamId", "fps", "res", "codec", "width", "height"} {
 				addSourcedProperty(streamProperties, "stream", prop, kinds.SourceStream, values)
 			}
 			streamUID := stream.UID
@@ -358,6 +380,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			if err := b.add("Streaming", Entry{
 				UID:        extid.FromNGP(streamUID),
 				NGPUID:     stream.AccessPoint,
+				WriteUID:   streamUID,
 				Name:       stream.DisplayName,
 				ParentID:   cameraID,
 				DomainID:   domainID,
@@ -460,6 +483,34 @@ func (i *Index) ByNGP(ngpUID string) (Entry, bool) {
 	}
 	entry, ok := i.byUID[uid]
 	return entry, ok
+}
+
+// Identifier возвращает номер камеры из сырого канала или подставленный NGP ListCameras.
+func (i *Index) Identifier(entry Entry) string {
+	value, _ := entry.Properties["identifier"].(string)
+	if value == "" {
+		value = i.cameraMeta[entry.UID].listDisplayID
+	}
+	return value
+}
+
+// ByIdentifierAndServer находит созданную камеру по зарезервированному номеру и узлу шага.
+func (i *Index) ByIdentifierAndServer(identifier, serverUID string) (Entry, bool) {
+	for _, entry := range i.byUID {
+		if entry.Kind != "camera" {
+			continue
+		}
+		value := i.Identifier(entry)
+		server, _ := entry.Properties["serverId"].(string)
+		if value == identifier && value != "" && server == serverUID {
+			entry = cloneEntry(entry)
+			if _, exists := entry.Properties["identifier"]; !exists {
+				entry.Properties["identifier"] = value
+			}
+			return entry, true
+		}
+	}
+	return Entry{}, false
 }
 
 // Get возвращает независимую копию объекта по внешнему uid.

@@ -24,7 +24,7 @@ func (f fakeIndex) Get(uid string) (index.Entry, error) {
 
 func (f fakeIndex) List(filter index.Filter, cursor string, limit int) (index.ListPage, error) {
 	page := index.ListPage{Items: make([]index.ListItem, 0, len(f.entries))}
-	for _, uid := range []string{"d1", "d2", "server1", "cam1", "folder1", "folder2", "archive1", "archive2", "volume1"} {
+	for _, uid := range []string{"d1", "d2", "server1", "cam1", "folder1", "folder2", "50000001-0000-4000-8000-000000000000", "archive2", "volume1"} {
 		entry, ok := f.entries[uid]
 		if ok {
 			page.Items = append(page.Items, index.ListItem{Entry: entry})
@@ -40,7 +40,8 @@ func camera(domain string) unitcreate.UnitCreate {
 		Kind: "camera", Name: str("Камера — тест"), DomainID: domain,
 		Properties: map[string]any{
 			"ip": "10.9.9.9", "port": float64(80), "vendor": "Hikvision",
-			"model": "DS-2CD2143G2", "login": "admin", "password": "x",
+			"archiveId": "50000001-0000-4000-8000-000000000000",
+			"model":     "DS-2CD2143G2", "login": "admin", "password": "x",
 		},
 	}
 }
@@ -69,7 +70,7 @@ func baseIndex() fakeIndex {
 		"cam1":    {UID: "cam1", Kind: "camera", DomainID: "d1", Properties: map[string]any{"identifier": "7"}},
 		"folder1": {UID: "folder1", Kind: "folder", DomainID: "d1"},
 		"folder2": {UID: "folder2", Kind: "folder", DomainID: "d2"},
-		"archive1": {UID: "archive1", Kind: "archive.local", ParentID: "server1", DomainID: "d1",
+		"50000001-0000-4000-8000-000000000000": {UID: "50000001-0000-4000-8000-000000000000", Kind: "archive.local", ParentID: "server1", DomainID: "d1",
 			Properties: map[string]any{"storage": "block"}},
 		"archive2": {UID: "archive2", Kind: "archive.local", ParentID: "server1", DomainID: "d1",
 			Properties: map[string]any{"storage": "block"}},
@@ -133,7 +134,7 @@ func TestCheckPartialSuccessAndPlan(t *testing.T) {
 }
 
 func TestCheckStorageRows(t *testing.T) {
-	standalone := unitcreate.UnitCreate{Kind: "volume", ParentID: str("archive1"), Properties: map[string]any{
+	standalone := unitcreate.UnitCreate{Kind: "volume", ParentID: str("50000001-0000-4000-8000-000000000000"), Properties: map[string]any{
 		"disk": "E", "sizeBytes": float64(1024), "mode": "dir",
 	}}
 	missingParent := standalone
@@ -173,7 +174,9 @@ func TestCheckRejectsUnknownAndUnsupportedFields(t *testing.T) {
 		{name: "candidateId", field: "/candidateId", mutate: func(row *unitcreate.UnitCreate) { row.CandidateID = str("candidate") }},
 		{name: "labels", field: "/properties/labels", mutate: func(row *unitcreate.UnitCreate) { row.Properties["labels"] = []any{"edge"} }},
 		{name: "recordMode", field: "/properties/recordMode", mutate: func(row *unitcreate.UnitCreate) { row.Properties["recordMode"] = "motion" }},
-		{name: "replicaFrom", field: "/properties/replicaFrom", mutate: func(row *unitcreate.UnitCreate) { row.Properties["replicaFrom"] = "archive1" }},
+		{name: "replicaFrom", field: "/properties/replicaFrom", mutate: func(row *unitcreate.UnitCreate) {
+			row.Properties["replicaFrom"] = "50000001-0000-4000-8000-000000000000"
+		}},
 		{name: "configMode template", field: "/properties/configMode", mutate: func(row *unitcreate.UnitCreate) { row.Properties["configMode"] = "template" }},
 	}
 	for _, test := range tests {

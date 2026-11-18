@@ -733,6 +733,10 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 		if value, ok := binding.Props["streaming_id"].(string); ok {
 			unit.Properties = append(unit.Properties, stringProperty("streaming_id", value))
 		}
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:622 — stream_index отдаёт DisplayId потока.
+		if value, ok := binding.Props["stream_index"].(string); ok {
+			unit.Properties = append(unit.Properties, stringProperty("stream_index", value))
+		}
 	}
 	return unit
 }

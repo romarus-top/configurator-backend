@@ -226,6 +226,11 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 	if failed := c.checkProperties(spec, doc, at); failed != nil {
 		return UnitCreate{}, failed
 	}
+	if spec.Kind == "camera" && spec.ParentID == nil {
+		if failed := c.checkCameraArchive(&spec, domainID, at); failed != nil {
+			return UnitCreate{}, failed
+		}
+	}
 	if spec.Kind == "camera" {
 		if failed := c.checkIdentifier(&spec, at); failed != nil {
 			return UnitCreate{}, failed
@@ -320,6 +325,24 @@ var unsupportedProperties = map[string]bool{
 }
 
 func unsupportedProperty(name string) bool { return unsupportedProperties[name] }
+
+func (c *checker) checkCameraArchive(spec *UnitCreate, domainID, at string) *Failure {
+	archiveID, _ := spec.Properties["archiveId"].(string)
+	field := at + "/properties/archiveId"
+	if archiveID == "" {
+		return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "required"})
+	}
+	archive, err := c.idx.Get(archiveID)
+	if err != nil || archive.Kind != "archive.local" || archive.DomainID != domainID {
+		return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "x-ref"})
+	}
+	server, err := c.idx.Get(archive.ParentID)
+	if err != nil || server.Kind != "server" || server.DomainID != domainID {
+		return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "x-ref"})
+	}
+	spec.Properties["serverId"] = server.UID
+	return nil
+}
 
 func (c *checker) checkIdentifier(spec *UnitCreate, at string) *Failure {
 	identifier, _ := spec.Properties["identifier"].(string)

@@ -2,13 +2,17 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"maps"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/problem"
+	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
 func listUnits(src IndexSource, sessions Sessions) http.Handler {
@@ -88,6 +92,30 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 				}
 				entry, idx = wr.catchUp(ctx, src, publisher, session, idx, entry)
 			}
+			if err == nil && entry.Kind == "stream" && wr != nil && wr.NGP != nil && wr.Versions != nil &&
+				cameraBehind(ctx, wr, idx, entry.ParentID) {
+				// Правку камеры через другой экземпляр (fps основного потока) свой индекс ещё не видел.
+				refreshed, refreshErr := wr.refreshUnitIndex(ctx, src, hub, session, idx)
+				if refreshErr == nil {
+					if fresh, getErr := refreshed.Get(entry.UID); getErr == nil {
+						idx, entry = refreshed, fresh
+					}
+				}
+			}
+			if err == nil && entry.Kind == "stream" && wr != nil && wr.NGP != nil && wr.Versions != nil {
+				records, readErr := wr.Versions.ReadKeys(ctx, wr.NGP, []string{entry.UID})
+				if readErr == nil {
+					if version := unitver.Version(records[entry.UID]); version != "" {
+						entry.Version = version
+					}
+				}
+			}
+			if err == nil && entry.Kind == "volume" && wr != nil && wr.NGP != nil {
+				entry, err = readVolumeState(ctx, wr.NGP, idx, entry)
+				if err == nil && wr.Versions != nil && wr.Operations != nil && formatRunning(ctx, wr, entry.UID) {
+					entry.Properties["state"] = "format"
+				}
+			}
 			return err
 		})
 		if err != nil {
@@ -119,4 +147,99 @@ func (wr *UnitWriter) refreshUnitIndex(ctx context.Context, src IndexSource, pub
 		publisher.Publish(session.UserID, index.Diff(old, next))
 	}
 	return next, nil
+}
+
+type volumeStateReader interface {
+	VolumesState(ctx context.Context, storageAccessPoint string, volumeIDs []string) (map[string]ngp.VolumeState, error)
+}
+
+func readVolumeState(ctx context.Context, source any, idx *index.Index, entry index.Entry) (index.Entry, error) {
+	// Свойства записи индекса общие с индексом экземпляра: чтение их не меняет.
+	entry.Properties = maps.Clone(entry.Properties)
+	if entry.Properties == nil {
+		entry.Properties = map[string]any{}
+	}
+	reader, ok := source.(volumeStateReader)
+	if !ok {
+		return entry, nil
+	}
+	storage, err := idx.Get(entry.ParentID)
+	if err != nil {
+		return entry, err
+	}
+	volumeID := entry.NGPUID
+	if value, _ := entry.Properties["volume_id"].(string); value != "" {
+		volumeID = value
+	}
+	states, err := reader.VolumesState(ctx, storage.NGPUID+"/MultimediaStorage", []string{volumeID})
+	if err != nil {
+		return entry, err
+	}
+	state, ok := states[volumeID]
+	if !ok {
+		state, ok = states[entry.NGPUID]
+	}
+	if !ok {
+		return entry, nil
+	}
+	switch state.State {
+	case "FORMATTING":
+		entry.Properties["state"] = "format"
+	case "MOUNTED":
+		entry.Properties["state"] = "ready"
+	default:
+		entry.Properties["state"] = strings.ToLower(state.State)
+	}
+	if state.CapacityBytes > 0 {
+		entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
+	} else {
+		entry.Properties["usedPercent"] = float64(0)
+	}
+	return entry, nil
+}
+
+// formatRunning сообщает, держит ли том идущая операция команды format. Захват записи версии
+// лежит в SharedKV, поэтому состояние видно на любом экземпляре, а не только на принявшем 202.
+// Ошибка чтения не меняет ответ: состояние берётся из NGP.
+func formatRunning(ctx context.Context, wr *UnitWriter, uid string) bool {
+	records, err := wr.Versions.ReadKeys(ctx, wr.NGP, []string{uid})
+	if err != nil {
+		return false
+	}
+	pending := records[uid].Pending
+	if pending == nil || !strings.HasPrefix(pending.Owner, "op/") {
+		return false
+	}
+	op, err := wr.Operations.Read(ctx, wr.NGP, strings.TrimPrefix(pending.Owner, "op/"))
+	if err != nil || op.State != "running" {
+		return false
+	}
+	for _, item := range op.Items {
+		if item.TargetID != uid || item.Action != "action" {
+			continue
+		}
+		var req struct {
+			ID string `json:"id"`
+		}
+		if json.Unmarshal(item.Req, &req) == nil && req.ID == "format" {
+			return true
+		}
+	}
+	return false
+}
+
+// cameraBehind сообщает, что версия камеры в SharedKV ушла вперёд от индекса экземпляра.
+// Захваченную запись не считаем: правка ещё идёт, итог прочитается после неё.
+func cameraBehind(ctx context.Context, wr *UnitWriter, idx *index.Index, uid string) bool {
+	camera, err := idx.Get(uid)
+	if err != nil || camera.Kind != "camera" {
+		return false
+	}
+	records, err := wr.Versions.ReadKeys(ctx, wr.NGP, []string{uid})
+	if err != nil {
+		return false
+	}
+	rec, ok := records[uid]
+	version := unitver.Version(rec)
+	return ok && !rec.Unknown && rec.Pending == nil && version != "" && version != camera.Version
 }

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"maps"
 	"net/http"
 	"slices"
@@ -77,6 +78,10 @@ func operationHandler(service *OperationService, sessions Sessions, fn func(*Ope
 				return err
 			}
 			w.Header().Set("Content-Type", "application/json")
+			if tagged, ok := value.(eTaggedResponse); ok {
+				w.Header().Set("ETag", `"`+tagged.Version+`"`)
+				value = tagged.Body
+			}
 			w.WriteHeader(status)
 			_ = json.NewEncoder(w).Encode(value)
 			return nil
@@ -93,6 +98,8 @@ func writeOperationError(w http.ResponseWriter, err error) {
 		problem.Write(w, p)
 		return
 	}
+	// Ошибка без кода контракта уходит клиенту общим 502: причину видно только в логе.
+	slog.Error("операция: ошибка без кода контракта", "error", err)
 	problem.Write(w, ngp.ToProblem(err))
 }
 
@@ -268,6 +275,12 @@ func rawJSONValue(value any) json.RawMessage {
 	return data
 }
 
+func backgroundOperation(op oprec.Op) oprec.Op {
+	op.Items = slices.Clone(op.Items)
+	op.Pre = slices.Clone(op.Pre)
+	return op
+}
+
 func (s *OperationService) start(ctx context.Context, op oprec.Op, idx *index.Index, secrets map[int]json.RawMessage, wait bool, session ngp.Session) (any, int, error) {
 	s.Stepper.Register(op, idx, secrets, session)
 	if wait && instantOperation(op) {
@@ -277,7 +290,7 @@ func (s *OperationService) start(ctx context.Context, op oprec.Op, idx *index.In
 		}
 		return s.render(ctx, finished), http.StatusOK, nil
 	}
-	s.Runner.Start(op)
+	s.Runner.Start(backgroundOperation(op))
 	return s.render(ctx, op), http.StatusAccepted, nil
 }
 

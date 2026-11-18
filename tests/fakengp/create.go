@@ -303,11 +303,38 @@ func (s *Server) addStreamLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	}
 	position := len(camera.Streams)
 	uid := parent.GetUid() + "/Streaming." + strconv.Itoa(position)
-	unit := Unit{
-		UID: uid, Kind: "stream", Name: "Дополнительный поток", ParentID: camera.VideoAP,
-		Props: map[string]any{"streamId": strconv.Itoa(int(streamingID)), "res": "1280x720", "fps": float64(15), "codec": "H.264", "enabled": true},
+	props := creationProps(child)
+	name := changeStringProperty(child, "display_name")
+	if name == "" {
+		name = "Дополнительный поток"
 	}
-	stream := Stream{Unit: unit, Number: position + 1, FPS: 15, Res: "1280x720", Codec: "H.264", Enabled: true}
+	fps := float64(15)
+	if value, ok := props["fps"].(float64); ok {
+		fps = value
+	}
+	res := "1280x720"
+	if value, ok := props["res"].(string); ok && value != "" {
+		res = value
+	}
+	parts := strings.Split(res, "x")
+	if len(parts) == 2 {
+		if _, ok := props["width"]; !ok {
+			props["width"], _ = strconv.Atoi(parts[0])
+		}
+		if _, ok := props["height"]; !ok {
+			props["height"], _ = strconv.Atoi(parts[1])
+		}
+	}
+	props["streamId"] = strconv.Itoa(int(streamingID))
+	props["resolution"] = res
+	props["fps"] = fps
+	props["codec"] = "H.264"
+	props["enabled"] = true
+	unit := Unit{
+		UID: uid, Kind: "stream", Name: name, ParentID: camera.VideoAP,
+		Props: props,
+	}
+	stream := Stream{Unit: unit, Number: position + 1, FPS: int32(fps), Res: res, Codec: "H.264", Enabled: true}
 	camera.Streams = append(camera.Streams, stream)
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit

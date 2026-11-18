@@ -78,6 +78,7 @@ type Op struct {
 	Intent          *Intent              `json:"intent,omitempty"`
 	Holds           map[string]time.Time `json:"holds,omitempty"`
 	Items           []Item               `json:"items"`
+	Pre             []Item               `json:"pre,omitempty"`
 	Revision        string               `json:"-"`
 }
 

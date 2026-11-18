@@ -17,6 +17,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/problem"
 	"github.com/romarus-top/configurator-backend/internal/unitid"
 )
 
@@ -146,7 +147,7 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 	case "camera":
 		uid, created, err := conn.AddDevice(ctx, item.TargetID, cameraCreateProperties(body.Properties, name))
 		if err != nil {
-			return unknownResult(item)
+			return addCallFailure(item, err)
 		}
 		return creationCallResult(ctx, conn, item, uid, created.Failed)
 	case "archive.local":
@@ -160,35 +161,53 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 			"color": color, "display_name": name,
 			"storage_type": stringOr(body.Properties["storage"], "block"),
 			"day_depth":    int32Or(body.Properties["retentionDays"], 30),
+			"encrypted":    body.Properties["encrypted"],
+		}
+		if props["encrypted"] == nil {
+			delete(props, "encrypted")
 		}
 		uid, created, err := conn.AddStorage(ctx, item.TargetID, props)
 		if err != nil {
-			return unknownResult(item)
+			return addCallFailure(item, err)
 		}
 		return creationCallResult(ctx, conn, item, uid, created.Failed)
 	case "volume":
 		parent, err := s.createdParent(ctx, conn, op, item)
 		if err != nil {
-			return unknownResult(item)
+			return parentFailure(item, err)
 		}
 		props := map[string]any{
-			"volume_type": "block", "path": body.Properties["disk"],
+			"volume_type": "block", "path": body.Properties["disk"], "mode": body.Properties["mode"],
 			"volume_size": uint64Or(body.Properties["sizeBytes"], 1<<30), "format": true,
 		}
 		uid, created, err := conn.AddVolume(ctx, parent.root.UID, props)
 		if err != nil {
-			return unknownResult(item)
+			return addCallFailure(item, err)
 		}
 		return creationCallResult(ctx, conn, item, uid, created.Failed)
 	case "stream":
 		parent, err := s.createdParent(ctx, conn, op, item)
-		if err != nil || parent.channel.UID == "" {
-			return unknownResult(item)
+		if err != nil {
+			return parentFailure(item, err)
 		}
-		streamingID := int32Or(body.Properties["streaming_id"], 1)
+		if parent.channel.UID == "" {
+			return failResult(item, problem.CodeNotSupported, map[string]any{"reason": "notSent", "description": "у родителя нет VideoChannel"})
+		}
+		streamingID := int32Or(body.Properties["streaming_id"], -1)
+		if streamingID < 0 {
+			streamingID = nextStreamingID(parent.channel.Children)
+		}
+		props := map[string]any{"streaming_id": streamingID, "display_name": name}
+		for _, key := range []string{"res", "fps"} {
+			if value, ok := body.Properties[key]; ok {
+				if source, found := kinds.Source("stream", key); found {
+					props[source.Name] = value
+				}
+			}
+		}
 		call, err := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
 			ParentUID: parent.channel.UID, ParentType: "VideoChannel", Type: "Streaming",
-			Props: map[string]any{"streaming_id": streamingID},
+			Props: props,
 		}}, nil, nil)
 		if err == nil && len(call.Failed) == 0 {
 			for _, child := range parent.channel.Children {
@@ -209,6 +228,11 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 	case "folder":
 		id := folderGUID(op, item)
 		parent := ""
+		if item.ParentRef != nil {
+			parent = item.TargetID
+		} else if entry, getErr := s.idx.Get(item.TargetID); getErr == nil && entry.Kind == "folder" {
+			parent = entry.NGPUID
+		}
 		err := conn.ChangeGroups(ctx, []ngp.Group{{UID: id, Name: name, ParentID: parent}}, nil)
 		if err != nil {
 			return unknownResult(item)
@@ -218,6 +242,25 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		return okResult(item)
 	default:
 		return unsupported(item, body.Kind)
+	}
+}
+
+func nextStreamingID(children []ngp.Unit) int32 {
+	used := map[int]bool{}
+	for position, child := range children {
+		if child.Type != "Streaming" {
+			continue
+		}
+		id, err := strconv.Atoi(child.DisplayID)
+		if err != nil {
+			id = position
+		}
+		used[id] = true
+	}
+	for id := 0; ; id++ {
+		if !used[id] {
+			return int32(id)
+		}
 	}
 }
 
@@ -260,6 +303,20 @@ func (s *Stepper) resolveCreatedFolders(ctx context.Context, conn *ngp.Conn, op 
 		return waitResult(item, waitUntil)
 	}
 	return reexecResult()
+}
+
+// addCallFailure разбирает ошибку AddDevice, AddStorage и AddVolume. До ChangeConfig NGP ничего
+// не создал — шаг падает сразу с кодом ошибки; иначе исход неизвестен и решает Resolve (ADR-010).
+func addCallFailure(item oprec.Item, err error) oprun.StepResult {
+	if !errors.Is(err, ngp.ErrNotSent) {
+		return unknownResult(item)
+	}
+	code := problem.CodeUpstreamUnavailable
+	var p *problem.Problem
+	if errors.As(err, &p) && p.Code != "" {
+		code = p.Code
+	}
+	return failResult(item, code, map[string]any{"reason": "notSent", "description": err.Error()})
 }
 
 func creationCallResult(ctx context.Context, conn *ngp.Conn, item oprec.Item, uid string, failed []ngp.ChangeFailure) oprun.StepResult {
@@ -323,6 +380,20 @@ func (s *Stepper) defaultName(kind string) string {
 	return label + " " + strconv.Itoa(count+1)
 }
 
+// errNoParentRef — родитель не создан в этой операции. createdParent знает только такого родителя:
+// поток и том под существующим объектом шагом не создаются.
+var errNoParentRef = errors.New("opstep: родитель не из этой операции (нет parentRef)")
+
+// parentFailure — createdParent не нашёл родителя. ChangeConfig не отправлен, исход известен:
+// шаг падает сразу, а не ждёт Resolve.
+func parentFailure(item oprec.Item, err error) oprun.StepResult {
+	code := problem.CodeUpstreamUnavailable
+	if errors.Is(err, errNoParentRef) {
+		code = problem.CodeNotSupported
+	}
+	return failResult(item, code, map[string]any{"reason": "notSent", "description": err.Error()})
+}
+
 type createdParent struct {
 	root    ngp.Unit
 	channel ngp.Unit
@@ -330,7 +401,12 @@ type createdParent struct {
 
 func (s *Stepper) createdParent(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (createdParent, error) {
 	if item.ParentRef == nil {
-		return createdParent{}, fmt.Errorf("opstep: шаг %d без parentRef", item.Index)
+		body, parseErr := parseCreateHeader(item)
+		if parseErr == nil && body.Kind == "stream" {
+			_, channel, err := s.freshChannel(ctx, conn, item.TargetID)
+			return createdParent{channel: channel}, err
+		}
+		return createdParent{}, fmt.Errorf("%w: шаг %d", errNoParentRef, item.Index)
 	}
 	for _, parent := range op.Items {
 		if parent.Index != *item.ParentRef {

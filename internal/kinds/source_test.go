@@ -72,7 +72,7 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"camera.extraArchives":        {From: "archiveBinding", Name: "archive_ref"},
 		"camera.retentionDays":        {From: "archiveBinding", Name: "day_depth"},
 		"camera.preRecordSec":         {From: "archiveBinding", Name: "prerecord_sec"},
-		"camera.stream":               {From: "archiveBinding", Name: "streaming_id"},
+		"camera.stream":               {From: "archiveBinding", Name: "stream_index"},
 		"camera.ptz":                  {From: "Telemetry", Name: "Telemetry"},
 		"camera.password":             {Name: "password", SecretPresence: true},
 		"camera.login":                {From: "device", Name: "user"},
@@ -150,20 +150,23 @@ func splitSourceKey(t *testing.T, key string) (string, string) {
 	return "", ""
 }
 
-// План 1.2: камера правит пять полей 1.1 и recordDetectorIds, детектор — name.
+// План 1.2–1.3: камера также правит res/fps/stream, поток — name/res/fps.
 func TestWritable(t *testing.T) {
-	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds"}
+	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream"}
 	if got := Writable("camera"); !reflect.DeepEqual(got, want) {
 		t.Errorf("Writable(camera) = %v; ожидалось %v", got, want)
 	}
 	if got := Writable("det"); !reflect.DeepEqual(got, []string{"name"}) {
 		t.Errorf("Writable(det) = %v; ожидалось [name]", got)
 	}
-	for _, kind := range []string{"domain", "server", "folder", "stream", "archive.local", "volume"} {
+	for _, kind := range []string{"domain", "server", "folder", "archive.local", "volume"} {
 		got := Writable(kind)
 		if got == nil || len(got) != 0 {
 			t.Errorf("Writable(%s) = %#v; ожидался пустой срез", kind, got)
 		}
+	}
+	if got := Writable("stream"); !reflect.DeepEqual(got, []string{"name", "res", "fps"}) {
+		t.Errorf("Writable(stream) = %v", got)
 	}
 	got := Writable("camera")
 	got[0] = "x"

@@ -131,21 +131,24 @@ func requestID() string {
 }
 
 type patchRun struct {
-	w         *UnitWriter
-	src       IndexSource
-	catalog   *kinds.Catalog
-	publisher ChangePublisher
-	session   ngp.Session
-	uid       string
-	ifMatch   string
-	body      []byte
-	owner     string
+	w             *UnitWriter
+	src           IndexSource
+	catalog       *kinds.Catalog
+	publisher     ChangePublisher
+	session       ngp.Session
+	uid           string
+	ifMatch       string
+	body          []byte
+	owner         string
+	streamChanged bool
 }
 
 // writeTarget — что правка пишет: свойства видеоканала и устройства NGP и props записи SharedKV.
 type writeTarget struct {
 	channel map[string]any
 	device  map[string]any
+	stream  map[string]any
+	binding map[string]any
 	props   map[string]any // props камеры после правки
 	setProp bool           // правка меняет props
 }
@@ -169,6 +172,17 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	patch, pr := unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx})
 	if pr != nil {
 		out.problem = pr
+		return nil
+	}
+
+	if cached.Kind == "camera" {
+		if value, ok := patch.Properties["stream"]; ok && !cameraStreamExists(idx, cached.UID, value) {
+			out.problem = invalid("/properties/stream", "Поток не принадлежит камере")
+			return nil
+		}
+	}
+	if cached.Kind == "stream" {
+		p.runStream(ctx, out, idx, cached, patch)
 		return nil
 	}
 
@@ -312,7 +326,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 	merged index.Entry, patch unitpatch.Patch, target writeTarget, targets []string, out *patchOutcome) {
 	store, kv := p.w.Versions, p.w.NGP
 	// Шаг 6: только props — без ChangeConfig.
-	if len(target.channel) == 0 && len(target.device) == 0 {
+	if len(target.channel) == 0 && len(target.device) == 0 && len(target.stream) == 0 && len(target.binding) == 0 {
 		hashes, err := fresh.Hashes(target.props)
 		if err != nil {
 			p.release(ctx, held, nil, out, err)
@@ -344,9 +358,42 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 	if len(target.device) > 0 {
 		changes = append(changes, ngp.UnitChange{UID: fresh.DeviceUID, Type: "DeviceIpint", Props: target.device})
 	}
+	var streamErr error
+	if len(target.binding) > 0 {
+		if len(fresh.Entry.Archives) == 0 {
+			streamErr = errors.New("у камеры нет привязки архива")
+		} else {
+			archive, err := idx.Get(fresh.Entry.Archives[0])
+			if err != nil {
+				streamErr = err
+			} else if stream, ok := cameraStreamByID(idx, fresh.Entry.UID, target.binding["stream_index"]); ok {
+				target.binding["streaming_id"] = stream.NGPUID
+				changes = append(changes, ngp.UnitChange{
+					UID: archive.NGPUID + "/ArchiveContext." + fresh.Entry.NGPUID, Type: "ArchiveContext", Props: target.binding,
+				})
+			} else {
+				streamErr = errors.New("поток записи не найден")
+			}
+		}
+	}
+	if len(target.stream) > 0 {
+		units, _, _, err := kv.ListUnits(ctx, []string{fresh.ChannelUID}, 5)
+		streamErr = err
+		if err == nil && len(units) == 1 {
+			for _, child := range units[0].Children {
+				if child.Type == "Streaming" {
+					changes = append(changes, ngp.UnitChange{UID: child.UID, Type: "Streaming", Props: target.stream})
+					break
+				}
+			}
+		}
+	}
 	callCtx, cancel := context.WithTimeout(ctx, budget)
 	result, callErr := kv.ChangeConfig(callCtx, nil, changes, nil)
 	cancel()
+	if streamErr != nil {
+		callErr = streamErr
+	}
 	ok := callErr == nil && len(result.Failed) == 0
 	if !ok {
 		slog.Warn("ChangeConfig камеры не подтверждён", "uid", p.uid, "error", callErr, "failed", result.Failed)
@@ -368,6 +415,21 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 		out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "исход записи неизвестен: камера не перечитана")
 		return
 	}
+	// LoadCameras не читает хранилища и переносит поля архива из старого индекса
+	// (internal/index/fresh.go:67-68). Правку привязки архива (stream) проверяем и хэшируем
+	// по полному свежему чтению NGP, иначе наблюдатель увидит другой хэш archive и поднимет версию.
+	var rebuilt *index.Index
+	if len(target.binding) > 0 {
+		if full, err := index.BuildVersioned(ctx, kv, nil, nil, idx); err == nil {
+			rebuilt = full
+			if entry, getErr := full.Get(p.uid); getErr == nil {
+				fresh := again[p.uid]
+				fresh.Entry.Properties = entry.Properties
+				fresh.Entry.Archives = entry.Archives
+				again[p.uid] = fresh
+			}
+		}
+	}
 	applied := !patch.PasswordSet && patchApplied(merged, again[p.uid].Entry, patch)
 	success := ok || applied
 	updates := make(map[string]unitver.Update, len(held))
@@ -378,6 +440,13 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 			props, u.Props, u.SetProps = target.props, target.props, true
 		}
 		hashes, err := again[uid].Hashes(props)
+		if rebuilt != nil && err == nil {
+			if groups, groupErr := rebuilt.HashGroups(map[string]map[string]any{uid: props}); groupErr != nil {
+				err = groupErr
+			} else if h, found := groups[uid]; found {
+				hashes = h
+			}
+		}
 		if err != nil {
 			p.release(ctx, held, nil, out, err)
 			return
@@ -389,6 +458,9 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 	if err != nil {
 		p.finishFailed(err, out)
 		return
+	}
+	if len(target.stream) > 0 || len(target.binding) > 0 {
+		p.streamChanged = true
 	}
 	p.publish(ctx, idx, again, recs, out)
 	if !success {
@@ -457,6 +529,22 @@ func (p *patchRun) finishFailed(err error, out *patchOutcome) {
 
 // publish подставляет свежие камеры и новые версии в свой индекс, публикует разницу и готовит ответ.
 func (p *patchRun) publish(ctx context.Context, idx *index.Index, fresh map[string]index.FreshCamera, recs map[string]unitver.Record, out *patchOutcome) {
+	if p.streamChanged {
+		updated, err := index.BuildVersioned(ctx, p.w.NGP, p.w.NGP, p.w.Versions, idx)
+		if err == nil {
+			if updater, ok := p.src.(IndexUpdater); ok {
+				_, _, _ = updater.Update(ctx, p.session, func(*index.Index) *index.Index { return updated })
+			}
+			if p.publisher != nil {
+				p.publisher.Publish(p.session.UserID, index.Diff(idx, updated))
+			}
+			if entry, getErr := updated.Get(p.uid); getErr == nil {
+				out.entry = index.ApplyRecord(entry, recs[p.uid])
+			}
+			out.idx = updated
+			return
+		}
+	}
 	updated := applyToIndex(ctx, p.src, p.publisher, p.session, idx, fresh, recs)
 	if f, ok := fresh[p.uid]; ok {
 		out.entry = index.ApplyRecord(f.Entry, recs[p.uid])
@@ -526,7 +614,7 @@ func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher Ch
 
 // writeTargets раскладывает изменённые поля по объектам NGP (план 1.1, раздел 3.2).
 func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps map[string]any) writeTarget {
-	t := writeTarget{channel: map[string]any{}, device: map[string]any{}}
+	t := writeTarget{channel: map[string]any{}, device: map[string]any{}, stream: map[string]any{}, binding: map[string]any{}}
 	if merged.Name != current.Name {
 		t.channel["display_name"] = merged.Name
 	}
@@ -540,6 +628,12 @@ func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps m
 			t.channel["display_id"] = stringOrEmpty(after)
 		case "login":
 			t.device["user"] = stringOrEmpty(after)
+		case "fps", "res":
+			if source, ok := kinds.Source(merged.Kind, name); ok {
+				t.stream[source.Name] = after
+			}
+		case "stream":
+			t.binding["stream_index"] = after
 		default:
 			if source, ok := kinds.Source(merged.Kind, name); ok && source.From == kinds.SourceServiceData {
 				t.setProp = true
@@ -568,6 +662,28 @@ func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps m
 		}
 	}
 	return t
+}
+
+func cameraStreamExists(idx *index.Index, cameraUID string, value any) bool {
+	_, ok := cameraStreamByID(idx, cameraUID, value)
+	return ok
+}
+
+func cameraStreamByID(idx *index.Index, cameraUID string, value any) (index.Entry, bool) {
+	code, ok := value.(string)
+	if !ok {
+		return index.Entry{}, false
+	}
+	page, err := idx.List(index.Filter{ParentID: cameraUID, Kinds: []string{"stream"}}, "", 1000)
+	if err != nil {
+		return index.Entry{}, false
+	}
+	for _, item := range page.Items {
+		if item.Entry.Properties["streamId"] == code {
+			return item.Entry, true
+		}
+	}
+	return index.Entry{}, false
 }
 
 func stringOrEmpty(v any) string {

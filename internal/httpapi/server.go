@@ -39,7 +39,7 @@ type Deps struct {
 	Kinds *kinds.Catalog
 	// Writer — запись камер PATCH /units/{uid} (план 1.1, W1); nil — 503.
 	Writer *UnitWriter
-	// Operations — групповые операции 1.2; nil — 503.
+	// Operations — групповые операции 1.2–1.3; nil — 503.
 	Operations *OperationService
 }
 
@@ -49,7 +49,7 @@ func New(d Deps) http.Handler {
 	if d.Hub == nil {
 		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations)))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}
@@ -81,4 +81,28 @@ func health(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(`{"status":"ok"}`))
+}
+
+// withLastQueryValues оставляет у повторного параметра запроса последнее значение, как эталон
+// consolem разбирает строку запроса для всех операций (../consolem/api/server.js:5995-5998).
+// Иначе q.Get берёт первое: харнес consolem дописывает &cursor= к пути с cursor
+// (../consolem/tests/harness.js:116-117), и обход страниц не кончается.
+func withLastQueryValues(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		repeated := false
+		for key, values := range q {
+			if len(values) > 1 {
+				q[key] = values[len(values)-1:]
+				repeated = true
+			}
+		}
+		if repeated {
+			u := *r.URL
+			u.RawQuery = q.Encode()
+			r = r.Clone(r.Context())
+			r.URL = &u
+		}
+		next.ServeHTTP(w, r)
+	})
 }

@@ -129,13 +129,18 @@ func (s *Store) LookupIdem(ctx context.Context, kv KV, key, bodyHash string, now
 // Возвращает записанную или уже существующую операцию; ревизия новой — из Updated ответа Commit.
 // op.CreatedAt — время запроса; оно же проверяет десятиминутный срок idem.At.
 func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs map[string]unitver.Record, owner string) (bool, *Op, error) {
-	if op.ID == "" || op.Actor == "" || idem.Key == "" || idem.BodyHash == "" {
-		return false, nil, errors.New("oprec: Create без id, actor, ключа или хэша тела")
+	if op.ID == "" || op.Actor == "" || idem.Key != "" && idem.BodyHash == "" {
+		return false, nil, errors.New("oprec: Create без id, actor или хэша тела с ключом")
 	}
 	for range 3 {
-		previous, found, err := readIdem(ctx, kv, idem.Key)
-		if err != nil {
-			return false, nil, err
+		var previous idemRecord
+		found := false
+		if idem.Key != "" {
+			var err error
+			previous, found, err = readIdem(ctx, kv, idem.Key)
+			if err != nil {
+				return false, nil, err
+			}
 		}
 		if found && op.CreatedAt.Before(previous.At.Add(10*time.Minute)) {
 			if previous.BodyHash != idem.BodyHash {
@@ -168,20 +173,20 @@ func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs ma
 		if err != nil {
 			return false, nil, err
 		}
-		idem.V = FormatV
-		idem.OpID = op.ID
-		idem.Actor = op.Actor
-		idemValue, err := json.Marshal(idem)
-		if err != nil {
-			return false, nil, err
-		}
-		idemRevision := ""
-		if found {
-			idemRevision = previous.Revision
-		}
-		set := []ngp.KVRecord{
-			{Key: OpKey(op.ID), Value: opValue},
-			{Key: IdemPrefix + idem.Key, Revision: idemRevision, Value: idemValue},
+		set := []ngp.KVRecord{{Key: OpKey(op.ID), Value: opValue}}
+		if idem.Key != "" {
+			idem.V = FormatV
+			idem.OpID = op.ID
+			idem.Actor = op.Actor
+			idemValue, err := json.Marshal(idem)
+			if err != nil {
+				return false, nil, err
+			}
+			idemRevision := ""
+			if found {
+				idemRevision = previous.Revision
+			}
+			set = append(set, ngp.KVRecord{Key: IdemPrefix + idem.Key, Revision: idemRevision, Value: idemValue})
 		}
 		if len(unitRecs) > 0 {
 			versions := unitver.New(unitver.Options{OpLookup: s, Now: func() time.Time { return op.CreatedAt }})
@@ -205,6 +210,24 @@ func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs ma
 		}
 		if landed, found, readErr := readOp(ctx, kv, op.ID); readErr == nil && found && landed.State == op.State {
 			return true, &landed, nil
+		}
+		if len(unitRecs) > 0 {
+			versions := unitver.New(unitver.Options{OpLookup: s, Now: func() time.Time { return op.CreatedAt }})
+			uids := slices.Sorted(maps.Keys(unitRecs))
+			fresh, err := versions.ReadKeys(ctx, kv, uids)
+			if err != nil {
+				return false, nil, err
+			}
+			for _, uid := range uids {
+				before := unitRecs[uid]
+				after := fresh[uid]
+				if before.Epoch != "" && before.N > 0 && unitver.Version(before) != unitver.Version(after) {
+					p := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился перед захватом операции")
+					p.Params = map[string]any{"targetId": uid}
+					return false, nil, p
+				}
+				unitRecs[uid] = after
+			}
 		}
 	}
 	// ADR-009, жизненный цикл, п. 2: после трёх EConflict — 409 BUSY; чужой pending выше возвращает targetId.

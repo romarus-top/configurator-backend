@@ -39,6 +39,9 @@ type StepResult struct {
 	// Set и Remove — дополнительные изменения SharedKV тем же Commit, что итог шага.
 	Set    []ngp.KVRecord
 	Remove []string
+	// Refresh пересобирает Set и Remove по свежим записям, когда Commit итога получил EConflict
+	// из-за другого писателя (наблюдатель индекса). nil — Set не зависит от прочитанных ревизий.
+	Refresh func(ctx context.Context) ([]ngp.KVRecord, []string, error)
 	// Unknown — исход неизвестен: Runner держит holds[uid] не меньше intent.at + Q и зовёт Resolve.
 	Unknown bool
 	// WaitUntil — итога ещё нет: Runner продлевает аренду, не начинает следующий шаг

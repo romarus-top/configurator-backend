@@ -3,6 +3,7 @@ package fakengp
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
@@ -18,6 +19,7 @@ const (
 type changeGroup struct {
 	cameraIndex   int
 	detectorIndex int
+	streamIndex   int
 	unitIndices   []int
 	nodeUID       string
 	failed        bool
@@ -135,15 +137,24 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			camera := s.store.Cameras[cameraIndex]
 			group = groups[camera.DeviceUID]
 			if group == nil {
-				group = &changeGroup{cameraIndex: cameraIndex, detectorIndex: -1, nodeUID: camera.NodeUID}
+				group = &changeGroup{cameraIndex: cameraIndex, detectorIndex: -1, streamIndex: -1, nodeUID: camera.NodeUID}
 				groups[camera.DeviceUID] = group
 				ordered = append(ordered, group)
 			}
+		} else if streamIndex, ok := changeStreamIndex(s.store, unit.GetUid()); ok {
+			stream := s.store.Cameras[streamIndex.camera]
+			group = groups[stream.DeviceUID]
+			if group == nil {
+				group = &changeGroup{cameraIndex: streamIndex.camera, detectorIndex: -1, streamIndex: streamIndex.stream, nodeUID: stream.NodeUID}
+				groups[stream.DeviceUID] = group
+				ordered = append(ordered, group)
+			}
+			group.streamIndex = streamIndex.stream
 		} else if detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid()); ok {
 			detector := s.store.Detectors[detectorIndex]
 			group = groups[detector.UID]
 			if group == nil {
-				group = &changeGroup{cameraIndex: -1, detectorIndex: detectorIndex, nodeUID: detector.NodeUID}
+				group = &changeGroup{cameraIndex: -1, detectorIndex: detectorIndex, streamIndex: -1, nodeUID: detector.NodeUID}
 				groups[detector.UID] = group
 				ordered = append(ordered, group)
 			}
@@ -176,6 +187,10 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 		}
 		topologyChanged := false
 		for _, i := range group.unitIndices {
+			if group.streamIndex >= 0 {
+				applyStreamChange(s.store, group.cameraIndex, group.streamIndex, req.GetChanged()[i])
+				continue
+			}
 			if applyUnitChange(s.store, group.cameraIndex, req.GetChanged()[i]) {
 				topologyChanged = true
 			}
@@ -239,8 +254,59 @@ func changeCameraIndex(st *Store, uid string) (int, bool) {
 			(camera.MicrophoneName != "" && uid == microphoneUID(*camera)) {
 			return i, true
 		}
+		for _, binding := range st.Bindings {
+			if binding.CameraRef == camera.VideoAP && archiveContextUID(binding.StorageUID, binding.CameraRef) == uid {
+				return i, true
+			}
+		}
 	}
 	return -1, false
+}
+
+type streamChangeRef struct {
+	camera int
+	stream int
+}
+
+func changeStreamIndex(st *Store, uid string) (streamChangeRef, bool) {
+	for camera := range st.Cameras {
+		for stream := range st.Cameras[camera].Streams {
+			position := st.Cameras[camera].Streams[stream].Number
+			if position > 0 {
+				position--
+			}
+			if st.Cameras[camera].Streams[stream].UID == uid || streamAccessPoint(st.Cameras[camera], st.Cameras[camera].Streams[stream]) == uid || strings.HasSuffix(uid, "/Streaming."+strconv.Itoa(position)) {
+				return streamChangeRef{camera: camera, stream: stream}, true
+			}
+		}
+	}
+	return streamChangeRef{}, false
+}
+
+func applyStreamChange(st *Store, cameraIndex, streamIndex int, unit *configpb.Unit) {
+	stream := &st.Cameras[cameraIndex].Streams[streamIndex]
+	for _, property := range unit.GetProperties() {
+		switch property.GetId() {
+		case "display_name":
+			stream.Name = property.GetValueString()
+		case "resolution":
+			stream.Res = property.GetValueString()
+			stream.Props["resolution"] = property.GetValueString()
+		case "fps":
+			if value, ok := property.GetValue().(*configpb.Property_ValueDouble); ok {
+				stream.FPS = int32(value.ValueDouble)
+				stream.Props["fps"] = value.ValueDouble
+			}
+		}
+	}
+	stream.Unit = Unit{UID: stream.UID, Kind: "stream", Name: stream.Name, ParentID: stream.ParentID, Folders: stream.Folders, Props: stream.Props, Link: stream.Link}
+	st.byUID[stream.UID] = stream.Unit
+	for i := range st.Units {
+		if st.Units[i].UID == stream.UID {
+			st.Units[i] = stream.Unit
+			break
+		}
+	}
 }
 
 func changeDetectorIndex(st *Store, uid string) (int, bool) {
@@ -260,6 +326,14 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 	for _, property := range unit.GetProperties() {
 		stringValue, isString := property.GetValue().(*configpb.Property_ValueString)
 		boolValue, isBool := property.GetValue().(*configpb.Property_ValueBool)
+		for i := range st.Bindings {
+			if archiveContextUID(st.Bindings[i].StorageUID, st.Bindings[i].CameraRef) != unit.GetUid() {
+				continue
+			}
+			if isString && (property.GetId() == "stream_index" || property.GetId() == "streaming_id") {
+				st.Bindings[i].Props[property.GetId()] = stringValue.ValueString
+			}
+		}
 		switch unit.GetUid() {
 		case camera.DeviceUID:
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 — user и password.

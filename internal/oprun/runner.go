@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -476,11 +477,22 @@ func (r *Runner) commitResult(ctx context.Context, op *oprec.Op, result StepResu
 	return r.commit(ctx, op, result, false)
 }
 
-func (r *Runner) commit(ctx context.Context, op *oprec.Op, result StepResult, cancellation bool) (bool, error) {
-	for range 3 {
+func (r *Runner) commit(ctx context.Context, op *oprec.Op, base StepResult, cancellation bool) (bool, error) {
+	for attempt := range 3 {
 		if !r.owned(*op) {
 			return true, nil
 		}
+		if attempt > 0 && base.Refresh != nil {
+			set, remove, err := base.Refresh(ctx)
+			if err != nil {
+				return false, err
+			}
+			base.Set, base.Remove = set, remove
+		}
+		// Каждая попытка собирает итог заново от base: иначе ключи резерва копятся в Remove.
+		result := base
+		result.Set = slices.Clone(base.Set)
+		result.Remove = slices.Clone(base.Remove)
 		if !cancellation {
 			var action struct {
 				ID string `json:"id"`

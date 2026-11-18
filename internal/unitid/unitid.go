@@ -109,6 +109,9 @@ func NextFree(ctx context.Context, idx Index, kv KV) (int, error) {
 				continue
 			}
 			identifier, _ := entry.Properties["identifier"].(string)
+			if provider, ok := idx.(interface{ Identifier(index.Entry) string }); ok {
+				identifier = provider.Identifier(entry)
+			}
 			if identifier == "" {
 				short, _ := entry.Properties["short"].(string)
 				if numericShort(short) {

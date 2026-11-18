@@ -60,6 +60,12 @@ func (c *changeHook) kvCommitCount() int {
 	return c.kvCommits
 }
 
+func (c *changeHook) VolumesState(ctx context.Context, storageAccessPoint string, volumeIDs []string) (map[string]ngp.VolumeState, error) {
+	return c.WriteNGP.(interface {
+		VolumesState(context.Context, string, []string) (map[string]ngp.VolumeState, error)
+	}).VolumesState(ctx, storageAccessPoint, volumeIDs)
+}
+
 func (c *changeHook) ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error) {
 	c.mu.Lock()
 	hook := c.hook
@@ -98,17 +104,18 @@ func (c *patchClock) Advance(d time.Duration) {
 }
 
 type patchEnv struct {
-	h        http.Handler
-	server   *fakengp.Server
-	conn     *ngp.Conn
-	ngp      *changeHook
-	versions *unitver.Store
-	ctx      context.Context // с токеном root
-	pubs     *recordingPublisher
-	runner   *oprun.Runner
-	records  *oprec.Store
-	source   IndexSource
-	sessions Sessions
+	h          http.Handler
+	server     *fakengp.Server
+	conn       *ngp.Conn
+	ngp        *changeHook
+	versions   *unitver.Store
+	ctx        context.Context // с токеном root
+	pubs       *recordingPublisher
+	runner     *oprun.Runner
+	records    *oprec.Store
+	operations *OperationService
+	source     IndexSource
+	sessions   Sessions
 }
 
 type recordingPublisher struct {
@@ -185,7 +192,7 @@ func newPatchEnv(t *testing.T, fake fakengp.Options, vopts unitver.Options) *pat
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,
 		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records,
-		source: source, sessions: sessions}
+		source: source, sessions: sessions, operations: operations}
 }
 
 func (e *patchEnv) get(t *testing.T, uid string) (map[string]any, string) {
@@ -528,7 +535,7 @@ func (e *patchEnv) secondInstance(t *testing.T) http.Handler {
 	h, _ := newTestServerWith(t, Deps{
 		Conn: e.conn, Sessions: NewDevLogin(e.conn, "root", devPassword, time.Now),
 		IndexSource: NewLiveIndexSource(cache, e.conn, e.versions, nil),
-		Writer:      &UnitWriter{NGP: e.conn, Versions: e.versions, Instance: "test-b", Publisher: &recordingPublisher{}},
+		Writer:      &UnitWriter{NGP: e.conn, Versions: e.versions, Instance: "test-b", Publisher: &recordingPublisher{}, Operations: e.records},
 	})
 	return h
 }

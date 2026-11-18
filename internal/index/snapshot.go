@@ -26,6 +26,7 @@ type Domain struct {
 
 type Node struct {
 	UID       string
+	ID        string
 	Name      string
 	Allocated bool
 	State     string
@@ -85,6 +86,7 @@ type Storage struct {
 	Name          string
 	RetentionDays int
 	Storage       string
+	Encrypted     bool
 }
 
 type Volume struct {
@@ -122,6 +124,7 @@ type Status struct {
 type Entry struct {
 	UID         string          `json:"uid"`
 	NGPUID      string          `json:"ngpUid"`
+	WriteUID    string          `json:"-"`
 	Kind        string          `json:"kind"`
 	Name        string          `json:"name"`
 	ParentID    string          `json:"parentId"`

@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"testing"
 	"time"
 )
@@ -211,5 +212,35 @@ func TestGetUnitDomainStandFlagsDisabled(t *testing.T) {
 	}
 	if stand.calls != 0 {
 		t.Errorf("State вызван %d раз без CONFIGURATOR_TEST_SUPPORT", stand.calls)
+	}
+}
+
+// Повторный параметр запроса — последнее значение, как у эталона (../consolem/api/server.js:5998).
+// Харнес consolem дописывает &cursor= к пути, где cursor уже есть (../consolem/tests/harness.js:116-117);
+// с первым значением обход страниц не кончался, и приёмка висела 900 с.
+func TestListUnitsRepeatedCursorTakesLast(t *testing.T) {
+	h := withLastQueryValues(listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}))
+	page := func(target string) map[string]any {
+		t.Helper()
+		rr := serveHandler(h, target)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d, body = %s", target, rr.Code, rr.Body.String())
+		}
+		return decodeHandlerResponse(t, rr, "listUnits")
+	}
+	first := page("/units?limit=1")
+	c1, _ := first["nextCursor"].(string)
+	if c1 == "" {
+		t.Fatalf("первая страница без nextCursor: %#v", first)
+	}
+	second := page("/units?" + url.Values{"limit": {"1"}, "cursor": {c1}}.Encode())
+	c2, _ := second["nextCursor"].(string)
+	if c2 == "" {
+		t.Fatalf("вторая страница без nextCursor: %#v", second)
+	}
+	want := page("/units?" + url.Values{"limit": {"1"}, "cursor": {c2}}.Encode())
+	got := page("/units?limit=1&cursor=" + url.QueryEscape(c1) + "&cursor=" + url.QueryEscape(c2))
+	if !reflect.DeepEqual(got["items"], want["items"]) {
+		t.Fatalf("cursor=c1&cursor=c2: items = %#v, ожидали страницу по c2 %#v", got["items"], want["items"])
 	}
 }

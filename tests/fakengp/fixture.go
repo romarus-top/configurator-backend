@@ -109,6 +109,7 @@ type Store struct {
 	FreeNodes    []Unit
 	Hidden       map[string]bool
 	Stand        StandState
+	DeviceModels map[string][]string
 	multiChannel bool
 	revision     uint64
 	detectorSeq  uint64
@@ -144,6 +145,12 @@ type fixtureFile struct {
 		SummaryOff   bool     `json:"summaryOff"`
 		MultiChannel bool     `json:"multiChannel"`
 	} `json:"stand"`
+	Reference struct {
+		DeviceModels []struct {
+			Vendor string   `json:"vendor"`
+			Models []string `json:"models"`
+		} `json:"deviceModels"`
+	} `json:"reference"`
 }
 
 // LoadFixture применяет JSON Merge Patch (RFC 7396) к набору и разбирает результат.
@@ -174,7 +181,11 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		byUID:        map[string]Unit{},
 		byServer:     map[string][]Unit{},
 		Stand:        StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff},
+		DeviceModels: map[string][]string{},
 		multiChannel: f.Stand.MultiChannel,
+	}
+	for _, model := range f.Reference.DeviceModels {
+		st.DeviceModels[model.Vendor] = append([]string(nil), model.Models...)
 	}
 	for _, u := range f.Access.Users {
 		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})

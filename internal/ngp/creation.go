@@ -10,6 +10,15 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/problem"
 )
 
+// ErrNotSent — вызов не дошёл до ChangeConfig: NGP ничего не создал, и исход шага известен.
+// Ошибку самого ChangeConfig так не помечаем: запрос мог дойти до NGP.
+var ErrNotSent = errors.New("ngp: ChangeConfig не отправлен")
+
+type notSentError struct{ err error }
+
+func (e notSentError) Error() string   { return e.err.Error() }
+func (e notSentError) Unwrap() []error { return []error{ErrNotSent, e.err} }
+
 // AddDevice читает factory узла и создаёт DeviceIpint с модельными детьми одним ChangeConfig.
 func (c *Conn) AddDevice(ctx context.Context, node string, props map[string]any) (string, AddResult, error) {
 	return c.addCreatedUnit(ctx, node, "Node", "DeviceIpint", props)
@@ -28,17 +37,17 @@ func (c *Conn) AddVolume(ctx context.Context, storageUID string, props map[strin
 
 func (c *Conn) addCreatedUnit(ctx context.Context, parentUID, parentType, unitType string, props map[string]any) (string, AddResult, error) {
 	if err := ctx.Err(); err != nil {
-		return "", AddResult{}, ToProblem(err)
+		return "", AddResult{}, notSentError{ToProblem(err)}
 	}
 	if parentType == "Node" {
 		resolved, err := c.resolveNodeUID(ctx, parentUID)
 		if err != nil {
-			return "", AddResult{}, err
+			return "", AddResult{}, notSentError{err}
 		}
 		parentUID = resolved
 	}
 	if err := c.readCreationFactory(ctx, parentUID, unitType); err != nil {
-		return "", AddResult{}, err
+		return "", AddResult{}, notSentError{err}
 	}
 	result, err := c.ChangeConfig(ctx, []UnitAdd{{
 		ParentUID: parentUID, ParentType: parentType, Type: unitType, Props: props,

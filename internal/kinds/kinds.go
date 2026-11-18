@@ -31,8 +31,9 @@ func Searchable(kind string) []string {
 // writable — поля UnitPatch, которые бакенд правит (план 1.1, раздел 2.2). Вид без строки
 // не правится ничем: Unit.writable = [] (../consolem/api/openapi.json:18119-18124).
 var writable = map[string][]string{
-	"camera": {"name", "short", "identifier", "login", "password", "recordDetectorIds"},
+	"camera": {"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream"},
 	"det":    {"name"},
+	"stream": {"name", "res", "fps"},
 }
 
 // Writable возвращает копию списка полей UnitPatch, которые бакенд правит у вида.
