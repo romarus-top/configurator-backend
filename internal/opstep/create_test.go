@@ -422,3 +422,40 @@ func deviceDisplayIDExists(t *testing.T, e *stepEnv, id string) bool {
 	}
 	return false
 }
+
+// createdId камеры — её внешний uid (от точки доступа видеоканала, как в индексе, build.go:232),
+// а не uid DeviceIpint: его показывают GET /operations и ответ POST /units.
+func TestCreateCameraCreatedIDIsCameraUID(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	final := runCreation(t, e, []oprec.Item{root})
+	if final.Items[0].State != "ok" || final.Items[0].CreatedID == nil {
+		t.Fatalf("camera creation = %+v", final.Items)
+	}
+	nodes, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer}, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cameraIDs := map[string]bool{}
+	for _, node := range nodes {
+		for _, device := range node.Children {
+			if device.Type != "DeviceIpint" {
+				continue
+			}
+			full, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{device.UID}, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, unit := range full {
+				for _, channel := range unit.Children {
+					if channel.Type == "VideoChannel" && channel.AccessPoint != "" {
+						cameraIDs[extid.FromNGP(channel.AccessPoint)] = true
+					}
+				}
+			}
+		}
+	}
+	if !cameraIDs[*final.Items[0].CreatedID] {
+		t.Fatalf("createdId %s не uid камеры; камеры узла: %v", *final.Items[0].CreatedID, cameraIDs)
+	}
+}

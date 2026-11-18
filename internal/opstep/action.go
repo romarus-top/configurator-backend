@@ -94,6 +94,8 @@ func (s *Stepper) execFormat(ctx context.Context, conn *ngp.Conn, item oprec.Ite
 	return s.waitVolumeMounted(ctx, conn, item, accessPoint, volumeID)
 }
 
+const volumePollInterval = 250 * time.Millisecond
+
 func (s *Stepper) waitVolumeMounted(ctx context.Context, conn *ngp.Conn, item oprec.Item, accessPoint, volumeID string) oprun.StepResult {
 	for {
 		states, err := conn.VolumesState(ctx, accessPoint, []string{volumeID})
@@ -106,7 +108,9 @@ func (s *Stepper) waitVolumeMounted(ctx context.Context, conn *ngp.Conn, item op
 				return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"state": state})
 			}
 		}
-		timer := time.NewTimer(time.Second)
+		// Опрос чаще срока вызова шага: при секундном шаге конец форматирования терялся в неизвестном исходе
+		// и том становился ready только разбором через Q (сценарий A4, замер format).
+		timer := time.NewTimer(volumePollInterval)
 		select {
 		case <-ctx.Done():
 			timer.Stop()

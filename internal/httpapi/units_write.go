@@ -287,6 +287,17 @@ func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, 
 func createdEntry(idx *index.Index, item oprec.Item) (index.Entry, error) {
 	entry, err := idx.Get(*item.CreatedID)
 	if err == nil {
+		// Номер созданной камеры индекс по К-20 не видит: added задаёт display_id устройству,
+		// а не видеоканалу. Ответ показывает номер строки (резерв или запрос) — открытый вопрос, П13-21.
+		if entry.Kind == "camera" {
+			if _, exists := entry.Properties["identifier"]; !exists {
+				var undo map[string]any
+				_ = json.Unmarshal(item.Undo.Before, &undo)
+				if identifier, _ := undo["identifier"].(string); identifier != "" {
+					entry.Properties["identifier"] = identifier
+				}
+			}
+		}
 		return entry, nil
 	}
 	var body struct {

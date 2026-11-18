@@ -421,7 +421,7 @@ func (s *Stepper) createdParent(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		}
 		for _, root := range units {
 			for _, child := range root.Children {
-				if extid.FromNGP(child.UID) != *parent.CreatedID {
+				if extid.FromNGP(child.UID) != *parent.CreatedID && !createdCamera(ctx, conn, parent, child) {
 					continue
 				}
 				result := createdParent{root: child}
@@ -752,4 +752,34 @@ func (s *Stepper) resolveRemoveRoot(ctx context.Context, conn *ngp.Conn, op opre
 		return waitResult(item, waitUntil)
 	}
 	return reexecResult()
+}
+
+// createdCamera узнаёт устройство камеры, чей createdId — uid камеры (точка доступа видеоканала).
+// Полностью читается только устройство с номером строки: display_id уникален на узле (В-57).
+func createdCamera(ctx context.Context, conn *ngp.Conn, parent oprec.Item, device ngp.Unit) bool {
+	if device.Type != "DeviceIpint" || parent.CreatedID == nil {
+		return false
+	}
+	identifier := createdIdentifier(parent)
+	if identifier == "" || device.DisplayID != identifier {
+		return false
+	}
+	accessPoint := deviceChannelAccessPoint(ctx, conn, device)
+	return accessPoint != "" && extid.FromNGP(accessPoint) == *parent.CreatedID
+}
+
+// createdIdentifier — номер камеры строки: из запроса или из резерва (Undo.Before, ADR-020, п. 5).
+func createdIdentifier(item oprec.Item) string {
+	body, err := parseCreateHeader(item)
+	if err == nil {
+		if identifier, _ := body.Properties["identifier"].(string); identifier != "" {
+			return identifier
+		}
+	}
+	var undo map[string]any
+	if json.Unmarshal(item.Undo.Before, &undo) == nil {
+		identifier, _ := undo["identifier"].(string)
+		return identifier
+	}
+	return ""
 }

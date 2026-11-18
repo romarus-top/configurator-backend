@@ -244,7 +244,9 @@ func unitRelease(ctx context.Context, conn *ngp.Conn, uid string, bump bool) map
 		return nil
 	}
 	record, ok := records[uid]
-	if !ok {
+	if !ok || record.Pending == nil {
+		// Незахваченную запись не освобождаем: например, камера, созданная шагом той же строки,
+		// для шагов её детей по parentRef (createdId камеры — её внешний uid).
 		return nil
 	}
 	return map[string]oprec.UnitUpdate{uid: {

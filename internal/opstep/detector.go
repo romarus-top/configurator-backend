@@ -94,6 +94,12 @@ func matchingChildren(children []ngp.Unit, before []string, spec opplan.CreateUn
 
 func createdResult(ctx context.Context, conn *ngp.Conn, item oprec.Item, child ngp.Unit, bump bool) oprun.StepResult {
 	createdID := extid.FromNGP(child.UID)
+	if child.Type == "DeviceIpint" {
+		// Внешний uid камеры — от точки доступа видеоканала (index/build.go:232), а не от устройства.
+		if accessPoint := deviceChannelAccessPoint(ctx, conn, child); accessPoint != "" {
+			createdID = extid.FromNGP(accessPoint)
+		}
+	}
 	version := child.ConfigETag
 	item.CreatedID = &createdID
 	item.Undo.CreatedVersion = &version
@@ -372,4 +378,31 @@ func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 		result.Item.Undo.Reverted = false
 	}
 	return result
+}
+
+// deviceChannelAccessPoint — точка доступа первого видеоканала устройства; пусто, если канал не прочитан.
+func deviceChannelAccessPoint(ctx context.Context, conn *ngp.Conn, device ngp.Unit) string {
+	channels := device.Children
+	if !hasVideoChannel(channels) {
+		full, _, _, err := conn.ListUnitsStream(ctx, []string{device.UID}, 5)
+		if err != nil || len(full) != 1 {
+			return ""
+		}
+		channels = full[0].Children
+	}
+	for _, channel := range channels {
+		if channel.Type == "VideoChannel" && channel.AccessPoint != "" {
+			return channel.AccessPoint
+		}
+	}
+	return ""
+}
+
+func hasVideoChannel(units []ngp.Unit) bool {
+	for _, unit := range units {
+		if unit.Type == "VideoChannel" && unit.AccessPoint != "" {
+			return true
+		}
+	}
+	return false
 }

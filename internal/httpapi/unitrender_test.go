@@ -20,6 +20,8 @@ const (
 	renderDetectorUID = "70000000-0000-4000-8000-000000000000"
 	renderDeviceUID   = "hosts/server/DeviceIpint.1"
 	renderStreamAP    = "hosts/server/DeviceIpint.1/SourceEndpoint.video:0:0"
+	// renderStreamUID — uid Streaming, выведенный из renderStreamAP без прочитанного канала (index, streamUIDFromAccessPoint).
+	renderStreamUID = "hosts/server/DeviceIpint.1/VideoChannel.0/Streaming.0"
 )
 
 func renderTestEntries(t *testing.T) []index.Entry {
@@ -53,7 +55,7 @@ func renderTestEntries(t *testing.T) []index.Entry {
 	entries := make([]index.Entry, 0, 7)
 	for _, uid := range []string{
 		renderDomainUID, renderNodeUID, renderFolderUID, renderCameraUID,
-		renderDetectorUID, renderStorageUID, renderVolumeUID, extid.FromNGP(renderStreamAP),
+		renderDetectorUID, renderStorageUID, renderVolumeUID, extid.FromNGP(renderStreamUID),
 	} {
 		entry, err := idx.Get(uid)
 		if err != nil {

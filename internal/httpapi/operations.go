@@ -208,7 +208,8 @@ func operationAction(item opplan.OperationItemRequest) (string, json.RawMessage)
 	case len(item.CreateUnit) > 0:
 		return "createUnit", item.CreateUnit
 	case item.Action != nil:
-		return *item.Action, nil
+		// Та же форма шага, что у runUnitAction (actionOperation): её читают opstep.execAction и formatRunning.
+		return "action", rawJSONValue(map[string]any{"id": *item.Action, "params": item.Params})
 	case item.Delete != nil:
 		return "delete", nil
 	default:

@@ -13,6 +13,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/opplan"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
@@ -516,5 +517,27 @@ func TestOperationStepperForgetsFinishedOperation(t *testing.T) {
 	_, sessions := stepper.sessions[op["id"].(string)]
 	if byOp || byActor || secrets || sessions {
 		t.Fatalf("записи завершённой операции остались: byOp=%v byActor=%v secrets=%v sessions=%v", byOp, byActor, secrets, sessions)
+	}
+}
+
+// Строка POST /operations {uid, action, params} — шаг "action" с {id, params}, как у runUnitAction:
+// исполнитель (opstep.execAction) и захват format (formatRunning) читают именно такую форму.
+func TestBuildOperationActionItem(t *testing.T) {
+	format := "format"
+	plan := opplan.Plan{Items: []opplan.Item{{Request: opplan.OperationItemRequest{UID: "vol-1", Action: &format, Params: map[string]any{"quick": true}}}}}
+	op, _ := buildOperation(plan, "root", time.Unix(0, 0))
+	item := op.Items[0]
+	if item.Action != "action" {
+		t.Fatalf("Action = %q, want action", item.Action)
+	}
+	var req struct {
+		ID     string         `json:"id"`
+		Params map[string]any `json:"params"`
+	}
+	if err := json.Unmarshal(item.Req, &req); err != nil {
+		t.Fatalf("Req: %v (%s)", err, item.Req)
+	}
+	if req.ID != "format" || req.Params["quick"] != true {
+		t.Fatalf("Req = %s", item.Req)
 	}
 }

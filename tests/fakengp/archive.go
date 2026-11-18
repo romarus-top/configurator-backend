@@ -75,7 +75,13 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 				delete(s.formats, volume.UID)
 			}
 		}
-		resp.VolumesState[volume.UID] = state
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1078-1088 — ключ ответа — имя файла тома (volume_id),
+		// то же, по которому том запрошен; uid — только у тома без volume_id.
+		key := volume.UID
+		if id, _ := volume.Props["volume_id"].(string); id != "" && !wanted[volume.UID] {
+			key = id
+		}
+		resp.VolumesState[key] = state
 		matched[volume.UID] = true
 		if id, _ := volume.Props["volume_id"].(string); id != "" {
 			matched[id] = true

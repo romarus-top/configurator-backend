@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
@@ -375,7 +376,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			}
 			streamUID := stream.UID
 			if streamUID == "" {
-				streamUID = stream.AccessPoint
+				streamUID = streamUIDFromAccessPoint(stream.AccessPoint)
 			}
 			if err := b.add("Streaming", Entry{
 				UID:        extid.FromNGP(streamUID),
@@ -894,4 +895,32 @@ func replaceEntry(entries []Entry, updated Entry) []Entry {
 		return cloned
 	}
 	return entries
+}
+
+// streamUIDFromAccessPoint выводит uid Streaming из точки доступа потока, когда канал не прочитан.
+// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:285-286 — точка доступа <устройство>/SourceEndpoint.video:<канал>:<поток>,
+// у потока 0 она совпадает с точкой доступа камеры; :716 — uid потока <канал>/Streaming.<поток>.
+// Нестандартная точка доступа остаётся uid как есть.
+func streamUIDFromAccessPoint(accessPoint string) string {
+	device, endpoint, ok := strings.Cut(accessPoint, "/SourceEndpoint.video:")
+	if !ok {
+		return accessPoint
+	}
+	channel, stream, ok := strings.Cut(endpoint, ":")
+	if !ok || !allDigits(channel) || !allDigits(stream) {
+		return accessPoint
+	}
+	return device + "/VideoChannel." + channel + "/Streaming." + stream
+}
+
+func allDigits(text string) bool {
+	if text == "" {
+		return false
+	}
+	for _, r := range text {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }

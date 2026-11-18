@@ -1,6 +1,8 @@
 package opstep_test
 
 import (
+	"encoding/json"
+	"github.com/romarus-top/configurator-backend/internal/opstep"
 	"strconv"
 	"strings"
 	"testing"
@@ -175,3 +177,56 @@ func TestLegacy12DoesNotCompensateOrDeleteReserve(t *testing.T) {
 }
 
 const archiveServiceFormatVolumes = "/axxonsoft.bl.archive.ArchiveService/FormatVolumes"
+
+// Резерв номера созданной камеры остаётся после строки (ADR-020, п. 5): индекс исполнителя камеру
+// ещё не видит, и снятый резерв отдавал тот же номер следующей строке запроса (сценарий A4, 20 камер).
+// Снимает резерв удаление камеры (ADR-021, п. 5).
+func TestCreatedCameraKeepsReserve(t *testing.T) {
+	e := newStepEnv(t)
+	root := createRootItem(t, "camera", cameraProperties(""))
+	root.Row = rowNumber(0)
+	final := runCreation(t, e, []oprec.Item{root})
+	if final.Items[0].State != "ok" {
+		t.Fatalf("создание = %+v", final.Items)
+	}
+	var undo map[string]any
+	if err := json.Unmarshal(final.Items[0].Undo.Before, &undo); err != nil {
+		t.Fatalf("резерв строки: %v (%s)", err, final.Items[0].Undo.Before)
+	}
+	identifier, _ := undo["identifier"].(string)
+	n, err := strconv.Atoi(identifier)
+	if err != nil || n < 1 {
+		t.Fatalf("номер строки = %q", identifier)
+	}
+	records, err := e.conn.KVGet(e.ctx, []ngp.KVRecord{{Key: unitid.Key(n)}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(records) == 0 || records[0].Revision == "" {
+		t.Fatalf("резерв %s снят после успешного создания", unitid.Key(n))
+	}
+}
+
+// Две строки камеры без номера в одной операции получают разные номера, даже если NextFree
+// ещё не видит резерв первой: владелец резерва — шаг, а не вся операция (сценарий A4, 20 камер).
+func TestTwoCameraRowsGetDistinctReserves(t *testing.T) {
+	e := newStepEnv(t)
+	first := createRootItem(t, "camera", cameraProperties(""))
+	first.Row = rowNumber(0)
+	second := createRootItem(t, "camera", cameraProperties(""))
+	second.Index = 1
+	second.Row = rowNumber(1)
+	op := oprec.Op{ID: "op-two-rows", Items: []oprec.Item{first, second}}
+	stepper := opstep.New(e.idx, time.Second)
+	numbers := map[string]bool{}
+	for _, item := range op.Items {
+		prepared, err := stepper.Prepare(e.ctx, e.conn, op, item)
+		if err != nil || prepared.Final != nil || len(prepared.Before) != 1 {
+			t.Fatalf("prepare шага %d: %+v %v", item.Index, prepared, err)
+		}
+		numbers[prepared.Before[0]] = true
+	}
+	if len(numbers) != 2 {
+		t.Fatalf("строки получили один номер: %v", numbers)
+	}
+}
