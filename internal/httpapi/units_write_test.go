@@ -399,9 +399,14 @@ func blockVolume(t *testing.T, idx *index.Index) index.Entry {
 	}
 	for _, item := range page.Items {
 		storage, err := idx.Get(item.Entry.ParentID)
-		if err == nil && storage.Properties["storage"] == "block" {
-			return item.Entry
+		if err != nil || storage.Properties["storage"] != "block" {
+			continue
 		}
+		// Том на выключенном сервере набора шаг format отвергает до вызова NGP (opstep/stepper.go).
+		if server, err := idx.Get(storage.ParentID); err == nil && server.Status.Link == "offline" {
+			continue
+		}
+		return item.Entry
 	}
 	t.Fatal("в наборе нет block-тома")
 	return index.Entry{}
@@ -540,5 +545,28 @@ func TestDeleteUnitCapturesSubtreeBeforeNGP(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("удаление не завершилось")
+	}
+}
+
+// Отказ NGP на корне строки (модель не из каталога драйверов) — строка в failed с кодом, ответ 200,
+// операция done. Раньше отменённый детектор доходил до Prepare и POST /units отвечал 503 (D3 1.3).
+func TestCreateUnitsRootRejectedReturnsFailedRow(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	body := strings.Replace(cameraCreateBody("create-root-rejected", ""), `"Camera1"`, `"NoSuchModel"`, 1)
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("createUnits: %d %s", rec.Code, rec.Body)
+	}
+	var response struct {
+		Done   []any `json:"done"`
+		Failed []struct {
+			Code string `json:"code"`
+		} `json:"failed"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || len(response.Done) != 0 || len(response.Failed) != 1 || response.Failed[0].Code == "" {
+		t.Fatalf("ответ: %s", rec.Body)
+	}
+	if calls := e.changeCalls(); calls != 1 {
+		t.Fatalf("ChangeConfig = %d, ожидали 1: детектор без камеры не создаётся", calls)
 	}
 }

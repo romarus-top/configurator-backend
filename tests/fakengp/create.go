@@ -92,6 +92,14 @@ func creationProps(child *configpb.Unit) map[string]any {
 	return props
 }
 
+// fakeDriverModels — пары vendor/model, которые знает пакет драйверов подделки. Axis — из каталога
+// GET /reference (internal/caps/reference.json): мастер WebUI предлагает только его пары
+// (../consolem/index.html:33835), и без них «Добавить устройства» на подделке не создал бы ни одной камеры.
+var fakeDriverModels = map[string]map[string]bool{
+	"ACME": {"Camera1": true},
+	"Axis": {"P3245-LV": true, "M3067-P": true, "A1001": true, "Q1656": true},
+}
+
 func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, child *configpb.Unit) {
 	nodeUID := strings.TrimPrefix(parent.GetUid(), "hosts/")
 	if s.nodeUnavailable(nodeUID) {
@@ -102,7 +110,7 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	model := changeStringProperty(child, "model")
 	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:925-959 и
 	// ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:13-40 — пара vendor/model выбирается в factory.
-	if vendor != "ACME" || model != "Camera1" {
+	if !fakeDriverModels[vendor][model] {
 		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "model is not found")
 		return
 	}

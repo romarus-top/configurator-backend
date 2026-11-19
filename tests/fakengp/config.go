@@ -316,7 +316,8 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 	if st != nil {
 		for _, unit := range st.Units {
 			if unit.Kind == "server" && unit.Props["allocated"] == true {
-				node := nodeUnit(unit.UID, unit.Name, true)
+				// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233 — uid узла домена hosts/<имя>.
+				node := nodeUnit("hosts/"+unit.UID, unit.Name, true)
 				if s.nodeUnavailable(unit.UID) {
 					// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:227-239 — узел остаётся в домене со статусом INACTIVE.
 					node.Status = configpb.EUnitStatus_UNIT_STATUS_INACTIVE
@@ -417,7 +418,7 @@ func nodeUnit(uid, name string, stripped bool) *configpb.UnitDescriptor {
 
 func nodeFromStore(st *Store, unit Unit, mode int32) *configpb.UnitDescriptor {
 	// NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:130-166
-	node := nodeUnit(unit.UID, unit.Name, false)
+	node := nodeUnit("hosts/"+unit.UID, unit.Name, false)
 	if withProperties(mode) {
 		node.Properties = []*configpb.PropertyDescriptor{stringProperty("display_name", unit.Name)}
 	}

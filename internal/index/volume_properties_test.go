@@ -55,3 +55,26 @@ func TestVolumePropertiesNonNilWithoutSourceProperties(t *testing.T) {
 		t.Fatal("volume Properties map is nil without source properties")
 	}
 }
+
+// Узел домена в корне NGP — hosts/<имя> (../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233),
+// как и в EnumerateNodes: состояние узла доходит до status.link, а внешний uid сервера набора
+// (имя — канонический UUID) остаётся прежним.
+func TestFixtureServerOnlineKeepsUID(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const serverUID = "20000001-0000-4000-8000-000000000000"
+	entry, err := idx.Get(serverUID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if entry.Status.Link != "online" || entry.NGPUID != "hosts/"+serverUID {
+		t.Fatalf("сервер набора: link=%q ngp=%q, ожидали online и hosts/%s", entry.Status.Link, entry.NGPUID, serverUID)
+	}
+}

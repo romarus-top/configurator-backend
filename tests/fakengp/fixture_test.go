@@ -557,7 +557,7 @@ func TestListUnitsRootListsFixtureServersAsNodes(t *testing.T) {
 		t.Fatalf("узлов = %d", len(dom.GetUnits()))
 	}
 	n := dom.GetUnits()[0]
-	if n.GetType() != "Node" || n.GetUid() != "20000001-0000-4000-8000-000000000000" || !n.GetStripped() {
+	if n.GetType() != "Node" || n.GetUid() != "hosts/20000001-0000-4000-8000-000000000000" || !n.GetStripped() {
 		t.Fatalf("узел: %v", n)
 	}
 }

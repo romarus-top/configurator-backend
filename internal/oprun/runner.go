@@ -267,13 +267,21 @@ func (r *Runner) owned(op oprec.Op) bool {
 	return op.Lease != nil && op.Lease.Owner == r.Instance
 }
 
+// nextItem — первый шаг от next, ещё не получивший итога. Шаг с итогом пропускается: отказ корня
+// строки отменяет её детей (applyGroupOutcome) раньше, чем next до них дойдёт, а Prepare
+// отменённого ребёнка искал бы несозданного родителя.
 func nextItem(op oprec.Op) (oprec.Item, bool) {
+	var next oprec.Item
+	found := false
 	for _, item := range op.Items {
-		if item.Index == op.Next {
-			return item, true
+		if item.Index < op.Next || item.State == "ok" || item.State == "fail" || item.State == "cancel" {
+			continue
+		}
+		if !found || item.Index < next.Index {
+			next, found = item, true
 		}
 	}
-	return oprec.Item{}, false
+	return next, found
 }
 
 func (r *Runner) writeIntent(ctx context.Context, op *oprec.Op, item oprec.Item, prepared Prepared) (bool, error) {

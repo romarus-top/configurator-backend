@@ -638,6 +638,121 @@ def check_k9(cdp, session_id, camera_uid):
     return [f"К-9: POST /operations → {status}, но имя «{new_name}» не появилось в дереве за {LIVE_DEADLINE} с."]
 
 
+def click_button(cdp, session_id, scope, text, prefix=False):
+    """Нажать видимую включённую кнопку с текстом text внутри scope; True — кнопка нажата."""
+    match = "t.startsWith(want)" if prefix else "t === want"
+    return evaluate(
+        cdp,
+        session_id,
+        """(() => {
+            const want = """ + json.dumps(text, ensure_ascii=False) + """;
+            for (const b of document.querySelectorAll(""" + json.dumps(scope + " button") + """)) {
+                const t = b.textContent.trim();
+                if (""" + match + """ && !b.disabled && b.offsetParent !== null) { b.click(); return true; }
+            }
+            return false;
+        })()""",
+    ) is True
+
+
+def wait_response(cdp, first_event, method, path_suffix, timeout=10):
+    """Первый запрос method …path_suffix после first_event: (requestId, response) или (requestId|None, None)."""
+    request_id = None
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        cdp.drain()
+        for event in cdp.events[first_event:]:
+            params = event.get("params", {})
+            if event.get("method") == "Network.requestWillBeSent" and request_id is None:
+                request = params.get("request", {})
+                path = urllib.parse.urlparse(request.get("url", "")).path
+                if request.get("method") == method and path.endswith(path_suffix):
+                    request_id = params.get("requestId")
+            elif event.get("method") == "Network.responseReceived" and request_id and params.get("requestId") == request_id:
+                return request_id, params.get("response")
+        time.sleep(0.1)
+    return request_id, None
+
+
+def check_add_device(cdp, session_id):
+    """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить».
+
+    Мастер открывает planOpen — обработчик пункта «Добавить устройства…» (../consolem/index.html:34147).
+    Поля формы заполняют её же обработчики (updateManual, changeManualVendor): производитель и модель —
+    свои выпадающие списки, кликать их хрупко. Камера «По движению» идёт с детектором
+    (../consolem/index.html:32995). Ждём POST /units → 200 со строкой в done, камеру и детектор в ответе,
+    пароль не в ответе и имя камеры в дереве.
+    """
+    password = "smoke-not-a-secret"
+    name = "Дым мастер " + time.strftime("%H%M%S")
+    first_event = len(cdp.events)
+    first_dialog = len(cdp.dialogs)
+    opened = evaluate(
+        cdp,
+        session_id,
+        """(() => {
+            planOpen('manual');
+            changeManualVendor('Axis');
+            updateManual('model', 'P3245-LV');
+            updateManual('ip', '192.0.2.150');
+            updateManual('user', 'operator');
+            updateManual('pass', """ + json.dumps(password) + """);
+            updateManual('name', """ + json.dumps(name, ensure_ascii=False) + """);
+            updateManual('record', 'motion');
+            renderDeviceWizard();
+            return {server: deviceTarget() && wizd.server, record: wizd.manual.record};
+        })()""",
+    )
+    if not opened or not opened.get("server"):
+        return ["Мастер: не открылся или не выбрал сервер: " + json.dumps(opened, ensure_ascii=False)]
+    steps = (("В план", False), ("Далее", False), ("Добавить 1 ", True))
+    for text, prefix in steps:
+        deadline = time.monotonic() + 5
+        while not click_button(cdp, session_id, "", text, prefix):
+            if time.monotonic() >= deadline:
+                plan = evaluate(cdp, session_id, "(document.querySelector('.modal.open, #wmodal.open, [role=dialog]')?.innerText || '').slice(0, 400)")
+                return [f"Мастер: нет включённой кнопки «{text.strip()}» за 5 с; окно: " + " ".join(str(plan).split())]
+            time.sleep(0.1)
+        time.sleep(0.2)
+    started = time.monotonic()
+    request_id, response = wait_response(cdp, first_event, "POST", "/units")
+    if request_id is None:
+        return ["Мастер: WebUI не отправил POST /units за 10 с."]
+    if response is None:
+        return ["Мастер: нет ответа на POST /units за 10 с."]
+    body = ""
+    try:
+        body = cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
+    except (OSError, RuntimeError, TimeoutError) as error:
+        return ["Мастер: тело ответа POST /units не прочитано: " + str(error)]
+    status = response.get("status")
+    if status != 200:
+        dialogs = " | ".join(d["type"] + ": " + d["text"] for d in cdp.dialogs[first_dialog:])
+        return [f"Мастер: POST /units → {status}: " + " ".join(body.split())[:500] + ("; диалоги: " + dialogs if dialogs else "")]
+    result = json.loads(body)
+    if len(result.get("done", [])) != 1 or result.get("failed"):
+        return ["Мастер: строка не создана: " + " ".join(body.split())[:500]]
+    units = result["done"][0].get("units", [])
+    kinds = sorted(unit.get("kind", "") for unit in units)
+    if "camera" not in kinds or "det" not in kinds:
+        return [f"Мастер: в ответе нет камеры с детектором: виды {kinds}"]
+    if password in body:
+        return ["Мастер: пароль камеры вернулся в ответе POST /units."]
+    camera = next(unit for unit in units if unit.get("kind") == "camera")
+    expression = "(document.querySelector('#tree')?.textContent || '').includes(" + json.dumps(name, ensure_ascii=False) + ")"
+    deadline = time.monotonic() + LIVE_DEADLINE
+    while time.monotonic() < deadline:
+        if evaluate(cdp, session_id, expression) is True:
+            identifier = (camera.get("properties") or {}).get("identifier", "")
+            print(
+                f"ADD pass: мастер → POST /units → 200; камера uid={camera.get('uid')} номер={identifier or '—'}, "
+                f"виды {kinds}, в дереве через {time.monotonic() - started:.2f} с"
+            )
+            return []
+        time.sleep(0.1)
+    return [f"Мастер: POST /units → 200, но камера «{name}» не появилась в дереве за {LIVE_DEADLINE} с."]
+
+
 def run_smoke(page, stand, control):
     started = time.monotonic()
     chrome = shutil.which("google-chrome") or shutil.which("chromium")
@@ -707,6 +822,10 @@ def run_smoke(page, stand, control):
                     problems.extend(live_problems)
                     if not live_problems:
                         print(f"LIVE pass: camera uid={camera_uid} новое имя в дереве через {elapsed:.2f} с")
+                cdp.drain()
+                checked_event_count = len(cdp.events)
+            if not problems:
+                problems.extend(check_add_device(cdp, session_id))
                 cdp.drain()
                 checked_event_count = len(cdp.events)
         except (KeyError, OSError, RuntimeError, TimeoutError, ValueError, urllib.error.URLError) as error:

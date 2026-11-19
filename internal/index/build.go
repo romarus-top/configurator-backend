@@ -97,7 +97,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	nodeIDs := make(map[string]string, len(snapshot.Nodes))
 	previousServerUIDs := serverUIDsByName(prev)
 	for _, node := range snapshot.Nodes {
-		uid := extid.FromNGP(node.UID)
+		uid := nodeExternalUID(node.UID)
 		// В-65: у свободного узла поддельного NGP имя — id набора; живой NGP использует имена хостов.
 		if !node.Allocated && node.ID != "" && extid.FromNGP(node.ID) == node.ID {
 			uid = node.ID
@@ -521,6 +521,16 @@ func (i *Index) Get(uid string) (Entry, error) {
 		return Entry{}, fmt.Errorf("%w: %s", ErrNotFound, uid)
 	}
 	return cloneEntry(entry), nil
+}
+
+// nodeExternalUID — внешний uid узла. Узел NGP — hosts/<имя> (../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233);
+// имя-UUID (набор поддельного NGP) остаётся внешним uid как есть, как у свободного узла (В-65).
+// Имена хостов живого NGP — не UUID, их uid по-прежнему выводится из hosts/<имя>.
+func nodeExternalUID(ngpUID string) string {
+	if name, ok := strings.CutPrefix(ngpUID, "hosts/"); ok && extid.FromNGP(name) == name {
+		return name
+	}
+	return extid.FromNGP(ngpUID)
 }
 
 func nodeLink(state string) string {

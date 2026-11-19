@@ -711,3 +711,39 @@ func TestDirectRunWaitsForActiveRun(t *testing.T) {
 		t.Fatalf("итог синхронного Run: %+v", final)
 	}
 }
+
+// Отказ корня строки с детьми: дети отменены (applyGroupOutcome), и исполнитель их не готовит.
+// Иначе Prepare ребёнка искал несозданного родителя, Run возвращал ошибку, POST /units отвечал 503,
+// а операция оставалась running (находка D3 1.3: мастер «Добавить устройства», модель не из каталога NGP).
+func TestRootFailureSkipsCancelledChildren(t *testing.T) {
+	e := newRunnerEnv(t)
+	op := e.create(t, "op-root-fail", 2)
+	row, parent := 0, 0
+	op.Items[0].Row, op.Items[0].Action, op.Items[0].State = &row, "createUnit", "wait"
+	op.Items[1].Row, op.Items[1].Action, op.Items[1].State, op.Items[1].ParentRef = &row, "createUnit", "wait", &parent
+	op = e.writeOp(t, op)
+	prepared := 0
+	e.stepper.prepareFn = func(_ context.Context, _ oprec.Op, item oprec.Item) (Prepared, error) {
+		prepared++
+		if item.Index != 0 {
+			return Prepared{}, errors.New("родитель не создан")
+		}
+		return Prepared{}, nil
+	}
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		item.State = "fail"
+		code := "UPSTREAM_UNAVAILABLE"
+		item.Code = &code
+		return StepResult{Item: item}
+	}
+	final, err := e.runner.Run(context.Background(), op)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if final.State != "done" || final.Items[0].State != "fail" || final.Items[1].State != "cancel" {
+		t.Fatalf("итог: state=%s items=%+v", final.State, final.Items)
+	}
+	if execs, _ := e.stepper.counts(); execs != 1 || prepared != 1 {
+		t.Fatalf("Exec=%d Prepare=%d, ожидали 1/1", execs, prepared)
+	}
+}

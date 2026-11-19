@@ -109,7 +109,8 @@ func TestLoadUnavailableNodeIsMissing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{loadNodeUID}; !reflect.DeepEqual(snapshot.MissingNodes, want) {
+	// Узел в снимке — NGP uid hosts/<имя> (../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233).
+	if want := []string{"hosts/" + loadNodeUID}; !reflect.DeepEqual(snapshot.MissingNodes, want) {
 		t.Errorf("MissingNodes = %v, ожидали %v", snapshot.MissingNodes, want)
 	}
 	if got := strings.Count(logs.String(), "при построении снимка выпали узлы NGP"); got != 1 {

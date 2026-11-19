@@ -123,7 +123,8 @@ func TestFakeDomainUIDIsFixtureUID(t *testing.T) {
 		}
 	}
 	for _, node := range domain.GetUnits() {
-		if !allocated[node.GetUid()] {
+		// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233 — uid узла домена hosts/<имя>.
+		if !allocated[strings.TrimPrefix(node.GetUid(), "hosts/")] {
 			t.Errorf("в домен попал нераспределённый узел %q", node.GetUid())
 		}
 		if !node.GetStripped() || len(node.GetUnits()) != 0 {
@@ -530,7 +531,7 @@ func TestFakeListUnitsUnavailableNodeIsUnreachable(t *testing.T) {
 	}
 
 	root := listFakeUnits(t, e, tok, 0).GetUnits()[0]
-	node := fakeChild(root.GetUnits()[0], fakeServerUID)
+	node := fakeChild(root.GetUnits()[0], "hosts/"+fakeServerUID)
 	if node == nil || node.GetStatus() != configpb.EUnitStatus_UNIT_STATUS_INACTIVE {
 		t.Fatalf("недоступный узел в корне: %v", node)
 	}

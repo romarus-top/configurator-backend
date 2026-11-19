@@ -16,8 +16,8 @@ import (
 
 const (
 	stepDetPackage   = "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"
-	stepBlockVolume  = "60000020-0000-4000-8000-000000000000"
-	stepBlockStorage = "50000007-0000-4000-8000-000000000000"
+	stepBlockVolume  = "60000026-0000-4000-8000-000000000000" // block-том на сервере не offline: шаг format отвергает выключенный сервер
+	stepBlockStorage = "50000012-0000-4000-8000-000000000000"
 	otherStepCamera  = "30000038-0000-4000-8000-000000000000"
 )
 
