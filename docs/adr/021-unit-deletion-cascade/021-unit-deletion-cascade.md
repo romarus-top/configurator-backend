@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-17
 deciders: архитектор бакенда; владелец — решение В-56 плана 1.3 (принято 2026-11-17); владелец контракта consolem — запрос 2026-11-17-074420Z-ngp-delete-revert-scope-request.md
 consulted: исследователь NGP (docs/dev-notes/ngp-ответы-1.3.md, разделы 3, 4, 5.6, 12.1), аналитик контракта (docs/dev-notes/контракт-1.3-создание-удаление.md, разделы 3.2, 3.5, 4.3)
