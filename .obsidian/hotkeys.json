@@ -1,0 +1,11 @@
+{
+  "editor:toggle-line-numbers": [
+    {
+      "modifiers": [
+        "Alt",
+        "Mod"
+      ],
+      "key": "H"
+    }
+  ]
+}
