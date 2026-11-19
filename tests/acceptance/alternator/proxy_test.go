@@ -719,3 +719,65 @@ func newTestProxy(t *testing.T, aURL, bURL string) (*httptest.Server, string) {
 	})
 	return server, logPath
 }
+
+// Поток событий открыт на одном экземпляре, подписка PUT /stream/{clientId}/watch попала на другой: тот не знает клиента
+// и отвечает 404. С watchFallback чередователь повторяет подписку на втором экземпляре; остальные 404 не трогает.
+func TestWatchFallbackRetriesUnknownClientOnOtherInstance(t *testing.T) {
+	var aHits, bHits atomic.Int32
+	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		aHits.Add(1)
+		http.Error(w, "нет клиента", http.StatusNotFound)
+	}))
+	defer a.Close()
+	b := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		bHits.Add(1)
+		if r.URL.Path != "/stream/c1/watch" {
+			http.Error(w, "нет", http.StatusNotFound)
+			return
+		}
+		body, _ := io.ReadAll(r.Body)
+		if string(body) != `{"ids":["x"]}` {
+			http.Error(w, "тело потеряно: "+string(body), http.StatusBadRequest)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer b.Close()
+
+	for _, tc := range []struct {
+		name     string
+		fallback bool
+		method   string
+		path     string
+		want     int
+		wantB    int32
+	}{
+		{"подписка без флага — 404 как есть", false, http.MethodPut, "/stream/c1/watch", http.StatusNotFound, 0},
+		{"подписка с флагом — повтор на B", true, http.MethodPut, "/stream/c1/watch", http.StatusNoContent, 1},
+		{"другой путь с флагом — 404 как есть", true, http.MethodGet, "/units/u1", http.StatusNotFound, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			aHits.Store(0)
+			bHits.Store(0)
+			alternator, err := newAlternator(config{aURL: a.URL, bURL: b.URL, watchFallback: tc.fallback})
+			if err != nil {
+				t.Fatal(err)
+			}
+			proxy := httptest.NewServer(alternator)
+			defer func() { proxy.Close(); alternator.Close() }()
+			// Первый запрос чередователя идёт на A
+			req, _ := http.NewRequest(tc.method, proxy.URL+tc.path, bytes.NewBufferString(`{"ids":["x"]}`))
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resp.Body.Close()
+			if resp.StatusCode != tc.want {
+				t.Fatalf("статус = %d, ожидался %d", resp.StatusCode, tc.want)
+			}
+			if aHits.Load() != 1 || bHits.Load() != tc.wantB {
+				t.Fatalf("A=%d B=%d, ожидалось A=1 B=%d", aHits.Load(), bHits.Load(), tc.wantB)
+			}
+		})
+	}
+}

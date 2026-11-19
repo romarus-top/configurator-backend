@@ -30,6 +30,7 @@ func run(args []string) error {
 	flags.IntVar(&cfg.restartAfter, "restart-after", 0, "перезапустить B после N-го запроса")
 	flags.StringVar(&cfg.logPath, "log", "", "путь к журналу JSON Lines")
 	flags.StringVar(&cfg.summaryPath, "summary", "", "путь к summary.json")
+	flags.BoolVar(&cfg.watchFallback, "watch-fallback", false, "подписку PUT /stream/{id}/watch с ответом 404 повторить на другом экземпляре")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}

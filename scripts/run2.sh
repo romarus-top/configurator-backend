@@ -220,6 +220,13 @@ pids+=("$a_pid")
 names+=("configurator A")
 wait_http http://127.0.0.1:18081/health "$a_pid"
 
+# Показ WebUI: подписка потока событий попадает на чужой экземпляр (404), WebUI перечитывает кэш и затирает
+# открытую карточку. Чередователь повторяет такую подписку на другом экземпляре. Приёмка (WEBUI=0) идёт без этого.
+alternator_extra=()
+if [[ "$WEBUI" == 1 ]]; then
+  alternator_extra=(--watch-fallback)
+fi
+
 bin/alternator \
   --listen 127.0.0.1:18080 \
   --a http://127.0.0.1:18081 \
@@ -227,7 +234,8 @@ bin/alternator \
   --b-cmd "$b_cmd" \
   --restart-after "${RESTART_AFTER:-100}" \
   --log .run/alternator.jsonl \
-  --summary .run/summary.json &
+  --summary .run/summary.json \
+  "${alternator_extra[@]}" &
 alternator_pid=$!
 pids+=("$alternator_pid")
 names+=("alternator")

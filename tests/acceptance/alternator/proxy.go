@@ -32,6 +32,10 @@ type config struct {
 	restartAfter int
 	logPath      string
 	summaryPath  string
+	// watchFallback: подписка PUT /stream/{clientId}/watch с ответом 404 повторяется на другом экземпляре.
+	// Поток событий живёт на одном экземпляре, а чередователь шлёт подписку на любой. Для показа WebUI
+	// (run2.sh с WEBUI=1); приёмка идёт без флага и видит 404, как без закрепляющего балансировщика.
+	watchFallback bool
 }
 
 type alternator struct {
@@ -40,6 +44,7 @@ type alternator struct {
 	transport     *http.Transport
 	sequence      atomic.Uint64
 	restartAfter  int
+	watchFallback bool
 	supervisor    *supervisor
 	logFile       *os.File
 	logEncoder    *json.Encoder
@@ -102,10 +107,11 @@ func newAlternator(cfg config) (*alternator, error) {
 		return nil, fmt.Errorf("адрес B: %w", err)
 	}
 	p := &alternator{
-		a:            a,
-		b:            b,
-		restartAfter: cfg.restartAfter,
-		summaryPath:  cfg.summaryPath,
+		a:             a,
+		b:             b,
+		restartAfter:  cfg.restartAfter,
+		watchFallback: cfg.watchFallback,
+		summaryPath:   cfg.summaryPath,
 		transport: &http.Transport{
 			DialContext:           (&net.Dialer{Timeout: 5 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
 			ForceAttemptHTTP2:     true,
@@ -189,6 +195,16 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		resp, err = p.roundTrip(r, body, other)
 		retried = true
+	}
+	if err == nil && p.watchFallback && resp.StatusCode == http.StatusNotFound && isWatchRequest(r) {
+		other, otherName := p.b, "B"
+		if target == p.b {
+			other, otherName = p.a, "A"
+		}
+		if second, secondErr := p.roundTrip(r, body, other); secondErr == nil {
+			resp.Body.Close()
+			resp, served, retried = second, otherName, true
+		}
 	}
 	headerMS := time.Since(started).Milliseconds()
 	p.recordHeaderTime(headerMS)
@@ -284,6 +300,15 @@ func (p *alternator) roundTrip(r *http.Request, body []byte, target *url.URL) (*
 		req.Body = http.NoBody
 	}
 	return p.transport.RoundTrip(req)
+}
+
+// PUT /stream/{clientId}/watch — подписка потока событий
+func isWatchRequest(r *http.Request) bool {
+	if r.Method != http.MethodPut {
+		return false
+	}
+	parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	return len(parts) == 3 && parts[0] == "stream" && parts[1] != "" && parts[2] == "watch"
 }
 
 func isDialError(err error) bool {
