@@ -273,9 +273,29 @@ func (s *Stepper) resolveRemoved(ctx context.Context, conn *ngp.Conn, op oprec.O
 	return reexecResult()
 }
 
+// refused — отказ шага отката или повтора до вызова NGP: объект не менялся, поэтому захват своей
+// операции снимается тем же Commit итога без роста n. Без этого запись остаётся с pending op/<id>
+// до пересборки индекса, и второй экземпляр не подставляет в чтение версию чужой правки
+// (catchUp пропускает захваченную запись): DELETE с версией из GET получал 412.
+func refused(ctx context.Context, conn *ngp.Conn, op oprec.Op, result oprun.StepResult) oprun.StepResult {
+	if result.Unit == nil {
+		result.Unit = ownRelease(ctx, conn, result.Item.TargetID, "op/"+op.ID)
+	}
+	return result
+}
+
+// refusedIfFailed — refused для шагов, у которых fail бывает только до вызова NGP
+// (execRevertCreated: сбой ChangeConfig — неизвестный исход, а не fail).
+func refusedIfFailed(ctx context.Context, conn *ngp.Conn, op oprec.Op, result oprun.StepResult) oprun.StepResult {
+	if !result.Unknown && result.Item.State == "fail" {
+		return refused(ctx, conn, op, result)
+	}
+	return result
+}
+
 func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
 	if item.Action == "delete" || item.Action == "action" {
-		return unsupported(item, item.Action)
+		return refused(ctx, conn, op, unsupported(item, item.Action))
 	}
 	if item.Action == "move" {
 		return s.execMove(ctx, conn, op, item)
@@ -283,10 +303,10 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if item.Action == "createUnit" {
 		body, err := parseCreateHeader(item)
 		if err != nil {
-			return failResult(item, "VALIDATION_FAILED", nil)
+			return refused(ctx, conn, op, failResult(item, "VALIDATION_FAILED", nil))
 		}
 		if body.Kind == "det" {
-			return s.execRevertCreated(ctx, conn, item)
+			return refusedIfFailed(ctx, conn, op, s.execRevertCreated(ctx, conn, item))
 		}
 		if body.Kind != "folder" {
 			unit, found, err := s.findCreatedRoot(ctx, conn, op, item, body)
@@ -298,7 +318,7 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 				return okResult(item)
 			}
 			if item.Undo.CreatedVersion != nil && *item.Undo.CreatedVersion != unit.ConfigETag {
-				return unsupported(item, "createdModified")
+				return refused(ctx, conn, op, unsupported(item, "createdModified"))
 			}
 		}
 		result := s.execRemoveRoot(ctx, conn, op, item)
@@ -308,30 +328,30 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 		return result
 	}
 	if item.Action == "removed" {
-		return s.execRevertCreated(ctx, conn, item)
+		return refusedIfFailed(ctx, conn, op, s.execRevertCreated(ctx, conn, item))
 	}
 	if item.Action == "folders" {
-		return unsupported(item, "folders")
+		return refused(ctx, conn, op, unsupported(item, "folders"))
 	}
 	if item.Action != "patch" {
-		return unsupported(item, item.Action)
+		return refused(ctx, conn, op, unsupported(item, item.Action))
 	}
 	spec, err := parsePatch(item)
 	if err != nil {
-		return failResult(item, "VALIDATION_FAILED", nil)
+		return refused(ctx, conn, op, failResult(item, "VALIDATION_FAILED", nil))
 	}
 	if spec.Folders != nil {
-		return unsupported(item, "folders")
+		return refused(ctx, conn, op, unsupported(item, "folders"))
 	}
 	if _, ok := spec.Properties["password"]; ok {
-		return unsupported(item, "password")
+		return refused(ctx, conn, op, unsupported(item, "password"))
 	}
 	read, err := s.readCamera(ctx, conn, item.TargetID)
 	if err != nil {
 		return unknownResult(item)
 	}
 	if !valuesMatch(read.entry, spec, decodeFields(item.Undo.After)) {
-		return failResult(item, "VERSION_MISMATCH", nil)
+		return refused(ctx, conn, op, failResult(item, "VERSION_MISMATCH", nil))
 	}
 	result := s.execPatch(ctx, conn, op, item, false)
 	if result.Item.State == "ok" {
@@ -342,36 +362,36 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 
 func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, prepared oprun.Prepared) oprun.StepResult {
 	if item.Action == "delete" || item.Action == "action" {
-		return unsupported(item, item.Action)
+		return refused(ctx, conn, op, unsupported(item, item.Action))
 	}
 	if item.Action == "move" {
 		return s.execMove(ctx, conn, op, item)
 	}
 	if item.Action == "createUnit" || item.Action == "removed" {
-		return unsupported(item, "createUnit")
+		return refused(ctx, conn, op, unsupported(item, "createUnit"))
 	}
 	if item.Action == "folders" {
-		return unsupported(item, "folders")
+		return refused(ctx, conn, op, unsupported(item, "folders"))
 	}
 	if item.Action != "patch" {
-		return unsupported(item, item.Action)
+		return refused(ctx, conn, op, unsupported(item, item.Action))
 	}
 	spec, err := parsePatch(item)
 	if err != nil {
-		return failResult(item, "VALIDATION_FAILED", nil)
+		return refused(ctx, conn, op, failResult(item, "VALIDATION_FAILED", nil))
 	}
 	if spec.Folders != nil {
-		return unsupported(item, "folders")
+		return refused(ctx, conn, op, unsupported(item, "folders"))
 	}
 	if _, ok := spec.Properties["password"]; ok {
-		return unsupported(item, "password")
+		return refused(ctx, conn, op, unsupported(item, "password"))
 	}
 	read, err := s.readCamera(ctx, conn, item.TargetID)
 	if err != nil {
 		return unknownResult(item)
 	}
 	if !valuesMatch(read.entry, spec, decodeFields(item.Undo.Before)) {
-		return failResult(item, "VERSION_MISMATCH", nil)
+		return refused(ctx, conn, op, failResult(item, "VERSION_MISMATCH", nil))
 	}
 	result := s.execPatch(ctx, conn, op, item, false)
 	if result.Item.State == "ok" {

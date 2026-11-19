@@ -254,6 +254,15 @@ func unitRelease(ctx context.Context, conn *ngp.Conn, uid string, bump bool) map
 	}}
 }
 
+// ownRelease — как unitRelease, но только для захвата owner: чужой захват не трогается.
+func ownRelease(ctx context.Context, conn *ngp.Conn, uid, owner string) map[string]oprec.UnitUpdate {
+	release := unitRelease(ctx, conn, uid, false)
+	if update, ok := release[uid]; !ok || update.Record.Pending.Owner != owner {
+		return nil
+	}
+	return release
+}
+
 func versionNext(record unitver.Record) string {
 	if record.Epoch == "" || record.N < 1 {
 		return ""
