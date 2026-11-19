@@ -105,24 +105,45 @@ type Runner struct {
 	Options   Options
 
 	mu     sync.Mutex
-	active map[string]bool
+	active map[string]chan struct{}
 }
 
 // Start запускает операцию фоном; повторный запуск той же операции на экземпляре игнорируется.
 func (r *Runner) Start(op oprec.Op) {
-	if !r.markActive(op.ID) {
+	if _, claimed := r.claim(op.ID); !claimed {
 		return
 	}
 	go func() {
 		defer r.markDone(op.ID)
-		if _, err := r.Run(context.Background(), op); err != nil && !errors.Is(err, errRunStopped) {
+		if _, err := r.runClaimed(context.Background(), op); err != nil && !errors.Is(err, errRunStopped) {
 			slog.Warn("исполнение операции остановлено", "operation_id", op.ID, "error", err)
 		}
 	}()
 }
 
 // Run исполняет операцию от next и разбирает intent. Сессия выдаётся заново на каждый шаг и Resolve.
+// Операцию на экземпляре исполняет один цикл: синхронный Run (HTTP ждёт итог) и Start из Poll
+// берут один захват. Иначе Poll, увидев свою running-операцию во время ожидания разбора intent,
+// запускал второй цикл, и оба выполняли шаг или компенсацию: renew при конфликте CAS перечитывает
+// запись, видит свою аренду и продолжает. Run без захвата ждёт чужой цикл и продолжает по записи.
 func (r *Runner) Run(ctx context.Context, op oprec.Op) (oprec.Op, error) {
+	for {
+		busy, claimed := r.claim(op.ID)
+		if claimed {
+			defer r.markDone(op.ID)
+			return r.runClaimed(ctx, op)
+		}
+		select {
+		case <-ctx.Done():
+			return op, ctx.Err()
+		case <-busy:
+		}
+		// Запись могла уйти вперёд: run перечитает её, если ревизии нет.
+		op.Revision = ""
+	}
+}
+
+func (r *Runner) runClaimed(ctx context.Context, op oprec.Op) (oprec.Op, error) {
 	if r.Stepper == nil {
 		return op, ErrStepperRequired
 	}
@@ -727,29 +748,35 @@ func (r *Runner) Poll(ctx context.Context) error {
 	return nil
 }
 
-func (r *Runner) markActive(id string) bool {
+// claim захватывает операцию для цикла исполнения на экземпляре. Если она уже исполняется,
+// возвращает канал, который закроется по окончании того цикла.
+func (r *Runner) claim(id string) (<-chan struct{}, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.active == nil {
-		r.active = map[string]bool{}
+		r.active = map[string]chan struct{}{}
 	}
-	if r.active[id] {
-		return false
+	if busy, ok := r.active[id]; ok {
+		return busy, false
 	}
-	r.active[id] = true
-	return true
+	r.active[id] = make(chan struct{})
+	return nil, true
 }
 
 func (r *Runner) markDone(id string) {
 	r.mu.Lock()
-	delete(r.active, id)
+	if busy, ok := r.active[id]; ok {
+		close(busy)
+		delete(r.active, id)
+	}
 	r.mu.Unlock()
 }
 
 func (r *Runner) isActive(id string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	return r.active[id]
+	_, ok := r.active[id]
+	return ok
 }
 
 func (r *Runner) publishProgress(op oprec.Op, item oprec.Item) {

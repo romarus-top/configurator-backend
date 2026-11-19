@@ -83,6 +83,18 @@ func (c *testClock) NewTimer(d time.Duration) Timer {
 	return timer
 }
 
+func (c *testClock) pending() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	n := 0
+	for _, timer := range c.timers {
+		if !timer.at.IsZero() {
+			n++
+		}
+	}
+	return n
+}
+
 func (c *testClock) Advance(d time.Duration) {
 	c.mu.Lock()
 	c.now = c.now.Add(d)
@@ -630,5 +642,72 @@ func TestShortLeaseDefaultsRenewInsideCallWindow(t *testing.T) {
 	opts := (Options{Lease: 3 * time.Second, Skew: time.Second}).withDefaults()
 	if opts.Renew > opts.Lease-opts.Skew {
 		t.Fatalf("Renew=%s позже окна вызова Lease-Skew=%s", opts.Renew, opts.Lease-opts.Skew)
+	}
+}
+
+// Синхронный Run (POST /units ждёт итог) и Poll того же экземпляра не исполняют операцию дважды:
+// пока Run ждёт разбора intent, Poll видит свою running-операцию и не должен запускать второй цикл.
+func TestDirectRunExcludesPollOnSameInstance(t *testing.T) {
+	e := newRunnerEnv(t)
+	op := e.create(t, "op-direct-poll", 1)
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		return StepResult{Item: item, Unknown: true, WaitUntil: e.clock.Now().Add(120 * time.Second)}
+	}
+	done := make(chan oprec.Op, 1)
+	go func() {
+		final, err := e.runner.Run(context.Background(), op)
+		if err != nil {
+			t.Error(err)
+		}
+		done <- final
+	}()
+	await(t, func() bool { return e.read(t, op.ID).Intent != nil })
+	await(t, func() bool { return e.clock.pending() == 1 })
+	if err := e.runner.Poll(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	// Второй цикл, если Poll его запустил, успевает поставить свой таймер ожидания разбора.
+	time.Sleep(50 * time.Millisecond)
+	e.clock.Advance(121 * time.Second)
+	final := <-done
+	await(t, func() bool { return !e.runner.isActive(op.ID) })
+	if execs, resolves := e.stepper.counts(); execs != 1 || resolves != 1 {
+		t.Fatalf("Exec/Resolve = %d/%d, ожидали 1/1", execs, resolves)
+	}
+	if final.State != "done" {
+		t.Fatalf("итог синхронного Run: %+v", final)
+	}
+}
+
+// Если Poll успел запустить операцию раньше синхронного Run, Run не исполняет её второй раз,
+// а дожидается фонового исполнения и возвращает его итог.
+func TestDirectRunWaitsForActiveRun(t *testing.T) {
+	e := newRunnerEnv(t)
+	op := e.create(t, "op-direct-after-poll", 1)
+	release := make(chan struct{})
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		<-release
+		item.State = "ok"
+		return StepResult{Item: item}
+	}
+	if err := e.runner.Poll(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	await(t, func() bool { execs, _ := e.stepper.counts(); return execs == 1 })
+	done := make(chan oprec.Op, 1)
+	go func() {
+		final, err := e.runner.Run(context.Background(), op)
+		if err != nil {
+			t.Error(err)
+		}
+		done <- final
+	}()
+	close(release)
+	final := <-done
+	if execs, _ := e.stepper.counts(); execs != 1 {
+		t.Fatalf("Exec = %d, ожидали 1", execs)
+	}
+	if final.State != "done" {
+		t.Fatalf("итог синхронного Run: %+v", final)
 	}
 }
