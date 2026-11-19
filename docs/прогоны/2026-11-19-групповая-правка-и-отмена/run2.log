@@ -1,0 +1,492 @@
+./scripts/run2.sh
+2026/11/19 14:53:53 поддельный NGP слушает 127.0.0.1:21109 (управление 127.0.0.1:21110)
+{"time":"2026-11-19T14:53:53.391378394+05:00","level":"INFO","msg":"описания видов загружены","service":"configurator","etag":"\"a3cb054e1cdc235b\"","kinds":8}
+{"time":"2026-11-19T14:53:53.391543728+05:00","level":"WARN","msg":"включены служебные операции /test/*","service":"configurator","listen":"127.0.0.1:18081"}
+{"time":"2026-11-19T14:53:53.391558384+05:00","level":"WARN","msg":"включён разработческий вход З-1","service":"configurator","user":"root","listen":"127.0.0.1:18081"}
+{"time":"2026-11-19T14:53:53.393826729+05:00","level":"INFO","msg":"слушаю","service":"configurator","addr":"127.0.0.1:18081"}
+2026/11/19 14:53:53 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:53:53.444005054+05:00","level":"INFO","msg":"живой индекс: подписка запущена","service":"configurator","key":"3f9720f8cea0f516"}
+{"time":"2026-11-19T14:53:53.511351026+05:00","level":"INFO","msg":"описания видов загружены","service":"configurator","etag":"\"a3cb054e1cdc235b\"","kinds":8}
+{"time":"2026-11-19T14:53:53.511756457+05:00","level":"WARN","msg":"включены служебные операции /test/*","service":"configurator","listen":"127.0.0.1:18082"}
+{"time":"2026-11-19T14:53:53.511774255+05:00","level":"WARN","msg":"включён разработческий вход З-1","service":"configurator","user":"root","listen":"127.0.0.1:18082"}
+{"time":"2026-11-19T14:53:53.513755193+05:00","level":"INFO","msg":"слушаю","service":"configurator","addr":"127.0.0.1:18082"}
+2026/11/19 14:53:53 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:53:53.542416769+05:00","level":"INFO","msg":"живой индекс: подписка запущена","service":"configurator","key":"3f9720f8cea0f516"}
+Стенд готов: чередователь 18080, A 18081, B 18082, NGP 21109/21110.
+WebUI: http://127.0.0.1:8000  (API → 127.0.0.1:18080)
+2026/11/19 14:53:58 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:53:58.463577354+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"reconnect","duration":17923821,"changes":0}
+2026/11/19 14:53:58 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:53:58.558714732+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"reconnect","duration":14624400,"changes":0}
+127.0.0.1 "GET / HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/bridge.css HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/i18n-en.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/openapi.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/fixture.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/native.css HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/one-psim.css HTTP/1.1" 200 -
+127.0.0.1 "GET /api/contract.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/rule-engine.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/kinds.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/units.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/profiles.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/server.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/client.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/whep-stub.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/tour.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/tour-demos.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/fonts/InterVariable.woff2 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/reference HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/kinds HTTP/1.1" 304 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/stream HTTP/1.1" 200 -
+127.0.0.1 "PUT /backend/stream/0b9f74c2a6db28225346d0679b73288a/watch HTTP/1.1" 404 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/stream?watch=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.detector%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000016-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000018-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000017-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000019-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000020-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000022-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000025-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000024-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000023-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000289-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000027-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000026-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000038-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "PUT /backend/stream/34205d4f7f2513e304f4b90518ed22ff/watch HTTP/1.1" 204 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "PUT /backend/stream/34205d4f7f2513e304f4b90518ed22ff/watch HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/stream?watch=30000013-0000-4000-8000-000000000000,40000021-0000-4000-8000-000000000000,10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "PUT /backend/stream/69f71ba0c22b6860027545229db02cfd/watch HTTP/1.1" 204 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/units/30000166-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "PUT /backend/stream/69f71ba0c22b6860027545229db02cfd/watch HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/stream?watch=30000170-0000-4000-8000-000000000000,40000021-0000-4000-8000-000000000000,10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000166-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000,30000041-0000-4000-8000-000000000000,30000166-0000-4000-8000-000000000000,30000167-0000-4000-8000-000000000000,30000170-0000-4000-8000-000000000000,30000177-0000-4000-8000-000000000000,30000178-0000-4000-8000-000000000000,30000180-0000-4000-8000-000000000000,30000197-0000-4000-8000-000000000000,30000198-0000-4000-8000-000000000000,30000200-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/units/30000170-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "PUT /backend/stream/72f5e11085796ee57a0f27ebddf41fb8/watch HTTP/1.1" 204 -
+127.0.0.1 "GET /backend/units?parentId=30000170-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "PUT /backend/stream/72f5e11085796ee57a0f27ebddf41fb8/watch HTTP/1.1" 204 -
+127.0.0.1 "PUT /backend/stream/72f5e11085796ee57a0f27ebddf41fb8/watch HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/stream?watch=30000180-0000-4000-8000-000000000000,40000021-0000-4000-8000-000000000000,10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000170-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000170-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET / HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/bridge.css HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/i18n-en.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/contract.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/openapi.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/fixture.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/rule-engine.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/kinds.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/units.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/profiles.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/server.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/client.js HTTP/1.1" 200 -
+127.0.0.1 "GET /api/whep-stub.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/tour.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/one-psim.css HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/native.css HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/tour-demos.js HTTP/1.1" 200 -
+127.0.0.1 "GET /assets/one-psim/fonts/InterVariable.woff2 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/reference HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/kinds HTTP/1.1" 304 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/stream HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "PUT /backend/stream/8673706470fcf1a1acf9b4e747f65b69/watch HTTP/1.1" 204 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/units?implements=vms.detector%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000016-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000017-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+{"time":"2026-11-19T14:55:04.072670708+05:00","level":"INFO","msg":"сервер остановлен","service":"configurator"}
+{"time":"2026-11-19T14:55:04.07280032+05:00","level":"INFO","msg":"живой индекс: подписка закрыта","service":"configurator","key":"3f9720f8cea0f516"}
+127.0.0.1 "GET /backend/units/30000018-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000020-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000024-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000026-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+{"time":"2026-11-19T14:55:04.088616234+05:00","level":"INFO","msg":"описания видов загружены","service":"configurator","etag":"\"a3cb054e1cdc235b\"","kinds":8}
+{"time":"2026-11-19T14:55:04.088666255+05:00","level":"WARN","msg":"включены служебные операции /test/*","service":"configurator","listen":"127.0.0.1:18082"}
+{"time":"2026-11-19T14:55:04.088669474+05:00","level":"WARN","msg":"включён разработческий вход З-1","service":"configurator","user":"root","listen":"127.0.0.1:18082"}
+{"time":"2026-11-19T14:55:04.090979157+05:00","level":"INFO","msg":"слушаю","service":"configurator","addr":"127.0.0.1:18082"}
+2026/11/19 14:55:04 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:55:04.11714202+05:00","level":"INFO","msg":"живой индекс: подписка запущена","service":"configurator","key":"3f9720f8cea0f516"}
+127.0.0.1 "GET /backend/units/30000019-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000022-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000027-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000023-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000025-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000289-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000038-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/stream HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "PUT /backend/stream/7c8d1b0f6ab8561eed0d35b7350d5f59/watch HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/kinds HTTP/1.1" 304 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000016-0000-4000-8000-000000000000%2C30000017-0000-4000-8000-000000000000%2C30000018-0000-4000-8000-000000000000%2C30000019-0000-4000-8000-000000000000%2C30000020-0000-4000-8000-000000000000%2C30000021-0000-4000-8000-000000000000%2C30000022-0000-4000-8000-000000000000%2C30000023-0000-4000-8000-000000000000%2C30000024-0000-4000-8000-000000000000%2C30000025-0000-4000-8000-000000000000%2C30000026-0000-4000-8000-000000000000%2C30000027-0000-4000-8000-000000000000%2C30000289-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000%2C30000038-0000-4000-8000-000000000000%2C30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/stream?watch=10000001-0000-4000-8000-000000000000,40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000016-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000017-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000018-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000019-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000020-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000022-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000023-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000026-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000025-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000024-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000027-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000289-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000016-0000-4000-8000-000000000000%2C30000017-0000-4000-8000-000000000000%2C30000018-0000-4000-8000-000000000000%2C30000019-0000-4000-8000-000000000000%2C30000020-0000-4000-8000-000000000000%2C30000021-0000-4000-8000-000000000000%2C30000022-0000-4000-8000-000000000000%2C30000023-0000-4000-8000-000000000000%2C30000024-0000-4000-8000-000000000000%2C30000025-0000-4000-8000-000000000000%2C30000026-0000-4000-8000-000000000000%2C30000027-0000-4000-8000-000000000000%2C30000289-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000%2C30000038-0000-4000-8000-000000000000%2C30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000016-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000038-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000017-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000018-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000019-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000020-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000022-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000023-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000024-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000025-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000026-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000027-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000289-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000016-0000-4000-8000-000000000000%2C30000017-0000-4000-8000-000000000000%2C30000018-0000-4000-8000-000000000000%2C30000019-0000-4000-8000-000000000000%2C30000020-0000-4000-8000-000000000000%2C30000021-0000-4000-8000-000000000000%2C30000022-0000-4000-8000-000000000000%2C30000023-0000-4000-8000-000000000000%2C30000024-0000-4000-8000-000000000000%2C30000025-0000-4000-8000-000000000000%2C30000026-0000-4000-8000-000000000000%2C30000027-0000-4000-8000-000000000000%2C30000289-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000%2C30000038-0000-4000-8000-000000000000%2C30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000038-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000016-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000017-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000018-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000019-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000020-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000022-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000024-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000025-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000027-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000289-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000026-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000039-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000023-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000038-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000038-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:55:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:55:09.13717398+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"reconnect","duration":17935708,"changes":0}
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "PUT /backend/stream/f34a02db538be2f8b2fa28c6352bd3d4/watch HTTP/1.1" 204 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 code 404, message Not Found
+127.0.0.1 "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 "PUT /backend/stream/f34a02db538be2f8b2fa28c6352bd3d4/watch HTTP/1.1" 204 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "PUT /backend/stream/f34a02db538be2f8b2fa28c6352bd3d4/watch HTTP/1.1" 204 -
+127.0.0.1 "PUT /backend/stream/f34a02db538be2f8b2fa28c6352bd3d4/watch HTTP/1.1" 404 -
+127.0.0.1 "GET /backend/stream?watch=30000013-0000-4000-8000-000000000000,40000021-0000-4000-8000-000000000000,10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.folder%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.domain%2F1%2Cvms.server%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.archive%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?implements=vms.volume%2F1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/me HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000%2C30000041-0000-4000-8000-000000000000%2C30000166-0000-4000-8000-000000000000%2C30000167-0000-4000-8000-000000000000%2C30000170-0000-4000-8000-000000000000%2C30000177-0000-4000-8000-000000000000%2C30000178-0000-4000-8000-000000000000%2C30000180-0000-4000-8000-000000000000%2C30000197-0000-4000-8000-000000000000%2C30000198-0000-4000-8000-000000000000%2C30000200-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000170-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000170-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=10000001-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000180-0000-4000-8000-000000000000&implements=vms.stream%2F1&limit=1000 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations HTTP/1.1" 202 -
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:56:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:56:29.57184354+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":15495417,"changes":0}
+{"time":"2026-11-19T14:56:29.57194169+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":15384153,"changes":0}
+127.0.0.1 "GET /backend/operations?limit=3 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations HTTP/1.1" 202 -
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:57:36 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:57:36.8989052+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":17736254,"changes":0}
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+{"time":"2026-11-19T14:57:36.900299104+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":19416423,"changes":0}
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=1 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations HTTP/1.1" 202 -
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:58:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:58:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:58:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:58:09.052418941+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":14367420,"changes":0}
+{"time":"2026-11-19T14:58:09.055414495+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":17323976,"changes":6}
+127.0.0.1 "GET /backend/units/35bd413c-3f38-54c3-81c7-e58f577107df HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/35bd413c-3f38-54c3-81c7-e58f577107df HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/ec37bc83-689e-5a89-a1e0-c7081920bb98 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=10 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations/fced74d5-08b6-4843-9acb-8a86d5797179/revert HTTP/1.1" 202 -
+2026/11/19 14:59:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:59:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:59:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:59:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:59:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:59:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:59:05.37551835+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":28304282,"changes":0}
+{"time":"2026-11-19T14:59:05.377938416+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":30725210,"changes":6}
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations/a0db8651-14c1-42ff-97aa-0fdd8b0dab67 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?parentId=30000013-0000-4000-8000-000000000000&kind=det HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations HTTP/1.1" 202 -
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 14:59:33 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T14:59:33.543131438+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":18408037,"changes":0}
+{"time":"2026-11-19T14:59:33.544693773+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":20558156,"changes":2}
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations/ba255ff6-060c-4c6f-a0bb-091775cc4213/revert HTTP/1.1" 202 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=3 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations HTTP/1.1" 412 -
+127.0.0.1 "GET /backend/operations?limit=1 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000,30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:07 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:07 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:07 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+127.0.0.1 "POST /backend/operations HTTP/1.1" 200 -
+2026/11/19 15:01:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:08 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:16 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:16 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:16 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+127.0.0.1 "POST /backend/operations HTTP/1.1" 200 -
+2026/11/19 15:01:16 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:16 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:17 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:01:17 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T15:01:17.122620153+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":13495430,"changes":0}
+{"time":"2026-11-19T15:01:17.124574987+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":14869433,"changes":0}
+127.0.0.1 "POST /backend/operations HTTP/1.1" 202 -
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:01:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T15:01:37.413888459+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":18465100,"changes":0}
+{"time":"2026-11-19T15:01:37.416427674+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":21398560,"changes":0}
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000,30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000,30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=2 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations HTTP/1.1" 202 -
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=1 outcome=ok streams=2
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+2026/11/19 15:02:09 INFO пакетное чтение видеоканалов NGP выполнено access_points=78 outcome=ok streams=156
+{"time":"2026-11-19T15:02:09.383405965+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":14072004,"changes":0}
+{"time":"2026-11-19T15:02:09.385635049+05:00","level":"INFO","msg":"живой индекс: пересборка","service":"configurator","key":"3f9720f8cea0f516","reason":"event","duration":16298278,"changes":2}
+127.0.0.1 "GET /backend/tree/children?layout=folders&parentId=40000021-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "POST /backend/operations/eb13cefa-b7be-4e8a-ac7f-81480793522c/revert HTTP/1.1" 202 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units/30000013-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000,30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=2 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/units?ids=30000013-0000-4000-8000-000000000000,30000180-0000-4000-8000-000000000000 HTTP/1.1" 200 -
+127.0.0.1 "GET /backend/operations?limit=2 HTTP/1.1" 200 -
