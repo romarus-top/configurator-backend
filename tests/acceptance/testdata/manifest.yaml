@@ -1,5 +1,5 @@
 pins:
-  consolem: 590e3cc
+  consolem: 564ba43
   ngp: 13eb1a57fb
 baseline: tests/acceptance/testdata/baseline.txt
 prototypes:

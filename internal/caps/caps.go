@@ -107,7 +107,7 @@ func (t *Table) All() []Operation {
 
 // Match ищет операцию по методу и пути (экранированному, без query).
 // Параметр — один непустой сегмент; при нескольких совпадениях выигрывает
-// шаблон с меньшим числом параметров (../consolem/api/server.js:5999).
+// шаблон с меньшим числом параметров (../consolem/api/server.js:6423).
 func (t *Table) Match(method, path string) (Operation, map[string]string, bool) {
 	if t == nil || !strings.HasPrefix(path, "/") {
 		return Operation{}, nil, false

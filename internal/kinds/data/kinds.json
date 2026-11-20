@@ -13,7 +13,7 @@
       ],
       "createParents": [],
       "implements": [
-        "vms.domain/1"
+        "core.domain/1"
       ],
       "capabilities": [
         "rename"
@@ -21,18 +21,7 @@
       "schema": {
         "type": "object",
         "additionalProperties": false,
-        "properties": {
-          "license": {
-            "x-label": {
-              "key": "field.license",
-              "text": "Лицензия",
-              "lang": "ru"
-            },
-            "type": "string",
-            "description": "Лицензия домена; пусто — общая",
-            "readOnly": true
-          }
-        }
+        "properties": {}
       }
     },
     {
@@ -83,6 +72,7 @@
               "lang": "ru"
             },
             "type": "integer",
+            "default": 20111,
             "readOnly": true
           },
           "role": {
@@ -155,7 +145,12 @@
             },
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "examples": [
+                "gpu",
+                "edge",
+                "archive"
+              ]
             },
             "description": "Метки сервера: по ним размещаются камеры, детекторы, записи, правила",
             "readOnly": true
@@ -583,7 +578,7 @@
         "folder"
       ],
       "implements": [
-        "vms.folder/1"
+        "core.folder/1"
       ],
       "capabilities": [
         "create",
@@ -824,7 +819,7 @@
                 },
                 "labels": {
                   "type": "array",
-                  "description": "Где работает: метки серверов из reference.serverLabels. Сервер без метки запись не возьмёт",
+                  "description": "Где работает: метки серверов (examples у labels.items вида сервера). Сервер без метки запись не возьмёт",
                   "items": {
                     "type": "string"
                   }
@@ -928,7 +923,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Где работает: метки серверов из reference.serverLabels. Сервер без метки запись не возьмёт",
+            "description": "Где работает: метки серверов (examples у labels.items вида сервера). Сервер без метки запись не возьмёт",
             "readOnly": true
           },
           "lat": {
@@ -1333,7 +1328,357 @@
               "lang": "ru"
             },
             "type": "string",
-            "x-search": true
+            "x-search": true,
+            "examples": [
+              "360Vision",
+              "3S",
+              "Abron",
+              "ABUS",
+              "ACTi",
+              "Acumen",
+              "Adino",
+              "Advantech",
+              "Aebell",
+              "AEVision",
+              "AGRG",
+              "AiMobile",
+              "Alinking",
+              "AlphaOTM",
+              "Amatek",
+              "AMG",
+              "Ampleye B.V.",
+              "AMTK",
+              "Andy",
+              "Arecont Vision",
+              "ARH",
+              "Arlotto",
+              "Asoni",
+              "ASTR",
+              "Astra",
+              "Astrohn",
+              "Aver",
+              "AverDVR",
+              "Avgit",
+              "AVIGILON",
+              "AVIGILON generic",
+              "AVIOSYS",
+              "AVTech",
+              "AVTS",
+              "Avycon",
+              "Axis",
+              "AxyCam",
+              "Balter",
+              "Basler",
+              "BCS",
+              "BestDigital",
+              "BestDVR",
+              "BestNVR",
+              "Beward",
+              "BikInform",
+              "BlacklineSafety",
+              "BOLID",
+              "Bolin Technology",
+              "Bosch",
+              "Bosch Generic",
+              "Brickcom",
+              "BSP",
+              "Byterg",
+              "Cametron",
+              "Canon",
+              "CaptureDevice",
+              "Cellinx",
+              "CERTIS",
+              "Cisco",
+              "CloudClient",
+              "CNB",
+              "Commax",
+              "Commax Complex Server",
+              "Commax generic",
+              "Commbox",
+              "ComOnyx",
+              "Compotrol",
+              "Corwus",
+              "CP Plus",
+              "D-Link",
+              "Dahua",
+              "DahuaDSS",
+              "DahuaNetSDK",
+              "DahuaSDK",
+              "Digiever",
+              "DiGieyes",
+              "DigitalWatchdog",
+              "DSSL",
+              "Dynacolor",
+              "EasyN",
+              "ECHD",
+              "Eneo",
+              "EPI",
+              "Ericsson",
+              "Etrovision",
+              "Etz",
+              "EverFocus",
+              "Everview",
+              "EVG",
+              "eVidence",
+              "EVS",
+              "FFMPEG",
+              "FINE",
+              "FineCCTV",
+              "FlexWatch",
+              "Flir",
+              "FlirAXSeries",
+              "G4S",
+              "GAI-Tronics",
+              "Ganz",
+              "GBT28181",
+              "Geovision",
+              "GFE",
+              "GIGA",
+              "GIT",
+              "Glosav",
+              "Grandstream",
+              "Grundig",
+              "Grundig CVion",
+              "Grundig SMART Line",
+              "Gunnebo",
+              "Hanwha Techwin",
+              "Hanwha Techwin generic",
+              "HawkEye",
+              "HikCentralPro",
+              "HikConnect",
+              "Hikvision",
+              "HiWatch",
+              "Holowits",
+              "Homeland Safety Systems",
+              "Honeywell",
+              "HttpListener",
+              "Huawei",
+              "HuaweiIVS",
+              "Hunda",
+              "Hunt",
+              "IDIS",
+              "iFlow",
+              "IMOU",
+              "Inaxsys Legend",
+              "Inaxsys STORM",
+              "IndigoVision",
+              "Infiniti",
+              "Infinity",
+              "Infinova",
+              "Infralan",
+              "InHot",
+              "InMotion",
+              "Intel",
+              "Intelbras",
+              "Intellico",
+              "Intelliko",
+              "Interop",
+              "Intralogic Solutions",
+              "InVid",
+              "IOBoard",
+              "IPDROM",
+              "IPDROM generic",
+              "IPS",
+              "IPTRONIC",
+              "IPux",
+              "IPV Halo Smart Sensors",
+              "IPVideo Corporation",
+              "IQeye",
+              "IRLab",
+              "iZett",
+              "J2000IP",
+              "Jasamarga",
+              "Jassun",
+              "Jovision",
+              "JVC",
+              "JVC NVR",
+              "K-New",
+              "KernelChip",
+              "KONEKT",
+              "LegacySDK",
+              "Legrand",
+              "Lesohranitel",
+              "LevelOne",
+              "LG",
+              "Li-Lin",
+              "LILIN",
+              "Linceo",
+              "Live Eye",
+              "Logitech",
+              "LTS",
+              "LTS Platinum",
+              "LTV",
+              "Luminys Basic",
+              "Luminys generic",
+              "LuminysSDK",
+              "Luna",
+              "Mago",
+              "Mango",
+              "March",
+              "Master",
+              "Mediatronix",
+              "MeritLilin",
+              "Messoa",
+              "MicroDigital",
+              "Milesight",
+              "MilesightToF",
+              "Mitsubishi",
+              "Mobotix",
+              "MOXA",
+              "Naziraty",
+              "NexusIP",
+              "NIC Tehnologii",
+              "NicTechGeneric",
+              "Nikiret",
+              "Novicam",
+              "Novus",
+              "Olvia",
+              "OlviaFTP",
+              "OMNY",
+              "OncamGrandeye",
+              "ONVIF 2.X",
+              "ONVIF generic",
+              "Optelecom",
+              "OTN Systems",
+              "Panasonic",
+              "Panasonic generic",
+              "Partizan",
+              "Patronus Laboratories Corporation",
+              "Pelco",
+              "Perfect-4",
+              "Pinetron",
+              "Pixeye",
+              "Pixord",
+              "Planet",
+              "POSLegacy",
+              "PosXml",
+              "PRESENTCO",
+              "Probe",
+              "Probe Digital",
+              "PROENG",
+              "Promelit",
+              "Provision",
+              "PSIA",
+              "Q-cam",
+              "QNAP",
+              "REDLINE",
+              "RIVA",
+              "ROKA",
+              "Rostec",
+              "RS",
+              "RTP stream device",
+              "RTSP",
+              "Rubetek",
+              "RVi",
+              "Samsung",
+              "SamsungTW",
+              "Santec",
+              "Sanyo",
+              "SCS",
+              "SEEnergy",
+              "Selea",
+              "SenstarSymphony",
+              "Sentry360",
+              "Sentryway",
+              "SenturianServerGeneric",
+              "SERVICE TELEMATIKA",
+              "SerVision",
+              "Sieza",
+              "SightlineApplications",
+              "SimpleIP",
+              "Singtel",
+              "Sinkross",
+              "SIP",
+              "SIP and RTSP",
+              "SIP Device",
+              "SIP with RTSP",
+              "SIP with Video",
+              "Smartec",
+              "SMAVID",
+              "SNR",
+              "Sony",
+              "Sophus",
+              "Spark",
+              "Spezvision",
+              "Sprut",
+              "ST",
+              "StarDot",
+              "Stkomplex",
+              "STORM",
+              "StreamLabs",
+              "Stretch",
+              "Sunell",
+              "Sunkwang",
+              "Svplus",
+              "Takex",
+              "Tamron",
+              "Tantos",
+              "Targa Systems",
+              "TARGET",
+              "Tattile",
+              "TBK",
+              "TcpListener",
+              "Teb",
+              "Techpro Security",
+              "Tecnosens",
+              "TEDD",
+              "TeleEye",
+              "Tiandy",
+              "Tibbo",
+              "Tibet",
+              "TrendNet",
+              "Trezor",
+              "True IP",
+              "TruVision",
+              "TVHelp",
+              "TVT",
+              "Tyco",
+              "Typhoon",
+              "UDP",
+              "Uniarch",
+              "Uniview",
+              "V1netIP",
+              "Vandi",
+              "Veilux",
+              "Verint",
+              "Vesta",
+              "Video Intelligent",
+              "Videosec",
+              "Videotec",
+              "ViDigi",
+              "Vido",
+              "VidoNet",
+              "Vigilate",
+              "Virtual",
+              "Virtual bench",
+              "Virtual Generic",
+              "Visiocom",
+              "Vision",
+              "VisionTek",
+              "VisioWave",
+              "VisualGate",
+              "Visualint",
+              "VITEK",
+              "Vivotek",
+              "VivotekNVR",
+              "VMsistemos",
+              "VniiaRadiation",
+              "VWEB",
+              "WatchNET",
+              "Webgate",
+              "WebPlayer",
+              "Witson",
+              "WuT",
+              "Xenics",
+              "XeronVision",
+              "Y-cam",
+              "Youngkook",
+              "Yuan",
+              "Yudor",
+              "Zavio",
+              "Zenosys",
+              "Zet"
+            ]
           },
           "videoChannel": {
             "x-label": {
@@ -1363,8 +1708,361 @@
             "x-immutable": true,
             "x-transient": true,
             "readOnly": true
+          },
+          "privacyMasks": {
+            "x-label": {
+              "key": "field.privacyMasks",
+              "text": "Маска приватности",
+              "lang": "ru"
+            },
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "points"
+              ],
+              "properties": {
+                "points": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 64,
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "description": "Вершины многоугольника: [x, y] в долях кадра, 0 — левый или верхний край, 1 — правый или нижний"
+                }
+              }
+            },
+            "description": "С 0.17.0. Области маски приватности на кадре камеры: до 16 многоугольников, у каждого от 3 до 64 вершин. Маска закрывает области в живом видео и в архиве для тех, у кого нет права ALLOW_SHOW_PRIVACY_VIDEO_IN_ARCHIVE (reference.access.features). Это право снимает маску и в живом видео, и в архиве. Сервер хранит архив без маски: маску накладывают при показе. Маска привязана к кадру, а не к положению PTZ. Нет поля или пустой список — маски нет",
+            "readOnly": true
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Axis"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "generic",
+                    "P3245-LV",
+                    "M3067-P",
+                    "A1001",
+                    "Q1656"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Bosch"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "NBN-73023",
+                    "FLEXIDOME IP 3000i",
+                    "AUTODOME IP 5000i"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Canon"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "VB-R11",
+                    "VB-H47",
+                    "VB-M641VE"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Dahua"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "IPC-HFW5241",
+                    "IPC-HFW5831",
+                    "NVR5216"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Grundig"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "GD-CI-AP4746P"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Hikvision"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "generic",
+                    "DS-2CD2143G2",
+                    "DS-2CD2347G2",
+                    "DS-2DE7220IW-AE"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "IDIS"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "DC-S3538HRX",
+                    "DC-S3583HRX"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "ONVIF generic"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "generic"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Panasonic"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "WV-S1131",
+                    "WV-SFN631L"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Sony"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "SNC-VB632D",
+                    "SNC-EM632RC"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Uniview"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "IPC322LR3",
+                    "IPC3615SB-ADF28KM-I0"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Virtual"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "Virtual IP server",
+                    "TestDevice",
+                    "generic"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Vivotek"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "generic",
+                    "FD9387-HTV",
+                    "IB9387-HT"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "vendor": {
+                  "const": "Zet"
+                }
+              },
+              "required": [
+                "vendor"
+              ]
+            },
+            "then": {
+              "properties": {
+                "model": {
+                  "examples": [
+                    "HR-FD2030C"
+                  ]
+                }
+              }
+            }
+          }
+        ]
       },
       "actions": [
         {
@@ -1996,6 +2694,26 @@
           "ends": true,
           "right": {
             "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
+              }
+            }
           }
         },
         {
@@ -2007,6 +2725,26 @@
           },
           "right": {
             "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
+              }
+            }
           }
         },
         {
@@ -2016,9 +2754,28 @@
             "text": "Оставленный предмет",
             "lang": "ru"
           },
-          "rule": false,
           "right": {
             "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
+              }
+            }
           }
         },
         {
@@ -2028,9 +2785,28 @@
             "text": "Исчезновение предмета",
             "lang": "ru"
           },
-          "rule": false,
           "right": {
             "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
+              }
+            }
           }
         },
         {
@@ -2040,9 +2816,28 @@
             "text": "Скопление людей",
             "lang": "ru"
           },
-          "rule": false,
           "right": {
             "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
+              }
+            }
           }
         },
         {
@@ -2054,6 +2849,26 @@
           },
           "right": {
             "level": "FULL"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
+              }
+            }
           }
         },
         {
@@ -2079,6 +2894,21 @@
             "properties": {
               "template": {
                 "type": "string"
+              },
+              "detector": {
+                "type": "string",
+                "format": "uuid",
+                "x-ref": {
+                  "implements": [
+                    "vms.detector/1"
+                  ]
+                },
+                "x-label": {
+                  "key": "field.detector",
+                  "text": "Детектор",
+                  "lang": "ru"
+                },
+                "description": "С 0.18.0. uid детектора камеры (вид с профилем vms.detector/1), который поднял событие. Заполняет сервер. Правило с match.detector ловит только этот детектор; без него — любой детектор этого вида на камере. Детектор удалили — правило получает его в target.gone"
               }
             }
           },
@@ -2761,7 +3591,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Где работает: метки серверов из reference.serverLabels. Сервер без метки запись не возьмёт",
+            "description": "Где работает: метки серверов (examples у labels.items вида сервера). Сервер без метки запись не возьмёт",
             "readOnly": true
           },
           "params": {
@@ -2823,9 +3653,10 @@
                 "enum": [
                   "rect",
                   "polygon",
-                  "line"
+                  "line",
+                  "polyline"
                 ],
-                "description": "rect, line — две точки, polygon — от трёх. Иначе 422 VALIDATION_FAILED, field: zone"
+                "description": "rect, line — две точки, polygon — от трёх, polyline (с 0.15.0) — ломаная из 2–64 точек, не замкнута. Иначе 422 VALIDATION_FAILED, field: zone"
               },
               "points": {
                 "type": "array",
@@ -2838,6 +3669,68 @@
                     "maximum": 1
                   }
                 }
+              },
+              "name": {
+                "x-label": {
+                  "key": "field.zoneName",
+                  "text": "Название",
+                  "lang": "ru"
+                },
+                "type": "string",
+                "maxLength": 64,
+                "description": "С 0.15.0. Название зоны или подпись линии на кадре. Нет поля — без названия"
+              },
+              "description": {
+                "x-label": {
+                  "key": "field.zoneDescription",
+                  "text": "Описание",
+                  "lang": "ru"
+                },
+                "type": "string",
+                "maxLength": 256,
+                "description": "С 0.15.0. Нет поля — без описания"
+              },
+              "frontEdge": {
+                "x-label": {
+                  "key": "field.frontEdge",
+                  "text": "Передняя сторона",
+                  "lang": "ru"
+                },
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 63,
+                "description": "С 0.15.0. Только polygon: номер передней стороны — отрезок от точки с этим номером к следующей (последняя — к первой). Номер не меньше числа точек — 422 VALIDATION_FAILED, params.reason: frontEdge. Нет поля — у зоны нет передней стороны"
+              },
+              "crossing": {
+                "x-label": {
+                  "key": "field.crossing",
+                  "text": "Пересечение границы",
+                  "lang": "ru"
+                },
+                "type": "string",
+                "enum": [
+                  "in",
+                  "out",
+                  "both"
+                ],
+                "x-enum-labels": {
+                  "in": {
+                    "key": "enum.crossing.in",
+                    "text": "Внутрь",
+                    "lang": "ru"
+                  },
+                  "out": {
+                    "key": "enum.crossing.out",
+                    "text": "Наружу",
+                    "lang": "ru"
+                  },
+                  "both": {
+                    "key": "enum.crossing.both",
+                    "text": "В обе стороны",
+                    "lang": "ru"
+                  }
+                },
+                "description": "С 0.15.0. Только polygon: детектор срабатывает, когда объект пересекает границу зоны в этом направлении. Нет поля — как раньше: зона — область, границу детектор не судит"
               }
             },
             "required": [
@@ -3328,49 +4221,83 @@
   ],
   "profiles": [
     {
-      "id": "vms.domain/1",
+      "id": "core.domain/1",
       "label": {
-        "key": "profile.vms.domain/1",
-        "text": "Домен",
+        "key": "profile.core.domain/1",
+        "text": "Область системы",
         "lang": "ru"
       },
-      "properties": [
-        "license"
-      ]
+      "version": "1.0",
+      "properties": []
     },
     {
-      "id": "vms.server/1",
+      "id": "core.folder/1",
       "label": {
-        "key": "profile.vms.server/1",
-        "text": "Сервер",
-        "lang": "ru"
-      },
-      "properties": [
-        "allocated",
-        "dns",
-        "gateway",
-        "ip",
-        "labels",
-        "netmask",
-        "port",
-        "role"
-      ],
-      "status": [
-        "class",
-        "disks",
-        "fingerprint",
-        "gpu",
-        "telemetry"
-      ]
-    },
-    {
-      "id": "vms.folder/1",
-      "label": {
-        "key": "profile.vms.folder/1",
+        "key": "profile.core.folder/1",
         "text": "Папка",
         "lang": "ru"
       },
+      "version": "1.0",
       "properties": []
+    },
+    {
+      "id": "vms.acs/1",
+      "label": {
+        "key": "profile.vms.acs/1",
+        "text": "Единица СКУД с командами",
+        "lang": "ru"
+      },
+      "version": "1.1",
+      "properties": [
+        "enabled",
+        "identifier",
+        "ip",
+        "model",
+        "operations",
+        "path",
+        "properties",
+        "short",
+        "unitOptions",
+        "vendor"
+      ],
+      "status": [
+        "fault"
+      ]
+    },
+    {
+      "id": "vms.archive/1",
+      "label": {
+        "key": "profile.vms.archive/1",
+        "text": "Хранилище",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "uses": [
+        {
+          "id": "vms.camera/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.edge/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.server/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.volume/1",
+          "version": "1.0"
+        }
+      ],
+      "properties": [
+        "admits",
+        "encrypted",
+        "provider",
+        "recordMode",
+        "retentionDays",
+        "storage"
+      ]
     },
     {
       "id": "vms.camera/1",
@@ -3379,6 +4306,41 @@
         "text": "Камера",
         "lang": "ru"
       },
+      "version": "1.0",
+      "uses": [
+        {
+          "id": "vms.archive/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.detector/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.edge/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.live/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.ptz/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.stream/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.talk/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.timeline/1",
+          "version": "1.0"
+        }
+      ],
       "properties": [
         "alarmKinds",
         "archiveId",
@@ -3405,6 +4367,7 @@
         "preRecordSec",
         "presetMax",
         "presets",
+        "privacyMasks",
         "ptz",
         "recordDetectorIds",
         "recordMode",
@@ -3443,19 +4406,294 @@
       ]
     },
     {
-      "id": "vms.archive/1",
+      "id": "vms.detector/1",
       "label": {
-        "key": "profile.vms.archive/1",
-        "text": "Хранилище",
+        "key": "profile.vms.detector/1",
+        "text": "Детектор",
         "lang": "ru"
       },
+      "version": "1.1",
+      "uses": [
+        {
+          "id": "vms.camera/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.live/1",
+          "version": "1.0"
+        }
+      ],
       "properties": [
-        "admits",
-        "encrypted",
-        "provider",
+        "alarmKinds",
+        "builtin",
+        "detectorKind",
+        "enabled",
+        "labels",
+        "params",
+        "sensitivity",
+        "serverId",
+        "stream",
+        "template",
+        "zone"
+      ]
+    },
+    {
+      "id": "vms.discovery/1",
+      "label": {
+        "key": "profile.vms.discovery/1",
+        "text": "Поиск устройств в сети области",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [],
+      "apis": [
+        "discovery"
+      ]
+    },
+    {
+      "id": "vms.edge/1",
+      "label": {
+        "key": "profile.vms.edge/1",
+        "text": "Встроенное хранилище устройства",
+        "lang": "ru"
+      },
+      "version": "1.1",
+      "uses": [
+        {
+          "id": "vms.archive/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.camera/1",
+          "version": "1.0"
+        }
+      ],
+      "properties": [
+        "replication",
+        "enabled",
         "recordMode",
-        "retentionDays",
-        "storage"
+        "short"
+      ],
+      "status": [
+        "replicationStatus",
+        "mediaOk",
+        "profileG"
+      ]
+    },
+    {
+      "id": "vms.live/1",
+      "label": {
+        "key": "profile.vms.live/1",
+        "text": "Живое видео",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [],
+      "apis": [
+        "live"
+      ]
+    },
+    {
+      "id": "vms.pos/1",
+      "label": {
+        "key": "profile.vms.pos/1",
+        "text": "Источник событий (касса)",
+        "lang": "ru"
+      },
+      "version": "1.1",
+      "uses": [
+        {
+          "id": "vms.camera/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.live/1",
+          "version": "1.0"
+        }
+      ],
+      "properties": [
+        "overlays",
+        "cameraId",
+        "overlayDelayMs",
+        "overlayDurationSec",
+        "overlayFont",
+        "overlayFontSize",
+        "overlayColor",
+        "overlayBg",
+        "overlayBgTransparency",
+        "receiptStartWords",
+        "receiptEndWords",
+        "receiptSplit",
+        "ignoreCase",
+        "billsOnly",
+        "eraseOnEnd",
+        "words",
+        "protocol",
+        "comPort",
+        "baudRate",
+        "parity",
+        "udpMaxPacket",
+        "encoding",
+        "terminalType",
+        "parserFile",
+        "processing",
+        "timeoutMs",
+        "timeOffsetMs",
+        "retalix",
+        "enabled",
+        "ip",
+        "model",
+        "port",
+        "short",
+        "vendor",
+        "serverId"
+      ],
+      "apis": [
+        "pos/raw"
+      ]
+    },
+    {
+      "id": "vms.ptz/1",
+      "label": {
+        "key": "profile.vms.ptz/1",
+        "text": "PTZ",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [
+        "ptz",
+        "presets",
+        "presetMax"
+      ],
+      "apis": [
+        "ptz",
+        "presets/{n}"
+      ]
+    },
+    {
+      "id": "vms.relays/1",
+      "label": {
+        "key": "profile.vms.relays/1",
+        "text": "Ретрансляторы",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [],
+      "apis": [
+        "relays",
+        "relays/{name}"
+      ]
+    },
+    {
+      "id": "vms.scenarios/1",
+      "label": {
+        "key": "profile.vms.scenarios/1",
+        "text": "Сценарии между камерами",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [],
+      "apis": [
+        "scenarios",
+        "scenarios/status"
+      ]
+    },
+    {
+      "id": "vms.server/1",
+      "label": {
+        "key": "profile.vms.server/1",
+        "text": "Сервер",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "uses": [
+        {
+          "id": "vms.archive/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.edge/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.webserver/1",
+          "version": "1.0"
+        }
+      ],
+      "properties": [
+        "allocated",
+        "dns",
+        "gateway",
+        "ip",
+        "labels",
+        "netmask",
+        "port",
+        "role"
+      ],
+      "status": [
+        "class",
+        "disks",
+        "fingerprint",
+        "gpu",
+        "telemetry"
+      ]
+    },
+    {
+      "id": "vms.stream/1",
+      "label": {
+        "key": "profile.vms.stream/1",
+        "text": "Поток",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "uses": [
+        {
+          "id": "vms.camera/1",
+          "version": "1.0"
+        }
+      ],
+      "properties": [
+        "codec",
+        "fps",
+        "height",
+        "res",
+        "resOptions",
+        "streamId",
+        "width"
+      ]
+    },
+    {
+      "id": "vms.talk/1",
+      "label": {
+        "key": "profile.vms.talk/1",
+        "text": "Разговор",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [
+        "channel",
+        "enabled",
+        "short"
+      ],
+      "apis": [
+        "talk"
+      ]
+    },
+    {
+      "id": "vms.timeline/1",
+      "label": {
+        "key": "profile.vms.timeline/1",
+        "text": "Архив: шкала и записи",
+        "lang": "ru"
+      },
+      "version": "1.0",
+      "properties": [],
+      "apis": [
+        "timeline",
+        "playback",
+        "holds",
+        "bookmarks",
+        "archive-fetch"
       ]
     },
     {
@@ -3465,6 +4703,17 @@
         "text": "Том",
         "lang": "ru"
       },
+      "version": "1.0",
+      "uses": [
+        {
+          "id": "vms.archive/1",
+          "version": "1.0"
+        },
+        {
+          "id": "vms.server/1",
+          "version": "1.0"
+        }
+      ],
       "properties": [
         "account",
         "bucket",
@@ -3496,194 +4745,13 @@
       ]
     },
     {
-      "id": "vms.stream/1",
-      "label": {
-        "key": "profile.vms.stream/1",
-        "text": "Поток",
-        "lang": "ru"
-      },
-      "properties": [
-        "codec",
-        "fps",
-        "height",
-        "res",
-        "resOptions",
-        "streamId",
-        "width"
-      ]
-    },
-    {
-      "id": "vms.detector/1",
-      "label": {
-        "key": "profile.vms.detector/1",
-        "text": "Детектор",
-        "lang": "ru"
-      },
-      "properties": [
-        "alarmKinds",
-        "builtin",
-        "detectorKind",
-        "enabled",
-        "labels",
-        "params",
-        "sensitivity",
-        "serverId",
-        "stream",
-        "template",
-        "zone"
-      ]
-    },
-    {
-      "id": "vms.acs/1",
-      "label": {
-        "key": "profile.vms.acs/1",
-        "text": "Единица СКУД с командами",
-        "lang": "ru"
-      },
-      "properties": [
-        "enabled",
-        "identifier",
-        "ip",
-        "login",
-        "model",
-        "operations",
-        "password",
-        "path",
-        "port",
-        "properties",
-        "short",
-        "unitOptions",
-        "vendor"
-      ],
-      "status": [
-        "fault"
-      ]
-    },
-    {
-      "id": "vms.live/1",
-      "label": {
-        "key": "profile.vms.live/1",
-        "text": "Живое видео",
-        "lang": "ru"
-      },
-      "properties": [],
-      "apis": [
-        "live"
-      ]
-    },
-    {
-      "id": "vms.ptz/1",
-      "label": {
-        "key": "profile.vms.ptz/1",
-        "text": "PTZ",
-        "lang": "ru"
-      },
-      "properties": [
-        "ptz",
-        "presets",
-        "presetMax"
-      ],
-      "apis": [
-        "ptz",
-        "presets/{n}"
-      ]
-    },
-    {
-      "id": "vms.talk/1",
-      "label": {
-        "key": "profile.vms.talk/1",
-        "text": "Разговор",
-        "lang": "ru"
-      },
-      "properties": [
-        "channel",
-        "enabled",
-        "short"
-      ],
-      "apis": [
-        "talk"
-      ]
-    },
-    {
-      "id": "vms.timeline/1",
-      "label": {
-        "key": "profile.vms.timeline/1",
-        "text": "Архив: шкала и записи",
-        "lang": "ru"
-      },
-      "properties": [],
-      "apis": [
-        "timeline",
-        "playback",
-        "holds",
-        "bookmarks",
-        "archive-fetch"
-      ]
-    },
-    {
-      "id": "vms.pos/1",
-      "label": {
-        "key": "profile.vms.pos/1",
-        "text": "Источник событий (касса)",
-        "lang": "ru"
-      },
-      "properties": [
-        "overlays",
-        "cameraId",
-        "overlayDelayMs",
-        "overlayDurationSec",
-        "overlayFont",
-        "overlayFontSize",
-        "overlayColor",
-        "overlayBg",
-        "overlayBgTransparency",
-        "receiptStartWords",
-        "receiptEndWords",
-        "receiptSplit",
-        "ignoreCase",
-        "billsOnly",
-        "eraseOnEnd",
-        "words",
-        "protocol",
-        "comPort",
-        "baudRate",
-        "parity",
-        "udpMaxPacket",
-        "encoding",
-        "terminalType",
-        "parserFile",
-        "processing",
-        "timeoutMs",
-        "timeOffsetMs",
-        "retalix"
-      ],
-      "apis": [
-        "pos/raw"
-      ]
-    },
-    {
-      "id": "vms.edge/1",
-      "label": {
-        "key": "profile.vms.edge/1",
-        "text": "Встроенное хранилище устройства",
-        "lang": "ru"
-      },
-      "properties": [
-        "replication"
-      ],
-      "status": [
-        "replicationStatus",
-        "mediaOk",
-        "profileG"
-      ]
-    },
-    {
       "id": "vms.webserver/1",
       "label": {
         "key": "profile.vms.webserver/1",
         "text": "Веб-сервер и RTSP-сервер",
         "lang": "ru"
       },
+      "version": "1.0",
       "properties": [
         "webServer"
       ],
@@ -3691,6 +4759,220 @@
         "webCertificate",
         "webReservedPorts"
       ]
+    }
+  ],
+  "layouts": [
+    {
+      "id": "folders",
+      "label": {
+        "key": "layout.folders",
+        "text": "По папкам",
+        "lang": "ru"
+      },
+      "hint": {
+        "key": "layout.folders.hint",
+        "text": "Домен → папки → объекты",
+        "lang": "ru"
+      },
+      "icon": "folder",
+      "place": [
+        {
+          "what": {
+            "implements": [
+              "core.folder/1"
+            ]
+          },
+          "root": true,
+          "by": "area"
+        },
+        {
+          "what": {
+            "implements": [
+              "core.folder/1"
+            ]
+          },
+          "by": "parent"
+        },
+        {
+          "by": "folders"
+        },
+        {
+          "root": false,
+          "by": "parent"
+        }
+      ],
+      "hide": {
+        "implements": [
+          "vms.stream/1"
+        ]
+      }
+    },
+    {
+      "id": "servers",
+      "label": {
+        "key": "layout.servers",
+        "text": "По серверам",
+        "lang": "ru"
+      },
+      "hint": {
+        "key": "layout.servers.hint",
+        "text": "Домен → серверы → камеры, хранилища и службы",
+        "lang": "ru"
+      },
+      "icon": "server",
+      "place": [
+        {
+          "what": {
+            "implements": [
+              "vms.server/1"
+            ]
+          },
+          "where": {
+            "property": "allocated",
+            "equals": true
+          },
+          "by": "area"
+        },
+        {
+          "what": {
+            "implements": [
+              "vms.server/1"
+            ]
+          },
+          "by": "group",
+          "group": "unalloc"
+        },
+        {
+          "root": true,
+          "by": "ref",
+          "ref": {
+            "implements": [
+              "vms.server/1"
+            ]
+          }
+        },
+        {
+          "what": {
+            "implements": [
+              "core.folder/1",
+              "vms.archive/1",
+              "vms.volume/1"
+            ]
+          },
+          "by": "none"
+        },
+        {
+          "root": true,
+          "by": "area"
+        },
+        {
+          "by": "parent"
+        }
+      ],
+      "hide": {
+        "implements": [
+          "vms.stream/1"
+        ]
+      },
+      "groups": [
+        {
+          "id": "unalloc",
+          "label": {
+            "key": "layout.servers.unalloc",
+            "text": "Нераспределённые серверы",
+            "lang": "ru"
+          }
+        }
+      ]
+    },
+    {
+      "id": "archives",
+      "label": {
+        "key": "layout.archives",
+        "text": "Хранилища",
+        "lang": "ru"
+      },
+      "icon": "archive",
+      "place": [
+        {
+          "what": {
+            "implements": [
+              "vms.server/1"
+            ]
+          },
+          "where": {
+            "property": "allocated",
+            "equals": true
+          },
+          "by": "area"
+        },
+        {
+          "what": {
+            "implements": [
+              "vms.archive/1"
+            ]
+          },
+          "root": true,
+          "by": "area"
+        },
+        {
+          "what": {
+            "implements": [
+              "vms.archive/1",
+              "vms.volume/1"
+            ]
+          },
+          "root": false,
+          "by": "parent"
+        }
+      ]
+    },
+    {
+      "id": "detectors",
+      "label": {
+        "key": "layout.detectors",
+        "text": "Детекторы",
+        "lang": "ru"
+      },
+      "icon": "det",
+      "place": [
+        {
+          "what": {
+            "implements": [
+              "vms.server/1"
+            ]
+          },
+          "where": {
+            "property": "allocated",
+            "equals": true
+          },
+          "by": "area"
+        },
+        {
+          "root": true,
+          "by": "ref",
+          "ref": {
+            "implements": [
+              "vms.server/1"
+            ]
+          }
+        },
+        {
+          "root": false,
+          "by": "parent"
+        }
+      ],
+      "show": {
+        "implements": [
+          "vms.server/1",
+          "vms.detector/1"
+        ]
+      },
+      "hide": {
+        "implements": [
+          "vms.stream/1"
+        ]
+      }
     }
   ]
 }

@@ -33,7 +33,7 @@ type Problem struct {
 	Field   string         `json:"field,omitempty"`
 	Params  map[string]any `json:"params,omitempty"`
 	Errors  []ProblemError `json:"errors,omitempty"`
-	// Current — актуальная запись при 412 VERSION_MISMATCH (../consolem/api/openapi.json:7745).
+	// Current — актуальная запись при 412 VERSION_MISMATCH (../consolem/api/openapi.json:8288).
 	Current any `json:"current,omitempty"`
 }
 

@@ -171,7 +171,7 @@ func TestImplementsPagesFull(t *testing.T) {
 	idx, _ := oneDomainIndex(t)
 	filters := []Filter{
 		{Implements: []string{"vms.camera/1"}},
-		{Implements: []string{"vms.camera/1", "vms.folder/1"}},
+		{Implements: []string{"vms.camera/1", "core.folder/1"}},
 		{Implements: []string{"vms.camera/1"}, DomainID: "10000001-0000-4000-8000-000000000000"},
 	}
 	for _, filter := range filters {

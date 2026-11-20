@@ -77,8 +77,8 @@ class CheckManifestTest(unittest.TestCase):
             spec = json.load(f)
         n = sum(1 for item in spec["paths"].values() for m in item.values()
                 if isinstance(m, dict) and "operationId" in m)
-        self.assertEqual(n, 130)
-        self.assertIn("операций 130, учтено 130", r.stdout)
+        self.assertEqual(n, 138)
+        self.assertIn("операций 138, учтено 138", r.stdout)
 
     def test_prototypes_and_default_acceptance_target(self):
         prototypes = load()["prototypes"]

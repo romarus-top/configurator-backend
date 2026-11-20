@@ -20,9 +20,9 @@ const (
 	historyDepth = 500
 	streamBuffer = 512
 	// treeInterval — не чаще одного tree.changed на пользователя за интервал: частота не зависит от
-	// размера домена (../consolem/api/BACKEND.md:237). 250 мс, а не секунда эталона: тесты ждут
-	// 400 мс (../consolem/tests/harness.js:363), а эталон при остановленных часах не склеивает вовсе
-	// (../consolem/api/server.js:1132). План 1.1, отступление W1.
+	// размера домена (../consolem/api/BACKEND.md:241). 250 мс, а не секунда эталона: тесты ждут
+	// 400 мс (../consolem/tests/harness.js:518), а эталон при остановленных часах не склеивает вовсе
+	// (../consolem/api/server.js:1165). План 1.1, отступление W1.
 	treeInterval = 250 * time.Millisecond
 )
 
@@ -159,7 +159,7 @@ func (h *Hub) newMessageLocked(msg Message) Message {
 
 // stampLocked задаёт id с текущим номером, не занимая новый: так служебные
 // stream.hello и stream.reset несут id последнего сообщения истории, как эталон
-// (../consolem/api/server.js:1155-1158), и досылка после них не теряет опору.
+// (../consolem/api/server.js:1188-1191), и досылка после них не теряет опору.
 func (h *Hub) stampLocked(msg Message) Message {
 	out := make(Message, len(msg)+2)
 	for key, value := range msg {
@@ -238,7 +238,7 @@ func (h *Hub) addTreeLocked(user string, change index.Change) {
 
 // scheduleTreesLocked отправляет накопленные tree.changed сразу, если с прошлой отправки прошло
 // treeInterval, иначе — по таймеру в конце интервала. Так первая правка видна без задержки,
-// а частота не зависит от размера домена (как эталон, ../consolem/api/server.js:1130-1136).
+// а частота не зависит от размера домена (как эталон, ../consolem/api/server.js:1163-1169).
 func (h *Hub) scheduleTreesLocked(user string) {
 	if h.treeScheduled[user] {
 		return

@@ -192,7 +192,7 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 		return UnitCreate{}, failure("PARENT_MISMATCH", at+"/parentId", map[string]any{"kind": spec.Kind, "parentKind": parentKindValue(parentKind)})
 	}
 
-	selfRoot := slices.Contains(doc.Implements, "vms.domain/1")
+	selfRoot := slices.Contains(doc.Implements, "core.domain/1")
 	domainID := spec.DomainID
 	if par != nil {
 		domainID = par.domainID

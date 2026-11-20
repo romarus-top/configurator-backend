@@ -96,7 +96,7 @@ func sortEntriesByUID(entries []Entry) {
 }
 
 // sortEntriesByName упорядочивает по строке «имя uid», как ключ name(group, u) эталона
-// (../consolem/api/server.js:2660, сравнение строк ключа — :2558-2562). Сравнение «имя, затем uid»
+// (../consolem/api/server.js:2660 на 590e3cc, сравнение строк ключа — :2558-2562). Сравнение «имя, затем uid»
 // расходится с ним, когда одно имя — начало другого («A» и «A B»), и ломает курсор.
 func sortEntriesByName(entries []Entry) {
 	sort.Slice(entries, func(i, j int) bool {

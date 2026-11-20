@@ -18,7 +18,6 @@ KIND_ORDER = (
 )
 
 UNSOURCED = {
-    "domain": ("license",),
     "camera": (
         "alarmKinds",
         "audioDeviceId",
@@ -26,6 +25,7 @@ UNSOURCED = {
         "detectorOptions",
         "labels",
         "minDepthDays",
+        "privacyMasks",
         "presetMax",
         "presets",
         "recordMode",
@@ -81,7 +81,7 @@ UNSOURCED = {
 }
 
 # План 1.3, раздел 2.3: вид объявляет только реализованные capabilities и команды
-# (../consolem/api/BACKEND.md:720-723). Сервер не заводится по адресу; из команд runUnitAction
+# (../consolem/api/BACKEND.md:467-470). Сервер не заводится по адресу; из команд runUnitAction
 # у камеры — только probe, у тома — format. Действия ruleOnly — шаги правил, а не команды
 # (POST /units/{uid}/actions/{id} — 404, ActionDescriptor.ruleOnly в openapi.json): они остаются.
 CAPABILITIES_DROP = {
@@ -153,6 +153,12 @@ def extract(fixture):
         for profile in fixture_kinds["server"]["implements"]
         if profile != "vms.webserver/1"
     ]
+    # Пути профилей vms.scenarios/1 и vms.relays/1 (0.29.0) бакенд не делает: виду домена их не объявляем
+    next(item for item in items if item["kind"] == "domain")["implements"] = [
+        profile
+        for profile in fixture_kinds["domain"]["implements"]
+        if profile not in ("vms.scenarios/1", "vms.relays/1")
+    ]
     next(item for item in items if item["kind"] == "camera").pop(
         "dynamicCreate", None
     )
@@ -181,7 +187,13 @@ def extract(fixture):
         prop["minimum"] = minimum
         prop["maximum"] = maximum
 
-    return {"items": items, "profiles": deepcopy(fixture["profiles"])}
+    # Раскладки дерева (обязательны с 0.32.0) — как в наборе: дерево бакенда строит те же четыре
+    # раскладки (internal/index/tree.go), а их правила place описывают это поведение данными.
+    return {
+        "items": items,
+        "profiles": deepcopy(fixture["profiles"]),
+        "layouts": deepcopy(fixture["layouts"]),
+    }
 
 
 def main():

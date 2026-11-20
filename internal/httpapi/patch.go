@@ -118,7 +118,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 }
 
 // parseIfMatch — версия из If-Match, как parseMatch мок-сервера: без W/ и кавычек
-// (../consolem/api/server.js:1184). Пустая — false (428).
+// (../consolem/api/server.js:1217). Пустая — false (428).
 func parseIfMatch(header string) (string, bool) {
 	v := strings.TrimSpace(strings.ReplaceAll(strings.TrimPrefix(strings.TrimSpace(header), "W/"), `"`, ""))
 	return v, v != ""
@@ -580,7 +580,7 @@ func applyToIndex(ctx context.Context, src IndexSource, publisher ChangePublishe
 
 // catchUp — чтение камеры на экземпляре, который ещё не узнал о чужой записи: событие NGP и опрос
 // записей приходят позже ответа писателя, а клиент читает через другой экземпляр (чередователь К-1,
-// ../consolem/tests/api-hardware.js:35). Одна сверка записи SharedKV по ключу; версия записи новее
+// ../consolem/tests/api-hardware.js:42). Одна сверка записи SharedKV по ключу; версия записи новее
 // индекса и хэши свежей камеры с ней сходятся — камера и версия подставляются в индекс.
 // Любой сбой — запись индекса как есть: живой индекс догонит её сам.
 func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher ChangePublisher, session ngp.Session,

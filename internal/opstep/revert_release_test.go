@@ -16,7 +16,7 @@ import (
 // Шаг отката, отказавший до вызова NGP (пароль — NOT_SUPPORTED), снимает захват своей операции
 // без роста n. Иначе запись камеры остаётся с pending op/<откат>, и второй экземпляр не подставляет
 // в чтение версию чужой правки (catchUp пропускает захваченную запись): DELETE с версией из GET — 412
-// (нестабильная строка приёмки 1.3, ../consolem/tests/api-hardware.js:393-405).
+// (нестабильная строка приёмки 1.3, ../consolem/tests/api-hardware.js:447-459).
 func TestRevertRefusedStepReleasesUnit(t *testing.T) {
 	for _, tc := range []struct {
 		name string

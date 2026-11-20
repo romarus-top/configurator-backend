@@ -3,6 +3,7 @@ import argparse
 import copy
 import importlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -26,7 +27,7 @@ PAGE_QUERY = PAGE.split("?", 1)[1]
 HARNESS_TAG = '<script src="harness.js"></script>'
 
 # З-3 (docs/dev-notes/заглушки.md). Проверка consolem закрывает свой поток вызовом stop() в конце,
-# а не в finally (../consolem/tests/api-pages.js:329-346). Проверка, упавшая на неподдержанной
+# а не в finally (../consolem/tests/api-pages.js:475-492). Проверка, упавшая на неподдержанной
 # операции, оставляет EventSource открытым; шесть открытых потоков исчерпывают соединения Chrome
 # к одному хосту по HTTP/1.1, и следующий fetch страницы ждёт бесконечно. Обёртка закрывает потоки
 # проверки после неё. Сами проверки и их порядок не меняются. Запрос владельцу контракта —
@@ -59,13 +60,20 @@ class Refusal(Exception):
     pass
 
 
+# Слой теста в строке отчёта (consolem с 0.24.0, tests/harness.js: mark): «PASS  [механизм] имя».
+# Манифест называет тесты без слоя, поэтому слой снимается.
+LAYER_PREFIX = re.compile(r"^\[[^\]]+\] ")
+
+
 def parse_report(text):
     report = {}
     for line in text.splitlines():
         for status in ("PASS", "FAIL", "SKIP"):
             prefix = status + "  "
             if line.startswith(prefix) and line[len(prefix):]:
-                report[line[len(prefix):]] = status
+                name = LAYER_PREFIX.sub("", line[len(prefix):], count=1)
+                if name:
+                    report[name] = status
                 break
     return report
 

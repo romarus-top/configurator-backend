@@ -1,0 +1,59 @@
+  internal/caps/caps.go: api/server.js:5999 -> api/server.js:6423
+  internal/httpapi/cors.go: api/BACKEND.md:750-755 -> api/BACKEND.md:513-518
+  internal/httpapi/patch.go: api/server.js:1184 -> api/server.js:1217
+  internal/httpapi/patch.go: tests/api-hardware.js:35 -> tests/api-hardware.js:42
+  internal/httpapi/patch_test.go: tests/api-hardware.js:35 -> tests/api-hardware.js:42
+! internal/httpapi/patch_test.go: tests/api-hardware.js:72-80 [72-80 -> 126-134]  совпадений 10, окно 7/7
+  internal/httpapi/patch_test.go: tests/api-hardware.js:72-80 -> tests/api-hardware.js:126-134
+  internal/httpapi/routes.go: api/BACKEND.md:703 -> api/BACKEND.md:438
+  internal/httpapi/routes.go: api/server.js:5995-6005 -> api/server.js:6419-6429
+  internal/httpapi/server.go: api/server.js:5995-5998 -> api/server.js:6419-6422
+  internal/httpapi/server.go: tests/harness.js:116-117 -> tests/harness.js:135-136
+  internal/httpapi/testsupport.go: api/server.js:6003 -> api/server.js:6427
+  internal/httpapi/testsupport.go: api/BACKEND.md:729-737 -> api/BACKEND.md:490-500 (вручную)
+! internal/httpapi/testsupport.go: api/server.js:5494-5518 [5494-5518 -> 5918-5942]  совпадений 73, окно 7/7
+  internal/httpapi/testsupport.go: api/server.js:5494-5518 -> api/server.js:5918-5942
+! internal/httpapi/testsupport.go: api/server.js:5498-5517 [5498-5517 -> 5922-5941]  совпадений 8, окно 7/7
+  internal/httpapi/testsupport.go: api/server.js:5498-5517 -> api/server.js:5922-5941
+  internal/httpapi/testsupport.go: api/BACKEND.md:731 -> api/BACKEND.md:509 (вручную)
+  internal/httpapi/tree.go: api/server.js:2668 -> api/server.js:2668 на 590e3cc (вручную)
+  internal/httpapi/unitrender.go: index.html:4321 -> index.html:4896
+  internal/httpapi/unitrender.go: api/server.js:2625 -> api/server.js:2725
+  internal/httpapi/units_test.go: api/server.js:5998 -> api/server.js:6422
+  internal/httpapi/units_test.go: tests/harness.js:116-117 -> tests/harness.js:135-136
+  internal/httpapi/units_write_review3_test.go: tests/api-devices.js:311-312 -> tests/api-devices.js:351-352
+  internal/httpapi/units_write_review4_test.go: tests/api-devices.js:305 -> tests/api-devices.js:345
+  internal/httpapi/units_write_review4_test.go: tests/api-devices.js:315-317 -> tests/api-devices.js:355-357
+  internal/index/change.go: api/server.js:1090-1097 -> api/server.js:1111-1118
+  internal/index/diff.go: api/server.js:3135-3139 -> api/server.js:3135-3139 на 590e3cc; с 0.26.0 — :1146 (вручную)
+! internal/index/diff.go: tests/api-pages.js:331-337 [331-337 -> 477-483] совпадений 2, окно 7/7 
+  internal/index/diff.go: tests/api-pages.js:331-337 -> tests/api-pages.js:477-483
+  internal/index/links.go: api/server.js:2660 -> api/server.js:2660 на 590e3cc (вручную)
+  internal/kinds/kinds.go: api/openapi.json:18119-18124 -> api/openapi.json:18916-18921
+  internal/opstep/revert_release_test.go: tests/api-hardware.js:393-405 -> tests/api-hardware.js:447-459
+  internal/problem/problem.go: api/openapi.json:7745 -> api/openapi.json:8288
+  internal/sse/hub.go: api/BACKEND.md:237 -> api/BACKEND.md:241
+  internal/sse/hub.go: tests/harness.js:363 -> tests/harness.js:518
+  internal/sse/hub.go: api/server.js:1132 -> api/server.js:1165
+  internal/sse/hub.go: api/server.js:1155-1158 -> api/server.js:1188-1191
+  internal/sse/hub.go: api/server.js:1130-1136 -> api/server.js:1163-1169
+  scripts/kinds-extract.py: api/BACKEND.md:720-723 -> api/BACKEND.md:467-470
+! tests/acceptance/run.py: tests/api-pages.js:329-346 [329-346 -> 475-492] совпадений 2, окно 7/7 совпадений 3, окно 6/7
+  tests/acceptance/run.py: tests/api-pages.js:329-346 -> tests/api-pages.js:475-492
+  tests/smoke/webui_smoke.py: index.html:9183,12262 -> index.html:11235,14474 (вручную)
+! tests/smoke/webui_smoke.py: index.html:15321-15346 [15321-15346 -> 17882-17907]  совпадений 38, окно 7/7
+  tests/smoke/webui_smoke.py: index.html:15321-15346 -> index.html:17882-17907
+  tests/smoke/webui_smoke.py: index.html:19077-19084 -> index.html:21971-21978
+! tests/smoke/webui_smoke.py: index.html:4213,4739-4779 [4739-4779 -> 5321-5363] длина 40 -> 42 
+  tests/smoke/webui_smoke.py: index.html:4213,4739-4779 -> index.html:4756,5321-5363
+! tests/smoke/webui_smoke.py: index.html:8055-8069 [8055-8069 -> 10082-10098] длина 14 -> 16 совпадений 19, окно 5/7
+  tests/smoke/webui_smoke.py: index.html:8055-8069 -> index.html:10082-10098
+  tests/smoke/webui_smoke.py: api/BACKEND.md:236 -> api/BACKEND.md:240
+  tests/smoke/webui_smoke.py: index.html:7451 -> index.html:9457 (вручную)
+! tests/smoke/webui_smoke.py: index.html:13581-13585 [13581-13585 -> 15795-15799]  совпадений 3639, окно 7/7
+  tests/smoke/webui_smoke.py: index.html:13581-13585 -> index.html:15795-15799
+  tests/smoke/webui_smoke.py: index.html:34147 -> index.html:38570
+  tests/smoke/webui_smoke.py: index.html:32995 -> index.html:37353
+! tests/smoke/webui_smoke.py: index.html:5336-5344 [5336-5344 -> 6104-6112]  совпадений 3639, окно 7/7
+  tests/smoke/webui_smoke.py: index.html:5336-5344 -> index.html:6104-6112
+== не найдено: 0

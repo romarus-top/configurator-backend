@@ -49,7 +49,7 @@ class WebuiSmokeTest(unittest.TestCase):
             ],
         )
 
-    def network_events(self, method="POST", path="/domains/x/discovery", status=404, network=True):
+    def network_events(self, method="POST", path="/units/x/discovery", status=404, network=True):
         url = "http://127.0.0.1:18080" + path
         log = {
             "method": "Log.entryAdded",
@@ -87,7 +87,7 @@ class WebuiSmokeTest(unittest.TestCase):
         self.assertEqual(
             allowed,
             [
-                "INFO допуск: POST /domains/x/discovery → 404 "
+                "INFO допуск: POST /units/x/discovery → 404 "
                 "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
             ],
         )
@@ -97,7 +97,7 @@ class WebuiSmokeTest(unittest.TestCase):
         events[-1]["params"]["entry"].pop("url")
         events[-1]["params"]["entry"]["networkRequestId"] = "request-1"
         self.assertEqual(self.production("console_report", events), ([], [
-            "INFO допуск: POST /domains/x/discovery → 404 "
+            "INFO допуск: POST /units/x/discovery → 404 "
             "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
         ]))
 
@@ -109,7 +109,7 @@ class WebuiSmokeTest(unittest.TestCase):
         self.assertEqual(
             allowed,
             ["INFO допуск: PUT /stream/{clientId}/watch → 404 — поток на другом экземпляре "
-             "(../consolem/api/BACKEND.md:236, ADR-019)"],
+             "(../consolem/api/BACKEND.md:240, ADR-019)"],
         )
 
     def test_console_watch_get_404_fails(self):

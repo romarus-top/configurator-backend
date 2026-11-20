@@ -3,7 +3,8 @@
 
 Поднимает образец стенда consolem (node tools/serve_api.mjs, данные — эталонный набор), перед ним
 ставит прокси, который ведёт себя как бакенд прототипа:
-  - GET /reference — тот же ответ, но capabilities.operations и features заменены заданными;
+  - GET /reference — тот же ответ, но capabilities.operations и features заменены заданными,
+    а в sections оставлены разделы, операции которых заданы (как у бакенда, internal/caps);
   - операция контракта вне заданного списка — 404 NO_ROUTE (Problem), как требует BACKEND.md;
   - служебные /test/* и объявленные операции — проходят к образцу как есть.
 Затем открывает в headless Chrome с диска tests/api.html?api=<прокси>&fixture=…&clock=… и сохраняет
@@ -42,6 +43,14 @@ A = ap.parse_args()
 ROOT = os.path.abspath(A.consolem)
 OPS = [x for x in A.ops.split(",") if x]
 FEATURES = [x for x in A.features.split(",") if x]
+SECTION_NEEDS = {
+    "objects": [["listKinds", "listUnits", "getTreeChildren"]],
+    "automation": [["listRules"]],
+    "access": [["getAccess"]],
+    "settings": [["getSettings"]],
+    "journal": [["listJournal"]],
+    "vms.export": [["createExport"], ["listExports"]],
+}
 
 spec = json.load(open(os.path.join(ROOT, "api/openapi.json"), encoding="utf-8"))
 ROUTES = []  # (method, regex, operationId, test)
@@ -114,6 +123,13 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             body = json.loads(res.read())
             body["capabilities"]["operations"] = OPS
             body["capabilities"]["features"] = FEATURES
+            # С 0.27.0 (обязательно с 0.32.0) раздел приложения объявляют, только если система
+            # выполняет его операции (описание Capabilities.sections); так же делает бакенд (internal/caps).
+            if "sections" in body["capabilities"]:
+                body["capabilities"]["sections"] = [
+                    s for s in body["capabilities"]["sections"]
+                    if any(all(op in OPS for op in need) for need in SECTION_NEEDS.get(s.get("id"), []))
+                ]
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             for k, v in res.getheaders():

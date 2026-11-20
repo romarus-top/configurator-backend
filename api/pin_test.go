@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const wantOpenAPISHA = "f429813b0646c2158f0a78d935550f80940c805a51ad664c50b07ede6b51f821"
+const wantOpenAPISHA = "651ad84115f517da0eb71192712b08c6a851bf547f92065e187576bf9417be08"
 
 func sum(t *testing.T, path string) string {
 	t.Helper()
@@ -46,23 +46,28 @@ func TestOpenAPISnapshotMatchesPin(t *testing.T) {
 		t.Fatalf("sha256 openapi.json = %s, PIN = %s", got, pin["openapi_sha256"])
 	}
 	var doc struct {
-		Info  struct{ Version string } `json:"info"`
-		Paths map[string]map[string]struct {
-			Tags []string `json:"tags"`
-		} `json:"paths"`
+		Info struct{ Version string } `json:"info"`
+		// Ключи пути вне методов (x-layer с 0.24.0) — строки, поэтому операции разбираются по методам ниже
+		Paths map[string]map[string]json.RawMessage `json:"paths"`
 	}
 	if err := json.Unmarshal(OpenAPI, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if doc.Info.Version != "0.12.0" {
+	if doc.Info.Version != "0.35.0" {
 		t.Fatalf("info.version = %q", doc.Info.Version)
 	}
 	methods := map[string]bool{"get": true, "put": true, "post": true, "delete": true, "patch": true, "head": true, "options": true}
 	support, other := 0, 0
 	for _, item := range doc.Paths {
-		for m, op := range item {
+		for m, raw := range item {
 			if !methods[m] {
 				continue
+			}
+			var op struct {
+				Tags []string `json:"tags"`
+			}
+			if err := json.Unmarshal(raw, &op); err != nil {
+				t.Fatal(err)
 			}
 			ts := false
 			for _, tag := range op.Tags {
@@ -77,8 +82,8 @@ func TestOpenAPISnapshotMatchesPin(t *testing.T) {
 			}
 		}
 	}
-	if support != 5 || other != 125 {
-		t.Fatalf("операций test-support=%d (нужно 5), прочих=%d (нужно 125)", support, other)
+	if support != 5 || other != 133 {
+		t.Fatalf("операций test-support=%d (нужно 5), прочих=%d (нужно 133)", support, other)
 	}
 }
 

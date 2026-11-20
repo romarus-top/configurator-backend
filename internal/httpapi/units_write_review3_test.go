@@ -172,7 +172,7 @@ func TestCreateVolumeUnderExistingStorageFailsInStep(t *testing.T) {
 }
 
 // fps камеры, записанный через A, виден в GET основного потока через B: поток сверяет
-// версию родительской камеры с SharedKV (../consolem/tests/api-devices.js:311-312).
+// версию родительской камеры с SharedKV (../consolem/tests/api-devices.js:351-352).
 func TestStreamSeesCameraFpsOnOtherInstance(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	other := e.secondInstance(t)

@@ -46,7 +46,7 @@ func renderUnit(entry index.Entry) map[string]any {
 	}
 	if entry.Kind == "server" {
 		// WebUI при запуске читает r.disks.map у каждого сервера и без массива падает
-		// (../consolem/index.html:4321; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
+		// (../consolem/index.html:4896; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
 		// UNVERIFIED: источник дисков сервера в NGP не найден — вопрос 0.2; пока пустой массив.
 		out["status"] = map[string]any{"observed": map[string]any{"disks": []any{}}}
 	}
@@ -98,7 +98,7 @@ func renderBrief(entry index.Entry) map[string]any {
 		"version": entry.Version,
 	}
 	brief := make(map[string]any)
-	// Как briefNames эталона (../consolem/api/server.js:2625): свойства поиска вида, если они есть у объекта.
+	// Как briefNames эталона (../consolem/api/server.js:2725): свойства поиска вида, если они есть у объекта.
 	for _, name := range kinds.Searchable(entry.Kind) {
 		if value, ok := entry.Properties[name]; ok && kinds.Allowed(entry.Kind, name) {
 			brief[name] = value
@@ -138,7 +138,17 @@ func addStatusLink(out map[string]any, entry index.Entry) {
 	out["status"] = status
 }
 
+// groupKinds — коды групп раскладок (TreeLayout.groups в internal/kinds/data/kinds.json): за узлом группы
+// объекта нет, поэтому у него group: true и нет unit и implements (контракт 0.26.0, TreeNode.group).
+var groupKinds = map[string]bool{"unalloc": true}
+
 func renderNode(entry index.Entry, parentID string, hasChildren bool) map[string]any {
+	if groupKinds[entry.Kind] {
+		return map[string]any{
+			"id": entry.UID, "kind": entry.Kind, "name": entry.Name,
+			"parentId": nullableID(parentID), "hasChildren": hasChildren, "group": true,
+		}
+	}
 	return map[string]any{
 		"id": entry.UID, "kind": entry.Kind, "name": entry.Name,
 		"parentId": nullableID(parentID), "hasChildren": hasChildren,

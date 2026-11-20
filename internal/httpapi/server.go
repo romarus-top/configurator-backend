@@ -84,9 +84,9 @@ func health(w http.ResponseWriter, _ *http.Request) {
 }
 
 // withLastQueryValues оставляет у повторного параметра запроса последнее значение, как эталон
-// consolem разбирает строку запроса для всех операций (../consolem/api/server.js:5995-5998).
+// consolem разбирает строку запроса для всех операций (../consolem/api/server.js:6419-6422).
 // Иначе q.Get берёт первое: харнес consolem дописывает &cursor= к пути с cursor
-// (../consolem/tests/harness.js:116-117), и обход страниц не кончается.
+// (../consolem/tests/harness.js:135-136), и обход страниц не кончается.
 func withLastQueryValues(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()

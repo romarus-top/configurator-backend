@@ -66,8 +66,8 @@ func warmOnStream(stream http.Handler, source IndexSource, sessions Sessions) ht
 	})
 }
 
-// router разбирает запрос в порядке из ../consolem/api/BACKEND.md:703
-// (образец — ../consolem/api/server.js:5995-6005). Тело не читается.
+// router разбирает запрос в порядке из ../consolem/api/BACKEND.md:438
+// (образец — ../consolem/api/server.js:6419-6429). Тело не читается.
 type router struct {
 	caps     *caps.Table
 	handlers map[string]http.Handler

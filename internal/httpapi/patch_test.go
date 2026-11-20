@@ -541,7 +541,7 @@ func (e *patchEnv) secondInstance(t *testing.T) http.Handler {
 }
 
 // Правка через А сразу видна в GET через Б, хотя событие NGP до Б ещё не дошло
-// (../consolem/tests/api-hardware.js:35 читает через другой экземпляр).
+// (../consolem/tests/api-hardware.js:42 читает через другой экземпляр).
 func TestGetOnOtherInstanceSeesWrite(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	b := e.secondInstance(t)
@@ -570,7 +570,7 @@ func TestGetOnOtherInstanceSeesWrite(t *testing.T) {
 	}
 }
 
-// Повтор ../consolem/tests/api-hardware.js:72-80 с версией из GET: тест consolem берёт версию
+// Повтор ../consolem/tests/api-hardware.js:126-134 с версией из GET: тест consolem берёт версию
 // из набора ("1") и до записи не доходит.
 func TestPatchNullIdentifierLoginPassword(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})

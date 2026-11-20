@@ -9,17 +9,71 @@ import (
 //go:embed reference.json
 var referenceJSON []byte
 
+// sectionNeeds — операции, без которых раздел приложения объявлять нельзя
+// (описание Capabilities.sections в контракте 0.35.0). Раздел с несколькими
+// наборами объявляется, если выполнен хотя бы один набор.
+var sectionNeeds = map[string][][]string{
+	"objects":    {{"listKinds", "listUnits", "getTreeChildren"}},
+	"automation": {{"listRules"}},
+	"access":     {{"getAccess"}},
+	"settings":   {{"getSettings"}},
+	"journal":    {{"listJournal"}},
+	// Раздел выгрузки консоль показывает при createExport или listExports (index.html, appOn).
+	"vms.export": {{"createExport"}, {"listExports"}},
+}
+
+// Sections — разделы набора, операции которых бакенд объявил; порядок — порядок набора.
+// Незнакомый код без строки в sectionNeeds не объявляется: проверить его операции нечем.
+func Sections(all []json.RawMessage, declared []string) ([]json.RawMessage, error) {
+	have := make(map[string]bool, len(declared))
+	for _, op := range declared {
+		have[op] = true
+	}
+	out := []json.RawMessage{}
+	for _, raw := range all {
+		var s struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(raw, &s); err != nil {
+			return nil, fmt.Errorf("разбор раздела: %w", err)
+		}
+		for _, set := range sectionNeeds[s.ID] {
+			ok := true
+			for _, op := range set {
+				ok = ok && have[op]
+			}
+			if ok {
+				out = append(out, raw)
+				break
+			}
+		}
+	}
+	return out, nil
+}
+
 // Reference возвращает JSON раздела reference набора one-domain, где
-// capabilities заменён на объявленный набор 0.1а.
+// capabilities заменён на объявленный набор: операции Declared, без
+// необязательных возможностей, разделы — те, чьи операции объявлены.
 func Reference() ([]byte, error) {
 	var m map[string]json.RawMessage
 	if err := json.Unmarshal(referenceJSON, &m); err != nil {
 		return nil, fmt.Errorf("разбор reference.json: %w", err)
 	}
+	var fixture struct {
+		Sections []json.RawMessage `json:"sections"`
+	}
+	if err := json.Unmarshal(m["capabilities"], &fixture); err != nil {
+		return nil, fmt.Errorf("разбор capabilities reference.json: %w", err)
+	}
+	sections, err := Sections(fixture.Sections, Declared)
+	if err != nil {
+		return nil, err
+	}
 	c, err := json.Marshal(struct {
-		Operations []string `json:"operations"`
-		Features   []string `json:"features"`
-	}{Operations: Declared, Features: []string{}})
+		Operations []string          `json:"operations"`
+		Features   []string          `json:"features"`
+		Sections   []json.RawMessage `json:"sections"`
+	}{Operations: Declared, Features: []string{}, Sections: sections})
 	if err != nil {
 		return nil, err
 	}

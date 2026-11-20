@@ -14,6 +14,10 @@ import (
 var embeddedKinds []byte
 
 type Catalog struct {
+	// layouts — id раскладок дерева из layouts, в порядке файла
+	layouts []string
+	// groups — id групп раскладок (TreeLayout.groups), во всех раскладках
+	groups     []string
 	list       []byte
 	etag       string
 	kinds      map[string]catalogKind
@@ -52,6 +56,7 @@ func Load(data ...[]byte) (*Catalog, error) {
 	var document struct {
 		Items    []json.RawMessage `json:"items"`
 		Profiles []json.RawMessage `json:"profiles"`
+		Layouts  []json.RawMessage `json:"layouts"`
 	}
 	if err := json.Unmarshal(raw, &document); err != nil {
 		return nil, fmt.Errorf("разобрать JSON: %w", err)
@@ -62,8 +67,31 @@ func Load(data ...[]byte) (*Catalog, error) {
 	if document.Profiles == nil {
 		return nil, fmt.Errorf("profiles отсутствует")
 	}
+	// KindsList.layouts обязательно с контракта 0.32.0
+	if document.Layouts == nil {
+		return nil, fmt.Errorf("layouts отсутствует")
+	}
+	layouts := make([]string, 0, len(document.Layouts))
+	var groups []string
+	for _, rawLayout := range document.Layouts {
+		var layout struct {
+			ID     string `json:"id"`
+			Groups []struct {
+				ID string `json:"id"`
+			} `json:"groups"`
+		}
+		if err := json.Unmarshal(rawLayout, &layout); err != nil || layout.ID == "" {
+			return nil, fmt.Errorf("у раскладки нет id")
+		}
+		layouts = append(layouts, layout.ID)
+		for _, group := range layout.Groups {
+			groups = append(groups, group.ID)
+		}
+	}
 
 	catalog := &Catalog{
+		layouts:    layouts,
+		groups:     groups,
 		etag:       makeETag(raw),
 		kinds:      make(map[string]catalogKind, len(document.Items)),
 		searchable: make(map[string]map[string]struct{}, len(document.Items)),
@@ -197,4 +225,14 @@ func compactJSON(data []byte) ([]byte, error) {
 func makeETag(data []byte) string {
 	sum := sha256.Sum256(data)
 	return `"` + hex.EncodeToString(sum[:8]) + `"`
+}
+
+// Layouts — id раскладок дерева, которые каталог объявляет в GET /kinds → layouts.
+func (c *Catalog) Layouts() []string {
+	return slices.Clone(c.layouts)
+}
+
+// LayoutGroups — id групп раскладок дерева (виртуальные узлы без объекта).
+func (c *Catalog) LayoutGroups() []string {
+	return slices.Clone(c.groups)
 }

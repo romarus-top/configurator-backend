@@ -93,8 +93,9 @@ func creationProps(child *configpb.Unit) map[string]any {
 }
 
 // fakeDriverModels — пары vendor/model, которые знает пакет драйверов подделки. Axis — из каталога
-// GET /reference (internal/caps/reference.json): мастер WebUI предлагает только его пары
-// (../consolem/index.html:33835), и без них «Добавить устройства» на подделке не создал бы ни одной камеры.
+// моделей вида камеры (allOf схемы camera в internal/kinds/data/kinds.json, с контракта 0.30.0;
+// до него — GET /reference → deviceModels): мастер WebUI предлагает только его пары, и без них
+// «Добавить устройства» на подделке не создал бы ни одной камеры.
 var fakeDriverModels = map[string]map[string]bool{
 	"ACME": {"Camera1": true},
 	"Axis": {"P3245-LV": true, "M3067-P": true, "A1001": true, "Q1656": true},

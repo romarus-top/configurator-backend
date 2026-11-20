@@ -71,12 +71,16 @@ func TestCatalogListCompact(t *testing.T) {
 	var form struct {
 		Items    []json.RawMessage `json:"items"`
 		Profiles []json.RawMessage `json:"profiles"`
+		Layouts  []json.RawMessage `json:"layouts"`
 	}
 	if err := json.Unmarshal(list, &form); err != nil {
 		t.Fatalf("разобрать List: %v", err)
 	}
-	if len(form.Items) != 8 || len(form.Profiles) != 16 {
-		t.Errorf("List содержит %d видов и %d профилей; ожидалось 8 и 16", len(form.Items), len(form.Profiles))
+	if len(form.Items) != 8 || len(form.Profiles) != 19 {
+		t.Errorf("List содержит %d видов и %d профилей; ожидалось 8 и 19", len(form.Items), len(form.Profiles))
+	}
+	if got, want := catalog.Layouts(), []string{"folders", "servers", "archives", "detectors"}; len(form.Layouts) != 4 || !slices.Equal(got, want) {
+		t.Errorf("layouts: %d в List, Layouts() = %v; ожидалось 4 и %v", len(form.Layouts), got, want)
 	}
 }
 
@@ -129,6 +133,8 @@ func TestLoadRejectsInvalidCatalog(t *testing.T) {
 		[]byte(`{}`),
 		[]byte(`{"items":[],"profiles":[]}`),
 		[]byte(`{"items":[{}],"profiles":[]}`),
+		[]byte(`{"items":[{"kind":"a","label":"A","parents":[],"schema":{}}],"profiles":[]}`),
+		[]byte(`{"items":[{"kind":"a","label":"A","parents":[],"schema":{}}],"profiles":[],"layouts":[{}]}`),
 	} {
 		if _, err := Load(data); err == nil {
 			t.Errorf("Load(%s) вернул nil вместо ошибки", data)
@@ -163,9 +169,9 @@ func TestCatalogBytesAreIndependent(t *testing.T) {
 
 func TestImplementsFromJSONMatchADR016(t *testing.T) {
 	want := map[string][]string{
-		"domain":        {"vms.domain/1"},
+		"domain":        {"core.domain/1"},
 		"server":        {"vms.server/1"},
-		"folder":        {"vms.folder/1"},
+		"folder":        {"core.folder/1"},
 		"camera":        {"vms.camera/1", "vms.live/1", "vms.ptz/1", "vms.timeline/1"},
 		"stream":        {"vms.stream/1"},
 		"det":           {"vms.detector/1"},

@@ -215,8 +215,8 @@ func TestGetUnitDomainStandFlagsDisabled(t *testing.T) {
 	}
 }
 
-// Повторный параметр запроса — последнее значение, как у эталона (../consolem/api/server.js:5998).
-// Харнес consolem дописывает &cursor= к пути, где cursor уже есть (../consolem/tests/harness.js:116-117);
+// Повторный параметр запроса — последнее значение, как у эталона (../consolem/api/server.js:6422).
+// Харнес consolem дописывает &cursor= к пути, где cursor уже есть (../consolem/tests/harness.js:135-136);
 // с первым значением обход страниц не кончался, и приёмка висела 900 с.
 func TestListUnitsRepeatedCursorTakesLast(t *testing.T) {
 	h := withLastQueryValues(listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}))

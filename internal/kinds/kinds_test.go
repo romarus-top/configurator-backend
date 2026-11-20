@@ -72,6 +72,9 @@ func TestImplementsMatchFixtureKinds(t *testing.T) {
 					return profile == "vms.webserver/1"
 				})
 			}
+			if kind == "domain" {
+				want = slices.DeleteFunc(slices.Clone(want), notOwnDomainProfile)
+			}
 			if got := Implements(kind); !slices.Equal(got, want) {
 				t.Fatalf("Implements(%q) = %v; ожидалось %v", kind, got, want)
 			}

@@ -64,8 +64,9 @@ func TestReferenceHasRequiredFields(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := doc.Components.Schemas["Reference"]
-	if len(s.Required) != 15 {
-		t.Fatalf("required = %d полей, ожидали 15", len(s.Required))
+	// Контракт 0.35.0: ключи механизма без необязательного ruleCrossDomainActions
+	if len(s.Required) != 9 {
+		t.Fatalf("required = %d полей, ожидали 9", len(s.Required))
 	}
 	m := getReferenceBody(t)
 	for _, f := range s.Required {
@@ -83,14 +84,22 @@ func TestReferenceHasRequiredFields(t *testing.T) {
 	}
 }
 
-func TestReferenceRecordModes(t *testing.T) {
+func TestReferenceSectionsOnlyObjects(t *testing.T) {
 	m := getReferenceBody(t)
-	var got []string
-	if err := json.Unmarshal(m["recordModes"], &got); err != nil {
+	var c struct {
+		Sections []struct {
+			ID string `json:"id"`
+		} `json:"sections"`
+	}
+	if err := json.Unmarshal(m["capabilities"], &c); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"none", "always", "motion", "sched", "replica", "backup"}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("recordModes = %v, ожидали %v", got, want)
+	var got []string
+	for _, s := range c.Sections {
+		got = append(got, s.ID)
+	}
+	// Объявлены операции раздела «Объекты»; правил, прав, настроек, журнала и выгрузки нет
+	if want := []string{"objects"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("sections = %v, ожидали %v", got, want)
 	}
 }

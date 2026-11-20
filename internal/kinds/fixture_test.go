@@ -171,6 +171,10 @@ func TestKindsMatchFixture(t *testing.T) {
 					return profile == "vms.webserver/1"
 				})
 			}
+			if code == "domain" {
+				implementsName = "у domain нет vms.scenarios/1 и vms.relays/1: их путей бакенд не делает"
+				wantImplements = slices.DeleteFunc(wantImplements, notOwnDomainProfile)
+			}
 			t.Run(implementsName, func(t *testing.T) {
 				if !slices.Equal(got.Implements, wantImplements) {
 					t.Errorf("implements = %v; ожидалось %v", got.Implements, wantImplements)
@@ -241,9 +245,9 @@ func TestKindsMatchFixture(t *testing.T) {
 		}
 	})
 
-	t.Run("profiles: все 16 профилей набора без изменений", func(t *testing.T) {
-		if len(catalog.Profiles) != 16 {
-			t.Errorf("профилей = %d; ожидалось 16", len(catalog.Profiles))
+	t.Run("profiles: все 19 профилей набора без изменений", func(t *testing.T) {
+		if len(catalog.Profiles) != 19 {
+			t.Errorf("профилей = %d; ожидалось 19", len(catalog.Profiles))
 		}
 		if !reflect.DeepEqual(catalog.Profiles, fixture.Profiles) {
 			t.Errorf("profiles отличаются от набора")
@@ -453,4 +457,9 @@ func fixtureIDs(items []fixtureID) []string {
 		ids = append(ids, item.ID)
 	}
 	return ids
+}
+
+// notOwnDomainProfile — профили вида domain набора, пути которых бакенд не делает (контракт 0.29.0).
+func notOwnDomainProfile(profile string) bool {
+	return profile == "vms.scenarios/1" || profile == "vms.relays/1"
 }

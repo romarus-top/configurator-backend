@@ -175,15 +175,20 @@ type handlerAPIDoc struct {
 	Components struct {
 		Schemas map[string]handlerSchema `json:"schemas"`
 	} `json:"components"`
-	Paths map[string]map[string]struct {
-		OperationID string `json:"operationId"`
-		Responses   map[string]struct {
-			Content map[string]struct {
-				Schema handlerSchema `json:"schema"`
-			} `json:"content"`
-		} `json:"responses"`
-	} `json:"paths"`
+	// Paths — операции по пути и методу. Ключи пути вне методов (x-layer с 0.24.0, parameters) пропускаются.
+	Paths map[string]map[string]handlerOperation `json:"-"`
 }
+
+type handlerOperation struct {
+	OperationID string `json:"operationId"`
+	Responses   map[string]struct {
+		Content map[string]struct {
+			Schema handlerSchema `json:"schema"`
+		} `json:"content"`
+	} `json:"responses"`
+}
+
+var handlerMethods = map[string]bool{"get": true, "put": true, "post": true, "delete": true, "patch": true, "head": true, "options": true}
 
 func readHandlerAPIDoc(t *testing.T) handlerAPIDoc {
 	t.Helper()
@@ -194,6 +199,26 @@ func readHandlerAPIDoc(t *testing.T) handlerAPIDoc {
 	var doc handlerAPIDoc
 	if err := json.Unmarshal(data, &doc); err != nil {
 		t.Fatalf("разобрать снимок OpenAPI: %v", err)
+	}
+	var raw struct {
+		Paths map[string]map[string]json.RawMessage `json:"paths"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		t.Fatalf("разобрать пути OpenAPI: %v", err)
+	}
+	doc.Paths = make(map[string]map[string]handlerOperation, len(raw.Paths))
+	for path, item := range raw.Paths {
+		doc.Paths[path] = map[string]handlerOperation{}
+		for method, body := range item {
+			if !handlerMethods[method] {
+				continue
+			}
+			var op handlerOperation
+			if err := json.Unmarshal(body, &op); err != nil {
+				t.Fatalf("разобрать %s %s: %v", method, path, err)
+			}
+			doc.Paths[path][method] = op
+		}
 	}
 	return doc
 }

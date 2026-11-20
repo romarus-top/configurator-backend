@@ -145,12 +145,29 @@ type fixtureFile struct {
 		SummaryOff   bool     `json:"summaryOff"`
 		MultiChannel bool     `json:"multiChannel"`
 	} `json:"stand"`
-	Reference struct {
-		DeviceModels []struct {
-			Vendor string   `json:"vendor"`
-			Models []string `json:"models"`
-		} `json:"deviceModels"`
-	} `json:"reference"`
+	// Kinds — описания видов набора. Модели производителя с 0.30.0 лежат в схеме вида камеры:
+	// allOf [{if: {properties: {vendor: {const}}}, then: {properties: {model: {examples}}}}].
+	Kinds []struct {
+		Kind   string `json:"kind"`
+		Schema struct {
+			AllOf []struct {
+				If struct {
+					Properties struct {
+						Vendor struct {
+							Const string `json:"const"`
+						} `json:"vendor"`
+					} `json:"properties"`
+				} `json:"if"`
+				Then struct {
+					Properties struct {
+						Model struct {
+							Examples []string `json:"examples"`
+						} `json:"model"`
+					} `json:"properties"`
+				} `json:"then"`
+			} `json:"allOf"`
+		} `json:"schema"`
+	} `json:"kinds"`
 }
 
 // LoadFixture применяет JSON Merge Patch (RFC 7396) к набору и разбирает результат.
@@ -184,8 +201,16 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		DeviceModels: map[string][]string{},
 		multiChannel: f.Stand.MultiChannel,
 	}
-	for _, model := range f.Reference.DeviceModels {
-		st.DeviceModels[model.Vendor] = append([]string(nil), model.Models...)
+	for _, kind := range f.Kinds {
+		if kind.Kind != "camera" {
+			continue
+		}
+		for _, branch := range kind.Schema.AllOf {
+			vendor, models := branch.If.Properties.Vendor.Const, branch.Then.Properties.Model.Examples
+			if vendor != "" && len(models) > 0 {
+				st.DeviceModels[vendor] = append([]string(nil), models...)
+			}
+		}
 	}
 	for _, u := range f.Access.Users {
 		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})
