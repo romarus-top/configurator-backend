@@ -91,7 +91,24 @@ func validTreeLayout(layout string) bool {
 	}
 }
 
+// treeHiddenKinds — виды, которых нет ни в одной раскладке вместе с поддеревом: hide {implements:
+// vms.stream/1} у всех раскладок internal/kinds/data/kinds.json (контракт 0.26.0, layoutVisible —
+// ../consolem/api/BACKEND.md:377-378). Поток — ребёнок камеры по parentId, поэтому без отбора он
+// попал бы под камеру в folders, servers и archives.
+var treeHiddenKinds = map[string]bool{"stream": true}
+
 func (i *Index) treeRows(layout, parentID string) ([]treeRow, bool) {
+	rows, ok := i.treeRowsAll(layout, parentID)
+	visible := rows[:0:0]
+	for _, row := range rows {
+		if !treeHiddenKinds[row.entry.Kind] {
+			visible = append(visible, row)
+		}
+	}
+	return visible, ok
+}
+
+func (i *Index) treeRowsAll(layout, parentID string) ([]treeRow, bool) {
 	if parentID == "" {
 		return treeRowsByUID(1, i.byKind["domain"]), true
 	}

@@ -170,6 +170,27 @@ func TestStreamsUnderCamera(t *testing.T) {
 	}
 }
 
+// Потоков нет ни в одной раскладке (hide vms.stream/1, контракт 0.26.0): у камеры с одними
+// потоками в дереве нет детей и hasChildren: false.
+func TestTreeHidesStreams(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	defer stopTreeFake(t, &f)
+	h, _, _ := newTreeIntegration(t, &f)
+	const cameraUID = "30000013-0000-4000-8000-000000000000"
+	for _, layout := range []string{"folders", "servers", "archives", "detectors"} {
+		rec := doReq(h, http.MethodGet, "/tree/children?layout="+layout+"&parentId="+cameraUID, "")
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: статус %d, тело %s", layout, rec.Code, rec.Body)
+		}
+		for _, item := range decodeHandlerResponse(t, rec, "getTreeChildren")["items"].([]any) {
+			if item.(map[string]any)["kind"] == "stream" {
+				t.Errorf("%s: поток %v под камерой", layout, item.(map[string]any)["id"])
+			}
+		}
+	}
+}
+
 func TestTreeChildrenIncludesFreeServers(t *testing.T) {
 	var f restartableFake
 	f.start(t)
