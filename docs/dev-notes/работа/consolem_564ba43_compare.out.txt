@@ -1,0 +1,70 @@
+== переходы статусов по имени теста (до « — »): старый -> новый: число
+  FAIL -> FAIL: 72
+  FAIL -> PASS: 2
+  FAIL -> SKIP: 83
+  FAIL -> —   : 3
+  PASS -> FAIL: 5
+  PASS -> PASS: 33
+  PASS -> SKIP: 4
+  SKIP -> FAIL: 1
+  SKIP -> SKIP: 234
+  —    -> FAIL: 12
+  —    -> PASS: 3
+  —    -> SKIP: 43
+
+== были PASS, стали не PASS
+  PASS -> SKIP: UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля — система не умеет: layout:servers
+  PASS -> SKIP: Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404 — система не умеет: layout:servers, layout:folders, layout:archives
+  PASS -> SKIP: Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax — система не умеет: layout:folders, layout:servers
+  PASS -> FAIL: Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null — модель Axis: generic
+  PASS -> FAIL: Ответы соответствуют openapi.json — расхождений 45: GET /reference 200: нет обязательного поля ruleChecks; GET /reference 200.capabilities: нет обязательного поля sections; GET /reference 200: поле cloudProviders не описано в контракте; GET /reference 200: поле deviceModels не описано в контракте; G
+  PASS -> SKIP: Папка: создать корневую и вложенную; родитель в другом домене — 422 — система не умеет: implements:core.folder/1
+  PASS -> FAIL: Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax — добавлено и убрано
+  PASS -> FAIL: Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch — поток на другом экземпляре: 204 вместо 404 NOT_FOUND
+  PASS -> FAIL: Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED — том под существующим хранилищем: [["VALIDATION_FAILED","/parentId"]] вместо [["NOT_SUPPORTED","/kind"]]
+
+== обязательные строки манифеста 1.3 (required)
+  всего 10, не PASS в новом прогоне: 3
+  - SKIP: Папка: создать корневую и вложенную; родитель в другом домене — 422 — система не умеет: implements:core.folder/1
+  - FAIL: Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED — том под существующим хранилищем: [["VALIDATION_FAILED","/parentId"]] вместо [["NOT_SUPPORTED","/kind"]]
+  - FAIL: Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null — модель Axis: generic
+
+== новые FAIL (не FAIL в старом), по причине
+  [1] коды уникальны, у раздела механизма объявлены его операции — capabilities.sections — масси
+      Разделы: capabilities.sections
+  [1] только механизма, ruleChecks есть — ключи reference вне механизма: ["cloudProviders","devi
+      Справочник механизма: ключи reference и reference.limits
+  [1] examples у vendor и allOf по vendor, метки сервера — examples, порт сервера — default — ca
+      Справочники в видах: модели
+  [1] верх дерева в каждой раскладке — вид с core.domain/1 есть
+      Область системы: вид области объявляет core.domain/1; области
+  [1] не область и не папка — верх дерева — без объектов вида со снятым vms.domain/1: ["10000001
+      Область системы: вид только со снятыми vms.domain/1 и vms.folder/1
+  [1] faultText — PATCH /units/20000001-0000-4000-8000-000000000000 → 422 VALIDATION_FAILED поле
+      Метки сервера: PATCH; детектор просит метку, сервера нет
+  [1] только свой кластер, чужое не удалено, stream.reset — POST /test/events → 422 VALIDATION_F
+      Домен: потеря связи
+  [1] NOT_SUPPORTED — том под существующим хранилищем: [["VALIDATION_FAILED","/parentId"]] вмест
+      Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим
+  [1] replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад н
+      Хранилище: удалить путём ядра
+  [1] null — модель Axis: generic
+      Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель
+  [1] не кластер, hasChildren как у камеры со свойством serverId — камера сервера без детей в на
+      Камера-кластер: сервер в status.observed.serverId
+  [1] id уникальны, у каждой label и place; раскладка не из списка — 422 — layouts — непустой ма
+      Раскладки: GET /kinds отдаёт layouts
+  [1] другой ETag у GET /kinds и GET /kinds/{kind}, прежний If-None-Match — 200 — TypeError: Can
+      Раскладки: другая раскладка
+  [1] group: true — TypeError: layouts is not iterable     at test.needs (file:///home/roman/Wor
+      Раскладки: путь /tree/paths сходится с /tree/children у каждой объявленной раскладки; узел группы
+  [1] шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selec
+      Папка: состав
+  [1] 404, новый поток держит список из запроса открытия, предел watch — поток на другом экземпл
+      Поток: PUT не тому экземпляру
+  [1] триггеры правила (с 0.17.0, rule:false снят) — abandoned: не снято с правил
+      События детекторов камеры abandoned, disappeared, crowd
+  [1] любой; удалённый детектор — в target.gone — params.detector у motion с x-ref на детекторы:
+      Один детектор в правиле (с 0.18.0): событие детектора несёт match.detector; правило с ним ловит свой детектор, без него
+  [1] расхождений 45: GET /reference 200: нет обязательного поля ruleChecks; GET /reference 200.
+      Ответы соответствуют openapi.json

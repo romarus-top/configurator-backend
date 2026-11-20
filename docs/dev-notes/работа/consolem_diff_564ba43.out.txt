@@ -1,0 +1,117 @@
+== версии: 590e3cc 0.12.0 -> 564ba43 0.35.0
+== операций: 130 -> 138; схем: 194 -> 210
+
+== добавлено операций: 8
+  + createLicenseKey: POST /licenses/keys
+  + deleteLicenseKey: DELETE /licenses/keys/{id}
+  + getExportReference: GET /exports/reference
+  + getLicenseKey: GET /licenses/keys/{id}
+  + listLicenseKeys: GET /licenses/keys
+  + openUnitSetupUi: POST /units/{uid}/setup-ui
+  + patchLicenseKey: PATCH /licenses/keys/{id}
+  + uploadFile: POST /files
+== снято операций: 0
+== сменили путь или метод: 8
+  ~ getDiscovery: GET /domains/{domainId}/discovery -> GET /units/{uid}/discovery
+  ~ getRelay: GET /domains/{domainId}/relays/{name} -> GET /units/{uid}/relays/{name}
+  ~ getScenarios: GET /domains/{domainId}/scenarios -> GET /units/{uid}/scenarios
+  ~ getScenariosStatus: GET /domains/{domainId}/scenarios/status -> GET /units/{uid}/scenarios/status
+  ~ listRelays: GET /domains/{domainId}/relays -> GET /units/{uid}/relays
+  ~ putScenarios: PUT /domains/{domainId}/scenarios -> PUT /units/{uid}/scenarios
+  ~ startDiscovery: POST /domains/{domainId}/discovery -> POST /units/{uid}/discovery
+  ~ stopDiscovery: DELETE /domains/{domainId}/discovery -> DELETE /units/{uid}/discovery
+
+== объявленные бакендом операции: 27
+  = getMe
+  ~ getReference: x-bridge; схемы изменены: Capabilities, Feature, Reference; новые схемы в достижимых: AppSection, JsonSchema, RuleActionField, Text
+  ~ stream: определение то же; схемы изменены: StreamMessage
+  = putStreamWatch
+  ~ getTreeChildren: parameters, x-bridge, description; схемы изменены: TreeNode, UnitBrief
+  ~ getTreePaths: parameters, x-bridge; схемы изменены: TreePath, TreePathStep
+  ~ listUnits: parameters, x-bridge; схемы изменены: EdgeReplicationGap, EdgeReplicationStatus, Unit, UnitCondition, UnitStatus, WebCertificate, WebReservedPorts
+  ~ getUnit: x-bridge; схемы изменены: EdgeReplicationGap, EdgeReplicationStatus, Unit, UnitCondition, UnitStatus, WebCertificate, WebReservedPorts
+  ~ listKinds: responses[~200,304], x-bridge; схемы изменены: EventDescriptor, JsonSchema, KindsList, Profile, Text, UnitKind; новые схемы в достижимых: KindSelector, PlaceRule, ProfileUse, TreeGroup, TreeLayout
+  ~ getKind: parameters, responses[+304 ~200], x-bridge, description; схемы изменены: EventDescriptor, JsonSchema, Text, UnitKind
+  ~ getUnitSchema: x-bridge; схемы изменены: JsonSchema
+  ~ patchUnit: x-bridge; схемы изменены: EdgeReplicationGap, EdgeReplicationStatus, Unit, UnitCondition, UnitStatus, WebCertificate, WebReservedPorts
+  ~ listOperations: x-bridge; схемы изменены: ProblemCode
+  ~ createOperation: x-bridge; схемы изменены: ProblemCode
+  ~ getOperation: x-bridge; схемы изменены: ProblemCode
+  ~ cancelOperation: x-bridge; схемы изменены: ProblemCode
+  ~ retryFailedOperation: определение то же; схемы изменены: ProblemCode
+  ~ revertOperation: определение то же; схемы изменены: ProblemCode
+  ~ redoOperation: определение то же; схемы изменены: ProblemCode
+  ~ createUnits: x-bridge; схемы изменены: EdgeReplicationGap, EdgeReplicationStatus, ProblemCode, Unit, UnitCondition, UnitStatus, WebCertificate, WebReservedPorts
+  ~ deleteUnit: parameters, x-bridge, description
+  ~ deleteObjects: x-bridge; схемы изменены: ProblemCode
+  ~ getCreatable: x-bridge; схемы изменены: JsonSchema, ProblemCode
+  ~ validateUnits: x-bridge; схемы изменены: ProblemCode
+  ~ moveUnit: x-bridge; схемы изменены: EdgeReplicationGap, EdgeReplicationStatus, Unit, UnitCondition, UnitMoveRequest, UnitStatus, WebCertificate, WebReservedPorts
+  ~ runUnitAction: x-bridge; схемы изменены: EdgeReplicationGap, EdgeReplicationStatus, ProblemCode, Unit, UnitCondition, UnitStatus, WebCertificate, WebReservedPorts
+  ~ runKindAction: x-bridge
+
+== изменённые схемы, достижимые из объявленных операций: 30
+  + AppSection
+  ~ Capabilities: свойства +sections; required +sections
+  ~ EdgeReplicationGap: описание или другие ключи
+  ~ EdgeReplicationStatus: описание или другие ключи
+  ~ EventDescriptor: свойства ~rule
+  ~ Feature: описание или другие ключи
+  ~ JsonSchema: описание или другие ключи
+  + KindSelector
+  ~ KindsList: свойства +layouts; required +layouts; свойства ~profiles
+  + PlaceRule
+  ~ ProblemCode: enum +FILE_EXPIRED,FILE_TOO_LARGE,FILE_TYPE_NOT_ALLOWED
+  ~ Profile: свойства +uses,version; свойства ~properties,status
+  + ProfileUse
+  ~ Reference: свойства +ruleChecks; свойства -cloudProviders,deviceModels,export,layouts,monitors,recordModes,scenarioKinds,serverLabels,serviceTypes,supportLevels; required +ruleChecks; required -cloudProviders,deviceModels,layouts,monitors,recordModes,serviceTypes,supportLevels; свойства ~limits,ruleActions,ruleTargets
+  + RuleActionField
+  ~ StreamMessage: свойства ~layout,type
+  ~ Text: свойства ~lang
+  + TreeGroup
+  + TreeLayout
+  ~ TreeNode: свойства +group; свойства ~id,kind
+  ~ TreePath: свойства ~chains
+  ~ TreePathStep: свойства ~kind
+  ~ Unit: свойства ~capabilities,domainId
+  ~ UnitBrief: свойства ~domainId,subtype
+  ~ UnitCondition: свойства +fields,message
+  ~ UnitKind: свойства +statusSchema; свойства ~kind,setupUi,shape,x-archive
+  ~ UnitMoveRequest: свойства ~params
+  ~ UnitStatus: свойства ~observed
+  ~ WebCertificate: описание или другие ключи
+  ~ WebReservedPorts: описание или другие ключи
+
+== служебные операции /test/*
+  testClock: POST /test/clock ['200', '401', '422', 'default']
+  testEvent: POST /test/events ['200', '401', '404', '422', 'default']
+  testPutKind: PUT /test/kinds/{kind} ['200', '401', '404', '422', 'default']
+  testReset: POST /test/reset ['200', '401', '404', 'default']
+  testStreamElsewhere: POST /test/stream-elsewhere ['204']
+
+== набор one-domain
+  старый: разделы ['$comment', 'access', 'archiveScans', 'archiveWatches', 'capturedAt', 'dayGroups', 'discovery', 'journal', 'kinds', 'licenses', 'maintenanceWindows', 'me', 'modeManual', 'modes', 'network', 'profiles', 'reference', 'relays', 'ruleFires', 'ruleVersions', 'rules', 'schedules', 'settings', 'stand', 'streamAccounts', 'timezone', 'units', 'version']; объектов 342; видов 12; профилей 16
+  новый: разделы ['$comment', 'access', 'archiveScans', 'archiveWatches', 'capturedAt', 'dayGroups', 'discovery', 'journal', 'kinds', 'layouts', 'licenseKeys', 'licenses', 'maintenanceWindows', 'me', 'modeManual', 'modes', 'network', 'profiles', 'reference', 'relays', 'ruleFires', 'ruleVersions', 'rules', 'schedules', 'settings', 'stand', 'streamAccounts', 'timezone', 'units', 'version']; объектов 342; видов 12; профилей 19
+  объектов добавлено 0, снято 0, изменено 2
+  профиль + core.domain/1 1.0
+  профиль + core.folder/1 1.0
+  профиль ~ vms.acs/1 None -> 1.1: +[] -['login', 'password', 'port']
+  профиль ~ vms.archive/1 None -> 1.0: +[] -[]
+  профиль ~ vms.camera/1 None -> 1.0: +['privacyMasks'] -[]
+  профиль ~ vms.detector/1 None -> 1.1: +[] -[]
+  профиль + vms.discovery/1 1.0
+  профиль - vms.domain/1
+  профиль ~ vms.edge/1 None -> 1.1: +['enabled', 'recordMode', 'short'] -[]
+  профиль - vms.folder/1
+  профиль ~ vms.live/1 None -> 1.0: +[] -[]
+  профиль ~ vms.pos/1 None -> 1.1: +['enabled', 'ip', 'model', 'port', 'serverId', 'short', 'vendor'] -[]
+  профиль ~ vms.ptz/1 None -> 1.0: +[] -[]
+  профиль + vms.relays/1 1.0
+  профиль + vms.scenarios/1 1.0
+  профиль ~ vms.server/1 None -> 1.0: +[] -[]
+  профиль ~ vms.stream/1 None -> 1.0: +[] -[]
+  профиль ~ vms.talk/1 None -> 1.0: +[] -[]
+  профиль ~ vms.timeline/1 None -> 1.0: +[] -[]
+  профиль ~ vms.volume/1 None -> 1.0: +[] -[]
+  профиль ~ vms.webserver/1 None -> 1.0: +[] -[]
+  reference изменён: ключи ['access', 'capabilities', 'limits', 'ruleActions', 'ruleChecks', 'ruleConditions', 'ruleControls', 'ruleFeatures', 'ruleStarts', 'ruleTargets']

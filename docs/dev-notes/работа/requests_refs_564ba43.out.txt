@@ -1,0 +1,90 @@
+  2026-11-13-220640Z-ngp-stream-elsewhere-:11 `api/server.js:6003` -> `api/server.js:6427`
+  2026-11-13-220640Z-ngp-stream-elsewhere-:27 `api/server.js:6003` -> `api/server.js:6427`
+  2026-11-13-220640Z-ngp-stream-elsewhere-:27 `tests/api-pages.js:362` -> `tests/api-pages.js:508`
+  2026-11-13-220641Z-ngp-file-origin-reque:11 `api/BACKEND.md:750` -> `api/BACKEND.md:513`
+  2026-11-13-220641Z-ngp-file-origin-reque:13 `tools/check_stand.py:88` -> `tools/check_stand.py:90`
+  2026-11-13-220641Z-ngp-file-origin-reque:24 `tools/serve_api.mjs:135-142` -> `tools/serve_api.mjs:143-150`
+  2026-11-13-220641Z-ngp-file-origin-reque:24 `BACKEND.md:750` -> `BACKEND.md:513`
+  2026-11-13-220641Z-ngp-file-origin-reque:28 `BACKEND.md:750-752` -> `BACKEND.md:513-515`
+  2026-11-14-193101Z-ngp-partial-profile-r:15 `api/BACKEND.md:361` -> `api/BACKEND.md:411` (вручную)
+! 2026-11-14-193101Z-ngp-partial-profile-r:16 `tests/api-units.js:919-931` -> `tests/api-units.js:1074-1086`  [совпадений 4, окно 6/7]
+! 2026-11-14-193101Z-ngp-partial-profile-r:16 `tests/api-units.js:928-931` -> `tests/api-units.js:1083-1086`  [совпадений 4, окно 6/7]
+  2026-11-14-193101Z-ngp-partial-profile-r:16 `:925-926` -> `:1080-1081` (вручную)
+  2026-11-14-193101Z-ngp-partial-profile-r:27 `BACKEND.md:361` -> `BACKEND.md:411` (вручную)
+  2026-11-14-195811Z-ngp-writable-without-:13 `index.html:4213` -> `index.html:4756`
+  2026-11-14-195811Z-ngp-writable-without-:13 `index.html:4035-4038` -> `index.html:4419-4422`
+! 2026-11-14-195811Z-ngp-writable-without-:21 `index.html:4050-4054` -> `index.html:4434-4438`  [совпадений 3639, окно 4/7]
+  2026-11-14-234408Z-ngp-stream-stop-in-fi:13 `tests/api-pages.js:317` -> `tests/api-pages.js:463`
+  2026-11-14-234408Z-ngp-stream-stop-in-fi:15 `tests/api-pages.js:349` -> `tests/api-pages.js:495`
+  2026-11-15-072855Z-ngp-discovery-without:13 `index.html:13273-13274` -> `index.html:15485-15486`
+  2026-11-15-072855Z-ngp-discovery-without:13 `index.html:12824-12837` -> `index.html:15036-15049`
+! 2026-11-15-072855Z-ngp-discovery-without:13 `index.html:12843-12847` -> `index.html:15055-15059`  [совпадений 2, окно 7/7]
+! 2026-11-15-072855Z-ngp-discovery-without:13 `:11542-11548` -> `:13647-13653`  [совпадений 3639, окно 6/7]
+  2026-11-15-072855Z-ngp-discovery-without:15 `index.html:30599` -> `index.html:34671` (вручную)
+  2026-11-15-072855Z-ngp-discovery-without:15 `:34143` -> `:38566`
+  2026-11-15-072855Z-ngp-discovery-without:15 `:34148` -> `:38571`
+! 2026-11-15-204822Z-ngp-fixture-version-r:18 `tests/api-hardware.js:55` -> `tests/api-hardware.js:62`  [совпадений 3, окно 7/7]
+  2026-11-15-204822Z-ngp-fixture-version-r:18 `:69` -> `:76`
+  2026-11-15-204822Z-ngp-fixture-version-r:19 `tests/api-hardware.js:74` -> `tests/api-hardware.js:128`
+  2026-11-15-204822Z-ngp-fixture-version-r:20 `tests/api-read.js:118` -> `tests/api-read.js:190`
+  2026-11-15-204822Z-ngp-fixture-version-r:20 `:125-126` -> `:197-198`
+! 2026-11-15-204822Z-ngp-fixture-version-r:22 `tests/api-hardware.js:94` -> `tests/api-hardware.js:148`  [совпадений 2, окно 7/7]
+  2026-11-15-204822Z-ngp-fixture-version-r:22 `:123` -> `:177`
+  2026-11-15-204822Z-ngp-fixture-version-r:22 `:127` -> `:181`
+  2026-11-15-204822Z-ngp-fixture-version-r:22 `tests/api-read.js:211` -> `tests/api-read.js:291`
+  2026-11-15-204822Z-ngp-fixture-version-r:24 `tests/api-hardware.js:30` -> `tests/api-hardware.js:37`
+  2026-11-15-204822Z-ngp-fixture-version-r:24 `:44` -> `:51`
+  2026-11-15-204822Z-ngp-fixture-version-r:26 `tests/api-units.js:401-416` -> `tests/api-units.js:521-536` (вручную)
+  2026-11-15-204822Z-ngp-fixture-version-r:26 `tests/api-units.js:18-20` -> `tests/api-units.js:20-22`
+  2026-11-15-204822Z-ngp-fixture-version-r:28 `tests/api-units.js:407` -> `tests/api-units.js:527`
+! 2026-11-15-204822Z-ngp-fixture-version-r:30 `tests/harness.js:358-362` -> `tests/harness.js:512-517`  [совпадений 7, окно 4/7]
+! 2026-11-15-204822Z-ngp-fixture-version-r:31 `tests/api-hardware.js:25-39` -> `tests/api-hardware.js:32-46`  [совпадений 10, окно 7/7]
+  2026-11-15-204822Z-ngp-fixture-version-r:32 `tests/api-pages.js:317-347` -> `tests/api-pages.js:463-493` (вручную)
+  2026-11-15-204822Z-ngp-fixture-version-r:33 `tests/api-pages.js:349-377` -> `tests/api-pages.js:495-523` (вручную)
+  2026-11-15-204822Z-ngp-fixture-version-r:33 `:375` -> `:521`
+  2026-11-15-204822Z-ngp-fixture-version-r:38 `tests/api-hardware.js:202` -> `tests/api-hardware.js:256`
+! 2026-11-15-204822Z-ngp-fixture-version-r:38 `:215` -> `:269`  [совпадений 3, окно 7/7]
+  2026-11-15-204822Z-ngp-fixture-version-r:39 `tests/api-hardware.js:239` -> `tests/api-hardware.js:293`
+  2026-11-15-204822Z-ngp-fixture-version-r:40 `tests/api-bulk.js:18` -> `tests/api-bulk.js:19`
+  2026-11-15-204822Z-ngp-fixture-version-r:41 `tests/api-bulk.js:34` -> `tests/api-bulk.js:35`
+  2026-11-15-204822Z-ngp-fixture-version-r:42 `tests/api-domains.js:108` -> `tests/api-domains.js:162`
+  2026-11-15-204822Z-ngp-fixture-version-r:42 `:121` -> `:175`
+  2026-11-16-105437Z-ngp-idempotency-key-b:11 `api/BACKEND.md:119` -> `api/BACKEND.md:121`
+! 2026-11-16-105437Z-ngp-idempotency-key-b:11 `api/openapi.json:10606-10610` -> `api/openapi.json:11105-11109`  [совпадений 8, окно 7/7; совпадений 3096, окно 7/7]
+! 2026-11-16-105437Z-ngp-idempotency-key-b:19 `tests/api-hardware.js:186-195` -> `tests/api-hardware.js:240-249`  [совпадений 7, окно 7/7]
+  2026-11-16-105437Z-ngp-operation-undo-sc:13 `api/openapi.json:545` -> `api/openapi.json:555`
+  2026-11-16-105437Z-ngp-operation-undo-sc:13 `:590` -> `:600`
+! 2026-11-16-105437Z-ngp-operation-undo-sc:13 `api/openapi.json:196-216` -> `api/openapi.json:203-223`  [совпадений 99, окно 7/7; совпадений 1756, окно 7/7]
+! 2026-11-16-105437Z-ngp-operation-undo-sc:13 `api/openapi.json:10705-10725` -> `api/openapi.json:11204-11224`  [совпадений 661, окно 7/7]
+! 2026-11-16-105437Z-ngp-operation-undo-sc:13 `api/server.js:583-600` -> `api/server.js:597-615`  [совпадений 2, окно 5/7]
+  2026-11-16-105437Z-ngp-operation-undo-sc:13 `:2292-2303` -> `:2365-2376`
+! 2026-11-16-105437Z-ngp-operation-undo-sc:19 `tests/api-hardware.js:350-465` -> `tests/api-hardware.js:404-519`  [совпадений 10, окно 7/7]
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `BACKEND.md:117` -> `BACKEND.md:119`
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `tests/api-hardware.js:393-405` -> `tests/api-hardware.js:447-459`
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `tests/api-storage.js:180-196` -> `tests/api-storage.js:187-203`
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `:328-338` -> `:335-345`
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `tests/api-units.js:619-648` -> `tests/api-units.js:772-801`
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `:650-661` -> `:803-814`
+  2026-11-17-074420Z-ngp-delete-revert-sco:13 `tests/api-devices.js:638-647` -> `tests/api-devices.js:823-832`
+! 2026-11-17-074420Z-ngp-delete-revert-sco:13 `api/server.js:3486-3503` -> `api/server.js:3871-3888`  [совпадений 24, окно 7/7]
+  2026-11-17-074420Z-ngp-delete-revert-sco:18 `BACKEND.md:117` -> `BACKEND.md:119`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:21 `index.html:37600` -> `index.html:42074`
+! 2026-11-19-100935Z-ngp-undo-toast-race-r:22 `index.html:35123-35128` -> `index.html:39551-39556`  [совпадений 3639, окно 7/7]
+  2026-11-19-100935Z-ngp-undo-toast-race-r:23 `index.html:37517-37519` -> `index.html:41989-41991`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:25 `index.html:29763` -> `index.html:33835`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:25 `:29771` -> `:33843`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:36 `index.html:37603` -> `index.html:42077`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:36 `index.html:29763-29766` -> `index.html:33835-33838`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:37 `index.html:37518` -> `index.html:41990`
+  2026-11-19-100935Z-ngp-undo-toast-race-r:37 `index.html:6287` -> `index.html:8187` (вручную)
+! 2026-11-19-111531Z-ngp-format-result-req:21 `index.html:31739-31746` -> `index.html:35865-35872`  [совпадений 4, окно 7/7]
+  2026-11-19-111531Z-ngp-format-result-req:22 `index.html:5555` -> `index.html:6323`
+  2026-11-19-111531Z-ngp-format-result-req:25 `index.html:4644` -> `index.html:5222`
+  2026-11-19-111531Z-ngp-format-result-req:29 `index.html:35123` -> `index.html:39551`
+  2026-11-19-111532Z-ngp-rename-without-wr:17 `index.html:11243` -> `index.html:13340` (вручную)
+! 2026-11-19-111532Z-ngp-rename-without-wr:18 `index.html:8844-8851` -> `index.html:10896-10903`  [совпадений 5, окно 7/7; совпадений 3639, окно 7/7]
+  2026-11-19-134154Z-ngp-card-draft-hides-:23 `index.html:7282` -> `index.html:9265`
+  2026-11-19-134154Z-ngp-card-draft-hides-:23 `index.html:8839-8840` -> `index.html:10891-10892`
+! 2026-11-19-134154Z-ngp-card-draft-hides-:23 `index.html:5194-5203` -> `index.html:5961-5971`  [совпадений 322, окно 7/7]
+  2026-11-19-134154Z-ngp-card-draft-hides-:24 `index.html:7347` -> `index.html:9334`
+== не найдено: 0
