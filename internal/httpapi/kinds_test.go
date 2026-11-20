@@ -72,6 +72,9 @@ func TestKindsETag304(t *testing.T) {
 			if got := rr.Header().Get("ETag"); got != etag {
 				t.Errorf("ETag = %q, ожидали %q", got, etag)
 			}
+			if got := rr.Header().Get("Vary"); got != "Accept-Language" {
+				t.Errorf("Vary = %q, ожидали Accept-Language", got)
+			}
 			if tt.want == http.StatusNotModified && rr.Body.Len() != 0 {
 				t.Errorf("у 304 есть тело: %q", rr.Body.String())
 			}
@@ -93,6 +96,20 @@ func TestGetKind(t *testing.T) {
 	body := decodeHandlerResponse(t, rr, "getKind")
 	if body["kind"] != "camera" {
 		t.Errorf("kind = %v", body["kind"])
+	}
+	if got := rr.Header().Get("Vary"); got != "Accept-Language" {
+		t.Errorf("Vary = %q, ожидали Accept-Language", got)
+	}
+	again := serveWithHeader(h, "/kinds/camera", "If-None-Match", want, "kind", "camera")
+	if again.Code != http.StatusNotModified || again.Body.Len() != 0 || again.Header().Get("ETag") != want {
+		t.Errorf("If-None-Match своего тега: %d, тело %q, ETag %q", again.Code, again.Body.String(), again.Header().Get("ETag"))
+	}
+	if again.Header().Get("Vary") != "Accept-Language" {
+		t.Errorf("у 304 нет Vary: Accept-Language")
+	}
+	other := serveWithHeader(h, "/kinds/camera", "If-None-Match", catalog.ETag(), "kind", "camera")
+	if other.Code != http.StatusOK {
+		t.Errorf("чужой тег (ETag перечня): %d, ожидали 200", other.Code)
 	}
 }
 

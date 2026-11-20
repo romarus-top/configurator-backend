@@ -22,6 +22,8 @@ func requireLogin(w http.ResponseWriter, r *http.Request, sessions Sessions) boo
 }
 
 // listKinds — GET /kinds: готовые байты каталога, ETag по ADR-006, 304 по If-None-Match.
+// Vary: Accept-Language — по контракту 0.35.0 (заголовок Vary у 200 и 304): подписи text зависят
+// от языка. Бакенд пока отдаёт подписи набора на одном языке, но кэш не должен смешивать языки.
 func listKinds(catalog *kinds.Catalog, sessions Sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requireLogin(w, r, sessions) {
@@ -29,6 +31,7 @@ func listKinds(catalog *kinds.Catalog, sessions Sessions) http.Handler {
 		}
 		etag := catalog.ETag()
 		w.Header().Set("ETag", etag)
+		w.Header().Add("Vary", "Accept-Language")
 		if etagMatches(r.Header.Get("If-None-Match"), etag) {
 			w.WriteHeader(http.StatusNotModified)
 			return
@@ -37,7 +40,7 @@ func listKinds(catalog *kinds.Catalog, sessions Sessions) http.Handler {
 	})
 }
 
-// getKind — GET /kinds/{kind}: одно описание со своим ETag.
+// getKind — GET /kinds/{kind}: одно описание со своим ETag, 304 по If-None-Match (с 0.16.0), Vary как у listKinds.
 func getKind(catalog *kinds.Catalog, sessions Sessions) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !requireLogin(w, r, sessions) {
@@ -51,6 +54,11 @@ func getKind(catalog *kinds.Catalog, sessions Sessions) http.Handler {
 			return
 		}
 		w.Header().Set("ETag", etag)
+		w.Header().Add("Vary", "Accept-Language")
+		if etagMatches(r.Header.Get("If-None-Match"), etag) {
+			w.WriteHeader(http.StatusNotModified)
+			return
+		}
 		writeRawJSON(w, body)
 	})
 }

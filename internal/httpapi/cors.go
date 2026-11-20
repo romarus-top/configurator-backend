@@ -9,7 +9,7 @@ import (
 )
 
 // withCORS оборачивает весь обработчик, включая /health и ответы Problem.
-// Требования — ../consolem/api/BACKEND.md:750-755. Без заголовка Origin
+// Требования — ../consolem/api/BACKEND.md:513-518. Без заголовка Origin
 // заголовки Access-Control-* не ставятся. Origin: null и ровно file://
 // отражаются только при allowNull (CONFIGURATOR_TEST_SUPPORT=1). При localOnly
 // разрешены только локальные Origin; null и file:// по-прежнему зависят от allowNull.
@@ -25,7 +25,8 @@ func withCORS(allowNull, localOnly bool, next http.Handler) http.Handler {
 		}
 		h.Set("Access-Control-Allow-Origin", origin)
 		h.Set("Access-Control-Allow-Credentials", "true")
-		h.Set("Access-Control-Expose-Headers", "ETag")
+		// ETag, Vary — BACKEND.md 0.35.0, CORS: клиенту нужны версия записи и язык кэша
+		h.Set("Access-Control-Expose-Headers", "ETag, Vary")
 		// Предварительный запрос: OPTIONS с Access-Control-Request-Method.
 		// Обычный OPTIONS идёт дальше и получает 404 NO_ROUTE.
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {

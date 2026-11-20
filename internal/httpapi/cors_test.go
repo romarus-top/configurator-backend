@@ -33,7 +33,7 @@ func TestCORSEchoesNullOrigin(t *testing.T) {
 	want := map[string]string{
 		"Access-Control-Allow-Origin":      "null",
 		"Access-Control-Allow-Credentials": "true",
-		"Access-Control-Expose-Headers":    "ETag",
+		"Access-Control-Expose-Headers":    "ETag, Vary",
 		"Vary":                             "Origin",
 	}
 	for k, v := range want {
