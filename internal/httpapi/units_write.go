@@ -262,7 +262,9 @@ func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.In
 			if err != nil {
 				return createdUnitsResponse{}, fmt.Errorf("шаг %d %s %s: %w", item.Index, item.Action, *item.CreatedID, err)
 			}
-			created.Units = append(created.Units, renderUnit(entry))
+			unit := renderUnit(entry)
+			unit["hasChildren"] = unitHasChildren(idx, entry)
+			created.Units = append(created.Units, unit)
 		}
 		response.Done = append(response.Done, created)
 	}
@@ -874,6 +876,7 @@ func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, 
 		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 	}
 	response := renderUnit(updated)
+	response["hasChildren"] = unitHasChildren(currentIndex, updated)
 	response["version"] = updated.Version
 	return eTaggedResponse{Body: response, Version: updated.Version}, http.StatusOK, nil
 }

@@ -121,3 +121,4 @@ server implements ['vms.server/1', 'vms.webserver/1']
 
 * Пересмотр: ответы Н-12, Н-15, Н-16, Н-17 (`docs/plans/0.1-дерево.md`, раздел 9); ADR-006 к прототипу 0.2 поглощает этот ADR (статус станет `superseded by ADR-006`).
 * Связанные: ADR-005, ADR-017, ADR-018.
+* Смена пина consolem `590e3cc` → `564ba43` (0.35.0, коммит `fb64a01`; этап 1.3а, 2026-11-21). Текст выше не переписан, потому что ADR закрыт заменой на ADR-006. С `564ba43` домен объявляет профиль `core.domain/1`, а папка — `core.folder/1` вместо `vms.domain/1` и `vms.folder/1` (`internal/kinds/data/kinds.json:16`, `:581`; тест `internal/kinds/catalog_test.go:172-174`). Ссылки на строки `../consolem/…` в разделах выше сняты по `590e3cc`. Актуальную таблицу видов ведёт ADR-006.

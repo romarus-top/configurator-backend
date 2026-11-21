@@ -45,7 +45,7 @@ class RunAcceptanceTests(unittest.TestCase):
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             acceptance_dir = Path(directory)
-            with mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
@@ -72,6 +72,7 @@ class RunAcceptanceTests(unittest.TestCase):
             "PASS  Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»",
             "PASS  Ответы соответствуют openapi.json — 181 ответов и сообщений потока",
             "PASS  Неподдержанные операции отвечают 404 NO_ROUTE — 122",
+            "PASS  Каждая объявленная операция покрыта тестами — 3 операций",
         ])
         code, passed, stderr = self.write_passed(full_report, ACCEPTANCE_DIR / "manifest.yaml")
         self.assertEqual(0, code, stderr)
@@ -278,7 +279,7 @@ class RunAcceptanceTests(unittest.TestCase):
         check_stand.receiver.return_value = (mock.Mock(), ["PASS  Обязательный тест"])
         check_stand.run_page.return_value = (None, "PASS  Обязательный тест")
         stderr = io.StringIO()
-        with mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+        with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                 mock.patch.object(run, "_fetch_capabilities", side_effect=OSError("стенд недоступен")), \
@@ -306,7 +307,7 @@ class RunAcceptanceTests(unittest.TestCase):
             check_stand.run_page.side_effect = run_page
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
@@ -348,7 +349,7 @@ class RunAcceptanceTests(unittest.TestCase):
             check_stand.run_page.side_effect = run_page
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
@@ -377,7 +378,7 @@ class RunAcceptanceTests(unittest.TestCase):
             summary_path = Path(directory) / "missing-summary.json"
             report_path = Path(directory) / "report.txt"
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
@@ -397,15 +398,20 @@ class RunAcceptanceTests(unittest.TestCase):
             self.assertIn(str(summary_path), stderr.getvalue())
 
     def test_real_manifest_uses_prototype_baseline(self):
+        # Эталон 590e3cc валит строку покрытия операций (PUT /test/kinds без тестов),
+        # а с 1.3а она в required 0.0 — тест проверяет только связь с эталоном.
         full_report = (
             run.ROOT / "docs/dev-notes/работа/simulate_caps.p00.out.txt"
-        ).read_text(encoding="utf-8")
+        ).read_text(encoding="utf-8").replace(
+            "FAIL  Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind}",
+            "PASS  Каждая объявленная операция покрыта тестами — 3 операций",
+        )
         check_stand = mock.Mock()
         check_stand.receiver.return_value = (mock.Mock(), [full_report])
         check_stand.run_page.return_value = (None, "")
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory, \
-                mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+                mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                 mock.patch.object(run, "_fetch_capabilities", return_value={
@@ -427,7 +433,7 @@ class RunAcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
             path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
-            with mock.patch.object(run, "consolem_commit", return_value="564ba43"), \
+            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     redirect_stderr(stderr):
                 code = run.main([
@@ -443,7 +449,7 @@ class RunAcceptanceTests(unittest.TestCase):
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
-            path.write_text("pins: {consolem: 564ba43, ngp: 13eb1a57fb}\n", encoding="utf-8")
+            path.write_text("pins: {consolem: 5c3d80f, ngp: 13eb1a57fb}\n", encoding="utf-8")
             with redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",

@@ -11,7 +11,7 @@ WebUI открывается по `http://127.0.0.1:8000` — без `file://` �
 
 Почему так:
 
-- WebUI берёт адрес API из `?api=` или из метки `consolem-api` (`../consolem/index.html:4011`). Без метки он работает на встроенном сервере без бакенда. Метку ставит прокси, поэтому `consolem` не меняется.
+- WebUI берёт адрес API из `?api=` или из метки `consolem-api` (`../consolem/index.html:4013`). Без метки он работает на встроенном сервере без бакенда. Метку ставит прокси, поэтому `consolem` не меняется.
 - Страница и API на одном Origin: CORS и cookie сессии не мешают, режим `Origin: null` (`CONFIGURATOR_TEST_SUPPORT`) для показа не нужен.
 - Префикс — `/backend`, а не `/api`: `/api/` — каталог `consolem` с `client.js` и `server.js`.
 

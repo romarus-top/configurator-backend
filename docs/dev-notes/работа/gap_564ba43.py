@@ -9,7 +9,7 @@
 в tests/*.js), запись known_fail 1.3 (начало причины), текст отказа бакенда.
 
 Запуск из корня configurator-backend:
-  python3 docs/dev-notes/работа/gap_564ba43.py
+  python3 docs/dev-notes/работа/gap_564ba43.py [отчёт бакенда]
 """
 import collections
 import re
@@ -53,7 +53,8 @@ def known_fail(manifest, proto):
 
 def main():
     ref = report(W + "simulate_caps.p13-s2.out.txt")
-    ours = report(W + "accept-1.3-564ba43.report.txt")
+    # Необязательный аргумент — другой отчёт бакенда (R4 этапа 1.3а)
+    ours = report(sys.argv[1] if len(sys.argv) > 1 else W + "accept-1.3-564ba43.report.txt")
     rs = {short(k): (v, k) for k, v in ref.items()}
     os_ = {short(k): (v, k) for k, v in ours.items()}
     manifest = run._load_manifest(run.ACCEPTANCE_DIR / "manifest.yaml")

@@ -46,7 +46,7 @@ func renderUnit(entry index.Entry) map[string]any {
 	}
 	if entry.Kind == "server" {
 		// WebUI при запуске читает r.disks.map у каждого сервера и без массива падает
-		// (../consolem/index.html:4896; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
+		// (../consolem/index.html:4900; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
 		// UNVERIFIED: источник дисков сервера в NGP не найден — вопрос 0.2; пока пустой массив.
 		out["status"] = map[string]any{"observed": map[string]any{"disks": []any{}}}
 	}

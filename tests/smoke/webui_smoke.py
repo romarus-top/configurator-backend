@@ -128,18 +128,18 @@ def check_card_dom(dom, kind, uid, require_streams=True):
     page.feed(dom)
     page.close()
     problems = []
-    # ../consolem/index.html:11235,14474 — открытый объект в пути и содержимое карточки.
+    # ../consolem/index.html:11318,14474 — открытый объект в пути и содержимое карточки.
     if uid not in page.selected_uids:
         problems.append(f"Карточка {kind} не открылась: нет #main .cr-last[data-id] с uid объекта.")
     elif kind == "det" and uid not in page.detector_uids:
-        # ../consolem/index.html:17882-17907 — у детектора своя разметка .dw вместо .card.
+        # ../consolem/index.html:17975-18000 — у детектора своя разметка .dw вместо .card.
         problems.append("Карточка det открылась без #main .dw[data-dw].")
     elif kind != "det" and page.card_count == 0:
         problems.append(f"Карточка {kind} открылась без #main .card.")
-    # ../consolem/index.html:21971-21978 — видимый список потоков камеры.
+    # ../consolem/index.html:22069-22077 — видимый список потоков камеры.
     if kind == "camera" and require_streams and page.stream_count == 0:
         problems.append("У камеры пустой список потоков (.cv-sps .cv-sp).")
-    # ../consolem/index.html:4756,5321-5363 — правимость задаёт схема вида и атрибуты поля.
+    # ../consolem/index.html:4760,5321-5363 — правимость задаёт схема вида и атрибуты поля.
     if page.editable_codec:
         problems.append("Поле codec правится.")
     return problems
@@ -226,7 +226,7 @@ def console_report(events):
                     continue
                 request = requests.get(request_id, {})
                 path = urllib.parse.urlparse(request.get("url", "")).path
-                # ../consolem/index.html:15036-15059,15485-15486 — WebUI запускает поиск без can("startDiscovery").
+                # ../consolem/index.html:15123-15146,15485-15486 — WebUI запускает поиск без can("startDiscovery").
                 # С контракта 0.29.0 (снят в 0.32.0 путь /domains/…) поиск — POST /units/{uid}/discovery.
                 if request.get("method") == "POST" and response.get("status") == 404:
                     if re.fullmatch(r"/units/[^/]+/discovery", path):
@@ -426,7 +426,7 @@ def load_units(stand, query):
 def open_card(cdp, session_id, kind, uid, tab=None):
     # Список потоков камеры есть только на вкладке видео (vid); на вкладке gen его нет.
     tab = tab or ("vid" if kind == "camera" else "gen")
-    # ../consolem/index.html:10082-10098 — переход к объекту по #node=<uid>.
+    # ../consolem/index.html:10165-10181 — переход к объекту по #node=<uid>.
     fragment = urllib.parse.urlencode({"node": uid, "tab": tab})
     evaluate(
         cdp,
@@ -538,7 +538,7 @@ def late_name(cdp, session_id, name, started, wait=10):
 def check_k9(cdp, session_id, camera_uid):
     """К-9 (план 1.2, D2): «Изменить» в карточке камеры → новое имя → «Добавить в план» → сохранить.
 
-    WebUI отправляет правку карточки как POST /operations (../consolem/index.html:9457).
+    WebUI отправляет правку карточки как POST /operations (../consolem/index.html:9538).
     Ждём 200/202 и новое имя в дереве; NO_ROUTE и любой другой ответ — провал.
     """
     problems = open_card(cdp, session_id, "camera", camera_uid, tab="gen")
@@ -547,7 +547,7 @@ def check_k9(cdp, session_id, camera_uid):
     first_event = len(cdp.events)
     first_dialog = len(cdp.dialogs)
     name_suffix = " К9 " + time.strftime("%H%M%S")
-    # Кнопки «Изменить» секций карточки — csEditBtns (../consolem/index.html:15795-15799);
+    # Кнопки «Изменить» секций карточки — csEditBtns (../consolem/index.html:15885-15889);
     # поле «Имя» — в секции ident (CS_SEC_FIELDS). Жмём «Изменить», пока поле не станет правимым.
     deadline = time.monotonic() + 10
     edit = None
@@ -678,10 +678,10 @@ def wait_response(cdp, first_event, method, path_suffix, timeout=10):
 def check_add_device(cdp, session_id):
     """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить».
 
-    Мастер открывает planOpen — обработчик пункта «Добавить устройства…» (../consolem/index.html:38570).
+    Мастер открывает planOpen — обработчик пункта «Добавить устройства…» (../consolem/index.html:38696).
     Поля формы заполняют её же обработчики (updateManual, changeManualVendor): производитель и модель —
     свои выпадающие списки, кликать их хрупко. Камера «По движению» идёт с детектором
-    (../consolem/index.html:37353). Ждём POST /units → 200 со строкой в done, камеру и детектор в ответе,
+    (../consolem/index.html:37479). Ждём POST /units → 200 со строкой в done, камеру и детектор в ответе,
     пароль не в ответе и имя камеры в дереве.
     """
     password = "smoke-not-a-secret"
@@ -798,7 +798,7 @@ def run_smoke(page, stand, control):
                 problems.extend(check_dom(evaluate(cdp, session_id, DOM_EXPRESSION)))
             cdp.drain()
             if not problems:
-                # Поток — не узел дерева WebUI: hwAddRow не кладёт stream в индекс (../consolem/index.html:6104-6112),
+                # Поток — не узел дерева WebUI: hwAddRow не кладёт stream в индекс (../consolem/index.html:6172-6180),
                 # и ссылка #node=<uid потока> не открывается. Поток проверяет список .cv-sp в карточке камеры.
                 for kind in ("camera", "det", "server", "archive.local"):
                     uid = cards[kind]["uid"]

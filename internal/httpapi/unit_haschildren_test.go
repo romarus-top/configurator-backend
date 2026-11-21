@@ -167,3 +167,53 @@ func TestPatchResponseHasChildren(t *testing.T) {
 		t.Errorf("PATCH: hasChildren = %#v, ожидали %v как у GET", unit["hasChildren"], want)
 	}
 }
+
+// Ответы POST /units (UnitsCreateResult.done[].units) и POST /units/{uid}/move — тоже схема Unit
+// (../consolem/api/openapi.json, UnitsCreateResult; moveUnit → 200 Unit). Эталон наполняет поле в общем
+// unitView (../consolem/api/server.js:3195), поэтому бакенд отдаёт его и здесь (план 1.3а, J1).
+func TestCreateUnitsResponseHasChildren(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	rec := doReq(e.h, http.MethodPost, "/units", cameraCreateBody("create-haschildren-1", ""))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("createUnits: %d %s", rec.Code, rec.Body)
+	}
+	var response struct {
+		Done []struct {
+			Units []map[string]any `json:"units"`
+		} `json:"done"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || len(response.Done) != 1 || len(response.Done[0].Units) != 2 {
+		t.Fatalf("ответ создания: %s", rec.Body)
+	}
+	for _, unit := range response.Done[0].Units {
+		want := unit["kind"] == "camera" // под камерой — созданный детектор, у детектора детей нет
+		if unit["hasChildren"] != want {
+			t.Errorf("%v %v: hasChildren = %#v, ожидали %v", unit["kind"], unit["uid"], unit["hasChildren"], want)
+		}
+	}
+}
+
+func TestMoveResponseHasChildren(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := e.source.Index(e.ctx, session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := freeServer(t, idx)
+	_, version := e.get(t, server.UID)
+	rec := moveWithVersion(e.h, server.UID, version, `{"parentId":"`+server.DomainID+`"}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("move: %d %s", rec.Code, rec.Body)
+	}
+	var unit map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &unit)
+	got, _ := e.get(t, server.UID)
+	want, ok := got["hasChildren"].(bool)
+	if !ok || unit["hasChildren"] != want {
+		t.Errorf("move: hasChildren = %#v, GET = %#v", unit["hasChildren"], got["hasChildren"])
+	}
+}
