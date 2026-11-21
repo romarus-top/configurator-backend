@@ -144,7 +144,7 @@ func (wr *UnitWriter) refreshUnitIndex(ctx context.Context, src IndexSource, pub
 		return nil, err
 	}
 	if publisher != nil {
-		publisher.Publish(session.UserID, index.Diff(old, next))
+		publisher.Publish(sharedStream, index.Diff(old, next))
 	}
 	return next, nil
 }

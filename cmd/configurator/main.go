@@ -84,14 +84,20 @@ func main() {
 		versions := unitver.New(vopts)
 		cache := index.NewCache(time.Now)
 		defer cache.Close()
-		deps.Hub = httpapi.NewHub(deps.Stream, deps.Sessions)
+		// План «Большой домен», 3.5: один индекс на поколение стенда строит системный аккаунт,
+		// видимость пользователя — фильтр на чтении; сейчас заглушка К-32.
+		log.Warn("видимость: заглушка К-32 «все видят всё» (CONFIGURATOR_VISIBILITY_ALL=1); NGP не отсекает недоступное пользователю")
+		visibility := httpapi.AllVisible{}
+		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
+		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, visibility)
 		instance := sse.RandomClientID()[:8]
 		liveIndex := live.New(live.Options{
 			Instance: instance, Source: conn, Store: cache, Publisher: deps.Hub,
 			Build: httpapi.BuildIndex(conn, versions), Log: log, Versions: versions, KV: conn,
 		})
 		defer liveIndex.Close()
-		deps.IndexSource = httpapi.NewLiveIndexSource(cache, conn, versions, liveIndex)
+		deps.IndexSource = httpapi.NewSystemIndexSource(cache, conn, versions, liveIndex,
+			httpapi.SystemIndexOptions{System: system, Visibility: visibility})
 		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records}
 		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
 		stepper.Source = deps.IndexSource

@@ -106,7 +106,7 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 	}
 	if p.publisher != nil {
 		changes := index.Diff(idx, updated)
-		p.publisher.Publish(p.session.UserID, changes)
+		p.publisher.Publish(sharedStream, changes)
 	}
 	// Версия ответа — из записи, которую поднял Finish, а не из перестроенного индекса:
 	// по ней клиент шлёт следующий If-Match.

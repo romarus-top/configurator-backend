@@ -1,6 +1,8 @@
 package index
 
 import (
+	"fmt"
+	"math/rand"
 	"reflect"
 	"sort"
 	"testing"
@@ -243,5 +245,158 @@ func TestNoDetectorByKind(t *testing.T) {
 	}
 	if got := listUIDs(page.Items); !reflect.DeepEqual(got, []string{"31000000-0000-4000-8000-000000000000"}) {
 		t.Errorf("noDetector=motion: got %v, ожидали только камеру без motion", got)
+	}
+}
+
+func TestApplyStatus(t *testing.T) {
+	hostSnapshot := func() Snapshot {
+		snapshot := testSnapshot()
+		snapshot.Nodes[0].UID = "hosts/server"
+		snapshot.Devices[0].NodeUID = "hosts/server"
+		snapshot.Storages[0].NodeUID = "hosts/server"
+		return snapshot
+	}
+	tests := []struct {
+		name     string
+		snapshot func() Snapshot
+		target   string
+		updates  func(uid string, current Status) []StatusUpdate
+	}{
+		{
+			name:   "камера",
+			target: testCameraUID,
+			updates: func(uid string, _ Status) []StatusUpdate {
+				return []StatusUpdate{{UID: uid, Status: Status{Link: "offline"}}}
+			},
+		},
+		{
+			name:     "узел hosts",
+			snapshot: hostSnapshot,
+			target:   "hosts/server",
+			updates: func(uid string, _ Status) []StatusUpdate {
+				return []StatusUpdate{{UID: uid, Status: Status{Link: "offline"}}}
+			},
+		},
+		{
+			name:   "детектор",
+			target: testDetectorUID,
+			updates: func(uid string, _ Status) []StatusUpdate {
+				return []StatusUpdate{{UID: uid, Status: Status{Link: "offline", Fault: "driver"}}}
+			},
+		},
+		{
+			name:   "камера в папке",
+			target: testCameraUID,
+			updates: func(uid string, _ Status) []StatusUpdate {
+				return []StatusUpdate{{UID: uid, Status: Status{Link: "offline"}}}
+			},
+		},
+		{
+			name:   "камера с архивом",
+			target: testCameraUID,
+			updates: func(uid string, _ Status) []StatusUpdate {
+				return []StatusUpdate{{UID: uid, Status: Status{Link: "offline", Fault: "signal"}}}
+			},
+		},
+		{
+			name:   "повтор uid побеждает последний",
+			target: testCameraUID,
+			updates: func(uid string, _ Status) []StatusUpdate {
+				return []StatusUpdate{
+					{UID: uid, Status: Status{Link: "offline"}},
+					{UID: uid, Status: Status{Link: "online", Fault: "last"}},
+				}
+			},
+		},
+		{
+			name:   "тот же статус",
+			target: testCameraUID,
+			updates: func(uid string, current Status) []StatusUpdate {
+				return []StatusUpdate{{UID: uid, Status: current}}
+			},
+		},
+		{
+			name: "неизвестный uid",
+			updates: func(string, Status) []StatusUpdate {
+				return []StatusUpdate{{UID: "unknown", Status: Status{Link: "offline"}}}
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			snapshot := testSnapshot()
+			if test.snapshot != nil {
+				snapshot = test.snapshot()
+			}
+			idx := buildTestIndex(t, snapshot)
+			before := indexShape(idx)
+			uid := "unknown"
+			current := Status{}
+			if test.target != "" {
+				entry, ok := idx.ByNGP(test.target)
+				if !ok {
+					t.Fatalf("нет записи %q", test.target)
+				}
+				uid, current = entry.UID, entry.Status
+			}
+			updates := test.updates(uid, current)
+
+			want := idx
+			for _, update := range updates {
+				want = want.WithStatus(update.UID, update.Status)
+			}
+			wantChanges := Diff(idx, want)
+			got, gotChanges := idx.ApplyStatus(updates)
+
+			if gotShape, wantShape := indexShape(got), indexShape(want); !reflect.DeepEqual(gotShape, wantShape) {
+				t.Errorf("индекс расходится с WithStatus:\n%s", shapeDiff(gotShape, wantShape))
+			}
+			if !reflect.DeepEqual(gotChanges, wantChanges) {
+				t.Errorf("изменения:\n got  %#v\n want %#v", gotChanges, wantChanges)
+			}
+			if gotShape := indexShape(idx); !reflect.DeepEqual(gotShape, before) {
+				t.Errorf("исходный индекс изменился:\n%s", shapeDiff(gotShape, before))
+			}
+			if len(wantChanges) == 0 && got != idx {
+				t.Error("пустая пачка вернула другой индекс")
+			}
+		})
+	}
+}
+
+func TestApplyStatusRandomBatches(t *testing.T) {
+	idx := buildTestIndex(t, testSnapshot())
+	before := indexShape(idx)
+	uids := make([]string, 0, idx.byUID.len())
+	for uid := range idx.byUID.all() {
+		uids = append(uids, uid)
+	}
+	sort.Strings(uids)
+	rng := rand.New(rand.NewSource(39))
+
+	for batch := 0; batch < 1000; batch++ {
+		updates := make([]StatusUpdate, 1+rng.Intn(50))
+		for n := range updates {
+			updates[n] = StatusUpdate{
+				UID:    uids[rng.Intn(len(uids))],
+				Status: Status{Link: fmt.Sprintf("link-%d", rng.Intn(4)), Fault: fmt.Sprintf("fault-%d", rng.Intn(3))},
+			}
+		}
+		want := idx
+		for _, update := range updates {
+			want = want.WithStatus(update.UID, update.Status)
+		}
+		wantChanges := Diff(idx, want)
+		got, gotChanges := idx.ApplyStatus(updates)
+		if gotShape, wantShape := indexShape(got), indexShape(want); !reflect.DeepEqual(gotShape, wantShape) {
+			t.Fatalf("пачка %d: индекс расходится с WithStatus:\n%s", batch, shapeDiff(gotShape, wantShape))
+		}
+		if !reflect.DeepEqual(gotChanges, wantChanges) {
+			t.Fatalf("пачка %d: изменения:\n got  %#v\n want %#v", batch, gotChanges, wantChanges)
+		}
+	}
+	if got := indexShape(idx); !reflect.DeepEqual(got, before) {
+		t.Errorf("исходный индекс изменился:\n%s", shapeDiff(got, before))
 	}
 }

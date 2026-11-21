@@ -68,6 +68,7 @@ func TestVersionOptionsUseTestTiming(t *testing.T) {
 func TestDevLoginEnablesLocalOriginsOnly(t *testing.T) {
 	env := map[string]string{
 		"CONFIGURATOR_DEV_LOGIN":        "1",
+		"CONFIGURATOR_VISIBILITY_ALL":   "1",
 		"CONFIGURATOR_DEV_NGP_USER":     "user",
 		"CONFIGURATOR_DEV_NGP_PASSWORD": "password",
 	}
@@ -177,7 +178,7 @@ func TestLoopbackHostOnlyFollowsFlags(t *testing.T) {
 	}{
 		{"без флагов", map[string]string{}, false},
 		{"З-1", map[string]string{
-			"CONFIGURATOR_DEV_LOGIN": "1", "CONFIGURATOR_DEV_NGP_USER": "u", "CONFIGURATOR_DEV_NGP_PASSWORD": "p",
+			"CONFIGURATOR_DEV_LOGIN": "1", "CONFIGURATOR_VISIBILITY_ALL": "1", "CONFIGURATOR_DEV_NGP_USER": "u", "CONFIGURATOR_DEV_NGP_PASSWORD": "p",
 		}, true},
 		{"ключ стенда", map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1"}, true},
 	} {
@@ -198,7 +199,7 @@ func TestLoopbackHostOnlyFollowsFlags(t *testing.T) {
 // Origin: null при З-1 и ключе стенда с NGP не на loopback — предупреждение при старте.
 func TestWarnNullOriginRisk(t *testing.T) {
 	devTest := map[string]string{
-		"CONFIGURATOR_DEV_LOGIN": "1", "CONFIGURATOR_DEV_NGP_USER": "u", "CONFIGURATOR_DEV_NGP_PASSWORD": "p",
+		"CONFIGURATOR_DEV_LOGIN": "1", "CONFIGURATOR_VISIBILITY_ALL": "1", "CONFIGURATOR_DEV_NGP_USER": "u", "CONFIGURATOR_DEV_NGP_PASSWORD": "p",
 		"CONFIGURATOR_TEST_SUPPORT": "1",
 	}
 	with := func(extra map[string]string) map[string]string {

@@ -46,7 +46,7 @@ func (f FreshCamera) Hashes(props map[string]any) (unitver.Hashes, error) {
 // DeviceCameras — камеры индекса на том же устройстве NGP, что uid, включая её саму; по ним берётся
 // захват для login и password (ADR-008, шаг 5). Камеры нет в индексе — nil.
 func (i *Index) DeviceCameras(uid string) []string {
-	meta, ok := i.cameraMeta[uid]
+	meta, ok := i.cameraMeta.get(uid)
 	if !ok {
 		return nil
 	}
@@ -54,7 +54,7 @@ func (i *Index) DeviceCameras(uid string) []string {
 		return []string{uid}
 	}
 	var out []string
-	for other, m := range i.cameraMeta {
+	for other, m := range i.cameraMeta.all() {
 		if m.deviceUID == meta.deviceUID {
 			out = append(out, other)
 		}
@@ -76,7 +76,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 	nodeSet := map[string]Node{}
 	for _, uid := range uids {
 		stored, ok := idx.entry(uid)
-		if _, camera := idx.cameraMeta[uid]; !ok || !camera {
+		if _, camera := idx.cameraMeta.get(uid); !ok || !camera {
 			return nil, fmt.Errorf("%w: %s", ErrNotFound, uid)
 		}
 		entry := *stored
@@ -87,7 +87,8 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 				snapshot.Domain = Domain{UID: domain.NGPUID, Name: domain.Name}
 			}
 		}
-		if node, ok := idx.entry(idx.cameraServer[uid]); ok {
+		serverID, _ := idx.cameraServer.get(uid)
+		if node, ok := idx.entry(serverID); ok {
 			allocated, _ := node.Properties["allocated"].(bool)
 			nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated}
 		}
@@ -163,7 +164,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 			return nil, fmt.Errorf("%w: %s", ErrNotFound, uid)
 		}
 		entry := withArchiveFields(*stored, known[uid])
-		meta := built.cameraMeta[uid]
+		meta, _ := built.cameraMeta.get(uid)
 		out[uid] = FreshCamera{
 			Entry:        cloneEntry(entry),
 			Access:       access[entry.NGPUID],
@@ -201,26 +202,25 @@ func (i *Index) WithCameras(fresh map[string]FreshCamera) *Index {
 	if len(fresh) == 0 {
 		return i
 	}
-	byUID := i.entryValues()
-	metas := maps.Clone(i.cameraMeta)
+	delta := Delta{cameraMeta: make(map[string]cameraMeta, len(fresh))}
 	for uid, f := range fresh {
 		old, ok := i.entry(uid)
 		if !ok {
 			continue
 		}
-		entry := cloneEntry(f.Entry)
+		entry := f.Entry
 		entry.ParentID = old.ParentID
 		entry.Order = old.Order
 		entry.Version = old.Version
-		byUID[uid] = entry
+		delta.Entries = append(delta.Entries, entry)
 		meta := f.meta
-		meta.archive = i.cameraMeta[uid].archive
-		metas[uid] = meta
+		oldMeta, _ := i.cameraMeta.get(uid)
+		meta.archive = oldMeta.archive
+		delta.cameraMeta[uid] = meta
 	}
-	idx := newIndex(byUID, i.cameraServer, i.dangling)
-	idx.summary = i.summary
-	idx.cameraMeta = metas
-	idx.kvRev = maps.Clone(i.kvRev)
-	sortCameraChildren(idx)
+	idx, _, err := Patch(i, delta)
+	if err != nil {
+		panic(fmt.Errorf("точечная правка свежих камер: %w", err))
+	}
 	return idx
 }

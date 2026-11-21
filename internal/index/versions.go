@@ -67,8 +67,8 @@ func isServiceData(prop string) bool {
 // (ADR-007): хэш core считается после их подстановки, иначе хэш писателя и наблюдателя не совпадут.
 // Группа, которую снимок прочитал не полностью, остаётся пустой.
 func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.Hashes, error) {
-	out := make(map[string]unitver.Hashes, len(i.cameraMeta)+i.kindLen("det"))
-	for uid, meta := range i.cameraMeta {
+	out := make(map[string]unitver.Hashes, i.cameraMeta.len()+i.kindLen("det"))
+	for uid, meta := range i.cameraMeta.all() {
 		entry, ok := i.entry(uid)
 		if !ok {
 			continue
@@ -145,22 +145,27 @@ func hashCamera(entry Entry, meta cameraMeta, props map[string]any) (unitver.Has
 }
 
 // KVRevisions — ревизии записей SharedKV, из которых взяты версии индекса; для опроса записей.
-func (i *Index) KVRevisions() map[string]string { return maps.Clone(i.kvRev) }
+func (i *Index) KVRevisions() map[string]string {
+	if i.kvRev.parts == nil {
+		return nil
+	}
+	revisions := make(map[string]string, i.kvRev.len())
+	for uid, revision := range i.kvRev.all() {
+		revisions[uid] = revision
+	}
+	return revisions
+}
 
 // WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры и детекторы (ADR-008).
 // floor — индекс, версии которого нельзя откатить: запись той же epoch с меньшим n отвергается,
 // и объект остаётся с записью floor (содержимое и версия вместе). floor == nil — без сверки.
 // rejected — объекты с отвергнутой записью: индексу нужна пересборка.
 func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (updated *Index, rejected []string) {
-	kvRev := maps.Clone(i.kvRev)
-	if kvRev == nil {
-		kvRev = make(map[string]string, len(recs))
-	}
-	var byUID map[string]Entry
+	delta := Delta{kvRev: make(map[string]string, len(recs))}
 	for uid, rec := range recs {
-		kvRev[uid] = rec.Revision
+		delta.kvRev[uid] = rec.Revision
 		stored, ok := i.entry(uid)
-		_, camera := i.cameraMeta[uid]
+		_, camera := i.cameraMeta.get(uid)
 		version := unitver.Version(rec)
 		if !ok || (!camera && stored.Kind != "det") || version == "" {
 			continue
@@ -172,31 +177,19 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 				if epoch, n, ok := unitver.ParseVersion(old.Version); ok && epoch == rec.Epoch && n > rec.N {
 					rejected = append(rejected, uid)
 					if floor != i {
-						if byUID == nil {
-							byUID = i.entryValues()
-						}
-						byUID[uid] = old
+						delta.Entries = append(delta.Entries, old)
 					}
 					continue
 				}
 			}
 		}
 		entry = applyRecord(entry, rec, version)
-		if byUID == nil {
-			byUID = i.entryValues()
-		}
-		byUID[uid] = entry
+		delta.Entries = append(delta.Entries, entry)
 	}
-	if byUID == nil {
-		copied := *i
-		copied.kvRev = kvRev
-		return &copied, rejected
+	idx, _, err := Patch(i, delta)
+	if err != nil {
+		panic(fmt.Errorf("точечная правка версий: %w", err))
 	}
-	idx := newIndex(byUID, i.cameraServer, i.dangling)
-	idx.summary = i.summary
-	idx.cameraMeta = i.cameraMeta
-	idx.kvRev = kvRev
-	sortCameraChildren(idx)
 	return idx, rejected
 }
 

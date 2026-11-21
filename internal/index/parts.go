@@ -124,6 +124,24 @@ func (e *partEdit[V]) put(key string, value V) {
 	e.m.parts[n][key] = value
 }
 
+func (e *partEdit[V]) delete(key string) {
+	n := partOf(key)
+	source := e.m.parts[n]
+	if _, exists := source[key]; !exists {
+		return
+	}
+	if !e.copied[n] {
+		part := make(map[string]V, len(source))
+		for k, v := range source {
+			part[k] = v
+		}
+		e.m.parts[n] = part
+		e.copied[n] = true
+	}
+	delete(e.m.parts[n], key)
+	e.m.n--
+}
+
 func (e *partEdit[V]) done() partMap[V] {
 	return e.m
 }

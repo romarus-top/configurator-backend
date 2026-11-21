@@ -7,10 +7,10 @@ import (
 	"testing"
 )
 
-// indexShape — содержимое всех корзин индекса: uid и связь записей в порядке корзины.
+// indexShape — содержимое записей, служебных связей и всех корзин в порядке корзины.
 func indexShape(idx *Index) map[string][]string {
 	shape := map[string][]string{}
-	row := func(entry *Entry) string { return entry.UID + "=" + entry.Status.Link }
+	row := func(entry *Entry) string { return fmt.Sprintf("%#v", *entry) }
 	for uid, entry := range idx.byUID.all() {
 		shape["byUID"] = append(shape["byUID"], uid+"→"+row(entry))
 	}
@@ -38,6 +38,19 @@ func indexShape(idx *Index) map[string][]string {
 			}
 		}
 	}
+	for uid, serverID := range idx.cameraServer.all() {
+		shape["cameraServer"] = append(shape["cameraServer"], uid+"→"+serverID)
+	}
+	sort.Strings(shape["cameraServer"])
+	for uid, meta := range idx.cameraMeta.all() {
+		shape["cameraMeta"] = append(shape["cameraMeta"], fmt.Sprintf("%s→%#v", uid, meta))
+	}
+	sort.Strings(shape["cameraMeta"])
+	for uid, revision := range idx.kvRev.all() {
+		shape["kvRev"] = append(shape["kvRev"], uid+"→"+revision)
+	}
+	sort.Strings(shape["kvRev"])
+	shape["dangling"] = append(shape["dangling"], fmt.Sprintf("%#v", idx.dangling))
 	return shape
 }
 
@@ -51,7 +64,11 @@ func TestWithStatusMatchesFreshIndexAndKeepsSource(t *testing.T) {
 			changed := values[uid]
 			changed.Status = Status{Link: "offline-test"}
 			values[uid] = changed
-			fresh := newIndex(values, idx.cameraServer, idx.dangling)
+			servers := make(map[string]string, idx.cameraServer.len())
+			for cameraID, serverID := range idx.cameraServer.all() {
+				servers[cameraID] = serverID
+			}
+			fresh := newIndex(values, servers, idx.dangling)
 			fresh.cameraMeta = idx.cameraMeta
 			sortCameraChildren(fresh)
 			if got, want := indexShape(updated), indexShape(fresh); !reflect.DeepEqual(got, want) {

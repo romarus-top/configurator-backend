@@ -99,7 +99,18 @@ func NewStandDevLogin(conn *ngp.Conn, login, password string, now func() time.Ti
 	return d
 }
 
+// NewSystemLogin — сеанс системного аккаунта NGP, который строит общий индекс и держит его подписку
+// (план «Большой домен», 3.5). Вход, продление токена до срока и повторный вход по UNAUTHENTICATED —
+// как у З-1; учётка не меняется по состоянию стенда. На стенде — административная учётка (root).
+func NewSystemLogin(conn *ngp.Conn, login, password string, now func() time.Time) Sessions {
+	d := NewDevLogin(conn, login, password, now).(*devLogin)
+	d.system = true
+	return d
+}
+
 type devLogin struct {
+	// system — сеанс системного аккаунта: состояние стенда не подменяет учётку (NewSystemLogin).
+	system   bool
 	conn     *ngp.Conn
 	login    string
 	password string
@@ -126,6 +137,9 @@ type devLogin struct {
 }
 
 func (d *devLogin) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
+	if d.system {
+		return d.do(ctx, fn)
+	}
 	state, ok := ctx.Value(standRequestKey{}).(standRequest)
 	if !ok && d.stand != nil {
 		standState, err := d.stand.State(ctx)

@@ -3,6 +3,7 @@ package live
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -111,19 +112,31 @@ func (s *fakeSource) count() int {
 }
 
 type fakeNGP struct {
-	mu        sync.Mutex
-	builds    int
-	cameraNm  string
-	activated bool
-	fail      bool
+	mu          sync.Mutex
+	builds      int
+	cameraNm    string
+	cameraCount int
+	activated   bool
+	fail        bool
 }
 
 func (f *fakeNGP) snapshot() index.Snapshot {
+	cameraCount := f.cameraCount
+	if cameraCount == 0 {
+		cameraCount = 1
+	}
+	cameras := make([]index.Camera, cameraCount)
+	for n := range cameras {
+		cameras[n] = index.Camera{
+			AccessPoint: fmt.Sprintf("hosts/Server1/DeviceIpint.1/SourceEndpoint.video:%d:0", n),
+			DeviceID:    deviceUID, Name: f.cameraNm, Enabled: true, Activated: f.activated,
+		}
+	}
 	return index.Snapshot{
 		Domain:  index.Domain{UID: domainUID, Name: "Домен"},
 		Nodes:   []index.Node{{UID: nodeUID, Name: nodeName, Allocated: true, State: "STARTED"}},
 		Devices: []index.Device{{UID: deviceUID, NodeUID: nodeUID}},
-		Cameras: []index.Camera{{AccessPoint: cameraAP, DeviceID: deviceUID, Name: f.cameraNm, Enabled: true, Activated: f.activated}},
+		Cameras: cameras,
 	}
 }
 
@@ -150,13 +163,15 @@ func (f *fakeNGP) set(fn func(*fakeNGP)) {
 }
 
 type fakeHub struct {
-	mu      sync.Mutex
-	changes []index.Change
+	mu           sync.Mutex
+	changes      []index.Change
+	publications int
 }
 
 func (h *fakeHub) Publish(user string, changes []index.Change) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	h.publications++
 	h.changes = append(h.changes, changes...)
 }
 
@@ -165,14 +180,22 @@ func (h *fakeHub) take() []index.Change {
 	defer h.mu.Unlock()
 	out := h.changes
 	h.changes = nil
+	h.publications = 0
 	return out
+}
+
+func (h *fakeHub) publicationCount() int {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.publications
 }
 
 // recStore — кэш, который запоминает переключения живого режима.
 type recStore struct {
 	*index.Cache
-	mu   sync.Mutex
-	live []bool
+	mu      sync.Mutex
+	live    []bool
+	updates int
 }
 
 func (s *recStore) SetLive(key index.Key, live bool) {
@@ -180,6 +203,21 @@ func (s *recStore) SetLive(key index.Key, live bool) {
 	s.mu.Lock()
 	s.live = append(s.live, live)
 	s.mu.Unlock()
+}
+
+func (s *recStore) Update(key index.Key, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error) {
+	s.mu.Lock()
+	s.updates++
+	s.mu.Unlock()
+	return s.Cache.Update(key, fn)
+}
+
+func (s *recStore) takeUpdates() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	updates := s.updates
+	s.updates = 0
+	return updates
 }
 
 func (s *recStore) lastLive() (bool, bool) {
@@ -206,14 +244,18 @@ type rig struct {
 }
 
 func newRig(t *testing.T) *rig {
+	return newRigWithCameras(t, 1)
+}
+
+func newRigWithCameras(t *testing.T, cameraCount int) *rig {
 	t.Helper()
 	r := &rig{
 		t:     t,
 		clock: newFakeClock(),
 		src:   &fakeSource{},
-		ngp:   &fakeNGP{cameraNm: "Камера", activated: true},
+		ngp:   &fakeNGP{cameraNm: "Камера", cameraCount: cameraCount, activated: true},
 		hub:   &fakeHub{},
-		key:   index.Key{UserID: "u1", Generation: 1},
+		key:   index.Key{Generation: 1},
 	}
 	r.cache = index.NewCache(r.clock.Now)
 	t.Cleanup(r.cache.Close)
@@ -278,7 +320,7 @@ func (r *rig) camera() index.Entry {
 func TestSubscriptionID(t *testing.T) {
 	r := newRig(t)
 	opts := r.src.opens[0]
-	if opts.ID != ngp.SubscriptionID("i1", "u1/1") || opts.Session.Token != "t1" || opts.OnSession == nil {
+	if opts.ID != ngp.SubscriptionID("i1", "system/1") || opts.Session.Token != "t1" || opts.OnSession == nil {
 		t.Errorf("подписка открыта с %+v", opts)
 	}
 }
@@ -392,6 +434,8 @@ func TestStateEventWithoutRPC(t *testing.T) {
 
 	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceActivated, Name: cameraAP, Link: "offline"})
 	r.settle()
+	r.clock.Advance(100 * time.Millisecond)
+	r.settle()
 	if got := r.ngp.rebuilds(); got != 2 {
 		t.Errorf("событие связи вызвало пересборку: %d", got)
 	}
@@ -407,6 +451,8 @@ func TestStateEventWithoutRPC(t *testing.T) {
 	// Узел по имени из HostStatus.
 	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Link: "offline"})
 	r.settle()
+	r.clock.Advance(100 * time.Millisecond)
+	r.settle()
 	node, _ := r.cache.Current(r.key).ByNGP(nodeUID)
 	if node.Status.Link != "offline" {
 		t.Errorf("узел после HostStatus: %q", node.Status.Link)
@@ -418,6 +464,83 @@ func TestStateEventWithoutRPC(t *testing.T) {
 	r.waitRebuilds(3)
 	if got := r.camera().Status.Link; got != "offline" {
 		t.Errorf("связь после пересборки = %q, ожидали offline", got)
+	}
+}
+
+func TestStateEventsBatchOneUpdateAndPublish(t *testing.T) {
+	r := newRigWithCameras(t, 100)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+	r.store.takeUpdates()
+
+	for n := range 100 {
+		r.send(ngp.Event{
+			Kind: ngp.KindState, Source: ngp.SourceActivated, Link: "offline",
+			Name: fmt.Sprintf("hosts/Server1/DeviceIpint.1/SourceEndpoint.video:%d:0", n),
+		})
+	}
+	r.settle()
+	if got := r.store.takeUpdates(); got != 0 {
+		t.Fatalf("правок Store.Update до конца окна: %d, ожидали 0", got)
+	}
+	if got := r.hub.publicationCount(); got != 0 {
+		t.Fatalf("публикаций до конца окна: %d, ожидали 0", got)
+	}
+
+	r.clock.Advance(100 * time.Millisecond)
+	r.settle()
+	if got := r.store.takeUpdates(); got != 1 {
+		t.Errorf("правок Store.Update: %d, ожидали 1", got)
+	}
+	if got := r.hub.publicationCount(); got != 1 {
+		t.Errorf("публикаций: %d, ожидали 1", got)
+	}
+	changes := r.hub.take()
+	if len(changes) != 100 {
+		t.Fatalf("изменений: %d, ожидали 100", len(changes))
+	}
+	for _, change := range changes {
+		if !change.StatusOnly {
+			t.Errorf("изменение без StatusOnly: %+v", change)
+		}
+	}
+}
+
+// Пересборка внутри окна склейки сначала применяет накопленные события связи: снимок не знает
+// потерю связи камеры (неактивная камера — unknown, internal/index/build.go, cameraLink), и Rebuild
+// берёт связь из прежнего индекса. Сброшенный буфер потерял бы offline до следующего события.
+func TestStateBatchAppliedBeforeRebuild(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	if got := r.camera().Status.Link; got != "online" {
+		t.Fatalf("до события: link=%q, ожидали online", got)
+	}
+	r.hub.take()
+	r.store.takeUpdates()
+
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceActivated, Name: cameraAP, Link: "offline"})
+	r.settle()
+	if got := r.store.takeUpdates(); got != 0 {
+		t.Fatalf("правок Store.Update до окна: %d, ожидали 0", got)
+	}
+	r.ngp.set(func(f *fakeNGP) { f.activated = false })
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(3)
+	if got := r.camera().Status.Link; got != "offline" {
+		t.Fatalf("после пересборки: link=%q, ожидали offline из накопленного события", got)
+	}
+	r.hub.take()
+	r.store.takeUpdates()
+
+	r.clock.Advance(100 * time.Millisecond)
+	r.settle()
+	if got := r.store.takeUpdates(); got != 0 {
+		t.Errorf("применённая пачка вызвала Store.Update повторно: %d", got)
+	}
+	if got := r.hub.publicationCount(); got != 0 {
+		t.Errorf("применённая пачка опубликована повторно: %d", got)
 	}
 }
 
@@ -496,7 +619,7 @@ func TestFailedRebuildRetries(t *testing.T) {
 
 func TestNewGenerationStopsOld(t *testing.T) {
 	r := newRig(t)
-	next := index.Key{UserID: "u1", Generation: 2}
+	next := index.Key{Generation: 2}
 	if _, err := r.cache.Get(context.Background(), next, func(ctx context.Context) (*index.Index, error) {
 		return r.ngp.build(ctx, ngp.Session{}, nil)
 	}); err != nil {

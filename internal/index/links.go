@@ -26,7 +26,7 @@ func newIndex(byUID map[string]Entry, cameraServer map[string]string, dangling [
 		serverCameras:   newPartMap[[]*Entry](),
 		archiveCameras:  newPartMap[[]*Entry](),
 		cameraDetectors: newPartMap[[]*Entry](),
-		cameraServer:    cameraServer,
+		cameraServer:    newPartMapSized[string](len(cameraServer)),
 		dangling:        dangling,
 		byNGP:           newPartMapSized[string](len(byUID)),
 		ordered:         newTraversalTree(),
@@ -66,6 +66,7 @@ func newIndex(byUID map[string]Entry, cameraServer map[string]string, dangling [
 	}
 	serverCameras := make(map[string][]*Entry)
 	for cameraID, serverID := range cameraServer {
+		idx.cameraServer.put(cameraID, serverID)
 		if entry, ok := idx.byUID.get(cameraID); ok {
 			serverCameras[serverID] = append(serverCameras[serverID], entry)
 		}

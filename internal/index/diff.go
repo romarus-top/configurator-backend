@@ -177,7 +177,7 @@ func treeParent(idx *Index, entry Entry) string {
 
 func entryServer(idx *Index, entry Entry) string {
 	if idx != nil {
-		if serverID := idx.cameraServer[entry.UID]; serverID != "" {
+		if serverID, _ := idx.cameraServer.get(entry.UID); serverID != "" {
 			return serverID
 		}
 	}

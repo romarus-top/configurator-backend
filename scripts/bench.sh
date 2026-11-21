@@ -50,6 +50,8 @@ export CONFIGURATOR_NGP_ADDR=127.0.0.1:21109
 export CONFIGURATOR_NGP_CA_FILE=.run/ca.pem
 export CONFIGURATOR_NGP_SERVER_NAME=localhost
 export CONFIGURATOR_DEV_LOGIN=1
+# К-32: заглушка видимости «все видят всё» (план «Большой домен», 3.5).
+export CONFIGURATOR_VISIBILITY_ALL=1
 unset CONFIGURATOR_TEST_SUPPORT CONFIGURATOR_TEST_RESET_URL
 
 port_is_open() {

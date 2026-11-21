@@ -41,6 +41,9 @@ type HubOptions struct {
 	Epoch string
 	// UserOf определяет пользователя запроса. По умолчанию все потоки принадлежат одному пользователю.
 	UserOf func(*http.Request) (string, error)
+	// VisibleOf даёт фильтр видимости пользователя запроса: поток не получает сообщений об объектах,
+	// которых пользователь не видит (план «Большой домен», 3.5). nil или фильтр nil — видно всё.
+	VisibleOf func(*http.Request) (func(uid string) bool, error)
 	// AfterFunc создаёт таймер склейки tree.changed; по умолчанию time.AfterFunc.
 	AfterFunc func(time.Duration, func()) Timer
 }
@@ -54,6 +57,7 @@ type storedMessage struct {
 type streamClient struct {
 	id        string
 	user      string
+	visible   func(uid string) bool
 	watch     map[string]struct{}
 	ch        chan Message
 	elsewhere bool
@@ -174,14 +178,51 @@ func (h *Hub) sendUserLocked(user string, msg Message, near []string, all bool) 
 	msg = h.newMessageLocked(msg)
 	h.addHistoryLocked(user, msg)
 	for id, client := range h.clients {
-		if !all && client.user != user {
+		// Пустой user — разница общего индекса: её получают потоки всех пользователей.
+		if !all && user != "" && client.user != user {
 			continue
 		}
 		if !all && near != nil && !watches(client.watch, near) {
 			continue
 		}
-		h.queueLocked(id, client, msg)
+		if out, ok := visibleMessage(client, msg); ok {
+			h.queueLocked(id, client, out)
+		}
 	}
+}
+
+// visibleMessage сужает сообщение до видимого потоку: объект, которого пользователь не видит,
+// не приходит вовсе, а из parentIds сообщения tree.changed убираются невидимые узлы.
+func visibleMessage(client *streamClient, msg Message) (Message, bool) {
+	// Операции — не объекты индекса: их поток адресует пользователю сам Publisher операций.
+	if client.visible == nil || msg["kind"] == "operation" {
+		return msg, true
+	}
+	if uid, ok := msg["entityId"].(string); ok && uid != "" && !client.visible(uid) {
+		return nil, false
+	}
+	parents, ok := msg["parentIds"].([]string)
+	if !ok {
+		return msg, true
+	}
+	kept := make([]string, 0, len(parents))
+	for _, id := range parents {
+		if client.visible(id) {
+			kept = append(kept, id)
+		}
+	}
+	if len(kept) == 0 {
+		return nil, false
+	}
+	if len(kept) == len(parents) {
+		return msg, true
+	}
+	out := make(Message, len(msg))
+	for key, value := range msg {
+		out[key] = value
+	}
+	out["parentIds"] = kept
+	return out, true
 }
 
 func watches(watch map[string]struct{}, near []string) bool {
@@ -300,6 +341,13 @@ func (h *Hub) Handler() http.Handler {
 			writeUserError(w, err)
 			return
 		}
+		var visible func(string) bool
+		if h.options.VisibleOf != nil {
+			if visible, err = h.options.VisibleOf(r); err != nil {
+				writeUserError(w, err)
+				return
+			}
+		}
 		watch := watchSet(r.URL.Query().Get("watch"))
 		if n := countWatch(r.URL.Query().Get("watch")); h.options.WatchMax > 0 && n > h.options.WatchMax {
 			p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed,
@@ -310,7 +358,7 @@ func (h *Hub) Handler() http.Handler {
 		}
 
 		client := &streamClient{
-			id: h.options.NewClientID(), user: user, watch: watch, ch: make(chan Message, streamBuffer),
+			id: h.options.NewClientID(), user: user, visible: visible, watch: watch, ch: make(chan Message, streamBuffer),
 		}
 		h.mu.Lock()
 		if old := h.clients[client.id]; old != nil {
@@ -412,7 +460,9 @@ func (h *Hub) replayLocked(client *streamClient, lastID string) {
 	for i := start; i < h.historyLen; i++ {
 		entry := h.history[(h.historyHead+i)%historyDepth]
 		if entry.user == client.user || entry.user == "" {
-			h.queueLocked(client.id, client, entry.msg)
+			if out, ok := visibleMessage(client, entry.msg); ok {
+				h.queueLocked(client.id, client, out)
+			}
 		}
 	}
 }

@@ -33,7 +33,7 @@ type Index struct {
 	serverCameras   partMap[[]*Entry]
 	archiveCameras  partMap[[]*Entry]
 	cameraDetectors partMap[[]*Entry]
-	cameraServer    map[string]string
+	cameraServer    partMap[string]
 	byNGP           partMap[string]
 	dangling        []Dangling
 
@@ -43,8 +43,12 @@ type Index struct {
 	summary *summaryCache
 
 	// 1.1: полнота групп хэша версии камер и ревизии записей SharedKV (versions.go).
-	cameraMeta map[string]cameraMeta
-	kvRev      map[string]string
+	cameraMeta partMap[cameraMeta]
+	kvRev      partMap[string]
+
+	// БД-6: фильтр видимости копии For и её сводка; у индекса кэша оба nil (visible.go).
+	visible        Visible
+	visibleSummary *summaryCache
 }
 
 // Build переводит идентификаторы NGP во внешние и строит связи объектов.
@@ -456,14 +460,17 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	if prev != nil {
 		idx.summary = prev.summary
 	}
-	idx.cameraMeta = b.cameraMeta
+	idx.cameraMeta = newPartMapSized[cameraMeta](len(b.cameraMeta))
+	for uid, meta := range b.cameraMeta {
+		idx.cameraMeta.put(uid, meta)
+	}
 	sortCameraChildren(idx)
 	return idx, nil
 }
 
 // sortCameraChildren ставит потоки камеры первыми по номеру, остальных детей — по имени.
 func sortCameraChildren(idx *Index) {
-	for cameraID := range idx.cameraMeta {
+	for cameraID := range idx.cameraMeta.all() {
 		children, _ := idx.children.get(cameraID)
 		sort.SliceStable(children, func(a, b int) bool {
 			if children[a].Kind == "stream" && children[b].Kind == "stream" {
@@ -498,7 +505,8 @@ func (i *Index) ByNGP(ngpUID string) (Entry, bool) {
 func (i *Index) Identifier(entry Entry) string {
 	value, _ := entry.Properties["identifier"].(string)
 	if value == "" {
-		value = i.cameraMeta[entry.UID].listDisplayID
+		meta, _ := i.cameraMeta.get(entry.UID)
+		value = meta.listDisplayID
 	}
 	return value
 }
@@ -522,7 +530,7 @@ func (i *Index) ByIdentifierAndServer(identifier, serverUID string) (Entry, bool
 // Get возвращает независимую копию объекта по внешнему uid.
 func (i *Index) Get(uid string) (Entry, error) {
 	entry, ok := i.entry(uid)
-	if !ok {
+	if !ok || !i.sees(uid) {
 		return Entry{}, fmt.Errorf("%w: %s", ErrNotFound, uid)
 	}
 	return cloneEntry(*entry), nil
@@ -833,7 +841,7 @@ func cloneProperty(value any) any {
 
 // ServerOffline сообщает, что сервер камеры недоступен, даже если его свойства скрыты правами или связью.
 func (i *Index) ServerOffline(uid string) bool {
-	serverID := i.cameraServer[uid]
+	serverID, _ := i.cameraServer.get(uid)
 	if serverID == "" {
 		return false
 	}
@@ -905,7 +913,7 @@ func (i *Index) withReplaced(replacements []replacement) *Index {
 		for _, folderID := range entry.Folders {
 			folderMembers.replace(folderID, r)
 		}
-		if serverID := i.cameraServer[entry.UID]; serverID != "" {
+		if serverID, _ := i.cameraServer.get(entry.UID); serverID != "" {
 			serverCameras.replace(serverID, r)
 		}
 		for _, archiveID := range entry.Archives {

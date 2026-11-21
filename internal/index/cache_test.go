@@ -75,7 +75,7 @@ func waitCacheSignal(t *testing.T, signal <-chan struct{}, message string) {
 func TestCacheConcurrentFirstRequestsBuildOnce(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	want := &Index{}
 	started := make(chan struct{})
 	release := make(chan struct{})
@@ -134,7 +134,7 @@ func TestCacheConcurrentFirstRequestsBuildOnce(t *testing.T) {
 func TestCacheServesStaleAndRefreshesOnce(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	first := &Index{}
 	second := &Index{}
 	started := make(chan struct{})
@@ -207,7 +207,7 @@ func TestCacheServesStaleAndRefreshesOnce(t *testing.T) {
 func TestCacheHardExpiryUnavailable(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	old := &Index{}
 	buildErr := errors.New("источник недоступен")
 	refreshCalled := make(chan struct{})
@@ -258,12 +258,12 @@ func TestCacheEvictsLeastRecent(t *testing.T) {
 	keys := make([]Key, 9)
 	for i := range 8 {
 		indexes[i] = &Index{}
-		keys[i] = Key{UserID: fmt.Sprintf("user-%d", i), Generation: 1}
+		keys[i] = Key{Generation: uint64(i + 1)}
 		got, err := cache.Get(t.Context(), keys[i], func(context.Context) (*Index, error) {
 			return indexes[i], nil
 		})
 		if err != nil || got != indexes[i] {
-			t.Fatalf("Get(%s) = (%p, %v), ожидали (%p, nil)", keys[i].UserID, got, err, indexes[i])
+			t.Fatalf("Get(%v) = (%p, %v), ожидали (%p, nil)", keys[i], got, err, indexes[i])
 		}
 	}
 
@@ -274,7 +274,7 @@ func TestCacheEvictsLeastRecent(t *testing.T) {
 		t.Fatalf("повторный Get(keys[0]) = (%p, %v)", got, err)
 	}
 	indexes[8] = &Index{}
-	keys[8] = Key{UserID: "user-8", Generation: 1}
+	keys[8] = Key{Generation: 9}
 	got, err = cache.Get(t.Context(), keys[8], func(context.Context) (*Index, error) {
 		return indexes[8], nil
 	})
@@ -287,10 +287,10 @@ func TestCacheEvictsLeastRecent(t *testing.T) {
 			continue
 		}
 		got, err := cache.Get(t.Context(), keys[i], func(context.Context) (*Index, error) {
-			return nil, fmt.Errorf("ключ %s не должен быть вытеснен", keys[i].UserID)
+			return nil, fmt.Errorf("ключ %v не должен быть вытеснен", keys[i])
 		})
 		if err != nil || got != indexes[i] {
-			t.Errorf("Get(%s) после вытеснения = (%p, %v), ожидали (%p, nil)", keys[i].UserID, got, err, indexes[i])
+			t.Errorf("Get(%v) после вытеснения = (%p, %v), ожидали (%p, nil)", keys[i], got, err, indexes[i])
 		}
 	}
 	replacement := &Index{}
@@ -305,7 +305,7 @@ func TestCacheEvictsLeastRecent(t *testing.T) {
 func TestCacheBuildErrorNotCached(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	buildErr := errors.New("временная ошибка")
 	want := &Index{}
 	var calls atomic.Int32
@@ -340,7 +340,7 @@ func TestCacheBuildErrorNotCached(t *testing.T) {
 func TestCacheWaiterCancelDoesNotCancelBuild(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	want := &Index{}
 	started := make(chan struct{})
 	release := make(chan struct{})
@@ -382,14 +382,14 @@ func TestCacheWaiterCancelDoesNotCancelBuild(t *testing.T) {
 func TestCacheInvalidateAndReset(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	firstKey := Key{UserID: "first", Generation: 1}
-	secondKey := Key{UserID: "second", Generation: 1}
+	firstKey := Key{Generation: 1}
+	secondKey := Key{Generation: 2}
 	first := &Index{}
 	second := &Index{}
 	for key, idx := range map[Key]*Index{firstKey: first, secondKey: second} {
 		got, err := cache.Get(t.Context(), key, func(context.Context) (*Index, error) { return idx, nil })
 		if err != nil || got != idx {
-			t.Fatalf("Get(%s) = (%p, %v), ожидали (%p, nil)", key.UserID, got, err, idx)
+			t.Fatalf("Get(%v) = (%p, %v), ожидали (%p, nil)", key, got, err, idx)
 		}
 	}
 
@@ -413,7 +413,7 @@ func TestCacheInvalidateAndReset(t *testing.T) {
 		replacement := &Index{}
 		got, err := cache.Get(t.Context(), key, func(context.Context) (*Index, error) { return replacement, nil })
 		if err != nil || got != replacement || got == old {
-			t.Errorf("Get(%s) после Reset = (%p, %v), ожидали новый индекс %p", key.UserID, got, err, replacement)
+			t.Errorf("Get(%v) после Reset = (%p, %v), ожидали новый индекс %p", key, got, err, replacement)
 		}
 	}
 }
@@ -430,7 +430,7 @@ func TestCacheCloseCancelsBuild(t *testing.T) {
 		close(exited)
 		return nil, ctx.Err()
 	}
-	result := getCacheAsync(cache, context.Background(), Key{UserID: "user"}, build)
+	result := getCacheAsync(cache, context.Background(), Key{}, build)
 	waitCacheSignal(t, started, "построение не началось")
 
 	cache.Close()
@@ -454,7 +454,7 @@ func TestCacheResetDuringFailedFirstBuild(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			clock := newCacheTestClock()
 			cache := newTestCache(t, clock)
-			key := Key{UserID: "user", Generation: 1}
+			key := Key{Generation: 1}
 			oldStarted := make(chan struct{})
 			oldRelease := make(chan struct{})
 			newStarted := make(chan struct{})
@@ -515,7 +515,7 @@ func TestCacheResetDuringFailedFirstBuild(t *testing.T) {
 func TestCacheHardExpiryWaitsForHealthyRebuild(t *testing.T) {
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	first, second := &Index{}, &Index{}
 	var calls atomic.Int32
 	build := func(context.Context) (*Index, error) {

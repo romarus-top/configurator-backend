@@ -38,15 +38,19 @@ type Summary struct {
 // (docs/plans/0.3-списки-и-поток.md:118-120).
 func (i *Index) DomainSummary(domainID string, now time.Time) Summary {
 	round := now.Unix() / int64(summaryRound/time.Second)
-	i.summary.mu.Lock()
-	defer i.summary.mu.Unlock()
-	if cached, ok := i.summary.domains[domainID]; ok && cached.round == round {
+	cache := i.summary
+	if i.visible != nil {
+		cache = i.visibleSummary
+	}
+	cache.mu.Lock()
+	defer cache.mu.Unlock()
+	if cached, ok := cache.domains[domainID]; ok && cached.round == round {
 		return cached.value
 	}
 
 	summary := Summary{At: time.Unix(round*int64(summaryRound/time.Second), 0).UTC()}
 	for entry := range i.kindAll("camera") {
-		if entry.DomainID != domainID {
+		if entry.DomainID != domainID || !i.sees(entry.UID) {
 			continue
 		}
 		if enabled, ok := entry.Properties["enabled"].(bool); ok && !enabled {
@@ -57,6 +61,6 @@ func (i *Index) DomainSummary(domainID string, now time.Time) Summary {
 			summary.Offline++
 		}
 	}
-	i.summary.domains[domainID] = cachedSummary{round: round, value: summary}
+	cache.domains[domainID] = cachedSummary{round: round, value: summary}
 	return summary
 }

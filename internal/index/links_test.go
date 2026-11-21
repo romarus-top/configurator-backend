@@ -60,7 +60,7 @@ func TestBuildPrecomputesReadStructures(t *testing.T) {
 	assertEntryUIDs(t, "serverCameras", part(idx.serverCameras, testNodeUID), []string{secondCameraUID, testCameraUID})
 	assertEntryUIDs(t, "archiveCameras", part(idx.archiveCameras, testStorageUID), []string{secondCameraUID, testCameraUID})
 	assertEntryUIDs(t, "cameraDetectors", idx.detectorsOf(secondCameraUID), []string{secondDetectorUID})
-	if got := idx.cameraServer[secondCameraUID]; got != testNodeUID {
+	if got, _ := idx.cameraServer.get(secondCameraUID); got != testNodeUID {
 		t.Errorf("cameraServer[%s] = %q, want %q", secondCameraUID, got, testNodeUID)
 	}
 }

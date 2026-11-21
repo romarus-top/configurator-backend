@@ -69,7 +69,7 @@ func liveTestCache(t *testing.T) (*Cache, *cacheTestClock, Key, *Index) {
 	t.Helper()
 	clock := newCacheTestClock()
 	cache := newTestCache(t, clock)
-	key := Key{UserID: "user", Generation: 1}
+	key := Key{Generation: 1}
 	idx := buildTestIndex(t, testSnapshot())
 	got, err := cache.Get(context.Background(), key, func(context.Context) (*Index, error) { return idx, nil })
 	if err != nil || got != idx {

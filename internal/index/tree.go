@@ -70,7 +70,7 @@ func (i *Index) Paths(layout string, ids []string) []Path {
 	var paths []Path
 	for _, id := range ids {
 		entry, ok := i.lookup(id)
-		if !ok {
+		if !ok || !i.sees(id) {
 			continue
 		}
 		chains := i.treeChains(layout, entry)
@@ -106,7 +106,7 @@ func (i *Index) HasVisibleChild(layout, uid string) bool {
 	}
 	rows, _ := i.treeRowsAll(layout, uid)
 	for _, row := range rows {
-		if !treeHiddenKinds[row.entry.Kind] {
+		if !treeHiddenKinds[row.entry.Kind] && i.sees(row.entry.UID) {
 			return true
 		}
 	}
@@ -117,7 +117,7 @@ func (i *Index) treeRows(layout, parentID string) ([]treeRow, bool) {
 	rows, ok := i.treeRowsAll(layout, parentID)
 	visible := rows[:0:0]
 	for _, row := range rows {
-		if !treeHiddenKinds[row.entry.Kind] {
+		if !treeHiddenKinds[row.entry.Kind] && i.sees(row.entry.UID) {
 			visible = append(visible, row)
 		}
 	}
@@ -142,7 +142,7 @@ func (i *Index) treeRowsAll(layout, parentID string) ([]treeRow, bool) {
 		return rows, true
 	}
 	parent, ok := i.lookup(parentID)
-	if !ok {
+	if !ok || !i.sees(parentID) {
 		return nil, false
 	}
 	switch parent.Kind {
@@ -241,7 +241,7 @@ func (i *Index) domainRows(layout string, domain Entry) []treeRow {
 	}
 	if layout == "servers" {
 		for camera := range i.kindAll("camera") {
-			_, hasServer := i.cameraServer[camera.UID]
+			_, hasServer := i.cameraServer.get(camera.UID)
 			if camera.DomainID == domain.UID && !hasServer {
 				rows = append(rows, treeRow{key: treeUIDKey(4, camera.UID), entry: camera})
 			}
@@ -317,7 +317,7 @@ func (i *Index) treeChains(layout string, entry Entry) [][]Entry {
 		}
 		return chains
 	default:
-		serverID := i.cameraServer[top.UID]
+		serverID, _ := i.cameraServer.get(top.UID)
 		server, ok := i.lookup(serverID)
 		if !ok {
 			return [][]Entry{plain}

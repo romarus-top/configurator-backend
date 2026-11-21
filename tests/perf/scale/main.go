@@ -136,7 +136,7 @@ func runScale(cameras, nodes int, options scaleOptions) error {
 	}), "замер", 0))
 
 	rng := rand.New(rand.NewSource(1))
-	results = append(results, limitedDurationMeasurement("Событие связи: WithStatus + Diff, медиана 100", limitedMedian(100, slowPathLimit, func() time.Duration {
+	results = append(results, limitedDurationMeasurement("Событие связи: ApplyStatus, медиана 100", limitedMedian(100, slowPathLimit, func() time.Duration {
 		camera := snapshot.Cameras[rng.Intn(len(snapshot.Cameras))]
 		uid := extid.FromNGP(camera.AccessPoint)
 		entry, err := base.Get(uid)
@@ -148,19 +148,18 @@ func runScale(cameras, nodes int, options scaleOptions) error {
 			link = "online"
 		}
 		start := time.Now()
-		updated := base.WithStatus(uid, index.Status{Link: link})
-		changes := index.Diff(base, updated)
+		updated, changes := base.ApplyStatus([]index.StatusUpdate{{UID: uid, Status: index.Status{Link: link}}})
 		elapsed := time.Since(start)
 		if len(changes) == 0 {
-			panic("событие связи не породило Diff")
+			panic("событие связи не породило изменение")
 		}
 		runtime.KeepAlive(updated)
 		return elapsed
 	}), "≤ 5 мс", 5*time.Millisecond))
 
 	results = append(results, limitedDurationMeasurement("Пачка 2 500 событий связи (узлы 1 % без связи)", measureLinkBatch(base, snapshot), "≤ 300 мс", 300*time.Millisecond))
-	results = append(results, limitedDurationMeasurement("Точечная правка камеры (сейчас Rebuild + Diff), медиана 3", measureCameraPatch(snapshot, base), "≤ 20 мс", 20*time.Millisecond))
-	results = append(results, limitedDurationMeasurement("Точечная правка хранилища со 100 привязками (сейчас Rebuild + Diff)", measureStoragePatch(snapshot, base), "≤ 100 мс", 100*time.Millisecond))
+	results = append(results, limitedDurationMeasurement("Точечная правка камеры (Patch), медиана 100", measureCameraPatch(snapshot, base), "≤ 20 мс", 20*time.Millisecond))
+	results = append(results, limitedDurationMeasurement("Точечная правка хранилища со 100 привязками (Patch), медиана 100", measureStoragePatch(snapshot, base), "≤ 100 мс", 100*time.Millisecond))
 	results = append(results, measurement{name: "Событие → Change на поддельном NGP, правка камеры", value: "— (БД-4)", target: "≤ 1 с", result: "—"})
 	results = append(results, measureCacheUsers(snapshot, base, heapMiB, options.users))
 
@@ -210,23 +209,23 @@ func measureLinkBatch(base *index.Index, snapshot index.Snapshot) limitedResult 
 			uids = append(uids, extid.FromNGP(camera.AccessPoint))
 		}
 	}
+	updates := make([]index.StatusUpdate, 0, len(uids))
+	for _, uid := range uids {
+		entry, err := base.Get(uid)
+		if err != nil {
+			panic(err)
+		}
+		link := "offline"
+		if entry.Status.Link == "offline" {
+			link = "online"
+		}
+		updates = append(updates, index.StatusUpdate{UID: uid, Status: index.Status{Link: link}})
+	}
 	return limitedMedian(1, slowPathLimit, func() time.Duration {
 		start := time.Now()
-		final := base
-		for _, uid := range uids {
-			entry, err := final.Get(uid)
-			if err != nil {
-				panic(err)
-			}
-			link := "offline"
-			if entry.Status.Link == "offline" {
-				link = "online"
-			}
-			final = final.WithStatus(uid, index.Status{Link: link})
-		}
-		changes := index.Diff(base, final)
+		final, changes := base.ApplyStatus(updates)
 		if len(changes) != len(uids) {
-			panic(fmt.Sprintf("пачка связи: Diff нашёл %d вместо %d", len(changes), len(uids)))
+			panic(fmt.Sprintf("пачка связи: ApplyStatus нашёл %d вместо %d", len(changes), len(uids)))
 		}
 		runtime.KeepAlive(final)
 		return time.Since(start)
@@ -234,35 +233,41 @@ func measureLinkBatch(base *index.Index, snapshot index.Snapshot) limitedResult 
 }
 
 func measureCameraPatch(snapshot index.Snapshot, base *index.Index) limitedResult {
-	return limitedMedian(3, slowPathLimit, func() time.Duration {
-		changed := snapshot
-		changed.Cameras = append([]index.Camera(nil), snapshot.Cameras...)
-		changed.Cameras[0].Name += " (Patch)"
-		return rebuildAndDiff(changed, base)
-	})
+	changed := snapshot
+	changed.Cameras = append([]index.Camera(nil), snapshot.Cameras...)
+	changed.Cameras[0].Name += " (Patch)"
+	return measureSingleEntryPatch(changed, base, extid.FromNGP(snapshot.Cameras[0].AccessPoint))
 }
 
 func measureStoragePatch(snapshot index.Snapshot, base *index.Index) limitedResult {
-	return limitedMedian(3, slowPathLimit, func() time.Duration {
-		changed := snapshot
-		changed.Storages = append([]index.Storage(nil), snapshot.Storages...)
-		changed.Storages[0].Name += " (Patch)"
-		return rebuildAndDiff(changed, base)
-	})
+	changed := snapshot
+	changed.Storages = append([]index.Storage(nil), snapshot.Storages...)
+	changed.Storages[0].Name += " (Patch)"
+	return measureSingleEntryPatch(changed, base, extid.FromNGP(snapshot.Storages[0].UID))
 }
 
-func rebuildAndDiff(changed index.Snapshot, base *index.Index) time.Duration {
-	start := time.Now()
-	updated, err := index.Rebuild(changed, base)
+func measureSingleEntryPatch(changed index.Snapshot, base *index.Index, uid string) limitedResult {
+	rebuilt, err := index.Rebuild(changed, base)
 	if err != nil {
 		panic(err)
 	}
-	changes := index.Diff(base, updated)
-	if len(changes) == 0 {
-		panic("Rebuild + Diff не нашёл правку")
+	entry, err := rebuilt.Get(uid)
+	if err != nil {
+		panic(err)
 	}
-	runtime.KeepAlive(updated)
-	return time.Since(start)
+	delta := index.Delta{Entries: []index.Entry{entry}}
+	return limitedMedian(100, slowPathLimit, func() time.Duration {
+		start := time.Now()
+		updated, changes, err := index.Patch(base, delta)
+		if err != nil {
+			panic(err)
+		}
+		if len(changes) == 0 {
+			panic("Patch не нашёл правку")
+		}
+		runtime.KeepAlive(updated)
+		return time.Since(start)
+	})
 }
 
 func measureCacheUsers(snapshot index.Snapshot, base *index.Index, oneIndexMiB float64, users int) measurement {
@@ -271,18 +276,21 @@ func measureCacheUsers(snapshot index.Snapshot, base *index.Index, oneIndexMiB f
 	runtime.ReadMemStats(&before)
 	cache := index.NewCache(time.Now)
 	defer cache.Close()
+	// БД-6: ключ кэша — поколение стенда без пользователя; пользователи читают общий индекс через For.
+	scoped := make([]*index.Index, 0, users)
 	for n := 0; n < users; n++ {
-		idx, err := cache.Get(context.Background(), index.Key{UserID: fmt.Sprintf("u%d", n+1)}, func(context.Context) (*index.Index, error) {
+		idx, err := cache.Get(context.Background(), index.Key{}, func(context.Context) (*index.Index, error) {
 			return index.Build(snapshot)
 		})
 		if err != nil {
 			panic(err)
 		}
-		runtime.KeepAlive(idx)
+		scoped = append(scoped, idx.For(func(string) bool { return true }))
 	}
 	runtime.GC()
 	runtime.ReadMemStats(&after)
 	runtime.KeepAlive(base)
+	runtime.KeepAlive(scoped)
 	memoryMiB := float64(int64(after.HeapAlloc)-int64(before.HeapAlloc)) / (1024 * 1024)
 	limit := oneIndexMiB * 1.1
 	return numberMeasurement(fmt.Sprintf("Память %d пользователей через Cache", users), memoryMiB, "МиБ", "≈ один индекс (≤ 1,1× строки памяти)", memoryMiB <= limit)

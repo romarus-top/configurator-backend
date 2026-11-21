@@ -541,7 +541,7 @@ func (p *patchRun) publish(ctx context.Context, idx *index.Index, fresh map[stri
 				_, _, _ = updater.Update(ctx, p.session, func(*index.Index) *index.Index { return updated })
 			}
 			if p.publisher != nil {
-				p.publisher.Publish(p.session.UserID, index.Diff(idx, updated))
+				p.publisher.Publish(sharedStream, index.Diff(idx, updated))
 			}
 			if entry, getErr := updated.Get(p.uid); getErr == nil {
 				out.entry = index.ApplyRecord(entry, recs[p.uid])
@@ -578,7 +578,7 @@ func applyToIndex(ctx context.Context, src IndexSource, publisher ChangePublishe
 		return idx
 	}
 	if publisher != nil {
-		publisher.Publish(session.UserID, index.Diff(old, next))
+		publisher.Publish(sharedStream, index.Diff(old, next))
 	}
 	return next
 }

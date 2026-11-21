@@ -14,6 +14,32 @@ type cachedIndexSource struct {
 	cache *index.Cache
 	build func(context.Context, ngp.Session, *index.Index) (*index.Index, error)
 	live  LiveIndex
+	// system строит общий индекс и держит его подписку (план «Большой домен», 3.5); nil — сеанс запроса.
+	system Sessions
+	// visibility отсекает недоступное пользователю при чтении; nil — видно всё.
+	visibility Visibility
+}
+
+// Visibility даёт фильтр видимости пользователя для общего индекса (план «Большой домен», 3.5).
+// Индекс строит системный аккаунт, поэтому NGP больше не отсекает недоступное токеном пользователя:
+// это делает фильтр на каждом чтении индекса и в потоке SSE.
+type Visibility interface {
+	// For возвращает фильтр сеанса; nil — пользователь видит всё.
+	For(ctx context.Context, session ngp.Session) (index.Visible, error)
+}
+
+// AllVisible — заглушка К-32 «все видят всё» (docs/dev-notes/компромиссы.md): включается флагом
+// CONFIGURATOR_VISIBILITY_ALL=1 до фильтра по правам NGP (вопрос В-44).
+type AllVisible struct{}
+
+func (AllVisible) For(context.Context, ngp.Session) (index.Visible, error) { return nil, nil }
+
+// SystemIndexOptions — системный аккаунт и видимость общего индекса.
+type SystemIndexOptions struct {
+	// System — сеанс системного аккаунта NGP (NewSystemLogin). nil — индекс строит сеанс запроса.
+	System Sessions
+	// Visibility — фильтр пользователя; nil — видно всё.
+	Visibility Visibility
 }
 
 // LiveIndex держит индекс ключа живым по событиям NGP; *live.Manager подходит.
@@ -30,7 +56,17 @@ func NewIndexSource(cache *index.Cache, source index.SnapshotSource) IndexSource
 // его ключ живым (B4, план 0.3, раздел 3.3). live == nil — индекс живёт по сроку (ADR-005).
 // versions — версии камер и детекторов из SharedKV (BuildIndex).
 func NewLiveIndexSource(cache *index.Cache, source index.SnapshotSource, versions *unitver.Store, live LiveIndex) IndexSource {
-	return &cachedIndexSource{cache: cache, build: BuildIndex(source, versions), live: live}
+	return NewSystemIndexSource(cache, source, versions, live, SystemIndexOptions{})
+}
+
+// NewSystemIndexSource — как NewLiveIndexSource, но общий индекс строит и держит живым системный
+// аккаунт o.System, а чтение пользователя проходит через o.Visibility (план «Большой домен», 3.5).
+// Запись по-прежнему идёт токеном пользователя: Update подставляет её итог в общий индекс.
+func NewSystemIndexSource(cache *index.Cache, source index.SnapshotSource, versions *unitver.Store, live LiveIndex, o SystemIndexOptions) IndexSource {
+	return &cachedIndexSource{
+		cache: cache, build: BuildIndex(source, versions), live: live,
+		system: o.System, visibility: o.Visibility,
+	}
 }
 
 // BuildIndex читает снимок домена от имени сеанса и строит индекс, перенося из prev
@@ -56,21 +92,45 @@ func BuildIndex(source index.SnapshotSource, versions *unitver.Store) func(conte
 	}
 }
 
+// Index возвращает общий индекс поколения стенда, суженный фильтром видимости сеанса.
 func (s *cachedIndexSource) Index(ctx context.Context, session ngp.Session) (*index.Index, error) {
-	key := index.Key{UserID: session.UserID, Generation: standGeneration(ctx)}
-	idx, err := s.cache.Get(ctx, key, func(ctx context.Context) (*index.Index, error) {
-		return s.build(ctx, session, s.cache.Current(key))
+	key := index.Key{Generation: standGeneration(ctx)}
+	var idx *index.Index
+	err := s.asSystem(ctx, session, func(ctx context.Context, builder ngp.Session) error {
+		var err error
+		idx, err = s.cache.Get(ctx, key, func(ctx context.Context) (*index.Index, error) {
+			return s.build(ctx, builder, s.cache.Current(key))
+		})
+		if err == nil && s.live != nil {
+			s.live.Ensure(key, builder)
+		}
+		return err
 	})
-	if err == nil && s.live != nil {
-		s.live.Ensure(key, session)
+	if err != nil {
+		return nil, err
 	}
-	return idx, err
+	if s.visibility == nil {
+		return idx, nil
+	}
+	visible, err := s.visibility.For(ctx, session)
+	if err != nil {
+		return nil, err
+	}
+	return idx.For(visible), nil
 }
 
-// Update подставляет итог записи в индекс пользователя (план 1.1, раздел 3.1): писатель не ждёт события
-// NGP. Индекса ключа ещё нет — index.ErrGone.
+// asSystem вызывает fn с сеансом системного аккаунта, а без него — с сеансом запроса.
+func (s *cachedIndexSource) asSystem(ctx context.Context, session ngp.Session, fn func(context.Context, ngp.Session) error) error {
+	if s.system == nil {
+		return fn(ctx, session)
+	}
+	return s.system.Do(ctx, fn)
+}
+
+// Update подставляет итог записи пользователя в общий индекс (план 1.1, раздел 3.1): писатель не ждёт
+// события NGP. Индекса ключа ещё нет — index.ErrGone.
 func (s *cachedIndexSource) Update(ctx context.Context, session ngp.Session, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error) {
-	key := index.Key{UserID: session.UserID, Generation: standGeneration(ctx)}
+	key := index.Key{Generation: standGeneration(ctx)}
 	return s.cache.Update(key, fn)
 }
 
@@ -107,3 +167,8 @@ func indexSourceOrUnavailable(source IndexSource) IndexSource {
 	}
 	return source
 }
+
+// sharedStream — адресат разницы общего индекса: все потоки SSE, каждый со своим фильтром
+// видимости (sse.HubOptions.VisibleOf). Индекс один на поколение стенда, поэтому итог записи
+// пользователя видят и другие пользователи (план «Большой домен», 3.5).
+const sharedStream = ""

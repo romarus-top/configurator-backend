@@ -70,7 +70,7 @@ func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 		items := make([]ListItem, 0, len(f.IDs))
 		for _, uid := range f.IDs {
 			entry, ok := i.entry(uid)
-			if ok {
+			if ok && i.sees(uid) {
 				items = append(items, ListItem{Entry: cloneEntry(*entry)})
 			}
 		}
@@ -96,6 +96,9 @@ func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 		if after != "" && candidate.key <= after {
 			continue
 		}
+		if !i.sees(candidate.entry.UID) {
+			continue
+		}
 		match, ok := i.matchListEntry(*candidate.entry, f)
 		if !ok {
 			continue
@@ -109,6 +112,14 @@ func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 	}
 	if !hasListFilter(f) {
 		total := i.byUID.len()
+		if i.visible != nil {
+			total = 0
+			for uid := range i.byUID.all() {
+				if i.visible(uid) {
+					total++
+				}
+			}
+		}
 		page.Total = &total
 	}
 	return page, nil
@@ -278,8 +289,11 @@ func (i *Index) matchListEntry(entry Entry, f Filter) (string, bool) {
 	if f.FolderID != "" && !contains(entry.Folders, f.FolderID) {
 		return "", false
 	}
-	if f.ServerID != "" && i.cameraServer[entry.UID] != f.ServerID {
-		return "", false
+	if f.ServerID != "" {
+		serverID, _ := i.cameraServer.get(entry.UID)
+		if serverID != f.ServerID {
+			return "", false
+		}
 	}
 	if f.ArchiveID != "" && !contains(entry.Archives, f.ArchiveID) {
 		return "", false

@@ -23,9 +23,9 @@ var ErrGone = errors.New("индекса нет в кэше")
 // ErrStaleBuild — индекс ключа сменился, пока Refresh строил новый: результат отброшен, нужна новая пересборка.
 var ErrStaleBuild = errors.New("индекс сменился за время пересборки")
 
-// Key отделяет индексы пользователей и поколений стенда.
+// Key отделяет индексы поколений стенда. Индекс один на поколение: его строит системный аккаунт,
+// а видимость пользователя накладывает (*Index).For (план «Большой домен», раздел 3.5).
 type Key struct {
-	UserID     string
 	Generation uint64
 }
 
@@ -178,6 +178,7 @@ func (c *Cache) Refresh(ctx context.Context, key Key, build func(context.Context
 	if err != nil {
 		return nil, nil, err
 	}
+	idx = idx.Shared()
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -203,7 +204,7 @@ func (c *Cache) Update(key Key, fn func(*Index) *Index) (old, updated *Index, er
 		return nil, nil, ErrGone
 	}
 	old = entry.index
-	updated = fn(old)
+	updated = fn(old).Shared()
 	if updated != old {
 		entry.index = updated
 		entry.builtAt = c.now()
@@ -267,6 +268,7 @@ func (c *Cache) runBuild(ctx context.Context, cancel context.CancelFunc, key Key
 	defer c.wg.Done()
 	defer cancel()
 	idx, err := build(ctx)
+	idx = idx.Shared()
 
 	c.mu.Lock()
 	if c.entries[key] == entry {

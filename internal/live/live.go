@@ -4,14 +4,15 @@
 //   - KindResync (подписка открыта или переоткрыта) — немедленная полная пересборка: события
 //     за разрыв NGP не повторяет;
 //   - KindConfig и KindTopology склеиваются Debounce (300 мс от первого события) в одну пересборку;
-//   - KindState меняет связь записи в копии индекса без RPC и без смены version;
+//   - KindState склеивается StateBatch (100 мс от первого события) в одну пакетную правку связи
+//     без RPC и без смены version; пересборка сначала применяет накопленную пачку;
 //   - раз в Poll (2 с, 1.1) — опрос записей версий камер в SharedKV двумя вызовами ESHKV_STRIPPED
 //     (ADR-008, «Опрос записей»): правка только short события NGP не даёт, а событие SharedKV другим узлам не приходит;
 //   - раз в Audit (10 мин) — страховочная пересборка: ловит события, потерянные очередью NGP, и смену прав;
 //   - тишина дольше Silence, KindStopped или неудачная пересборка выключают живой режим ключа:
 //     индекс снова живёт по сроку 60 с (index.Cache).
 //
-// Разница старого и нового индекса (index.Diff) уходит в поток пользователя (Publisher).
+// Разница пересборки и опроса (index.Diff) и пачка изменений связи уходят в поток пользователя (Publisher).
 package live
 
 import (
@@ -28,9 +29,10 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
-// Значения по умолчанию Options (план 0.3, раздел 3.3; В-28).
+// Значения по умолчанию Options (план 0.3, раздел 3.3; В-28, В-39).
 const (
 	DefaultDebounce       = 300 * time.Millisecond
+	DefaultStateBatch     = 100 * time.Millisecond
 	DefaultAudit          = 10 * time.Minute
 	DefaultSilence        = 20 * time.Second // адаптер сам рвёт подписку после 15 с без пульса
 	DefaultRetry          = 5 * time.Second
@@ -90,7 +92,7 @@ type Options struct {
 	Clock     Clock
 	Log       *slog.Logger
 
-	Debounce, Audit, Silence, Retry, RebuildTimeout time.Duration
+	Debounce, StateBatch, Audit, Silence, Retry, RebuildTimeout time.Duration
 	// Subscribe — настройки подписки сверх ID, Session и OnSession (задержки, пульс); для тестов.
 	Subscribe ngp.SubscribeOptions
 
@@ -126,6 +128,9 @@ func New(o Options) *Manager {
 	if o.Debounce <= 0 {
 		o.Debounce = DefaultDebounce
 	}
+	if o.StateBatch <= 0 {
+		o.StateBatch = DefaultStateBatch
+	}
 	if o.Audit <= 0 {
 		o.Audit = DefaultAudit
 	}
@@ -143,8 +148,7 @@ func New(o Options) *Manager {
 }
 
 // Ensure запускает наблюдателя ключа, если его нет, и обновляет сеанс, если есть.
-// Наблюдатели того же пользователя со старшим поколением стенда останавливаются: их индексы
-// больше не читаются (З-2). Вызывается на каждый запрос индекса — быстрый.
+// Наблюдатели старших поколений стенда останавливаются: их индексы больше не читаются (З-2). Вызывается на каждый запрос индекса — быстрый.
 func (m *Manager) Ensure(key index.Key, session ngp.Session) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -156,7 +160,7 @@ func (m *Manager) Ensure(key index.Key, session ngp.Session) {
 		return
 	}
 	for other, w := range m.watchers {
-		if other.UserID == key.UserID && other.Generation < key.Generation {
+		if other.Generation < key.Generation {
 			w.stop()
 			delete(m.watchers, other)
 		}
@@ -260,7 +264,8 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		w.log.Info("живой индекс: подписка закрыта")
 	}()
 
-	var debounce, retry, poll Timer
+	var debounce, stateBatch, retry, poll Timer
+	var stateEvents []ngp.Event
 	audit := o.Clock.NewTimer(o.Audit)
 	silence := o.Clock.NewTimer(o.Silence)
 	polling := o.Versions != nil && o.KV != nil
@@ -268,7 +273,7 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		poll = o.Clock.NewTimer(o.Versions.Options().Poll)
 	}
 	defer func() {
-		for _, t := range []Timer{debounce, retry, audit, silence, poll} {
+		for _, t := range []Timer{debounce, stateBatch, retry, audit, silence, poll} {
 			if t != nil {
 				t.Stop()
 			}
@@ -279,6 +284,20 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		if debounce != nil {
 			debounce.Stop()
 			debounce = nil
+		}
+		// Накопленная связь применяется до пересборки: снимок не знает потерю связи камеры
+		// (неактивная камера — unknown), и Rebuild берёт связь из прежнего индекса.
+		if stateBatch != nil {
+			stateBatch.Stop()
+			stateBatch = nil
+		}
+		if len(stateEvents) > 0 {
+			pending := stateEvents
+			stateEvents = nil
+			if err := w.applyState(pending); errors.Is(err, index.ErrGone) {
+				w.log.Info("живой индекс: ключа больше нет в кэше")
+				return false
+			}
 		}
 		if retry != nil {
 			retry.Stop()
@@ -334,8 +353,9 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 					debounce = o.Clock.NewTimer(o.Debounce)
 				}
 			case ngp.KindState:
-				if err := w.applyState(ev); errors.Is(err, index.ErrGone) {
-					return
+				stateEvents = append(stateEvents, ev)
+				if stateBatch == nil {
+					stateBatch = o.Clock.NewTimer(o.StateBatch)
 				}
 			case ngp.KindStopped:
 				w.log.Warn("живой индекс: подписка остановлена, индекс живёт по сроку", "error", ev.Err)
@@ -344,6 +364,13 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		case <-timerC(debounce):
 			debounce = nil
 			if !rebuild(reasonEvent) {
+				return
+			}
+		case <-timerC(stateBatch):
+			stateBatch = nil
+			events := stateEvents
+			stateEvents = nil
+			if err := w.applyState(events); errors.Is(err, index.ErrGone) {
 				return
 			}
 		case <-timerC(retry):
@@ -508,40 +535,47 @@ func (w *watcher) poll(ctx context.Context) (need bool, err error) {
 	return need, nil
 }
 
-// applyState меняет связь объекта без RPC. Объект, которого нет в индексе, пропускается:
-// его состояние придёт с ближайшей пересборкой.
-func (w *watcher) applyState(ev ngp.Event) error {
-	ngpUID := ev.Name
-	if ev.Source == ngp.SourceHost {
-		ngpUID = "hosts/" + ev.Name // uid узла — hosts/<имя> (internal/ngp/nodes.go:44)
-	}
-	old, updated, err := w.m.o.Store.Update(w.key, func(idx *index.Index) *index.Index {
-		entry, ok := idx.ByNGP(ngpUID)
-		if !ok {
-			return idx
+// applyState применяет пачку событий связи без RPC. Объект, которого нет в индексе, пропускается:
+// его состояние придёт с ближайшей пересборкой. ByNGP разрешается внутри Store.Update по актуальному индексу.
+func (w *watcher) applyState(events []ngp.Event) error {
+	var changes []index.Change
+	_, _, err := w.m.o.Store.Update(w.key, func(idx *index.Index) *index.Index {
+		updates := make([]index.StatusUpdate, 0, len(events))
+		for _, ev := range events {
+			ngpUID := ev.Name
+			if ev.Source == ngp.SourceHost {
+				ngpUID = "hosts/" + ev.Name // uid узла — hosts/<имя> (internal/ngp/nodes.go:44)
+			}
+			entry, ok := idx.ByNGP(ngpUID)
+			if !ok {
+				continue
+			}
+			status := entry.Status
+			status.Link = ev.Link
+			updates = append(updates, index.StatusUpdate{UID: entry.UID, Status: status})
 		}
-		status := entry.Status
-		status.Link = ev.Link
-		return idx.WithStatus(entry.UID, status)
+		var updated *index.Index
+		updated, changes = idx.ApplyStatus(updates)
+		return updated
 	})
 	if err != nil {
 		return err
 	}
-	if old != updated {
-		w.publish(index.Diff(old, updated))
-	}
+	w.publish(changes)
 	return nil
 }
 
 func (w *watcher) publish(changes []index.Change) {
 	if len(changes) > 0 {
-		w.m.o.Publisher.Publish(w.key.UserID, changes)
+		// Индекс общий (план «Большой домен», 3.5): разница идёт всем потокам, видимость
+		// каждого потока отсекает hub.
+		w.m.o.Publisher.Publish("", changes)
 	}
 }
 
-func keyString(key index.Key) string { return fmt.Sprintf("%s/%d", key.UserID, key.Generation) }
+func keyString(key index.Key) string { return fmt.Sprintf("system/%d", key.Generation) }
 
-// keyHash — ключ в журнале без user_id в открытом виде (ADR-012, «Журнал»).
+// keyHash — короткий ключ наблюдателя в журнале (ADR-012, «Журнал»).
 func keyHash(key index.Key) string { return ngp.SubscriptionID("", keyString(key))[len("cfg--"):] }
 
 func timerC(t Timer) <-chan time.Time {

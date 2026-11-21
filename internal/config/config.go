@@ -19,6 +19,11 @@ type Config struct {
 	NGP ngp.Config
 	// DevLogin — разработческая заглушка входа З-1.
 	DevLogin DevLogin
+	// System — системный аккаунт NGP общего индекса (план «Большой домен», 3.5).
+	System SystemAccount
+	// VisibilityAll — CONFIGURATOR_VISIBILITY_ALL=1: заглушка К-32 «все видят всё» вместо фильтра
+	// видимости по правам NGP. Без неё бакенд с индексом не стартует: фильтра по правам ещё нет.
+	VisibilityAll bool
 	// TestSupport — CONFIGURATOR_TEST_SUPPORT=1: служебные операции /test/*; только на loopback.
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
@@ -42,6 +47,12 @@ type DevLogin struct {
 	AllowRemote bool
 }
 
+// SystemAccount — учётка NGP, от имени которой бакенд строит общий индекс и держит подписку.
+// CONFIGURATOR_SYSTEM_NGP_USER и CONFIGURATOR_SYSTEM_NGP_PASSWORD; без них — учётка З-1.
+type SystemAccount struct {
+	User, Password string
+}
+
 // Load читает настройки. getenv — источник переменных окружения (os.Getenv в
 // боевом запуске), listen — значение флага --listen.
 func Load(getenv func(string) string, listen string) (Config, error) {
@@ -59,8 +70,13 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			Password:    getenv("CONFIGURATOR_DEV_NGP_PASSWORD"),
 			AllowRemote: getenv("CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE") == "1",
 		},
-		TestSupport:  getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
-		TestResetURL: getenv("CONFIGURATOR_TEST_RESET_URL"),
+		System: SystemAccount{
+			User:     getenv("CONFIGURATOR_SYSTEM_NGP_USER"),
+			Password: getenv("CONFIGURATOR_SYSTEM_NGP_PASSWORD"),
+		},
+		VisibilityAll: getenv("CONFIGURATOR_VISIBILITY_ALL") == "1",
+		TestSupport:   getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
+		TestResetURL:  getenv("CONFIGURATOR_TEST_RESET_URL"),
 	}
 	if cfg.TestSupport {
 		var err error
@@ -89,6 +105,15 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		}
 		if !d.AllowRemote && !netutil.IsLoopbackAddr(listen) {
 			return Config{}, errors.New("разработческий вход З-1 на адресе не loopback запрещён; нужен CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE=1")
+		}
+		if !cfg.VisibilityAll {
+			return Config{}, errors.New("фильтра видимости по правам NGP ещё нет; CONFIGURATOR_VISIBILITY_ALL=1 включает заглушку К-32 «все видят всё»")
+		}
+		if (cfg.System.User == "") != (cfg.System.Password == "") {
+			return Config{}, errors.New("CONFIGURATOR_SYSTEM_NGP_USER и CONFIGURATOR_SYSTEM_NGP_PASSWORD задаются вместе")
+		}
+		if cfg.System.User == "" {
+			cfg.System = SystemAccount{User: d.User, Password: d.Password}
 		}
 	}
 	return cfg, nil

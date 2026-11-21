@@ -87,7 +87,7 @@ func TestLiveAgainstFakeNGP(t *testing.T) {
 	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: buildFromNGP(conn)})
 	t.Cleanup(m.Close)
 
-	key := index.Key{UserID: session.UserID, Generation: 1}
+	key := index.Key{Generation: 1}
 	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
 		return buildFromNGP(conn)(ctx, session, nil)
 	}); err != nil {
@@ -180,7 +180,7 @@ func TestPollPublishesShortChange(t *testing.T) {
 	hub := make(chanHub, 64)
 	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: build, Versions: versions, KV: conn})
 	t.Cleanup(m.Close)
-	key := index.Key{UserID: session.UserID, Generation: 1}
+	key := index.Key{Generation: 1}
 	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
 		return build(ctx, session, nil)
 	}); err != nil {

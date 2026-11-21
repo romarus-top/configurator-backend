@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/romarus-top/configurator-backend/internal/caps"
+	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/sse"
@@ -59,7 +60,32 @@ func New(d Deps) http.Handler {
 // NewHub создаёт реестр потоков, где поток принадлежит пользователю сеанса NGP. Нужен снаружи
 // New, когда тот же Hub получает разницу живого индекса (B4).
 func NewHub(stream sse.Options, sessions Sessions) *sse.Hub {
-	return sse.NewHub(sse.HubOptions{Options: stream, UserOf: streamUser(sessions)})
+	return NewVisibleHub(stream, sessions, nil)
+}
+
+// NewVisibleHub — как NewHub, и каждый поток получает только объекты, видимые его пользователю
+// (план «Большой домен», 3.5). visibility == nil — видно всё.
+func NewVisibleHub(stream sse.Options, sessions Sessions, visibility Visibility) *sse.Hub {
+	o := sse.HubOptions{Options: stream, UserOf: streamUser(sessions)}
+	if visibility != nil {
+		o.VisibleOf = streamVisible(sessions, visibility)
+	}
+	return sse.NewHub(o)
+}
+
+func streamVisible(sessions Sessions, visibility Visibility) func(*http.Request) (func(string) bool, error) {
+	return func(r *http.Request) (func(string) bool, error) {
+		var visible index.Visible
+		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+			var err error
+			visible, err = visibility.For(ctx, session)
+			return err
+		})
+		if err != nil {
+			return nil, ngp.ToProblem(err)
+		}
+		return visible, nil
+	}
 }
 
 func streamUser(sessions Sessions) func(*http.Request) (string, error) {

@@ -206,7 +206,8 @@ func TestPathsCameraInManyFolders(t *testing.T) {
 		t.Fatalf("Paths(servers) = %#v, want one chain", serverPaths)
 	}
 	serverChain := serverPaths[0].Chains[0]
-	if len(serverChain) != 3 || serverChain[1].UID != idx.cameraServer[treeCameraUID] {
+	cameraServer, _ := idx.cameraServer.get(treeCameraUID)
+	if len(serverChain) != 3 || serverChain[1].UID != cameraServer {
 		t.Errorf("server chain = %#v, want domain-server-camera", serverChain)
 	}
 

@@ -37,6 +37,7 @@ func TestLoadReadsNGP(t *testing.T) {
 func devEnv(extra map[string]string) func(string) string {
 	env := map[string]string{
 		"CONFIGURATOR_DEV_LOGIN":        "1",
+		"CONFIGURATOR_VISIBILITY_ALL":   "1",
 		"CONFIGURATOR_DEV_NGP_USER":     "root",
 		"CONFIGURATOR_DEV_NGP_PASSWORD": "secret-pass",
 	}
@@ -191,5 +192,37 @@ func TestVersionTimingRejectsInvalidValues(t *testing.T) {
 		if err == nil {
 			t.Errorf("CONFIGURATOR_TEST_LEASE=%q принят", value)
 		}
+	}
+}
+
+// БД-6: без фильтра видимости бакенд с индексом не стартует; заглушка К-32 — только явным флагом.
+func TestVisibilityStubRequiresFlag(t *testing.T) {
+	_, err := Load(devEnv(map[string]string{"CONFIGURATOR_VISIBILITY_ALL": ""}), "127.0.0.1:18081")
+	if err == nil || !strings.Contains(err.Error(), "CONFIGURATOR_VISIBILITY_ALL=1") {
+		t.Fatalf("без флага: %v, ожидали отказ с подсказкой флага", err)
+	}
+	cfg, err := Load(devEnv(nil), "127.0.0.1:18081")
+	if err != nil || !cfg.VisibilityAll {
+		t.Fatalf("с флагом: VisibilityAll=%v, %v", cfg.VisibilityAll, err)
+	}
+}
+
+// БД-6: системный аккаунт — своя учётка или, без неё, учётка З-1; логин и пароль только вместе.
+func TestSystemAccount(t *testing.T) {
+	cfg, err := Load(devEnv(nil), "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.System != (SystemAccount{User: "root", Password: "secret-pass"}) {
+		t.Errorf("без своей учётки System = %+v, ожидали учётку З-1", cfg.System.User)
+	}
+	cfg, err = Load(devEnv(map[string]string{
+		"CONFIGURATOR_SYSTEM_NGP_USER": "svc", "CONFIGURATOR_SYSTEM_NGP_PASSWORD": "svc-pass",
+	}), "127.0.0.1:18081")
+	if err != nil || cfg.System.User != "svc" || cfg.System.Password != "svc-pass" {
+		t.Errorf("своя учётка: %q, %v", cfg.System.User, err)
+	}
+	if _, err := Load(devEnv(map[string]string{"CONFIGURATOR_SYSTEM_NGP_USER": "svc"}), "127.0.0.1:18081"); err == nil {
+		t.Error("логин без пароля принят")
 	}
 }

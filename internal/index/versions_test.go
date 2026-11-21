@@ -387,7 +387,7 @@ func TestRefreshDropsStaleBuild(t *testing.T) {
 	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
 	cache := index.NewCache(time.Now)
 	t.Cleanup(cache.Close)
-	key := index.Key{UserID: "u"}
+	key := index.Key{}
 	base := buildFrom(t, ctx, conn)
 	if _, err := cache.Get(ctx, key, func(context.Context) (*index.Index, error) { return base, nil }); err != nil {
 		t.Fatal(err)
