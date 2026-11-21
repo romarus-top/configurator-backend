@@ -1,0 +1,284 @@
+== Опорные утверждения ==
+[ok] P/domain/Domain.proto:561 ← message SearchQuery
+[ok] P/domain/Domain.proto:574 ← ACCESS_POINT = 4
+[ok] P/domain/Domain.proto:580 ← SUBSTRING = 0
+[ok] P/domain/Domain.proto:611 ← message ListCamerasRequest
+[ok] P/domain/Domain.proto:620 ← repeated string group_ids
+[ok] P/domain/Domain.proto:624 ← repeated string nodes
+[ok] P/domain/Domain.proto:652 ← string access_point
+[ok] P/domain/Domain.proto:659 ← message BatchGetCamerasRequest
+[ok] P/domain/Domain.proto:665 ← message GetCamerasByComponentsRequest
+[ok] NBL/DomainService.cpp:101 ← nodesFilter.size() == 0
+[ok] NBL/DomainService.cpp:113 ← std::find(nodesFilter.begin()
+[ok] NBL/DomainService.cpp:172 ← getSearchableNodes
+[ok] NBL/DomainService.cpp:173 ← PerformBroadcastSearch
+[ok] NBL/DomainService.cpp:306 ← split_request_by_node(req)
+[ok] NBL/DomainService.cpp:326 ← split_request_by_node(req)
+[ok] NBL/NodeService.cpp:894 ← CamerasSorted()
+[ok] NBL/NodeService.cpp:900 ← StrictLocal
+[ok] NBL/NodeService.cpp:906 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:913 ← groupIds.empty()
+[ok] NBL/NodeService.cpp:919 ← camera.GroupIds()
+[ok] NBL/NodeService.cpp:930 ← search(converter, camera
+[ok] NBL/NodeService.cpp:940 ← resp.items_size() == pageSize
+[ok] NBL/NodeService.cpp:977 ← FindCameraByComponent
+[ok] NBL/NodeService.cpp:984 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:1490 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:1498 ← cameras.find(item.access_point())
+[ok] NBL/NodeService.cpp:1505 ← fillCamera(
+[ok] P/config/ConfigurationService.proto:128 ← VM_WITH_PROPERTIES = 0x001
+[ok] P/config/ConfigurationService.proto:130 ← VM_WITH_SUB_UNITS = 0x004
+[ok] NBL/ConfigurationService.cpp:590 ← PrepareListUnit
+[ok] NBL/ConfigurationService.cpp:600 ← ListUnit
+[ok] NBL/ConfigurationService.cpp:1764 ← portion_size
+[ok] NBL/ConfigurationService.cpp:1807 ← SplitToChunks
+[ok] NBL/ConfigurationService.cpp:1913 ← GetReader
+[ok] NBL/ConfigurationService.cpp:1922 ← PrepareListUnitByAPs
+[ok] NBL/ConfigurationService.cpp:1933 ← ListUnit
+[ok] NBL/ArchiveConfigurator.cpp:811 ← PrepareListUnit
+[ok] NBL/ArchiveConfigurator.cpp:817 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:824 ← PrepareListUnitByAPs
+[ok] NBL/ArchiveConfigurator.cpp:840 ← UNIT_TYPE_ARCHIVE
+[ok] NBL/ArchiveConfigurator.cpp:844 ← ReplaceAccessPoint("")
+[ok] NBL/ArchiveConfigurator.cpp:910 ← storageUnit = resp.add_units()
+[ok] NBL/ArchiveConfigurator.cpp:912 ← set_access_point(archiveAP)
+[ok] NBL/ArchiveConfigurator.cpp:937 ← ListBlockVolumes
+[ok] NBL/ArchiveConfigurator.cpp:941 ← listLiveContexts
+[ok] NBL/ArchiveConfigurator.cpp:942 ← listReplications
+[ok] P/groups/GroupManager.proto:66 ← message BatchGetGroupsRequest
+[ok] P/groups/GroupManager.proto:69 ← bool with_sub_groups
+[ok] NBL/GroupManager.cpp:531 ← m_groups->getGroups()
+[ok] NBL/GroupManager.cpp:543 ← req.with_sub_groups()
+[ok] NBL/GroupManager.cpp:549 ← copyGroup
+[ok] NBL/GroupManager.cpp:582 ← GetGroupPermissions
+[ok] NBL/GroupManager.cpp:585 ← loadAllGroups
+[ok] NBL/GroupManager.cpp:587 ← for (const auto& g : groups)
+[ok] NBL/TopologyProvider.cpp:185 ← set_id(c)
+[ok] NBL/TopologyProvider.cpp:267 ← CommonDeviceChangedEvent
+[ok] NBL/TopologyProvider.cpp:268 ← CameraChangedEvent
+[ok] NBL/TopologyProvider.cpp:270 ← ArchiveChangedEvent
+[ok] NBL/TopologyProvider.cpp:272 ← ComponentChangedEvent
+[ok] NBL/TopologyProvider.cpp:296 ← SGroupMembershipChangedEvent
+[ok] NBL/TopologyProvider.cpp:557 ← BackwardLinks(component)
+[ok] NBL/TopologyProvider.cpp:563 ← findNearestCameraImpl
+[ok] NBL/ComponentModel.h:1330 ← __compPart1
+[ok] NBL/ComponentModel.h:1342 ← StorageSource
+[ok] NBL/ComponentModel.h:1343 ← MultimediaStorage
+[ok] NBL/ComponentModel.h:1344 ← Detector
+[ok] NBL/ComponentModel.cpp:2024 ← CommonDevice device(id
+[ok] NBL/ComponentModel.cpp:2085 ← createNewCommonDevice
+[ok] NBL/ComponentModel.cpp:2091 ← observer.Added(device)
+[ok] P/events/Events.proto:1079 ← message CameraChangedEvent
+[ok] P/events/Events.proto:1110 ← message ComponentChangedEvent
+[ok] P/events/Events.proto:1124 ← message ArchiveChangedEvent
+[ok] P/events/Events.proto:1715 ← message GroupMembershipChangedEvent
+[ok] P/events/Events.proto:1717 ← string group_id
+[ok] P/events/Events.proto:2068 ← message ConfigChangedEvent
+[ok] P/events/Events.proto:2071 ← string name
+[ok] P/events/Events.proto:2103 ← message SharedConfigChangedEvent
+[ok] NBL/EventTransform.cpp:1736 ← out.set_name
+[ok] NBL/EventTransform.cpp:1741 ← out.set_etag
+[ok] NBL/EventTransform.cpp:1773 ← out.set_name
+[ok] NBL/EventTransform.cpp:2376 ← out.set_group_id
+[ok] NBL/GroupsProvider.cpp:115 ← starts_with(configName, "groups/Group.")
+[ok] NBL/GroupsProvider.cpp:116 ← starts_with(configName, "relations/Relation.")
+[ok] P/security/ObjectsPermissions.proto:7 ← message ObjectsPermissions
+[ok] P/security/ObjectsPermissions.proto:10 ← camera_access
+[ok] P/security/ObjectsPermissions.proto:19 ← archive_access
+[ok] NBL/PermissionsChecker.cpp:633 ← for (const SRole::index_type& r : roles)
+[ok] NBL/PermissionsChecker.cpp:637 ← getGlobalPermissionsOrDefault
+[ok] NBL/PermissionsChecker.cpp:640 ← UNRESTRICTED_ACCESS_YES
+[ok] NBL/PermissionsChecker.cpp:647 ← getObjectPermissionsOrDefault
+[ok] NBL/PermissionsChecker.cpp:654 ← calcGroupPermissions
+[ok] NBL/PermissionsChecker.cpp:663 ← defaultGetter
+[ok] NBL/PermissionsChecker.cpp:202 ← getGroupPermissionsOrDefault
+[ok] NBL/PermissionsChecker.cpp:213 ← groupIdRef = std::cref(it->parent())
+[ok] NBL/PermissionsChecker.cpp:268 ← default_camera_access
+[ok] NBL/PermissionsChecker.cpp:286 ← default_archive_access
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:314 ← canModifyDevice
+[ok] NBL/IpintConfigurator.cpp:319 ← makeUnitOpaque
+[ok] NBL/IpintConfiguratorHelper.cpp:2091 ← makeUnitOpaque
+[ok] NBL/IpintConfiguratorHelper.cpp:2096 ← clear_properties
+[ok] NBL/ArchiveConfigurator.cpp:2538 ← TODO: check permissions
+[ok] NBL/ArchiveConfigurator.cpp:2591 ← TODO: check permissions
+[ok] NBL/PermissionsChecker.cpp:676 ← GetActiveRoles
+[ok] NBL/PermissionsChecker.cpp:698 ← ObjectsPermissions
+[ok] NBL/PermissionsChecker.cpp:721 ← EZS_ArmPrivate
+[ok] NBL/PermissionsChecker.cpp:722 ← result.HasAccess = isArmedForUser
+[ok] P/auth/Authentication.proto:122 ← bool is_unrestricted
+[ok] P/auth/Authentication.proto:125 ← string user_id
+[ok] P/auth/Authentication.proto:128 ← repeated string roles_ids
+[ok] NBL/AuthenticateService.cpp:953 ← GetActiveRoles
+[ok] NBL/AuthenticateService.cpp:954 ← add_roles_ids
+[ok] SM/include/SecurityManagerCommon/JWT.h:45 ← SessionId
+[ok] SM/include/SecurityManagerCommon/JWT.h:61 ← Subject
+[ok] SM/include/SecurityManagerCommon/JWT.h:66 ← Login
+[ok] SM/include/SecurityManagerCommon/JWT.h:80 ← Roles
+[ok] SM/src/JWT.cpp:66 ← CLAIM_RLS = "rls"
+[ok] SM/src/JWT.cpp:400 ← CLAIM_SESSION_ID
+[ok] SM/src/JWT.cpp:414 ← CLAIM_RLS
+[ok] SM/src/JWT.cpp:417 ← CLAIM_RLS_NAME
+[ok] NBL/PermissionsChecker.cpp:1148 ← m_objects
+[ok] P/domain/Domain.proto:170 ← message Archive
+[ok] P/domain/Domain.proto:172 ← string access_point
+[ok] P/domain/Domain.proto:185 ← repeated ArchiveBinding bindings
+[ok] P/domain/Domain.proto:700 ← message ListArchivesRequest
+[ok] NBL/DomainService.cpp:189 ← GetAvailableNodes()
+[ok] NBL/DomainService.cpp:190 ← PerformBroadcastSearch
+[ok] NBL/NodeService.cpp:1038 ← ArchivesSorted()
+[ok] NBL/NodeService.cpp:1043 ← StrictLocal
+[ok] NBL/NodeService.cpp:1049 ← hasArchiveAccess
+[ok] NBL/NodeService.cpp:76 ← hasArchiveAccess
+[ok] NBL/NodeService.cpp:93 ← HasArchiveAccess
+[ok] NBL/ComponentModel.cpp:930 ← MultimediaStorage(f.AccessPoint()
+[ok] NBL/ComponentModel.cpp:1670 ← Archive(ms.Id()
+[ok] NBL/ComponentConverter.cpp:100 ← set_access_point(inLogical.Id())
+[ok] NBL/ComponentConverter.cpp:268 ← fillPrimaryInfo(a, archive
+[ok] NBL/ComponentConverter.cpp:270 ← set_storage_type
+[ok] NBL/NodeService.cpp:2175 ← VIEW_MODE_FULL
+[ok] NBL/NodeService.cpp:457 ← StorageSource
+[ok] NBL/NodeService.cpp:459 ← hasAccessToSourceByBinding
+[ok] NBL/NodesConfigurator.cpp:166 ← AddStrippedDeviceUnit
+[ok] NBL/IpintConfigurator.cpp:2464 ← set_stripped(true)
+[ok] NBL/IpintConfigurator.cpp:2474 ← reqUnit.WithProperties()
+[ok] NBL/IpintConfigurator.cpp:2495 ← return deviceUnit
+[ok] NBL/IpintConfigurator.cpp:302 ← deviceUnit = resp.add_units()
+[ok] NBL/IpintConfigurator.cpp:323 ← reqUnit.WithProperties()
+[ok] NBL/IpintConfigurator.cpp:354 ← ListVideoSources
+[ok] NBL/IpintConfigurator.cpp:358 ← reqUnit.WithSubunits()
+[ok] NBL/IpintListUnit.cpp:837 ← reqUnit.WithSubunits()
+[ok] NBL/IpintListUnit.cpp:839 ← mainConf.videoChannels
+[ok] NBL/IpintListUnit.cpp:843 ← deviceUnit->add_units()
+[ok] NBL/IpintListUnit.cpp:853 ← NgpToggleStrippedVideoChannel()
+[ok] NBL/IpintListUnit.cpp:606 ← set_stripped(stripped)
+[ok] NBL/IpintListUnit.cpp:709 ← reqUnit.WithSubunits()
+[ok] NBL/IpintListUnit.cpp:712 ← vc.streamings.size()
+[ok] NBL/IpintListUnit.cpp:733 ← vc.detectors
+[ok] NBL/IpintListUnit.cpp:759 ← FillPrivacyMaskUnit
+[ok] internal/index/load.go:95 ← case "MultimediaStorage"
+[ok] internal/index/load.go:118 ← src.ListUnits(ctx, storageUIDs, 5)
+[ok] internal/index/load.go:223 ← src.ListUnits(ctx, uids, vmWithProperties)
+[ok] internal/ngp/cameras.go:175 ← func (c *Conn) BatchGetCameras
+Всего опор: 161, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] ## 1. Н-40.
+[ok] ## 2. Н-41.
+[ok] ## 3. Н-42.
+[ok] Событие → идентификатор → RPC → цена
+[ok] `CameraChangedEvent`
+[ok] `ComponentChangedEvent`
+[ok] `ArchiveChangedEvent`
+[ok] `GroupMembershipChangedEvent`
+[ok] `SharedConfigChangedEvent` групп
+[ok] `ConfigChangedEvent`
+[ok] CommonDeviceChangedEvent
+[ok] Стабильного отпечатка эффективных прав **нет**
+[ok] roles_ids
+[ok] JWT `rls`
+[ok] ListArchives
+[ok] **не равен** ребёнку узла с маской 5
+[ok] П-БД-16
+[ok] ET_CommonDeviceChangedEvent отсутствует в internal/ngp/events.go
+Всего обязательных фрагментов: 18, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/plans/большой-домен.md:252-260 | ## 9. Вопросы исследователю NGP
+заметка:28 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:611-627 | message ListCamerasRequest
+заметка:28 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:561-590 | message SearchQuery
+заметка:32 ../ngp.axxon/BL/NativeBL/DomainService.cpp:98-117 | NGrpcHelpers::AddressList_t getSearchableNodes(const NGrpcHelpers::AddressList_t& allAvail
+заметка:32 ../ngp.axxon/BL/NativeBL/DomainService.cpp:167-181 | void ListCamerasHandler(
+заметка:33 ../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927 | // check if camera in any of searchable groups
+заметка:34 ../ngp.axxon/BL/NativeBL/NodeService.cpp:929-937 | // check if object meets search criteria
+заметка:35 ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-900 | const auto& session = m_permissions->GetReader(ctx.client_metadata());
+заметка:35 ../ngp.axxon/BL/NativeBL/NodeService.cpp:939-949 | // check if response is not too big
+заметка:37 ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-945 | const auto& session = m_permissions->GetReader(ctx.client_metadata());
+заметка:39 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:637-654 | message ResourceLocator
+заметка:39 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:659-663 | message BatchGetCamerasRequest
+заметка:39 ../ngp.axxon/BL/NativeBL/DomainService.cpp:301-318 | void BatchGetCamerasHandler(
+заметка:39 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1487-1516 | DeviceMap_t devices;
+заметка:39 internal/ngp/cameras.go:170-208 | // BatchGetCameras читает камеры по точкам доступа в виде FULL — свежее чтение одной камер
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-132 | enum EUnitDisplayMode
+заметка:43 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-617 | for (const std::string& unitId : uidList)
+заметка:43 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1807 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:43 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:847-943 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:45 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1913-1945 | PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+заметка:45 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:824-845 | virtual std::string PrepareListUnitByAPs(const std::string& ap, BatchLoader& loader, PSess
+заметка:47 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:66-76 | message BatchGetGroupsRequest
+заметка:47 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:518-553 | void BatchGetGroupsHandler(const bl::groups::BatchGetGroupsRequest& req,
+заметка:47 ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-945 | const auto& session = m_permissions->GetReader(ctx.client_metadata());
+заметка:51 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 | template<class TEvent>
+заметка:51 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:261-287 | private:
+заметка:55 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1079-1094 | message CameraChangedEvent
+заметка:56 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1110-1122 | message ComponentChangedEvent
+заметка:56 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1374 | using __compPart1 = boost::variant<
+заметка:56 ../ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 | for (const auto& item : req.items())
+заметка:56 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:552-565 | std::string FindCameraByComponent(DECLARE_LOGGER_ARG,
+заметка:57 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1124-1136 | message ArchiveChangedEvent
+заметка:57 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1667-1677 | void operator()(const MultimediaStorage& ms)
+заметка:58 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1715-1718 | message GroupMembershipChangedEvent
+заметка:58 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2372-2377 | bool Converter::transform(
+заметка:59 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2102-2128 | // This event indicates that a shared configuration packet has been changed.
+заметка:59 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl
+заметка:59 ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 | void Subscribe(PConfigSnapshot cs)
+заметка:60 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2067-2100 | // This event indicates that a local configuration packet has been changed.
+заметка:60 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl
+заметка:62 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-287 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_obs
+заметка:62 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1374 | using __compPart1 = boost::variant<
+заметка:62 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2022-2025 | CommonDevice createNewCommonDevice(const std::string& id, const OffersCache& cache)
+заметка:62 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2082-2093 | auto devIt = m_devices.find(link.Entity);
+заметка:62 internal/ngp/events.go:82-90 | var subscriptionTypes = []eventspb.EEventType{
+заметка:62 internal/ngp/events.go:391-424 | ev := Event{External: item.GetExternal()}
+заметка:67 ../ngp.axxon/BL/NativeBL/DomainService.cpp:321-338 | void GetCamerasByComponentsHandler(
+заметка:85 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:6-29 | // Represents single role permissions.
+заметка:92 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:617-669 | template<typename TEnum, typename TMapGetter, typename TGroupsExtractor, typename TParentG
+заметка:94 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:190-217 | bl::security::GroupPermissions calcGroupPermissions(
+заметка:94 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:258-299 | template <typename TEnum>
+заметка:94 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalPermissions.proto:10-31 | message GlobalPermissions
+заметка:98 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& load
+заметка:98 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
+заметка:98 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:312-324 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:98 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2091-2105 | void makeUnitOpaque(::axxonsoft::bl::config::UnitDescriptor& unit, bool const traverseSubu
+заметка:99 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:811-821 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReade
+заметка:99 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2523-2554 | void listLiveContexts(RequestedUnit const& reqUnit,
+заметка:99 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2580-2603 | void listReplications(const RequestedUnit& reqUnit,
+заметка:100 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1913-1945 | PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+заметка:101 ../ngp.axxon/BL/NativeBL/NodeService.cpp:900-910 | for (const auto& iterator : allItems | boost::adaptors::filtered(NComponents::StrictLocal 
+заметка:101 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:672-714 | virtual std::pair<bool, bl::security::ECameraAccess> HasCameraAccess(
+заметка:102 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:489-553 | void ListGroupsHandler(const bl::groups::ListGroupsRequest& req,
+заметка:102 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:574-602 | inline void copyGroup(bl::groups::Group* out, const bl::groups::Group& in, PSessionReader 
+заметка:104 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:716-724 | // If the access level is MONITORING_ON_PROTECTION, we need to verify the current state of
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:118-129 | // Reference Information
+заметка:108 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:930-955 | template < typename TResp >
+заметка:110 ../ngp.axxon/CIS/SecurityManagerCommon/include/SecurityManagerCommon/JWT.h:42-84 | struct NGPClaims
+заметка:110 ../ngp.axxon/CIS/SecurityManagerCommon/src/JWT.cpp:59-68 | constexpr auto* CLAIM_SESSION_ID = "sid";
+заметка:110 ../ngp.axxon/CIS/SecurityManagerCommon/src/JWT.cpp:396-422 | std::string ToString(const NGPClaims& c)
+заметка:110 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:630-654 | auto const& groupsSnapshot = m_groupsProvider->getGroups();
+заметка:110 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1142-1149 | for (auto const& r : removed)
+заметка:139 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:700-715 | message ListArchivesRequest
+заметка:139 ../ngp.axxon/BL/NativeBL/DomainService.cpp:184-197 | void ListArchivesHandler(
+заметка:139 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1018-1077 | void ListArchivesHandler(const bl::domain::ListArchivesRequest& req,
+заметка:141 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:927-946 | ComponentNamePair createMultimediaStorage(DECLARE_LOGGER_ARG, const Facility& f, const Off
+заметка:141 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1667-1677 | void operator()(const MultimediaStorage& ms)
+заметка:141 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:93-109 | void fillPrimaryInfo(
+заметка:141 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:261-282 | void fillArchive(
+заметка:141 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:170-190 | message Archive
+заметка:141 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2165-2179 | void fillArchive(const NComponents::Archive& in,
+заметка:141 ../ngp.axxon/BL/NativeBL/NodeService.cpp:428-479 | class ArchiveFiller : public boost::static_visitor<>
+заметка:151 ../ngp.axxon/BL/NativeBL/NodeService.cpp:65-95 | bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, P
+заметка:159 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:150-172 | // Node children
+заметка:159 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:2450-2495 | bl::config::UnitDescriptor* AddStrippedDeviceUnit(const RequestedUnit& reqUnit,
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:261-324 | void DeviceIpintConfigurator::ListUnit(const RequestedUnit& reqUnit,
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:353-365 | // Child units
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:826-855 | void DeviceIpintConfigurator::ListVideoSources(const RequestedUnit& reqUnit,
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:563-621 | void DeviceIpintConfigurator::FillVideoSourceUnit(bl::config::UnitDescriptor* videoUnit,
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:704-760 | auto const& availableStreams = settings.EnumerateSupportedVideoStreamings(vc.id);
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:842-853 | FillVideoSourceUnit(
+заметка:163 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& load
+заметка:169 internal/index/load.go:87-118 | storageNodes := make(map[string]string)
+заметка:172 internal/index/load.go:204-240 | ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []st
+
+Всего ссылок-диапазонов: 94, ошибок: 0
+
+ИТОГ: расхождений 0

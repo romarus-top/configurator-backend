@@ -1,0 +1,610 @@
+== Опорные утверждения ==
+[ok] P/domain/Domain.proto:15 ← message VideoStreaming
+[ok] P/domain/Domain.proto:17 ← stream_acess_point
+[ok] P/domain/Domain.proto:26 ← is_activated
+[ok] P/domain/Domain.proto:111 ← message Telemetry
+[ok] P/domain/Domain.proto:116 ← telemetry_priority
+[ok] P/domain/Domain.proto:255 ← message Detector
+[ok] P/domain/Domain.proto:264 ← groups
+[ok] P/domain/Domain.proto:318 ← message Camera
+[ok] P/domain/Domain.proto:327 ← incomplete
+[ok] P/domain/Domain.proto:333 ← camera_access
+[ok] P/domain/Domain.proto:360 ← group_ids
+[ok] P/domain/Domain.proto:362 ← is_activated
+[ok] P/domain/Domain.proto:385 ← device_id
+[ok] P/domain/Domain.proto:482 ← VIEW_MODE_NO_CHILD_OBJECTS
+[ok] P/config/ConfigurationService.proto:27 ← message UnitDescriptor
+[ok] P/config/ConfigurationService.proto:43 ← access_point
+[ok] P/config/ConfigurationService.proto:53 ← traits
+[ok] P/config/ConfigurationService.proto:59 ← units
+[ok] P/config/ConfigurationService.proto:70 ← status
+[ok] P/config/ConfigurationService.proto:78 ← stripped
+[ok] P/config/ConfigurationService.proto:95 ← config_name
+[ok] P/config/ConfigurationService.proto:98 ← config_etag
+[ok] P/groups/GroupManager.proto:17 ← message Group
+[ok] P/groups/GroupManager.proto:25 ← permissions
+[ok] P/groups/GroupManager.proto:80 ← rpc ListGroups
+[ok] P/groups/GroupManager.proto:86 ← rpc BatchGetGroups
+[ok] P/groups/GroupManager.proto:99 ← rpc SetObjectsMembership
+[ok] P/events/Events.proto:153 ← enum EDetectorsGroup
+[ok] P/events/Events.proto:1079 ← message CameraChangedEvent
+[ok] P/events/Events.proto:1110 ← message ComponentChangedEvent
+[ok] P/events/Events.proto:1298 ← message CameraArmStateEvent
+[ok] P/events/Events.proto:1308 ← state
+[ok] P/events/Events.proto:1715 ← message GroupMembershipChangedEvent
+[ok] P/events/Events.proto:1717 ← group_id
+[ok] P/events/Events.proto:1720 ← message ObjectActivatedEvent
+[ok] P/events/Events.proto:1723 ← is_activated
+[ok] P/events/Events.proto:2068 ← message ConfigChangedEvent
+[ok] P/events/Events.proto:2097 ← etag
+[ok] P/events/Notification.proto:124 ← message PullEventsRequest
+[ok] P/events/Notification.proto:180 ← rpc PullEvents
+[ok] P/security/SecurityService.proto:453 ← message ListObjectPermissionsRequest
+[ok] P/security/SecurityService.proto:455 ← role_id
+[ok] P/security/SecurityService.proto:759 ← message ListObjectsPermissionsInfoRequest
+[ok] P/security/SecurityService.proto:765 ← role_id
+[ok] P/security/SecurityService.proto:768 ← page_size
+[ok] P/primitive/Primitives.proto:117 ← message PrivacyMask
+[ok] P/primitive/Primitives.proto:125 ← type
+[ok] P/primitive/Primitives.proto:126 ← value
+[ok] NBL/ComponentConverter.cpp:100 ← set_access_point
+[ok] NBL/ComponentConverter.cpp:125 ← set_ip_address
+[ok] NBL/ComponentConverter.cpp:137 ← set_device_id
+[ok] NBL/ComponentConverter.cpp:197 ← fillPrimaryInfo
+[ok] NBL/ComponentConverter.cpp:200 ← set_incomplete
+[ok] NBL/ComponentConverter.cpp:223 ← set_is_activated
+[ok] NBL/ComponentConverter.cpp:244 ← set_is_activated(true)
+[ok] NBL/ComponentConverter.cpp:252 ← c.GroupIds()
+[ok] NBL/ComponentConverter.cpp:256 ← add_group_ids
+[ok] NBL/ComponentConverter.cpp:420 ← isPrivacyInfo
+[ok] NBL/ComponentConverter.cpp:635 ← ConvertComponent(const VideoStreaming
+[ok] NBL/ComponentConverter.cpp:639 ← set_stream_acess_point
+[ok] NBL/ComponentConverter.cpp:642 ← set_decoder_acess_point
+[ok] NBL/ComponentConverter.cpp:643 ← set_fps
+[ok] NBL/ComponentConverter.cpp:646 ← ConvertComponent(const Detector
+[ok] NBL/ComponentConverter.cpp:650 ← set_parent_detector
+[ok] NBL/ComponentConverter.cpp:651 ← set_is_activated
+[ok] NBL/ComponentConverter.cpp:664 ← AppDataSources
+[ok] NBL/ComponentConverter.cpp:713 ← DetectorGroups
+[ok] NBL/ComponentConverter.cpp:715 ← add_groups
+[ok] NBL/ComponentConverter.cpp:739 ← is_privacy_detector_info
+[ok] NBL/ComponentModel.cpp:47 ← LogicalEntry::CalculateHash
+[ok] NBL/ComponentModel.cpp:56 ← VideoStreaming::CalculateHash
+[ok] NBL/ComponentModel.cpp:60 ← Decoder
+[ok] NBL/ComponentModel.cpp:108 ← Telemetry::CalculateHash
+[ok] NBL/ComponentModel.cpp:147 ← Detector::CalculateHash
+[ok] NBL/ComponentModel.cpp:170 ← DetectorGroups
+[ok] NBL/ComponentModel.cpp:346 ← Camera::CalculateHash
+[ok] NBL/ComponentModel.cpp:505 ← membership
+[ok] NBL/ComponentModel.cpp:506 ← groups.find
+[ok] NBL/ComponentModel.cpp:511 ← camera.AddGroup
+[ok] NBL/ComponentModel.cpp:564 ← findDecoder
+[ok] NBL/ComponentModel.cpp:620 ← VideoStreaming streaming
+[ok] NBL/ComponentModel.cpp:630 ← streaming.Fps
+[ok] NBL/ComponentModel.cpp:1129 ← PARENT_DETECTOR_PROP
+[ok] NBL/ComponentModel.cpp:1170 ← DETECTOR_GROUPS_PROP
+[ok] NBL/ComponentModel.cpp:1174 ← DetectorsGroupFromString
+[ok] NBL/ComponentModel.cpp:1611 ← no special offer for Camera
+[ok] NBL/ComponentModel.cpp:2376 ← DetectorsGroupFromString
+[ok] NBL/ComponentModel.cpp:2379 ← DG_MOTION_DETECTOR
+[ok] NBL/ComponentModel.cpp:2383 ← DG_LPR_DETECTOR
+[ok] NBL/ComponentModel.cpp:2406 ← DG_UNSPECIFIED
+[ok] NBL/ComponentModel.h:1331 ← VideoStreaming
+[ok] NBL/ComponentModel.h:1338 ← Telemetry
+[ok] NBL/ComponentModel.h:1344 ← Detector
+[ok] NBL/ComponentModel.h:1345 ← AppDataSource
+[ok] NBL/ComponentModel.h:1346 ← TagAndTrack
+[ok] NBL/IpintConfigurator.cpp:155 ← PrepareListUnit
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:302 ← resp.add_units
+[ok] NBL/IpintConfigurator.cpp:307 ← UNIT_TYPE_DEVICEIPINT
+[ok] NBL/IpintConfigurator.cpp:324 ← listBaseSettings
+[ok] NBL/IpintConfigurator.cpp:354 ← ListVideoSources
+[ok] NBL/IpintConfigurator.cpp:1815 ← mainConf.microphones
+[ok] NBL/IpintConfigurator.cpp:1853 ← mainConf.telemetries
+[ok] NBL/IpintConfigurator.cpp:1860 ← FillTelemetryUnit
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:104 ← PROP_NAME_VENDOR
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:105 ← PROP_NAME_MODEL
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:106 ← PROP_NAME_MODEL_DISPLAY_NAME
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:107 ← PROP_NAME_FIRMWARE
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:110 ← PROP_NAME_ADDRESS
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:111 ← PROP_NAME_PORT
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:130 ← PROP_NAME_BREAK_UNUSED_CONNECTIONS
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:133 ← PROP_NAME_SERIAL_NUMBER
+[ok] NBL/IpintConfigurator_DeviceProperties.cpp:135 ← listGeoLocationProperties
+[ok] NBL/IpintConfiguratorHelper.cpp:159 ← CHANNEL_META_PARAMS_MAP
+[ok] NBL/IpintConfiguratorHelper.cpp:206 ← PROP_NAME_VIDEO_BUFFER_SIZE
+[ok] NBL/IpintConfiguratorHelper.cpp:211 ← PROP_NAME_VIDEO_BUFFER_ON
+[ok] NBL/IpintConfiguratorHelper.cpp:213 ← PROP_NAME_ALTERNATIVE_CAMERA_NAME
+[ok] NBL/IpintConfiguratorHelper.cpp:221 ← PROP_NAME_CAMERA_TYPE
+[ok] NBL/IpintConfiguratorHelper.cpp:229 ← PROP_NAME_OVERLAY_TEXT_SETTINGS
+[ok] NBL/IpintConfiguratorHelper.cpp:252 ← TELEMETRY_META_PARAMS_MAP
+[ok] NBL/IpintConfiguratorHelper.cpp:254 ← PROP_NAME_DISCRETE_OVER_CONTINOUS
+[ok] NBL/IpintConfiguratorHelper.cpp:621 ← DEFAULT_EXPECTED_FPS = 30
+[ok] NBL/IpintConfiguratorHelper.cpp:2077 ← makeUnitImmutable
+[ok] NBL/IpintConfiguratorHelper.cpp:2091 ← makeUnitOpaque
+[ok] NBL/IpintConfiguratorHelper.cpp:2098 ← clear_status
+[ok] NBL/IpintConfiguratorHelper.cpp:2821 ← GetEnabled() && ch.enabled
+[ok] NBL/IpintConfiguratorHelper.cpp:2887 ← DEFAULT_EXPECTED_FPS
+[ok] NBL/IpintConfiguratorHelper.cpp:2894 ← chEnabled && strmg.enabled
+[ok] NBL/IpintConfiguratorHelper.cpp:2931 ← chEnabled && dtctr.enabled
+[ok] NBL/IpintConfiguratorHelper.cpp:3061 ← TELEMETRY_OFFER
+[ok] NBL/IpintConfiguratorHelper.cpp:3067 ← readOnlyParams
+[ok] NBL/IpintConfiguratorHelper.cpp:3094 ← GetEnabled() && tlmtr.enabled
+[ok] NBL/IpintListUnit.cpp:63 ← picture.defaultFPS
+[ok] NBL/IpintListUnit.cpp:187 ← VIDEO_STREAMING_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:191 ← set_access_point
+[ok] NBL/IpintListUnit.cpp:192 ← vs.enabled
+[ok] NBL/IpintListUnit.cpp:401 ← composeAnalyticsAP
+[ok] NBL/IpintListUnit.cpp:415 ← vd.enabled
+[ok] NBL/IpintListUnit.cpp:461 ← DETECTOR_NAME
+[ok] NBL/IpintListUnit.cpp:478 ← AddDetectorTraits
+[ok] NBL/IpintListUnit.cpp:487 ← PROP_STORYBOARD_REF
+[ok] NBL/IpintListUnit.cpp:533 ← FillPrivacyMaskUnit
+[ok] NBL/IpintListUnit.cpp:547 ← PRIVACY_MASK_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:576 ← composeVideoAP
+[ok] NBL/IpintListUnit.cpp:588 ← DisplayIdDecorator
+[ok] NBL/IpintListUnit.cpp:602 ← set_display_id
+[ok] NBL/IpintListUnit.cpp:605 ← set_access_point
+[ok] NBL/IpintListUnit.cpp:607 ← vc.enabled
+[ok] NBL/IpintListUnit.cpp:644 ← display ID
+[ok] NBL/IpintListUnit.cpp:657 ← DISPLAY_ID
+[ok] NBL/IpintListUnit.cpp:680 ← COMMENT_PROP
+[ok] NBL/IpintListUnit.cpp:684 ← CHANNEL_META_PARAMS_MAP
+[ok] NBL/IpintListUnit.cpp:712 ← vc.streamings
+[ok] NBL/IpintListUnit.cpp:717 ← FillVideoStreamingUnit
+[ok] NBL/IpintListUnit.cpp:733 ← vc.detectors
+[ok] NBL/IpintListUnit.cpp:745 ← FillDetectorUnit
+[ok] NBL/IpintListUnit.cpp:1115 ← composeTelemetryControlAP
+[ok] NBL/IpintListUnit.cpp:1120 ← DisplayIdDecorator
+[ok] NBL/IpintListUnit.cpp:1123 ← set_access_point
+[ok] NBL/IpintListUnit.cpp:1125 ← t.enabled
+[ok] NBL/IpintListUnit.cpp:1163 ← addPublicParams
+[ok] NBL/IpintListUnit.cpp:1165 ← TELEMETRY_META_PARAMS_MAP
+[ok] NBL/DetectorConfigurator.cpp:333 ← addDetectorTraits
+[ok] NBL/DetectorConfigurator.cpp:342 ← DETECTOR_GROUPS
+[ok] NBL/DetectorConfigurator.cpp:346 ← add_traits
+[ok] NBL/DetectorConfigurator.cpp:499 ← isRealtimeRecognitionEnabled
+[ok] NBL/DetectorConfigurator.cpp:500 ← isRecordingObjectsTrackingEnabled
+[ok] NBL/DetectorConfigurator.cpp:510 ← EVENT_TYPES_PROP
+[ok] NBL/DetectorConfigurator.cpp:511 ← DETECTOR_GROUPS_PROP
+[ok] NBL/DetectorConfigurator.cpp:521 ← IS_BIOMETRIC_RECOGNITION_ENABLED_PROP
+[ok] NBL/DetectorConfigurator.cpp:527 ← IS_COLOR_RECOGNITION_ENABLED_PROP
+[ok] NBL/DetectorConfigurator.cpp:530 ← REPORT_IMAGE_DESCRIPTOR_PROP
+[ok] NBL/DetectorConfigurator.cpp:555 ← InitializeExisting
+[ok] NBL/DetectorConfigurator.cpp:564 ← DetectorInfoRef
+[ok] NBL/DetectorConfigurator.cpp:689 ← PrepareListUnit
+[ok] NBL/DetectorConfigurator.cpp:803 ← resp.add_units
+[ok] NBL/DetectorConfigurator.cpp:805 ← set_access_point
+[ok] NBL/DetectorConfigurator.cpp:810 ← GetEnabled
+[ok] NBL/DetectorConfigurator.cpp:825 ← PROP_DETECTOR_TYPE
+[ok] NBL/DetectorConfigurator.cpp:829 ← addDetectorTraits
+[ok] NBL/DetectorConfigurator.cpp:837 ← PROP_CAMERA_REF
+[ok] NBL/DetectorConfigurator.cpp:978 ← ENABLE_REALTIME_RECOGNITION
+[ok] NBL/DetectorConfigurator.cpp:997 ← ENABLE_RECORDING_OBJECTS_TRACKING
+[ok] NBL/DetectorConfigurator.cpp:1009 ← addPublicParams
+[ok] NBL/DetectorConfigurator.cpp:1016 ← AddEventTypesProp
+[ok] NBL/DetectorConfigurator.cpp:1056 ← ListVisualElements
+[ok] NBL/DetectorConfigurator.cpp:1827 ← GetDetectorGroups
+[ok] NBL/DetectorConfigurator.cpp:1837 ← boost::split
+[ok] NBL/DetectorConfigurator.cpp:1922 ← ListVisualElements
+[ok] NBL/DetectorConfigurator.cpp:3096 ← "detector"
+[ok] NBL/DetectorConfigurator.cpp:3100 ← detectorIndex.find
+[ok] NBL/DetectorConfigurator.cpp:3116 ← addDetectorTraits
+[ok] NBL/DetectorConfigurator.cpp:3187 ← AddEventTypesProp
+[ok] NBL/DetectorConfigurator.cpp:3191 ← addStringProp
+[ok] NBLO/src/OffersCache.cpp:492 ← DETECTOR_GROUPS_PROP = "detector_groups"
+[ok] NBLO/src/OffersCache.cpp:493 ← DETECTOR_GROUPS = "detectorsGroup"
+[ok] NBL/NodeService.cpp:285 ← Microphone
+[ok] NBL/NodeService.cpp:287 ← HasMicAccess
+[ok] NBL/NodeService.cpp:306 ← Telemetry
+[ok] NBL/NodeService.cpp:308 ← HasPTZAccess
+[ok] NBL/NodeService.cpp:312 ← set_telemetry_priority
+[ok] NBL/NodeService.cpp:341 ← !s.IsEmbedded()
+[ok] NBL/NodeService.cpp:342 ← has_archive_bindings
+[ok] NBL/NodeService.cpp:344 ← hasArchiveAccess
+[ok] NBL/NodeService.cpp:405 ← VideoStreaming
+[ok] NBL/NodeService.cpp:407 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:418 ← Detector
+[ok] NBL/NodeService.cpp:890 ← group_ids
+[ok] NBL/NodeService.cpp:906 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:913 ← groupIds.empty
+[ok] NBL/NodeService.cpp:919 ← camera.GroupIds
+[ok] NBL/NodeService.cpp:937 ← fillCamera
+[ok] NBL/NodeService.cpp:957 ← GetCamerasByComponentsHandler
+[ok] NBL/NodeService.cpp:977 ← FindCameraByComponent
+[ok] NBL/NodeService.cpp:984 ← HasCameraAccess
+[ok] NBL/NodeService.cpp:999 ← fillCamera
+[ok] NBL/NodeService.cpp:2140 ← GetCameraArmState
+[ok] NBL/NodeService.cpp:2142 ← set_camera_access
+[ok] NBL/NodeService.cpp:2143 ← set_armed
+[ok] NBL/NodeService.cpp:2145 ← VIEW_MODE_FULL
+[ok] NBL/NodeService.cpp:2149 ← makeCameraFiller
+[ok] NBL/GroupManager.cpp:35 ← getConfigNames
+[ok] NBL/GroupManager.cpp:68 ← getGroupIds
+[ok] NBL/GroupManager.cpp:131 ← CONF_META_OFFERS
+[ok] NBL/GroupManager.cpp:489 ← ListGroupsHandler
+[ok] NBL/GroupManager.cpp:518 ← BatchGetGroupsHandler
+[ok] NBL/GroupManager.cpp:574 ← copyGroup
+[ok] NBL/GroupManager.cpp:582 ← GetGroupPermissions
+[ok] NBL/TopologyProvider.cpp:268 ← CameraChangedEvent
+[ok] NBL/TopologyProvider.cpp:272 ← addAllComponentEvents
+[ok] NBL/TopologyProvider.cpp:276 ← addGroupMembershipChangedEvents
+[ok] NBL/TopologyProvider.cpp:289 ← addGroupMembershipChangedEvents
+[ok] NBL/TopologyProvider.cpp:297 ← GroupId
+[ok] NBL/TopologyProvider.cpp:410 ← comparing old and new hashes
+[ok] NBL/EventTransform.cpp:1512 ← CameraArmStateEvent
+[ok] NBL/EventTransform.cpp:1524 ← set_state
+[ok] NBL/EventTransform.cpp:1538 ← set_access_point
+[ok] NBL/EventTypeTraits.h:426 ← GroupMembershipChangedEvent
+[ok] NBL/EventTypeTraits.h:435 ← group_id
+[ok] NBL/EventTypeTraits.h:440 ← ObjectActivatedEvent
+[ok] NBL/EventTypeTraits.h:449 ← access_point
+[ok] NBL/StateEventsBroker.cpp:32 ← ObjectActivatedEvent
+[ok] NBL/StateEventsBroker.cpp:33 ← set_is_activated
+[ok] NBL/StateEventsBroker.cpp:41 ← set_access_point
+[ok] NBL/StateEventsBroker.cpp:62 ← SendCachedEvent
+[ok] NBL/StateEventsBroker.cpp:64 ← SendOneShotEvent
+[ok] NBL/StateEventsBroker.cpp:239 ← GetState
+[ok] NBL/StateEventsBroker.cpp:246 ← return false
+[ok] NBL/StateEventsBroker.cpp:330 ← object.GetAccessPoint().empty
+[ok] NBL/StateEventsBroker.cpp:333 ← AVDetector
+[ok] NBL/StateEventsBroker.cpp:348 ← setState
+[ok] NBL/StateEventsBroker.cpp:424 ← removedFromCache = true
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:220 ← Connect
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:239 ← CopyCache
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:241 ← job->Send
+[ok] NCN/include/CommonNotificationCpp/GenericEventSenderJob.h:152 ← void Send
+[ok] NCN/include/CommonNotificationCpp/GenericEventSenderJob.h:158 ← filter(events)
+[ok] NBL/PermissionsChecker.cpp:226 ← castGroupPermissions
+[ok] NBL/PermissionsChecker.cpp:228 ← camera_access
+[ok] NBL/PermissionsChecker.cpp:240 ← telemetry_priority
+[ok] NBL/PermissionsChecker.cpp:672 ← HasCameraAccess
+[ok] NBL/PermissionsChecker.cpp:676 ← GetActiveRoles
+[ok] NBL/PermissionsChecker.cpp:718 ← MONITORING_ON_PROTECTION
+[ok] NBL/PermissionsChecker.cpp:721 ← ArmPrivate
+[ok] NBL/SecurityService.cpp:824 ← fillPermissionInfo
+[ok] NBL/SecurityService.cpp:831 ← HasCameraAccess
+[ok] NBL/SecurityService.cpp:833 ← set_camera_access
+[ok] NBL/SecurityService.cpp:926 ← PermissionInfoPaginationEngine
+[ok] NBL/SecurityService.cpp:956 ← PERMISSION_INFO_PAGE_SIZE
+[ok] NBL/SecurityService.cpp:996 ← fillPermissionInfo
+[ok] NBL/SecurityService.cpp:4165 ← ListObjectPermissionsHandler
+[ok] NBL/SecurityService.cpp:4172 ← USER_RIGHTS_SETUP_ACCESS_DEVICES_RIGHTS_ONLY
+[ok] NBL/SecurityService.cpp:4219 ← role_id
+[ok] NBL/SecurityService.cpp:4222 ← CAMERA_ACCESS_UNSPECIFIED
+[ok] NBL/SecurityService.cpp:4301 ← role_id
+[ok] NBL/SecurityService.cpp:4305 ← rolesVec
+[ok] NBL/ConfigurationService.cpp:1575 ← fillDetectorSimilarUnits
+[ok] NBL/ConfigurationService.cpp:1601 ← ParentDetector
+[ok] NBL/ConfigurationService.cpp:1606 ← fillSimilarUnit
+[ok] NBL/NodesConfigurator.cpp:212 ← UNIT_TYPE_OFFLINE_ANALYTICS
+[ok] NBL/OfflineAnalyticsConfig.cpp:195 ← ListUnit
+[ok] NBL/OfflineAnalyticsConfig.cpp:208 ← UNIT_TYPE_OFFLINE_ANALYTICS
+[ok] NBL/OfflineAnalyticsConfig.cpp:222 ← PROP_STORAGE_SOURCE
+[ok] NBL/IpintTrackerHelper.cpp:51 ← fillAllTrackerUnits
+[ok] NBL/IpintTrackerHelper.cpp:71 ← add_units
+[ok] NBL/FriendlyNameDecorator.cpp:160 ← Camera
+[ok] NBL/FriendlyNameDecorator.cpp:165 ← camera.DisplayName().empty
+[ok] NBL/FriendlyNameDecorator.cpp:206 ← Detector
+[ok] NBL/FriendlyNameDecorator.cpp:211 ← ParentDetector
+[ok] NBL/FriendlyNameDecorator.cpp:335 ← DisplayIdDecorator::Get
+[ok] SDK/ItvDetectorSdk/include/DetectorConstants.h:74 ← ITV8_DETECTOR_GROUP_MOTION_DETECTOR "MotionDetector"
+[ok] SDK/ItvDetectorSdk/include/DetectorConstants.h:107 ← ITV8_DETECTOR_GROUP_LPRDETECTOR
+[ok] internal/ngp/cameras.go:71 ← client.ListCameras
+[ok] internal/ngp/cameras.go:72 ← VIEW_MODE_FULL
+[ok] internal/ngp/cameras.go:109 ← func convertCamera
+[ok] internal/ngp/cameras.go:119 ← GetGroupIds
+[ok] internal/ngp/cameras.go:121 ← GetIsActivated
+[ok] internal/ngp/cameras.go:122 ← GetPtzs
+[ok] internal/ngp/cameras.go:123 ← GetCameraAccess
+[ok] internal/ngp/cameras.go:125 ← GetVideoStreams
+[ok] internal/ngp/cameras.go:134 ← GetDetectors
+[ok] internal/ngp/cameras.go:142 ← GetGroups
+[ok] internal/index/load.go:172 ← src.ListCameras
+[ok] internal/index/load.go:185 ← loadChannelBatch
+[ok] internal/index/load.go:186 ← applyDetectorGroups
+[ok] internal/index/load.go:202 ← deviceSource
+[ok] internal/index/load.go:225 ← slog.Warn
+[ok] internal/index/load.go:236 ← devices[i].Properties
+[ok] internal/index/load.go:350 ← func applyDetectorGroups
+[ok] internal/index/build.go:264 ← К-20
+Всего опор: 310, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] ## 1. Н-43.1.
+[ok] ## 2. Н-43.2.
+[ok] ## 3. Н-43.3.
+[ok] ## 4. Н-43.4.
+[ok] ## 5. Итог для планировщика
+[ok] ConfigurationService `ListUnits*` | GroupManager | События | Только DomainService
+[ok] **Можно ли убрать `ListCameras` из `internal/index/load.go:164-186`: нет
+[ok] `VIEW_MODE_NO_CHILD_OBJECTS`
+[ok] `traits.detectorsGroup`
+[ok] DetectorsGroupFromString
+[ok] GroupMembershipChangedEvent
+[ok] ObjectActivatedEvent
+[ok] GetCamerasByComponents
+Всего обязательных фрагментов: 13, расхождений: 0
+
+== Покрытие полей proto ==
+Camera: полей 40, строк 40, читает бакенд 15
+VideoStreaming: полей 7, строк 7, читает бакенд 5
+Detector: полей 19, строк 19, читает бакенд 6
+Telemetry: полей 10, строк 10, читает бакенд 0
+Всего полей: 76, отмечено читаемых: 26, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 internal/index/load.go:164-186 | groups, err := src.ListGroups(ctx)
+заметка:7 internal/ngp/cameras.go:109-148 | func convertCamera(item *domainpb.Camera) Camera {
+заметка:21 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15-27 | message VideoStreaming
+заметка:21 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:111-130 | message Telemetry
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27-99 | message UnitDescriptor
+заметка:25 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:302-367 | bl::config::UnitDescriptor* deviceUnit = resp.add_units();
+заметка:25 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:563-607 | void DeviceIpintConfigurator::FillVideoSourceUnit(bl::config::UnitDescriptor* videoUnit,
+заметка:25 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:709-759 | if (reqUnit.WithSubunits())
+заметка:30 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1079-1122 | message CameraChangedEvent
+заметка:30 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2068-2100 | message ConfigChangedEvent
+заметка:30 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:261-279 | private:
+заметка:30 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:410-428 | // Collecting only changed components by comparing old and new hashes
+заметка:33 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17-26 | message Group
+заметка:33 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:650-677 | };
+заметка:33 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:687-724 | PermisionCheckerResult<bl::security::ECameraAccess> hasCameraAccess(
+заметка:37 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-389 | message Camera
+заметка:37 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:186-259 | void fillCamera(
+заметка:37 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2151 | void fillCamera(const NComponents::Camera& in,
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:576-607 | auto const& cameraAP = composeVideoAP(qualifiedServiceName, vc.id, 0);
+заметка:41 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17-26 | message Group
+заметка:41 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1079-1094 | message CameraChangedEvent
+заметка:42 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:72-78 | // True if current unit description is incomplete.
+заметка:42 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:197-202 | fillPrimaryInfo(c, camera, idDecorator, nameDecorator);
+заметка:43 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:591-603 | auto const& displayName = [&]()
+заметка:43 ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-174 | std::string operator()(NComponents::Camera const& camera) const
+заметка:44 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:580-605 | auto const& fullDisplayId = [&]() -> std::string
+заметка:44 ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:335-337 | std::string DisplayIdDecorator::Get(NComponents::Camera const& camera) const
+заметка:44 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 | // Publish display ID of the channel in case of NVR or if it's not empty.
+заметка:45 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:110-115 | addStringPropLocalized(deviceUnit, PROP_NAME_ADDRESS, mainConf.host, trCtx, deviceKeyGetter);
+заметка:46 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:110-115 | addStringPropLocalized(deviceUnit, PROP_NAME_ADDRESS, mainConf.host, trCtx, deviceKeyGetter);
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:609-617 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2077-2105 | void makeUnitImmutable(::axxonsoft::bl::config::UnitDescriptor& unit, bool const traverseSubunits)
+заметка:47 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:200-240 | for (;;)
+заметка:48 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:104-105 | addStringPropLocalized(deviceUnit, PROP_NAME_VENDOR, mainConf.vendor, trCtx, deviceKeyGetter);
+заметка:49 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:104-106 | addStringPropLocalized(deviceUnit, PROP_NAME_VENDOR, mainConf.vendor, trCtx, deviceKeyGetter);
+заметка:50 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:104-107 | addStringPropLocalized(deviceUnit, PROP_NAME_VENDOR, mainConf.vendor, trCtx, deviceKeyGetter);
+заметка:51 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:106-108 | addStringPropLocalized(deviceUnit, PROP_NAME_MODEL_DISPLAY_NAME, trDrvCtx->GetText(settings.GetModel
+заметка:52 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:673-682 | auto const& comment = [&]()
+заметка:53 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1298-1312 | message CameraArmStateEvent
+заметка:53 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1512-1540 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::CameraArmStateEvent& ou
+заметка:54 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:660-670 | if (isNVR)
+заметка:54 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:132-135 | const auto serialNumber = getValue<std::string>(PROP_NAME_SERIAL_NUMBER, mainConf.metaParams);
+заметка:54 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:204-216 | if (const auto& geoLocation = c.GetGeoLocation())
+заметка:55 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:660-670 | if (isNVR)
+заметка:56 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:660-670 | if (isNVR)
+заметка:57 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:129-130 | const bool breakUnused = getValue<bool>(PROP_NAME_BREAK_UNUSED_CONNECTIONS, mainConf.metaParams);
+заметка:58 ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:132-133 | const auto serialNumber = getValue<std::string>(PROP_NAME_SERIAL_NUMBER, mainConf.metaParams);
+заметка:59 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:709-729 | if (reqUnit.WithSubunits())
+заметка:59 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1350 | using __compPart1 = boost::variant<
+заметка:60 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1815-1831 | for (const auto& mic : mainConf.microphones)
+заметка:60 ../ngp.axxon/BL/NativeBL/NodeService.cpp:285-297 | void operator()(const NComponents::Microphone& m)
+заметка:61 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1853-1861 | for (const auto& t : mainConf.telemetries)
+заметка:61 ../ngp.axxon/BL/NativeBL/NodeService.cpp:306-314 | void operator()(const NComponents::Telemetry& t)
+заметка:62 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:811-821 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session,
+заметка:62 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:893-897 | else if (subUnitIt->Type == UNIT_TYPE_ARCHIVE_CONTEXT)
+заметка:62 ../ngp.axxon/BL/NativeBL/NodeService.cpp:339-349 | virtual void operator()(const NComponents::StorageSource& s)
+заметка:63 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:893-897 | else if (subUnitIt->Type == UNIT_TYPE_ARCHIVE_CONTEXT)
+заметка:63 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:935-942 | // Add sub units
+заметка:63 ../ngp.axxon/BL/NativeBL/NodeService.cpp:344-377 | const bool hasArchiveAccess = s.IsEmbedded()
+заметка:64 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1733-1773 | void DeviceIpintConfigurator::ListAssociatedSubUnits(
+заметка:64 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1360-1374 | rayUnit->set_display_id(component ? DisplayIdDecorator(topology).Get(*component) : std::to_string(ra
+заметка:65 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1733-1773 | void DeviceIpintConfigurator::ListAssociatedSubUnits(
+заметка:65 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1388-1403 | relayUnit->set_display_id(component ? DisplayIdDecorator(topology).Get(*component) : std::to_string(
+заметка:66 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:732-754 | // Embedded detectors
+заметка:66 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-837 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:67 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:212-214 | else if (objectType == UNIT_TYPE_OFFLINE_ANALYTICS)
+заметка:67 ../ngp.axxon/BL/NativeBL/OfflineAnalyticsConfig.cpp:195-224 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:68 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:632-702 | if (reqUnit.WithProperties())
+заметка:68 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:709-759 | if (reqUnit.WithSubunits())
+заметка:68 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17-26 | message Group
+заметка:68 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:61-75 | message ListGroupsResponse
+заметка:68 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1715-1718 | message GroupMembershipChangedEvent
+заметка:69 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:601-607 | videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+заметка:69 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 | void sendEvent(const std::string& id,
+заметка:69 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:223-246 | camera->set_is_activated(states.GetState(c.Id()));
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1797-1813 | const std::string ap = composeIoDeviceAP(qualifiedServiceName, index);
+заметка:70 ../ngp.axxon/BL/NativeBL/NodeService.cpp:329-337 | void operator()(const NComponents::TextEventSource& t)
+заметка:71 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1834-1850 | for (const auto& sp : mainConf.speakers)
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:601-607 | videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:682 | addBoolPropLocalized(videoUnit, OffersConsts::ENABLED_PROP, vc.enabled, trCtx, videoSourceKeyGetter)
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2821-2824 | auto const& chEnabled = GetEnabled() && ch.enabled;
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2840 | .addBoolProp(CHANNEL_ENABLED_PROP, chEnabled)
+заметка:73 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:159-205 | const MetaParamsMap CHANNEL_META_PARAMS_MAP = {
+заметка:73 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:684 | listMetaParams(videoUnit, vc, trCtx, CHANNEL_META_PARAMS_MAP);
+заметка:74 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:206-210 | {PROP_NAME_VIDEO_BUFFER_SIZE,
+заметка:74 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:684 | listMetaParams(videoUnit, vc, trCtx, CHANNEL_META_PARAMS_MAP);
+заметка:75 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:211-212 | {PROP_NAME_VIDEO_BUFFER_ON,
+заметка:75 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:684 | listMetaParams(videoUnit, vc, trCtx, CHANNEL_META_PARAMS_MAP);
+заметка:76 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:213-220 | {PROP_NAME_ALTERNATIVE_CAMERA_NAME,
+заметка:76 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:684 | listMetaParams(videoUnit, vc, trCtx, CHANNEL_META_PARAMS_MAP);
+заметка:77 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:221-228 | {PROP_NAME_CAMERA_TYPE,
+заметка:77 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:684 | listMetaParams(videoUnit, vc, trCtx, CHANNEL_META_PARAMS_MAP);
+заметка:78 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560 | void DeviceIpintConfigurator::FillPrivacyMaskUnit(bl::config::UnitDescriptor* deviceUnit,
+заметка:78 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/primitive/Primitives.proto:112-127 | message SimplePolygon
+заметка:78 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:346-390 | std::size_t Camera::CalculateHash() const
+заметка:79 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:229-249 | {PROP_NAME_OVERLAY_TEXT_SETTINGS,
+заметка:79 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:684 | listMetaParams(videoUnit, vc, trCtx, CHANNEL_META_PARAMS_MAP);
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:302-310 | bl::config::UnitDescriptor* deviceUnit = resp.add_units();
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:353-355 | // Child units
+заметка:80 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:601-605 | videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+заметка:84 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:15-27 | message VideoStreaming
+заметка:84 internal/ngp/cameras.go:125-133 | for _, stream := range item.GetVideoStreams() {
+заметка:88 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:183-192 | auto const& streamIndexStr = std::to_string(streamIndex);
+заметка:89 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:168-250 | void DeviceIpintConfigurator::FillVideoStreamingUnit(bl::config::UnitDescriptor* streamUnit,
+заметка:89 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:564-570 | std::string findDecoder(DECLARE_LOGGER_ARG,
+заметка:89 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:617-632 | std::deque<std::string> accessPointIds;
+заметка:89 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:56-64 | std::size_t VideoStreaming::CalculateHash() const
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:192 | streamUnit->set_status(vs.enabled ? bl::config::UNIT_STATUS_ACTIVE : bl::config::UNIT_STATUS_INACTIV
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:213-216 | // It is forbidden to switch off the mainstream.
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2821-2824 | auto const& chEnabled = GetEnabled() && ch.enabled;
+заметка:90 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2894-2895 | .addBoolProp(ENABLED_PROP, chEnabled && strmg.enabled)
+заметка:91 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:183-190 | auto const& streamIndexStr = std::to_string(streamIndex);
+заметка:91 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2251-2254 | std::string VideoStreaming::defaultDisplayName(PTranslationContext const& trCtx) const
+заметка:92 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:183-191 | auto const& streamIndexStr = std::to_string(streamIndex);
+заметка:93 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:62-65 | // Add fps property.
+заметка:93 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:621 | constexpr int DEFAULT_EXPECTED_FPS = 30;
+заметка:93 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2882-2888 | const std::string sourceAP = composeVideoAP(serviceName, chIndex, streamIndex);
+заметка:94 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:186-192 | const auto* component = topology->Get().GetComponent<NComponents::VideoStreaming>(streamAP);
+заметка:94 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:32-44 | bl::events::ObjectActivatedEvent out {};
+заметка:98 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:255-287 | message Detector
+заметка:98 internal/ngp/cameras.go:134-145 | for _, detector := range item.GetDetectors() {
+заметка:102 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-810 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:102 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:399-415 | auto const& serviceNameQualified = settings.GetServiceName().Qualify();
+заметка:103 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-810 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:103 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:403-415 | const std::string translationKey = detectorInfo && !detectorInfo->name.empty() ?
+заметка:103 ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:206-216 | std::string operator()(NComponents::Detector const& d) const
+заметка:103 ../ngp.axxon/BL/NativeBL/OfflineAnalyticsConfig.cpp:206-215 | bl::config::UnitDescriptor* unit = resp.add_units();
+заметка:104 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-810 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:104 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:409-415 | const auto* component = scoppedAccess.GetComponent<NComponents::Detector>(accessPoint);
+заметка:104 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1132-1135 | if (detector.IsOfflineAnalytics)
+заметка:104 ../ngp.axxon/BL/NativeBL/OfflineAnalyticsConfig.cpp:206-210 | bl::config::UnitDescriptor* unit = resp.add_units();
+заметка:105 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:816-845 | // Set properties
+заметка:105 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1009-1017 | addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->properties : null
+заметка:105 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1127-1130 | // TODO: use id property here!
+заметка:105 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:147-162 | std::size_t Detector::CalculateHash() const
+заметка:105 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1575-1607 | void fillDetectorSimilarUnits(const TopologyProvider::ScoppedAccess& topology, const bl::config::Lis
+заметка:106 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:822-829 | const auto& inputType = mainConf.input;
+заметка:106 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:461-467 | auto detectorNameProp = addStringPropLocalized(detectorUnit, PropertyName::DETECTOR_NAME, vd.name, t
+заметка:107 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:825-829 | auto* detectorTypeProp = addStringPropLocalized(detectorUnit, PROP_DETECTOR_TYPE, detectorType, trSe
+заметка:107 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:463-467 | if (detectorInfo && !detectorInfo->name.empty())
+заметка:108 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-810 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:410-415 | detectorUnit->set_type(VIDEO_DETECTOR_UNITTYPE);
+заметка:108 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:317-349 | template<typename TItemStatusEvent>
+заметка:109 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:333-347 | void addDetectorTraits(TParent* parentUnit, GDRV::DetectorInfo const& detectorInfo, PTranslationCont
+заметка:109 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:825-830 | auto* detectorTypeProp = addStringPropLocalized(detectorUnit, PROP_DETECTOR_TYPE, detectorType, trSe
+заметка:109 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:147-171 | std::size_t Detector::CalculateHash() const
+заметка:110 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:664-673 | for (const auto& s : in.AppDataSources)
+заметка:110 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1347 | using __compPart1 = boost::variant<
+заметка:111 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1012-1017 | const auto& offersCache = scopedAccess.Offers();
+заметка:111 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3187-3193 | void AddEventTypesProp(bl::config::UnitDescriptor* detectorUnit, const Facility& detectorEventOffer)
+заметка:111 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:469-474 | const auto& offersCache = scoppedAccess.Offers();
+заметка:111 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:164-168 | for (const auto& s : AppDataSources)
+заметка:112 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-810 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:112 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:819-820 | addStringPropLocalized(detectorUnit, PropertyName::DISPLAY_NAME, current.displayName, trSettings);
+заметка:112 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2821-2824 | auto const& chEnabled = GetEnabled() && ch.enabled;
+заметка:112 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2931 | .addBoolProp(ENABLED_PROP, chEnabled && dtctr.enabled)
+заметка:113 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:976-979 | if (const auto val = HasRealtimeRecognizerOrigin(detectorInfo.value(), detectorType, cameraAP, loade
+заметка:113 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:498-510 | // NOTE: default is true so that old functionality is preserved until the configuration is updated
+заметка:114 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:983-998 | if (hasSpecificEvent(detectorInfo.get(), INPUT_TYPE_TARGET_LIST))
+заметка:114 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:498-510 | // NOTE: default is true so that old functionality is preserved until the configuration is updated
+заметка:115 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:487-488 | setStringProp(detectorUnit->add_traits(), PROP_STORYBOARD_REF, composeAnalyticsVideoAP(serviceNameQu
+заметка:115 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1137-1152 | // Fill app data sources
+заметка:116 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:520-521 | if (auto isBiometricRecognitionEnabled = getValueOptional<bool>(PROP_NAME_RECOGNITION_ENABLE, mainCo
+заметка:116 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1009-1010 | addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->properties : null
+заметка:117 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:526-527 | if (auto isColorRecognitionEnabled = getValueOptional<bool>(PROP_CALC_HSV, mainConf.publicParams))
+заметка:117 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1009-1010 | addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->properties : null
+заметка:118 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:529-530 | if (auto reportImageDescriptor = getValueOptional<bool>(PROP_REPORT_IMAGE_DESCRIPTOR, mainConf.publi
+заметка:118 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1009-1010 | addPublicParams(detectorUnit, mainConf.publicParams, detectorInfo ? &detectorInfo->properties : null
+заметка:119 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:420-436 | bool isPrivacyInfo(const Detector& detector)
+заметка:119 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:737-740 | *detector->mutable_visual_elements() = in.GetVisualElements();
+заметка:120 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1055-1062 | // Add sub units
+заметка:120 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1922-1937 | void ListVisualElements(DECLARE_LOGGER_ARG,
+заметка:120 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:173-190 | for (const auto& v: m_visualElements.visual_elements())
+заметка:124 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:111-130 | message Telemetry
+заметка:124 internal/ngp/cameras.go:109-123 | func convertCamera(item *domainpb.Camera) Camera {
+заметка:128 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1114-1124 | auto objectName = NCorbaHelpers::CObjectName::FromString(reqUnit.id);
+заметка:128 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1340 | using __compPart1 = boost::variant<
+заметка:129 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1117-1123 | const auto displayName = getName(accessPoint, settings.names);
+заметка:129 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2237-2244 | std::string LogicalEntry::DecoratedDisplayName(boost::optional<PTranslationContext const&> maybeTrCt
+заметка:129 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2324-2327 | std::string Telemetry::defaultDisplayName(PTranslationContext const& trCtx) const
+заметка:130 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1118-1123 | const auto* component = topology->Get().GetComponent<NComponents::Telemetry>(accessPoint);
+заметка:131 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1127-1141 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:131 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:225-240 | template<>
+заметка:131 ../ngp.axxon/BL/NativeBL/NodeService.cpp:306-314 | void operator()(const NComponents::Telemetry& t)
+заметка:132 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1124-1125 | telemetryUnit->set_stripped(false);
+заметка:132 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1147-1151 | if (reqUnit.WithProperties())
+заметка:132 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3090-3095 | .addBoolPropIfTrue(OffersConsts::Property::DISCRETE_OVER_CONTINUOUS,
+заметка:133 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1153-1168 | auto const& deviceInfo = settings.DeviceInfo();
+заметка:133 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3061-3069 | offers.push_back(CreateOffer(TELEMETRY_OFFER)
+заметка:134 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:252-255 | const MetaParamsMap TELEMETRY_META_PARAMS_MAP =
+заметка:134 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1163-1166 | addPublicParams(telemetryUnit, t.publicParams, pList, reqUnit.WithPropertyRanges(), trDrvCtx);
+заметка:134 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:108-111 | std::size_t Telemetry::CalculateHash() const
+заметка:135 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1143-1172 | auto& trCtx = settings.trCtx;
+заметка:135 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:903-920 | // Fill TagAndTrack and get PtzTourStateControl access_point
+заметка:136 ../ngp.axxon/BL/NativeBL/IpintTrackerHelper.cpp:51-90 | void fillAllTrackerUnits(DECLARE_LOGGER_ARG, const IPINT30::SObserver& observer,
+заметка:136 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:903-920 | // Fill TagAndTrack and get PtzTourStateControl access_point
+заметка:136 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1347 | using __compPart1 = boost::variant<
+заметка:137 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1124-1125 | telemetryUnit->set_stripped(false);
+заметка:137 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:518-522 | virtual void ConvertComponent(const Telemetry& in, bl::domain::Telemetry* ptz) const override
+заметка:137 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:32-44 | bl::events::ObjectActivatedEvent out {};
+заметка:141 internal/index/load.go:202-240 | // deviceSource — чтение устройств по uid; SnapshotSource и CameraSource подходят.
+заметка:141 internal/index/load.go:87-107 | storageNodes := make(map[string]string)
+заметка:142 internal/index/build.go:254-277 | for _, camera := range snapshot.Cameras {
+заметка:150 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessi
+заметка:160 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:78-104 | service GroupManager
+заметка:160 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17-26 | message Group
+заметка:160 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:489-516 | void ListGroupsHandler(const bl::groups::ListGroupsRequest& req,
+заметка:160 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:518-553 | void BatchGetGroupsHandler(const bl::groups::BatchGetGroupsRequest& req,
+заметка:160 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:574-602 | inline void copyGroup(bl::groups::Group* out, const bl::groups::Group& in, PSessionReader session, c
+заметка:161 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:35-84 | void getConfigNames(InfraServer::TNames& configNames, const bl::groups::SetObjectsMembershipRequest&
+заметка:161 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:123-161 | bool commitChanges(const bl::groups::SetObjectsMembershipRequest& req, NGrpcHelpers::RpcContext cons
+заметка:161 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:27-99 | message UnitDescriptor
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:632-702 | if (reqUnit.WithProperties())
+заметка:161 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:709-759 | if (reqUnit.WithSubunits())
+заметка:162 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:492-513 | void setCameraInfo(Camera& camera, const OffersCache& offersCache, const MembershipList& groups)
+заметка:162 ../ngp.axxon/BL/NativeBL/NodeService.cpp:890-927 | const auto& groupIds = req.group_ids();
+заметка:162 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:248-258 | camera->set_comment(NUnicode::ToUtf8(c.GetComment()));
+заметка:163 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1715-1718 | message GroupMembershipChangedEvent
+заметка:163 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:276 | addGroupMembershipChangedEvents(m_observer.GetChanged(), corbaEvents);
+заметка:163 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:289-300 | void addGroupMembershipChangedEvents(std::set<std::string> groups,
+заметка:163 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:425-436 | template<>
+заметка:167 ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-950 | const auto& session = m_permissions->GetReader(ctx.client_metadata());
+заметка:183 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 | void sendEvent(const std::string& id,
+заметка:183 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:183 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:152-166 | void Send(TPEvents events)
+заметка:183 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:124-132 | message PullEventsRequest
+заметка:183 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:178-190 | service DomainNotifier
+заметка:187 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:239-247 | bool GetState(const std::string& ap) const override
+заметка:187 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:400-426 | template<class TEvent>
+заметка:188 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:223-246 | camera->set_is_activated(states.GetState(c.Id()));
+заметка:189 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:239-242 | auto cache = TTraits::CopyCache(m_store.cleanAndGet());
+заметка:189 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:259-272 | void SendEvents(TPEvents events)
+заметка:191 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2151 | void fillCamera(const NComponents::Camera& in,
+заметка:191 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:223-246 | camera->set_is_activated(states.GetState(c.Id()));
+заметка:195 ../ngp.axxon/BL/NativeBL/NodeService.cpp:957-1007 | void GetCamerasByComponentsHandler(
+заметка:197 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:759-775 | message ListObjectsPermissionsInfoRequest
+заметка:197 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4296-4307 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:197 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:925-997 | template<typename TCollection>
+заметка:197 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:824-835 | void fillPermissionInfo(const NComponents::Camera& c, const std::string& parentAccessPoint, bl::secu
+заметка:197 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:672-724 | virtual std::pair<bool, bl::security::ECameraAccess> HasCameraAccess(
+заметка:199 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:453-469 | message ListObjectPermissionsRequest
+заметка:199 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4214-4227 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:199 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4165-4173 | void ListObjectPermissionsHandler(
+заметка:221 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3094-3103 | if (reqUnit.WithProperties())
+заметка:221 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:555-568 | void InitializeExisting(InitializationContext initCtx) override final
+заметка:221 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:822-829 | const auto& inputType = mainConf.input;
+заметка:222 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:332-347 | template<typename TParent>
+заметка:222 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:492-493 | const char* const DETECTOR_GROUPS_PROP = "detector_groups";
+заметка:222 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:825-830 | auto* detectorTypeProp = addStringPropLocalized(detectorUnit, PROP_DETECTOR_TYPE, detectorType, trSe
+заметка:222 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3114-3117 | auto* detectorTypeProp = addStringPropLocalized(detectorUnit, PROP_DETECTOR_TYPE, detector, trSettin
+заметка:222 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:476-479 | if (detectorInfo)
+заметка:223 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:1827-1840 | std::vector<std::string> GetDetectorGroups(boost::optional<GDRV::DetectorInfo const&> detectorInfo)
+заметка:223 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1170-1182 | if (const auto* dgProp = f.Desc.Get<std::vector<std::string>>(DETECTOR_GROUPS_PROP))
+заметка:223 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2376-2406 | ::axxonsoft::bl::events::EDetectorsGroup DetectorsGroupFromString(const std::string& group)
+заметка:223 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:713-716 | for (const auto& dg : in.DetectorGroups)
+заметка:224 ../ngp.axxon/external/axxonsoft.sdk/ItvDetectorSdk/include/DetectorConstants.h:74 | #define ITV8_DETECTOR_GROUP_MOTION_DETECTOR "MotionDetector"
+заметка:224 ../ngp.axxon/external/axxonsoft.sdk/ItvDetectorSdk/include/DetectorConstants.h:107 | #define ITV8_DETECTOR_GROUP_LPRDETECTOR				"LprDetector"
+заметка:224 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2378-2384 | static const std::map<std::string, ::axxonsoft::bl::events::EDetectorsGroup> DETECTORS_GROUP_MAP = b
+заметка:225 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:775-779 | boost::optional<const GDRV::DetectorInfo&> detectorInfo;
+заметка:225 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:825-835 | auto* detectorTypeProp = addStringPropLocalized(detectorUnit, PROP_DETECTOR_TYPE, detectorType, trSe
+заметка:227 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:153-178 | enum EDetectorsGroup
+заметка:227 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:2376-2406 | ::axxonsoft::bl::events::EDetectorsGroup DetectorsGroupFromString(const std::string& group)
+заметка:231 internal/index/load.go:350-372 | func applyDetectorGroups(snapshot *Snapshot, cameras []ngp.Camera) {
+заметка:248 internal/index/load.go:164-186 | groups, err := src.ListGroups(ctx)
+заметка:250 internal/ngp/cameras.go:62-73 | func (c *Conn) ListCameras(ctx context.Context, pageSize int32) ([]Camera, error) {
+заметка:250 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2151 | void fillCamera(const NComponents::Camera& in,
+заметка:250 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:186-259 | void fillCamera(
+заметка:250 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:477-486 | enum EViewMode
+заметка:254 internal/index/load.go:202-240 | // deviceSource — чтение устройств по uid; SnapshotSource и CameraSource подходят.
+
+Всего ссылок-диапазонов: 269, ошибок: 0
+
+ИТОГ: расхождений 0
