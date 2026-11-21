@@ -155,7 +155,7 @@ func readPrivacyMaskUnits(t *testing.T, e *patchEnv) []ngp.Unit {
 	if err != nil || len(cameras) != 1 {
 		t.Fatalf("BatchGetCameras = %v, %v", cameras, err)
 	}
-	units, _, _, err := e.conn.ListUnits(e.ctx, []string{cameras[0].DeviceID + "/VideoChannel.0"}, 5)
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{cameras[0].DeviceID + "/VideoChannel.0"}, 5)
 	if err != nil || len(units) != 1 {
 		t.Fatalf("ListUnits = %v, %v", units, err)
 	}

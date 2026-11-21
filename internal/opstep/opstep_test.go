@@ -159,7 +159,7 @@ func (e *stepEnv) removeDirect(t *testing.T, uid string) {
 
 func (e *stepEnv) detector(t *testing.T, uid string) ngp.Unit {
 	t.Helper()
-	units, _, _, err := e.conn.ListUnits(e.ctx, []string{uid}, 0)
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{uid}, 0)
 	if err != nil || len(units) != 1 {
 		t.Fatalf("детектор %s: units=%v err=%v", uid, units, err)
 	}
@@ -386,7 +386,7 @@ func TestRevertCreatedAlreadyRemovedNoCall(t *testing.T) {
 
 func createdChildren(t *testing.T, e *stepEnv) map[string]string {
 	t.Helper()
-	units, _, _, err := e.conn.ListUnits(e.ctx, []string{stepChannel}, 0x5)
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepChannel}, 0x5)
 	if err != nil || len(units) != 1 {
 		t.Fatalf("канал: units=%v err=%v", units, err)
 	}

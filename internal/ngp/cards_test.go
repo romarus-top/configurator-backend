@@ -65,7 +65,7 @@ func TestListUnitsByAccessPointsStreams(t *testing.T) {
 		t.Fatal("нет камеры с потоками")
 	}
 	before := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPointsStream"]
-	units, notFound, unreachable, err := c.ListUnitsByAccessPoints(ctx, []string{camera.AccessPoint, "no/such/ap"}, 0x5)
+	units, notFound, unreachable, err := c.ListUnitsByAccessPointsStream(ctx, []string{camera.AccessPoint, "no/such/ap"}, 0x5)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestListUnitsByAccessPointsStreams(t *testing.T) {
 func TestSecretPresenceWithoutValue(t *testing.T) {
 	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
 
-	units, _, _, err := c.ListUnits(ctx, []string{"hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"}, 0)
+	units, _, _, err := c.ListUnitsStream(ctx, []string{"hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
-	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
@@ -14,16 +13,16 @@ import (
 // SnapshotSource — вызовы адаптера NGP, нужные для построения снимка.
 // Токен пользователя уже содержится в контексте вызова.
 type SnapshotSource interface {
-	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListUnitsStream(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 	EnumerateNodes(ctx context.Context) ([]ngp.NodeInfo, error)
 	ListGroups(ctx context.Context) ([]ngp.Group, error)
 	ListCameras(ctx context.Context, pageSize int32) ([]ngp.Camera, error)
-	ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListUnitsByAccessPointsStream(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 }
 
 // Load читает снимок домена семью шагами ADR-005.
 func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
-	roots, _, _, err := src.ListUnits(ctx, nil, 0)
+	roots, _, _, err := src.ListUnitsStream(ctx, nil, 0)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("загрузка корня домена: %w", err)
 	}
@@ -62,7 +61,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		}
 		snapshot.Nodes = append(snapshot.Nodes, Node{UID: node.UID, ID: node.Name, Name: name, Allocated: node.Allocated, State: node.State})
 	}
-	nodeUnits, _, unreachable, err := src.ListUnits(ctx, nodeUIDs, 5)
+	nodeUnits, _, unreachable, err := src.ListUnitsStream(ctx, nodeUIDs, 5)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("загрузка детей узлов: %w", err)
 	}
@@ -115,7 +114,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		storageUIDs = append(storageUIDs, uid)
 	}
 	sort.Strings(storageUIDs)
-	storageUnits, _, unreachable, err := src.ListUnits(ctx, storageUIDs, 5)
+	storageUnits, _, unreachable, err := src.ListUnitsStream(ctx, storageUIDs, 5)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("загрузка хранилищ: %w", err)
 	}
@@ -201,12 +200,15 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 
 // deviceSource — чтение устройств по uid; SnapshotSource и CameraSource подходят.
 type deviceSource interface {
-	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListUnitsStream(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 }
 
 // vmWithProperties — EUnitDisplayMode.VM_WITH_PROPERTIES: свойства без детей
 // (../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-132).
-const vmWithProperties = 1
+const (
+	vmWithProperties     = 1
+	listRequestBatchSize = 2000
+)
 
 // loadFullDevices дочитывает устройства по uid: укороченное устройство из детей узла не несёт
 // user и password (план 1.1, раздел 3.2: login ← DeviceIpint.user). Без права настройки устройств
@@ -220,10 +222,15 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 	for _, device := range devices {
 		uids = append(uids, device.UID)
 	}
-	units, _, _, err := src.ListUnits(ctx, uids, vmWithProperties)
-	if err != nil {
-		slog.Warn("чтение устройств NGP по uid не выполнено", "devices", len(uids), "error", err)
-		return
+	var units []ngp.Unit
+	for start := 0; start < len(uids); start += listRequestBatchSize {
+		end := min(start+listRequestBatchSize, len(uids))
+		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], vmWithProperties)
+		if err != nil {
+			slog.Warn("чтение устройств NGP по uid не выполнено", "devices", len(uids), "error", err)
+			return
+		}
+		units = append(units, batch...)
 	}
 	full := make(map[string]ngp.Unit, len(units))
 	for _, unit := range units {
@@ -270,7 +277,7 @@ func snapshotCamera(camera ngp.Camera) Camera {
 
 // channelSource — чтение пакета видеоканалов; SnapshotSource и CameraSource подходят.
 type channelSource interface {
-	ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListUnitsByAccessPointsStream(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 }
 
 func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot) {
@@ -293,13 +300,25 @@ func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot
 	if len(accessPoints) == 0 {
 		return
 	}
-	batchCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-	channels, notFound, unreachable, err := src.ListUnitsByAccessPoints(batchCtx, accessPoints, 5)
-	cancel()
+	var channels []ngp.Unit
+	var notFound, unreachable []string
+	var err error
+	for start := 0; start < len(accessPoints); start += listRequestBatchSize {
+		end := min(start+listRequestBatchSize, len(accessPoints))
+		var batchChannels []ngp.Unit
+		var batchNotFound, batchUnreachable []string
+		batchChannels, batchNotFound, batchUnreachable, err = src.ListUnitsByAccessPointsStream(ctx, accessPoints[start:end], 5)
+		channels = append(channels, batchChannels...)
+		notFound = append(notFound, batchNotFound...)
+		unreachable = append(unreachable, batchUnreachable...)
+		if err != nil {
+			break
+		}
+	}
 	outcome := "ok"
 	if err != nil || len(notFound) > 0 || len(unreachable) > 0 {
 		outcome = "error"
-		if errors.Is(err, context.DeadlineExceeded) || errors.Is(batchCtx.Err(), context.DeadlineExceeded) {
+		if errors.Is(err, context.DeadlineExceeded) {
 			outcome = "timeout"
 		}
 	}

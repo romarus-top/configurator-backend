@@ -20,37 +20,67 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
+const slowPathLimit = 30 * time.Second
+
 type measurement struct {
-	name  string
-	value string
-	unit  string
+	name   string
+	value  string
+	unit   string
+	target string
+	result string
+}
+
+type scaleOptions struct {
+	load  bool
+	users int
+}
+
+type limitedResult struct {
+	value     string
+	elapsed   time.Duration
+	completed int
+	total     int
 }
 
 func main() {
 	cameras := flag.Int("cameras", 250000, "число камер")
 	nodes := flag.Int("nodes", 2500, "число узлов")
+	load := flag.Bool("load", false, "загружать снимок через поддельный NGP")
+	users := flag.Int("users", 2, "число пользователей в замере кэша")
 	flag.Parse()
-	if *cameras <= 0 || *nodes <= 0 || *nodes > *cameras {
-		fmt.Fprintln(os.Stderr, "нужны положительные числа камер и узлов, узлов не больше камер")
+	if *cameras <= 0 || *nodes <= 0 || *nodes > *cameras || *users <= 0 {
+		fmt.Fprintln(os.Stderr, "нужны положительные числа камер, узлов и пользователей, узлов не больше камер")
 		os.Exit(2)
 	}
-	if err := runScale(*cameras, *nodes); err != nil {
+	if err := runScale(*cameras, *nodes, scaleOptions{load: *load, users: *users}); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func runScale(cameras, nodes int) error {
+func runScale(cameras, nodes int, options scaleOptions) error {
 	fmt.Printf("Форма: %d камер, %d узлов, 250 папок, 2 потока на камеру, 1 хранилище и том на узел, детектор у каждой десятой камеры; без связи 10%% камер и 1%% узлов.\n\n", cameras, nodes)
-	fixture, direct := generateDataset(cameras, nodes)
-	snapshot := direct
-	loadTime, loadErr := loadThroughNGP(fixture)
-	results := make([]measurement, 0, 7)
-	if loadErr != nil {
-		fmt.Printf("загрузка через NGP: %v\n\n", loadErr)
-	} else {
-		snapshot = loadTime.snapshot
-		results = append(results, measurement{"Загрузка снимка через поддельный NGP", formatDuration(loadTime.elapsed), "с"})
+	fixture, snapshot := generateDataset(cameras, nodes)
+	results := make([]measurement, 0, 16)
+	if options.load {
+		start := time.Now()
+		loaded, loadErr := loadThroughNGP(fixture)
+		if loadErr != nil {
+			results = append(results,
+				failedMeasurement("Загрузка снимка через поддельный NGP с пределом 4 МиБ", loadErr, "проходит; время — замер"),
+				failedMeasurement("Время до готовности после старта", loadErr, "замер; 503 за ≤ 50 мс — БД-7"))
+		} else {
+			snapshot = loaded.snapshot
+			results = append(results, durationMeasurement("Загрузка снимка через поддельный NGP с пределом 4 МиБ", loaded.elapsed, "проходит; время — замер", 0))
+			base, err := index.Build(snapshot)
+			if err != nil {
+				return fmt.Errorf("Build после Load: %w", err)
+			}
+			runtime.KeepAlive(base)
+			results = append(results, durationMeasurement("Время до готовности после старта", time.Since(start), "замер; 503 за ≤ 50 мс — БД-7", 0))
+		}
+		printMeasurements(results)
+		return nil
 	}
 
 	runtime.GC()
@@ -64,9 +94,10 @@ func runScale(cameras, nodes int) error {
 	runtime.ReadMemStats(&after)
 	runtime.KeepAlive(base)
 	heapDelta := int64(after.HeapAlloc) - int64(before.HeapAlloc)
-	results = append(results, measurement{"Память одного индекса (HeapAlloc)", fmt.Sprintf("%.1f", float64(heapDelta)/(1024*1024)), "МиБ"})
+	heapMiB := float64(heapDelta) / (1024 * 1024)
+	results = append(results, numberMeasurement("Память одного индекса (HeapAlloc)", heapMiB, "МиБ", "≤ 1 500 МиБ", heapMiB <= 1500))
 
-	results = append(results, measurement{"Build, медиана 5", formatDuration(medianDuration(5, func() time.Duration {
+	results = append(results, durationMeasurement("Build, медиана 5", medianDuration(5, func() time.Duration {
 		start := time.Now()
 		idx, err := index.Build(snapshot)
 		if err != nil {
@@ -75,8 +106,8 @@ func runScale(cameras, nodes int) error {
 		elapsed := time.Since(start)
 		runtime.KeepAlive(idx)
 		return elapsed
-	})), "с"})
-	results = append(results, measurement{"Rebuild, медиана 5", formatDuration(medianDuration(5, func() time.Duration {
+	}), "замер", 0))
+	results = append(results, durationMeasurement("Rebuild, медиана 5", medianDuration(5, func() time.Duration {
 		start := time.Now()
 		idx, err := index.Rebuild(snapshot, base)
 		if err != nil {
@@ -85,7 +116,7 @@ func runScale(cameras, nodes int) error {
 		elapsed := time.Since(start)
 		runtime.KeepAlive(idx)
 		return elapsed
-	})), "с"})
+	}), "≤ 10 с", 10*time.Second))
 
 	changed := snapshot
 	changed.Cameras = append([]index.Camera(nil), snapshot.Cameras...)
@@ -94,7 +125,7 @@ func runScale(cameras, nodes int) error {
 	if err != nil {
 		return fmt.Errorf("Rebuild с правкой: %w", err)
 	}
-	results = append(results, measurement{"Diff двух индексов с одной правкой, медиана 5", formatDuration(medianDuration(5, func() time.Duration {
+	results = append(results, durationMeasurement("Diff двух индексов с одной правкой, медиана 5", medianDuration(5, func() time.Duration {
 		start := time.Now()
 		changes := index.Diff(base, changedIndex)
 		elapsed := time.Since(start)
@@ -102,10 +133,10 @@ func runScale(cameras, nodes int) error {
 			panic("Diff не нашёл правку")
 		}
 		return elapsed
-	})), "с"})
+	}), "замер", 0))
 
 	rng := rand.New(rand.NewSource(1))
-	results = append(results, measurement{"Событие связи: WithStatus + Diff, медиана 100", formatMilliseconds(medianDuration(100, func() time.Duration {
+	results = append(results, limitedDurationMeasurement("Событие связи: WithStatus + Diff, медиана 100", limitedMedian(100, slowPathLimit, func() time.Duration {
 		camera := snapshot.Cameras[rng.Intn(len(snapshot.Cameras))]
 		uid := extid.FromNGP(camera.AccessPoint)
 		entry, err := base.Get(uid)
@@ -125,10 +156,14 @@ func runScale(cameras, nodes int) error {
 		}
 		runtime.KeepAlive(updated)
 		return elapsed
-	})), "мс"})
+	}), "≤ 5 мс", 5*time.Millisecond))
 
-	// Unit.hasChildren страницы GET /units: до первого видимого ребёнка в каждой из четырёх
-	// раскладок (план 1.3а, Р-1). Страница серверов — худший случай: у узла тысячи камер.
+	results = append(results, limitedDurationMeasurement("Пачка 2 500 событий связи (узлы 1 % без связи)", measureLinkBatch(base, snapshot), "≤ 300 мс", 300*time.Millisecond))
+	results = append(results, limitedDurationMeasurement("Точечная правка камеры (сейчас Rebuild + Diff), медиана 3", measureCameraPatch(snapshot, base), "≤ 20 мс", 20*time.Millisecond))
+	results = append(results, limitedDurationMeasurement("Точечная правка хранилища со 100 привязками (сейчас Rebuild + Diff)", measureStoragePatch(snapshot, base), "≤ 100 мс", 100*time.Millisecond))
+	results = append(results, measurement{name: "Событие → Change на поддельном NGP, правка камеры", value: "— (БД-4)", target: "≤ 1 с", result: "—"})
+	results = append(results, measureCacheUsers(snapshot, base, heapMiB, options.users))
+
 	for _, page := range []struct {
 		name   string
 		filter index.Filter
@@ -141,7 +176,7 @@ func runScale(cameras, nodes int) error {
 		if err != nil {
 			return fmt.Errorf("List: %w", err)
 		}
-		results = append(results, measurement{page.name, formatMilliseconds(medianDuration(20, func() time.Duration {
+		results = append(results, msMeasurement(page.name, medianDuration(20, func() time.Duration {
 			start := time.Now()
 			found := 0
 			for _, item := range listed.Items {
@@ -155,15 +190,170 @@ func runScale(cameras, nodes int) error {
 			elapsed := time.Since(start)
 			runtime.KeepAlive(found)
 			return elapsed
-		})), "мс"})
+		}), "замер", 0))
 	}
 
-	fmt.Println("| Замер | Значение | Единицы |")
-	fmt.Println("| --- | ---: | --- |")
-	for _, result := range results {
-		fmt.Printf("| %s | %s | %s |\n", result.name, result.value, result.unit)
-	}
+	printMeasurements(results)
 	return nil
+}
+
+func measureLinkBatch(base *index.Index, snapshot index.Snapshot) limitedResult {
+	selected := make(map[string]bool)
+	for _, node := range snapshot.Nodes {
+		if node.State == "STARTED" && len(selected) < (len(snapshot.Nodes)+99)/100 {
+			selected[node.UID] = true
+		}
+	}
+	uids := make([]string, 0)
+	for _, camera := range snapshot.Cameras {
+		if selected[camera.ChannelProperties["serverId"].(string)] {
+			uids = append(uids, extid.FromNGP(camera.AccessPoint))
+		}
+	}
+	return limitedMedian(1, slowPathLimit, func() time.Duration {
+		start := time.Now()
+		final := base
+		for _, uid := range uids {
+			entry, err := final.Get(uid)
+			if err != nil {
+				panic(err)
+			}
+			link := "offline"
+			if entry.Status.Link == "offline" {
+				link = "online"
+			}
+			final = final.WithStatus(uid, index.Status{Link: link})
+		}
+		changes := index.Diff(base, final)
+		if len(changes) != len(uids) {
+			panic(fmt.Sprintf("пачка связи: Diff нашёл %d вместо %d", len(changes), len(uids)))
+		}
+		runtime.KeepAlive(final)
+		return time.Since(start)
+	})
+}
+
+func measureCameraPatch(snapshot index.Snapshot, base *index.Index) limitedResult {
+	return limitedMedian(3, slowPathLimit, func() time.Duration {
+		changed := snapshot
+		changed.Cameras = append([]index.Camera(nil), snapshot.Cameras...)
+		changed.Cameras[0].Name += " (Patch)"
+		return rebuildAndDiff(changed, base)
+	})
+}
+
+func measureStoragePatch(snapshot index.Snapshot, base *index.Index) limitedResult {
+	return limitedMedian(3, slowPathLimit, func() time.Duration {
+		changed := snapshot
+		changed.Storages = append([]index.Storage(nil), snapshot.Storages...)
+		changed.Storages[0].Name += " (Patch)"
+		return rebuildAndDiff(changed, base)
+	})
+}
+
+func rebuildAndDiff(changed index.Snapshot, base *index.Index) time.Duration {
+	start := time.Now()
+	updated, err := index.Rebuild(changed, base)
+	if err != nil {
+		panic(err)
+	}
+	changes := index.Diff(base, updated)
+	if len(changes) == 0 {
+		panic("Rebuild + Diff не нашёл правку")
+	}
+	runtime.KeepAlive(updated)
+	return time.Since(start)
+}
+
+func measureCacheUsers(snapshot index.Snapshot, base *index.Index, oneIndexMiB float64, users int) measurement {
+	runtime.GC()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	cache := index.NewCache(time.Now)
+	defer cache.Close()
+	for n := 0; n < users; n++ {
+		idx, err := cache.Get(context.Background(), index.Key{UserID: fmt.Sprintf("u%d", n+1)}, func(context.Context) (*index.Index, error) {
+			return index.Build(snapshot)
+		})
+		if err != nil {
+			panic(err)
+		}
+		runtime.KeepAlive(idx)
+	}
+	runtime.GC()
+	runtime.ReadMemStats(&after)
+	runtime.KeepAlive(base)
+	memoryMiB := float64(int64(after.HeapAlloc)-int64(before.HeapAlloc)) / (1024 * 1024)
+	limit := oneIndexMiB * 1.1
+	return numberMeasurement(fmt.Sprintf("Память %d пользователей через Cache", users), memoryMiB, "МиБ", "≈ один индекс (≤ 1,1× строки памяти)", memoryMiB <= limit)
+}
+
+func limitedMedian(repeats int, limit time.Duration, measure func() time.Duration) limitedResult {
+	values := make([]time.Duration, 0, repeats)
+	start := time.Now()
+	for n := 0; n < repeats; n++ {
+		if time.Since(start) >= limit {
+			formatted := fmt.Sprintf("> %.0f с", limit.Seconds())
+			if limit < time.Second {
+				formatted = "> " + formatMilliseconds(limit) + " мс"
+			}
+			return limitedResult{value: fmt.Sprintf("%s (%d из %d)", formatted, len(values), repeats), completed: len(values), total: repeats}
+		}
+		values = append(values, measure())
+	}
+	sort.Slice(values, func(i, j int) bool { return values[i] < values[j] })
+	return limitedResult{value: formatMilliseconds(values[len(values)/2]), elapsed: values[len(values)/2], completed: len(values), total: repeats}
+}
+
+func limitedDurationMeasurement(name string, result limitedResult, target string, threshold time.Duration) measurement {
+	if result.completed != result.total {
+		return measurement{name: name, value: result.value, unit: "мс", target: target, result: "❌"}
+	}
+	return durationMeasurement(name, result.elapsed, target, threshold)
+}
+
+// msMeasurement — строка без порога в миллисекундах.
+func msMeasurement(name string, value time.Duration, target string, threshold time.Duration) measurement {
+	result := durationMeasurement(name, value, target, threshold)
+	result.value, result.unit = formatMilliseconds(value), "мс"
+	return result
+}
+
+func durationMeasurement(name string, value time.Duration, target string, threshold time.Duration) measurement {
+	unit := "с"
+	formatted := formatDuration(value)
+	if target == "≤ 5 мс" || target == "≤ 20 мс" || target == "≤ 100 мс" || target == "≤ 300 мс" {
+		unit = "мс"
+		formatted = formatMilliseconds(value)
+	}
+	result := "—"
+	if threshold > 0 {
+		result = "✅"
+		if value > threshold {
+			result = "❌"
+		}
+	}
+	return measurement{name: name, value: formatted, unit: unit, target: target, result: result}
+}
+
+func numberMeasurement(name string, value float64, unit, target string, passed bool) measurement {
+	result := "❌"
+	if passed {
+		result = "✅"
+	}
+	return measurement{name: name, value: fmt.Sprintf("%.1f", value), unit: unit, target: target, result: result}
+}
+
+func failedMeasurement(name string, err error, target string) measurement {
+	return measurement{name: name, value: fmt.Sprintf("ошибка: %v", err), target: target, result: "❌"}
+}
+
+func printMeasurements(results []measurement) {
+	fmt.Println("| Замер | Значение | Единицы | Цель | Итог |")
+	fmt.Println("| --- | ---: | --- | --- | --- |")
+	for _, result := range results {
+		fmt.Printf("| %s | %s | %s | %s | %s |\n", result.name, result.value, result.unit, result.target, result.result)
+	}
 }
 
 type loadResult struct {

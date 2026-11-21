@@ -410,6 +410,7 @@ type fakeLoadSource struct {
 	masks           []int32
 	pageSize        int32
 	channelUnits    []ngp.Unit
+	deviceUIDs      [][]string
 	channelNotFound []string
 	channelErr      error
 	accessPoints    [][]string
@@ -438,10 +439,11 @@ func newFakeLoadSource() *fakeLoadSource {
 	}
 }
 
-func (s *fakeLoadSource) ListUnits(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+func (s *fakeLoadSource) ListUnitsStream(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
 	if mask == 1 {
 		// Дочитывание устройств по uid (VM_WITH_PROPERTIES): полное устройство с логином.
 		s.calls = append(s.calls, "devices")
+		s.deviceUIDs = append(s.deviceUIDs, append([]string(nil), uids...))
 		units := make([]ngp.Unit, 0, len(uids))
 		for _, uid := range uids {
 			units = append(units, ngp.Unit{Type: "DeviceIpint", UID: uid, Properties: map[string]any{"user": "admin"}})
@@ -481,7 +483,7 @@ func (s *fakeLoadSource) ListCameras(_ context.Context, pageSize int32) ([]ngp.C
 	return s.cameras, nil
 }
 
-func (s *fakeLoadSource) ListUnitsByAccessPoints(_ context.Context, accessPoints []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+func (s *fakeLoadSource) ListUnitsByAccessPointsStream(_ context.Context, accessPoints []string, mask int32) ([]ngp.Unit, []string, []string, error) {
 	s.calls = append(s.calls, "access")
 	s.accessPoints = append(s.accessPoints, append([]string(nil), accessPoints...))
 	s.accessMasks = append(s.accessMasks, mask)

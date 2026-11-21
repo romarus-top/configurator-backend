@@ -16,10 +16,10 @@ import (
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 )
 
-// timeoutChannels — пакет видеоканалов не дочитан за 3 с (internal/index/load.go, loadChannelBatch).
+// timeoutChannels — пакет видеоканалов не дочитан: истёк срок сообщения потока.
 type timeoutChannels struct{ *ngp.Conn }
 
-func (timeoutChannels) ListUnitsByAccessPoints(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
+func (timeoutChannels) ListUnitsByAccessPointsStream(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
 	return nil, nil, nil, context.DeadlineExceeded
 }
 
@@ -242,8 +242,8 @@ type detectorEditSource struct {
 	lostUID   string
 }
 
-func (s detectorEditSource) ListUnits(ctx context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
-	units, notFound, unreachable, err := s.SnapshotSource.ListUnits(ctx, uids, mask)
+func (s detectorEditSource) ListUnitsStream(ctx context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+	units, notFound, unreachable, err := s.SnapshotSource.ListUnitsStream(ctx, uids, mask)
 	for i := range units {
 		children := make([]ngp.Unit, 0, len(units[i].Children))
 		for _, child := range units[i].Children {

@@ -382,7 +382,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 		}
 	}
 	if len(target.stream) > 0 {
-		units, _, _, err := kv.ListUnits(ctx, []string{fresh.ChannelUID}, 5)
+		units, _, _, err := kv.ListUnitsStream(ctx, []string{fresh.ChannelUID}, 5)
 		streamErr = err
 		if err == nil && len(units) == 1 {
 			for _, child := range units[0].Children {

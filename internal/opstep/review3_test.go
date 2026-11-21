@@ -15,25 +15,25 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/unitid"
 )
 
-func TestDeleteReadErrorNotOK(t *testing.T) {
+func TestDeleteReadErrorIsRetried(t *testing.T) {
 	e := newStepEnv(t)
 	postStepControl(t, e, "/control/fail-next", `{"method":"ListUnitsStream","n":1}`)
 	item := deleteItem(t, stepCamera)
 	_, err := e.stepper(time.Second).Prepare(e.ctx, e.conn, stepOp(item), item)
-	if err == nil {
-		t.Fatal("NGP read error became a successful prepare")
+	if err != nil {
+		t.Fatalf("одиночный сбой чтения не дочитан повтором: %v", err)
 	}
 }
 
-func TestCompensateReadErrorNotOK(t *testing.T) {
+func TestCompensateReadErrorIsRetried(t *testing.T) {
 	e := newStepEnv(t)
 	created := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(""))})
 	item := created.Items[0]
 	item.Action = "removed"
 	postStepControl(t, e, "/control/fail-next", `{"method":"ListUnitsStream","n":1}`)
 	result := e.stepper(time.Second).Exec(e.ctx, e.conn, created, item, oprun.Prepared{})
-	if !result.Unknown || result.Item.State == "ok" {
-		t.Fatalf("compensation read error became OK: %+v", result)
+	if result.Unknown || result.Item.State != "ok" {
+		t.Fatalf("одиночный сбой чтения не дочитан повтором: %+v", result)
 	}
 }
 

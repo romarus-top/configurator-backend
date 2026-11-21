@@ -67,20 +67,20 @@ func isServiceData(prop string) bool {
 // (ADR-007): хэш core считается после их подстановки, иначе хэш писателя и наблюдателя не совпадут.
 // Группа, которую снимок прочитал не полностью, остаётся пустой.
 func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.Hashes, error) {
-	out := make(map[string]unitver.Hashes, len(i.cameraMeta)+len(i.byKind["det"]))
+	out := make(map[string]unitver.Hashes, len(i.cameraMeta)+i.kindLen("det"))
 	for uid, meta := range i.cameraMeta {
-		entry, ok := i.byUID[uid]
+		entry, ok := i.entry(uid)
 		if !ok {
 			continue
 		}
-		h, err := hashCamera(entry, meta, props[uid])
+		h, err := hashCamera(*entry, meta, props[uid])
 		if err != nil {
 			return nil, fmt.Errorf("хэш камеры %q: %w", uid, err)
 		}
 		out[uid] = h
 	}
-	for _, entry := range i.byKind["det"] {
-		sum, err := versionEntry(entry)
+	for entry := range i.kindAll("det") {
+		sum, err := versionEntry(*entry)
 		if err != nil {
 			return nil, fmt.Errorf("хэш детектора %q: %w", entry.UID, err)
 		}
@@ -159,19 +159,21 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 	var byUID map[string]Entry
 	for uid, rec := range recs {
 		kvRev[uid] = rec.Revision
-		entry, ok := i.byUID[uid]
+		stored, ok := i.entry(uid)
 		_, camera := i.cameraMeta[uid]
 		version := unitver.Version(rec)
-		if !ok || (!camera && entry.Kind != "det") || version == "" {
+		if !ok || (!camera && stored.Kind != "det") || version == "" {
 			continue
 		}
+		entry := *stored
 		if floor != nil {
-			if old, ok := floor.byUID[uid]; ok {
+			if oldEntry, ok := floor.entry(uid); ok {
+				old := *oldEntry
 				if epoch, n, ok := unitver.ParseVersion(old.Version); ok && epoch == rec.Epoch && n > rec.N {
 					rejected = append(rejected, uid)
 					if floor != i {
 						if byUID == nil {
-							byUID = maps.Clone(i.byUID)
+							byUID = i.entryValues()
 						}
 						byUID[uid] = old
 					}
@@ -181,7 +183,7 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 		}
 		entry = applyRecord(entry, rec, version)
 		if byUID == nil {
-			byUID = maps.Clone(i.byUID)
+			byUID = i.entryValues()
 		}
 		byUID[uid] = entry
 	}
@@ -232,8 +234,8 @@ func applyRecord(entry Entry, rec unitver.Record, version string) Entry {
 // withoutLostDetectors убирает из props камер детекторы, которых больше нет в снимке (В-48).
 // Под активным захватом запись не меняется: её итог принадлежит писателю или операции.
 func withoutLostDetectors(idx *Index, read map[string]unitver.Record, versions *unitver.Store) map[string]unitver.Record {
-	detectors := make(map[string]bool, len(idx.byKind["det"]))
-	for _, detector := range idx.byKind["det"] {
+	detectors := make(map[string]bool, idx.kindLen("det"))
+	for detector := range idx.kindAll("det") {
 		detectors[detector.UID] = true
 	}
 	var out map[string]unitver.Record

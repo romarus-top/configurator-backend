@@ -45,7 +45,7 @@ func (i *Index) DomainSummary(domainID string, now time.Time) Summary {
 	}
 
 	summary := Summary{At: time.Unix(round*int64(summaryRound/time.Second), 0).UTC()}
-	for _, entry := range i.byKind["camera"] {
+	for entry := range i.kindAll("camera") {
 		if entry.DomainID != domainID {
 			continue
 		}

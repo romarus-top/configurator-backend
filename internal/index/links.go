@@ -1,6 +1,9 @@
 package index
 
-import "sort"
+import (
+	"iter"
+	"sort"
+)
 
 // Dangling — ссылка сохранённого объекта на отсутствующий в снимке uid NGP.
 type Dangling struct {
@@ -16,80 +19,169 @@ func (i *Index) Dangling() []Dangling {
 
 func newIndex(byUID map[string]Entry, cameraServer map[string]string, dangling []Dangling) *Index {
 	idx := &Index{
-		byUID:           byUID,
-		byKind:          make(map[string][]Entry),
-		children:        make(map[string][]Entry),
-		folderMembers:   make(map[string][]Entry),
-		serverCameras:   make(map[string][]Entry),
-		archiveCameras:  make(map[string][]Entry),
-		cameraDetectors: make(map[string][]Entry),
+		byUID:           newPartMapSized[*Entry](len(byUID)),
+		byKind:          make(map[string]*entryTree),
+		children:        newPartMap[[]*Entry](),
+		folderMembers:   newPartMap[[]*Entry](),
+		serverCameras:   newPartMap[[]*Entry](),
+		archiveCameras:  newPartMap[[]*Entry](),
+		cameraDetectors: newPartMap[[]*Entry](),
 		cameraServer:    cameraServer,
 		dangling:        dangling,
-		byNGP:           make(map[string]string, len(byUID)),
+		byNGP:           newPartMapSized[string](len(byUID)),
+		ordered:         newTraversalTree(),
+		byRef:           newPartMap[[]*Entry](),
 		summary:         newSummaryCache(),
 	}
+	// Записи лежат одним блоком: указатели корзин ссылаются в него.
+	arena := make([]Entry, 0, len(byUID))
 	for _, entry := range byUID {
-		idx.byNGP[entry.NGPUID] = entry.UID
-		idx.byKind[entry.Kind] = append(idx.byKind[entry.Kind], entry)
-		idx.children[entry.ParentID] = append(idx.children[entry.ParentID], entry)
+		arena = append(arena, entry)
+	}
+	children := make(map[string][]*Entry)
+	folderMembers := make(map[string][]*Entry)
+	archiveCameras := make(map[string][]*Entry)
+	cameraDetectors := make(map[string][]*Entry)
+	byRef := make(map[string][]*Entry)
+	byKind := make(map[string][]*Entry)
+	for n := range arena {
+		entry := &arena[n]
+		idx.byUID.put(entry.UID, entry)
+		idx.byNGP.put(entry.NGPUID, entry.UID)
+		byKind[entry.Kind] = append(byKind[entry.Kind], entry)
+		children[entry.ParentID] = append(children[entry.ParentID], entry)
 		for _, folderID := range entry.Folders {
-			idx.folderMembers[folderID] = append(idx.folderMembers[folderID], entry)
+			folderMembers[folderID] = append(folderMembers[folderID], entry)
 		}
 		for _, archiveID := range entry.Archives {
-			idx.archiveCameras[archiveID] = append(idx.archiveCameras[archiveID], entry)
+			archiveCameras[archiveID] = append(archiveCameras[archiveID], entry)
 		}
 		if entry.Kind == "det" && entry.ParentID != "" {
-			idx.cameraDetectors[entry.ParentID] = append(idx.cameraDetectors[entry.ParentID], entry)
+			cameraDetectors[entry.ParentID] = append(cameraDetectors[entry.ParentID], entry)
+		}
+		// B5: ссылки свойств и общий порядок обхода для List.
+		for _, target := range entryReferences(*entry) {
+			byRef[target] = append(byRef[target], entry)
 		}
 	}
+	serverCameras := make(map[string][]*Entry)
 	for cameraID, serverID := range cameraServer {
-		idx.serverCameras[serverID] = append(idx.serverCameras[serverID], byUID[cameraID])
-	}
-
-	// B5: ссылки свойств и общий порядок обхода для List.
-	idx.byRef = make(map[string][]Entry)
-	for _, entry := range byUID {
-		idx.ordered = append(idx.ordered, entry)
-		for _, target := range entryReferences(entry) {
-			idx.byRef[target] = append(idx.byRef[target], entry)
+		if entry, ok := idx.byUID.get(cameraID); ok {
+			serverCameras[serverID] = append(serverCameras[serverID], entry)
 		}
 	}
-	sort.Slice(idx.ordered, func(a, b int) bool {
-		return traversalLess(idx.ordered[a], idx.ordered[b])
-	})
 
-	for kind := range idx.byKind {
-		sortEntriesByUID(idx.byKind[kind])
+	ordered := make([]*Entry, len(arena))
+	for n := range arena {
+		ordered[n] = &arena[n]
 	}
-	for parentID := range idx.children {
+	sort.Slice(ordered, func(a, b int) bool {
+		return traversalLessPtr(ordered[a], ordered[b])
+	})
+	for _, entry := range ordered {
+		idx.ordered.ReplaceOrInsert(entry)
+	}
+
+	for kind, entries := range byKind {
+		sortEntriesByUID(entries)
+		tree := newUIDTree()
+		for _, entry := range entries {
+			tree.ReplaceOrInsert(entry)
+		}
+		idx.byKind[kind] = tree
+	}
+	for parentID, entries := range children {
 		// ADR-005: на верхнем уровне домена и в папках — по внешнему uid, внутри члена — по имени.
 		if parent, ok := byUID[parentID]; ok && (parent.Kind == "folder" || parent.Kind == "domain") {
-			sortEntriesByUID(idx.children[parentID])
+			sortEntriesByUID(entries)
 		} else {
-			sortEntriesByName(idx.children[parentID])
+			sortEntriesByName(entries)
 		}
+		idx.children.put(parentID, entries)
 	}
-	for folderID := range idx.folderMembers {
-		sortEntriesByUID(idx.folderMembers[folderID])
+	for folderID, entries := range folderMembers {
+		sortEntriesByUID(entries)
+		idx.folderMembers.put(folderID, entries)
 	}
-	for serverID := range idx.serverCameras {
-		sortEntriesByName(idx.serverCameras[serverID])
+	for serverID, entries := range serverCameras {
+		sortEntriesByName(entries)
+		idx.serverCameras.put(serverID, entries)
 	}
-	for archiveID := range idx.archiveCameras {
-		sortEntriesByName(idx.archiveCameras[archiveID])
+	for archiveID, entries := range archiveCameras {
+		sortEntriesByName(entries)
+		idx.archiveCameras.put(archiveID, entries)
 	}
-	for cameraID := range idx.cameraDetectors {
-		sortEntriesByName(idx.cameraDetectors[cameraID])
+	for cameraID, entries := range cameraDetectors {
+		sortEntriesByName(entries)
+		idx.cameraDetectors.put(cameraID, entries)
 	}
-
 	// B5: порядок члена по имени, затем по uid.
-	for target := range idx.byRef {
-		sortEntriesByName(idx.byRef[target])
+	for target, entries := range byRef {
+		sortEntriesByName(entries)
+		idx.byRef.put(target, entries)
 	}
 	return idx
 }
 
-func sortEntriesByUID(entries []Entry) {
+// entry — запись по внешнему uid; указатель не менять: запись принадлежит индексу.
+func (i *Index) entry(uid string) (*Entry, bool) {
+	return i.byUID.get(uid)
+}
+
+// lookup — копия записи по внешнему uid без глубокого копирования свойств.
+func (i *Index) lookup(uid string) (Entry, bool) {
+	entry, ok := i.byUID.get(uid)
+	if !ok {
+		return Entry{}, false
+	}
+	return *entry, true
+}
+
+// detectorsOf — детекторы камеры по имени.
+func (i *Index) detectorsOf(cameraID string) []*Entry {
+	entries, _ := i.cameraDetectors.get(cameraID)
+	return entries
+}
+
+// childrenOf — дети записи в порядке ADR-005.
+func (i *Index) childrenOf(parentID string) []*Entry {
+	entries, _ := i.children.get(parentID)
+	return entries
+}
+
+// kindEntries — записи вида по uid.
+func (i *Index) kindEntries(kind string) []*Entry {
+	return treeEntries(i.byKind[kind])
+}
+
+// kindLen — число записей вида.
+func (i *Index) kindLen(kind string) int {
+	if tree := i.byKind[kind]; tree != nil {
+		return tree.Len()
+	}
+	return 0
+}
+
+// kindAll обходит записи вида по uid.
+func (i *Index) kindAll(kind string) iter.Seq[*Entry] {
+	return func(yield func(*Entry) bool) {
+		if tree := i.byKind[kind]; tree != nil {
+			tree.Ascend(yield)
+		}
+	}
+}
+
+// entryValues — независимая от индекса карта записей по значению: вход newIndex для путей,
+// которые строят индекс заново.
+func (i *Index) entryValues() map[string]Entry {
+	values := make(map[string]Entry, i.byUID.len())
+	for uid, entry := range i.byUID.all() {
+		values[uid] = *entry
+	}
+	return values
+}
+
+func sortEntriesByUID(entries []*Entry) {
 	sort.Slice(entries, func(i, j int) bool {
 		return entries[i].UID < entries[j].UID
 	})
@@ -98,10 +190,24 @@ func sortEntriesByUID(entries []Entry) {
 // sortEntriesByName упорядочивает по строке «имя uid», как ключ name(group, u) эталона
 // (../consolem/api/server.js:2660 на 590e3cc, сравнение строк ключа — :2558-2562). Сравнение «имя, затем uid»
 // расходится с ним, когда одно имя — начало другого («A» и «A B»), и ломает курсор.
-func sortEntriesByName(entries []Entry) {
-	sort.Slice(entries, func(i, j int) bool {
-		return nameKey(entries[i]) < nameKey(entries[j])
-	})
+func sortEntriesByName(entries []*Entry) {
+	if len(entries) < 2 {
+		return
+	}
+	// Ключ считается один раз на запись: склейка строки в каждом сравнении — основная цена Build.
+	keyed := make([]keyedEntry, len(entries))
+	for n, entry := range entries {
+		keyed[n] = keyedEntry{key: nameKey(*entry), entry: entry}
+	}
+	sort.Slice(keyed, func(i, j int) bool { return keyed[i].key < keyed[j].key })
+	for n := range keyed {
+		entries[n] = keyed[n].entry
+	}
+}
+
+type keyedEntry struct {
+	key   string
+	entry *Entry
 }
 
 func nameKey(entry Entry) string {

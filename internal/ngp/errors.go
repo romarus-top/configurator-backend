@@ -60,6 +60,13 @@ func IsUnauthenticated(err error) bool {
 	if err == nil {
 		return false
 	}
+	if errors.Is(err, ErrLoginRequired) {
+		return false
+	}
+	var p *problem.Problem
+	if errors.As(err, &p) {
+		return p.Status == 401 && p.Code == problem.CodeUnauthorized
+	}
 	st, ok := status.FromError(err)
 	return ok && st.Code() == codes.Unauthenticated
 }

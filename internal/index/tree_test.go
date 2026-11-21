@@ -65,7 +65,7 @@ func TestTreeLikeConsolemRow15(t *testing.T) {
 	}
 	seenMembers := 0
 	for n, entry := range folderKids {
-		if n < len(idx.children[treeFolderUID]) {
+		if n < len(idx.childrenOf(treeFolderUID)) {
 			if entry.Kind != "folder" {
 				t.Errorf("folder child %d kind = %q, want subfolder first", n, entry.Kind)
 			}
@@ -73,8 +73,8 @@ func TestTreeLikeConsolemRow15(t *testing.T) {
 			seenMembers++
 		}
 	}
-	if seenMembers != len(idx.folderMembers[treeFolderUID]) {
-		t.Errorf("folder members = %d, want %d", seenMembers, len(idx.folderMembers[treeFolderUID]))
+	if seenMembers != len(folderMembersOf(idx, treeFolderUID)) {
+		t.Errorf("folder members = %d, want %d", seenMembers, len(folderMembersOf(idx, treeFolderUID)))
 	}
 
 	for _, layout := range []string{"archives", "detectors"} {
@@ -119,12 +119,12 @@ func TestTreeLikeConsolemRow15(t *testing.T) {
 		t.Fatalf("detector cameras = %d, want non-empty proper subset of %d", len(detectors), len(serverKids))
 	}
 	for _, camera := range detectors {
-		if len(idx.cameraDetectors[camera.UID]) == 0 {
+		if len(idx.detectorsOf(camera.UID)) == 0 {
 			t.Errorf("detectors layout contains camera %s without detectors", camera.UID)
 		}
 		kids := collectTreePage(t, idx, "detectors", camera.UID, 1000)
-		if len(kids) != len(idx.cameraDetectors[camera.UID]) {
-			t.Errorf("camera %s detectors = %d, want %d", camera.UID, len(kids), len(idx.cameraDetectors[camera.UID]))
+		if len(kids) != len(idx.detectorsOf(camera.UID)) {
+			t.Errorf("camera %s detectors = %d, want %d", camera.UID, len(kids), len(idx.detectorsOf(camera.UID)))
 		}
 		for _, detector := range kids {
 			if detector.Kind != "det" {
@@ -408,4 +408,9 @@ func treeEnabled(properties map[string]any) bool {
 	}
 	result, _ := enabled.(bool)
 	return result
+}
+
+func folderMembersOf(idx *Index, folderID string) []*Entry {
+	entries, _ := idx.folderMembers.get(folderID)
+	return entries
 }

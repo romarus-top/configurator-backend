@@ -472,7 +472,7 @@ func TestListCursorWalkEqualsWholeList(t *testing.T) {
 
 func firstServerWithCameras(t *testing.T, idx *Index) string {
 	t.Helper()
-	for serverID, cameras := range idx.serverCameras {
+	for serverID, cameras := range idx.serverCameras.all() {
 		if len(cameras) > 1 {
 			return serverID
 		}

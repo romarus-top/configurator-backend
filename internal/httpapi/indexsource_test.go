@@ -355,7 +355,7 @@ func TestWarnDanglingLogsOnlyFirstFiveUIDs(t *testing.T) {
 
 type failedSnapshotSource struct{}
 
-func (failedSnapshotSource) ListUnits(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
+func (failedSnapshotSource) ListUnitsStream(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
 	return nil, nil, nil, errors.New("чтение не удалось")
 }
 func (failedSnapshotSource) EnumerateNodes(context.Context) ([]ngp.NodeInfo, error) {
@@ -367,7 +367,7 @@ func (failedSnapshotSource) ListGroups(context.Context) ([]ngp.Group, error) {
 func (failedSnapshotSource) ListCameras(context.Context, int32) ([]ngp.Camera, error) {
 	return nil, nil
 }
-func (failedSnapshotSource) ListUnitsByAccessPoints(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
+func (failedSnapshotSource) ListUnitsByAccessPointsStream(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
 	return nil, nil, nil, nil
 }
 

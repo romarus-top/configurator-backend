@@ -1,9 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"io"
 	"net"
+	"os"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -11,6 +16,82 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+func TestRunScalePrintsGoalRows(t *testing.T) {
+	output := captureScaleOutput(t, func() {
+		if err := runScale(200, 20, scaleOptions{users: 2}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	for _, want := range []string{
+		"| Замер | Значение | Единицы | Цель | Итог |",
+		"Пачка 2 500 событий связи (узлы 1 % без связи)",
+		"Точечная правка камеры (сейчас Rebuild + Diff), медиана 3",
+		"Точечная правка хранилища со 100 привязками (сейчас Rebuild + Diff)",
+		"Память 2 пользователей через Cache",
+		"Событие → Change на поддельном NGP, правка камеры",
+		"— (БД-4)",
+	} {
+		if !strings.Contains(output, want) {
+			t.Errorf("в выводе нет %q:\n%s", want, output)
+		}
+	}
+	if strings.Contains(output, "Загрузка снимка через поддельный NGP") || strings.Contains(output, "Время до готовности после старта") {
+		t.Errorf("без -load есть строки загрузки:\n%s", output)
+	}
+}
+
+func TestRunScaleLoadMode(t *testing.T) {
+	output := captureScaleOutput(t, func() {
+		if err := runScale(100, 5, scaleOptions{load: true, users: 2}); err != nil {
+			t.Fatal(err)
+		}
+	})
+	for _, want := range []string{"Загрузка снимка через поддельный NGP", "Время до готовности после старта"} {
+		if !strings.Contains(output, want) {
+			t.Errorf("в выводе нет %q:\n%s", want, output)
+		}
+	}
+	if strings.Contains(output, "Память одного индекса") {
+		t.Errorf("в -load есть лишние строки:\n%s", output)
+	}
+}
+
+func TestLimitedMedianStopsAtDeadline(t *testing.T) {
+	start := time.Now()
+	result := limitedMedian(10, 20*time.Millisecond, func() time.Duration {
+		time.Sleep(15 * time.Millisecond)
+		return 15 * time.Millisecond
+	})
+	if result.completed >= result.total || !strings.Contains(result.value, "> 20") {
+		t.Fatalf("неожиданный итог: %+v", result)
+	}
+	if time.Since(start) > 100*time.Millisecond {
+		t.Fatal("предел не остановил замер")
+	}
+}
+
+func captureScaleOutput(t *testing.T, run func()) string {
+	t.Helper()
+	old := os.Stdout
+	reader, writer, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	os.Stdout = writer
+	done := make(chan string)
+	go func() {
+		var output bytes.Buffer
+		_, _ = io.Copy(&output, reader)
+		done <- output.String()
+	}()
+	run()
+	_ = writer.Close()
+	os.Stdout = old
+	output := <-done
+	_ = reader.Close()
+	return output
+}
 
 func TestGeneratedDatasetLoadsAndBuilds(t *testing.T) {
 	const cameras, nodes = 100, 5

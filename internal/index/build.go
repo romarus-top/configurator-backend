@@ -23,21 +23,23 @@ var (
 )
 
 // Index — неизменяемый после Build индекс, безопасный для параллельного чтения.
+// Записи неизменяемы и хранятся по указателю; большие карты — из частей (partMap), большие
+// упорядоченные наборы — B-деревья: правка копирует только затронутые части (план «Большой домен», 3.1).
 type Index struct {
-	byUID           map[string]Entry
-	byKind          map[string][]Entry
-	children        map[string][]Entry
-	folderMembers   map[string][]Entry
-	serverCameras   map[string][]Entry
-	archiveCameras  map[string][]Entry
-	cameraDetectors map[string][]Entry
+	byUID           partMap[*Entry]
+	byKind          map[string]*entryTree
+	children        partMap[[]*Entry]
+	folderMembers   partMap[[]*Entry]
+	serverCameras   partMap[[]*Entry]
+	archiveCameras  partMap[[]*Entry]
+	cameraDetectors partMap[[]*Entry]
 	cameraServer    map[string]string
-	byNGP           map[string]string
+	byNGP           partMap[string]
 	dangling        []Dangling
 
 	// B5: порядок обхода и обратный индекс ссылок для List.
-	ordered []Entry
-	byRef   map[string][]Entry
+	ordered *entryTree
+	byRef   partMap[[]*Entry]
 	summary *summaryCache
 
 	// 1.1: полнота групп хэша версии камер и ревизии записей SharedKV (versions.go).
@@ -54,8 +56,8 @@ func serverUIDsByName(prev *Index) map[string]string {
 	if prev == nil {
 		return nil
 	}
-	byName := make(map[string]string, len(prev.byUID))
-	for _, entry := range prev.byUID {
+	byName := make(map[string]string, prev.kindLen("server"))
+	for entry := range prev.kindAll("server") {
 		if entry.Kind == "server" {
 			byName[entry.Name] = entry.UID
 		}
@@ -439,7 +441,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 
 	for uid, entry := range b.byUID {
 		if prev != nil && entry.Status.Link == "unknown" {
-			if old, ok := prev.byUID[uid]; ok && old.Status.Link != "" && old.Status.Link != "unknown" {
+			if old, ok := prev.entry(uid); ok && old.Status.Link != "" && old.Status.Link != "unknown" {
 				entry.Status = old.Status
 			}
 		}
@@ -462,7 +464,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 // sortCameraChildren ставит потоки камеры первыми по номеру, остальных детей — по имени.
 func sortCameraChildren(idx *Index) {
 	for cameraID := range idx.cameraMeta {
-		children := idx.children[cameraID]
+		children, _ := idx.children.get(cameraID)
 		sort.SliceStable(children, func(a, b int) bool {
 			if children[a].Kind == "stream" && children[b].Kind == "stream" {
 				return children[a].Order < children[b].Order
@@ -473,7 +475,7 @@ func sortCameraChildren(idx *Index) {
 			if children[b].Kind == "stream" {
 				return false
 			}
-			return nameKey(children[a]) < nameKey(children[b])
+			return nameKey(*children[a]) < nameKey(*children[b])
 		})
 	}
 }
@@ -481,12 +483,15 @@ func sortCameraChildren(idx *Index) {
 // ByNGP находит запись по идентификатору NGP: точке доступа камеры, uid узла, группы и т. п.
 // Нужен событиям состояния, которые называют объект на языке NGP.
 func (i *Index) ByNGP(ngpUID string) (Entry, bool) {
-	uid, ok := i.byNGP[ngpUID]
+	uid, ok := i.byNGP.get(ngpUID)
 	if !ok {
 		return Entry{}, false
 	}
-	entry, ok := i.byUID[uid]
-	return entry, ok
+	entry, ok := i.entry(uid)
+	if !ok {
+		return Entry{}, false
+	}
+	return *entry, true
 }
 
 // Identifier возвращает номер камеры из сырого канала или подставленный NGP ListCameras.
@@ -500,14 +505,11 @@ func (i *Index) Identifier(entry Entry) string {
 
 // ByIdentifierAndServer находит созданную камеру по зарезервированному номеру и узлу шага.
 func (i *Index) ByIdentifierAndServer(identifier, serverUID string) (Entry, bool) {
-	for _, entry := range i.byUID {
-		if entry.Kind != "camera" {
-			continue
-		}
-		value := i.Identifier(entry)
-		server, _ := entry.Properties["serverId"].(string)
+	for stored := range i.kindAll("camera") {
+		value := i.Identifier(*stored)
+		server, _ := stored.Properties["serverId"].(string)
 		if value == identifier && value != "" && server == serverUID {
-			entry = cloneEntry(entry)
+			entry := cloneEntry(*stored)
 			if _, exists := entry.Properties["identifier"]; !exists {
 				entry.Properties["identifier"] = value
 			}
@@ -519,11 +521,11 @@ func (i *Index) ByIdentifierAndServer(identifier, serverUID string) (Entry, bool
 
 // Get возвращает независимую копию объекта по внешнему uid.
 func (i *Index) Get(uid string) (Entry, error) {
-	entry, ok := i.byUID[uid]
+	entry, ok := i.entry(uid)
 	if !ok {
 		return Entry{}, fmt.Errorf("%w: %s", ErrNotFound, uid)
 	}
-	return cloneEntry(entry), nil
+	return cloneEntry(*entry), nil
 }
 
 // nodeExternalUID — внешний uid узла. Узел NGP — hosts/<имя> (../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233);
@@ -835,14 +837,14 @@ func (i *Index) ServerOffline(uid string) bool {
 	if serverID == "" {
 		return false
 	}
-	server, ok := i.byUID[serverID]
+	server, ok := i.entry(serverID)
 	if ok && server.Status.Link == "offline" {
 		return true
 	}
-	entry, hasEntry := i.byUID[uid]
+	entry, hasEntry := i.entry(uid)
 	for _, dangling := range i.dangling {
 		if hasEntry && dangling.Kind == "camera" && dangling.NGPUID == entry.NGPUID {
-			server, ok := i.byUID[dangling.Target]
+			server, ok := i.entry(dangling.Target)
 			if ok && server.Status.Link == "offline" {
 				return true
 			}
@@ -852,74 +854,111 @@ func (i *Index) ServerOffline(uid string) bool {
 }
 
 // WithStatus возвращает копию индекса с новым состоянием одной записи.
-// Записи и их свойства не копируются глубоко: меняются только затронутые срезы связей.
+// Копируются только затронутые части карт, пути B-деревьев и малые срезы корзин записи;
+// остальное новый индекс делит со старым (план «Большой домен», раздел 3.1).
 func (i *Index) WithStatus(uid string, status Status) *Index {
-	entry, ok := i.byUID[uid]
-	if !ok || entry.Status == status {
+	old, ok := i.entry(uid)
+	if !ok || old.Status == status {
 		return i
 	}
+	entry := *old
 	entry.Status = status
+	return i.withReplaced([]replacement{{old: old, new: &entry}})
+}
 
+// replacement — замена записи индекса новой с тем же uid.
+type replacement struct {
+	old, new *Entry
+}
+
+// withReplaced заменяет записи новыми. Ключи корзин (вид, родитель, папки, архивы, ссылки, сервер,
+// имя и uid) у замены обязаны совпадать с прежней записью: меняется только содержимое.
+// Все корзины держат один указатель записи, поэтому прежняя запись ищется сравнением указателей.
+func (i *Index) withReplaced(replacements []replacement) *Index {
 	updated := *i
-	updated.byUID = make(map[string]Entry, len(i.byUID))
-	for id, current := range i.byUID {
-		updated.byUID[id] = current
+	byUID := i.byUID.edit()
+	children := newSliceEdit(i.children)
+	folderMembers := newSliceEdit(i.folderMembers)
+	serverCameras := newSliceEdit(i.serverCameras)
+	archiveCameras := newSliceEdit(i.archiveCameras)
+	cameraDetectors := newSliceEdit(i.cameraDetectors)
+	byRef := newSliceEdit(i.byRef)
+	updated.ordered = i.ordered.Clone()
+	updated.byKind = make(map[string]*entryTree, len(i.byKind))
+	for kind, tree := range i.byKind {
+		updated.byKind[kind] = tree
 	}
-	updated.byUID[uid] = entry
-	updated.ordered = replaceEntry(i.ordered, entry)
-
-	updated.byKind = cloneEntrySlices(i.byKind)
-	updated.byKind[entry.Kind] = replaceEntry(updated.byKind[entry.Kind], entry)
-	updated.children = cloneEntrySlices(i.children)
-	updated.children[entry.ParentID] = replaceEntry(updated.children[entry.ParentID], entry)
-
-	if len(entry.Folders) > 0 {
-		updated.folderMembers = cloneEntrySlices(i.folderMembers)
+	clonedKinds := make(map[string]bool)
+	for _, r := range replacements {
+		entry := r.new
+		byUID.put(entry.UID, entry)
+		updated.ordered.ReplaceOrInsert(entry)
+		if tree := updated.byKind[entry.Kind]; tree != nil {
+			if !clonedKinds[entry.Kind] {
+				tree = tree.Clone()
+				updated.byKind[entry.Kind] = tree
+				clonedKinds[entry.Kind] = true
+			}
+			tree.ReplaceOrInsert(entry)
+		}
+		children.replace(entry.ParentID, r)
 		for _, folderID := range entry.Folders {
-			updated.folderMembers[folderID] = replaceEntry(updated.folderMembers[folderID], entry)
+			folderMembers.replace(folderID, r)
 		}
-	}
-	if serverID := i.cameraServer[uid]; serverID != "" {
-		updated.serverCameras = cloneEntrySlices(i.serverCameras)
-		updated.serverCameras[serverID] = replaceEntry(updated.serverCameras[serverID], entry)
-	}
-	if len(entry.Archives) > 0 {
-		updated.archiveCameras = cloneEntrySlices(i.archiveCameras)
+		if serverID := i.cameraServer[entry.UID]; serverID != "" {
+			serverCameras.replace(serverID, r)
+		}
 		for _, archiveID := range entry.Archives {
-			updated.archiveCameras[archiveID] = replaceEntry(updated.archiveCameras[archiveID], entry)
+			archiveCameras.replace(archiveID, r)
+		}
+		if entry.Kind == "det" && entry.ParentID != "" {
+			cameraDetectors.replace(entry.ParentID, r)
+		}
+		for _, ref := range entryReferences(*entry) {
+			byRef.replace(ref, r)
 		}
 	}
-	if entry.Kind == "det" && entry.ParentID != "" {
-		updated.cameraDetectors = cloneEntrySlices(i.cameraDetectors)
-		updated.cameraDetectors[entry.ParentID] = replaceEntry(updated.cameraDetectors[entry.ParentID], entry)
-	}
-	if refs := entryReferences(entry); len(refs) > 0 {
-		updated.byRef = cloneEntrySlices(i.byRef)
-		for _, ref := range refs {
-			updated.byRef[ref] = replaceEntry(updated.byRef[ref], entry)
-		}
-	}
+	updated.byUID = byUID.done()
+	updated.children = children.done()
+	updated.folderMembers = folderMembers.done()
+	updated.serverCameras = serverCameras.done()
+	updated.archiveCameras = archiveCameras.done()
+	updated.cameraDetectors = cameraDetectors.done()
+	updated.byRef = byRef.done()
 	return &updated
 }
 
-func cloneEntrySlices(source map[string][]Entry) map[string][]Entry {
-	cloned := make(map[string][]Entry, len(source))
-	for key, entries := range source {
-		cloned[key] = entries
-	}
-	return cloned
+// sliceEdit — правка карты корзин: срез корзины копируется один раз за правку.
+type sliceEdit struct {
+	parts *partEdit[[]*Entry]
+	owned map[string]bool
 }
 
-func replaceEntry(entries []Entry, updated Entry) []Entry {
+func newSliceEdit(m partMap[[]*Entry]) *sliceEdit {
+	return &sliceEdit{parts: m.edit(), owned: make(map[string]bool)}
+}
+
+func (e *sliceEdit) replace(key string, r replacement) {
+	entries, ok := e.parts.get(key)
+	if !ok {
+		return
+	}
 	for n, entry := range entries {
-		if entry.UID != updated.UID {
+		if entry != r.old {
 			continue
 		}
-		cloned := append([]Entry(nil), entries...)
-		cloned[n] = updated
-		return cloned
+		if !e.owned[key] {
+			entries = append([]*Entry(nil), entries...)
+			e.parts.put(key, entries)
+			e.owned[key] = true
+		}
+		entries[n] = r.new
+		return
 	}
-	return entries
+}
+
+func (e *sliceEdit) done() partMap[[]*Entry] {
+	return e.parts.done()
 }
 
 // streamUIDFromAccessPoint выводит uid Streaming из точки доступа потока, когда канал не прочитан.

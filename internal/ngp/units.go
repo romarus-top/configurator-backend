@@ -3,9 +3,16 @@ package ngp
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
+	"log/slog"
+	"strings"
+	"time"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"github.com/romarus-top/configurator-backend/internal/problem"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // Point — вершина многоугольника NGP в долях кадра.
@@ -36,57 +43,236 @@ type Unit struct {
 	Children   []Unit
 }
 
-// ListUnits возвращает объекты, ненайденные и недоступные uid из ответа NGP.
-// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 — не найденный и недоступный объект не являются ошибкой RPC.
-func (c *Conn) ListUnits(ctx context.Context, uids []string, mask int32) ([]Unit, []string, []string, error) {
-	return c.ListUnitsStream(ctx, uids, mask)
-}
+const (
+	initialListUnitsPortion = 1000
+	maxListUnitsIterations  = 3
+	// listUnitsMessageTimeout ограничивает ожидание одного сообщения, а не всего потока.
+	listUnitsMessageTimeout = 10 * time.Second
+	maxReportedUnreadUIDs   = 5
+)
 
-// ListUnitsStream читает объекты потоковым RPC и собирает все порции ответа.
+// ListUnitsStream возвращает объекты, ненайденные и недоступные uid из ответа NGP.
+// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 — не найденный и недоступный объект не являются ошибкой RPC.
+// Порция и повторы следуют клиенту AxxonNext: 1000 → 100 → 10, только для недочитанных uid.
 func (c *Conn) ListUnitsStream(ctx context.Context, uids []string, mask int32) ([]Unit, []string, []string, error) {
 	client := configpb.NewConfigurationServiceClient(c.cc)
-	stream, err := client.ListUnitsStream(ctx, &configpb.ListUnitsStreamRequest{UnitUids: uids, DisplayMode: mask})
-	if err != nil {
-		return nil, nil, nil, ToProblem(err)
-	}
-	return collectListUnits(stream)
+	return listUnitsWithRetry(ctx, uids, false, func(callCtx context.Context, remaining []string, portion int32) (listUnitsReceiver, error) {
+		return client.ListUnitsStream(callCtx, &configpb.ListUnitsStreamRequest{
+			UnitUids: remaining, PortionSize: portion, DisplayMode: mask,
+		})
+	})
 }
 
 type listUnitsReceiver interface {
 	Recv() (*configpb.ListUnitsResponse, error)
 }
 
-func collectListUnits(stream listUnitsReceiver) ([]Unit, []string, []string, error) {
+type listUnitsStreamOpener func(context.Context, []string, int32) (listUnitsReceiver, error)
+
+func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint bool, open listUnitsStreamOpener) ([]Unit, []string, []string, error) {
+	requested := uniqueStrings(identifiers)
+	remaining := requested
+	loaded := make(map[string]bool, len(requested))
+	notFoundSet := map[string]bool{}
+	unreachableSet := map[string]bool{}
+	var units []Unit
+	var notFound, unreachable []string
+	var lastErr error
+	iteration := 0
+	for iteration = 1; iteration <= maxListUnitsIterations; iteration++ {
+		portion := int32(initialListUnitsPortion)
+		for n := 1; n < iteration; n++ {
+			portion /= 10
+		}
+		attemptCtx, cancel := context.WithCancel(ctx)
+		stream, openErr := open(attemptCtx, remaining, portion)
+		var read []Unit
+		var attemptNotFound, attemptUnreachable []string
+		if openErr == nil {
+			read, attemptNotFound, attemptUnreachable, lastErr = collectListUnits(stream, listUnitsMessageTimeout)
+		} else {
+			lastErr = openErr
+		}
+		cancel()
+		if ctx.Err() != nil {
+			return nil, nil, nil, ToProblem(ctx.Err())
+		}
+		if terminalListUnitsError(lastErr) {
+			return nil, nil, nil, ToProblem(lastErr)
+		}
+		units = append(units, read...)
+		for _, unit := range read {
+			key := unit.UID
+			if byAccessPoint {
+				key = unit.AccessPoint
+			}
+			loaded[key] = true
+		}
+		if len(read) == len(remaining) {
+			// ListUnits не добавляет посторонних верхних объектов; равенство чисел закрывает
+			// и ответ с каноническим uid вместо альтернативного uid из запроса.
+			for _, uid := range remaining {
+				loaded[uid] = true
+			}
+		}
+		for _, uid := range attemptNotFound {
+			if !notFoundSet[uid] {
+				notFoundSet[uid] = true
+				notFound = append(notFound, uid)
+			}
+		}
+		for _, uid := range attemptUnreachable {
+			unreachableSet[uid] = true
+		}
+		unreachable = appendUniqueStrings(unreachable, attemptUnreachable)
+		if len(requested) == 0 {
+			if lastErr == nil {
+				logListUnitsSuccess(iteration, len(units))
+				return units, notFound, unreachable, nil
+			}
+		} else {
+			remaining = make([]string, 0, len(requested))
+			for _, uid := range requested {
+				if !loaded[uid] && !notFoundSet[uid] {
+					remaining = append(remaining, uid)
+				}
+			}
+			if len(remaining) == 0 {
+				logListUnitsSuccess(iteration, len(units))
+				return units, notFound, unreachable, nil
+			}
+		}
+		if iteration < maxListUnitsIterations {
+			slog.Warn("потоковое чтение объектов NGP не завершено, порция уменьшается",
+				"iteration", iteration, "remaining", len(remaining), "next_portion", portion/10, "error", lastErr)
+		}
+	}
+	if len(requested) == 0 {
+		slog.Error("потоковое чтение корня NGP не завершено", "iterations", maxListUnitsIterations, "error", lastErr)
+		return nil, nil, nil, listUnitsError(fmt.Sprintf("NGP не завершил потоковое чтение после %d итераций", maxListUnitsIterations), lastErr)
+	}
+	allUnreachable := len(remaining) > 0
+	for _, uid := range remaining {
+		if !unreachableSet[uid] {
+			allUnreachable = false
+			break
+		}
+	}
+	if allUnreachable {
+		slog.Warn("недоступные объекты NGP не прочитаны после уменьшения порции",
+			"iterations", maxListUnitsIterations, "remaining", len(remaining))
+		return units, notFound, unreachable, nil
+	}
+	shown := remaining
+	if len(shown) > maxReportedUnreadUIDs {
+		shown = shown[:maxReportedUnreadUIDs]
+	}
+	slog.Error("объекты NGP не дочитаны после уменьшения порции",
+		"iterations", maxListUnitsIterations, "remaining", len(remaining), "uids", shown, "error", lastErr)
+	message := fmt.Sprintf("NGP не вернул %d объектов после %d итераций; первые uid: %s",
+		len(remaining), maxListUnitsIterations, strings.Join(shown, ", "))
+	return units, notFound, unreachable, listUnitsError(message, lastErr)
+}
+
+func logListUnitsSuccess(iteration, units int) {
+	if iteration == 1 {
+		slog.Debug("потоковое чтение объектов NGP завершено", "iterations", iteration, "units", units)
+		return
+	}
+	slog.Info("потоковое чтение объектов NGP завершено", "iterations", iteration, "units", units)
+}
+
+func terminalListUnitsError(err error) bool {
+	switch status.Code(err) {
+	case codes.Unauthenticated, codes.PermissionDenied, codes.InvalidArgument, codes.NotFound:
+		return true
+	default:
+		return false
+	}
+}
+
+func listUnitsError(message string, lastErr error) error {
+	cause := ToProblem(lastErr)
+	if cause == nil {
+		cause = problem.New(502, problem.CodeUpstreamUnavailable, "NGP не завершил потоковое чтение")
+	}
+	return fmt.Errorf("%s: %w", message, cause)
+}
+
+func uniqueStrings(values []string) []string {
+	seen := make(map[string]bool, len(values))
+	out := make([]string, 0, len(values))
+	for _, value := range values {
+		if seen[value] {
+			continue
+		}
+		seen[value] = true
+		out = append(out, value)
+	}
+	return out
+}
+
+func appendUniqueStrings(dst, values []string) []string {
+	seen := make(map[string]bool, len(dst)+len(values))
+	for _, value := range dst {
+		seen[value] = true
+	}
+	for _, value := range values {
+		if !seen[value] {
+			seen[value] = true
+			dst = append(dst, value)
+		}
+	}
+	return dst
+}
+
+func collectListUnits(stream listUnitsReceiver, messageTimeout time.Duration) ([]Unit, []string, []string, error) {
 	combined := &configpb.ListUnitsResponse{}
 	for {
-		resp, err := stream.Recv()
-		if errors.Is(err, io.EOF) {
+		type recvResult struct {
+			resp *configpb.ListUnitsResponse
+			err  error
+		}
+		received := make(chan recvResult, 1)
+		go func() {
+			resp, err := stream.Recv()
+			received <- recvResult{resp: resp, err: err}
+		}()
+		timer := time.NewTimer(messageTimeout)
+		var result recvResult
+		select {
+		case result = <-received:
+			timer.Stop()
+		case <-timer.C:
+			units, notFound, unreachable, _ := convertListUnits(combined, nil)
+			return units, notFound, unreachable, context.DeadlineExceeded
+		}
+		if errors.Is(result.err, io.EOF) {
 			return convertListUnits(combined, nil)
 		}
-		if err != nil {
-			return nil, nil, nil, ToProblem(err)
+		if result.err != nil {
+			units, notFound, unreachable, _ := convertListUnits(combined, nil)
+			return units, notFound, unreachable, result.err
 		}
-		combined.Units = append(combined.Units, resp.GetUnits()...)
-		combined.NotFoundObjects = append(combined.NotFoundObjects, resp.GetNotFoundObjects()...)
-		combined.UnreachableObjects = append(combined.UnreachableObjects, resp.GetUnreachableObjects()...)
+		combined.Units = append(combined.Units, result.resp.GetUnits()...)
+		combined.NotFoundObjects = append(combined.NotFoundObjects, result.resp.GetNotFoundObjects()...)
+		combined.UnreachableObjects = append(combined.UnreachableObjects, result.resp.GetUnreachableObjects()...)
+		if !result.resp.GetMoreData() {
+			return convertListUnits(combined, nil)
+		}
 	}
 }
 
-// ListUnitsByAccessPoints — ListUnits по точкам доступа DomainService (Camera.access_point); ответ той же формы.
+// ListUnitsByAccessPointsStream читает видеоканалы потоковым RPC по точкам доступа DomainService (Camera.access_point).
 // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:422-424
 // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-206 — без права FEATURE_ACCESS_DEVICES_SETUP точки в not_found_objects.
-func (c *Conn) ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) ([]Unit, []string, []string, error) {
-	return c.ListUnitsByAccessPointsStream(ctx, accessPoints, mask)
-}
-
-// ListUnitsByAccessPointsStream читает видеоканалы потоковым RPC по точкам доступа.
 func (c *Conn) ListUnitsByAccessPointsStream(ctx context.Context, accessPoints []string, mask int32) ([]Unit, []string, []string, error) {
 	client := configpb.NewConfigurationServiceClient(c.cc)
-	stream, err := client.ListUnitsByAccessPointsStream(ctx, &configpb.ListUnitsByAccessPointsStreamRequest{AccessPoints: accessPoints, DisplayMode: mask})
-	if err != nil {
-		return nil, nil, nil, ToProblem(err)
-	}
-	return collectListUnits(stream)
+	return listUnitsWithRetry(ctx, accessPoints, true, func(callCtx context.Context, remaining []string, portion int32) (listUnitsReceiver, error) {
+		return client.ListUnitsByAccessPointsStream(callCtx, &configpb.ListUnitsByAccessPointsStreamRequest{
+			AccessPoints: remaining, PortionSize: portion, DisplayMode: mask,
+		})
+	})
 }
 
 func convertListUnits(resp *configpb.ListUnitsResponse, err error) ([]Unit, []string, []string, error) {

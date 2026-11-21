@@ -27,19 +27,28 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 		}
 	}
 
+	type cameraPageEntry struct {
+		camera   *Camera
+		groupIDs []string
+	}
+
 	s.mu.Lock()
-	cameras := make([]*domainpb.Camera, 0)
+	cameras := make([]cameraPageEntry, 0)
+	var memberships map[string][]string
+	detectorsByCamera := map[string][]Detector{}
 	if s.store != nil {
-		memberships := make(map[string][]string, len(s.store.Cameras))
+		memberships = make(map[string][]string, len(s.store.Cameras))
 		for _, membership := range s.store.Memberships {
 			memberships[membership.VideoAP] = append(memberships[membership.VideoAP], membership.GroupID)
 		}
-		cameras = make([]*domainpb.Camera, 0, len(s.store.Cameras))
-		detectorsByCamera := map[string][]Detector{}
-		for _, detector := range s.store.Detectors {
-			detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
+		cameras = make([]cameraPageEntry, 0, len(s.store.Cameras))
+		if req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL {
+			for _, detector := range s.store.Detectors {
+				detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
+			}
 		}
-		for _, camera := range s.store.Cameras {
+		for i := range s.store.Cameras {
+			camera := &s.store.Cameras[i]
 			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:905-910 — камеры без доступа пропускаются.
 			if s.store.Hidden[camera.VideoAP] {
 				continue
@@ -48,26 +57,29 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 			if s.nodeUnavailable(camera.NodeUID) {
 				continue
 			}
-			groupIDs := cameraGroupIDs(s.store, memberships[camera.VideoAP])
-			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927 — достаточно одной общей группы.
-			if !matchesCameraGroups(groupIDs, req.GetGroupIds()) {
-				continue
+			entry := cameraPageEntry{camera: camera}
+			if len(req.GetGroupIds()) > 0 {
+				entry.groupIDs = cameraGroupIDs(s.store, memberships[camera.VideoAP])
+				// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927 — достаточно одной общей группы.
+				if !matchesCameraGroups(entry.groupIDs, req.GetGroupIds()) {
+					continue
+				}
 			}
-			cameras = append(cameras, makeDomainCamera(
-				camera, groupIDs, detectorsByCamera[camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
-				s.opts.NoCameraFullAccess,
-			))
+			cameras = append(cameras, entry)
 		}
 	}
-	s.mu.Unlock()
 
 	// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-895 — обход CamerasSorted.
-	sort.Slice(cameras, func(i, j int) bool { return cameras[i].GetAccessPoint() < cameras[j].GetAccessPoint() })
+	less := func(i, j int) bool { return cameras[i].camera.VideoAP < cameras[j].camera.VideoAP }
+	if !sort.SliceIsSorted(cameras, less) {
+		sort.Slice(cameras, less)
+	}
 	start := 0
 	if position != "" {
-		start = sort.Search(len(cameras), func(i int) bool { return cameras[i].GetAccessPoint() >= position })
-		if start == len(cameras) || cameras[start].GetAccessPoint() != position {
+		start = sort.Search(len(cameras), func(i int) bool { return cameras[i].camera.VideoAP >= position })
+		if start == len(cameras) || cameras[start].camera.VideoAP != position {
 			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:753-772 — исчезнувшая позиция даёт пустую страницу.
+			s.mu.Unlock()
 			return nil
 		}
 		start++
@@ -82,14 +94,30 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 	if end > len(cameras) {
 		end = len(cameras)
 	}
+	items := make([]*domainpb.Camera, 0, end-start)
+	for _, entry := range cameras[start:end] {
+		groupIDs := entry.groupIDs
+		if groupIDs == nil {
+			groupIDs = cameraGroupIDs(s.store, memberships[entry.camera.VideoAP])
+		}
+		items = append(items, makeDomainCamera(
+			*entry.camera, groupIDs, detectorsByCamera[entry.camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
+			s.opts.NoCameraFullAccess,
+		))
+	}
+	lastAccessPoint := ""
+	if end > start {
+		lastAccessPoint = cameras[end-1].camera.VideoAP
+	}
+	s.mu.Unlock()
 	if start < end {
-		if err := stream.Send(&domainpb.ListCamerasResponse{Items: cameras[start:end]}); err != nil {
+		if err := stream.Send(&domainpb.ListCamerasResponse{Items: items}); err != nil {
 			return err
 		}
 	}
 	if end > start && end-start == pageSize {
 		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:939-944 — токен ставится на полной странице, даже последней.
-		token, err := encodeCameraPageToken(cameras[end-1].GetAccessPoint())
+		token, err := encodeCameraPageToken(lastAccessPoint)
 		if err != nil {
 			return status.Error(codes.Internal, "fakengp: не удалось закодировать page_token")
 		}

@@ -43,7 +43,7 @@ type ListPage struct {
 }
 
 type listCandidate struct {
-	entry Entry
+	entry *Entry
 	key   string
 }
 
@@ -69,9 +69,9 @@ func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 	if f.IDs != nil {
 		items := make([]ListItem, 0, len(f.IDs))
 		for _, uid := range f.IDs {
-			entry, ok := i.byUID[uid]
+			entry, ok := i.entry(uid)
 			if ok {
-				items = append(items, ListItem{Entry: cloneEntry(entry)})
+				items = append(items, ListItem{Entry: cloneEntry(*entry)})
 			}
 		}
 		return ListPage{Items: items}, nil
@@ -96,7 +96,7 @@ func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 		if after != "" && candidate.key <= after {
 			continue
 		}
-		match, ok := i.matchListEntry(candidate.entry, f)
+		match, ok := i.matchListEntry(*candidate.entry, f)
 		if !ok {
 			continue
 		}
@@ -104,11 +104,11 @@ func (i *Index) List(f Filter, cursor string, limit int) (ListPage, error) {
 			page.NextCursor = EncodeCursor(scope, lastKey)
 			break
 		}
-		page.Items = append(page.Items, ListItem{Entry: cloneEntry(candidate.entry), Match: match})
+		page.Items = append(page.Items, ListItem{Entry: cloneEntry(*candidate.entry), Match: match})
 		lastKey = candidate.key
 	}
 	if !hasListFilter(f) {
-		total := len(i.byUID)
+		total := i.byUID.len()
 		page.Total = &total
 	}
 	return page, nil
@@ -144,37 +144,38 @@ func (i *Index) listCandidates(f Filter) []listCandidate {
 	if len(f.Kinds) > 0 && f.DomainID != "" && len(f.Implements) == 0 && !hasScanFilter(f) {
 		return i.kindCandidates(f.Kinds)
 	}
-	candidates := make([]listCandidate, len(i.ordered))
-	for n, entry := range i.ordered {
-		candidates[n] = listCandidate{entry: entry, key: traversalKey(entry)}
-	}
+	candidates := make([]listCandidate, 0, i.ordered.Len())
+	i.ordered.Ascend(func(entry *Entry) bool {
+		candidates = append(candidates, listCandidate{entry: entry, key: traversalKey(*entry)})
+		return true
+	})
 	return candidates
 }
 
 func (i *Index) memberCandidates(f Filter) []listCandidate {
-	var entries []Entry
+	var entries []*Entry
 	byName := true
 	switch {
 	case f.ParentID != "":
-		entries = i.children[f.ParentID]
-		if parent, ok := i.byUID[f.ParentID]; ok && (parent.Kind == "folder" || parent.Kind == "domain") {
+		entries, _ = i.children.get(f.ParentID)
+		if parent, ok := i.entry(f.ParentID); ok && (parent.Kind == "folder" || parent.Kind == "domain") {
 			byName = false
 		}
 	case f.FolderID != "":
-		entries = i.folderMembers[f.FolderID]
+		entries, _ = i.folderMembers.get(f.FolderID)
 		byName = false
 	case f.Ref != "":
-		entries = i.byRef[f.Ref]
+		entries, _ = i.byRef.get(f.Ref)
 	case f.ServerID != "":
-		entries = i.serverCameras[f.ServerID]
+		entries, _ = i.serverCameras.get(f.ServerID)
 	case f.ArchiveID != "":
-		entries = i.archiveCameras[f.ArchiveID]
+		entries, _ = i.archiveCameras.get(f.ArchiveID)
 	}
 	candidates := make([]listCandidate, len(entries))
 	for n, entry := range entries {
 		key := entry.UID
 		if byName {
-			key = nameKey(entry)
+			key = nameKey(*entry)
 		}
 		candidates[n] = listCandidate{entry: entry, key: key}
 	}
@@ -182,17 +183,20 @@ func (i *Index) memberCandidates(f Filter) []listCandidate {
 }
 
 func (i *Index) kindsForProfiles(profiles []string) []string {
-	seen := make(map[string]bool)
-	var selected []string
-	for _, entry := range i.ordered {
-		if seen[entry.Kind] {
-			continue
+	// Порядок видов не важен: kindCandidates сортирует записи порядком обхода.
+	present := make([]string, 0, len(i.byKind))
+	for kind, tree := range i.byKind {
+		if tree.Len() > 0 {
+			present = append(present, kind)
 		}
-		implemented := kinds.Implements(entry.Kind)
+	}
+	sort.Strings(present)
+	var selected []string
+	for _, kind := range present {
+		implemented := kinds.Implements(kind)
 		for _, profile := range profiles {
 			if contains(implemented, profile) {
-				seen[entry.Kind] = true
-				selected = append(selected, entry.Kind)
+				selected = append(selected, kind)
 				break
 			}
 		}
@@ -202,20 +206,20 @@ func (i *Index) kindsForProfiles(profiles []string) []string {
 
 func (i *Index) kindCandidates(selected []string) []listCandidate {
 	seen := make(map[string]bool)
-	var entries []Entry
+	var entries []*Entry
 	for _, kind := range selected {
 		if seen[kind] {
 			continue
 		}
 		seen[kind] = true
-		entries = append(entries, i.byKind[kind]...)
+		entries = append(entries, i.kindEntries(kind)...)
 	}
 	sort.Slice(entries, func(a, b int) bool {
-		return traversalLess(entries[a], entries[b])
+		return traversalLessPtr(entries[a], entries[b])
 	})
 	candidates := make([]listCandidate, len(entries))
 	for n, entry := range entries {
-		candidates[n] = listCandidate{entry: entry, key: traversalKey(entry)}
+		candidates[n] = listCandidate{entry: entry, key: traversalKey(*entry)}
 	}
 	return candidates
 }
@@ -228,7 +232,11 @@ func traversalKey(entry Entry) string {
 }
 
 func traversalRank(entry Entry) int {
-	switch entry.Kind {
+	return kindRank(entry.Kind)
+}
+
+func kindRank(kind string) int {
+	switch kind {
 	case "domain":
 		return 0
 	case "server":
@@ -236,6 +244,14 @@ func traversalRank(entry Entry) int {
 	default:
 		return 2
 	}
+}
+
+func traversalLessPtr(a, b *Entry) bool {
+	rankA, rankB := kindRank(a.Kind), kindRank(b.Kind)
+	if rankA != rankB {
+		return rankA < rankB
+	}
+	return a.UID < b.UID
 }
 
 func traversalLess(a, b Entry) bool {
@@ -280,7 +296,7 @@ func (i *Index) matchListEntry(entry Entry, f Filter) (string, bool) {
 	if f.NoRecord && !(entry.Kind == "camera" && !hasRecording(entry)) {
 		return "", false
 	}
-	if activeNoDetector(f.NoDetector) && !(entry.Kind == "camera" && withoutDetector(i.cameraDetectors[entry.UID], f.NoDetector)) {
+	if activeNoDetector(f.NoDetector) && !(entry.Kind == "camera" && withoutDetector(i.detectorsOf(entry.UID), f.NoDetector)) {
 		return "", false
 	}
 	return searchEntry(entry, f.Q, f.Fields)
@@ -339,7 +355,7 @@ func activeRecordMode(mode string) bool {
 	return mode != "" && mode != "none"
 }
 
-func withoutDetector(detectors []Entry, code string) bool {
+func withoutDetector(detectors []*Entry, code string) bool {
 	for _, detector := range detectors {
 		if code == "true" || detector.Properties["detectorKind"] == code {
 			return false

@@ -39,7 +39,7 @@ type Config struct {
 	CallTimeout time.Duration
 }
 
-// Conn — соединение с NGP. Повторов вызовов в адаптере нет.
+// Conn — соединение с NGP. Потоковые ListUnits* повторяются только для недочитанных uid.
 type Conn struct {
 	cc      *grpc.ClientConn
 	auth    authpb.AuthenticationServiceClient

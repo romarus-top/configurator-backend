@@ -6,6 +6,8 @@ import (
 	"math"
 	"strings"
 
+	"google.golang.org/protobuf/proto"
+
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
@@ -23,6 +25,7 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := s.store
+	idx := newConfigStoreIndex(st)
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{} // повтор uid в ответе не нужен: NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1756
 	for _, uid := range uids {
@@ -34,17 +37,17 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 			resp.Units = append(resp.Units, s.rootUnit(st))
 			continue
 		}
-		if s.unreachableUID(st, uid) {
+		if s.unreachableUID(st, idx, uid) {
 			// Н-5: объект неизвестного или недоступного узла возвращается отдельно, статус gRPC остаётся OK.
 			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:536-544
 			resp.UnreachableObjects = append(resp.UnreachableObjects, uid)
 			continue
 		}
-		if u := s.lookup(st, uid, req.GetDisplayMode()); u != nil {
+		if u := s.lookup(st, idx, uid, req.GetDisplayMode()); u != nil {
 			resp.Units = append(resp.Units, u)
 			continue
 		}
-		if unsupportedDirectUID(st, uid) {
+		if idx.unsupportedDirect(uid) {
 			// UNVERIFIED: видеоканал VideoAP и ArchiveContext намеренно не отдаются по uid; проверить на стенде.
 			resp.NotFoundObjects = append(resp.NotFoundObjects, uid)
 			continue
@@ -65,26 +68,74 @@ func (s *Server) ListUnitsStream(req *configpb.ListUnitsStreamRequest, stream co
 	if err != nil {
 		return err
 	}
-	portionSize := int(req.GetPortionSize())
+	return sendListUnits(stream, resp, int(req.GetPortionSize()))
+}
+
+type listUnitsSendStream interface {
+	Send(*configpb.ListUnitsResponse) error
+}
+
+func sendListUnits(stream listUnitsSendStream, resp *configpb.ListUnitsResponse, portionSize int) error {
 	if portionSize <= 0 {
-		// NGP: ../ngp.axxon/BL/NativeBL/Chunker.h:18-72 — порция по умолчанию содержит 100 верхних объектов.
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1764 — порция по умолчанию 100.
 		portionSize = 100
 	}
+	var messages []*configpb.ListUnitsResponse
 	for start := 0; start < len(resp.GetUnits()) || start == 0; start += portionSize {
 		end := min(start+portionSize, len(resp.GetUnits()))
-		part := &configpb.ListUnitsResponse{Units: resp.GetUnits()[start:end]}
+		portion := &configpb.ListUnitsResponse{Units: resp.GetUnits()[start:end]}
 		if start == 0 {
-			part.NotFoundObjects = resp.GetNotFoundObjects()
-			part.UnreachableObjects = resp.GetUnreachableObjects()
+			portion.NotFoundObjects = resp.GetNotFoundObjects()
+			portion.UnreachableObjects = resp.GetUnreachableObjects()
+			portion.ExternEnumConstraints = resp.GetExternEnumConstraints()
 		}
-		if err := stream.Send(part); err != nil {
-			return err
-		}
+		messages = append(messages, splitListUnitsBySize(portion)...)
 		if end == len(resp.GetUnits()) {
 			break
 		}
 	}
+	for i, message := range messages {
+		message.MoreData = i < len(messages)-1
+		if err := stream.Send(message); err != nil {
+			return err
+		}
+	}
 	return nil
+}
+
+func splitListUnitsBySize(resp *configpb.ListUnitsResponse) []*configpb.ListUnitsResponse {
+	const maxBytes = 4 * 1024 * 1024
+	remaining := resp.GetUnits()
+	if len(remaining) == 0 {
+		return []*configpb.ListUnitsResponse{resp}
+	}
+	var chunks []*configpb.ListUnitsResponse
+	for len(remaining) > 0 {
+		byteSize := 0
+		count := 0
+		for count < len(remaining) {
+			byteSize += proto.Size(remaining[count])
+			if byteSize > maxBytes {
+				if count == 0 {
+					count = 1
+				}
+				break
+			}
+			count++
+		}
+		chunk := &configpb.ListUnitsResponse{}
+		if len(chunks) == 0 {
+			chunk.NotFoundObjects = resp.GetNotFoundObjects()
+			chunk.UnreachableObjects = resp.GetUnreachableObjects()
+			chunk.ExternEnumConstraints = resp.GetExternEnumConstraints()
+		}
+		chunk.Units = remaining[:count]
+		chunks = append(chunks, chunk)
+		remaining = remaining[count:]
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/Chunker.h:18-72 — суммируются только верхние UnitDescriptor;
+	// один большой объект и его дети не делятся.
+	return chunks
 }
 
 // ListUnitsByAccessPoints отдаёт видеоканалы по точкам доступа камер.
@@ -93,6 +144,7 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := s.store
+	idx := newConfigStoreIndex(st)
 	noDeviceSetup := s.opts.NoDeviceSetup
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{}
@@ -107,21 +159,16 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
 			continue
 		}
-		var found *Camera
-		if st != nil {
-			for i := range st.Cameras {
-				if st.Cameras[i].VideoAP == accessPoint && st.Cameras[i].NodeUID != "" && !st.Hidden[accessPoint] {
-					found = &st.Cameras[i]
-					break
-				}
-			}
+		found := idx.byVideoAP[accessPoint]
+		if found != nil && (found.NodeUID == "" || st.Hidden[accessPoint]) {
+			found = nil
 		}
 		if found == nil {
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:180-192 — незнакомая точка доступа отклоняется.
 			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
 			continue
 		}
-		if s.unreachableUID(st, found.DeviceUID) {
+		if s.unreachableUID(st, idx, found.DeviceUID) {
 			resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 			continue
 		}
@@ -139,25 +186,7 @@ func (s *Server) ListUnitsByAccessPointsStream(req *configpb.ListUnitsByAccessPo
 	if err != nil {
 		return err
 	}
-	portionSize := int(req.GetPortionSize())
-	if portionSize <= 0 {
-		portionSize = 100
-	}
-	for start := 0; start < len(resp.GetUnits()) || start == 0; start += portionSize {
-		end := min(start+portionSize, len(resp.GetUnits()))
-		part := &configpb.ListUnitsResponse{Units: resp.GetUnits()[start:end]}
-		if start == 0 {
-			part.NotFoundObjects = resp.GetNotFoundObjects()
-			part.UnreachableObjects = resp.GetUnreachableObjects()
-		}
-		if err := stream.Send(part); err != nil {
-			return err
-		}
-		if end == len(resp.GetUnits()) {
-			break
-		}
-	}
-	return nil
+	return sendListUnits(stream, resp, int(req.GetPortionSize()))
 }
 
 func withProperties(mode int32) bool {
@@ -171,8 +200,8 @@ func withSubunits(mode int32) bool {
 	return mode == 0 || mode&int32(configpb.EUnitDisplayMode_VM_WITH_SUB_UNITS) != 0
 }
 
-func (s *Server) unreachableUID(st *Store, uid string) bool {
-	if node, ok := objectNodeUID(st, uid); ok {
+func (s *Server) unreachableUID(st *Store, idx *configStoreIndex, uid string) bool {
+	if node, ok := idx.nodeForUID(st, uid); ok {
 		return node != "" && s.nodeUnavailable(node)
 	}
 
@@ -216,66 +245,110 @@ func (s *Server) nodeUnavailable(nodeUID string) bool {
 	return offline
 }
 
-func objectNodeUID(st *Store, uid string) (string, bool) {
+// configStoreIndex строится на один RPC: большой набор нельзя обходить заново для каждого uid.
+type configStoreIndex struct {
+	byDevice          map[string]*Camera
+	channelsByDevice  map[string][]*Camera
+	byVideoAP         map[string]*Camera
+	byChannel         map[string]*Camera
+	byMicrophone      map[string]*Camera
+	camerasByNode     map[string][]*Camera
+	byStorage         map[string]*Storage
+	storagesByNode    map[string][]*Storage
+	byVolume          map[string]*Volume
+	volumesByStorage  map[string][]*Volume
+	byBinding         map[string]*Binding
+	bindingsByStorage map[string][]*Binding
+	cameraHasNode     map[string]bool
+	byDetector        map[string]*Detector
+	detectorsByNode   map[string][]*Detector
+}
+
+func newConfigStoreIndex(st *Store) *configStoreIndex {
+	idx := &configStoreIndex{
+		byDevice: map[string]*Camera{}, channelsByDevice: map[string][]*Camera{},
+		byVideoAP: map[string]*Camera{}, byChannel: map[string]*Camera{}, byMicrophone: map[string]*Camera{},
+		camerasByNode: map[string][]*Camera{}, byStorage: map[string]*Storage{},
+		storagesByNode: map[string][]*Storage{}, byVolume: map[string]*Volume{},
+		volumesByStorage: map[string][]*Volume{}, byBinding: map[string]*Binding{},
+		bindingsByStorage: map[string][]*Binding{}, cameraHasNode: map[string]bool{},
+		byDetector: map[string]*Detector{}, detectorsByNode: map[string][]*Detector{},
+	}
+	if st == nil {
+		return idx
+	}
+	for i := range st.Cameras {
+		camera := &st.Cameras[i]
+		if idx.byDevice[camera.DeviceUID] == nil {
+			idx.byDevice[camera.DeviceUID] = camera
+		}
+		idx.channelsByDevice[camera.DeviceUID] = append(idx.channelsByDevice[camera.DeviceUID], camera)
+		idx.byVideoAP[camera.VideoAP] = camera
+		idx.byChannel[videoChannelUID(*camera)] = camera
+		if camera.MicrophoneName != "" {
+			idx.byMicrophone[microphoneUID(*camera)] = camera
+		}
+		idx.camerasByNode[camera.NodeUID] = append(idx.camerasByNode[camera.NodeUID], camera)
+		idx.cameraHasNode[camera.VideoAP] = camera.NodeUID != ""
+	}
+	for i := range st.Storages {
+		storage := &st.Storages[i]
+		idx.byStorage[storage.UID] = storage
+		idx.storagesByNode[storage.NodeUID] = append(idx.storagesByNode[storage.NodeUID], storage)
+	}
+	for i := range st.Volumes {
+		volume := &st.Volumes[i]
+		idx.byVolume[volume.UID] = volume
+		idx.volumesByStorage[volume.StorageUID] = append(idx.volumesByStorage[volume.StorageUID], volume)
+	}
+	for i := range st.Bindings {
+		binding := &st.Bindings[i]
+		idx.byBinding[archiveContextUID(binding.StorageUID, binding.CameraRef)] = binding
+		idx.bindingsByStorage[binding.StorageUID] = append(idx.bindingsByStorage[binding.StorageUID], binding)
+	}
+	for i := range st.Detectors {
+		detector := &st.Detectors[i]
+		idx.byDetector[detector.UID] = detector
+		idx.detectorsByNode[detector.NodeUID] = append(idx.detectorsByNode[detector.NodeUID], detector)
+	}
+	return idx
+}
+
+func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
 	if st == nil {
 		return "", false
 	}
 	if unit, ok := st.byUID[uid]; ok && unit.Kind == "server" {
 		return unit.UID, true
 	}
-	for _, camera := range st.Cameras {
-		if camera.DeviceUID == uid || camera.VideoAP == uid || videoChannelUID(camera) == uid ||
-			(camera.MicrophoneName != "" && microphoneUID(camera) == uid) {
+	for _, byUID := range []map[string]*Camera{idx.byDevice, idx.byVideoAP, idx.byChannel, idx.byMicrophone} {
+		if camera := byUID[uid]; camera != nil {
 			return camera.NodeUID, true
 		}
 	}
-	for _, storage := range st.Storages {
-		if storage.UID == uid {
+	if storage := idx.byStorage[uid]; storage != nil {
+		return storage.NodeUID, true
+	}
+	if volume := idx.byVolume[uid]; volume != nil {
+		if storage := idx.byStorage[volume.StorageUID]; storage != nil {
 			return storage.NodeUID, true
 		}
+		return "", false
 	}
-	for _, volume := range st.Volumes {
-		if volume.UID == uid {
-			return storageNodeUID(st, volume.StorageUID)
+	if binding := idx.byBinding[uid]; binding != nil {
+		if storage := idx.byStorage[binding.StorageUID]; storage != nil {
+			return storage.NodeUID, true
 		}
+		return "", false
 	}
-	for _, binding := range st.Bindings {
-		if archiveContextUID(binding.StorageUID, binding.CameraRef) == uid {
-			return storageNodeUID(st, binding.StorageUID)
-		}
-	}
-	for _, detector := range st.Detectors {
-		if detector.UID == uid {
-			return detector.NodeUID, true
-		}
+	if detector := idx.byDetector[uid]; detector != nil {
+		return detector.NodeUID, true
 	}
 	return "", false
 }
 
-func storageNodeUID(st *Store, storageUID string) (string, bool) {
-	for _, storage := range st.Storages {
-		if storage.UID == storageUID {
-			return storage.NodeUID, true
-		}
-	}
-	return "", false
-}
-
-func unsupportedDirectUID(st *Store, uid string) bool {
-	if st == nil {
-		return false
-	}
-	for _, camera := range st.Cameras {
-		if camera.VideoAP == uid {
-			return true
-		}
-	}
-	for _, binding := range st.Bindings {
-		if archiveContextUID(binding.StorageUID, binding.CameraRef) == uid {
-			return true
-		}
-	}
-	return false
+func (idx *configStoreIndex) unsupportedDirect(uid string) bool {
+	return idx.byVideoAP[uid] != nil || idx.byBinding[uid] != nil
 }
 
 // rootUnit собирает root → домен → узлы. Маска display_mode на корень не действует (Н-1).
@@ -339,7 +412,7 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 	return root
 }
 
-func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescriptor {
+func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32) *configpb.UnitDescriptor {
 	if st == nil {
 		for _, n := range s.opts.Nodes {
 			if uid == "hosts/"+n {
@@ -354,53 +427,45 @@ func (s *Server) lookup(st *Store, uid string, mode int32) *configpb.UnitDescrip
 	}
 	if unit, ok := st.byUID[uid]; ok && unit.Kind == "server" {
 		// UNVERIFIED: свободный узел (allocated=false) отдаём как Node без детей; ответ NativeBL на такой uid не проверен.
-		return nodeFromStore(st, unit, mode)
+		return nodeFromStore(st, idx, unit, mode)
 	}
 	if nodeName, ok := strings.CutPrefix(uid, "hosts/"); ok && !strings.Contains(nodeName, "/") {
 		if unit, exists := st.byUID[nodeName]; exists && unit.Kind == "server" {
-			return nodeFromStore(st, unit, mode)
+			return nodeFromStore(st, idx, unit, mode)
 		}
 	}
-	for _, camera := range st.Cameras {
-		if camera.DeviceUID == uid && camera.NodeUID != "" {
-			unit := cameraUnit(camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
-			if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
-				for _, channel := range st.Cameras {
-					if channel.DeviceUID == uid && channel.NodeUID != "" && !st.Hidden[channel.VideoAP] {
-						// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
-						unit.Units = append(unit.Units, videoChannelUnit(channel, true, mode))
-					}
+	if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
+		unit := cameraUnit(*camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
+		if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
+			for _, channel := range idx.channelsByDevice[uid] {
+				if channel.NodeUID != "" && !st.Hidden[channel.VideoAP] {
+					// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
+					unit.Units = append(unit.Units, videoChannelUnit(*channel, true, mode))
 				}
 			}
-			return unit
 		}
-		if videoChannelUID(camera) == uid && camera.NodeUID != "" {
-			unit := videoChannelUnit(camera, false, mode)
-			addDetectorUnits(st, unit, camera, mode)
-			return unit
-		}
-		if microphoneUID(camera) == uid && camera.MicrophoneName != "" && camera.NodeUID != "" {
-			return microphoneUnit(camera)
-		}
+		return unit
 	}
-	for _, storage := range st.Storages {
-		if storage.UID == uid {
-			return storageFromStore(st, storage, mode)
-		}
+	if camera := idx.byChannel[uid]; camera != nil && camera.NodeUID != "" {
+		unit := videoChannelUnit(*camera, false, mode)
+		addDetectorUnits(st, unit, *camera, mode)
+		return unit
 	}
-	for _, volume := range st.Volumes {
-		if volume.UID == uid {
-			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:880-891, :2018-2042 — ArchiveConfigurator обслуживает uid тома.
-			return volumeUnit(volume, withProperties(mode))
-		}
+	if camera := idx.byMicrophone[uid]; camera != nil && camera.NodeUID != "" {
+		return microphoneUnit(*camera)
 	}
-	for _, detector := range st.Detectors {
-		if detector.UID == uid {
-			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:689-704, :736-810 — DetectorConfigurator обслуживает uid детектора.
-			unit := detectorUnit(detector, withProperties(mode))
-			unit.Stripped = false
-			return unit
-		}
+	if storage := idx.byStorage[uid]; storage != nil {
+		return storageFromStore(idx, *storage, mode)
+	}
+	if volume := idx.byVolume[uid]; volume != nil {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:880-891, :2018-2042 — ArchiveConfigurator обслуживает uid тома.
+		return volumeUnit(*volume, withProperties(mode))
+	}
+	if detector := idx.byDetector[uid]; detector != nil {
+		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:689-704, :736-810 — DetectorConfigurator обслуживает uid детектора.
+		unit := detectorUnit(*detector, withProperties(mode))
+		unit.Stripped = false
+		return unit
 	}
 	return nil
 }
@@ -417,7 +482,7 @@ func nodeUnit(uid, name string, stripped bool) *configpb.UnitDescriptor {
 	}
 }
 
-func nodeFromStore(st *Store, unit Unit, mode int32) *configpb.UnitDescriptor {
+func nodeFromStore(st *Store, idx *configStoreIndex, unit Unit, mode int32) *configpb.UnitDescriptor {
 	// NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:130-166
 	node := nodeUnit("hosts/"+unit.UID, unit.Name, false)
 	if withProperties(mode) {
@@ -438,20 +503,20 @@ func nodeFromStore(st *Store, unit Unit, mode int32) *configpb.UnitDescriptor {
 		return node
 	}
 	seenDevices := map[string]bool{}
-	for _, camera := range st.Cameras {
-		if camera.NodeUID == unit.UID && camera.NodeUID != "" && !seenDevices[camera.DeviceUID] {
-			node.Units = append(node.Units, cameraUnit(camera, true, withProperties(mode), st.Hidden[camera.VideoAP]))
+	for _, camera := range idx.camerasByNode[unit.UID] {
+		if camera.NodeUID != "" && !seenDevices[camera.DeviceUID] {
+			node.Units = append(node.Units, cameraUnit(*camera, true, withProperties(mode), st.Hidden[camera.VideoAP]))
 			seenDevices[camera.DeviceUID] = true
 		}
 	}
-	for _, storage := range st.Storages {
-		if storage.NodeUID == unit.UID && storage.NodeUID != "" {
-			node.Units = append(node.Units, storageUnit(storage, true))
+	for _, storage := range idx.storagesByNode[unit.UID] {
+		if storage.NodeUID != "" {
+			node.Units = append(node.Units, storageUnit(*storage, true))
 		}
 	}
-	for _, detector := range st.Detectors {
-		if detector.NodeUID == unit.UID && detector.NodeUID != "" {
-			node.Units = append(node.Units, detectorUnit(detector, withProperties(mode)))
+	for _, detector := range idx.detectorsByNode[unit.UID] {
+		if detector.NodeUID != "" {
+			node.Units = append(node.Units, detectorUnit(*detector, withProperties(mode)))
 		}
 	}
 	return node
@@ -639,7 +704,7 @@ func storageUnit(storage Storage, stripped bool) *configpb.UnitDescriptor {
 	}
 }
 
-func storageFromStore(st *Store, storage Storage, mode int32) *configpb.UnitDescriptor {
+func storageFromStore(idx *configStoreIndex, storage Storage, mode int32) *configpb.UnitDescriptor {
 	unit := storageUnit(storage, false)
 	if withProperties(mode) {
 		storageType, _ := storage.Props["storage_type"].(string)
@@ -661,26 +726,15 @@ func storageFromStore(st *Store, storage Storage, mode int32) *configpb.UnitDesc
 	if !withSubunits(mode) {
 		return unit
 	}
-	for _, volume := range st.Volumes {
-		if volume.StorageUID == storage.UID {
-			unit.Units = append(unit.Units, volumeUnit(volume, withProperties(mode)))
-		}
+	for _, volume := range idx.volumesByStorage[storage.UID] {
+		unit.Units = append(unit.Units, volumeUnit(*volume, withProperties(mode)))
 	}
-	camerasWithNodes := make(map[string]bool)
-	for _, camera := range st.Cameras {
-		if camera.NodeUID != "" {
-			camerasWithNodes[camera.VideoAP] = true
-		}
-	}
-	for _, binding := range st.Bindings {
-		if binding.StorageUID != storage.UID {
-			continue
-		}
-		if !camerasWithNodes[binding.CameraRef] {
+	for _, binding := range idx.bindingsByStorage[storage.UID] {
+		if !idx.cameraHasNode[binding.CameraRef] {
 			// UNVERIFIED: у NGP устройства без узла нет, поэтому его ArchiveContext не создаём.
 			continue
 		}
-		unit.Units = append(unit.Units, archiveContextUnit(unit, binding, withProperties(mode)))
+		unit.Units = append(unit.Units, archiveContextUnit(unit, *binding, withProperties(mode)))
 	}
 	return unit
 }

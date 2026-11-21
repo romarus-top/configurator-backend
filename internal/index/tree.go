@@ -22,7 +22,7 @@ type Path struct {
 
 type treeRow struct {
 	key   string
-	entry Entry
+	entry *Entry
 }
 
 // Children возвращает страницу детей в порядке, предвычисленном индексом.
@@ -50,7 +50,7 @@ func (i *Index) Children(layout, parentID, cursor string, limit int) (TreePage, 
 	}
 	page := TreePage{Items: make([]Entry, 0, end-start)}
 	for _, row := range rows[start:end] {
-		page.Items = append(page.Items, cloneEntry(row.entry))
+		page.Items = append(page.Items, cloneEntry(*row.entry))
 	}
 	if parentID != "" {
 		count := len(rows)
@@ -69,7 +69,7 @@ func (i *Index) Paths(layout string, ids []string) []Path {
 	}
 	var paths []Path
 	for _, id := range ids {
-		entry, ok := i.byUID[id]
+		entry, ok := i.lookup(id)
 		if !ok {
 			continue
 		}
@@ -126,22 +126,22 @@ func (i *Index) treeRows(layout, parentID string) ([]treeRow, bool) {
 
 func (i *Index) treeRowsAll(layout, parentID string) ([]treeRow, bool) {
 	if parentID == "" {
-		return treeRowsByUID(1, i.byKind["domain"]), true
+		return treeRowsByUID(1, i.kindEntries("domain")), true
 	}
 	if domainID, ok := strings.CutPrefix(parentID, "unalloc:"); ok {
-		domain, exists := i.byUID[domainID]
+		domain, exists := i.lookup(domainID)
 		if !exists || domain.Kind != "domain" {
 			return nil, false
 		}
 		var rows []treeRow
-		for _, server := range i.byKind["server"] {
-			if server.DomainID == domainID && !allocatedServer(server) {
+		for server := range i.kindAll("server") {
+			if server.DomainID == domainID && !allocatedServer(*server) {
 				rows = append(rows, treeRow{key: treeUIDKey(1, server.UID), entry: server})
 			}
 		}
 		return rows, true
 	}
-	parent, ok := i.byUID[parentID]
+	parent, ok := i.lookup(parentID)
 	if !ok {
 		return nil, false
 	}
@@ -151,23 +151,25 @@ func (i *Index) treeRowsAll(layout, parentID string) ([]treeRow, bool) {
 	case "server":
 		if layout == "archives" {
 			var rows []treeRow
-			for _, archive := range i.children[parentID] {
+			for _, archive := range i.childrenOf(parentID) {
 				if archive.Kind == "archive.local" {
-					rows = append(rows, treeRow{key: treeNameKey(archive), entry: archive})
+					rows = append(rows, treeRow{key: treeNameKey(*archive), entry: archive})
 				}
 			}
 			return rows, true
 		}
 		var rows []treeRow
-		for _, camera := range i.serverCameras[parentID] {
-			if layout != "detectors" || len(i.cameraDetectors[camera.UID]) > 0 {
-				rows = append(rows, treeRow{key: treeNameKey(camera), entry: camera})
+		cameras, _ := i.serverCameras.get(parentID)
+		for _, camera := range cameras {
+			if layout != "detectors" || len(i.detectorsOf(camera.UID)) > 0 {
+				rows = append(rows, treeRow{key: treeNameKey(*camera), entry: camera})
 			}
 		}
 		return rows, true
 	case "folder":
-		rows := treeRowsByUID(1, i.children[parentID])
-		for _, member := range i.folderMembers[parentID] {
+		rows := treeRowsByUID(1, i.childrenOf(parentID))
+		members, _ := i.folderMembers.get(parentID)
+		for _, member := range members {
 			if layout != "detectors" || member.Kind == "camera" {
 				rows = append(rows, treeRow{key: treeUIDKey(2, member.UID), entry: member})
 			}
@@ -175,23 +177,23 @@ func (i *Index) treeRowsAll(layout, parentID string) ([]treeRow, bool) {
 		return rows, true
 	case "archive.local":
 		var rows []treeRow
-		for _, volume := range i.children[parentID] {
+		for _, volume := range i.childrenOf(parentID) {
 			if volume.Kind == "volume" {
-				rows = append(rows, treeRow{key: treeNameKey(volume), entry: volume})
+				rows = append(rows, treeRow{key: treeNameKey(*volume), entry: volume})
 			}
 		}
 		return rows, true
 	case "volume":
 		return nil, true
 	default:
-		children := i.children[parentID]
+		children := i.childrenOf(parentID)
 		if layout == "detectors" && parent.Kind == "camera" {
-			children = i.cameraDetectors[parentID]
+			children = i.detectorsOf(parentID)
 		}
 		rows := make([]treeRow, 0, len(children))
 		for _, child := range children {
 			if layout != "detectors" || child.Kind == "det" {
-				rows = append(rows, treeRow{key: treeNameKey(child), entry: child})
+				rows = append(rows, treeRow{key: treeNameKey(*child), entry: child})
 			}
 		}
 		return rows, true
@@ -201,7 +203,7 @@ func (i *Index) treeRowsAll(layout, parentID string) ([]treeRow, bool) {
 func (i *Index) domainRows(layout string, domain Entry) []treeRow {
 	if layout == "folders" {
 		var rows []treeRow
-		for _, folder := range i.byKind["folder"] {
+		for folder := range i.kindAll("folder") {
 			if folder.DomainID == domain.UID && folder.ParentID == "" {
 				rows = append(rows, treeRow{key: treeUIDKey(1, folder.UID), entry: folder})
 			}
@@ -210,18 +212,18 @@ func (i *Index) domainRows(layout string, domain Entry) []treeRow {
 	}
 	var rows []treeRow
 	free := false
-	for _, server := range i.byKind["server"] {
+	for server := range i.kindAll("server") {
 		if server.DomainID != domain.UID {
 			continue
 		}
-		if allocatedServer(server) {
+		if allocatedServer(*server) {
 			rows = append(rows, treeRow{key: treeUIDKey(1, server.UID), entry: server})
 		} else {
 			free = true
 		}
 	}
 	if layout == "servers" && free {
-		rows = append(rows, treeRow{key: "2", entry: Entry{
+		rows = append(rows, treeRow{key: "2", entry: &Entry{
 			UID:        "unalloc:" + domain.UID,
 			Kind:       "unalloc",
 			Name:       "Нераспределённые серверы",
@@ -231,14 +233,14 @@ func (i *Index) domainRows(layout string, domain Entry) []treeRow {
 		}})
 	}
 	if layout == "archives" {
-		for _, archive := range i.byKind["archive.local"] {
+		for archive := range i.kindAll("archive.local") {
 			if archive.DomainID == domain.UID && archive.ParentID == "" {
 				rows = append(rows, treeRow{key: treeUIDKey(3, archive.UID), entry: archive})
 			}
 		}
 	}
 	if layout == "servers" {
-		for _, camera := range i.byKind["camera"] {
+		for camera := range i.kindAll("camera") {
 			_, hasServer := i.cameraServer[camera.UID]
 			if camera.DomainID == domain.UID && !hasServer {
 				rows = append(rows, treeRow{key: treeUIDKey(4, camera.UID), entry: camera})
@@ -248,7 +250,7 @@ func (i *Index) domainRows(layout string, domain Entry) []treeRow {
 	return rows
 }
 
-func treeRowsByUID(group int, entries []Entry) []treeRow {
+func treeRowsByUID(group int, entries []*Entry) []treeRow {
 	rows := make([]treeRow, 0, len(entries))
 	for _, entry := range entries {
 		rows = append(rows, treeRow{key: treeUIDKey(group, entry.UID), entry: entry})
@@ -282,7 +284,7 @@ func (i *Index) treeChains(layout string, entry Entry) [][]Entry {
 		}
 		chains := make([][]Entry, 0, len(top.Folders))
 		for _, folderID := range top.Folders {
-			folder, ok := i.byUID[folderID]
+			folder, ok := i.lookup(folderID)
 			if !ok {
 				continue
 			}
@@ -301,7 +303,7 @@ func (i *Index) treeChains(layout string, entry Entry) [][]Entry {
 		}
 		chains := make([][]Entry, 0, len(top.Archives))
 		for _, archiveID := range top.Archives {
-			archive, ok := i.byUID[archiveID]
+			archive, ok := i.lookup(archiveID)
 			if !ok || archive.Kind != "archive.local" {
 				continue
 			}
@@ -316,7 +318,7 @@ func (i *Index) treeChains(layout string, entry Entry) [][]Entry {
 		return chains
 	default:
 		serverID := i.cameraServer[top.UID]
-		server, ok := i.byUID[serverID]
+		server, ok := i.lookup(serverID)
 		if !ok {
 			return [][]Entry{plain}
 		}
@@ -340,7 +342,7 @@ func (i *Index) upChain(entry Entry) ([]Entry, Entry, bool) {
 	for {
 		line = append([]Entry{cloneEntry(top)}, line...)
 		seen[top.UID] = true
-		parent, ok := i.byUID[top.ParentID]
+		parent, ok := i.lookup(top.ParentID)
 		if top.ParentID == "" || !ok || seen[parent.UID] {
 			break
 		}
@@ -353,7 +355,7 @@ func (i *Index) rootedChain(line []Entry, top Entry, rooted bool) []Entry {
 	if rooted {
 		return line
 	}
-	domain, ok := i.byUID[top.DomainID]
+	domain, ok := i.lookup(top.DomainID)
 	if !ok || domain.Kind != "domain" {
 		return line
 	}

@@ -56,7 +56,7 @@ func TestAdapterStripsSecretProperties(t *testing.T) {
 	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
 
 	t.Run("volume among storage children", func(t *testing.T) {
-		units, notFound, unreachable, err := c.ListUnits(ctx, []string{"50000009-0000-4000-8000-000000000000"}, 0)
+		units, notFound, unreachable, err := c.ListUnitsStream(ctx, []string{"50000009-0000-4000-8000-000000000000"}, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -83,7 +83,7 @@ func TestAdapterStripsSecretProperties(t *testing.T) {
 	})
 
 	t.Run("device", func(t *testing.T) {
-		units, _, _, err := c.ListUnits(ctx, []string{"hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"}, 0)
+		units, _, _, err := c.ListUnitsStream(ctx, []string{"hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1"}, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -118,7 +118,7 @@ func assertNoSecretProperties(t *testing.T, unit ngp.Unit, allowed ...string) {
 func TestAdapterListUnitsNotFound(t *testing.T) {
 	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
 
-	units, notFound, unreachable, err := c.ListUnits(ctx, []string{"missing-unit"}, 0)
+	units, notFound, unreachable, err := c.ListUnitsStream(ctx, []string{"missing-unit"}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -137,7 +137,7 @@ func TestAdapterListUnitsUnreachable(t *testing.T) {
 	const nodeUID = "20000001-0000-4000-8000-000000000000"
 	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{UnavailableNodes: []string{nodeUID}})
 
-	units, notFound, unreachable, err := c.ListUnits(ctx, []string{nodeUID}, 0)
+	units, notFound, unreachable, err := c.ListUnitsStream(ctx, []string{nodeUID}, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestAdapterListUnitsErrorIsProblem(t *testing.T) {
 	ctx, cancel := context.WithCancel(ctx)
 	cancel()
 
-	_, _, _, err := c.ListUnits(ctx, nil, 0)
+	_, _, _, err := c.ListUnitsStream(ctx, nil, 0)
 	var p *problem.Problem
 	if !errors.As(err, &p) {
 		t.Fatalf("err = %T %v, ожидали *problem.Problem", err, err)
@@ -167,7 +167,7 @@ func TestAdapterReadsPrivacyMaskPolygon(t *testing.T) {
 	if err != nil || len(cameras) != 1 {
 		t.Fatalf("BatchGetCameras = %v, %v", cameras, err)
 	}
-	units, _, _, err := c.ListUnits(ctx, []string{cameras[0].DeviceID + "/VideoChannel.0"}, 5)
+	units, _, _, err := c.ListUnitsStream(ctx, []string{cameras[0].DeviceID + "/VideoChannel.0"}, 5)
 	if err != nil || len(units) != 1 {
 		t.Fatalf("ListUnits = %v, %v", units, err)
 	}

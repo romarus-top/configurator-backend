@@ -59,12 +59,12 @@ func Diff(old, new *Index) []Change {
 func diffUIDs(old, new *Index) []string {
 	seen := make(map[string]struct{})
 	if old != nil {
-		for uid := range old.byUID {
+		for uid := range old.byUID.all() {
 			seen[uid] = struct{}{}
 		}
 	}
 	if new != nil {
-		for uid := range new.byUID {
+		for uid := range new.byUID.all() {
 			seen[uid] = struct{}{}
 		}
 	}
@@ -80,8 +80,11 @@ func indexEntry(idx *Index, uid string) (Entry, bool) {
 	if idx == nil {
 		return Entry{}, false
 	}
-	entry, ok := idx.byUID[uid]
-	return entry, ok
+	entry, ok := idx.entry(uid)
+	if !ok {
+		return Entry{}, false
+	}
+	return *entry, true
 }
 
 func nearEntry(idx *Index, entry Entry) []string {

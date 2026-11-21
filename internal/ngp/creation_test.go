@@ -52,7 +52,7 @@ func TestAddDeviceReturnsUID(t *testing.T) {
 	if got := server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 1 {
 		t.Fatalf("ChangeConfig calls = %d, want 1", got)
 	}
-	units, notFound, unreachable, err := conn.ListUnits(ctx, []string{uid}, 0)
+	units, notFound, unreachable, err := conn.ListUnitsStream(ctx, []string{uid}, 0)
 	if err != nil || len(units) != 1 || len(units[0].Children) != 1 || len(notFound) != 0 || len(unreachable) != 0 {
 		t.Fatalf("created device: units=%v notFound=%v unreachable=%v err=%v", units, notFound, unreachable, err)
 	}
@@ -72,7 +72,7 @@ func TestAddStorageAndVolume(t *testing.T) {
 	if err != nil || volumeUID == "" || volumeResult.UID != volumeUID || len(volumeResult.Failed) != 0 {
 		t.Fatalf("AddVolume = uid %q, result %+v, err %v", volumeUID, volumeResult, err)
 	}
-	units, _, _, err := conn.ListUnits(ctx, []string{storageUID}, 0)
+	units, _, _, err := conn.ListUnitsStream(ctx, []string{storageUID}, 0)
 	if err != nil || len(units) != 1 {
 		t.Fatalf("storage read: units=%v err=%v", units, err)
 	}

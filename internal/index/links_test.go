@@ -49,19 +49,23 @@ func TestBuildPrecomputesReadStructures(t *testing.T) {
 	snapshot.Detectors = append(snapshot.Detectors, Detector{UID: secondDetectorUID, Name: "Звук", CameraAP: secondCameraUID})
 
 	idx := buildTestIndex(t, snapshot)
-	assertEntryUIDs(t, "byKind[camera]", idx.byKind["camera"], []string{testCameraUID, secondCameraUID})
-	assertEntryUIDs(t, "children[folder]", idx.children[testFolderUID], []string{childFolderUID})
-	assertEntryUIDs(t, "children[storage]", idx.children[testStorageUID], []string{testVolumeUID})
-	assertEntryUIDs(t, "folderMembers", idx.folderMembers[testFolderUID], []string{testCameraUID, secondCameraUID})
-	assertEntryUIDs(t, "serverCameras", idx.serverCameras[testNodeUID], []string{secondCameraUID, testCameraUID})
-	assertEntryUIDs(t, "archiveCameras", idx.archiveCameras[testStorageUID], []string{secondCameraUID, testCameraUID})
-	assertEntryUIDs(t, "cameraDetectors", idx.cameraDetectors[secondCameraUID], []string{secondDetectorUID})
+	part := func(m partMap[[]*Entry], key string) []*Entry {
+		entries, _ := m.get(key)
+		return entries
+	}
+	assertEntryUIDs(t, "byKind[camera]", idx.kindEntries("camera"), []string{testCameraUID, secondCameraUID})
+	assertEntryUIDs(t, "children[folder]", idx.childrenOf(testFolderUID), []string{childFolderUID})
+	assertEntryUIDs(t, "children[storage]", idx.childrenOf(testStorageUID), []string{testVolumeUID})
+	assertEntryUIDs(t, "folderMembers", part(idx.folderMembers, testFolderUID), []string{testCameraUID, secondCameraUID})
+	assertEntryUIDs(t, "serverCameras", part(idx.serverCameras, testNodeUID), []string{secondCameraUID, testCameraUID})
+	assertEntryUIDs(t, "archiveCameras", part(idx.archiveCameras, testStorageUID), []string{secondCameraUID, testCameraUID})
+	assertEntryUIDs(t, "cameraDetectors", idx.detectorsOf(secondCameraUID), []string{secondDetectorUID})
 	if got := idx.cameraServer[secondCameraUID]; got != testNodeUID {
 		t.Errorf("cameraServer[%s] = %q, want %q", secondCameraUID, got, testNodeUID)
 	}
 }
 
-func assertEntryUIDs(t *testing.T, name string, entries []Entry, want []string) {
+func assertEntryUIDs(t *testing.T, name string, entries []*Entry, want []string) {
 	t.Helper()
 	got := make([]string, len(entries))
 	for i, entry := range entries {
@@ -73,7 +77,7 @@ func assertEntryUIDs(t *testing.T, name string, entries []Entry, want []string) 
 }
 
 func TestSortEntriesByNameMatchesConsolemKey(t *testing.T) {
-	entries := []Entry{
+	entries := []*Entry{
 		{UID: "f0000000-0000-5000-8000-000000000001", Name: "A"},
 		{UID: "00000000-0000-5000-8000-000000000002", Name: "A B"},
 	}

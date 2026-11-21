@@ -18,9 +18,9 @@ var ErrCameraUnreachable = errors.New("узел камеры недоступе�
 // CameraSource — вызовы NGP для свежего чтения камер под записью (ADR-008, шаги 2 и 8); *ngp.Conn подходит.
 type CameraSource interface {
 	BatchGetCameras(ctx context.Context, accessPoints []string) (cameras []ngp.Camera, notFound, unreachable []string, err error)
-	ListUnits(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListUnitsStream(ctx context.Context, uids []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 	ListGroups(ctx context.Context) ([]ngp.Group, error)
-	ListUnitsByAccessPoints(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+	ListUnitsByAccessPointsStream(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
 }
 
 // FreshCamera — камера, только что прочитанная из NGP, в том же виде, что запись индекса.
@@ -75,18 +75,19 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 	accessPoints := make([]string, 0, len(uids))
 	nodeSet := map[string]Node{}
 	for _, uid := range uids {
-		entry, ok := idx.byUID[uid]
+		stored, ok := idx.entry(uid)
 		if _, camera := idx.cameraMeta[uid]; !ok || !camera {
 			return nil, fmt.Errorf("%w: %s", ErrNotFound, uid)
 		}
+		entry := *stored
 		known[uid] = entry
 		accessPoints = append(accessPoints, entry.NGPUID)
 		if snapshot.Domain.UID == "" {
-			if domain, ok := idx.byUID[entry.DomainID]; ok {
+			if domain, ok := idx.entry(entry.DomainID); ok {
 				snapshot.Domain = Domain{UID: domain.NGPUID, Name: domain.Name}
 			}
 		}
-		if node, ok := idx.byUID[idx.cameraServer[uid]]; ok {
+		if node, ok := idx.entry(idx.cameraServer[uid]); ok {
 			allocated, _ := node.Properties["allocated"].(bool)
 			nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated}
 		}
@@ -117,7 +118,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 		for _, camera := range cameras {
 			devices[camera.DeviceID] = true
 		}
-		nodeUnits, _, unreachableNodes, err := src.ListUnits(ctx, nodeUIDs, 5)
+		nodeUnits, _, unreachableNodes, err := src.ListUnitsStream(ctx, nodeUIDs, 5)
 		if err != nil {
 			return nil, fmt.Errorf("чтение устройств: %w", err)
 		}
@@ -157,11 +158,11 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 	}
 	out := make(map[string]FreshCamera, len(uids))
 	for _, uid := range uids {
-		entry, ok := built.byUID[uid]
+		stored, ok := built.entry(uid)
 		if !ok {
 			return nil, fmt.Errorf("%w: %s", ErrNotFound, uid)
 		}
-		entry = withArchiveFields(entry, known[uid])
+		entry := withArchiveFields(*stored, known[uid])
 		meta := built.cameraMeta[uid]
 		out[uid] = FreshCamera{
 			Entry:        cloneEntry(entry),
@@ -200,10 +201,10 @@ func (i *Index) WithCameras(fresh map[string]FreshCamera) *Index {
 	if len(fresh) == 0 {
 		return i
 	}
-	byUID := maps.Clone(i.byUID)
+	byUID := i.entryValues()
 	metas := maps.Clone(i.cameraMeta)
 	for uid, f := range fresh {
-		old, ok := i.byUID[uid]
+		old, ok := i.entry(uid)
 		if !ok {
 			continue
 		}
