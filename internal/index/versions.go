@@ -12,13 +12,14 @@ import (
 
 // cameraMeta — то, что нужно хэшам групп камеры сверх записи индекса (ADR-008, «Модель»).
 type cameraMeta struct {
-	listDisplayID string // ListCameras.display_id — в группе core независимо от прав
-	rawDisplayID  string // сырое display_id видеоканала — в группе channel
-	device        bool   // устройство найдено, узел не выпал
-	channel       bool   // пакет видеоканалов прочитан, канал есть
-	archive       bool   // Snapshot.ArchivesComplete
-	deviceUID     string // DeviceIpint NGP: захват по устройству и запись login, password
-	channelUID    string // VideoChannel NGP: запись name, identifier
+	listDisplayID string        // ListCameras.display_id — в группе core независимо от прав
+	rawDisplayID  string        // сырое display_id видеоканала — в группе channel
+	device        bool          // устройство найдено, узел не выпал
+	channel       bool          // пакет видеоканалов прочитан, канал есть
+	archive       bool          // Snapshot.ArchivesComplete
+	deviceUID     string        // DeviceIpint NGP: захват по устройству и запись login, password
+	channelUID    string        // VideoChannel NGP: запись name, identifier
+	privacyMasks  []PrivacyMask // uid и тип масок для позиционной записи В-72
 }
 
 const (
@@ -46,7 +47,7 @@ func cameraGroup(prop string) string {
 	switch source.From {
 	case kinds.SourceDevice:
 		return groupDevice
-	case kinds.SourceVideoChannel, kinds.SourceStream:
+	case kinds.SourceVideoChannel, kinds.SourceStream, kinds.SourcePrivacyMask:
 		return groupChannel
 	case kinds.SourceArchiveBinding:
 		return groupArchive

@@ -2,6 +2,8 @@ package fakengp
 
 import (
 	"bytes"
+	"crypto/rand"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -38,6 +40,13 @@ type Stream struct {
 	Enabled bool
 }
 
+// PrivacyMask — область приватности видеоканала.
+type PrivacyMask struct {
+	UID    string
+	Points [][2]float64
+	Type   int32
+}
+
 // Camera — камера набора и связанные с ней идентификаторы NGP.
 type Camera struct {
 	Unit
@@ -46,6 +55,7 @@ type Camera struct {
 	NodeUID        string
 	GroupIDs       []string
 	Streams        []Stream
+	PrivacyMasks   []PrivacyMask
 	DeviceProps    map[string]any
 	ChannelProps   map[string]any
 	MicrophoneName string
@@ -276,6 +286,55 @@ func bindingProperties(cameraProps map[string]any) map[string]any {
 	return props
 }
 
+func fixturePrivacyMasks(channelUID string, value any) []PrivacyMask {
+	items, ok := value.([]any)
+	if !ok {
+		return nil
+	}
+	var masks []PrivacyMask
+	for itemIndex, item := range items {
+		object, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		points, ok := object["points"].([]any)
+		if !ok {
+			continue
+		}
+		seed := sha256.Sum256([]byte(fmt.Sprintf("%s/%d", channelUID, itemIndex)))
+		mask := PrivacyMask{UID: channelUID + "/PrivacyMask." + formatPrivacyMaskUUID([16]byte(seed[:16]))}
+		for _, value := range points {
+			point, ok := value.([]any)
+			if !ok || len(point) != 2 {
+				continue
+			}
+			x, xOK := point[0].(float64)
+			y, yOK := point[1].(float64)
+			if xOK && yOK {
+				mask.Points = append(mask.Points, [2]float64{x, y})
+			}
+		}
+		masks = append(masks, mask)
+	}
+	return masks
+}
+
+func newPrivacyMaskUUID() string {
+	// NGP: ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1445-1456 — UUID маски выдаёт сервер.
+	var value [16]byte
+	if _, err := rand.Read(value[:]); err != nil {
+		panic(err)
+	}
+	return formatPrivacyMaskUUID(value)
+}
+
+func formatPrivacyMaskUUID(value [16]byte) string {
+	value[6] = value[6]&0x0f | 0x40
+	value[8] = value[8]&0x3f | 0x80
+	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x",
+		value[0:4], value[4:6], value[6:8], value[8:10], value[10:16])
+}
+
 func (st *Store) buildTree(hiddenIDs []string) error {
 	st.Hidden = map[string]bool{}
 	folders := map[string]bool{}
@@ -370,6 +429,7 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 			Streams: streamsByCamera[u.UID], DeviceProps: deviceProperties(u.Props), Telemetry: ptz,
 			ChannelProps: map[string]any{"display_id": u.Props["identifier"], "display_name": u.Name},
 		}
+		camera.PrivacyMasks = fixturePrivacyMasks(videoChannelUID(camera), u.Props["privacyMasks"])
 		if sharedDevice {
 			camera.ChannelNumber = 1
 			camera.DeviceProps = st.Cameras[0].DeviceProps

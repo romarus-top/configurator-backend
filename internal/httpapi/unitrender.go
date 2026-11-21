@@ -76,6 +76,7 @@ func renderUnit(entry index.Entry) map[string]any {
 
 func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, stand standRequest) map[string]any {
 	out := renderUnit(entry)
+	out["hasChildren"] = unitHasChildren(idx, entry)
 	if entry.Kind != "domain" || stand.summaryOff {
 		return out
 	}
@@ -89,6 +90,26 @@ func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, s
 	}
 	out["status"] = map[string]any{"observed": map[string]any{"stateSummary": body}}
 	return out
+}
+
+// unitHasChildren — Unit.hasChildren: видимый ребёнок хоть в одной объявленной раскладке
+// (../consolem/api/BACKEND.md:345, :379-382 на 564ba43). Область (домен) — всегда true
+// (../consolem/api/server.js:2840-2844, isArea). Правило распределённого сервера из
+// treeEntryHasChildren относится к TreeNode и сюда не переносится (docs/dev-notes/контракт-1.3а.md, раздел 4).
+// Хука камеры-кластера нет: строка api-pages.js:199 остаётся в known_fail (план 1.3а, Р-1).
+func unitHasChildren(idx *index.Index, entry index.Entry) bool {
+	if entry.Kind == "domain" {
+		return true
+	}
+	if idx == nil {
+		return false
+	}
+	for _, layout := range kinds.Default().Layouts() {
+		if idx.HasVisibleChild(layout, entry.UID) {
+			return true
+		}
+	}
+	return false
 }
 
 func renderBrief(entry index.Entry) map[string]any {

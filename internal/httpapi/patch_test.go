@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -34,6 +35,9 @@ type changeHook struct {
 	mu        sync.Mutex
 	hook      func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
 	kvCommits int
+	added     []ngp.UnitAdd
+	changed   []ngp.UnitChange
+	removed   []ngp.UnitRemove
 }
 
 func (c *changeHook) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
@@ -60,6 +64,12 @@ func (c *changeHook) kvCommitCount() int {
 	return c.kvCommits
 }
 
+func (c *changeHook) lastChange() (added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return slices.Clone(c.added), slices.Clone(c.changed), slices.Clone(c.removed)
+}
+
 func (c *changeHook) VolumesState(ctx context.Context, storageAccessPoint string, volumeIDs []string) (map[string]ngp.VolumeState, error) {
 	return c.WriteNGP.(interface {
 		VolumesState(context.Context, string, []string) (map[string]ngp.VolumeState, error)
@@ -68,6 +78,7 @@ func (c *changeHook) VolumesState(ctx context.Context, storageAccessPoint string
 
 func (c *changeHook) ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error) {
 	c.mu.Lock()
+	c.added, c.changed, c.removed = slices.Clone(added), slices.Clone(changed), slices.Clone(removed)
 	hook := c.hook
 	c.mu.Unlock()
 	if hook != nil {

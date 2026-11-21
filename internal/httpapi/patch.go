@@ -149,6 +149,9 @@ type writeTarget struct {
 	device  map[string]any
 	stream  map[string]any
 	binding map[string]any
+	added   []ngp.UnitAdd
+	changed []ngp.UnitChange
+	removed []ngp.UnitRemove
 	props   map[string]any // props камеры после правки
 	setProp bool           // правка меняет props
 }
@@ -241,8 +244,9 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 				out.entry, out.idx = current, idx
 				return nil
 			}
-			target := writeTargets(current, merged, patch, recs[p.uid].Props)
-			if len(target.channel) > 0 && fresh[p.uid].ChannelUID == "" {
+			target := writeTargets(current, merged, patch, recs[p.uid].Props, fresh[p.uid].ChannelUID, fresh[p.uid].PrivacyMasks)
+			_, privacyChanged := patch.Properties["privacyMasks"]
+			if (len(target.channel) > 0 || privacyChanged) && fresh[p.uid].ChannelUID == "" {
 				out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
 					"видеоканал камеры не прочитан, повторите")
 				out.retry = true
@@ -326,7 +330,8 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 	merged index.Entry, patch unitpatch.Patch, target writeTarget, targets []string, out *patchOutcome) {
 	store, kv := p.w.Versions, p.w.NGP
 	// Шаг 6: только props — без ChangeConfig.
-	if len(target.channel) == 0 && len(target.device) == 0 && len(target.stream) == 0 && len(target.binding) == 0 {
+	if len(target.channel) == 0 && len(target.device) == 0 && len(target.stream) == 0 && len(target.binding) == 0 &&
+		len(target.added) == 0 && len(target.changed) == 0 && len(target.removed) == 0 {
 		hashes, err := fresh.Hashes(target.props)
 		if err != nil {
 			p.release(ctx, held, nil, out, err)
@@ -351,7 +356,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 		out.retry = true
 		return
 	}
-	var changes []ngp.UnitChange
+	changes := slices.Clone(target.changed)
 	if len(target.channel) > 0 {
 		changes = append(changes, ngp.UnitChange{UID: fresh.ChannelUID, Type: "VideoChannel", Props: target.channel})
 	}
@@ -389,7 +394,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 		}
 	}
 	callCtx, cancel := context.WithTimeout(ctx, budget)
-	result, callErr := kv.ChangeConfig(callCtx, nil, changes, nil)
+	result, callErr := kv.ChangeConfig(callCtx, target.added, changes, target.removed)
 	cancel()
 	if streamErr != nil {
 		callErr = streamErr
@@ -613,7 +618,8 @@ func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher Ch
 }
 
 // writeTargets раскладывает изменённые поля по объектам NGP (план 1.1, раздел 3.2).
-func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps map[string]any) writeTarget {
+func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps map[string]any,
+	channelUID string, currentMasks []index.PrivacyMask) writeTarget {
 	t := writeTarget{channel: map[string]any{}, device: map[string]any{}, stream: map[string]any{}, binding: map[string]any{}}
 	if merged.Name != current.Name {
 		t.channel["display_name"] = merged.Name
@@ -634,6 +640,8 @@ func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps m
 			}
 		case "stream":
 			t.binding["stream_index"] = after
+		case "privacyMasks":
+			t.privacyMasks(channelUID, currentMasks, after)
 		default:
 			if source, ok := kinds.Source(merged.Kind, name); ok && source.From == kinds.SourceServiceData {
 				t.setProp = true
@@ -662,6 +670,60 @@ func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps m
 		}
 	}
 	return t
+}
+
+// privacyMasks сопоставляет элементы по позиции в порядке чтения детей канала (В-72).
+func (t *writeTarget) privacyMasks(channelUID string, current []index.PrivacyMask, value any) {
+	var desired []index.PrivacyMask
+	if items, ok := value.([]any); ok {
+		desired = make([]index.PrivacyMask, 0, len(items))
+		for _, item := range items {
+			object, _ := item.(map[string]any)
+			points, _ := object["points"].([]any)
+			mask := index.PrivacyMask{}
+			for _, value := range points {
+				point, _ := value.([]any)
+				if len(point) == 2 {
+					x, _ := point[0].(float64)
+					y, _ := point[1].(float64)
+					mask.Points = append(mask.Points, [2]float64{x, y})
+				}
+			}
+			desired = append(desired, mask)
+		}
+	}
+	for i := 0; i < min(len(current), len(desired)); i++ {
+		if reflect.DeepEqual(current[i].Points, desired[i].Points) {
+			continue
+		}
+		t.changed = append(t.changed, ngp.UnitChange{
+			UID: current[i].UID, Type: "PrivacyMask",
+			Props: map[string]any{
+				"privacy_mask": privacyPolygon(desired[i].Points), "privacy_mask_type": current[i].Type,
+			},
+		})
+	}
+	if len(desired) > len(current) {
+		for _, mask := range desired[len(current):] {
+			t.added = append(t.added, ngp.UnitAdd{
+				ParentUID: channelUID, Type: "PrivacyMask",
+				Props: map[string]any{"privacy_mask": privacyPolygon(mask.Points), "privacy_mask_type": int32(0)},
+			})
+		}
+	}
+	if len(current) > len(desired) {
+		for _, mask := range current[len(desired):] {
+			t.removed = append(t.removed, ngp.UnitRemove{UID: mask.UID, Type: "PrivacyMask"})
+		}
+	}
+}
+
+func privacyPolygon(points [][2]float64) ngp.SimplePolygon {
+	polygon := ngp.SimplePolygon{}
+	for _, point := range points {
+		polygon.Points = append(polygon.Points, ngp.Point{X: point[0], Y: point[1]})
+	}
+	return polygon
 }
 
 func cameraStreamExists(idx *index.Index, cameraUID string, value any) bool {

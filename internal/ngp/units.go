@@ -8,6 +8,17 @@ import (
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
+// Point — вершина многоугольника NGP в долях кадра.
+type Point struct {
+	X float64
+	Y float64
+}
+
+// SimplePolygon — многоугольник NGP без типа protobuf.
+type SimplePolygon struct {
+	Points []Point
+}
+
 // Unit — объект NGP без типов protobuf и секретных свойств.
 type Unit struct {
 	UID         string

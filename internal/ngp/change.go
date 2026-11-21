@@ -6,6 +6,7 @@ import (
 	"sort"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
 
 // UnitChange — частичная правка объекта NGP.
@@ -144,6 +145,13 @@ func changeProperty(name string, value any) (*configpb.Property, error) {
 		property.Value = &configpb.Property_ValueUint64{ValueUint64: value}
 	case float64:
 		property.Value = &configpb.Property_ValueDouble{ValueDouble: value}
+	case SimplePolygon:
+		polygon := &primitivepb.SimplePolygon{}
+		for _, point := range value.Points {
+			polygon.Points = append(polygon.Points, &primitivepb.Point{X: point.X, Y: point.Y})
+		}
+		// NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Property.proto:17-55.
+		property.Value = &configpb.Property_ValueSimplePolygon{ValueSimplePolygon: polygon}
 	default:
 		return nil, fmt.Errorf("ngp: свойство %q имеет неподдержанный тип %T", name, value)
 	}

@@ -97,6 +97,22 @@ func validTreeLayout(layout string) bool {
 // попал бы под камеру в folders, servers и archives.
 var treeHiddenKinds = map[string]bool{"stream": true}
 
+// HasVisibleChild — есть ли у объекта uid видимый ребёнок в раскладке layout. Ищет до первого
+// видимого ребёнка, как эталон (../consolem/api/server.js:2838-2839 на 564ba43, layoutHasKids):
+// Unit.hasChildren в GET /units не обходит поддерево (план 1.3а, Р-1).
+func (i *Index) HasVisibleChild(layout, uid string) bool {
+	if !validTreeLayout(layout) {
+		return false
+	}
+	rows, _ := i.treeRowsAll(layout, uid)
+	for _, row := range rows {
+		if !treeHiddenKinds[row.entry.Kind] {
+			return true
+		}
+	}
+	return false
+}
+
 func (i *Index) treeRows(layout, parentID string) ([]treeRow, bool) {
 	rows, ok := i.treeRowsAll(layout, parentID)
 	visible := rows[:0:0]

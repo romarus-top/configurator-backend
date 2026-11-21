@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
 
 const rootUID = "root"
@@ -605,6 +606,20 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 			}
 		}
 		unit.Units = append(unit.Units, child)
+	}
+	for _, mask := range camera.PrivacyMasks {
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560,759-760 — маски читаются как дети канала.
+		polygon := &primitivepb.SimplePolygon{}
+		for _, point := range mask.Points {
+			polygon.Points = append(polygon.Points, &primitivepb.Point{X: point[0], Y: point[1]})
+		}
+		unit.Units = append(unit.Units, &configpb.UnitDescriptor{
+			Uid: mask.UID, Type: "PrivacyMask", ConfigEtag: camera.ConfigETag,
+			Properties: []*configpb.PropertyDescriptor{
+				{Id: "privacy_mask", Type: "simple_polygon", Value: &configpb.PropertyDescriptor_ValueSimplePolygon{ValueSimplePolygon: polygon}},
+				intProperty("privacy_mask_type", mask.Type),
+			},
+		})
 	}
 	return unit
 }

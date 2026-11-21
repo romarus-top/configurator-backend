@@ -82,6 +82,12 @@ func scalarPropertyValue(property *configpb.PropertyDescriptor) (any, bool) {
 		return value.ValueInt64, true
 	case *configpb.PropertyDescriptor_ValueUint64:
 		return value.ValueUint64, true
+	case *configpb.PropertyDescriptor_ValueSimplePolygon:
+		polygon := SimplePolygon{}
+		for _, point := range value.ValueSimplePolygon.GetPoints() {
+			polygon.Points = append(polygon.Points, Point{X: point.GetX(), Y: point.GetY()})
+		}
+		return polygon, true
 	default:
 		return nil, false
 	}

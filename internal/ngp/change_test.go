@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/problem"
 )
@@ -133,5 +134,34 @@ func TestChangeConfigGRPCErrorBecomesProblem(t *testing.T) {
 	var p *problem.Problem
 	if !errors.As(err, &p) || p.Status != 403 || p.Code != problem.CodePermissionDenied {
 		t.Fatalf("ошибка = %#v, ожидали Problem 403 PERMISSION_DENIED", err)
+	}
+}
+
+func TestChangeConfigSimplePolygon(t *testing.T) {
+	server := &changeConfigServer{response: &configpb.ChangeConfigResponse{}}
+	conn := startChangeConfigAdapter(t, server)
+	_, err := conn.ChangeConfig(t.Context(), []ngp.UnitAdd{{
+		ParentUID: "hosts/node/DeviceIpint.1/VideoChannel.0", Type: "PrivacyMask",
+		Props: map[string]any{
+			"privacy_mask":      ngp.SimplePolygon{Points: []ngp.Point{{X: 0.1, Y: 0.2}, {X: 0.3, Y: 0.2}, {X: 0.3, Y: 0.4}}},
+			"privacy_mask_type": int32(1),
+		},
+	}}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := server.lastRequest()
+	if len(request.GetAdded()) != 1 || len(request.GetAdded()[0].GetUnits()) != 1 {
+		t.Fatalf("added = %v", request.GetAdded())
+	}
+	properties := request.GetAdded()[0].GetUnits()[0].GetProperties()
+	want := []*configpb.Property{
+		{Id: "privacy_mask", Value: &configpb.Property_ValueSimplePolygon{ValueSimplePolygon: &primitivepb.SimplePolygon{Points: []*primitivepb.Point{
+			{X: 0.1, Y: 0.2}, {X: 0.3, Y: 0.2}, {X: 0.3, Y: 0.4},
+		}}}},
+		{Id: "privacy_mask_type", Value: &configpb.Property_ValueInt32{ValueInt32: 1}},
+	}
+	if len(properties) != 2 || !proto.Equal(properties[0], want[0]) || !proto.Equal(properties[1], want[1]) {
+		t.Fatalf("свойства = %v, ожидали %v", properties, want)
 	}
 }

@@ -31,9 +31,10 @@ type FreshCamera struct {
 	Access int32
 	// DeviceUID и ChannelUID — объекты NGP, в которые пишутся поля камеры (план 1.1, раздел 3.2).
 	// ChannelUID пуст, если пакет видеоканалов не прочитан.
-	DeviceUID  string
-	ChannelUID string
-	meta       cameraMeta
+	DeviceUID    string
+	ChannelUID   string
+	PrivacyMasks []PrivacyMask
+	meta         cameraMeta
 }
 
 // Hashes считает хэши групп свежей камеры тем же кодом, что HashGroups индекса. props — props записи
@@ -163,11 +164,12 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 		entry = withArchiveFields(entry, known[uid])
 		meta := built.cameraMeta[uid]
 		out[uid] = FreshCamera{
-			Entry:      cloneEntry(entry),
-			Access:     access[entry.NGPUID],
-			DeviceUID:  meta.deviceUID,
-			ChannelUID: meta.channelUID,
-			meta:       meta,
+			Entry:        cloneEntry(entry),
+			Access:       access[entry.NGPUID],
+			DeviceUID:    meta.deviceUID,
+			ChannelUID:   meta.channelUID,
+			PrivacyMasks: slices.Clone(meta.privacyMasks),
+			meta:         meta,
 		}
 	}
 	return out, nil

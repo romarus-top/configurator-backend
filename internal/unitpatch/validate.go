@@ -45,6 +45,7 @@ type schema struct {
 	MinLength            *int               `json:"minLength"`
 	MaxLength            *int               `json:"maxLength"`
 	MinItems             *int               `json:"minItems"`
+	MaxItems             *int               `json:"maxItems"`
 	Pattern              string             `json:"pattern"`
 	Format               string             `json:"format"`
 	Required             []string           `json:"required"`
@@ -251,6 +252,9 @@ func checkValue(value any, s *schema, field string, lookup RefLookup, mergeValue
 	if items, ok := value.([]any); ok {
 		if s.MinItems != nil && len(items) < *s.MinItems {
 			return validationProblem(field, "minItems")
+		}
+		if s.MaxItems != nil && len(items) > *s.MaxItems {
+			return validationProblem(field, "maxItems")
 		}
 		if s.Items != nil {
 			for i, item := range items {

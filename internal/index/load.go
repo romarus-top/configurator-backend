@@ -320,6 +320,20 @@ func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot
 		snapshot.Cameras[cameraIndex].ChannelUID = channel.UID
 		snapshot.Cameras[cameraIndex].ChannelLoaded = true
 		for _, child := range channel.Children {
+			if child.Type == "PrivacyMask" {
+				// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560 — дочерний PrivacyMask канала.
+				polygon, ok := child.Properties["privacy_mask"].(ngp.SimplePolygon)
+				if !ok {
+					continue
+				}
+				mask := PrivacyMask{UID: child.UID}
+				mask.Type, _ = child.Properties["privacy_mask_type"].(int32)
+				for _, point := range polygon.Points {
+					mask.Points = append(mask.Points, [2]float64{point.X, point.Y})
+				}
+				snapshot.Cameras[cameraIndex].PrivacyMasks = append(snapshot.Cameras[cameraIndex].PrivacyMasks, mask)
+				continue
+			}
 			if child.Type != "Streaming" {
 				continue
 			}

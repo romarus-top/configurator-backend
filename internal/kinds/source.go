@@ -5,6 +5,7 @@ const (
 	SourceVideoChannel   = "videoChannel"
 	SourceStream         = "stream"
 	SourceArchiveBinding = "archiveBinding"
+	SourcePrivacyMask    = "privacyMask"
 	SourceDetector       = "detector"
 	SourceTelemetry      = "Telemetry"
 	SourceIndex          = "index"
@@ -46,6 +47,7 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "retentionDays", source: PropertySource{From: SourceArchiveBinding, Name: "day_depth"}},          // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:593
 	{kind: "camera", prop: "preRecordSec", source: PropertySource{From: SourceArchiveBinding, Name: "prerecord_sec"}},       // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587
 	{kind: "camera", prop: "stream", source: PropertySource{From: SourceArchiveBinding, Name: "stream_index"}},              // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:621-622
+	{kind: "camera", prop: "privacyMasks", source: PropertySource{From: SourcePrivacyMask, Name: "privacy_mask"}},           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560
 	{kind: "camera", prop: "ptz", source: PropertySource{From: SourceTelemetry, Name: "Telemetry"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1853
 	{kind: "camera", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:118
 	{kind: "camera", prop: "login", source: PropertySource{From: SourceDevice, Name: "user"}},                               // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:117

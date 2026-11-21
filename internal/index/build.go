@@ -266,7 +266,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		// Без группы channel — ListCameras.display_id с подстановкой декоратора.
 		meta := cameraMeta{
 			listDisplayID: camera.DisplayID, channel: camera.ChannelLoaded, archive: snapshot.ArchivesComplete,
-			deviceUID: camera.DeviceID, channelUID: camera.ChannelUID,
+			deviceUID: camera.DeviceID, channelUID: camera.ChannelUID, privacyMasks: camera.PrivacyMasks,
 		}
 		if camera.ChannelLoaded {
 			delete(properties, "identifier")
@@ -319,6 +319,9 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			addSourcedProperty(properties, "camera", prop, kinds.SourceDevice, deviceProperties[camera.DeviceID])
 		}
 		addSourcedProperty(properties, "camera", "videoChannel", kinds.SourceVideoChannel, camera.ChannelProperties)
+		if len(camera.PrivacyMasks) > 0 {
+			addSourcedValue(properties, "camera", "privacyMasks", kinds.SourcePrivacyMask, privacyMasksProperty(camera.PrivacyMasks))
+		}
 		if len(camera.Streams) > 0 {
 			values := streamNGPProperties(camera.Streams[0])
 			for _, prop := range []string{"fps", "res", "codec"} {
@@ -629,6 +632,18 @@ func streamNGPProperties(stream Stream) map[string]any {
 		values[name] = value
 	}
 	return values
+}
+
+func privacyMasksProperty(masks []PrivacyMask) []any {
+	result := make([]any, 0, len(masks))
+	for _, mask := range masks {
+		points := make([]any, 0, len(mask.Points))
+		for _, point := range mask.Points {
+			points = append(points, []any{point[0], point[1]})
+		}
+		result = append(result, map[string]any{"points": points})
+	}
+	return result
 }
 
 func addSourcedProperty(properties map[string]any, kind, prop, from string, values map[string]any) {

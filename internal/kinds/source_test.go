@@ -73,6 +73,7 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"camera.retentionDays":        {From: "archiveBinding", Name: "day_depth"},
 		"camera.preRecordSec":         {From: "archiveBinding", Name: "prerecord_sec"},
 		"camera.stream":               {From: "archiveBinding", Name: "stream_index"},
+		"camera.privacyMasks":         {From: "privacyMask", Name: "privacy_mask"},
 		"camera.ptz":                  {From: "Telemetry", Name: "Telemetry"},
 		"camera.password":             {Name: "password", SecretPresence: true},
 		"camera.login":                {From: "device", Name: "user"},
@@ -150,9 +151,9 @@ func splitSourceKey(t *testing.T, key string) (string, string) {
 	return "", ""
 }
 
-// План 1.2–1.3: камера также правит res/fps/stream, поток — name/res/fps.
+// План 1.2–1.3а: камера также правит res/fps/stream/privacyMasks, поток — name/res/fps.
 func TestWritable(t *testing.T) {
-	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream"}
+	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks"}
 	if got := Writable("camera"); !reflect.DeepEqual(got, want) {
 		t.Errorf("Writable(camera) = %v; ожидалось %v", got, want)
 	}

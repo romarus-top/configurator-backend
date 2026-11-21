@@ -13,6 +13,7 @@ import (
 
 	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"google.golang.org/grpc"
@@ -125,6 +126,37 @@ func runScale(cameras, nodes int) error {
 		runtime.KeepAlive(updated)
 		return elapsed
 	})), "мс"})
+
+	// Unit.hasChildren страницы GET /units: до первого видимого ребёнка в каждой из четырёх
+	// раскладок (план 1.3а, Р-1). Страница серверов — худший случай: у узла тысячи камер.
+	for _, page := range []struct {
+		name   string
+		filter index.Filter
+	}{
+		{"Unit.hasChildren страницы GET /units (1000 объектов), медиана 20", index.Filter{}},
+		{"Unit.hasChildren страницы GET /units?kind=camera (1000), медиана 20", index.Filter{Kinds: []string{"camera"}}},
+		{"Unit.hasChildren страницы GET /units?kind=server (все узлы), медиана 20", index.Filter{Kinds: []string{"server"}}},
+	} {
+		listed, err := base.List(page.filter, "", 1000)
+		if err != nil {
+			return fmt.Errorf("List: %w", err)
+		}
+		results = append(results, measurement{page.name, formatMilliseconds(medianDuration(20, func() time.Duration {
+			start := time.Now()
+			found := 0
+			for _, item := range listed.Items {
+				for _, layout := range kinds.Default().Layouts() {
+					if base.HasVisibleChild(layout, item.Entry.UID) {
+						found++
+						break
+					}
+				}
+			}
+			elapsed := time.Since(start)
+			runtime.KeepAlive(found)
+			return elapsed
+		})), "мс"})
+	}
 
 	fmt.Println("| Замер | Значение | Единицы |")
 	fmt.Println("| --- | ---: | --- |")

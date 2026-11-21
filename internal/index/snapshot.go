@@ -56,12 +56,20 @@ type Camera struct {
 	Enabled           bool
 	Activated         bool
 	Streams           []Stream
+	PrivacyMasks      []PrivacyMask
 	ChannelProperties map[string]any
 	// ChannelLoaded — пакет видеоканалов прочитан и канал камеры в нём есть: группа channel полная.
 	ChannelLoaded bool
 	// ChannelUID — uid видеоканала NGP из пакета каналов; по нему пишутся name и identifier (план 1.1, раздел 3.2).
 	ChannelUID string
 	Telemetry  bool
+}
+
+// PrivacyMask — дочерний объект видеоканала; порядок сохраняется для сопоставления по позиции (В-72).
+type PrivacyMask struct {
+	UID    string
+	Type   int32
+	Points [][2]float64
 }
 
 type Stream struct {

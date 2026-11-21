@@ -267,7 +267,7 @@ func TestRenderStatusLinkByKind(t *testing.T) {
 	}
 }
 
-// Unit.writable — поля камеры 1.1–1.3, имя детектора и name/res/fps потока.
+// Unit.writable — поля камеры 1.1–1.3а, имя детектора и name/res/fps потока.
 func TestRenderUnitWritable(t *testing.T) {
 	for _, entry := range renderTestEntries(t) {
 		got, ok := renderUnit(entry)["writable"].([]string)
@@ -277,7 +277,7 @@ func TestRenderUnitWritable(t *testing.T) {
 		}
 		want := []string{}
 		if entry.Kind == "camera" {
-			want = []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream"}
+			want = []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks"}
 		}
 		if entry.Kind == "stream" {
 			want = []string{"name", "res", "fps"}

@@ -8,6 +8,7 @@ import (
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
 
 const (
@@ -86,6 +87,10 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			continue
 		}
 		for _, child := range parent.GetUnits() {
+			if child.GetType() == "PrivacyMask" {
+				s.addPrivacyMaskLocked(resp, parent, cameraIndex, child)
+				continue
+			}
 			if child.GetType() != "AVDetector" {
 				addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 				continue
@@ -131,6 +136,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	groups := map[string]*changeGroup{}
 	var ordered []*changeGroup
 	failedUnits := make([]bool, len(req.GetChanged()))
+	invalidUnits := make([]bool, len(req.GetChanged()))
 	for i, unit := range req.GetChanged() {
 		var group *changeGroup
 		if cameraIndex, ok := changeCameraIndex(s.store, unit.GetUid()); ok {
@@ -150,6 +156,19 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 				ordered = append(ordered, group)
 			}
 			group.streamIndex = streamIndex.stream
+		} else if maskCamera, _, ok := changePrivacyMaskIndex(s.store, unit.GetUid()); ok {
+			if changePolygonProperty(unit) == nil || len(changePolygonProperty(unit).GetPoints()) < 3 {
+				failedUnits[i] = true
+				invalidUnits[i] = true
+				continue
+			}
+			camera := s.store.Cameras[maskCamera]
+			group = groups[camera.DeviceUID]
+			if group == nil {
+				group = &changeGroup{cameraIndex: maskCamera, detectorIndex: -1, streamIndex: -1, nodeUID: camera.NodeUID}
+				groups[camera.DeviceUID] = group
+				ordered = append(ordered, group)
+			}
 		} else if detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid()); ok {
 			detector := s.store.Detectors[detectorIndex]
 			group = groups[detector.UID]
@@ -187,11 +206,16 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 		}
 		topologyChanged := false
 		for _, i := range group.unitIndices {
-			if group.streamIndex >= 0 {
-				applyStreamChange(s.store, group.cameraIndex, group.streamIndex, req.GetChanged()[i])
+			unit := req.GetChanged()[i]
+			if _, maskIndex, ok := changePrivacyMaskIndex(s.store, unit.GetUid()); ok {
+				applyPrivacyMaskChange(&s.store.Cameras[group.cameraIndex].PrivacyMasks[maskIndex], unit)
 				continue
 			}
-			if applyUnitChange(s.store, group.cameraIndex, req.GetChanged()[i]) {
+			if group.streamIndex >= 0 {
+				applyStreamChange(s.store, group.cameraIndex, group.streamIndex, unit)
+				continue
+			}
+			if applyUnitChange(s.store, group.cameraIndex, unit) {
 				topologyChanged = true
 			}
 		}
@@ -202,12 +226,29 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	}
 	for i, failed := range failedUnits {
 		if failed {
-			addChangeFailure(resp, req.GetChanged()[i], configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+			code := configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN
+			if invalidUnits[i] {
+				code = configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT
+			}
+			addChangeFailure(resp, req.GetChanged()[i], code, "fanout request has failed")
 		}
 	}
 
 	for _, unit := range req.GetRemoved() {
 		if s.removeCreationLocked(resp, unit) {
+			continue
+		}
+		if cameraIndex, maskIndex, ok := changePrivacyMaskIndex(s.store, unit.GetUid()); ok {
+			camera := &s.store.Cameras[cameraIndex]
+			if s.nodeUnavailable(camera.NodeUID) {
+				addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+				continue
+			}
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1173-1218 — удаляется параметр маски из канала.
+			camera.PrivacyMasks = append(camera.PrivacyMasks[:maskIndex], camera.PrivacyMasks[maskIndex+1:]...)
+			for _, event := range s.store.finishCameraChange(cameraIndex, false) {
+				s.PublishEvent(event)
+			}
 			continue
 		}
 		detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid())
@@ -226,6 +267,47 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 func addChangeFailure(resp *configpb.ChangeConfigResponse, unit *configpb.Unit, code configpb.EConfigurationError, description string) {
 	resp.Failed = append(resp.Failed, unit)
 	resp.FailedReason = append(resp.FailedReason, &configpb.DetailedConfigurationError{Code: code, Description: description})
+}
+
+func (s *Server) addPrivacyMaskLocked(resp *configpb.ChangeConfigResponse, parent *configpb.Unit, cameraIndex int, unit *configpb.Unit) {
+	camera := &s.store.Cameras[cameraIndex]
+	polygon := changePolygonProperty(unit)
+	// NGP: ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:30-32,258-270,1422-1438 — минимум 3 точки и максимум 100 масок.
+	if polygon == nil || len(polygon.GetPoints()) < 3 || len(camera.PrivacyMasks) >= 100 {
+		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "invalid privacy mask")
+		return
+	}
+	mask := PrivacyMask{UID: videoChannelUID(*camera) + "/PrivacyMask." + newPrivacyMaskUUID(), Type: privacyMaskType(unit)}
+	for _, point := range polygon.GetPoints() {
+		// NGP: ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1440-1452 — координаты double сохраняются без пересчёта.
+		mask.Points = append(mask.Points, [2]float64{point.GetX(), point.GetY()})
+	}
+	camera.PrivacyMasks = append(camera.PrivacyMasks, mask)
+	resp.Added = append(resp.Added, mask.UID)
+	for _, event := range s.store.finishCameraChange(cameraIndex, false) {
+		s.PublishEvent(event)
+	}
+}
+
+func changePolygonProperty(unit *configpb.Unit) *primitivepb.SimplePolygon {
+	for _, property := range unit.GetProperties() {
+		if property.GetId() == "privacy_mask" {
+			return property.GetValueSimplePolygon()
+		}
+	}
+	return nil
+}
+
+func privacyMaskType(unit *configpb.Unit) int32 {
+	for _, property := range unit.GetProperties() {
+		if property.GetId() == "privacy_mask_type" {
+			// NGP: ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1447-1452 — любое ненулевое значение означает Mosaic.
+			if property.GetValueInt32() != 0 {
+				return 1
+			}
+		}
+	}
+	return 0
 }
 
 func changeStringProperty(unit *configpb.Unit, id string) string {
@@ -307,6 +389,26 @@ func applyStreamChange(st *Store, cameraIndex, streamIndex int, unit *configpb.U
 			break
 		}
 	}
+}
+
+func changePrivacyMaskIndex(st *Store, uid string) (cameraIndex, maskIndex int, ok bool) {
+	for cameraIndex := range st.Cameras {
+		for maskIndex, mask := range st.Cameras[cameraIndex].PrivacyMasks {
+			if mask.UID == uid {
+				return cameraIndex, maskIndex, true
+			}
+		}
+	}
+	return -1, -1, false
+}
+
+func applyPrivacyMaskChange(mask *PrivacyMask, unit *configpb.Unit) {
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:928-954 — новое значение; пропущенный тип становится Default.
+	mask.Points = nil
+	for _, point := range changePolygonProperty(unit).GetPoints() {
+		mask.Points = append(mask.Points, [2]float64{point.GetX(), point.GetY()})
+	}
+	mask.Type = privacyMaskType(unit)
 }
 
 func changeDetectorIndex(st *Store, uid string) (int, bool) {

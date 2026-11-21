@@ -160,3 +160,26 @@ func TestAdapterListUnitsErrorIsProblem(t *testing.T) {
 		t.Fatalf("err = %T %v, ожидали *problem.Problem", err, err)
 	}
 }
+
+func TestAdapterReadsPrivacyMaskPolygon(t *testing.T) {
+	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	cameras, _, _, err := c.BatchGetCameras(ctx, []string{"30000044-0000-4000-8000-000000000000"})
+	if err != nil || len(cameras) != 1 {
+		t.Fatalf("BatchGetCameras = %v, %v", cameras, err)
+	}
+	units, _, _, err := c.ListUnits(ctx, []string{cameras[0].DeviceID + "/VideoChannel.0"}, 5)
+	if err != nil || len(units) != 1 {
+		t.Fatalf("ListUnits = %v, %v", units, err)
+	}
+	for _, child := range units[0].Children {
+		if child.Type != "PrivacyMask" {
+			continue
+		}
+		polygon, ok := child.Properties["privacy_mask"].(ngp.SimplePolygon)
+		if !ok || len(polygon.Points) != 4 || polygon.Points[0] != (ngp.Point{X: 0.62, Y: 0.08}) {
+			t.Fatalf("privacy_mask = %#v", child.Properties["privacy_mask"])
+		}
+		return
+	}
+	t.Fatal("дочерний PrivacyMask не найден")
+}
