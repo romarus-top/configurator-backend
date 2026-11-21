@@ -1,0 +1,155 @@
+== Опорные утверждения ==
+[ok] P/domain/Domain.proto:299 ← message CameraPrivacyMask
+[ok] P/domain/Domain.proto:380 ← repeated CameraPrivacyMask privacy_mask = 40
+[ok] P/primitive/Primitives.proto:117 ← message PrivacyMask
+[ok] P/primitive/Primitives.proto:121 ← Default = 0
+[ok] P/primitive/Primitives.proto:122 ← Mosaic = 1
+[ok] P/config/Property.proto:42 ← primitive.SimplePolygon
+[ok] P/config/ConfigurationService.proto:171 ← repeated string unreachable_objects
+[ok] P/config/ConfigurationService.proto:420 ← rpc ListUnitsStream
+[ok] NBL/IpintConfigurator.cpp:100 ← PRIVACY_MASK_UNITTYPE = "PrivacyMask"
+[ok] NBL/IpintConfigurator.cpp:104 ← PRIVACY_MASK_PROP = "privacy_mask"
+[ok] NBL/IpintConfigurator.cpp:632 ← added->type() == PRIVACY_MASK_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:634 ← AddPrivacyMask
+[ok] NBL/IpintConfigurator.cpp:919 ← subUnitIt->Type == PRIVACY_MASK_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1203 ← subUnitIt->Type == PRIVACY_MASK_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:1218 ← metaParams.erase(it)
+[ok] NBL/IpintConfigurator.cpp:1161 ← settings.needRestart = true
+[ok] NBL/IpintAddUnit.cpp:274 ← SavePrivacyMask
+[ok] NBL/IpintChangeUnit.cpp:933 ← getPropertySimplePolygon
+[ok] NBL/IpintChangeUnit.cpp:949 ← getPropertyIntOrDefault
+[ok] NBL/IpintChangeUnit.cpp:952 ← PrivacyMaskToValue
+[ok] NBL/VisualElementHelper.cpp:32 ← PRIVACY_MASK_MAX_AMOUNT = 100
+[ok] NBL/VisualElementHelper.cpp:261 ← points.size() < 3
+[ok] NBL/VisualElementHelper.cpp:266 ← MessageToJsonString
+[ok] NBL/VisualElementHelper.cpp:868 ← addPoint(0.4, 0.4)
+[ok] NBL/VisualElementHelper.cpp:1424 ← PRIVACY_MASK_MAX_AMOUNT <=
+[ok] NBL/VisualElementHelper.cpp:1446 ← GenerateUUIDString
+[ok] NBL/VisualElementHelper.cpp:1448 ← CopyFrom(polygon.get())
+[ok] NBL/VisualElementHelper.cpp:1456 ← setPointSeparator(PRIVACY_MASK_UNITTYPE
+[ok] NBL/PropertyHelper.cpp:529 ← JsonStringToMessage
+[ok] NBL/PropertyHelper.cpp:539 ← kValueSimplePolygon
+[ok] NBL/PropertyHelper.h:867 ← mutable_value_simple_polygon
+[ok] NBL/IpintConfiguratorHelper.cpp:2855 ← param.name + "|" + param.ValueUtf8()
+[ok] NBL/IpintConfiguratorHelper.cpp:2860 ← PROP_NAME_PRIVACY_MASKS
+[ok] NBL/ComponentModel.cpp:488 ← SetPrivacyMasks
+[ok] NBL/ComponentModel.cpp:346 ← Camera::CalculateHash
+[ok] NBL/ComponentConverter.cpp:165 ← boost::algorithm::split
+[ok] NBL/ComponentConverter.cpp:169 ← getPrivacyMaskInfo
+[ok] NBL/ComponentConverter.cpp:174 ← set_id
+[ok] NBL/ComponentConverter.cpp:226 ← fillPrivacyMasks
+[ok] NBL/IpintListUnit.cpp:363 ← getPrivacyMaskInfo
+[ok] NBL/IpintListUnit.cpp:547 ← PRIVACY_MASK_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:765 ← IsPrivacyMaskLimitReached
+[ok] NBL/ConfigurationService.cpp:2722 ← parentUnit.units()
+[ok] NBL/ConfigurationService.cpp:2768 ← AddUnit
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] IS/ConfigRepo.cpp:854 ← packet.revision
+[ok] NBL/EventTransform.cpp:1741 ← set_etag
+[ok] NBL/IpintConfigurator.cpp:279 ← settings.GetVersion()
+[ok] NBL/ConfiguratorUtils.cpp:310 ← FillConfigInfo
+[ok] NBL/NodeStatesWatchdog.cpp:409 ← EnumerateHostStatuses
+[ok] NBL/NodeStatesWatchdog.cpp:445 ← bl::events::HostStatus out
+[ok] NBL/NodeStatesWatchdog.cpp:526 ← InfraServer::HOST_STOPPED
+[ok] NBL/NodeStatesWatchdog.cpp:544 ← InfraServer::HOST_STOPPED
+[ok] NBL/NodeStatesWatchdog.cpp:546 ← nodes.erase(it)
+[ok] NBL/NodeStatesWatchdog.cpp:581 ← MakeBinaryEvent(hostEv)
+[ok] NBL/DomainNotificationService.cpp:57 ← ET_HostStatusChangedEvent
+[ok] NBL/DomainManager.cpp:45 ← HOST_STARTED
+[ok] NBL/DomainManager.cpp:84 ← set_state
+[ok] NBL/DomainManager.cpp:114 ← add_nodes
+[ok] NBL/DomainConfigurator.cpp:235 ← node.Status.State
+[ok] NBL/ConfigurationService.cpp:141 ← add_unreachable_objects
+[ok] NBL/ConfigurationService.cpp:1782 ← GetHandlerNodeByUID
+[ok] NBL/ConfigurationService.cpp:1804 ← on_listunits_error
+[ok] NBL/SendFanoutRequest.h:47 ← void onError
+[ok] NBL/FanoutCall.h:85 ← !status.ok()
+[ok] NBL/ConfiguratorUtils.cpp:454 ← srex = "hosts/"
+Всего опор: 66, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/plans/1.3а-контракт-0.35.md:147-152 | ## 6. Вопросы исследователю NGP и аналитику контракта
+заметка:23 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:86-105 | const std::string VIDEO_CHANNEL_UNITTYPE = "VideoChannel";
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 | void scheduleAddUnits(const bl::config::ChangeConfigRequest& req,
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2764-2769 | continuation.connect([&, unitConfigurator, this, session]()
+заметка:23 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:577-634 | std::string DeviceIpintConfigurator::AddUnit(const std::string& parentUnit, const bl::conf
+заметка:27 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1432-1456 | std::string SavePrivacyMask(const std::string& parentUnit,
+заметка:27 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:218-219 | // Newly added unit id's. It's handy to find out generated uid's.'
+заметка:28 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:928-954 | std::string DeviceIpintConfigurator::ChangePrivacyMask(
+заметка:29 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1173-1218 | if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:30 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:199-209 | message ChangeConfigRequest
+заметка:52 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/Property.proto:17-55 | message Property
+заметка:52 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1445-1456 | NStructuredConfig::SCustomParameter prop{};
+заметка:54 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:947-952 | ::axxonsoft::bl::primitive::PrivacyMask pMask{};
+заметка:58 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:258-270 | std::string privacyMaskToString(const bl::primitive::PrivacyMask& privacyMask)
+заметка:58 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1427-1429 | void PrivacyMaskToValue(const bl::primitive::PrivacyMask& privacyMask, NStructuredConfig::
+заметка:58 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2847-2862 | // PRIVACY_MASK section
+заметка:66 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/primitive/Primitives.proto:9-13 | message Point
+заметка:66 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/primitive/Primitives.proto:112-127 | message SimplePolygon
+заметка:66 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:159-176 | void fillPrivacyMasks(const Camera& c, bl::domain::Camera* camera)
+заметка:66 ../ngp.axxon/BL/NativeBL/PropertyHelper.cpp:524-534 | boost::optional<::axxonsoft::bl::primitive::PrivacyMask> getPrivacyMaskInfo(const std::str
+заметка:72 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:258-270 | std::string privacyMaskToString(const bl::primitive::PrivacyMask& privacyMask)
+заметка:72 ../ngp.axxon/BL/NativeBL/PropertyHelper.cpp:536-542 | boost::optional<const ::axxonsoft::bl::primitive::SimplePolygon&> getPropertySimplePolygon
+заметка:73 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:857-873 | ::axxonsoft::bl::primitive::PrivacyMask GetDefaultPrivacyMask()
+заметка:73 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1440-1452 | auto polygon = getPropertySimplePolygon(added->properties(), PRIVACY_MASK_PROP);
+заметка:74 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:30-32 | constexpr auto* DEFAULT_RECTANGLE = "0.01 0.01 0.98 0.98";
+заметка:74 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1422-1438 | bool IsPrivacyMaskLimitReached(const NStructuredConfig::TCustomParameters& params)
+заметка:74 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:762-768 | if (reqUnit.WithFactory())
+заметка:75 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1203-1218 | else if (subUnitIt->Type == PRIVACY_MASK_UNITTYPE)
+заметка:75 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:258-262 | std::string privacyMaskToString(const bl::primitive::PrivacyMask& privacyMask)
+заметка:76 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/primitive/Primitives.proto:117-127 | message PrivacyMask
+заметка:76 ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:1447-1452 | ::axxonsoft::bl::primitive::PrivacyMask pMask{};
+заметка:84 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:484-489 | auto privacyMaskAP = channelAP + ":" + PRIVACY_MASK_OFFER;
+заметка:84 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:159-176 | void fillPrivacyMasks(const Camera& c, bl::domain::Camera* camera)
+заметка:85 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560 | void DeviceIpintConfigurator::FillPrivacyMaskUnit(bl::config::UnitDescriptor* deviceUnit,
+заметка:85 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:759-760 | FillPrivacyMaskUnit(videoUnit, reqUnit, vc);
+заметка:86 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:342-386 | bool DeviceIpintConfigurator::GetPrivacyMaskUnit(::axxonsoft::bl::config::ListUnitsRespons
+заметка:88 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:197-202 | fillPrimaryInfo(c, camera, idDecorator, nameDecorator);
+заметка:88 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:223-227 | camera->set_is_activated(states.GetState(c.Id()));
+заметка:92 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:154-179 | message ListUnitsStreamRequest
+заметка:92 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:420-430 | rpc ListUnitsStream (ListUnitsStreamRequest) returns (stream ListUnitsResponse);
+заметка:92 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1826 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:94 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2497-2506 | // Store any cached state first time
+заметка:94 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542-2549 | // Commit to configuration repository
+заметка:94 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-855 | void SendChanges(const SnapshotChanges& changes)
+заметка:94 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl
+заметка:94 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2067-2100 | // This event indicates that a local configuration packet has been changed.
+заметка:96 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:275-290 | Settings& settings = loader.AcquireExistingState<IpintConfigState>(parsedUnitId.Unqualifie
+заметка:96 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:295-314 | void FillConfigInfoDFT(bl::config::UnitDescriptor* const unit, std::string const& configNa
+заметка:98 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:383-425 | // Cach changed components and their old hashes to compare further with new hashes
+заметка:98 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:346-389 | std::size_t Camera::CalculateHash() const
+заметка:98 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1143-1162 | std::string groupName;
+заметка:98 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1203-1218 | else if (subUnitIt->Type == PRIVACY_MASK_UNITTYPE)
+заметка:98 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.h:505-512 | void InitializeExisting(InitializationContext initCtx) override final;
+заметка:123 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:393-427 | static InfraServer::HostStatusSeq* GetNodes(
+заметка:123 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:494-552 | std::unordered_set<std::string> actualNodesList;
+заметка:123 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 | // Returns true if the event type must always be treated as strictly local
+заметка:123 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:201-212 | void enumerateNodesHandler(bl::domain::EnumerateNodesRequest const& req,
+заметка:127 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:439-475 | auto makeEvent = [&events, this](
+заметка:127 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-531 | for (auto const& currentStatus : NCorbaHelpers::make_range(currentNodes))
+заметка:127 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:41-60 | auto convert(InfraServer::EHostState in) -> bl::domain::NodeStateEnum_NodeState
+заметка:127 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-126 | void fillResponse(SNodesState const& nodesState, bl::domain::EnumerateNodesResponse& resp,
+заметка:128 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:534-552 | for (auto it = nodes.begin(); it != nodes.end();)
+заметка:128 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:572-601 | // Send events
+заметка:129 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-531 | for (auto const& currentStatus : NCorbaHelpers::make_range(currentNodes))
+заметка:129 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1682-1706 | message HostStatus
+заметка:130 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:208-239 | void fillDomainUnit(bl::config::UnitDescriptor* domainUnit, NGrpcHelpers::YieldContext con
+заметка:131 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:135-144 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsRequest 
+заметка:131 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:511-553 | void listUnits(std::unordered_set<std::string>& uidList, const int displayMode, bl::config
+заметка:131 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:39-52 | void onResponse(std::string const& /*node*/,
+заметка:131 ../ngp.axxon/BL/NativeBL/FanoutCall.h:81-99 | protected:
+заметка:132 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1826 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:133 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:450-462 | std::string GetHandlerNodeByUID(const std::string& uid, const std::string& defaultNode)
+заметка:133 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:518-544 | // MAP1: partition the incoming request
+заметка:133 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:494-552 | std::unordered_set<std::string> actualNodesList;
+заметка:136 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-68 | message Node
+заметка:136 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1690-1705 | enum EHostState
+заметка:138 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:166-179 | message ListUnitsResponse
+заметка:138 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:47-52 | void onError(std::string const& node,
+заметка:138 ../ngp.axxon/BL/NativeBL/FanoutCall.h:81-92 | protected:
+заметка:142 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:39-97 | message Domain
+заметка:142 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-126 | void fillResponse(SNodesState const& nodesState, bl::domain::EnumerateNodesResponse& resp,
+
+Всего ссылок-диапазонов: 81, ошибок: 0
+
+ИТОГ: расхождений 0

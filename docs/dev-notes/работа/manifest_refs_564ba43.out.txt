@@ -1,0 +1,70 @@
+  BACKEND.md:731 -> BACKEND.md:509 (вручную)
+  api-hardware.js:69 -> api-hardware.js:76
+  api-hardware.js:74 -> api-hardware.js:128
+  api-read.js:126 -> api-read.js:198
+  api-units.js:18-20 -> api-units.js:20-22
+  api-pages.js:375 -> api-pages.js:521
+  api-hardware.js:249 -> api-hardware.js:303
+  api-hardware.js:11 -> api-hardware.js:18
+  api-hardware.js:69 -> api-hardware.js:76
+  api-hardware.js:74 -> api-hardware.js:128
+  api-read.js:126 -> api-read.js:198
+  api-units.js:18-20 -> api-units.js:20-22
+  api-pages.js:375 -> api-pages.js:521
+  api-bulk.js:49 -> api-bulk.js:50
+  api-hardware.js:169 -> api-hardware.js:223
+  api-hardware.js:188 -> api-hardware.js:242
+  api-hardware.js:202-208 -> api-hardware.js:256-262
+  api-hardware.js:252 -> api-hardware.js:306
+  api-hardware.js:292 -> api-hardware.js:346
+  api-hardware.js:326-331 -> api-hardware.js:380-385
+  api-hardware.js:326-343 -> api-hardware.js:380-397
+  api-hardware.js:352-353 -> api-hardware.js:406-407
+  api-hardware.js:378 -> api-hardware.js:432
+  api-hardware.js:469-470 -> api-hardware.js:523-524
+  api-hardware.js:92-104 -> api-hardware.js:146-158
+  api-hardware.js:305 -> api-hardware.js:359
+  api-cluster.js:194-195 -> api-cluster.js:206-207
+  api-domains.js:256 -> api-domains.js:312
+! api-storage.js:336 [336 -> 343] совпадений 4, окно 7/7
+  api-storage.js:336 -> api-storage.js:343
+  api-pages.js:215 -> api-pages.js:230
+  api-devices.js:37 -> api-devices.js:75
+  api-devices.js:51 -> api-devices.js:89
+  api-hardware.js:69 -> api-hardware.js:76
+  api-hardware.js:74 -> api-hardware.js:128
+  api-read.js:126 -> api-read.js:198
+  api-units.js:18-20 -> api-units.js:20-22
+  api-pages.js:375 -> api-pages.js:521
+  api-hardware.js:211, :292 -> api-hardware.js:265, :346
+  api-bulk.js:49 -> api-bulk.js:50
+  api-hardware.js:169 -> api-hardware.js:223
+  api-hardware.js:188 -> api-hardware.js:242
+  api-hardware.js:202-208 -> api-hardware.js:256-262
+  api-hardware.js:252 -> api-hardware.js:306
+  api-hardware.js:292 -> api-hardware.js:346
+  api-hardware.js:326-331 -> api-hardware.js:380-385
+  api-hardware.js:326-343 -> api-hardware.js:380-397
+  api-hardware.js:352-353 -> api-hardware.js:406-407
+  api-hardware.js:378 -> api-hardware.js:432
+  api-hardware.js:469-470 -> api-hardware.js:523-524
+  api-hardware.js:92-104 -> api-hardware.js:146-158
+  api-hardware.js:305 -> api-hardware.js:359
+  api-domains.js:108 -> api-domains.js:162
+  api-domains.js:121 -> api-domains.js:175
+  api-cluster.js:194-195 -> api-cluster.js:206-207
+! api-hardware.js:215 [215 -> 269] совпадений 3, окно 7/7
+  api-hardware.js:215 -> api-hardware.js:269
+  api-hardware.js:239 -> api-hardware.js:293
+  api-bulk.js:12-28 -> api-bulk.js:13-29 (вручную)
+  api-bulk.js:34 -> api-bulk.js:35
+  api-storage.js:137 -> api-storage.js:144
+  api-devices.js:415 -> api-devices.js:455
+  api-cluster.js:103 -> api-cluster.js:113
+  api-storage.js:155 -> api-storage.js:162
+  api-cluster.js:157 -> api-cluster.js:169
+  api-devices.js:330 -> api-devices.js:370
+  api-domains.js:26 -> api-domains.js:34
+  api-devices.js:319 -> api-devices.js:359
+== ссылок: 67, изменилось: 67, не найдено: 0
+== манифест переписан

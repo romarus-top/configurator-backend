@@ -1,0 +1,79 @@
+опор: 63
+набор: корневых камер со строковым properties.serverId — 78
+набор: кандидатов plain — 76; только потоки — 76; с дочерними объектами — 2
+набор: камер с status.observed.serverId — 0; исходных камер-кластеров — 0
+набор: раскладок — 4: archives, detectors, folders, servers
+пример plain: {"uid": "30000041-0000-4000-8000-000000000000", "name": "Запасной вход", "children": ["stream", "stream"]}
+отчёт Unit.hasChildren: PASS Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом
+отчёт Unit.hasChildren: PASS Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством serverId
+отчёт Unit.hasChildren: SKIP hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле дерева
+строк Unit.hasChildren: 3; PASS 2, FAIL 0, SKIP 1
+ok docs/plans/1.3а-контракт-0.35.md:154-156 | Вопрос аналитику контракта — Kimi `contract-analyst`, slug `contract-p13a`, заметка `docs/dev-notes/контракт-1
+ok C/tests/api-pages.js:211 | test("Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством se
+ok docs/plans/1.3а-контракт-0.35.md:180 | | H1 | `Unit.hasChildren` (Р-1) с тестами и замером на большом домене | Claude | Q5 |
+ok docs/plans/1.3а-контракт-0.35.md:199-200 | * `make accept PROTOTYPE=1.3` и `python3 docs/dev-notes/работа/accept_eval_all.py <отчёт> <summary.json>`: все
+ok ../consolem/tests/api-pages.js:199-222 | test("Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", async () =>
+ok ../consolem/api/BACKEND.md:345 | **Дерево** остаётся отдельным API: `GET /tree/children` (раскладки — из `GET /kinds` → `layouts`; у VMS — `fol
+ok F:10485-10489 | "uid": "30000041-0000-4000-8000-000000000000",
+ok C/tests/api-units.js:1089 | test("hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле дерева", as
+ok C/tests/api-pages.js:199-207 | test("Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", async () =>
+ok C/tests/api-pages.js:211-221 | test("Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством se
+ok C/tests/api-pages.js:7 | const noServer = ({ serverId, ...d }) => d;
+ok C/tests/api-pages.js:199-201 | test("Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", async () =>
+ok C/tests/harness.js:20-25 | const fixtureName = params.get("fixture") || "demo";
+ok C/api/server.js:381-390 | // Старые разделы набора (fixturePatch тестов старых путей) заменяют объекты своих таблиц. Состав папок — из
+ok C/tests/api-pages.js:202-203 | const [u] = (await env.ok("GET", q("/units", { ids: cam.id }))).items;
+ok C/tests/api-pages.js:204-205 | const tree = await env.pages(q("/tree/children", { layout: "servers", parentId: cam.domainId }));
+ok C/tests/api-pages.js:206 | assert.ok(!(await env.pages(q("/tree/children", { layout: "detectors", parentId: cam.domainId }))).some((n) =>
+ok C/tests/api-pages.js:207 | }, { needs: ["kind:camera", "layout:servers", "layout:detectors"] });
+ok C/tests/harness.js:405-415 | for (const t of selected) {
+ok C/tests/api-pages.js:212-214 | // Камера сервера без детей: у неё стрелки нет
+ok C/tests/api-pages.js:215-218 | const cam = FX.units.find((u) => u.uid === plain.uid);
+ok C/tests/api-pages.js:219-220 | const [u] = (await env.ok("GET", q("/units", { ids: cam.uid }))).items;
+ok C/tests/api-pages.js:221 | }, { needs: ["kind:camera"], layer: "profile:vms.camera/1" });
+ok C/tests/harness.js:226-236 | function test(name, fn, opts) {
+ok F:10485-10489 | "uid": "30000041-0000-4000-8000-000000000000",
+ok F:13517-13522 | {
+ok F:13536-13541 | {
+ok tests/acceptance/manifest.yaml:473 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, li
+ok W/simulate_caps.p13a.out.txt:2 | # строк PASS 150, FAIL 2, SKIP 342; 123 с
+ok W/simulate_caps.p13a.out.txt:241-242 | PASS  [механизм] Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом
+ok W/simulate_caps.p13a.out.txt:253 | FAIL  [механизм] Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, п
+ok C/api/BACKEND.md:345 | **Дерево** остаётся отдельным API: `GET /tree/children` (раскладки — из `GET /kinds` → `layouts`; у VMS — `fol
+ok C/api/BACKEND.md:345 | **Дерево** остаётся отдельным API: `GET /tree/children` (раскладки — из `GET /kinds` → `layouts`; у VMS — `fol
+ok C/api/server.js:2840-2844 | // Стрелка узла: область и группа — всегда; камера-кластер и подобные — по хуку профиля treeHasChildren (true 
+ok C/api/server.js:2838-2839 | // Есть ли у узла видимый ребёнок: до первого
+ok C/api/BACKEND.md:382 | `show` смотрит на детей только на один уровень вниз, без обхода поддерева: так `detectors` показывает камеры с
+ok C/api/profiles.js:1106-1109 | // Узел дерева: камера-кластер (без родителя и сервера) — сама себе член домена, её дети приходят от её сервер
+ok C/api/server.js:2840-2844 | // Стрелка узла: область и группа — всегда; камера-кластер и подобные — по хуку профиля treeHasChildren (true 
+ok C/api/openapi.json:18930-18932 | "hasChildren": {
+ok C/api/openapi.json:18829-18836 | "required": [
+ok C/api/BACKEND.md:368-376 | **Кандидаты в дети** узла `P` — только из индексов хранилища, без прохода всех объектов (на `large` 250 000 ка
+ok C/api/BACKEND.md:376-379 | ребёнок c узла P        ⇔ P среди мест placeOf(L, c)  и  layoutVisible(L, c)
+ok C/api/BACKEND.md:376-382 | ребёнок c узла P        ⇔ P среди мест placeOf(L, c)  и  layoutVisible(L, c)
+ok C/api/BACKEND.md:345 | **Дерево** остаётся отдельным API: `GET /tree/children` (раскладки — из `GET /kinds` → `layouts`; у VMS — `fol
+ok C/api/BACKEND.md:366 | **Место объекта** `placeOf(L, u)` — первое подходящее правило `place` и его места: `uid` узла-родителя или `<i
+ok C/api/openapi.json:6040-6042 | "items": {
+ok C/api/openapi.json:6127-6134 | "responses": {
+ok C/api/openapi.json:6192-6199 | "responses": {
+ok C/api/server.js:4683-4697 | ["PATCH", "/units/{uid}", (p, q, body, headers) => {
+ok C/api/openapi.json:10688-10690 | "entity.created": "Создана запись: kind, id, version",
+ok C/api/openapi.json:10725-10729 | "payload": {
+ok C/api/server.js:3176-3195 | function unitView(u, extra) {
+ok C/tests/api-units.js:1089-1099 | test("hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле дерева", as
+ok C/tests/api-units.js:6-13 | // Виды плагинов и тестовые виды есть не в каждой системе (профиль «один домен» их не объявляет): тест, где ви
+ok W/simulate_caps.p13a.out.txt:487 | SKIP  [механизм] hasChildren объекта: потоки дочерними не считаются, дочерние объекты — считаются; как в узле 
+ok C/tests/api-pages.js:271-291 | test("Раскладки: путь /tree/paths сходится с /tree/children у каждой объявленной раскладки; узел группы — grou
+ok internal/httpapi/tree.go:90-101 | func treeEntryHasChildren(idx *index.Index, layout string, entry index.Entry) (bool, error) {
+ok internal/httpapi/tree.go:94-99 | // Эталон отдаёт распределённый сервер в servers и detectors с hasChildren: true
+ok C/api/server.js:2840-2844 | // Стрелка узла: область и группа — всегда; камера-кластер и подобные — по хуку профиля treeHasChildren (true 
+ok C/tests/api-pages.js:211 | test("Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством se
+ok tests/acceptance/manifest.yaml:495 | - {test: "Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойство
+ok tests/fakengp/fixture.go:118-130 | type fixtureFile struct {
+ok tests/fakengp/fixture.go:351-370 | cameraByAP := map[string]Camera{}
+ok tests/acceptance/manifest.yaml:517 | - {test: "Камера-кластер: без сервера и родителя, hasChildren — «может быть»; в дереве — под доменом", until: 
+ok docs/plans/1.3а-контракт-0.35.md:80-85 | 
+ok tests/acceptance/manifest.yaml:2 | pins: {consolem: 564ba43, ngp: 13eb1a57fb}
+ok api/PIN:1-2 | commit=564ba43
+ссылок-диапазонов: 67
+расхождений: 0
