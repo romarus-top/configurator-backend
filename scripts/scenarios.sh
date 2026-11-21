@@ -16,9 +16,9 @@ if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
 fi
 
 run_scenarios() {
-  # B запускает чередователь: ждём его /health.
+  # B запускает чередователь: ждём его /ready (индекс построен, план «Большой домен», 3.6).
   for ((i=0; i<100; i++)); do
-    if curl --silent --fail --output /dev/null "$SCENARIO_B/health"; then
+    if curl --silent --fail --output /dev/null "$SCENARIO_B/ready"; then
       break
     fi
     sleep 0.1

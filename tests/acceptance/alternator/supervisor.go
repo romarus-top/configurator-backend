@@ -151,7 +151,8 @@ func (s *supervisor) terminateLocked() error {
 
 func (s *supervisor) waitHealthy() error {
 	client := &http.Client{Timeout: 200 * time.Millisecond}
-	url := strings.TrimRight(s.baseURL, "/") + "/health"
+	// /ready, а не /health: до построения общего индекса чтения отвечают 503 (план «Большой домен», 3.6).
+	url := strings.TrimRight(s.baseURL, "/") + "/ready"
 	deadline := time.Now().Add(10 * time.Second)
 	var lastErr error
 	for {
@@ -165,7 +166,7 @@ func (s *supervisor) waitHealthy() error {
 			if resp.StatusCode == http.StatusOK {
 				return nil
 			}
-			lastErr = fmt.Errorf("health вернул %d", resp.StatusCode)
+			lastErr = fmt.Errorf("ready вернул %d", resp.StatusCode)
 		} else {
 			lastErr = err
 		}

@@ -11,11 +11,15 @@ import (
 
 // Пределы — ADR-005, раздел «Устаревание до событий 0.3».
 const (
-	cacheSoftTTL     = 60 * time.Second
-	cacheHardTTL     = 10 * time.Minute
-	cacheBuildBudget = 10 * time.Second
-	cacheMaxEntries  = 8
+	cacheSoftTTL    = 60 * time.Second
+	cacheHardTTL    = 10 * time.Minute
+	cacheMaxEntries = 8
 )
+
+// DefaultBuildBudget — срок одного построения индекса по умолчанию. Был 10 с (ADR-005), но домен
+// 250 000 камер грузится 147 с и строится 10 с (план «Большой домен», 3.6): построение при старте
+// получает минуты. Бакенд задаёт срок явно (SetBuildBudget, CONFIGURATOR_INDEX_BUILD_BUDGET).
+const DefaultBuildBudget = 10 * time.Minute
 
 // ErrGone — ключа нет в кэше: его вытеснили или сбросили. Живой индекс (B4) по нему останавливается.
 var ErrGone = errors.New("индекса нет в кэше")
@@ -39,6 +43,7 @@ type Cache struct {
 	cancel  context.CancelFunc
 	wg      sync.WaitGroup
 	closed  bool
+	budget  time.Duration
 }
 
 type cacheEntry struct {
@@ -67,8 +72,23 @@ func NewCache(now func() time.Time) *Cache {
 		entries: make(map[Key]*cacheEntry),
 		ctx:     ctx,
 		cancel:  cancel,
+		budget:  DefaultBuildBudget,
 	}
 }
+
+// SetBuildBudget задаёт срок одного построения; budget <= 0 — DefaultBuildBudget.
+// Действует на построения, запущенные после вызова.
+func (c *Cache) SetBuildBudget(budget time.Duration) {
+	if budget <= 0 {
+		budget = DefaultBuildBudget
+	}
+	c.mu.Lock()
+	c.budget = budget
+	c.mu.Unlock()
+}
+
+// Done закрывается вместе с кэшем (Close): по нему останавливаются фоновые повторы построения.
+func (c *Cache) Done() <-chan struct{} { return c.ctx.Done() }
 
 // Get возвращает индекс из кэша или ждёт одно общее первое построение.
 // После мягкого срока старый индекс возвращается сразу, а build запускается в фоне.
@@ -259,7 +279,7 @@ func (c *Cache) evictLocked() {
 func (c *Cache) startBuildLocked(key Key, entry *cacheEntry, build func(context.Context) (*Index, error)) {
 	call := &cacheBuild{done: make(chan struct{}), seq: entry.seq}
 	entry.build = call
-	ctx, cancel := context.WithTimeout(c.ctx, cacheBuildBudget)
+	ctx, cancel := context.WithTimeout(c.ctx, c.budget)
 	c.wg.Add(1)
 	go c.runBuild(ctx, cancel, key, entry, call, build)
 }

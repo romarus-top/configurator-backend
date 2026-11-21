@@ -1,0 +1,243 @@
+== Опорные утверждения ==
+[ok] P/events/Events.proto:87 ← ET_ConfigLinkageChangedEvent = 45
+[ok] P/events/Events.proto:2155 ← message ConfigLinkageChangedEvent
+[ok] P/events/Events.proto:2158 ← string name = 1
+[ok] P/events/Events.proto:2161 ← string type = 2
+[ok] P/events/Events.proto:2164 ← string node_name = 3
+[ok] NBL/TopologyProvider.cpp:70 ← staleLinkageEntities
+[ok] NBL/TopologyProvider.cpp:75 ← std::set_symmetric_difference
+[ok] NBL/TopologyProvider.cpp:89 ← FromString(link.Entity).SetAccessPoint
+[ok] NBL/TopologyProvider.cpp:90 ← FromString(link.Target).SetAccessPoint
+[ok] NBL/TopologyProvider.cpp:91 ← originServiceName != targetServiceName && doesExist
+[ok] NBL/TopologyProvider.cpp:93 ← staleLinkageEntities.insert
+[ok] NBL/TopologyProvider.cpp:99 ← Find and forcedly push cameras
+[ok] NBL/TopologyProvider.cpp:130 ← observer.Changed
+[ok] NBL/TopologyProvider.cpp:134 ← staleLinkageEntities.insert
+[ok] NBL/TopologyProvider.cpp:141 ← !cam->IsLocal() || cam->IsIncomplete()
+[ok] NBL/TopologyProvider.cpp:144 ← observer.Changed
+[ok] NBL/TopologyProvider.cpp:146 ← FromString(cam->Id()).SetAccessPoint
+[ok] NBL/TopologyProvider.cpp:149 ← staleLinkageEntities.insert
+[ok] NBL/TopologyProvider.cpp:215 ← sendCorbaEvents
+[ok] NBL/TopologyProvider.cpp:267 ← CommonDeviceChangedEvent
+[ok] NBL/TopologyProvider.cpp:268 ← CameraChangedEvent
+[ok] NBL/TopologyProvider.cpp:270 ← ArchiveChangedEvent
+[ok] NBL/TopologyProvider.cpp:272 ← addAllComponentEvents<ComponentChangedEvent>
+[ok] NBL/TopologyProvider.cpp:274 ← addLinkageChangedEvents
+[ok] NBL/TopologyProvider.cpp:276 ← addGroupMembershipChangedEvents
+[ok] NBL/TopologyProvider.cpp:279 ← SendEvents
+[ok] NBL/TopologyProvider.cpp:306 ← ConfigLinkageChangedEvent ev
+[ok] NBL/TopologyProvider.cpp:309 ← ev.set_name(name)
+[ok] NBL/TopologyProvider.cpp:311 ← ev.set_type
+[ok] NBL/TopologyProvider.cpp:312 ← ev.set_node_name
+[ok] NBL/TopologyProvider.cpp:313 ← MakeBinaryEvent(ev)
+[ok] NBL/TopologyProvider.cpp:379 ← PurgeOffersBy(removedServices)
+[ok] NBL/TopologyProvider.cpp:384 ← PurgeOffersBy(changedServices)
+[ok] NBL/TopologyProvider.cpp:405 ← m_offersCache.Load(offers)
+[ok] NBL/TopologyProvider.cpp:427 ← observeChanges
+[ok] NBL/TopologyProvider.cpp:437 ← OnConfigChanges
+[ok] NBL/TopologyProvider.cpp:472 ← applyConfigChanges
+[ok] NBL/TopologyProvider.cpp:475 ← OnSharedConfigChanges
+[ok] NBL/TopologyProvider.cpp:513 ← applyConfigChanges
+[ok] OFF/include/offers/OffersCache.h:69 ← Offer in NGP
+[ok] OFF/include/offers/OffersCache.h:161 ← Object --relation--> Target
+[ok] OFF/include/offers/OffersCache.h:166 ← ServiceConfig(config)
+[ok] OFF/include/offers/OffersCache.h:177 ← Link to configuration
+[ok] OFF/include/offers/OffersCache.h:182 ← std::string Target
+[ok] OFF/include/offers/OffersCache.h:199 ← using FacilitiesList
+[ok] OFF/include/offers/OffersCache.h:200 ← using LinksList
+[ok] OFF/include/offers/OffersCache.h:201 ← using MembershipList
+[ok] OFF/src/OffersCache.cpp:70 ← AddAssociationOffer
+[ok] OFF/src/OffersCache.cpp:84 ← ASSOCIATION_OFFER_TYPE
+[ok] OFF/src/OffersCache.cpp:122 ← AddDefaultArchiveOffer
+[ok] OFF/src/OffersCache.cpp:140 ← DEFAULT_ARCHIVE_OFFER_TYPE
+[ok] OFF/src/OffersCache.cpp:148 ← AddTagAndTrackOffer
+[ok] OFF/src/OffersCache.cpp:172 ← TAG_AND_TRACK_OFFER
+[ok] OFF/src/OffersCache.cpp:179 ← AddFacilityOffer
+[ok] OFF/src/OffersCache.cpp:191 ← boost::get<ReferenceProperty>
+[ok] OFF/src/OffersCache.cpp:194 ← Link link
+[ok] OFF/src/OffersCache.cpp:219 ← ASSOCIATION_OFFER_TYPE
+[ok] OFF/src/OffersCache.cpp:223 ← MEMBERSHIP_OFFER_TYPE
+[ok] OFF/src/OffersCache.cpp:227 ← DEFAULT_ARCHIVE_OFFER_TYPE
+[ok] OFF/src/OffersCache.cpp:231 ← TAG_AND_TRACK_OFFER
+[ok] NBL/ArchiveConfigurator.cpp:3328 ← composeStorageAP
+[ok] NBL/ArchiveConfigurator.cpp:3348 ← context.CameraAccessPoint
+[ok] NBL/ArchiveConfigurator.cpp:3353 ← STORAGE_SOURCE_OFFER
+[ok] NBL/ArchiveConfigurator.cpp:3354 ← addStorageRef(storageAP)
+[ok] NBL/ArchiveConfigurator.cpp:3356 ← addMediaSource(s.AccessPoint)
+[ok] NBL/ArchiveConfigurator.cpp:3357 ← addOrigin(s.Origin)
+[ok] NBL/ArchiveConfigurator.cpp:3360 ← addBindingName(bindingName)
+[ok] NBL/ComponentModel.cpp:949 ← createStorageSource
+[ok] NBL/ComponentModel.cpp:953 ← source.Storage
+[ok] NBL/ComponentModel.cpp:954 ← source.MediaSource
+[ok] NBL/ComponentModel.cpp:955 ← source.Origin
+[ok] NBL/ComponentModel.cpp:964 ← BINDING_NAME_PROP
+[ok] NBL/DetectorConfigurator.cpp:504 ← DETECTOR_EVENT_OFFER
+[ok] NBL/DetectorConfigurator.cpp:505 ← addMedia_Source(mainConf.sourceName)
+[ok] NBL/DetectorConfigurator.cpp:524 ← addParentDetector
+[ok] NBL/ComponentModel.cpp:1079 ← createDetectorComponent
+[ok] NBL/ComponentModel.cpp:1081 ← DETECTOR_EVENT_OFFER
+[ok] NBL/ComponentModel.cpp:1129 ← PARENT_DETECTOR_PROP
+[ok] NBL/ComponentModel.cpp:1130 ← detector.ParentDetector
+[ok] NBL/ComponentModel.h:1342 ← StorageSource
+[ok] NBL/ComponentModel.h:1343 ← MultimediaStorage
+[ok] NBL/ComponentModel.h:1344 ← Detector
+[ok] NBL/IpintConfiguratorHelper.cpp:2977 ← Sources/src.
+[ok] NBL/IpintConfiguratorHelper.cpp:2979 ← STORAGE_SOURCE_OFFER
+[ok] NBL/IpintConfiguratorHelper.cpp:2982 ← addMediaSource(origin)
+[ok] CH/ObjectName.h:221 ← return "hosts"
+[ok] CH/ObjectName.h:230 ← value.append(this->Id()).append("/")
+[ok] CH/ObjectName.h:232 ← value.append("/").append(data.AccessPoint)
+[ok] CH/ObjectName.h:246 ← P_OWNER
+[ok] CH/ObjectName.h:247 ← P_ID_KIND
+[ok] CH/ObjectName.h:248 ← GetAccessPoint
+[ok] CH/ObjectName.h:627 ← SetAccessPoint
+[ok] CH/ObjectName.h:629 ← m_data.AccessPoint
+[ok] NBL/EventTypeTraits.h:819 ← ConfigLinkageChangedEvent
+[ok] NBL/EventTypeTraits.h:823 ← ET_ConfigLinkageChangedEvent
+[ok] NBL/EventTypeTraits.h:828 ← t.name()
+[ok] NBL/EventTypeTraits.h:829 ← t.type()
+[ok] NBL/EventTypeTraits.h:830 ← t.node_name()
+[ok] NBL/Events.cpp:93 ← TypesFromBinaryEvent
+[ok] NBL/Events.cpp:100 ← ConfigLinkageChangedEvent
+[ok] IS/ConfigRepo.cpp:807 ← OnSnapshotChanged
+[ok] IS/ConfigRepo.cpp:821 ← changes.removed
+[ok] IS/ConfigRepo.cpp:822 ← changes.modified
+[ok] IS/ConfigRepo.cpp:823 ← changes.created
+[ok] IS/ConfigRepo.cpp:837 ← RT_LOCAL
+[ok] IS/ConfigRepo.cpp:848 ← configChanged.ServiceName
+[ok] IS/ConfigRepo.cpp:854 ← configChanged.Version.Id
+[ok] IS/ConfigRepo.cpp:855 ← MakeEvent
+[ok] IS/ConfigRepo.cpp:857 ← SendEvents
+[ok] NBL/EventTransform.cpp:1729 ← ConfigChangedEvent
+[ok] NBL/EventTransform.cpp:1731 ← RT_LOCAL
+[ok] NBL/EventTransform.cpp:1736 ← out.set_name
+[ok] NBL/EventTransform.cpp:1738 ← out.set_type
+[ok] NBL/EventTransform.cpp:1739 ← out.set_node_name
+[ok] NBL/EventTransform.cpp:1741 ← out.set_etag
+[ok] NBL/EventTransform.cpp:1751 ← SharedConfigChangedEvent
+[ok] NBL/EventTransform.cpp:1753 ← RT_SHARED
+[ok] NBL/EventTransform.cpp:1773 ← out.set_name
+[ok] NBL/EventTransform.cpp:1775 ← out.set_etag
+[ok] NBL/EventSupplier.cpp:181 ← contains(item, m_filter.include())
+[ok] NBL/EventSupplier.cpp:197 ← std::any_of
+[ok] NBL/EventSupplier.cpp:205 ← fCurrent && eExternal
+[ok] NBL/EventSupplier.cpp:208 ← fType != eType
+[ok] NBL/EventSupplier.cpp:211 ← fSubject.empty()
+[ok] NBL/EventSupplier.cpp:214 ← fSubject == esubject
+[ok] NBL/DomainNotificationService.cpp:44 ← IsStrictlyLocalEvent
+[ok] NBL/DomainNotificationService.cpp:63 ← ET_SharedConfigChangedEvent
+[ok] NBL/DomainNotificationService.cpp:67 ← return false
+[ok] NBL/DomainNotificationService.cpp:101 ← unspecified
+[ok] NBL/DomainNotificationService.cpp:102 ← strictlyCurrentNode
+[ok] NBL/DomainNotificationService.cpp:105 ← m_domainWideEvents.insert
+[ok] NBL/DomainNotificationService.cpp:191 ← GetAvailableNodes
+[ok] NBL/DomainNotificationService.cpp:192 ← GetFiltersForTheNode
+[ok] NBL/DomainNotificationService.cpp:318 ← GetFiltersSplittedByNode
+[ok] NBL/DomainNotificationService.cpp:337 ← AsyncEventReader_t
+[ok] NBL/DomainNotificationService.cpp:339 ← external = nodeId != m_nodeName
+[ok] NBL/DomainNotificationService.cpp:348 ← ev.set_external(external)
+[ok] NBL/DomainNotificationService.cpp:350 ← supplier->SendEvents
+[ok] UI/ConfigurationServiceProxy.cs:583 ← ConfigLinkageChanged.Connect
+[ok] UI/ConfigurationServiceProxy.cs:586 ← Changed
+[ok] UI/ConfigurationServiceProxy.cs:587 ← Name = ev.Name
+[ok] UI/ConfigurationServiceProxy.cs:588 ← NodeName = ev.NodeName
+[ok] UI/ConfigurationServiceProxy.cs:589 ← Type = ev.Type
+[ok] UI/ConfigurationServiceProxy.cs:700 ← _relinkedUnits.TryGetValue
+[ok] UI/ConfigurationServiceProxy.cs:705 ← getTopConfigUnit
+[ok] UI/ConfigurationServiceProxy.cs:706 ← UnitChangeTag
+[ok] internal/index/load.go:154 ← case "ArchiveContext"
+[ok] internal/index/load.go:156 ← snapshot.Bindings
+[ok] internal/index/build.go:300 ← archivesByCamera
+[ok] internal/index/build.go:304 ← properties["archiveId"]
+[ok] internal/index/build.go:312 ← len(archives) > 1
+[ok] internal/ngp/events.go:79 ← subscriptionTypes
+[ok] internal/ngp/events.go:82 ← subscriptionTypes
+[ok] internal/ngp/events.go:90 ← ET_ObjectActivatedEvent
+[ok] internal/ngp/events.go:388 ← convertEvent
+[ok] internal/ngp/events.go:450 ← default:
+[ok] internal/ngp/events.go:451 ← return Event{}, false
+Всего опор: 157, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] Н-44.1 — да
+[ok] Н-44.2 — да
+[ok] Н-44.3 — частично
+[ok] Н-44.4 — да
+[ok] Итог для БД-4:** тип 45 не нужен
+[ok] ConfigLinkageChangedEvent` (45) | **Бакенду не нужно
+[ok] П-БД-17
+[ok] Shared-пакета со ссылками, который меняет записи текущего индекса, не найдено
+Всего фрагментов: 8, расхождений: 0
+
+== Поля ConfigLinkageChangedEvent ==
+Поля: ['name', 'type', 'node_name']; ожидалось: ['name', 'type', 'node_name']
+Всего полей: 3, расхождений: False
+
+== Ссылки заметки ==
+заметка:3 docs/plans/большой-домен.md:239-242 | #### БД-4. Точечное перечитывание
+заметка:3 docs/plans/большой-домен.md:81-100 | ### 3.3. Точечное обновление записи (направление 2)
+заметка:7 ../ngp.axxon/BL/NativeBL.offers/include/offers/OffersCache.h:68-78 | // Short description of confusing NGP term "offer"
+заметка:7 ../ngp.axxon/BL/NativeBL.offers/include/offers/OffersCache.h:161-183 | // Specifies simple relation between two facilities: Object --relation--> Target
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2153-2165 | // This event indicates that some links to the current configuration packet
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:86-87 | // Changes of a set of links to the configuration packet.
+заметка:27 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:302-315 | void addLinkageChangedEvents(Notification::Events_var& corbaEvents)
+заметка:34 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:86-97 | std::set<StringRef> targets;
+заметка:34 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:141-150 | if (!cam->IsLocal() || cam->IsIncomplete())
+заметка:36 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:207-248 | class CLocalNameParser
+заметка:36 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:819-831 | struct EventTypeTraits<::axxonsoft::bl::events::ConfigLinkageChangedEvent>
+заметка:40 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3327-3366 | auto const& serviceName = m_base->GetServiceName();
+заметка:40 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2975-2983 | {
+заметка:64 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:437-472 | void TopologyProvider::OnConfigChanges(const nis::TConfigPackets& updates)
+заметка:64 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:475-514 | void TopologyProvider::OnSharedConfigChanges(const nis::TConfigPackets& updates)
+заметка:64 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:367-428 | void TopologyProvider::applyConfigChanges(const std::unordered_set<std::string>& removedServices,
+заметка:66 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:68-80 | void observeChanges(DECLARE_LOGGER_ARG, LinksList&& removedLinks, LinksList&& addedLinks,
+заметка:66 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:81-97 | auto doesExist = [&components](std::string const& entity) -> bool
+заметка:70 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:70-91 | void AddAssociationOffer(DECLARE_LOGGER_ARG, const Offer& o, LinksList& addedLinks)
+заметка:71 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:122-146 | void AddDefaultArchiveOffer(DECLARE_LOGGER_ARG, const Offer& o, LinksList& addedLinks)
+заметка:72 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:179-198 | void AddFacilityOffer(DECLARE_LOGGER_ARG, const Offer& o, FacilitiesList& addedFacilities, LinksList
+заметка:73 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:148-177 | void AddTagAndTrackOffer(DECLARE_LOGGER_ARG, const Offer& o, FacilitiesList& addedFacilities, LinksL
+заметка:79 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3345-3366 | for (auto const& item : m_contexts)
+заметка:79 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:189-197 | for (const auto& p : o.Properties)
+заметка:79 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:949-975 | ComponentNamePair createStorageSource(DECLARE_LOGGER_ARG, const Facility& f, const OffersCache& cach
+заметка:85 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:480-524 | void saveOffers(const DetectorInfoRef& detectorInfoRef, nis::TOffers& out) const
+заметка:85 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1079-1130 | ComponentNamePair createDetectorComponent(DECLARE_LOGGER_ARG, const Facility& f, const OffersCache& 
+заметка:89 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:302-315 | void addLinkageChangedEvents(Notification::Events_var& corbaEvents)
+заметка:89 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:211-219 | ~Notifier()
+заметка:89 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:261-280 | private:
+заметка:89 ../ngp.axxon/BL/NativeBL/Events.cpp:93-108 | using TypesFromBinaryEvent = boost::mpl::vector<
+заметка:103 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-855 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:103 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1755 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:103 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:437-472 | void TopologyProvider::OnConfigChanges(const nis::TConfigPackets& updates)
+заметка:103 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:475-514 | void TopologyProvider::OnSharedConfigChanges(const nis::TConfigPackets& updates)
+заметка:111 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1345 | using __compPart1 = boost::variant<
+заметка:111 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:99-150 | // Find and forcedly push cameras that are referred by added/removed targets
+заметка:111 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-274 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:112 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:141-150 | if (!cam->IsLocal() || cam->IsIncomplete())
+заметка:113 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:122-146 | void AddDefaultArchiveOffer(DECLARE_LOGGER_ARG, const Offer& o, LinksList& addedLinks)
+заметка:113 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:213-238 | auto OffersCache::Load(const OffersList& list) -> Diff
+заметка:114 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 | // Returns true if the event type must always be treated as strictly local
+заметка:115 ../ngp.axxon/BL/NativeBL.offers/include/offers/OffersCache.h:199-201 | using FacilitiesList = std::vector<Facility>;
+заметка:115 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:276-300 | addGroupMembershipChangedEvents(m_observer.GetChanged(), corbaEvents);
+заметка:117 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-274 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:117 ../ngp.axxon/BL/NativeBL/ComponentModel.h:1330-1345 | using __compPart1 = boost::variant<
+заметка:121 internal/index/load.go:144-159 | for _, child := range storage.Children {
+заметка:121 internal/index/build.go:300-322 | archives := archivesByCamera[camera.AccessPoint]
+заметка:123 /home/roman/Shared/axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:582-590 | return _root.NotificationService.ConfigChanged.Connect()
+заметка:123 /home/roman/Shared/axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:691-708 | private IEnumerable<UnitChangeTag> getUnitChanges(IEnumerable<ConfigChangedEvent> changeEvents)
+заметка:144 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:165-216 | struct EventFilterFunctor
+заметка:144 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:826-831 | static void SetEventSubjects(google::protobuf::RepeatedPtrField<std::string>& subjects, const ::axxo
+заметка:144 ../ngp.axxon/BL/NativeBL/Events.cpp:93-108 | using TypesFromBinaryEvent = boost::mpl::vector<
+заметка:146 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 | // Returns true if the event type must always be treated as strictly local
+заметка:146 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:94-110 | for (const auto& eventFilters : boost::adaptors::values(m_sessionsMap))
+заметка:146 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:187-195 | NGrpcNotification::FiltersByNode_t GetFiltersSplittedByNode() override
+заметка:146 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:313-359 | private:
+заметка:146 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:339-350 | const bool external = nodeId != m_nodeName;
+заметка:148 internal/ngp/events.go:79-90 | // subscriptionTypes — белый список типов (план 0.3, раздел 3.2). Пустой include NGP не пропускает н
+заметка:148 internal/ngp/events.go:388-392 | // convertEvent переводит событие NGP в Event. Типы вне белого списка и тела другого типа пропускают
+заметка:148 internal/ngp/events.go:450-453 | default:
+заметка:169 docs/plans/большой-домен.md:97 | * **Событие вне таблицы (В-37в, решение 2026-11-21, образец — клиент AxxonNext).** Клиент AxxonNext 
+заметка:192 /home/roman/Shared/axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:580-709 | private IDisposable subscribeUnitConfigurationChanged()
+
+Всего ссылок-диапазонов: 63, ошибок: 0
+
+ИТОГ: расхождений 0

@@ -24,6 +24,9 @@ type Config struct {
 	// VisibilityAll — CONFIGURATOR_VISIBILITY_ALL=1: заглушка К-32 «все видят всё» вместо фильтра
 	// видимости по правам NGP. Без неё бакенд с индексом не стартует: фильтра по правам ещё нет.
 	VisibilityAll bool
+	// IndexBuildBudget — CONFIGURATOR_INDEX_BUILD_BUDGET: срок одного построения общего индекса
+	// (план «Большой домен», 3.6); 0 — index.DefaultBuildBudget (10 мин).
+	IndexBuildBudget time.Duration
 	// TestSupport — CONFIGURATOR_TEST_SUPPORT=1: служебные операции /test/*; только на loopback.
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
@@ -78,6 +81,12 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		TestSupport:   getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
 		TestResetURL:  getenv("CONFIGURATOR_TEST_RESET_URL"),
 	}
+	if raw := getenv("CONFIGURATOR_INDEX_BUILD_BUDGET"); raw != "" {
+		var err error
+		if cfg.IndexBuildBudget, err = testDuration(getenv, "CONFIGURATOR_INDEX_BUILD_BUDGET"); err != nil {
+			return Config{}, err
+		}
+	}
 	if cfg.TestSupport {
 		var err error
 		if cfg.TestLease, err = testDuration(getenv, "CONFIGURATOR_TEST_LEASE"); err != nil {
@@ -119,6 +128,7 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 	return cfg, nil
 }
 
+// testDuration читает положительный срок; пусто — 0.
 func testDuration(getenv func(string) string, key string) (time.Duration, error) {
 	raw := getenv(key)
 	if raw == "" {

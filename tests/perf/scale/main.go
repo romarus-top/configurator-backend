@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"math/rand"
-	"net"
 	"os"
 	"runtime"
 	"sort"
@@ -15,9 +14,6 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 const slowPathLimit = 30 * time.Second
@@ -63,22 +59,13 @@ func runScale(cameras, nodes int, options scaleOptions) error {
 	fixture, snapshot := generateDataset(cameras, nodes)
 	results := make([]measurement, 0, 16)
 	if options.load {
-		start := time.Now()
 		loaded, loadErr := loadThroughNGP(fixture)
 		if loadErr != nil {
-			results = append(results,
-				failedMeasurement("Загрузка снимка через поддельный NGP с пределом 4 МиБ", loadErr, "проходит; время — замер"),
-				failedMeasurement("Время до готовности после старта", loadErr, "замер; 503 за ≤ 50 мс — БД-7"))
+			results = append(results, failedMeasurement("Загрузка снимка через поддельный NGP с пределом 4 МиБ", loadErr, "проходит; время — замер"))
 		} else {
-			snapshot = loaded.snapshot
 			results = append(results, durationMeasurement("Загрузка снимка через поддельный NGP с пределом 4 МиБ", loaded.elapsed, "проходит; время — замер", 0))
-			base, err := index.Build(snapshot)
-			if err != nil {
-				return fmt.Errorf("Build после Load: %w", err)
-			}
-			runtime.KeepAlive(base)
-			results = append(results, durationMeasurement("Время до готовности после старта", time.Since(start), "замер; 503 за ≤ 50 мс — БД-7", 0))
 		}
+		results = append(results, startupMeasurements(fixture)...)
 		printMeasurements(results)
 		return nil
 	}
@@ -370,23 +357,11 @@ type loadResult struct {
 }
 
 func loadThroughNGP(fixture []byte) (loadResult, error) {
-	store, err := fakengp.LoadFixture(fixture, nil)
+	conn, stop, err := serveFixture(fixture)
 	if err != nil {
 		return loadResult{}, err
 	}
-	server := fakengp.New(fakengp.Options{Password: "secret"})
-	if err := server.Load(store); err != nil {
-		return loadResult{}, err
-	}
-	dialBuf, stop := fakengp.ServeBufconn(server)
 	defer stop()
-	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return dialBuf(ctx, "bufnet") }))
-	if err != nil {
-		return loadResult{}, err
-	}
-	defer conn.Close()
 	session, err := conn.Authenticate(context.Background(), "root", "secret")
 	if err != nil {
 		return loadResult{}, err

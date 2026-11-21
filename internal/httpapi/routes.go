@@ -73,10 +73,11 @@ type router struct {
 	handlers map[string]http.Handler
 	declared map[string]bool
 	sessions Sessions
+	ready    http.Handler
 }
 
 func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations), declared: map[string]bool{}, sessions: sessions}
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations), declared: map[string]bool{}, sessions: sessions, ready: ready(source)}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}
@@ -98,12 +99,16 @@ func checkDeclared(h map[string]http.Handler) error {
 
 func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.EscapedPath()
-	if path == "/health" {
-		if r.Method == http.MethodGet {
-			health(w, r)
+	if path == "/health" || path == "/ready" {
+		if r.Method != http.MethodGet {
+			problem.Write(w, noRoute(r.Method, path))
 			return
 		}
-		problem.Write(w, noRoute(r.Method, path))
+		if path == "/health" {
+			health(w, r)
+		} else {
+			rt.ready.ServeHTTP(w, r)
+		}
 		return
 	}
 	op, params, ok := rt.caps.Match(r.Method, path)

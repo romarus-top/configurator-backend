@@ -135,7 +135,7 @@ run_bench() {
 
   bin/configurator --listen 127.0.0.1:18081 &
   pids+=("$!")
-  wait_http http://127.0.0.1:18081/health "${pids[-1]}"
+  wait_http http://127.0.0.1:18081/ready "${pids[-1]}"
 
   local status=0
   go run ./tests/perf/treebench --backend http://127.0.0.1:18081 --control http://127.0.0.1:21110 --json "$report" || status=$?

@@ -226,3 +226,24 @@ func TestSystemAccount(t *testing.T) {
 		t.Error("логин без пароля принят")
 	}
 }
+
+// БД-7: срок построения общего индекса задаёт CONFIGURATOR_INDEX_BUILD_BUDGET.
+func TestIndexBuildBudget(t *testing.T) {
+	cfg, err := Load(func(k string) string {
+		if k == "CONFIGURATOR_INDEX_BUILD_BUDGET" {
+			return "5m"
+		}
+		return ""
+	}, "127.0.0.1:18081")
+	if err != nil || cfg.IndexBuildBudget != 5*time.Minute {
+		t.Fatalf("IndexBuildBudget = %v, %v", cfg.IndexBuildBudget, err)
+	}
+	if _, err := Load(func(k string) string {
+		if k == "CONFIGURATOR_INDEX_BUILD_BUDGET" {
+			return "много"
+		}
+		return ""
+	}, "127.0.0.1:18081"); err == nil {
+		t.Fatal("неверный срок принят")
+	}
+}

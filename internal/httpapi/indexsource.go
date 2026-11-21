@@ -18,6 +18,8 @@ type cachedIndexSource struct {
 	system Sessions
 	// visibility отсекает недоступное пользователю при чтении; nil — видно всё.
 	visibility Visibility
+	// startup — построение при старте (БД-7); nil — чтение ждёт первое построение, как до БД-7.
+	startup *startup
 }
 
 // Visibility даёт фильтр видимости пользователя для общего индекса (план «Большой домен», 3.5).
@@ -40,6 +42,8 @@ type SystemIndexOptions struct {
 	System Sessions
 	// Visibility — фильтр пользователя; nil — видно всё.
 	Visibility Visibility
+	// Startup — построение при старте и 503 до готовности (план «Большой домен», 3.6).
+	Startup StartupOptions
 }
 
 // LiveIndex держит индекс ключа живым по событиям NGP; *live.Manager подходит.
@@ -65,7 +69,7 @@ func NewLiveIndexSource(cache *index.Cache, source index.SnapshotSource, version
 func NewSystemIndexSource(cache *index.Cache, source index.SnapshotSource, versions *unitver.Store, live LiveIndex, o SystemIndexOptions) IndexSource {
 	return &cachedIndexSource{
 		cache: cache, build: BuildIndex(source, versions), live: live,
-		system: o.System, visibility: o.Visibility,
+		system: o.System, visibility: o.Visibility, startup: newStartup(o.Startup),
 	}
 }
 
@@ -95,6 +99,11 @@ func BuildIndex(source index.SnapshotSource, versions *unitver.Store) func(conte
 // Index возвращает общий индекс поколения стенда, суженный фильтром видимости сеанса.
 func (s *cachedIndexSource) Index(ctx context.Context, session ngp.Session) (*index.Index, error) {
 	key := index.Key{Generation: standGeneration(ctx)}
+	if s.startup != nil && !s.startup.isReady() && s.cache.Current(key) == nil {
+		// До первой готовности запрос индекс не строит и не ждёт (план «Большой домен», 3.6).
+		s.warm(key, session)
+		return nil, s.startup.notReady()
+	}
 	var idx *index.Index
 	err := s.asSystem(ctx, session, func(ctx context.Context, builder ngp.Session) error {
 		var err error
@@ -147,9 +156,15 @@ func warnDangling(idx *index.Index) {
 	slog.Warn("в индексе домена есть оборванные ссылки", "count", len(dangling), "uids", uids)
 }
 
-// WarmIndex строит индекс учётки З-1 до первого запроса пользователя.
+// WarmIndex строит индекс до первого запроса пользователя. Источник с построением при старте
+// (StartupOptions) только запускает фоновое построение и не ждёт его.
 func WarmIndex(ctx context.Context, source IndexSource, sessions Sessions) error {
 	return sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+		if w, ok := source.(interface {
+			Warm(context.Context, ngp.Session) error
+		}); ok {
+			return w.Warm(ctx, session)
+		}
 		_, err := source.Index(ctx, session)
 		return err
 	})

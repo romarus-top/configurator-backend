@@ -83,6 +83,7 @@ func main() {
 		vopts.OpLookup = records
 		versions := unitver.New(vopts)
 		cache := index.NewCache(time.Now)
+		cache.SetBuildBudget(cfg.IndexBuildBudget)
 		defer cache.Close()
 		// План «Большой домен», 3.5: один индекс на поколение стенда строит системный аккаунт,
 		// видимость пользователя — фильтр на чтении; сейчас заглушка К-32.
@@ -97,7 +98,11 @@ func main() {
 		})
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewSystemIndexSource(cache, conn, versions, liveIndex,
-			httpapi.SystemIndexOptions{System: system, Visibility: visibility})
+			httpapi.SystemIndexOptions{
+				System: system, Visibility: visibility,
+				// План «Большой домен», 3.6: индекс строится при старте, до готовности чтения — 503.
+				Startup: httpapi.StartupOptions{Enabled: true, Log: log},
+			})
 		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records}
 		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
 		stepper.Source = deps.IndexSource

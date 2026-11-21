@@ -86,8 +86,8 @@ func TestCacheConcurrentFirstRequestsBuildOnce(t *testing.T) {
 		}
 		deadline, ok := ctx.Deadline()
 		remaining := time.Until(deadline)
-		if !ok || remaining > 10*time.Second || remaining < 8*time.Second {
-			return nil, fmt.Errorf("бюджет построения = %v, ожидали 10 с", remaining)
+		if !ok || remaining > DefaultBuildBudget || remaining < DefaultBuildBudget-2*time.Second {
+			return nil, fmt.Errorf("бюджет построения = %v, ожидали %v", remaining, DefaultBuildBudget)
 		}
 		close(started)
 		select {
@@ -128,6 +128,24 @@ func TestCacheConcurrentFirstRequestsBuildOnce(t *testing.T) {
 	}
 	if got := calls.Load(); got != 1 {
 		t.Errorf("построений = %d, ожидали 1", got)
+	}
+}
+
+// БД-7: SetBuildBudget задаёт срок построения вместо прежних 10 с.
+func TestCacheSetBuildBudget(t *testing.T) {
+	cache := newTestCache(t, newCacheTestClock())
+	cache.SetBuildBudget(3 * time.Minute)
+	var remaining time.Duration
+	_, err := cache.Get(context.Background(), Key{Generation: 1}, func(ctx context.Context) (*Index, error) {
+		deadline, _ := ctx.Deadline()
+		remaining = time.Until(deadline)
+		return &Index{}, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if remaining > 3*time.Minute || remaining < 3*time.Minute-2*time.Second {
+		t.Fatalf("срок построения = %v, ожидали 3 мин", remaining)
 	}
 }
 

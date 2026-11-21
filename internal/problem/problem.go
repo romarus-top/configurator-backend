@@ -4,6 +4,7 @@ package problem
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
 )
 
 // Коды Problem, которые использует прототип 0.0. Все они входят в перечень
@@ -35,6 +36,8 @@ type Problem struct {
 	Errors  []ProblemError `json:"errors,omitempty"`
 	// Current — актуальная запись при 412 VERSION_MISMATCH (../consolem/api/openapi.json:8288).
 	Current any `json:"current,omitempty"`
+	// RetryAfter — секунды для заголовка Retry-After при 503 (../consolem/api/BACKEND.md:306); 0 — без заголовка.
+	RetryAfter int `json:"-"`
 }
 
 // ProblemError — одна ошибка проверки внутри Problem.
@@ -59,6 +62,9 @@ func Write(w http.ResponseWriter, p *Problem) {
 		body = []byte(`{"code":"UPSTREAM_UNAVAILABLE","message":"не удалось сериализовать ошибку"}`)
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
+	if p.RetryAfter > 0 {
+		w.Header().Set("Retry-After", strconv.Itoa(p.RetryAfter))
+	}
 	w.WriteHeader(p.Status)
 	_, _ = w.Write(body)
 }

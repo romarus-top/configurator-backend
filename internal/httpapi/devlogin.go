@@ -52,7 +52,7 @@ func WithStandState(next http.Handler, stand StandStateReader, enabled bool) htt
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/health" || strings.HasPrefix(r.URL.Path, "/test/") {
+		if r.URL.Path == "/health" || r.URL.Path == "/ready" || strings.HasPrefix(r.URL.Path, "/test/") {
 			next.ServeHTTP(w, r)
 			return
 		}
