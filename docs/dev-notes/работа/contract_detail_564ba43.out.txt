@@ -1,0 +1,74 @@
+== getTreeChildren: GET /tree/children -> GET /tree/children
+  параметр layout:
+    было  {"in": "query", "required": true, "schema": {"type": "string", "enum": ["folders", "servers", "archives", "detectors"]}, "description": "Раскладка"}
+    стало {"in": "query", "required": true, "schema": {"type": "string", "pattern": "^[a-z][A-Za-z0-9_.-]*$"}, "description": "Код раскладки из GET /kinds → layouts. Другой — 422 VALIDATION_FAILED, field: layout"}
+== getTreePaths: GET /tree/paths -> GET /tree/paths
+  параметр layout:
+    было  {"in": "query", "required": true, "schema": {"type": "string", "enum": ["folders", "servers", "archives", "detectors"]}, "description": "Раскладка"}
+    стало {"in": "query", "required": true, "schema": {"type": "string", "pattern": "^[a-z][A-Za-z0-9_.-]*$"}, "description": "Код раскладки из GET /kinds → layouts. Другой — 422 VALIDATION_FAILED, field: layout"}
+== listUnits: GET /units -> GET /units
+  параметр domainId:
+    было  {"in": "query", "required": false, "schema": {"type": "string"}, "description": "Домен"}
+    стало {"in": "query", "required": false, "schema": {"type": "string"}, "description": "Область системы (домен): uid объекта области"}
+== getKind: GET /kinds/{kind} -> GET /kinds/{kind}
+  параметр If-None-Match:
+    было  null
+    стало {"in": "header", "required": false, "schema": {"type": "string"}, "description": "ETag прошлого ответа"}
+== deleteUnit: DELETE /units/{uid} -> DELETE /units/{uid}
+  параметр moveTo:
+    было  {"in": "query", "required": false, "schema": {"type": "string"}, "description": "Куда перенести содержимое перед удалением: uid объекта того же вида. Смысл задаёт профиль (у vms.domain/1 — обязателен, если домен не пуст: 422 DOMAIN_NOT_EMPTY)"}
+    стало {"in": "query", "required": false, "schema": {"type": "string"}, "description": "Куда перенести содержимое перед удалением: uid объекта того же вида. Смысл задаёт профиль (у core.domain/1 — обязателен, если область системы (домен) не пуста: 422 DOMAIN_NOT_EMPTY)"}
+== TreeNode.id:
+    было  {"type": "string", "description": "id записи; у нераспределённых unalloc:<domainId>"}
+    стало {"type": "string", "description": "id записи; у узла группы — <id группы>:<uid области> (TreeLayout.groups)"}
+== TreeNode.kind:
+    было  {"type": "string", "description": "Вид объекта из GET /kinds (unalloc — виртуальный узел нераспределённых серверов). Незнакомый вид клиент показывает с общим значком"}
+    стало {"type": "string", "description": "Код вида из GET /kinds; у узла группы — код группы раскладки (TreeLayout.groups). Незнакомый вид клиент показывает с общим значком"}
+== TreePath.chains:
+    было  {"type": "array", "items": {"type": "array", "items": {"$ref": "#/components/schemas/TreePathStep"}}, "description": "Цепочки от корня (домен) до объекта, у объекта любого вида: по parentId, у корня домена — по раскладке (папки объекта, хранилища записи, сервер). Объект в нескольких папках — несколько цепочек"}
+    стало {"type": "array", "items": {"type": "array", "items": {"$ref": "#/components/schemas/TreePathStep"}}, "description": "Цепочки от корня (области системы) до объекта, у объекта любого вида: по parentId, а у корня области — по правилам раскладки (TreeLayout.place: папки объекта, цель ссылки). Объект в нескольких папках — несколько цепочек. Шага группы в цепочке нет"}
+== TreePathStep.kind:
+    было  {"type": "string", "description": "Вид объекта шага — код из GET /kinds (UnitKind.kind), как TreeNode.kind: domain, folder, server, archive.local, volume, camera, security_controller/CONTROLLER… Перечень открыт: незнакомый вид клиент показывает с общим значком"}
+    стало {"type": "string", "description": "Вид объекта шага — код из GET /kinds (UnitKind.kind), как TreeNode.kind: domain, folder, agent.model, security_controller/CONTROLLER… Перечень открыт: незнакомый вид клиент показывает с общим значком"}
+== Unit.capabilities:
+    было  {"type": "array", "items": {"type": "string"}, "description": "Что можно с объектом сейчас, с учётом прав и состояния: rename, delete, move, action:ARM…"}
+    стало {"type": "array", "items": {"type": "string"}, "description": "Что можно с объектом сейчас, с учётом прав и состояния: rename, delete, move, action:ARM…; setupUi — пользователь может открыть страницу (UnitKind.setupUi; у mode iframe — право view, у mode tab — edit). Незнакомое значение клиент пропускает"}
+== Unit.domainId:
+    было  {"type": ["string", "null"]}
+    стало {"type": ["string", "null"], "description": "Область системы (домен) объекта: uid объекта области. null — объект самой области или объект вне области"}
+== UnitBrief.domainId:
+    было  {"type": ["string", "null"]}
+    стало {"type": ["string", "null"], "description": "Область системы (домен) объекта: uid объекта области. null — объект самой области или объект вне области"}
+== UnitBrief.subtype:
+    было  {"type": "string", "description": "Подвид объекта (свойство subtype), как DeviceRow.subtype: nvr, io… Нет свойства — нет поля"}
+    стало {"type": "string", "description": "Подвид объекта: значение свойства subtype из properties (Unit.properties.subtype), например nvr, io у вида ipsrv. Нет свойства — нет поля"}
+== UnitStatus.observed:
+    было  {"type": "object", "properties": {"replicaLagSec": {"type": "integer", "minimum": 0, "description": "Камера (vms.camera/1) в режиме replica: на сколько секунд архив отстаёт от источника. Нет значения — сервер не знает"}, "replicationStatus": {"$ref": "#/components/schemas/EdgeReplicationStatus", "description": "Встроенное хранилище (vms.edge/1): состояние репликации"}, "mediaOk": {"type": "boolean", "description": "Встроенное хранилище: карта или диск на месте и пишут. Нет значения — true. false: сервер ничего не заберёт, state waiting, replication.failed с reason media"}, "profileG": {"type": "boolean", "description": "Встроенное хранилище: устройство отдаёт записи по ONVIF Profile G. Нет з
+    стало {"type": "object", "properties": {"replicaLagSec": {"type": "integer", "minimum": 0, "description": "Камера (vms.camera/1) в режиме replica: на сколько секунд архив отстаёт от источника. Нет значения — сервер не знает", "x-layer": "vms.camera/1"}, "replicationStatus": {"$ref": "#/components/schemas/EdgeReplicationStatus", "description": "Встроенное хранилище (vms.edge/1): состояние репликации", "x-layer": "vms.edge/1"}, "mediaOk": {"type": "boolean", "description": "Встроенное хранилище: карта или диск на месте и пишут. Нет значения — true. false: сервер ничего не заберёт, state waiting, replication.failed с reason media"}, "profileG": {"type": "boolean", "description": "Встроенное хранилище
+== UnitMoveRequest.params:
+    было  {"type": "object", "properties": {}, "additionalProperties": true, "description": "Параметры переноса по профилю вида. vms.server/1: parentId — домен приёма, null — исключить: в свой домен или в домен params.domainId (только при null; домена нет — 404 NOT_FOUND); fingerprint — отпечаток, который видел администратор (не тот — 409 FINGERPRINT_MISMATCH). Перенос сервера — в стопке отката: откат возвращает его в прежний домен в прежнем состоянии (распределён или нет). Приём камеры w2c (сервер становится объектом camera) назад не вернуть"}
+    стало {"type": "object", "properties": {}, "additionalProperties": true, "description": "Параметры переноса по профилю вида. vms.server/1: parentId — домен приёма, null — исключить: в свой домен или в домен params.domainId (только при null; домена нет — 404 NOT_FOUND); fingerprint — отпечаток, который видел администратор (не тот — 409 FINGERPRINT_MISMATCH). Перенос сервера — в стопке отката: откат возвращает его в прежний домен в прежнем состоянии (распределён или нет). Приём камеры w2c (сервер становится объектом camera) назад не вернуть", "x-layer": "vms.server/1"}
+== StreamMessage.layout:
+    было  {"type": "string", "enum": ["folders", "servers", "archives", "detectors"]}
+    стало {"type": "string", "pattern": "^[a-z][A-Za-z0-9_.-]*$", "description": "tree.changed: код раскладки из GET /kinds → layouts. Незнакомую раскладку клиент пропускает"}
+== StreamMessage.type:
+    было  {"type": "string", "enum": ["stream.reset", "entity.created", "entity.changed", "entity.deleted", "test.reset", "operation.progress", "operation.finished", "discovery.progress", "discovery.finished", "prompt.opened", "prompt.closed", "stream.hello", "tree.changed", "journal.event", "kinds.changed", "export.progress", "export.finished", "replication.changed"], "x-enum-descriptions": {"stream.reset": "Пропущенное не дослать (Last-Event-ID слишком старый): клиент перечитывает то, что есть у него в кэше. Весь перечень не читается никогда", "entity.created": "Создана запись: kind, id, version", "entity.changed": "Изменена запись: kind, id, version", "entity.deleted": "Удалена запись: kind, id", "
+    стало {"type": "string", "enum": ["stream.reset", "entity.created", "entity.changed", "entity.deleted", "test.reset", "operation.progress", "operation.finished", "discovery.progress", "discovery.finished", "prompt.opened", "prompt.closed", "stream.hello", "tree.changed", "journal.event", "kinds.changed", "export.progress", "export.finished", "replication.changed", "license.changed"], "x-enum-descriptions": {"stream.reset": "Пропущенное не дослать (Last-Event-ID слишком старый): клиент перечитывает то, что есть у него в кэше. Весь перечень не читается никогда", "entity.created": "Создана запись: kind, id, version", "entity.changed": "Изменена запись: kind, id, version", "entity.deleted": "Удалена з
+== UnitKind.kind:
+    было  {"type": "string", "description": "Код вида: camera, archive.local, security_controller/CONTROLLER…"}
+    стало {"type": "string", "description": "Код вида: camera, archive.local, security_controller/CONTROLLER… Код — непустая строка. Знак «/» допустим, в пути клиент кодирует его как %2F. Клиент код не разбирает: вид плагина он узнаёт по origin.plugin"}
+== UnitKind.setupUi:
+    было  {"type": "object", "additionalProperties": false, "required": ["url", "mode"], "properties": {"url": {"type": "string", "description": "Абсолютный адрес страницы плагина; параметры ?type=&id=&lang= добавляет клиент"}, "kinds": {"type": "array", "items": {"type": "string"}}, "mode": {"type": "string", "enum": ["tab", "iframe"], "description": "tab — ссылка в новой вкладке; iframe — потом"}}, "description": "Необязательная страница плагина рядом с формой по схеме"}
+    стало {"type": "object", "additionalProperties": false, "required": ["mode"], "properties": {"url": {"type": "string", "description": "Постоянный адрес страницы плагина. У mode: tab параметры ?type=&id=&lang= добавляет клиент; нет url — клиент на каждое открытие берёт адрес из POST /units/{uid}/setup-ui. У mode: iframe клиент всегда берёт адрес из POST /units/{uid}/setup-ui, даже при url: бэкенд дописывает к нему объект, язык и разовый ключ"}, "kinds": {"type": "array", "items": {"type": "string"}, "description": "Виды, у объектов которых есть страница. Нет поля — только этот вид"}, "mode": {"type": "string", "enum": ["tab", "iframe"], "description": "tab — ссылка в новой вкладке; iframe — страниц
+== UnitKind.shape:
+    было  {"type": "string", "enum": ["unit", "document"], "description": "document — один объект на домен, запись целиком (общие настройки домена)"}
+    стало {"type": "string", "enum": ["unit", "document"], "description": "document — один объект на область системы (домен), запись целиком (общие настройки области)"}
+== Profile.properties:
+    было  {"type": "array", "items": {"type": "string"}, "description": "Имена свойств профиля (Unit.properties). Тип, перечень значений и смысл каждого имени — у профиля (BACKEND.md «Стандартные профили»), образец — схема вида эталонного набора. Вид, объявивший профиль, несёт те из них, что у него есть, с типом и смыслом из профиля; у каждого имени есть хотя бы один такой вид"}
+    стало {"type": "array", "items": {"type": "string"}, "description": "Имена свойств профиля (Unit.properties). Тип, перечень значений и смысл каждого имени — у профиля (файл профиля api/profiles/<имя>.json, таблица — api/profiles/<имя>.md), образец — схема вида эталонного набора. Вид, объявивший профиль, несёт те из них, что у него есть, с типом и смыслом из профиля; у каждого имени есть хотя бы один такой вид"}
+== Profile.status:
+    было  {"type": "array", "items": {"type": "string"}, "description": "Имена в status.observed объектов видов профиля: что система говорит о состоянии; тип и смысл — у профиля, как у properties"}
+    стало {"type": "array", "items": {"type": "string"}, "description": "Имена в status.observed объектов видов профиля: что система говорит о состоянии; тип и смысл — у профиля (файл профиля api/profiles/<имя>.json), как у properties"}
+== KindsList.profiles:
+    было  {"type": "array", "items": {"$ref": "#/components/schemas/Profile"}}
+    стало {"type": "array", "items": {"$ref": "#/components/schemas/Profile"}, "description": "Профили набора. Источник каждого — файл профиля api/profiles/<имя>.json; у записи версия (version) и зависимости (uses)"}
