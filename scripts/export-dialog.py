@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Экспорт диалога сессии Claude Code в docs/history/NNN-<этап>-<имя>-<часть>-<имя части>.md.
 
-Читает транскрипт ~/.claude/projects/<проект>/<id сессии>.jsonl и пишет раздел
+Читает транскрипт $CLAUDE_CONFIG_DIR/projects/<проект>/<id сессии>.jsonl (без переменной —
+~/.claude/projects/…) и пишет раздел
 только с репликами пользователя и текстом ответов Claude. Вызовы инструментов,
 их вывод, размышления и уведомления в файл не попадают.
 
@@ -35,7 +36,9 @@ STRIP_TAGS = (
 
 def project_dir() -> Path:
     slug = re.sub(r"[^A-Za-z0-9]", "-", str(ROOT))
-    return Path.home() / ".claude" / "projects" / slug
+    # Каталог настроек Claude Code задаёт CLAUDE_CONFIG_DIR; без неё — ~/.claude.
+    config = os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude"
+    return Path(config).expanduser() / "projects" / slug
 
 
 def find_transcript(session: str | None) -> Path:
