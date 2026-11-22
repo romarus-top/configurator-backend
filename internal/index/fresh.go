@@ -36,11 +36,17 @@ type FreshCamera struct {
 	// Streams — потоки камеры из того же мини-снимка, с версиями-хэшами Rebuild; их подставляет
 	// точечное перечитывание (PatchCameras), WithCameras оставляет потоки индекса.
 	Streams []Entry
-	meta    cameraMeta
+	// Detectors и Children использует пакетный точечный путь БД-4б: Children=true означает,
+	// что потоки и детекторы прочитаны и отсутствующие дети удаляются.
+	Detectors       []Entry
+	Children        bool
+	Added           bool
+	archiveBindings map[string]map[string]any
+	meta            cameraMeta
 }
 
 // Hashes считает хэши групп свежей камеры тем же кодом, что HashGroups индекса. props — props записи
-// SharedKV (после правки — новые). Группа archive всегда пуста: свежее чтение хранилищ не читает.
+// SharedKV (после правки — новые). Группа archive пуста, если мини-снимок не читал хранилища.
 func (f FreshCamera) Hashes(props map[string]any) (unitver.Hashes, error) {
 	return hashCamera(f.Entry, f.meta, props)
 }

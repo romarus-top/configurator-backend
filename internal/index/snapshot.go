@@ -98,6 +98,8 @@ type Storage struct {
 	RetentionDays int
 	Storage       string
 	Encrypted     bool
+	AccessPoint   string
+	ETag          string
 }
 
 type Volume struct {

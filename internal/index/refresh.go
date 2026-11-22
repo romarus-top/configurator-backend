@@ -156,3 +156,46 @@ func (i *Index) Device(deviceUID string) (DeviceInfo, bool) {
 	meta, _ := i.cameraMeta.get(cameras[0])
 	return DeviceInfo{Cameras: slices.Clone(cameras), ETag: meta.deviceETag}, true
 }
+
+// StorageInfo — идентификаторы и подтверждённая ревизия пакета хранилища.
+type StorageInfo struct {
+	UID         string
+	NGPUID      string
+	AccessPoint string
+	ETag        string
+	NodeUID     string
+}
+
+// StorageByUID находит хранилище по uid пакета NGP.
+func (i *Index) StorageByUID(uid string) (StorageInfo, bool) {
+	entry, ok := i.ByNGP(uid)
+	if !ok || entry.Kind != "archive.local" {
+		return StorageInfo{}, false
+	}
+	return i.storageInfo(entry)
+}
+
+// StorageByAccessPoint находит хранилище по id из ArchiveChangedEvent.
+func (i *Index) StorageByAccessPoint(accessPoint string) (StorageInfo, bool) {
+	uid, ok := i.storageByAP.get(accessPoint)
+	if !ok {
+		return StorageInfo{}, false
+	}
+	entry, ok := i.entry(uid)
+	if !ok {
+		return StorageInfo{}, false
+	}
+	return i.storageInfo(*entry)
+}
+
+func (i *Index) storageInfo(entry Entry) (StorageInfo, bool) {
+	meta, ok := i.storageMeta.get(entry.UID)
+	if !ok {
+		return StorageInfo{}, false
+	}
+	info := StorageInfo{UID: entry.UID, NGPUID: entry.NGPUID, AccessPoint: meta.accessPoint, ETag: meta.etag}
+	if parent, ok := i.entry(entry.ParentID); ok {
+		info.NodeUID = parent.NGPUID
+	}
+	return info, true
+}

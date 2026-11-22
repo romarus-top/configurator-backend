@@ -292,9 +292,9 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 
 	var debounce, stateBatch, retry, poll, refreshRetry Timer
 	var stateEvents []ngp.Event
-	// Точечный путь (БД-4): события пачки, камеры к перечитыванию, номер попытки, пересборка взамен.
+	// Точечный путь (БД-4): события пачки, общий план перечитывания, номер попытки, пересборка взамен.
 	var topoEvents []ngp.Event
-	var pendingCameras []string
+	var pendingRefresh index.RefreshRequest
 	attempts := 0
 	forceRebuild := false
 	audit := o.Clock.NewTimer(o.Audit)
@@ -339,7 +339,7 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			refreshRetry.Stop()
 			refreshRetry = nil
 		}
-		topoEvents, pendingCameras, attempts, forceRebuild = nil, nil, 0, false
+		topoEvents, pendingRefresh, attempts, forceRebuild = nil, index.RefreshRequest{}, 0, false
 		if inFlight {
 			if queued == "" {
 				queued = reason
@@ -387,12 +387,12 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		return true
 	}
 
-	// refreshCameras — одна попытка точечного перечитывания pendingCameras; false — наблюдателю выйти.
-	refreshCameras := func() bool {
-		err := w.refresh(ctx, pendingCameras)
+	// refreshOnce — одна попытка точечного перечитывания pendingRefresh; false — наблюдателю выйти.
+	refreshOnce := func() bool {
+		err := w.refresh(ctx, pendingRefresh)
 		switch {
 		case err == nil:
-			pendingCameras, attempts = nil, 0
+			pendingRefresh, attempts = index.RefreshRequest{}, 0
 			return true
 		case errors.Is(err, index.ErrGone):
 			w.log.Info("живой индекс: ключа больше нет в кэше")
@@ -409,8 +409,9 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			return true
 		}
 		w.m.stats.fallbacks.Add(1)
-		w.log.Warn("живой индекс: точечное перечитывание не удалось, пересборка", "attempts", attempts, "cameras", len(pendingCameras), "error", err)
-		pendingCameras, attempts, forceRebuild = nil, 0, true
+		w.log.Warn("живой индекс: точечное перечитывание не удалось, пересборка", "attempts", attempts,
+			"cameras", len(pendingRefresh.Cameras)+len(pendingRefresh.AddedCameras), "error", err)
+		pendingRefresh, attempts, forceRebuild = index.RefreshRequest{}, 0, true
 		// Пересборка склеивается окном Debounce: шторм отказов не даёт пересборок подряд (В-39).
 		if debounce == nil {
 			debounce = o.Clock.NewTimer(o.Debounce)
@@ -488,16 +489,16 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 				}
 				continue
 			}
-			if len(plan.cameras) == 0 {
+			if refreshRequestEmpty(plan.request) {
 				continue
 			}
-			pendingCameras = mergeSorted(pendingCameras, plan.cameras)
-			if refreshRetry == nil && !refreshCameras() {
+			pendingRefresh = mergeRefreshRequests(pendingRefresh, plan.request)
+			if refreshRetry == nil && !refreshOnce() {
 				return
 			}
 		case <-timerC(refreshRetry):
 			refreshRetry = nil
-			if !refreshCameras() {
+			if !refreshOnce() {
 				return
 			}
 		case <-timerC(stateBatch):

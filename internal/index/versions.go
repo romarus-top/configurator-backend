@@ -5,10 +5,16 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
+
+type storageMeta struct {
+	accessPoint string
+	etag        string
+}
 
 // cameraMeta — то, что нужно хэшам групп камеры сверх записи индекса (ADR-008, «Модель»).
 type cameraMeta struct {
@@ -88,6 +94,63 @@ func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.
 		out[entry.UID] = unitver.Hashes{Core: sum}
 	}
 	return out, nil
+}
+
+func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any) []string {
+	for name := range properties {
+		if cameraGroup(name) == groupArchive {
+			delete(properties, name)
+		}
+	}
+	archives := slices.Sorted(maps.Keys(bindings))
+	if len(archives) == 0 {
+		return nil
+	}
+	// UNVERIFIED: Н-16: основной архив — с наименьшим внешним uid, остальные — extraArchives.
+	properties["archiveId"] = archives[0]
+	for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
+		addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindings[archives[0]])
+	}
+	if mode, ok := bindingRecordMode(bindings[archives[0]]); ok {
+		properties["recordMode"] = mode
+	}
+	if len(archives) > 1 {
+		extra := make([]any, 0, len(archives)-1)
+		for _, archiveID := range archives[1:] {
+			values := map[string]any{"archiveId": archiveID}
+			if mode, ok := bindingRecordMode(bindings[archiveID]); ok {
+				values["recordMode"] = mode
+			}
+			extra = append(extra, values)
+		}
+		properties["extraArchives"] = extra
+	}
+	return archives
+}
+
+func archiveBindingKey(cameraUID, archiveUID string) string {
+	return cameraUID + "\x00" + archiveUID
+}
+
+func (i *Index) archiveBindingsFor(entry Entry) map[string]map[string]any {
+	out := make(map[string]map[string]any, len(entry.Archives))
+	for _, archiveUID := range entry.Archives {
+		if properties, ok := i.archiveBindingProps.get(archiveBindingKey(entry.UID, archiveUID)); ok {
+			out[archiveUID] = cloneProperties(properties)
+		}
+	}
+	return out
+}
+
+func cloneArchiveBindings(source map[string]map[string]any) map[string]map[string]any {
+	if source == nil {
+		return nil
+	}
+	out := make(map[string]map[string]any, len(source))
+	for uid, properties := range source {
+		out[uid] = cloneProperties(properties)
+	}
+	return out
 }
 
 func hashCamera(entry Entry, meta cameraMeta, props map[string]any) (unitver.Hashes, error) {
@@ -330,8 +393,8 @@ func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, v
 	return idx, nil
 }
 
-// keepConfirmedETags оставляет в полном снимке только ревизии пакетов устройств, которые уже были
-// в prev (БД-4). Совпавший etag события пропускает точечное перечитывание, а это верно, только если
+// keepConfirmedETags оставляет в полном снимке только ревизии пакетов устройств и хранилищ,
+// которые уже были в prev (БД-4). Совпавший etag события пропускает точечное перечитывание, а это верно, только если
 // индекс знает и содержимое, и версию камеры. Полная сборка, прочитавшая NGP посреди чужой записи,
 // знает новое содержимое при ещё не закрытой записи SharedKV (старая версия). Её новый etag не даёт
 // права пропуска: первое событие пакета перечитает камеры, и опрос SharedKV поднимет версию.
@@ -350,6 +413,21 @@ func keepConfirmedETags(snapshot *Snapshot, prev *Index) {
 		}
 		if known != device.ETag {
 			device.ETag = ""
+		}
+	}
+	for i := range snapshot.Storages {
+		storage := &snapshot.Storages[i]
+		if storage.ETag == "" {
+			continue
+		}
+		known := ""
+		if prev != nil {
+			if info, ok := prev.StorageByUID(storage.UID); ok {
+				known = info.ETag
+			}
+		}
+		if known != storage.ETag {
+			storage.ETag = ""
 		}
 	}
 }

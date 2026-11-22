@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/httpapi"
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/live"
@@ -53,6 +54,8 @@ type startupResult struct {
 	// events — время от правки камеры в поддельном NGP до Change в потоке (БД-4); eventsErr — сбой замера.
 	events    []time.Duration
 	eventsErr error
+	created   time.Duration
+	storage   time.Duration
 }
 
 // startupThroughNGP повторяет старт бакенда (план «Большой домен», 3.6, БД-7): системный аккаунт строит
@@ -95,22 +98,31 @@ func startupThroughNGP(fixture []byte) (startupResult, error) {
 	if _, err := source.Index(context.Background(), ngp.Session{UserID: "user"}); err != nil {
 		return result, fmt.Errorf("чтение после готовности: %w", err)
 	}
-	result.events, result.eventsErr = eventToChange(conn, server, cache, system, 5)
+	measured, err := eventToChange(conn, server, cache, system, 5)
+	result.events, result.eventsErr = measured.renamed, err
+	result.created, result.storage = measured.created, measured.storage
 	return result, nil
 }
 
 // eventToChange — строка «Событие → Change на поддельном NGP, правка камеры» (план «Большой домен», 5):
 // наблюдатель с точечным перечитыванием (БД-4) на готовом индексе; repeats переименований камеры,
 // по каждому — время от правки до изменения камеры в потоке.
-func eventToChange(conn *ngp.Conn, server *fakengp.Server, cache *index.Cache, system httpapi.Sessions, repeats int) ([]time.Duration, error) {
+type eventMeasurements struct {
+	renamed []time.Duration
+	created time.Duration
+	storage time.Duration
+}
+
+func eventToChange(conn *ngp.Conn, server *fakengp.Server, cache *index.Cache, system httpapi.Sessions, repeats int) (eventMeasurements, error) {
+	var measured eventMeasurements
 	key := index.Key{}
 	idx := cache.Current(key)
 	if idx == nil {
-		return nil, errors.New("индекса поколения 0 нет в кэше")
+		return measured, errors.New("индекса поколения 0 нет в кэше")
 	}
 	var session ngp.Session
 	if err := system.Do(context.Background(), func(_ context.Context, s ngp.Session) error { session = s; return nil }); err != nil {
-		return nil, err
+		return measured, err
 	}
 	hub := make(chanPublisher, 1024)
 	manager := live.New(live.Options{
@@ -119,21 +131,20 @@ func eventToChange(conn *ngp.Conn, server *fakengp.Server, cache *index.Cache, s
 	})
 	defer manager.Close()
 	manager.Ensure(key, session)
-	// Первая пересборка после открытия подписки (resync) — до начала замера.
 	deadline := time.Now().Add(15 * time.Minute)
 	for cache.Current(key) == idx {
 		if time.Now().After(deadline) {
-			return nil, errors.New("подписка не открылась за 15 мин")
+			return measured, errors.New("подписка не открылась за 15 мин")
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
 	page, err := cache.Current(key).List(index.Filter{Kinds: []string{"camera"}}, "", 1)
 	if err != nil || len(page.Items) == 0 {
-		return nil, fmt.Errorf("камера для правки не найдена: %v", err)
+		return measured, fmt.Errorf("камера для правки не найдена: %v", err)
 	}
 	camera := page.Items[0].Entry
 	control := server.ControlHandler()
-	out := make([]time.Duration, 0, repeats)
+	measured.renamed = make([]time.Duration, 0, repeats)
 	for n := range repeats {
 		drain(hub)
 		body := fmt.Sprintf(`{"op":"rename","uid":%q,"name":"Замер %d"}`, camera.NGPUID, n)
@@ -141,35 +152,74 @@ func eventToChange(conn *ngp.Conn, server *fakengp.Server, cache *index.Cache, s
 		start := time.Now()
 		control.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/control/edit", strings.NewReader(body)))
 		if rec.Code != http.StatusOK {
-			return out, fmt.Errorf("/control/edit: %d %s", rec.Code, rec.Body)
+			return measured, fmt.Errorf("/control/edit: %d %s", rec.Code, rec.Body)
 		}
-		if err := hub.waitFor(camera.UID, 30*time.Second); err != nil {
-			return out, err
+		if err := hub.waitForType(camera.UID, index.ChangeChanged, 30*time.Second); err != nil {
+			return measured, err
 		}
-		out = append(out, time.Since(start))
+		measured.renamed = append(measured.renamed, time.Since(start))
 	}
-	if manager.Stats().Refreshed < int64(repeats) {
-		return out, fmt.Errorf("точечных перечитываний %d из %d: правки шли пересборкой", manager.Stats().Refreshed, repeats)
+
+	serverID, _ := camera.Properties["serverId"].(string)
+	serverEntry, err := cache.Current(key).Get(serverID)
+	if err != nil {
+		return measured, fmt.Errorf("сервер новой камеры: %w", err)
 	}
-	return out, nil
+	drain(hub)
+	ctx := ngp.WithToken(context.Background(), session.Token)
+	start := time.Now()
+	deviceUID, result, err := conn.AddDevice(ctx, serverEntry.NGPUID, map[string]any{
+		"vendor": "ACME", "model": "Camera1", "display_id": "bench-event", "display_name": "Замер создания",
+		"address": "192.0.2.200",
+	})
+	if err != nil || len(result.Failed) != 0 {
+		return measured, fmt.Errorf("создание камеры: %+v, %w", result, err)
+	}
+	createdUID := extid.FromNGP(deviceUID + "/SourceEndpoint.video:0:0")
+	if err := hub.waitForType(createdUID, index.ChangeCreated, 30*time.Second); err != nil {
+		return measured, err
+	}
+	measured.created = time.Since(start)
+
+	archives, err := cache.Current(key).List(index.Filter{Kinds: []string{"archive.local"}}, "", 1)
+	if err != nil || len(archives.Items) == 0 {
+		return measured, fmt.Errorf("хранилище для правки не найдено: %v", err)
+	}
+	archive := archives.Items[0].Entry
+	drain(hub)
+	start = time.Now()
+	changed, err := conn.ChangeConfig(ctx, nil, []ngp.UnitChange{{
+		UID: archive.NGPUID, Type: "MultimediaStorage", Props: map[string]any{"day_depth": int32(45)},
+	}}, nil)
+	if err != nil || len(changed.Failed) != 0 {
+		return measured, fmt.Errorf("правка хранилища: %+v, %w", changed, err)
+	}
+	if err := hub.waitForType(archive.UID, index.ChangeChanged, 30*time.Second); err != nil {
+		return measured, err
+	}
+	measured.storage = time.Since(start)
+	if manager.Stats().Refreshed < int64(repeats+2) {
+		return measured, fmt.Errorf("точечных перечитываний %d из %d: события шли пересборкой", manager.Stats().Refreshed, repeats+2)
+	}
+	return measured, nil
 }
 
 type chanPublisher chan []index.Change
 
 func (p chanPublisher) Publish(_ string, changes []index.Change) { p <- changes }
 
-func (p chanPublisher) waitFor(uid string, limit time.Duration) error {
+func (p chanPublisher) waitForType(uid, changeType string, limit time.Duration) error {
 	timeout := time.After(limit)
 	for {
 		select {
 		case changes := <-p:
 			for _, c := range changes {
-				if c.UID == uid && c.Type == index.ChangeChanged && !c.StatusOnly {
+				if c.UID == uid && c.Type == changeType && !c.StatusOnly {
 					return nil
 				}
 			}
 		case <-timeout:
-			return fmt.Errorf("изменение камеры не пришло за %v", limit)
+			return fmt.Errorf("изменение %s не пришло за %v", uid, limit)
 		}
 	}
 }
@@ -198,6 +248,19 @@ func startupMeasurements(fixture []byte) []measurement {
 		events := append([]time.Duration(nil), result.events...)
 		sort.Slice(events, func(i, j int) bool { return events[i] < events[j] })
 		rows = append(rows, msMeasurement(fmt.Sprintf("%s, медиана %d", eventName, len(events)), events[len(events)/2], "≤ 1 с", time.Second))
+	}
+	for _, row := range []struct {
+		name  string
+		value time.Duration
+	}{
+		{"Событие → Change на поддельном NGP, создание камеры", result.created},
+		{"Событие → Change на поддельном NGP, правка хранилища", result.storage},
+	} {
+		if result.eventsErr != nil || row.value <= 0 {
+			rows = append(rows, failedMeasurement(row.name, result.eventsErr, "≤ 1 с"))
+		} else {
+			rows = append(rows, msMeasurement(row.name, row.value, "≤ 1 с", time.Second))
+		}
 	}
 	if len(result.notReady) == 0 {
 		return append(rows, failedMeasurement(notReadyName, errors.New("ни одного 503 до готовности"), "≤ 50 мс"))

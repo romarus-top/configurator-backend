@@ -156,6 +156,16 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 			continue
 		}
 		seen[accessPoint] = true
+		storage := idx.storageByAP[accessPoint]
+		if storage != nil {
+			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 — по точке доступа вызывается обычный ListUnit.
+			if s.unreachableUID(st, idx, storage.UID) {
+				resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
+				continue
+			}
+			resp.Units = append(resp.Units, storageFromStore(idx, *storage, req.GetDisplayMode()))
+			continue
+		}
 		if noDeviceSetup {
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-178,
 			// ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1942-1945 — без права точка доступа в not_found_objects.
@@ -257,6 +267,7 @@ type configStoreIndex struct {
 	byMicrophone      map[string]*Camera
 	camerasByNode     map[string][]*Camera
 	byStorage         map[string]*Storage
+	storageByAP       map[string]*Storage
 	storagesByNode    map[string][]*Storage
 	byVolume          map[string]*Volume
 	volumesByStorage  map[string][]*Volume
@@ -327,7 +338,7 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 	idx := &configStoreIndex{
 		byDevice: map[string]*Camera{}, channelsByDevice: map[string][]*Camera{},
 		byVideoAP: map[string]*Camera{}, byChannel: map[string]*Camera{}, byMicrophone: map[string]*Camera{},
-		camerasByNode: map[string][]*Camera{}, byStorage: map[string]*Storage{},
+		camerasByNode: map[string][]*Camera{}, byStorage: map[string]*Storage{}, storageByAP: map[string]*Storage{},
 		storagesByNode: map[string][]*Storage{}, byVolume: map[string]*Volume{},
 		volumesByStorage: map[string][]*Volume{}, byBinding: map[string]*Binding{},
 		bindingsByStorage: map[string][]*Binding{}, cameraHasNode: map[string]bool{},
@@ -353,6 +364,7 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 	for i := range st.Storages {
 		storage := &st.Storages[i]
 		idx.byStorage[storage.UID] = storage
+		idx.storageByAP[storage.UID+"/MultimediaStorage"] = storage
 		idx.storagesByNode[storage.NodeUID] = append(idx.storagesByNode[storage.NodeUID], storage)
 	}
 	for i := range st.Volumes {
@@ -371,6 +383,25 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 		idx.detectorsByNode[detector.NodeUID] = append(idx.detectorsByNode[detector.NodeUID], detector)
 	}
 	return idx
+}
+
+func (idx *configStoreIndex) addCamera(camera *Camera) {
+	if idx.byDevice[camera.DeviceUID] == nil {
+		idx.byDevice[camera.DeviceUID] = camera
+	}
+	idx.channelsByDevice[camera.DeviceUID] = append(idx.channelsByDevice[camera.DeviceUID], camera)
+	idx.byVideoAP[camera.VideoAP] = camera
+	idx.byChannel[videoChannelUID(*camera)] = camera
+	if camera.MicrophoneName != "" {
+		idx.byMicrophone[microphoneUID(*camera)] = camera
+	}
+	idx.camerasByNode[camera.NodeUID] = append(idx.camerasByNode[camera.NodeUID], camera)
+	idx.cameraHasNode[camera.VideoAP] = camera.NodeUID != ""
+}
+
+func (idx *configStoreIndex) addBinding(binding *Binding) {
+	idx.byBinding[archiveContextUID(binding.StorageUID, binding.CameraRef)] = binding
+	idx.bindingsByStorage[binding.StorageUID] = append(idx.bindingsByStorage[binding.StorageUID], binding)
 }
 
 func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
@@ -760,6 +791,7 @@ func storageUnit(storage Storage, stripped bool) *configpb.UnitDescriptor {
 		DisplayName: storage.Name,
 		Status:      enabledStatus(storage.Props),
 		Stripped:    stripped,
+		ConfigEtag:  storage.ConfigETag,
 	}
 }
 

@@ -2,6 +2,7 @@ package fakengp
 
 import (
 	"fmt"
+	"strings"
 
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
@@ -12,8 +13,16 @@ import (
 // NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — событие пакета несёт имя, узел, действие и etag.
 // NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:101-104,460-468 — удаление сохраняет прежнюю ревизию пакета.
 func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent_ChangeAction, etag string) *eventspb.Event {
+	packetType := ""
+	for _, candidate := range []string{"DeviceIpint", "MultimediaStorage", "AVDetector"} {
+		if strings.Contains(name, "/"+candidate+".") {
+			packetType = candidate
+			break
+		}
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — тип пакета входит в ConfigChangedEvent.
 	return packEvent(eventspb.EEventType_ET_ConfigChangedEvent, &eventspb.ConfigChangedEvent{
-		Name: name, NodeName: node, Action: action, Etag: etag,
+		Name: name, NodeName: node, Type: packetType, Action: action, Etag: etag,
 	}, name)
 }
 

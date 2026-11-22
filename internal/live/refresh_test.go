@@ -3,6 +3,7 @@ package live
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync"
 	"testing"
 	"time"
@@ -17,6 +18,7 @@ type cameraSource struct{ f *fakeNGP }
 func (s cameraSource) BatchGetCameras(_ context.Context, aps []string) ([]ngp.Camera, []string, []string, error) {
 	s.f.mu.Lock()
 	defer s.f.mu.Unlock()
+	s.f.reads++
 	snap := s.f.snapshot()
 	var out []ngp.Camera
 	var notFound []string
@@ -24,8 +26,12 @@ func (s cameraSource) BatchGetCameras(_ context.Context, aps []string) ([]ngp.Ca
 		found := false
 		for _, c := range snap.Cameras {
 			if c.AccessPoint == ap {
-				out = append(out, ngp.Camera{AccessPoint: c.AccessPoint, DeviceID: c.DeviceID, DisplayName: c.Name,
-					Enabled: c.Enabled, Activated: c.Activated, Access: ngp.CameraAccessFull})
+				camera := ngp.Camera{AccessPoint: c.AccessPoint, DeviceID: c.DeviceID, DisplayName: c.Name,
+					Enabled: c.Enabled, Activated: c.Activated, Access: ngp.CameraAccessFull}
+				for _, stream := range c.Streams {
+					camera.Streams = append(camera.Streams, ngp.VideoStream{AccessPoint: stream.AccessPoint, DisplayName: stream.DisplayName})
+				}
+				out = append(out, camera)
 				found = true
 			}
 		}
@@ -42,10 +48,20 @@ func (s cameraSource) ListUnitsStream(_ context.Context, uids []string, _ int32)
 	var out []ngp.Unit
 	for _, uid := range uids {
 		if uid == nodeUID {
+			children := []ngp.Unit{{UID: deviceUID, Type: "DeviceIpint", Stripped: true, ConfigETag: s.f.etag}}
+			if s.f.storageName != "" {
+				children = append(children, ngp.Unit{UID: storageUID, Type: "MultimediaStorage", AccessPoint: storageAP})
+			}
+			for _, detector := range s.f.snapshot().Detectors {
+				children = append(children, ngp.Unit{UID: detector.UID, Type: "AVDetector", AccessPoint: detector.AccessPoint,
+					DisplayName: detector.Name, Status: "UNIT_STATUS_ACTIVE", Traits: map[string]any{"camera_ref": detector.CameraAP}})
+			}
 			// Ребёнок узла укорочен, как в NGP: снимок fakeNGP тоже не дочитывает устройство.
-			out = append(out, ngp.Unit{UID: nodeUID, Type: "Node", Children: []ngp.Unit{
-				{UID: deviceUID, Type: "DeviceIpint", Stripped: true, ConfigETag: s.f.etag},
-			}})
+			out = append(out, ngp.Unit{UID: nodeUID, Type: "Node", Children: children})
+		}
+		if uid == storageUID && s.f.storageName != "" {
+			out = append(out, ngp.Unit{UID: storageUID, Type: "MultimediaStorage", AccessPoint: storageAP,
+				DisplayName: s.f.storageName, ConfigETag: s.f.storageETag, Properties: map[string]any{}})
 		}
 	}
 	return out, nil, nil, nil
@@ -53,8 +69,28 @@ func (s cameraSource) ListUnitsStream(_ context.Context, uids []string, _ int32)
 
 func (cameraSource) ListGroups(context.Context) ([]ngp.Group, error) { return nil, nil }
 
-func (cameraSource) ListUnitsByAccessPointsStream(context.Context, []string, int32) ([]ngp.Unit, []string, []string, error) {
-	return nil, nil, nil, nil
+func (s cameraSource) ListUnitsByAccessPointsStream(_ context.Context, accessPoints []string, _ int32) ([]ngp.Unit, []string, []string, error) {
+	s.f.mu.Lock()
+	defer s.f.mu.Unlock()
+	snapshot := s.f.snapshot()
+	var out []ngp.Unit
+	for _, ap := range accessPoints {
+		for _, camera := range snapshot.Cameras {
+			if camera.AccessPoint != ap {
+				continue
+			}
+			channel := ngp.Unit{UID: "channel-" + ap, AccessPoint: ap, Type: "VideoChannel", Properties: map[string]any{}}
+			for _, stream := range camera.Streams {
+				channel.Children = append(channel.Children, ngp.Unit{UID: stream.UID, AccessPoint: stream.AccessPoint, Type: "Streaming", Properties: map[string]any{}})
+			}
+			out = append(out, channel)
+		}
+		if ap == storageAP && s.f.storageName != "" {
+			out = append(out, ngp.Unit{UID: storageUID, Type: "MultimediaStorage", AccessPoint: storageAP,
+				DisplayName: s.f.storageName, ConfigETag: s.f.storageETag, Properties: map[string]any{}})
+		}
+	}
+	return out, nil, nil, nil
 }
 
 // refresher — Options.Refresh с подсчётом вызовов и отказами по заказу.
@@ -65,7 +101,7 @@ type refresher struct {
 	fail  int // столько ближайших вызовов упадёт
 }
 
-func (r *refresher) refresh(ctx context.Context, _ ngp.Session, idx *index.Index, uids []string) (index.CameraRefresh, error) {
+func (r *refresher) refresh(ctx context.Context, _ ngp.Session, idx *index.Index, req index.RefreshRequest) (index.Refresh, error) {
 	r.mu.Lock()
 	r.calls++
 	failing := r.fail > 0
@@ -74,9 +110,9 @@ func (r *refresher) refresh(ctx context.Context, _ ngp.Session, idx *index.Index
 	}
 	r.mu.Unlock()
 	if failing {
-		return index.CameraRefresh{}, errors.New("NGP: unavailable")
+		return index.Refresh{}, errors.New("NGP: unavailable")
 	}
-	return index.ReadCameraRefresh(ctx, cameraSource{r.f}, nil, nil, idx, uids)
+	return index.ReadRefresh(ctx, cameraSource{r.f}, nil, nil, idx, req)
 }
 
 func (r *refresher) count() int {
@@ -89,7 +125,7 @@ func newRefreshRig(t *testing.T) (*rig, *refresher) {
 	t.Helper()
 	r := &rig{
 		t: t, clock: newFakeClock(), src: &fakeSource{},
-		ngp: &fakeNGP{cameraNm: "Камера", cameraCount: 2, activated: true, etag: "e1"},
+		ngp: &fakeNGP{cameraNm: "Камера", cameraCount: 2, activated: true, etag: "e1", storageName: "Архив", storageETag: "s1", detector: true},
 		hub: &fakeHub{}, key: index.Key{Generation: 1},
 	}
 	rf := &refresher{f: r.ngp}
@@ -307,5 +343,163 @@ func TestRefreshDuringLongRebuild(t *testing.T) {
 	r.waitRebuilds(4)
 	if r.m.Stats().Drift != 0 {
 		t.Fatal("сверка нашла расхождение после пересборки с точечной правкой")
+	}
+}
+
+// БД-4б: пачка создания камеры, её пакета и потока — одно точечное чтение без пересборки.
+func TestCameraAddedBatchRefreshesWithoutRebuild(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.cameraCount = 3; f.etag = "e2" })
+	addedAP := "hosts/Server1/DeviceIpint.1/SourceEndpoint.video:2:0"
+	r.sendAll([]ngp.Event{
+		{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: deviceUID, Type: "DeviceIpint", Node: nodeUID, Action: ngp.ActionAdded, Etag: "e2"},
+		{Kind: ngp.KindTopology, Source: ngp.SourceCamera, Name: addedAP, Action: ngp.ActionAdded},
+		{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: addedAP + "/stream", Action: ngp.ActionAdded},
+	})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	if r.ngp.rebuilds() != 2 || rf.count() != 1 {
+		t.Fatalf("пересборок %d, перечитываний %d", r.ngp.rebuilds(), rf.count())
+	}
+	if _, ok := r.cache.Current(r.key).ByNGP(addedAP); !ok {
+		t.Fatal("новая камера не вставлена")
+	}
+}
+
+// БД-4б: удаление устройства поглощает события камер и компонентов, NGP не читается.
+func TestCameraRemovedBatchRefreshesWithoutRebuild(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.cameraCount = -1 })
+	events := []ngp.Event{
+		{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: deviceUID, Type: "DeviceIpint", Action: ngp.ActionRemoved},
+		{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: detectorUID, Type: "AVDetector", Action: ngp.ActionRemoved},
+	}
+	for n := range 2 {
+		ap := fmt.Sprintf("hosts/Server1/DeviceIpint.1/SourceEndpoint.video:%d:0", n)
+		events = append(events,
+			ngp.Event{Kind: ngp.KindTopology, Source: ngp.SourceCamera, Name: ap, Action: ngp.ActionRemoved},
+			ngp.Event{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: ap + "/stream", Action: ngp.ActionRemoved})
+	}
+	r.sendAll(events)
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	r.ngp.mu.Lock()
+	reads := r.ngp.reads
+	r.ngp.mu.Unlock()
+	if r.ngp.rebuilds() != 2 || rf.count() != 1 || reads != 0 {
+		t.Fatalf("пересборок %d, вызовов %d, чтений NGP %d: удаление должно обходиться без NGP", r.ngp.rebuilds(), rf.count(), reads)
+	}
+	for n := range 2 {
+		ap := fmt.Sprintf("hosts/Server1/DeviceIpint.1/SourceEndpoint.video:%d:0", n)
+		if _, ok := r.cache.Current(r.key).ByNGP(ap); ok {
+			t.Fatalf("камера %s осталась после удаления", ap)
+		}
+	}
+}
+
+// БД-4б: пакет и топология одного хранилища читаются один раз, совпавший etag пропускается.
+func TestStorageEventRefreshesWithoutRebuild(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.storageName = "Новый архив"; f.storageETag = "s2" })
+	r.sendAll([]ngp.Event{
+		{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: storageUID, Type: "MultimediaStorage", Node: nodeUID, Action: ngp.ActionChanged, Etag: "s2"},
+		{Kind: ngp.KindTopology, Source: ngp.SourceArchive, Name: storageAP, Action: ngp.ActionChanged},
+	})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	if r.ngp.rebuilds() != 2 || rf.count() != 1 {
+		t.Fatalf("пересборок %d, перечитываний %d", r.ngp.rebuilds(), rf.count())
+	}
+	storage, ok := r.cache.Current(r.key).ByNGP(storageUID)
+	if !ok || storage.Name != "Новый архив" {
+		t.Fatalf("хранилище после точечного пути: %+v, ok %v", storage, ok)
+	}
+
+	r.sendAll([]ngp.Event{{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: storageUID,
+		Type: "MultimediaStorage", Action: ngp.ActionChanged, Etag: "s2"}})
+	r.clock.Advance(DefaultDebounce)
+	r.settle()
+	info, _ := r.cache.Current(r.key).StorageByUID(storageUID)
+	if rf.count() != 1 || r.ngp.rebuilds() != 2 || r.m.Stats().Skipped != 1 {
+		t.Fatalf("пропуск etag: чтений %d, пересборок %d, skipped %d, etag %q", rf.count(), r.ngp.rebuilds(), r.m.Stats().Skipped, info.ETag)
+	}
+}
+
+// Ревью 4б: порядок Config и Archive не влияет на склейку и пропуск по etag.
+func TestStorageEventsOrderIndependent(t *testing.T) {
+	config := func(etag string) ngp.Event {
+		return ngp.Event{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: storageUID,
+			Type: "MultimediaStorage", Node: nodeUID, Action: ngp.ActionChanged, Etag: etag}
+	}
+	archive := func(action string) ngp.Event {
+		return ngp.Event{Kind: ngp.KindTopology, Source: ngp.SourceArchive, Name: storageAP, Action: action}
+	}
+	for _, test := range []struct {
+		name      string
+		events    []ngp.Event
+		reads     int
+		refreshed int64
+		skipped   bool
+	}{
+		{name: "Archive затем Config", events: []ngp.Event{archive(ngp.ActionChanged), config("s2")}, reads: 1, refreshed: 1},
+		{name: "Config затем Archive", events: []ngp.Event{config("s2"), archive(ngp.ActionChanged)}, reads: 1, refreshed: 1},
+		{name: "Archive перед пропуском Config", events: []ngp.Event{archive(ngp.ActionChanged), config("s1")}, skipped: true},
+		{name: "Config пропущен перед Archive", events: []ngp.Event{config("s1"), archive(ngp.ActionChanged)}, skipped: true},
+		{name: "одиночный Archive", events: []ngp.Event{archive(ngp.ActionChanged)}, reads: 1, refreshed: 1},
+		{name: "Archive REMOVED не отменяется etag", events: []ngp.Event{archive(ngp.ActionRemoved), config("s1")}, reads: 1, refreshed: 1},
+		{name: "Config перед REMOVED Archive", events: []ngp.Event{config("s1"), archive(ngp.ActionRemoved)}, reads: 1, refreshed: 1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			r, rf := newRefreshRig(t)
+			r.sendAll(test.events)
+			r.clock.Advance(DefaultDebounce)
+			if test.refreshed > 0 {
+				waitUntil(t, func() bool { return r.m.Stats().Refreshed == test.refreshed })
+			}
+			r.settle()
+			if rf.count() != test.reads || r.ngp.rebuilds() != 2 || r.m.Stats().Refreshed != test.refreshed {
+				t.Fatalf("чтений %d, пересборок %d, refreshed %d", rf.count(), r.ngp.rebuilds(), r.m.Stats().Refreshed)
+			}
+			if test.skipped && r.m.Stats().Skipped == 0 {
+				t.Fatal("совпавший etag не засчитан как пропуск")
+			}
+		})
+	}
+}
+
+func TestUncoveredComponentFallsBackWithoutRetry(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.cameraCount = 3; f.etag = "e2" })
+	addedAP := "hosts/Server1/DeviceIpint.1/SourceEndpoint.video:2:0"
+	r.sendAll([]ngp.Event{
+		{Kind: ngp.KindTopology, Source: ngp.SourceCamera, Name: addedAP, Action: ngp.ActionAdded},
+		{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: "foreign-detector", Action: ngp.ActionAdded},
+	})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Fallbacks == 1 })
+	r.settle()
+	if rf.count() != 1 {
+		t.Fatalf("попыток чтения %d, ожидали одну без повторов", rf.count())
+	}
+	r.clock.Advance(DefaultDebounce)
+	r.waitRebuilds(3)
+	if r.m.Stats().Refreshed != 0 {
+		t.Fatal("непокрытый компонент засчитан как точечное перечитывание")
+	}
+}
+
+func TestRemovedUnknownCameraIgnored(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.sendAll([]ngp.Event{{Kind: ngp.KindTopology, Source: ngp.SourceCamera, Name: "unknown-camera", Action: ngp.ActionRemoved}})
+	r.clock.Advance(DefaultDebounce)
+	r.settle()
+	if got := r.m.Stats().Ignored; got != 1 {
+		t.Fatalf("Ignored = %d, ожидали 1", got)
+	}
+	if rf.count() != 0 || r.ngp.rebuilds() != 2 {
+		t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
 	}
 }

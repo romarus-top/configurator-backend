@@ -96,17 +96,17 @@ func BuildIndex(source index.SnapshotSource, versions *unitver.Store) func(conte
 	}
 }
 
-// RefreshCameras — точечное перечитывание камер по событию NGP для live.Options.Refresh
-// (план «Большой домен», 3.3; БД-4): записи SharedKV, свежие камеры и сверка наблюдателя тем же
+// RefreshCameras — точечное перечитывание пачки камер и хранилищ для live.Options.Refresh
+// (план «Большой домен», 3.3; БД-4): записи SharedKV, свежие объекты и сверка наблюдателя тем же
 // порядком, что BuildIndex, поэтому версия точечного пути совпадает с версией пересборки.
 // Сеанс — системный аккаунт наблюдателя.
-func RefreshCameras(source index.CameraSource, versions *unitver.Store) func(context.Context, ngp.Session, *index.Index, []string) (index.CameraRefresh, error) {
+func RefreshCameras(source index.CameraSource, versions *unitver.Store) func(context.Context, ngp.Session, *index.Index, index.RefreshRequest) (index.Refresh, error) {
 	kv, _ := source.(unitver.KV)
 	if versions == nil {
 		kv = nil
 	}
-	return func(ctx context.Context, session ngp.Session, idx *index.Index, uids []string) (index.CameraRefresh, error) {
-		return index.ReadCameraRefresh(ngp.WithToken(ctx, session.Token), source, kv, versions, idx, uids)
+	return func(ctx context.Context, session ngp.Session, idx *index.Index, req index.RefreshRequest) (index.Refresh, error) {
+		return index.ReadRefresh(ngp.WithToken(ctx, session.Token), source, kv, versions, idx, req)
 	}
 }
 

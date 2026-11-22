@@ -138,6 +138,9 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	failedUnits := make([]bool, len(req.GetChanged()))
 	invalidUnits := make([]bool, len(req.GetChanged()))
 	for i, unit := range req.GetChanged() {
+		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) {
+			continue
+		}
 		var group *changeGroup
 		if cameraIndex, ok := changeCameraIndex(s.store, unit.GetUid()); ok {
 			camera := s.store.Cameras[cameraIndex]
@@ -663,4 +666,86 @@ func (s *Server) waitForChangeRelease() error {
 	state.holdWaiting = false
 	state.mu.Unlock()
 	return nil
+}
+
+// changeStorageLocked меняет свойства пакета хранилища.
+// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 — display_name и day_depth хранятся в пакете.
+func (s *Server) changeStorageLocked(unit *configpb.Unit) bool {
+	storage, ok := s.storageByUID(unit.GetUid())
+	if !ok {
+		return false
+	}
+	properties := creationProps(unit)
+	for name, value := range properties {
+		storage.Props[name] = value
+	}
+	if name, ok := properties["display_name"].(string); ok {
+		storage.Name = name
+		storage.Unit.Name = name
+	}
+	if days, ok := properties["day_depth"].(int32); ok {
+		storage.Props["retentionDays"] = days
+	}
+	for i := range s.store.Storages {
+		if s.store.Storages[i].UID == storage.UID {
+			s.store.Storages[i] = storage
+			break
+		}
+	}
+	for i := range s.store.Units {
+		if s.store.Units[i].UID == storage.UID {
+			s.store.Units[i] = storage.Unit
+			break
+		}
+	}
+	s.store.byUID[storage.UID] = storage.Unit
+	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
+	return true
+}
+
+// changeArchiveContextLocked меняет привязку внутри пакета хранилища.
+// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-723 — camera_ref и параметры записи принадлежат ArchiveContext.
+func (s *Server) changeArchiveContextLocked(unit *configpb.Unit) bool {
+	bindingIndex := -1
+	for i, binding := range s.store.Bindings {
+		if archiveContextUID(binding.StorageUID, binding.CameraRef) == unit.GetUid() {
+			bindingIndex = i
+			break
+		}
+	}
+	if bindingIndex < 0 {
+		return false
+	}
+	binding := &s.store.Bindings[bindingIndex]
+	for name, value := range creationProps(unit) {
+		binding.Props[name] = value
+		if name == "camera_ref" {
+			if cameraRef, ok := value.(string); ok {
+				binding.CameraRef = cameraRef
+			}
+		}
+	}
+	storage, _ := s.storageByUID(binding.StorageUID)
+	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
+	return true
+}
+
+func (s *Server) publishStorageChanged(storage Storage, action eventspb.ConfigChangedEvent_ChangeAction) {
+	etag := s.store.nextETag(storage.UID)
+	storage.ConfigETag = etag
+	for i := range s.store.Storages {
+		if s.store.Storages[i].UID == storage.UID {
+			s.store.Storages[i].ConfigETag = etag
+			break
+		}
+	}
+	s.PublishEvent(newConfigChangedEvent(storage.UID, storage.NodeUID, action, etag))
+	archiveAction := eventspb.ArchiveChangedEvent_CHANGED
+	if action == eventspb.ConfigChangedEvent_ADDED {
+		archiveAction = eventspb.ArchiveChangedEvent_ADDED
+	} else if action == eventspb.ConfigChangedEvent_REMOVED {
+		archiveAction = eventspb.ArchiveChangedEvent_REMOVED
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-287 и ComponentModel.cpp:1667-1677 — id является точкой доступа хранилища.
+	s.PublishEvent(newArchiveChangedEvent(storage.UID+"/MultimediaStorage", archiveAction))
 }

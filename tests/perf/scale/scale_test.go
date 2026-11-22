@@ -47,7 +47,12 @@ func TestRunScaleLoadMode(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, want := range []string{"Загрузка снимка через поддельный NGP", "Время до готовности после старта", "Событие → Change на поддельном NGP, правка камеры, медиана 5"} {
+	for _, want := range []string{
+		"Загрузка снимка через поддельный NGP", "Время до готовности после старта",
+		"Событие → Change на поддельном NGP, правка камеры, медиана 5",
+		"Событие → Change на поддельном NGP, создание камеры",
+		"Событие → Change на поддельном NGP, правка хранилища",
+	} {
 		if !strings.Contains(output, want) {
 			t.Errorf("в выводе нет %q:\n%s", want, output)
 		}

@@ -13,36 +13,35 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
 
-// RefreshFunc читает свежие камеры uids для точечного перечитывания (план «Большой домен», 3.3; БД-4)
-// от имени сеанса наблюдателя — системного аккаунта. Результат применяется к актуальному индексу
-// внутри Store.Update (index.(*Index).PatchCameras).
-type RefreshFunc func(ctx context.Context, session ngp.Session, idx *index.Index, uids []string) (index.CameraRefresh, error)
+// RefreshFunc читает камеры и хранилища из плана пачки для точечного перечитывания
+// (план «Большой домен», 3.3; БД-4) от имени сеанса наблюдателя — системного аккаунта.
+// Результат применяется к актуальному индексу внутри Store.Edit через index.(*Index).PatchRefresh.
+type RefreshFunc func(ctx context.Context, session ngp.Session, idx *index.Index, req index.RefreshRequest) (index.Refresh, error)
 
 // Попытки точечного перечитывания: три попытки с отступлением, затем пересборка (раздел 3.3).
 const (
 	refreshAttempts = 3
 	refreshBackoff  = 200 * time.Millisecond
-	// refreshTimeout — срок одной попытки: зависшее чтение нескольких камер не держит наблюдателя
-	// сроком пересборки (минуты), а уходит в повтор и пересборку.
+	// refreshTimeout ограничивает одну попытку, чтобы чтение не держало наблюдателя сроком пересборки.
 	refreshTimeout = 10 * time.Second
 )
 
 // indexedTypes — типы пакетов NGP, из которых индекс строит записи (internal/index/load.go).
-// Событие пакета другого типа, которого индекс не знает по имени, не перечитывается (В-37в).
+// Неизвестный пакет другого типа не перечитывается (В-37в).
 var indexedTypes = map[string]bool{
 	"DeviceIpint": true, "VideoChannel": true, "Streaming": true, "PrivacyMask": true,
 	"MultimediaStorage": true, "ArchiveVolume": true, "ArchiveContext": true, "AVDetector": true,
 }
 
-// Stats — счётчики точечного пути наблюдателей (ADR-012: метрика событий вне таблицы и расхождений).
+// Stats — счётчики точечного пути наблюдателей (ADR-012).
 type Stats struct {
 	// Ignored — события вне таблицы 3.3: не перечитаны и не вызвали пересборку.
 	Ignored int64
-	// Skipped — события пакета с etag, совпавшим с индексом (отклик на свою запись, дубль).
+	// Skipped — события с etag, совпавшим с индексом, и парные события CHANGED.
 	Skipped int64
 	// Refreshed — удачные точечные перечитывания.
 	Refreshed int64
-	// Fallbacks — точечные перечитывания, после трёх неудач отданные пересборке.
+	// Fallbacks — пачки, после неудач отданные пересборке.
 	Fallbacks int64
 	// Drift — сверки раз в 10 мин, нашедшие расхождение с индексом.
 	Drift int64
@@ -58,44 +57,104 @@ func (m *Manager) Stats() Stats {
 	}
 }
 
-// refreshPlan — что сделать с пачкой событий конфигурации и топологии.
+// refreshPlan — чтение и удаления одной пачки либо признак полной пересборки.
 type refreshPlan struct {
-	rebuild bool
-	cameras []string
+	rebuild    bool
+	request    index.RefreshRequest
+	components []string
 }
 
-// classify раскладывает пачку событий по таблице 3.3. Точечно перечитываются камеры: CameraChangedEvent
-// CHANGED известной камеры и ConfigChangedEvent CHANGED пакета DeviceIpint с камерами в индексе.
-// Пакет с etag, равным индексному, пропускается вместе с событиями камер этого устройства в пачке.
-// События вне таблицы (пакет неизвестного индексу имени и типа вне indexedTypes, общий пакет не групп)
-// только считаются и пишутся в лог. Остальные известные события — пересборка, как до БД-4.
+// classify раскладывает пачку по таблице 3.3. ADDED/REMOVED камер и пакетов устройства,
+// а также хранилища идут точечно; непоглощённые компоненты и папки по-прежнему дают пересборку.
 func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 	var plan refreshPlan
 	cameras := map[string]bool{}
+	addedCameras := map[string]bool{}
+	removedCameras := map[string]bool{}
+	addedDevices := map[string]index.RefreshDevice{}
+	removedDevices := map[string]bool{}
+	storages := map[string]index.RefreshStorage{}
+	removedStorages := map[string]bool{}
 	var cameraEvents []string
 	skippedDevices := map[string]bool{}
 	device := idx.Device
+
+	storageKey := func(storage index.RefreshStorage) string {
+		if storage.UID != "" {
+			return storage.UID
+		}
+		return storage.AccessPoint
+	}
 	for _, ev := range events {
 		switch ev.Source {
 		case ngp.SourceCamera:
-			entry, ok := idx.ByNGP(ev.Name)
-			if ev.Action != ngp.ActionChanged || !ok || entry.Kind != "camera" {
+			entry, known := idx.ByNGP(ev.Name)
+			switch {
+			case ev.Action == ngp.ActionChanged && known && entry.Kind == "camera":
+				cameraEvents = append(cameraEvents, entry.UID)
+			case ev.Action == ngp.ActionAdded && (!known || entry.Kind == "camera"):
+				if known {
+					cameraEvents = append(cameraEvents, entry.UID)
+				} else {
+					addedCameras[ev.Name] = true
+				}
+			case ev.Action == ngp.ActionRemoved && known && entry.Kind == "camera":
+				removedCameras[entry.UID] = true
+			case ev.Action == ngp.ActionRemoved && !known:
+				w.ignore(ev)
+				continue
+			default:
 				plan.rebuild = true
+			}
+		case ngp.SourceConfig:
+			packetType := ev.Type
+			if packetType == "" {
+				if _, ok := device(ev.Name); ok {
+					packetType = "DeviceIpint"
+				} else if _, ok := idx.StorageByUID(ev.Name); ok {
+					packetType = "MultimediaStorage"
+				}
+			}
+			if packetType == "MultimediaStorage" {
 				continue
 			}
-			cameraEvents = append(cameraEvents, entry.UID)
-		case ngp.SourceConfig:
-			if ev.Action == ngp.ActionChanged {
-				if d, ok := device(ev.Name); ok {
-					if ev.Etag != "" && ev.Etag == d.ETag {
-						skippedDevices[ev.Name] = true
-						w.m.stats.skipped.Add(1)
+			switch packetType {
+			case "DeviceIpint":
+				d, known := device(ev.Name)
+				switch ev.Action {
+				case ngp.ActionChanged:
+					if known {
+						if ev.Etag != "" && ev.Etag == d.ETag {
+							skippedDevices[ev.Name] = true
+							w.m.stats.skipped.Add(1)
+							continue
+						}
+						for _, uid := range d.Cameras {
+							cameras[uid] = true
+						}
 						continue
 					}
-					for _, uid := range d.Cameras {
-						cameras[uid] = true
+				case ngp.ActionAdded:
+					if known {
+						for _, uid := range d.Cameras {
+							cameras[uid] = true
+						}
+					} else {
+						addedDevices[ev.Name] = index.RefreshDevice{UID: ev.Name, NodeUID: ev.Node}
 					}
 					continue
+				case ngp.ActionRemoved:
+					if known {
+						removedDevices[ev.Name] = true
+					}
+					continue
+				}
+			case "AVDetector":
+				if ev.Action == ngp.ActionRemoved {
+					if entry, ok := idx.ByNGP(ev.Name); ok && entry.Kind == "det" &&
+						(removedCameras[entry.ParentID] || cameraRemovedByDevice(idx, entry.ParentID, removedDevices)) {
+						continue
+					}
 				}
 			}
 			if _, known := idx.ByNGP(ev.Name); !known && ev.Type != "" && !indexedTypes[ev.Type] {
@@ -103,6 +162,10 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 				continue
 			}
 			plan.rebuild = true
+		case ngp.SourceArchive:
+			continue
+		case ngp.SourceComponent:
+			plan.components = append(plan.components, ev.Name)
 		case ngp.SourceShared:
 			// Папки — пакеты groups/Group.* и relations/Relation.* (../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123).
 			if !strings.HasPrefix(ev.Name, "groups/") && !strings.HasPrefix(ev.Name, "relations/") {
@@ -117,6 +180,10 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 	if plan.rebuild {
 		return refreshPlan{rebuild: true}
 	}
+	if w.classifyStorages(idx, events, storages, removedStorages) {
+		return refreshPlan{rebuild: true}
+	}
+
 	skippedCameras := map[string]bool{}
 	for uid := range skippedDevices {
 		d, _ := device(uid)
@@ -131,8 +198,171 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 		}
 		cameras[uid] = true
 	}
-	plan.cameras = slices.Sorted(maps.Keys(cameras))
+	for _, component := range plan.components {
+		entry, known := idx.ByNGP(component)
+		if known {
+			if entry.Kind != "stream" && entry.Kind != "det" {
+				return refreshPlan{rebuild: true}
+			}
+			if cameras[entry.ParentID] || removedCameras[entry.ParentID] || cameraRemovedByDevice(idx, entry.ParentID, removedDevices) {
+				continue
+			}
+			return refreshPlan{rebuild: true}
+		}
+		if len(addedCameras) == 0 && len(addedDevices) == 0 {
+			return refreshPlan{rebuild: true}
+		}
+	}
+
+	plan.request = index.RefreshRequest{
+		Cameras: slices.Sorted(maps.Keys(cameras)), AddedCameras: slices.Sorted(maps.Keys(addedCameras)),
+		RemovedCameras: slices.Sorted(maps.Keys(removedCameras)), RemovedDevices: slices.Sorted(maps.Keys(removedDevices)),
+		RemovedStorages: slices.Sorted(maps.Keys(removedStorages)), Components: slices.Clone(plan.components),
+	}
+	for _, device := range addedDevices {
+		plan.request.AddedDevices = append(plan.request.AddedDevices, device)
+	}
+	slices.SortFunc(plan.request.AddedDevices, func(a, b index.RefreshDevice) int { return strings.Compare(a.UID, b.UID) })
+	for _, storage := range storages {
+		if removedStorages[storage.UID] {
+			continue
+		}
+		plan.request.Storages = append(plan.request.Storages, storage)
+	}
+	slices.SortFunc(plan.request.Storages, func(a, b index.RefreshStorage) int { return strings.Compare(storageKey(a), storageKey(b)) })
 	return plan
+}
+
+// classifyStorages дважды проходит события: сначала группирует Config и Archive по uid,
+// затем применяет etag и выбирает одно чтение. Пакет в пачке даёт чтение по uid.
+func (w *watcher) classifyStorages(idx *index.Index, events []ngp.Event, storages map[string]index.RefreshStorage, removed map[string]bool) bool {
+	type group struct {
+		config  *ngp.Event
+		archive []ngp.Event
+		info    index.StorageInfo
+		known   bool
+	}
+	groups := map[string]group{}
+	for n := range events {
+		ev := events[n]
+		switch ev.Source {
+		case ngp.SourceConfig:
+			info, known := idx.StorageByUID(ev.Name)
+			if ev.Type != "MultimediaStorage" && !(ev.Type == "" && known) {
+				continue
+			}
+			g := groups[ev.Name]
+			evCopy := ev
+			g.config, g.info, g.known = &evCopy, info, known
+			groups[ev.Name] = g
+		case ngp.SourceArchive:
+			info, known := idx.StorageByAccessPoint(ev.Name)
+			uid := ev.Name
+			if known {
+				uid = info.NGPUID
+			}
+			g := groups[uid]
+			g.archive = append(g.archive, ev)
+			g.info, g.known = info, known
+			groups[uid] = g
+		}
+	}
+	for _, uid := range slices.Sorted(maps.Keys(groups)) {
+		g := groups[uid]
+		skipChanged := false
+		if g.config != nil {
+			ev := *g.config
+			switch ev.Action {
+			case ngp.ActionChanged:
+				if g.known && ev.Etag != "" && ev.Etag == g.info.ETag {
+					w.m.stats.skipped.Add(1)
+					skipChanged = true
+				} else {
+					storages[uid] = index.RefreshStorage{UID: uid, NodeUID: ev.Node}
+				}
+			case ngp.ActionAdded:
+				storages[uid] = index.RefreshStorage{UID: uid, NodeUID: ev.Node, Added: true}
+			case ngp.ActionRemoved:
+				if g.known {
+					removed[uid] = true
+					delete(storages, uid)
+				}
+			default:
+				return true
+			}
+			if !skipChanged {
+				continue
+			}
+		}
+		for _, ev := range g.archive {
+			if ev.Action == ngp.ActionChanged && skipChanged {
+				w.m.stats.skipped.Add(1)
+				continue
+			}
+			switch ev.Action {
+			case ngp.ActionChanged, ngp.ActionAdded:
+				if _, exists := storages[uid]; !exists {
+					storages[uid] = index.RefreshStorage{AccessPoint: ev.Name, Added: ev.Action == ngp.ActionAdded, ByAccessPoint: true}
+				}
+			case ngp.ActionRemoved:
+				if g.known {
+					removed[uid] = true
+					delete(storages, uid)
+				}
+			default:
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// cameraRemovedByDevice проверяет по карте устройства, удаляется ли камера вместе с его пакетом.
+func cameraRemovedByDevice(idx *index.Index, uid string, devices map[string]bool) bool {
+	for device := range devices {
+		if info, ok := idx.Device(device); ok && slices.Contains(info.Cameras, uid) {
+			return true
+		}
+	}
+	return false
+}
+
+// refreshRequestEmpty отличает пустую пачку после пропусков от работы для точечного пути.
+func refreshRequestEmpty(req index.RefreshRequest) bool {
+	return len(req.Cameras)+len(req.AddedCameras)+len(req.AddedDevices)+len(req.RemovedCameras)+
+		len(req.RemovedDevices)+len(req.Storages)+len(req.RemovedStorages) == 0
+}
+
+// mergeRefreshRequests объединяет новую пачку с ожидающей повтор, чтобы не потерять события.
+func mergeRefreshRequests(a, b index.RefreshRequest) index.RefreshRequest {
+	return index.RefreshRequest{
+		Cameras: mergeSorted(a.Cameras, b.Cameras), AddedCameras: mergeSorted(a.AddedCameras, b.AddedCameras),
+		RemovedCameras: mergeSorted(a.RemovedCameras, b.RemovedCameras), RemovedDevices: mergeSorted(a.RemovedDevices, b.RemovedDevices),
+		RemovedStorages: mergeSorted(a.RemovedStorages, b.RemovedStorages), Components: mergeSorted(a.Components, b.Components),
+		AddedDevices: mergeRefreshDevices(a.AddedDevices, b.AddedDevices), Storages: mergeRefreshStorages(a.Storages, b.Storages),
+	}
+}
+
+func mergeRefreshDevices(a, b []index.RefreshDevice) []index.RefreshDevice {
+	out := map[string]index.RefreshDevice{}
+	for _, item := range append(slices.Clone(a), b...) {
+		out[item.UID] = item
+	}
+	return slices.SortedFunc(maps.Values(out), func(a, b index.RefreshDevice) int { return strings.Compare(a.UID, b.UID) })
+}
+
+func mergeRefreshStorages(a, b []index.RefreshStorage) []index.RefreshStorage {
+	out := map[string]index.RefreshStorage{}
+	for _, item := range append(slices.Clone(a), b...) {
+		key := item.UID
+		if key == "" {
+			key = item.AccessPoint
+		}
+		out[key] = item
+	}
+	return slices.SortedFunc(maps.Values(out), func(a, b index.RefreshStorage) int {
+		return strings.Compare(a.UID+a.AccessPoint, b.UID+b.AccessPoint)
+	})
 }
 
 func (w *watcher) ignore(ev ngp.Event) {
@@ -141,11 +371,11 @@ func (w *watcher) ignore(ev ngp.Event) {
 		"source", ev.Source, "name", ev.Name, "type", ev.Type, "action", ev.Action)
 }
 
-// errRefreshPatch — точечная правка не применилась к индексу: повтор не поможет, нужна пересборка.
+// errRefreshPatch — правка не легла на актуальный индекс: повтор не поможет, нужна пересборка.
 var errRefreshPatch = errors.New("точечная правка не применилась")
 
-// refresh перечитывает камеры uids и подставляет их в индекс одной правкой.
-func (w *watcher) refresh(ctx context.Context, uids []string) error {
+// refresh читает план вне Store.Edit и применяет его одной правкой к актуальному индексу.
+func (w *watcher) refresh(ctx context.Context, req index.RefreshRequest) error {
 	o := w.m.o
 	started := o.Clock.Now()
 	current := o.Store.Current(w.key)
@@ -154,12 +384,12 @@ func (w *watcher) refresh(ctx context.Context, uids []string) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, min(refreshTimeout, o.RebuildTimeout))
 	defer cancel()
-	read, err := o.Refresh(ctx, w.currentSession(), current, uids)
+	read, err := o.Refresh(ctx, w.currentSession(), current, req)
 	if err != nil {
 		return err
 	}
 	_, _, changes, err := o.Store.Edit(w.key, func(idx *index.Index) (*index.Index, []index.Change, error) {
-		return idx.PatchCameras(read)
+		return idx.PatchRefresh(read)
 	})
 	switch {
 	case errors.Is(err, index.ErrGone):
@@ -167,9 +397,9 @@ func (w *watcher) refresh(ctx context.Context, uids []string) error {
 	case err != nil:
 		return errors.Join(errRefreshPatch, err)
 	}
-	// Счёт — до публикации: получатель потока видит изменение и уже засчитанное перечитывание.
 	w.m.stats.refreshed.Add(1)
-	w.log.Info("живой индекс: точечное перечитывание", "cameras", len(uids), "duration", o.Clock.Now().Sub(started), "changes", len(changes))
+	w.log.Info("живой индекс: точечное перечитывание", "cameras", len(req.Cameras)+len(req.AddedCameras),
+		"storages", len(req.Storages)+len(req.RemovedStorages), "duration", o.Clock.Now().Sub(started), "changes", len(changes))
 	w.publish(changes)
 	return nil
 }

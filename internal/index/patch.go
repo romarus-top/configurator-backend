@@ -10,12 +10,14 @@ import (
 // Delete удаляет uid. CameraServer меняет сервер камеры, пустая строка убирает связь. Dangling,
 // если не nil, заменяет весь список оборванных ссылок. Служебные поля заполняют WithCameras и WithVersions.
 type Delta struct {
-	Entries      []Entry
-	Delete       []string
-	CameraServer map[string]string
-	Dangling     []Dangling
-	cameraMeta   map[string]cameraMeta
-	kvRev        map[string]string
+	Entries         []Entry
+	Delete          []string
+	CameraServer    map[string]string
+	Dangling        []Dangling
+	cameraMeta      map[string]cameraMeta
+	storageMeta     map[string]storageMeta
+	archiveBindings map[string]map[string]map[string]any
+	kvRev           map[string]string
 }
 
 // Patch применяет точечную правку, копируя только затронутые части индекса, и сразу строит изменения.
@@ -74,6 +76,16 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 			}
 		}
 	}
+	for uid := range delta.storageMeta {
+		if deleted[uid] {
+			return nil, nil, fmt.Errorf("storageMeta ссылается на удалённую запись %q", uid)
+		}
+		if _, ok := upserts[uid]; !ok {
+			if _, ok := prev.entry(uid); !ok {
+				return nil, nil, fmt.Errorf("storageMeta неизвестной записи %q", uid)
+			}
+		}
+	}
 
 	affected := make(map[string]bool, len(upserts)+len(deleted)+len(delta.CameraServer))
 	for uid := range upserts {
@@ -99,6 +111,28 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 		p.moveDevice(uid, old.deviceUID, meta.deviceUID)
 		p.cameraMeta.put(uid, meta)
 	}
+	for uid, meta := range delta.storageMeta {
+		old, _ := p.storageMeta.get(uid)
+		if old.accessPoint != "" && old.accessPoint != meta.accessPoint {
+			p.storageByAP.delete(old.accessPoint)
+		}
+		p.storageMeta.put(uid, meta)
+		if meta.accessPoint != "" {
+			p.storageByAP.put(meta.accessPoint, uid)
+		}
+	}
+	for uid, bindings := range delta.archiveBindings {
+		if old, ok := prev.entry(uid); ok {
+			for _, archiveUID := range old.Archives {
+				if _, kept := bindings[archiveUID]; !kept {
+					p.archiveBindings.delete(archiveBindingKey(uid, archiveUID))
+				}
+			}
+		}
+		for archiveUID, properties := range bindings {
+			p.archiveBindings.put(archiveBindingKey(uid, archiveUID), properties)
+		}
+	}
 	for uid, revision := range delta.kvRev {
 		p.kvRev.put(uid, revision)
 	}
@@ -108,6 +142,17 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 			p.moveDevice(uid, old.deviceUID, "")
 		}
 		p.cameraMeta.delete(uid)
+		if meta, ok := p.storageMeta.get(uid); ok {
+			if meta.accessPoint != "" {
+				p.storageByAP.delete(meta.accessPoint)
+			}
+		}
+		p.storageMeta.delete(uid)
+		if old, ok := prev.entry(uid); ok {
+			for _, archiveUID := range old.Archives {
+				p.archiveBindings.delete(archiveBindingKey(uid, archiveUID))
+			}
+		}
 		p.kvRev.delete(uid)
 	}
 	if delta.Dangling != nil {
@@ -241,14 +286,17 @@ type patchBuilder struct {
 	cameraServer *partEdit[string]
 	cameraMeta   *partEdit[cameraMeta]
 	// deviceCameras — списки камер устройства; список меняется копией, прежний индекс его не видит.
-	deviceCameras *partEdit[[]string]
-	kvRev         *partEdit[string]
-	children      *sliceEdit
-	folders       *sliceEdit
-	servers       *sliceEdit
-	archives      *sliceEdit
-	detectors     *sliceEdit
-	refs          *sliceEdit
+	deviceCameras   *partEdit[[]string]
+	storageMeta     *partEdit[storageMeta]
+	storageByAP     *partEdit[string]
+	archiveBindings *partEdit[map[string]any]
+	kvRev           *partEdit[string]
+	children        *sliceEdit
+	folders         *sliceEdit
+	servers         *sliceEdit
+	archives        *sliceEdit
+	detectors       *sliceEdit
+	refs            *sliceEdit
 }
 
 func newPatchBuilder(prev *Index, upserts map[string]*Entry, deleted map[string]bool, affected map[string]bool) *patchBuilder {
@@ -258,7 +306,9 @@ func newPatchBuilder(prev *Index, upserts map[string]*Entry, deleted map[string]
 		byUID: prev.byUID.edit(), byNGP: prev.byNGP.edit(),
 		cameraServer: prev.cameraServer.edit(), cameraMeta: prev.cameraMeta.edit(), kvRev: prev.kvRev.edit(),
 		deviceCameras: prev.deviceCameras.edit(),
-		children:      newSliceEdit(prev.children), folders: newSliceEdit(prev.folderMembers),
+		storageMeta:   prev.storageMeta.edit(), storageByAP: prev.storageByAP.edit(),
+		archiveBindings: prev.archiveBindingProps.edit(),
+		children:        newSliceEdit(prev.children), folders: newSliceEdit(prev.folderMembers),
 		servers: newSliceEdit(prev.serverCameras), archives: newSliceEdit(prev.archiveCameras),
 		detectors: newSliceEdit(prev.cameraDetectors), refs: newSliceEdit(prev.byRef),
 	}
@@ -366,6 +416,9 @@ func (p *patchBuilder) finish() {
 	p.next.cameraServer = p.cameraServer.done()
 	p.next.cameraMeta = p.cameraMeta.done()
 	p.next.deviceCameras = p.deviceCameras.done()
+	p.next.storageMeta = p.storageMeta.done()
+	p.next.storageByAP = p.storageByAP.done()
+	p.next.archiveBindingProps = p.archiveBindings.done()
 	p.next.kvRev = p.kvRev.done()
 	p.next.folderMembers = p.folders.done()
 	p.next.serverCameras = p.servers.done()

@@ -125,41 +125,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			missingNodes[nodeUID] = true
 		}
 	}
-	storagesSeen := 0
-	for _, storage := range storageUnits {
-		if storage.Type != "MultimediaStorage" {
-			continue
-		}
-		storagesSeen++
-		retentionDays, _ := storage.Properties["day_depth"].(int32)
-		storageType, _ := storage.Properties["storage_type"].(string)
-		encrypted, _ := storage.Properties["encrypted"].(bool)
-		snapshot.Storages = append(snapshot.Storages, Storage{
-			UID:           storage.UID,
-			NodeUID:       storageNodes[storage.UID],
-			Name:          storage.DisplayName,
-			RetentionDays: int(retentionDays),
-			Storage:       storageType,
-			Encrypted:     encrypted,
-		})
-		for _, child := range storage.Children {
-			switch child.Type {
-			case "ArchiveVolume":
-				name := child.DisplayName
-				if name == "" {
-					name = child.DisplayID
-				}
-				snapshot.Volumes = append(snapshot.Volumes, Volume{
-					UID: child.UID, StorageUID: storage.UID, Name: name, Properties: volumeProperties(child), SecretsSet: child.SecretsSet,
-				})
-			case "ArchiveContext":
-				cameraRef, _ := child.Properties["camera_ref"].(string)
-				snapshot.Bindings = append(snapshot.Bindings, Binding{
-					StorageUID: storage.UID, CameraRef: cameraRef, Properties: child.Properties,
-				})
-			}
-		}
-	}
+	storagesSeen := appendStorageSnapshot(&snapshot, storageUnits, storageNodes)
 
 	groups, err := src.ListGroups(ctx)
 	if err != nil {

@@ -256,8 +256,8 @@ func TestLiveRefreshAgainstFakeNGP(t *testing.T) {
 		builds.add()
 		return index.BuildVersioned(ngp.WithToken(ctx, session.Token), conn, conn, versions, prev)
 	}
-	refresh := func(ctx context.Context, session ngp.Session, idx *index.Index, uids []string) (index.CameraRefresh, error) {
-		return index.ReadCameraRefresh(ngp.WithToken(ctx, session.Token), conn, conn, versions, idx, uids)
+	refresh := func(ctx context.Context, session ngp.Session, idx *index.Index, req index.RefreshRequest) (index.Refresh, error) {
+		return index.ReadRefresh(ngp.WithToken(ctx, session.Token), conn, conn, versions, idx, req)
 	}
 	cache := index.NewCache(time.Now)
 	t.Cleanup(cache.Close)

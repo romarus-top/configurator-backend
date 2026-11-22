@@ -82,21 +82,21 @@ type Server struct {
 	licensepb.UnimplementedLicenseServiceServer
 	configpb.UnimplementedFileSystemBrowserServer
 
-	opts     Options
-	mu       sync.Mutex // защищает tokens, users, store и calls
+	opts Options
+	mu   sync.Mutex // защищает tokens, users, store и calls
 	// configIdx — индекс набора для RPC конфигурации и его отпечаток (configIndex); под mu.
 	configIdx   *configStoreIndex
 	configIdxFP uint64
-	tokens   map[string]token
-	users    []User
-	store    *Store // nil, пока набор не загружен
-	calls    map[string]int
-	kv       map[string]sharedKVEntry
-	kvSeq    uint64
-	control  controlState
-	notifier *notifier
-	replica  *replicaState
-	formats  map[string]time.Time
+	tokens      map[string]token
+	users       []User
+	store       *Store // nil, пока набор не загружен
+	calls       map[string]int
+	kv          map[string]sharedKVEntry
+	kvSeq       uint64
+	control     controlState
+	notifier    *notifier
+	replica     *replicaState
+	formats     map[string]time.Time
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
@@ -156,14 +156,14 @@ func (s *Server) Load(st *Store) error {
 	defer s.mu.Unlock()
 	s.store = st
 	s.users = append([]User(nil), st.Users...)
-	st.seedDeviceETags()
+	st.seedConfigETags()
 	return nil
 }
 
-// seedDeviceETags выдаёт ревизию пакетам устройств набора, у которых её нет: NGP отдаёт config_etag
-// любого пакета (../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:98),
+// seedConfigETags выдаёт ревизию пакетам устройств и хранилищ набора, у которых её нет: NGP отдаёт
+// config_etag любого пакета (../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:98),
 // а без него не проверить пропуск совпавшего etag (план «Большой домен», БД-4).
-func (st *Store) seedDeviceETags() {
+func (st *Store) seedConfigETags() {
 	byDevice := map[string]string{}
 	for i := range st.Cameras {
 		camera := &st.Cameras[i]
@@ -182,6 +182,11 @@ func (st *Store) seedDeviceETags() {
 			byDevice[camera.DeviceUID] = etag
 		}
 		camera.ConfigETag = etag
+	}
+	for i := range st.Storages {
+		if st.Storages[i].ConfigETag == "" {
+			st.Storages[i].ConfigETag = st.nextETag(st.Storages[i].UID)
+		}
 	}
 }
 

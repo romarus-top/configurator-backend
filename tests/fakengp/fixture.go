@@ -67,7 +67,8 @@ type Camera struct {
 // Storage — хранилище на узле.
 type Storage struct {
 	Unit
-	NodeUID string
+	NodeUID    string
+	ConfigETag string
 }
 
 // Volume — том хранилища.

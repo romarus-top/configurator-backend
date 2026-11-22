@@ -181,6 +181,15 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	s.store.byUID[streamUID] = streamUnit
 	s.store.byServer[nodeUID] = append(s.store.byServer[nodeUID], cameraUnit)
 	s.store.Memberships = append(s.store.Memberships, Membership{GroupID: defaultGroupID, VideoAP: videoAP})
+	if s.configIdx != nil {
+		s.configIdx.addCamera(&s.store.Cameras[len(s.store.Cameras)-1])
+		for i := range s.store.Bindings {
+			if s.store.Bindings[i].CameraRef == videoAP {
+				s.configIdx.addBinding(&s.store.Bindings[i])
+			}
+		}
+		s.configIdxFP = configFingerprint(s.store)
+	}
 	resp.Added = append(resp.Added, deviceUID)
 	s.PublishEvent(newConfigChangedEvent(deviceUID, nodeUID, eventspb.ConfigChangedEvent_ADDED, camera.ConfigETag))
 	s.PublishEvent(newCameraChangedEvent(videoAP, eventspb.CameraChangedEvent_ADDED))
@@ -234,7 +243,7 @@ func (s *Server) addStorageLocked(resp *configpb.ChangeConfigResponse, parent, c
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit
 	resp.Added = append(resp.Added, uid)
-	s.PublishEvent(newConfigChangedEvent(uid, nodeUID, eventspb.ConfigChangedEvent_ADDED, s.store.nextETag(uid)))
+	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_ADDED)
 }
 
 func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, child *configpb.Unit) {
@@ -288,7 +297,7 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	s.store.byUID[uid] = unit
 	resp.Added = append(resp.Added, uid)
 	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1415-1419 — созданный том возвращается в response.added.
-	s.PublishEvent(newConfigChangedEvent(storage.UID, storage.NodeUID, eventspb.ConfigChangedEvent_CHANGED, s.store.nextETag(storage.UID)))
+	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
 }
 
 func (s *Server) addStreamLocked(resp *configpb.ChangeConfigResponse, parent, child *configpb.Unit) {
@@ -541,7 +550,7 @@ func (s *Server) removeStorageLocked(uid string) bool {
 		s.store.byUID[camera.UID] = camera.Unit
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1139-1177 — пакет хранилища удаляется с томами и привязками, файлы остаются.
-	s.PublishEvent(newConfigChangedEvent(uid, storage.NodeUID, eventspb.ConfigChangedEvent_REMOVED, s.store.nextETag(uid)))
+	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_REMOVED)
 	return true
 }
 
@@ -555,7 +564,7 @@ func (s *Server) removeVolumeLocked(uid string) bool {
 		s.store.Units = filterUnits(s.store.Units, map[string]bool{uid: true})
 		delete(s.store.byUID, uid)
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1192-1199,2838-2904 — отдельный том удаляется без ArchiveContext.
-		s.PublishEvent(newConfigChangedEvent(storage.UID, storage.NodeUID, eventspb.ConfigChangedEvent_CHANGED, s.store.nextETag(storage.UID)))
+		s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
 		return true
 	}
 	return false

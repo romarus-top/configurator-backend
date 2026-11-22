@@ -49,6 +49,11 @@ type Index struct {
 	// БД-4: камеры устройства NGP (uid DeviceIpint → uid камер по возрастанию). Без неё событие пакета
 	// устройства и захват записи (DeviceCameras) обходили все камеры: 130 мс на 250 000.
 	deviceCameras partMap[[]string]
+	// БД-4б: ревизия пакета хранилища и обратная связь точки доступа ArchiveChangedEvent.
+	storageMeta         partMap[storageMeta]
+	storageByAP         partMap[string]
+	serverByName        partMap[string]
+	archiveBindingProps partMap[map[string]any]
 
 	// БД-6: фильтр видимости копии For и её сводка; у индекса кэша оба nil (visible.go).
 	visible        Visible
@@ -244,7 +249,6 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	for _, camera := range snapshot.Cameras {
 		cameraIDs[camera.AccessPoint] = extid.FromNGP(camera.AccessPoint)
 	}
-	archivesByCamera := make(map[string][]string)
 	bindingProperties := make(map[string]map[string]map[string]any)
 	var brokenBindings []Binding
 	for _, binding := range snapshot.Bindings {
@@ -258,10 +262,6 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			bindingProperties[binding.CameraRef] = map[string]map[string]any{}
 		}
 		bindingProperties[binding.CameraRef][storageID] = binding.Properties
-		if contains(archivesByCamera[binding.CameraRef], storageID) {
-			continue
-		}
-		archivesByCamera[binding.CameraRef] = append(archivesByCamera[binding.CameraRef], storageID)
 	}
 	for _, camera := range snapshot.Cameras {
 		properties := map[string]any{
@@ -304,30 +304,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			danglingTarget = nodeUID
 			serverMissing = true
 		}
-		archives := archivesByCamera[camera.AccessPoint]
-		sort.Strings(archives)
-		if len(archives) > 0 {
-			// UNVERIFIED: Н-16: основной архив — с наименьшим внешним uid, остальные — extraArchives.
-			properties["archiveId"] = archives[0]
-			bindingValues := bindingProperties[camera.AccessPoint][archives[0]]
-			for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
-				addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindingValues)
-			}
-			if mode, ok := bindingRecordMode(bindingValues); ok {
-				properties["recordMode"] = mode
-			}
-			if len(archives) > 1 {
-				extra := make([]any, 0, len(archives)-1)
-				for _, archiveID := range archives[1:] {
-					values := map[string]any{"archiveId": archiveID}
-					if mode, ok := bindingRecordMode(bindingProperties[camera.AccessPoint][archiveID]); ok {
-						values["recordMode"] = mode
-					}
-					extra = append(extra, values)
-				}
-				properties["extraArchives"] = extra
-			}
-		}
+		archives := applyArchiveBindings(properties, bindingProperties[camera.AccessPoint])
 		for _, prop := range []string{"firmware", "mac", "lat", "lon", "azimuth", "login"} {
 			addSourcedProperty(properties, "camera", prop, kinds.SourceDevice, deviceProperties[camera.DeviceID])
 		}
@@ -479,6 +456,29 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	for device, cameras := range byDevice {
 		slices.Sort(cameras)
 		idx.deviceCameras.put(device, cameras)
+	}
+	idx.serverByName = newPartMapSized[string](len(snapshot.Nodes))
+	for _, node := range snapshot.Nodes {
+		uid := nodeIDs[node.UID]
+		idx.serverByName.put(node.Name, uid)
+		if node.ID != "" {
+			idx.serverByName.put(node.ID, uid)
+		}
+	}
+	idx.archiveBindingProps = newPartMap[map[string]any]()
+	for cameraUID, bindings := range bindingProperties {
+		for archiveUID, properties := range bindings {
+			idx.archiveBindingProps.put(archiveBindingKey(cameraUID, archiveUID), properties)
+		}
+	}
+	idx.storageMeta = newPartMapSized[storageMeta](len(snapshot.Storages))
+	idx.storageByAP = newPartMapSized[string](len(snapshot.Storages))
+	for _, storage := range snapshot.Storages {
+		uid := storageIDs[storage.UID]
+		idx.storageMeta.put(uid, storageMeta{accessPoint: storage.AccessPoint, etag: storage.ETag})
+		if storage.AccessPoint != "" {
+			idx.storageByAP.put(storage.AccessPoint, uid)
+		}
 	}
 	sortCameraChildren(idx)
 	return idx, nil
