@@ -2,6 +2,7 @@ package index
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 )
 
@@ -94,6 +95,8 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 		}
 	}
 	for uid, meta := range delta.cameraMeta {
+		old, _ := p.cameraMeta.get(uid)
+		p.moveDevice(uid, old.deviceUID, meta.deviceUID)
 		p.cameraMeta.put(uid, meta)
 	}
 	for uid, revision := range delta.kvRev {
@@ -101,6 +104,9 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 	}
 	for uid := range deleted {
 		p.cameraServer.delete(uid)
+		if old, ok := p.cameraMeta.get(uid); ok {
+			p.moveDevice(uid, old.deviceUID, "")
+		}
 		p.cameraMeta.delete(uid)
 		p.kvRev.delete(uid)
 	}
@@ -234,13 +240,15 @@ type patchBuilder struct {
 	byNGP        *partEdit[string]
 	cameraServer *partEdit[string]
 	cameraMeta   *partEdit[cameraMeta]
-	kvRev        *partEdit[string]
-	children     *sliceEdit
-	folders      *sliceEdit
-	servers      *sliceEdit
-	archives     *sliceEdit
-	detectors    *sliceEdit
-	refs         *sliceEdit
+	// deviceCameras — списки камер устройства; список меняется копией, прежний индекс его не видит.
+	deviceCameras *partEdit[[]string]
+	kvRev         *partEdit[string]
+	children      *sliceEdit
+	folders       *sliceEdit
+	servers       *sliceEdit
+	archives      *sliceEdit
+	detectors     *sliceEdit
+	refs          *sliceEdit
 }
 
 func newPatchBuilder(prev *Index, upserts map[string]*Entry, deleted map[string]bool, affected map[string]bool) *patchBuilder {
@@ -249,7 +257,8 @@ func newPatchBuilder(prev *Index, upserts map[string]*Entry, deleted map[string]
 		prev: prev, next: &next, upserts: upserts, deleted: deleted,
 		byUID: prev.byUID.edit(), byNGP: prev.byNGP.edit(),
 		cameraServer: prev.cameraServer.edit(), cameraMeta: prev.cameraMeta.edit(), kvRev: prev.kvRev.edit(),
-		children: newSliceEdit(prev.children), folders: newSliceEdit(prev.folderMembers),
+		deviceCameras: prev.deviceCameras.edit(),
+		children:      newSliceEdit(prev.children), folders: newSliceEdit(prev.folderMembers),
 		servers: newSliceEdit(prev.serverCameras), archives: newSliceEdit(prev.archiveCameras),
 		detectors: newSliceEdit(prev.cameraDetectors), refs: newSliceEdit(prev.byRef),
 	}
@@ -328,11 +337,35 @@ func (p *patchBuilder) insert(entry *Entry) {
 	}
 }
 
+// moveDevice переносит камеру uid из списка устройства from в список to (пустое — нет устройства).
+func (p *patchBuilder) moveDevice(uid, from, to string) {
+	if from == to {
+		return
+	}
+	if from != "" {
+		cameras, _ := p.deviceCameras.get(from)
+		if n, found := slices.BinarySearch(cameras, uid); found {
+			if len(cameras) == 1 {
+				p.deviceCameras.delete(from)
+			} else {
+				p.deviceCameras.put(from, slices.Delete(slices.Clone(cameras), n, n+1))
+			}
+		}
+	}
+	if to != "" {
+		cameras, _ := p.deviceCameras.get(to)
+		if n, found := slices.BinarySearch(cameras, uid); !found {
+			p.deviceCameras.put(to, slices.Insert(slices.Clone(cameras), n, uid))
+		}
+	}
+}
+
 func (p *patchBuilder) finish() {
 	p.next.byUID = p.byUID.done()
 	p.next.byNGP = p.byNGP.done()
 	p.next.cameraServer = p.cameraServer.done()
 	p.next.cameraMeta = p.cameraMeta.done()
+	p.next.deviceCameras = p.deviceCameras.done()
 	p.next.kvRev = p.kvRev.done()
 	p.next.folderMembers = p.folders.done()
 	p.next.serverCameras = p.servers.done()

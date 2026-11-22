@@ -96,6 +96,20 @@ func BuildIndex(source index.SnapshotSource, versions *unitver.Store) func(conte
 	}
 }
 
+// RefreshCameras — точечное перечитывание камер по событию NGP для live.Options.Refresh
+// (план «Большой домен», 3.3; БД-4): записи SharedKV, свежие камеры и сверка наблюдателя тем же
+// порядком, что BuildIndex, поэтому версия точечного пути совпадает с версией пересборки.
+// Сеанс — системный аккаунт наблюдателя.
+func RefreshCameras(source index.CameraSource, versions *unitver.Store) func(context.Context, ngp.Session, *index.Index, []string) (index.CameraRefresh, error) {
+	kv, _ := source.(unitver.KV)
+	if versions == nil {
+		kv = nil
+	}
+	return func(ctx context.Context, session ngp.Session, idx *index.Index, uids []string) (index.CameraRefresh, error) {
+		return index.ReadCameraRefresh(ngp.WithToken(ctx, session.Token), source, kv, versions, idx, uids)
+	}
+}
+
 // Index возвращает общий индекс поколения стенда, суженный фильтром видимости сеанса.
 func (s *cachedIndexSource) Index(ctx context.Context, session ngp.Session) (*index.Index, error) {
 	key := index.Key{Generation: standGeneration(ctx)}
@@ -141,6 +155,14 @@ func (s *cachedIndexSource) asSystem(ctx context.Context, session ngp.Session, f
 func (s *cachedIndexSource) Update(ctx context.Context, session ngp.Session, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error) {
 	key := index.Key{Generation: standGeneration(ctx)}
 	return s.cache.Update(key, fn)
+}
+
+// Edit — точечная правка общего индекса (index.Cache.Edit): правка во время пересборки наблюдателя
+// повторяется на построенном индексе и не делает пересборку устаревшей (план «Большой домен», БД-4).
+func (s *cachedIndexSource) Edit(ctx context.Context, fn index.EditFunc) (old, updated *index.Index, err error) {
+	key := index.Key{Generation: standGeneration(ctx)}
+	old, updated, _, err = s.cache.Edit(key, fn)
+	return old, updated, err
 }
 
 func warnDangling(idx *index.Index) {

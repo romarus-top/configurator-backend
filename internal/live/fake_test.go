@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -221,4 +222,99 @@ func TestPollPublishesShortChange(t *testing.T) {
 	if _, n, _ := unitver.ParseVersion(after.Version); n != 2 {
 		t.Fatalf("версия %q, ожидали n=2", after.Version)
 	}
+}
+
+// БД-4 против поддельного NGP с SharedKV: переименование приходит в поток точечным путём,
+// без пересборки, а версия совпадает с той, что даёт BuildVersioned.
+func TestLiveRefreshAgainstFakeNGP(t *testing.T) {
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := fakengp.New(fakengp.Options{Password: "secret", EventHeartbeat: 200 * time.Millisecond})
+	if err := s.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(s)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) { return dialBuf(ctx, addr) }))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close(); stop() })
+	control := httptest.NewServer(s.ControlHandler())
+	t.Cleanup(control.Close)
+	session, err := conn.Authenticate(t.Context(), "root", "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	versions := unitver.New(unitver.Options{Poll: time.Hour})
+	var builds atomicCounter
+	build := func(ctx context.Context, session ngp.Session, prev *index.Index) (*index.Index, error) {
+		builds.add()
+		return index.BuildVersioned(ngp.WithToken(ctx, session.Token), conn, conn, versions, prev)
+	}
+	refresh := func(ctx context.Context, session ngp.Session, idx *index.Index, uids []string) (index.CameraRefresh, error) {
+		return index.ReadCameraRefresh(ngp.WithToken(ctx, session.Token), conn, conn, versions, idx, uids)
+	}
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	store := &recStore{Cache: cache}
+	hub := make(chanHub, 64)
+	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: build, Refresh: refresh})
+	t.Cleanup(m.Close)
+	key := index.Key{Generation: 1}
+	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
+		return build(ctx, session, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	m.Ensure(key, session)
+	waitFor3s(t, func() bool { live, _ := store.lastLive(); return live })
+	before := builds.get()
+
+	camera := st.Cameras[0].VideoAP
+	cameraUID := extid.FromNGP(camera)
+	started := time.Now()
+	resp, err := http.Post(control.URL+"/control/edit", "application/json",
+		strings.NewReader(`{"op":"rename","uid":"`+camera+`","name":"Точечно"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	got := hub.wait(t, func(c index.Change) bool { return c.UID == cameraUID && c.Type == index.ChangeChanged })
+	if elapsed := time.Since(started); elapsed > time.Second {
+		t.Errorf("событие → Change за %v, цель ≤ 1 с", elapsed)
+	}
+	if builds.get() != before || m.Stats().Refreshed == 0 {
+		t.Fatalf("пересборок после правки %d, точечных %d: ожидали точечный путь", builds.get()-before, m.Stats().Refreshed)
+	}
+	entry, _ := cache.Current(key).Get(cameraUID)
+	if entry.Name != "Точечно" || got.Version != entry.Version {
+		t.Fatalf("индекс: имя %q, версия %q, в потоке %q", entry.Name, entry.Version, got.Version)
+	}
+	if _, n, ok := unitver.ParseVersion(entry.Version); !ok || n != 2 {
+		t.Fatalf("версия %q, ожидали n=2 (правка мимо бакенда)", entry.Version)
+	}
+	rebuilt, err := build(t.Context(), session, cache.Current(key))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if diff := index.Diff(cache.Current(key), rebuilt); len(diff) != 0 {
+		t.Fatalf("точечный путь расходится с BuildVersioned: %+v", diff)
+	}
+}
+
+type atomicCounter struct {
+	mu sync.Mutex
+	n  int
+}
+
+func (c *atomicCounter) add() { c.mu.Lock(); c.n++; c.mu.Unlock() }
+func (c *atomicCounter) get() int {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.n
 }

@@ -47,6 +47,12 @@ type IndexUpdater interface {
 	Update(ctx context.Context, session ngp.Session, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error)
 }
 
+// IndexEditor — точечная правка общего индекса, которую пересборка наблюдателя не теряет
+// (index.Cache.Edit); fn годится для повторного вызова на другом индексе. Источник NewSystemIndexSource подходит.
+type IndexEditor interface {
+	Edit(ctx context.Context, fn index.EditFunc) (old, updated *index.Index, err error)
+}
+
 // UnitWriter — зависимости PATCH /units/{uid} (план 1.1, задача W1). nil в Deps — запись не настроена: 503.
 type UnitWriter struct {
 	NGP      WriteNGP
@@ -563,14 +569,21 @@ func (p *patchRun) publish(ctx context.Context, idx *index.Index, fresh map[stri
 // разницу (ADR-008: писатель не ждёт события NGP). Источник без IndexUpdater или ключа без индекса — idx.
 func applyToIndex(ctx context.Context, src IndexSource, publisher ChangePublisher, session ngp.Session,
 	idx *index.Index, fresh map[string]index.FreshCamera, recs map[string]unitver.Record) *index.Index {
-	up, ok := src.(IndexUpdater)
-	if !ok {
-		return idx
-	}
-	old, next, err := up.Update(ctx, session, func(cur *index.Index) *index.Index {
+	apply := func(cur *index.Index) *index.Index {
 		withVersions, _ := cur.WithCameras(fresh).WithVersions(recs, cur)
 		return withVersions
-	})
+	}
+	var old, next *index.Index
+	var err error
+	if ed, ok := src.(IndexEditor); ok {
+		old, next, err = ed.Edit(ctx, func(cur *index.Index) (*index.Index, []index.Change, error) {
+			return apply(cur), nil, nil
+		})
+	} else if up, ok := src.(IndexUpdater); ok {
+		old, next, err = up.Update(ctx, session, apply)
+	} else {
+		return idx
+	}
 	if err != nil {
 		if !errors.Is(err, index.ErrGone) {
 			slog.Warn("итог записи не подставлен в индекс", "error", err)

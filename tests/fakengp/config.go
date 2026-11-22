@@ -3,8 +3,11 @@ package fakengp
 import (
 	"context"
 	"fmt"
+	"hash/maphash"
 	"math"
+	"strconv"
 	"strings"
+	"unsafe"
 
 	"google.golang.org/protobuf/proto"
 
@@ -25,7 +28,7 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := s.store
-	idx := newConfigStoreIndex(st)
+	idx := s.configIndex(st)
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{} // повтор uid в ответе не нужен: NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1756
 	for _, uid := range uids {
@@ -144,7 +147,7 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := s.store
-	idx := newConfigStoreIndex(st)
+	idx := s.configIndex(st)
 	noDeviceSetup := s.opts.NoDeviceSetup
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{}
@@ -263,6 +266,62 @@ type configStoreIndex struct {
 	byDetector        map[string]*Detector
 	detectorsByNode   map[string][]*Detector
 }
+
+// configIndex — индекс набора для RPC, построенный заново, только если набор изменился. Вызывается под s.mu.
+// На 250 000 камер newConfigStoreIndex идёт ~1,4 с и делал точечное чтение одной камеры дороже
+// пересборки (замер БД-4); настоящий NGP читает объект по uid без обхода всего домена.
+// Правок набора много и в разных местах, поэтому изменение ловит отпечаток: срезы набора
+// (длина и начало массива — индекс держит указатели в них) и все ключи, по которым строится индекс.
+func (s *Server) configIndex(st *Store) *configStoreIndex {
+	fp := configFingerprint(st)
+	if s.configIdx != nil && s.configIdxFP == fp {
+		return s.configIdx
+	}
+	s.configIdx, s.configIdxFP = newConfigStoreIndex(st), fp
+	return s.configIdx
+}
+
+func configFingerprint(st *Store) uint64 {
+	if st == nil {
+		return 0
+	}
+	var h maphash.Hash
+	h.SetSeed(configSeed)
+	sep := func(parts ...string) {
+		for _, part := range parts {
+			h.WriteString(part)
+			h.WriteByte(0)
+		}
+	}
+	slice := func(n int, first unsafe.Pointer) {
+		sep(strconv.Itoa(n), strconv.FormatUint(uint64(uintptr(first)), 16))
+	}
+	sep(strconv.FormatUint(uint64(uintptr(unsafe.Pointer(st))), 16))
+	slice(len(st.Cameras), unsafe.Pointer(unsafe.SliceData(st.Cameras)))
+	for i := range st.Cameras {
+		c := &st.Cameras[i]
+		sep(c.DeviceUID, strconv.Itoa(c.ChannelNumber), c.VideoAP, c.NodeUID, strconv.FormatBool(c.MicrophoneName != ""))
+	}
+	slice(len(st.Storages), unsafe.Pointer(unsafe.SliceData(st.Storages)))
+	for i := range st.Storages {
+		sep(st.Storages[i].UID, st.Storages[i].NodeUID)
+	}
+	slice(len(st.Volumes), unsafe.Pointer(unsafe.SliceData(st.Volumes)))
+	for i := range st.Volumes {
+		sep(st.Volumes[i].UID, st.Volumes[i].StorageUID)
+	}
+	slice(len(st.Bindings), unsafe.Pointer(unsafe.SliceData(st.Bindings)))
+	for i := range st.Bindings {
+		sep(st.Bindings[i].StorageUID, st.Bindings[i].CameraRef)
+	}
+	slice(len(st.Detectors), unsafe.Pointer(unsafe.SliceData(st.Detectors)))
+	for i := range st.Detectors {
+		sep(st.Detectors[i].UID, st.Detectors[i].NodeUID)
+	}
+	return h.Sum64()
+}
+
+var configSeed = maphash.MakeSeed()
 
 func newConfigStoreIndex(st *Store) *configStoreIndex {
 	idx := &configStoreIndex{

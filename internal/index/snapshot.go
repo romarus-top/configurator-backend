@@ -41,6 +41,9 @@ type Device struct {
 	// password (../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:162-170). Без Full группа device
 	// хэша версии — «неизвестно», login и secrets.password не видны.
 	Full bool
+	// ETag — ревизия пакета DeviceIpint (ngp.Unit.ConfigETag): совпавший etag события пакета
+	// пропускает точечное перечитывание (план «Большой домен», 3.3, п. 1 образца AxxonNext).
+	ETag string
 }
 
 type Camera struct {

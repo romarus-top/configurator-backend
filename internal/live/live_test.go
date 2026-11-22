@@ -118,6 +118,9 @@ type fakeNGP struct {
 	cameraCount int
 	activated   bool
 	fail        bool
+	etag        string // ревизия пакета устройства
+	// gate — пока не закрыт, build держит прочитанный снимок и не возвращается (долгая пересборка).
+	gate chan struct{}
 }
 
 func (f *fakeNGP) snapshot() index.Snapshot {
@@ -135,19 +138,28 @@ func (f *fakeNGP) snapshot() index.Snapshot {
 	return index.Snapshot{
 		Domain:  index.Domain{UID: domainUID, Name: "Домен"},
 		Nodes:   []index.Node{{UID: nodeUID, Name: nodeName, Allocated: true, State: "STARTED"}},
-		Devices: []index.Device{{UID: deviceUID, NodeUID: nodeUID}},
+		Devices: []index.Device{{UID: deviceUID, NodeUID: nodeUID, ETag: f.etag}},
 		Cameras: cameras,
 	}
 }
 
-func (f *fakeNGP) build(_ context.Context, _ ngp.Session, prev *index.Index) (*index.Index, error) {
+func (f *fakeNGP) build(ctx context.Context, _ ngp.Session, prev *index.Index) (*index.Index, error) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.builds++
 	if f.fail {
+		f.mu.Unlock()
 		return nil, errors.New("NGP недоступен")
 	}
-	return index.Rebuild(f.snapshot(), prev)
+	snapshot, gate := f.snapshot(), f.gate
+	f.mu.Unlock()
+	if gate != nil {
+		select {
+		case <-gate:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return index.Rebuild(snapshot, prev)
 }
 
 func (f *fakeNGP) rebuilds() int {
@@ -196,6 +208,7 @@ type recStore struct {
 	mu      sync.Mutex
 	live    []bool
 	updates int
+	commits int // удачные Refresh
 }
 
 func (s *recStore) SetLive(key index.Key, live bool) {
@@ -205,11 +218,27 @@ func (s *recStore) SetLive(key index.Key, live bool) {
 	s.mu.Unlock()
 }
 
-func (s *recStore) Update(key index.Key, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error) {
+func (s *recStore) Refresh(ctx context.Context, key index.Key, build func(context.Context, *index.Index) (*index.Index, error)) (old, updated *index.Index, err error) {
+	old, updated, err = s.Cache.Refresh(ctx, key, build)
+	if err == nil {
+		s.mu.Lock()
+		s.commits++
+		s.mu.Unlock()
+	}
+	return old, updated, err
+}
+
+func (s *recStore) committed() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.commits
+}
+
+func (s *recStore) Edit(key index.Key, fn index.EditFunc) (old, updated *index.Index, changes []index.Change, err error) {
 	s.mu.Lock()
 	s.updates++
 	s.mu.Unlock()
-	return s.Cache.Update(key, fn)
+	return s.Cache.Edit(key, fn)
 }
 
 func (s *recStore) takeUpdates() int {
@@ -297,6 +326,13 @@ func (r *rig) waitRebuilds(want int) {
 	for r.ngp.rebuilds() < want {
 		if time.Now().After(deadline) {
 			r.t.Fatalf("пересборок %d, ожидали %d", r.ngp.rebuilds(), want)
+		}
+		time.Sleep(time.Millisecond)
+	}
+	// Пересборка идёт в своей горутине: ждём, пока её итог записан и разобран.
+	for r.m.rebuilding() {
+		if time.Now().After(deadline) {
+			r.t.Fatal("пересборка не закончилась за 1 с")
 		}
 		time.Sleep(time.Millisecond)
 	}

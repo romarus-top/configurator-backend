@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -45,6 +46,9 @@ type Index struct {
 	// 1.1: полнота групп хэша версии камер и ревизии записей SharedKV (versions.go).
 	cameraMeta partMap[cameraMeta]
 	kvRev      partMap[string]
+	// БД-4: камеры устройства NGP (uid DeviceIpint → uid камер по возрастанию). Без неё событие пакета
+	// устройства и захват записи (DeviceCameras) обходили все камеры: 130 мс на 250 000.
+	deviceCameras partMap[[]string]
 
 	// БД-6: фильтр видимости копии For и её сводка; у индекса кэша оба nil (visible.go).
 	visible        Visible
@@ -130,7 +134,9 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	deviceProperties := make(map[string]map[string]any, len(snapshot.Devices))
 	deviceSecrets := make(map[string]map[string]bool, len(snapshot.Devices))
 	deviceFull := make(map[string]bool, len(snapshot.Devices))
+	deviceETags := make(map[string]string, len(snapshot.Devices))
 	for _, device := range snapshot.Devices {
+		deviceETags[device.UID] = device.ETag
 		deviceFull[device.UID] = device.Full
 		deviceNodes[device.UID] = device.NodeUID
 		deviceProperties[device.UID] = device.Properties
@@ -273,6 +279,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		meta := cameraMeta{
 			listDisplayID: camera.DisplayID, channel: camera.ChannelLoaded, archive: snapshot.ArchivesComplete,
 			deviceUID: camera.DeviceID, channelUID: camera.ChannelUID, privacyMasks: camera.PrivacyMasks,
+			deviceETag: deviceETags[camera.DeviceID],
 		}
 		if camera.ChannelLoaded {
 			delete(properties, "identifier")
@@ -461,8 +468,17 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		idx.summary = prev.summary
 	}
 	idx.cameraMeta = newPartMapSized[cameraMeta](len(b.cameraMeta))
+	byDevice := make(map[string][]string)
 	for uid, meta := range b.cameraMeta {
 		idx.cameraMeta.put(uid, meta)
+		if meta.deviceUID != "" {
+			byDevice[meta.deviceUID] = append(byDevice[meta.deviceUID], uid)
+		}
+	}
+	idx.deviceCameras = newPartMapSized[[]string](len(byDevice))
+	for device, cameras := range byDevice {
+		slices.Sort(cameras)
+		idx.deviceCameras.put(device, cameras)
 	}
 	sortCameraChildren(idx)
 	return idx, nil

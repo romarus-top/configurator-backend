@@ -3,7 +3,10 @@
 //
 //   - KindResync (подписка открыта или переоткрыта) — немедленная полная пересборка: события
 //     за разрыв NGP не повторяет;
-//   - KindConfig и KindTopology склеиваются Debounce (300 мс от первого события) в одну пересборку;
+//   - KindConfig и KindTopology склеиваются Debounce (300 мс от первого события). С Options.Refresh
+//     пачка разбирается по таблице «событие → что перечитать» (план «Большой домен», 3.3; БД-4):
+//     камеры перечитываются точечно, события вне таблицы только считаются, остальное — одна пересборка;
+//     три неудачи точечного перечитывания — пересборка, склеенная тем же окном. Без Refresh — пересборка;
 //   - KindState склеивается StateBatch (100 мс от первого события) в одну пакетную правку связи
 //     без RPC и без смены version; пересборка сначала применяет накопленную пачку;
 //   - раз в Poll (2 с, 1.1) — опрос записей версий камер в SharedKV двумя вызовами ESHKV_STRIPPED
@@ -20,8 +23,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/index"
@@ -31,12 +36,14 @@ import (
 
 // Значения по умолчанию Options (план 0.3, раздел 3.3; В-28, В-39).
 const (
-	DefaultDebounce       = 300 * time.Millisecond
-	DefaultStateBatch     = 100 * time.Millisecond
-	DefaultAudit          = 10 * time.Minute
-	DefaultSilence        = 20 * time.Second // адаптер сам рвёт подписку после 15 с без пульса
-	DefaultRetry          = 5 * time.Second
-	DefaultRebuildTimeout = 10 * time.Second
+	DefaultDebounce   = 300 * time.Millisecond
+	DefaultStateBatch = 100 * time.Millisecond
+	DefaultAudit      = 10 * time.Minute
+	DefaultSilence    = 20 * time.Second // адаптер сам рвёт подписку после 15 с без пульса
+	DefaultRetry      = 5 * time.Second
+	// DefaultRebuildTimeout — срок пересборки наблюдателя, тот же, что у построения в кэше (БД-7):
+	// 250 000 камер строятся минуты, и прежние 10 с обрывали каждую пересборку большого домена.
+	DefaultRebuildTimeout = index.DefaultBuildBudget
 )
 
 // Причины пересборки — для журнала (ADR-012, index_rebuilds_total{reason}).
@@ -46,6 +53,7 @@ const (
 	reasonAudit     = "audit"
 	reasonRetry     = "retry"
 	reasonPoll      = "poll"
+	reasonFallback  = "refresh-fallback"
 )
 
 // Source открывает подписку на события NGP; *ngp.Conn подходит.
@@ -56,7 +64,8 @@ type Source interface {
 // Store — кэш индексов; *index.Cache подходит.
 type Store interface {
 	Refresh(ctx context.Context, key index.Key, build func(context.Context, *index.Index) (*index.Index, error)) (old, updated *index.Index, err error)
-	Update(key index.Key, fn func(*index.Index) *index.Index) (old, updated *index.Index, err error)
+	// Edit — точечная правка; правка во время Refresh повторяется на построенном индексе (БД-4).
+	Edit(key index.Key, fn index.EditFunc) (old, updated *index.Index, changes []index.Change, err error)
 	SetLive(key index.Key, live bool)
 	Current(key index.Key) *index.Index
 }
@@ -100,6 +109,10 @@ type Options struct {
 	// Build при этом должен строить индекс с версиями (index.BuildVersioned).
 	Versions *unitver.Store
 	KV       unitver.KV
+
+	// Refresh включает точечное перечитывание камер по событиям (БД-4); nil — каждое событие
+	// конфигурации и топологии ведёт к пересборке.
+	Refresh RefreshFunc
 }
 
 // Manager держит наблюдателей ключей индекса.
@@ -112,6 +125,8 @@ type Manager struct {
 	watchers map[index.Key]*watcher
 	closed   bool
 	wg       sync.WaitGroup
+
+	stats stats
 }
 
 // New создаёт Manager. Close обязателен.
@@ -229,6 +244,9 @@ type watcher struct {
 	subscribed bool // подписка открыта (был resync, нет тишины)
 	built      bool // последняя пересборка удалась
 	live       bool // значение, переданное Store.SetLive
+
+	// rebuilding — пересборка идёт: ставит и снимает run, читают тесты (Manager.rebuilding).
+	rebuilding atomic.Bool
 }
 
 func (w *watcher) stop() { w.cancel() }
@@ -258,14 +276,27 @@ func (w *watcher) currentSession() ngp.Session {
 func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 	o := w.m.o
 	w.log.Info("живой индекс: подписка запущена")
+	// Пересборка идёт в своей горутине (БД-4): на 250 000 камер она длится минуты, и цикл
+	// всё это время разбирает события, пачки связи и точечные перечитывания. Одновременно — одна
+	// пересборка; запрос во время неё ставится в очередь (queued) и запускается после.
+	var building sync.WaitGroup
+	done := make(chan error, 1)
+	inFlight := false
+	queued := ""
 	defer func() {
 		w.cancel()
+		building.Wait()
 		w.setLive(false)
 		w.log.Info("живой индекс: подписка закрыта")
 	}()
 
-	var debounce, stateBatch, retry, poll Timer
+	var debounce, stateBatch, retry, poll, refreshRetry Timer
 	var stateEvents []ngp.Event
+	// Точечный путь (БД-4): события пачки, камеры к перечитыванию, номер попытки, пересборка взамен.
+	var topoEvents []ngp.Event
+	var pendingCameras []string
+	attempts := 0
+	forceRebuild := false
 	audit := o.Clock.NewTimer(o.Audit)
 	silence := o.Clock.NewTimer(o.Silence)
 	polling := o.Versions != nil && o.KV != nil
@@ -273,7 +304,7 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		poll = o.Clock.NewTimer(o.Versions.Options().Poll)
 	}
 	defer func() {
-		for _, t := range []Timer{debounce, stateBatch, retry, audit, silence, poll} {
+		for _, t := range []Timer{debounce, stateBatch, retry, audit, silence, poll, refreshRetry} {
 			if t != nil {
 				t.Stop()
 			}
@@ -303,7 +334,32 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			retry.Stop()
 			retry = nil
 		}
-		err := w.rebuild(ctx, reason)
+		// Пересборка читает всё: накопленный точечный путь ей больше не нужен.
+		if refreshRetry != nil {
+			refreshRetry.Stop()
+			refreshRetry = nil
+		}
+		topoEvents, pendingCameras, attempts, forceRebuild = nil, nil, 0, false
+		if inFlight {
+			if queued == "" {
+				queued = reason
+			}
+			return true
+		}
+		inFlight = true
+		w.rebuilding.Store(true)
+		building.Add(1)
+		go func() {
+			defer building.Done()
+			done <- w.rebuild(ctx, reason)
+		}()
+		return true
+	}
+
+	// finished — итог пересборки из горутины; false — наблюдателю выйти.
+	finished := func(err error) bool {
+		inFlight = false
+		defer func() { w.rebuilding.Store(inFlight) }()
 		switch {
 		case errors.Is(err, index.ErrGone):
 			w.log.Info("живой индекс: ключа больше нет в кэше")
@@ -313,14 +369,52 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 				return false
 			}
 			w.built = false
-			w.log.Warn("живой индекс: пересборка не удалась, индекс живёт по сроку", "reason", reason, "error", err)
-			retry = o.Clock.NewTimer(o.Retry)
+			w.log.Warn("живой индекс: пересборка не удалась, индекс живёт по сроку", "error", err)
+			if queued == "" && retry == nil {
+				retry = o.Clock.NewTimer(o.Retry)
+			}
 		default:
 			w.built = true
 		}
 		w.syncLive()
 		audit.Stop()
 		audit = o.Clock.NewTimer(o.Audit)
+		if queued != "" {
+			reason := queued
+			queued = ""
+			return rebuild(reason)
+		}
+		return true
+	}
+
+	// refreshCameras — одна попытка точечного перечитывания pendingCameras; false — наблюдателю выйти.
+	refreshCameras := func() bool {
+		err := w.refresh(ctx, pendingCameras)
+		switch {
+		case err == nil:
+			pendingCameras, attempts = nil, 0
+			return true
+		case errors.Is(err, index.ErrGone):
+			w.log.Info("живой индекс: ключа больше нет в кэше")
+			return false
+		case ctx.Err() != nil:
+			return false
+		}
+		attempts++
+		// Камеры нет в NGP или правка не легла — повтор не поможет.
+		final := errors.Is(err, errRefreshPatch) || errors.Is(err, index.ErrNotFound) || attempts >= refreshAttempts
+		if !final {
+			w.log.Info("живой индекс: точечное перечитывание не удалось, повтор", "attempt", attempts, "error", err)
+			refreshRetry = o.Clock.NewTimer(refreshBackoff << (attempts - 1))
+			return true
+		}
+		w.m.stats.fallbacks.Add(1)
+		w.log.Warn("живой индекс: точечное перечитывание не удалось, пересборка", "attempts", attempts, "cameras", len(pendingCameras), "error", err)
+		pendingCameras, attempts, forceRebuild = nil, 0, true
+		// Пересборка склеивается окном Debounce: шторм отказов не даёт пересборок подряд (В-39).
+		if debounce == nil {
+			debounce = o.Clock.NewTimer(o.Debounce)
+		}
 		return true
 	}
 
@@ -328,6 +422,10 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		select {
 		case <-ctx.Done():
 			return
+		case err := <-done:
+			if !finished(err) {
+				return
+			}
 		case ev, ok := <-events:
 			if !ok {
 				return
@@ -349,6 +447,9 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 					}
 				}
 			case ngp.KindConfig, ngp.KindTopology:
+				if o.Refresh != nil {
+					topoEvents = append(topoEvents, ev)
+				}
 				if debounce == nil {
 					debounce = o.Clock.NewTimer(o.Debounce)
 				}
@@ -363,7 +464,40 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			}
 		case <-timerC(debounce):
 			debounce = nil
-			if !rebuild(reasonEvent) {
+			if o.Refresh == nil || forceRebuild {
+				reason := reasonEvent
+				if forceRebuild {
+					reason = reasonFallback
+				}
+				if !rebuild(reason) {
+					return
+				}
+				continue
+			}
+			current := o.Store.Current(w.key)
+			if current == nil {
+				w.log.Info("живой индекс: ключа больше нет в кэше")
+				return
+			}
+			events := topoEvents
+			topoEvents = nil
+			plan := w.classify(current, events)
+			if plan.rebuild {
+				if !rebuild(reasonEvent) {
+					return
+				}
+				continue
+			}
+			if len(plan.cameras) == 0 {
+				continue
+			}
+			pendingCameras = mergeSorted(pendingCameras, plan.cameras)
+			if refreshRetry == nil && !refreshCameras() {
+				return
+			}
+		case <-timerC(refreshRetry):
+			refreshRetry = nil
+			if !refreshCameras() {
 				return
 			}
 		case <-timerC(stateBatch):
@@ -410,6 +544,18 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 	}
 }
 
+// rebuilding — идёт ли пересборка у какого-нибудь наблюдателя (для тестов).
+func (m *Manager) rebuilding() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for _, w := range m.watchers {
+		if w.rebuilding.Load() {
+			return true
+		}
+	}
+	return false
+}
+
 func (w *watcher) syncLive() { w.setLive(w.subscribed && w.built) }
 
 func (w *watcher) setLive(live bool) {
@@ -441,6 +587,11 @@ func (w *watcher) rebuild(ctx context.Context, reason string) error {
 		return err
 	}
 	changes := index.Diff(old, updated)
+	if reason == reasonAudit && len(changes) > 0 {
+		// Сверка ловит пропущенное событие и ошибку точечного пути (раздел 3.3, В-37в).
+		w.m.stats.drift.Add(1)
+		w.log.Warn("живой индекс: сверка нашла расхождение с индексом", "changes", len(changes))
+	}
 	w.log.Info("живой индекс: пересборка", "reason", reason, "duration", o.Clock.Now().Sub(started), "changes", len(changes))
 	w.publish(changes)
 	return nil
@@ -521,12 +672,14 @@ func (w *watcher) poll(ctx context.Context) (need bool, err error) {
 			return true, nil // запись описывает другое содержимое объекта: индекс устарел
 		}
 	}
-	old, updated, err := o.Store.Update(w.key, func(idx *index.Index) *index.Index {
-		next, rejected := idx.WithVersions(recs, idx)
-		if len(rejected) > 0 {
-			need = true
-		}
-		return next
+	// Отказ записи (rejected) считается на текущем индексе до правки: Edit может повторить fn
+	// на индексе пересборки, и fn не пишет в переменные снаружи.
+	if _, rejected := current.WithVersions(recs, current); len(rejected) > 0 {
+		need = true
+	}
+	old, updated, _, err := o.Store.Edit(w.key, func(idx *index.Index) (*index.Index, []index.Change, error) {
+		next, _ := idx.WithVersions(recs, idx)
+		return next, nil, nil
 	})
 	if err != nil {
 		return false, err
@@ -538,8 +691,7 @@ func (w *watcher) poll(ctx context.Context) (need bool, err error) {
 // applyState применяет пачку событий связи без RPC. Объект, которого нет в индексе, пропускается:
 // его состояние придёт с ближайшей пересборкой. ByNGP разрешается внутри Store.Update по актуальному индексу.
 func (w *watcher) applyState(events []ngp.Event) error {
-	var changes []index.Change
-	_, _, err := w.m.o.Store.Update(w.key, func(idx *index.Index) *index.Index {
+	_, _, changes, err := w.m.o.Store.Edit(w.key, func(idx *index.Index) (*index.Index, []index.Change, error) {
 		updates := make([]index.StatusUpdate, 0, len(events))
 		for _, ev := range events {
 			ngpUID := ev.Name
@@ -554,9 +706,8 @@ func (w *watcher) applyState(events []ngp.Event) error {
 			status.Link = ev.Link
 			updates = append(updates, index.StatusUpdate{UID: entry.UID, Status: status})
 		}
-		var updated *index.Index
-		updated, changes = idx.ApplyStatus(updates)
-		return updated
+		updated, changes := idx.ApplyStatus(updates)
+		return updated, changes, nil
 	})
 	if err != nil {
 		return err
@@ -571,6 +722,13 @@ func (w *watcher) publish(changes []index.Change) {
 		// каждого потока отсекает hub.
 		w.m.o.Publisher.Publish("", changes)
 	}
+}
+
+// mergeSorted объединяет два отсортированных списка uid без повторов.
+func mergeSorted(a, b []string) []string {
+	out := append(slices.Clone(a), b...)
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 func keyString(key index.Key) string { return fmt.Sprintf("system/%d", key.Generation) }

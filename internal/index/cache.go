@@ -55,7 +55,19 @@ type cacheEntry struct {
 	live bool
 	// seq растёт с каждой записью индекса; построение по сроку, начатое при другом seq, не записывается.
 	seq uint64
+	// refreshing — сколько Refresh ключа идёт сейчас; пока их больше нуля, Edit пишет правки в journal.
+	refreshing int
+	journal    []journalEdit
 }
+
+// journalEdit — правка Edit, записанная во время Refresh: seq — номер записи индекса после неё.
+type journalEdit struct {
+	seq uint64
+	fn  EditFunc
+}
+
+// EditFunc — точечная правка индекса для Edit: новый индекс и его изменения. Ошибка — индекс не меняется.
+type EditFunc func(*Index) (*Index, []Change, error)
 
 type cacheBuild struct {
 	done  chan struct{}
@@ -181,9 +193,12 @@ func (c *Cache) Current(key Key) *Index {
 
 // Refresh строит индекс ключа сейчас и записывает его. build получает текущий индекс (для Rebuild).
 // Возвращает индекс до записи и новый — их разница уходит в поток. Ключа нет или у него ещё нет
-// индекса — ErrGone: живой индекс не создаёт ключи сам. Индекс сменился за время построения
-// (Update писателя, другое построение) — ErrStaleBuild: результат построен по старым данным
-// и не записывается (план 1.1, раздел 3.1).
+// индекса — ErrGone: живой индекс не создаёт ключи сам.
+//
+// Точечные правки Edit, сделанные за время построения, Refresh применяет заново к построенному
+// индексу: пересборка большого домена идёт минуты, а события и записи за это время не останавливаются
+// (план «Большой домен», БД-4). Индекс сменился иначе (Update писателя, другое построение) —
+// ErrStaleBuild: результат построен по старым данным и не записывается (план 1.1, раздел 3.1).
 func (c *Cache) Refresh(ctx context.Context, key Key, build func(context.Context, *Index) (*Index, error)) (old, updated *Index, err error) {
 	c.mu.Lock()
 	entry, ok := c.entries[key]
@@ -192,27 +207,82 @@ func (c *Cache) Refresh(ctx context.Context, key Key, build func(context.Context
 		return nil, nil, ErrGone
 	}
 	prev, seq := entry.index, entry.seq
+	entry.refreshing++
 	c.mu.Unlock()
 
 	idx, err := build(ctx, prev)
-	if err != nil {
-		return nil, nil, err
-	}
-	idx = idx.Shared()
 
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	edits := entry.endRefresh(seq)
+	if err != nil {
+		return nil, nil, err
+	}
 	if c.entries[key] != entry || entry.index == nil || c.closed {
 		return nil, nil, ErrGone
 	}
-	if entry.seq != seq {
+	if entry.seq != seq+uint64(len(edits)) {
 		return nil, nil, ErrStaleBuild
+	}
+	idx = idx.Shared()
+	for _, edit := range edits {
+		// Правка, которая не легла на свежий индекс, пропускается: объект теперь такой, каким
+		// его прочла пересборка, а расхождение поймает сверка наблюдателя.
+		if next, _, err := edit.fn(idx); err == nil && next != nil {
+			idx = next.Shared()
+		}
 	}
 	old = entry.index
 	entry.index = idx
 	entry.builtAt = c.now()
 	entry.seq++
 	return old, idx, nil
+}
+
+// endRefresh снимает отметку Refresh, начатого при seq, и отдаёт правки Edit после seq.
+// Вызывается под c.mu.
+func (e *cacheEntry) endRefresh(seq uint64) []journalEdit {
+	var edits []journalEdit
+	for _, edit := range e.journal {
+		if edit.seq > seq {
+			edits = append(edits, edit)
+		}
+	}
+	e.refreshing--
+	if e.refreshing == 0 {
+		e.journal = nil
+	}
+	return edits
+}
+
+// Edit — точечная правка индекса ключа (Patch, ApplyStatus, WithVersions) под замком кэша.
+// В отличие от Update, пока идёт Refresh этого ключа, кэш запоминает fn и применяет её заново
+// к построенному индексу, поэтому правка не теряется и не делает пересборку устаревшей.
+// fn — быстрая, без RPC, и годится для повторного вызова на другом индексе из другой горутины:
+// она не пишет в переменные снаружи, а отдаёт изменения результатом (changes — первого вызова).
+// Замену индекса целиком делай через Update: её повтор откатил бы пересборку.
+func (c *Cache) Edit(key Key, fn EditFunc) (old, updated *Index, changes []Change, err error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	entry, ok := c.entries[key]
+	if !ok || entry.index == nil || c.closed {
+		return nil, nil, nil, ErrGone
+	}
+	old = entry.index
+	next, changes, err := fn(old)
+	if err != nil {
+		return old, old, nil, err
+	}
+	if next == nil || next == old {
+		return old, old, changes, nil
+	}
+	entry.index = next.Shared()
+	entry.builtAt = c.now()
+	entry.seq++
+	if entry.refreshing > 0 {
+		entry.journal = append(entry.journal, journalEdit{seq: entry.seq, fn: fn})
+	}
+	return old, entry.index, changes, nil
 }
 
 // Update заменяет индекс ключа на fn(текущий) под замком кэша. fn должна быть быстрой и без RPC.

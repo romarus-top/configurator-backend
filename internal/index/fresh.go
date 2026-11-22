@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"maps"
 	"slices"
-	"sort"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
@@ -34,7 +33,10 @@ type FreshCamera struct {
 	DeviceUID    string
 	ChannelUID   string
 	PrivacyMasks []PrivacyMask
-	meta         cameraMeta
+	// Streams — потоки камеры из того же мини-снимка, с версиями-хэшами Rebuild; их подставляет
+	// точечное перечитывание (PatchCameras), WithCameras оставляет потоки индекса.
+	Streams []Entry
+	meta    cameraMeta
 }
 
 // Hashes считает хэши групп свежей камеры тем же кодом, что HashGroups индекса. props — props записи
@@ -53,14 +55,8 @@ func (i *Index) DeviceCameras(uid string) []string {
 	if meta.deviceUID == "" {
 		return []string{uid}
 	}
-	var out []string
-	for other, m := range i.cameraMeta.all() {
-		if m.deviceUID == meta.deviceUID {
-			out = append(out, other)
-		}
-	}
-	sort.Strings(out)
-	return out
+	cameras, _ := i.deviceCameras.get(meta.deviceUID)
+	return slices.Clone(cameras)
 }
 
 // LoadCameras свежо читает камеры uids из NGP мини-снимком: BatchGetCameras, дети узлов камер
@@ -133,6 +129,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 				if child.Type == "DeviceIpint" && devices[child.UID] {
 					snapshot.Devices = append(snapshot.Devices, Device{
 						UID: child.UID, NodeUID: node.UID, Properties: child.Properties, SecretsSet: child.SecretsSet,
+						ETag: child.ConfigETag,
 					})
 				}
 			}
@@ -165,7 +162,14 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 		}
 		entry := withArchiveFields(*stored, known[uid])
 		meta, _ := built.cameraMeta.get(uid)
+		var streams []Entry
+		for _, child := range built.childrenOf(uid) {
+			if child.Kind == "stream" {
+				streams = append(streams, cloneEntry(*child))
+			}
+		}
 		out[uid] = FreshCamera{
+			Streams:      streams,
 			Entry:        cloneEntry(entry),
 			Access:       access[entry.NGPUID],
 			DeviceUID:    meta.deviceUID,

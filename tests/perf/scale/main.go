@@ -147,7 +147,7 @@ func runScale(cameras, nodes int, options scaleOptions) error {
 	results = append(results, limitedDurationMeasurement("Пачка 2 500 событий связи (узлы 1 % без связи)", measureLinkBatch(base, snapshot), "≤ 300 мс", 300*time.Millisecond))
 	results = append(results, limitedDurationMeasurement("Точечная правка камеры (Patch), медиана 100", measureCameraPatch(snapshot, base), "≤ 20 мс", 20*time.Millisecond))
 	results = append(results, limitedDurationMeasurement("Точечная правка хранилища со 100 привязками (Patch), медиана 100", measureStoragePatch(snapshot, base), "≤ 100 мс", 100*time.Millisecond))
-	results = append(results, measurement{name: "Событие → Change на поддельном NGP, правка камеры", value: "— (БД-4)", target: "≤ 1 с", result: "—"})
+	results = append(results, measurement{name: "Событие → Change на поддельном NGP, правка камеры", value: "— (режим -load)", target: "≤ 1 с", result: "—"})
 	results = append(results, measureCacheUsers(snapshot, base, heapMiB, options.users))
 
 	for _, page := range []struct {

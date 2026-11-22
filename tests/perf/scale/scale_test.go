@@ -30,7 +30,7 @@ func TestRunScalePrintsGoalRows(t *testing.T) {
 		"Точечная правка хранилища со 100 привязками (Patch), медиана 100",
 		"Память 2 пользователей через Cache",
 		"Событие → Change на поддельном NGP, правка камеры",
-		"— (БД-4)",
+		"— (режим -load)",
 	} {
 		if !strings.Contains(output, want) {
 			t.Errorf("в выводе нет %q:\n%s", want, output)
@@ -47,7 +47,7 @@ func TestRunScaleLoadMode(t *testing.T) {
 			t.Fatal(err)
 		}
 	})
-	for _, want := range []string{"Загрузка снимка через поддельный NGP", "Время до готовности после старта"} {
+	for _, want := range []string{"Загрузка снимка через поддельный NGP", "Время до готовности после старта", "Событие → Change на поддельном NGP, правка камеры, медиана 5"} {
 		if !strings.Contains(output, want) {
 			t.Errorf("в выводе нет %q:\n%s", want, output)
 		}

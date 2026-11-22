@@ -95,6 +95,7 @@ func main() {
 		liveIndex := live.New(live.Options{
 			Instance: instance, Source: conn, Store: cache, Publisher: deps.Hub,
 			Build: httpapi.BuildIndex(conn, versions), Log: log, Versions: versions, KV: conn,
+			Refresh: httpapi.RefreshCameras(conn, versions), RebuildTimeout: cfg.IndexBuildBudget,
 		})
 		defer liveIndex.Close()
 		deps.IndexSource = httpapi.NewSystemIndexSource(cache, conn, versions, liveIndex,

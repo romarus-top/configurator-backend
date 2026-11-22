@@ -20,6 +20,7 @@ type cameraMeta struct {
 	deviceUID     string        // DeviceIpint NGP: захват по устройству и запись login, password
 	channelUID    string        // VideoChannel NGP: запись name, identifier
 	privacyMasks  []PrivacyMask // uid и тип масок для позиционной записи В-72
+	deviceETag    string        // ревизия пакета устройства; в хэш не входит (БД-4)
 }
 
 const (
@@ -295,6 +296,7 @@ func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, v
 	if err != nil {
 		return nil, err
 	}
+	keepConfirmedETags(&snapshot, prev)
 	idx, err := Rebuild(snapshot, prev)
 	if err != nil || kv == nil {
 		return idx, err
@@ -326,4 +328,28 @@ func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, v
 		slog.Info("версии объектов устарели во время пересборки", "stale", len(observed.Stale), "rejected", len(rejected))
 	}
 	return idx, nil
+}
+
+// keepConfirmedETags оставляет в полном снимке только ревизии пакетов устройств, которые уже были
+// в prev (БД-4). Совпавший etag события пропускает точечное перечитывание, а это верно, только если
+// индекс знает и содержимое, и версию камеры. Полная сборка, прочитавшая NGP посреди чужой записи,
+// знает новое содержимое при ещё не закрытой записи SharedKV (старая версия). Её новый etag не даёт
+// права пропуска: первое событие пакета перечитает камеры, и опрос SharedKV поднимет версию.
+// Свежий etag индекс берёт от писателя и точечного пути (LoadCameras): они читают камеру после фиксации.
+func keepConfirmedETags(snapshot *Snapshot, prev *Index) {
+	for i := range snapshot.Devices {
+		device := &snapshot.Devices[i]
+		if device.ETag == "" {
+			continue
+		}
+		known := ""
+		if prev != nil {
+			if info, ok := prev.Device(device.UID); ok {
+				known = info.ETag
+			}
+		}
+		if known != device.ETag {
+			device.ETag = ""
+		}
+	}
 }

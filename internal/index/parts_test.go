@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 )
 
@@ -38,6 +39,10 @@ func indexShape(idx *Index) map[string][]string {
 			}
 		}
 	}
+	for device, cameras := range idx.deviceCameras.all() {
+		shape["deviceCameras"] = append(shape["deviceCameras"], device+"→"+strings.Join(cameras, ","))
+	}
+	sort.Strings(shape["deviceCameras"])
 	for uid, serverID := range idx.cameraServer.all() {
 		shape["cameraServer"] = append(shape["cameraServer"], uid+"→"+serverID)
 	}
@@ -69,7 +74,7 @@ func TestWithStatusMatchesFreshIndexAndKeepsSource(t *testing.T) {
 				servers[cameraID] = serverID
 			}
 			fresh := newIndex(values, servers, idx.dangling)
-			fresh.cameraMeta = idx.cameraMeta
+			fresh.cameraMeta, fresh.deviceCameras = idx.cameraMeta, idx.deviceCameras
 			sortCameraChildren(fresh)
 			if got, want := indexShape(updated), indexShape(fresh); !reflect.DeepEqual(got, want) {
 				t.Errorf("WithStatus расходится с индексом, построенным заново:\n%s", shapeDiff(got, want))

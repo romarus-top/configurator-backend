@@ -410,6 +410,54 @@ func TestRefreshDropsStaleBuild(t *testing.T) {
 	}
 }
 
+// БД-4: точечная правка Edit во время пересборки не теряется и не делает пересборку устаревшей:
+// Refresh применяет её заново к построенному индексу.
+func TestRefreshReplaysEdits(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	key := index.Key{}
+	base := buildFrom(t, ctx, conn)
+	if _, err := cache.Get(ctx, key, func(context.Context) (*index.Index, error) { return base, nil }); err != nil {
+		t.Fatal(err)
+	}
+	camera := byKind(t, base, "camera")[0]
+	rec := map[string]unitver.Record{camera.UID: {Epoch: "cccc0001", N: 2}}
+	edit := func(idx *index.Index) (*index.Index, []index.Change, error) {
+		next, _ := idx.WithVersions(rec, idx)
+		return next, nil, nil
+	}
+	_, updated, err := cache.Refresh(ctx, key, func(context.Context, *index.Index) (*index.Index, error) {
+		if _, _, _, err := cache.Edit(key, edit); err != nil {
+			t.Error(err)
+		}
+		if _, _, _, err := cache.Edit(key, edit); err != nil { // вторая правка: журнал держит обе
+			t.Error(err)
+		}
+		return buildFrom(t, ctx, conn), nil
+	})
+	if err != nil {
+		t.Fatalf("Refresh: %v", err)
+	}
+	if cache.Current(key) != updated {
+		t.Fatal("пересборка не записана")
+	}
+	got, err := updated.Get(camera.UID)
+	if err != nil || got.Version != "cccc0001.2" {
+		t.Fatalf("версия камеры после пересборки %q, ожидали правку Edit cccc0001.2", got.Version)
+	}
+	// Журнал очищен: Edit после пересборки не повторяется в следующей.
+	_, again, err := cache.Refresh(ctx, key, func(context.Context, *index.Index) (*index.Index, error) {
+		return buildFrom(t, ctx, conn), nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := again.Get(camera.UID); got.Version == "cccc0001.2" {
+		t.Fatal("правка прошлой пересборки применилась снова")
+	}
+}
+
 func byKind(t *testing.T, idx *index.Index, kind string) []index.Entry {
 	t.Helper()
 	page, err := idx.List(index.Filter{Kinds: []string{kind}}, "", 1000)

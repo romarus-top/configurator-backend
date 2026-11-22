@@ -90,6 +90,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			case "DeviceIpint":
 				snapshot.Devices = append(snapshot.Devices, Device{
 					UID: child.UID, NodeUID: node.UID, Properties: child.Properties, SecretsSet: child.SecretsSet,
+					ETag: child.ConfigETag,
 				})
 			case "MultimediaStorage":
 				storageNodes[child.UID] = node.UID
@@ -243,6 +244,9 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 			devices[i].Properties = unit.Properties
 			devices[i].SecretsSet = unit.SecretsSet
 			devices[i].Full = true
+			if unit.ConfigETag != "" {
+				devices[i].ETag = unit.ConfigETag
+			}
 		}
 	}
 }

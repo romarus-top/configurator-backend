@@ -66,6 +66,8 @@ type Event struct {
 	Name   string
 	Action string
 	Etag   string
+	// Type — тип пакета у ConfigChangedEvent (поле type, ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2073-2074).
+	Type string
 	// Node — узел-источник, если NGP его называет.
 	Node string
 	// Link — online, offline или unknown у KindState.
@@ -396,6 +398,7 @@ func convertEvent(item *eventspb.Event) (Event, bool) {
 			return Event{}, false
 		}
 		ev.Kind, ev.Source, ev.Name, ev.Node, ev.Etag = KindConfig, SourceConfig, m.GetName(), m.GetNodeName(), m.GetEtag()
+		ev.Type = m.GetType()
 		ev.Action = action(m.GetAction().String())
 	case eventspb.EEventType_ET_SharedConfigChangedEvent:
 		m := &eventspb.SharedConfigChangedEvent{}

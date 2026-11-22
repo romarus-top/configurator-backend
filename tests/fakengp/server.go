@@ -84,6 +84,9 @@ type Server struct {
 
 	opts     Options
 	mu       sync.Mutex // защищает tokens, users, store и calls
+	// configIdx — индекс набора для RPC конфигурации и его отпечаток (configIndex); под mu.
+	configIdx   *configStoreIndex
+	configIdxFP uint64
 	tokens   map[string]token
 	users    []User
 	store    *Store // nil, пока набор не загружен
@@ -153,7 +156,33 @@ func (s *Server) Load(st *Store) error {
 	defer s.mu.Unlock()
 	s.store = st
 	s.users = append([]User(nil), st.Users...)
+	st.seedDeviceETags()
 	return nil
+}
+
+// seedDeviceETags выдаёт ревизию пакетам устройств набора, у которых её нет: NGP отдаёт config_etag
+// любого пакета (../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:98),
+// а без него не проверить пропуск совпавшего etag (план «Большой домен», БД-4).
+func (st *Store) seedDeviceETags() {
+	byDevice := map[string]string{}
+	for i := range st.Cameras {
+		camera := &st.Cameras[i]
+		if camera.ConfigETag != "" {
+			byDevice[camera.DeviceUID] = camera.ConfigETag
+		}
+	}
+	for i := range st.Cameras {
+		camera := &st.Cameras[i]
+		if camera.ConfigETag != "" {
+			continue
+		}
+		etag, ok := byDevice[camera.DeviceUID]
+		if !ok {
+			etag = st.nextETag(camera.DeviceUID)
+			byDevice[camera.DeviceUID] = etag
+		}
+		camera.ConfigETag = etag
+	}
 }
 
 // Timezone — пояс загруженного набора; пусто, пока набор не загружен.
