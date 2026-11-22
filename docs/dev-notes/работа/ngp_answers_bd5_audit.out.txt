@@ -1,0 +1,297 @@
+== Опорные утверждения ==
+[ok] P/config/ConfigurationService.proto:125 ← enum EUnitDisplayMode
+[ok] P/config/ConfigurationService.proto:128 ← VM_WITH_PROPERTIES = 0x001
+[ok] P/config/ConfigurationService.proto:130 ← VM_WITH_SUB_UNITS = 0x004
+[ok] P/security/ObjectsPermissions.proto:35 ← CAMERA_ACCESS_FORBID = 10
+[ok] P/security/ObjectsPermissions.proto:36 ← CAMERA_ACCESS_ONLY_ARCHIVE = 15
+[ok] P/security/ObjectsPermissions.proto:37 ← CAMERA_ACCESS_MONITORING_ON_PROTECTION = 20
+[ok] P/security/ObjectsPermissions.proto:38 ← CAMERA_ACCESS_MONITORING = 30
+[ok] P/security/ObjectsPermissions.proto:41 ← CAMERA_ACCESS_FULL = 60
+[ok] NBL/ConfigurationService.cpp:584 ← for (const std::string& unitId : uidList)
+[ok] NBL/ConfigurationService.cpp:590 ← PrepareListUnit(unitId
+[ok] NBL/ConfigurationService.cpp:600 ← unitConfigurator->ListUnit
+[ok] NBL/ConfigurationService.cpp:612 ← resp.add_not_found_objects(unitId)
+[ok] NBL/ConfigurationService.cpp:1913 ← PSessionReader session
+[ok] NBL/ConfigurationService.cpp:1922 ← PrepareListUnitByAPs(ap
+[ok] NBL/ConfigurationService.cpp:1933 ← unitConfigurator->ListUnit
+[ok] NBL/ConfigurationService.cpp:1945 ← resp.add_not_found_objects(ap)
+[ok] NBL/ConfigurationService.cpp:1974 ← ListUnitsByAccessPointsStreamHandler
+[ok] NBL/ConfigurationService.cpp:1990 ← listUnitsByAps(aps
+[ok] NBL/IpintConfigurator.cpp:155 ← DeviceIpintConfigurator::PrepareListUnit
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:175 ← PrepareListUnitByAPs
+[ok] NBL/IpintConfigurator.cpp:177 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:296 ← !parsedUnitId.UnitPath.empty()
+[ok] NBL/IpintConfigurator.cpp:298 ← ListSubUnit(reqUnit
+[ok] NBL/IpintConfigurator.cpp:302 ← resp.add_units()
+[ok] NBL/IpintConfigurator.cpp:314 ← canModifyDevice
+[ok] NBL/IpintConfigurator.cpp:316 ← canViewDevice
+[ok] NBL/IpintConfigurator.cpp:317 ← makeUnitImmutable
+[ok] NBL/IpintConfigurator.cpp:319 ← makeUnitOpaque
+[ok] NBL/IpintConfigurator.cpp:370 ← DeviceIpintConfigurator::ListSubUnit
+[ok] NBL/IpintConfigurator.cpp:458 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintConfigurator.cpp:463 ← GetVideoSourceUnit
+[ok] NBL/IpintConfigurator.cpp:481 ← canModifyCameraComponent
+[ok] NBL/IpintConfigurator.cpp:483 ← canViewCameraComponent
+[ok] NBL/IpintConfigurator.cpp:486 ← makeUnitOpaque
+[ok] NBL/IpintConfigurator.cpp:493 ← GetVideoStreamingUnit
+[ok] NBL/IpintListUnit.cpp:563 ← FillVideoSourceUnit
+[ok] NBL/IpintListUnit.cpp:601 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:604 ← videoUnit->set_uid
+[ok] NBL/IpintListUnit.cpp:605 ← videoUnit->set_access_point
+[ok] NBL/IpintListUnit.cpp:606 ← videoUnit->set_stripped
+[ok] NBL/IpintListUnit.cpp:607 ← videoUnit->set_status
+[ok] NBL/IpintListUnit.cpp:611 ← canModifyCameraComponent
+[ok] NBL/IpintListUnit.cpp:613 ← canViewCameraComponent
+[ok] NBL/IpintListUnit.cpp:614 ← makeUnitImmutable
+[ok] NBL/IpintListUnit.cpp:616 ← makeUnitOpaque
+[ok] NBL/IpintListUnit.cpp:620 ← if (stripped)
+[ok] NBL/IpintListUnit.cpp:704 ← EnumerateSupportedVideoStreamings
+[ok] NBL/IpintListUnit.cpp:717 ← FillVideoStreamingUnit
+[ok] NBL/IpintListUnit.cpp:804 ← ListAVDetectors
+[ok] NBL/IpintListUnit.cpp:826 ← ListVideoSources
+[ok] NBL/IpintListUnit.cpp:839 ← for (const auto& vc
+[ok] NBL/IpintListUnit.cpp:842 ← FillVideoSourceUnit
+[ok] NBL/IpintListUnit.cpp:853 ← NgpToggleStrippedVideoChannel
+[ok] NBL/IpintListUnit.cpp:168 ← FillVideoStreamingUnit
+[ok] NBL/IpintListUnit.cpp:187 ← VIDEO_STREAMING_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:190 ← streamUnit->set_uid
+[ok] NBL/IpintListUnit.cpp:191 ← streamUnit->set_access_point
+[ok] NBL/IpintListUnit.cpp:199 ← reqUnit.WithProperties()
+[ok] NBL/IpintConfiguratorHelper.cpp:2068 ← prop.set_readonly(true)
+[ok] NBL/IpintConfiguratorHelper.cpp:2072 ← std::string(size, '*')
+[ok] NBL/IpintConfiguratorHelper.cpp:2081 ← unit.clear_reset_operations()
+[ok] NBL/IpintConfiguratorHelper.cpp:2082 ← unit.clear_factory()
+[ok] NBL/IpintConfiguratorHelper.cpp:2087 ← makeUnitImmutable(subunit
+[ok] NBL/IpintConfiguratorHelper.cpp:2093 ← unit.clear_display_id()
+[ok] NBL/IpintConfiguratorHelper.cpp:2094 ← unit.clear_display_name()
+[ok] NBL/IpintConfiguratorHelper.cpp:2095 ← unit.clear_factory()
+[ok] NBL/IpintConfiguratorHelper.cpp:2096 ← unit.clear_properties()
+[ok] NBL/IpintConfiguratorHelper.cpp:2097 ← unit.clear_reset_operations()
+[ok] NBL/IpintConfiguratorHelper.cpp:2098 ← unit.clear_status()
+[ok] NBL/IpintConfiguratorHelper.cpp:2099 ← unit.clear_traits()
+[ok] NBL/IpintConfiguratorHelper.cpp:2104 ← makeUnitOpaque(subunit
+[ok] NBL/IpintConfiguratorHelper.cpp:3291 ← bool canAccessDevice
+[ok] NBL/IpintConfiguratorHelper.cpp:3298 ← videoChannels
+[ok] NBL/IpintConfiguratorHelper.cpp:3304 ← std::any_of
+[ok] NBL/IpintConfiguratorHelper.cpp:3310 ← HasCameraAccess
+[ok] NBL/IpintConfiguratorHelper.cpp:3314 ← bool canAccessCameraComponent
+[ok] NBL/IpintConfiguratorHelper.cpp:3321 ← FindCameraByComponent
+[ok] NBL/IpintConfiguratorHelper.cpp:3322 ← HasCameraAccess
+[ok] NBL/IpintConfiguratorHelper.cpp:3468 ← bool canModifyDevice
+[ok] NBL/IpintConfiguratorHelper.cpp:3473 ← CAMERA_ACCESS_FULL
+[ok] NBL/IpintConfiguratorHelper.cpp:3476 ← bool canViewDevice
+[ok] NBL/IpintConfiguratorHelper.cpp:3481 ← CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] NBL/IpintConfiguratorHelper.cpp:3484 ← bool canModifyCameraComponent
+[ok] NBL/IpintConfiguratorHelper.cpp:3489 ← CAMERA_ACCESS_FULL
+[ok] NBL/IpintConfiguratorHelper.cpp:3492 ← bool canViewCameraComponent
+[ok] NBL/IpintConfiguratorHelper.cpp:3497 ← CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] NBL/IpintConfiguratorHelper.cpp:3500 ← bool canModifyDetectors
+[ok] NBL/IpintConfiguratorHelper.cpp:3502 ← FEATURE_ACCESS_DETECTORS_SETUP
+[ok] NBL/IpintConfiguratorHelper.cpp:3505 ← bool canModifyDetector
+[ok] NBL/IpintConfiguratorHelper.cpp:3511 ← canModifyDetectors
+[ok] NBL/TopologyProvider.cpp:20 ← findNearestCameraImpl
+[ok] NBL/TopologyProvider.cpp:36 ← cameras.find(current)
+[ok] NBL/TopologyProvider.cpp:40 ← return it->second
+[ok] NBL/TopologyProvider.cpp:43 ← offers.ForwardLinks(current)
+[ok] NBL/TopologyProvider.cpp:552 ← FindCameraByComponent
+[ok] NBL/TopologyProvider.cpp:557 ← offers.BackwardLinks(component)
+[ok] NBL/TopologyProvider.cpp:563 ← findNearestCameraImpl
+[ok] NBL/NodesConfigurator.cpp:92 ← PrepareListUnit
+[ok] NBL/NodesConfigurator.cpp:97 ← loader.Nodes()->Order()
+[ok] NBL/NodesConfigurator.cpp:164 ← UNIT_TYPE_DEVICEIPINT
+[ok] NBL/NodesConfigurator.cpp:166 ← AddStrippedDeviceUnit
+[ok] NBL/NodesConfigurator.cpp:173 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/NodesConfigurator.cpp:176 ← AddStrippedDetectorUnit
+[ok] NBL/IpintConfigurator.cpp:2450 ← AddStrippedDeviceUnit
+[ok] NBL/IpintConfigurator.cpp:2460 ← parentUnit->add_units()
+[ok] NBL/IpintConfigurator.cpp:2464 ← deviceUnit->set_stripped(true)
+[ok] NBL/IpintConfigurator.cpp:2474 ← reqUnit.WithProperties()
+[ok] NBL/IpintConfigurator.cpp:2476 ← PROP_NAME_VENDOR
+[ok] NBL/IpintConfigurator.cpp:2479 ← PROP_NAME_ADDRESS
+[ok] NBL/IpintConfigurator.cpp:2480 ← PROP_NAME_PORT
+[ok] NBL/DetectorConfigurator.cpp:689 ← PrepareListUnit
+[ok] NBL/DetectorConfigurator.cpp:695 ← ConfigPackets()->Order
+[ok] NBL/DetectorConfigurator.cpp:704 ← return true
+[ok] NBL/DetectorConfigurator.cpp:707 ← PrepareListUnitByAPs
+[ok] NBL/DetectorConfigurator.cpp:733 ← return on.ReplaceAccessPoint
+[ok] NBL/DetectorConfigurator.cpp:771 ← canModifyDetector
+[ok] NBL/DetectorConfigurator.cpp:772 ← makeUnitImmutable
+[ok] NBL/DetectorConfigurator.cpp:803 ← resp.add_units()
+[ok] NBL/DetectorConfigurator.cpp:804 ← detectorUnit->set_uid
+[ok] NBL/DetectorConfigurator.cpp:805 ← detectorUnit->set_access_point
+[ok] NBL/DetectorConfigurator.cpp:809 ← detectorUnit->set_display_name
+[ok] NBL/DetectorConfigurator.cpp:810 ← detectorUnit->set_status
+[ok] NBL/DetectorConfigurator.cpp:817 ← reqUnit.WithProperties()
+[ok] NBL/DetectorConfigurator.cpp:837 ← PROP_CAMERA_REF
+[ok] NBL/DetectorConfigurator.cpp:2791 ← ListAVDetectors
+[ok] NBL/DetectorConfigurator.cpp:2844 ← reqUnit.WithSubunits()
+[ok] NBL/DetectorConfigurator.cpp:2849 ← AddStrippedDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:3066 ← AddStrippedDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:3076 ← parentUnit->add_units()
+[ok] NBL/DetectorConfigurator.cpp:3077 ← detectorUnit->set_uid
+[ok] NBL/DetectorConfigurator.cpp:3078 ← detectorUnit->set_access_point
+[ok] NBL/DetectorConfigurator.cpp:3080 ← detectorUnit->set_display_id
+[ok] NBL/DetectorConfigurator.cpp:3081 ← detectorUnit->set_stripped(true)
+[ok] NBL/DetectorConfigurator.cpp:3094 ← reqUnit.WithProperties()
+[ok] NBL/DetectorConfigurator.cpp:3114 ← PROP_DETECTOR_TYPE
+[ok] NBL/DetectorConfigurator.cpp:3138 ← FindCameraByComponent
+[ok] NBL/DetectorConfigurator.cpp:3139 ← PROP_CAMERA_REF
+[ok] NBL/NodeService.cpp:892 ← GetReader
+[ok] NBL/NodeService.cpp:906 ← CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] NBL/NodeService.cpp:907 ← if (!access.first)
+[ok] NBL/NodeService.cpp:909 ← continue
+[ok] NBL/NodeService.cpp:937 ← fillCamera
+[ok] NBL/NodeService.cpp:1481 ← GetReader
+[ok] NBL/NodeService.cpp:1490 ← CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] NBL/NodeService.cpp:1494 ← resp.add_not_found_objects
+[ok] NBL/NodeService.cpp:1505 ← fillCamera
+[ok] NBL/NodeService.cpp:2131 ← void fillCamera
+[ok] NBL/NodeService.cpp:2142 ← out->set_camera_access(access)
+[ok] NBL/NodeService.cpp:405 ← NComponents::VideoStreaming
+[ok] NBL/NodeService.cpp:408 ← CAMERA_ACCESS_MONITORING_ON_PROTECTION
+[ok] NBL/NodeService.cpp:411 ← if (access.first)
+[ok] NBL/NodeService.cpp:413 ← add_video_streams
+[ok] NBL/PermissionsChecker.cpp:633 ← for (const SRole::index_type& r : roles)
+[ok] NBL/PermissionsChecker.cpp:637 ← getGlobalPermissionsOrDefault
+[ok] NBL/PermissionsChecker.cpp:647 ← getObjectPermissionsOrDefault
+[ok] NBL/PermissionsChecker.cpp:654 ← calcGroupPermissions
+[ok] NBL/PermissionsChecker.cpp:672 ← HasCameraAccess
+[ok] NBL/PermissionsChecker.cpp:676 ← GetActiveRoles(), session->GetLogin()
+[ok] NBL/PermissionsChecker.cpp:718 ← CAMERA_ACCESS_MONITORING_ON_PROTECTION
+[ok] NBL/PermissionsChecker.cpp:720 ← GetCameraState(accessPoint)
+[ok] NBL/PermissionsChecker.cpp:721 ← EZS_ArmPrivate && cs.User == login
+[ok] NBL/PermissionsChecker.cpp:722 ← result.HasAccess = isArmedForUser
+[ok] NBL/PermissionsChecker.cpp:1501 ← compareAccessLevel
+[ok] NBL/PermissionsChecker.cpp:1503 ← access >= level
+[ok] SM/SessionImpl.cpp:132 ← RolesRange GetActiveRoles
+[ok] SM/SessionImpl.cpp:135 ← m_claims.Roles
+[ok] RC/src/Envar.cpp:1532 ← NgpToggleStrippedVideoChannel
+[ok] RC/src/Envar.cpp:1534 ← NGP_TOGGLE_STRIPPED_VIDEO_CHANNEL
+[ok] RC/src/Envar.cpp:1534 ← true
+[ok] internal/index/load.go:64 ← ListUnitsStream(ctx, nodeUIDs, 5)
+[ok] internal/index/load.go:111 ← loadFullDevices
+[ok] internal/index/load.go:138 ← ListCameras(ctx, 1000)
+[ok] internal/index/load.go:151 ← loadChannelBatch
+[ok] internal/index/load.go:280 ← ListUnitsByAccessPointsStream
+[ok] tests/fakengp/config.go:21 ← func (s *Server) ListUnits
+[ok] tests/fakengp/config.go:49 ← s.lookup
+[ok] tests/fakengp/config.go:169 ← if noDeviceSetup
+[ok] tests/fakengp/config.go:176 ← st.Hidden[accessPoint]
+[ok] tests/fakengp/config.go:188 ← videoChannelUnit
+[ok] tests/fakengp/config.go:529 ← withSubunits(mode) && !st.Hidden
+[ok] tests/fakengp/config.go:539 ← idx.byChannel[uid]
+[ok] tests/fakengp/config.go:540 ← videoChannelUnit
+[ok] tests/fakengp/config.go:541 ← addDetectorUnits
+[ok] tests/fakengp/config.go:598 ← cameraUnit(*camera, true
+[ok] tests/fakengp/config_test.go:480 ← TestFakeHiddenDeviceIsOpaque
+[ok] tests/fakengp/config_test.go:488 ← укороченное скрытое устройство
+Всего опор: 187, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] Н-77 в целом — нет
+[ok] Подвопрос 1 — нет
+[ok] Подвопрос 2 — да
+[ok] Подвопрос 3 — частично
+[ok] Подвопрос 4 — частично
+[ok] CAMERA_ACCESS_ONLY_ARCHIVE
+[ok] FEATURE_ACCESS_DEVICES_SETUP
+[ok] FEATURE_ACCESS_DETECTORS_SETUP
+[ok] MONITORING_ON_PROTECTION
+[ok] makeUnitOpaque
+[ok] makeUnitImmutable
+[ok] NGP_TOGGLE_STRIPPED_VIDEO_CHANNEL
+[ok] ListUnitsStream([uid устройства],5)
+[ok] ListUnitsStream([uid канала],5)
+[ok] ListUnitsByAccessPointsStream([AP канала],5)
+[ok] ListUnitsStream([uid узла],5)
+[ok] BatchGetCameras
+[ok] отдельный `AVDetector`
+[ok] частная охрана другого логина
+[ok] П-БД-20
+[ok] П-БД-21
+[ok] П-БД-22
+[ok] П-БД-23
+[ok] Эти правки кода в задаче Н-77 не выполнялись
+Всего фрагментов: 24, расхождений: 0
+
+== Основная таблица RPC × уровень доступа ==
+Строки RPC: ['ListUnitsStream([uid устройства],5)', 'ListUnitsStream([uid канала],5)', 'ListUnitsByAccessPointsStream([AP канала],5)', 'ListUnitsStream([uid узла],5)', 'ListCameras', 'BatchGetCameras']
+Всего строк таблицы: 6, расхождений: False
+
+== Ссылки заметки ==
+заметка:27 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:125-132 | enum EUnitDisplayMode
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeService.cpp:937 | fillCamera(camera, resp.add_items(), devices, view, session, converter, topology, access.second);
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1505-1513 | fillCamera(
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2143 | void fillCamera(const NComponents::Camera& in,
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeService.cpp:405-416 | void operator()(const NComponents::VideoStreaming& v)
+заметка:49 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
+заметка:49 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessi
+заметка:49 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:296-300 | if (!parsedUnitId.UnitPath.empty())
+заметка:49 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:370-381 | void DeviceIpintConfigurator::ListSubUnit(const RequestedUnit& reqUnit,
+заметка:51 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:563-618 | void DeviceIpintConfigurator::FillVideoSourceUnit(bl::config::UnitDescriptor* videoUnit,
+заметка:53 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1913-1945 | PSessionReader session = m_checker->GetReader(ctx.client_metadata());
+заметка:53 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1974-2009 | void ListUnitsByAccessPointsStreamHandler(const bl::config::ListUnitsByAccessPointsStreamRequest& re
+заметка:57 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2091-2105 | void makeUnitOpaque(::axxonsoft::bl::config::UnitDescriptor& unit, bool const traverseSubunits)
+заметка:57 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:601-607 | videoUnit->set_type(VIDEO_CHANNEL_UNITTYPE);
+заметка:59 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2101-2105 | if (traverseSubunits)
+заметка:66 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2064-2089 | void makePropertiesImmutable(google::protobuf::RepeatedPtrField<::axxonsoft::bl::config::PropertyDes
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:302-320 | bl::config::UnitDescriptor* deviceUnit = resp.add_units();
+заметка:70 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:826-854 | void DeviceIpintConfigurator::ListVideoSources(const RequestedUnit& reqUnit,
+заметка:72 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1532-1535 | bool CEnvar::NgpToggleStrippedVideoChannel() noexcept
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621 | if (stripped)
+заметка:72 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:839-853 | for (const auto& vc : mainConf.videoChannels)
+заметка:76 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:92-100 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session,
+заметка:76 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:150-182 | // Node children
+заметка:78 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:2450-2495 | bl::config::UnitDescriptor* AddStrippedDeviceUnit(const RequestedUnit& reqUnit,
+заметка:78 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3066-3100 | bl::config::UnitDescriptor* AddStrippedDetectorUnit(DECLARE_LOGGER_ARG,
+заметка:78 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3101-3139 | if (cit != detectorIndex.end())
+заметка:96 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3484-3498 | bool canModifyCameraComponent(std::string const& componentAP,
+заметка:100 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:609-618 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:102 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3468-3482 | bool canModifyDevice(Settings const& settings,
+заметка:102 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:312-320 | BOOST_SCOPE_EXIT_ALL(&)
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:32-42 | enum ECameraAccess
+заметка:106 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1500-1504 | template<typename TEnum>
+заметка:112 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3314-3323 | bool canAccessCameraComponent(
+заметка:112 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:20-65 | boost::optional<NComponents::Camera const&> findNearestCameraImpl(DECLARE_LOGGER_ARG,
+заметка:112 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:552-565 | std::string FindCameraByComponent(DECLARE_LOGGER_ARG,
+заметка:114 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3291-3311 | bool canAccessDevice(
+заметка:135 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessi
+заметка:135 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
+заметка:137 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-206 | std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoader& loader
+заметка:137 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1916-1945 | for (const std::string& ap : aps)
+заметка:139 ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910 | const auto& session = m_permissions->GetReader(ctx.client_metadata());
+заметка:139 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1481-1502 | auto session = m_permissions->GetReader(ctx.client_metadata());
+заметка:143 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:704-730 | auto const& availableStreams = settings.EnumerateSupportedVideoStreamings(vc.id);
+заметка:143 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:613-617 | if (canViewCameraComponent(cameraAP, session, checker, topology))
+заметка:143 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2101-2105 | if (traverseSubunits)
+заметка:145 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:458-494 | else if (subUnitIt->Type == VIDEO_CHANNEL_UNITTYPE)
+заметка:145 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:168-265 | void DeviceIpintConfigurator::FillVideoStreamingUnit(bl::config::UnitDescriptor* streamUnit,
+заметка:149 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:689-734 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReader session,
+заметка:151 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:736-773 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:151 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3500-3512 | bool canModifyDetectors(PSessionReader const& session, PPermissionChecker const& checker)
+заметка:151 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-845 | bl::config::UnitDescriptor* detectorUnit = resp.add_units();
+заметка:163 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2791-2857 | void ListAVDetectors(DECLARE_LOGGER_ARG,
+заметка:163 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:801-805 | auto const& loc = trDrvCtx->GetLocalization();
+заметка:163 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173-182 | else if (objectType == OffersConsts::UNIT_TYPE_AVDETECTOR ||
+заметка:180 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:672-677 | virtual std::pair<bool, bl::security::ECameraAccess> HasCameraAccess(
+заметка:180 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:617-669 | template<typename TEnum, typename TMapGetter, typename TGroupsExtractor, typename TParentGetter>
+заметка:180 ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:132-136 | RolesRange GetActiveRoles() const override
+заметка:182 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:716-724 | // If the access level is MONITORING_ON_PROTECTION, we need to verify the current state of the camer
+заметка:201 ../ngp.axxon/BL/NativeBL/NodeService.cpp:905-910 | // check if authorized
+заметка:201 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3314-3323 | bool canAccessCameraComponent(
+заметка:201 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3484-3498 | bool canModifyCameraComponent(std::string const& componentAP,
+заметка:222 internal/index/load.go:64-111 | nodeUnits, _, unreachable, err := src.ListUnitsStream(ctx, nodeUIDs, 5)
+заметка:222 internal/index/load.go:138-151 | cameras, err := src.ListCameras(ctx, 1000)
+заметка:222 internal/index/load.go:253-335 | func loadChannelBatch(ctx context.Context, src channelSource, snapshot *Snapshot) {
+заметка:228 tests/fakengp/config.go:169-188 | if noDeviceSetup {
+заметка:229 tests/fakengp/config.go:527-537 | if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
+заметка:230 tests/fakengp/config.go:539-542 | if camera := idx.byChannel[uid]; camera != nil && camera.NodeUID != "" {
+заметка:231 tests/fakengp/config.go:21-60 | func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*configpb.ListUnitsRe
+заметка:231 tests/fakengp/config.go:169-173 | if noDeviceSetup {
+заметка:232 tests/fakengp/config.go:575-610 | func nodeFromStore(st *Store, idx *configStoreIndex, unit Unit, mode int32) *configpb.UnitDescriptor
+заметка:232 tests/fakengp/config_test.go:480-502 | func TestFakeHiddenDeviceIsOpaque(t *testing.T) {
+
+Всего ссылок-диапазонов: 71, ошибок: 0
+
+ИТОГ: расхождений 0
