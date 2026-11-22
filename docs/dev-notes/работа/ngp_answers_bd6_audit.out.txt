@@ -1,0 +1,190 @@
+== Опорные утверждения ==
+[ok] IDL/BusinessLayer.idl:73 ← enum EZoneState
+[ok] IDL/BusinessLayer.idl:75 ← EZS_Disarm
+[ok] IDL/BusinessLayer.idl:76 ← EZS_Arm
+[ok] IDL/BusinessLayer.idl:77 ← EZS_ArmPrivate
+[ok] NBL/CameraStateWatcher.h:16 ← EZS_Disarm
+[ok] NBL/CameraStateWatcher.h:17 ← std::string User
+[ok] LS/Zone.cpp:121 ← je.ObjectId
+[ok] LS/Zone.cpp:126 ← anyValues["state"] = armState
+[ok] LS/Zone.cpp:127 ← EZS_ArmPrivate
+[ok] LS/Zone.cpp:128 ← anyValues["initiator"] = initiatorStr
+[ok] LS/Zone.cpp:137 ← publishZoneState(je)
+[ok] NBL/LogicService.cpp:1352 ← zone->ChangeArmState
+[ok] LSC/Utils.cpp:94 ← initiator.UserName()
+[ok] NBL/CameraStateWatcher.cpp:24 ← JE_ZoneState
+[ok] NBL/CameraStateWatcher.cpp:27 ← jsonEvent->ObjectId
+[ok] NBL/CameraStateWatcher.cpp:31 ← anyValues["state"].asInt()
+[ok] NBL/CameraStateWatcher.cpp:32 ← EZS_ArmPrivate
+[ok] NBL/CameraStateWatcher.cpp:33 ← anyValues["initiator"].asString()
+[ok] NBL/CameraStateWatcher.cpp:35 ← m_stateMap[accessPoint] = zs
+[ok] NBL/CameraStateWatcher.cpp:66 ← return{}
+[ok] NBL/CameraStateWatcher.cpp:79 ← builder.Include
+[ok] NBL/CameraStateWatcher.cpp:85 ← EventChannel.0/EventSupplier
+[ok] NBL/PermissionsChecker.cpp:720 ← m_cameraStateWatcher.GetCameraState
+[ok] NBL/PermissionsChecker.cpp:721 ← EZS_ArmPrivate && cs.User == login
+[ok] NBL/PermissionsChecker.cpp:1121 ← m_cameraStateWatcher.GetCameraState
+[ok] NBL/Events.cpp:76 ← CameraArmStateEvent
+[ok] NBL/EventTransform.cpp:1514 ← JE_ZoneState
+[ok] NBL/EventTransform.cpp:1523 ← EVENT_FIELD_STATE
+[ok] NBL/EventTransform.cpp:1526 ← EVENT_FIELD_INITIATOR
+[ok] NBL/EventTransform.cpp:1538 ← set_access_point(cameraName)
+[ok] NBL/TopologyProvider.cpp:561 ← return it->second.Id()
+[ok] P/events/Events.proto:47 ← ET_CameraArmStateEvent = 21
+[ok] P/events/Events.proto:1302 ← CS_Disarm = 0
+[ok] P/events/Events.proto:1303 ← CS_Arm = 1
+[ok] P/events/Events.proto:1304 ← CS_ArmPrivate = 2
+[ok] P/events/Events.proto:1306 ← string guid = 1
+[ok] P/events/Events.proto:1307 ← string timestamp = 2
+[ok] P/events/Events.proto:1308 ← ECameraArmState state = 3
+[ok] P/events/Events.proto:1309 ← string initiator = 4
+[ok] P/events/Events.proto:1310 ← NodeRef node_info = 5
+[ok] P/events/Events.proto:1311 ← ComponentRef camera = 6
+[ok] NBL/EventTypeTraits.h:477 ← g.camera().access_point()
+[ok] NBL/DomainNotificationService.cpp:44 ← IsStrictlyLocalEvent
+[ok] NBL/DomainNotificationService.cpp:65 ← return true
+[ok] NBL/DomainNotificationService.cpp:67 ← return false
+[ok] NBL/DomainNotificationService.cpp:105 ← m_domainWideEvents.insert
+[ok] NBL/DomainNotificationService.cpp:191 ← GetAvailableNodes
+[ok] NBL/DomainNotificationService.cpp:348 ← ev.set_external(external)
+[ok] NBL/DomainNotificationService.cpp:506 ← CreateSystemSession
+[ok] LS/Zone.cpp:847 ← ZoneArmedStateEvent
+[ok] LS/Zone.cpp:848 ← SendCachedEvent
+[ok] NCN/include/CommonNotificationCpp/Connector.h:152 ← EventTopicType::Permanent
+[ok] NCN/include/CommonNotificationCpp/Connector.h:156 ← AppendCachedEvent
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:239 ← m_store.cleanAndGet()
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:241 ← job->Send(std::move(cache))
+[ok] NBL/EventPermissions.h:20 ← RestrictedEvents_t
+[ok] NBL/EventPermissions.h:25 ← MacroEvent
+[ok] NBL/EventPermissions.h:41 ← return boost::none
+[ok] NBL/gRpcEventsFactory.h:37 ← GetRequiredPermissions
+[ok] NBL/gRpcEventsFactory.h:38 ← mutable_required_permissions
+[ok] NBL/EventSender.cpp:358 ← item.has_required_permissions()
+[ok] NBL/EventSender.cpp:359 ← CheckOnlyGlobalAccessGranted
+[ok] internal/ngp/events.go:84 ← var subscriptionTypes
+[ok] internal/ngp/events.go:453 ← default:
+[ok] internal/ngp/events.go:454 ← return Event{}, false
+[ok] LS/Zone.cpp:110 ← m_armed.State == armState
+[ok] LS/Zone.cpp:112 ← m_timer.cancel()
+[ok] LS/Zone.cpp:113 ← return;
+[ok] LS/Zone.cpp:150 ← m_timer.expires_from_now
+[ok] LS/Zone.cpp:158 ← strong->ChangeArmState(oldState
+[ok] LS/Host.cpp:176 ← state.State = NVRBL::EZS_Arm
+[ok] LS/Host.cpp:197 ← ET_CameraArmStateEvent
+[ok] LS/Host.cpp:209 ← ReadConfigEvents
+[ok] LS/Host.cpp:234 ← zs.camera().access_point()
+[ok] LS/Host.cpp:236 ← p.second.State
+[ok] LS/Host.cpp:238 ← p.second.User
+[ok] LS/Zone.cpp:63 ← anyValues["state"] = m_armed.State
+[ok] LS/Zone.cpp:65 ← anyValues["initiator"]
+[ok] LS/Zone.cpp:69 ← publishZoneState(je)
+[ok] LS/Host.cpp:111 ← a.second->Activate()
+[ok] P/logic/LogicService.proto:127 ← string camera_ap = 1
+[ok] P/logic/LogicService.proto:128 ← ECameraArmState state = 2
+[ok] P/logic/LogicService.proto:132 ← google.protobuf.Duration timeout = 3
+[ok] P/logic/LogicService.proto:526 ← rpc ChangeArmState
+[ok] NBL/LogicService.cpp:1336 ← CAMERA_ACCESS_MONITORING_ARCHIVE_MANAGE
+[ok] P/logic/Macro.proto:488 ← string zone = 1
+[ok] P/logic/Macro.proto:489 ← bool new_state = 2
+[ok] P/logic/LogicService.proto:519 ← rpc LaunchMacro
+[ok] LS/ActiveMacro.cpp:1418 ← origins.Initiator.MacroEvent
+[ok] LS/ActiveMacro.cpp:1420 ← CChangeArmStateHandler
+[ok] LS/ChangeArmStateHandler.cpp:58 ← NewState ? NVRBL::EZS_Arm : NVRBL::EZS_Disarm
+[ok] P/domain/Domain.proto:340 ← bool armed = 10
+[ok] NBL/NodeService.cpp:2140 ← GetCameraArmState
+[ok] NBL/NodeService.cpp:2143 ← set_armed(cs.State != NVRBL::EZS_Disarm)
+[ok] NBL/NodeService.cpp:937 ← fillCamera
+[ok] NBL/NodeService.cpp:999 ← fillCamera
+[ok] P/events/EventHistory.proto:26 ← EEventType type = 1
+[ok] P/events/EventHistory.proto:30 ← repeated string subjects = 2
+[ok] P/events/EventHistory.proto:208 ← primitive.TimeRange range = 1
+[ok] P/events/EventHistory.proto:513 ← rpc ReadEvents
+Всего опор: 100, расхождений: 0
+
+== Обязательные фрагменты и таблица ==
+[ok] **Подвопрос 1 — да.**
+[ok] **Подвопрос 2 — да.**
+[ok] **Подвопрос 3 — частично.**
+[ok] **Подвопрос 4 — частично.**
+[ok] `ET_CameraArmStateEvent` (21)
+[ok] `camera.access_point`
+[ok] `initiator`
+[ok] доменное
+[ok] без отдельного фильтра по правам
+[ok] отдельного унарного RPC для полного состояния с владельцем не найдено
+[ok] П-БД-24
+[ok] П-БД-25
+[ok] П-БД-26
+[ok] сводная таблица, строк события: 1
+Обязательных фрагментов: 13, строк таблицы: 1, расхождений: 0
+
+== Состояния и поля proto ==
+Состояний: 3, ожидалось: 3
+Полей CameraArmStateEvent: 6, ожидалось: 6
+Расхождений: 0
+
+== Ссылки заметки ==
+заметка:18 ../ngp.axxon/BL/NativeBL/CameraStateWatcher.h:40 | class CameraStateWatcher
+заметка:18 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:716-724 | // If the access level is MONITORING_ON_PROTECTION, we need to verify the current state of
+заметка:18 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1121 | return m_cameraStateWatcher.GetCameraState(accessPoint);
+заметка:24 ../ngp.axxon/BL/BL_IDL/BusinessLayer.idl:73-78 | enum EZoneState
+заметка:24 ../ngp.axxon/BL/NativeBL/CameraStateWatcher.h:14-18 | struct CameraArmState
+заметка:26 ../ngp.axxon/BL/LogicServer/Zone.cpp:106-130 | void CZone::ChangeArmState(NVRBL::EZoneState armState, const ORM::RemoteInitiator& initiat
+заметка:26 ../ngp.axxon/BL/LogicServer/Zone.cpp:132-140 | lock.lock();
+заметка:26 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1343-1352 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:26 ../ngp.axxon/BL/LogicServiceConfig/Utils.cpp:86-100 | std::string GetInitiatorId(const ORM::RemoteInitiator& initiator)
+заметка:28 ../ngp.axxon/BL/NativeBL/CameraStateWatcher.cpp:69-85 | CameraStateWatcher::CameraStateWatcher(NCorbaHelpers::IContainer* container, const char* g
+заметка:28 ../ngp.axxon/BL/NativeBL/CameraStateWatcher.cpp:16-36 | void CameraStateSink::ProcessEvents(Notification::Events const& events)
+заметка:28 ../ngp.axxon/BL/NativeBL/CameraStateWatcher.cpp:59-67 | CameraArmState CameraStateSink::GetCameraState(std::string const& accessPoint) const
+заметка:30 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:716-724 | // If the access level is MONITORING_ON_PROTECTION, we need to verify the current state of
+заметка:30 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1119-1122 | virtual CameraArmState GetCameraArmState(const std::string& accessPoint) const override
+заметка:50 ../ngp.axxon/BL/NativeBL/Events.cpp:61-82 | using TypesFromJsonEvent_part1 = boost::mpl::vector<
+заметка:50 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1512-1526 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::CameraArmStat
+заметка:50 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1528-1540 | const std::string id = in.ObjectId.in();
+заметка:50 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:552-565 | std::string FindCameraByComponent(DECLARE_LOGGER_ARG,
+заметка:52 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1298-1312 | message CameraArmStateEvent
+заметка:52 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:468-478 | struct EventTypeTraits<::axxonsoft::bl::events::CameraArmStateEvent>
+заметка:56 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 | // Returns true if the event type must always be treated as strictly local
+заметка:56 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:94-110 | for (const auto& eventFilters : boost::adaptors::values(m_sessionsMap))
+заметка:56 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:187-195 | NGrpcNotification::FiltersByNode_t GetFiltersSplittedByNode() override
+заметка:56 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:313-359 | private:
+заметка:56 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:497-515 | NGrpcHelpers::PAsyncGrpcService CreateDomainNotificationService(DECLARE_LOGGER_ARG,
+заметка:58 ../ngp.axxon/BL/LogicServer/Zone.cpp:845-849 | void CZone::publishZoneState(const ORM::JsonEvent& state)
+заметка:58 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/Connector.h:150-158 | template<typename TCorbaEvent>
+заметка:58 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:62 ../ngp.axxon/BL/NativeBL/EventPermissions.h:17-42 | boost::optional<::axxonsoft::bl::security::EventPermissions> doBuildPermissions(::axxonsof
+заметка:62 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:28-40 | template<typename TGrpcEvent>
+заметка:62 ../ngp.axxon/BL/NativeBL/EventSender.cpp:342-364 | boost::optional<TopologyProvider::ScoppedAccess> scopedAccess;
+заметка:72 internal/ngp/events.go:84-92 | var subscriptionTypes = []eventspb.EEventType{
+заметка:78 internal/ngp/events.go:81-93 | // subscriptionTypes — белый список типов (план 0.3, раздел 3.2). Пустой include NGP не пр
+заметка:78 internal/ngp/events.go:453-456 | default:
+заметка:82 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:125-137 | message ChangeArmStateRequest
+заметка:82 ../ngp.axxon/BL/LogicServer/Zone.cpp:143-159 | void CZone::manageTimer(NVRBL::EZoneState oldState, const ORM::RemoteInitiator& initiator,
+заметка:86 ../ngp.axxon/BL/LogicServer/Zone.cpp:106-114 | void CZone::ChangeArmState(NVRBL::EZoneState armState, const ORM::RemoteInitiator& initiat
+заметка:90 ../ngp.axxon/BL/LogicServer/Host.cpp:170-239 | void CZoneManager::GetCamerasWithStates(CameraStateList& list)
+заметка:90 ../ngp.axxon/BL/LogicServer/Zone.cpp:41-69 | void CZone::Activate()
+заметка:90 ../ngp.axxon/BL/LogicServer/Zone.cpp:845-849 | void CZone::publishZoneState(const ORM::JsonEvent& state)
+заметка:90 ../ngp.axxon/BL/LogicServer/Host.cpp:80-128 | void CZoneManager::RefreshZoneMap(boost::mutex::scoped_lock& lock)
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:125-137 | message ChangeArmStateRequest
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:526-531 | rpc ChangeArmState (ChangeArmStateRequest) returns (ChangeArmStateResponse) {
+заметка:106 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1316-1360 | void ChangeArmStateHandler(const bl::logic::ChangeArmStateRequest& req,
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:135-137 | message ChangeArmStateResponse
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:486-490 | message ArmStateAction
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:519-524 | rpc LaunchMacro(LaunchMacroRequest) returns (LaunchMacroResponse) {
+заметка:108 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1414-1420 | case ORM::RAT_ArmState:
+заметка:108 ../ngp.axxon/BL/LogicServer/ChangeArmStateHandler.cpp:47-59 | void CChangeArmStateHandler::startImpl()
+заметка:112 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-340 | message Camera
+заметка:112 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2131-2143 | void fillCamera(const NComponents::Camera& in,
+заметка:112 ../ngp.axxon/BL/NativeBL/NodeService.cpp:900-937 | for (const auto& iterator : allItems | boost::adaptors::filtered(NComponents::StrictLocal 
+заметка:112 ../ngp.axxon/BL/NativeBL/NodeService.cpp:975-1007 | for (const auto& item : req.items())
+заметка:114 ../ngp.axxon/BL/NativeBL/NodeService.cpp:905-910 | // check if authorized
+заметка:114 ../ngp.axxon/BL/NativeBL/NodeService.cpp:984-990 | auto access = m_permissions->HasCameraAccess(cameraAP, bl::security::CAMERA_ACCESS_ONLY_AR
+заметка:118 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:489-531 | service LogicService
+заметка:118 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:120 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:24-43 | message SearchFilter
+заметка:120 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:511-518 | service EventHistoryService
+заметка:120 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206-221 | message ReadEventsRequest
+
+Всего ссылок-диапазонов: 60, ошибок: 0
+
+ИТОГ: расхождений 0
