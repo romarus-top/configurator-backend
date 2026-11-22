@@ -157,6 +157,19 @@ func (i *Index) Device(deviceUID string) (DeviceInfo, bool) {
 	return DeviceInfo{Cameras: slices.Clone(cameras), ETag: meta.deviceETag}, true
 }
 
+// ByComponent находит поток по AP через ByNGP либо детектор через обратную AP-карту.
+func (i *Index) ByComponent(accessPoint string) (Entry, bool) {
+	if entry, ok := i.ByNGP(accessPoint); ok {
+		return entry, true
+	}
+	if uid, ok := i.detectorByAP.get(accessPoint); ok {
+		if entry, found := i.entry(uid); found {
+			return *entry, true
+		}
+	}
+	return Entry{}, false
+}
+
 // StorageInfo — идентификаторы и подтверждённая ревизия пакета хранилища.
 type StorageInfo struct {
 	UID         string

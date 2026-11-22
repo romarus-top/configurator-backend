@@ -14,14 +14,16 @@ import (
 )
 
 const (
-	domainUID   = "10000000-0000-4000-8000-000000000000"
-	nodeName    = "Server1"
-	nodeUID     = "hosts/" + nodeName
-	deviceUID   = "hosts/Server1/DeviceIpint.1"
-	cameraAP    = "hosts/Server1/DeviceIpint.1/SourceEndpoint.video:0:0"
-	storageUID  = "hosts/Server1/MultimediaStorage.1"
-	storageAP   = storageUID + "/MultimediaStorage"
-	detectorUID = "hosts/Server1/AVDetector.1"
+	domainUID    = "10000000-0000-4000-8000-000000000000"
+	nodeName     = "Server1"
+	nodeUID      = "hosts/" + nodeName
+	deviceUID    = "hosts/Server1/DeviceIpint.1"
+	cameraAP     = "hosts/Server1/DeviceIpint.1/SourceEndpoint.video:0:0"
+	storageUID   = "hosts/Server1/MultimediaStorage.1"
+	storageAP    = storageUID + "/MultimediaStorage"
+	detectorUID  = "hosts/Server1/AVDetector.1"
+	detector2UID = "hosts/Server1/AVDetector.2"
+	folderUID    = "folder-1"
 )
 
 // --- ручные часы ---
@@ -115,17 +117,21 @@ func (s *fakeSource) count() int {
 }
 
 type fakeNGP struct {
-	mu          sync.Mutex
-	builds      int
-	reads       int
-	cameraNm    string
-	cameraCount int
-	activated   bool
-	fail        bool
-	etag        string // ревизия пакета устройства
-	storageName string
-	storageETag string
-	detector    bool
+	mu            sync.Mutex
+	builds        int
+	reads         int
+	cameraNm      string
+	cameraCount   int
+	activated     bool
+	fail          bool
+	etag          string // ревизия пакета устройства
+	storageName   string
+	storageETag   string
+	detector      bool
+	detectorName  string
+	extraDetector bool
+	folderName    string
+	membership    bool
 	// gate — пока не закрыт, build держит прочитанный снимок и не возвращается (долгая пересборка).
 	gate chan struct{}
 }
@@ -141,8 +147,12 @@ func (f *fakeNGP) snapshot() index.Snapshot {
 	cameras := make([]index.Camera, cameraCount)
 	for n := range cameras {
 		ap := fmt.Sprintf("hosts/Server1/DeviceIpint.1/SourceEndpoint.video:%d:0", n)
+		var groupIDs []string
+		if f.membership {
+			groupIDs = []string{folderUID}
+		}
 		cameras[n] = index.Camera{
-			AccessPoint: ap, DeviceID: deviceUID, Name: f.cameraNm, Enabled: true, Activated: f.activated,
+			AccessPoint: ap, DeviceID: deviceUID, Name: f.cameraNm, Enabled: true, Activated: f.activated, GroupIDs: groupIDs,
 			ChannelLoaded: true, ChannelUID: "channel-" + ap, ChannelProperties: map[string]any{},
 			Streams: []index.Stream{{UID: fmt.Sprintf("stream-%d", n), AccessPoint: ap + "/stream", DisplayName: "Основной", Number: 1}},
 		}
@@ -156,8 +166,18 @@ func (f *fakeNGP) snapshot() index.Snapshot {
 	if f.storageName != "" {
 		snapshot.Storages = []index.Storage{{UID: storageUID, NodeUID: nodeUID, Name: f.storageName, AccessPoint: storageAP, ETag: f.storageETag}}
 	}
+	if f.folderName != "" {
+		snapshot.Groups = []index.Group{{UID: folderUID, Name: f.folderName}}
+	}
 	if f.detector && len(cameras) > 0 {
-		snapshot.Detectors = []index.Detector{{UID: detectorUID, AccessPoint: detectorUID + "/EventSupplier", CameraAP: cameras[0].AccessPoint, Name: "Детектор", Enabled: true}}
+		name := f.detectorName
+		if name == "" {
+			name = "Детектор"
+		}
+		snapshot.Detectors = []index.Detector{{UID: detectorUID, AccessPoint: detectorUID + "/EventSupplier", CameraAP: cameras[0].AccessPoint, Name: name, Enabled: true}}
+		if f.extraDetector {
+			snapshot.Detectors = append(snapshot.Detectors, index.Detector{UID: detector2UID, AccessPoint: detector2UID + "/EventSupplier", CameraAP: cameras[0].AccessPoint, Name: "Второй детектор", Enabled: true})
+		}
 	}
 	return snapshot
 }

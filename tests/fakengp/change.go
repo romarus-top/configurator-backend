@@ -142,7 +142,15 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			continue
 		}
 		var group *changeGroup
-		if cameraIndex, ok := changeCameraIndex(s.store, unit.GetUid()); ok {
+		if detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid()); ok {
+			detector := s.store.Detectors[detectorIndex]
+			group = groups[detector.UID]
+			if group == nil {
+				group = &changeGroup{cameraIndex: -1, detectorIndex: detectorIndex, streamIndex: -1, nodeUID: detector.NodeUID}
+				groups[detector.UID] = group
+				ordered = append(ordered, group)
+			}
+		} else if cameraIndex, ok := changeCameraIndex(s.store, unit.GetUid()); ok {
 			camera := s.store.Cameras[cameraIndex]
 			group = groups[camera.DeviceUID]
 			if group == nil {
@@ -170,14 +178,6 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			if group == nil {
 				group = &changeGroup{cameraIndex: maskCamera, detectorIndex: -1, streamIndex: -1, nodeUID: camera.NodeUID}
 				groups[camera.DeviceUID] = group
-				ordered = append(ordered, group)
-			}
-		} else if detectorIndex, ok := changeDetectorIndex(s.store, unit.GetUid()); ok {
-			detector := s.store.Detectors[detectorIndex]
-			group = groups[detector.UID]
-			if group == nil {
-				group = &changeGroup{cameraIndex: -1, detectorIndex: detectorIndex, streamIndex: -1, nodeUID: detector.NodeUID}
-				groups[detector.UID] = group
 				ordered = append(ordered, group)
 			}
 		} else {
@@ -666,6 +666,19 @@ func (s *Server) waitForChangeRelease() error {
 	state.holdWaiting = false
 	state.mu.Unlock()
 	return nil
+}
+
+// SetDetectorParent назначает родителя детектора для проверки каскадного удаления в тестах.
+func (s *Server) SetDetectorParent(uid, parentUID string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := range s.store.Detectors {
+		if s.store.Detectors[i].UID == uid {
+			s.store.Detectors[i].ParentID = parentUID
+			return true
+		}
+	}
+	return false
 }
 
 // changeStorageLocked меняет свойства пакета хранилища.

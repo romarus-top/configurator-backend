@@ -54,6 +54,8 @@ type Index struct {
 	storageByAP         partMap[string]
 	serverByName        partMap[string]
 	archiveBindingProps partMap[map[string]any]
+	detectorAP          partMap[string]
+	detectorByAP        partMap[string]
 
 	// БД-6: фильтр видимости копии For и её сводка; у индекса кэша оба nil (visible.go).
 	visible        Visible
@@ -469,6 +471,15 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	for cameraUID, bindings := range bindingProperties {
 		for archiveUID, properties := range bindings {
 			idx.archiveBindingProps.put(archiveBindingKey(cameraUID, archiveUID), properties)
+		}
+	}
+	idx.detectorAP = newPartMapSized[string](len(snapshot.Detectors))
+	idx.detectorByAP = newPartMapSized[string](len(snapshot.Detectors))
+	for _, detector := range snapshot.Detectors {
+		if detector.AccessPoint != "" {
+			uid := extid.FromNGP(detector.UID)
+			idx.detectorAP.put(uid, detector.AccessPoint)
+			idx.detectorByAP.put(detector.AccessPoint, uid)
 		}
 	}
 	idx.storageMeta = newPartMapSized[storageMeta](len(snapshot.Storages))

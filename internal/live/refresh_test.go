@@ -4,10 +4,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
@@ -27,7 +29,7 @@ func (s cameraSource) BatchGetCameras(_ context.Context, aps []string) ([]ngp.Ca
 		for _, c := range snap.Cameras {
 			if c.AccessPoint == ap {
 				camera := ngp.Camera{AccessPoint: c.AccessPoint, DeviceID: c.DeviceID, DisplayName: c.Name,
-					Enabled: c.Enabled, Activated: c.Activated, Access: ngp.CameraAccessFull}
+					Enabled: c.Enabled, Activated: c.Activated, GroupIDs: slices.Clone(c.GroupIDs), Access: ngp.CameraAccessFull}
 				for _, stream := range c.Streams {
 					camera.Streams = append(camera.Streams, ngp.VideoStream{AccessPoint: stream.AccessPoint, DisplayName: stream.DisplayName})
 				}
@@ -63,11 +65,44 @@ func (s cameraSource) ListUnitsStream(_ context.Context, uids []string, _ int32)
 			out = append(out, ngp.Unit{UID: storageUID, Type: "MultimediaStorage", AccessPoint: storageAP,
 				DisplayName: s.f.storageName, ConfigETag: s.f.storageETag, Properties: map[string]any{}})
 		}
+		if uid == detector2UID && s.f.extraDetector {
+			out = append(out, ngp.Unit{UID: detector2UID, Type: "AVDetector", AccessPoint: detector2UID + "/EventSupplier",
+				Traits: map[string]any{"camera_ref": cameraAP}, Properties: map[string]any{}})
+		}
 	}
 	return out, nil, nil, nil
 }
 
-func (cameraSource) ListGroups(context.Context) ([]ngp.Group, error) { return nil, nil }
+func (s cameraSource) ListGroups(context.Context) ([]ngp.Group, error) {
+	s.f.mu.Lock()
+	defer s.f.mu.Unlock()
+	var out []ngp.Group
+	for _, group := range s.f.snapshot().Groups {
+		out = append(out, ngp.Group{UID: group.UID, Name: group.Name, ParentID: group.ParentID})
+	}
+	return out, nil
+}
+
+func (s cameraSource) ListCamerasByGroups(_ context.Context, groups []string, _ int32) ([]ngp.Camera, error) {
+	s.f.mu.Lock()
+	defer s.f.mu.Unlock()
+	var out []ngp.Camera
+	for _, camera := range s.f.snapshot().Cameras {
+		for _, group := range camera.GroupIDs {
+			if !slices.Contains(groups, group) {
+				continue
+			}
+			converted := ngp.Camera{AccessPoint: camera.AccessPoint, DeviceID: camera.DeviceID, DisplayName: camera.Name,
+				Enabled: camera.Enabled, Activated: camera.Activated, GroupIDs: slices.Clone(camera.GroupIDs), Access: ngp.CameraAccessFull}
+			for _, stream := range camera.Streams {
+				converted.Streams = append(converted.Streams, ngp.VideoStream{AccessPoint: stream.AccessPoint, DisplayName: stream.DisplayName})
+			}
+			out = append(out, converted)
+			break
+		}
+	}
+	return out, nil
+}
 
 func (s cameraSource) ListUnitsByAccessPointsStream(_ context.Context, accessPoints []string, _ int32) ([]ngp.Unit, []string, []string, error) {
 	s.f.mu.Lock()
@@ -91,6 +126,10 @@ func (s cameraSource) ListUnitsByAccessPointsStream(_ context.Context, accessPoi
 		}
 	}
 	return out, nil, nil, nil
+}
+
+func (cameraSource) GetCamerasByComponents(_ context.Context, accessPoints []string) ([]ngp.Camera, []string, []string, error) {
+	return nil, append([]string(nil), accessPoints...), nil, nil
 }
 
 // refresher — Options.Refresh с подсчётом вызовов и отказами по заказу.
@@ -125,7 +164,7 @@ func newRefreshRig(t *testing.T) (*rig, *refresher) {
 	t.Helper()
 	r := &rig{
 		t: t, clock: newFakeClock(), src: &fakeSource{},
-		ngp: &fakeNGP{cameraNm: "Камера", cameraCount: 2, activated: true, etag: "e1", storageName: "Архив", storageETag: "s1", detector: true},
+		ngp: &fakeNGP{cameraNm: "Камера", cameraCount: 2, activated: true, etag: "e1", storageName: "Архив", storageETag: "s1", detector: true, folderName: "Папка", membership: true},
 		hub: &fakeHub{}, key: index.Key{Generation: 1},
 	}
 	rf := &refresher{f: r.ngp}
@@ -472,10 +511,7 @@ func TestStorageEventsOrderIndependent(t *testing.T) {
 
 func TestUncoveredComponentFallsBackWithoutRetry(t *testing.T) {
 	r, rf := newRefreshRig(t)
-	r.ngp.set(func(f *fakeNGP) { f.cameraCount = 3; f.etag = "e2" })
-	addedAP := "hosts/Server1/DeviceIpint.1/SourceEndpoint.video:2:0"
 	r.sendAll([]ngp.Event{
-		{Kind: ngp.KindTopology, Source: ngp.SourceCamera, Name: addedAP, Action: ngp.ActionAdded},
 		{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: "foreign-detector", Action: ngp.ActionAdded},
 	})
 	r.clock.Advance(DefaultDebounce)
@@ -502,4 +538,88 @@ func TestRemovedUnknownCameraIgnored(t *testing.T) {
 	if rf.count() != 0 || r.ngp.rebuilds() != 2 {
 		t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
 	}
+}
+
+func TestDetectorConfigAndComponentRefreshTogether(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.detectorName = "Переименованный детектор" })
+	r.sendAll([]ngp.Event{
+		{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: detectorUID, Type: "AVDetector", Action: ngp.ActionChanged, Etag: "d2"},
+		{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: detectorUID + "/EventSupplier", Action: ngp.ActionChanged},
+	})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	if rf.count() != 1 || r.ngp.rebuilds() != 2 {
+		t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
+	}
+	detector, ok := r.cache.Current(r.key).ByNGP(detectorUID)
+	if !ok || detector.Name != "Переименованный детектор" {
+		t.Fatalf("детектор после правки: %+v, ok %v", detector, ok)
+	}
+}
+
+func TestDetectorAddedBatchRefreshesWithoutRebuild(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.extraDetector = true })
+	r.sendAll([]ngp.Event{
+		{Kind: ngp.KindConfig, Source: ngp.SourceConfig, Name: detector2UID, Type: "AVDetector", Action: ngp.ActionAdded, Etag: "d1"},
+		{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: detector2UID + "/EventSupplier", Action: ngp.ActionAdded},
+	})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	if rf.count() != 1 || r.ngp.rebuilds() != 2 {
+		t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
+	}
+	if _, ok := r.cache.Current(r.key).ByNGP(detector2UID); !ok {
+		t.Fatal("новый детектор не вставлен")
+	}
+}
+
+func TestSingleStreamComponentRefreshesCamera(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.sendAll([]ngp.Event{{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: cameraAP + "/stream", Action: ngp.ActionChanged}})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	if rf.count() != 1 || r.ngp.rebuilds() != 2 {
+		t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
+	}
+}
+
+func TestFolderConfigAndMembershipRefreshWithoutRebuild(t *testing.T) {
+	t.Run("SharedConfig папки", func(t *testing.T) {
+		r, rf := newRefreshRig(t)
+		r.ngp.set(func(f *fakeNGP) { f.folderName = "Папка точечно" })
+		r.sendAll([]ngp.Event{
+			{Kind: ngp.KindConfig, Source: ngp.SourceShared, Name: "groups/Group." + folderUID, Action: ngp.ActionChanged},
+			{Kind: ngp.KindConfig, Source: ngp.SourceShared, Name: "relations/Relation.root." + folderUID, Action: ngp.ActionChanged},
+		})
+		r.clock.Advance(DefaultDebounce)
+		waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+		r.settle()
+		if rf.count() != 1 || r.ngp.rebuilds() != 2 {
+			t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
+		}
+		folder, ok := r.cache.Current(r.key).ByNGP(folderUID)
+		if !ok || folder.Name != "Папка точечно" {
+			t.Fatalf("папка: %+v, ok %v", folder, ok)
+		}
+	})
+	t.Run("членство камеры", func(t *testing.T) {
+		r, rf := newRefreshRig(t)
+		r.ngp.set(func(f *fakeNGP) { f.membership = false })
+		r.sendAll([]ngp.Event{{Kind: ngp.KindTopology, Source: ngp.SourceMembership, Name: folderUID}})
+		r.clock.Advance(DefaultDebounce)
+		waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+		r.settle()
+		if rf.count() != 1 || r.ngp.rebuilds() != 2 {
+			t.Fatalf("чтений %d, пересборок %d", rf.count(), r.ngp.rebuilds())
+		}
+		camera, ok := r.cache.Current(r.key).ByNGP(cameraAP)
+		if !ok || slices.Contains(camera.Folders, extid.FromNGP(folderUID)) {
+			t.Fatalf("папки камеры после выхода: %v", camera.Folders)
+		}
+	})
 }

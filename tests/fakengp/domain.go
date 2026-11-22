@@ -36,19 +36,35 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 	cameras := make([]cameraPageEntry, 0)
 	var memberships map[string][]string
 	detectorsByCamera := map[string][]Detector{}
+	knownGroups := map[string]bool{}
 	if s.store != nil {
+		knownGroups = knownCameraGroups(s.store)
+		// selected — камеры с членством в запрошенной группе. NGP хранит GroupIds() у камеры
+		// (../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927), поэтому подделка не строит на запрос
+		// карты членств и детекторов всего домена: на 250 000 камер это ~0,5 с на страницу.
+		// nil — фильтра нет или он включает Default, который есть у каждой камеры.
+		selected := selectedGroupCameras(s.store, knownGroups, req.GetGroupIds())
 		memberships = make(map[string][]string, len(s.store.Cameras))
 		for _, membership := range s.store.Memberships {
+			if selected != nil && !selected[membership.VideoAP] {
+				continue
+			}
 			memberships[membership.VideoAP] = append(memberships[membership.VideoAP], membership.GroupID)
 		}
 		cameras = make([]cameraPageEntry, 0, len(s.store.Cameras))
 		if req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL {
 			for _, detector := range s.store.Detectors {
+				if selected != nil && !selected[detector.CameraRef] {
+					continue
+				}
 				detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
 			}
 		}
 		for i := range s.store.Cameras {
 			camera := &s.store.Cameras[i]
+			if selected != nil && !selected[camera.VideoAP] {
+				continue
+			}
 			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:905-910 — камеры без доступа пропускаются.
 			if s.store.Hidden[camera.VideoAP] {
 				continue
@@ -59,7 +75,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 			}
 			entry := cameraPageEntry{camera: camera}
 			if len(req.GetGroupIds()) > 0 {
-				entry.groupIDs = cameraGroupIDs(s.store, memberships[camera.VideoAP])
+				entry.groupIDs = cameraGroupIDsFromKnown(knownGroups, memberships[camera.VideoAP])
 				// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927 — достаточно одной общей группы.
 				if !matchesCameraGroups(entry.groupIDs, req.GetGroupIds()) {
 					continue
@@ -98,7 +114,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 	for _, entry := range cameras[start:end] {
 		groupIDs := entry.groupIDs
 		if groupIDs == nil {
-			groupIDs = cameraGroupIDs(s.store, memberships[entry.camera.VideoAP])
+			groupIDs = cameraGroupIDsFromKnown(knownGroups, memberships[entry.camera.VideoAP])
 		}
 		items = append(items, makeDomainCamera(
 			*entry.camera, groupIDs, detectorsByCamera[entry.camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
@@ -179,6 +195,69 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 	return stream.Send(resp)
 }
 
+// GetCamerasByComponents находит камеру по каналу, потоку или детектору.
+// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 — ответ содержит FULL-камеру и not_found_objects.
+func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequest, stream domainpb.DomainService_GetCamerasByComponentsServer) error {
+	s.mu.Lock()
+	resp := &domainpb.GetCamerasByComponentsResponse{}
+	if s.store != nil {
+		memberships := map[string][]string{}
+		for _, membership := range s.store.Memberships {
+			memberships[membership.VideoAP] = append(memberships[membership.VideoAP], membership.GroupID)
+		}
+		detectorsByCamera := map[string][]Detector{}
+		for _, detector := range s.store.Detectors {
+			detectorsByCamera[detector.CameraRef] = append(detectorsByCamera[detector.CameraRef], detector)
+		}
+		for _, locator := range req.GetItems() {
+			ap := locator.GetAccessPoint()
+			var found *Camera
+			for i := range s.store.Cameras {
+				camera := &s.store.Cameras[i]
+				if camera.VideoAP == ap {
+					found = camera
+					break
+				}
+				for _, videoStream := range camera.Streams {
+					if streamAccessPoint(*camera, videoStream) == ap {
+						found = camera
+						break
+					}
+				}
+				if found != nil {
+					break
+				}
+			}
+			if found == nil {
+				for _, detector := range s.store.Detectors {
+					if detectorAccessPoint(detector) == ap {
+						for i := range s.store.Cameras {
+							if s.store.Cameras[i].VideoAP == detector.CameraRef {
+								found = &s.store.Cameras[i]
+								break
+							}
+						}
+						break
+					}
+				}
+			}
+			if found == nil || s.store.Hidden[found.VideoAP] {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, ap)
+			} else if s.nodeUnavailable(found.NodeUID) {
+				resp.UnreachableObjects = append(resp.UnreachableObjects, ap)
+			} else {
+				resp.Items = append(resp.Items, makeDomainCamera(*found, cameraGroupIDs(s.store, memberships[found.VideoAP]),
+					detectorsByCamera[found.VideoAP], true, s.opts.NoCameraFullAccess))
+			}
+		}
+	}
+	s.mu.Unlock()
+	if len(resp.GetItems())+len(resp.GetNotFoundObjects())+len(resp.GetUnreachableObjects()) == 0 {
+		return nil
+	}
+	return stream.Send(resp)
+}
+
 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:121-139, :252-258
 func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full, noFullAccess bool) *domainpb.Camera {
 	displayID := decoratedCameraDisplayID(camera)
@@ -244,10 +323,41 @@ func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, fu
 }
 
 func cameraGroupIDs(st *Store, memberships []string) []string {
+	return cameraGroupIDsFromKnown(knownCameraGroups(st), memberships)
+}
+
+// selectedGroupCameras отбирает камеры, у которых есть членство в одной из существующих групп requested.
+func selectedGroupCameras(st *Store, known map[string]bool, requested []string) map[string]bool {
+	if len(requested) == 0 {
+		return nil
+	}
+	wanted := make(map[string]bool, len(requested))
+	for _, groupID := range requested {
+		if groupID == defaultGroupID {
+			return nil
+		}
+		if known[groupID] {
+			wanted[groupID] = true
+		}
+	}
+	selected := map[string]bool{}
+	for _, membership := range st.Memberships {
+		if wanted[membership.GroupID] {
+			selected[membership.VideoAP] = true
+		}
+	}
+	return selected
+}
+
+func knownCameraGroups(st *Store) map[string]bool {
 	existing := map[string]bool{defaultGroupID: true}
 	for _, folder := range st.Folders {
 		existing[folder.UID] = true
 	}
+	return existing
+}
+
+func cameraGroupIDsFromKnown(existing map[string]bool, memberships []string) []string {
 	seen := make(map[string]bool, len(memberships)+1)
 	groupIDs := make([]string, 0, len(memberships)+1)
 	for _, groupID := range memberships {

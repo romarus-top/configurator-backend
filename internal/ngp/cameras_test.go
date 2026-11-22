@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"testing"
 
 	"google.golang.org/grpc"
@@ -226,4 +227,48 @@ func fixtureWithCameraCount(t *testing.T, count int) []byte {
 		t.Fatal(err)
 	}
 	return patch
+}
+
+func TestAdapterGetCamerasByComponents(t *testing.T) {
+	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	cameras, err := c.ListCameras(ctx, 1000)
+	if err != nil || len(cameras[0].Streams) == 0 {
+		t.Fatalf("камеры: %d, %v", len(cameras), err)
+	}
+	found, notFound, unreachable, err := c.GetCamerasByComponents(ctx, []string{cameras[0].Streams[0].AccessPoint})
+	if err != nil || len(found) != 1 || len(notFound) != 0 || len(unreachable) != 0 {
+		t.Fatalf("GetCamerasByComponents: %d, %v, %v, %v", len(found), notFound, unreachable, err)
+	}
+	if found[0].AccessPoint != cameras[0].AccessPoint {
+		t.Fatalf("камера %q, ожидали %q", found[0].AccessPoint, cameras[0].AccessPoint)
+	}
+}
+
+func TestAdapterListCamerasByGroups(t *testing.T) {
+	c, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	cameras, err := c.ListCameras(ctx, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	group := ""
+	for _, camera := range cameras {
+		for _, candidate := range camera.GroupIDs {
+			if candidate != "e2f20843-7ce5-d04c-8a4f-826e8b16d39c" {
+				group = candidate
+				break
+			}
+		}
+	}
+	if group == "" {
+		t.Fatal("в наборе нет нестандартной папки")
+	}
+	found, err := c.ListCamerasByGroups(ctx, []string{group}, 1000)
+	if err != nil || len(found) == 0 {
+		t.Fatalf("ListCamerasByGroups: %d, %v", len(found), err)
+	}
+	for _, camera := range found {
+		if !slices.Contains(camera.GroupIDs, group) {
+			t.Fatalf("камера %q не входит в группу %q", camera.AccessPoint, group)
+		}
+	}
 }

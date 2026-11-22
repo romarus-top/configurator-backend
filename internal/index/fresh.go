@@ -42,6 +42,7 @@ type FreshCamera struct {
 	Children        bool
 	Added           bool
 	archiveBindings map[string]map[string]any
+	detectorAP      map[string]string
 	meta            cameraMeta
 }
 

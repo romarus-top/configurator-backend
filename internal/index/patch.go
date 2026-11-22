@@ -17,6 +17,7 @@ type Delta struct {
 	cameraMeta      map[string]cameraMeta
 	storageMeta     map[string]storageMeta
 	archiveBindings map[string]map[string]map[string]any
+	detectorAP      map[string]string
 	kvRev           map[string]string
 }
 
@@ -133,6 +134,10 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 			p.archiveBindings.put(archiveBindingKey(uid, archiveUID), properties)
 		}
 	}
+	for uid, accessPoint := range delta.detectorAP {
+		p.detectorAP.put(uid, accessPoint)
+		p.detectorByAP.put(accessPoint, uid)
+	}
 	for uid, revision := range delta.kvRev {
 		p.kvRev.put(uid, revision)
 	}
@@ -153,6 +158,10 @@ func Patch(prev *Index, delta Delta) (*Index, []Change, error) {
 				p.archiveBindings.delete(archiveBindingKey(uid, archiveUID))
 			}
 		}
+		if ap, ok := p.detectorAP.get(uid); ok {
+			p.detectorByAP.delete(ap)
+		}
+		p.detectorAP.delete(uid)
 		p.kvRev.delete(uid)
 	}
 	if delta.Dangling != nil {
@@ -290,6 +299,8 @@ type patchBuilder struct {
 	storageMeta     *partEdit[storageMeta]
 	storageByAP     *partEdit[string]
 	archiveBindings *partEdit[map[string]any]
+	detectorAP      *partEdit[string]
+	detectorByAP    *partEdit[string]
 	kvRev           *partEdit[string]
 	children        *sliceEdit
 	folders         *sliceEdit
@@ -307,8 +318,8 @@ func newPatchBuilder(prev *Index, upserts map[string]*Entry, deleted map[string]
 		cameraServer: prev.cameraServer.edit(), cameraMeta: prev.cameraMeta.edit(), kvRev: prev.kvRev.edit(),
 		deviceCameras: prev.deviceCameras.edit(),
 		storageMeta:   prev.storageMeta.edit(), storageByAP: prev.storageByAP.edit(),
-		archiveBindings: prev.archiveBindingProps.edit(),
-		children:        newSliceEdit(prev.children), folders: newSliceEdit(prev.folderMembers),
+		archiveBindings: prev.archiveBindingProps.edit(), detectorAP: prev.detectorAP.edit(), detectorByAP: prev.detectorByAP.edit(),
+		children: newSliceEdit(prev.children), folders: newSliceEdit(prev.folderMembers),
 		servers: newSliceEdit(prev.serverCameras), archives: newSliceEdit(prev.archiveCameras),
 		detectors: newSliceEdit(prev.cameraDetectors), refs: newSliceEdit(prev.byRef),
 	}
@@ -419,6 +430,8 @@ func (p *patchBuilder) finish() {
 	p.next.storageMeta = p.storageMeta.done()
 	p.next.storageByAP = p.storageByAP.done()
 	p.next.archiveBindingProps = p.archiveBindings.done()
+	p.next.detectorAP = p.detectorAP.done()
+	p.next.detectorByAP = p.detectorByAP.done()
 	p.next.kvRev = p.kvRev.done()
 	p.next.folderMembers = p.folders.done()
 	p.next.serverCameras = p.servers.done()

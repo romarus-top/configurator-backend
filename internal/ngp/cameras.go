@@ -60,6 +60,16 @@ type Detector struct {
 // NGP: ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:124-153 — продолжение приходит отдельным пакетом с next_page_token.
 // NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:939-944 — токен возможен и на полной последней странице.
 func (c *Conn) ListCameras(ctx context.Context, pageSize int32) ([]Camera, error) {
+	return c.listCameras(ctx, pageSize, nil)
+}
+
+// ListCamerasByGroups читает FULL-камер, входящих хотя бы в одну из groups, со всеми страницами.
+// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:912-927 — достаточно одной общей группы.
+func (c *Conn) ListCamerasByGroups(ctx context.Context, groups []string, pageSize int32) ([]Camera, error) {
+	return c.listCameras(ctx, pageSize, groups)
+}
+
+func (c *Conn) listCameras(ctx context.Context, pageSize int32, groups []string) ([]Camera, error) {
 	client := domainpb.NewDomainServiceClient(c.cc)
 	cameras := make([]Camera, 0)
 	seen := make(map[string]bool)
@@ -69,7 +79,7 @@ func (c *Conn) ListCameras(ctx context.Context, pageSize int32) ([]Camera, error
 		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:2145-2151 — потоки, детекторы и Telemetry только в VIEW_MODE_FULL;
 		// по умолчанию VIEW_MODE_NO_CHILD_OBJECTS (../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:482).
 		stream, err := client.ListCameras(pageCtx, &domainpb.ListCamerasRequest{
-			PageToken: pageToken, PageSize: pageSize, View: domainpb.EViewMode_VIEW_MODE_FULL,
+			PageToken: pageToken, PageSize: pageSize, View: domainpb.EViewMode_VIEW_MODE_FULL, GroupIds: groups,
 		})
 		if err != nil {
 			cancel()
@@ -104,6 +114,38 @@ func (c *Conn) ListCameras(ctx context.Context, pageSize int32) ([]Camera, error
 		pageToken = nextToken
 	}
 	return nil, ToProblem(errors.New("ngp: ListCameras превысил предел страниц"))
+}
+
+// GetCamerasByComponents находит полные камеры по точкам доступа их компонентов.
+// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 — поиск идёт по обратным связям компонентов.
+func (c *Conn) GetCamerasByComponents(ctx context.Context, accessPoints []string) (cameras []Camera, notFound, unreachable []string, err error) {
+	if len(accessPoints) == 0 {
+		return nil, nil, nil, nil
+	}
+	callCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	items := make([]*domainpb.ResourceLocator, 0, len(accessPoints))
+	for _, ap := range accessPoints {
+		items = append(items, &domainpb.ResourceLocator{AccessPoint: ap})
+	}
+	stream, err := domainpb.NewDomainServiceClient(c.cc).GetCamerasByComponents(callCtx, &domainpb.GetCamerasByComponentsRequest{Items: items})
+	if err != nil {
+		return nil, nil, nil, ToProblem(err)
+	}
+	for {
+		resp, recvErr := stream.Recv()
+		if errors.Is(recvErr, io.EOF) {
+			return cameras, notFound, unreachable, nil
+		}
+		if recvErr != nil {
+			return nil, nil, nil, ToProblem(recvErr)
+		}
+		for _, item := range resp.GetItems() {
+			cameras = append(cameras, convertCamera(item))
+		}
+		notFound = append(notFound, resp.GetNotFoundObjects()...)
+		unreachable = append(unreachable, resp.GetUnreachableObjects()...)
+	}
 }
 
 func convertCamera(item *domainpb.Camera) Camera {

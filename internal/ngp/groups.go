@@ -64,6 +64,19 @@ func (c *Conn) ChangeGroups(ctx context.Context, add, remove []Group) error {
 	return nil
 }
 
+// ChangeGroup меняет имя и родителя существующей группы.
+// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:409-440 — changed_groups_info обновляет пакет группы.
+func (c *Conn) ChangeGroup(ctx context.Context, group Group) error {
+	req := &groupspb.ChangeGroupsRequest{ChangedGroupsInfo: []*groupspb.Group{{
+		GroupId: group.UID, Name: group.Name, Description: group.Description, Parent: group.ParentID,
+	}}}
+	_, err := groupspb.NewGroupManagerClient(c.cc).ChangeGroups(ctx, req)
+	if err != nil {
+		return ToProblem(err)
+	}
+	return nil
+}
+
 // ListGroups возвращает плоский список всех групп домена.
 // NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:489-516 — VIEW_MODE_DEFAULT отдаёт плоский список.
 func (c *Conn) ListGroups(ctx context.Context) ([]Group, error) {

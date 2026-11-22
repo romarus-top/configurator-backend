@@ -64,8 +64,8 @@ type refreshPlan struct {
 	components []string
 }
 
-// classify раскладывает пачку по таблице 3.3. ADDED/REMOVED камер и пакетов устройства,
-// а также хранилища идут точечно; непоглощённые компоненты и папки по-прежнему дают пересборку.
+// classify раскладывает пачку по таблице 3.3: камеры, хранилища, детекторы и папки идут точечно.
+// Полная пересборка остаётся для неизвестных типов и компонентов, которым нельзя найти камеру.
 func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 	var plan refreshPlan
 	cameras := map[string]bool{}
@@ -73,6 +73,9 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 	removedCameras := map[string]bool{}
 	addedDevices := map[string]index.RefreshDevice{}
 	removedDevices := map[string]bool{}
+	detectorPackages := map[string]bool{}
+	membershipGroups := map[string]bool{}
+	groupConfig := false
 	storages := map[string]index.RefreshStorage{}
 	removedStorages := map[string]bool{}
 	var cameraEvents []string
@@ -113,6 +116,8 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 					packetType = "DeviceIpint"
 				} else if _, ok := idx.StorageByUID(ev.Name); ok {
 					packetType = "MultimediaStorage"
+				} else if entry, ok := idx.ByNGP(ev.Name); ok && entry.Kind == "det" {
+					packetType = "AVDetector"
 				}
 			}
 			if packetType == "MultimediaStorage" {
@@ -150,11 +155,30 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 					continue
 				}
 			case "AVDetector":
-				if ev.Action == ngp.ActionRemoved {
-					if entry, ok := idx.ByNGP(ev.Name); ok && entry.Kind == "det" &&
-						(removedCameras[entry.ParentID] || cameraRemovedByDevice(idx, entry.ParentID, removedDevices)) {
-						continue
+				entry, known := idx.ByNGP(ev.Name)
+				if known && entry.Kind == "det" && ev.Action == ngp.ActionRemoved &&
+					(removedCameras[entry.ParentID] || cameraRemovedByDevice(idx, entry.ParentID, removedDevices)) {
+					continue
+				}
+				switch {
+				case known && entry.Kind == "det" && (ev.Action == ngp.ActionChanged || ev.Action == ngp.ActionRemoved):
+					cameras[entry.ParentID] = true
+					if ev.Action == ngp.ActionRemoved {
+						camera, _ := idx.Get(entry.ParentID)
+						for _, archiveUID := range camera.Archives {
+							archiveEntry, archiveErr := idx.Get(archiveUID)
+							if archiveErr != nil {
+								continue
+							}
+							if archive, ok := idx.StorageByUID(archiveEntry.NGPUID); ok {
+								storages[archive.NGPUID] = index.RefreshStorage{UID: archive.NGPUID, NodeUID: archive.NodeUID}
+							}
+						}
 					}
+					continue
+				case !known && ev.Action == ngp.ActionAdded:
+					detectorPackages[ev.Name] = true
+					continue
 				}
 			}
 			if _, known := idx.ByNGP(ev.Name); !known && ev.Type != "" && !indexedTypes[ev.Type] {
@@ -172,7 +196,9 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 				w.ignore(ev)
 				continue
 			}
-			plan.rebuild = true
+			groupConfig = true
+		case ngp.SourceMembership:
+			membershipGroups[ev.Name] = true
 		default:
 			plan.rebuild = true
 		}
@@ -199,25 +225,29 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 		cameras[uid] = true
 	}
 	for _, component := range plan.components {
-		entry, known := idx.ByNGP(component)
+		entry, known := idx.ByComponent(component)
 		if known {
 			if entry.Kind != "stream" && entry.Kind != "det" {
+				if len(storages) > 0 {
+					continue
+				}
 				return refreshPlan{rebuild: true}
 			}
-			if cameras[entry.ParentID] || removedCameras[entry.ParentID] || cameraRemovedByDevice(idx, entry.ParentID, removedDevices) {
+			if removedCameras[entry.ParentID] || cameraRemovedByDevice(idx, entry.ParentID, removedDevices) {
 				continue
 			}
-			return refreshPlan{rebuild: true}
+			cameras[entry.ParentID] = true
+			continue
 		}
-		if len(addedCameras) == 0 && len(addedDevices) == 0 {
-			return refreshPlan{rebuild: true}
-		}
+		// Неизвестный компонент разрешается через GetCamerasByComponents либо покрывается новой камерой пачки.
 	}
 
 	plan.request = index.RefreshRequest{
 		Cameras: slices.Sorted(maps.Keys(cameras)), AddedCameras: slices.Sorted(maps.Keys(addedCameras)),
 		RemovedCameras: slices.Sorted(maps.Keys(removedCameras)), RemovedDevices: slices.Sorted(maps.Keys(removedDevices)),
 		RemovedStorages: slices.Sorted(maps.Keys(removedStorages)), Components: slices.Clone(plan.components),
+		DetectorPackages: slices.Sorted(maps.Keys(detectorPackages)),
+		GroupConfig:      groupConfig, MembershipGroups: slices.Sorted(maps.Keys(membershipGroups)),
 	}
 	for _, device := range addedDevices {
 		plan.request.AddedDevices = append(plan.request.AddedDevices, device)
@@ -330,7 +360,8 @@ func cameraRemovedByDevice(idx *index.Index, uid string, devices map[string]bool
 // refreshRequestEmpty отличает пустую пачку после пропусков от работы для точечного пути.
 func refreshRequestEmpty(req index.RefreshRequest) bool {
 	return len(req.Cameras)+len(req.AddedCameras)+len(req.AddedDevices)+len(req.RemovedCameras)+
-		len(req.RemovedDevices)+len(req.Storages)+len(req.RemovedStorages) == 0
+		len(req.RemovedDevices)+len(req.Storages)+len(req.RemovedStorages)+len(req.DetectorPackages)+len(req.Components)+
+		len(req.MembershipGroups) == 0 && !req.GroupConfig
 }
 
 // mergeRefreshRequests объединяет новую пачку с ожидающей повтор, чтобы не потерять события.
@@ -339,6 +370,8 @@ func mergeRefreshRequests(a, b index.RefreshRequest) index.RefreshRequest {
 		Cameras: mergeSorted(a.Cameras, b.Cameras), AddedCameras: mergeSorted(a.AddedCameras, b.AddedCameras),
 		RemovedCameras: mergeSorted(a.RemovedCameras, b.RemovedCameras), RemovedDevices: mergeSorted(a.RemovedDevices, b.RemovedDevices),
 		RemovedStorages: mergeSorted(a.RemovedStorages, b.RemovedStorages), Components: mergeSorted(a.Components, b.Components),
+		DetectorPackages: mergeSorted(a.DetectorPackages, b.DetectorPackages),
+		GroupConfig:      a.GroupConfig || b.GroupConfig, MembershipGroups: mergeSorted(a.MembershipGroups, b.MembershipGroups),
 		AddedDevices: mergeRefreshDevices(a.AddedDevices, b.AddedDevices), Storages: mergeRefreshStorages(a.Storages, b.Storages),
 	}
 }

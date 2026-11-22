@@ -11,6 +11,16 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
+// ComponentCameraSource находит камеры неизвестных индексу компонентов одним RPC.
+type ComponentCameraSource interface {
+	GetCamerasByComponents(ctx context.Context, accessPoints []string) (cameras []ngp.Camera, notFound, unreachable []string, err error)
+}
+
+// GroupCameraSource читает FULL-состав одной папки со всеми страницами.
+type GroupCameraSource interface {
+	ListCamerasByGroups(ctx context.Context, groups []string, pageSize int32) ([]ngp.Camera, error)
+}
+
 // RefreshDevice — новый пакет устройства; NodeUID нужен для той же связи с сервером, что в Rebuild.
 type RefreshDevice struct {
 	UID     string
@@ -36,6 +46,11 @@ type RefreshRequest struct {
 	RemovedDevices  []string
 	Storages        []RefreshStorage
 	RemovedStorages []string
+	// DetectorPackages — новые пакеты AVDetector, чья камера находится через traits.camera_ref.
+	DetectorPackages []string
+	// GroupConfig требует один ListGroups; MembershipGroups задают по одному ListCamerasByGroups на группу.
+	GroupConfig      bool
+	MembershipGroups []string
 	// Components — события потоков и детекторов, которые должна поглотить эта же пачка.
 	Components []string
 }
@@ -54,10 +69,12 @@ type Refresh struct {
 	Fresh    map[string]FreshCamera
 	Storages map[string]FreshStorage
 	Records  map[string]unitver.Record
+	Groups   []Entry
 	Delete   []string
 	Dangling []Dangling
 
-	removedNGP map[string]bool
+	removedNGP     map[string]bool
+	folderDangling []Dangling
 }
 
 // ReadRefresh читает затронутые камеры и хранилища одним мини-снимком. Для новых камер дополнительно
@@ -87,6 +104,11 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			if child.Kind == "stream" || child.Kind == "det" {
 				out.Delete = append(out.Delete, child.UID)
 				out.removedNGP[child.NGPUID] = true
+				if child.Kind == "det" {
+					if ap, _ := idx.detectorAP.get(child.UID); ap != "" {
+						out.removedNGP[ap] = true
+					}
+				}
 			}
 		}
 	}
@@ -173,6 +195,10 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			return Refresh{}, fmt.Errorf("записи SharedKV: %w", err)
 		}
 	}
+	preloaded, err := resolveRefreshComponents(ctx, src, idx, req, existing, addedAPs)
+	if err != nil {
+		return Refresh{}, err
+	}
 
 	accessPoints := make([]string, 0, len(existing)+len(addedAPs))
 	for _, uid := range slices.Sorted(maps.Keys(existing)) {
@@ -180,9 +206,14 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 		if !ok {
 			return Refresh{}, fmt.Errorf("%w: камера %s", ErrNotFound, uid)
 		}
-		accessPoints = append(accessPoints, entry.NGPUID)
+		if _, ok := preloaded[entry.NGPUID]; !ok {
+			accessPoints = append(accessPoints, entry.NGPUID)
+		}
 	}
 	for _, ap := range slices.Sorted(maps.Keys(addedAPs)) {
+		if _, ok := preloaded[ap]; ok {
+			continue
+		}
 		if entry, ok := idx.ByNGP(ap); ok && entry.Kind == "camera" {
 			existing[entry.UID] = true
 			delete(addedAPs, ap)
@@ -196,6 +227,10 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 		if err != nil {
 			return Refresh{}, err
 		}
+		read, err = readFolderRefresh(ctx, src, kv, versions, idx, req, &out, read, nil, false)
+		if err != nil {
+			return Refresh{}, err
+		}
 		if err := observeRefresh(ctx, kv, versions, read, &out); err != nil {
 			return Refresh{}, err
 		}
@@ -203,7 +238,7 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			return Refresh{}, err
 		}
 		out.Delete = sortedPatchUIDs(mapFromSlice(out.Delete))
-		out.Dangling = refreshDangling(idx, nil, out.removedNGP, refreshSources(out))
+		out.Dangling = refreshDangling(idx, nil, out.removedNGP, refreshSources(out), out.folderDangling)
 		return out, nil
 	}
 
@@ -213,6 +248,9 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 	}
 	if len(notFound) > 0 || len(unreachable) > 0 {
 		return Refresh{}, fmt.Errorf("%w: камеры %v %v", ErrNotFound, notFound, unreachable)
+	}
+	for _, ap := range slices.Sorted(maps.Keys(preloaded)) {
+		cameras = append(cameras, preloaded[ap])
 	}
 	cameraByAP := make(map[string]ngp.Camera, len(cameras))
 	for _, camera := range cameras {
@@ -365,6 +403,7 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 		fresh := FreshCamera{
 			Entry: entry, Access: cameraByAP[camera.AccessPoint].Access, DeviceUID: meta.deviceUID,
 			ChannelUID: meta.channelUID, PrivacyMasks: slices.Clone(meta.privacyMasks), Children: true, Added: added, meta: meta,
+			detectorAP: map[string]string{},
 		}
 		if added {
 			fresh.archiveBindings = built.archiveBindingsFor(entry)
@@ -375,11 +414,16 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 				fresh.Streams = append(fresh.Streams, cloneEntry(*child))
 			case "det":
 				fresh.Detectors = append(fresh.Detectors, cloneEntry(*child))
+				fresh.detectorAP[child.UID], _ = built.detectorAP.get(child.UID)
 			}
 		}
 		out.Fresh[uid] = fresh
 	}
 	read, err = readStorageRefresh(ctx, src, kv, versions, idx, req, &out, read)
+	if err != nil {
+		return Refresh{}, err
+	}
+	read, err = readFolderRefresh(ctx, src, kv, versions, idx, req, &out, read, groups, true)
 	if err != nil {
 		return Refresh{}, err
 	}
@@ -426,8 +470,70 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 		return Refresh{}, err
 	}
 	out.Delete = sortedPatchUIDs(mapFromSlice(out.Delete))
-	out.Dangling = refreshDangling(idx, built, out.removedNGP, refreshSources(out))
+	out.Dangling = refreshDangling(idx, built, out.removedNGP, refreshSources(out), out.folderDangling)
 	return out, nil
+}
+
+// storageInfoForRefresh находит сохранённые идентификаторы хранилища по uid или точке доступа.
+// resolveRefreshComponents находит камеры новых детекторов и неизвестных компонентов без повторного BatchGetCameras.
+// Для пакета детектора достаточно traits.camera_ref; для одиночного компонента нужен GetCamerasByComponents.
+func resolveRefreshComponents(ctx context.Context, src CameraSource, idx *Index, req RefreshRequest, existing map[string]bool, added map[string]bool) (map[string]ngp.Camera, error) {
+	preloaded := map[string]ngp.Camera{}
+	resolved := map[string]bool{}
+	addCamera := func(ap string) {
+		uid := extid.FromNGP(ap)
+		if _, ok := idx.entry(uid); ok {
+			existing[uid] = true
+		} else {
+			added[ap] = true
+		}
+	}
+	if len(req.DetectorPackages) > 0 {
+		units, notFound, unreachable, err := src.ListUnitsStream(ctx, req.DetectorPackages, 5)
+		if err != nil {
+			return nil, fmt.Errorf("чтение новых детекторов: %w", err)
+		}
+		if len(notFound) > 0 || len(unreachable) > 0 {
+			return nil, fmt.Errorf("%w: детекторы %v %v", ErrNotFound, notFound, unreachable)
+		}
+		for _, unit := range units {
+			cameraAP, _ := unit.Traits["camera_ref"].(string)
+			if unit.Type != "AVDetector" || cameraAP == "" {
+				return nil, fmt.Errorf("%w: камера детектора %s", ErrNotFound, unit.UID)
+			}
+			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:803-837 — пакет несёт traits.camera_ref.
+			resolved[unit.AccessPoint] = true
+			addCamera(cameraAP)
+		}
+	}
+	var unknown []string
+	for _, component := range req.Components {
+		if _, ok := idx.ByComponent(component); ok || resolved[component] {
+			continue
+		}
+		if len(added) > 0 || len(req.AddedDevices) > 0 {
+			continue // новая камера пачки может покрыть компонент; проверка после чтения.
+		}
+		unknown = append(unknown, component)
+	}
+	if len(unknown) > 0 {
+		source, ok := src.(ComponentCameraSource)
+		if !ok {
+			return nil, fmt.Errorf("%w: компоненты %v", ErrNotFound, unknown)
+		}
+		cameras, notFound, unreachable, err := source.GetCamerasByComponents(ctx, unknown)
+		if err != nil {
+			return nil, fmt.Errorf("поиск камер по компонентам: %w", err)
+		}
+		if len(notFound) > 0 || len(unreachable) > 0 {
+			return nil, fmt.Errorf("%w: компоненты %v %v", ErrNotFound, notFound, unreachable)
+		}
+		for _, camera := range cameras {
+			preloaded[camera.AccessPoint] = camera
+			addCamera(camera.AccessPoint)
+		}
+	}
+	return preloaded, nil
 }
 
 // storageInfoForRefresh находит сохранённые идентификаторы хранилища по uid или точке доступа.
@@ -625,6 +731,189 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 	return read, nil
 }
 
+// readFolderRefresh обновляет папки и членства без обхода всех камер: старые члены известны folderMembers.
+// ListGroups повторно используется из камеры; неизвестная группа членства требует его отдельно.
+func readFolderRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions *unitver.Store, idx *Index, req RefreshRequest, out *Refresh, read map[string]unitver.Record, groups []ngp.Group, groupsLoaded bool) (map[string]unitver.Record, error) {
+	if !req.GroupConfig && len(req.MembershipGroups) == 0 {
+		return read, nil
+	}
+	needGroups := req.GroupConfig
+	for _, uid := range req.MembershipGroups {
+		if entry, ok := idx.ByNGP(uid); !ok || entry.Kind != "folder" {
+			needGroups = true
+		}
+	}
+	if needGroups && !groupsLoaded {
+		var err error
+		groups, err = src.ListGroups(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("чтение групп: %w", err)
+		}
+	}
+	freshGroupIDs := map[string]string{}
+	for _, group := range groups {
+		freshGroupIDs[group.UID] = extid.FromNGP(group.UID)
+	}
+	removedFolders := map[string]string{}
+	affected := map[string]bool{}
+	if req.GroupConfig {
+		cycleGroups := make([]Group, 0, len(groups))
+		for _, group := range groups {
+			cycleGroups = append(cycleGroups, Group{UID: group.UID, Name: group.Name, ParentID: group.ParentID})
+		}
+		if err := checkGroupCycles(cycleGroups); err != nil {
+			return nil, err
+		}
+		domainID := ""
+		for entry := range idx.kindAll("domain") {
+			domainID = entry.UID
+			break
+		}
+		if domainID == "" {
+			return nil, fmt.Errorf("%w: домен групп", ErrNotFound)
+		}
+		for _, group := range groups {
+			if group.UID == defaultGroupUID {
+				continue
+			}
+			uid := freshGroupIDs[group.UID]
+			entry := Entry{UID: uid, NGPUID: group.UID, Kind: "folder", Name: group.Name, DomainID: domainID, Properties: map[string]any{}, Status: Status{Link: "unknown"}}
+			if group.ParentID != "" && group.ParentID != defaultGroupUID {
+				entry.ParentID = freshGroupIDs[group.ParentID]
+				if entry.ParentID == "" {
+					out.folderDangling = append(out.folderDangling, Dangling{Kind: "folder", NGPUID: group.UID, Target: group.ParentID})
+				}
+			}
+			if old, ok := idx.entry(uid); !ok || old.Name != entry.Name || old.ParentID != entry.ParentID {
+				out.Groups = append(out.Groups, entry)
+			}
+		}
+		for old := range idx.kindAll("folder") {
+			if _, ok := freshGroupIDs[old.NGPUID]; ok {
+				continue
+			}
+			out.Delete = append(out.Delete, old.UID)
+			out.removedNGP[old.NGPUID] = true
+			removedFolders[old.UID] = old.NGPUID
+			members, _ := idx.folderMembers.get(old.UID)
+			for _, camera := range members {
+				affected[camera.UID] = true
+			}
+		}
+	}
+
+	folderCamera := func(uid string) (FreshCamera, error) {
+		if fresh, ok := out.Fresh[uid]; ok {
+			return fresh, nil
+		}
+		old, ok := idx.entry(uid)
+		if !ok {
+			return FreshCamera{}, fmt.Errorf("%w: камера папки %s", ErrNotFound, uid)
+		}
+		meta, _ := idx.cameraMeta.get(uid)
+		return FreshCamera{Entry: cloneEntry(*old), meta: meta}, nil
+	}
+	freshFolders := func(camera ngp.Camera) []string {
+		var folders []string
+		seen := map[string]bool{}
+		for _, groupUID := range camera.GroupIDs {
+			if groupUID == defaultGroupUID {
+				continue
+			}
+			uid := freshGroupIDs[groupUID]
+			if uid == "" {
+				if entry, ok := idx.ByNGP(groupUID); ok && entry.Kind == "folder" {
+					uid = entry.UID
+				}
+			}
+			if uid == "" {
+				out.folderDangling = append(out.folderDangling, Dangling{Kind: "camera", NGPUID: camera.AccessPoint, Target: groupUID})
+				continue
+			}
+			if !seen[uid] {
+				folders = append(folders, uid)
+				seen[uid] = true
+			}
+		}
+		slices.Sort(folders)
+		return folders
+	}
+	for uid := range affected {
+		fresh, err := folderCamera(uid)
+		if err != nil {
+			return nil, err
+		}
+		for folderUID := range removedFolders {
+			fresh.Entry.Folders = slices.DeleteFunc(slices.Clone(fresh.Entry.Folders), func(current string) bool { return current == folderUID })
+			out.folderDangling = append(out.folderDangling, Dangling{Kind: "camera", NGPUID: fresh.Entry.NGPUID, Target: removedFolders[folderUID]})
+		}
+		out.Fresh[uid] = fresh
+	}
+
+	if len(req.MembershipGroups) > 0 {
+		source, ok := src.(GroupCameraSource)
+		if !ok {
+			return nil, fmt.Errorf("%w: чтение состава групп", ErrNotFound)
+		}
+		for _, groupUID := range req.MembershipGroups {
+			folderUID := extid.FromNGP(groupUID)
+			cameras, err := source.ListCamerasByGroups(ctx, []string{groupUID}, 1000)
+			if err != nil {
+				return nil, fmt.Errorf("чтение состава папки: %w", err)
+			}
+			freshMembers := map[string]ngp.Camera{}
+			for _, camera := range cameras {
+				freshMembers[extid.FromNGP(camera.AccessPoint)] = camera
+			}
+			oldMembers := map[string]bool{}
+			entries, _ := idx.folderMembers.get(folderUID)
+			for _, entry := range entries {
+				oldMembers[entry.UID] = true
+			}
+			for _, uid := range sortedPatchUIDs(mapFromSlice(slices.Concat(slices.Sorted(maps.Keys(oldMembers)), slices.Sorted(maps.Keys(freshMembers))))) {
+				camera, incoming := freshMembers[uid]
+				fresh, err := folderCamera(uid)
+				if err != nil {
+					return nil, err
+				}
+				folders := fresh.Entry.Folders
+				if incoming {
+					folders = freshFolders(camera)
+				} else {
+					folders = slices.DeleteFunc(slices.Clone(folders), func(current string) bool { return current == folderUID })
+				}
+				// Членство в папке меняет у камеры только Folders. Камеру без разницы не правим:
+				// иначе смена состава одной камеры пересчитывает хэши и записи всей папки.
+				if _, inBatch := out.Fresh[uid]; !inBatch && slices.Equal(folders, fresh.Entry.Folders) {
+					continue
+				}
+				fresh.Entry.Folders = folders
+				out.Fresh[uid] = fresh
+				affected[uid] = true
+			}
+		}
+	}
+	if kv != nil && versions != nil {
+		var extraUIDs []string
+		for uid := range affected {
+			if _, ok := read[uid]; !ok {
+				extraUIDs = append(extraUIDs, uid)
+			}
+		}
+		if len(extraUIDs) > 0 {
+			extra, err := versions.ReadKeys(ctx, kv, extraUIDs)
+			if err != nil {
+				return nil, err
+			}
+			if read == nil {
+				read = map[string]unitver.Record{}
+			}
+			maps.Copy(read, extra)
+		}
+	}
+	return read, nil
+}
+
 // observeRefresh сверяет все хэши пачки одним Observe, чтобы версии совпали с BuildVersioned.
 func observeRefresh(ctx context.Context, kv unitver.KV, versions *unitver.Store, read map[string]unitver.Record, out *Refresh) error {
 	if kv == nil || versions == nil {
@@ -662,7 +951,7 @@ func refreshComponentsCovered(out Refresh, components []string) error {
 				covered = covered || stream.NGPUID == component
 			}
 			for _, detector := range camera.Detectors {
-				covered = covered || detector.NGPUID == component
+				covered = covered || detector.NGPUID == component || camera.detectorAP[detector.UID] == component
 			}
 		}
 		if !covered {
@@ -679,6 +968,9 @@ func refreshSources(out Refresh) map[string]bool {
 		result[fresh.Entry.NGPUID] = true
 		result[fresh.DeviceUID] = true
 	}
+	for _, group := range out.Groups {
+		result[group.NGPUID] = true
+	}
 	for _, storage := range out.Storages {
 		result[storage.Entry.NGPUID] = true
 		result[storage.meta.accessPoint] = true
@@ -692,7 +984,7 @@ func refreshSources(out Refresh) map[string]bool {
 // PatchRefresh применяет одну пачку к актуальному индексу и подставляет версии SharedKV.
 func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 	delta := Delta{Delete: slices.Clone(r.Delete), CameraServer: map[string]string{}, cameraMeta: map[string]cameraMeta{},
-		archiveBindings: map[string]map[string]map[string]any{}}
+		archiveBindings: map[string]map[string]map[string]any{}, detectorAP: map[string]string{}}
 	if r.Dangling != nil {
 		delta.Dangling = slices.Clone(r.Dangling)
 	}
@@ -746,6 +1038,9 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 				return nil, nil, err
 			}
 			delta.Entries = append(delta.Entries, child)
+			if child.Kind == "det" && fresh.detectorAP[child.UID] != "" {
+				delta.detectorAP[child.UID] = fresh.detectorAP[child.UID]
+			}
 			children[child.UID] = true
 			affected[child.UID] = true
 		}
@@ -757,6 +1052,16 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 				}
 			}
 		}
+	}
+	for _, group := range r.Groups {
+		group = cloneEntry(group)
+		version, err := hashVersion(group)
+		if err != nil {
+			return nil, nil, err
+		}
+		group.Version = version
+		delta.Entries = append(delta.Entries, group)
+		affected[group.UID] = true
 	}
 	delta.storageMeta = map[string]storageMeta{}
 	for _, uid := range slices.Sorted(maps.Keys(r.Storages)) {
@@ -889,7 +1194,7 @@ func appendStorageSnapshot(snapshot *Snapshot, units []ngp.Unit, nodes map[strin
 }
 
 // refreshDangling сохраняет чужие оборванные ссылки и заменяет только ссылки затронутых объектов.
-func refreshDangling(prev, built *Index, removed, refreshed map[string]bool) []Dangling {
+func refreshDangling(prev, built *Index, removed, refreshed map[string]bool, extra ...[]Dangling) []Dangling {
 	set := map[Dangling]bool{}
 	for _, item := range prev.dangling {
 		if !removed[item.NGPUID] && !removed[item.Target] && !refreshed[item.NGPUID] && !refreshed[item.Target] {
@@ -899,6 +1204,13 @@ func refreshDangling(prev, built *Index, removed, refreshed map[string]bool) []D
 	if built != nil {
 		for _, item := range built.dangling {
 			if refreshed[item.NGPUID] || refreshed[item.Target] {
+				set[item] = true
+			}
+		}
+	}
+	for _, items := range extra {
+		for _, item := range items {
+			if !removed[item.NGPUID] && !removed[item.Target] {
 				set[item] = true
 			}
 		}

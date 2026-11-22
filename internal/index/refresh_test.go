@@ -305,13 +305,27 @@ func checkRefreshAgainstRebuild(t *testing.T, ctx context.Context, conn *ngp.Con
 		}
 	}
 	if diff := index.Diff(patched, want); len(diff) != 0 {
+		for _, change := range diff {
+			got, _ := patched.Get(change.UID)
+			expected, _ := want.Get(change.UID)
+			t.Logf("запись %s:\n%+v\nRebuild:\n%+v", change.UID, got, expected)
+		}
 		t.Fatalf("точечный путь расходится с полной сборкой: %+v", diff)
+	}
+	if got, exp := patched.Dangling(), want.Dangling(); !reflect.DeepEqual(got, exp) {
+		t.Fatalf("Dangling точечного пути %+v, полной сборки %+v", got, exp)
 	}
 	for _, archive := range byKind(t, want, "archive.local") {
 		assertRefreshListEqual(t, patched, want, index.Filter{ArchiveID: archive.UID})
 	}
 	for _, server := range byKind(t, want, "server") {
 		assertRefreshListEqual(t, patched, want, index.Filter{ServerID: server.UID})
+	}
+	for _, folder := range byKind(t, want, "folder") {
+		assertRefreshListEqual(t, patched, want, index.Filter{FolderID: folder.UID})
+	}
+	if !reflect.DeepEqual(patched.Dangling(), want.Dangling()) {
+		t.Fatalf("Dangling точечного пути %+v, полной сборки %+v", patched.Dangling(), want.Dangling())
 	}
 	wantChanges := index.Diff(idx, want)
 	if !reflect.DeepEqual(changes, wantChanges) || len(changes) == 0 {
@@ -605,5 +619,236 @@ func TestReadRefreshDetectorRecordsBatchedBeforeNGP(t *testing.T) {
 	}
 	if kv.gets != 1 {
 		t.Fatalf("KVGet вызван %d раз для %d детекторов, ожидали один", kv.gets, len(detectors))
+	}
+}
+
+func TestPatchRefreshDetectorMatchesRebuild(t *testing.T) {
+	for _, versioned := range []bool{false, true} {
+		t.Run(map[bool]string{false: "без записей", true: "SharedKV"}[versioned], func(t *testing.T) {
+			t.Run("переименование", func(t *testing.T) {
+				conn, _, ctx, versions, idx, detector := refreshDetectorBase(t, versioned)
+				result, err := conn.ChangeConfig(ctx, nil, []ngp.UnitChange{{
+					UID: detector.NGPUID, Type: "AVDetector", Props: map[string]any{"display_name": "Детектор точечно"},
+				}}, nil)
+				if err != nil || len(result.Failed) != 0 {
+					t.Fatalf("ChangeConfig detector: %+v, %v", result, err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{Cameras: []string{detector.ParentID}})
+			})
+
+			t.Run("создание", func(t *testing.T) {
+				conn, _, ctx, versions, idx, detector := refreshDetectorBase(t, versioned)
+				fresh, err := index.LoadCameras(ctx, conn, idx, []string{detector.ParentID})
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
+					ParentUID: fresh[detector.ParentID].ChannelUID, ParentType: "VideoChannel", Type: "AVDetector",
+					Props: map[string]any{"detector": "linecross", "display_name": "Новый детектор"},
+				}}, nil, nil)
+				if err != nil || len(result.Failed) != 0 || len(result.Added) != 1 {
+					t.Fatalf("создание детектора: %+v, %v", result, err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{DetectorPackages: []string{result.Added[0].UID}})
+			})
+
+			t.Run("удаление с привязкой архива", func(t *testing.T) {
+				conn, _, ctx, versions, idx, detector := refreshDetectorBase(t, versioned)
+				camera, err := idx.Get(detector.ParentID)
+				if err != nil || len(camera.Archives) == 0 {
+					t.Fatalf("у камеры детектора нет архива: %+v, %v", camera, err)
+				}
+				result, err := conn.Remove(ctx, []ngp.UnitRemove{{UID: detector.NGPUID, Type: "AVDetector"}})
+				if err != nil || len(result.Failed) != 0 {
+					t.Fatalf("Remove detector: %+v, %v", result, err)
+				}
+				req := index.RefreshRequest{Cameras: []string{detector.ParentID}}
+				for _, archiveUID := range camera.Archives {
+					archive, _ := idx.Get(archiveUID)
+					req.Storages = append(req.Storages, index.RefreshStorage{UID: archive.NGPUID})
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, req)
+			})
+		})
+	}
+}
+
+func refreshDetectorBase(t *testing.T, versioned bool) (*ngp.Conn, *fakengp.Server, context.Context, *unitver.Store, *index.Index, index.Entry) {
+	t.Helper()
+	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
+	versions := (*unitver.Store)(nil)
+	if versioned {
+		versions = unitver.New(unitver.Options{})
+	}
+	idx := buildRefreshBase(t, ctx, conn, versions)
+	return conn, server, ctx, versions, idx, byKind(t, idx, "det")[0]
+}
+
+func TestPatchRefreshFoldersMatchRebuild(t *testing.T) {
+	for _, versioned := range []bool{false, true} {
+		t.Run(map[bool]string{false: "без записей", true: "SharedKV"}[versioned], func(t *testing.T) {
+			t.Run("создание папки", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				group := ngp.Group{UID: "4100ffff-0000-4000-8000-000000000001", Name: "Новая папка"}
+				if err := conn.ChangeGroups(ctx, []ngp.Group{group}, nil); err != nil {
+					t.Fatal(err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{GroupConfig: true})
+			})
+			t.Run("переименование папки", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				folder := byKind(t, idx, "folder")[0]
+				if err := conn.ChangeGroup(ctx, ngp.Group{UID: folder.NGPUID, Name: "Папка точечно"}); err != nil {
+					t.Fatal(err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{GroupConfig: true})
+			})
+			t.Run("перенос папки", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				folders := byKind(t, idx, "folder")
+				parent := ngp.Group{UID: "4100ffff-0000-4000-8000-000000000002", Name: "Новый родитель"}
+				if err := conn.ChangeGroups(ctx, []ngp.Group{parent}, nil); err != nil {
+					t.Fatal(err)
+				}
+				if err := conn.ChangeGroup(ctx, ngp.Group{UID: folders[0].NGPUID, Name: folders[0].Name, ParentID: parent.UID}); err != nil {
+					t.Fatal(err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{GroupConfig: true})
+			})
+			t.Run("удаление папки с камерами", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				folder := refreshFolderWithCamera(t, idx)
+				if err := conn.ChangeGroups(ctx, nil, []ngp.Group{{UID: folder.NGPUID}}); err != nil {
+					t.Fatal(err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{GroupConfig: true})
+			})
+			t.Run("удаление двух папок с разными камерами", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				var withMembers []index.Entry
+				for _, folder := range byKind(t, idx, "folder") {
+					members, err := idx.List(index.Filter{FolderID: folder.UID}, "", 1)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if len(members.Items) > 0 {
+						withMembers = append(withMembers, folder)
+					}
+				}
+				if len(withMembers) < 2 {
+					t.Skip("нужны две папки с камерами")
+				}
+				if err := conn.ChangeGroups(ctx, nil, []ngp.Group{{UID: withMembers[0].NGPUID}, {UID: withMembers[1].NGPUID}}); err != nil {
+					t.Fatal(err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{GroupConfig: true})
+			})
+			t.Run("добавление камеры в папку", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				camera := byKind(t, idx, "camera")[0]
+				folder := byKind(t, idx, "folder")[0]
+				if slices.Contains(camera.Folders, folder.UID) {
+					camera = byKind(t, idx, "camera")[1]
+				}
+				failed, err := conn.SetMembership(ctx, camera.NGPUID, []string{folder.NGPUID}, nil)
+				if err != nil || failed {
+					t.Fatalf("SetMembership: failed %v, %v", failed, err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{MembershipGroups: []string{folder.NGPUID}})
+			})
+			t.Run("удаление камеры из папки", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				folder := refreshFolderWithCamera(t, idx)
+				members, err := idx.List(index.Filter{FolderID: folder.UID}, "", 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				camera := members.Items[0].Entry
+				failed, err := conn.SetMembership(ctx, camera.NGPUID, nil, []string{folder.NGPUID})
+				if err != nil || failed {
+					t.Fatalf("SetMembership: failed %v, %v", failed, err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{MembershipGroups: []string{folder.NGPUID}})
+			})
+			t.Run("перенос камеры между папками", func(t *testing.T) {
+				conn, _, ctx, versions, idx := refreshFolderBase(t, versioned)
+				from := refreshFolderWithCamera(t, idx)
+				members, err := idx.List(index.Filter{FolderID: from.UID}, "", 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				camera := members.Items[0].Entry
+				var to index.Entry
+				for _, folder := range byKind(t, idx, "folder") {
+					if folder.UID != from.UID {
+						to = folder
+						break
+					}
+				}
+				failed, err := conn.SetMembership(ctx, camera.NGPUID, []string{to.NGPUID}, []string{from.NGPUID})
+				if err != nil || failed {
+					t.Fatalf("SetMembership: failed %v, %v", failed, err)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{MembershipGroups: []string{from.NGPUID, to.NGPUID}})
+			})
+		})
+	}
+}
+
+func refreshFolderBase(t *testing.T, versioned bool) (*ngp.Conn, *fakengp.Server, context.Context, *unitver.Store, *index.Index) {
+	t.Helper()
+	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
+	versions := (*unitver.Store)(nil)
+	if versioned {
+		versions = unitver.New(unitver.Options{})
+	}
+	return conn, server, ctx, versions, buildRefreshBase(t, ctx, conn, versions)
+}
+
+func refreshFolderWithCamera(t *testing.T, idx *index.Index) index.Entry {
+	t.Helper()
+	for _, folder := range byKind(t, idx, "folder") {
+		members, err := idx.List(index.Filter{FolderID: folder.UID}, "", 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(members.Items) > 0 {
+			return folder
+		}
+	}
+	t.Fatal("в наборе нет папки с камерой")
+	return index.Entry{}
+}
+
+func TestPatchRefreshDetectorSubtreeMatchesRebuild(t *testing.T) {
+	for _, versioned := range []bool{false, true} {
+		t.Run(map[bool]string{false: "без записей", true: "SharedKV"}[versioned], func(t *testing.T) {
+			conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
+			versions := (*unitver.Store)(nil)
+			if versioned {
+				versions = unitver.New(unitver.Options{})
+			}
+			initial := buildRefreshBase(t, ctx, conn, versions)
+			detectors := byKind(t, initial, "det")
+			parent, child := detectors[0], detectors[1]
+			if !server.SetDetectorParent(child.NGPUID, parent.NGPUID) {
+				t.Fatal("не удалось привязать поддетектор")
+			}
+			idx := buildRefreshBase(t, ctx, conn, versions)
+			camera, err := idx.Get(parent.ParentID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := conn.Remove(ctx, []ngp.UnitRemove{{UID: parent.NGPUID, Type: "AVDetector"}})
+			if err != nil || len(result.Failed) != 0 {
+				t.Fatalf("Remove detector subtree: %+v, %v", result, err)
+			}
+			req := index.RefreshRequest{Cameras: []string{parent.ParentID}}
+			for _, archiveUID := range camera.Archives {
+				archive, _ := idx.Get(archiveUID)
+				req.Storages = append(req.Storages, index.RefreshStorage{UID: archive.NGPUID})
+			}
+			checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, req)
+		})
 	}
 }

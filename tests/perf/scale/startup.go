@@ -56,6 +56,8 @@ type startupResult struct {
 	eventsErr error
 	created   time.Duration
 	storage   time.Duration
+	detector  time.Duration
+	folder    time.Duration
 }
 
 // startupThroughNGP повторяет старт бакенда (план «Большой домен», 3.6, БД-7): системный аккаунт строит
@@ -101,6 +103,7 @@ func startupThroughNGP(fixture []byte) (startupResult, error) {
 	measured, err := eventToChange(conn, server, cache, system, 5)
 	result.events, result.eventsErr = measured.renamed, err
 	result.created, result.storage = measured.created, measured.storage
+	result.detector, result.folder = measured.detector, measured.folder
 	return result, nil
 }
 
@@ -108,9 +111,11 @@ func startupThroughNGP(fixture []byte) (startupResult, error) {
 // наблюдатель с точечным перечитыванием (БД-4) на готовом индексе; repeats переименований камеры,
 // по каждому — время от правки до изменения камеры в потоке.
 type eventMeasurements struct {
-	renamed []time.Duration
-	created time.Duration
-	storage time.Duration
+	renamed  []time.Duration
+	created  time.Duration
+	storage  time.Duration
+	detector time.Duration
+	folder   time.Duration
 }
 
 func eventToChange(conn *ngp.Conn, server *fakengp.Server, cache *index.Cache, system httpapi.Sessions, repeats int) (eventMeasurements, error) {
@@ -198,8 +203,66 @@ func eventToChange(conn *ngp.Conn, server *fakengp.Server, cache *index.Cache, s
 		return measured, err
 	}
 	measured.storage = time.Since(start)
-	if manager.Stats().Refreshed < int64(repeats+2) {
-		return measured, fmt.Errorf("точечных перечитываний %d из %d: события шли пересборкой", manager.Stats().Refreshed, repeats+2)
+
+	detectors, err := cache.Current(key).List(index.Filter{Kinds: []string{"det"}}, "", 1000)
+	if err != nil || len(detectors.Items) == 0 {
+		return measured, fmt.Errorf("детектор для правки не найден: %v", err)
+	}
+	detector := index.Entry{}
+	for _, candidate := range detectors.Items {
+		serverID, _ := candidate.Entry.Properties["serverId"].(string)
+		server, err := cache.Current(key).Get(serverID)
+		if err == nil && server.Status.Link == "online" {
+			detector = candidate.Entry
+			break
+		}
+	}
+	if detector.UID == "" {
+		return measured, errors.New("детектор на онлайн-узле не найден")
+	}
+	drain(hub)
+	start = time.Now()
+	changedDetector, err := conn.ChangeConfig(ctx, nil, []ngp.UnitChange{{
+		UID: detector.NGPUID, Type: "AVDetector", Props: map[string]any{"display_name": "Замер детектора"},
+	}}, nil)
+	if err != nil || len(changedDetector.Failed) != 0 {
+		return measured, fmt.Errorf("правка детектора: %+v, %w", changedDetector, err)
+	}
+	if err := hub.waitForType(detector.UID, index.ChangeChanged, 30*time.Second); err != nil {
+		return measured, err
+	}
+	measured.detector = time.Since(start)
+
+	folders, err := cache.Current(key).List(index.Filter{Kinds: []string{"folder"}}, "", 1000)
+	if err != nil {
+		return measured, err
+	}
+	var folder, member index.Entry
+	for _, candidate := range folders.Items {
+		members, err := cache.Current(key).List(index.Filter{FolderID: candidate.Entry.UID}, "", 1)
+		if err != nil {
+			return measured, err
+		}
+		if len(members.Items) > 0 {
+			folder, member = candidate.Entry, members.Items[0].Entry
+			break
+		}
+	}
+	if folder.UID == "" {
+		return measured, errors.New("папка с камерой для замера не найдена")
+	}
+	drain(hub)
+	start = time.Now()
+	failed, err := conn.SetMembership(ctx, member.NGPUID, nil, []string{folder.NGPUID})
+	if err != nil || failed {
+		return measured, fmt.Errorf("выход из папки: failed %v, %w", failed, err)
+	}
+	if err := hub.waitForType(member.UID, index.ChangeChanged, 30*time.Second); err != nil {
+		return measured, err
+	}
+	measured.folder = time.Since(start)
+	if manager.Stats().Refreshed < int64(repeats+4) {
+		return measured, fmt.Errorf("точечных перечитываний %d из %d: события шли пересборкой", manager.Stats().Refreshed, repeats+4)
 	}
 	return measured, nil
 }
@@ -255,6 +318,8 @@ func startupMeasurements(fixture []byte) []measurement {
 	}{
 		{"Событие → Change на поддельном NGP, создание камеры", result.created},
 		{"Событие → Change на поддельном NGP, правка хранилища", result.storage},
+		{"Событие → Change на поддельном NGP, правка детектора", result.detector},
+		{"Событие → Change на поддельном NGP, состав папки", result.folder},
 	} {
 		if result.eventsErr != nil || row.value <= 0 {
 			rows = append(rows, failedMeasurement(row.name, result.eventsErr, "≤ 1 с"))

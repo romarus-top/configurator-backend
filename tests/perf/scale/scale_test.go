@@ -52,6 +52,8 @@ func TestRunScaleLoadMode(t *testing.T) {
 		"Событие → Change на поддельном NGP, правка камеры, медиана 5",
 		"Событие → Change на поддельном NGP, создание камеры",
 		"Событие → Change на поддельном NGP, правка хранилища",
+		"Событие → Change на поддельном NGP, правка детектора",
+		"Событие → Change на поддельном NGP, состав папки",
 	} {
 		if !strings.Contains(output, want) {
 			t.Errorf("в выводе нет %q:\n%s", want, output)
