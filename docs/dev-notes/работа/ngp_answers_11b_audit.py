@@ -2,7 +2,9 @@
 """Самопроверка docs/dev-notes/ngp-ответы-1.1б.md (Н-49…Н-50).
 
 Проверяет опорные строки C++, proto и Go, обязательные выводы и все ссылки
-`путь:строка` из заметки. Запуск из корня configurator-backend:
+`путь:строка` из заметки. Опоры сняты на ngp.axxon `13eb1a57fb` и коде бакенда
+времени заметки: на более поздних ревизиях (пин `64aaee1c65` с 2026-11-23)
+расхождения ожидаемы, и опору PIN намеренно не обновляли. Запуск из корня configurator-backend:
     python3 docs/dev-notes/работа/ngp_answers_11b_audit.py > docs/dev-notes/работа/ngp_answers_11b_audit.out.txt
 """
 import os

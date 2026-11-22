@@ -120,6 +120,8 @@ const (
 	EEventType_ET_BackupSettingsChanged EEventType = 65
 	// Message type: settings.SMSSettingsChanged.
 	EEventType_ET_SMSSettingsChanged EEventType = 66
+	// Message type: settings.PtzSettingsChanged.
+	EEventType_ET_PtzSettingsChanged EEventType = 67
 	// Crossing the time zone boundary.
 	//
 	// Message type: tz.TimeZoneEvent
@@ -209,6 +211,7 @@ var (
 		64: "ET_ExperimentalSettingsChanged",
 		65: "ET_BackupSettingsChanged",
 		66: "ET_SMSSettingsChanged",
+		67: "ET_PtzSettingsChanged",
 		70: "ET_TimeZoneEvent",
 		71: "ET_CpuOverloadedEvent",
 		72: "ET_MacroConfigEvent",
@@ -282,6 +285,7 @@ var (
 		"ET_ExperimentalSettingsChanged":          64,
 		"ET_BackupSettingsChanged":                65,
 		"ET_SMSSettingsChanged":                   66,
+		"ET_PtzSettingsChanged":                   67,
 		"ET_TimeZoneEvent":                        70,
 		"ET_CpuOverloadedEvent":                   71,
 		"ET_MacroConfigEvent":                     72,
@@ -3621,6 +3625,7 @@ const (
 	MapsChangedEvent_IMAGE                     MapsChangedEvent_ChangeAction = 3 // Image is changed
 	MapsChangedEvent_ORDER                     MapsChangedEvent_ChangeAction = 4 // Maps order changed
 	MapsChangedEvent_MARKERS                   MapsChangedEvent_ChangeAction = 5 // Markers on a map changed
+	MapsChangedEvent_DOCUMENTS                 MapsChangedEvent_ChangeAction = 6 // Documents of a map changed, see MapService.UpdateMapDocuments
 )
 
 // Enum value maps for MapsChangedEvent_ChangeAction.
@@ -3632,6 +3637,7 @@ var (
 		3: "IMAGE",
 		4: "ORDER",
 		5: "MARKERS",
+		6: "DOCUMENTS",
 	}
 	MapsChangedEvent_ChangeAction_value = map[string]int32{
 		"CHANGE_ACTION_UNSPECIFIED": 0,
@@ -3640,6 +3646,7 @@ var (
 		"IMAGE":                     3,
 		"ORDER":                     4,
 		"MARKERS":                   5,
+		"DOCUMENTS":                 6,
 	}
 )
 
@@ -8022,8 +8029,14 @@ type MapsChangedEvent struct {
 	// The following members are only for action != ORDER
 	// Modified map id
 	MapId string `protobuf:"bytes,3,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`
-	// Map body revision
-	Etag          string `protobuf:"bytes,4,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Map body revision. Empty for DOCUMENTS.
+	Etag string `protobuf:"bytes,4,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Keys of the documents written, only for `DOCUMENTS`; read them with
+	// `MapService.GetMapDocuments`. Empty when more than 16 arrived at once:
+	// list the documents with `MapService.ListMapDocuments` instead.
+	// Documents go only with their map (`REMOVED`), without an event; when a
+	// map comes back with the same id, list its documents again.
+	DocumentKeys  []string `protobuf:"bytes,5,rep,name=document_keys,json=documentKeys,proto3" json:"document_keys,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -8084,6 +8097,13 @@ func (x *MapsChangedEvent) GetEtag() string {
 		return x.Etag
 	}
 	return ""
+}
+
+func (x *MapsChangedEvent) GetDocumentKeys() []string {
+	if x != nil {
+		return x.DocumentKeys
+	}
+	return nil
 }
 
 // This event indicates that a list on the server has been changed.
@@ -8232,6 +8252,7 @@ type HostStatus struct {
 	NativeBlEndpoints string                           `protobuf:"bytes,3,opt,name=native_bl_endpoints,json=nativeBlEndpoints,proto3" json:"native_bl_endpoints,omitempty"`
 	Integrity         HostStatus_ESystemIntegrityState `protobuf:"varint,5,opt,name=integrity,proto3,enum=axxonsoft.bl.events.HostStatus_ESystemIntegrityState" json:"integrity,omitempty"`
 	Status            HostStatus_EHostState            `protobuf:"varint,6,opt,name=status,proto3,enum=axxonsoft.bl.events.HostStatus_EHostState" json:"status,omitempty"`
+	Timestamp         string                           `protobuf:"bytes,7,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -8306,6 +8327,13 @@ func (x *HostStatus) GetStatus() HostStatus_EHostState {
 		return x.Status
 	}
 	return HostStatus_HOST_STARTED
+}
+
+func (x *HostStatus) GetTimestamp() string {
+	if x != nil {
+		return x.Timestamp
+	}
+	return ""
 }
 
 // Internal event for caching HostStatus to spare clients
@@ -14148,20 +14176,22 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\fChangeAction\x12\b\n" +
 	"\x04BIND\x10\x00\x12\n" +
 	"\n" +
-	"\x06UNBIND\x10\x01\"\x94\x02\n" +
+	"\x06UNBIND\x10\x01\"\xc8\x02\n" +
 	"\x10MapsChangedEvent\x12\x1d\n" +
 	"\n" +
 	"subject_id\x18\x01 \x01(\tR\tsubjectId\x12J\n" +
 	"\x06action\x18\x02 \x01(\x0e22.axxonsoft.bl.events.MapsChangedEvent.ChangeActionR\x06action\x12\x15\n" +
 	"\x06map_id\x18\x03 \x01(\tR\x05mapId\x12\x12\n" +
-	"\x04etag\x18\x04 \x01(\tR\x04etag\"j\n" +
+	"\x04etag\x18\x04 \x01(\tR\x04etag\x12#\n" +
+	"\rdocument_keys\x18\x05 \x03(\tR\fdocumentKeys\"y\n" +
 	"\fChangeAction\x12\x1d\n" +
 	"\x19CHANGE_ACTION_UNSPECIFIED\x10\x00\x12\v\n" +
 	"\aCHANGED\x10\x01\x12\v\n" +
 	"\aREMOVED\x10\x02\x12\t\n" +
 	"\x05IMAGE\x10\x03\x12\t\n" +
 	"\x05ORDER\x10\x04\x12\v\n" +
-	"\aMARKERS\x10\x05\"\x92\x03\n" +
+	"\aMARKERS\x10\x05\x12\r\n" +
+	"\tDOCUMENTS\x10\x06\"\x92\x03\n" +
 	"\x12RRListChangedEvent\x12\x17\n" +
 	"\alist_id\x18\x01 \x01(\tR\x06listId\x12L\n" +
 	"\x06action\x18\x03 \x01(\x0e24.axxonsoft.bl.events.RRListChangedEvent.ChangeActionR\x06action\x12\x1b\n" +
@@ -14186,7 +14216,7 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\x19CHANGE_ACTION_UNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05ADDED\x10\x01\x12\v\n" +
 	"\aCHANGED\x10\x02\x12\v\n" +
-	"\aREMOVED\x10\x03\"\xfa\x03\n" +
+	"\aREMOVED\x10\x03\"\x98\x04\n" +
 	"\n" +
 	"HostStatus\x12\x1b\n" +
 	"\tnode_name\x18\x01 \x01(\tR\bnodeName\x12*\n" +
@@ -14194,7 +14224,8 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\x06domain\x18\x02 \x01(\tR\x06domain\x12.\n" +
 	"\x13native_bl_endpoints\x18\x03 \x01(\tR\x11nativeBlEndpoints\x12S\n" +
 	"\tintegrity\x18\x05 \x01(\x0e25.axxonsoft.bl.events.HostStatus.ESystemIntegrityStateR\tintegrity\x12B\n" +
-	"\x06status\x18\x06 \x01(\x0e2*.axxonsoft.bl.events.HostStatus.EHostStateR\x06status\"B\n" +
+	"\x06status\x18\x06 \x01(\x0e2*.axxonsoft.bl.events.HostStatus.EHostStateR\x06status\x12\x1c\n" +
+	"\ttimestamp\x18\a \x01(\tR\ttimestamp\"B\n" +
 	"\x15ESystemIntegrityState\x12\v\n" +
 	"\aUNKNOWN\x10\x00\x12\x0f\n" +
 	"\vCOMPROMISED\x10\x01\x12\v\n" +
@@ -14475,7 +14506,7 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x1b\n" +
 	"\tnode_name\x18\x03 \x01(\tR\bnodeName\" \n" +
-	"\x1eGlobalTrackProfileChangedEvent*\xca\x0f\n" +
+	"\x1eGlobalTrackProfileChangedEvent*\xe5\x0f\n" +
 	"\n" +
 	"EEventType\x12\x1a\n" +
 	"\x16EEventType_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -14541,7 +14572,8 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\x16ET_GDPRSettingsChanged\x10?\x12\"\n" +
 	"\x1eET_ExperimentalSettingsChanged\x10@\x12\x1c\n" +
 	"\x18ET_BackupSettingsChanged\x10A\x12\x19\n" +
-	"\x15ET_SMSSettingsChanged\x10B\x12\x14\n" +
+	"\x15ET_SMSSettingsChanged\x10B\x12\x19\n" +
+	"\x15ET_PtzSettingsChanged\x10C\x12\x14\n" +
 	"\x10ET_TimeZoneEvent\x10F\x12\x19\n" +
 	"\x15ET_CpuOverloadedEvent\x10G\x12\x17\n" +
 	"\x13ET_MacroConfigEvent\x10H\x12\x19\n" +

@@ -4,6 +4,7 @@ package axxonsoft.bl.maps;
 option go_package = "bitbucket.org/Axxonsoft/bl/maps";
 
 import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
 import "axxonsoft/bl/maps/MapProvider.proto";
 import "axxonsoft/bl/security/GlobalPermissions.proto";
 import "axxonsoft/bl/primitive/Primitives.proto";
@@ -485,6 +486,103 @@ message UpdateMarkersResponse
     repeated ChangeInfo info = 1;
 }
 
+// Key and revision of a map document, without its content.
+message MapDocumentInfo
+{
+    // Name of the document within its map, for example `objects.cameras`.
+    string key = 1;
+    // Revision. Changes whenever the document changes. Opaque: compare for
+    // equality and send back in `MapDocument.etag`.
+    string etag = 2;
+}
+
+// Named JSON document attached to a map, for data the map has no fields for,
+// such as the 3D view of its objects. Each document has its own revision, so
+// writes of different documents do not conflict. Saving the map with
+// `ChangeMaps` or `UpdateMarkers`, also by clients unaware of documents,
+// leaves them unchanged. Removing the map removes them within minutes, later
+// while the storage is unavailable; a map restored with the same id keeps the
+// ones not removed yet.
+//
+// The server does not validate `content` against a schema. The documents of the Axxon web
+// client (`layout.<layoutId>.view`, `objects.<layer>`, `objects.defaults`)
+// are described by the JSON Schema in `maps/documents/` next to this file.
+// A client reading or writing them must:
+// - treat a missing field as the client default for the object type, write
+//   a value set by the user even when it is 0, and remove fields on reset;
+// - write only the fields the user changed and keep all others, unknown
+//   ones included; editing in 2D never writes `elevation`, `pitch`, `roll`;
+// - only read a document whose `schemaVersion` is above the known one.
+message MapDocument
+{
+    // Name of the document within its map: 1 to 64 characters of `a-z`,
+    // `0-9`, `.`, `-`, `_`; no leading or trailing dot, no `..`.
+    string key = 1;
+    // Revision. On write: the revision read, or empty to create the
+    // document; at most 128 printable ASCII characters without spaces.
+    string etag = 2;
+    // Required on write. A JSON object; numbers are finite doubles, so store
+    // integers beyond 2^53 as strings. At most 32 levels deep, counting the
+    // object itself: `{"a": {"b": 1}}` is 3.
+    google.protobuf.Struct content = 3;
+}
+
+// Request of `MapService.ListMapDocuments`.
+message ListMapDocumentsRequest
+{
+    // Map id: a lower-case GUID without braces.
+    string map_id = 1;
+}
+
+// Response of `MapService.ListMapDocuments`.
+message ListMapDocumentsResponse
+{
+    // All documents of the map, ordered by key, without paging; normally at
+    // most 4096.
+    repeated MapDocumentInfo items = 1;
+}
+
+// Request of `MapService.GetMapDocuments`.
+message GetMapDocumentsRequest
+{
+    // Map id: a lower-case GUID without braces.
+    string map_id = 1;
+    // Keys to return: at most 64, without duplicates.
+    repeated string keys = 2;
+}
+
+// Response of `MapService.GetMapDocuments`.
+message GetMapDocumentsResponse
+{
+    // Found documents, in the order of the requested keys.
+    repeated MapDocument items = 1;
+    // Requested keys the map has no document for.
+    repeated string not_found = 2;
+    // Keys left out once the response reached about 1 MiB; request them
+    // again. The first found document is always returned.
+    repeated string truncated = 3;
+}
+
+// Request of `MapService.UpdateMapDocuments`.
+message UpdateMapDocumentsRequest
+{
+    // Map id: a lower-case GUID without braces.
+    string map_id = 1;
+    // Documents to create or replace, all or none: 1 to 16 with distinct
+    // keys, at most 256 KiB of compact JSON in total, and at most 4096
+    // documents on the map after the write (writes through different servers
+    // at the same moment may pass it slightly). Each replaces the stored
+    // document entirely.
+    repeated MapDocument documents = 2;
+}
+
+// Response of `MapService.UpdateMapDocuments`.
+message UpdateMapDocumentsResponse
+{
+    // New revisions, in the order of the request.
+    repeated MapDocumentInfo updated = 1;
+}
+
 message GetMapsByComponentRequest
 {
     EViewMode view = 1;
@@ -613,6 +711,61 @@ service MapService
     rpc UpdateMarkers(UpdateMarkersRequest) returns (UpdateMarkersResponse) {
         option (google.api.http) = {
             post: "/v1/maps/markers:update"
+            body: "*"
+        };
+    }
+
+    // Lists the documents of a map with their revisions, without content.
+    // Call it when a map opens and when a `DOCUMENTS` event comes without
+    // keys; fetch only the documents whose revision changed and drop those no
+    // longer listed. Older servers answer `UNIMPLEMENTED`: the map has no
+    // documents, do not write any.
+    //
+    // Rights for all document methods are those of markers: viewing (here)
+    // or changing maps, and any access to the map.
+    //
+    // Errors of all document methods:
+    // - `INVALID_ARGUMENT`: the request breaks a rule stated on its fields.
+    // - `PERMISSION_DENIED`: no rights, no access, or no such map.
+    // - `UNAVAILABLE`: the server is starting, or the configuration storage
+    //   is busy or unreachable. Retry.
+    rpc ListMapDocuments(ListMapDocumentsRequest) returns (ListMapDocumentsResponse) {
+        option (google.api.http) = {
+            post: "/v1/maps/documents:list"
+            body: "*"
+        };
+    }
+
+    // Returns documents of a map by their keys.
+    //
+    // Errors: those above, and `DATA_LOSS` when a stored document is damaged:
+    // nothing is returned, the message names the document, which can be
+    // overwritten with the revision from `ListMapDocuments`; `INTERNAL` when
+    // the storage fails.
+    rpc GetMapDocuments(GetMapDocumentsRequest) returns (GetMapDocumentsResponse) {
+        option (google.api.http) = {
+            post: "/v1/maps/documents:batchGet"
+            body: "*"
+        };
+    }
+
+    // Creates or replaces documents of a map, all of them or none, and sends
+    // a `DOCUMENTS` event with their keys to everyone with access to the map,
+    // the writer included; the event carries no revisions, so skip documents
+    // whose revision equals the one returned here. To change a few fields, read the document, change
+    // them and write it back with the revision read. A document cannot be
+    // removed alone: write it empty according to its format.
+    //
+    // Errors: those above, checked before any conflict, and:
+    // - `ABORTED`: a document changed since its revision, no longer exists,
+    //   or already exists while the revision is empty. Nothing is written:
+    //   read the documents again, apply the change and retry.
+    // - `UNAVAILABLE` from the storage: the documents may or may not have
+    //   been written. Read them before retrying.
+    // - `INTERNAL`: the storage failed to write.
+    rpc UpdateMapDocuments(UpdateMapDocumentsRequest) returns (UpdateMapDocumentsResponse) {
+        option (google.api.http) = {
+            post: "/v1/maps/documents:update"
             body: "*"
         };
     }

@@ -54,7 +54,7 @@ func TestPublicRPCCount(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if total != 401 {
-		t.Fatalf("RPC: %d, ожидалось 401", total)
+	if total != 406 {
+		t.Fatalf("RPC: %d, ожидалось 406", total)
 	}
 }

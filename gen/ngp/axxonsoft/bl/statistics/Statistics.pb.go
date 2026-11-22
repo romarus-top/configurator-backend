@@ -7,6 +7,7 @@
 package statistics
 
 import (
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -502,7 +503,7 @@ var File_axxonsoft_bl_statistics_Statistics_proto protoreflect.FileDescriptor
 
 const file_axxonsoft_bl_statistics_Statistics_proto_rawDesc = "" +
 	"\n" +
-	"(axxonsoft/bl/statistics/Statistics.proto\x12\x17axxonsoft.bl.statistics\"^\n" +
+	"(axxonsoft/bl/statistics/Statistics.proto\x12\x17axxonsoft.bl.statistics\x1a\x1cgoogle/api/annotations.proto\"^\n" +
 	"\fStatPointKey\x12:\n" +
 	"\x04type\x18\x01 \x01(\x0e2&.axxonsoft.bl.statistics.StatPointTypeR\x04type\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\x83\x03\n" +
@@ -556,9 +557,9 @@ const file_axxonsoft_bl_statistics_Statistics_proto_rawDesc = "" +
 	"\x1aSPT_ArchiveChannelStarving\x10\x1c\x12\x14\n" +
 	"\x10SPT_MacroHitRate\x10\x1d\x12\x18\n" +
 	"\x14SPT_LiveMaxTimeDelta\x10\x1e\x12\x10\n" +
-	"\vSPT_Unknown\x10\xe8\a2r\n" +
-	"\x10StatisticService\x12^\n" +
-	"\rGetStatistics\x12%.axxonsoft.bl.statistics.StatsRequest\x1a&.axxonsoft.bl.statistics.StatsResponseB\xf9\x01\n" +
+	"\vSPT_Unknown\x10\xe8\a2\x91\x01\n" +
+	"\x10StatisticService\x12}\n" +
+	"\rGetStatistics\x12%.axxonsoft.bl.statistics.StatsRequest\x1a&.axxonsoft.bl.statistics.StatsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/statistics/getB\xf9\x01\n" +
 	"\x1bcom.axxonsoft.bl.statisticsB\x0fStatisticsProtoP\x01ZKgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/statistics\xa2\x02\x03ABS\xaa\x02\x17Axxonsoft.Bl.Statistics\xca\x02\x17Axxonsoft\\Bl\\Statistics\xe2\x02#Axxonsoft\\Bl\\Statistics\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Statisticsb\x06proto3"
 
 var (

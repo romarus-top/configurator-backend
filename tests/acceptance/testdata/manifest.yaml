@@ -1,6 +1,6 @@
 pins:
   consolem: 5c3d80f
-  ngp: 13eb1a57fb
+  ngp: 64aaee1c65
 baseline: tests/acceptance/testdata/baseline.txt
 prototypes:
   - id: "0.0"

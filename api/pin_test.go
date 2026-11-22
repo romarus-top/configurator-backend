@@ -125,7 +125,7 @@ func TestProtoSnapshotMatchesPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimRight(string(b), "\n"), "\n")
-	if lines[0] != "commit=13eb1a57fb" {
+	if lines[0] != "commit=64aaee1c65" {
 		t.Fatalf("первая строка PIN = %q", lines[0])
 	}
 	listed := map[string]bool{}
@@ -163,7 +163,7 @@ func TestProtoSnapshotMatchesPin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if files != len(listed) || bl != 113 || goog != 3 {
+	if files != len(listed) || bl != 115 || goog != 3 {
 		t.Fatalf("файлов=%d, в PIN=%d, axxonsoft=%d, google=%d", files, len(listed), bl, goog)
 	}
 }

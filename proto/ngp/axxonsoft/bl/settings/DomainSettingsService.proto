@@ -7,8 +7,10 @@ import "axxonsoft/bl/settings/DataStorageSettings.proto";
 import "axxonsoft/bl/settings/ExperimentalSettings.proto";
 import "axxonsoft/bl/settings/ExportSettings.proto";
 import "axxonsoft/bl/settings/GDPRSettings.proto";
+import "axxonsoft/bl/settings/PtzSettings.proto";
 import "axxonsoft/bl/settings/SMSSettings.proto";
 
+import "google/api/annotations.proto";
 import "google/protobuf/field_mask.proto";
 
 option go_package = "bitbucket.org/Axxonsoft/bl/settings";
@@ -57,6 +59,25 @@ service DomainSettingsService
     // Updates the domain-wide backup security policy.
     // Emits a BackupSettingsChanged event.
     rpc UpdateBackupSettings(UpdateBackupSettingsRequest) returns (UpdateBackupSettingsResponse);
+
+    // Gets the PTZ settings.
+    rpc GetPtzSettings(GetPtzSettingsRequest) returns (GetPtzSettingsResponse)
+    {
+        option (google.api.http) = {
+            post: "/v1/domainSettings/ptz:get"
+            body: "*"
+        };
+    }
+
+    // Updates the PTZ settings.
+    // Emits a PtzSettingsChanged event.
+    rpc UpdatePtzSettings(UpdatePtzSettingsRequest) returns (UpdatePtzSettingsResponse)
+    {
+        option (google.api.http) = {
+            post: "/v1/domainSettings/ptz:update"
+            body: "*"
+        };
+    }
 
     // Gets the SMS settings.
     rpc GetSMSSettings(GetSMSSettingsRequest) returns (GetSMSSettingsResponse);
@@ -260,6 +281,24 @@ message UpdateBookmarkSettingsResponse
     string etag = 1;
 }
 
+// The request to get PTZ settings.
+message GetPtzSettingsRequest
+{
+    // List of fields to return.
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 1;
+}
+
+// Get PTZ settings response.
+message GetPtzSettingsResponse
+{
+    // PTZ settings
+    PtzSettings settings = 1;
+
+    // config tag
+    string etag = 2;
+}
+
 // The request to get SMS settings.
 message GetSMSSettingsRequest
 {
@@ -277,6 +316,20 @@ message GetSMSSettingsResponse
     string etag = 2;
 }
 
+// The request to update PTZ settings.
+message UpdatePtzSettingsRequest
+{
+    // PTZ settings
+    PtzSettings settings = 1;
+
+    // List of fields to be updated
+    // Empty list or single '*' means all fields
+    google.protobuf.FieldMask mask = 2;
+
+    // config tag
+    string etag = 3;
+}
+
 // The request to update SMS settings.
 message UpdateSMSSettingsRequest
 {
@@ -288,6 +341,13 @@ message UpdateSMSSettingsRequest
 
     // config tag
     string etag = 3;
+}
+
+// Update PTZ settings response.
+message UpdatePtzSettingsResponse
+{
+    // config tag
+    string etag = 1;
 }
 
 // Update SMS settings response.

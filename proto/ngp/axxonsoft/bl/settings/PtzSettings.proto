@@ -1,0 +1,22 @@
+syntax = "proto3";
+package axxonsoft.bl.settings;
+
+option go_package = "bitbucket.org/Axxonsoft/bl/settings";
+
+import "google/protobuf/duration.proto";
+
+// Domain-wide PTZ settings.
+message PtzSettings
+{
+    // Operator idle time before PTZ control is released.
+    // Default: 1 minute. Allowed range: [0, 345600] seconds (96 hours).
+    google.protobuf.Duration operator_idle_timeout = 1;
+
+    // Show info about higher-priority user currently controlling PTZ.
+    // Default: true.
+    bool show_higher_priority_user_info = 2;
+
+    // Joystick sensitivity.
+    // Default: 50. Allowed range: [1, 100]; device repository may restrict it further.
+    int32 joystick_sensitivity = 3;
+}

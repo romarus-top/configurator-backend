@@ -3,8 +3,8 @@
 set -euo pipefail
 
 CONSOLEM_COMMIT=5c3d80f
-NGP_COMMIT=13eb1a57fb
-EXPECTED_PUBLIC=113
+NGP_COMMIT=64aaee1c65
+EXPECTED_PUBLIC=115
 
 cd "$(dirname "$0")/.."
 CONSOLEM=../consolem
@@ -38,18 +38,21 @@ if [ "$PUBLIC_COUNT" -ne "$EXPECTED_PUBLIC" ]; then
   exit 1
 fi
 
-rm -rf proto/ngp
+# Удаляем только снимок proto: buf.yaml и buf.gen.yaml в proto/ngp отслеживаются git и нужны scripts/gen.sh.
 mkdir -p proto/ngp
+find proto/ngp -name '*.proto' -delete
+find proto/ngp -mindepth 1 -type d -empty -delete
 while IFS= read -r p; do
   rel=${p#protos/}
   mkdir -p "proto/ngp/$(dirname "$rel")"
   git -C "$NGP" show "$NGP_COMMIT:BL/bl.grpc.proto/$p" > "proto/ngp/$rel"
 done <<< "$PUBLIC"
 
-GOOGLE="google/api/annotations.proto google/api/http.proto google/rpc/status.proto"
-for g in $GOOGLE; do
+GOOGLE="Primitives/googleapis.api.proto/protos/google/api/annotations.proto Primitives/googleapis.api.proto/protos/google/api/http.proto Primitives/googleapis.rpc.proto/protos/google/rpc/status.proto"
+for src in $GOOGLE; do
+  g=${src#*protos/}
   mkdir -p "proto/ngp/$(dirname "$g")"
-  git -C "$NGP" show "$NGP_COMMIT:Primitives/ExternalProto/protos/$g" > "proto/ngp/$g"
+  git -C "$NGP" show "$NGP_COMMIT:$src" > "proto/ngp/$g"
 done
 
 {
@@ -57,4 +60,4 @@ done
   (cd proto/ngp && find . -name '*.proto' | sed 's|^\./||' | LC_ALL=C sort | xargs sha256sum)
 } > proto/ngp/PIN
 
-echo "публичных proto: $PUBLIC_COUNT, google: $(printf '%s\n' $GOOGLE | wc -l)"
+echo "публичных proto: $PUBLIC_COUNT, google: $(printf '%s\n' $GOOGLE | wc -w)"

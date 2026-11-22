@@ -3,6 +3,8 @@ package axxonsoft.bl.statistics;
 
 option go_package = "bitbucket.org/Axxonsoft/bl/statistics";
 
+import "google/api/annotations.proto";
+
 enum StatPointType
 {
     SPT_LiveFPS = 0;                   // double
@@ -83,5 +85,10 @@ message StatsResponse
 
 service StatisticService
 {
-    rpc GetStatistics(StatsRequest) returns (StatsResponse);
+    rpc GetStatistics(StatsRequest) returns (StatsResponse) {
+        option (google.api.http) = {
+            post: "/v1/statistics/get"
+            body: "*"
+        };
+    }
 }

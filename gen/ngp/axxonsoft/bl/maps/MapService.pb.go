@@ -12,6 +12,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -3294,6 +3295,464 @@ func (x *UpdateMarkersResponse) GetInfo() []*ChangeInfo {
 	return nil
 }
 
+// Key and revision of a map document, without its content.
+type MapDocumentInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name of the document within its map, for example `objects.cameras`.
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Revision. Changes whenever the document changes. Opaque: compare for
+	// equality and send back in `MapDocument.etag`.
+	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MapDocumentInfo) Reset() {
+	*x = MapDocumentInfo{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MapDocumentInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MapDocumentInfo) ProtoMessage() {}
+
+func (x *MapDocumentInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MapDocumentInfo.ProtoReflect.Descriptor instead.
+func (*MapDocumentInfo) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *MapDocumentInfo) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *MapDocumentInfo) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// Named JSON document attached to a map, for data the map has no fields for,
+// such as the 3D view of its objects. Each document has its own revision, so
+// writes of different documents do not conflict. Saving the map with
+// `ChangeMaps` or `UpdateMarkers`, also by clients unaware of documents,
+// leaves them unchanged. Removing the map removes them within minutes, later
+// while the storage is unavailable; a map restored with the same id keeps the
+// ones not removed yet.
+//
+// The server does not validate `content` against a schema. The documents of the Axxon web
+// client (`layout.<layoutId>.view`, `objects.<layer>`, `objects.defaults`)
+// are described by the JSON Schema in `maps/documents/` next to this file.
+// A client reading or writing them must:
+//   - treat a missing field as the client default for the object type, write
+//     a value set by the user even when it is 0, and remove fields on reset;
+//   - write only the fields the user changed and keep all others, unknown
+//     ones included; editing in 2D never writes `elevation`, `pitch`, `roll`;
+//   - only read a document whose `schemaVersion` is above the known one.
+type MapDocument struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name of the document within its map: 1 to 64 characters of `a-z`,
+	// `0-9`, `.`, `-`, `_`; no leading or trailing dot, no `..`.
+	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Revision. On write: the revision read, or empty to create the
+	// document; at most 128 printable ASCII characters without spaces.
+	Etag string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	// Required on write. A JSON object; numbers are finite doubles, so store
+	// integers beyond 2^53 as strings. At most 32 levels deep, counting the
+	// object itself: `{"a": {"b": 1}}` is 3.
+	Content       *structpb.Struct `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MapDocument) Reset() {
+	*x = MapDocument{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MapDocument) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MapDocument) ProtoMessage() {}
+
+func (x *MapDocument) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MapDocument.ProtoReflect.Descriptor instead.
+func (*MapDocument) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *MapDocument) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *MapDocument) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+func (x *MapDocument) GetContent() *structpb.Struct {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+// Request of `MapService.ListMapDocuments`.
+type ListMapDocumentsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Map id: a lower-case GUID without braces.
+	MapId         string `protobuf:"bytes,1,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMapDocumentsRequest) Reset() {
+	*x = ListMapDocumentsRequest{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMapDocumentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMapDocumentsRequest) ProtoMessage() {}
+
+func (x *ListMapDocumentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMapDocumentsRequest.ProtoReflect.Descriptor instead.
+func (*ListMapDocumentsRequest) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *ListMapDocumentsRequest) GetMapId() string {
+	if x != nil {
+		return x.MapId
+	}
+	return ""
+}
+
+// Response of `MapService.ListMapDocuments`.
+type ListMapDocumentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// All documents of the map, ordered by key, without paging; normally at
+	// most 4096.
+	Items         []*MapDocumentInfo `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMapDocumentsResponse) Reset() {
+	*x = ListMapDocumentsResponse{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMapDocumentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMapDocumentsResponse) ProtoMessage() {}
+
+func (x *ListMapDocumentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMapDocumentsResponse.ProtoReflect.Descriptor instead.
+func (*ListMapDocumentsResponse) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *ListMapDocumentsResponse) GetItems() []*MapDocumentInfo {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+// Request of `MapService.GetMapDocuments`.
+type GetMapDocumentsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Map id: a lower-case GUID without braces.
+	MapId string `protobuf:"bytes,1,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`
+	// Keys to return: at most 64, without duplicates.
+	Keys          []string `protobuf:"bytes,2,rep,name=keys,proto3" json:"keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMapDocumentsRequest) Reset() {
+	*x = GetMapDocumentsRequest{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMapDocumentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMapDocumentsRequest) ProtoMessage() {}
+
+func (x *GetMapDocumentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMapDocumentsRequest.ProtoReflect.Descriptor instead.
+func (*GetMapDocumentsRequest) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *GetMapDocumentsRequest) GetMapId() string {
+	if x != nil {
+		return x.MapId
+	}
+	return ""
+}
+
+func (x *GetMapDocumentsRequest) GetKeys() []string {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+// Response of `MapService.GetMapDocuments`.
+type GetMapDocumentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Found documents, in the order of the requested keys.
+	Items []*MapDocument `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// Requested keys the map has no document for.
+	NotFound []string `protobuf:"bytes,2,rep,name=not_found,json=notFound,proto3" json:"not_found,omitempty"`
+	// Keys left out once the response reached about 1 MiB; request them
+	// again. The first found document is always returned.
+	Truncated     []string `protobuf:"bytes,3,rep,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMapDocumentsResponse) Reset() {
+	*x = GetMapDocumentsResponse{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMapDocumentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMapDocumentsResponse) ProtoMessage() {}
+
+func (x *GetMapDocumentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMapDocumentsResponse.ProtoReflect.Descriptor instead.
+func (*GetMapDocumentsResponse) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *GetMapDocumentsResponse) GetItems() []*MapDocument {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *GetMapDocumentsResponse) GetNotFound() []string {
+	if x != nil {
+		return x.NotFound
+	}
+	return nil
+}
+
+func (x *GetMapDocumentsResponse) GetTruncated() []string {
+	if x != nil {
+		return x.Truncated
+	}
+	return nil
+}
+
+// Request of `MapService.UpdateMapDocuments`.
+type UpdateMapDocumentsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Map id: a lower-case GUID without braces.
+	MapId string `protobuf:"bytes,1,opt,name=map_id,json=mapId,proto3" json:"map_id,omitempty"`
+	// Documents to create or replace, all or none: 1 to 16 with distinct
+	// keys, at most 256 KiB of compact JSON in total, and at most 4096
+	// documents on the map after the write (writes through different servers
+	// at the same moment may pass it slightly). Each replaces the stored
+	// document entirely.
+	Documents     []*MapDocument `protobuf:"bytes,2,rep,name=documents,proto3" json:"documents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMapDocumentsRequest) Reset() {
+	*x = UpdateMapDocumentsRequest{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMapDocumentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMapDocumentsRequest) ProtoMessage() {}
+
+func (x *UpdateMapDocumentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMapDocumentsRequest.ProtoReflect.Descriptor instead.
+func (*UpdateMapDocumentsRequest) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *UpdateMapDocumentsRequest) GetMapId() string {
+	if x != nil {
+		return x.MapId
+	}
+	return ""
+}
+
+func (x *UpdateMapDocumentsRequest) GetDocuments() []*MapDocument {
+	if x != nil {
+		return x.Documents
+	}
+	return nil
+}
+
+// Response of `MapService.UpdateMapDocuments`.
+type UpdateMapDocumentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// New revisions, in the order of the request.
+	Updated       []*MapDocumentInfo `protobuf:"bytes,1,rep,name=updated,proto3" json:"updated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMapDocumentsResponse) Reset() {
+	*x = UpdateMapDocumentsResponse{}
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMapDocumentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMapDocumentsResponse) ProtoMessage() {}
+
+func (x *UpdateMapDocumentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMapDocumentsResponse.ProtoReflect.Descriptor instead.
+func (*UpdateMapDocumentsResponse) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *UpdateMapDocumentsResponse) GetUpdated() []*MapDocumentInfo {
+	if x != nil {
+		return x.Updated
+	}
+	return nil
+}
+
 type GetMapsByComponentRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	View          EViewMode              `protobuf:"varint,1,opt,name=view,proto3,enum=axxonsoft.bl.maps.EViewMode" json:"view,omitempty"`
@@ -3304,7 +3763,7 @@ type GetMapsByComponentRequest struct {
 
 func (x *GetMapsByComponentRequest) Reset() {
 	*x = GetMapsByComponentRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[46]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3316,7 +3775,7 @@ func (x *GetMapsByComponentRequest) String() string {
 func (*GetMapsByComponentRequest) ProtoMessage() {}
 
 func (x *GetMapsByComponentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[46]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3329,7 +3788,7 @@ func (x *GetMapsByComponentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMapsByComponentRequest.ProtoReflect.Descriptor instead.
 func (*GetMapsByComponentRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{46}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *GetMapsByComponentRequest) GetView() EViewMode {
@@ -3355,7 +3814,7 @@ type GetMapsByComponentResponse struct {
 
 func (x *GetMapsByComponentResponse) Reset() {
 	*x = GetMapsByComponentResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[47]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3367,7 +3826,7 @@ func (x *GetMapsByComponentResponse) String() string {
 func (*GetMapsByComponentResponse) ProtoMessage() {}
 
 func (x *GetMapsByComponentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[47]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3380,7 +3839,7 @@ func (x *GetMapsByComponentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMapsByComponentResponse.ProtoReflect.Descriptor instead.
 func (*GetMapsByComponentResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{47}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GetMapsByComponentResponse) GetItems() []*MapFull {
@@ -3404,7 +3863,7 @@ type UploadMapImageRequest struct {
 
 func (x *UploadMapImageRequest) Reset() {
 	*x = UploadMapImageRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[48]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3416,7 +3875,7 @@ func (x *UploadMapImageRequest) String() string {
 func (*UploadMapImageRequest) ProtoMessage() {}
 
 func (x *UploadMapImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[48]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3429,7 +3888,7 @@ func (x *UploadMapImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadMapImageRequest.ProtoReflect.Descriptor instead.
 func (*UploadMapImageRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{48}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *UploadMapImageRequest) GetMapId() string {
@@ -3488,7 +3947,7 @@ type UploadMapImagePacketRequest struct {
 
 func (x *UploadMapImagePacketRequest) Reset() {
 	*x = UploadMapImagePacketRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[49]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3500,7 +3959,7 @@ func (x *UploadMapImagePacketRequest) String() string {
 func (*UploadMapImagePacketRequest) ProtoMessage() {}
 
 func (x *UploadMapImagePacketRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[49]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3513,7 +3972,7 @@ func (x *UploadMapImagePacketRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadMapImagePacketRequest.ProtoReflect.Descriptor instead.
 func (*UploadMapImagePacketRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{49}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *UploadMapImagePacketRequest) GetMapId() string {
@@ -3587,7 +4046,7 @@ type UploadMapImagePacketResponse struct {
 
 func (x *UploadMapImagePacketResponse) Reset() {
 	*x = UploadMapImagePacketResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[50]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3599,7 +4058,7 @@ func (x *UploadMapImagePacketResponse) String() string {
 func (*UploadMapImagePacketResponse) ProtoMessage() {}
 
 func (x *UploadMapImagePacketResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[50]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3612,7 +4071,7 @@ func (x *UploadMapImagePacketResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadMapImagePacketResponse.ProtoReflect.Descriptor instead.
 func (*UploadMapImagePacketResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{50}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *UploadMapImagePacketResponse) GetInfo() *ChangeInfo {
@@ -3652,7 +4111,7 @@ type UploadMapImageResponse struct {
 
 func (x *UploadMapImageResponse) Reset() {
 	*x = UploadMapImageResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[51]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3664,7 +4123,7 @@ func (x *UploadMapImageResponse) String() string {
 func (*UploadMapImageResponse) ProtoMessage() {}
 
 func (x *UploadMapImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[51]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3677,7 +4136,7 @@ func (x *UploadMapImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadMapImageResponse.ProtoReflect.Descriptor instead.
 func (*UploadMapImageResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{51}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *UploadMapImageResponse) GetInfo() *ChangeInfo {
@@ -3700,7 +4159,7 @@ type ConfigureMapProvidersRequest struct {
 
 func (x *ConfigureMapProvidersRequest) Reset() {
 	*x = ConfigureMapProvidersRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[52]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3712,7 +4171,7 @@ func (x *ConfigureMapProvidersRequest) String() string {
 func (*ConfigureMapProvidersRequest) ProtoMessage() {}
 
 func (x *ConfigureMapProvidersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[52]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3725,7 +4184,7 @@ func (x *ConfigureMapProvidersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigureMapProvidersRequest.ProtoReflect.Descriptor instead.
 func (*ConfigureMapProvidersRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{52}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *ConfigureMapProvidersRequest) GetChanged() []*MapProvider {
@@ -3753,7 +4212,7 @@ type ConfigureMapProvidersResponse struct {
 
 func (x *ConfigureMapProvidersResponse) Reset() {
 	*x = ConfigureMapProvidersResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[53]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3765,7 +4224,7 @@ func (x *ConfigureMapProvidersResponse) String() string {
 func (*ConfigureMapProvidersResponse) ProtoMessage() {}
 
 func (x *ConfigureMapProvidersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[53]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3778,7 +4237,7 @@ func (x *ConfigureMapProvidersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfigureMapProvidersResponse.ProtoReflect.Descriptor instead.
 func (*ConfigureMapProvidersResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{53}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *ConfigureMapProvidersResponse) GetEtags() map[string]string {
@@ -3796,7 +4255,7 @@ type ListDefaultMapProvidersRequest struct {
 
 func (x *ListDefaultMapProvidersRequest) Reset() {
 	*x = ListDefaultMapProvidersRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[54]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3808,7 +4267,7 @@ func (x *ListDefaultMapProvidersRequest) String() string {
 func (*ListDefaultMapProvidersRequest) ProtoMessage() {}
 
 func (x *ListDefaultMapProvidersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[54]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3821,7 +4280,7 @@ func (x *ListDefaultMapProvidersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDefaultMapProvidersRequest.ProtoReflect.Descriptor instead.
 func (*ListDefaultMapProvidersRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{54}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{62}
 }
 
 type ListDefaultMapProvidersResponse struct {
@@ -3833,7 +4292,7 @@ type ListDefaultMapProvidersResponse struct {
 
 func (x *ListDefaultMapProvidersResponse) Reset() {
 	*x = ListDefaultMapProvidersResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[55]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3845,7 +4304,7 @@ func (x *ListDefaultMapProvidersResponse) String() string {
 func (*ListDefaultMapProvidersResponse) ProtoMessage() {}
 
 func (x *ListDefaultMapProvidersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[55]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3858,7 +4317,7 @@ func (x *ListDefaultMapProvidersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDefaultMapProvidersResponse.ProtoReflect.Descriptor instead.
 func (*ListDefaultMapProvidersResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{55}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *ListDefaultMapProvidersResponse) GetMapProviders() []*MapProvider {
@@ -3884,7 +4343,7 @@ type ListMapProvidersRequest struct {
 
 func (x *ListMapProvidersRequest) Reset() {
 	*x = ListMapProvidersRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[56]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3896,7 +4355,7 @@ func (x *ListMapProvidersRequest) String() string {
 func (*ListMapProvidersRequest) ProtoMessage() {}
 
 func (x *ListMapProvidersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[56]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3909,7 +4368,7 @@ func (x *ListMapProvidersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMapProvidersRequest.ProtoReflect.Descriptor instead.
 func (*ListMapProvidersRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{56}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *ListMapProvidersRequest) GetPageSize() int32 {
@@ -3940,7 +4399,7 @@ type ListMapProvidersResponse struct {
 
 func (x *ListMapProvidersResponse) Reset() {
 	*x = ListMapProvidersResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[57]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3952,7 +4411,7 @@ func (x *ListMapProvidersResponse) String() string {
 func (*ListMapProvidersResponse) ProtoMessage() {}
 
 func (x *ListMapProvidersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[57]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3965,7 +4424,7 @@ func (x *ListMapProvidersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMapProvidersResponse.ProtoReflect.Descriptor instead.
 func (*ListMapProvidersResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{57}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *ListMapProvidersResponse) GetMapProviders() []*MapProvider {
@@ -3993,7 +4452,7 @@ type GetMapProviderRequest struct {
 
 func (x *GetMapProviderRequest) Reset() {
 	*x = GetMapProviderRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[58]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4005,7 +4464,7 @@ func (x *GetMapProviderRequest) String() string {
 func (*GetMapProviderRequest) ProtoMessage() {}
 
 func (x *GetMapProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[58]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4018,7 +4477,7 @@ func (x *GetMapProviderRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMapProviderRequest.ProtoReflect.Descriptor instead.
 func (*GetMapProviderRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{58}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GetMapProviderRequest) GetId() string {
@@ -4039,7 +4498,7 @@ type GetMapProviderResponse struct {
 
 func (x *GetMapProviderResponse) Reset() {
 	*x = GetMapProviderResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[59]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4051,7 +4510,7 @@ func (x *GetMapProviderResponse) String() string {
 func (*GetMapProviderResponse) ProtoMessage() {}
 
 func (x *GetMapProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[59]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4064,7 +4523,7 @@ func (x *GetMapProviderResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMapProviderResponse.ProtoReflect.Descriptor instead.
 func (*GetMapProviderResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{59}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *GetMapProviderResponse) GetMapProvider() *MapProvider {
@@ -4083,7 +4542,7 @@ type UserDataCleanupRequest struct {
 
 func (x *UserDataCleanupRequest) Reset() {
 	*x = UserDataCleanupRequest{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[60]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4095,7 +4554,7 @@ func (x *UserDataCleanupRequest) String() string {
 func (*UserDataCleanupRequest) ProtoMessage() {}
 
 func (x *UserDataCleanupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[60]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4108,7 +4567,7 @@ func (x *UserDataCleanupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDataCleanupRequest.ProtoReflect.Descriptor instead.
 func (*UserDataCleanupRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{60}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *UserDataCleanupRequest) GetUserIds() []string {
@@ -4126,7 +4585,7 @@ type UserDataCleanupResponse struct {
 
 func (x *UserDataCleanupResponse) Reset() {
 	*x = UserDataCleanupResponse{}
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[61]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4138,7 +4597,7 @@ func (x *UserDataCleanupResponse) String() string {
 func (*UserDataCleanupResponse) ProtoMessage() {}
 
 func (x *UserDataCleanupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[61]
+	mi := &file_axxonsoft_bl_maps_MapService_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4151,14 +4610,14 @@ func (x *UserDataCleanupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserDataCleanupResponse.ProtoReflect.Descriptor instead.
 func (*UserDataCleanupResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{61}
+	return file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP(), []int{69}
 }
 
 var File_axxonsoft_bl_maps_MapService_proto protoreflect.FileDescriptor
 
 const file_axxonsoft_bl_maps_MapService_proto_rawDesc = "" +
 	"\n" +
-	"\"axxonsoft/bl/maps/MapService.proto\x12\x11axxonsoft.bl.maps\x1a\x1cgoogle/api/annotations.proto\x1a#axxonsoft/bl/maps/MapProvider.proto\x1a-axxonsoft/bl/security/GlobalPermissions.proto\x1a'axxonsoft/bl/primitive/Primitives.proto\x1a\"axxonsoft/bl/primitive/Color.proto\"`\n" +
+	"\"axxonsoft/bl/maps/MapService.proto\x12\x11axxonsoft.bl.maps\x1a\x1cgoogle/api/annotations.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a#axxonsoft/bl/maps/MapProvider.proto\x1a-axxonsoft/bl/security/GlobalPermissions.proto\x1a'axxonsoft/bl/primitive/Primitives.proto\x1a\"axxonsoft/bl/primitive/Color.proto\"`\n" +
 	"\vFieldOfView\x12\x14\n" +
 	"\x05angle\x18\x01 \x01(\x01R\x05angle\x12;\n" +
 	"\tdirection\x18\x02 \x01(\v2\x1d.axxonsoft.bl.primitive.PointR\tdirection\"\xd2\x02\n" +
@@ -4390,7 +4849,30 @@ const file_axxonsoft_bl_maps_MapService_proto_rawDesc = "" +
 	"\x14UpdateMarkersRequest\x12:\n" +
 	"\achanged\x18\x01 \x03(\v2 .axxonsoft.bl.maps.UpdateMarkersR\achanged\"J\n" +
 	"\x15UpdateMarkersResponse\x121\n" +
-	"\x04info\x18\x01 \x03(\v2\x1d.axxonsoft.bl.maps.ChangeInfoR\x04info\"t\n" +
+	"\x04info\x18\x01 \x03(\v2\x1d.axxonsoft.bl.maps.ChangeInfoR\x04info\"7\n" +
+	"\x0fMapDocumentInfo\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"f\n" +
+	"\vMapDocument\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\x121\n" +
+	"\acontent\x18\x03 \x01(\v2\x17.google.protobuf.StructR\acontent\"0\n" +
+	"\x17ListMapDocumentsRequest\x12\x15\n" +
+	"\x06map_id\x18\x01 \x01(\tR\x05mapId\"T\n" +
+	"\x18ListMapDocumentsResponse\x128\n" +
+	"\x05items\x18\x01 \x03(\v2\".axxonsoft.bl.maps.MapDocumentInfoR\x05items\"C\n" +
+	"\x16GetMapDocumentsRequest\x12\x15\n" +
+	"\x06map_id\x18\x01 \x01(\tR\x05mapId\x12\x12\n" +
+	"\x04keys\x18\x02 \x03(\tR\x04keys\"\x8a\x01\n" +
+	"\x17GetMapDocumentsResponse\x124\n" +
+	"\x05items\x18\x01 \x03(\v2\x1e.axxonsoft.bl.maps.MapDocumentR\x05items\x12\x1b\n" +
+	"\tnot_found\x18\x02 \x03(\tR\bnotFound\x12\x1c\n" +
+	"\ttruncated\x18\x03 \x03(\tR\ttruncated\"p\n" +
+	"\x19UpdateMapDocumentsRequest\x12\x15\n" +
+	"\x06map_id\x18\x01 \x01(\tR\x05mapId\x12<\n" +
+	"\tdocuments\x18\x02 \x03(\v2\x1e.axxonsoft.bl.maps.MapDocumentR\tdocuments\"Z\n" +
+	"\x1aUpdateMapDocumentsResponse\x12<\n" +
+	"\aupdated\x18\x01 \x03(\v2\".axxonsoft.bl.maps.MapDocumentInfoR\aupdated\"t\n" +
 	"\x19GetMapsByComponentRequest\x120\n" +
 	"\x04view\x18\x01 \x01(\x0e2\x1c.axxonsoft.bl.maps.EViewModeR\x04view\x12%\n" +
 	"\x0ecomponent_name\x18\x02 \x01(\tR\rcomponentName\"N\n" +
@@ -4453,7 +4935,7 @@ const file_axxonsoft_bl_maps_MapService_proto_rawDesc = "" +
 	"\fMAP_TYPE_GEO\x10\x01*8\n" +
 	"\tEViewMode\x12\x17\n" +
 	"\x13VIEW_MODE_ONLY_META\x10\x00\x12\x12\n" +
-	"\x0eVIEW_MODE_FULL\x10\x012\xaf\x0f\n" +
+	"\x0eVIEW_MODE_FULL\x10\x012\xee\x12\n" +
 	"\n" +
 	"MapService\x12j\n" +
 	"\bListMaps\x12\".axxonsoft.bl.maps.ListMapsRequest\x1a#.axxonsoft.bl.maps.ListMapsResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/maps/list\x12z\n" +
@@ -4466,7 +4948,10 @@ const file_axxonsoft_bl_maps_MapService_proto_rawDesc = "" +
 	"\x14UploadMapImagePacket\x12..axxonsoft.bl.maps.UploadMapImagePacketRequest\x1a/.axxonsoft.bl.maps.UploadMapImagePacketResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/maps/image:uploadImagePacket\x12v\n" +
 	"\n" +
 	"GetMarkers\x12$.axxonsoft.bl.maps.GetMarkersRequest\x1a%.axxonsoft.bl.maps.GetMarkersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/maps/markers\x12\x86\x01\n" +
-	"\rUpdateMarkers\x12'.axxonsoft.bl.maps.UpdateMarkersRequest\x1a(.axxonsoft.bl.maps.UpdateMarkersResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/maps/markers:update\x12\x92\x01\n" +
+	"\rUpdateMarkers\x12'.axxonsoft.bl.maps.UpdateMarkersRequest\x1a(.axxonsoft.bl.maps.UpdateMarkersResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/maps/markers:update\x12\x8f\x01\n" +
+	"\x10ListMapDocuments\x12*.axxonsoft.bl.maps.ListMapDocumentsRequest\x1a+.axxonsoft.bl.maps.ListMapDocumentsResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/maps/documents:list\x12\x90\x01\n" +
+	"\x0fGetMapDocuments\x12).axxonsoft.bl.maps.GetMapDocumentsRequest\x1a*.axxonsoft.bl.maps.GetMapDocumentsResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/v1/maps/documents:batchGet\x12\x97\x01\n" +
+	"\x12UpdateMapDocuments\x12,.axxonsoft.bl.maps.UpdateMapDocumentsRequest\x1a-.axxonsoft.bl.maps.UpdateMapDocumentsResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/maps/documents:update\x12\x92\x01\n" +
 	"\x12GetMapsByComponent\x12,.axxonsoft.bl.maps.GetMapsByComponentRequest\x1a-.axxonsoft.bl.maps.GetMapsByComponentResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/v1/maps:getByComponent\x12\x99\x01\n" +
 	"\x15ConfigureMapProviders\x12/.axxonsoft.bl.maps.ConfigureMapProvidersRequest\x1a0.axxonsoft.bl.maps.ConfigureMapProvidersResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/maps/providers\x12\x87\x01\n" +
 	"\x10ListMapProviders\x12*.axxonsoft.bl.maps.ListMapProvidersRequest\x1a+.axxonsoft.bl.maps.ListMapProvidersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/maps/providers\x12\x80\x01\n" +
@@ -4488,7 +4973,7 @@ func file_axxonsoft_bl_maps_MapService_proto_rawDescGZIP() []byte {
 }
 
 var file_axxonsoft_bl_maps_MapService_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_axxonsoft_bl_maps_MapService_proto_msgTypes = make([]protoimpl.MessageInfo, 64)
+var file_axxonsoft_bl_maps_MapService_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
 var file_axxonsoft_bl_maps_MapService_proto_goTypes = []any{
 	(EMapType)(0),  // 0: axxonsoft.bl.maps.EMapType
 	(EViewMode)(0), // 1: axxonsoft.bl.maps.EViewMode
@@ -4542,150 +5027,170 @@ var file_axxonsoft_bl_maps_MapService_proto_goTypes = []any{
 	(*UpdateMarkers)(nil),                        // 49: axxonsoft.bl.maps.UpdateMarkers
 	(*UpdateMarkersRequest)(nil),                 // 50: axxonsoft.bl.maps.UpdateMarkersRequest
 	(*UpdateMarkersResponse)(nil),                // 51: axxonsoft.bl.maps.UpdateMarkersResponse
-	(*GetMapsByComponentRequest)(nil),            // 52: axxonsoft.bl.maps.GetMapsByComponentRequest
-	(*GetMapsByComponentResponse)(nil),           // 53: axxonsoft.bl.maps.GetMapsByComponentResponse
-	(*UploadMapImageRequest)(nil),                // 54: axxonsoft.bl.maps.UploadMapImageRequest
-	(*UploadMapImagePacketRequest)(nil),          // 55: axxonsoft.bl.maps.UploadMapImagePacketRequest
-	(*UploadMapImagePacketResponse)(nil),         // 56: axxonsoft.bl.maps.UploadMapImagePacketResponse
-	(*UploadMapImageResponse)(nil),               // 57: axxonsoft.bl.maps.UploadMapImageResponse
-	(*ConfigureMapProvidersRequest)(nil),         // 58: axxonsoft.bl.maps.ConfigureMapProvidersRequest
-	(*ConfigureMapProvidersResponse)(nil),        // 59: axxonsoft.bl.maps.ConfigureMapProvidersResponse
-	(*ListDefaultMapProvidersRequest)(nil),       // 60: axxonsoft.bl.maps.ListDefaultMapProvidersRequest
-	(*ListDefaultMapProvidersResponse)(nil),      // 61: axxonsoft.bl.maps.ListDefaultMapProvidersResponse
-	(*ListMapProvidersRequest)(nil),              // 62: axxonsoft.bl.maps.ListMapProvidersRequest
-	(*ListMapProvidersResponse)(nil),             // 63: axxonsoft.bl.maps.ListMapProvidersResponse
-	(*GetMapProviderRequest)(nil),                // 64: axxonsoft.bl.maps.GetMapProviderRequest
-	(*GetMapProviderResponse)(nil),               // 65: axxonsoft.bl.maps.GetMapProviderResponse
-	(*UserDataCleanupRequest)(nil),               // 66: axxonsoft.bl.maps.UserDataCleanupRequest
-	(*UserDataCleanupResponse)(nil),              // 67: axxonsoft.bl.maps.UserDataCleanupResponse
-	nil,                                          // 68: axxonsoft.bl.maps.GetMarkersResponse.MarkersEntry
-	nil,                                          // 69: axxonsoft.bl.maps.ConfigureMapProvidersResponse.EtagsEntry
-	(*primitive.Point)(nil),                      // 70: axxonsoft.bl.primitive.Point
-	(*primitive.Point3D)(nil),                    // 71: axxonsoft.bl.primitive.Point3d
-	(*primitive.PolylineData)(nil),               // 72: axxonsoft.bl.primitive.PolylineData
-	(*primitive.Color)(nil),                      // 73: axxonsoft.bl.primitive.Color
-	(*primitive.Size)(nil),                       // 74: axxonsoft.bl.primitive.Size
-	(security.EMapAccess)(0),                     // 75: axxonsoft.bl.security.EMapAccess
-	(*MapProvider)(nil),                          // 76: axxonsoft.bl.maps.MapProvider
+	(*MapDocumentInfo)(nil),                      // 52: axxonsoft.bl.maps.MapDocumentInfo
+	(*MapDocument)(nil),                          // 53: axxonsoft.bl.maps.MapDocument
+	(*ListMapDocumentsRequest)(nil),              // 54: axxonsoft.bl.maps.ListMapDocumentsRequest
+	(*ListMapDocumentsResponse)(nil),             // 55: axxonsoft.bl.maps.ListMapDocumentsResponse
+	(*GetMapDocumentsRequest)(nil),               // 56: axxonsoft.bl.maps.GetMapDocumentsRequest
+	(*GetMapDocumentsResponse)(nil),              // 57: axxonsoft.bl.maps.GetMapDocumentsResponse
+	(*UpdateMapDocumentsRequest)(nil),            // 58: axxonsoft.bl.maps.UpdateMapDocumentsRequest
+	(*UpdateMapDocumentsResponse)(nil),           // 59: axxonsoft.bl.maps.UpdateMapDocumentsResponse
+	(*GetMapsByComponentRequest)(nil),            // 60: axxonsoft.bl.maps.GetMapsByComponentRequest
+	(*GetMapsByComponentResponse)(nil),           // 61: axxonsoft.bl.maps.GetMapsByComponentResponse
+	(*UploadMapImageRequest)(nil),                // 62: axxonsoft.bl.maps.UploadMapImageRequest
+	(*UploadMapImagePacketRequest)(nil),          // 63: axxonsoft.bl.maps.UploadMapImagePacketRequest
+	(*UploadMapImagePacketResponse)(nil),         // 64: axxonsoft.bl.maps.UploadMapImagePacketResponse
+	(*UploadMapImageResponse)(nil),               // 65: axxonsoft.bl.maps.UploadMapImageResponse
+	(*ConfigureMapProvidersRequest)(nil),         // 66: axxonsoft.bl.maps.ConfigureMapProvidersRequest
+	(*ConfigureMapProvidersResponse)(nil),        // 67: axxonsoft.bl.maps.ConfigureMapProvidersResponse
+	(*ListDefaultMapProvidersRequest)(nil),       // 68: axxonsoft.bl.maps.ListDefaultMapProvidersRequest
+	(*ListDefaultMapProvidersResponse)(nil),      // 69: axxonsoft.bl.maps.ListDefaultMapProvidersResponse
+	(*ListMapProvidersRequest)(nil),              // 70: axxonsoft.bl.maps.ListMapProvidersRequest
+	(*ListMapProvidersResponse)(nil),             // 71: axxonsoft.bl.maps.ListMapProvidersResponse
+	(*GetMapProviderRequest)(nil),                // 72: axxonsoft.bl.maps.GetMapProviderRequest
+	(*GetMapProviderResponse)(nil),               // 73: axxonsoft.bl.maps.GetMapProviderResponse
+	(*UserDataCleanupRequest)(nil),               // 74: axxonsoft.bl.maps.UserDataCleanupRequest
+	(*UserDataCleanupResponse)(nil),              // 75: axxonsoft.bl.maps.UserDataCleanupResponse
+	nil,                                          // 76: axxonsoft.bl.maps.GetMarkersResponse.MarkersEntry
+	nil,                                          // 77: axxonsoft.bl.maps.ConfigureMapProvidersResponse.EtagsEntry
+	(*primitive.Point)(nil),                      // 78: axxonsoft.bl.primitive.Point
+	(*primitive.Point3D)(nil),                    // 79: axxonsoft.bl.primitive.Point3d
+	(*primitive.PolylineData)(nil),               // 80: axxonsoft.bl.primitive.PolylineData
+	(*primitive.Color)(nil),                      // 81: axxonsoft.bl.primitive.Color
+	(*primitive.Size)(nil),                       // 82: axxonsoft.bl.primitive.Size
+	(security.EMapAccess)(0),                     // 83: axxonsoft.bl.security.EMapAccess
+	(*structpb.Struct)(nil),                      // 84: google.protobuf.Struct
+	(*MapProvider)(nil),                          // 85: axxonsoft.bl.maps.MapProvider
 }
 var file_axxonsoft_bl_maps_MapService_proto_depIdxs = []int32{
-	70, // 0: axxonsoft.bl.maps.FieldOfView.direction:type_name -> axxonsoft.bl.primitive.Point
-	70, // 1: axxonsoft.bl.maps.ImmersionModePointsLink.video_point:type_name -> axxonsoft.bl.primitive.Point
-	70, // 2: axxonsoft.bl.maps.ImmersionModePointsLink.video_monitor_view_point:type_name -> axxonsoft.bl.primitive.Point
-	70, // 3: axxonsoft.bl.maps.ImmersionModePointsLink.map_point:type_name -> axxonsoft.bl.primitive.Point
-	71, // 4: axxonsoft.bl.maps.ImmersionModePointsLink.map_relative_position:type_name -> axxonsoft.bl.primitive.Point3d
-	70, // 5: axxonsoft.bl.maps.ImmersionData.position:type_name -> axxonsoft.bl.primitive.Point
-	7,  // 6: axxonsoft.bl.maps.ImmersionData.links:type_name -> axxonsoft.bl.maps.ImmersionModePointsLink
-	6,  // 7: axxonsoft.bl.maps.CameraMarker.field_of_view:type_name -> axxonsoft.bl.maps.FieldOfView
-	8,  // 8: axxonsoft.bl.maps.CameraMarker.immersion:type_name -> axxonsoft.bl.maps.ImmersionData
-	9,  // 9: axxonsoft.bl.maps.CameraMarker.video_frame_arrangement:type_name -> axxonsoft.bl.maps.VideoFrameArrangement
-	72, // 10: axxonsoft.bl.maps.DeviceNodeMarker.points:type_name -> axxonsoft.bl.primitive.PolylineData
-	2,  // 11: axxonsoft.bl.maps.DeviceNodeMarker.drawing_mode:type_name -> axxonsoft.bl.maps.DeviceNodeMarker.EDeviceNodeDrawingMode
-	3,  // 12: axxonsoft.bl.maps.ComponentMarker.pinned_to_edge:type_name -> axxonsoft.bl.maps.ComponentMarker.EPinEdge
-	11, // 13: axxonsoft.bl.maps.ComponentMarker.relay_marker:type_name -> axxonsoft.bl.maps.RelayMarker
-	12, // 14: axxonsoft.bl.maps.ComponentMarker.sensor_marker:type_name -> axxonsoft.bl.maps.SensorMarker
-	15, // 15: axxonsoft.bl.maps.ComponentMarker.device_node_marker:type_name -> axxonsoft.bl.maps.DeviceNodeMarker
-	13, // 16: axxonsoft.bl.maps.ComponentMarker.microphone_marker:type_name -> axxonsoft.bl.maps.MicrophoneMarker
-	14, // 17: axxonsoft.bl.maps.ComponentMarker.speaker_marker:type_name -> axxonsoft.bl.maps.SpeakerMarker
-	72, // 18: axxonsoft.bl.maps.CounterMarker.points:type_name -> axxonsoft.bl.primitive.PolylineData
-	73, // 19: axxonsoft.bl.maps.CounterMarker.color:type_name -> axxonsoft.bl.primitive.Color
-	70, // 20: axxonsoft.bl.maps.Marker.position:type_name -> axxonsoft.bl.primitive.Point
-	71, // 21: axxonsoft.bl.maps.Marker.position_3d:type_name -> axxonsoft.bl.primitive.Point3d
-	10, // 22: axxonsoft.bl.maps.Marker.camera_marker:type_name -> axxonsoft.bl.maps.CameraMarker
-	16, // 23: axxonsoft.bl.maps.Marker.component_marker:type_name -> axxonsoft.bl.maps.ComponentMarker
-	17, // 24: axxonsoft.bl.maps.Marker.transition_marker:type_name -> axxonsoft.bl.maps.TransitionMarker
-	18, // 25: axxonsoft.bl.maps.Marker.immersion_mode_marker:type_name -> axxonsoft.bl.maps.ImmersionModeMarker
-	19, // 26: axxonsoft.bl.maps.Marker.macro_marker:type_name -> axxonsoft.bl.maps.MacroMarker
-	20, // 27: axxonsoft.bl.maps.Marker.counter_marker:type_name -> axxonsoft.bl.maps.CounterMarker
-	70, // 28: axxonsoft.bl.maps.Region.min_corner:type_name -> axxonsoft.bl.primitive.Point
-	70, // 29: axxonsoft.bl.maps.Region.max_corner:type_name -> axxonsoft.bl.primitive.Point
-	70, // 30: axxonsoft.bl.maps.MarkerGroup.position:type_name -> axxonsoft.bl.primitive.Point
-	22, // 31: axxonsoft.bl.maps.MarkerGroup.boundary_region:type_name -> axxonsoft.bl.maps.Region
-	74, // 32: axxonsoft.bl.maps.MapImageMeta.size:type_name -> axxonsoft.bl.primitive.Size
-	71, // 33: axxonsoft.bl.maps.Viewpoint.center:type_name -> axxonsoft.bl.primitive.Point3d
-	71, // 34: axxonsoft.bl.maps.Viewpoint.orientation:type_name -> axxonsoft.bl.primitive.Point3d
-	0,  // 35: axxonsoft.bl.maps.Map.type:type_name -> axxonsoft.bl.maps.EMapType
-	70, // 36: axxonsoft.bl.maps.Map.position:type_name -> axxonsoft.bl.primitive.Point
-	24, // 37: axxonsoft.bl.maps.Map.image_meta:type_name -> axxonsoft.bl.maps.MapImageMeta
-	71, // 38: axxonsoft.bl.maps.Map.position_3d:type_name -> axxonsoft.bl.primitive.Point3d
-	71, // 39: axxonsoft.bl.maps.Map.size:type_name -> axxonsoft.bl.primitive.Point3d
-	70, // 40: axxonsoft.bl.maps.Map.base_geo_position:type_name -> axxonsoft.bl.primitive.Point
-	25, // 41: axxonsoft.bl.maps.Map.viewpoint:type_name -> axxonsoft.bl.maps.Viewpoint
-	4,  // 42: axxonsoft.bl.maps.Sharing.kind:type_name -> axxonsoft.bl.maps.Sharing.ESharingKind
-	75, // 43: axxonsoft.bl.maps.MapMeta.access:type_name -> axxonsoft.bl.security.EMapAccess
-	27, // 44: axxonsoft.bl.maps.MapMeta.sharing:type_name -> axxonsoft.bl.maps.Sharing
-	0,  // 45: axxonsoft.bl.maps.MapMeta.type:type_name -> axxonsoft.bl.maps.EMapType
-	28, // 46: axxonsoft.bl.maps.MapFull.meta:type_name -> axxonsoft.bl.maps.MapMeta
-	26, // 47: axxonsoft.bl.maps.MapFull.data:type_name -> axxonsoft.bl.maps.Map
-	24, // 48: axxonsoft.bl.maps.MapImage.meta:type_name -> axxonsoft.bl.maps.MapImageMeta
-	1,  // 49: axxonsoft.bl.maps.ListMapsRequest.view:type_name -> axxonsoft.bl.maps.EViewMode
-	29, // 50: axxonsoft.bl.maps.ListMapsResponse.items:type_name -> axxonsoft.bl.maps.MapFull
-	29, // 51: axxonsoft.bl.maps.BatchGetMapsResponse.items:type_name -> axxonsoft.bl.maps.MapFull
-	27, // 52: axxonsoft.bl.maps.CreateMap.sharing:type_name -> axxonsoft.bl.maps.Sharing
-	26, // 53: axxonsoft.bl.maps.CreateMap.map:type_name -> axxonsoft.bl.maps.Map
-	21, // 54: axxonsoft.bl.maps.CreateMap.markers:type_name -> axxonsoft.bl.maps.Marker
-	26, // 55: axxonsoft.bl.maps.UpdateMap.map:type_name -> axxonsoft.bl.maps.Map
-	27, // 56: axxonsoft.bl.maps.UpdateMapSharing.sharing:type_name -> axxonsoft.bl.maps.Sharing
-	30, // 57: axxonsoft.bl.maps.UpdateMapImage.image:type_name -> axxonsoft.bl.maps.MapImage
-	35, // 58: axxonsoft.bl.maps.ChangeMapsRequest.created:type_name -> axxonsoft.bl.maps.CreateMap
-	36, // 59: axxonsoft.bl.maps.ChangeMapsRequest.updated:type_name -> axxonsoft.bl.maps.UpdateMap
-	37, // 60: axxonsoft.bl.maps.ChangeMapsRequest.updated_sharing:type_name -> axxonsoft.bl.maps.UpdateMapSharing
-	38, // 61: axxonsoft.bl.maps.ChangeMapsRequest.updated_images:type_name -> axxonsoft.bl.maps.UpdateMapImage
-	39, // 62: axxonsoft.bl.maps.ChangeMapsRequest.updated_orders:type_name -> axxonsoft.bl.maps.UpdateMapsOrder
-	5,  // 63: axxonsoft.bl.maps.ChangeInfo.entity:type_name -> axxonsoft.bl.maps.ChangeInfo.EEntity
-	41, // 64: axxonsoft.bl.maps.ChangeMapsResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
-	30, // 65: axxonsoft.bl.maps.GetMapImageResponse.image:type_name -> axxonsoft.bl.maps.MapImage
-	22, // 66: axxonsoft.bl.maps.GetMarkersRequest.entry_region:type_name -> axxonsoft.bl.maps.Region
-	68, // 67: axxonsoft.bl.maps.GetMarkersResponse.markers:type_name -> axxonsoft.bl.maps.GetMarkersResponse.MarkersEntry
-	23, // 68: axxonsoft.bl.maps.GetMarkersResponse.collapsed_markers:type_name -> axxonsoft.bl.maps.MarkerGroup
-	21, // 69: axxonsoft.bl.maps.UpdateMarkers.updated:type_name -> axxonsoft.bl.maps.Marker
-	49, // 70: axxonsoft.bl.maps.UpdateMarkersRequest.changed:type_name -> axxonsoft.bl.maps.UpdateMarkers
-	41, // 71: axxonsoft.bl.maps.UpdateMarkersResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
-	1,  // 72: axxonsoft.bl.maps.GetMapsByComponentRequest.view:type_name -> axxonsoft.bl.maps.EViewMode
-	29, // 73: axxonsoft.bl.maps.GetMapsByComponentResponse.items:type_name -> axxonsoft.bl.maps.MapFull
-	41, // 74: axxonsoft.bl.maps.UploadMapImagePacketResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
-	41, // 75: axxonsoft.bl.maps.UploadMapImageResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
-	76, // 76: axxonsoft.bl.maps.ConfigureMapProvidersRequest.changed:type_name -> axxonsoft.bl.maps.MapProvider
-	69, // 77: axxonsoft.bl.maps.ConfigureMapProvidersResponse.etags:type_name -> axxonsoft.bl.maps.ConfigureMapProvidersResponse.EtagsEntry
-	76, // 78: axxonsoft.bl.maps.ListDefaultMapProvidersResponse.map_providers:type_name -> axxonsoft.bl.maps.MapProvider
-	76, // 79: axxonsoft.bl.maps.ListMapProvidersResponse.map_providers:type_name -> axxonsoft.bl.maps.MapProvider
-	76, // 80: axxonsoft.bl.maps.GetMapProviderResponse.map_provider:type_name -> axxonsoft.bl.maps.MapProvider
-	21, // 81: axxonsoft.bl.maps.GetMarkersResponse.MarkersEntry.value:type_name -> axxonsoft.bl.maps.Marker
-	31, // 82: axxonsoft.bl.maps.MapService.ListMaps:input_type -> axxonsoft.bl.maps.ListMapsRequest
-	33, // 83: axxonsoft.bl.maps.MapService.BatchGetMaps:input_type -> axxonsoft.bl.maps.BatchGetMapsRequest
-	40, // 84: axxonsoft.bl.maps.MapService.ChangeMaps:input_type -> axxonsoft.bl.maps.ChangeMapsRequest
-	43, // 85: axxonsoft.bl.maps.MapService.GetMapImage:input_type -> axxonsoft.bl.maps.GetMapImageRequest
-	45, // 86: axxonsoft.bl.maps.MapService.DownloadMapImage:input_type -> axxonsoft.bl.maps.DownloadMapImageRequest
-	54, // 87: axxonsoft.bl.maps.MapService.UploadMapImage:input_type -> axxonsoft.bl.maps.UploadMapImageRequest
-	55, // 88: axxonsoft.bl.maps.MapService.UploadMapImagePacket:input_type -> axxonsoft.bl.maps.UploadMapImagePacketRequest
-	47, // 89: axxonsoft.bl.maps.MapService.GetMarkers:input_type -> axxonsoft.bl.maps.GetMarkersRequest
-	50, // 90: axxonsoft.bl.maps.MapService.UpdateMarkers:input_type -> axxonsoft.bl.maps.UpdateMarkersRequest
-	52, // 91: axxonsoft.bl.maps.MapService.GetMapsByComponent:input_type -> axxonsoft.bl.maps.GetMapsByComponentRequest
-	58, // 92: axxonsoft.bl.maps.MapService.ConfigureMapProviders:input_type -> axxonsoft.bl.maps.ConfigureMapProvidersRequest
-	62, // 93: axxonsoft.bl.maps.MapService.ListMapProviders:input_type -> axxonsoft.bl.maps.ListMapProvidersRequest
-	64, // 94: axxonsoft.bl.maps.MapService.GetMapProvider:input_type -> axxonsoft.bl.maps.GetMapProviderRequest
-	60, // 95: axxonsoft.bl.maps.MapService.ListDefaultMapProviders:input_type -> axxonsoft.bl.maps.ListDefaultMapProvidersRequest
-	66, // 96: axxonsoft.bl.maps.MapService.UserDataCleanup:input_type -> axxonsoft.bl.maps.UserDataCleanupRequest
-	32, // 97: axxonsoft.bl.maps.MapService.ListMaps:output_type -> axxonsoft.bl.maps.ListMapsResponse
-	34, // 98: axxonsoft.bl.maps.MapService.BatchGetMaps:output_type -> axxonsoft.bl.maps.BatchGetMapsResponse
-	42, // 99: axxonsoft.bl.maps.MapService.ChangeMaps:output_type -> axxonsoft.bl.maps.ChangeMapsResponse
-	44, // 100: axxonsoft.bl.maps.MapService.GetMapImage:output_type -> axxonsoft.bl.maps.GetMapImageResponse
-	46, // 101: axxonsoft.bl.maps.MapService.DownloadMapImage:output_type -> axxonsoft.bl.maps.DownloadMapImageResponse
-	57, // 102: axxonsoft.bl.maps.MapService.UploadMapImage:output_type -> axxonsoft.bl.maps.UploadMapImageResponse
-	56, // 103: axxonsoft.bl.maps.MapService.UploadMapImagePacket:output_type -> axxonsoft.bl.maps.UploadMapImagePacketResponse
-	48, // 104: axxonsoft.bl.maps.MapService.GetMarkers:output_type -> axxonsoft.bl.maps.GetMarkersResponse
-	51, // 105: axxonsoft.bl.maps.MapService.UpdateMarkers:output_type -> axxonsoft.bl.maps.UpdateMarkersResponse
-	53, // 106: axxonsoft.bl.maps.MapService.GetMapsByComponent:output_type -> axxonsoft.bl.maps.GetMapsByComponentResponse
-	59, // 107: axxonsoft.bl.maps.MapService.ConfigureMapProviders:output_type -> axxonsoft.bl.maps.ConfigureMapProvidersResponse
-	63, // 108: axxonsoft.bl.maps.MapService.ListMapProviders:output_type -> axxonsoft.bl.maps.ListMapProvidersResponse
-	65, // 109: axxonsoft.bl.maps.MapService.GetMapProvider:output_type -> axxonsoft.bl.maps.GetMapProviderResponse
-	61, // 110: axxonsoft.bl.maps.MapService.ListDefaultMapProviders:output_type -> axxonsoft.bl.maps.ListDefaultMapProvidersResponse
-	67, // 111: axxonsoft.bl.maps.MapService.UserDataCleanup:output_type -> axxonsoft.bl.maps.UserDataCleanupResponse
-	97, // [97:112] is the sub-list for method output_type
-	82, // [82:97] is the sub-list for method input_type
-	82, // [82:82] is the sub-list for extension type_name
-	82, // [82:82] is the sub-list for extension extendee
-	0,  // [0:82] is the sub-list for field type_name
+	78,  // 0: axxonsoft.bl.maps.FieldOfView.direction:type_name -> axxonsoft.bl.primitive.Point
+	78,  // 1: axxonsoft.bl.maps.ImmersionModePointsLink.video_point:type_name -> axxonsoft.bl.primitive.Point
+	78,  // 2: axxonsoft.bl.maps.ImmersionModePointsLink.video_monitor_view_point:type_name -> axxonsoft.bl.primitive.Point
+	78,  // 3: axxonsoft.bl.maps.ImmersionModePointsLink.map_point:type_name -> axxonsoft.bl.primitive.Point
+	79,  // 4: axxonsoft.bl.maps.ImmersionModePointsLink.map_relative_position:type_name -> axxonsoft.bl.primitive.Point3d
+	78,  // 5: axxonsoft.bl.maps.ImmersionData.position:type_name -> axxonsoft.bl.primitive.Point
+	7,   // 6: axxonsoft.bl.maps.ImmersionData.links:type_name -> axxonsoft.bl.maps.ImmersionModePointsLink
+	6,   // 7: axxonsoft.bl.maps.CameraMarker.field_of_view:type_name -> axxonsoft.bl.maps.FieldOfView
+	8,   // 8: axxonsoft.bl.maps.CameraMarker.immersion:type_name -> axxonsoft.bl.maps.ImmersionData
+	9,   // 9: axxonsoft.bl.maps.CameraMarker.video_frame_arrangement:type_name -> axxonsoft.bl.maps.VideoFrameArrangement
+	80,  // 10: axxonsoft.bl.maps.DeviceNodeMarker.points:type_name -> axxonsoft.bl.primitive.PolylineData
+	2,   // 11: axxonsoft.bl.maps.DeviceNodeMarker.drawing_mode:type_name -> axxonsoft.bl.maps.DeviceNodeMarker.EDeviceNodeDrawingMode
+	3,   // 12: axxonsoft.bl.maps.ComponentMarker.pinned_to_edge:type_name -> axxonsoft.bl.maps.ComponentMarker.EPinEdge
+	11,  // 13: axxonsoft.bl.maps.ComponentMarker.relay_marker:type_name -> axxonsoft.bl.maps.RelayMarker
+	12,  // 14: axxonsoft.bl.maps.ComponentMarker.sensor_marker:type_name -> axxonsoft.bl.maps.SensorMarker
+	15,  // 15: axxonsoft.bl.maps.ComponentMarker.device_node_marker:type_name -> axxonsoft.bl.maps.DeviceNodeMarker
+	13,  // 16: axxonsoft.bl.maps.ComponentMarker.microphone_marker:type_name -> axxonsoft.bl.maps.MicrophoneMarker
+	14,  // 17: axxonsoft.bl.maps.ComponentMarker.speaker_marker:type_name -> axxonsoft.bl.maps.SpeakerMarker
+	80,  // 18: axxonsoft.bl.maps.CounterMarker.points:type_name -> axxonsoft.bl.primitive.PolylineData
+	81,  // 19: axxonsoft.bl.maps.CounterMarker.color:type_name -> axxonsoft.bl.primitive.Color
+	78,  // 20: axxonsoft.bl.maps.Marker.position:type_name -> axxonsoft.bl.primitive.Point
+	79,  // 21: axxonsoft.bl.maps.Marker.position_3d:type_name -> axxonsoft.bl.primitive.Point3d
+	10,  // 22: axxonsoft.bl.maps.Marker.camera_marker:type_name -> axxonsoft.bl.maps.CameraMarker
+	16,  // 23: axxonsoft.bl.maps.Marker.component_marker:type_name -> axxonsoft.bl.maps.ComponentMarker
+	17,  // 24: axxonsoft.bl.maps.Marker.transition_marker:type_name -> axxonsoft.bl.maps.TransitionMarker
+	18,  // 25: axxonsoft.bl.maps.Marker.immersion_mode_marker:type_name -> axxonsoft.bl.maps.ImmersionModeMarker
+	19,  // 26: axxonsoft.bl.maps.Marker.macro_marker:type_name -> axxonsoft.bl.maps.MacroMarker
+	20,  // 27: axxonsoft.bl.maps.Marker.counter_marker:type_name -> axxonsoft.bl.maps.CounterMarker
+	78,  // 28: axxonsoft.bl.maps.Region.min_corner:type_name -> axxonsoft.bl.primitive.Point
+	78,  // 29: axxonsoft.bl.maps.Region.max_corner:type_name -> axxonsoft.bl.primitive.Point
+	78,  // 30: axxonsoft.bl.maps.MarkerGroup.position:type_name -> axxonsoft.bl.primitive.Point
+	22,  // 31: axxonsoft.bl.maps.MarkerGroup.boundary_region:type_name -> axxonsoft.bl.maps.Region
+	82,  // 32: axxonsoft.bl.maps.MapImageMeta.size:type_name -> axxonsoft.bl.primitive.Size
+	79,  // 33: axxonsoft.bl.maps.Viewpoint.center:type_name -> axxonsoft.bl.primitive.Point3d
+	79,  // 34: axxonsoft.bl.maps.Viewpoint.orientation:type_name -> axxonsoft.bl.primitive.Point3d
+	0,   // 35: axxonsoft.bl.maps.Map.type:type_name -> axxonsoft.bl.maps.EMapType
+	78,  // 36: axxonsoft.bl.maps.Map.position:type_name -> axxonsoft.bl.primitive.Point
+	24,  // 37: axxonsoft.bl.maps.Map.image_meta:type_name -> axxonsoft.bl.maps.MapImageMeta
+	79,  // 38: axxonsoft.bl.maps.Map.position_3d:type_name -> axxonsoft.bl.primitive.Point3d
+	79,  // 39: axxonsoft.bl.maps.Map.size:type_name -> axxonsoft.bl.primitive.Point3d
+	78,  // 40: axxonsoft.bl.maps.Map.base_geo_position:type_name -> axxonsoft.bl.primitive.Point
+	25,  // 41: axxonsoft.bl.maps.Map.viewpoint:type_name -> axxonsoft.bl.maps.Viewpoint
+	4,   // 42: axxonsoft.bl.maps.Sharing.kind:type_name -> axxonsoft.bl.maps.Sharing.ESharingKind
+	83,  // 43: axxonsoft.bl.maps.MapMeta.access:type_name -> axxonsoft.bl.security.EMapAccess
+	27,  // 44: axxonsoft.bl.maps.MapMeta.sharing:type_name -> axxonsoft.bl.maps.Sharing
+	0,   // 45: axxonsoft.bl.maps.MapMeta.type:type_name -> axxonsoft.bl.maps.EMapType
+	28,  // 46: axxonsoft.bl.maps.MapFull.meta:type_name -> axxonsoft.bl.maps.MapMeta
+	26,  // 47: axxonsoft.bl.maps.MapFull.data:type_name -> axxonsoft.bl.maps.Map
+	24,  // 48: axxonsoft.bl.maps.MapImage.meta:type_name -> axxonsoft.bl.maps.MapImageMeta
+	1,   // 49: axxonsoft.bl.maps.ListMapsRequest.view:type_name -> axxonsoft.bl.maps.EViewMode
+	29,  // 50: axxonsoft.bl.maps.ListMapsResponse.items:type_name -> axxonsoft.bl.maps.MapFull
+	29,  // 51: axxonsoft.bl.maps.BatchGetMapsResponse.items:type_name -> axxonsoft.bl.maps.MapFull
+	27,  // 52: axxonsoft.bl.maps.CreateMap.sharing:type_name -> axxonsoft.bl.maps.Sharing
+	26,  // 53: axxonsoft.bl.maps.CreateMap.map:type_name -> axxonsoft.bl.maps.Map
+	21,  // 54: axxonsoft.bl.maps.CreateMap.markers:type_name -> axxonsoft.bl.maps.Marker
+	26,  // 55: axxonsoft.bl.maps.UpdateMap.map:type_name -> axxonsoft.bl.maps.Map
+	27,  // 56: axxonsoft.bl.maps.UpdateMapSharing.sharing:type_name -> axxonsoft.bl.maps.Sharing
+	30,  // 57: axxonsoft.bl.maps.UpdateMapImage.image:type_name -> axxonsoft.bl.maps.MapImage
+	35,  // 58: axxonsoft.bl.maps.ChangeMapsRequest.created:type_name -> axxonsoft.bl.maps.CreateMap
+	36,  // 59: axxonsoft.bl.maps.ChangeMapsRequest.updated:type_name -> axxonsoft.bl.maps.UpdateMap
+	37,  // 60: axxonsoft.bl.maps.ChangeMapsRequest.updated_sharing:type_name -> axxonsoft.bl.maps.UpdateMapSharing
+	38,  // 61: axxonsoft.bl.maps.ChangeMapsRequest.updated_images:type_name -> axxonsoft.bl.maps.UpdateMapImage
+	39,  // 62: axxonsoft.bl.maps.ChangeMapsRequest.updated_orders:type_name -> axxonsoft.bl.maps.UpdateMapsOrder
+	5,   // 63: axxonsoft.bl.maps.ChangeInfo.entity:type_name -> axxonsoft.bl.maps.ChangeInfo.EEntity
+	41,  // 64: axxonsoft.bl.maps.ChangeMapsResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
+	30,  // 65: axxonsoft.bl.maps.GetMapImageResponse.image:type_name -> axxonsoft.bl.maps.MapImage
+	22,  // 66: axxonsoft.bl.maps.GetMarkersRequest.entry_region:type_name -> axxonsoft.bl.maps.Region
+	76,  // 67: axxonsoft.bl.maps.GetMarkersResponse.markers:type_name -> axxonsoft.bl.maps.GetMarkersResponse.MarkersEntry
+	23,  // 68: axxonsoft.bl.maps.GetMarkersResponse.collapsed_markers:type_name -> axxonsoft.bl.maps.MarkerGroup
+	21,  // 69: axxonsoft.bl.maps.UpdateMarkers.updated:type_name -> axxonsoft.bl.maps.Marker
+	49,  // 70: axxonsoft.bl.maps.UpdateMarkersRequest.changed:type_name -> axxonsoft.bl.maps.UpdateMarkers
+	41,  // 71: axxonsoft.bl.maps.UpdateMarkersResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
+	84,  // 72: axxonsoft.bl.maps.MapDocument.content:type_name -> google.protobuf.Struct
+	52,  // 73: axxonsoft.bl.maps.ListMapDocumentsResponse.items:type_name -> axxonsoft.bl.maps.MapDocumentInfo
+	53,  // 74: axxonsoft.bl.maps.GetMapDocumentsResponse.items:type_name -> axxonsoft.bl.maps.MapDocument
+	53,  // 75: axxonsoft.bl.maps.UpdateMapDocumentsRequest.documents:type_name -> axxonsoft.bl.maps.MapDocument
+	52,  // 76: axxonsoft.bl.maps.UpdateMapDocumentsResponse.updated:type_name -> axxonsoft.bl.maps.MapDocumentInfo
+	1,   // 77: axxonsoft.bl.maps.GetMapsByComponentRequest.view:type_name -> axxonsoft.bl.maps.EViewMode
+	29,  // 78: axxonsoft.bl.maps.GetMapsByComponentResponse.items:type_name -> axxonsoft.bl.maps.MapFull
+	41,  // 79: axxonsoft.bl.maps.UploadMapImagePacketResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
+	41,  // 80: axxonsoft.bl.maps.UploadMapImageResponse.info:type_name -> axxonsoft.bl.maps.ChangeInfo
+	85,  // 81: axxonsoft.bl.maps.ConfigureMapProvidersRequest.changed:type_name -> axxonsoft.bl.maps.MapProvider
+	77,  // 82: axxonsoft.bl.maps.ConfigureMapProvidersResponse.etags:type_name -> axxonsoft.bl.maps.ConfigureMapProvidersResponse.EtagsEntry
+	85,  // 83: axxonsoft.bl.maps.ListDefaultMapProvidersResponse.map_providers:type_name -> axxonsoft.bl.maps.MapProvider
+	85,  // 84: axxonsoft.bl.maps.ListMapProvidersResponse.map_providers:type_name -> axxonsoft.bl.maps.MapProvider
+	85,  // 85: axxonsoft.bl.maps.GetMapProviderResponse.map_provider:type_name -> axxonsoft.bl.maps.MapProvider
+	21,  // 86: axxonsoft.bl.maps.GetMarkersResponse.MarkersEntry.value:type_name -> axxonsoft.bl.maps.Marker
+	31,  // 87: axxonsoft.bl.maps.MapService.ListMaps:input_type -> axxonsoft.bl.maps.ListMapsRequest
+	33,  // 88: axxonsoft.bl.maps.MapService.BatchGetMaps:input_type -> axxonsoft.bl.maps.BatchGetMapsRequest
+	40,  // 89: axxonsoft.bl.maps.MapService.ChangeMaps:input_type -> axxonsoft.bl.maps.ChangeMapsRequest
+	43,  // 90: axxonsoft.bl.maps.MapService.GetMapImage:input_type -> axxonsoft.bl.maps.GetMapImageRequest
+	45,  // 91: axxonsoft.bl.maps.MapService.DownloadMapImage:input_type -> axxonsoft.bl.maps.DownloadMapImageRequest
+	62,  // 92: axxonsoft.bl.maps.MapService.UploadMapImage:input_type -> axxonsoft.bl.maps.UploadMapImageRequest
+	63,  // 93: axxonsoft.bl.maps.MapService.UploadMapImagePacket:input_type -> axxonsoft.bl.maps.UploadMapImagePacketRequest
+	47,  // 94: axxonsoft.bl.maps.MapService.GetMarkers:input_type -> axxonsoft.bl.maps.GetMarkersRequest
+	50,  // 95: axxonsoft.bl.maps.MapService.UpdateMarkers:input_type -> axxonsoft.bl.maps.UpdateMarkersRequest
+	54,  // 96: axxonsoft.bl.maps.MapService.ListMapDocuments:input_type -> axxonsoft.bl.maps.ListMapDocumentsRequest
+	56,  // 97: axxonsoft.bl.maps.MapService.GetMapDocuments:input_type -> axxonsoft.bl.maps.GetMapDocumentsRequest
+	58,  // 98: axxonsoft.bl.maps.MapService.UpdateMapDocuments:input_type -> axxonsoft.bl.maps.UpdateMapDocumentsRequest
+	60,  // 99: axxonsoft.bl.maps.MapService.GetMapsByComponent:input_type -> axxonsoft.bl.maps.GetMapsByComponentRequest
+	66,  // 100: axxonsoft.bl.maps.MapService.ConfigureMapProviders:input_type -> axxonsoft.bl.maps.ConfigureMapProvidersRequest
+	70,  // 101: axxonsoft.bl.maps.MapService.ListMapProviders:input_type -> axxonsoft.bl.maps.ListMapProvidersRequest
+	72,  // 102: axxonsoft.bl.maps.MapService.GetMapProvider:input_type -> axxonsoft.bl.maps.GetMapProviderRequest
+	68,  // 103: axxonsoft.bl.maps.MapService.ListDefaultMapProviders:input_type -> axxonsoft.bl.maps.ListDefaultMapProvidersRequest
+	74,  // 104: axxonsoft.bl.maps.MapService.UserDataCleanup:input_type -> axxonsoft.bl.maps.UserDataCleanupRequest
+	32,  // 105: axxonsoft.bl.maps.MapService.ListMaps:output_type -> axxonsoft.bl.maps.ListMapsResponse
+	34,  // 106: axxonsoft.bl.maps.MapService.BatchGetMaps:output_type -> axxonsoft.bl.maps.BatchGetMapsResponse
+	42,  // 107: axxonsoft.bl.maps.MapService.ChangeMaps:output_type -> axxonsoft.bl.maps.ChangeMapsResponse
+	44,  // 108: axxonsoft.bl.maps.MapService.GetMapImage:output_type -> axxonsoft.bl.maps.GetMapImageResponse
+	46,  // 109: axxonsoft.bl.maps.MapService.DownloadMapImage:output_type -> axxonsoft.bl.maps.DownloadMapImageResponse
+	65,  // 110: axxonsoft.bl.maps.MapService.UploadMapImage:output_type -> axxonsoft.bl.maps.UploadMapImageResponse
+	64,  // 111: axxonsoft.bl.maps.MapService.UploadMapImagePacket:output_type -> axxonsoft.bl.maps.UploadMapImagePacketResponse
+	48,  // 112: axxonsoft.bl.maps.MapService.GetMarkers:output_type -> axxonsoft.bl.maps.GetMarkersResponse
+	51,  // 113: axxonsoft.bl.maps.MapService.UpdateMarkers:output_type -> axxonsoft.bl.maps.UpdateMarkersResponse
+	55,  // 114: axxonsoft.bl.maps.MapService.ListMapDocuments:output_type -> axxonsoft.bl.maps.ListMapDocumentsResponse
+	57,  // 115: axxonsoft.bl.maps.MapService.GetMapDocuments:output_type -> axxonsoft.bl.maps.GetMapDocumentsResponse
+	59,  // 116: axxonsoft.bl.maps.MapService.UpdateMapDocuments:output_type -> axxonsoft.bl.maps.UpdateMapDocumentsResponse
+	61,  // 117: axxonsoft.bl.maps.MapService.GetMapsByComponent:output_type -> axxonsoft.bl.maps.GetMapsByComponentResponse
+	67,  // 118: axxonsoft.bl.maps.MapService.ConfigureMapProviders:output_type -> axxonsoft.bl.maps.ConfigureMapProvidersResponse
+	71,  // 119: axxonsoft.bl.maps.MapService.ListMapProviders:output_type -> axxonsoft.bl.maps.ListMapProvidersResponse
+	73,  // 120: axxonsoft.bl.maps.MapService.GetMapProvider:output_type -> axxonsoft.bl.maps.GetMapProviderResponse
+	69,  // 121: axxonsoft.bl.maps.MapService.ListDefaultMapProviders:output_type -> axxonsoft.bl.maps.ListDefaultMapProvidersResponse
+	75,  // 122: axxonsoft.bl.maps.MapService.UserDataCleanup:output_type -> axxonsoft.bl.maps.UserDataCleanupResponse
+	105, // [105:123] is the sub-list for method output_type
+	87,  // [87:105] is the sub-list for method input_type
+	87,  // [87:87] is the sub-list for extension type_name
+	87,  // [87:87] is the sub-list for extension extendee
+	0,   // [0:87] is the sub-list for field type_name
 }
 
 func init() { file_axxonsoft_bl_maps_MapService_proto_init() }
@@ -4715,7 +5220,7 @@ func file_axxonsoft_bl_maps_MapService_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_axxonsoft_bl_maps_MapService_proto_rawDesc), len(file_axxonsoft_bl_maps_MapService_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   64,
+			NumMessages:   72,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

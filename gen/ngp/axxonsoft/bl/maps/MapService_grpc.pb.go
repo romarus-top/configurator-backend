@@ -28,6 +28,9 @@ const (
 	MapService_UploadMapImagePacket_FullMethodName    = "/axxonsoft.bl.maps.MapService/UploadMapImagePacket"
 	MapService_GetMarkers_FullMethodName              = "/axxonsoft.bl.maps.MapService/GetMarkers"
 	MapService_UpdateMarkers_FullMethodName           = "/axxonsoft.bl.maps.MapService/UpdateMarkers"
+	MapService_ListMapDocuments_FullMethodName        = "/axxonsoft.bl.maps.MapService/ListMapDocuments"
+	MapService_GetMapDocuments_FullMethodName         = "/axxonsoft.bl.maps.MapService/GetMapDocuments"
+	MapService_UpdateMapDocuments_FullMethodName      = "/axxonsoft.bl.maps.MapService/UpdateMapDocuments"
 	MapService_GetMapsByComponent_FullMethodName      = "/axxonsoft.bl.maps.MapService/GetMapsByComponent"
 	MapService_ConfigureMapProviders_FullMethodName   = "/axxonsoft.bl.maps.MapService/ConfigureMapProviders"
 	MapService_ListMapProviders_FullMethodName        = "/axxonsoft.bl.maps.MapService/ListMapProviders"
@@ -61,6 +64,43 @@ type MapServiceClient interface {
 	GetMarkers(ctx context.Context, in *GetMarkersRequest, opts ...grpc.CallOption) (*GetMarkersResponse, error)
 	// Update list of markers on a map
 	UpdateMarkers(ctx context.Context, in *UpdateMarkersRequest, opts ...grpc.CallOption) (*UpdateMarkersResponse, error)
+	// Lists the documents of a map with their revisions, without content.
+	// Call it when a map opens and when a `DOCUMENTS` event comes without
+	// keys; fetch only the documents whose revision changed and drop those no
+	// longer listed. Older servers answer `UNIMPLEMENTED`: the map has no
+	// documents, do not write any.
+	//
+	// Rights for all document methods are those of markers: viewing (here)
+	// or changing maps, and any access to the map.
+	//
+	// Errors of all document methods:
+	// - `INVALID_ARGUMENT`: the request breaks a rule stated on its fields.
+	// - `PERMISSION_DENIED`: no rights, no access, or no such map.
+	// - `UNAVAILABLE`: the server is starting, or the configuration storage
+	//   is busy or unreachable. Retry.
+	ListMapDocuments(ctx context.Context, in *ListMapDocumentsRequest, opts ...grpc.CallOption) (*ListMapDocumentsResponse, error)
+	// Returns documents of a map by their keys.
+	//
+	// Errors: those above, and `DATA_LOSS` when a stored document is damaged:
+	// nothing is returned, the message names the document, which can be
+	// overwritten with the revision from `ListMapDocuments`; `INTERNAL` when
+	// the storage fails.
+	GetMapDocuments(ctx context.Context, in *GetMapDocumentsRequest, opts ...grpc.CallOption) (*GetMapDocumentsResponse, error)
+	// Creates or replaces documents of a map, all of them or none, and sends
+	// a `DOCUMENTS` event with their keys to everyone with access to the map,
+	// the writer included; the event carries no revisions, so skip documents
+	// whose revision equals the one returned here. To change a few fields, read the document, change
+	// them and write it back with the revision read. A document cannot be
+	// removed alone: write it empty according to its format.
+	//
+	// Errors: those above, checked before any conflict, and:
+	// - `ABORTED`: a document changed since its revision, no longer exists,
+	//   or already exists while the revision is empty. Nothing is written:
+	//   read the documents again, apply the change and retry.
+	// - `UNAVAILABLE` from the storage: the documents may or may not have
+	//   been written. Read them before retrying.
+	// - `INTERNAL`: the storage failed to write.
+	UpdateMapDocuments(ctx context.Context, in *UpdateMapDocumentsRequest, opts ...grpc.CallOption) (*UpdateMapDocumentsResponse, error)
 	// Returns maps which contain markers associated with the component
 	GetMapsByComponent(ctx context.Context, in *GetMapsByComponentRequest, opts ...grpc.CallOption) (*GetMapsByComponentResponse, error)
 	// Configures map providers descriptions on the server.
@@ -183,6 +223,36 @@ func (c *mapServiceClient) UpdateMarkers(ctx context.Context, in *UpdateMarkersR
 	return out, nil
 }
 
+func (c *mapServiceClient) ListMapDocuments(ctx context.Context, in *ListMapDocumentsRequest, opts ...grpc.CallOption) (*ListMapDocumentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListMapDocumentsResponse)
+	err := c.cc.Invoke(ctx, MapService_ListMapDocuments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mapServiceClient) GetMapDocuments(ctx context.Context, in *GetMapDocumentsRequest, opts ...grpc.CallOption) (*GetMapDocumentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetMapDocumentsResponse)
+	err := c.cc.Invoke(ctx, MapService_GetMapDocuments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *mapServiceClient) UpdateMapDocuments(ctx context.Context, in *UpdateMapDocumentsRequest, opts ...grpc.CallOption) (*UpdateMapDocumentsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateMapDocumentsResponse)
+	err := c.cc.Invoke(ctx, MapService_UpdateMapDocuments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *mapServiceClient) GetMapsByComponent(ctx context.Context, in *GetMapsByComponentRequest, opts ...grpc.CallOption) (*GetMapsByComponentResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetMapsByComponentResponse)
@@ -268,6 +338,43 @@ type MapServiceServer interface {
 	GetMarkers(context.Context, *GetMarkersRequest) (*GetMarkersResponse, error)
 	// Update list of markers on a map
 	UpdateMarkers(context.Context, *UpdateMarkersRequest) (*UpdateMarkersResponse, error)
+	// Lists the documents of a map with their revisions, without content.
+	// Call it when a map opens and when a `DOCUMENTS` event comes without
+	// keys; fetch only the documents whose revision changed and drop those no
+	// longer listed. Older servers answer `UNIMPLEMENTED`: the map has no
+	// documents, do not write any.
+	//
+	// Rights for all document methods are those of markers: viewing (here)
+	// or changing maps, and any access to the map.
+	//
+	// Errors of all document methods:
+	// - `INVALID_ARGUMENT`: the request breaks a rule stated on its fields.
+	// - `PERMISSION_DENIED`: no rights, no access, or no such map.
+	// - `UNAVAILABLE`: the server is starting, or the configuration storage
+	//   is busy or unreachable. Retry.
+	ListMapDocuments(context.Context, *ListMapDocumentsRequest) (*ListMapDocumentsResponse, error)
+	// Returns documents of a map by their keys.
+	//
+	// Errors: those above, and `DATA_LOSS` when a stored document is damaged:
+	// nothing is returned, the message names the document, which can be
+	// overwritten with the revision from `ListMapDocuments`; `INTERNAL` when
+	// the storage fails.
+	GetMapDocuments(context.Context, *GetMapDocumentsRequest) (*GetMapDocumentsResponse, error)
+	// Creates or replaces documents of a map, all of them or none, and sends
+	// a `DOCUMENTS` event with their keys to everyone with access to the map,
+	// the writer included; the event carries no revisions, so skip documents
+	// whose revision equals the one returned here. To change a few fields, read the document, change
+	// them and write it back with the revision read. A document cannot be
+	// removed alone: write it empty according to its format.
+	//
+	// Errors: those above, checked before any conflict, and:
+	// - `ABORTED`: a document changed since its revision, no longer exists,
+	//   or already exists while the revision is empty. Nothing is written:
+	//   read the documents again, apply the change and retry.
+	// - `UNAVAILABLE` from the storage: the documents may or may not have
+	//   been written. Read them before retrying.
+	// - `INTERNAL`: the storage failed to write.
+	UpdateMapDocuments(context.Context, *UpdateMapDocumentsRequest) (*UpdateMapDocumentsResponse, error)
 	// Returns maps which contain markers associated with the component
 	GetMapsByComponent(context.Context, *GetMapsByComponentRequest) (*GetMapsByComponentResponse, error)
 	// Configures map providers descriptions on the server.
@@ -314,6 +421,15 @@ func (UnimplementedMapServiceServer) GetMarkers(context.Context, *GetMarkersRequ
 }
 func (UnimplementedMapServiceServer) UpdateMarkers(context.Context, *UpdateMarkersRequest) (*UpdateMarkersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateMarkers not implemented")
+}
+func (UnimplementedMapServiceServer) ListMapDocuments(context.Context, *ListMapDocumentsRequest) (*ListMapDocumentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListMapDocuments not implemented")
+}
+func (UnimplementedMapServiceServer) GetMapDocuments(context.Context, *GetMapDocumentsRequest) (*GetMapDocumentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetMapDocuments not implemented")
+}
+func (UnimplementedMapServiceServer) UpdateMapDocuments(context.Context, *UpdateMapDocumentsRequest) (*UpdateMapDocumentsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateMapDocuments not implemented")
 }
 func (UnimplementedMapServiceServer) GetMapsByComponent(context.Context, *GetMapsByComponentRequest) (*GetMapsByComponentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetMapsByComponent not implemented")
@@ -498,6 +614,60 @@ func _MapService_UpdateMarkers_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _MapService_ListMapDocuments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListMapDocumentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MapServiceServer).ListMapDocuments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MapService_ListMapDocuments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MapServiceServer).ListMapDocuments(ctx, req.(*ListMapDocumentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MapService_GetMapDocuments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetMapDocumentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MapServiceServer).GetMapDocuments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MapService_GetMapDocuments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MapServiceServer).GetMapDocuments(ctx, req.(*GetMapDocumentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _MapService_UpdateMapDocuments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateMapDocumentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MapServiceServer).UpdateMapDocuments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: MapService_UpdateMapDocuments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MapServiceServer).UpdateMapDocuments(ctx, req.(*UpdateMapDocumentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _MapService_GetMapsByComponent_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetMapsByComponentRequest)
 	if err := dec(in); err != nil {
@@ -640,6 +810,18 @@ var MapService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateMarkers",
 			Handler:    _MapService_UpdateMarkers_Handler,
+		},
+		{
+			MethodName: "ListMapDocuments",
+			Handler:    _MapService_ListMapDocuments_Handler,
+		},
+		{
+			MethodName: "GetMapDocuments",
+			Handler:    _MapService_GetMapDocuments_Handler,
+		},
+		{
+			MethodName: "UpdateMapDocuments",
+			Handler:    _MapService_UpdateMapDocuments_Handler,
 		},
 		{
 			MethodName: "GetMapsByComponent",

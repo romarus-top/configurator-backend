@@ -31,6 +31,8 @@ const (
 	DomainSettingsService_UpdateBookmarkSettings_FullMethodName     = "/axxonsoft.bl.settings.DomainSettingsService/UpdateBookmarkSettings"
 	DomainSettingsService_GetBackupSettings_FullMethodName          = "/axxonsoft.bl.settings.DomainSettingsService/GetBackupSettings"
 	DomainSettingsService_UpdateBackupSettings_FullMethodName       = "/axxonsoft.bl.settings.DomainSettingsService/UpdateBackupSettings"
+	DomainSettingsService_GetPtzSettings_FullMethodName             = "/axxonsoft.bl.settings.DomainSettingsService/GetPtzSettings"
+	DomainSettingsService_UpdatePtzSettings_FullMethodName          = "/axxonsoft.bl.settings.DomainSettingsService/UpdatePtzSettings"
 	DomainSettingsService_GetSMSSettings_FullMethodName             = "/axxonsoft.bl.settings.DomainSettingsService/GetSMSSettings"
 	DomainSettingsService_UpdateSMSSettings_FullMethodName          = "/axxonsoft.bl.settings.DomainSettingsService/UpdateSMSSettings"
 )
@@ -71,6 +73,11 @@ type DomainSettingsServiceClient interface {
 	// Updates the domain-wide backup security policy.
 	// Emits a BackupSettingsChanged event.
 	UpdateBackupSettings(ctx context.Context, in *UpdateBackupSettingsRequest, opts ...grpc.CallOption) (*UpdateBackupSettingsResponse, error)
+	// Gets the PTZ settings.
+	GetPtzSettings(ctx context.Context, in *GetPtzSettingsRequest, opts ...grpc.CallOption) (*GetPtzSettingsResponse, error)
+	// Updates the PTZ settings.
+	// Emits a PtzSettingsChanged event.
+	UpdatePtzSettings(ctx context.Context, in *UpdatePtzSettingsRequest, opts ...grpc.CallOption) (*UpdatePtzSettingsResponse, error)
 	// Gets the SMS settings.
 	GetSMSSettings(ctx context.Context, in *GetSMSSettingsRequest, opts ...grpc.CallOption) (*GetSMSSettingsResponse, error)
 	// Updates the SMS settings.
@@ -206,6 +213,26 @@ func (c *domainSettingsServiceClient) UpdateBackupSettings(ctx context.Context, 
 	return out, nil
 }
 
+func (c *domainSettingsServiceClient) GetPtzSettings(ctx context.Context, in *GetPtzSettingsRequest, opts ...grpc.CallOption) (*GetPtzSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetPtzSettingsResponse)
+	err := c.cc.Invoke(ctx, DomainSettingsService_GetPtzSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *domainSettingsServiceClient) UpdatePtzSettings(ctx context.Context, in *UpdatePtzSettingsRequest, opts ...grpc.CallOption) (*UpdatePtzSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdatePtzSettingsResponse)
+	err := c.cc.Invoke(ctx, DomainSettingsService_UpdatePtzSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *domainSettingsServiceClient) GetSMSSettings(ctx context.Context, in *GetSMSSettingsRequest, opts ...grpc.CallOption) (*GetSMSSettingsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetSMSSettingsResponse)
@@ -262,6 +289,11 @@ type DomainSettingsServiceServer interface {
 	// Updates the domain-wide backup security policy.
 	// Emits a BackupSettingsChanged event.
 	UpdateBackupSettings(context.Context, *UpdateBackupSettingsRequest) (*UpdateBackupSettingsResponse, error)
+	// Gets the PTZ settings.
+	GetPtzSettings(context.Context, *GetPtzSettingsRequest) (*GetPtzSettingsResponse, error)
+	// Updates the PTZ settings.
+	// Emits a PtzSettingsChanged event.
+	UpdatePtzSettings(context.Context, *UpdatePtzSettingsRequest) (*UpdatePtzSettingsResponse, error)
 	// Gets the SMS settings.
 	GetSMSSettings(context.Context, *GetSMSSettingsRequest) (*GetSMSSettingsResponse, error)
 	// Updates the SMS settings.
@@ -312,6 +344,12 @@ func (UnimplementedDomainSettingsServiceServer) GetBackupSettings(context.Contex
 }
 func (UnimplementedDomainSettingsServiceServer) UpdateBackupSettings(context.Context, *UpdateBackupSettingsRequest) (*UpdateBackupSettingsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateBackupSettings not implemented")
+}
+func (UnimplementedDomainSettingsServiceServer) GetPtzSettings(context.Context, *GetPtzSettingsRequest) (*GetPtzSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPtzSettings not implemented")
+}
+func (UnimplementedDomainSettingsServiceServer) UpdatePtzSettings(context.Context, *UpdatePtzSettingsRequest) (*UpdatePtzSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePtzSettings not implemented")
 }
 func (UnimplementedDomainSettingsServiceServer) GetSMSSettings(context.Context, *GetSMSSettingsRequest) (*GetSMSSettingsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSMSSettings not implemented")
@@ -556,6 +594,42 @@ func _DomainSettingsService_UpdateBackupSettings_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DomainSettingsService_GetPtzSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetPtzSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DomainSettingsServiceServer).GetPtzSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DomainSettingsService_GetPtzSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DomainSettingsServiceServer).GetPtzSettings(ctx, req.(*GetPtzSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DomainSettingsService_UpdatePtzSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePtzSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DomainSettingsServiceServer).UpdatePtzSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DomainSettingsService_UpdatePtzSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DomainSettingsServiceServer).UpdatePtzSettings(ctx, req.(*UpdatePtzSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _DomainSettingsService_GetSMSSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetSMSSettingsRequest)
 	if err := dec(in); err != nil {
@@ -646,6 +720,14 @@ var DomainSettingsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateBackupSettings",
 			Handler:    _DomainSettingsService_UpdateBackupSettings_Handler,
+		},
+		{
+			MethodName: "GetPtzSettings",
+			Handler:    _DomainSettingsService_GetPtzSettings_Handler,
+		},
+		{
+			MethodName: "UpdatePtzSettings",
+			Handler:    _DomainSettingsService_UpdatePtzSettings_Handler,
 		},
 		{
 			MethodName: "GetSMSSettings",

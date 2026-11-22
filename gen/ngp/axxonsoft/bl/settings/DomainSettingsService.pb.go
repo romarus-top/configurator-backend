@@ -7,6 +7,7 @@
 package settings
 
 import (
+	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
@@ -1163,6 +1164,108 @@ func (x *UpdateBookmarkSettingsResponse) GetEtag() string {
 	return ""
 }
 
+// The request to get PTZ settings.
+type GetPtzSettingsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// List of fields to return.
+	// Empty list or single '*' means all fields
+	Mask          *fieldmaskpb.FieldMask `protobuf:"bytes,1,opt,name=mask,proto3" json:"mask,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPtzSettingsRequest) Reset() {
+	*x = GetPtzSettingsRequest{}
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPtzSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPtzSettingsRequest) ProtoMessage() {}
+
+func (x *GetPtzSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPtzSettingsRequest.ProtoReflect.Descriptor instead.
+func (*GetPtzSettingsRequest) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *GetPtzSettingsRequest) GetMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.Mask
+	}
+	return nil
+}
+
+// Get PTZ settings response.
+type GetPtzSettingsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// PTZ settings
+	Settings *PtzSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	// config tag
+	Etag          string `protobuf:"bytes,2,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetPtzSettingsResponse) Reset() {
+	*x = GetPtzSettingsResponse{}
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetPtzSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetPtzSettingsResponse) ProtoMessage() {}
+
+func (x *GetPtzSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetPtzSettingsResponse.ProtoReflect.Descriptor instead.
+func (*GetPtzSettingsResponse) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *GetPtzSettingsResponse) GetSettings() *PtzSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+func (x *GetPtzSettingsResponse) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
 // The request to get SMS settings.
 type GetSMSSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1174,7 +1277,7 @@ type GetSMSSettingsRequest struct {
 
 func (x *GetSMSSettingsRequest) Reset() {
 	*x = GetSMSSettingsRequest{}
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[22]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1186,7 +1289,7 @@ func (x *GetSMSSettingsRequest) String() string {
 func (*GetSMSSettingsRequest) ProtoMessage() {}
 
 func (x *GetSMSSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[22]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1199,7 +1302,7 @@ func (x *GetSMSSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSMSSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetSMSSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{22}
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GetSMSSettingsRequest) GetMask() *fieldmaskpb.FieldMask {
@@ -1222,7 +1325,7 @@ type GetSMSSettingsResponse struct {
 
 func (x *GetSMSSettingsResponse) Reset() {
 	*x = GetSMSSettingsResponse{}
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[23]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1234,7 +1337,7 @@ func (x *GetSMSSettingsResponse) String() string {
 func (*GetSMSSettingsResponse) ProtoMessage() {}
 
 func (x *GetSMSSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[23]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1247,7 +1350,7 @@ func (x *GetSMSSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSMSSettingsResponse.ProtoReflect.Descriptor instead.
 func (*GetSMSSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{23}
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *GetSMSSettingsResponse) GetSettings() *SMSSettings {
@@ -1258,6 +1361,71 @@ func (x *GetSMSSettingsResponse) GetSettings() *SMSSettings {
 }
 
 func (x *GetSMSSettingsResponse) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
+// The request to update PTZ settings.
+type UpdatePtzSettingsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// PTZ settings
+	Settings *PtzSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	// List of fields to be updated
+	// Empty list or single '*' means all fields
+	Mask *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=mask,proto3" json:"mask,omitempty"`
+	// config tag
+	Etag          string `protobuf:"bytes,3,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePtzSettingsRequest) Reset() {
+	*x = UpdatePtzSettingsRequest{}
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePtzSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePtzSettingsRequest) ProtoMessage() {}
+
+func (x *UpdatePtzSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePtzSettingsRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePtzSettingsRequest) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *UpdatePtzSettingsRequest) GetSettings() *PtzSettings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+func (x *UpdatePtzSettingsRequest) GetMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.Mask
+	}
+	return nil
+}
+
+func (x *UpdatePtzSettingsRequest) GetEtag() string {
 	if x != nil {
 		return x.Etag
 	}
@@ -1279,7 +1447,7 @@ type UpdateSMSSettingsRequest struct {
 
 func (x *UpdateSMSSettingsRequest) Reset() {
 	*x = UpdateSMSSettingsRequest{}
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[24]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1291,7 +1459,7 @@ func (x *UpdateSMSSettingsRequest) String() string {
 func (*UpdateSMSSettingsRequest) ProtoMessage() {}
 
 func (x *UpdateSMSSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[24]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1304,7 +1472,7 @@ func (x *UpdateSMSSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSMSSettingsRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSMSSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{24}
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateSMSSettingsRequest) GetSettings() *SMSSettings {
@@ -1328,6 +1496,52 @@ func (x *UpdateSMSSettingsRequest) GetEtag() string {
 	return ""
 }
 
+// Update PTZ settings response.
+type UpdatePtzSettingsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// config tag
+	Etag          string `protobuf:"bytes,1,opt,name=etag,proto3" json:"etag,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePtzSettingsResponse) Reset() {
+	*x = UpdatePtzSettingsResponse{}
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePtzSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePtzSettingsResponse) ProtoMessage() {}
+
+func (x *UpdatePtzSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePtzSettingsResponse.ProtoReflect.Descriptor instead.
+func (*UpdatePtzSettingsResponse) Descriptor() ([]byte, []int) {
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *UpdatePtzSettingsResponse) GetEtag() string {
+	if x != nil {
+		return x.Etag
+	}
+	return ""
+}
+
 // Update SMS settings response.
 type UpdateSMSSettingsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1339,7 +1553,7 @@ type UpdateSMSSettingsResponse struct {
 
 func (x *UpdateSMSSettingsResponse) Reset() {
 	*x = UpdateSMSSettingsResponse{}
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[25]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1351,7 +1565,7 @@ func (x *UpdateSMSSettingsResponse) String() string {
 func (*UpdateSMSSettingsResponse) ProtoMessage() {}
 
 func (x *UpdateSMSSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[25]
+	mi := &file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1364,7 +1578,7 @@ func (x *UpdateSMSSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSMSSettingsResponse.ProtoReflect.Descriptor instead.
 func (*UpdateSMSSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{25}
+	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *UpdateSMSSettingsResponse) GetEtag() string {
@@ -1378,7 +1592,7 @@ var File_axxonsoft_bl_settings_DomainSettingsService_proto protoreflect.FileDesc
 
 const file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDesc = "" +
 	"\n" +
-	"1axxonsoft/bl/settings/DomainSettingsService.proto\x12\x15axxonsoft.bl.settings\x1a*axxonsoft/bl/settings/BackupSettings.proto\x1a,axxonsoft/bl/settings/BookmarkSettings.proto\x1a/axxonsoft/bl/settings/DataStorageSettings.proto\x1a0axxonsoft/bl/settings/ExperimentalSettings.proto\x1a*axxonsoft/bl/settings/ExportSettings.proto\x1a(axxonsoft/bl/settings/GDPRSettings.proto\x1a'axxonsoft/bl/settings/SMSSettings.proto\x1a google/protobuf/field_mask.proto\"J\n" +
+	"1axxonsoft/bl/settings/DomainSettingsService.proto\x12\x15axxonsoft.bl.settings\x1a*axxonsoft/bl/settings/BackupSettings.proto\x1a,axxonsoft/bl/settings/BookmarkSettings.proto\x1a/axxonsoft/bl/settings/DataStorageSettings.proto\x1a0axxonsoft/bl/settings/ExperimentalSettings.proto\x1a*axxonsoft/bl/settings/ExportSettings.proto\x1a(axxonsoft/bl/settings/GDPRSettings.proto\x1a'axxonsoft/bl/settings/PtzSettings.proto\x1a'axxonsoft/bl/settings/SMSSettings.proto\x1a\x1cgoogle/api/annotations.proto\x1a google/protobuf/field_mask.proto\"J\n" +
 	"\x18GetBackupSettingsRequest\x12.\n" +
 	"\x04mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskR\x04mask\"r\n" +
 	"\x19GetBackupSettingsResponse\x12A\n" +
@@ -1439,17 +1653,28 @@ const file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDesc = "" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"4\n" +
 	"\x1eUpdateBookmarkSettingsResponse\x12\x12\n" +
 	"\x04etag\x18\x01 \x01(\tR\x04etag\"G\n" +
+	"\x15GetPtzSettingsRequest\x12.\n" +
+	"\x04mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskR\x04mask\"l\n" +
+	"\x16GetPtzSettingsResponse\x12>\n" +
+	"\bsettings\x18\x01 \x01(\v2\".axxonsoft.bl.settings.PtzSettingsR\bsettings\x12\x12\n" +
+	"\x04etag\x18\x02 \x01(\tR\x04etag\"G\n" +
 	"\x15GetSMSSettingsRequest\x12.\n" +
 	"\x04mask\x18\x01 \x01(\v2\x1a.google.protobuf.FieldMaskR\x04mask\"l\n" +
 	"\x16GetSMSSettingsResponse\x12>\n" +
 	"\bsettings\x18\x01 \x01(\v2\".axxonsoft.bl.settings.SMSSettingsR\bsettings\x12\x12\n" +
 	"\x04etag\x18\x02 \x01(\tR\x04etag\"\x9e\x01\n" +
+	"\x18UpdatePtzSettingsRequest\x12>\n" +
+	"\bsettings\x18\x01 \x01(\v2\".axxonsoft.bl.settings.PtzSettingsR\bsettings\x12.\n" +
+	"\x04mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\x04mask\x12\x12\n" +
+	"\x04etag\x18\x03 \x01(\tR\x04etag\"\x9e\x01\n" +
 	"\x18UpdateSMSSettingsRequest\x12>\n" +
 	"\bsettings\x18\x01 \x01(\v2\".axxonsoft.bl.settings.SMSSettingsR\bsettings\x12.\n" +
 	"\x04mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\x04mask\x12\x12\n" +
 	"\x04etag\x18\x03 \x01(\tR\x04etag\"/\n" +
+	"\x19UpdatePtzSettingsResponse\x12\x12\n" +
+	"\x04etag\x18\x01 \x01(\tR\x04etag\"/\n" +
 	"\x19UpdateSMSSettingsResponse\x12\x12\n" +
-	"\x04etag\x18\x01 \x01(\tR\x04etag2\x81\x0e\n" +
+	"\x04etag\x18\x01 \x01(\tR\x04etag2\xbb\x10\n" +
 	"\x15DomainSettingsService\x12z\n" +
 	"\x16GetDataStorageSettings\x124.axxonsoft.bl.settings.GetDataStorageSettingsRequest\x1a*.axxonsoft.bl.settings.DataStorageSettings\x12\x80\x01\n" +
 	"\x19UpdateDataStorageSettings\x127.axxonsoft.bl.settings.UpdateDataStorageSettingsRequest\x1a*.axxonsoft.bl.settings.DataStorageSettings\x12v\n" +
@@ -1462,7 +1687,9 @@ const file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDesc = "" +
 	"\x13GetBookmarkSettings\x121.axxonsoft.bl.settings.GetBookmarkSettingsRequest\x1a2.axxonsoft.bl.settings.GetBookmarkSettingsResponse\x12\x85\x01\n" +
 	"\x16UpdateBookmarkSettings\x124.axxonsoft.bl.settings.UpdateBookmarkSettingsRequest\x1a5.axxonsoft.bl.settings.UpdateBookmarkSettingsResponse\x12v\n" +
 	"\x11GetBackupSettings\x12/.axxonsoft.bl.settings.GetBackupSettingsRequest\x1a0.axxonsoft.bl.settings.GetBackupSettingsResponse\x12\x7f\n" +
-	"\x14UpdateBackupSettings\x122.axxonsoft.bl.settings.UpdateBackupSettingsRequest\x1a3.axxonsoft.bl.settings.UpdateBackupSettingsResponse\x12m\n" +
+	"\x14UpdateBackupSettings\x122.axxonsoft.bl.settings.UpdateBackupSettingsRequest\x1a3.axxonsoft.bl.settings.UpdateBackupSettingsResponse\x12\x94\x01\n" +
+	"\x0eGetPtzSettings\x12,.axxonsoft.bl.settings.GetPtzSettingsRequest\x1a-.axxonsoft.bl.settings.GetPtzSettingsResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/domainSettings/ptz:get\x12\xa0\x01\n" +
+	"\x11UpdatePtzSettings\x12/.axxonsoft.bl.settings.UpdatePtzSettingsRequest\x1a0.axxonsoft.bl.settings.UpdatePtzSettingsResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/domainSettings/ptz:update\x12m\n" +
 	"\x0eGetSMSSettings\x12,.axxonsoft.bl.settings.GetSMSSettingsRequest\x1a-.axxonsoft.bl.settings.GetSMSSettingsResponse\x12v\n" +
 	"\x11UpdateSMSSettings\x12/.axxonsoft.bl.settings.UpdateSMSSettingsRequest\x1a0.axxonsoft.bl.settings.UpdateSMSSettingsResponseB\xf8\x01\n" +
 	"\x19com.axxonsoft.bl.settingsB\x1aDomainSettingsServiceProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
@@ -1479,7 +1706,7 @@ func file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescGZIP() []byte
 	return file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescData
 }
 
-var file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
+var file_axxonsoft_bl_settings_DomainSettingsService_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_axxonsoft_bl_settings_DomainSettingsService_proto_goTypes = []any{
 	(*GetBackupSettingsRequest)(nil),           // 0: axxonsoft.bl.settings.GetBackupSettingsRequest
 	(*GetBackupSettingsResponse)(nil),          // 1: axxonsoft.bl.settings.GetBackupSettingsResponse
@@ -1503,79 +1730,92 @@ var file_axxonsoft_bl_settings_DomainSettingsService_proto_goTypes = []any{
 	(*UpdateGDPRSettingsResponse)(nil),         // 19: axxonsoft.bl.settings.UpdateGDPRSettingsResponse
 	(*UpdateBookmarkSettingsRequest)(nil),      // 20: axxonsoft.bl.settings.UpdateBookmarkSettingsRequest
 	(*UpdateBookmarkSettingsResponse)(nil),     // 21: axxonsoft.bl.settings.UpdateBookmarkSettingsResponse
-	(*GetSMSSettingsRequest)(nil),              // 22: axxonsoft.bl.settings.GetSMSSettingsRequest
-	(*GetSMSSettingsResponse)(nil),             // 23: axxonsoft.bl.settings.GetSMSSettingsResponse
-	(*UpdateSMSSettingsRequest)(nil),           // 24: axxonsoft.bl.settings.UpdateSMSSettingsRequest
-	(*UpdateSMSSettingsResponse)(nil),          // 25: axxonsoft.bl.settings.UpdateSMSSettingsResponse
-	(*fieldmaskpb.FieldMask)(nil),              // 26: google.protobuf.FieldMask
-	(*BackupSettings)(nil),                     // 27: axxonsoft.bl.settings.BackupSettings
-	(*DataStorageSettings)(nil),                // 28: axxonsoft.bl.settings.DataStorageSettings
-	(*ExportSettings)(nil),                     // 29: axxonsoft.bl.settings.ExportSettings
-	(*ExperimentalSettings)(nil),               // 30: axxonsoft.bl.settings.ExperimentalSettings
-	(*GDPRSettings)(nil),                       // 31: axxonsoft.bl.settings.GDPRSettings
-	(*BookmarkSettings)(nil),                   // 32: axxonsoft.bl.settings.BookmarkSettings
-	(*SMSSettings)(nil),                        // 33: axxonsoft.bl.settings.SMSSettings
+	(*GetPtzSettingsRequest)(nil),              // 22: axxonsoft.bl.settings.GetPtzSettingsRequest
+	(*GetPtzSettingsResponse)(nil),             // 23: axxonsoft.bl.settings.GetPtzSettingsResponse
+	(*GetSMSSettingsRequest)(nil),              // 24: axxonsoft.bl.settings.GetSMSSettingsRequest
+	(*GetSMSSettingsResponse)(nil),             // 25: axxonsoft.bl.settings.GetSMSSettingsResponse
+	(*UpdatePtzSettingsRequest)(nil),           // 26: axxonsoft.bl.settings.UpdatePtzSettingsRequest
+	(*UpdateSMSSettingsRequest)(nil),           // 27: axxonsoft.bl.settings.UpdateSMSSettingsRequest
+	(*UpdatePtzSettingsResponse)(nil),          // 28: axxonsoft.bl.settings.UpdatePtzSettingsResponse
+	(*UpdateSMSSettingsResponse)(nil),          // 29: axxonsoft.bl.settings.UpdateSMSSettingsResponse
+	(*fieldmaskpb.FieldMask)(nil),              // 30: google.protobuf.FieldMask
+	(*BackupSettings)(nil),                     // 31: axxonsoft.bl.settings.BackupSettings
+	(*DataStorageSettings)(nil),                // 32: axxonsoft.bl.settings.DataStorageSettings
+	(*ExportSettings)(nil),                     // 33: axxonsoft.bl.settings.ExportSettings
+	(*ExperimentalSettings)(nil),               // 34: axxonsoft.bl.settings.ExperimentalSettings
+	(*GDPRSettings)(nil),                       // 35: axxonsoft.bl.settings.GDPRSettings
+	(*BookmarkSettings)(nil),                   // 36: axxonsoft.bl.settings.BookmarkSettings
+	(*PtzSettings)(nil),                        // 37: axxonsoft.bl.settings.PtzSettings
+	(*SMSSettings)(nil),                        // 38: axxonsoft.bl.settings.SMSSettings
 }
 var file_axxonsoft_bl_settings_DomainSettingsService_proto_depIdxs = []int32{
-	26, // 0: axxonsoft.bl.settings.GetBackupSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	27, // 1: axxonsoft.bl.settings.GetBackupSettingsResponse.settings:type_name -> axxonsoft.bl.settings.BackupSettings
-	27, // 2: axxonsoft.bl.settings.UpdateBackupSettingsRequest.settings:type_name -> axxonsoft.bl.settings.BackupSettings
-	26, // 3: axxonsoft.bl.settings.UpdateBackupSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	28, // 4: axxonsoft.bl.settings.UpdateDataStorageSettingsRequest.data_storage_settings:type_name -> axxonsoft.bl.settings.DataStorageSettings
-	26, // 5: axxonsoft.bl.settings.UpdateDataStorageSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
-	26, // 6: axxonsoft.bl.settings.GetExportSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	29, // 7: axxonsoft.bl.settings.GetExportSettingsResponse.settings:type_name -> axxonsoft.bl.settings.ExportSettings
-	26, // 8: axxonsoft.bl.settings.GetExperimentalSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	30, // 9: axxonsoft.bl.settings.GetExperimentalSettingsResponse.settings:type_name -> axxonsoft.bl.settings.ExperimentalSettings
-	26, // 10: axxonsoft.bl.settings.GetGDPRSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	31, // 11: axxonsoft.bl.settings.GetGDPRSettingsResponse.settings:type_name -> axxonsoft.bl.settings.GDPRSettings
-	26, // 12: axxonsoft.bl.settings.GetBookmarkSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	32, // 13: axxonsoft.bl.settings.GetBookmarkSettingsResponse.settings:type_name -> axxonsoft.bl.settings.BookmarkSettings
-	29, // 14: axxonsoft.bl.settings.UpdateExportSettingsRequest.settings:type_name -> axxonsoft.bl.settings.ExportSettings
-	26, // 15: axxonsoft.bl.settings.UpdateExportSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	30, // 16: axxonsoft.bl.settings.UpdateExperimentalSettingsRequest.settings:type_name -> axxonsoft.bl.settings.ExperimentalSettings
-	26, // 17: axxonsoft.bl.settings.UpdateExperimentalSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	31, // 18: axxonsoft.bl.settings.UpdateGDPRSettingsRequest.settings:type_name -> axxonsoft.bl.settings.GDPRSettings
-	26, // 19: axxonsoft.bl.settings.UpdateGDPRSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	32, // 20: axxonsoft.bl.settings.UpdateBookmarkSettingsRequest.settings:type_name -> axxonsoft.bl.settings.BookmarkSettings
-	26, // 21: axxonsoft.bl.settings.UpdateBookmarkSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	26, // 22: axxonsoft.bl.settings.GetSMSSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	33, // 23: axxonsoft.bl.settings.GetSMSSettingsResponse.settings:type_name -> axxonsoft.bl.settings.SMSSettings
-	33, // 24: axxonsoft.bl.settings.UpdateSMSSettingsRequest.settings:type_name -> axxonsoft.bl.settings.SMSSettings
-	26, // 25: axxonsoft.bl.settings.UpdateSMSSettingsRequest.mask:type_name -> google.protobuf.FieldMask
-	4,  // 26: axxonsoft.bl.settings.DomainSettingsService.GetDataStorageSettings:input_type -> axxonsoft.bl.settings.GetDataStorageSettingsRequest
-	5,  // 27: axxonsoft.bl.settings.DomainSettingsService.UpdateDataStorageSettings:input_type -> axxonsoft.bl.settings.UpdateDataStorageSettingsRequest
-	6,  // 28: axxonsoft.bl.settings.DomainSettingsService.GetExportSettings:input_type -> axxonsoft.bl.settings.GetExportSettingsRequest
-	14, // 29: axxonsoft.bl.settings.DomainSettingsService.UpdateExportSettings:input_type -> axxonsoft.bl.settings.UpdateExportSettingsRequest
-	8,  // 30: axxonsoft.bl.settings.DomainSettingsService.GetExperimentalSettings:input_type -> axxonsoft.bl.settings.GetExperimentalSettingsRequest
-	16, // 31: axxonsoft.bl.settings.DomainSettingsService.UpdateExperimentalSettings:input_type -> axxonsoft.bl.settings.UpdateExperimentalSettingsRequest
-	10, // 32: axxonsoft.bl.settings.DomainSettingsService.GetGDPRSettings:input_type -> axxonsoft.bl.settings.GetGDPRSettingsRequest
-	18, // 33: axxonsoft.bl.settings.DomainSettingsService.UpdateGDPRSettings:input_type -> axxonsoft.bl.settings.UpdateGDPRSettingsRequest
-	12, // 34: axxonsoft.bl.settings.DomainSettingsService.GetBookmarkSettings:input_type -> axxonsoft.bl.settings.GetBookmarkSettingsRequest
-	20, // 35: axxonsoft.bl.settings.DomainSettingsService.UpdateBookmarkSettings:input_type -> axxonsoft.bl.settings.UpdateBookmarkSettingsRequest
-	0,  // 36: axxonsoft.bl.settings.DomainSettingsService.GetBackupSettings:input_type -> axxonsoft.bl.settings.GetBackupSettingsRequest
-	2,  // 37: axxonsoft.bl.settings.DomainSettingsService.UpdateBackupSettings:input_type -> axxonsoft.bl.settings.UpdateBackupSettingsRequest
-	22, // 38: axxonsoft.bl.settings.DomainSettingsService.GetSMSSettings:input_type -> axxonsoft.bl.settings.GetSMSSettingsRequest
-	24, // 39: axxonsoft.bl.settings.DomainSettingsService.UpdateSMSSettings:input_type -> axxonsoft.bl.settings.UpdateSMSSettingsRequest
-	28, // 40: axxonsoft.bl.settings.DomainSettingsService.GetDataStorageSettings:output_type -> axxonsoft.bl.settings.DataStorageSettings
-	28, // 41: axxonsoft.bl.settings.DomainSettingsService.UpdateDataStorageSettings:output_type -> axxonsoft.bl.settings.DataStorageSettings
-	7,  // 42: axxonsoft.bl.settings.DomainSettingsService.GetExportSettings:output_type -> axxonsoft.bl.settings.GetExportSettingsResponse
-	15, // 43: axxonsoft.bl.settings.DomainSettingsService.UpdateExportSettings:output_type -> axxonsoft.bl.settings.UpdateExportSettingsResponse
-	9,  // 44: axxonsoft.bl.settings.DomainSettingsService.GetExperimentalSettings:output_type -> axxonsoft.bl.settings.GetExperimentalSettingsResponse
-	17, // 45: axxonsoft.bl.settings.DomainSettingsService.UpdateExperimentalSettings:output_type -> axxonsoft.bl.settings.UpdateExperimentalSettingsResponse
-	11, // 46: axxonsoft.bl.settings.DomainSettingsService.GetGDPRSettings:output_type -> axxonsoft.bl.settings.GetGDPRSettingsResponse
-	19, // 47: axxonsoft.bl.settings.DomainSettingsService.UpdateGDPRSettings:output_type -> axxonsoft.bl.settings.UpdateGDPRSettingsResponse
-	13, // 48: axxonsoft.bl.settings.DomainSettingsService.GetBookmarkSettings:output_type -> axxonsoft.bl.settings.GetBookmarkSettingsResponse
-	21, // 49: axxonsoft.bl.settings.DomainSettingsService.UpdateBookmarkSettings:output_type -> axxonsoft.bl.settings.UpdateBookmarkSettingsResponse
-	1,  // 50: axxonsoft.bl.settings.DomainSettingsService.GetBackupSettings:output_type -> axxonsoft.bl.settings.GetBackupSettingsResponse
-	3,  // 51: axxonsoft.bl.settings.DomainSettingsService.UpdateBackupSettings:output_type -> axxonsoft.bl.settings.UpdateBackupSettingsResponse
-	23, // 52: axxonsoft.bl.settings.DomainSettingsService.GetSMSSettings:output_type -> axxonsoft.bl.settings.GetSMSSettingsResponse
-	25, // 53: axxonsoft.bl.settings.DomainSettingsService.UpdateSMSSettings:output_type -> axxonsoft.bl.settings.UpdateSMSSettingsResponse
-	40, // [40:54] is the sub-list for method output_type
-	26, // [26:40] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	30, // 0: axxonsoft.bl.settings.GetBackupSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	31, // 1: axxonsoft.bl.settings.GetBackupSettingsResponse.settings:type_name -> axxonsoft.bl.settings.BackupSettings
+	31, // 2: axxonsoft.bl.settings.UpdateBackupSettingsRequest.settings:type_name -> axxonsoft.bl.settings.BackupSettings
+	30, // 3: axxonsoft.bl.settings.UpdateBackupSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	32, // 4: axxonsoft.bl.settings.UpdateDataStorageSettingsRequest.data_storage_settings:type_name -> axxonsoft.bl.settings.DataStorageSettings
+	30, // 5: axxonsoft.bl.settings.UpdateDataStorageSettingsRequest.update_mask:type_name -> google.protobuf.FieldMask
+	30, // 6: axxonsoft.bl.settings.GetExportSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	33, // 7: axxonsoft.bl.settings.GetExportSettingsResponse.settings:type_name -> axxonsoft.bl.settings.ExportSettings
+	30, // 8: axxonsoft.bl.settings.GetExperimentalSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	34, // 9: axxonsoft.bl.settings.GetExperimentalSettingsResponse.settings:type_name -> axxonsoft.bl.settings.ExperimentalSettings
+	30, // 10: axxonsoft.bl.settings.GetGDPRSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	35, // 11: axxonsoft.bl.settings.GetGDPRSettingsResponse.settings:type_name -> axxonsoft.bl.settings.GDPRSettings
+	30, // 12: axxonsoft.bl.settings.GetBookmarkSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	36, // 13: axxonsoft.bl.settings.GetBookmarkSettingsResponse.settings:type_name -> axxonsoft.bl.settings.BookmarkSettings
+	33, // 14: axxonsoft.bl.settings.UpdateExportSettingsRequest.settings:type_name -> axxonsoft.bl.settings.ExportSettings
+	30, // 15: axxonsoft.bl.settings.UpdateExportSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	34, // 16: axxonsoft.bl.settings.UpdateExperimentalSettingsRequest.settings:type_name -> axxonsoft.bl.settings.ExperimentalSettings
+	30, // 17: axxonsoft.bl.settings.UpdateExperimentalSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	35, // 18: axxonsoft.bl.settings.UpdateGDPRSettingsRequest.settings:type_name -> axxonsoft.bl.settings.GDPRSettings
+	30, // 19: axxonsoft.bl.settings.UpdateGDPRSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	36, // 20: axxonsoft.bl.settings.UpdateBookmarkSettingsRequest.settings:type_name -> axxonsoft.bl.settings.BookmarkSettings
+	30, // 21: axxonsoft.bl.settings.UpdateBookmarkSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	30, // 22: axxonsoft.bl.settings.GetPtzSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	37, // 23: axxonsoft.bl.settings.GetPtzSettingsResponse.settings:type_name -> axxonsoft.bl.settings.PtzSettings
+	30, // 24: axxonsoft.bl.settings.GetSMSSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	38, // 25: axxonsoft.bl.settings.GetSMSSettingsResponse.settings:type_name -> axxonsoft.bl.settings.SMSSettings
+	37, // 26: axxonsoft.bl.settings.UpdatePtzSettingsRequest.settings:type_name -> axxonsoft.bl.settings.PtzSettings
+	30, // 27: axxonsoft.bl.settings.UpdatePtzSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	38, // 28: axxonsoft.bl.settings.UpdateSMSSettingsRequest.settings:type_name -> axxonsoft.bl.settings.SMSSettings
+	30, // 29: axxonsoft.bl.settings.UpdateSMSSettingsRequest.mask:type_name -> google.protobuf.FieldMask
+	4,  // 30: axxonsoft.bl.settings.DomainSettingsService.GetDataStorageSettings:input_type -> axxonsoft.bl.settings.GetDataStorageSettingsRequest
+	5,  // 31: axxonsoft.bl.settings.DomainSettingsService.UpdateDataStorageSettings:input_type -> axxonsoft.bl.settings.UpdateDataStorageSettingsRequest
+	6,  // 32: axxonsoft.bl.settings.DomainSettingsService.GetExportSettings:input_type -> axxonsoft.bl.settings.GetExportSettingsRequest
+	14, // 33: axxonsoft.bl.settings.DomainSettingsService.UpdateExportSettings:input_type -> axxonsoft.bl.settings.UpdateExportSettingsRequest
+	8,  // 34: axxonsoft.bl.settings.DomainSettingsService.GetExperimentalSettings:input_type -> axxonsoft.bl.settings.GetExperimentalSettingsRequest
+	16, // 35: axxonsoft.bl.settings.DomainSettingsService.UpdateExperimentalSettings:input_type -> axxonsoft.bl.settings.UpdateExperimentalSettingsRequest
+	10, // 36: axxonsoft.bl.settings.DomainSettingsService.GetGDPRSettings:input_type -> axxonsoft.bl.settings.GetGDPRSettingsRequest
+	18, // 37: axxonsoft.bl.settings.DomainSettingsService.UpdateGDPRSettings:input_type -> axxonsoft.bl.settings.UpdateGDPRSettingsRequest
+	12, // 38: axxonsoft.bl.settings.DomainSettingsService.GetBookmarkSettings:input_type -> axxonsoft.bl.settings.GetBookmarkSettingsRequest
+	20, // 39: axxonsoft.bl.settings.DomainSettingsService.UpdateBookmarkSettings:input_type -> axxonsoft.bl.settings.UpdateBookmarkSettingsRequest
+	0,  // 40: axxonsoft.bl.settings.DomainSettingsService.GetBackupSettings:input_type -> axxonsoft.bl.settings.GetBackupSettingsRequest
+	2,  // 41: axxonsoft.bl.settings.DomainSettingsService.UpdateBackupSettings:input_type -> axxonsoft.bl.settings.UpdateBackupSettingsRequest
+	22, // 42: axxonsoft.bl.settings.DomainSettingsService.GetPtzSettings:input_type -> axxonsoft.bl.settings.GetPtzSettingsRequest
+	26, // 43: axxonsoft.bl.settings.DomainSettingsService.UpdatePtzSettings:input_type -> axxonsoft.bl.settings.UpdatePtzSettingsRequest
+	24, // 44: axxonsoft.bl.settings.DomainSettingsService.GetSMSSettings:input_type -> axxonsoft.bl.settings.GetSMSSettingsRequest
+	27, // 45: axxonsoft.bl.settings.DomainSettingsService.UpdateSMSSettings:input_type -> axxonsoft.bl.settings.UpdateSMSSettingsRequest
+	32, // 46: axxonsoft.bl.settings.DomainSettingsService.GetDataStorageSettings:output_type -> axxonsoft.bl.settings.DataStorageSettings
+	32, // 47: axxonsoft.bl.settings.DomainSettingsService.UpdateDataStorageSettings:output_type -> axxonsoft.bl.settings.DataStorageSettings
+	7,  // 48: axxonsoft.bl.settings.DomainSettingsService.GetExportSettings:output_type -> axxonsoft.bl.settings.GetExportSettingsResponse
+	15, // 49: axxonsoft.bl.settings.DomainSettingsService.UpdateExportSettings:output_type -> axxonsoft.bl.settings.UpdateExportSettingsResponse
+	9,  // 50: axxonsoft.bl.settings.DomainSettingsService.GetExperimentalSettings:output_type -> axxonsoft.bl.settings.GetExperimentalSettingsResponse
+	17, // 51: axxonsoft.bl.settings.DomainSettingsService.UpdateExperimentalSettings:output_type -> axxonsoft.bl.settings.UpdateExperimentalSettingsResponse
+	11, // 52: axxonsoft.bl.settings.DomainSettingsService.GetGDPRSettings:output_type -> axxonsoft.bl.settings.GetGDPRSettingsResponse
+	19, // 53: axxonsoft.bl.settings.DomainSettingsService.UpdateGDPRSettings:output_type -> axxonsoft.bl.settings.UpdateGDPRSettingsResponse
+	13, // 54: axxonsoft.bl.settings.DomainSettingsService.GetBookmarkSettings:output_type -> axxonsoft.bl.settings.GetBookmarkSettingsResponse
+	21, // 55: axxonsoft.bl.settings.DomainSettingsService.UpdateBookmarkSettings:output_type -> axxonsoft.bl.settings.UpdateBookmarkSettingsResponse
+	1,  // 56: axxonsoft.bl.settings.DomainSettingsService.GetBackupSettings:output_type -> axxonsoft.bl.settings.GetBackupSettingsResponse
+	3,  // 57: axxonsoft.bl.settings.DomainSettingsService.UpdateBackupSettings:output_type -> axxonsoft.bl.settings.UpdateBackupSettingsResponse
+	23, // 58: axxonsoft.bl.settings.DomainSettingsService.GetPtzSettings:output_type -> axxonsoft.bl.settings.GetPtzSettingsResponse
+	28, // 59: axxonsoft.bl.settings.DomainSettingsService.UpdatePtzSettings:output_type -> axxonsoft.bl.settings.UpdatePtzSettingsResponse
+	25, // 60: axxonsoft.bl.settings.DomainSettingsService.GetSMSSettings:output_type -> axxonsoft.bl.settings.GetSMSSettingsResponse
+	29, // 61: axxonsoft.bl.settings.DomainSettingsService.UpdateSMSSettings:output_type -> axxonsoft.bl.settings.UpdateSMSSettingsResponse
+	46, // [46:62] is the sub-list for method output_type
+	30, // [30:46] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_axxonsoft_bl_settings_DomainSettingsService_proto_init() }
@@ -1589,6 +1829,7 @@ func file_axxonsoft_bl_settings_DomainSettingsService_proto_init() {
 	file_axxonsoft_bl_settings_ExperimentalSettings_proto_init()
 	file_axxonsoft_bl_settings_ExportSettings_proto_init()
 	file_axxonsoft_bl_settings_GDPRSettings_proto_init()
+	file_axxonsoft_bl_settings_PtzSettings_proto_init()
 	file_axxonsoft_bl_settings_SMSSettings_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -1596,7 +1837,7 @@ func file_axxonsoft_bl_settings_DomainSettingsService_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDesc), len(file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   26,
+			NumMessages:   30,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

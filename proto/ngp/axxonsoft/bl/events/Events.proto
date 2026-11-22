@@ -118,6 +118,8 @@ enum EEventType
     ET_BackupSettingsChanged = 65;
     // Message type: settings.SMSSettingsChanged.
     ET_SMSSettingsChanged = 66;
+    // Message type: settings.PtzSettingsChanged.
+    ET_PtzSettingsChanged = 67;
 
     // Crossing the time zone boundary.
     //
@@ -1612,14 +1614,21 @@ message MapsChangedEvent
         IMAGE = 3; // Image is changed
         ORDER = 4; // Maps order changed
         MARKERS = 5; // Markers on a map changed
+        DOCUMENTS = 6; // Documents of a map changed, see MapService.UpdateMapDocuments
     }
     ChangeAction action = 2;
     
     // The following members are only for action != ORDER
     // Modified map id
     string map_id = 3;
-    // Map body revision
+    // Map body revision. Empty for DOCUMENTS.
     string etag = 4;
+    // Keys of the documents written, only for `DOCUMENTS`; read them with
+    // `MapService.GetMapDocuments`. Empty when more than 16 arrived at once:
+    // list the documents with `MapService.ListMapDocuments` instead.
+    // Documents go only with their map (`REMOVED`), without an event; when a
+    // map comes back with the same id, list its documents again.
+    repeated string document_keys = 5;
 }
 
 // This event indicates that a list on the server has been changed.
@@ -1703,6 +1712,7 @@ message HostStatus
     string native_bl_endpoints = 3;
     ESystemIntegrityState integrity = 5; 
     EHostState status = 6;
+    string timestamp = 7;
 }
 
 // Internal event for caching HostStatus to spare clients
