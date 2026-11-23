@@ -20,6 +20,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/oprun"
 	"github.com/romarus-top/configurator-backend/internal/unitid"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
 
 type stepSessions struct{ ctx context.Context }
@@ -457,5 +458,33 @@ func TestCreateCameraCreatedIDIsCameraUID(t *testing.T) {
 	}
 	if !cameraIDs[*final.Items[0].CreatedID] {
 		t.Fatalf("createdId %s не uid камеры; камеры узла: %v", *final.Items[0].CreatedID, cameraIDs)
+	}
+}
+
+// Ф-8: на стенде uid узла NGP — «hosts/Node1», а внешний uid сервера — хэш (ADR-015).
+// Шаг создания получает внешний uid сервера и должен перевести его в узел NGP через индекс.
+func TestCreateRootOnServerWithHashedExternalUID(t *testing.T) {
+	const nodeUID = "hosts/Node1"
+	// Поддельный NGP сам добавляет к uid узла набора префикс «hosts/».
+	e := newStepEnvFixture(t, bytes.ReplaceAll(data.OneDomain, []byte(stepServer), []byte("Node1")))
+	server := extid.FromNGP(nodeUID)
+	if server == nodeUID {
+		t.Fatal("внешний uid совпал с uid узла NGP: тест ничего не проверяет")
+	}
+	if entry, err := e.idx.Get(server); err != nil || entry.Kind != "server" || entry.NGPUID != nodeUID {
+		t.Fatalf("индекс: сервер %s = %+v, %v", server, entry, err)
+	}
+	for _, kind := range []string{"camera", "archive.local"} {
+		properties := map[string]any{}
+		if kind == "camera" {
+			properties = cameraProperties("")
+			properties["archiveId"] = stepArchive
+		}
+		root := createRootItem(t, kind, properties)
+		root.TargetID = server
+		final := runCreation(t, e, []oprec.Item{root})
+		if final.Items[0].State != "ok" || final.Items[0].CreatedID == nil {
+			t.Fatalf("%s: создание на сервере %s = %+v", kind, server, final.Items[0])
+		}
 	}
 }

@@ -31,6 +31,7 @@ const (
 	stepCamera   = "30000013-0000-4000-8000-000000000000"
 	stepChannel  = "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1/VideoChannel.0"
 	stepServer   = "20000001-0000-4000-8000-000000000000"
+	stepArchive  = "50000001-0000-4000-8000-000000000000"
 )
 
 type stepEnv struct {
@@ -44,7 +45,13 @@ type stepEnv struct {
 
 func newStepEnv(t *testing.T) *stepEnv {
 	t.Helper()
-	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	return newStepEnvFixture(t, data.OneDomain)
+}
+
+// newStepEnvFixture поднимает поддельный NGP на заданном наборе.
+func newStepEnvFixture(t *testing.T, fixture []byte) *stepEnv {
+	t.Helper()
+	st, err := fakengp.LoadFixture(fixture, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

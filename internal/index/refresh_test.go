@@ -198,7 +198,7 @@ func TestPatchRefreshCameraInsertDeleteMatchesRebuild(t *testing.T) {
 				storage := byKind(t, idx, "archive.local")[0]
 				uid, result, err := conn.AddDevice(ctx, server.NGPUID, map[string]any{
 					"vendor": "ACME", "model": "Camera1", "display_id": "99101", "display_name": "Новая камера",
-					"address": "192.0.2.101", "archiveBinding": storage.NGPUID,
+					"address": "192.0.2.101", "archiveBinding": storage.NGPUID + "/MultimediaStorage",
 				})
 				if err != nil || len(result.Failed) != 0 {
 					t.Fatalf("AddDevice: uid %q, result %+v, err %v", uid, result, err)

@@ -138,6 +138,27 @@ func (s *Stepper) execCreateAny(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	return s.execCreateRoot(ctx, conn, op, item, body)
 }
 
+// serverNode переводит внешний uid сервера в uid узла NGP. На стенде внешний uid сервера —
+// хэш uid узла (ADR-015, extid.FromNGP), и NGP его не знает (Ф-8,
+// docs/dev-notes/работа/стенд-подготовка.md). Остальные uid возвращаются как есть.
+func (s *Stepper) serverNode(uid string) string {
+	if entry, err := s.idx.Get(uid); err == nil && entry.Kind == "server" && entry.NGPUID != "" {
+		return entry.NGPUID
+	}
+	return uid
+}
+
+// archiveAccessPoint переводит внешний uid архива в точку доступа хранилища NGP: её ждёт свойство
+// archiveBinding (../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:306-310, перечисление factory —
+// docs/dev-notes/работа/stand_probe_factory_archivebinding.out.txt). Неизвестный uid уходит как есть,
+// и NGP отвечает CONFIG_ERROR_NOT_FOUND.
+func (s *Stepper) archiveAccessPoint(uid string) string {
+	if entry, err := s.idx.Get(uid); err == nil && entry.Kind == "archive.local" && entry.NGPUID != "" {
+		return entry.NGPUID + "/MultimediaStorage"
+	}
+	return uid
+}
+
 func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, body createHeader) oprun.StepResult {
 	name := body.Name
 	if name == "" {
@@ -145,7 +166,11 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 	}
 	switch body.Kind {
 	case "camera":
-		uid, created, err := conn.AddDevice(ctx, item.TargetID, cameraCreateProperties(body.Properties, name))
+		props := cameraCreateProperties(body.Properties, name)
+		if archiveID, ok := props["archiveBinding"].(string); ok {
+			props["archiveBinding"] = s.archiveAccessPoint(archiveID)
+		}
+		uid, created, err := conn.AddDevice(ctx, s.serverNode(item.TargetID), props)
 		if err != nil {
 			return addCallFailure(item, err)
 		}
@@ -166,7 +191,7 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		if props["encrypted"] == nil {
 			delete(props, "encrypted")
 		}
-		uid, created, err := conn.AddStorage(ctx, item.TargetID, props)
+		uid, created, err := conn.AddStorage(ctx, s.serverNode(item.TargetID), props)
 		if err != nil {
 			return addCallFailure(item, err)
 		}
@@ -415,7 +440,7 @@ func (s *Stepper) createdParent(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		if parent.CreatedID == nil {
 			return createdParent{}, fmt.Errorf("opstep: родитель шага %d не создан", parent.Index)
 		}
-		units, _, _, err := conn.ListUnitsStream(ctx, []string{parent.TargetID}, 5)
+		units, _, _, err := conn.ListUnitsStream(ctx, []string{s.serverNode(parent.TargetID)}, 5)
 		if err != nil {
 			return createdParent{}, err
 		}
@@ -575,7 +600,7 @@ func (s *Stepper) findCreatedRoot(ctx context.Context, conn *ngp.Conn, op oprec.
 			}
 		}
 	}
-	units, _, _, err := conn.ListUnitsStream(ctx, []string{targetID}, 5)
+	units, _, _, err := conn.ListUnitsStream(ctx, []string{s.serverNode(targetID)}, 5)
 	if err != nil {
 		return ngp.Unit{}, false, err
 	}

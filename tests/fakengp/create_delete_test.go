@@ -115,6 +115,31 @@ func addFakeVolume(t *testing.T, e *env, token, storageUID, volumeType, path str
 	})
 }
 
+// Реальный NGP разбирает archiveBinding как имя точки доступа хранилища
+// (../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:306-310): uid без «/MultimediaStorage» не проходит
+// PrepareAddUnit, и ChangeConfig отвечает «No suitable configurator found»
+// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2726-2741). Значения — из factory узла
+// (docs/dev-notes/работа/stand_probe_factory_archivebinding.out.txt).
+func TestAddDeviceArchiveBindingNeedsStorageAccessPoint(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{Uid: testNode, Type: "Node", Units: []*configpb.Unit{{Type: "DeviceIpint", Properties: []*configpb.Property{
+			stringChangeProperty("vendor", "ACME"), stringChangeProperty("model", "Camera1"),
+			stringChangeProperty("display_id", "9002"),
+			stringChangeProperty("archiveBinding", "50000001-0000-4000-8000-000000000000"),
+		}}}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.GetAdded()) != 0 || len(resp.GetFailedReason()) != 1 ||
+		resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND ||
+		resp.GetFailedReason()[0].GetDescription() != "No suitable configurator found" {
+		t.Fatalf("ChangeConfig с uid хранилища вместо точки доступа = %v", resp)
+	}
+}
+
 func TestAddDeviceBuildsChildren(t *testing.T) {
 	e, token := newChangeEnv(t, fakengp.Options{})
 	storageUID := "50000001-0000-4000-8000-000000000000"
@@ -124,7 +149,7 @@ func TestAddDeviceBuildsChildren(t *testing.T) {
 		stringChangeProperty("display_id", "9001"),
 		stringChangeProperty("display_name", "Новая камера"),
 		stringChangeProperty("address", "192.0.2.91"),
-		stringChangeProperty("archiveBinding", storageUID),
+		stringChangeProperty("archiveBinding", storageUID+"/MultimediaStorage"),
 		stringChangeProperty("recordingMode", "always"),
 	})
 	if want := testNode + "/DeviceIpint.9001"; uid != want {

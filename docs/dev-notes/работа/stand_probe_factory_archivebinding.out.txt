@@ -1,0 +1,28 @@
+узел Node1, адрес 192.168.1.51:11010
+== вход администратор З-1 (логин "root")
+error_code=AUTHENTICATE_CODE_OK за 14ms; user_id=328e3874-4a33-9dd1-29eb-44c37a44121c; expires_at=20261123T214815; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=740
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795470495e+09
+  claim iat = 1.795470195e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = aeb2ca3d-e688-4a0a-b607-6d13f699dfe3
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+== вход системный аккаунт К-32 (логин "root")
+error_code=AUTHENTICATE_CODE_OK за 8ms; user_id=328e3874-4a33-9dd1-29eb-44c37a44121c; expires_at=20261123T214815; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=740
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795470495e+09
+  claim iat = 1.795470195e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 17a32e6a-c150-4c64-b5a6-960313935ac4
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+== factory DeviceIpint у hosts/Node1
+  archiveBinding
+    "" — "Not selected"
+    "hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" — "Archive AliceBlue"
+    "hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" — "Archive AntiqueWhite"

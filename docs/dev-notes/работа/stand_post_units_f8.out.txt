@@ -1,0 +1,6 @@
+{"done":[{"index":0,"units":[{"domainId":"a5a2262b-e5d0-57de-800d-78e22220b623","hasChildren":false,"kind":"camera","name":"Проба Ф-8","parentId":null,"properties":{"archiveId":"775a8b62-efb6-5f6f-a7a0-71b8026fc99e","azimuth":0,"codec":"vc-raw","enabled":true,"firmware":"1.0.0","fps":25,"identifier":"6","ip":"127.0.0.1","lat":0,"login":"root","lon":0,"mac":"-","model":"Virtual","port":80,"res":"100x100","serverId":"140d9fa4-b741-5ab1-8cde-c8c5438b74fb","vendor":"Virtual","videoChannel":0},"secrets":{"password":true},"status":{"link":"online"},"uid":"dad8ae94-939f-5762-a870-00ed05972118","version":"30e79c4e.1","writable":["name","short","identifier","login","password","recordDetectorIds","res","fps","stream","privacyMasks"]}]}],"failed":[]}
+
+HTTP 200
+{"done":["dad8ae94-939f-5762-a870-00ed05972118"],"failed":[]}
+
+HTTP 200

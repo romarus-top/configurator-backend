@@ -107,6 +107,18 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		return
 	}
+	// NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:306-310 — PrepareAddUnit разбирает archiveBinding
+	// как имя точки доступа хранилища «<uid хранилища>/MultimediaStorage» (перечисление factory,
+	// IpintConfiguratorHelper.cpp:686-697). Иное значение не проходит, и ChangeConfig отвечает
+	// «No suitable configurator found» (ConfigurationService.cpp:2726-2741) до любых изменений.
+	archiveUID := ""
+	if binding := changeStringProperty(child, "archiveBinding"); binding != "" {
+		var ok bool
+		if archiveUID, ok = strings.CutSuffix(binding, "/MultimediaStorage"); !ok || archiveUID == "" {
+			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "No suitable configurator found")
+			return
+		}
+	}
 	vendor := changeStringProperty(child, "vendor")
 	model := changeStringProperty(child, "model")
 	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:925-959 и
@@ -166,7 +178,7 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		Streams:      []Stream{{Unit: streamUnit, Number: 1, FPS: 25, Res: "1920x1080", Codec: "H.264", Enabled: true}},
 		ConfigETag:   s.store.nextETag(deviceUID),
 	}
-	if archiveUID := changeStringProperty(child, "archiveBinding"); archiveUID != "" {
+	if archiveUID != "" {
 		if _, ok := s.storageByUID(archiveUID); !ok {
 			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "archive is not found")
 			return

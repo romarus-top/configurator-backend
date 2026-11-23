@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strings"
@@ -139,6 +140,9 @@ func main() {
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
+	factory := flag.String("factory", "", "только чтение: factory объекта (VM_WITH_FACTORY) и перечисления его свойств; пример -factory hosts/Node1 -factory-type DeviceIpint -factory-prop archiveBinding")
+	factoryType := flag.String("factory-type", "", "тип factory для -factory; пусто — все")
+	factoryProp := flag.String("factory-prop", "", "свойство factory для -factory; пусто — все")
 	addNode := flag.String("add-node", "", "ЗАПИСЬ: ввести свободный узел в домен (DomainManager.AddNode) и выйти")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
@@ -214,6 +218,10 @@ func main() {
 			k.SerialNumber = ""
 			fmt.Printf("узел %s: серийный номер задан=%v\n%s\n", n.GetNode(), serial, protojson.Format(k))
 		}
+		return
+	}
+	if *factory != "" {
+		probeFactory(actx, configpb.NewConfigurationServiceClient(cc), *factory, *factoryType, *factoryProp)
 		return
 	}
 	if *addNode != "" {
@@ -472,4 +480,41 @@ func probeKVChars(ctx context.Context, kv configpb.SharedKVStorageServiceClient)
 	}
 	r, err := kv.Commit(ctx, &configpb.SharedKVCommitRequest{Prefix: "configurator", Removed: removed})
 	fmt.Printf("удаление %d ключей: %v %v\n", len(removed), r.GetErrorCode(), err)
+}
+
+// probeFactory печатает свойства factory объекта и значения их перечислений.
+// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:680-711 — перечисление archiveBinding.
+func probeFactory(ctx context.Context, cfg configpb.ConfigurationServiceClient, uid, unitType, prop string) {
+	stream, err := cfg.ListUnitsStream(ctx, &configpb.ListUnitsStreamRequest{
+		UnitUids: []string{uid}, DisplayMode: int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY),
+	})
+	if err != nil {
+		fail("ListUnitsStream: %v", err)
+	}
+	for {
+		resp, err := stream.Recv()
+		if err != nil {
+			if err != io.EOF {
+				fail("ListUnitsStream: %v", err)
+			}
+			return
+		}
+		for _, unit := range resp.GetUnits() {
+			for _, f := range unit.GetFactory() {
+				if unitType != "" && f.GetType() != unitType {
+					continue
+				}
+				fmt.Printf("== factory %s у %s\n", f.GetType(), unit.GetUid())
+				for _, p := range f.GetProperties() {
+					if prop != "" && p.GetId() != prop {
+						continue
+					}
+					fmt.Printf("  %s\n", p.GetId())
+					for _, item := range p.GetEnumConstraint().GetItems() {
+						fmt.Printf("    %q — %q\n", item.GetValueString(), item.GetName())
+					}
+				}
+			}
+		}
+	}
 }
