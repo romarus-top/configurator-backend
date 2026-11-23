@@ -13,6 +13,7 @@ CLAUDE.local.md
 
 deploy/dev.env
 deploy/stand.env
+deploy/stand-nodes.env
 bin/
 .run/
 tests/acceptance/reports/*.txt
