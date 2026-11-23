@@ -127,19 +127,19 @@ func TestDeleteCleanupSameCommit(t *testing.T) {
 	for _, commit := range e.commits {
 		removed := map[string]bool{}
 		for _, record := range commit.GetRemoved() {
-			removed[record.GetKey()] = true
+			removed[record.GetKey()] = true // ключи в форме NGP: ngp.EncodeKVKey
 		}
-		if !removed[unitver.Key(stepCamera)] || !removed[unitver.Key(streamID)] || !removed[unitver.Key(detectorID)] {
+		if !removed[ngp.EncodeKVKey(unitver.Key(stepCamera))] || !removed[ngp.EncodeKVKey(unitver.Key(streamID))] || !removed[ngp.EncodeKVKey(unitver.Key(detectorID))] {
 			continue
 		}
 		set := map[string]bool{}
 		for _, record := range commit.GetSet() {
 			set[record.GetKey()] = true
-			if record.GetKey() == unitver.Key(otherStepCamera) && strings.Contains(string(record.GetValue()), detectorID) {
+			if record.GetKey() == ngp.EncodeKVKey(unitver.Key(otherStepCamera)) && strings.Contains(string(record.GetValue()), detectorID) {
 				t.Fatalf("other camera still references deleted detector: %s", record.GetValue())
 			}
 		}
-		if !set[oprec.OpKey(final.ID)] || !set[unitver.Key(otherStepCamera)] {
+		if !set[ngp.EncodeKVKey(oprec.OpKey(final.ID))] || !set[ngp.EncodeKVKey(unitver.Key(otherStepCamera))] {
 			t.Fatalf("cleanup and step result are not in one Commit: %v", commit)
 		}
 		found = true

@@ -1,0 +1,67 @@
+узел Node1, адрес 192.168.1.51:11010
+== DomainManager.AddNode Node2
+{
+  "nodeName":  "Node2"
+}
+== DomainManager.EnumerateNodes после AddNode
+{
+  "domain":  {
+    "name":  "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName":  "Ubuntu",
+    "activated":  true
+  },
+  "nodes":  [
+    {
+      "name":  "Node1",
+      "displayName":  "Node1",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11010",
+        "192.168.1.51:11010",
+        "UB.loopback:11010"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12167",
+        "iiop:1.2@192.168.1.51:12167",
+        "iiop:1.2@UB.loopback:12167"
+      ]
+    }
+  ],
+  "freeNodes":  [
+    {
+      "name":  "Node3",
+      "displayName":  "Node3",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11145",
+        "192.168.1.51:11145",
+        "UB.loopback:11145"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:11301",
+        "iiop:1.2@192.168.1.51:11301",
+        "iiop:1.2@UB.loopback:11301"
+      ]
+    }
+  ],
+  "otherNodes":  [
+    {
+      "name":  "Node2",
+      "displayName":  "Node2",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11782",
+        "192.168.1.51:11782",
+        "UB.loopback:11782"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12165",
+        "iiop:1.2@192.168.1.51:12165",
+        "iiop:1.2@UB.loopback:12165"
+      ]
+    }
+  ]
+}

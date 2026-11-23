@@ -7,6 +7,8 @@ import sys
 
 import yaml
 
+from run import ACCEPTED_STATES, _matches_name
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 
@@ -16,6 +18,48 @@ def contract_operations(path):
         spec = json.load(f)
     return {m["operationId"] for item in spec["paths"].values()
             for m in item.values() if isinstance(m, dict) and "operationId" in m}
+
+
+def stand_known_fail_errors(manifest):
+    errors = []
+    accepted_before = []
+    for prototype in manifest.get("prototypes", []):
+        prototype_id = prototype.get("id")
+        protected = list(prototype.get("required", []))
+        for earlier in accepted_before:
+            protected.extend(earlier.get("required", []))
+            passed_path = os.path.join(HERE, "passed-%s.txt" % earlier["id"])
+            if os.path.exists(passed_path):
+                with open(passed_path, encoding="utf-8") as f:
+                    protected.extend(line.strip() for line in f if line.strip())
+        for entry in prototype.get("stand_known_fail", []):
+            if not isinstance(entry, dict):
+                errors.append("прототип %s: stand_known_fail должен содержать объекты" % prototype_id)
+                continue
+            for field in ("test", "reason", "decision"):
+                value = entry.get(field)
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(
+                        "прототип %s: stand_known_fail.%s должен быть непустой строкой"
+                        % (prototype_id, field)
+                    )
+            if "overrides_required" in entry and not isinstance(entry["overrides_required"], bool):
+                errors.append(
+                    "прототип %s: stand_known_fail.overrides_required должен быть bool" % prototype_id
+                )
+            name = entry.get("test")
+            if not isinstance(name, str) or not name.strip() or entry.get("overrides_required") is True:
+                continue
+            for protected_name in protected:
+                if _matches_name(protected_name, name):
+                    errors.append(
+                        "прототип %s: stand_known_fail %r перекрывает обязательную или принятую раньше строку; "
+                        "нужен overrides_required: true" % (prototype_id, name)
+                    )
+                    break
+        if prototype.get("state") in ACCEPTED_STATES:
+            accepted_before.append(prototype)
+    return errors
 
 
 def main(argv=None):
@@ -33,7 +77,10 @@ def main(argv=None):
         print("не учтена в манифесте: " + name)
     for name in extra:
         print("лишняя в манифесте: " + name)
-    if missing or extra:
+    stand_errors = stand_known_fail_errors(manifest)
+    for error in stand_errors:
+        print(error)
+    if missing or extra or stand_errors:
         return 1
     print("операций %d, учтено %d" % (len(contract), len(declared)))
     return 0

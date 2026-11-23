@@ -33,6 +33,17 @@ func sharedKVPrefix(prefix string) string {
 	return "roles/" + prefix + "/"
 }
 
+// sharedKVKeyConsistent — ключ SharedKV даёт согласованное ролевое имя: без «/», с точкой,
+// непустые тип до первой точки и номер после неё. UNVERIFIED: как NGP делит ключ с несколькими
+// точками; на стенде «op.x.1» принят (docs/dev-notes/работа/stand_probe_kv.out.txt).
+func sharedKVKeyConsistent(key string) bool {
+	if strings.ContainsAny(key, "/\\") {
+		return false
+	}
+	dot := strings.IndexByte(key, '.')
+	return dot > 0 && !strings.HasSuffix(key, ".")
+}
+
 func (s *Server) sharedKVOffline() bool {
 	s.control.mu.Lock()
 	defer s.control.mu.Unlock()
@@ -63,6 +74,20 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-381 — пустой changeset отклоняется.
 	if len(req.GetSet()) == 0 && len(req.GetRemoved()) == 0 {
 		return conflict, nil
+	}
+
+	// NGP: ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:263-311 — имя пакета
+	// roles/<префикс>/<ключ> согласовано, только если ключ — один сегмент «Тип.Номер»; хранилище на Consul
+	// иначе отвергает весь changeset (ConfigBackendConsul.cpp:101-104). Проверено на стенде этапа С (Ф-7).
+	for _, record := range req.GetSet() {
+		if !sharedKVKeyConsistent(record.GetKey()) {
+			return conflict, nil
+		}
+	}
+	for _, record := range req.GetRemoved() {
+		if !sharedKVKeyConsistent(record.GetKey()) {
+			return conflict, nil
+		}
 	}
 
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:425-439 — повтор ключа делает changeset некорректным.

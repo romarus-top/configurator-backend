@@ -86,16 +86,16 @@ func TestCommitCreatesWithEmptyAndZeroRevision(t *testing.T) {
 			e := newSharedKVEnv(t)
 			resp := e.commit(t, &configpb.SharedKVCommitRequest{
 				Prefix: "configurator",
-				Set:    []*configpb.SharedKVRecord{setRecord("ver/camera", revision, "value")},
+				Set:    []*configpb.SharedKVRecord{setRecord("ver.camera", revision, "value")},
 			})
 			if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK || len(resp.GetUpdated()) != 1 {
 				t.Fatalf("ответ = %v, ожидали EOK и один updated", resp)
 			}
 			got := resp.GetUpdated()[0]
-			if got.GetKey() != "ver/camera" || !regexp.MustCompile(`^[0-9a-fA-F]{40}$`).MatchString(got.GetRevision()) {
+			if got.GetKey() != "ver.camera" || !regexp.MustCompile(`^[0-9a-fA-F]{40}$`).MatchString(got.GetRevision()) {
 				t.Fatalf("updated = %v, ожидали ключ и Hg-ревизию из 40 hex", got)
 			}
-			record := oneRecord(t, e, "configurator", "ver/camera")
+			record := oneRecord(t, e, "configurator", "ver.camera")
 			if record.GetInfo().GetRevision() != got.GetRevision() || string(record.GetChunkData()) != "value" {
 				t.Fatalf("запись = %v", record)
 			}
@@ -106,10 +106,10 @@ func TestCommitCreatesWithEmptyAndZeroRevision(t *testing.T) {
 func TestCommitExactRevision(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", "", "old"),
+		setRecord("key.1", "", "old"),
 	}})
 	updated := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", created.GetUpdated()[0].GetRevision(), "new"),
+		setRecord("key.1", created.GetUpdated()[0].GetRevision(), "new"),
 	}})
 	if updated.GetErrorCode() != configpb.SharedKVCommitResponse_EOK || len(updated.GetUpdated()) != 1 {
 		t.Fatalf("ответ = %v", updated)
@@ -117,7 +117,7 @@ func TestCommitExactRevision(t *testing.T) {
 	if updated.GetUpdated()[0].GetRevision() == created.GetUpdated()[0].GetRevision() {
 		t.Fatal("ревизия не изменилась после записи нового значения")
 	}
-	if got := string(oneRecord(t, e, "configurator", "key").GetChunkData()); got != "new" {
+	if got := string(oneRecord(t, e, "configurator", "key.1").GetChunkData()); got != "new" {
 		t.Fatalf("значение = %q, ожидали new", got)
 	}
 }
@@ -125,7 +125,7 @@ func TestCommitExactRevision(t *testing.T) {
 func TestCommitNewKeyRejectsNonZeroRevision(t *testing.T) {
 	e := newSharedKVEnv(t)
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("new", "0123456789012345678901234567890123456789", "value"),
+		setRecord("new.1", "0123456789012345678901234567890123456789", "value"),
 	}})
 	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict || len(resp.GetUpdated()) != 0 {
 		t.Fatalf("ответ = %v, ожидали EConflict без updated", resp)
@@ -138,15 +138,15 @@ func TestCommitNewKeyRejectsNonZeroRevision(t *testing.T) {
 func TestCommitStaleRevisionConflictInBody(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", "", "old"),
+		setRecord("key.1", "", "old"),
 	}})
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", "0123456789012345678901234567890123456789", "new"),
+		setRecord("key.1", "0123456789012345678901234567890123456789", "new"),
 	}})
 	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict || len(resp.GetUpdated()) != 0 {
 		t.Fatalf("ответ = %v, ожидали EConflict без updated", resp)
 	}
-	record := oneRecord(t, e, "configurator", "key")
+	record := oneRecord(t, e, "configurator", "key.1")
 	if record.GetInfo().GetRevision() != created.GetUpdated()[0].GetRevision() || string(record.GetChunkData()) != "old" {
 		t.Fatalf("конфликт изменил запись: %v", record)
 	}
@@ -155,17 +155,17 @@ func TestCommitStaleRevisionConflictInBody(t *testing.T) {
 func TestCommitGroupAtomic(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("first", "", "old"),
+		setRecord("first.1", "", "old"),
 	}})
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("first", "0123456789012345678901234567890123456789", "changed"),
-		setRecord("second", "", "must-not-appear"),
+		setRecord("first.1", "0123456789012345678901234567890123456789", "changed"),
+		setRecord("second.1", "", "must-not-appear"),
 	}})
 	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict {
 		t.Fatalf("error_code = %v, ожидали EConflict", resp.GetErrorCode())
 	}
 	got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"})
-	if len(got) != 1 || got[0].GetInfo().GetKey() != "first" || string(got[0].GetChunkData()) != "old" ||
+	if len(got) != 1 || got[0].GetInfo().GetKey() != "first.1" || string(got[0].GetChunkData()) != "old" ||
 		got[0].GetInfo().GetRevision() != created.GetUpdated()[0].GetRevision() {
 		t.Fatalf("группа применена частично: %v", got)
 	}
@@ -174,8 +174,8 @@ func TestCommitGroupAtomic(t *testing.T) {
 func TestCommitDuplicateKeyConflict(t *testing.T) {
 	e := newSharedKVEnv(t)
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("same", "", "one"),
-		setRecord("same", "", "two"),
+		setRecord("same.1", "", "one"),
+		setRecord("same.1", "", "two"),
 	}})
 	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict || len(resp.GetUpdated()) != 0 {
 		t.Fatalf("ответ = %v, ожидали EConflict", resp)
@@ -196,10 +196,10 @@ func TestCommitEmptyConflict(t *testing.T) {
 func TestRemovedIgnoresRevision(t *testing.T) {
 	e := newSharedKVEnv(t)
 	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", "", "value"),
+		setRecord("key.1", "", "value"),
 	}})
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Removed: []*configpb.SharedKVRecordInfo{
-		{Key: "key", Revision: "any-stale-revision"},
+		{Key: "key.1", Revision: "any-stale-revision"},
 	}})
 	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK {
 		t.Fatalf("ответ = %v, ожидали EOK", resp)
@@ -212,15 +212,15 @@ func TestRemovedIgnoresRevision(t *testing.T) {
 func TestCommitNoopKeepsRevision(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", "", "same"),
+		setRecord("key.1", "", "same"),
 	}})
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", created.GetUpdated()[0].GetRevision(), "same"),
+		setRecord("key.1", created.GetUpdated()[0].GetRevision(), "same"),
 	}})
 	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK || len(resp.GetUpdated()) != 0 {
 		t.Fatalf("ответ = %v, ожидали EOK без updated при no-op", resp)
 	}
-	if got := oneRecord(t, e, "configurator", "key").GetInfo().GetRevision(); got != created.GetUpdated()[0].GetRevision() {
+	if got := oneRecord(t, e, "configurator", "key.1").GetInfo().GetRevision(); got != created.GetUpdated()[0].GetRevision() {
 		t.Fatalf("ревизия no-op = %q, была %q", got, created.GetUpdated()[0].GetRevision())
 	}
 }
@@ -228,12 +228,12 @@ func TestCommitNoopKeepsRevision(t *testing.T) {
 func TestGetRecordsStreamByPrefix(t *testing.T) {
 	e := newSharedKVEnv(t)
 	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("ver/a", "", "A"),
-		setRecord("ver/b", "", "B"),
-		setRecord("pending/a", "", "P"),
+		setRecord("ver.a", "", "A"),
+		setRecord("ver.b", "", "B"),
+		setRecord("pending.a", "", "P"),
 	}})
 	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "other", Set: []*configpb.SharedKVRecord{
-		setRecord("ver/c", "", "C"),
+		setRecord("ver.c", "", "C"),
 	}})
 	got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator", ChunkSizeKb: 1})
 	values := map[string]string{}
@@ -243,7 +243,7 @@ func TestGetRecordsStreamByPrefix(t *testing.T) {
 			t.Fatalf("у полной записи нет ревизии: %v", record)
 		}
 	}
-	want := map[string]string{"ver/a": "A", "ver/b": "B", "pending/a": "P"}
+	want := map[string]string{"ver.a": "A", "ver.b": "B", "pending.a": "P"}
 	if len(values) != len(want) {
 		t.Fatalf("записи = %v, ожидали %v", values, want)
 	}
@@ -260,15 +260,15 @@ func TestGetRecordsStreamByPrefix(t *testing.T) {
 func TestGetRecordsStreamByItems(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("a", "", "A"),
-		setRecord("b", "", "B"),
-		setRecord("c", "", "C"),
+		setRecord("a.1", "", "A"),
+		setRecord("b.1", "", "B"),
+		setRecord("c.1", "", "C"),
 	}})
 	got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator", Items: []*configpb.SharedKVRecordInfo{
-		{Key: "b"},
-		{Key: "a", Revision: created.GetUpdated()[0].GetRevision()},
+		{Key: "b.1"},
+		{Key: "a.1", Revision: created.GetUpdated()[0].GetRevision()},
 	}})
-	if len(got) != 1 || got[0].GetInfo().GetKey() != "b" || string(got[0].GetChunkData()) != "B" {
+	if len(got) != 1 || got[0].GetInfo().GetKey() != "b.1" || string(got[0].GetChunkData()) != "B" {
 		t.Fatalf("items с учётом ревизий = %v, ожидали только b", got)
 	}
 }
@@ -277,9 +277,9 @@ func TestGetRecordsStreamMissingItem(t *testing.T) {
 	e := newSharedKVEnv(t)
 	got := e.get(t, &configpb.GetRecordsStreamRequest{
 		Prefix: "configurator",
-		Items:  []*configpb.SharedKVRecordInfo{{Key: "missing"}},
+		Items:  []*configpb.SharedKVRecordInfo{{Key: "missing.1"}},
 	})
-	if len(got) != 1 || got[0].GetInfo().GetKey() != "missing" || got[0].GetInfo().GetRevision() != "" ||
+	if len(got) != 1 || got[0].GetInfo().GetKey() != "missing.1" || got[0].GetInfo().GetRevision() != "" ||
 		got[0].GetTotalSizeBytes() != 0 || len(got[0].GetChunkData()) != 0 {
 		t.Fatalf("отсутствующий items-ключ = %v, ожидали пустую запись с ключом", got)
 	}
@@ -289,7 +289,7 @@ func TestGetRecordsStreamChunks(t *testing.T) {
 	e := newSharedKVEnv(t)
 	value := strings.Repeat("x", 2500)
 	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("large", "", value),
+		setRecord("large.1", "", value),
 	}})
 	got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator", ChunkSizeKb: 1})
 	if len(got) != 3 {
@@ -297,7 +297,7 @@ func TestGetRecordsStreamChunks(t *testing.T) {
 	}
 	var assembled []byte
 	for i, record := range got {
-		if record.GetInfo().GetKey() != "large" || record.GetChunkIndex() != uint64(i) || record.GetTotalSizeBytes() != 2500 {
+		if record.GetInfo().GetKey() != "large.1" || record.GetChunkIndex() != uint64(i) || record.GetTotalSizeBytes() != 2500 {
 			t.Errorf("порция %d: %v", i, record)
 		}
 		assembled = append(assembled, record.GetChunkData()...)
@@ -313,14 +313,14 @@ func TestGetRecordsStreamChunks(t *testing.T) {
 func TestGetRecordsStreamStripped(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("key", "", "secret-value"),
+		setRecord("key.1", "", "secret-value"),
 	}})
 	byPrefix := oneRecordStripped(t, e, nil)
-	if byPrefix.GetInfo().GetKey() != "key" || byPrefix.GetInfo().GetRevision() != "" ||
+	if byPrefix.GetInfo().GetKey() != "key.1" || byPrefix.GetInfo().GetRevision() != "" ||
 		byPrefix.GetTotalSizeBytes() != 0 || len(byPrefix.GetChunkData()) != 0 {
 		t.Fatalf("stripped по префиксу = %v, ожидали только ключ", byPrefix)
 	}
-	byItems := oneRecordStripped(t, e, []*configpb.SharedKVRecordInfo{{Key: "key"}})
+	byItems := oneRecordStripped(t, e, []*configpb.SharedKVRecordInfo{{Key: "key.1"}})
 	if byItems.GetInfo().GetRevision() != created.GetUpdated()[0].GetRevision() ||
 		byItems.GetTotalSizeBytes() != 0 || len(byItems.GetChunkData()) != 0 {
 		t.Fatalf("stripped по items = %v, ожидали ключ и ревизию без значения", byItems)
@@ -343,7 +343,7 @@ func oneRecordStripped(t *testing.T, e sharedKVEnv, items []*configpb.SharedKVRe
 func TestControlKVResetAndDelete(t *testing.T) {
 	e := newSharedKVEnv(t)
 	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("ver/a", "", "value"),
+		setRecord("ver.a", "", "value"),
 	}})
 	h := e.server.ControlHandler()
 	rec := httptest.NewRecorder()
@@ -361,13 +361,13 @@ func TestControlKVResetAndDelete(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &listing); err != nil {
 		t.Fatal(err)
 	}
-	if len(listing.Items) != 1 || listing.Items[0].Key != "ver/a" ||
+	if len(listing.Items) != 1 || listing.Items[0].Key != "ver.a" ||
 		listing.Items[0].Revision != created.GetUpdated()[0].GetRevision() || string(listing.Items[0].Value) != "value" {
 		t.Fatalf("листинг = %+v", listing.Items)
 	}
 
 	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/control/kv/delete", strings.NewReader(`{"key":"ver/a"}`)))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/control/kv/delete", strings.NewReader(`{"key":"ver.a"}`)))
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("DELETE: %d %s", rec.Code, rec.Body)
 	}
@@ -376,7 +376,7 @@ func TestControlKVResetAndDelete(t *testing.T) {
 	}
 
 	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("ver/b", "", "value"),
+		setRecord("ver.b", "", "value"),
 	}})
 	if rec := postControl(t, h, `{"fixture":"one-domain"}`); rec.Code != http.StatusOK {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
@@ -408,5 +408,44 @@ func TestSharedKVOfflineControl(t *testing.T) {
 	}
 	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
 		t.Fatalf("после восстановления: %v", got)
+	}
+}
+
+// Реальный NGP на Consul отвергает ключ, если имя пакета roles/<префикс>/<ключ> несогласовано:
+// ключ должен быть одним сегментом без «/» вида «Тип.Номер» с непустыми частями
+// (../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:263-311; стенд этапа С,
+// docs/dev-notes/работа/stand_probe_kv.out.txt). Отказ — EConflict для всего коммита.
+func TestCommitRejectsKeyNotTypeDotID(t *testing.T) {
+	e := newSharedKVEnv(t)
+	for _, key := range []string{"plain", "ops/op-1", "probe/x.y", ".id", "type.", "a/b.c"} {
+		resp, err := e.client.Commit(e.ctx, &configpb.SharedKVCommitRequest{
+			Prefix: "configurator", Set: []*configpb.SharedKVRecord{setRecord("ok.1", "", "v"), setRecord(key, "", "v")},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict {
+			t.Errorf("ключ %q: %v, ожидали EConflict", key, resp.GetErrorCode())
+		}
+		removed, err := e.client.Commit(e.ctx, &configpb.SharedKVCommitRequest{
+			Prefix: "configurator", Removed: []*configpb.SharedKVRecordInfo{{Key: key}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if removed.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict {
+			t.Errorf("удаление %q: %v, ожидали EConflict", key, removed.GetErrorCode())
+		}
+	}
+	for _, key := range []string{"probe.a", "op.x.1", "k.ops%2Fop-1"} {
+		resp, err := e.client.Commit(e.ctx, &configpb.SharedKVCommitRequest{
+			Prefix: "configurator", Set: []*configpb.SharedKVRecord{setRecord(key, "", "v")},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK {
+			t.Errorf("ключ %q: %v, ожидали EOK", key, resp.GetErrorCode())
+		}
 	}
 }

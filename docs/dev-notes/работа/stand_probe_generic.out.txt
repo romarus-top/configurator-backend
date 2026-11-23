@@ -1,0 +1,10 @@
+context=5f0c1e2a-7b3d-4c8e-9a10-c0f1a0000001
+0. чтение до записи: ошибка gRPC rpc error: code = NotFound desc = Requested context could not be found
+1. новая запись, пустая ревизия: result=MODIFICATION_RESULT_OK updated=context:"5f0c1e2a-7b3d-4c8e-9a10-c0f1a0000001"  revision:"929.0.0.0.0"
+2. чтение: info=context:"5f0c1e2a-7b3d-4c8e-9a10-c0f1a0000001"  revision:"929.0.0.0.0" values=map[n:1 nested:map[ok:true] probe:configurator]
+3. повтор с пустой ревизией (ждём CONFLICT): result=MODIFICATION_RESULT_CONFLICT updated=<nil>
+4. повтор со старой ревизией (ждём CONFLICT после шага 5): result=MODIFICATION_RESULT_OK updated=context:"5f0c1e2a-7b3d-4c8e-9a10-c0f1a0000001"  revision:"929.0.0.0.0"
+5. повтор с устаревшей ревизией: result=MODIFICATION_RESULT_CONFLICT updated=<nil>
+6. чтение: info=context:"5f0c1e2a-7b3d-4c8e-9a10-c0f1a0000001"  revision:"930.0.0.0.0" values=map[n:3 nested:map[ok:true] probe:configurator]
+7. удаление: result=MODIFICATION_RESULT_OK err=<nil>
+8. чтение после удаления: ошибка gRPC rpc error: code = NotFound desc = Requested context could not be found

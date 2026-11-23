@@ -1,0 +1,9 @@
+operations: {}
+prototypes:
+  - id: "0.0"
+    state: accepted-fake
+    required: ["Ранняя обязательная"]
+  - id: stand
+    state: draft
+    required: ["Текущая обязательная"]
+    stand_known_fail: []

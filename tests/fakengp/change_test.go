@@ -720,3 +720,18 @@ func TestControlHoldChangeAfterApply(t *testing.T) {
 		t.Fatalf("прямая правка под удержанием потеряна: %v", prop)
 	}
 }
+
+// Пустой unit_uids в потоке — ни одного сообщения: цикл по порциям не выполняется
+// (NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1765-1770). Корень отдаёт
+// только унарный ListUnits (:557-558) или поток с явным uid "root" (UnitConfigurator.cpp:20).
+// Расхождение найдено на стенде этапа С (docs/dev-notes/работа/stand_probe_root.out.txt).
+func TestListUnitsStreamEmptyListSendsNothing(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	if got := readChangeUnits(t, e, token); len(got) != 0 {
+		t.Fatalf("пустой список: %d объектов, ожидали 0", len(got))
+	}
+	got := readChangeUnits(t, e, token, "root")
+	if root, ok := got["root"]; !ok || root.GetType() != "root" {
+		t.Fatalf("unit_uids=[root]: %v, ожидали корень", got)
+	}
+}

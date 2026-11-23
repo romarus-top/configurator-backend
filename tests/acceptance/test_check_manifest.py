@@ -17,9 +17,9 @@ OPENAPI = os.path.join(ROOT, "api", "openapi.json")
 CONSOLEM_TESTS = os.path.join(ROOT, "..", "consolem", "tests")
 
 
-def run(manifest_path):
+def run(manifest_path, openapi_path=OPENAPI):
     return subprocess.run(
-        [sys.executable, SCRIPT, "--manifest", manifest_path, "--openapi", OPENAPI],
+        [sys.executable, SCRIPT, "--manifest", manifest_path, "--openapi", openapi_path],
         capture_output=True, text=True,
     )
 
@@ -95,6 +95,62 @@ class CheckManifestTest(unittest.TestCase):
                         'test("Настоящий тест", async () => {});\n')
             self.assertFalse(defined_as_test("Имя в комментарии", d))
             self.assertTrue(defined_as_test("Настоящий тест", d))
+
+    def stand_manifest(self, entry):
+        with open(os.path.join(HERE, "testdata", "stand-manifest.yaml"), encoding="utf-8") as f:
+            data = yaml.safe_load(f)
+        data["prototypes"][1]["stand_known_fail"] = [entry]
+        path = write_tmp(data)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def check_stand_entry(self, entry):
+        return run(
+            self.stand_manifest(entry),
+            os.path.join(HERE, "testdata", "empty-openapi.json"),
+        )
+
+    def test_stand_known_fail_requires_nonempty_fields(self):
+        for field in ("test", "reason", "decision"):
+            for value in (None, ""):
+                with self.subTest(field=field, value=value):
+                    entry = {"test": "Стендовый сбой", "reason": "причина", "decision": "В-84"}
+                    if value is None:
+                        del entry[field]
+                    else:
+                        entry[field] = value
+                    r = self.check_stand_entry(entry)
+                    self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+                    self.assertIn(field, r.stdout + r.stderr)
+
+    def test_stand_known_fail_overrides_required_must_be_bool(self):
+        r = self.check_stand_entry({
+            "test": "Стендовый сбой", "reason": "причина", "decision": "В-84",
+            "overrides_required": "yes",
+        })
+        self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+        self.assertIn("overrides_required", r.stdout + r.stderr)
+
+    def test_stand_known_fail_cannot_hide_required_without_override(self):
+        for name in ("Текущая обязательная", "Ранняя обязательная"):
+            with self.subTest(name=name):
+                r = self.check_stand_entry({"test": name, "reason": "причина", "decision": "В-84"})
+                self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+                self.assertIn(name, r.stdout + r.stderr)
+
+    def test_stand_known_fail_cannot_hide_previous_ratchet_without_override(self):
+        with open(os.path.join(HERE, "passed-0.0.txt"), encoding="utf-8") as f:
+            name = f.readline().strip()
+        r = self.check_stand_entry({"test": name, "reason": "причина", "decision": "В-84"})
+        self.assertEqual(1, r.returncode, r.stdout + r.stderr)
+        self.assertIn(name, r.stdout + r.stderr)
+
+    def test_stand_known_fail_override_allows_required(self):
+        r = self.check_stand_entry({
+            "test": "Текущая обязательная", "reason": "причина", "decision": "В-84",
+            "overrides_required": True,
+        })
+        self.assertEqual(0, r.returncode, r.stdout + r.stderr)
 
     @unittest.skipUnless(os.path.isdir(CONSOLEM_TESTS),
                          "нет каталога ../consolem/tests: соседний репозиторий не найден")

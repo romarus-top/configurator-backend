@@ -65,6 +65,11 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 // ListUnitsStream отдаёт тот же снимок, что ListUnits, порциями верхних объектов.
 // NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1776-1805 — потоковая форма ListUnits.
 func (s *Server) ListUnitsStream(req *configpb.ListUnitsStreamRequest, stream configpb.ConfigurationService_ListUnitsStreamServer) error {
+	if len(req.GetUnitUids()) == 0 {
+		// Пустой список — пустой поток, корень не подставляется, в отличие от ListUnits:
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1765-1770 (стенд С, 2026-11-24).
+		return nil
+	}
 	resp, err := s.ListUnits(stream.Context(), &configpb.ListUnitsRequest{
 		UnitUids: req.GetUnitUids(), DisplayMode: req.GetDisplayMode(),
 	})

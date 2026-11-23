@@ -210,6 +210,7 @@ ADR-003 (вход) отложен: вход закрыт заглушкой З-1
 - `make build` — бинарники в `bin/`;
 - `make test` — `go test -race ./...` + Python-тесты приёмки и smoke + проверка манифеста;
 - `make accept` — приёмка на двух экземплярах через чередователь `:18080` (нужен `deploy/dev.env`; не создавай его и не читай);
+- `scripts/accept-stand.sh` — приёмка `run.py --target stand` на реальном NGP через два экземпляра и чередователь; набор по умолчанию `.run/stand-c/{api,tests}`, сценарии и запись храповика не запускаются; `--dry-run` печатает план без паролей;
 - `make scenarios` — сценарии 0.3, 1.1 и 1.2 на стенде двух экземпляров; `SCENARIOS_COUNT=20 make scenarios` — 20 повторов каждого теста (таймаут пакета 60 минут, `SCENARIOS_TIMEOUT`);
 - `make smoke` — дымовая проверка WebUI на уже запущенном `make run2`;
 - `make bench` — замер дерева через `scripts/bench.sh`;

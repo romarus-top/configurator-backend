@@ -170,6 +170,66 @@ class RunAcceptanceTests(unittest.TestCase):
         )
         self.assertEqual([], errors)
 
+    def test_stand_known_fail_allowed_only_on_stand(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["stand_known_fail"] = [
+            {"test": "Известный провал", "reason": "стенд", "decision": "В-84"}
+        ]
+        args = (manifest, "0.0", self.report("known_fail.txt"), self.baseline, [], None)
+        self.assertEqual([], run.evaluate(*args, target="stand"))
+        self.assertTrue(any("хуже эталона" in error for error in run.evaluate(*args)))
+
+    def test_stand_override_allows_required_and_ratchet_fail(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["stand_known_fail"] = [
+            {"test": "Обязательный тест", "reason": "стенд", "decision": "В-84",
+             "overrides_required": True},
+            {"test": "Раньше проходило", "reason": "стенд", "decision": "В-84",
+             "overrides_required": True},
+        ]
+        report = {"Обязательный тест — на стенде": "FAIL", "Раньше проходило": "FAIL"}
+        errors = run.evaluate(
+            manifest, "0.0", report, self.baseline, ["Раньше проходило"], None, target="stand"
+        )
+        self.assertEqual([], errors)
+
+    def test_stand_known_fail_without_override_keeps_required(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["stand_known_fail"] = [
+            {"test": "Обязательный тест", "reason": "стенд", "decision": "В-84"}
+        ]
+        errors = run.evaluate(
+            manifest, "0.0", {"Обязательный тест": "FAIL"}, self.baseline, [], None, target="stand"
+        )
+        self.assertTrue(any("Обязательный тест" in error for error in errors))
+
+    def test_stand_override_does_not_allow_skip_or_missing_required(self):
+        manifest = copy.deepcopy(self.manifest)
+        manifest["prototypes"][0]["stand_known_fail"] = [
+            {"test": "Обязательный тест", "reason": "стенд", "decision": "В-84",
+             "overrides_required": True}
+        ]
+        for report in ({}, {"Обязательный тест": "SKIP"}):
+            with self.subTest(report=report):
+                errors = run.evaluate(
+                    manifest, "0.0", report, self.baseline, [], None, target="stand"
+                )
+                self.assertTrue(any("Обязательный тест" in error for error in errors))
+
+    def test_stand_does_not_check_scenarios(self):
+        manifest = self.scenario_manifest()
+        self.assertEqual([], run.scenario_errors(manifest, "0.3", None, target="stand"))
+
+    def test_stand_rejects_scenarios_and_write_passed(self):
+        for extra in (["--scenarios", "pass"], ["--write-passed"]):
+            with self.subTest(extra=extra), redirect_stderr(io.StringIO()) as stderr:
+                code = run.main([
+                    "--target", "stand", "--stand", "http://127.0.0.1:18080",
+                    "--manifest", str(TESTDATA / "manifest.yaml"), "--prototype", "0.0",
+                ] + extra)
+                self.assertEqual(2, code)
+                self.assertIn("недоступ", stderr.getvalue())
+
     def test_capabilities_shrink_fails(self):
         manifest = copy.deepcopy(self.manifest)
         manifest["prototypes"] = [
@@ -482,11 +542,12 @@ class StreamGuardPageTests(unittest.TestCase):
     def test_page_keeps_consolem_scripts_and_adds_guard(self):
         with tempfile.TemporaryDirectory() as d:
             consolem = self.make_consolem(Path(d) / "consolem")
-            page = run.stream_guard_page(consolem, Path(d) / "out", "fixture=one-domain&clock=real")
+            tests = consolem / "tests"
+            page = run.stream_guard_page(tests, Path(d) / "out", "fixture=one-domain&clock=real")
             path, query = page.split("?", 1)
             self.assertEqual("fixture=one-domain&clock=real", query)
             html = Path(path).read_text(encoding="utf-8")
-            self.assertIn('<base href="' + (consolem / "tests").as_uri() + '/">', html)
+            self.assertIn('<base href="' + tests.as_uri() + '/">', html)
             self.assertIn('<script src="harness.js"></script>', html)
             self.assertIn('<script src="api-read.js"></script>', html)
             # Обёртка — сразу после харнесса и до файлов проверок: они регистрируются при загрузке.
@@ -496,8 +557,41 @@ class StreamGuardPageTests(unittest.TestCase):
 
     def test_page_refuses_unknown_layout(self):
         with tempfile.TemporaryDirectory() as d:
-            consolem = Path(d) / "consolem"
-            (consolem / "tests").mkdir(parents=True)
-            (consolem / "tests" / "api.html").write_text("<html><head></head></html>", encoding="utf-8")
+            tests = Path(d) / "consolem" / "tests"
+            tests.mkdir(parents=True)
+            (tests / "api.html").write_text("<html><head></head></html>", encoding="utf-8")
             with self.assertRaises(run.Refusal):
-                run.stream_guard_page(consolem, Path(d) / "out", "")
+                run.stream_guard_page(tests, Path(d) / "out", "")
+
+    def test_check_stand_receives_custom_paths(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            api = root / "api"
+            tests = root / "tests"
+            api.mkdir()
+            tests.mkdir()
+            saved = {name: sys.modules.get(name) for name in ("check_stand", "cli_paths")}
+            for name in saved:
+                sys.modules.pop(name, None)
+            try:
+                check_stand = run._load_check_stand(str(api), str(tests))
+                self.assertEqual(str(tests), check_stand.TESTS)
+                self.assertEqual(str(api), check_stand.API)
+            finally:
+                for name, module in saved.items():
+                    sys.modules.pop(name, None)
+                    if module is not None:
+                        sys.modules[name] = module
+
+    def test_non_adjacent_api_and_tests_refused(self):
+        with tempfile.TemporaryDirectory() as d, redirect_stderr(io.StringIO()) as stderr:
+            root = Path(d)
+            (root / "api").mkdir()
+            (root / "elsewhere" / "tests").mkdir(parents=True)
+            code = run.main([
+                "--stand", "http://127.0.0.1:18080",
+                "--manifest", str(TESTDATA / "manifest.yaml"), "--prototype", "0.0",
+                "--api", str(root / "api"), "--tests", str(root / "elsewhere" / "tests"),
+            ])
+            self.assertEqual(2, code)
+            self.assertIn("../api", stderr.getvalue())

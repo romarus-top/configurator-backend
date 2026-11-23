@@ -1,0 +1,28 @@
+узел Node1, адрес 192.168.1.51:11010
+== LicenseService.GetDomainLicenseKeyInfo
+узел Node1: серийный номер задан=true
+{
+  "type":  13,
+  "lsStatus":  "LS_OK",
+  "validPeriod":  {
+    "sinceTime":  "2026-05-18T00:00:00Z",
+    "tillTime":  "2126-05-18T00:00:00Z",
+    "since":  "1779062400",
+    "till":  "4934736000"
+  },
+  "productType":  13,
+  "oemName":  "Интеллект X QA"
+}
+узел Node2: серийный номер задан=true
+{
+  "type":  13,
+  "lsStatus":  "LS_OK",
+  "validPeriod":  {
+    "sinceTime":  "2026-05-18T00:00:00Z",
+    "tillTime":  "2126-05-18T00:00:00Z",
+    "since":  "1779062400",
+    "till":  "4934736000"
+  },
+  "productType":  13,
+  "oemName":  "Интеллект X QA"
+}

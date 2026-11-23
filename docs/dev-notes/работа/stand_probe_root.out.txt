@@ -1,0 +1,14 @@
+узел Node1, адрес 192.168.1.51:11010
+== ConfigurationService.ListUnitsStream unit_uids=[] display_mode=0
+конец потока после 0 сообщений: EOF
+== ConfigurationService.ListUnitsStream unit_uids=[root] display_mode=0
+сообщение 1: units=1 not_found=[] unreachable=[]
+  - type="root" uid="root" display_name="" children=1
+    - type="Domain" uid="domains/46fbf83c-eb6d-4913-9fa1-653b5a277358" display_name="Ubuntu" children=1
+      - type="Node" uid="hosts/Node1" display_name="Node1" children=0
+конец потока после 1 сообщений: EOF
+== ConfigurationService.ListUnits unit_uids=[] display_mode=0 (унарный)
+units=1 not_found=[] unreachable=[]
+  - type="root" uid="root" display_name="" children=1
+    - type="Domain" uid="domains/46fbf83c-eb6d-4913-9fa1-653b5a277358" display_name="Ubuntu" children=1
+      - type="Node" uid="hosts/Node1" display_name="Node1" children=0

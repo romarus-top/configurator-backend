@@ -1,0 +1,139 @@
+узел Node1, адрес 192.168.1.51:11010
+== вход администратор З-1 (логин "root")
+error_code=AUTHENTICATE_CODE_OK за 13ms; user_id=328e3874-4a33-9dd1-29eb-44c37a44121c; expires_at=20261123T195441; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=740
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795463681e+09
+  claim iat = 1.795463381e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 5b703694-7f81-41d7-9e52-3c08f5ad206d
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+== вход системный аккаунт К-32 (логин "root")
+error_code=AUTHENTICATE_CODE_OK за 8ms; user_id=328e3874-4a33-9dd1-29eb-44c37a44121c; expires_at=20261123T195441; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=740
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795463681e+09
+  claim iat = 1.795463381e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 1f1f44c5-6203-4d0a-83d0-14c87e8de073
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+== DomainService.GetVersion
+{
+  "Version":  "5.8.0.129"
+}
+== DomainService.GetHostPlatformInfo (без host_system_integrity_info)
+{
+  "osSysName":  "Linux",
+  "osRelease":  "7.0.0-43-generic",
+  "osVersion":  "#43-Ubuntu SMP PREEMPT_DYNAMIC Fri Oct 23 13:25:25 UTC 2026",
+  "osMachine":  "x86_64",
+  "computerName":  "UB",
+  "serverVersion":  "5.8.0.129-e10b8d3028",
+  "hostSystemIntegrityState":  "SI_TRUSTED",
+  "vendorInfo":  {
+    "vendorName":  "AxxonSoft",
+    "productName":  "AxxonNext"
+  },
+  "additionalInfo":  {
+    "addon__DetectorPack":  "3.17.2.2",
+    "addon__IPDriverPack":  "3.94.571"
+  }
+}
+== DomainService.ListNodes
+{
+  "nodes":  [
+    {
+      "nodeName":  "Node1",
+      "nodeDisplayName":  "Node1",
+      "domain":  "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+      "nativeBlEndpoints":  "10.8.1.4:11010,192.168.1.51:11010,UB.loopback:11010",
+      "integrity":  "TRUSTED"
+    }
+  ]
+}
+== DomainManager.EnumerateNodes
+{
+  "domain":  {
+    "name":  "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName":  "Ubuntu",
+    "activated":  true
+  },
+  "nodes":  [
+    {
+      "name":  "Node1",
+      "displayName":  "Node1",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11010",
+        "192.168.1.51:11010",
+        "UB.loopback:11010"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12167",
+        "iiop:1.2@192.168.1.51:12167",
+        "iiop:1.2@UB.loopback:12167"
+      ]
+    }
+  ],
+  "freeNodes":  [
+    {
+      "name":  "Node3",
+      "displayName":  "Node3",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11145",
+        "192.168.1.51:11145",
+        "UB.loopback:11145"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:11301",
+        "iiop:1.2@192.168.1.51:11301",
+        "iiop:1.2@UB.loopback:11301"
+      ]
+    },
+    {
+      "name":  "Node2",
+      "displayName":  "Node2",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11782",
+        "192.168.1.51:11782",
+        "UB.loopback:11782"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12165",
+        "iiop:1.2@192.168.1.51:12165",
+        "iiop:1.2@UB.loopback:12165"
+      ]
+    }
+  ]
+}
+== продление системный аккаунт К-32 (RenewSession)
+error_code=AUTHENTICATE_CODE_OK; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; expires_in=300
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795463681e+09
+  claim iat = 1.795463381e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 1f1f44c5-6203-4d0a-83d0-14c87e8de073
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+== продление администратор З-1 (RenewSession)
+error_code=AUTHENTICATE_CODE_OK; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; expires_in=300
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795463681e+09
+  claim iat = 1.795463381e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 5b703694-7f81-41d7-9e52-3c08f5ad206d
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c

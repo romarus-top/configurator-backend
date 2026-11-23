@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"io"
 	"net/http"
 	"os"
@@ -450,6 +451,12 @@ type versionRecord struct {
 	} `json:"pending"`
 }
 
+// scenarioKVKey — ключ бакенда по сырому ключу SharedKV поддельного NGP (internal/ngp.EncodeKVKey).
+func scenarioKVKey(stored string) string {
+	key, _ := ngp.DecodeKVKey(stored)
+	return key
+}
+
 func (s stand) versionRecord(t *testing.T, uid string) (kvItem, versionRecord, bool) {
 	t.Helper()
 	var listing struct {
@@ -460,7 +467,7 @@ func (s stand) versionRecord(t *testing.T, uid string) (kvItem, versionRecord, b
 		t.Fatal(err)
 	}
 	for _, item := range listing.Items {
-		if item.Key != "units/"+uid {
+		if scenarioKVKey(item.Key) != "units/"+uid {
 			continue
 		}
 		var record versionRecord
@@ -474,7 +481,7 @@ func (s stand) versionRecord(t *testing.T, uid string) (kvItem, versionRecord, b
 
 func (s stand) deleteVersionRecord(t *testing.T, uid string) {
 	t.Helper()
-	mustDo(t, http.MethodPost, s.control+"/control/kv/delete", map[string]any{"key": "units/" + uid}, http.StatusNoContent)
+	mustDo(t, http.MethodPost, s.control+"/control/kv/delete", map[string]any{"key": ngp.EncodeKVKey("units/" + uid)}, http.StatusNoContent)
 }
 
 func (s stand) cameraConfigETag(t *testing.T, uid string) string {
@@ -657,7 +664,7 @@ func storedOperationAt(t *testing.T, control, id string) (kvItem, storedOperatio
 		t.Fatal(err)
 	}
 	for _, item := range listing.Items {
-		if item.Key != "ops/"+id {
+		if scenarioKVKey(item.Key) != "ops/"+id {
 			continue
 		}
 		var record storedOperation

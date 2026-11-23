@@ -581,3 +581,15 @@ func TestLoadOneDomainMapsDetectorGroups(t *testing.T) {
 		t.Errorf("коды детекторов = %v, ожидали %v", got, want)
 	}
 }
+
+// Реальный NGP отдаёт корень потоком только по явному uid "root": пустой список даёт
+// пустой поток (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1765-1770).
+func TestLoadRequestsRootByExplicitUID(t *testing.T) {
+	source := newFakeLoadSource()
+	if _, err := index.Load(t.Context(), source); err != nil {
+		t.Fatal(err)
+	}
+	if len(source.uids) == 0 || len(source.uids[0]) != 1 || source.uids[0][0] != "root" {
+		t.Fatalf("первый запрос корня: uid %v, ожидали [root]", source.uids)
+	}
+}

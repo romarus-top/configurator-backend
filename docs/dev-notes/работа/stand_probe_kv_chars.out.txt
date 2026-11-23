@@ -1,0 +1,25 @@
+"k.plain"        EOK, ответ Commit — "k.plain"
+"k.ops%2Fop-1"   EOK, ответ Commit — "k.ops%2Fop-1"
+"k.a_b"          EOK, ответ Commit — "k.a_b"
+"k.a-b"          EOK, ответ Commit — "k.a-b"
+"k.a:b"          EOK, ответ Commit — "k.a:b"
+"k.a~b"          EOK, ответ Commit — "k.a~b"
+"k.A=B"          EOK, ответ Commit — "k.A=B"
+"k.a+b"          EOK, ответ Commit — "k.a+b"
+"k.a b"          EOK, ответ Commit — "k.a b"
+"k.0123abcdef"   EOK, ответ Commit — "k.0123abcdef"
+"k.a%2Eb"        EOK, ответ Commit — "k.a%2Eb"
+"k.a,b"          EOK, ответ Commit — "k.a,b"
+чтение: "k.0123abcdef" записан=true
+чтение: "k.A=B" записан=true
+чтение: "k.a b" записан=true
+чтение: "k.a%2Eb" записан=true
+чтение: "k.a+b" записан=true
+чтение: "k.a,b" записан=true
+чтение: "k.a-b" записан=true
+чтение: "k.a:b" записан=true
+чтение: "k.a_b" записан=true
+чтение: "k.a~b" записан=true
+чтение: "k.ops%2Fop-1" записан=true
+чтение: "k.plain" записан=true
+удаление 12 ключей: EOK <nil>

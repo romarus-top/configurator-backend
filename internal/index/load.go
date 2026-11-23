@@ -10,6 +10,9 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
 
+// ngpRootUID — uid корня конфигурации NGP.
+const ngpRootUID = "root"
+
 // SnapshotSource — вызовы адаптера NGP, нужные для построения снимка.
 // Токен пользователя уже содержится в контексте вызова.
 type SnapshotSource interface {
@@ -22,7 +25,10 @@ type SnapshotSource interface {
 
 // Load читает снимок домена семью шагами ADR-005.
 func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
-	roots, _, _, err := src.ListUnitsStream(ctx, nil, 0)
+	// Корень — явным uid: поток с пустым списком у NGP пуст, корень по пустому списку
+	// подставляет только унарный ListUnits.
+	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1765-1770, :557-558; UnitConfigurator.cpp:20.
+	roots, _, _, err := src.ListUnitsStream(ctx, []string{ngpRootUID}, 0)
 	if err != nil {
 		return Snapshot{}, fmt.Errorf("загрузка корня домена: %w", err)
 	}

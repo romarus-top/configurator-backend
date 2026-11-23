@@ -233,7 +233,7 @@ func waitScenarioOperation(t *testing.T, s stand, match func(scenarioOperationRe
 			t.Fatal(err)
 		}
 		for _, item := range listing.Items {
-			if !strings.HasPrefix(item.Key, "ops/") {
+			if !strings.HasPrefix(scenarioKVKey(item.Key), "ops/") {
 				continue
 			}
 			var op scenarioOperationRecord

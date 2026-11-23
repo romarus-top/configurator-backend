@@ -1,0 +1,475 @@
+// Проба стенда этапа С (С-ДЫМ): вход, узлы домена, версия NGP, роли в токене.
+// Только читает NGP. Пароли берёт из deploy/stand.env и не печатает; токен не печатает.
+//
+//	go run ./tests/stand/probe [-node Node1]
+package main
+
+import (
+	"bufio"
+	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
+	"google.golang.org/grpc/metadata"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+
+	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	genericpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings/generic"
+	"google.golang.org/protobuf/types/known/structpb"
+)
+
+func readEnv(path string) map[string]string {
+	f, err := os.Open(path)
+	if err != nil {
+		fail("чтение %s: %v", path, err)
+	}
+	defer f.Close()
+	out := map[string]string{}
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if k, v, ok := strings.Cut(line, "="); ok {
+			out[k] = v
+		}
+	}
+	return out
+}
+
+func fail(format string, a ...any) {
+	fmt.Fprintf(os.Stderr, format+"\n", a...)
+	os.Exit(1)
+}
+
+func dial(addr, serverName, caFile string) *grpc.ClientConn {
+	pemData, err := os.ReadFile(caFile)
+	if err != nil {
+		fail("корневой сертификат: %v", err)
+	}
+	pool := x509.NewCertPool()
+	pool.AppendCertsFromPEM(pemData)
+	cc, err := grpc.NewClient(addr, grpc.WithTransportCredentials(credentials.NewTLS(
+		&tls.Config{MinVersion: tls.VersionTLS12, ServerName: serverName, RootCAs: pool})))
+	if err != nil {
+		fail("клиент: %v", err)
+	}
+	return cc
+}
+
+func show(title string, m proto.Message, err error) {
+	fmt.Printf("== %s\n", title)
+	if err != nil {
+		fmt.Printf("ошибка: %v\n", err)
+		return
+	}
+	fmt.Println(protojson.Format(m))
+}
+
+// jwtClaims — полезная нагрузка JWT без подписи; не JWT — nil.
+func jwtClaims(token string) map[string]any {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return nil
+	}
+	raw, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return nil
+	}
+	var out map[string]any
+	if json.Unmarshal(raw, &out) != nil {
+		return nil
+	}
+	return out
+}
+
+func login(ctx context.Context, auth authpb.AuthenticationServiceClient, who, user, password string) string {
+	fmt.Printf("== вход %s (логин %q)\n", who, user)
+	t0 := time.Now()
+	resp, err := auth.AuthenticateEx2(ctx, &authpb.AuthenticateRequest{UserName: user, Password: password})
+	if err != nil {
+		fmt.Printf("ошибка gRPC: %v\n", err)
+		return ""
+	}
+	fmt.Printf("error_code=%v за %v; user_id=%s; expires_at=%s; expires_in=%d; roles_ids=%v; длина токена=%d\n",
+		resp.GetErrorCode(), time.Since(t0).Round(time.Millisecond), resp.GetUserId(), resp.GetExpiresAt(),
+		resp.GetExpiresIn(), resp.GetRolesIds(), len(resp.GetTokenValue()))
+	printClaims(resp.GetTokenValue())
+	return resp.GetTokenValue()
+}
+
+func printClaims(token string) {
+	claims := jwtClaims(token)
+	if claims == nil {
+		fmt.Println("токен не JWT")
+		return
+	}
+	keys := make([]string, 0, len(claims))
+	for k := range claims {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		fmt.Printf("  claim %s = %v\n", k, claims[k])
+	}
+}
+
+func main() {
+	node := flag.String("node", "", "узел из deploy/stand-nodes.env; пусто — CONFIGURATOR_NGP_ADDR")
+	units := flag.Bool("units", false, "только корень ListUnitsStream без uid (как internal/index/load.go:25)")
+	mask := flag.Int("mask", 0, "display_mode для -units")
+	generic := flag.Bool("generic", false, "ЗАПИСЬ: пробное сохранение, чтение, обновление и удаление GenericSettingsService")
+	kvRead := flag.Bool("kv-read", false, "только чтение SharedKV: корневые имена и ревизии ключей, как клиент AxxonNext")
+	kvChars := flag.Bool("kv-chars", false, "ЗАПИСЬ: какие символы ключа SharedKV проходят запись и чтение без искажений; пробные ключи удаляются")
+	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
+	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
+	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
+	addNode := flag.String("add-node", "", "ЗАПИСЬ: ввести свободный узел в домен (DomainManager.AddNode) и выйти")
+	flag.Parse()
+	creds := readEnv("deploy/stand.env")
+	nodes := readEnv("deploy/stand-nodes.env")
+	addr, name := nodes["CONFIGURATOR_NGP_ADDR"], nodes["CONFIGURATOR_NGP_SERVER_NAME"]
+	if *node != "" {
+		addr, name = nodes["STAND_NODE_"+strings.ToUpper(*node)+"_ADDR"], *node
+		if addr == "" {
+			fail("узла %s нет в deploy/stand-nodes.env", *node)
+		}
+	}
+	fmt.Printf("узел %s, адрес %s\n", name, addr)
+	cc := dial(addr, name, nodes["CONFIGURATOR_NGP_CA_FILE"])
+	defer cc.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	auth := authpb.NewAuthenticationServiceClient(cc)
+
+	token := login(ctx, auth, "администратор З-1", creds["CONFIGURATOR_DEV_NGP_USER"], creds["CONFIGURATOR_DEV_NGP_PASSWORD"])
+	sysToken := login(ctx, auth, "системный аккаунт К-32", creds["CONFIGURATOR_SYSTEM_NGP_USER"], creds["CONFIGURATOR_SYSTEM_NGP_PASSWORD"])
+	if token == "" {
+		fail("вход администратора не удался")
+	}
+	actx := metadata.AppendToOutgoingContext(ctx, "auth_token", token)
+	if *generic {
+		probeGeneric(actx, genericpb.NewGenericSettingsServiceClient(cc))
+		return
+	}
+	if *kvRead {
+		probeKVRead(actx, configpb.NewSharedKVStorageServiceClient(cc))
+		return
+	}
+	if *kvChars {
+		probeKVChars(actx, configpb.NewSharedKVStorageServiceClient(cc))
+		return
+	}
+	if *kvTest {
+		probeKV(actx, configpb.NewSharedKVStorageServiceClient(cc))
+		return
+	}
+	if *catalog != "" {
+		dc := configpb.NewDevicesCatalogClient(cc)
+		vendors, err := dc.ListVendors(actx, &configpb.ListVendorsRequest{Filter: *catalog, PageSize: 1000})
+		if err != nil {
+			fail("ListVendors: %v", err)
+		}
+		fmt.Printf("== DevicesCatalog.ListVendors filter=%q: %v\n", *catalog, vendors.GetVendors())
+		for _, v := range vendors.GetVendors() {
+			d, err := dc.ListDevices(actx, &configpb.ListDevicesRequest{Vendor: v, PageSize: 1000})
+			if err != nil {
+				fmt.Printf("ListDevices %s: %v\n", v, err)
+				continue
+			}
+			for _, dev := range d.GetDevices() {
+				fmt.Printf("  %s / %s categories=%v traits=%v\n", dev.GetVendor(), dev.GetModel(), dev.GetCategories(), dev.GetTraits())
+			}
+		}
+		return
+	}
+	if *license {
+		r, err := licensepb.NewLicenseServiceClient(cc).GetDomainLicenseKeyInfo(actx, &licensepb.GetDomainLicenseKeyInfoRequest{})
+		if err != nil {
+			fail("GetDomainLicenseKeyInfo: %v", err)
+		}
+		fmt.Println("== LicenseService.GetDomainLicenseKeyInfo")
+		for _, n := range r.GetResponses() {
+			if f := n.GetRpcFailure(); f != nil {
+				fmt.Printf("узел %s: ошибка %d %s\n", n.GetNode(), f.GetCode(), f.GetMessage())
+				continue
+			}
+			k := n.GetKeyInfo()
+			serial := k.GetSerialNumber() != ""
+			k.SerialNumber = ""
+			fmt.Printf("узел %s: серийный номер задан=%v\n%s\n", n.GetNode(), serial, protojson.Format(k))
+		}
+		return
+	}
+	if *addNode != "" {
+		dm := domainpb.NewDomainManagerClient(cc)
+		r, err := dm.AddNode(actx, &domainpb.AddNodeRequest{NodeName: *addNode})
+		show("DomainManager.AddNode "+*addNode, r, err)
+		en, err := dm.EnumerateNodes(actx, &domainpb.EnumerateNodesRequest{})
+		show("DomainManager.EnumerateNodes после AddNode", en, err)
+		return
+	}
+	if *units {
+		cfg := configpb.NewConfigurationServiceClient(cc)
+		listRoot(actx, cfg, int32(*mask), nil)
+		listRoot(actx, cfg, int32(*mask), []string{"root"})
+		fmt.Printf("== ConfigurationService.ListUnits unit_uids=[] display_mode=%d (унарный)\n", *mask)
+		r, err := cfg.ListUnits(actx, &configpb.ListUnitsRequest{DisplayMode: int32(*mask)})
+		if err != nil {
+			fail("ListUnits: %v", err)
+		}
+		fmt.Printf("units=%d not_found=%v unreachable=%v\n", len(r.GetUnits()), r.GetNotFoundObjects(), r.GetUnreachableObjects())
+		for _, u := range r.GetUnits() {
+			printUnit(u, 0)
+		}
+		return
+	}
+
+	dom := domainpb.NewDomainServiceClient(cc)
+	v, err := dom.GetVersion(actx, &domainpb.GetVersionRequest{})
+	show("DomainService.GetVersion", v, err)
+	hp, err := dom.GetHostPlatformInfo(actx, &domainpb.GetHostPlatformInfoRequest{})
+	if hp != nil {
+		hp.HostSystemIntegrityInfo = nil // длинный список файлов; к П-С-1 не относится
+	}
+	show("DomainService.GetHostPlatformInfo (без host_system_integrity_info)", hp, err)
+	checkStandPin(hp.GetServerVersion())
+	ln, err := dom.ListNodes(actx, &domainpb.ListNodesRequest{})
+	show("DomainService.ListNodes", ln, err)
+	en, err := domainpb.NewDomainManagerClient(cc).EnumerateNodes(actx, &domainpb.EnumerateNodesRequest{})
+	show("DomainManager.EnumerateNodes", en, err)
+
+	for who, tok := range map[string]string{"администратор З-1": token, "системный аккаунт К-32": sysToken} {
+		if tok == "" {
+			continue
+		}
+		fmt.Printf("== продление %s (RenewSession)\n", who)
+		r, err := auth.RenewSession(metadata.AppendToOutgoingContext(ctx, "auth_token", tok), &authpb.RenewSessionRequest{})
+		if err != nil {
+			fmt.Printf("ошибка gRPC: %v\n", err)
+			continue
+		}
+		fmt.Printf("error_code=%v; roles_ids=%v; expires_in=%d\n", r.GetErrorCode(), r.GetRolesIds(), r.GetExpiresIn())
+		printClaims(r.GetTokenValue())
+	}
+}
+
+// listRoot повторяет запрос индекса: ListUnitsStream без uid (internal/ngp/units.go:57-63).
+func listRoot(ctx context.Context, cfg configpb.ConfigurationServiceClient, mask int32, rootUIDs []string) {
+	fmt.Printf("== ConfigurationService.ListUnitsStream unit_uids=%v display_mode=%d\n", rootUIDs, mask)
+	stream, err := cfg.ListUnitsStream(ctx, &configpb.ListUnitsStreamRequest{UnitUids: rootUIDs, PortionSize: 1000, DisplayMode: mask})
+	if err != nil {
+		fail("открытие потока: %v", err)
+	}
+	for n := 1; ; n++ {
+		resp, err := stream.Recv()
+		if err != nil {
+			fmt.Printf("конец потока после %d сообщений: %v\n", n-1, err)
+			return
+		}
+		fmt.Printf("сообщение %d: units=%d not_found=%v unreachable=%v\n", n, len(resp.GetUnits()),
+			resp.GetNotFoundObjects(), resp.GetUnreachableObjects())
+		for _, u := range resp.GetUnits() {
+			printUnit(u, 0)
+		}
+	}
+}
+
+func printUnit(u *configpb.UnitDescriptor, depth int) {
+	fmt.Printf("%s- type=%q uid=%q display_name=%q children=%d\n", strings.Repeat("  ", depth+1),
+		u.GetType(), u.GetUid(), u.GetDisplayName(), len(u.GetUnits()))
+	if depth < 2 {
+		for _, c := range u.GetUnits() {
+			printUnit(c, depth+1)
+		}
+	}
+}
+
+// checkStandPin сверяет server_version стенда с tests/stand/PIN (В-83: пин стенда
+// закрепляется отдельно от proto/ngp/PIN).
+func checkStandPin(serverVersion string) {
+	pin := readEnv("tests/stand/PIN")
+	want := pin["server_version"]
+	if serverVersion == want {
+		fmt.Printf("пин стенда: совпадает (%s)\n", want)
+		return
+	}
+	fmt.Printf("пин стенда: НЕ совпадает — стенд %q, tests/stand/PIN %q; сборку стенда обновил владелец? обнови пин и сверь proto\n",
+		serverVersion, want)
+}
+
+// probeKV проверяет, какие коммиты SharedKV реальный NGP принимает (BUSY при захвате операции, С0).
+func probeKV(ctx context.Context, kv configpb.SharedKVStorageServiceClient) {
+	commitPrefix := func(title, prefix string, set []*configpb.SharedKVRecord, removed []*configpb.SharedKVRecordInfo) {
+		r, err := kv.Commit(ctx, &configpb.SharedKVCommitRequest{Prefix: prefix, Set: set, Removed: removed})
+		if err != nil {
+			fmt.Printf("%s: ошибка gRPC %v\n", title, err)
+			return
+		}
+		fmt.Printf("%s: error_code=%v updated=%v\n", title, r.GetErrorCode(), r.GetUpdated())
+	}
+	commit := func(title string, set []*configpb.SharedKVRecord, removed []*configpb.SharedKVRecordInfo) *configpb.SharedKVCommitResponse {
+		r, err := kv.Commit(ctx, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: set, Removed: removed})
+		if err != nil {
+			fmt.Printf("%s: ошибка gRPC %v\n", title, err)
+			return nil
+		}
+		fmt.Printf("%s: error_code=%v updated=%v\n", title, r.GetErrorCode(), r.GetUpdated())
+		return r
+	}
+	rec := func(key, rev, val string) *configpb.SharedKVRecord {
+		return &configpb.SharedKVRecord{Key: key, Revision: rev, Value: []byte(val)}
+	}
+	r1 := commit("1. новый ключ, пустая ревизия", []*configpb.SharedKVRecord{rec("probe/a", "", `{"v":1}`)}, nil)
+	commit("2. тот же ключ снова с пустой ревизией", []*configpb.SharedKVRecord{rec("probe/a", "", `{"v":2}`)}, nil)
+	if r1 != nil && len(r1.GetUpdated()) == 1 {
+		commit("3. тот же ключ с верной ревизией", []*configpb.SharedKVRecord{rec("probe/a", r1.GetUpdated()[0].GetRevision(), `{"v":3}`)}, nil)
+	}
+	commit("4. два новых ключа одним коммитом", []*configpb.SharedKVRecord{rec("probe/b", "", `{}`), rec("probe/c", "", `{}`)}, nil)
+	commit("5. новый ключ во вложенном пути", []*configpb.SharedKVRecord{rec("probe/op/x-1", "", `{}`)}, nil)
+	flat := commit("7. плоский ключ без /, пустая ревизия", []*configpb.SharedKVRecord{rec("probe-flat", "", `{"v":1}`)}, nil)
+	commit("8. плоский ключ, ревизия 0.0.0.0.0", []*configpb.SharedKVRecord{rec("probe-zero", "0.0.0.0.0", `{"v":1}`)}, nil)
+	commit("9. вложенный ключ, ревизия 0.0.0.0.0", []*configpb.SharedKVRecord{rec("probe/zero", "0.0.0.0.0", `{"v":1}`)}, nil)
+	if flat != nil && len(flat.GetUpdated()) == 1 {
+		commit("10. плоский ключ с верной ревизией", []*configpb.SharedKVRecord{rec("probe-flat", flat.GetUpdated()[0].GetRevision(), `{"v":2}`)}, nil)
+	}
+	dot := commit("13. ключ с точкой: probe.a", []*configpb.SharedKVRecord{rec("probe.a", "", `{"v":1}`)}, nil)
+	if dot != nil && len(dot.GetUpdated()) == 1 {
+		commit("14. probe.a с верной ревизией", []*configpb.SharedKVRecord{rec("probe.a", dot.GetUpdated()[0].GetRevision(), `{"v":2}`)}, nil)
+		commit("15. probe.a с устаревшей ревизией (ждём EConflict)", []*configpb.SharedKVRecord{rec("probe.a", dot.GetUpdated()[0].GetRevision(), `{"v":3}`)}, nil)
+	}
+	commit("16. две точки: op.x.1", []*configpb.SharedKVRecord{rec("op.x.1", "", `{}`)}, nil)
+	commit("17. точка и /: probe/x.y", []*configpb.SharedKVRecord{rec("probe/x.y", "", `{}`)}, nil)
+	commit("18. два ключа с точкой одним коммитом", []*configpb.SharedKVRecord{rec("multi.1", "", `{}`), rec("multi.2", "", `{}`)}, nil)
+	commit("19. удаление ключей с точкой", nil, []*configpb.SharedKVRecordInfo{{Key: "probe.a"}, {Key: "op.x.1"}, {Key: "multi.1"}, {Key: "multi.2"}})
+	commitPrefix("11. как клиент AxxonNext: префикс AppData, плоский ключ", "AppData", []*configpb.SharedKVRecord{rec("configurator-probe", "", `{}`)}, nil)
+	commitPrefix("12. удаление ключа под AppData", "AppData", nil, []*configpb.SharedKVRecordInfo{{Key: "configurator-probe"}})
+	commit("6. удаление пробных ключей", nil, []*configpb.SharedKVRecordInfo{{Key: "probe/a"}, {Key: "probe/b"}, {Key: "probe/c"}, {Key: "probe/op/x-1"}, {Key: "probe-flat"}, {Key: "probe-zero"}, {Key: "probe/zero"}})
+}
+
+// probeKVRead повторяет чтения клиента AxxonNext (axxonnext.ui SharedKVStorage.cs:53-64):
+// имена под пустым префиксом и ревизии ключей в урезанном виде.
+func probeKVRead(ctx context.Context, kv configpb.SharedKVStorageServiceClient) {
+	read := func(title, prefix string, view configpb.ESharedKVRecordView, keys ...string) {
+		req := &configpb.GetRecordsStreamRequest{Prefix: prefix, View: view, ChunkSizeKb: 1024}
+		for _, k := range keys {
+			req.Items = append(req.Items, &configpb.SharedKVRecordInfo{Key: k})
+		}
+		stream, err := kv.GetRecordsStream(ctx, req)
+		if err != nil {
+			fmt.Printf("%s: ошибка %v\n", title, err)
+			return
+		}
+		fmt.Printf("== %s (prefix=%q, keys=%v)\n", title, prefix, keys)
+		for n := 0; n < 200; n++ {
+			r, err := stream.Recv()
+			if err != nil {
+				fmt.Printf("  конец: %v\n", err)
+				return
+			}
+			if r.GetChunkIndex() == 0 {
+				fmt.Printf("  key=%q revision=%q total=%d\n", r.GetInfo().GetKey(), r.GetInfo().GetRevision(), r.GetTotalSizeBytes())
+			}
+		}
+	}
+	read("все имена", "", configpb.ESharedKVRecordView_ESHKV_STRIPPED)
+	read("ревизия несуществующего ключа", "configurator", configpb.ESharedKVRecordView_ESHKV_STRIPPED, "probe/a")
+}
+
+// probeGeneric проверяет запись GenericSettingsService на стенде с хранилищем Consul (Ф-7).
+func probeGeneric(ctx context.Context, gs genericpb.GenericSettingsServiceClient) {
+	const probeContext = "5f0c1e2a-7b3d-4c8e-9a10-c0f1g0000001"
+	ctxID := strings.Replace(probeContext, "g", "a", 1) // UUID пробы, заведомо не занятый
+	values := func(n float64) *structpb.Struct {
+		s, _ := structpb.NewStruct(map[string]any{"probe": "configurator", "n": n, "nested": map[string]any{"ok": true}})
+		return s
+	}
+	save := func(title, rev string, n float64) string {
+		r, err := gs.SaveSettings(ctx, &genericpb.SaveSettingsRequest{
+			Settings: &genericpb.Settings{Info: &genericpb.SettingsInfo{Context: ctxID, Revision: rev}, Values: values(n)},
+			Scope:    genericpb.ESettingsScope_SETTINGS_SCOPE_GLOBAL,
+		})
+		if err != nil {
+			fmt.Printf("%s: ошибка gRPC %v\n", title, err)
+			return ""
+		}
+		fmt.Printf("%s: result=%v updated=%v\n", title, r.GetResult(), r.GetUpdated())
+		return r.GetUpdated().GetRevision()
+	}
+	get := func(title string) {
+		r, err := gs.GetSettings(ctx, &genericpb.GetSettingsRequest{Context: ctxID, Scope: genericpb.ESettingsScope_SETTINGS_SCOPE_GLOBAL})
+		if err != nil {
+			fmt.Printf("%s: ошибка gRPC %v\n", title, err)
+			return
+		}
+		fmt.Printf("%s: info=%v values=%v\n", title, r.GetSettings().GetInfo(), r.GetSettings().GetValues().AsMap())
+	}
+	fmt.Printf("context=%s\n", ctxID)
+	get("0. чтение до записи")
+	rev1 := save("1. новая запись, пустая ревизия", "", 1)
+	get("2. чтение")
+	save("3. повтор с пустой ревизией (ждём CONFLICT)", "", 2)
+	save("4. повтор со старой ревизией (ждём CONFLICT после шага 5)", rev1, 3)
+	save("5. повтор с устаревшей ревизией", rev1, 4)
+	get("6. чтение")
+	r, err := gs.RemoveSettings(ctx, &genericpb.RemoveSettingsRequest{
+		ToRemove: &genericpb.SettingsInfo{Context: ctxID}, Scope: genericpb.ESettingsScope_SETTINGS_SCOPE_GLOBAL})
+	fmt.Printf("7. удаление: result=%v err=%v\n", r.GetResult(), err)
+	get("8. чтение после удаления")
+}
+
+// probeKVChars пишет по одному ключу на символ и сверяет имена при чтении (кодирование ключей, Ф-7).
+func probeKVChars(ctx context.Context, kv configpb.SharedKVStorageServiceClient) {
+	keys := []string{"k.plain", "k.ops%2Fop-1", "k.a_b", "k.a-b", "k.a:b", "k.a~b", "k.A=B", "k.a+b", "k.a b", "k.0123abcdef", "k.a%2Eb", "k.a,b"}
+	written := map[string]bool{}
+	for _, key := range keys {
+		r, err := kv.Commit(ctx, &configpb.SharedKVCommitRequest{Prefix: "configurator",
+			Set: []*configpb.SharedKVRecord{{Key: key, Value: []byte("{}")}}})
+		switch {
+		case err != nil:
+			fmt.Printf("%-16q ошибка gRPC %v\n", key, err)
+		case r.GetErrorCode() != configpb.SharedKVCommitResponse_EOK:
+			fmt.Printf("%-16q %v\n", key, r.GetErrorCode())
+		default:
+			got := ""
+			if len(r.GetUpdated()) == 1 {
+				got = r.GetUpdated()[0].GetKey()
+			}
+			written[key] = true
+			fmt.Printf("%-16q EOK, ответ Commit — %q\n", key, got)
+		}
+	}
+	stream, err := kv.GetRecordsStream(ctx, &configpb.GetRecordsStreamRequest{Prefix: "configurator", View: configpb.ESharedKVRecordView_ESHKV_STRIPPED})
+	if err != nil {
+		fail("чтение: %v", err)
+	}
+	var removed []*configpb.SharedKVRecordInfo
+	for {
+		r, err := stream.Recv()
+		if err != nil {
+			break
+		}
+		if r.GetChunkIndex() == 0 {
+			k := r.GetInfo().GetKey()
+			fmt.Printf("чтение: %q записан=%v\n", k, written[k])
+			removed = append(removed, &configpb.SharedKVRecordInfo{Key: k})
+		}
+	}
+	r, err := kv.Commit(ctx, &configpb.SharedKVCommitRequest{Prefix: "configurator", Removed: removed})
+	fmt.Printf("удаление %d ключей: %v %v\n", len(removed), r.GetErrorCode(), err)
+}

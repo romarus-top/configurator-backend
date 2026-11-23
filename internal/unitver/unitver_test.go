@@ -406,7 +406,7 @@ func TestRecreatedRecordNewEpoch(t *testing.T) {
 
 	rr := httptest.NewRecorder()
 	fake.ControlHandler().ServeHTTP(rr, httptest.NewRequest(http.MethodPost, "/control/kv/delete",
-		strings.NewReader(`{"key":"units/`+camA+`"}`)))
+		strings.NewReader(`{"key":"`+ngp.EncodeKVKey("units/"+camA)+`"}`)))
 	if rr.Code != http.StatusNoContent {
 		t.Fatalf("удаление записи: %d", rr.Code)
 	}

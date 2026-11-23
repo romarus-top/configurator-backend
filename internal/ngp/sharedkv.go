@@ -5,11 +5,78 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 const configuratorKVPrefix = "configurator"
+
+// kvKeyType — тип в имени пакета SharedKV: ключ хранится как «k.<экранированный ключ>».
+const kvKeyType = "k."
+
+// EncodeKVKey переводит ключ бакенда в ключ SharedKV, который NGP может записать.
+// NGP складывает запись в пакет roles/<префикс>/<ключ> и требует, чтобы ключ был одним
+// сегментом без «/» вида «Тип.Номер» с непустыми частями; иначе хранилище на Consul отвечает
+// EConflict на весь коммит (../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:263-311,
+// ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:101-104; стенд этапа С, Ф-7).
+// «%», «/», «.» и «\» (экранирование имён NGP) заменяются на %XX, поэтому перевод обратим.
+func EncodeKVKey(key string) string {
+	var b strings.Builder
+	b.WriteString(kvKeyType)
+	for i := 0; i < len(key); i++ {
+		switch c := key[i]; c {
+		case '%', '/', '.', '\\':
+			fmt.Fprintf(&b, "%%%02X", c)
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String()
+}
+
+// DecodeKVKey возвращает ключ бакенда по ключу SharedKV. Ключ не из EncodeKVKey — false:
+// под тем же префиксом его мог записать кто-то другой.
+func DecodeKVKey(stored string) (string, bool) {
+	rest, ok := strings.CutPrefix(stored, kvKeyType)
+	if !ok || rest == "" {
+		return "", false
+	}
+	var b strings.Builder
+	for i := 0; i < len(rest); i++ {
+		c := rest[i]
+		switch c {
+		case '/', '.', '\\':
+			return "", false
+		case '%':
+			if i+2 >= len(rest) {
+				return "", false
+			}
+			hi, okHi := unhex(rest[i+1])
+			lo, okLo := unhex(rest[i+2])
+			if !okHi || !okLo {
+				return "", false
+			}
+			b.WriteByte(hi<<4 | lo)
+			i += 2
+		default:
+			b.WriteByte(c)
+		}
+	}
+	return b.String(), true
+}
+
+func unhex(c byte) (byte, bool) {
+	switch {
+	case '0' <= c && c <= '9':
+		return c - '0', true
+	case 'A' <= c && c <= 'F':
+		return c - 'A' + 10, true
+	case 'a' <= c && c <= 'f':
+		return c - 'a' + 10, true
+	}
+	return 0, false
+}
 
 // KVRecord — запись SharedKV. Value пусто в stripped-ответе и в Updated после Commit.
 type KVRecord struct {
@@ -43,11 +110,11 @@ func (c *Conn) KVCommitBatch(ctx context.Context, set []KVRecord, remove []strin
 	}
 	for _, record := range set {
 		req.Set = append(req.Set, &configpb.SharedKVRecord{
-			Key: record.Key, Revision: record.Revision, Value: record.Value,
+			Key: EncodeKVKey(record.Key), Revision: record.Revision, Value: record.Value,
 		})
 	}
 	for _, key := range remove {
-		req.Removed = append(req.Removed, &configpb.SharedKVRecordInfo{Key: key})
+		req.Removed = append(req.Removed, &configpb.SharedKVRecordInfo{Key: EncodeKVKey(key)})
 	}
 	resp, err := c.kv.Commit(ctx, req)
 	if err != nil {
@@ -58,7 +125,11 @@ func (c *Conn) KVCommitBatch(ctx context.Context, set []KVRecord, remove []strin
 		Updated:  make([]KVRecord, 0, len(resp.GetUpdated())),
 	}
 	for _, record := range resp.GetUpdated() {
-		result.Updated = append(result.Updated, KVRecord{Key: record.GetKey(), Revision: record.GetRevision()})
+		key, ok := DecodeKVKey(record.GetKey())
+		if !ok {
+			continue
+		}
+		result.Updated = append(result.Updated, KVRecord{Key: key, Revision: record.GetRevision()})
 	}
 	return result, nil
 }
@@ -78,7 +149,7 @@ func (c *Conn) KVGet(ctx context.Context, items []KVRecord, stripped bool) ([]KV
 		req.View = configpb.ESharedKVRecordView_ESHKV_STRIPPED
 	}
 	for _, item := range items {
-		req.Items = append(req.Items, &configpb.SharedKVRecordInfo{Key: item.Key, Revision: item.Revision})
+		req.Items = append(req.Items, &configpb.SharedKVRecordInfo{Key: EncodeKVKey(item.Key), Revision: item.Revision})
 	}
 	stream, err := c.kv.GetRecordsStream(ctx, req)
 	if err != nil {
@@ -97,8 +168,13 @@ func (c *Conn) KVGet(ctx context.Context, items []KVRecord, stripped bool) ([]KV
 		if uint64(len(current.Value)) != total {
 			return fmt.Errorf("ngp: значение SharedKV %q неполное: %d из %d байт", current.Key, len(current.Value), total)
 		}
-		records = append(records, current)
 		inRecord = false
+		key, ok := DecodeKVKey(current.Key)
+		if !ok {
+			return nil // чужой ключ под префиксом configurator
+		}
+		current.Key = key
+		records = append(records, current)
 		return nil
 	}
 	start := func(info *configpb.SharedKVRecordInfo, response *configpb.GetRecordsStreamResponse) error {

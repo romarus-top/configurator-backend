@@ -591,14 +591,14 @@ func TestReplicaReadLagAndCentralCAS(t *testing.T) {
 	kvA := sharedKVEnv{client: configpb.NewSharedKVStorageServiceClient(envA.conn), server: serverA, ctx: withToken(tokenA)}
 	kvB := sharedKVEnv{client: configpb.NewSharedKVStorageServiceClient(envB.conn), server: serverB, ctx: withToken(tokenB)}
 	created := kvA.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("leases/op", "", "owner-a"),
+		setRecord("leases.op", "", "owner-a"),
 	}})
 	waitForKVValue(t, kvB, "owner-a")
 	updated := kvA.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("leases/op", created.GetUpdated()[0].GetRevision(), "owner-a-2"),
+		setRecord("leases.op", created.GetUpdated()[0].GetRevision(), "owner-a-2"),
 	}})
 	conflict := kvB.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
-		setRecord("leases/op", created.GetUpdated()[0].GetRevision(), "owner-b"),
+		setRecord("leases.op", created.GetUpdated()[0].GetRevision(), "owner-b"),
 	}})
 	if conflict.GetErrorCode() != configpb.SharedKVCommitResponse_EConflict {
 		t.Fatalf("CAS на B по устаревшей ревизии = %v, ожидали EConflict", conflict)
@@ -618,7 +618,7 @@ func TestReplicaReadLagAndCentralCAS(t *testing.T) {
 	}
 	waitForCameraName(t, envB, tokenB, uid, "Видно после репликации")
 	waitForKVValue(t, kvB, "owner-a-2")
-	if got := string(oneRecord(t, kvA, "configurator", "leases/op").GetChunkData()); got != "owner-a-2" {
+	if got := string(oneRecord(t, kvA, "configurator", "leases.op").GetChunkData()); got != "owner-a-2" {
 		t.Fatalf("CAS на B всё же записал A: %q; updated=%v", got, updated)
 	}
 
@@ -648,7 +648,7 @@ func waitForKVValue(t *testing.T, e sharedKVEnv, want string) {
 	t.Helper()
 	deadline := time.Now().Add(2 * time.Second)
 	for {
-		got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator", Items: []*configpb.SharedKVRecordInfo{{Key: "leases/op"}}})
+		got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator", Items: []*configpb.SharedKVRecordInfo{{Key: "leases.op"}}})
 		if len(got) == 1 && string(got[0].GetChunkData()) == want {
 			return
 		}
@@ -684,7 +684,7 @@ func TestReplicaDelayedSharedConfigEvent(t *testing.T) {
 	defer cancel()
 	n.awaitActive(t, "replica-shared", filters)
 	kvA := sharedKVEnv{client: configpb.NewSharedKVStorageServiceClient(envA.conn), server: serverA, ctx: withToken(tokenA)}
-	kvA.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{setRecord("leases/op", "", "owner")}})
+	kvA.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{setRecord("leases.op", "", "owner")}})
 	result := make(chan *eventspb.Events, 1)
 	go func() {
 		for {
@@ -709,7 +709,7 @@ func TestReplicaDelayedSharedConfigEvent(t *testing.T) {
 		if err := packet.GetItems()[0].GetBody().UnmarshalTo(body); err != nil {
 			t.Fatal(err)
 		}
-		if body.GetName() != "roles/configurator/leases/op" || body.GetAction() != eventspb.SharedConfigChangedEvent_ADDED {
+		if body.GetName() != "roles/configurator/leases.op" || body.GetAction() != eventspb.SharedConfigChangedEvent_ADDED {
 			t.Fatalf("событие реплики = %v", body)
 		}
 	case <-time.After(2 * time.Second):

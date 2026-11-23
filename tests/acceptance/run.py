@@ -147,10 +147,11 @@ def _baseline_status(baseline, report_name):
     return None
 
 
-def evaluate(manifest, prototype, report, baseline, passed_before, summary):
+def evaluate(manifest, prototype, report, baseline, passed_before, summary, target="fake"):
     errors = []
     current = manifest["prototypes"][_prototype_index(manifest, prototype)]
     accepted_before = _accepted_before(manifest, prototype)
+    stand_known_fail = current.get("stand_known_fail", []) if target == "stand" else []
 
     required = []
     for item in accepted_before + [current]:
@@ -160,9 +161,13 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary):
         status = status_of(report, name)
         is_required = any(_matches_name(name, _test_name(value)) for value in required)
         is_allowed_skip = any(_matches_name(name, allowed) for allowed in allowed_skip)
+        is_stand_override = any(
+            value.get("overrides_required") is True and _matches_name(name, value["test"])
+            for value in stand_known_fail
+        )
         if status == "SKIP" and is_allowed_skip and not is_required:
             continue
-        if status != "PASS":
+        if status != "PASS" and not (status == "FAIL" and is_stand_override):
             errors.append(f"обязательный или принятый раньше тест {name!r}: {status or 'нет строки'}")
 
     for value in current.get("forbidden_fail", []):
@@ -171,6 +176,7 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary):
             errors.append(f"запрещённая строка FAIL: {name}")
 
     known_fail = [_test_name(value) for value in current.get("known_fail", [])]
+    known_fail += [_test_name(value) for value in stand_known_fail]
     for name, status in report.items():
         if status != "FAIL" or any(_matches_name(name, known) for known in known_fail):
             continue
@@ -219,8 +225,10 @@ def required_scenarios(manifest, prototype):
     return out
 
 
-def scenario_errors(manifest, prototype, result):
+def scenario_errors(manifest, prototype, result, target="fake"):
     """Ошибки приёмки по итогу сценариев: result — pass, fail или None (не запускались)."""
+    if target == "stand":
+        return []
     paths = required_scenarios(manifest, prototype)
     if not paths or result == "pass":
         return []
@@ -279,25 +287,26 @@ def _baseline_path(manifest, current, manifest_path):
     return ROOT / baseline
 
 
-def _load_check_stand():
+def _load_check_stand(api, tests):
     tools = str(CONSOLEM / "tools")
     if tools not in sys.path:
         sys.path.insert(0, tools)
     argv = sys.argv
-    sys.argv = [argv[0]]
+    sys.argv = [argv[0], "--api", str(api), "--tests", str(tests)]
     try:
         return importlib.import_module("check_stand")
     finally:
         sys.argv = argv
 
 
-def stream_guard_page(consolem, out_dir, query):
+def stream_guard_page(tests, out_dir, query):
     """Копия tests/api.html consolem с обёрткой З-3; возвращает путь страницы с параметрами."""
-    source = Path(consolem) / "tests" / "api.html"
+    tests = Path(tests).resolve()
+    source = tests / "api.html"
     html = source.read_text(encoding="utf-8")
     if html.count(HARNESS_TAG) != 1 or html.count("<head>") != 1:
         raise Refusal(f"{source}: не найдены <head> и {HARNESS_TAG} — страница consolem изменилась, обёртку З-3 надо сверить")
-    base = '<base href="' + (Path(consolem) / "tests").resolve().as_uri() + '/">'
+    base = '<base href="' + tests.as_uri() + '/">'
     html = html.replace("<head>", "<head>\n" + base, 1)
     html = html.replace(HARNESS_TAG, HARNESS_TAG + "\n" + STREAM_GUARD, 1)
     out = Path(out_dir)
@@ -353,6 +362,9 @@ def _print_summary(summary):
 def _parser():
     parser = argparse.ArgumentParser(description="Приёмка прототипа по манифесту ADR-004")
     parser.add_argument("--stand")
+    parser.add_argument("--target", choices=["fake", "stand"], default="fake")
+    parser.add_argument("--api", default=str(CONSOLEM / "api"))
+    parser.add_argument("--tests", default=str(CONSOLEM / "tests"))
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--prototype", required=True)
     parser.add_argument("--alternator-summary")
@@ -368,6 +380,12 @@ def _parser():
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.target == "stand" and args.scenarios:
+        print("Отказ запуска: --scenarios недоступен с --target stand", file=sys.stderr)
+        return 2
+    if args.target == "stand" and args.write_passed:
+        print("Отказ запуска: --write-passed недоступен с --target stand", file=sys.stderr)
+        return 2
     if args.print_scenarios:
         try:
             manifest = _load_manifest(Path(args.manifest))
@@ -379,6 +397,15 @@ def main(argv=None):
         return 0
     if not args.stand:
         parser.error("нужен --stand")
+    tests = Path(args.tests).resolve()
+    api = Path(args.api).resolve()
+    if api != (tests.parent / "api").resolve():
+        print(
+            "Отказ запуска: --api должен быть каталогом ../api относительно --tests "
+            f"(получено {api}, ожидается {tests.parent / 'api'})",
+            file=sys.stderr,
+        )
+        return 2
     try:
         manifest = _load_manifest(Path(args.manifest))
         current = manifest["prototypes"][_prototype_index(manifest, args.prototype)]
@@ -403,8 +430,8 @@ def main(argv=None):
                 line for line in passed_path.read_text(encoding="utf-8").splitlines() if line
             )
         summary = None
-        check_stand = _load_check_stand()
-        page = stream_guard_page(CONSOLEM, ROOT / ".run", PAGE_QUERY)
+        check_stand = _load_check_stand(api, tests)
+        page = stream_guard_page(tests, ROOT / ".run", PAGE_QUERY)
         try:
             capabilities = _fetch_capabilities(args.stand)
         except (OSError, ValueError, json.JSONDecodeError) as error:
@@ -453,9 +480,12 @@ def main(argv=None):
     evaluated_current["capabilities"] = capabilities
 
     errors.extend(evaluate(
-        evaluation_manifest, args.prototype, report, baseline, passed_before, summary
+        evaluation_manifest, args.prototype, report, baseline, passed_before, summary,
+        target=args.target,
     ))
-    errors.extend(scenario_errors(manifest, args.prototype, args.scenarios))
+    errors.extend(scenario_errors(manifest, args.prototype, args.scenarios, target=args.target))
+    if args.target == "stand":
+        print("Сценарии — на поддельном NGP (make scenarios), на стенде не запускаются")
     _print_summary(summary)
     if errors:
         for error in errors:
