@@ -1,0 +1,30 @@
+units=342 kinds=19 profiles=19 versions=['1']
+виды: archive.backup=1, archive.edge=1, archive.incidents=1, archive.local=3, archive.network=13, camera=78, det=14, domain=1, folder=31, server=24, stream=156, volume=19
+domains=1 domain uid=10000001-0000-4000-8000-000000000000
+me=90000001-0000-4000-8000-000000000000 login=root timezone=Europe/Moscow
+access: users=387 enabled=376 roles=9 groups=9
+другие включённые логины=375; первые=['admin', 'it.chief', 'commissioning', 'installer2', 'ivan']
+reference: operations=118 features=13; stand keys=['deviceConfig', 'exportReference', 'ipScanMax', 'journal', 'scenarioKinds', 'scenariosMax']
+servers=24 allocated=12 free=12 online=20 offline=4
+cameras=78 со serverId=78 на offline allocated=14
+camera enabled=false=2 licenseExceeded=0
+распределение камер по allocated servers: Центр/Сервер — Офис=5, Центр/Сервер — Цех=12, Склады/Сервер — КПП=11, Склады/Сервер — Ангар=15, Периметр/Сервер — Парковка=13, Периметр/Сервер — Бизнес-центр=3, Парк/Сервер — Столовая=4, ТЦ/Сервер — Склад запчастей=3, Логистика/Сервер — Котельная=3, Периметр/Сервер — Медпункт=3, Филиал/Сервер — Учебный центр=4, Центр/Сервер — Тестовый стенд=2
+folders=31 root=14 nested=17 memberships=225
+folders >2 devices: Помещения=3, Цех=12, КПП=11, Ангар=15, Парковка=13, Периметр — все площадки=11, Входные группы=11, Ночной обход=14, Под наблюдением ЧОП=15, Видеоаналитика=15, Приоритетные=15, Пожарные выходы=14, Эвакуационные пути=15, Кассовые зоны=15, Проверка подрядчика=15, Инвентаризация=14, Экспорт по запросу=15
+Главный вход: uid=30000013-0000-4000-8000-000000000000 identifier=1 server=Центр/Сервер — Офис children={'det': 13, 'stream': 2} folders=12
+otherFolder вне Главного входа=19
+камера только с потоками=76
+незнакомые дочерние строки камер=0
+archives: archive.backup=1, archive.edge=1, archive.incidents=1, archive.local=3, archive.network=13; volumes=19
+storage server=Центр/Сервер — Офис uid=20000001-0000-4000-8000-000000000000 freeNonSystem=12 disks=['E:', 'F:', 'G:', 'H:', 'I:', 'J:', 'K:', 'L:', 'M:', 'N:', 'O:', 'P:']
+storage server=Центр/Сервер — Цех uid=20000004-0000-4000-8000-000000000000 freeNonSystem=3 disks=['D:', 'F:', 'G:']
+storage server=Склады/Сервер — Ангар uid=20000006-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=Периметр/Сервер — Парковка uid=20000007-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=Периметр/Сервер — Бизнес-центр uid=20000025-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=Парк/Сервер — Столовая uid=20000026-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=ТЦ/Сервер — Склад запчастей uid=20000027-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=Периметр/Сервер — Медпункт uid=20000029-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=Филиал/Сервер — Учебный центр uid=20000030-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+storage server=Центр/Сервер — Тестовый стенд uid=20000031-0000-4000-8000-000000000000 freeNonSystem=4 disks=['D:', 'E:', 'F:', 'G:']
+камера на offline server: КПП — въезд, КПП — выезд, Будка охраны, Шлагбаум, Весовая, Парковка служебная, Периметр восток, Периметр запад, Смотровая, Склад КПП, Проходная, Котёл 1, Котёл 2, Щитовая
+unallocated: Сервер — Котельная, Сервер — Резервный шлюз, Сервер — Насосная, Сервер — Трансформаторная, Сервер — Гараж, Сервер — Столовая, Сервер — Архив, Сервер — Лаборатория, Сервер — Дизель-генератор, Сервер — Водонапорная, Сервер — Компрессорная, Сервер — Проходная-2

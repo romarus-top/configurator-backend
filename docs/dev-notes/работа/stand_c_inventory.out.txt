@@ -1,0 +1,64 @@
+== проверки на стенде: 164 строк
+статусы: {'не проверено': 163, 'иное': 1}
+«нужно к»: {'С': 54, 'большой домен': 26, '1.3': 21, '1.1': 16, '0.1': 13, '1.2': 13, '0.3': 8, '1.3а': 4, 'несколько узлов': 3, '3.4': 1, '5': 1, '2.2': 1, '0.2': 1, 'второй стенд': 1, 'Решение владельца по К-4, 2026-11-14 (`docs/dev-notes/компромиссы.md`, К-4, вариант в)': 1}
+нужно к С (54): С-1 С-2 С-5 С-12 П0-1 П0-3 П0-4 П0-5 П0-7 П0-8 П0-9 П0-11 П0-12 П0-13 П0-14 П1-4 П1-7 П1-10 П1-12 П1-13 П1-14 П1-16 П1-17 П1-18 П1-19 П1-20 П1-21 П2-1 П2-2 П2-3 П2-4 П2-5 П2-6 П2-7 П2-8 П3-1 П3-2 П3-3 П3-4 П3-5 П3-6 П3-7 П3-8 П3-9 П3-10 П3-11 П3-12 П3-13 П3-14 П-С-1 П-С-2 П-С-3 П-С-4 П-С-5
+нужно к нескольким узлам (3): П13а-5 П13а-6 П13а-7
+== кандидаты «нужно несколько узлов»: 22
+  Д11-1:13 С-5:32 С-6:33 С-10:37 П1-3:61 П1-4:62 П1-10:68 П3-3:90 П3-7:94 П-БД-8:109 П-БД-17:118 П-БД-24:125 П12-3:148 П12-4:149 П13-5:163 П13-9:167 П13-11:169 П13-17:175 П13-18:176 П13а-5:184 П13а-6:185 П13а-7:186
+== служебные ручки поддельного NGP: 22
+  /control/calls tests/fakengp/control.go:75
+  /control/calls/reset tests/fakengp/control.go:81
+  /control/camera tests/fakengp/control.go:166
+  /control/edit tests/fakengp/control.go:185
+  /control/events tests/fakengp/control.go:250
+  /control/events/break tests/fakengp/control.go:291
+  /control/fail-next tests/fakengp/control.go:418
+  /control/format-duration tests/fakengp/control.go:405
+  /control/hold-change tests/fakengp/control.go:360
+  /control/internal/change-config tests/fakengp/control.go:356
+  /control/internal/membership tests/fakengp/control.go:358
+  /control/internal/replica-snapshot tests/fakengp/control.go:355
+  /control/internal/shared-kv-commit tests/fakengp/control.go:357
+  /control/kv tests/fakengp/control.go:85
+  /control/kv/delete tests/fakengp/control.go:86
+  /control/kv/offline tests/fakengp/control.go:88
+  /control/license-limit tests/fakengp/control.go:382
+  /control/node-offline tests/fakengp/control.go:308
+  /control/replicas tests/fakengp/control.go:354
+  /control/reset tests/fakengp/control.go:101
+  /control/state tests/fakengp/control.go:56
+  /control/token-ttl tests/fakengp/control.go:340
+== обращения бакенда к /control/ поддельного NGP: 6
+  internal/standreset/standreset.go:36
+  internal/standreset/standreset.go:46
+  internal/standreset/standreset.go:73
+  internal/standreset/standreset.go:84
+  internal/standreset/standreset.go:116
+  internal/standreset/standreset.go:118
+== служебные ручки в сценариях, приёмке и скриптах: 21 разных, 56 обращений
+    7 /control/b/start
+    6 /control/b/stop
+    5 /control/b/resume
+    4 /control/hold-change
+    4 /control/kv
+    4 /control/b/pause
+    3 /control/calls
+    3 /control/events/break
+    2 /control/reset
+    2 /control/state
+    2 /control/calls/reset
+    2 /control/camera
+    2 /control/token-ttl
+    2 /control/kv/offline
+    2 /control/replicas
+    1 /control/edit
+    1 /control/kv/delete
+    1 /control/format-duration
+    1 /control/fail-next
+    1 /control/license-limit
+    1 /control/events
+== прототипы манифеста: 8
+  0.0 (accepted-fake), 0.1a (accepted-fake), 0.1b (accepted-fake), 0.2 (accepted-fake), 0.3 (accepted-fake), 1.1 (accepted-fake), 1.2 (accepted-fake), 1.3 (accepted-fake)
+known_fail с until: С — 0
+== упоминаний прототипа С в заглушки.md: 1
+== упоминаний прототипа С в компромиссы.md: 6

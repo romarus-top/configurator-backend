@@ -1,0 +1,45 @@
+храповик 1.3: 43 строк; прямо перечислены в required: 40; остальные приняты через passed-* ранее: 3
+01	tests/api-units.js:349-360	FX=-	stand=-	mutation=-	/units?q=&fields=vendor — только по производителю
+02	tests/api-units.js:1101-1116	FX=-	stand=-	mutation=-	UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля
+03	tests/api-pages.js:366-389	FX=archives,devices,domains,folders,volumes	stand=-	mutation=-	Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404
+04	tests/api-pages.js:390-402	FX=devices,folders	stand=-	mutation=-	Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax
+05	tests/api-devices.js:186-196	FX=-	stand=-	mutation=POST	Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное
+06	tests/api-devices.js:101-117	FX=servers	stand=-	mutation=-	Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт
+07	tests/harness.js	FX=-	stand=-	mutation=-	Каждая объявленная операция покрыта тестами
+08	tests/api-devices.js:1086-1106	FX=devices	stand=fixturePatch	mutation=PATCH	Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera — часы системы не остановить: срок отложенной правки не промотать
+09	tests/api-pages.js:211-222	FX=units	stand=fixturePatch	mutation=-	Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством serverId
+10	tests/api-automation.js:37-46	FX=-	stand=-	mutation=-	Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта
+11	tests/harness.js	FX=-	stand=-	mutation=-	Неподдержанные операции отвечают 404 NO_ROUTE
+12	tests/api-storage.js:91-101	FX=-	stand=-	mutation=-	Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано
+13	tests/api-pages.js:174-180	FX=-	stand=-	mutation=-	Объекты: status и kind — ИЛИ внутри себя
+14	tests/api-pages.js:118-140	FX=folders	stand=-	mutation=-	Объекты: total только без фильтра, папки объекта — Unit.folders по uid
+15	tests/api-pages.js:158-173	FX=devices	stand=fixturePatch,stand.sparsePages	mutation=-	Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё
+16	tests/api-pages.js:181-198	FX=archives,devices,folders	stand=fixturePatch	mutation=-	Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+17	tests/api-pages.js:141-157	FX=devices	stand=-	mutation=-	Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов
+18	tests/api-hardware.js:166-174	FX=-	stand=-	mutation=POST	Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+19	tests/api-hardware.js:175-196	FX=folders	stand=-	mutation=POST	Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+20	tests/api-hardware.js:197-213	FX=devices,folders	stand=-	mutation=POST	Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+21	tests/api-devices.js:128-142	FX=devices	stand=-	mutation=,POST	Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null
+22	tests/harness.js	FX=-	stand=-	mutation=-	Ответы соответствуют openapi.json
+23	tests/api-hardware.js:447-474	FX=-	stand=-	mutation=DELETE	Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+24	tests/api-domains.js:268-277	FX=-	stand=-	mutation=-	Папка: создать корневую и вложенную; родитель в другом домене — 422
+25	tests/api-pages.js:403-433	FX=devices,folders	stand=-	mutation=POST	Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax
+26	tests/api-hardware.js:510-520	FX=-	stand=-	mutation=POST	Повтор: новая правка очищает его целиком, откат отменённого не очищает
+27	tests/api-hardware.js:475-495	FX=-	stand=-	mutation=POST	Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+28	tests/api-hardware.js:496-509	FX=-	stand=-	mutation=POST	Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+29	tests/api-pages.js:101-117	FX=devices	stand=-	mutation=-	Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется
+30	tests/api-units.js:1074-1088	FX=-	stand=-	mutation=-	Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1
+31	tests/api-access.js:163-168	FX=-	stand=-	mutation=-	Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»
+32	tests/api-read.js:92-110	FX=-	stand=-	mutation=-	Справочники: коды, без подписей
+33	tests/api-read.js:263-270	FX=access,me	stand=/test/reset,actAs	mutation=POST	Стенд: actAs — прогон от имени другого администратора
+34	tests/api-read.js:248-254	FX=timezone	stand=fixturePatch	mutation=-	Стенд: fixturePatch меняет набор только на этот прогон
+35	tests/api-pages.js:56-66	FX=folders	stand=-	mutation=-	Страницы: вставка не сдвигает, строки не теряются и не повторяются
+36	tests/api-read.js:68-77	FX=access,me,timezone	stand=-	mutation=-	Текущий администратор и часы сервера: me набора, время — сейчас по стенду
+37	tests/api-storage.js:68-79	FX=-	stand=-	mutation=-	Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED
+38	tests/api-devices.js:165-185	FX=devices	stand=-	mutation=DELETE	Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+39	tests/api-devices.js:143-164	FX=devices,folders	stand=-	mutation=DELETE	Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта
+40	tests/api-hardware.js:48-59	FX=-	stand=-	mutation=PATCH	Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+41	tests/api-hardware.js:32-47	FX=-	stand=-	mutation=PATCH	Устройство: переименовать — 200, версия +1, ETag, изменение в потоке
+42	tests/harness.js	FX=-	stand=-	mutation=-	Файлы тестов загрузились
+43	tests/api-storage.js:41-49	FX=-	stand=-	mutation=-	Хранилище: создать локальное с первым томом — 200, оба в списках
+разрешено тел тестов: 480; не найдено обязательных: 0

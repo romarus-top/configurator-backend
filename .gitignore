@@ -12,6 +12,7 @@ CLAUDE.local.md
 .superpowers/
 
 deploy/dev.env
+deploy/stand.env
 bin/
 .run/
 tests/acceptance/reports/*.txt

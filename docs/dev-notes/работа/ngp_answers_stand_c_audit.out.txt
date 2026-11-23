@@ -1,0 +1,308 @@
+== Опорные утверждения ==
+[ok] NBL/DomainService.cpp:399 ← void GetVersionHandler
+[ok] NBL/DomainService.cpp:404 ← resp.set_version(NGPVersionInfo.VersionString)
+[ok] VI/include/VersionInfo/ngpVersion.h:59 ← const char* CommitHash
+[ok] VI/include/VersionInfo/ngpVersion.h:77 ← const char* VersionString
+[ok] ../ngp.axxon/Build/cmake/VersionConfiguration.cmake:109 ← COMMAND "${GIT_EXECUTABLE}" log -1 --format=%h
+[ok] ../ngp.axxon/Build/cmake/VersionConfiguration.cmake:126 ← option(NGP_USE_BUILD_VALUES
+[ok] ../ngp.axxon/Build/cmake/VersionConfiguration.cmake:128 ← set(NGP_COMMIT_HASH
+[ok] ../ngp.axxon/Build/cmake/VersionConfiguration.cmake:148 ← set(NGP_VERSION_STRING
+[ok] ../ngp.axxon/Vendor/default.config:107 ← NGP_COMMIT_HASH=1337c0d3
+[ok] ../ngp.axxon/Vendor/default.config:113 ← NGP_VERSION_MAJOR=5
+[ok] NBL/DomainService.cpp:429 ← void GetPlatformInfoHandler
+[ok] NBL/DomainService.cpp:461 ← resp.set_server_version
+[ok] NBL/DomainService.cpp:476 ← resp.mutable_additional_info
+[ok] IS/HostAgent.cpp:1196 ← pi->NgpVersion
+[ok] IS/HostAgent.cpp:1197 ← boost::format
+[ok] IS/HostAgent.cpp:1202 ← NGPVersionInfo.CommitHash
+[ok] NBL/ConfigurationManager.cpp:92 ← void GetRevisionInfoHandler
+[ok] NBL/ConfigurationManager.cpp:96 ← UNIMPLEMENTED
+[ok] NBL/ConfigurationManager.cpp:99 ← void SetRevisionHandler
+[ok] NBL/ConfigurationManager.cpp:103 ← UNIMPLEMENTED
+[ok] NBL/ConfigurationManager.cpp:110 ← checkAllNeededPermissions
+[ok] NBL/ConfigurationManager.cpp:172 ← auto call = NGrpcHelpers::AsyncRun
+[ok] NBL/ConfigurationManager.cpp:187 ← ha->Backup
+[ok] NBL/ConfigurationManager.cpp:207 ← AsyncWriteAll
+[ok] NBL/ConfigurationManager.cpp:239 ← InfraServer::RestoreParameters rp
+[ok] NBL/ConfigurationManager.cpp:241 ← rp.ProcessLocal
+[ok] NBL/ConfigurationManager.cpp:245 ← rp.DeleteLocal
+[ok] NBL/ConfigurationManager.cpp:298 ← wait_for(std::chrono::seconds(2))
+[ok] NBL/ConfigurationManager.cpp:314 ← ha->Restore
+[ok] NBL/ConfigurationManager.cpp:334 ← HasUnrestrictedAccess
+[ok] NBL/ConfigurationManager.cpp:335 ← FEATURE_ACCESS_DETECTORS_SETUP
+[ok] NBL/ConfigurationManager.cpp:342 ← FEATURE_ACCESS_CHANGING_LAYOUTS
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:37 ← Json::Value serializeConfigPacket
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:58 ← serializeMainConfigPacket
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:61 ← serializeSecretsPacket
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:108 ← Json::Value saveConfig
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:112 ← GetAllNames
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:115 ← OBJECT_TYPE_VAULT
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:125 ← void restoreConfig
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:144 ← for (const auto& config : serializedConfig)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:155 ← changeSet.Created
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:159 ← parsedPacket.Version
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:164 ← configRepo->Commit
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:170 ← Backup Tool: restored backup
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:178 ← if (removeOldItems)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:190 ← processedConfigs.find
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:202 ← removed old items
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:228 ← SECTION_VERSION
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:251 ← if (parameters.ProcessLocal)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:256 ← if (parameters.ProcessShared)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:261 ← if (parameters.ProcessLicense)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:266 ← if (parameters.ProcessTickets)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:281 ← void JsonBackupSerializer::RestoreBackup
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:296 ← executionManager->StopApplications
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:300 ← executionManager->StartApplications
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:355 ← if (parameters.ProcessLocal)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:358 ← parameters.DeleteLocal
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:361 ← if (parameters.ProcessShared)
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:364 ← parameters.DeleteShared
+[ok] IS/HostAgent.cpp:846 ← void Restore
+[ok] IS/HostAgent.cpp:853 ← Another restore operation in progress
+[ok] IS/HostAgent.cpp:904 ← auto task =
+[ok] IS/HostAgent.cpp:919 ← processor.RestoreBackup
+[ok] IS/HostAgent.cpp:932 ← m_executor->Post(task)
+[ok] NBL/GroupManager.cpp:302 ← CConfigRepoGetter
+[ok] ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:67 ← ConfigManagement/Manager
+[ok] SM/SecurityManagerImpl.cpp:1234 ← m_sharedRepo->GetConfigPart
+[ok] SM/SecurityManagerImpl.cpp:1276 ← m_sharedRepo->Commit
+[ok] NBL/SharedKVStorageService.cpp:23 ← ROLE_NAME_PREFIX
+[ok] NBL/SharedKVStorageService.cpp:35 ← ROLE_NAME_PREFIX + prefix
+[ok] NBL/SharedKVStorageService.cpp:53 ← CSharedRepoGetter
+[ok] NBL/SharedKVStorageService.cpp:81 ← GetAllNames
+[ok] NBL/MacrosHolder.cpp:111 ← CSharedRepoGetter
+[ok] IS/ConfigRepo.cpp:645 ← SCommitResult* Commit
+[ok] IS/ConfigRepo.cpp:675 ← m_snapshot->Commit
+[ok] IS/ConfigRepo.cpp:821 ← NotifyStatus(changes.removed
+[ok] IS/ConfigRepo.cpp:822 ← NotifyStatus(changes.modified
+[ok] IS/ConfigRepo.cpp:823 ← NotifyStatus(changes.created
+[ok] IS/ConfigRepo.cpp:854 ← configChanged.Version.Id
+[ok] NBL/EventTransform.cpp:1729 ← SConfigChangedEvent& in
+[ok] NBL/EventTransform.cpp:1740 ← out.set_action
+[ok] NBL/EventTransform.cpp:1751 ← SharedConfigChangedEvent& out
+[ok] NBL/EventTransform.cpp:1773 ← out.set_name
+[ok] NBL/DomainNotificationService.cpp:57 ← ET_HostStatusChangedEvent
+[ok] NBL/DomainNotificationService.cpp:64 ← ET_SharedConfigChangedEvent
+[ok] SM/SecurityManagerImpl.cpp:801 ← std::string CreateSession
+[ok] SM/SecurityManagerImpl.cpp:811 ← query.GetRolesByUserId
+[ok] SM/ConfigurationImpl.cpp:528 ← AssignedRoles
+[ok] SM/ConfigurationImpl.cpp:543 ← GetRolesByUserId
+[ok] SM/ConfigurationImpl.cpp:550 ← uas.equal_range(userId)
+[ok] SM/TokenManager.cpp:40 ← std::string IssueToken
+[ok] SM/TokenManager.cpp:55 ← std::transform(roles.begin
+[ok] NBL/AuthenticateService.cpp:953 ← GetActiveRoles
+[ok] SM/SecurityManagerImpl.cpp:831 ← std::string RenewSession2
+[ok] SM/SecurityManagerImpl.cpp:856 ← CheckTimezonePermission
+[ok] SM/SecurityManagerImpl.cpp:863 ← query.GetRolesByUserId
+[ok] ISM:857 ← CheckTimezonePermission
+[ok] ISM:860 ← TimezoneDenied
+[ok] SM/SecurityManagerImpl.cpp:2280 ← bool isInTimezone
+[ok] SM/SecurityManagerImpl.cpp:2286 ← bool CheckTimezonePermission
+[ok] SM/SecurityManagerImpl.cpp:2290 ← AssignedRoles
+[ok] SM/SecurityManagerImpl.cpp:2294 ← allowed = isInTimezone
+[ok] NBL/AuthMetadataProcessor.cpp:176 ← GetActiveRoles
+[ok] NBL/AuthMetadataProcessor.cpp:180 ← no active roles
+[ok] SM/SessionImpl.cpp:132 ← RolesRange GetActiveRoles
+[ok] ISM:865 ← isAllowedClient
+[ok] SM/SecurityManagerImpl.cpp:933 ← bool isAllowedClient
+[ok] SM/SecurityManagerImpl.cpp:936 ← GetIPFilters
+[ok] ISM:1032 ← IsNewSessionAllowed
+[ok] ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:179 ← Authenticate2
+[ok] ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:195 ← GetTFAInfo
+[ok] NBL/AuthenticateService.cpp:708 ← RenewSession2
+[ok] NBL/AuthenticateService.cpp:765 ← GetNGPAuthToken
+[ok] NBL/IpintConfiguratorHelper.cpp:934 ← DISPLAY_ID
+[ok] NBL/IpintConfiguratorHelper.cpp:935 ← id.empty()
+[ok] NBL/IpintConfiguratorHelper.cpp:939 ← SuggestObjectId
+[ok] NBL/IpintConfiguratorHelper.cpp:957 ← Settings settings{id}
+[ok] NBL/IpintConfiguratorHelper.cpp:1164 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintConfiguratorHelper.cpp:1201 ← CreateNewState<IpintConfigState>
+[ok] NBL/IpintConfiguratorHelper.cpp:1210 ← return ap
+[ok] IS/ConfigRepo.cpp:511 ← char* SuggestObjectId
+[ok] IS/ConfigRepo.cpp:520 ← m_snapshot->GetNames
+[ok] IS/ConfigRepo.cpp:525 ← GetObjectType() != objectTypeView
+[ok] IS/ConfigRepo.cpp:541 ← m_idMutex
+[ok] IS/ConfigRepo.cpp:547 ← ++objectId
+[ok] NBL/DetectorConfigurator.cpp:2142 ← std::string AddDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:2146 ← SuggestObjectId
+[ok] NBL/DetectorConfigurator.cpp:2226 ← GenerateUUID
+[ok] NBL/DetectorConfigurator.cpp:2231 ← CreateNewState<DetectorConfigState>
+[ok] NBL/DetectorConfigurator.cpp:2243 ← return ap
+[ok] NBL/GroupsHelper.cpp:47 ← UuidFromString
+[ok] NBL/GroupManager.cpp:399 ← for (const bl::groups::Group& g : req.added_groups())
+[ok] NBL/GroupManager.cpp:402 ← badUUID
+[ok] NBL/GroupManager.cpp:406 ← STATE_NEW
+[ok] NBL/GroupManager.cpp:409 ← g.parent().empty()
+[ok] NBL/GroupManager.cpp:455 ← Removing Groups
+[ok] NBL/GroupManager.cpp:471 ← STATE_DEAD
+[ok] NBL/ArchiveConfigurator.cpp:3559 ← ArchiveSettings::ArchiveSettings(std::string const& color)
+[ok] NBL/ArchiveConfigurator.cpp:3761 ← std::string AddArchiveUnit
+[ok] NBL/ArchiveConfigurator.cpp:3766 ← getPropertyString(props, "color")
+[ok] NBL/ArchiveConfigurator.cpp:3778 ← CreateNewState<ArchiveConfigState>
+[ok] NBL/ConfiguratorUtils.cpp:24 ← SettingsBase::SettingsBase
+[ok] NBL/ConfiguratorUtils.cpp:43 ← SetObjectType(serviceType()).SetObjectId(m_id)
+[ok] NBL/ArchiveConfigurator.cpp:443 ← std::string getVolumeId
+[ok] NBL/ArchiveConfigurator.cpp:445 ← ToBase32
+[ok] NBL/ArchiveConfigurator.cpp:1455 ← getVolumeId(volume)
+[ok] NBL/ArchiveConfigurator.cpp:1598 ← PROP_VOLUME_ID
+[ok] NBL/ArchiveConfigurator.cpp:1603 ← GenerateUUIDString
+[ok] NBL/ArchiveConfigurator.cpp:1608 ← volume already exists
+[ok] NBL/ArchiveConfigurator.cpp:1698 ← objectStorageVolumeSettings.volumeId
+[ok] NBL/DomainManager.cpp:79 ← void fillNode
+[ok] NBL/DomainManager.cpp:82 ← status.HostName
+[ok] NBL/DomainManager.cpp:104 ← void fillResponse
+[ok] NBL/DomainManager.cpp:111 ← domainName == node.Status.DomainName
+[ok] NBL/DomainManager.cpp:116 ← DomainName.in()).empty()
+[ok] NBL/DomainManager.cpp:119 ← add_free_nodes
+[ok] NBL/DomainManager.cpp:201 ← void enumerateNodesHandler
+[ok] NBL/DomainManager.cpp:267 ← auto requestNodeStatus
+[ok] NBL/DomainManager.cpp:276 ← GetSelfInfo
+[ok] NBL/DomainManager.cpp:295 ← realNodeName
+[ok] NBL/DomainManager.cpp:307 ← Check that the node is free
+[ok] NBL/DomainManager.cpp:311 ← NODE_IS_NOT_FREE
+[ok] ../ngp.axxon/Setup/debian2/next/instance.conf.in.in:6 ← NGP_PORT_BASE
+[ok] ../ngp.axxon/Setup/debian2/next/instance.conf.in.in:8 ← NGP_NODE_NAME
+[ok] ../ngp.axxon/Setup/debian2/next/control.sh.in:138 ← --ngp-node-name
+[ok] ../ngp.axxon/Setup/debian2/next/control.sh.in:139 ← --ngp-port-base
+[ok] RC/src/Envar.cpp:335 ← uint16_t CEnvar::NgpPortBase
+[ok] RC/src/Envar.cpp:345 ← uint16_t CEnvar::NgpPortSpan
+[ok] RC/src/Envar.cpp:413 ← std::string CEnvar::NgpNodeName
+[ok] RC/src/Envar.cpp:420 ← NGP_NODE_NAME
+[ok] RC/src/Envar.cpp:583 ← uint16_t CEnvar::NativeBLPort
+[ok] RC/src/Envar.cpp:585 ← NGP_NATIVE_BL_PORT
+[ok] NBL/Module.cpp:338 ← serverAddress
+[ok] ../ngp.axxon/Vendor/default.config:82 ← NGP_CORBA_BASE_PORT
+[ok] ../ngp.axxon/Vendor/default.config:83 ← NGP_NATIVE_BL_PORT
+[ok] ../ngp.axxon/Vendor/default.config:88 ← NGP_HTTP_PORT_L
+[ok] ../ngp.axxon/Vendor/default.config:99 ← NGP_CONSUL_TCP_PORTS
+[ok] ../ngp.axxon/Setup/docker/next/docker-compose.template:34 ← network_mode: "host"
+Всего опор: 178, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] ## 1. Н-79.
+[ok] ## 2. Н-80.
+[ok] ## 3. Н-81.
+[ok] ## 4. Н-82.
+[ok] ## 5. Н-83.
+[ok] GetRevisionInfo` и `SetRevision` возвращают `UNIMPLEMENTED
+[ok] LOCAL, CLEAN_LOCAL, SHARED, CLEAN_SHARED
+[ok] | SharedKV, включая `configurator/…` | **Да, через `SHARED`**
+[ok] | Записанный видеоархив | **Нет** |
+[ok] все роли, назначенные пользователю
+[ok] | Серверный `AVDetector` |
+[ok] | Папка `Group` |
+[ok] | Блочный `ArchiveVolume` |
+[ok] | Объектный `ArchiveVolume` |
+[ok] 24 реальных узла NGP
+[ok] П-С-1.
+[ok] П-С-2.
+[ok] П-С-3.
+[ok] П-С-4.
+[ok] П-С-5.
+[ok] П-С-6.
+Всего фрагментов: 21, расхождений: 0
+
+== Ссылки заметки ==
+заметка:21 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1065 | rpc GetVersion (GetVersionRequest) returns (GetVersionResponse);
+заметка:21 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:523-526 | message GetVersionResponse
+заметка:27 ../ngp.axxon/BL/NativeBL/DomainService.cpp:399-405 | void GetVersionHandler(
+заметка:27 ../ngp.axxon/Vendor/VersionInfo/include/VersionInfo/ngpVersion.h:56-77 | // BUILD INFORMATION
+заметка:28 ../ngp.axxon/Build/cmake/VersionConfiguration.cmake:139-149 | __ngp_set_value_if_undef_or_empty(NGP_VERSION_MAJOR 5)
+заметка:28 ../ngp.axxon/Vendor/default.config:113-118 | NGP_VERSION_MAJOR=5
+заметка:29 ../ngp.axxon/BL/NativeBL/DomainService.cpp:444-479 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:29 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:1184-1203 | ::InfraServer::PlatformInfo* CollectPlatformInfo(DECLARE_LOGGER_ARG, const std::string& addonPrefix)
+заметка:30 ../ngp.axxon/Build/cmake/VersionConfiguration.cmake:106-137 | # build commit hash
+заметка:30 ../ngp.axxon/Vendor/default.config:107 | NGP_COMMIT_HASH=1337c0d3
+заметка:31 ../ngp.axxon/BL/NativeBL/DomainService.cpp:399-405 | void GetVersionHandler(
+заметка:31 ../ngp.axxon/BL/NativeBL/DomainService.cpp:444-479 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/maintenance/ConfigurationManager.proto:110-119 | service ConfigurationManager
+заметка:56 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:92-97 | void GetRevisionInfoHandler(const maintenance::GetRevisionInfoRequest&,
+заметка:57 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:99-104 | void SetRevisionHandler(const maintenance::SetRevisionRequest&,
+заметка:58 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:106-126 | void BackupHandler(const maintenance::CollectBackupRequest& req, grpci::AsyncWriterInterface<mainten
+заметка:58 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:172-207 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_executor, [this, &req]()
+заметка:59 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:217-299 | maintenance::RestoreBackupRequest req;
+заметка:59 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:301-327 | auto restore = NGrpcHelpers::AsyncRun(ctx.yield(), *m_executor, [this, &backup, &rp]()
+заметка:61 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:330-342 | bool checkAllNeededPermissions(NGrpcHelpers::RpcContext const& ctx)
+заметка:63 ../ngp.axxon/CIS/Backup/BackupJson.cpp:228-269 | const char* const SECTION_VERSION = "Version";
+заметка:63 ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:239-247 | InfraServer::RestoreParameters rp;
+заметка:63 ../ngp.axxon/CIS/Backup/BackupJson.cpp:355-365 | if (parameters.ProcessLocal)
+заметка:69 ../ngp.axxon/CIS/Backup/BackupJson.cpp:108-123 | Json::Value saveConfig(InfraServer::New::ConfigRepository* configRepo)
+заметка:69 ../ngp.axxon/CIS/Backup/BackupJson.cpp:125-203 | void restoreConfig(DECLARE_LOGGER_ARG, InfraServer::New::ConfigRepository* configRepo, const Json::V
+заметка:73 ../ngp.axxon/CIS/Backup/BackupJson.cpp:125-170 | void restoreConfig(DECLARE_LOGGER_ARG, InfraServer::New::ConfigRepository* configRepo, const Json::V
+заметка:73 ../ngp.axxon/CIS/Backup/BackupJson.cpp:355-359 | if (parameters.ProcessLocal)
+заметка:74 ../ngp.axxon/CIS/Backup/BackupJson.cpp:281-301 | void JsonBackupSerializer::RestoreBackup(NCrypto::SecureData decryptedBackup, const InfraServer::Res
+заметка:75 ../ngp.axxon/CIS/Backup/BackupJson.cpp:37-63 | Json::Value serializeConfigPacket(const InfraServer::New::SConfigPacket_var configPacket)
+заметка:75 ../ngp.axxon/CIS/Backup/BackupJson.cpp:125-170 | void restoreConfig(DECLARE_LOGGER_ARG, InfraServer::New::ConfigRepository* configRepo, const Json::V
+заметка:76 ../ngp.axxon/CIS/Backup/BackupJson.cpp:228-279 | const char* const SECTION_VERSION = "Version";
+заметка:76 ../ngp.axxon/CIS/Backup/BackupJson.cpp:281-365 | void JsonBackupSerializer::RestoreBackup(NCrypto::SecureData decryptedBackup, const InfraServer::Res
+заметка:77 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:295-303 | GroupManager(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, const NGrpcHelpers::PGrpcClie
+заметка:77 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:61-77 | result_type operator()()
+заметка:78 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1226-1277 | IConfiguration* LoadConfiguration()
+заметка:79 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:23-36 | const std::string ROLE_NAME_PREFIX = "roles/";
+заметка:79 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:46-54 | CLazyConfigRepo m_sharedRepo;
+заметка:79 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:78-89 | std::vector<std::string> getNames(const std::string& prefix)
+заметка:80 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:108-115 | MacrosHolder::MacrosHolder(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, NGrpcNotificati
+заметка:81 ../ngp.axxon/CIS/Backup/BackupJson.cpp:246-269 | std::string JsonBackupSerializer::CreateBackup(const InfraServer::BackupParameters& parameters)
+заметка:81 ../ngp.axxon/CIS/Backup/BackupJson.cpp:334-353 | if (parameters.ProcessTickets && !parameters.CloneNode)
+заметка:85 ../ngp.axxon/CIS/Backup/BackupJson.cpp:37-63 | Json::Value serializeConfigPacket(const InfraServer::New::SConfigPacket_var configPacket)
+заметка:85 ../ngp.axxon/CIS/Backup/BackupJson.cpp:144-161 | for (const auto& config : serializedConfig)
+заметка:87 ../ngp.axxon/CIS/Backup/BackupJson.cpp:178-203 | if (removeOldItems)
+заметка:87 ../ngp.axxon/CIS/Backup/BackupJson.cpp:144-170 | for (const auto& config : serializedConfig)
+заметка:91 ../ngp.axxon/CIS/Backup/BackupJson.cpp:295-301 | InfraServer::ExecutionManager_var executionManager  = NCorbaHelpers::ResolveServantOrThrow<InfraServ
+заметка:93 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:846-860 | void Restore(InfraServer::BlobIterator_ptr from, const InfraServer::RestoreParameters& parameters) o
+заметка:93 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:904-938 | auto task = [this, decryptedBackup = std::move(decryptedBackup), parameters, clearRestoreState]() mu
+заметка:93 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:915-930 | try
+заметка:95 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:645-706 | nis::SCommitResult* Commit(const nis::SChangeSet& changeSet, const char* comment) override
+заметка:95 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-857 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:95 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1777 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:95 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-68 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:120 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:176-181 | auto roles = reader->GetActiveRoles();
+заметка:128 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:801-812 | std::string CreateSession(bool /*insecureToken*/, const std::string& domain, const SUser::index_type
+заметка:129 ../ngp.axxon/CIS/SecurityManager/ConfigurationImpl.cpp:527-558 | std::set<SRole::index_type>
+заметка:130 ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:40-58 | std::string IssueToken(std::string sessionId,
+заметка:130 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:930-954 | template < typename TResp >
+заметка:131 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:831-864 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std::uint32_t 
+заметка:135 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:844-860 | if (IsUserLocked(userId))
+заметка:137 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:2280-2310 | bool isInTimezone(const boost::uuids::uuid& tz)
+заметка:137 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:801-812 | std::string CreateSession(bool /*insecureToken*/, const std::string& domain, const SUser::index_type
+заметка:139 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:2286-2310 | bool CheckTimezonePermission(const SUser::index_type& userId) override
+заметка:139 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:176-181 | auto roles = reader->GetActiveRoles();
+заметка:139 ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:132-136 | RolesRange GetActiveRoles() const override
+заметка:143 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:801-812 | std::string CreateSession(bool /*insecureToken*/, const std::string& domain, const SUser::index_type
+заметка:144 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:933-964 | bool isAllowedClient(const char* remoteHost) override
+заметка:144 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:862-887 | std::string new_token = getTokenManager()->IssueToken(sessionInfo.sid, sessionInfo.audience, userId,
+заметка:145 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:179-201 | auto doAuthenticate = std::bind(&SecurityManager::ISecurityManager::Authenticate2,
+заметка:145 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:692-715 | CORBA::Boolean isFirstLogin = false;
+заметка:146 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-183 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken, const std
+заметка:181 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:929-941 | const auto& props = added->properties();
+заметка:181 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:957-960 | Settings settings{id};
+заметка:181 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1210 | // Set new config
+заметка:181 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1161-1166 | if (!detectorName.empty())
+заметка:183 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:511-554 | char* SuggestObjectId(const char* objectType) override
+заметка:185 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2142-2148 | std::string AddDetectorUnit(DECLARE_LOGGER_ARG, DetectorSettings const& essentialSettings,
+заметка:185 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2225-2243 | // Set detector GUID in
+заметка:187 ../ngp.axxon/BL/NativeBL/GroupsHelper.cpp:43-50 | NGlobal::PGroup convert(const bl::groups::Group& g)
+заметка:187 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:398-413 | // Adding new Groups
+заметка:187 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:455-473 | // Removing Groups.
+заметка:189 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3761-3782 | std::string AddArchiveUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const bl::config::Unit
+заметка:189 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3559-3563 | ArchiveSettings::ArchiveSettings(std::string const& color)
+заметка:189 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:24-44 | SettingsBase::SettingsBase(std::string const& id, bool enabled /* = false*/)
+заметка:191 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:443-450 | std::string getVolumeId(const SVolumeSettings& v)
+заметка:191 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1453-1457 | mainConf.vVolumes.push_back(volume);
+заметка:191 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1596-1608 | OSV objectStorageVolumeSettings;
+заметка:191 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1696-1700 | mainConf.objectStorageVolumes.push_back(objectStorageVolumeSettings);
+заметка:211 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:79-102 | void fillNode(SNode const& node, bl::domain::Node& out)
+заметка:211 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-127 | void fillResponse(SNodesState const& nodesState, bl::domain::EnumerateNodesResponse& resp, const ITr
+заметка:213 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:267-313 | auto requestNodeStatus = [&]() -> InfraServer::HostStatus_var
+заметка:223 ../ngp.axxon/Setup/debian2/next/instance.conf.in.in:4-10 | export NGP_HOME="${PPNgpInstallDir}"
+заметка:223 ../ngp.axxon/Setup/debian2/next/control.sh.in:135-143 | NGP_START_OPTS="\
+заметка:223 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:403-425 | void CEnvar::SetNgpNodeName(const std::string& value)
+заметка:223 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:583-590 | uint16_t CEnvar::NativeBLPort()
+заметка:223 ../ngp.axxon/BL/NativeBL/Module.cpp:338 | const std::string serverAddress = fmt::format("[::]:{}", NRuntimeConfig::CEnvar::NativeBLPort());
+заметка:225 ../ngp.axxon/Vendor/default.config:81-100 | ### DEFAULT NGP PORTS ###
+заметка:225 ../ngp.axxon/Setup/docker/next/docker-compose.template:31-34 | environment:
+
+Всего ссылок-диапазонов: 98, ошибок: 0
+
+ИТОГ: расхождений 0
