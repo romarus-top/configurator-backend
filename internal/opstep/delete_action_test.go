@@ -225,6 +225,35 @@ func TestProbeInstant(t *testing.T) {
 	}
 }
 
+// Г-4 (С-ЧТЕН, волна С2): Probe только читает, поэтому сбой или срок вызова — отказ шага, а не
+// неизвестный исход. Иначе шаг ждал 120 с и перезапускался без конца: на стенде Probe недоступной
+// камеры отвечает Internal через 10 с, дольше срока вызова 8 с.
+func TestProbeFailureIsNotUnknown(t *testing.T) {
+	e := newStepEnv(t)
+	postStepControl(t, e, "/control/fail-next", `{"method":"Probe","n":1}`)
+	item := withItemTarget(stepItem(t, "action", map[string]any{"id": "probe", "params": map[string]any{
+		"connectionInfo": "10.1.2.3:80", "brand": "Axis",
+	}}), stepCamera)
+	result := e.stepper(time.Second).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	if result.Unknown || result.Reexec {
+		t.Fatalf("probe failure left unknown: %+v", result)
+	}
+	assertStepCode(t, result, "fail", "UPSTREAM_UNAVAILABLE")
+}
+
+// Намерение probe без исхода (экземпляр упал во время вызова) перезапускается сразу: повтор чтения безопасен.
+func TestProbeResolveReexecsWithoutWait(t *testing.T) {
+	e := newStepEnv(t)
+	item := withItemTarget(stepItem(t, "action", map[string]any{"id": "probe", "params": map[string]any{
+		"connectionInfo": "10.1.2.3:80", "brand": "Axis",
+	}}), stepCamera)
+	now := time.Now()
+	result := e.stepper(time.Second).Resolve(e.ctx, e.conn, stepOp(item), item, oprec.Intent{At: now}, now)
+	if !result.Reexec {
+		t.Fatalf("probe resolve = %+v, want immediate reexec", result)
+	}
+}
+
 func stepDomainID(t *testing.T, e *stepEnv) string {
 	t.Helper()
 	page, err := e.idx.List(index.Filter{Kinds: []string{"domain"}}, "", 10)

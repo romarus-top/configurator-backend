@@ -49,7 +49,9 @@ func (s *Stepper) execAction(ctx context.Context, conn *ngp.Conn, item oprec.Ite
 		node, _ := spec.Params["node"].(string)
 		descriptions, err := conn.Probe(ctx, connectionInfo, brand, node)
 		if err != nil {
-			return unknownResult(item)
+			// Probe только читает: сбой и срок вызова — отказ, а не неизвестный исход. Иначе шаг ждал
+			// Resolve и перезапускался без конца (Г-4: на стенде Probe недоступной камеры — Internal через 10 с).
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "probeFailed"})
 		}
 		result := make([]any, 0, len(descriptions))
 		for _, description := range descriptions {
@@ -145,6 +147,10 @@ func (s *Stepper) resolveAction(ctx context.Context, conn *ngp.Conn, item oprec.
 	spec, err := parseAction(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	if spec.ID == "probe" {
+		// Повтор чтения безопасен: ждать исхода прежнего вызова незачем.
+		return reexecResult()
 	}
 	if spec.ID != "format" {
 		if now.Before(waitUntil) {

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"regexp"
 	"time"
@@ -192,6 +193,8 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, standreset.ErrUnknownFixture):
 			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не знает набор или логин"))
 		default:
+			// Без записи причины 503 сброса на стенде не разобрать (повтор С-ЧТЕН, волна С2).
+			slog.Warn("сброс стенда не удался", "error", err)
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "сброс стенда не удался"))
 		}
 		return

@@ -1,0 +1,27 @@
+== 0.0: ошибок 1
+== 0.1a: ошибок 7
+== 0.1b: ошибок 17
+== 0.2: ошибок 34
+== 0.3: ошибок 46
+
+== уникальных ошибок 0.0–0.3: 12
+- с 0.0: Каждая объявленная операция покрыта тестами
+    причина: без тестов: PUT /test/kinds/{kind}
+- с 0.1a: Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется
+    причина: «1»: те же устройства: ["4012cc64-f2f9-50c5-9f16-4581cbbfa045","40ff776c-6540-5b7e-9ac9-3d29b8d32b39"] вместо ["2ef43646-90fc-5042-afb9-018acc0d6b54","4012cc64-f2f9-50c5-9f16-4581cbbfa045","40ff776c-6540-5b7e-9ac9-3d29b8d32b39"]
+- с 0.1a: Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 422     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: /units?q=&fields=vendor — только по производителю
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.2: Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.2: хуже эталона: Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется — «1»: те же устройства: ["
+- с 0.2: хуже эталона: Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается — Error: Тестовый стенд не сбросился: POS
+- с 0.2: хуже эталона: Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством serverId — Error: Тестовый стенд не сбросилс
+- с 0.2: хуже эталона: /units?q=&fields=vendor — только по производителю — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/
+- с 0.2: хуже эталона: Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1 — Error: Те
+- с 0.2: хуже эталона: UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля — Error: Тестовый стенд не сбросился: POST /test/
+
+== FAIL в отчёте стенда всего: 116
