@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
+	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
@@ -18,6 +21,9 @@ type memKV struct {
 	// beforeCommit, если задан, вызывается перед каждым коммитом (гонка с другим экземпляром).
 	beforeCommit func(m *memKV)
 	commits      int
+	// staleReads — сколько следующих чтений StateKey отдают ревизию на единицу старше настоящей:
+	// снимок ConfigRepo отстаёт от Consul (Н-87, docs/dev-notes/ngp-ответы-стенд-с2.md).
+	staleReads int
 }
 
 func newMemKV() *memKV { return &memKV{records: map[string]ngp.KVRecord{}} }
@@ -40,6 +46,11 @@ func (m *memKV) KVGet(_ context.Context, items []ngp.KVRecord, stripped bool) ([
 	}
 	for _, item := range items {
 		if r, ok := m.records[item.Key]; ok {
+			if item.Key == StateKey && m.staleReads > 0 {
+				m.staleReads--
+				old, _ := strconv.Atoi(r.Revision)
+				r.Revision = strconv.Itoa(old - 1)
+			}
 			out = append(out, r)
 		} else {
 			out = append(out, ngp.KVRecord{Key: item.Key})
@@ -68,7 +79,68 @@ func (m *memKV) KVCommitBatch(_ context.Context, set []ngp.KVRecord, remove []st
 }
 
 func newKV(store KVStore) *KV {
-	return &KV{Store: store, Do: func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }}
+	return &KV{Store: store, Do: func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) },
+		Sleep: func(ctx context.Context, _ time.Duration) error { return ctx.Err() }}
+}
+
+// recordPauses подменяет паузы сброса записью их длительностей.
+func recordPauses(k *KV) *[]time.Duration {
+	var pauses []time.Duration
+	k.Sleep = func(ctx context.Context, d time.Duration) error {
+		pauses = append(pauses, d)
+		return ctx.Err()
+	}
+	return &pauses
+}
+
+// Г-5: снимок NGP отдаёт отставшую ревизию, коммит с ней — EConflict. Сброс ждёт паузу и
+// читает запись заново, а не повторяет немедленно (Н-89).
+func TestKVResetWaitsAndRereadsWhenSnapshotLags(t *testing.T) {
+	m := newMemKV()
+	m.put(StateKey, `{"v":1,"generation":4,"at":"x"}`)
+	m.staleReads = 2
+	k := newKV(m)
+	pauses := recordPauses(k)
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	state, _ := k.State(t.Context())
+	if state.Generation != 5 || m.commits != 3 {
+		t.Fatalf("поколение %d, коммитов %d", state.Generation, m.commits)
+	}
+	if want := []time.Duration{time.Second, 2 * time.Second}; !slices.Equal(*pauses, want) {
+		t.Fatalf("паузы %v, ждали %v", *pauses, want)
+	}
+}
+
+func TestKVResetGivesUpAfterBackoff(t *testing.T) {
+	m := newMemKV()
+	m.put(StateKey, `{"v":1,"generation":4,"at":"x"}`)
+	m.staleReads = 1000
+	k := newKV(m)
+	pauses := recordPauses(k)
+	err := k.Reset(t.Context(), "one-domain", nil, "")
+	if err == nil || !strings.Contains(err.Error(), "EConflict") {
+		t.Fatalf("ошибка: %v", err)
+	}
+	if m.commits != len(kvResetBackoff)+1 || !slices.Equal(*pauses, kvResetBackoff) {
+		t.Fatalf("коммитов %d, паузы %v", m.commits, *pauses)
+	}
+}
+
+func TestKVResetPauseStopsOnCancel(t *testing.T) {
+	m := newMemKV()
+	m.put(StateKey, `{"v":1,"generation":4,"at":"x"}`)
+	m.staleReads = 1000
+	k := newKV(m)
+	ctx, cancel := context.WithCancel(t.Context())
+	k.Sleep = func(context.Context, time.Duration) error { cancel(); return context.Canceled }
+	if err := k.Reset(ctx, "one-domain", nil, ""); !errors.Is(err, context.Canceled) {
+		t.Fatalf("ошибка: %v", err)
+	}
+	if m.commits != 1 {
+		t.Fatalf("коммитов после отмены: %d", m.commits)
+	}
 }
 
 func TestKVStateWithoutRecordIsGenerationZero(t *testing.T) {

@@ -51,11 +51,18 @@ func newStepEnv(t *testing.T) *stepEnv {
 // newStepEnvFixture поднимает поддельный NGP на заданном наборе.
 func newStepEnvFixture(t *testing.T, fixture []byte) *stepEnv {
 	t.Helper()
+	return newStepEnvOptions(t, fixture, fakengp.Options{})
+}
+
+// newStepEnvOptions — как newStepEnvFixture, но со своими настройками поддельного NGP; пароль подставляется.
+func newStepEnvOptions(t *testing.T, fixture []byte, opts fakengp.Options) *stepEnv {
+	t.Helper()
 	st, err := fakengp.LoadFixture(fixture, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := fakengp.New(fakengp.Options{Password: stepPassword})
+	opts.Password = stepPassword
+	server := fakengp.New(opts)
 	if err := server.Load(st); err != nil {
 		t.Fatal(err)
 	}

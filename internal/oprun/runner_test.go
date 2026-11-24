@@ -747,3 +747,36 @@ func TestRootFailureSkipsCancelledChildren(t *testing.T) {
 		t.Fatalf("Exec=%d Prepare=%d, ожидали 1/1", execs, prepared)
 	}
 }
+
+// Г-1: Exec вернул неизвестный исход с ранним WaitUntil (узел NGP ещё в переходе). Runner зовёт
+// Resolve в этот момент, а не через всё окно intent.at + Q.
+func TestExecWaitUntilHintsFirstResolve(t *testing.T) {
+	e := newRunnerEnv(t)
+	op := e.create(t, "op-exec-hint", 1)
+	e.stepper.execFn = func(_ context.Context, _ oprec.Op, item oprec.Item, _ Prepared) StepResult {
+		item.State = "wait"
+		return StepResult{Item: item, Unknown: true, WaitUntil: e.clock.Now().Add(2 * time.Second)}
+	}
+	done := make(chan oprec.Op, 1)
+	go func() {
+		final, err := e.runner.Run(context.Background(), op)
+		if err != nil {
+			t.Error(err)
+		}
+		done <- final
+	}()
+	await(t, func() bool { return e.read(t, op.ID).Intent != nil })
+	await(t, func() bool { return e.clock.pending() == 1 })
+	e.clock.Advance(3 * time.Second)
+	select {
+	case final := <-done:
+		if final.State != "done" {
+			t.Fatalf("итог: %+v", final)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Resolve не вызван по подсказке WaitUntil из Exec: Runner ждёт всё окно Resolve")
+	}
+	if _, resolves := e.stepper.counts(); resolves != 1 {
+		t.Fatalf("Resolve = %d, ожидали 1", resolves)
+	}
+}

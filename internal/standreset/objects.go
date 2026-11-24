@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"sort"
 
@@ -64,15 +65,39 @@ type desiredNode struct {
 }
 
 type desiredDevice struct {
-	NGPUID      string `json:"ngpUid"`
-	Node        string `json:"node"`
-	DisplayID   string `json:"displayId"`
-	Name        string `json:"name"`
-	Vendor      string `json:"vendor"`
-	Model       string `json:"model"`
-	Enabled     bool   `json:"enabled"`
+	NGPUID    string `json:"ngpUid"`
+	Node      string `json:"node"`
+	DisplayID string `json:"displayId"`
+	Name      string `json:"name"`
+	Vendor    string `json:"vendor"`
+	Model     string `json:"model"`
+	Enabled   bool   `json:"enabled"`
+	// Свойства подключения устройства (С-СБРОС-1). Пустое поле сброс не трогает. Пароля здесь нет:
+	// желаемое состояние без секретов, у камер Virtual он по умолчанию.
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:41-43 — address, port, user.
+	Address     string `json:"address,omitempty"`
+	Port        int32  `json:"port,omitempty"`
+	User        string `json:"user,omitempty"`
 	Channel     string `json:"channel"`
 	AccessPoint string `json:"accessPoint"`
+}
+
+// connectionProps — свойства подключения из желаемого состояния, которые надо записать в устройство.
+// current == nil — устройство создаётся, пишутся все заданные свойства.
+func (d desiredDevice) connectionProps(current *ngp.Unit) map[string]any {
+	props := map[string]any{}
+	if d.Address != "" && (current == nil || stringProperty(current.Properties, "address") != d.Address) {
+		props["address"] = d.Address
+	}
+	if d.Port != 0 {
+		if port, _ := propertyOf(current, "port").(int32); current == nil || port != d.Port {
+			props["port"] = d.Port
+		}
+	}
+	if d.User != "" && (current == nil || stringProperty(current.Properties, "user") != d.User) {
+		props["user"] = d.User
+	}
+	return props
 }
 
 type desiredStorage struct {
@@ -387,6 +412,7 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 			"display_id": device.DisplayID, "display_name": device.Name,
 			"vendor": device.Vendor, "model": device.Model, "enabled": device.Enabled,
 		}
+		maps.Copy(props, device.connectionProps(nil))
 		uid, result, err := o.Store.AddDevice(ctx, device.Node, props)
 		if err != nil {
 			return fmt.Errorf("создание устройства %s: %w", device.DisplayID, err)
@@ -488,6 +514,9 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 		}
 		if len(props) > 0 {
 			changes = append(changes, ngp.UnitChange{UID: device.Channel, Type: "VideoChannel", Props: props})
+		}
+		if connection := device.connectionProps(&currentDevice.unit); len(connection) > 0 {
+			changes = append(changes, ngp.UnitChange{UID: currentDevice.unit.UID, Type: "DeviceIpint", Props: connection})
 		}
 	}
 	for _, storage := range desired.Storages {
@@ -810,6 +839,13 @@ func deviceKey(node, displayID string) string { return node + "\x00" + displayID
 func storageKey(node, color string) string    { return node + "\x00" + color }
 func detectorKey(channelAP, factory string) string {
 	return channelAP + "\x00" + factory
+}
+
+func propertyOf(unit *ngp.Unit, name string) any {
+	if unit == nil {
+		return nil
+	}
+	return unit.Properties[name]
 }
 
 func stringProperty(properties map[string]any, name string) string {

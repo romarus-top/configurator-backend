@@ -1,6 +1,8 @@
 package fakengp
 
 import (
+	"time"
+
 	"context"
 
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
@@ -26,12 +28,14 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 		return resp, nil
 	}
 	for _, unit := range s.store.Units {
-		if unit.Kind == "server" && unit.Props["allocated"] == true {
+		if unit.Kind == "server" && unit.Props["allocated"] == true && !s.nodeInTransitionLocked(unit.UID) {
 			resp.Nodes = append(resp.Nodes, enumerateFixtureNode(unit))
 		}
 	}
 	for _, unit := range s.store.FreeNodes {
-		resp.FreeNodes = append(resp.FreeNodes, enumerateFixtureNode(unit))
+		if !s.nodeInTransitionLocked(unit.UID) {
+			resp.FreeNodes = append(resp.FreeNodes, enumerateFixtureNode(unit))
+		}
 	}
 	return resp, nil
 }
@@ -75,6 +79,7 @@ func (s *Server) AddNode(_ context.Context, req *domainpb.AddNodeRequest) (*doma
 		stored.Props = unit.Props
 		s.store.byUID[unit.UID] = stored
 		s.refreshFreeNodesLocked()
+		s.startNodeTransitionLocked(unit.UID)
 		return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_OK, NodeName: unit.UID}, nil
 	}
 	return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_FAILED}, nil
@@ -101,9 +106,27 @@ func (s *Server) DropNode(_ context.Context, req *domainpb.DropNodeRequest) (*do
 		stored.Props = unit.Props
 		s.store.byUID[unit.UID] = stored
 		s.refreshFreeNodesLocked()
+		s.startNodeTransitionLocked(unit.UID)
 		return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_OK}, nil
 	}
 	return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_FAILED}, nil
+}
+
+// startNodeTransitionLocked прячет узел на Options.NodeTransition после смены членства.
+// Стенд (Г-1, волна С2): AddNode вернул OK, а EnumerateNodes и корень ListUnits ~3 с не знают узла.
+func (s *Server) startNodeTransitionLocked(node string) {
+	if s.opts.NodeTransition <= 0 {
+		return
+	}
+	if s.nodeHiddenUntil == nil {
+		s.nodeHiddenUntil = map[string]time.Time{}
+	}
+	s.nodeHiddenUntil[node] = time.Now().Add(s.opts.NodeTransition)
+}
+
+func (s *Server) nodeInTransitionLocked(node string) bool {
+	until, ok := s.nodeHiddenUntil[node]
+	return ok && time.Now().Before(until)
 }
 
 func (s *Server) refreshFreeNodesLocked() {

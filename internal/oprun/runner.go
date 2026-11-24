@@ -181,12 +181,15 @@ func (r *Runner) run(ctx context.Context, operation oprec.Op) (oprec.Op, error) 
 			return op, err
 		}
 	}
+	// hint — WaitUntil из Exec с неизвестным исходом: первый Resolve не позже него (Г-1).
+	var hint time.Time
 	for op.State == "running" {
 		if !r.owned(op) {
 			return op, nil
 		}
 		if op.Intent != nil {
-			stopped, err := r.resolveLoop(ctx, &op)
+			stopped, err := r.resolveLoop(ctx, &op, hint)
+			hint = time.Time{}
 			if err != nil {
 				return op, err
 			}
@@ -199,7 +202,7 @@ func (r *Runner) run(ctx context.Context, operation oprec.Op) (oprec.Op, error) 
 		if !found {
 			return op, r.finish(ctx, &op)
 		}
-		stopped, err := r.runStep(ctx, &op)
+		stopped, err := r.runStep(ctx, &op, &hint)
 		if err != nil {
 			return op, err
 		}
@@ -210,7 +213,7 @@ func (r *Runner) run(ctx context.Context, operation oprec.Op) (oprec.Op, error) 
 	return op, nil
 }
 
-func (r *Runner) runStep(ctx context.Context, op *oprec.Op) (bool, error) {
+func (r *Runner) runStep(ctx context.Context, op *oprec.Op, hint *time.Time) (bool, error) {
 	var stopped bool
 	err := r.withSession(ctx, op.Actor, func(ctx context.Context) error {
 		item, _ := nextItem(*op)
@@ -239,6 +242,7 @@ func (r *Runner) runStep(ctx context.Context, op *oprec.Op) (bool, error) {
 			return nil
 		}
 		if result.Unknown {
+			*hint = result.WaitUntil
 			return nil
 		}
 		stopped, err = r.commitResult(ctx, op, result)
@@ -437,8 +441,14 @@ func (r *Runner) waitResolve(ctx context.Context, op *oprec.Op, result StepResul
 	}
 }
 
-func (r *Runner) resolveLoop(ctx context.Context, op *oprec.Op) (bool, error) {
-	return r.waitResolve(ctx, op, StepResult{Unknown: true, WaitUntil: op.Intent.At.Add(r.options().Resolve)})
+// resolveLoop разбирает intent. Без подсказки первый Resolve — в intent.at + Q (ADR-010 п. 5);
+// подсказка hint из Exec (шаг знает, что итог скоро виден) переносит его раньше, но не позже окна.
+func (r *Runner) resolveLoop(ctx context.Context, op *oprec.Op, hint time.Time) (bool, error) {
+	at := op.Intent.At.Add(r.options().Resolve)
+	if !hint.IsZero() && hint.Before(at) {
+		at = hint
+	}
+	return r.waitResolve(ctx, op, StepResult{Unknown: true, WaitUntil: at})
 }
 
 func (r *Runner) renewIfDue(ctx context.Context, op *oprec.Op) (bool, error) {

@@ -132,7 +132,18 @@ func (s *OperationStepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	result := stepper.Exec(ctx, conn, op, s.item(op, item), prepared)
 	// Секрет нужен только вызову NGP; запись операции сохраняет тело без него.
 	result.Item.Req = item.Req
-	if result.Item.State == "ok" && (item.Action == "patch" || item.Action == "folders" || item.Action == "createUnit" || item.Action == "removed" || item.Action == "delete" || item.Action == "move" || item.Action == "action") {
+	return s.refreshAfterStep(ctx, conn, op, item, result)
+}
+
+// refreshAfterStep пересобирает индекс после выполненного шага, который меняет объекты NGP.
+// Нужен и после Resolve: шаг, ушедший в неизвестный исход и закрытый разбором, иначе оставляет
+// индекс старым, и ответ строится по нему (Г-1: move отвечал allocated=false).
+func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, result oprun.StepResult) oprun.StepResult {
+	if result.Unknown || result.Item.State != "ok" {
+		return result
+	}
+	switch item.Action {
+	case "patch", "folders", "createUnit", "removed", "delete", "move", "action":
 		if err := s.refreshCreated(ctx, conn, op); err != nil {
 			slog.Warn("индекс после шага не обновлён", "operation_id", op.ID, "error", err)
 			result.Unknown = true
@@ -175,5 +186,5 @@ func (s *OperationStepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec
 	}
 	result := stepper.Resolve(ctx, conn, op, s.item(op, item), intent, now)
 	result.Item.Req = item.Req
-	return result
+	return s.refreshAfterStep(ctx, conn, op, item, result)
 }

@@ -3,6 +3,7 @@ package opstep
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -59,7 +60,7 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 		item.Undo.Before = rawJSON(map[string]any{"allocated": !desired})
 		item.Undo.After = rawJSON(map[string]any{"allocated": desired})
 	}
-	current, err := moveAllocated(ctx, conn, item.TargetID)
+	current, _, err := moveAllocated(ctx, conn, item.TargetID)
 	if err != nil {
 		return unknownResult(item)
 	}
@@ -78,23 +79,63 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 	if status != "OK" {
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": status})
 	}
+	if err := waitNodeVisible(ctx, conn, item.TargetID, desired); err != nil {
+		// NGP принял запись, узел ещё в переходе: разбор проверит его через moveRecheck,
+		// а не через всё окно Resolve (на стенде переход после AddNode бывал дольше 8 с).
+		result := unknownResult(item)
+		result.WaitUntil = time.Now().Add(moveRecheck)
+		return result
+	}
 	if op.RevertOf != nil {
 		item.Undo.Reverted = true
 	}
 	return okResult(item)
 }
 
-func moveAllocated(ctx context.Context, conn *ngp.Conn, uid string) (bool, error) {
+// moveAllocated сообщает, входит ли узел в домен и виден ли он в EnumerateNodes вообще.
+func moveAllocated(ctx context.Context, conn *ngp.Conn, uid string) (allocated, found bool, err error) {
 	nodes, err := conn.EnumerateNodes(ctx)
 	if err != nil {
-		return false, err
+		return false, false, err
 	}
 	for _, node := range nodes {
 		if node.Name == uid || node.UID == uid {
-			return node.Allocated, nil
+			return node.Allocated, true, nil
 		}
 	}
-	return false, nil
+	return false, false, nil
+}
+
+const (
+	// moveVisiblePoll — шаг опроса EnumerateNodes после AddNode/DropNode внутри вызова.
+	moveVisiblePoll = 100 * time.Millisecond
+	// moveRecheck — через сколько разбор снова смотрит на узел, который ещё в переходе.
+	moveRecheck = 2 * time.Second
+)
+
+// waitNodeVisible ждёт, пока узел снова появится в EnumerateNodes с нужным allocated.
+// Стенд (Г-1, волна С2): AddNode отвечает OK, а EnumerateNodes и корень ListUnits от 0,1 до 18+ с
+// не знают узла; после DropNode — 0,1–2,7 с. Пересборка индекса после шага в этом окне теряет сервер, и
+// moveUnit отвечал 503 «объект не найден» при выполненной записи. Срок — срок вызова шага.
+func waitNodeVisible(ctx context.Context, conn *ngp.Conn, uid string, desired bool) error {
+	ticker := time.NewTicker(moveVisiblePoll)
+	defer ticker.Stop()
+	started := time.Now()
+	for polls := 1; ; polls++ {
+		allocated, found, err := moveAllocated(ctx, conn, uid)
+		if err == nil && found && allocated == desired {
+			slog.Info("узел виден после смены членства", "node", uid, "allocated", desired,
+				"wait_ms", time.Since(started).Milliseconds(), "polls", polls)
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			slog.Warn("узел не стал виден после смены членства за срок вызова", "node", uid, "allocated", desired,
+				"wait_ms", time.Since(started).Milliseconds(), "polls", polls, "found", found, "last_allocated", allocated, "error", err)
+			return ctx.Err()
+		case <-ticker.C:
+		}
+	}
 }
 
 func boolField(raw json.RawMessage, name string) bool {
@@ -117,12 +158,23 @@ func (s *Stepper) resolveMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, 
 	} else if op.RedoOf != nil {
 		desired = boolField(item.Undo.After, "allocated")
 	}
-	current, err := moveAllocated(ctx, conn, item.TargetID)
-	if err == nil && current == desired {
+	current, found, err := moveAllocated(ctx, conn, item.TargetID)
+	if err == nil && found && current == desired {
 		return okResult(item)
 	}
 	if now.Before(waitUntil) {
+		// Узла нет в EnumerateNodes — он в переходе после AddNode/DropNode (Г-1): смотрим снова скоро.
+		if err == nil && !found {
+			return waitResult(item, minTime(now.Add(moveRecheck), waitUntil))
+		}
 		return waitResult(item, waitUntil)
 	}
 	return reexecResult()
+}
+
+func minTime(a, b time.Time) time.Time {
+	if a.Before(b) {
+		return a
+	}
+	return b
 }

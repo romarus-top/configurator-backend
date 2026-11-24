@@ -1,6 +1,10 @@
 package opstep_test
 
 import (
+	"context"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+
 	"strings"
 	"testing"
 	"time"
@@ -186,6 +190,74 @@ func TestMoveServerAcceptExclude(t *testing.T) {
 	if !found {
 		t.Fatalf("node %s was not excluded on revert", name)
 	}
+}
+
+// Г-1, стенд: после AddNode узел ~3 с не виден ни в EnumerateNodes, ни в корне ListUnits, после
+// DropNode — ~0,1 с. Шаг move считается выполненным, только когда узел снова виден с нужным
+// allocated: иначе пересборка индекса после шага теряет сервер и moveUnit отвечает 503.
+func TestMoveWaitsUntilNodeVisible(t *testing.T) {
+	e := newStepEnvOptions(t, data.OneDomain, fakengp.Options{NodeTransition: 300 * time.Millisecond})
+	nodes, err := e.conn.FreeNodes(e.ctx)
+	if err != nil || len(nodes) == 0 {
+		t.Fatalf("FreeNodes = %v, err=%v", nodes, err)
+	}
+	name := nodes[0].Name
+	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": stepDomainID(t, e)}), name)
+	accepted := e.stepper(time.Second).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, accepted, "ok", "")
+	assertNodeVisible(t, e, name, true)
+
+	revertOp := stepOp(item)
+	revertOp.RevertOf = &revertOp.ID
+	item.Undo = accepted.Item.Undo
+	dropped := e.stepper(time.Second).Exec(e.ctx, e.conn, revertOp, item, oprun.Prepared{})
+	assertStepCode(t, dropped, "ok", "")
+	assertNodeVisible(t, e, name, false)
+}
+
+// Г-1, стенд: узел бывает невидим после AddNode дольше срока вызова (8 с). Шаг тогда уходит в
+// неизвестный исход, но разбор не должен ждать всё окно Resolve (120 с): проверка через moveRecheck.
+func TestMoveLongTransitionRechecksSoon(t *testing.T) {
+	e := newStepEnvOptions(t, data.OneDomain, fakengp.Options{NodeTransition: 700 * time.Millisecond})
+	nodes, err := e.conn.FreeNodes(e.ctx)
+	if err != nil || len(nodes) == 0 {
+		t.Fatalf("FreeNodes = %v, err=%v", nodes, err)
+	}
+	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": stepDomainID(t, e)}), nodes[0].Name)
+	op := stepOp(item)
+	stepper := e.stepper(120 * time.Second)
+	callCtx, cancel := context.WithTimeout(e.ctx, 200*time.Millisecond)
+	started := time.Now()
+	result := stepper.Exec(callCtx, e.conn, op, item, oprun.Prepared{})
+	cancel()
+	if !result.Unknown || result.WaitUntil.IsZero() || result.WaitUntil.After(started.Add(5*time.Second)) {
+		t.Fatalf("Exec при долгом переходе = Unknown %v, WaitUntil через %v", result.Unknown, time.Until(result.WaitUntil))
+	}
+	intent := oprec.Intent{Index: 0, Gen: 1, At: started}
+	during := stepper.Resolve(e.ctx, e.conn, op, item, intent, time.Now())
+	if !during.Unknown || during.WaitUntil.IsZero() || during.WaitUntil.After(time.Now().Add(5*time.Second)) {
+		t.Fatalf("Resolve во время перехода = Unknown %v, WaitUntil через %v", during.Unknown, time.Until(during.WaitUntil))
+	}
+	time.Sleep(800 * time.Millisecond)
+	after := stepper.Resolve(e.ctx, e.conn, op, item, intent, time.Now())
+	assertStepCode(t, after, "ok", "")
+}
+
+func assertNodeVisible(t *testing.T, e *stepEnv, name string, allocated bool) {
+	t.Helper()
+	nodes, err := e.conn.EnumerateNodes(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, node := range nodes {
+		if node.Name == name {
+			if node.Allocated != allocated {
+				t.Fatalf("узел %s: allocated=%v, ждали %v", name, node.Allocated, allocated)
+			}
+			return
+		}
+	}
+	t.Fatalf("узел %s не виден в EnumerateNodes сразу после шага move", name)
 }
 
 func TestFormatLongRunning(t *testing.T) {

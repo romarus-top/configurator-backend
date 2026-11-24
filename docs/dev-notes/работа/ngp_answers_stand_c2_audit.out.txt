@@ -1,0 +1,227 @@
+== Опорные утверждения ==
+[ok] docs/dev-notes/С-ЧТЕН-находки.md:147 ← Чтение отдало ревизию `7620.0.0.0.0`
+[ok] internal/standreset/kv.go:22 ← kvResetAttempts = 5
+[ok] internal/standreset/kv.go:114 ← for range kvResetAttempts
+[ok] internal/standreset/kv.go:115 ← prev, revision
+[ok] internal/standreset/kv.go:119 ← KVGet(ctx, nil, true)
+[ok] internal/standreset/kv.go:125 ← record.Key != StateKey
+[ok] internal/standreset/kv.go:136 ← KVCommitBatch
+[ok] internal/standreset/kv.go:145 ← всё время меняется другим экземпляром
+[ok] NBL/SharedKVStorageService.cpp:81 ← GetAllNames
+[ok] NBL/SharedKVStorageService.cpp:116 ← GetChangedConfig
+[ok] NBL/SharedKVStorageService.cpp:198 ← BatchGetRecordsStreamHandler
+[ok] NBL/SharedKVStorageService.cpp:208 ← req.items_size() == 0
+[ok] NBL/SharedKVStorageService.cpp:228 ← r.revision()
+[ok] NBL/SharedKVStorageService.cpp:231 ← loadRecordsIfChanged
+[ok] NBL/SharedKVStorageService.cpp:247 ← set_revision(packet.Version.Id.in())
+[ok] NBL/SharedKVStorageService.cpp:178 ← loadRecordsIfChanged
+[ok] NBL/SharedKVStorageService.cpp:278 ← p.Mask = nis::CONF_MAIN
+[ok] NBL/SharedKVStorageService.cpp:293 ← m_sharedRepo->Commit
+[ok] NBL/SharedKVStorageService.cpp:302 ← XRetry
+[ok] NBL/SharedKVStorageService.cpp:306 ← XInconsistentChangeSet
+[ok] NBL/SharedKVStorageService.cpp:310 ← XCurrentStateChanged
+[ok] IS/ConfigRepo.cpp:494 ← GetChangedConfig
+[ok] IS/ConfigRepo.cpp:497 ← WithFillConfig
+[ok] IS/ConfigRepo.cpp:504 ← EIsNotChanged
+[ok] IS/ConfigSnapshot.cpp:190 ← m_backend->Load()
+[ok] IS/ConfigSnapshot.cpp:191 ← StartWatch
+[ok] IS/ConfigSnapshot.cpp:222 ← GetNames
+[ok] IS/ConfigSnapshot.cpp:227 ← m_cache
+[ok] IS/ConfigSnapshot.cpp:271 ← m_cache.find
+[ok] IS/ConfigSnapshot.cpp:278 ← std::strcmp(cachedVersion, previous)
+[ok] IS/ConfigSnapshot.cpp:281 ← CopyPacketWithMask
+[ok] IS/ConfigSnapshot.cpp:308 ← m_backend->Commit
+[ok] IS/ConfigSnapshot.cpp:311 ← ApplyLocalCommit
+[ok] IS/ConfigSnapshot.cpp:383 ← CopyVersions
+[ok] IS/ConfigSnapshot.cpp:393 ← incomingVersion != it->second
+[ok] IS/ConfigSnapshot.cpp:394 ← XCurrentStateChanged
+[ok] IS/ConfigSnapshot.cpp:396 ← incomingVersion.empty()
+[ok] IS/ConfigSnapshot.cpp:421 ← request.removedKeys.reserve
+[ok] IS/ConfigSnapshot.cpp:423 ← PacketKeyChecked(removed.ServiceName)
+[ok] IS/ConfigSnapshot.cpp:431 ← Changeset has duplicate packets
+[ok] IS/ConfigSnapshot.cpp:460 ← storageResult.removedKeys
+[ok] IS/ConfigSnapshot.cpp:477 ← VersionIdFromStored
+[ok] IS/ConfigSnapshot.cpp:496 ← old->second = std::move(next)
+[ok] IS/ConfigSnapshot.cpp:505 ← m_revision = storageResult.revision
+[ok] IS/ConfigSnapshot.cpp:583 ← IsStaleRevision
+[ok] IS/ConfigSnapshot.cpp:619 ← snapshot.fullReplace
+[ok] IS/ConfigSnapshot.cpp:623 ← m_revision = std::move(snapshot.revision)
+[ok] IS/ConfigBackendConsul.cpp:24 ← std::stoll(version)
+[ok] IS/ConfigBackendConsul.cpp:54 ← rec.ModifyIndex
+[ok] IS/ConfigBackendConsul.cpp:112 ← m_store.LoadRecords()
+[ok] IS/ConfigBackendConsul.cpp:118 ← m_persistence->Load()
+[ok] IS/ConfigBackendConsul.cpp:123 ← m_lastIndex = list.index
+[ok] IS/ConfigBackendConsul.cpp:140 ← m_store.ExecTransaction
+[ok] IS/ConfigBackendConsul.cpp:144 ← XConfigBackendConflict
+[ok] IS/ConfigBackendConsul.cpp:149 ← m_lastIndex = transactionResult.index
+[ok] IS/ConfigBackendConsul.cpp:174 ← RecordsToSnapshot(transactionResult.records
+[ok] IS/ConfigBackendConsul.cpp:194 ← it->version = std::move(part.version)
+[ok] IS/ConfigBackendConsul.cpp:202 ← void PullReplicas() override {}
+[ok] IS/ConfigBackendConsul.cpp:208 ← subscribeLocked
+[ok] IS/ConfigBackendConsul.cpp:276 ← m_store.MonitorChanges
+[ok] IS/ConfigBackendConsul.cpp:290 ← m_store.LoadRecords
+[ok] IS/ConfigBackendConsul.cpp:304 ← if (!error.empty())
+[ok] IS/ConfigBackendConsul.cpp:320 ← m_persistence->Store
+[ok] IS/ConfigBackendConsul.cpp:325 ← handler(RecordsToSnapshot
+[ok] IS/ConfigRepo.cpp:668 ← m_commitMutex
+[ok] IS/ConfigRepo.cpp:675 ← m_snapshot->Commit
+[ok] IS/ConfigRepo.cpp:682 ← Commit conflict
+[ok] IS/ConfigRepo.cpp:683 ← XCurrentStateChanged
+[ok] IS/ConfigRepo.cpp:687 ← Commit retry
+[ok] IS/ConfigRepo.cpp:688 ← XRetry
+[ok] IS/ConfigRepo.cpp:692 ← Commit inconsistent
+[ok] IS/ConfigRepo.cpp:693 ← XInconsistentChangeSet
+[ok] IS/ConfigRepo.cpp:695 ← XCurrentStateChanged
+[ok] IS/ConfigRepo.cpp:702 ← XFailed
+[ok] IS/ConfigRepo.cpp:724 ← SynchronizeFromPeers
+[ok] IS/ConfigRepo.cpp:729 ← m_snapshot->SynchronizeFromPeers
+[ok] IS/ConfigRepo.cpp:732 ← ApplyExternalStorageChange
+[ok] IS/ConfigRepo.cpp:737 ← m_snapshot->Reload
+[ok] IS/ConfigBackendHg.cpp:190 ← XConfigBackendRetry
+[ok] IS/SharedDatabaseManager.cpp:264 ← CreateConfigRepository
+[ok] IS/SharedDatabaseManager.cpp:285 ← ActivateServant(m_configRepo
+[ok] IS/SharedDatabaseManagerConsul.cpp:58 ← CreateConfigRepository
+[ok] IS/SharedDatabaseManagerConsul.cpp:60 ← CreateConfigRepoConsul
+[ok] SM/ObjrefGetters.h:34 ← ResolveServant<InfraServer::SharedDatabaseManager>
+[ok] SM/ObjrefGetters.h:40 ← GetSharedRepository
+[ok] CU/src/KVStore.cpp:317 ← ?recurse
+[ok] CU/src/KVStore.cpp:416 ← ?keys&index=
+[ok] CU/src/KVStore.cpp:423 ← NConsulUtils::MonitorChanges
+[ok] CU/src/KVStore.cpp:458 ← j["Verb"] = "cas"
+[ok] CU/src/KVStore.cpp:474 ← j["Index"]
+[ok] CU/src/KVStore.cpp:482 ← j["Verb"] = "delete"
+[ok] CU/src/KVStore.cpp:540 ← IsConflict(status)
+[ok] CU/src/KVStore.cpp:542 ← TransactionFailed(body)
+[ok] CU/src/KVStore.cpp:549 ← Wrong status
+[ok] CU/include/ConsulUtils/KVStore.h:85 ← transaction was rolled back
+[ok] CU/src/Subscription.cpp:26 ← RETRY_TIMEOUT = std::chrono::seconds(5)
+[ok] CU/src/Subscription.cpp:37 ← MAX_WAIT_S = 10ULL * 60
+[ok] CU/src/Subscription.cpp:41 ← ConsulHttpTimeoutSeconds
+[ok] CU/src/Subscription.cpp:44 ← clientSpread
+[ok] CU/src/Subscription.cpp:49 ← requestTimeoutS
+[ok] CU/src/Subscription.cpp:265 ← RETRY_TIMEOUT
+[ok] CU/src/Subscription.cpp:297 ← m_index == newIndex
+[ok] CU/src/Subscription.cpp:308 ← sendRequestLocked
+[ok] CU/src/Subscription.cpp:321 ← finalizeLocked
+[ok] CU/src/Subscription.cpp:368 ← wait={}s
+[ok] RC/src/Envar.cpp:802 ← DEFAULT_TIMEOUT = 35ULL
+[ok] RC/src/Envar.cpp:803 ← NGP_CONSUL_HTTP_TIMEOUT_SECONDS
+[ok] IS/ConfigCodec.cpp:21 ← VERSION_PARTS = 5
+[ok] IS/ConfigCodec.cpp:22 ← SLOT_MAIN = 0
+[ok] IS/ConfigCodec.cpp:36 ← main.meta.offers.metaoffers.secrets
+[ok] IS/ConfigCodec.cpp:94 ← part.version
+[ok] P/config/SharedKeyValueStorage.proto:68 ← message GetRecordsStreamRequest
+[ok] P/config/SharedKeyValueStorage.proto:70 ← string prefix
+[ok] P/config/SharedKeyValueStorage.proto:71 ← ESharedKVRecordView view
+[ok] P/config/SharedKeyValueStorage.proto:72 ← repeated SharedKVRecordInfo items
+[ok] P/config/SharedKeyValueStorage.proto:73 ← uint64 chunk_size_kb
+[ok] P/config/SharedKeyValueStorage.proto:87 ← rpc ListRecords
+[ok] P/config/SharedKeyValueStorage.proto:88 ← rpc BatchGetRecords
+[ok] P/config/SharedKeyValueStorage.proto:89 ← rpc Commit
+[ok] P/config/SharedKeyValueStorage.proto:90 ← rpc GetRecordsStream
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 121, расхождений: 0
+
+== Разделы и обязательные фрагменты ==
+[ok] ## 1. Н-87.
+[ok] ## 2. Н-88.
+[ok] ## 3. Н-89.
+[ok] ## 4. Итог для планировщика
+[ok] ## 5. Открытые вопросы
+[ok] ## 6. Самопроверка
+[ok] ## 7. Источники и ревизии
+[ok] **Н-87 — да.**
+[ok] **Н-88 — частично.**
+[ok] **Н-89 — частично.**
+[ok] Верхней границы нет
+[ok] `XRetry`: не возникает в пути Consul
+[ok] `XInconsistentChangeSet`: только неправильный набор изменений
+[ok] `XCurrentStateChanged`: две разные проверки
+[ok] 8 попыток за 168 секунд ожидания
+[ok] 1, 2, 5, 10, 30, 60 и 60 секунд
+[ok] Публичного чтения в обход кэша нет
+[ok] П-С-15
+[ok] П-С-16
+Проверок содержимого: 19, расхождений: 0
+
+== Число RPC SharedKV ==
+RPC (4): ListRecords, BatchGetRecords, Commit, GetRecordsStream
+Расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/dev-notes/С-ЧТЕН-находки.md:140-151 | ### Г-5. Сброс отвечает `503`: SharedKV возвращает `EConflict` при верной ревизии (не восп
+заметка:14 internal/standreset/kv.go:20-22 | // kvResetAttempts — сколько раз Reset повторяет коммит при EConflict: сброс через другой
+заметка:14 internal/standreset/kv.go:114-145 | for range kvResetAttempts {
+заметка:24 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:198-247 | void BatchGetRecordsStreamHandler(const bl::config::GetRecordsStreamRequest& req,
+заметка:24 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:103-117 | nis::TConfigPackets_var loadRecordsIfChanged(const std::vector<RecInfo>& objects, bool str
+заметка:24 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:217-232 | else
+заметка:24 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:494-508 | nis::TConfigPackets* GetChangedConfig(const nis::TConfigPacketsInfo& packetsInfo, nis::TMa
+заметка:24 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:256-300 | ConfigSnapshot::EFillConfigResult FillConfigUnlocked(
+заметка:26 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:78-89 | std::vector<std::string> getNames(const std::string& prefix)
+заметка:26 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216 | if (req.items_size() == 0 && req.view() == axxonsoft::bl::config::ESHKV_STRIPPED)
+заметка:26 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:222-234 | std::vector<std::string> GetNames(bool sorted) const
+заметка:28 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:188-203 | void Init()
+заметка:28 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:107-127 | RepoStorageSnapshot Load() override
+заметка:32 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:16-41 | class CSharedRepoGetter
+заметка:32 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:254-285 | void SharedDatabaseManagerBaseImpl::InitManagers(bool createVaultConfiguration) noexcept
+заметка:32 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:57-61 | private:
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-318 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view co
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:454-510 | SnapshotChanges ApplyLocalCommit(const nis::SChangeSet& changeSet, const RepoStorageSnapsh
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-199 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/)
+заметка:38 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:204-209 | void StartWatch(ChangeHandler onChanged) override
+заметка:38 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:272-284 | void subscribeLocked()
+заметка:39 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:406-432 | PAsyncConsulRequest KvStore::Impl::MonitorChanges(int64_t index, const std::string& dc,
+заметка:39 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:356-385 | PAsyncConsulRequest MonitorChanges(DECLARE_LOGGER_ARG,
+заметка:40 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:286-326 | void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+заметка:41 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-624 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outC
+заметка:45 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:24-27 | namespace
+заметка:45 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:262-269 | if (error)
+заметка:45 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:798-807 | size_t CEnvar::ConsulHttpTimeoutSeconds() noexcept
+заметка:45 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:34-52 | BlockingQueryTimeouts computeBlockingQueryTimeouts()
+заметка:45 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:273-321 | void processResultLocked(
+заметка:51 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:21-38 | constexpr std::size_t VERSION_PARTS = 5;
+заметка:51 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:71-104 | std::size_t VersionSlot(std::string_view type)
+заметка:51 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:272-283 | nis::SChangeSet changeSet;
+заметка:67 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:302-313 | catch (nis::ConfigRepository::XRetry const&)
+заметка:69 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:302-313 | catch (nis::ConfigRepository::XRetry const&)
+заметка:73 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:685-689 | catch (const XConfigBackendRetry& e)
+заметка:73 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-145 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/)
+заметка:73 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:186-194 | _inff_("[ConfigCommit] Finished hg commit");
+заметка:75 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:699-703 | catch (const std::exception& e)
+заметка:75 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:527-561 | auto handler = [&, this](boost::system::error_code ec,
+заметка:79 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:332-341 | std::string PacketKeyChecked(const InfraServer::TName& serviceName) const
+заметка:79 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-381 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& se
+заметка:79 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:425-439 | std::unordered_set<std::string_view> keys;
+заметка:79 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:690-694 | catch (const XConfigBackendInconsistent& e)
+заметка:81 internal/standreset/kv.go:119-137 | all, err := k.Store.KVGet(ctx, nil, true)
+заметка:83 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 | request.removedKeys.reserve(changeSet.Removed.length());
+заметка:83 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:60-79 | void AppendObjectParts(const std::vector<RepoStorageObject>& objects, NConsulUtils::Record
+заметка:83 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:478-485 | // Add exact-key remove operations
+заметка:87 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-399 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& se
+заметка:87 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:672-679 | try
+заметка:87 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:695-698 | catch (const nis::ConfigRepository::XCurrentStateChanged&)
+заметка:91 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:18-29 | std::int64_t VersionToModifyIndex(const std::string& version)
+заметка:91 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:60-79 | void AppendObjectParts(const std::vector<RepoStorageObject>& objects, NConsulUtils::Record
+заметка:91 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:454-476 | // Add set operations (including empty values — stored as empty blobs).
+заметка:91 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:540-543 | if (IsConflict(status))
+заметка:91 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:137-145 | NConsulUtils::IndexedRecords transactionResult;
+заметка:91 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:680-684 | catch (const XConfigBackendConflict& e)
+заметка:91 ../ngp.axxon/Primitives/ConsulUtils/include/ConsulUtils/KVStore.h:84-92 | // Returns modified records and new index.
+заметка:97 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:680-683 | catch (const XConfigBackendConflict& e)
+заметка:97 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:695-698 | catch (const nis::ConfigRepository::XCurrentStateChanged&)
+заметка:97 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:685-693 | catch (const XConfigBackendRetry& e)
+заметка:101 internal/standreset/kv.go:141-145 | if !res.Conflict {
+заметка:122 internal/standreset/kv.go:114-142 | for range kvResetAttempts {
+заметка:125 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:24-27 | namespace
+заметка:125 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:34-52 | BlockingQueryTimeouts computeBlockingQueryTimeouts()
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:68-74 | message GetRecordsStreamRequest
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/SharedKeyValueStorage.proto:85-90 | service SharedKVStorageService
+заметка:135 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:164-185 | void BatchGetRecordsHandler(
+заметка:137 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:724-738 | void SynchronizeFromPeers() override
+заметка:137 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:205-214 | void Reload()
+заметка:137 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:202 | void PullReplicas() override {}
+заметка:143 internal/standreset/kv.go:114-145 | for range kvResetAttempts {
+
+Всего ссылок-диапазонов: 72, ошибок: 0
+
+ИТОГ: расхождений 0

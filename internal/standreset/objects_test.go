@@ -123,6 +123,33 @@ func TestObjectsResetRestoresDesiredState(t *testing.T) {
 	}
 }
 
+// С-СБРОС-1: сброс возвращает свойства подключения камеры (address, port, user) и создаёт устройство с ними.
+func TestObjectsResetRestoresConnectionProperties(t *testing.T) {
+	e := newObjectsBaseline(t)
+	recreated := testDevice(t, e.desired, 0)
+	changed := testDevice(t, e.desired, 1)
+	removeUnits(t, e, ngp.UnitRemove{UID: recreated["ngpUid"].(string), Type: "DeviceIpint"})
+	changeUnits(t, e, ngp.UnitChange{UID: changed["ngpUid"].(string), Type: "DeviceIpint", Props: map[string]any{
+		"address": "", "port": int32(8080), "user": "other",
+	}})
+
+	if err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+
+	for _, device := range []map[string]any{recreated, changed} {
+		units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{device["ngpUid"].(string)}, 5)
+		if err != nil || len(units) != 1 {
+			t.Fatalf("устройство %s: %d, %v", device["displayId"], len(units), err)
+		}
+		props := units[0].Properties
+		if props["address"] != "127.0.0.1" || props["port"] != int32(80) || props["user"] != "root" {
+			t.Errorf("устройство %s после Reset: address=%v port=%v(%T) user=%v",
+				device["displayId"], props["address"], props["port"], props["port"], props["user"])
+		}
+	}
+}
+
 func TestObjectsResetWithoutChangesDoesNotWrite(t *testing.T) {
 	e := newObjectsBaseline(t)
 	e.server.ResetCalls()
@@ -259,6 +286,7 @@ func desiredTestDevice(node, nodeUID, id string) map[string]any {
 	return map[string]any{
 		"ngpUid": uid, "node": node, "displayId": id, "name": "Камера " + id,
 		"vendor": "ACME", "model": "Camera1", "enabled": true,
+		"address": "127.0.0.1", "port": 80, "user": "root",
 		"channel": uid + "/VideoChannel.0", "accessPoint": uid + "/SourceEndpoint.video:0:0",
 	}
 }

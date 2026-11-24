@@ -63,6 +63,10 @@ type Options struct {
 	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
 	EventHeartbeat     time.Duration // по умолчанию 5 с
 	EventQueueSize     int           // по умолчанию 1024
+	// NodeTransition — сколько узел после AddNode или DropNode не виден ни в EnumerateNodes, ни
+	// в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
+	// Ноль — узел виден сразу. Отсчёт идёт по time.Now, а не по Now: часы тестов бывают заморожены.
+	NodeTransition time.Duration
 }
 
 type token struct {
@@ -99,6 +103,8 @@ type Server struct {
 	notifier    *notifier
 	replica     *replicaState
 	formats     map[string]time.Time
+	// nodeHiddenUntil — узлы в переходе AddNode/DropNode (Options.NodeTransition); под mu.
+	nodeHiddenUntil map[string]time.Time
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,

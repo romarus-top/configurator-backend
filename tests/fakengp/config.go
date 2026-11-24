@@ -484,7 +484,7 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 	}
 	if st != nil {
 		for _, unit := range st.Units {
-			if unit.Kind == "server" && unit.Props["allocated"] == true {
+			if unit.Kind == "server" && unit.Props["allocated"] == true && !s.nodeInTransitionLocked(unit.UID) {
 				// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:233 — uid узла домена hosts/<имя>.
 				node := nodeUnit("hosts/"+unit.UID, unit.Name, true)
 				if s.nodeUnavailable(unit.UID) {

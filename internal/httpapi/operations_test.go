@@ -541,3 +541,54 @@ func TestBuildOperationActionItem(t *testing.T) {
 		t.Fatalf("Req = %s", item.Req)
 	}
 }
+
+// Г-1, стенд: шаг move ушёл в неизвестный исход, Resolve нашёл узел в домене и закрыл шаг ok.
+// Индекс после такого шага должен обновиться так же, как после Exec: иначе moveUnit отвечает
+// по старому индексу allocated=false.
+func TestOperationStepperResolveRefreshesIndex(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	source := NewLiveIndexSource(cache, e.conn, e.versions, nil)
+	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := source.Index(e.ctx, session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	free, err := e.conn.FreeNodes(e.ctx)
+	if err != nil || len(free) == 0 {
+		t.Fatalf("FreeNodes = %v, %v", free, err)
+	}
+	node := free[0].Name
+	entry, ok := idx.ByNGP("hosts/" + node)
+	if !ok || entry.Kind != "server" {
+		t.Fatalf("в индексе нет сервера %s: %+v", node, entry)
+	}
+	serverID := entry.UID
+	if status, err := e.conn.AddNode(e.ctx, node, nil); err != nil || status != "OK" {
+		t.Fatalf("AddNode = %q, %v", status, err)
+	}
+
+	stepper := NewOperationStepper(120 * time.Second)
+	stepper.Source = source
+	stepper.Records = e.records
+	item := oprec.Item{Index: 0, TargetID: node, Action: "move",
+		Req: json.RawMessage(`{"parentId":"` + entry.DomainID + `"}`)}
+	op := oprec.Op{ID: "resolve-move", Actor: "root", State: "running", Items: []oprec.Item{item}}
+	stepper.Register(op, idx, nil, session)
+	result := stepper.Resolve(e.ctx, e.conn, op, item, oprec.Intent{Index: 0, Gen: 1, At: time.Now().Add(-time.Second)}, time.Now())
+	if result.Unknown || result.Item.State != "ok" {
+		t.Fatalf("Resolve = %+v", result)
+	}
+	updated, err := source.Index(e.ctx, session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := updated.Get(serverID)
+	if err != nil || got.Properties["allocated"] != true {
+		t.Fatalf("после Resolve сервер в индексе: %+v, %v", got.Properties, err)
+	}
+}

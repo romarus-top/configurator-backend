@@ -441,9 +441,15 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 		}
 		switch unit.GetUid() {
 		case camera.DeviceUID:
-			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 — user и password.
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:40-46 — address, port, user и password.
 			if isString && (property.GetId() == "user" || property.GetId() == "password") {
 				camera.DeviceProps[property.GetId()] = stringValue.ValueString
+			}
+			if isString && property.GetId() == "address" {
+				camera.Props["ip"] = stringValue.ValueString
+			}
+			if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok && property.GetId() == "port" {
+				camera.Props["port"] = value.ValueInt32
 			}
 		case videoChannelUID(*camera):
 			if !isString && !isBool {

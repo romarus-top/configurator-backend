@@ -3,8 +3,8 @@ package standreset
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -17,9 +17,16 @@ const StateKey = "test/stand"
 // stateVersion — версия схемы записи StateKey.
 const stateVersion = 1
 
-// kvResetAttempts — сколько раз Reset повторяет коммит при EConflict: сброс через другой
-// экземпляр мог записать StateKey между чтением и коммитом.
-const kvResetAttempts = 5
+// kvResetBackoff — паузы между попытками коммита записи состояния после EConflict; попыток на
+// одну больше. EConflict бывает от записи другого экземпляра и от отставшего снимка NGP:
+// GetRecordsStream читает ConfigSnapshot в памяти, а не Consul, и снимок догоняет Consul через
+// watch без верхней границы (Н-87…Н-89, docs/dev-notes/ngp-ответы-стенд-с2.md). Немедленный
+// повтор со старой ревизией не проходит (Г-5: 9 сбросов подряд — 503). Всего ~168 с ожидания —
+// бюджет бакенда, а не гарантия NGP.
+var kvResetBackoff = []time.Duration{
+	time.Second, 2 * time.Second, 5 * time.Second, 10 * time.Second,
+	30 * time.Second, 60 * time.Second, 60 * time.Second,
+}
 
 // KVStore — операции SharedKV, которые нужны режиму стенда; *ngp.Conn подходит.
 type KVStore interface {
@@ -50,6 +57,19 @@ type KV struct {
 	Do func(ctx context.Context, fn func(ctx context.Context) error) error
 	// Now — часы для поля at; по умолчанию time.Now.
 	Now func() time.Time
+	// Sleep — пауза между попытками коммита; по умолчанию таймер, прерываемый ctx.
+	Sleep func(ctx context.Context, d time.Duration) error
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
 }
 
 // kvState — значение записи StateKey: {v, generation, actor, timezone, hiddenIds, at}.
@@ -111,7 +131,13 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				return err
 			}
 		}
-		for range kvResetAttempts {
+		sleep := k.Sleep
+		if sleep == nil {
+			sleep = sleepCtx
+		}
+		started := time.Now()
+		for attempt := 0; ; attempt++ {
+			// Каждая попытка читает запись и список ключей заново: после паузы снимок мог догнать Consul.
 			prev, revision, _, err := k.read(ctx)
 			if err != nil {
 				return err
@@ -139,10 +165,23 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				return err
 			}
 			if !res.Conflict {
+				if attempt > 0 {
+					slog.Info("сброс стенда: запись состояния принята после EConflict", "attempts", attempt+1,
+						"revision", revision, "wait_ms", time.Since(started).Milliseconds())
+				}
 				return nil
 			}
+			if attempt >= len(kvResetBackoff) {
+				return fmt.Errorf("сброс стенда: SharedKV отвечает EConflict на запись состояния %d раз за %v: "+
+					"снимок NGP отстаёт от Consul или запись меняет другой экземпляр (Н-87)", attempt+1, time.Since(started).Round(time.Second))
+			}
+			pause := kvResetBackoff[attempt]
+			slog.Warn("сброс стенда: EConflict записи состояния, повтор после паузы", "attempt", attempt+1,
+				"revision", revision, "generation", prev.Generation, "pause", pause)
+			if err := sleep(ctx, pause); err != nil {
+				return err
+			}
 		}
-		return errors.New("сброс стенда: запись состояния всё время меняется другим экземпляром")
 	})
 }
 
