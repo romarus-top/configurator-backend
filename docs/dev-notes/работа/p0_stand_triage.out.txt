@@ -1,0 +1,116 @@
+== 0.0: ошибок 1
+== 0.1a: ошибок 14
+== 0.1b: ошибок 37
+== 0.2: ошибок 80
+== 0.3: ошибок 108
+== 1.1: ошибок 138
+== 1.2: ошибок 170
+== 1.3: ошибок 215
+
+== уникальных ошибок 0.0–1.3: 70
+- с 0.0: Каждая объявленная операция покрыта тестами
+    причина: без тестов: GET /operations, PUT /test/kinds/{kind}
+- с 0.1a: Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Объекты: total только без фильтра, папки объекта — Unit.folders по uid
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Объекты: status и kind — ИЛИ внутри себя
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 422     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: /units?q=&fields=vendor — только по производителю
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1a: UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.1b: Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.2: Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.2: Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 0.2: хуже эталона: Поиск q без fields — как /devices?q= базы: имя, короткое имя, номер, адрес, производитель, модель; часть uid не ищется — Error: Тестовый стенд не 
+- с 0.2: хуже эталона: Объекты: total только без фильтра, папки объекта — Unit.folders по uid — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv
+- с 0.2: хуже эталона: Объекты: фильтр идёт ограниченным проходом — страница дописывается до limit, бюджета времени или конца разделов — Error: Тестовый стенд не сбросил
+- с 0.2: хуже эталона: Объекты: бэкенд вправе страницу не дописывать — пустая страница с nextCursor законна, обход находит всё — Error: Тестовый стенд не сбросился: POST
+- с 0.2: хуже эталона: Объекты: status и kind — ИЛИ внутри себя — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/conf
+- с 0.2: хуже эталона: Объекты: один член — порядок по имени; ids — до idsMax; папка — постоянная цена, скрытое не показывается — Error: Тестовый стенд не сбросился: POS
+- с 0.2: хуже эталона: Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством serverId — Error: Тестовый стенд не сбросилс
+- с 0.2: хуже эталона: Раскладки: GET /kinds отдаёт layouts — id уникальны, у каждой label и place; раскладка не из списка — 422 — Error: Тестовый стенд не сбросился: PO
+- с 0.2: хуже эталона: Раскладки: путь /tree/paths сходится с /tree/children у каждой объявленной раскладки; узел группы — group: true — Error: Тестовый стенд не сбросил
+- с 0.2: хуже эталона: Раскладка show и hide: в detectors видны только камеры с детекторами, потоков нет ни в одной раскладке — Error: Тестовый стенд не сбросился: POST 
+- с 0.2: хуже эталона: Дерево: верхний уровень, дети, порядок, parentCount, узла нет — 404 — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (f
+- с 0.2: хуже эталона: Дерево: цепочки от корня; камера в нескольких папках — несколько; до idsMax — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at ma
+- с 0.2: хуже эталона: Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта — Error: Тестовый с
+- с 0.2: хуже эталона: Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив» — Error: Тестовый стенд не сбросился: POST /test/reset → 503    
+- с 0.2: хуже эталона: /units?q=&fields=vendor — только по производителю — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/
+- с 0.2: хуже эталона: Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1 — Error: Те
+- с 0.2: хуже эталона: UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля — Error: Тестовый стенд не сбросился: POST /test/
+- с 1.1: Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.1: хуже эталона: Устройство: без If-Match — 428, старая версия — 412 с актуальным объектом — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at make
+- с 1.2: Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: Повтор: новая правка очищает его целиком, откат отменённого не очищает
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.2: обязательный или принятый раньше тест 'Камера за NAT: правка путём ядра отложена — 409 SERVER_OFFLINE с kept; применяется по часам, событие — с видом camera — ч
+- с 1.2: хуже эталона: Операция: версия объекта не та, что в плане — 412, ничего не выполняется; версии нет — 428 — Error: Тестовый стенд не сбросился: POST /test/reset 
+- с 1.2: хуже эталона: Операция: шаг с patch и folders сразу, пустой шаг, нет устройства, папка чужого домена — отказ до выполнения — Error: Тестовый стенд не сбросился:
+- с 1.2: хуже эталона: Операция: шаги проверяются до запуска — чужая папка в одном шаге отклоняет всю операцию, прошедшие шаги не применены — Error: Тестовый стенд не сб
+- с 1.2: хуже эталона: Повтор: после отмены значения возвращаются новой операцией, она снова верхняя и отменяется — Error: Тестовый стенд не сбросился: POST /test/reset 
+- с 1.2: хуже эталона: Повтор: цепочка — отменили B, затем A, повторяется сначала A, потом B — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv 
+- с 1.2: хуже эталона: Повтор: новая правка очищает его целиком, откат отменённого не очищает — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv
+- с 1.2: хуже эталона: Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at make
+- с 1.2: хуже эталона: Папка: состав — шаги folders (Unit.folders) одной операции, откат папок — fail NOT_SUPPORTED, предел selectMax — Error: Тестовый стенд не сбросилс
+- с 1.3: Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Папка: создать корневую и вложенную; родитель в другом домене — 422
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Хранилище: создать локальное с первым томом — 200, оба в списках
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Страницы: вставка не сдвигает, строки не теряются и не повторяются
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Камера-кластер: сервер в status.observed.serverId — не кластер, hasChildren как у камеры со свойством serverId
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное
+    причина: Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file:///home/roman/Work/configurator-backend/.run/stand-c/tests/harness.js:110:37)
+- с 1.3: хуже эталона: Откат одиночных правок: создание снимается, удаление и пароль — NOT_SUPPORTED, операции без шагов нет — Error: Тестовый стенд не сбросился: POST /
+- с 1.3: хуже эталона: Папка: создать корневую и вложенную; родитель в другом домене — 422 — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (f
+- с 1.3: хуже эталона: Хранилище: создать локальное с первым томом — 200, оба в списках — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (file
+- с 1.3: хуже эталона: Том только с новым хранилищем (createParents пуст): хранилище с первым томом создаётся, том под существующим — NOT_SUPPORTED — Error: Тестовый сте
+- с 1.3: хуже эталона: Новое хранилище с двумя томами на одном диске одной строкой — DISK_TAKEN у второго тома, ничего не создано — Error: Тестовый стенд не сбросился: P
+- с 1.3: хуже эталона: Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт — Error: Тестовый стенд не сбросился: POST 
+- с 1.3: хуже эталона: Определить модель: команда probe камеры и регистратора; повторяется; неизвестный производитель — null — Error: Тестовый стенд не сбросился: POST /
+- с 1.3: хуже эталона: Удалить устройство: вместе с дочерними, из папок и из записи по детекторам; события — с видом объекта — Error: Тестовый стенд не сбросился: POST /
+- с 1.3: хуже эталона: Страницы: вставка не сдвигает, строки не теряются и не повторяются — Error: Тестовый стенд не сбросился: POST /test/reset → 503     at makeEnv (fi
+
+== FAIL в отчёте стенда всего: 173

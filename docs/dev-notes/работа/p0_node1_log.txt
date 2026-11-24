@@ -1,0 +1,41 @@
+# Выписка журналов Node1 (стенд), П0 этапа С, 2026-11-24
+## InfraServer: коммит переименования и первый конфликт
+~[1093448]; 2026-11-24; 17:18:50.062; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Native BL commit
+~[37041]; 2026-11-24; 17:18:50.066; INFO; /ConfigManagement/App/ContainerCommon/KvStore/ngp/local/Node1: #28: async: detected config change: current index: 13422 (DC: primary) new index: 13813 (DC: primary)
+~[37041]; 2026-11-24; 17:18:50.066; INFO; /ConfigManagement/App/ContainerCommon: Detected repository change! new index: 13813 (DC: primary)
+~[37041]; 2026-11-24; 17:18:50.069; INFO; /ConfigManagement/App/ContainerCommon: Loaded snapshot: index: 13813 (DC: primary)
+~[37041]; 2026-11-24; 17:18:50.070; INFO; /ConfigManagement/App/ContainerCommon: Subscribe for updates index: 13813 (DC: primary)
+~[1093448]; 2026-11-24; 17:18:50.070; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.007s
+~[1093448]; 2026-11-24; 17:18:50.643; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Native BL commit
+~[1093448]; 2026-11-24; 17:18:50.646; ERROR; /ConfigManagement/App/ContainerCommon: Commit conflict: {"Results":null,"Errors":[{"OpIndex":0,"What":"failed to set key \"ngp/local/Node1/data/DeviceIpint.1/main.conf\", index is stale"},{"OpIndex":1,"What":"failed to set key \"ngp/local/Node1/data/DeviceIpint.1/meta.conf\", index is stale"},{"OpIndex":2,"What":"failed to set key \"ngp/local/Node1/data
+## NativeBL: повтор внутри ChangeConfig
+~[140971]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBrRdm}: received rpc /axxonsoft.bl.config.ConfigurationService/ChangeConfig, login: root, hop: 1, peer: ipv4:192.168.1.51:34114, x-request-id: N/A
+~[37506]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBrRdm}/RequestSender.[0x7bb98690ccf0]: Send async request : Node1
+~[140971]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}: received rpc /axxonsoft.bl.config.internal.ConfigurationService/ChangeConfig, login: root, hop: 2, peer: ipv4:127.0.0.1:37452, x-request-id: N/A
+~[140971]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}: parent rpc /axxonsoft.bl.config.ConfigurationService/ChangeConfig, id: nmp_OdBrRdm, node: Node1
+~[37507]; 2026-11-24; 17:18:50.639; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: ChangeConfig request. Added: 0 Changed: 1 Removed:0
+~[1090087]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}:  [ConfigPacketsProvider]------- Start loading config for...
+~[1090087]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}:  [ConfigPacketsProvider]         DeviceIpint.1
+~[1090087]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}:  [ConfigPacketsProvider]------- End loading config
+~[37506]; 2026-11-24; 17:18:50.642; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: [ChangeConfig] Offers interceptors round. created:0 modified:2 removed:0
+86113:~[140971]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}: received rpc /axxonsoft.bl.config.internal.ConfigurationService/ChangeConfig, login: root, hop: 2, peer: ipv4:127.0.0.1:37452, x-request-id: N/A
+86114:~[140971]; 2026-11-24; 17:18:50.639; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}: parent rpc /axxonsoft.bl.config.ConfigurationService/ChangeConfig, id: nmp_OdBrRdm, node: Node1
+86115:~[37507]; 2026-11-24; 17:18:50.639; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: ChangeConfig request. Added: 0 Changed: 1 Removed:0
+86119:~[37506]; 2026-11-24; 17:18:50.642; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: [ChangeConfig] Offers interceptors round. created:0 modified:2 removed:0
+86120:~[37509]; 2026-11-24; 17:18:50.642; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: Applying packet changes. A:0 M:1 R:0
+86123:~[37506]; 2026-11-24; 17:18:50.730; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[37513]; 2026-11-24; 17:19:08.201; ERROR; /NativeBL.0/Request{nmp_OdBpS1m}: Can't change config. Corba exception. All attempts were expended!
+~[37513]; 2026-11-24; 17:19:08.201; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}: finished with error: 13, message: Corba exception: XCurrentStateChanged.
+~[37512]; 2026-11-24; 17:19:08.201; DEBUG; /NativeBL.0/Request{nmp_OdBpS1m}: finalised rpc /axxonsoft.bl.config.internal.ConfigurationService/ChangeConfig: queue: 0s, busy: 17.562s, total: 17.562s
+## Счёт XCurrentStateChanged по минутам (Node1; Node2, Node3 — 0)
+     16 17:18
+    310 17:19
+    323 17:20
+    312 17:21
+    318 17:22
+    319 17:23
+    312 17:24
+    322 17:25
+    248 17:26
+      8 17:34
+      8 17:35
