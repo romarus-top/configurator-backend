@@ -67,6 +67,25 @@ type Options struct {
 	// в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
 	// Ноль — узел виден сразу. Отсчёт идёт по time.Now, а не по Now: часы тестов бывают заморожены.
 	NodeTransition time.Duration
+	// KVEchoLag — SharedKV как на Consul (стенд, волна С2, часть 4): перезапись существующего ключа
+	// отдаёт в Updated ревизию из запроса, и столько же чтение отдаёт её, а любой Commit этого ключа
+	// конфликтует; потом виден настоящий номер. Запись того же значения тоже меняет ревизию.
+	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:152-173 (complete=false),
+	// ConfigSnapshot.cpp:451-492 (ApplyLocalCommit), ConfigCodec.cpp:325-343 (MergePacket).
+	// Ноль — модель Hg: настоящая ревизия сразу. Отсчёт по time.Now.
+	KVEchoLag time.Duration
+	// KVEchoUntilNextWrite — гонка снимка NGP: эхо держится не KVEchoLag, а до следующего успешного
+	// Commit любого ключа. Commit ставит m_lastIndex до ApplyLocalCommit (ConfigBackendConsul.cpp:147-151),
+	// а ApplyLocalCommit пишет эхо без проверки свежести (ConfigSnapshot.cpp:451-505); если watch успел
+	// между ними, эхо остаётся до следующего изменения Consul. Стенд: 3 из 300 записей дольше 15 с,
+	// запись другого ключа снимала эхо за 1–54 мс (docs/dev-notes/работа/stand_c2_echo_race.out.txt).
+	KVEchoUntilNextWrite bool
+	// KVCreateEchoesZero — гонка создания (Г-7, волна С2, часть 5): watch приносит новый ключ в снимок
+	// раньше ApplyLocalCommit, и тот идёт по ветке «ключ уже есть» с неполным объектом и склеивает
+	// версию из пустой ревизии запроса — 0.0.0.0.0 (ConfigSnapshot.cpp:480-493, ConfigCodec.cpp:325-343,
+	// SplitVersion пустой строки — нули, ConfigCodec.cpp:38-41). С KVEchoLag создание отдаёт в Updated
+	// и чтении 0.0.0.0.0 на окно эха, и Commit ключа в окне конфликтует.
+	KVCreateEchoesZero bool
 }
 
 type token struct {

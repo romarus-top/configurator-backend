@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,7 +24,20 @@ const zeroSharedKVRevision = "0.0.0.0.0"
 type sharedKVEntry struct {
 	revision string
 	value    []byte
+	// echo — ревизия из запроса, которую снимок держит до echoUntil (Options.KVEchoLag).
+	echo      string
+	echoUntil time.Time
 }
+
+// visible — ревизия, которую отдаёт чтение: в окне эха — ревизия из запроса.
+func (e sharedKVEntry) visible() string {
+	if time.Now().Before(e.echoUntil) {
+		return e.echo
+	}
+	return e.revision
+}
+
+func (e sharedKVEntry) echoing() bool { return time.Now().Before(e.echoUntil) }
 
 // NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:23-36 — SharedKV живёт под roles/.
 func sharedKVPrefix(prefix string) string {
@@ -111,7 +125,8 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 	for _, record := range req.GetSet() {
 		current, exists := s.kv[prefix+record.GetKey()]
 		if exists {
-			if record.GetRevision() != current.revision {
+			// Окно эха: снимок держит ревизию запроса, Consul — настоящую; не пройдёт ни одна.
+			if current.echoing() || record.GetRevision() != current.revision {
 				return conflict, nil
 			}
 		} else if record.GetRevision() != "" && record.GetRevision() != zeroSharedKVRevision {
@@ -119,7 +134,8 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 		}
 	}
 
-	changed := false
+	echo := s.opts.KVEchoLag > 0
+	changed := echo && len(req.GetSet()) > 0
 	for _, record := range req.GetSet() {
 		current, exists := s.kv[prefix+record.GetKey()]
 		if !exists || !bytes.Equal(current.value, record.GetValue()) {
@@ -138,26 +154,47 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 		return &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}, nil
 	}
 
+	if s.opts.KVEchoUntilNextWrite {
+		// Новое изменение Consul будит watch: снимок получает настоящие ревизии всех ключей.
+		for key, entry := range s.kv {
+			if entry.echoing() {
+				entry.echoUntil = time.Time{}
+				s.kv[key] = entry
+			}
+		}
+	}
 	s.kvSeq++
 	resp := &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}
 	var events []*eventspb.Event
 	for _, record := range req.GetSet() {
 		key := prefix + record.GetKey()
 		current, exists := s.kv[key]
-		if exists && bytes.Equal(current.value, record.GetValue()) {
+		if !echo && exists && bytes.Equal(current.value, record.GetValue()) {
 			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: current.revision})
 			continue
 		}
 		// UNVERIFIED: настоящую ревизию вычисляет Hg из node id; здесь 40 hex от счётчика, ключа и значения, без модели A→B→A.
 		digest := sha1.Sum([]byte(strconv.FormatUint(s.kvSeq, 10) + "\x00" + key + "\x00" + string(record.GetValue())))
 		revision := hex.EncodeToString(digest[:])
-		s.kv[key] = sharedKVEntry{revision: revision, value: bytes.Clone(record.GetValue())}
+		entry := sharedKVEntry{revision: revision, value: bytes.Clone(record.GetValue())}
+		updated := revision
+		if echo && (exists || s.opts.KVCreateEchoesZero) {
+			entry.echo, entry.echoUntil = record.GetRevision(), time.Now().Add(s.opts.KVEchoLag)
+			if !exists {
+				entry.echo = zeroSharedKVRevision
+			}
+			if s.opts.KVEchoUntilNextWrite {
+				entry.echoUntil = time.Now().Add(time.Hour)
+			}
+			updated = entry.echo
+		}
+		s.kv[key] = entry
 		action := eventspb.SharedConfigChangedEvent_CHANGED
 		if !exists {
 			action = eventspb.SharedConfigChangedEvent_ADDED
 		}
 		events = append(events, newSharedConfigChangedEvent(key, action, revision))
-		resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: revision})
+		resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: updated})
 	}
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 — removed не проверяет ревизию.
 	for _, record := range req.GetRemoved() {
@@ -196,7 +233,7 @@ func (s *Server) GetRecordsStream(req *configpb.GetRecordsStreamRequest, stream 
 				item := record{key: strings.TrimPrefix(fullKey, prefix)}
 				// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:208-216 — stripped по префиксу отдаёт только имена.
 				if req.GetView() != configpb.ESharedKVRecordView_ESHKV_STRIPPED {
-					item.revision = entry.revision
+					item.revision = entry.visible()
 					item.value = entry.value
 				}
 				records = append(records, item)
@@ -208,12 +245,12 @@ func (s *Server) GetRecordsStream(req *configpb.GetRecordsStreamRequest, stream 
 		for _, requested := range req.GetItems() {
 			entry, exists := s.kv[prefix+requested.GetKey()]
 			// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:271-279 — совпавшая ревизия исключает запись из ответа.
-			if exists && requested.GetRevision() == entry.revision {
+			if exists && requested.GetRevision() == entry.visible() {
 				continue
 			}
 			item := record{key: requested.GetKey()}
 			if exists {
-				item.revision = entry.revision
+				item.revision = entry.visible()
 				// NGP: ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:103-116,178-186,231 — stripped по items оставляет ревизию, но не Main.Data.
 				if req.GetView() != configpb.ESharedKVRecordView_ESHKV_STRIPPED {
 					item.value = entry.value

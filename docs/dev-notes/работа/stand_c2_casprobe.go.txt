@@ -1,0 +1,112 @@
+// Проба CAS SharedKV (волна С2, часть 4): проходит ли коммит с ревизией из ответа прошлого коммита.
+// ПИШЕТ ключ configurator/probe/cas и в конце удаляет его.
+package main
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+func env(path string) map[string]string {
+	m := map[string]string{}
+	f, _ := os.Open(path)
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		if k, v, ok := strings.Cut(sc.Text(), "="); ok && !strings.HasPrefix(k, "#") {
+			m[k] = v
+		}
+	}
+	return m
+}
+
+const key = "probe/cas"
+
+func read(ctx context.Context, conn *ngp.Conn) string {
+	recs, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: key}}, false)
+	if err != nil {
+		return "ERR " + err.Error()
+	}
+	for _, r := range recs {
+		if r.Key == key {
+			return r.Revision
+		}
+	}
+	return "(нет)"
+}
+
+func main() {
+	creds, nodes := env("deploy/stand.env"), env("deploy/stand-nodes.env")
+	conn, err := ngp.Dial(ngp.Config{Addr: nodes["CONFIGURATOR_NGP_ADDR"], ServerName: nodes["CONFIGURATOR_NGP_SERVER_NAME"], CAFile: nodes["CONFIGURATOR_NGP_CA_FILE"], CallTimeout: time.Minute})
+	if err != nil {
+		panic(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	s, err := conn.Authenticate(ctx, creds["CONFIGURATOR_SYSTEM_NGP_USER"], creds["CONFIGURATOR_SYSTEM_NGP_PASSWORD"])
+	if err != nil {
+		fmt.Println("вход:", err)
+		os.Exit(1)
+	}
+	ctx = ngp.WithToken(ctx, s.Token)
+	n := 10
+	if len(os.Args) > 1 {
+		n, _ = strconv.Atoi(os.Args[1])
+	}
+	rev := read(ctx, conn)
+	if rev == "(нет)" {
+		rev = ""
+	}
+	fmt.Println("начало: ревизия", rev)
+	conflicts := 0
+	for i := range n {
+		value := []byte(fmt.Sprintf(`{"i":%d}`, i))
+		if os.Getenv("SAME") != "" {
+			value = []byte(`{"same":1}`)
+		}
+		t := time.Now()
+		res, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: key, Revision: rev, Value: value}})
+		if err != nil {
+			fmt.Println("ошибка", err)
+			break
+		}
+		got := ""
+		for _, u := range res.Updated {
+			if u.Key == key {
+				got = u.Revision
+			}
+		}
+		after := read(ctx, conn)
+		fmt.Printf("%2d: rev=%q conflict=%v updated=%q read=%q %v\n", i, rev, res.Conflict, got, after, time.Since(t).Round(time.Millisecond))
+		if res.Conflict {
+			conflicts++
+			// Сколько ждать, пока чтение даст ревизию, с которой коммит пройдёт
+			start := time.Now()
+			for k := 0; k < 50; k++ {
+				r := read(ctx, conn)
+				res2, _ := conn.KVCommit(ctx, []ngp.KVRecord{{Key: key, Revision: r, Value: value}})
+				fmt.Printf("    повтор %d через %v: read=%q conflict=%v\n", k, time.Since(start).Round(time.Millisecond), r, res2.Conflict)
+				if !res2.Conflict {
+					for _, u := range res2.Updated {
+						if u.Key == key {
+							got = u.Revision
+						}
+					}
+					break
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+		}
+		rev = got
+	}
+	fmt.Println("конфликтов", conflicts, "из", n)
+	res, err := conn.KVRemove(ctx, []string{key})
+	fmt.Printf("удаление: conflict=%v err=%v\n", res.Conflict, err)
+}

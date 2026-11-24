@@ -1,0 +1,29 @@
+# go run ./.run/caslag 300 — 2026-11-24 ~16:15, ДО толчка watch (адаптер ждал до ~1,6 с); исходник — stand_c2_caslag.go.txt
+ 75: эхо держится после 1.608s (rev="10416.0.0.0.0")
+     после записи probe/poke (conflict=false) сменилась через 54ms: "10417.0.0.0.0"
+147: эхо держится после 1.808s (rev="10494.0.0.0.0")
+     после записи probe/poke (conflict=false) сменилась через 2ms: "10495.0.0.0.0"
+280: эхо держится после 1.611s (rev="10629.0.0.0.0")
+     после записи probe/poke (conflict=false) сменилась через 1ms: "10630.0.0.0.0"
+итог: записей 300, эхо дольше досчёта 3, досчёт >200 мс 0, худший досчёт 150ms
+удаление: conflict=false err=<nil>
+
+# go run ./.run/caslag 300 — 2026-11-24 16:18, ПОСЛЕ: толчок watch через ~0,4 с (журнал адаптера INFO)
+2026/11/24 16:18:14 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=399
+2026/11/24 16:18:14 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=435
+2026/11/24 16:18:14 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=395
+2026/11/24 16:18:14 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=422
+2026/11/24 16:18:15 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=402
+2026/11/24 16:18:15 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=435
+2026/11/24 16:18:17 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=396
+2026/11/24 16:18:17 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=424
+2026/11/24 16:18:17 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=396
+2026/11/24 16:18:17 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=422
+2026/11/24 16:18:19 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=398
+2026/11/24 16:18:19 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=421
+2026/11/24 16:18:19 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=392
+2026/11/24 16:18:19 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=417
+2026/11/24 16:18:20 INFO SharedKV: снимок NGP держит ревизию запроса — толкаю watch keys=[probe/lag] wait_ms=413
+2026/11/24 16:18:20 INFO SharedKV: ревизия после Commit дочитана после толчка wait_ms=438
+итог: записей 300, эхо дольше досчёта 0, досчёт >200 мс 8, худший досчёт 458ms
+удаление: conflict=false err=<nil>

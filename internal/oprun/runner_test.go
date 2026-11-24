@@ -215,11 +215,17 @@ type runnerEnv struct {
 
 func newRunnerEnv(t *testing.T) *runnerEnv {
 	t.Helper()
+	return newRunnerEnvWith(t, fakengp.Options{})
+}
+
+func newRunnerEnvWith(t *testing.T, opts fakengp.Options) *runnerEnv {
+	t.Helper()
 	st, err := fakengp.LoadFixture(data.OneDomain, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := fakengp.New(fakengp.Options{Password: testPassword})
+	opts.Password = testPassword
+	server := fakengp.New(opts)
 	if err := server.Load(st); err != nil {
 		t.Fatal(err)
 	}
@@ -778,5 +784,39 @@ func TestExecWaitUntilHintsFirstResolve(t *testing.T) {
 	}
 	if _, resolves := e.stepper.counts(); resolves != 1 {
 		t.Fatalf("Resolve = %d, ожидали 1", resolves)
+	}
+}
+
+// Стенд на Consul (волна С2, часть 4): после перезаписи Updated и снимок держат ревизию запроса,
+// и три немедленных повтора CAS упирались в «конфликт CAS». Операция из нескольких шагов проходит.
+func TestRunCompletesWhenSharedKVEchoesRevision(t *testing.T) {
+	e := newRunnerEnvWith(t, fakengp.Options{KVEchoLag: 50 * time.Millisecond})
+	op := e.create(t, "op-consul-echo", 3)
+	final, err := e.runner.Run(context.Background(), op)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if final.State != "done" {
+		t.Fatalf("состояние = %q", final.State)
+	}
+	if execs, _ := e.stepper.counts(); execs != 3 {
+		t.Fatalf("шагов выполнено %d", execs)
+	}
+}
+
+// Г-7 (волна С2, часть 5): при гонке создания Updated и снимок держат 0.0.0.0.0, и первая же
+// запись намерения исполнителя упиралась в три EConflict. Операция из нескольких шагов проходит.
+func TestRunCompletesWhenCreateEchoesZeroRevision(t *testing.T) {
+	e := newRunnerEnvWith(t, fakengp.Options{KVEchoLag: 300 * time.Millisecond, KVCreateEchoesZero: true})
+	op := e.create(t, "op-create-echo", 3)
+	if op.Revision == "" || op.Revision == "0.0.0.0.0" {
+		t.Fatalf("ревизия после Create = %q", op.Revision)
+	}
+	final, err := e.runner.Run(context.Background(), op)
+	if err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	if final.State != "done" {
+		t.Fatalf("состояние = %q", final.State)
 	}
 }

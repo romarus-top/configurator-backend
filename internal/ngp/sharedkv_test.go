@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net"
 	"testing"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -225,5 +226,142 @@ func TestKVGetPassesRevisionsAndSkipsUnchanged(t *testing.T) {
 	}
 	if len(records) != 1 || records[0].Key != "units/b" || records[0].Revision != revisions["units/b"] || len(records[0].Value) != 0 {
 		t.Fatalf("records = %+v, ожидали только units/b с новой ревизией без значения", records)
+	}
+}
+
+// Consul на стенде: Commit отдаёт в Updated ревизию из запроса, снимок NGP держит её до прихода
+// watch, а запись с ней тогда конфликтует (волна С2, часть 4). Адаптер дочитывает настоящую ревизию.
+func TestKVCommitSettlesEchoedRevision(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{KVEchoLag: 150 * time.Millisecond})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Value: []byte("one")}})
+	if err != nil || created.Conflict || len(created.Updated) != 1 {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := created.Updated[0].Revision
+	for i, value := range []string{"two", "three", "three"} {
+		updated, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Revision: rev, Value: []byte(value)}})
+		if err != nil || updated.Conflict || len(updated.Updated) != 1 {
+			t.Fatalf("запись %d = %+v, %v", i, updated, err)
+		}
+		if updated.Updated[0].Revision == rev {
+			t.Fatalf("запись %d: Updated вернул ревизию запроса %q", i, rev)
+		}
+		rev = updated.Updated[0].Revision
+	}
+	records, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: "ver/camera"}}, false)
+	if err != nil || len(records) != 1 || records[0].Revision != rev || string(records[0].Value) != "three" {
+		t.Fatalf("прочитано = %+v, %v; ждали ревизию %q", records, err, rev)
+	}
+}
+
+// Hg: запись без изменений сохраняет ревизию — адаптер ждёт недолго и оставляет её.
+func TestKVCommitNoopKeepsRevisionWithoutLongWait(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Value: []byte("same")}})
+	if err != nil || len(created.Updated) != 1 {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := created.Updated[0].Revision
+	start := time.Now()
+	same, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Revision: rev, Value: []byte("same")}})
+	if err != nil || same.Conflict {
+		t.Fatalf("no-op = %+v, %v", same, err)
+	}
+	if got := revisionOf(same, "ver/camera", rev); got != rev {
+		t.Fatalf("ревизия no-op = %q, была %q", got, rev)
+	}
+	if wait := time.Since(start); wait > 3*time.Second {
+		t.Fatalf("no-op ждал %v", wait)
+	}
+}
+
+func revisionOf(result ngp.KVCommitResult, key, fallback string) string {
+	for _, record := range result.Updated {
+		if record.Key == key {
+			return record.Revision
+		}
+	}
+	return fallback
+}
+
+// Гонка снимка NGP: эхо держится до следующей записи любого ключа. Адаптер не ждёт его вечно,
+// а толкает watch служебной записью и не оставляет её после себя.
+func TestKVCommitPokesWhenEchoStuck(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{KVEchoLag: time.Hour, KVEchoUntilNextWrite: true})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Value: []byte("one")}})
+	if err != nil || len(created.Updated) != 1 {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := created.Updated[0].Revision
+	start := time.Now()
+	updated, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Revision: rev, Value: []byte("two")}})
+	if err != nil || updated.Conflict || revisionOf(updated, "ver/camera", rev) == rev {
+		t.Fatalf("перезапись = %+v, %v", updated, err)
+	}
+	if wait := time.Since(start); wait > 3*time.Second {
+		t.Fatalf("досчёт ждал %v", wait)
+	}
+	next, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ver/camera", Revision: revisionOf(updated, "ver/camera", rev), Value: []byte("three")}})
+	if err != nil || next.Conflict {
+		t.Fatalf("следующая запись = %+v, %v", next, err)
+	}
+	all, err := conn.KVGet(ctx, nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, record := range all {
+		if record.Key != "ver/camera" {
+			t.Fatalf("после досчёта остался ключ %q", record.Key)
+		}
+	}
+}
+
+// Гонка создания на Consul (Г-7): watch приносит новый ключ раньше ApplyLocalCommit, и тот
+// склеивает версию из пустой ревизии запроса — Updated и снимок держат 0.0.0.0.0, а Commit с ней
+// конфликтует. Адаптер дочитывает настоящую ревизию и для созданного ключа.
+func TestKVCommitSettlesZeroRevisionOfCreatedKey(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{KVEchoLag: 150 * time.Millisecond, KVCreateEchoesZero: true})
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ops/a", Value: []byte("one")}})
+	if err != nil || created.Conflict || len(created.Updated) != 1 {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := created.Updated[0].Revision
+	if rev == "" || rev == "0.0.0.0.0" {
+		t.Fatalf("Updated создания вернул нулевую ревизию %q", rev)
+	}
+	next, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ops/a", Revision: rev, Value: []byte("two")}})
+	if err != nil || next.Conflict {
+		t.Fatalf("запись с ревизией создания = %+v, %v", next, err)
+	}
+}
+
+// Г-7 и гонка снимка вместе: нулевое эхо созданного ключа держится до следующей записи. Адаптер
+// толкает watch один раз, служебный ключ сам досчёта не ждёт и не остаётся.
+func TestKVCommitPokesWhenCreateEchoStuck(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{KVEchoLag: time.Hour, KVEchoUntilNextWrite: true, KVCreateEchoesZero: true})
+	start := time.Now()
+	created, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ops/a", Value: []byte("one")}})
+	if err != nil || created.Conflict {
+		t.Fatalf("создание = %+v, %v", created, err)
+	}
+	rev := revisionOf(created, "ops/a", "")
+	if rev == "" || rev == "0.0.0.0.0" {
+		t.Fatalf("ревизия создания = %q", rev)
+	}
+	if wait := time.Since(start); wait > 3*time.Second {
+		t.Fatalf("досчёт ждал %v", wait)
+	}
+	next, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: "ops/a", Revision: rev, Value: []byte("two")}})
+	if err != nil || next.Conflict {
+		t.Fatalf("следующая запись = %+v, %v", next, err)
+	}
+	all, err := conn.KVGet(ctx, nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, record := range all {
+		if record.Key != "ops/a" {
+			t.Fatalf("после досчёта остался ключ %q", record.Key)
+		}
 	}
 }

@@ -2,15 +2,23 @@ package ngp
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
+	"slices"
 	"strings"
+	"time"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 const configuratorKVPrefix = "configurator"
+
+// zeroKVRevision — ревизия «записи нет», как пустая (так её принимает поддельный NGP, zeroSharedKVRevision).
+const zeroKVRevision = "0.0.0.0.0"
 
 // kvKeyType — тип в имени пакета SharedKV: ключ хранится как «k.<экранированный ключ>».
 const kvKeyType = "k."
@@ -103,6 +111,12 @@ func (c *Conn) KVRemove(ctx context.Context, keys []string) (KVCommitResult, err
 
 // KVCommitBatch атомарно записывает set и удаляет remove одним SharedKV Commit.
 func (c *Conn) KVCommitBatch(ctx context.Context, set []KVRecord, remove []string) (KVCommitResult, error) {
+	return c.commitBatch(ctx, set, remove, true)
+}
+
+// commitBatch — Commit; settle дочитывает настоящие ревизии. Толчок watch пишет без досчёта:
+// иначе его служебный ключ сам ждал бы ревизию и толкал watch снова.
+func (c *Conn) commitBatch(ctx context.Context, set []KVRecord, remove []string, settle bool) (KVCommitResult, error) {
 	req := &configpb.SharedKVCommitRequest{
 		Prefix:  configuratorKVPrefix,
 		Set:     make([]*configpb.SharedKVRecord, 0, len(set)),
@@ -124,6 +138,15 @@ func (c *Conn) KVCommitBatch(ctx context.Context, set []KVRecord, remove []strin
 		Conflict: resp.GetErrorCode() == configpb.SharedKVCommitResponse_EConflict,
 		Updated:  make([]KVRecord, 0, len(resp.GetUpdated())),
 	}
+	if result.Conflict {
+		// Ответ не говорит, какой ключ не прошёл CAS: журнал сохраняет ключи и ревизии запроса,
+		// чтобы отличить отставший снимок (Н-87) от чужой записи.
+		sent := make([]string, 0, len(set))
+		for _, record := range set {
+			sent = append(sent, record.Key+"@"+record.Revision)
+		}
+		slog.Warn("SharedKV: EConflict", "set", sent, "removed", remove)
+	}
 	for _, record := range resp.GetUpdated() {
 		key, ok := DecodeKVKey(record.GetKey())
 		if !ok {
@@ -131,7 +154,128 @@ func (c *Conn) KVCommitBatch(ctx context.Context, set []KVRecord, remove []strin
 		}
 		result.Updated = append(result.Updated, KVRecord{Key: key, Revision: record.GetRevision()})
 	}
+	if settle && !result.Conflict {
+		c.settleRevisions(ctx, set, &result)
+	}
 	return result, nil
+}
+
+// kvSettlePauses — паузы перед чтениями, которые ищут настоящую ревизию после Commit. На стенде
+// watch обычно приносит её за 10–150 мс (волна С2, часть 4). Если за ~0,4 с не принёс, адаптер
+// толкает watch (kvSettlePokeAfter) и ждёт ещё до ~1,6 с.
+var kvSettlePauses = []time.Duration{0, 10 * time.Millisecond, 20 * time.Millisecond, 50 * time.Millisecond,
+	100 * time.Millisecond, 200 * time.Millisecond,
+	10 * time.Millisecond, 20 * time.Millisecond, 50 * time.Millisecond, 100 * time.Millisecond,
+	200 * time.Millisecond, 400 * time.Millisecond, 800 * time.Millisecond}
+
+// kvSettlePokeAfter — после стольких чтений без новой ревизии адаптер толкает watch.
+const kvSettlePokeAfter = 6
+
+// kvSettlePokePrefix — служебный ключ толчка: создаётся и сразу удаляется.
+const kvSettlePokePrefix = "settle/"
+
+// settleRevisions заменяет в Updated ревизию из запроса настоящей. На Consul перезапись ключа
+// отдаёт в Updated ревизию запроса: хранилище помечает записанный объект неполным
+// (../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:152-173), и ApplyLocalCommit склеивает
+// версию из запроса (ConfigSnapshot.cpp:486-495, ConfigCodec.cpp:325-343). Ту же ревизию держит
+// снимок до прихода watch, а Commit с ней конфликтует. Поэтому адаптер читает ключ, пока ревизия
+// не сменится.
+//
+// Иногда эхо держится до следующего изменения Consul: Commit ставит индекс подписки до
+// ApplyLocalCommit (ConfigBackendConsul.cpp:147-151), а ApplyLocalCommit пишет эхо без проверки
+// свежести (ConfigSnapshot.cpp:451-505). На стенде так было в 3 записях из 300, дольше 15 с
+// (docs/dev-notes/работа/stand_c2_echo_race.out.txt). Тогда адаптер создаёт и удаляет служебный
+// ключ: новое изменение будит watch, и снимок получает настоящие ревизии.
+//
+// Создание ключа тоже бывает эхом (Г-7): если watch принёс новый ключ в снимок раньше
+// ApplyLocalCommit, тот склеивает версию из пустой ревизии запроса, и Updated отдаёт 0.0.0.0.0
+// (ConfigSnapshot.cpp:480-493, ConfigCodec.cpp:38-41). Поэтому пустая ревизия запроса
+// сравнивается как 0.0.0.0.0.
+//
+// На Hg запись без изменений ревизию сохраняет, но и Updated тогда пуст: ждать нечего.
+func (c *Conn) settleRevisions(ctx context.Context, set []KVRecord, result *KVCommitResult) {
+	sent := make(map[string]string, len(set))
+	for _, record := range set {
+		sent[record.Key] = record.Revision
+		if record.Revision == "" {
+			sent[record.Key] = zeroKVRevision
+		}
+	}
+	at := map[string]int{}
+	var pending []KVRecord
+	for i, record := range result.Updated {
+		if record.Revision == "" {
+			continue
+		}
+		if rev, ok := sent[record.Key]; ok && record.Revision == rev {
+			at[record.Key] = i
+			pending = append(pending, KVRecord{Key: record.Key, Revision: rev})
+		}
+	}
+	if len(pending) == 0 {
+		return
+	}
+	start := time.Now()
+	poked := false
+	for i, pause := range kvSettlePauses {
+		if i == kvSettlePokeAfter {
+			poked = true
+			c.pokeWatch(ctx, pending, time.Since(start))
+		}
+		if pause > 0 {
+			timer := time.NewTimer(pause)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return
+			case <-timer.C:
+			}
+		}
+		// Непустой items: NGP отдаёт только ключи, чья ревизия отличается от переданной.
+		records, err := c.KVGet(ctx, pending, true)
+		if err != nil {
+			slog.Warn("SharedKV: ревизия после Commit не дочитана", "error", err)
+			return
+		}
+		for _, record := range records {
+			if record.Revision == "" || record.Revision == sent[record.Key] {
+				continue
+			}
+			result.Updated[at[record.Key]].Revision = record.Revision
+			pending = slices.DeleteFunc(pending, func(p KVRecord) bool { return p.Key == record.Key })
+		}
+		if len(pending) == 0 {
+			if poked {
+				slog.Info("SharedKV: ревизия после Commit дочитана после толчка", "wait_ms", time.Since(start).Milliseconds())
+			}
+			return
+		}
+	}
+	slog.Warn("SharedKV: ревизия после Commit не сменилась", "keys", kvKeys(pending), "wait_ms", time.Since(start).Milliseconds())
+}
+
+// pokeWatch создаёт и удаляет служебный ключ, чтобы индекс Consul сдвинулся и watch NGP перечитал снимок.
+func (c *Conn) pokeWatch(ctx context.Context, pending []KVRecord, waited time.Duration) {
+	var id [8]byte
+	_, _ = rand.Read(id[:])
+	key := kvSettlePokePrefix + hex.EncodeToString(id[:])
+	slog.Info("SharedKV: снимок NGP держит ревизию запроса — толкаю watch",
+		"keys", kvKeys(pending), "wait_ms", waited.Milliseconds())
+	if res, err := c.commitBatch(ctx, []KVRecord{{Key: key, Value: []byte("{}")}}, nil, false); err != nil || res.Conflict {
+		slog.Warn("SharedKV: толчок watch не записан", "conflict", res.Conflict, "error", err)
+		return
+	}
+	if res, err := c.commitBatch(ctx, nil, []string{key}, false); err != nil || res.Conflict {
+		slog.Warn("SharedKV: служебный ключ толчка не удалён", "key", key, "conflict", res.Conflict, "error", err)
+	}
+}
+
+func kvKeys(records []KVRecord) []string {
+	keys := make([]string, 0, len(records))
+	for _, record := range records {
+		keys = append(keys, record.Key)
+	}
+	return keys
 }
 
 // KVGet читает записи под префиксом configurator/ через GetRecordsStream и собирает значения из порций.

@@ -1,0 +1,129 @@
+// Проба гонки снимка NGP (волна С2, часть 4): сколько держится эхо старой ревизии после Commit и
+// снимает ли его запись другого ключа. ПИШЕТ configurator/probe/lag и probe/poke, в конце удаляет.
+package main
+
+import (
+	"bufio"
+	"context"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+)
+
+func env(path string) map[string]string {
+	m := map[string]string{}
+	f, _ := os.Open(path)
+	defer f.Close()
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		if k, v, ok := strings.Cut(sc.Text(), "="); ok && !strings.HasPrefix(k, "#") {
+			m[k] = v
+		}
+	}
+	return m
+}
+
+func read(ctx context.Context, conn *ngp.Conn, key string) string {
+	recs, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: key}}, true)
+	if err != nil {
+		return "ERR " + err.Error()
+	}
+	for _, r := range recs {
+		if r.Key == key {
+			return r.Revision
+		}
+	}
+	return ""
+}
+
+func main() {
+	creds, nodes := env("deploy/stand.env"), env("deploy/stand-nodes.env")
+	conn, err := ngp.Dial(ngp.Config{Addr: nodes["CONFIGURATOR_NGP_ADDR"], ServerName: nodes["CONFIGURATOR_NGP_SERVER_NAME"], CAFile: nodes["CONFIGURATOR_NGP_CA_FILE"], CallTimeout: time.Minute})
+	if err != nil {
+		panic(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+	defer cancel()
+	s, err := conn.Authenticate(ctx, creds["CONFIGURATOR_SYSTEM_NGP_USER"], creds["CONFIGURATOR_SYSTEM_NGP_PASSWORD"])
+	if err != nil {
+		fmt.Println("вход:", err)
+		os.Exit(1)
+	}
+	ctx = ngp.WithToken(ctx, s.Token)
+	n := 200
+	if len(os.Args) > 1 {
+		n, _ = strconv.Atoi(os.Args[1])
+	}
+	const key, poke = "probe/lag", "probe/poke"
+	rev := read(ctx, conn, key)
+	var stuck, slow int
+	var worst time.Duration
+	for i := range n {
+		sent := rev
+		t := time.Now()
+		res, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: key, Revision: sent, Value: []byte(fmt.Sprintf(`{"i":%d}`, i))}})
+		if err != nil {
+			fmt.Println("ошибка", err)
+			break
+		}
+		if res.Conflict {
+			fmt.Printf("%3d: EConflict rev=%q, читаю заново\n", i, sent)
+			time.Sleep(200 * time.Millisecond)
+			rev = read(ctx, conn, key)
+			continue
+		}
+		got := sent
+		for _, u := range res.Updated {
+			if u.Key == key {
+				got = u.Revision
+			}
+		}
+		took := time.Since(t)
+		if sent == "" || got != sent {
+			if took > worst {
+				worst = took
+			}
+			if took > 200*time.Millisecond {
+				slow++
+				fmt.Printf("%3d: досчёт %v\n", i, took.Round(time.Millisecond))
+			}
+			rev = got
+			continue
+		}
+		// Адаптер не дождался (~1,6 с): ждём ещё до 15 с без записей, затем пробуем запись другого ключа.
+		stuck++
+		fmt.Printf("%3d: эхо держится после %v (rev=%q)\n", i, took.Round(time.Millisecond), sent)
+		resolved := false
+		for time.Since(t) < 15*time.Second {
+			if r := read(ctx, conn, key); r != sent {
+				fmt.Printf("     сменилась сама через %v: %q\n", time.Since(t).Round(time.Millisecond), r)
+				rev, resolved = r, true
+				break
+			}
+			time.Sleep(250 * time.Millisecond)
+		}
+		if !resolved {
+			pr, _ := conn.KVCommit(ctx, []ngp.KVRecord{{Key: poke, Revision: read(ctx, conn, poke), Value: []byte(fmt.Sprintf(`{"i":%d}`, i))}})
+			tp := time.Now()
+			for time.Since(tp) < 15*time.Second {
+				if r := read(ctx, conn, key); r != sent {
+					fmt.Printf("     после записи %s (conflict=%v) сменилась через %v: %q\n", poke, pr.Conflict, time.Since(tp).Round(time.Millisecond), r)
+					rev, resolved = r, true
+					break
+				}
+				time.Sleep(50 * time.Millisecond)
+			}
+			if !resolved {
+				fmt.Println("     не сменилась и после записи другого ключа")
+				rev = read(ctx, conn, key)
+			}
+		}
+	}
+	fmt.Printf("итог: записей %d, эхо дольше досчёта %d, досчёт >200 мс %d, худший досчёт %v\n", n, stuck, slow, worst.Round(time.Millisecond))
+	res, err := conn.KVRemove(ctx, []string{key, poke})
+	fmt.Printf("удаление: conflict=%v err=%v\n", res.Conflict, err)
+}

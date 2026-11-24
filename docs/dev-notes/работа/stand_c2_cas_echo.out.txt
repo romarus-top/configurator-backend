@@ -1,0 +1,57 @@
+# Волна С2, часть 4: ревизия в Updated после SharedKV Commit на стенде (Consul), бакенд → Node1.
+# Проба — docs/dev-notes/работа/stand_c2_casprobe.go.txt (запускалась как .run/casprobe); пишет только configurator/probe/cas.
+
+## До исправления адаптера (2026-11-24 16:01, ревизия из ответа NGP как есть)
+# go run ./.run/casprobe 10
+начало: ревизия 
+ 0: rev="" conflict=false updated="8906.0.0.0.0" read="8906.0.0.0.0" 12ms
+ 1: rev="8906.0.0.0.0" conflict=false updated="8906.0.0.0.0" read="8907.0.0.0.0" 18ms
+ 2: rev="8906.0.0.0.0" conflict=true updated="" read="8907.0.0.0.0" 6ms
+    повтор 0 через 20ms: read="8907.0.0.0.0" conflict=false
+ 3: rev="8907.0.0.0.0" conflict=true updated="" read="8908.0.0.0.0" 16ms
+    повтор 0 через 14ms: read="8908.0.0.0.0" conflict=false
+ 4: rev="8908.0.0.0.0" conflict=true updated="" read="8909.0.0.0.0" 12ms
+    повтор 0 через 19ms: read="8909.0.0.0.0" conflict=false
+ 5: rev="8909.0.0.0.0" conflict=true updated="" read="8910.0.0.0.0" 28ms
+    повтор 0 через 19ms: read="8910.0.0.0.0" conflict=false
+ 6: rev="8910.0.0.0.0" conflict=true updated="" read="8912.0.0.0.0" 9ms
+    повтор 0 через 9ms: read="8912.0.0.0.0" conflict=false
+ 7: rev="8912.0.0.0.0" conflict=true updated="" read="8913.0.0.0.0" 17ms
+    повтор 0 через 12ms: read="8913.0.0.0.0" conflict=false
+ 8: rev="8913.0.0.0.0" conflict=true updated="" read="8914.0.0.0.0" 18ms
+    повтор 0 через 12ms: read="8914.0.0.0.0" conflict=false
+ 9: rev="8914.0.0.0.0" conflict=true updated="" read="8915.0.0.0.0" 17ms
+    повтор 0 через 24ms: read="8915.0.0.0.0" conflict=false
+конфликтов 8 из 10
+удаление: conflict=false err=<nil>
+
+# SAME=1 go run ./.run/casprobe 4 — то же значение
+начало: ревизия 
+ 0: rev="" conflict=false updated="8922.0.0.0.0" read="8922.0.0.0.0" 5ms
+ 1: rev="8922.0.0.0.0" conflict=false updated="8922.0.0.0.0" read="8923.0.0.0.0" 24ms
+ 2: rev="8922.0.0.0.0" conflict=true updated="" read="8923.0.0.0.0" 12ms
+    повтор 0 через 13ms: read="8923.0.0.0.0" conflict=false
+ 3: rev="8923.0.0.0.0" conflict=true updated="" read="8924.0.0.0.0" 21ms
+    повтор 0 через 11ms: read="8924.0.0.0.0" conflict=false
+конфликтов 2 из 4
+удаление: conflict=false err=<nil>
+
+## После исправления (ngp.KVCommitBatch дочитывает ревизию, settleRevisions)
+# go run ./.run/casprobe 6 — 2026-11-24T16:07:29+05:00, бакенд → Node1; пишет только configurator/probe/cas
+начало: ревизия 
+ 0: rev="" conflict=false updated="9157.0.0.0.0" read="9157.0.0.0.0" 18ms
+ 1: rev="9157.0.0.0.0" conflict=false updated="9158.0.0.0.0" read="9158.0.0.0.0" 36ms
+ 2: rev="9158.0.0.0.0" conflict=false updated="9159.0.0.0.0" read="9159.0.0.0.0" 23ms
+ 3: rev="9159.0.0.0.0" conflict=false updated="9160.0.0.0.0" read="9160.0.0.0.0" 32ms
+ 4: rev="9160.0.0.0.0" conflict=false updated="9161.0.0.0.0" read="9161.0.0.0.0" 21ms
+ 5: rev="9161.0.0.0.0" conflict=false updated="9162.0.0.0.0" read="9162.0.0.0.0" 36ms
+конфликтов 0 из 6
+удаление: conflict=false err=<nil>
+
+# SAME=1 go run ./.run/casprobe 3 — то же значение
+начало: ревизия 
+ 0: rev="" conflict=false updated="9164.0.0.0.0" read="9164.0.0.0.0" 21ms
+ 1: rev="9164.0.0.0.0" conflict=false updated="9165.0.0.0.0" read="9165.0.0.0.0" 25ms
+ 2: rev="9165.0.0.0.0" conflict=false updated="9166.0.0.0.0" read="9166.0.0.0.0" 22ms
+конфликтов 0 из 3
+удаление: conflict=false err=<nil>
