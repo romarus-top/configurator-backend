@@ -2,6 +2,7 @@ package fakengp
 
 import (
 	"context"
+	"strings"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -90,4 +91,22 @@ func (ts tzServer) GetTimeZone(_ context.Context, _ *tzpb.GetTimeZoneRequest) (*
 	return &tzpb.GetTimeZoneResponse{
 		CurrentTimezone: &tzpb.GetTimeZoneResponse_Timezone{TimezoneId: st.Timezone},
 	}, nil
+}
+
+// CheckLogin: TAKEN — логин есть среди учёток набора без учёта регистра, FREE — нет,
+// пустой логин — INVALID. NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3155-3200
+// (CheckLogin с отключённым учётом регистра; ошибка разбора политики — INVALID).
+// UNVERIFIED: что NGP отвечает на пустой логин именно INVALID, а не UNSPECIFIED.
+func (ss securityServer) CheckLogin(_ context.Context, req *securitypb.CheckLoginRequest) (*securitypb.CheckLoginResponse, error) {
+	if req.GetLogin() == "" {
+		return &securitypb.CheckLoginResponse{Result: securitypb.CheckLoginResponse_INVALID}, nil
+	}
+	ss.s.mu.Lock()
+	defer ss.s.mu.Unlock()
+	for _, u := range ss.s.users {
+		if strings.EqualFold(u.Login, req.GetLogin()) {
+			return &securitypb.CheckLoginResponse{Result: securitypb.CheckLoginResponse_TAKEN}, nil
+		}
+	}
+	return &securitypb.CheckLoginResponse{Result: securitypb.CheckLoginResponse_FREE}, nil
 }

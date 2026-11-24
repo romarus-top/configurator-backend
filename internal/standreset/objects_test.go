@@ -1,0 +1,416 @@
+package standreset
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"log/slog"
+	"net"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+
+	"github.com/romarus-top/configurator-backend/internal/extid"
+	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+)
+
+const objectsTestPassword = "stand-reset-test-password"
+
+type objectsEnv struct {
+	conn        *ngp.Conn
+	server      *fakengp.Server
+	ctx         context.Context
+	desiredPath string
+	desired     map[string]any
+	logs        *bytes.Buffer
+}
+
+func TestObjectsResetRestoresDesiredState(t *testing.T) {
+	e := newObjectsBaseline(t)
+	device := testDevice(t, e.desired, 0)
+	renamed := testDevice(t, e.desired, 1)
+	oldDetectorUID := onlyDetectorUID(t, e, device["channel"].(string))
+	externalUIDs := map[string]string{}
+	for _, key := range []string{"ngpUid", "channel", "accessPoint"} {
+		ngpUID := device[key].(string)
+		externalUIDs[ngpUID] = extid.FromNGP(ngpUID)
+	}
+
+	removeUnits(t, e, ngp.UnitRemove{UID: device["ngpUid"].(string), Type: "DeviceIpint"})
+	removeUnits(t, e, ngp.UnitRemove{UID: testStorage(t, e.desired)["ngpUid"].(string), Type: "MultimediaStorage"})
+	if err := e.conn.ChangeGroups(e.ctx, nil, []ngp.Group{{UID: testFolder(t, e.desired)["guid"].(string)}}); err != nil {
+		t.Fatal(err)
+	}
+	changeUnits(t, e, ngp.UnitChange{UID: renamed["channel"].(string), Type: "VideoChannel", Props: map[string]any{
+		"display_name": "Изменённое имя", "enabled": false,
+	}})
+	extraDeviceUID, _, err := e.conn.AddDevice(e.ctx, device["node"].(string), deviceProps("902", "Лишняя камера"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	extraStorageUID, _, err := e.conn.AddStorage(e.ctx, device["node"].(string), map[string]any{
+		"color": "ExtraResetStorage", "display_name": "Лишнее хранилище",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const extraFolder = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+	if err := e.conn.ChangeGroups(e.ctx, []ngp.Group{{UID: extraFolder, Name: "Лишняя папка", ParentID: rootGroup(e.desired)}}, nil); err != nil {
+		t.Fatal(err)
+	}
+	freeNode := freeNodeName(t, e)
+	if status, err := e.conn.AddNode(e.ctx, freeNode, nil); err != nil || status != "OK" {
+		t.Fatalf("AddNode = %q, %v", status, err)
+	}
+
+	if err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+
+	assertDeviceRestored(t, e, device, "Камера 900", true)
+	for ngpUID, want := range externalUIDs {
+		if got := extid.FromNGP(ngpUID); got != want {
+			t.Errorf("внешний uid %s изменился: %s → %s", ngpUID, want, got)
+		}
+	}
+	assertDeviceRestored(t, e, renamed, "Камера 901", true)
+	assertMissing(t, e, extraDeviceUID, "DeviceIpint")
+	assertMissing(t, e, extraStorageUID, "MultimediaStorage")
+	groups, err := e.conn.ListGroups(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.ContainsFunc(groups, func(g ngp.Group) bool { return g.UID == extraFolder }) {
+		t.Fatal("лишняя папка осталась")
+	}
+	folder := testFolder(t, e.desired)
+	if !slices.ContainsFunc(groups, func(g ngp.Group) bool {
+		return g.UID == folder["guid"] && g.Name == folder["name"] && g.ParentID == folder["parent"]
+	}) {
+		t.Fatalf("желаемая папка не восстановлена: %+v", groups)
+	}
+	for _, item := range []map[string]any{device, renamed} {
+		ids, err := e.conn.GroupIDs(e.ctx, item["accessPoint"].(string))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Contains(ids, folder["guid"].(string)) {
+			t.Errorf("камера %s не вернулась в папку: %v", item["displayId"], ids)
+		}
+	}
+	newDetectorUID := onlyDetectorUID(t, e, device["channel"].(string))
+	if newDetectorUID == oldDetectorUID {
+		t.Fatalf("uid пересозданного AVDetector не изменился: %s", newDetectorUID)
+	}
+	if !strings.Contains(e.logs.String(), oldDetectorUID) || !strings.Contains(e.logs.String(), newDetectorUID) {
+		t.Errorf("в Warn нет прежнего и нового uid детектора: %s", e.logs.String())
+	}
+	assertStorageRestored(t, e)
+	nodes, err := e.conn.EnumerateNodes(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.ContainsFunc(nodes, func(n ngp.NodeInfo) bool { return n.Name == freeNode && n.Allocated }) {
+		t.Errorf("узел %s не исключён из домена", freeNode)
+	}
+}
+
+func TestObjectsResetWithoutChangesDoesNotWrite(t *testing.T) {
+	e := newObjectsBaseline(t)
+	e.server.ResetCalls()
+	if err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatal(err)
+	}
+	if calls := objectWriteCalls(e.server.Calls()); calls != 0 {
+		t.Fatalf("повторный Reset сделал %d записей: %+v", calls, e.server.Calls())
+	}
+}
+
+func TestObjectsResetRefusesToDropLastNode(t *testing.T) {
+	e := newObjectsBaseline(t)
+	for _, raw := range e.desired["nodes"].([]any) {
+		raw.(map[string]any)["inDomain"] = false
+	}
+	writeDesired(t, e.desiredPath, e.desired)
+	e.server.ResetCalls()
+	if err := e.objects().Reset(e.ctx); err == nil {
+		t.Fatal("ожидали ошибку исключения последнего узла")
+	}
+	if got := e.server.Calls()["/axxonsoft.bl.domain.DomainManager/DropNode"]; got != 0 {
+		t.Fatalf("DropNode вызван %d раз", got)
+	}
+}
+
+func TestKVResetObjectFailureKeepsGeneration(t *testing.T) {
+	e := newObjectsBaseline(t)
+	kv := &KV{Store: e.conn, Do: systemContext(e.ctx)}
+	if err := kv.Reset(e.ctx, "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	before, err := kv.State(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	device := testDevice(t, e.desired, 0)
+	removeUnits(t, e, ngp.UnitRemove{UID: device["ngpUid"].(string), Type: "DeviceIpint"})
+	kv.Objects = &Objects{Store: failingAddDeviceStore{ObjectStore: e.conn}, DesiredPath: e.desiredPath}
+	if err := kv.Reset(e.ctx, "one-domain", nil, ""); err == nil {
+		t.Fatal("ожидали ошибку создания устройства")
+	}
+	after, err := kv.State(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if after.Generation != before.Generation {
+		t.Fatalf("поколение изменилось после ошибки: %d → %d", before.Generation, after.Generation)
+	}
+}
+
+type failingAddDeviceStore struct{ ObjectStore }
+
+func (f failingAddDeviceStore) AddDevice(context.Context, string, map[string]any) (string, ngp.AddResult, error) {
+	return "", ngp.AddResult{}, errors.New("проверочный сбой AddDevice")
+}
+
+func newObjectsBaseline(t *testing.T) *objectsEnv {
+	t.Helper()
+	store, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := fakengp.New(fakengp.Options{Password: objectsTestPassword})
+	if err := server.Load(store); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(server)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) {
+			return dialBuf(ctx, addr)
+		}))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		conn.Close()
+		stop()
+	})
+	session, err := conn.Authenticate(t.Context(), "root", objectsTestPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := ngp.WithToken(t.Context(), session.Token)
+	nodes, err := conn.EnumerateNodes(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := nodes[0].Name
+	nodeUID := nodes[0].UID
+	device900 := desiredTestDevice(node, nodeUID, "900")
+	device901 := desiredTestDevice(node, nodeUID, "901")
+	storageUID := nodeUID + "/MultimediaStorage.ResetBlue"
+	const folderUID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+	desired := map[string]any{
+		"v":       1,
+		"domain":  map[string]any{"rootGroup": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"},
+		"nodes":   desiredNodes(nodes),
+		"devices": []any{device900, device901},
+		"storages": []any{map[string]any{
+			"ngpUid": storageUID, "node": node, "color": "ResetBlue", "name": "Архив сброса",
+			"volumes": []any{map[string]any{"volumeId": "reset-volume", "path": "/tmp/reset-archive"}},
+		}},
+		"detectors": []any{map[string]any{
+			"ngpUid": nodeUID + "/AVDetector.1", "node": node,
+			"channel": device900["channel"], "detector": "linecross", "name": "Детектор сброса",
+		}},
+		"folders": []any{map[string]any{
+			"guid": folderUID, "name": "Папка сброса", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",
+			"members": []any{device900["accessPoint"], device901["accessPoint"]},
+		}},
+	}
+	path := filepath.Join(t.TempDir(), "desired.json")
+	writeDesired(t, path, desired)
+	e := &objectsEnv{conn: conn, server: server, ctx: ctx, desiredPath: path, desired: desired, logs: &bytes.Buffer{}}
+	if err := e.objects().Reset(ctx); err != nil {
+		t.Fatalf("начальный Reset: %v", err)
+	}
+	return e
+}
+
+func (e *objectsEnv) objects() *Objects {
+	return &Objects{Store: e.conn, DesiredPath: e.desiredPath, Log: slog.New(slog.NewTextHandler(e.logs, nil))}
+}
+
+func systemContext(ctx context.Context) func(context.Context, func(context.Context) error) error {
+	return func(_ context.Context, fn func(context.Context) error) error { return fn(ctx) }
+}
+
+func desiredTestDevice(node, nodeUID, id string) map[string]any {
+	uid := nodeUID + "/DeviceIpint." + id
+	return map[string]any{
+		"ngpUid": uid, "node": node, "displayId": id, "name": "Камера " + id,
+		"vendor": "ACME", "model": "Camera1", "enabled": true,
+		"channel": uid + "/VideoChannel.0", "accessPoint": uid + "/SourceEndpoint.video:0:0",
+	}
+}
+
+func desiredNodes(nodes []ngp.NodeInfo) []any {
+	out := make([]any, 0, len(nodes))
+	for _, node := range nodes {
+		out = append(out, map[string]any{"name": node.Name, "inDomain": node.Allocated})
+	}
+	return out
+}
+
+func writeDesired(t *testing.T, path string, desired map[string]any) {
+	t.Helper()
+	raw, err := json.Marshal(desired)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, raw, 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func testDevice(t *testing.T, desired map[string]any, index int) map[string]any {
+	t.Helper()
+	return desired["devices"].([]any)[index].(map[string]any)
+}
+
+func testStorage(t *testing.T, desired map[string]any) map[string]any {
+	t.Helper()
+	return desired["storages"].([]any)[0].(map[string]any)
+}
+
+func testFolder(t *testing.T, desired map[string]any) map[string]any {
+	t.Helper()
+	return desired["folders"].([]any)[0].(map[string]any)
+}
+
+func rootGroup(desired map[string]any) string {
+	return desired["domain"].(map[string]any)["rootGroup"].(string)
+}
+
+func deviceProps(id, name string) map[string]any {
+	return map[string]any{
+		"display_id": id, "display_name": name, "vendor": "ACME", "model": "Camera1", "enabled": true,
+	}
+}
+
+func removeUnits(t *testing.T, e *objectsEnv, units ...ngp.UnitRemove) {
+	t.Helper()
+	result, err := e.conn.Remove(e.ctx, units)
+	if err != nil || len(result.Failed) != 0 {
+		t.Fatalf("Remove: result=%+v err=%v", result, err)
+	}
+}
+
+func changeUnits(t *testing.T, e *objectsEnv, units ...ngp.UnitChange) {
+	t.Helper()
+	result, err := e.conn.ChangeConfig(e.ctx, nil, units, nil)
+	if err != nil || len(result.Failed) != 0 {
+		t.Fatalf("ChangeConfig: result=%+v err=%v", result, err)
+	}
+}
+
+func freeNodeName(t *testing.T, e *objectsEnv) string {
+	t.Helper()
+	nodes, err := e.conn.EnumerateNodes(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, node := range nodes {
+		if !node.Allocated {
+			return node.Name
+		}
+	}
+	t.Fatal("в наборе нет свободного узла")
+	return ""
+}
+
+func assertDeviceRestored(t *testing.T, e *objectsEnv, desired map[string]any, name string, enabled bool) {
+	t.Helper()
+	uid := desired["ngpUid"].(string)
+	channelUID := desired["channel"].(string)
+	accessPoint := desired["accessPoint"].(string)
+	units, notFound, _, err := e.conn.ListUnitsStream(e.ctx, []string{uid}, 5)
+	if err != nil || len(notFound) != 0 || len(units) != 1 {
+		t.Fatalf("устройство %s: units=%d notFound=%v err=%v", uid, len(units), notFound, err)
+	}
+	var channel *ngp.Unit
+	for i := range units[0].Children {
+		if units[0].Children[i].UID == channelUID {
+			channel = &units[0].Children[i]
+		}
+	}
+	if channel == nil || channel.AccessPoint != accessPoint || channel.DisplayName != name || unitEnabled(*channel) != enabled {
+		t.Fatalf("канал после Reset = %+v", channel)
+	}
+}
+
+func assertMissing(t *testing.T, e *objectsEnv, uid, unitType string) {
+	t.Helper()
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{uid}, 5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.ContainsFunc(units, func(u ngp.Unit) bool { return u.UID == uid && u.Type == unitType }) {
+		t.Errorf("объект %s остался", uid)
+	}
+}
+
+func onlyDetectorUID(t *testing.T, e *objectsEnv, channelUID string) string {
+	t.Helper()
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{channelUID}, 5)
+	if err != nil || len(units) != 1 {
+		t.Fatalf("канал детектора: %v, units=%d", err, len(units))
+	}
+	var found []string
+	for _, child := range units[0].Children {
+		if child.Type == "AVDetector" {
+			found = append(found, child.UID)
+		}
+	}
+	if len(found) != 1 {
+		t.Fatalf("детекторов под каналом %d: %v", len(found), found)
+	}
+	return found[0]
+}
+
+func assertStorageRestored(t *testing.T, e *objectsEnv) {
+	t.Helper()
+	desired := testStorage(t, e.desired)
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{desired["ngpUid"].(string)}, 5)
+	if err != nil || len(units) != 1 || units[0].DisplayName != desired["name"] {
+		t.Fatalf("хранилище после Reset: units=%+v err=%v", units, err)
+	}
+	volume := desired["volumes"].([]any)[0].(map[string]any)
+	for _, child := range units[0].Children {
+		if child.Type == "ArchiveVolume" && child.Properties["volume_id"] == volume["volumeId"] && child.Properties["path"] == volume["path"] {
+			return
+		}
+	}
+	t.Fatalf("том не восстановлен: %+v", units[0].Children)
+}
+
+func objectWriteCalls(calls map[string]int) int {
+	total := 0
+	for method, count := range calls {
+		for _, suffix := range []string{"/ChangeConfig", "/AddNode", "/DropNode", "/SetObjectsMembership", "/ChangeGroups"} {
+			if strings.HasSuffix(method, suffix) {
+				total += count
+			}
+		}
+	}
+	return total
+}

@@ -617,7 +617,8 @@ func (s *Stepper) findCreatedRoot(ctx context.Context, conn *ngp.Conn, op oprec.
 					if readErr != nil {
 						return ngp.Unit{}, false, readErr
 					}
-					if len(full) == 1 && full[0].Properties["color"] == body.Properties["color"] {
+					// Цвет — id хранилища в uid; свойством color NGP его не отдаёт (ngp.StorageColor).
+					if len(full) == 1 && ngp.StorageColor(full[0].UID) == body.Properties["color"] {
 						return full[0], true, nil
 					}
 				}

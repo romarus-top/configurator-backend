@@ -10,6 +10,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from collections import Counter
 from pathlib import Path
 
@@ -140,7 +141,43 @@ def validate_unit_links(units, original):
                     check(value.get("uid"), f"/inherited/{name}/uid")
 
 
-def build_fixture(original, units, me):
+# Пространство имён uuid5 для id учёток стенда: бакенд отдаёт id только текущей учётки (/me).
+STAND_USER_NS = uuid.UUID("5e7a2c1d-0000-4000-8000-00000000c0de")
+
+
+def stand_access_users(original_users, current, stand_users):
+    """Учётки стенда вместо пользователей one-domain (план С, 3.5; находка Б-2).
+
+    Текущая учётка (/me) — первой, остальные — в порядке desired.json: тест actAs берёт
+    первую включённую не-me (../consolem/tests/api-read.js:264). Поля, кроме login, name
+    и id, копируются из учётки one-domain той же роли: admin — из учётки me, остальные —
+    из первой учётки с другими ролями.
+    """
+    if not any(user.get("login") == current["login"] for user in stand_users):
+        raise Refusal(f"desired.json: нет учётки текущего входа {current['login']}")
+    admin = next((u for u in original_users if u.get("login") == current["login"]), original_users[0])
+    narrow = next((u for u in original_users if u.get("roleIds") != admin.get("roleIds")), None)
+    result = []
+    for wanted in stand_users:
+        if wanted["login"] == current["login"]:
+            template, fields = admin, current
+        else:
+            template = admin if wanted.get("role") == "admin" else narrow
+            if template is None:
+                raise Refusal(f"в one-domain нет учётки с ролью не admin для {wanted['login']}")
+            fields = {
+                "id": str(uuid.uuid5(STAND_USER_NS, wanted["login"])),
+                "login": wanted["login"],
+                "name": wanted["login"],
+                "enabled": True,
+            }
+        user = copy.deepcopy(template)
+        user.update(fields)
+        result.append(user)
+    return result
+
+
+def build_fixture(original, units, me, stand_users=None):
     result = copy.deepcopy(original)
     validate_unit_links(units, original)
     result["units"] = copy.deepcopy(units)
@@ -154,6 +191,9 @@ def build_fixture(original, units, me):
         "name": me["name"],
         "enabled": True,
     }
+    if stand_users is not None:
+        result["access"]["users"] = stand_access_users(users, current, stand_users)
+        return result
     for index, user in enumerate(users):
         if user.get("login") == me["login"]:
             replacement = copy.deepcopy(user)
@@ -235,8 +275,8 @@ def print_summary(original, fixture):
     print(f"units: заменено {len(fixture['units'])} (в исходном наборе {len(original['units'])})")
     print("me: заменён по GET /me; timezone: заменён по GET /me")
     current = fixture["me"]["userId"]
-    kept = sum(user.get("id") != current for user in fixture["access"]["users"])
-    print(f"access.users: текущий пользователь заменён, оставлено {kept}; остальной access оставлен")
+    logins = ", ".join(user["login"] for user in fixture["access"]["users"])
+    print(f"access.users: учётки стенда из desired.json ({logins}); остальной access оставлен")
     for name, value in original.items():
         if name in ("units", "me", "timezone", "access"):
             continue
@@ -260,6 +300,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", required=True, help="адрес бакенда, например http://127.0.0.1:18081")
     parser.add_argument("--out", default=".run/stand-c", help="каталог результата")
+    parser.add_argument("--desired", default=str(ROOT / "tests/stand/desired.json"),
+                        help="желаемое состояние стенда: учётки access.users (раздел users)")
     args = parser.parse_args(argv)
     try:
         expected = pinned_commit()
@@ -267,8 +309,9 @@ def main(argv=None):
         if actual != expected:
             raise Refusal(f"consolem на коммите {actual}, а api/PIN требует {expected}")
         original = json.loads((CONSOLEM / "api/fixtures/one-domain.json").read_text(encoding="utf-8"))
+        stand_users = json.loads(Path(args.desired).read_text(encoding="utf-8"))["users"]
         units, me = read_backend(args.backend)
-        fixture = build_fixture(original, units, me)
+        fixture = build_fixture(original, units, me, stand_users)
         write_output(Path(args.out), fixture)
         print_summary(original, fixture)
         return 0

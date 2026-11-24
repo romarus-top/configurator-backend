@@ -129,17 +129,17 @@ func TestKVResetRefusesUnknownFixtureAndUnappliedPatch(t *testing.T) {
 	if err := k.Reset(t.Context(), "large", nil, ""); !errors.Is(err, ErrUnknownFixture) {
 		t.Fatalf("large: %v", err)
 	}
-	for _, patch := range []string{`{"timezone":"UTC"}`, `{"units":[]}`, `{"stand":{"hiddenIds":["x"]}}`, `[1]`} {
+	for _, patch := range []string{`{"units":[]}`, `{"stand":{"hiddenIds":["x"]}}`, `[1]`} {
 		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); !errors.Is(err, ErrBadPatch) {
 			t.Fatalf("%s: %v", patch, err)
 		}
 	}
-	for _, patch := range []string{`null`, `{}`, `{"devices":[]}`, `{"stand":{"sparsePages":true}}`} {
+	for _, patch := range []string{`null`, `{}`, `{"devices":[]}`, `{"stand":{"sparsePages":true}}`, `{"timezone":"UTC"}`} {
 		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); err != nil {
 			t.Fatalf("%s: %v", patch, err)
 		}
 	}
-	if m.commits != 4 {
+	if m.commits != 5 {
 		t.Fatalf("коммитов %d: отклонённый сброс не должен писать", m.commits)
 	}
 }
@@ -149,5 +149,67 @@ func TestKVStateRejectsUnknownSchema(t *testing.T) {
 	m.put(StateKey, `{"v":2,"generation":3}`)
 	if _, err := newKV(m).State(t.Context()); err == nil {
 		t.Fatal("ожидали ошибку версии схемы")
+	}
+}
+
+// loginsFunc — LoginChecker из функции.
+type loginsFunc func(login string) (bool, error)
+
+func (f loginsFunc) LoginExists(_ context.Context, login string) (bool, error) { return f(login) }
+
+// План С, 3.4: неизвестный actAs — 404 (ErrUnknownFixture), состояние стенда прежнее.
+func TestKVResetUnknownActAsKeepsState(t *testing.T) {
+	store := newMemKV()
+	kv := newKV(store)
+	kv.Logins = loginsFunc(func(login string) (bool, error) { return login == "root2", nil })
+	if err := kv.Reset(t.Context(), "one-domain", nil, "root2"); err != nil {
+		t.Fatal(err)
+	}
+	commits := store.commits
+	err := kv.Reset(t.Context(), "one-domain", nil, "no-such-login")
+	if !errors.Is(err, ErrUnknownLogin) || !errors.Is(err, ErrUnknownFixture) {
+		t.Fatalf("err = %v, ожидали ErrUnknownLogin (он же ErrUnknownFixture для 404)", err)
+	}
+	if store.commits != commits {
+		t.Fatalf("неизвестный actAs закоммитил SharedKV: %d → %d", commits, store.commits)
+	}
+	state, err := kv.State(t.Context())
+	if err != nil || state.Actor != "root2" || state.Generation != 1 {
+		t.Fatalf("состояние после отказа = %+v %v", state, err)
+	}
+}
+
+// Сбой проверки логина — не «логина нет»: ошибка без ErrUnknownLogin (503, а не 404).
+func TestKVResetLoginCheckFailureIsNot404(t *testing.T) {
+	kv := newKV(newMemKV())
+	kv.Logins = loginsFunc(func(string) (bool, error) { return false, errors.New("NGP недоступен") })
+	err := kv.Reset(t.Context(), "one-domain", nil, "root2")
+	if err == nil || errors.Is(err, ErrUnknownFixture) {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+// В-85: fixturePatch.timezone пишется в состояние стенда только на этот сброс.
+func TestKVResetTimezonePatch(t *testing.T) {
+	kv := newKV(newMemKV())
+	if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(`{"timezone":"UTC"}`), ""); err != nil {
+		t.Fatal(err)
+	}
+	if state, err := kv.State(t.Context()); err != nil || state.Timezone != "UTC" {
+		t.Fatalf("после патча: %+v %v", state, err)
+	}
+	if err := kv.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if state, err := kv.State(t.Context()); err != nil || state.Timezone != "" {
+		t.Fatalf("следующий сброс без патча: %+v %v", state, err)
+	}
+}
+
+func TestKVResetBadTimezoneIsBadPatch(t *testing.T) {
+	for _, patch := range []string{`{"timezone":"Mars/Base"}`, `{"timezone":3}`, `{"timezone":""}`} {
+		if err := newKV(newMemKV()).Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); !errors.Is(err, ErrBadPatch) {
+			t.Errorf("%s: err = %v, ожидали ErrBadPatch", patch, err)
+		}
 	}
 }

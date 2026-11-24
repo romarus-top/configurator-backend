@@ -268,6 +268,15 @@ func TestTestStandMode(t *testing.T) {
 	if cfg.TestStand != "ngp" {
 		t.Fatalf("TestStand = %q", cfg.TestStand)
 	}
+	if cfg.TestStandDesired != "tests/stand/desired.json" {
+		t.Fatalf("TestStandDesired по умолчанию = %q", cfg.TestStandDesired)
+	}
+	stand["CONFIGURATOR_TEST_STAND_DESIRED"] = "/tmp/stand-desired.json"
+	cfg, err = Load(devEnv(stand), "127.0.0.1:18081")
+	if err != nil || cfg.TestStandDesired != "/tmp/stand-desired.json" {
+		t.Fatalf("TestStandDesired = %q, err=%v", cfg.TestStandDesired, err)
+	}
+	delete(stand, "CONFIGURATOR_TEST_STAND_DESIRED")
 	refused := map[string]map[string]string{
 		"неизвестный режим":      {"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_STAND": "fake"},
 		"без служебных операций": {"CONFIGURATOR_TEST_STAND": "ngp"},

@@ -2,6 +2,7 @@ package ngp
 
 import (
 	"context"
+	"strings"
 
 	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
 )
@@ -57,4 +58,16 @@ func (c *Conn) VolumesState(ctx context.Context, storageAccessPoint string, volu
 		}
 	}
 	return result, nil
+}
+
+// StorageColor — цвет хранилища из его uid «hosts/<узел>/MultimediaStorage.<color>». NGP делает
+// color из запроса создания id хранилища и свойством color его не отдаёт
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3766; стенд: свойства AliceBlue — display_name,
+// enabled, storage_type, day_depth, волна С2). Не тот вид uid — пустая строка.
+func StorageColor(uid string) string {
+	_, color, ok := strings.Cut(uid, "/MultimediaStorage.")
+	if !ok || strings.Contains(color, "/") {
+		return ""
+	}
+	return color
 }

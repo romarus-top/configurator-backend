@@ -85,7 +85,8 @@ func main() {
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
-			kv := &standreset.KV{Store: conn, Do: httpapi.SystemDo(system)}
+			objects := &standreset.Objects{Store: conn, DesiredPath: cfg.TestStandDesired, Log: log}
+			kv := &standreset.KV{Store: conn, Objects: objects, Logins: conn, Do: httpapi.SystemDo(system)}
 			stand = kv
 			deps.Tests.Resetter = kv
 		}

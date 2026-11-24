@@ -34,6 +34,8 @@ type Config struct {
 	// TestStand — CONFIGURATOR_TEST_STAND: «ngp» — служебные операции на реальном NGP, состояние
 	// стенда в SharedKV (план С-стенд, 3.1); пусто — поддельный NGP по TestResetURL.
 	TestStand string
+	// TestStandDesired — CONFIGURATOR_TEST_STAND_DESIRED: файл желаемого состояния объектов NGP.
+	TestStandDesired string
 	// TestLease и TestSkew — короткие сроки захвата для сценариев; читаются только при TestSupport.
 	TestLease time.Duration
 	TestSkew  time.Duration
@@ -84,10 +86,14 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			User:     getenv("CONFIGURATOR_SYSTEM_NGP_USER"),
 			Password: getenv("CONFIGURATOR_SYSTEM_NGP_PASSWORD"),
 		},
-		VisibilityAll: getenv("CONFIGURATOR_VISIBILITY_ALL") == "1",
-		TestSupport:   getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
-		TestResetURL:  getenv("CONFIGURATOR_TEST_RESET_URL"),
-		TestStand:     getenv("CONFIGURATOR_TEST_STAND"),
+		VisibilityAll:    getenv("CONFIGURATOR_VISIBILITY_ALL") == "1",
+		TestSupport:      getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
+		TestResetURL:     getenv("CONFIGURATOR_TEST_RESET_URL"),
+		TestStand:        getenv("CONFIGURATOR_TEST_STAND"),
+		TestStandDesired: "tests/stand/desired.json",
+	}
+	if path := getenv("CONFIGURATOR_TEST_STAND_DESIRED"); path != "" {
+		cfg.TestStandDesired = path
 	}
 	if raw := getenv("CONFIGURATOR_INDEX_BUILD_BUDGET"); raw != "" {
 		var err error

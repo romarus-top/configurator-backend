@@ -111,6 +111,8 @@ type State struct {
 	Actor      string
 	Unread     int
 	SummaryOff bool
+	// Timezone — пояс /me из fixturePatch.timezone на стенде (В-85); пусто — пояс NGP.
+	Timezone string
 }
 
 // State читает поколение, логин actAs и флаги стенда одним запросом GET <URL>/control/state.

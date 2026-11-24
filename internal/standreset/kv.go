@@ -27,12 +27,24 @@ type KVStore interface {
 	KVCommitBatch(ctx context.Context, set []ngp.KVRecord, remove []string) (ngp.KVCommitResult, error)
 }
 
+// LoginChecker проверяет логин actAs без пароля (Н-85, CheckLogin); *ngp.Conn подходит.
+type LoginChecker interface {
+	LoginExists(ctx context.Context, login string) (bool, error)
+}
+
+// ErrUnknownLogin — в NGP нет учётки actAs. Оборачивает ErrUnknownFixture: /test/reset
+// отвечает 404, как поддельный NGP (../consolem/tests/api-read.js:266).
+var ErrUnknownLogin = fmt.Errorf("стенд не знает логин actAs: %w", ErrUnknownFixture)
+
 // KV — служебные операции на реальном NGP (CONFIGURATOR_TEST_STAND=ngp): состояние стенда
 // хранится в одной записи SharedKV, общей для всех экземпляров бакенда (план С-стенд, 3.2).
-// Reset пока выполняет только шаги 4–5 раздела 3.3: очищает ключи configurator/ и пишет новое
-// поколение. Объекты NGP он не меняет — это задача С-СБРОС.
+// Reset сначала возвращает объекты через Objects (шаги 1–3), затем очищает configurator/
+// и пишет новое поколение (шаги 4–5).
 type KV struct {
-	Store KVStore
+	Store   KVStore
+	Objects ObjectResetter
+	// Logins проверяет логин actAs до записи состояния; nil — без проверки.
+	Logins LoginChecker
 	// Do вызывает fn с контекстом, несущим токен системного аккаунта (К-32): состояние
 	// читается до того, как известна учётка запроса.
 	Do func(ctx context.Context, fn func(ctx context.Context) error) error
@@ -58,7 +70,7 @@ func (k *KV) State(ctx context.Context) (State, error) {
 		if err != nil || !found {
 			return err
 		}
-		state = State{Generation: value.Generation, Actor: value.Actor}
+		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone}
 		return nil
 	})
 	if err != nil {
@@ -67,13 +79,15 @@ func (k *KV) State(ctx context.Context) (State, error) {
 	return state, nil
 }
 
-// Reset очищает ключи configurator/ и записывает поколение на единицу больше прежнего одним
-// коммитом SharedKV. Так другой экземпляр видит либо старое состояние целиком, либо новое.
+// Reset проверяет actAs, возвращает объекты NGP, затем очищает ключи configurator/ и записывает
+// поколение на единицу больше прежнего одним коммитом SharedKV. Так другой экземпляр видит либо
+// старое состояние целиком, либо новое. Ошибка объектов останавливает сброс до коммита поколения.
 func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, actAs string) error {
 	if fixture != "one-domain" {
 		return ErrUnknownFixture
 	}
-	if err := checkStandPatch(patch); err != nil {
+	applied, err := parseStandPatch(patch)
+	if err != nil {
 		return err
 	}
 	now := time.Now
@@ -81,6 +95,22 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 		now = k.Now
 	}
 	return k.Do(ctx, func(ctx context.Context) error {
+		// Неизвестный логин отклоняется до записи: иначе экземпляры входили бы под ним
+		// и до следующего сброса отвечали 401 (находка Б-2, С-ЧТЕН).
+		if actAs != "" && k.Logins != nil {
+			exists, err := k.Logins.LoginExists(ctx, actAs)
+			if err != nil {
+				return fmt.Errorf("проверка логина actAs: %w", err)
+			}
+			if !exists {
+				return ErrUnknownLogin
+			}
+		}
+		if k.Objects != nil {
+			if err := k.Objects.Reset(ctx); err != nil {
+				return err
+			}
+		}
 		for range kvResetAttempts {
 			prev, revision, _, err := k.read(ctx)
 			if err != nil {
@@ -97,7 +127,7 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				}
 			}
 			value, err := json.Marshal(kvState{
-				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs,
+				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs, Timezone: applied.timezone,
 				At: now().UTC().Format(time.RFC3339Nano),
 			})
 			if err != nil {
@@ -142,34 +172,48 @@ func (k *KV) read(ctx context.Context) (kvState, string, bool, error) {
 // (план С-стенд, 3.4): разрежённость и устройства на идущих часах внешний стенд не проверяет.
 var standIgnoredPatch = map[string]bool{"devices": true}
 
-// checkStandPatch пропускает пустой патч и патч только из полей, которые стенд игнорирует.
-// Остальные приёмы (timezone, units, stand.hiddenIds) появятся в С-ПРИЁМЫ; до тех пор
-// стенд их отклоняет, а не делает вид, что применил.
-func checkStandPatch(patch json.RawMessage) error {
+// standPatch — приёмы fixturePatch, которые стенд применяет через запись состояния.
+type standPatch struct {
+	// timezone — подмена пояса /me (В-85): SetTimeZone меняет пояс ОС стенда (Н-84).
+	timezone string
+}
+
+// parseStandPatch разбирает fixturePatch стенда: timezone — в состояние, поля из
+// standIgnoredPatch и stand.sparsePages — принять без действия. Остальное (units,
+// stand.hiddenIds) стенд пока отклоняет, а не делает вид, что применил.
+func parseStandPatch(patch json.RawMessage) (standPatch, error) {
+	var applied standPatch
 	if len(patch) == 0 || string(patch) == "null" {
-		return nil
+		return applied, nil
 	}
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(patch, &fields); err != nil {
-		return ErrBadPatch
+		return applied, ErrBadPatch
 	}
 	for name, raw := range fields {
-		if standIgnoredPatch[name] {
-			continue
-		}
-		if name == "stand" {
+		switch {
+		case standIgnoredPatch[name]:
+		case name == "timezone":
+			// Пустой пояс и «Local» — не IANA-имя, которое ждёт Me.timezone.
+			if err := json.Unmarshal(raw, &applied.timezone); err != nil || applied.timezone == "" || applied.timezone == "Local" {
+				return applied, ErrBadPatch
+			}
+			if _, err := time.LoadLocation(applied.timezone); err != nil {
+				return applied, ErrBadPatch
+			}
+		case name == "stand":
 			var stand map[string]json.RawMessage
 			if err := json.Unmarshal(raw, &stand); err != nil {
-				return ErrBadPatch
+				return applied, ErrBadPatch
 			}
 			for inner := range stand {
 				if inner != "sparsePages" {
-					return ErrBadPatch
+					return applied, ErrBadPatch
 				}
 			}
-			continue
+		default:
+			return applied, ErrBadPatch
 		}
-		return ErrBadPatch
 	}
-	return nil
+	return applied, nil
 }

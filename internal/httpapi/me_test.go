@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"github.com/romarus-top/configurator-backend/internal/standreset"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
@@ -188,5 +189,69 @@ func TestMeWhenNGPHangsReturns503Fast(t *testing.T) {
 	wg.Wait()
 	if d := time.Since(start); d > 3500*time.Millisecond {
 		t.Errorf("три параллельных запроса за %v, ожидали не больше 3,5 с", d)
+	}
+}
+
+// fixedStand — StandStateReader с постоянным состоянием.
+type fixedStand standreset.State
+
+func (s fixedStand) State(context.Context) (standreset.State, error) { return standreset.State(s), nil }
+
+// В-85: на стенде пояс /me подменяется полем timezone записи состояния, SetTimeZone не зовётся.
+func TestMeTimezoneFromStandState(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	h, _ := meServer(t, &f)
+	for want, state := range map[string]standreset.State{
+		"Asia/Tokyo":    {Generation: 2, Timezone: "Asia/Tokyo"},
+		"Europe/Moscow": {Generation: 3},
+	} {
+		rec := doReq(WithStandState(h, fixedStand(state), true), "GET", "/me", "")
+		var me struct{ Timezone string }
+		_ = json.Unmarshal(rec.Body.Bytes(), &me)
+		if rec.Code != 200 || me.Timezone != want {
+			t.Errorf("состояние %+v: %d timezone = %q, ожидали %q", state, rec.Code, me.Timezone, want)
+		}
+	}
+}
+
+// Г-2: GetTimeZone на стенде идёт 1,8 с, GetRestrictedConfig — 2 мс (tests/stand/probe -me-timing).
+// Пояс кэшируется на поколение стенда; подмена пояса стендом (В-85) GetTimeZone не зовёт.
+func TestMeTimezoneCachedPerStandGeneration(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	h, _ := meServer(t, &f)
+	const method = "/axxonsoft.bl.tz.TimeZoneManager/GetTimeZone"
+	get := func(state standreset.State) {
+		t.Helper()
+		if rec := doReq(WithStandState(h, fixedStand(state), true), "GET", "/me", ""); rec.Code != 200 {
+			t.Fatalf("%d %s", rec.Code, rec.Body)
+		}
+	}
+	get(standreset.State{Generation: 1})
+	get(standreset.State{Generation: 1})
+	if n := f.server.Calls()[method]; n != 1 {
+		t.Fatalf("одно поколение: GetTimeZone вызван %d раз, ожидали 1", n)
+	}
+	get(standreset.State{Generation: 2})
+	if n := f.server.Calls()[method]; n != 2 {
+		t.Fatalf("новое поколение: GetTimeZone вызван %d раз, ожидали 2", n)
+	}
+	get(standreset.State{Generation: 3, Timezone: "UTC"})
+	if n := f.server.Calls()[method]; n != 2 {
+		t.Fatalf("пояс из состояния стенда: GetTimeZone вызван %d раз, ожидали 2", n)
+	}
+}
+
+func TestTimezoneCacheExpires(t *testing.T) {
+	now := time.Unix(0, 0)
+	c := &timezoneCache{now: func() time.Time { return now }}
+	c.put(0, "Europe/Moscow")
+	if tz, ok := c.get(0); !ok || tz != "Europe/Moscow" {
+		t.Fatalf("%q %v", tz, ok)
+	}
+	now = now.Add(timezoneTTL)
+	if _, ok := c.get(0); ok {
+		t.Fatal("кэш пояса не истёк через timezoneTTL")
 	}
 }

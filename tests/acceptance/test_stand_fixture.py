@@ -122,6 +122,35 @@ class StandFixtureTests(unittest.TestCase):
         self.assertEqual(original_fixture()["journal"], result["journal"])
         self.assertEqual(original_fixture()["kinds"], result["kinds"])
 
+    def test_stand_users_replace_fixture_users(self):
+        """Б-2: access.users — только учётки стенда из desired.json; me — первый, actAs берёт следующего."""
+        original = original_fixture()
+        original["access"]["users"] = [
+            {"id": OLD_USER, "login": "root", "enabled": True, "roleIds": ["admin-role"], "email": "a@b"},
+            {"id": "other", "login": "admin", "enabled": True, "roleIds": ["admin-role"]},
+            {"id": "op", "login": "op", "enabled": True, "roleIds": ["operator-role"]},
+        ]
+        stand_users = [
+            {"login": "root", "role": "admin"},
+            {"login": "root2", "role": "admin"},
+            {"login": "u1", "role": "operator"},
+        ]
+        result = stand_fixture.build_fixture(original, backend_units(), me_body(), stand_users)
+
+        users = result["access"]["users"]
+        self.assertEqual(["root", "root2", "u1"], [u["login"] for u in users])
+        self.assertEqual(NEW_USER, users[0]["id"])
+        self.assertEqual(["admin-role"], users[1]["roleIds"])
+        self.assertEqual(["operator-role"], users[2]["roleIds"])
+        self.assertTrue(all(u["enabled"] for u in users))
+        self.assertEqual(3, len({u["id"] for u in users}))
+        other = next(u for u in users if u["id"] != result["me"]["userId"] and u["enabled"])
+        self.assertEqual("root2", other["login"])
+
+    def test_stand_users_without_me_are_refused(self):
+        with self.assertRaises(stand_fixture.Refusal):
+            stand_fixture.build_fixture(original_fixture(), backend_units(), me_body(), [{"login": "root2", "role": "admin"}])
+
     def test_stale_original_uids_in_kept_sections_are_reported(self):
         original = original_fixture()
         result = stand_fixture.build_fixture(original, backend_units(), me_body())
@@ -199,6 +228,10 @@ class StandFixtureMainTests(unittest.TestCase):
                     + ";\nwindow.CONSOLEM_FIXTURE=window.CONSOLEM_FIXTURES.demo;\n",
                     encoding="utf-8",
                 )
+                desired = root / "desired.json"
+                desired.write_text(json.dumps({"users": [
+                    {"login": "root", "role": "admin"}, {"login": "root2", "role": "admin"},
+                ]}), encoding="utf-8")
                 out = root / "out"
                 stdout = io.StringIO()
                 with mock.patch.object(stand_fixture, "CONSOLEM", consolem), \
@@ -207,6 +240,7 @@ class StandFixtureMainTests(unittest.TestCase):
                         redirect_stdout(stdout):
                     code = stand_fixture.main([
                         "--backend", f"http://127.0.0.1:{server.server_port}", "--out", str(out),
+                        "--desired", str(desired),
                     ])
 
                 self.assertEqual(0, code)
@@ -214,6 +248,7 @@ class StandFixtureMainTests(unittest.TestCase):
                 self.assertEqual("keep\n", (out / "api/keep.txt").read_text(encoding="utf-8"))
                 generated = json.loads((out / "api/fixtures/one-domain.json").read_text(encoding="utf-8"))
                 self.assertEqual(units, generated["units"])
+                self.assertEqual(["root", "root2"], [u["login"] for u in generated["access"]["users"]])
                 script = (out / "api/fixture.js").read_text(encoding="utf-8")
                 self.assertIn('"demo":{"marker":1}', script)
                 self.assertIn(NEW_CAMERA, script)

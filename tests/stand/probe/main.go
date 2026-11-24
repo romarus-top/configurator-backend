@@ -33,6 +33,7 @@ import (
 	maintpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maintenance"
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	genericpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings/generic"
+	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 
@@ -149,6 +150,7 @@ func main() {
 	addNode := flag.String("add-node", "", "ЗАПИСЬ: ввести свободный узел в домен (DomainManager.AddNode) и выйти")
 	users := flag.Bool("users", false, "только чтение: роли и их пользователи (ListRoles, ListUsers); затем вход учёток прогона из deploy/stand.env")
 	backupNode := flag.String("backup", "", "резервная копия CollectBackup (LOCAL и SHARED) узла в файл -backup-out; копия может содержать учётки камер, в git не кладётся")
+	meTiming := flag.Int("me-timing", 0, "только чтение: N раз замерить вызовы /me — GetRestrictedConfig и GetTimeZone (находка Г-2)")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
@@ -173,6 +175,10 @@ func main() {
 		fail("вход администратора не удался")
 	}
 	actx := metadata.AppendToOutgoingContext(ctx, "auth_token", token)
+	if *meTiming > 0 {
+		probeMeTiming(actx, securitypb.NewSecurityServiceClient(cc), tzpb.NewTimeZoneManagerClient(cc), *meTiming)
+		return
+	}
 	if *generic {
 		probeGeneric(actx, genericpb.NewGenericSettingsServiceClient(cc))
 		return
@@ -605,5 +611,20 @@ func probeUsers(ctx context.Context, sec securitypb.SecurityServiceClient) {
 			fmt.Printf("  пользователь %q id=%s enabled=%v expires=%q locked_till=%q\n",
 				u.GetLogin(), u.GetIndex(), u.GetEnabled(), u.GetDateExpires(), u.GetLockedTill())
 		}
+	}
+}
+
+// probeMeTiming замеряет оба вызова ngp.Conn.Me (internal/ngp/me.go:30, :34) по отдельности.
+func probeMeTiming(ctx context.Context, sec securitypb.SecurityServiceClient, tz tzpb.TimeZoneManagerClient, n int) {
+	fmt.Println("== /me: время вызовов")
+	for i := range n {
+		start := time.Now()
+		_, errCfg := sec.GetRestrictedConfig(ctx, &securitypb.GetRestrictedConfigRequest{})
+		cfg := time.Since(start)
+		start = time.Now()
+		_, errTZ := tz.GetTimeZone(ctx, &tzpb.GetTimeZoneRequest{})
+		zone := time.Since(start)
+		fmt.Printf("%d: GetRestrictedConfig %v (%v), GetTimeZone %v (%v)\n", i+1,
+			cfg.Round(time.Millisecond), errCfg, zone.Round(time.Millisecond), errTZ)
 	}
 }

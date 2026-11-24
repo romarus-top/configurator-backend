@@ -27,18 +27,36 @@ type MeInfo struct {
 //     решения владельца, чей пояс считать поясом системы)
 //     (NGP: ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:215-237).
 func (c *Conn) Me(ctx context.Context, s Session) (MeInfo, error) {
+	info, err := c.MeUser(ctx, s)
+	if err != nil {
+		return MeInfo{}, err
+	}
+	info.Timezone, err = c.TimeZone(ctx)
+	if err != nil {
+		return MeInfo{}, err
+	}
+	return info, nil
+}
+
+// MeUser — поля Me без пояса: один GetRestrictedConfig (на стенде 2 мс).
+func (c *Conn) MeUser(ctx context.Context, s Session) (MeInfo, error) {
 	cfg, err := c.sec.GetRestrictedConfig(ctx, &securitypb.GetRestrictedConfigRequest{})
 	if err != nil {
 		return MeInfo{}, err
 	}
+	return MeInfo{
+		UserID: s.UserID,
+		Login:  cfg.GetCurrentUser().GetLogin(),
+		Name:   cfg.GetCurrentUser().GetName(),
+	}, nil
+}
+
+// TimeZone — пояс ОС узла, принявшего вызов. На стенде вызов идёт 1,8 с (находка Г-2,
+// tests/stand/probe -me-timing), поэтому вызывающий его кэширует.
+func (c *Conn) TimeZone(ctx context.Context) (string, error) {
 	tz, err := c.tz.GetTimeZone(ctx, &tzpb.GetTimeZoneRequest{})
 	if err != nil {
-		return MeInfo{}, err
+		return "", err
 	}
-	return MeInfo{
-		UserID:   s.UserID,
-		Login:    cfg.GetCurrentUser().GetLogin(),
-		Name:     cfg.GetCurrentUser().GetName(),
-		Timezone: tz.GetCurrentTimezone().GetTimezoneId(),
-	}, nil
+	return tz.GetCurrentTimezone().GetTimezoneId(), nil
 }

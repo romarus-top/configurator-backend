@@ -34,12 +34,13 @@ type standRequest struct {
 	actor      string
 	unread     int
 	summaryOff bool
+	timezone   string
 }
 
 func newStandRequest(state standreset.State) standRequest {
 	return standRequest{
 		generation: state.Generation, actor: state.Actor,
-		unread: state.Unread, summaryOff: state.SummaryOff,
+		unread: state.Unread, summaryOff: state.SummaryOff, timezone: state.Timezone,
 	}
 }
 

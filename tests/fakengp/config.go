@@ -810,10 +810,9 @@ func storageFromStore(idx *configStoreIndex, storage Storage, mode int32) *confi
 			stringProperty("storage_type", storageType),
 			intProperty("day_depth", int32Value("day_depth", storage.Props["day_depth"])),
 		}
-		if color, ok := storage.Props["color"].(string); ok {
-			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 — color становится id хранилища.
-			unit.Properties = append(unit.Properties, stringProperty("color", color))
-		}
+		// color свойством не отдаётся: NGP делает его id хранилища при создании
+		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3766), стенд в списке свойств его не
+		// показывает (волна С2). Цвет читают из uid — ngp.StorageColor.
 	}
 	if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 {
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2060-2082 — factory тома читается у хранилища.
@@ -844,8 +843,13 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 		DisplayId: volume.Name,
 		Status:    enabledStatus(volume.Props),
 	}
-	// UNVERIFIED: volume_id поддельного тома — uid тома из набора.
-	unit.Properties = append(unit.Properties, stringProperty("volume_id", volume.UID))
+	volumeID := volume.UID
+	if value, ok := volume.Props["volume_id"].(string); ok && value != "" {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1984-1990 — object-том отдаёт сохранённый volumeId.
+		volumeID = value
+	}
+	// UNVERIFIED: у тома набора без сохранённого volume_id подделка использует uid тома.
+	unit.Properties = append(unit.Properties, stringProperty("volume_id", volumeID))
 	if !properties {
 		return unit
 	}
