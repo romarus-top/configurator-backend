@@ -124,6 +124,7 @@ func main() {
 		stepper.Source = deps.IndexSource
 		stepper.Sessions = deps.Sessions
 		stepper.Records = records
+		stepper.Publisher = deps.Hub
 		local := oprun.NewLocalOperations()
 		runner = &oprun.Runner{
 			Instance: instance, Sessions: deps.Sessions, KV: conn, Conn: conn,

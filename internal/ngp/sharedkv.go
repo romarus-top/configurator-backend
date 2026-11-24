@@ -270,6 +270,12 @@ func (c *Conn) pokeWatch(ctx context.Context, pending []KVRecord, waited time.Du
 	}
 }
 
+// KVPokeWatch толкает watch NGP служебным ключом: снимок перечитает настоящие ревизии. Нужен
+// читателю, у которого Commit конфликтует с ревизией, которую снимок держит после чужой записи.
+func (c *Conn) KVPokeWatch(ctx context.Context) {
+	c.pokeWatch(ctx, nil, 0)
+}
+
 func kvKeys(records []KVRecord) []string {
 	keys := make([]string, 0, len(records))
 	for _, record := range records {

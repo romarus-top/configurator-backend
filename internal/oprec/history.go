@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"maps"
 	"slices"
 	"strings"
@@ -87,7 +88,7 @@ func (s *Store) StartRevert(ctx context.Context, kv KV, op Op, history History, 
 		if !errors.Is(err, ErrConflict) {
 			return history, err
 		}
-		history, err = s.ReadHistory(ctx, kv)
+		history, err = s.rereadHistory(ctx, kv, history.Revision)
 		if err != nil {
 			return history, err
 		}
@@ -110,12 +111,62 @@ func (s *Store) StartRedo(ctx context.Context, kv KV, op Op, history History, ne
 		if !errors.Is(err, ErrConflict) {
 			return history, err
 		}
-		history, err = s.ReadHistory(ctx, kv)
+		history, err = s.rereadHistory(ctx, kv, history.Revision)
 		if err != nil {
 			return history, err
 		}
 	}
 	return history, ErrConflict
+}
+
+// historyRereadPauses — паузы перед чтениями history после EConflict, пока ревизия не сменится.
+// На Consul снимок NGP держит эхо ревизии из запроса чужого Commit, обычно до 150 мс, а иногда
+// до следующего изменения Consul (docs/dev-notes/С-ЧТЕН-находки.md, Г-6). Commit с этой ревизией
+// конфликтует, и перечитывание без паузы отдаёт её же: три попытки уходили за миллисекунды, откат
+// получал 502 (Р-К1-1). Схема — как у адаптера ngp.settleRevisions: после ~0,4 с толчок watch.
+var historyRereadPauses = []time.Duration{0, 10 * time.Millisecond, 20 * time.Millisecond, 50 * time.Millisecond,
+	100 * time.Millisecond, 200 * time.Millisecond,
+	10 * time.Millisecond, 20 * time.Millisecond, 50 * time.Millisecond, 100 * time.Millisecond,
+	200 * time.Millisecond, 400 * time.Millisecond, 800 * time.Millisecond}
+
+// historyPokeAfter — после стольких чтений с прежней ревизией толкаем watch NGP.
+const historyPokeAfter = 6
+
+// watchPoker — KV, который умеет сдвинуть индекс Consul и разбудить watch NGP (ngp.Conn).
+type watchPoker interface {
+	KVPokeWatch(ctx context.Context)
+}
+
+// rereadHistory перечитывает history после EConflict записи с ревизией conflicted. Если чтение
+// отдаёт ту же ревизию, снимок NGP отстал: ждём с паузами, пока она не сменится. Единственный
+// ключ записи — history, поэтому прежняя ревизия после конфликта означает именно отставание.
+func (s *Store) rereadHistory(ctx context.Context, kv KV, conflicted string) (History, error) {
+	start := time.Now()
+	var history History
+	for i, pause := range historyRereadPauses {
+		if i == historyPokeAfter {
+			if poker, ok := kv.(watchPoker); ok {
+				poker.KVPokeWatch(ctx)
+			}
+		}
+		if pause > 0 {
+			timer := time.NewTimer(pause)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return history, ctx.Err()
+			case <-timer.C:
+			}
+		}
+		var err error
+		history, err = s.ReadHistory(ctx, kv)
+		if err != nil || history.Revision != conflicted {
+			return history, err
+		}
+	}
+	slog.Warn("oprec: history после конфликта CAS держит прежнюю ревизию", "revision", conflicted,
+		"wait_ms", time.Since(start).Milliseconds())
+	return history, nil
 }
 
 func (s *Store) writeHistory(ctx context.Context, kv KV, history History) (History, error) {

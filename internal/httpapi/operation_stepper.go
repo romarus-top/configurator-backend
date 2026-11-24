@@ -23,12 +23,14 @@ type OperationStepper struct {
 	Source   IndexSource
 	Sessions Sessions
 	Records  *oprec.Store
-	mu       sync.RWMutex
-	byOp     map[string]*index.Index
-	byActor  map[string]*index.Index
-	secrets  map[string]map[int]json.RawMessage
-	sessions map[string]ngp.Session
-	actors   map[string]string
+	// Publisher получает разницу индекса после шага (Р-П5-1); nil — не публиковать.
+	Publisher ChangePublisher
+	mu        sync.RWMutex
+	byOp      map[string]*index.Index
+	byActor   map[string]*index.Index
+	secrets   map[string]map[int]json.RawMessage
+	sessions  map[string]ngp.Session
+	actors    map[string]string
 }
 
 func NewOperationStepper(resolve time.Duration) *OperationStepper {
@@ -165,11 +167,16 @@ func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, o
 	session := s.sessions[op.ID]
 	s.mu.RUnlock()
 	if updater, ok := s.Source.(IndexUpdater); ok {
-		_, _, err := updater.Update(ctx, session, func(*index.Index) *index.Index {
+		old, next, err := updater.Update(ctx, session, func(*index.Index) *index.Index {
 			return updated
 		})
 		if err != nil && !errors.Is(err, index.ErrGone) {
 			return err
+		}
+		// Шаг подставляет индекс раньше события NGP: пересборка по событию потом видит ноль
+		// изменений, и без этой публикации entity.deleted и прочие не дошли бы до потока (Р-П5-1).
+		if err == nil && s.Publisher != nil {
+			s.Publisher.Publish(sharedStream, index.Diff(old, next))
 		}
 	}
 	s.mu.Lock()

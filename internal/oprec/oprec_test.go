@@ -469,3 +469,53 @@ func TestCreateReturnsStoredOperationAndRevision(t *testing.T) {
 		t.Fatalf("аренда созданной операции: %+v", stored.Lease)
 	}
 }
+
+// staleHistoryKV отдаёт при чтении history прежнюю запись до staleUntil — как снимок NGP на
+// Consul, который держит эхо ревизии после чужого Commit (Р-К1-1, приёмка этапа С).
+type staleHistoryKV struct {
+	*ngp.Conn
+	stale      ngp.KVRecord
+	staleUntil time.Time
+	staleReads int
+}
+
+func (k *staleHistoryKV) KVGet(ctx context.Context, items []ngp.KVRecord, stripped bool) ([]ngp.KVRecord, error) {
+	if len(items) == 1 && items[0].Key == oprec.HistoryKey && time.Now().Before(k.staleUntil) {
+		k.staleReads++
+		return []ngp.KVRecord{k.stale}, nil
+	}
+	return k.Conn.KVGet(ctx, items, stripped)
+}
+
+func TestStartRevertWaitsForStaleHistorySnapshot(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-stale", at)
+	create(t, s, conn, ctx, op, testIdem(op, "stale", 1), nil)
+	finish(t, s, conn, ctx, op.ID, at.Add(time.Second))
+	op = readOp(t, s, conn, ctx, op.ID)
+	records, err := conn.KVGet(ctx, []ngp.KVRecord{{Key: oprec.HistoryKey}}, false)
+	if err != nil || len(records) != 1 {
+		t.Fatalf("history: %+v %v", records, err)
+	}
+	old := records[0]
+	// Чужая запись history: смысл стопки тот же, ревизия новая.
+	var changed oprec.History
+	if err := json.Unmarshal(old.Value, &changed); err != nil {
+		t.Fatal(err)
+	}
+	changed.Reverted = map[string]bool{"other-op": true}
+	value, _ := json.Marshal(changed)
+	if res, err := conn.KVCommit(ctx, []ngp.KVRecord{{Key: oprec.HistoryKey, Revision: old.Revision, Value: value}}); err != nil || res.Conflict {
+		t.Fatalf("чужая запись: %+v %v", res, err)
+	}
+	kv := &staleHistoryKV{Conn: conn, stale: old, staleUntil: time.Now().Add(300 * time.Millisecond)}
+	history, err := s.ReadHistory(ctx, kv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartRevert(ctx, kv, op, history, "revert-stale", at.Add(2*time.Second)); err != nil {
+		t.Fatalf("StartRevert при отставшем снимке: %v (чтений эха %d)", err, kv.staleReads)
+	}
+}
