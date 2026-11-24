@@ -622,9 +622,10 @@ func probeMeTiming(ctx context.Context, sec securitypb.SecurityServiceClient, tz
 		_, errCfg := sec.GetRestrictedConfig(ctx, &securitypb.GetRestrictedConfigRequest{})
 		cfg := time.Since(start)
 		start = time.Now()
-		_, errTZ := tz.GetTimeZone(ctx, &tzpb.GetTimeZoneRequest{})
+		resp, errTZ := tz.GetTimeZone(ctx, &tzpb.GetTimeZoneRequest{})
 		zone := time.Since(start)
-		fmt.Printf("%d: GetRestrictedConfig %v (%v), GetTimeZone %v (%v)\n", i+1,
-			cfg.Round(time.Millisecond), errCfg, zone.Round(time.Millisecond), errTZ)
+		fmt.Printf("%d: GetRestrictedConfig %v (%v), GetTimeZone %v (%v) timezone_id=%q timezone_name=%q\n", i+1,
+			cfg.Round(time.Millisecond), errCfg, zone.Round(time.Millisecond), errTZ,
+			resp.GetCurrentTimezone().GetTimezoneId(), resp.GetCurrentTimezone().GetTimezoneName())
 	}
 }

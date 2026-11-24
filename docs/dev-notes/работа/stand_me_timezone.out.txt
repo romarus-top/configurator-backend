@@ -1,0 +1,5 @@
+$ go run ./tests/stand/probe -me-timing 3   # 2026-11-25, Node1, только чтение
+== /me: время вызовов
+1: GetRestrictedConfig 3ms (<nil>), GetTimeZone 2.259s (<nil>) timezone_id="Asia/Almaty" timezone_name="UTC+05:00"
+2: GetRestrictedConfig 2ms (<nil>), GetTimeZone 2.319s (<nil>) timezone_id="Asia/Almaty" timezone_name="UTC+05:00"
+3: GetRestrictedConfig 3ms (<nil>), GetTimeZone 2.042s (<nil>) timezone_id="Asia/Almaty" timezone_name="UTC+05:00"
