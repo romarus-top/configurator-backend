@@ -956,8 +956,10 @@ func detectorUnit(detector Detector, properties bool) *configpb.UnitDescriptor {
 				stringProperty("detector", factory),
 				stringProperty("display_name", detector.Name),
 			)
-			if value, ok := detector.Props[fakeSensitivityProperty]; ok {
-				unit.Properties = append(unit.Properties, intProperty(fakeSensitivityProperty, int32Value(fakeSensitivityProperty, value)))
+			if known, ok := detectorFactories[factory]; ok {
+				if value, ok := detector.Props[known.sensitivity]; ok {
+					unit.Properties = append(unit.Properties, intProperty(known.sensitivity, int32Value(known.sensitivity, value)))
+				}
 			}
 		}
 		unit.Traits = []*configpb.PropertyDescriptor{stringProperty("camera_ref", detector.CameraRef)}

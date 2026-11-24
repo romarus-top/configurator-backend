@@ -229,6 +229,26 @@ func TestValidateCreateUnitFactoryMapping(t *testing.T) {
 	}
 }
 
+// Р-П0-4: на стенде factory AVDetector видеоканала знает MotionDetection, а не linecross;
+// чувствительность MotionDetection — contrastSensitivity (docs/dev-notes/приёмка-С-находки.md, волна П2).
+func TestValidateCreateUnitMotionFactory(t *testing.T) {
+	plan, validation := opplan.Validate(request(opplan.OperationItemRequest{
+		UID: cameraUID,
+		CreateUnit: raw(t, map[string]any{
+			"kind":       "det",
+			"properties": map[string]any{"detectorKind": "motion", "sensitivity": 12},
+		}),
+	}), planSource(), 10)
+	if validation != nil {
+		t.Fatalf("motion отклонён: %+v", validation)
+	}
+	created := plan.Items[0].Create
+	if created == nil || created.Detector != "MotionDetection" || created.SensitivityProperty != "contrastSensitivity" ||
+		created.DisplayName != "Детектор движения" {
+		t.Fatalf("сопоставление factory motion = %+v", created)
+	}
+}
+
 func TestValidateCreateUnitUnknownFactory(t *testing.T) {
 	_, validation := opplan.Validate(request(opplan.OperationItemRequest{
 		UID: cameraUID,

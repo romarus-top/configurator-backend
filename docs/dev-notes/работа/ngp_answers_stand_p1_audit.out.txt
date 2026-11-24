@@ -1,0 +1,335 @@
+== Опорные утверждения ==
+[ok] docs/dev-notes/приёмка-С-находки.md:47 ← Восстановление стенда
+[ok] docs/dev-notes/работа/p0_node1_log.txt:4 ← new index: 13813
+[ok] docs/dev-notes/работа/p0_node1_log.txt:6 ← Loaded snapshot: index: 13813
+[ok] docs/dev-notes/работа/p0_node1_log.txt:8 ← successfully finished
+[ok] docs/dev-notes/работа/p0_node1_log.txt:10 ← index is stale
+[ok] docs/dev-notes/работа/p0_node1_log.txt:28 ← XCurrentStateChanged
+[ok] docs/dev-notes/работа/p0_node1_log.txt:29 ← busy: 17.562s
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+[ok] internal/ngp/conn.go:24 ← 3 * time.Second
+[ok] internal/ngp/change.go:89 ← c.config.ChangeConfig
+[ok] internal/ngp/change.go:101 ← resp.GetFailed
+[ok] internal/ngp/change.go:103 ← resp.GetFailedReason
+[ok] internal/ngp/errors.go:30 ← DeadlineExceeded
+[ok] internal/ngp/errors.go:45 ← codes.Unavailable, codes.DeadlineExceeded
+[ok] NBL/ConfigurationService.cpp:146 ← on_changeconfig_error
+[ok] NBL/ConfigurationService.cpp:153 ← CONFIG_ERROR_UNKNOWN
+[ok] NBL/ConfigurationService.cpp:154 ← fanout request has failed
+[ok] NBL/ConfigurationService.cpp:157 ← req.changed()
+[ok] NBL/ConfigurationService.cpp:165 ← req.removed()
+[ok] NBL/ConfigurationService.cpp:2012 ← ChangeConfigInternalHandler
+[ok] NBL/ConfigurationService.cpp:2019 ← MAX_ATTEMPTS = 15
+[ok] NBL/ConfigurationService.cpp:2025 ← clear_failed
+[ok] NBL/ConfigurationService.cpp:2026 ← clear_failed_reason
+[ok] NBL/ConfigurationService.cpp:2030 ← XCurrentStateChanged
+[ok] NBL/ConfigurationService.cpp:2050 ← i == MAX_ATTEMPTS
+[ok] NBL/ConfigurationService.cpp:2053 ← grpc::INTERNAL
+[ok] NBL/ConfigurationService.cpp:2056 ← MIN_DELAY_TIME = 1
+[ok] NBL/ConfigurationService.cpp:2057 ← MAX_DELAY_TIME = 2000
+[ok] NBL/ConfigurationService.cpp:2058 ← WaitRandomTimeForContextCancel
+[ok] NBL/ConfigurationService.cpp:2062 ← ChangeConfigHandler
+[ok] NBL/ConfigurationService.cpp:2067 ← splitChangeConfigRequest
+[ok] NBL/ConfigurationService.cpp:2074 ← SendFanoutRequest
+[ok] NBL/ConfigurationService.cpp:2081 ← std::chrono::seconds(60)
+[ok] NBL/ConfigurationService.cpp:2084 ← runMacrosRequest
+[ok] NBL/ConfigurationService.cpp:2283 ← runMacrosRequest
+[ok] NBL/ConfigurationService.cpp:2287 ← mutable_failed
+[ok] NBL/ConfigurationService.cpp:2288 ← mutable_failed_reason
+[ok] NBL/ConfigurationService.cpp:2456 ← void changeConfig
+[ok] NBL/ConfigurationService.cpp:2470 ← BatchLoader loader
+[ok] NBL/ConfigurationService.cpp:2533 ← auto const& changeSet
+[ok] NBL/ConfigurationService.cpp:2538 ← loader.GetRepo
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] NBL/ConfigurationService.cpp:2558 ← CancelPromise
+[ok] NBL/ConfigurationService.cpp:2562 ← cancelPromise.GetFuture
+[ok] NBL/ConfigurationService.cpp:2563 ← grpc::ABORTED
+[ok] NBL/BatchLoader.cpp:247 ← GetSeveralConfigs
+[ok] NBL/BatchLoader.cpp:504 ← CConfigRepoGetter
+[ok] NBL/ConfiguratorUtils.cpp:34 ← m_version(packet.Version)
+[ok] NBL/ConfiguratorUtils.cpp:51 ← packet.Version = m_version
+[ok] NBL/ConfiguratorUtils.h:119 ← flushChangedState
+[ok] NBL/ConfiguratorUtils.h:129 ← changeSet.Modified
+[ok] NBL/Utility.cpp:35 ← WaitRandomTimeForContextCancel
+[ok] NBL/Utility.cpp:39 ← uniform_int_distribution
+[ok] NBL/Utility.cpp:42 ← wait_for(waitTime)
+[ok] NBL/SendFanoutRequest.h:47 ← void onError
+[ok] NBL/SendFanoutRequest.h:49 ← grpc::Status const&
+[ok] NBL/SendFanoutRequest.h:51 ← m_makeErrorResponseFunc
+[ok] NBL/SendFanoutRequest.h:156 ← get_cancellable_token(yield)
+[ok] NBL/FanoutCall.h:85 ← if (!status.ok())
+[ok] NBL/FanoutCall.h:87 ← m_handler.onError
+[ok] NBL/RequestSender.h:90 ← token.Subscribe
+[ok] NBL/RequestSender.h:94 ← client->Cancel
+[ok] NBL/RequestSender.h:167 ← m_callTimeout
+[ok] NBL/RequestSender.h:184 ← callTimeout
+[ok] NBL/IpintConfigurator.cpp:832 ← lastModificationTime
+[ok] NBL/IpintConfigurator.cpp:833 ← PROP_LAST_MODIFICATION_TIME
+[ok] NBL/IpintConfigurator.cpp:834 ← changeProperty
+[ok] NBL/ArchiveConfigurator.cpp:1128 ← DISPLAY_NAME
+[ok] NBL/ArchiveConfigurator.cpp:1130 ← SetDisplayName
+[ok] NBL/ArchiveConfigurator.cpp:1244 ← reportAudit
+[ok] NBL/ArchiveConfigurator.cpp:1249 ← for (const auto& p : props)
+[ok] NBL/ArchiveConfigurator.cpp:1314 ← loader.AddAudit
+[ok] NBL/VMDAConfigurator.cpp:74 ← saveToPacketFull
+[ok] NBL/VMDAConfigurator.cpp:76 ← CONF_MAIN | nis::CONF_META | nis::CONF_OFFERS | nis::CONF_SECRETS
+[ok] NBL/VMDAConfigurator.cpp:78 ← ToMainConfig
+[ok] NBL/VMDAConfigurator.cpp:89 ← saveMetaConf
+[ok] NBL/VMDAConfigurator.cpp:95 ← AnalyzeMetaChanges
+[ok] NBL/VMDAConfigurator.cpp:201 ← DEFAULT_VMDA_DB
+[ok] NBL/VMDAConfigurator.cpp:278 ← bool match
+[ok] NBL/VMDAConfigurator.cpp:280 ← UNIT_TYPE_VMDA_DB
+[ok] NBL/VMDAConfigurator.cpp:369 ← PROP_DAYS_KEEP
+[ok] NBL/VMDAConfigurator.cpp:418 ← PrepareChangeUnit
+[ok] NBL/VMDAConfigurator.cpp:423 ← ConfigPackets()->Order
+[ok] NBL/VMDAConfigurator.cpp:427 ← void ChangeUnit
+[ok] NBL/VMDAConfigurator.cpp:440 ← daysKeep
+[ok] NBL/VMDAConfigurator.cpp:441 ← PROP_DAYS_KEEP
+[ok] SM/ObjrefGetters.h:34 ← ResolveServant
+[ok] SM/ObjrefGetters.h:40 ← GetSharedRepository
+[ok] SM/ObjrefGetters.h:67 ← ConfigManagement/Manager
+[ok] SM/ObjrefGetters.h:76 ← ConfigRepository()
+[ok] IS/ConfigManager.cpp:45 ← InitConfigRepo
+[ok] IS/ConfigManager.cpp:137 ← CreateConfigRepo
+[ok] IS/ConfigManager.cpp:138 ← ActivateServant
+[ok] IS/ConfigManager.cpp:283 ← ConsulLocalConfigPrefix
+[ok] IS/ConfigManager.cpp:284 ← CreateConfigRepoConsul
+[ok] IS/SharedDatabaseManagerConsul.cpp:43 ← ConsulSharedConfigPrefix
+[ok] IS/SharedDatabaseManagerConsul.cpp:60 ← CreateConfigRepoConsul
+[ok] IS/ConfigRepo.cpp:199 ← std::make_unique<ConfigSnapshot>
+[ok] IS/ConfigRepo.cpp:205 ← m_snapshot->Init
+[ok] IS/ConfigRepo.cpp:208 ← CommitAsync
+[ok] IS/ConfigRepo.cpp:213 ← changeset
+[ok] IS/ConfigRepo.cpp:221 ← Commit(changeset
+[ok] IS/ConfigRepo.cpp:645 ← Commit(const nis::SChangeSet
+[ok] IS/ConfigRepo.cpp:675 ← m_snapshot->Commit
+[ok] IS/ConfigRepo.cpp:680 ← XConfigBackendConflict
+[ok] IS/ConfigRepo.cpp:683 ← XCurrentStateChanged
+[ok] IS/ConfigRepo.cpp:714 ← SetVaultManager
+[ok] IS/ConfigRepo.cpp:724 ← SynchronizeFromPeers
+[ok] IS/ConfigRepo.cpp:732 ← ApplyExternalStorageChange
+[ok] IS/ConfigRepo.cpp:737 ← m_snapshot->Reload
+[ok] IS/ConfigRepo.cpp:807 ← OnSnapshotChanged
+[ok] IS/ConfigRepo.cpp:822 ← NotifyStatus(changes.modified
+[ok] IS/ConfigRepo.cpp:854 ← configChanged.Version.Id
+[ok] IS/ConfigRepo.cpp:857 ← SendEvents
+[ok] IS/ConfigRepo.h:27 ← bool isShared = false
+[ok] IS/ConfigRepo.cpp:879 ← CreateConfigRepoConsul
+[ok] IS/ConfigRepo.cpp:887 ← CreateConfigBackendConsul
+[ok] IS/ConfigRepo.cpp:888 ← new ConfigRepo
+[ok] IS/ConfigSnapshot.cpp:176 ← SetVaultManager
+[ok] IS/ConfigSnapshot.cpp:180 ← Reload()
+[ok] IS/ConfigSnapshot.cpp:188 ← void Init()
+[ok] IS/ConfigSnapshot.cpp:190 ← m_backend->Load()
+[ok] IS/ConfigSnapshot.cpp:191 ← StartWatch
+[ok] IS/ConfigSnapshot.cpp:205 ← void Reload()
+[ok] IS/ConfigSnapshot.cpp:207 ← m_backend->Load()
+[ok] IS/ConfigSnapshot.cpp:302 ← ConfigSnapshot::CommitOutcome Commit
+[ok] IS/ConfigSnapshot.cpp:308 ← m_backend->Commit
+[ok] IS/ConfigSnapshot.cpp:311 ← ApplyLocalCommit
+[ok] IS/ConfigSnapshot.cpp:344 ← PrepareSecretsBlobs
+[ok] IS/ConfigSnapshot.cpp:357 ← PutSecrets
+[ok] IS/ConfigSnapshot.cpp:383 ← CopyVersions
+[ok] IS/ConfigSnapshot.cpp:393 ← incomingVersion != it->second
+[ok] IS/ConfigSnapshot.cpp:394 ← XCurrentStateChanged
+[ok] IS/ConfigSnapshot.cpp:410 ← ConfigCodec::EncodePacket
+[ok] IS/ConfigSnapshot.cpp:454 ← ApplyLocalCommit
+[ok] IS/ConfigSnapshot.cpp:477 ← VersionIdFromStored
+[ok] IS/ConfigSnapshot.cpp:480 ← m_cache.find
+[ok] IS/ConfigSnapshot.cpp:491 ← MergePacket
+[ok] IS/ConfigSnapshot.cpp:505 ← m_revision = storageResult.revision
+[ok] IS/ConfigSnapshot.cpp:575 ← ApplyStorageSnapshot
+[ok] IS/ConfigSnapshot.cpp:583 ← IsStaleRevision
+[ok] IS/ConfigSnapshot.cpp:612 ← IsStaleRevision
+[ok] IS/ConfigSnapshot.cpp:619 ← snapshot.fullReplace
+[ok] IS/ConfigSnapshot.cpp:620 ← ReplaceCache
+[ok] IS/ConfigSnapshot.cpp:623 ← m_revision = std::move(snapshot.revision)
+[ok] IS/ConfigBackendConsul.cpp:18 ← VersionToModifyIndex
+[ok] IS/ConfigBackendConsul.cpp:54 ← rec.ModifyIndex
+[ok] IS/ConfigBackendConsul.cpp:60 ← AppendObjectParts
+[ok] IS/ConfigBackendConsul.cpp:75 ← rec.ModifyIndex
+[ok] IS/ConfigBackendConsul.cpp:107 ← RepoStorageSnapshot Load
+[ok] IS/ConfigBackendConsul.cpp:112 ← m_store.LoadRecords
+[ok] IS/ConfigBackendConsul.cpp:130 ← RepoStorageSnapshot Commit
+[ok] IS/ConfigBackendConsul.cpp:140 ← ExecTransaction
+[ok] IS/ConfigBackendConsul.cpp:149 ← m_lastIndex = transactionResult.index
+[ok] IS/ConfigBackendConsul.cpp:163 ← stored.complete = false
+[ok] IS/ConfigBackendConsul.cpp:272 ← subscribeLocked
+[ok] IS/ConfigBackendConsul.cpp:276 ← m_store.MonitorChanges
+[ok] IS/ConfigBackendConsul.cpp:286 ← onRepositoryChanged
+[ok] IS/ConfigBackendConsul.cpp:290 ← m_store.LoadRecords
+[ok] IS/ConfigBackendConsul.cpp:315 ← m_lastIndex = index
+[ok] IS/ConfigBackendConsul.cpp:325 ← fullReplace
+[ok] IS/ConfigBackendConsul.cpp:329 ← NConsulUtils::KvStore m_store
+[ok] IS/ConfigBackendConsul.cpp:335 ← m_subscr
+[ok] IS/ConfigCodec.cpp:36 ← main.meta.offers.metaoffers.secrets
+[ok] IS/ConfigCodec.cpp:145 ← EncodePacket
+[ok] IS/ConfigCodec.cpp:150 ← SplitVersion
+[ok] IS/ConfigCodec.cpp:156 ← part.version = tokens[SLOT_MAIN]
+[ok] IS/ConfigCodec.cpp:166 ← part.version = tokens[SLOT_META]
+[ok] IS/ConfigCodec.cpp:196 ← part.version = tokens[SLOT_SECRETS]
+[ok] IS/ConfigCodec.cpp:325 ← MergePacket
+[ok] IS/ConfigCodec.cpp:331 ← SplitVersion(src.Version
+[ok] IS/ConfigCodec.cpp:334 ← destTokens[SLOT_MAIN] = srcTokens[SLOT_MAIN]
+[ok] IS/ConfigCodec.cpp:343 ← JoinVersion
+[ok] CU/src/KVStore.cpp:406 ← MonitorChanges
+[ok] CU/src/KVStore.cpp:416 ← ?keys&index=
+[ok] CU/src/KVStore.cpp:455 ← for (const auto& s : setList)
+[ok] CU/src/KVStore.cpp:458 ← j["Verb"] = "cas"
+[ok] CU/src/KVStore.cpp:474 ← j["Index"]
+[ok] CU/src/Subscription.cpp:297 ← m_index == newIndex
+[ok] CU/src/Subscription.cpp:299 ← spurious wake up
+[ok] CU/src/Subscription.cpp:308 ← sendRequestLocked
+[ok] CU/src/Subscription.cpp:319 ← detected config change
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:810 ← ngp/local/
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:813 ← ngp/shared/
+[ok] UP/ConfigUpdate.cpp:16 ← UpdateLocalConfig
+[ok] UP/ConfigUpdate.cpp:19 ← VMDA_DB.0
+[ok] UP/ConfigUpdate.cpp:43 ← GetAllNames
+[ok] UP/ConfigUpdate.cpp:45 ← servicesToCreate.erase
+[ok] UP/ConfigUpdate.cpp:74 ← changeset.Created.length()
+[ok] UP/ConfigUpdate.cpp:75 ← configRepo->Commit
+[ok] UP/CreateVMDADatabase.cpp:12 ← VMDA_DB_NAME
+[ok] UP/CreateVMDADatabase.cpp:20 ← daysKeep = 30
+[ok] VA/src/AESVault.cpp:84 ← PMetadata Put
+[ok] VA/src/AESVault.cpp:98 ← AESEncryptPaddedBase64
+Всего опор: 194, расхождений: 0
+
+== Разделы и обязательные фрагменты ==
+[ok] ## 1. Н-90.
+[ok] ## 2. Н-91.
+[ok] ## 3. Н-92.
+[ok] ## 4. Итог для планировщика
+[ok] ## 5. Открытые вопросы
+[ok] ## 6. Самопроверка
+[ok] ## 7. Источники и ревизии
+[ok] **Н-90 — да.**
+[ok] **Н-91 — частично.**
+[ok] **Н-92 — частично.**
+[ok] `uid = hosts/<узел>/VMDA_DB.0`
+[ok] `type = VMDA_DB`
+[ok] `days_keep = <прочитанное значение>`
+[ok] статус gRPC **OK**
+[ok] «fanout request has failed»
+[ok] 14 пауз
+[ok] до 28 секунд
+[ok] **35 секунд**
+[ok] П-С-17
+[ok] П-С-18
+[ok] П-С-19
+[ok] О-1
+Проверок содержимого: 22, расхождений: 0
+
+== Попытки и паузы ==
+Попыток: 15; пауз: 14; каждая: 1…2000 мс
+Сумма пауз: 14…28000 мс (28 с максимум)
+[ok] в заметке: 15 попыток
+[ok] в заметке: 14 пауз
+[ok] в заметке: 1–2000 мс
+[ok] в заметке: до 28 секунд
+Расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/dev-notes/приёмка-С-находки.md:27-46 | ## Г-8. Застрявший `ChangeConfig` на Node1 (баг стенда NGP; ответ бакенда — вопрос)
+заметка:3 docs/dev-notes/работа/p0_node1_log.txt:3-29 | ~[1093448]; 2026-11-24; 17:18:50.062; INFO; /ConfigManagement/App/ContainerCommon: [Config
+заметка:24 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:24 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2012-2058 | void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+заметка:25 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2456-2479 | void changeConfig(DECLARE_LOGGER_ARG, const bl::config::ChangeConfigRequest& req, bl::conf
+заметка:25 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2497-2549 | // Store any cached state first time
+заметка:26 ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:489-510 | BatchLoader::BatchLoader(
+заметка:26 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:47-77 | class CConfigRepoGetter
+заметка:27 ../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:268-285 | class ConsulBackend
+заметка:27 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:809-813 | void CEnvar::ConsulLocalConfigPrefix(const std::string& value) { Set(NGP_CONSUL_LOCAL_CONF
+заметка:28 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:879-888 | IConfigRepo* CreateConfigRepoConsul(
+заметка:28 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:208-228 | char* CommitAsync(const ::InfraServer::New::SChangeSet& changeset, const char* comment) ov
+заметка:28 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:645-683 | nis::SCommitResult* Commit(const nis::SChangeSet& changeSet, const char* comment) override
+заметка:32 ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:205-249 | struct ConfigPacketsProvider : public IConfigPacketsProvider, public NLogging::WithLogger
+заметка:32 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:31-55 | SettingsBase::SettingsBase(nis::SConfigPacket const& packet)
+заметка:32 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:94-131 | template<typename TSettings>
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-419 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& se
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:36-38 | // Packet.Version for Consul is "main.meta.offers.metaoffers.secrets".
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:145-196 | RepoStorageObject EncodePacket(const nis::SConfigPacket& packet, std::optional<std::string
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:18-29 | std::int64_t VersionToModifyIndex(const std::string& version)
+заметка:34 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:60-77 | void AppendObjectParts(const std::vector<RepoStorageObject>& objects, NConsulUtils::Record
+заметка:34 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:454-476 | // Add set operations (including empty values — stored as empty blobs).
+заметка:40 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-312 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view co
+заметка:41 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-151 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/)
+заметка:41 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:153-173 | // Echo written parts for incremental apply (txn response may be incomplete).
+заметка:42 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:286-326 | void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+заметка:42 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-624 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outC
+заметка:43 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:454-505 | SnapshotChanges ApplyLocalCommit(const nis::SChangeSet& changeSet, const RepoStorageSnapsh
+заметка:44 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:325-343 | void MergePacket(const nis::SConfigPacket& src, nis::SConfigPacket& dest, bool joinPartVer
+заметка:44 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:680-683 | catch (const XConfigBackendConflict& e)
+заметка:46 docs/dev-notes/работа/p0_node1_log.txt:3-10 | ~[1093448]; 2026-11-24; 17:18:50.062; INFO; /ConfigManagement/App/ContainerCommon: [Config
+заметка:50 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:312-317 | ChangeHandler handler;
+заметка:50 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:272-284 | void subscribeLocked()
+заметка:50 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:147-151 | {
+заметка:50 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:406-432 | PAsyncConsulRequest KvStore::Impl::MonitorChanges(int64_t index, const std::string& dc,
+заметка:50 ../ngp.axxon/Primitives/ConsulUtils/src/Subscription.cpp:297-321 | if (m_index == newIndex && m_dc == dc)
+заметка:52 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:454-505 | SnapshotChanges ApplyLocalCommit(const nis::SChangeSet& changeSet, const RepoStorageSnapsh
+заметка:56 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:16-41 | class CSharedRepoGetter
+заметка:56 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:38-60 | void OnDomainNameChanged(std::string_view domainName) override
+заметка:56 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:812-813 | void CEnvar::ConsulSharedConfigPrefix(const std::string& value) { Set(NGP_CONSUL_SHARED_CO
+заметка:56 ../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:280-285 | IConfigRepo* CreateConfigRepo(NCorbaHelpers::IContainerNamed *container, NCommonNotificati
+заметка:56 ../ngp.axxon/CIS/InfraServer/ConfigRepo.h:22-27 | IConfigRepo* CreateConfigRepoConsul(
+заметка:56 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:879-888 | IConfigRepo* CreateConfigRepoConsul(
+заметка:56 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:329-336 | NConsulUtils::KvStore m_store;
+заметка:76 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:298-307 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:76 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:358-374 | bl::config::UnitDescriptor* unit = resp.add_units();
+заметка:76 ../ngp.axxon/CIS/InfraServer/ConfigUpdate/ConfigUpdate.cpp:16-20 | void UpdateLocalConfig(DECLARE_LOGGER_ARG, NInfraServer::PConfigRepo configRepo)
+заметка:76 ../ngp.axxon/CIS/InfraServer/ConfigUpdate/ConfigUpdate.cpp:43-60 | InfraServer::TNames_var names = configRepo->GetAllNames();
+заметка:76 ../ngp.axxon/CIS/InfraServer/ConfigUpdate/CreateVMDADatabase.cpp:12-22 | const char* VMDA_DB_NAME = "VMDA_DB.0";
+заметка:83 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:278-281 | bool match(const FullUnitId& fullUnitId) const
+заметка:83 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:418-425 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSess
+заметка:83 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:427-449 | virtual void ChangeUnit(const bl::config::Unit* changed,
+заметка:83 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:116-131 | void FlushChangedState(ChangesHolder& h) const override { flushChangedState(h); }
+заметка:83 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:74-95 | void SettingsVMDA::saveToPacketFull(nis::SConfigPacket& packet) const
+заметка:85 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:286-326 | void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+заметка:85 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-624 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outC
+заметка:89 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:811-834 | void DeviceIpintConfigurator::ChangeUnit(const bl::config::Unit* changed,
+заметка:90 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1124-1135 | const auto subUnitIt = parsedId.UnitPath.begin();
+заметка:90 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1244-1315 | void reportAudit(const SStorageSettings& mainConf, BatchLoader& loader, const bl::config::
+заметка:96 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-857 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:96 ../ngp.axxon/BL/NativeBL/VMDAConfigurator.cpp:74-78 | void SettingsVMDA::saveToPacketFull(nis::SConfigPacket& packet) const
+заметка:96 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:344-365 | StringMap PrepareSecretsBlobs(const nis::SChangeSet& changeSet) const
+заметка:96 ../ngp.axxon/CIS/Vault/src/AESVault.cpp:83-109 | // AESVault uses 'path' argument as AAD for encrypting/decrypting sensitive data
+заметка:102 ../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:36-47 | CConfigManagerBase(const char*, NCorbaHelpers::IContainerNamed *container, std::istream &c
+заметка:102 ../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:129-144 | void InitConfigRepo()
+заметка:102 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:185-205 | public:
+заметка:102 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:188-203 | void Init()
+заметка:102 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:107-127 | RepoStorageSnapshot Load() override
+заметка:102 docs/dev-notes/приёмка-С-находки.md:47-52 | **Восстановление стенда (решение владельца по В-П0-1: перезапуск NGP Node1), 2026-11-24.**
+заметка:104 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:176-214 | void SetVaultManager(PVaultManager vault)
+заметка:104 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:714-738 | void SetVaultManager(PVaultManager vaultManager) override
+заметка:120 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2017-2058 | 
+заметка:126 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2012-2028 | void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+заметка:126 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2030-2054 | catch (const InfraServer::New::ConfigRepository::XCurrentStateChanged& ex)
+заметка:128 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2050-2058 | if (i == MAX_ATTEMPTS)
+заметка:128 ../ngp.axxon/BL/NativeBL/Utility.cpp:35-43 | bool WaitRandomTimeForContextCancel(NGrpcHelpers::RpcContext const& ctx, int minMs, int ma
+заметка:128 docs/dev-notes/работа/p0_node1_log.txt:26-29 | 86123:~[37506]; 2026-11-24; 17:18:50.730; INFO; /NativeBL.0/Request{nmp_OdBpS1m}: Can't ch
+заметка:132 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2084 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:132 ../ngp.axxon/BL/NativeBL/FanoutCall.h:81-99 | protected:
+заметка:132 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:39-52 | void onResponse(std::string const& /*node*/,
+заметка:134 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::Chan
+заметка:134 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2069-2084 | bl::config::internal::ChangeConfigResponse mergedResp;
+заметка:134 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2283-2291 | bl::config::ChangeConfigResponse runMacrosRequest(const NGrpcHelpers::RpcContext& ctx, bl:
+заметка:141 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:47-52 | void onError(std::string const& node,
+заметка:141 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::Chan
+заметка:141 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:680-683 | catch (const XConfigBackendConflict& e)
+заметка:141 docs/dev-notes/работа/p0_node1_log.txt:9-10 | ~[1093448]; 2026-11-24; 17:18:50.643; INFO; /ConfigManagement/App/ContainerCommon: [Config
+заметка:143 internal/ngp/change.go:89-113 | resp, err := c.config.ChangeConfig(ctx, req)
+заметка:143 internal/ngp/errors.go:30-46 | if errors.Is(err, context.DeadlineExceeded) {
+заметка:147 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:143-160 | void SendFanoutRequestBase(DECLARE_LOGGER_ARG,
+заметка:147 ../ngp.axxon/BL/NativeBL/RequestSender.h:80-96 | template<typename TResponse>
+заметка:147 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2074-2081 | NNativeBL::SendFanoutRequest<bl::config::internal::ConfigurationService>(
+заметка:147 ../ngp.axxon/BL/NativeBL/RequestSender.h:161-184 | template<typename F>
+заметка:151 ../ngp.axxon/BL/NativeBL/Utility.cpp:35-43 | bool WaitRandomTimeForContextCancel(NGrpcHelpers::RpcContext const& ctx, int minMs, int ma
+заметка:151 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2056-2058 | constexpr int MIN_DELAY_TIME = 1;
+заметка:152 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2533-2549 | auto const& changeSet = ch.changeSet;
+заметка:152 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2551-2568 | auto checkCommitStatusOp = [&configRepo, &commitCtx]() -> nis::SAsyncCommitStatus_var
+заметка:154 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:208-235 | char* CommitAsync(const ::InfraServer::New::SChangeSet& changeset, const char* comment) ov
+заметка:158 internal/ngp/conn.go:23-24 | // DefaultCallTimeout — таймаут каждого вызова к NGP (constraints: 3 с).
+
+Всего ссылок-диапазонов: 99, ошибок: 0
+
+ИТОГ: расхождений 0

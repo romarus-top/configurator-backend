@@ -11,11 +11,34 @@ import (
 	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
 
-const (
-	// UNVERIFIED: идентификатор linecross и целое свойство sensitivity задаёт тестовая factory; подтверждение — П12-8.
-	fakeLineCrossFactory    = "linecross"
-	fakeSensitivityProperty = "sensitivity"
-)
+// detectorFactory — значение detector в factory AVDetector видеоканала и свойства, которые знает поддельный NGP.
+type detectorFactory struct {
+	kind        string // код detectorKind консоли
+	sensitivity string // целое свойство чувствительности
+	name        string // имя по умолчанию из каталога
+}
+
+var detectorFactories = map[string]detectorFactory{
+	// UNVERIFIED: на стенде linecross в factory нет (Ф-10, О-2 открыт); тестовая factory оставлена до решения владельца.
+	"linecross": {kind: "linecross", sensitivity: "sensitivity", name: "Пересечение линии"},
+	// Стенд: factory AVDetector видеоканала (docs/dev-notes/работа/stand_probe_factory_avdetector.out.txt),
+	// детектор MotionDetection с contrastSensitivity и sizeSensitivity (docs/dev-notes/работа/stand_p2_motion_props.out.txt).
+	"MotionDetection": {kind: "motion", sensitivity: "contrastSensitivity", name: "Детектор движения"},
+}
+
+// detectorFactory возвращает factory, если она известна и разрешена Options.DetectorFactories.
+func (s *Server) detectorFactory(detector string) (detectorFactory, bool) {
+	factory, ok := detectorFactories[detector]
+	if !ok || len(s.opts.DetectorFactories) == 0 {
+		return factory, ok
+	}
+	for _, allowed := range s.opts.DetectorFactories {
+		if allowed == detector {
+			return factory, true
+		}
+	}
+	return detectorFactory{}, false
+}
 
 type changeGroup struct {
 	cameraIndex   int
@@ -96,25 +119,28 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 				continue
 			}
 			factory := changeStringProperty(child, "detector")
-			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2258-2283 — detector обязателен и ищется в factory.
-			if factory != fakeLineCrossFactory {
-				addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "detector is not found")
+			known, ok := s.detectorFactory(factory)
+			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2099-2104 — неизвестный detector: PrepareAddUnit
+			// отвечает false, и ChangeConfig с force_add_units кладёт ребёнка в failed
+			// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2726-2733).
+			if !ok {
+				addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "No suitable configurator found")
 				continue
 			}
 			name := changeStringProperty(child, "display_name")
 			if name == "" {
 				// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2287-2291 — пустое имя берётся из каталога.
-				name = "Пересечение линии"
+				name = known.name
 			}
 			s.store.detectorSeq++
 			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124,2205-2218 — uid выдаёт сервер и возвращает в response.added.
 			uid := fmt.Sprintf("hosts/%s/AVDetector.%d", camera.NodeUID, s.store.detectorSeq)
-			props := map[string]any{"detectorKind": fakeLineCrossFactory, "detector": factory, "display_name": name}
+			props := map[string]any{"detectorKind": known.kind, "detector": factory, "display_name": name}
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1208 — свойства factory применяются при добавлении.
 			for _, property := range child.GetProperties() {
-				if property.GetId() == fakeSensitivityProperty {
+				if property.GetId() == known.sensitivity {
 					if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok {
-						props[fakeSensitivityProperty] = value.ValueInt32
+						props[known.sensitivity] = value.ValueInt32
 					}
 				}
 			}

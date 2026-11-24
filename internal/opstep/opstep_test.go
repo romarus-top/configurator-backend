@@ -342,6 +342,60 @@ func TestResolveCreateUnknownNoRetry(t *testing.T) {
 	}
 }
 
+// Р-П0-4: консольный motion создаёт MotionDetection, чувствительность — contrastSensitivity, как на стенде.
+func TestExecCreateMotionDetection(t *testing.T) {
+	e := newStepEnv(t)
+	stepper := e.stepper(time.Minute)
+	item := stepItem(t, "createUnit", map[string]any{
+		"kind": "det", "properties": map[string]any{"detectorKind": "motion", "sensitivity": 12},
+	})
+	op := stepOp(item)
+	prepared, err := stepper.Prepare(e.ctx, e.conn, op, item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := stepper.Exec(e.ctx, e.conn, op, item, prepared)
+	assertStepCode(t, result, "ok", "")
+	if result.Item.CreatedID == nil {
+		t.Fatalf("createdId пуст: %+v", result.Item)
+	}
+	channels, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepChannel}, 0x5)
+	if err != nil || len(channels) != 1 {
+		t.Fatalf("видеоканал: %v %v", channels, err)
+	}
+	var created ngp.Unit
+	for _, child := range channels[0].Children {
+		if extid.FromNGP(child.UID) == *result.Item.CreatedID {
+			created = e.detector(t, child.UID)
+		}
+	}
+	if created.Properties["detector"] != "MotionDetection" || created.DisplayName != "Детектор движения" ||
+		created.Properties["contrastSensitivity"] != int32(12) {
+		t.Fatalf("создан не тот детектор: name=%q props=%v", created.DisplayName, created.Properties)
+	}
+}
+
+// Р-П0-4: определённый отказ NGP (failed с кодом, кроме CONFIG_ERROR_UNKNOWN) завершает шаг сразу,
+// без ожидания исхода: на стенде шаг ждал 120 с и отвечал UPSTREAM_UNAVAILABLE unknownOutcome.
+func TestExecCreateDefiniteFailureNoWait(t *testing.T) {
+	e := newStepEnvOptions(t, data.OneDomain, fakengp.Options{DetectorFactories: []string{"MotionDetection"}})
+	stepper := e.stepper(time.Minute)
+	item := createStep(t, "Линия без factory")
+	op := stepOp(item)
+	prepared, err := stepper.Prepare(e.ctx, e.conn, op, item)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result := stepper.Exec(e.ctx, e.conn, op, item, prepared)
+	if result.Unknown {
+		t.Fatalf("определённый отказ стал неизвестным исходом: %+v", result)
+	}
+	assertStepCode(t, result, "fail", "UPSTREAM_UNAVAILABLE")
+	if result.Item.Params["reason"] != "CONFIG_ERROR_NOT_FOUND" {
+		t.Fatalf("params=%v", result.Item.Params)
+	}
+}
+
 func TestResolveCreateAmbiguousNoRetry(t *testing.T) {
 	e := newStepEnv(t)
 	stepper := e.stepper(time.Minute)

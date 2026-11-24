@@ -86,6 +86,9 @@ type Options struct {
 	// SplitVersion пустой строки — нули, ConfigCodec.cpp:38-41). С KVEchoLag создание отдаёт в Updated
 	// и чтении 0.0.0.0.0 на окно эха, и Commit ключа в окне конфликтует.
 	KVCreateEchoesZero bool
+	// DetectorFactories — какие значения detector знает factory AVDetector; пусто — все известные
+	// (linecross и MotionDetection). Только MotionDetection — как на стенде (Р-П0-4).
+	DetectorFactories []string
 }
 
 type token struct {

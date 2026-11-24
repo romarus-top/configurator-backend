@@ -30,7 +30,7 @@ func parseCreate(item oprec.Item) (opplan.CreateUnit, error) {
 	}
 	name := body.Name
 	if name == "" {
-		name = "Пересечение линии"
+		name = factory.DefaultName
 	}
 	return opplan.CreateUnit{
 		Kind: body.Kind, DisplayName: name, Detector: factory.Detector,
@@ -186,10 +186,16 @@ func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
 		}
 	}
-	if callErr == nil && len(call.Failed) == 0 && len(call.Added) == 1 {
-		return createdResultByUID(ctx, conn, item, call.Added[0].UID)
+	if callErr != nil {
+		return addCallFailure(item, callErr)
 	}
-	return unknownResult(item)
+	// Определённый отказ NGP (код, кроме CONFIG_ERROR_UNKNOWN) — fail сразу; CONFIG_ERROR_UNKNOWN
+	// «fanout request has failed» — неизвестный исход (Н-92, docs/dev-notes/ngp-ответы-стенд-п1.md, раздел 3).
+	uid := ""
+	if len(call.Added) == 1 {
+		uid = call.Added[0].UID
+	}
+	return creationCallResult(ctx, conn, item, uid, call.Failed)
 }
 
 func (s *Stepper) resolveCreate(ctx context.Context, conn *ngp.Conn, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {

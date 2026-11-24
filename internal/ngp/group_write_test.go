@@ -154,7 +154,7 @@ func TestFailedReasonKeptAsIs(t *testing.T) {
 		t.Fatalf("CONFIG_ERROR_NOT_FOUND стал ошибкой Go: %v", err)
 	}
 	if len(result.Failed) != 1 || result.Failed[0].Reason != "CONFIG_ERROR_NOT_FOUND" ||
-		result.Failed[0].Description != "detector is not found" {
+		result.Failed[0].Description != "No suitable configurator found" {
 		t.Fatalf("failed = %+v", result.Failed)
 	}
 }
