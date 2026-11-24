@@ -4,7 +4,9 @@ package extid
 import (
 	"crypto/sha1"
 	"fmt"
+	"maps"
 	"regexp"
+	"sync/atomic"
 )
 
 // Namespace — пространство имён UUID v5 для uid NGP (ADR-015).
@@ -15,9 +17,35 @@ var canonical = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 
 var namespaceBytes = mustParse(Namespace)
 
-// FromNGP возвращает внешний uid: uid в форме UUID в нижнем регистре — как есть,
-// остальные — UUID v5 от uid (RFC 9562, раздел 5.5). Бакенд uid NGP не разбирает.
+// aliases — таблица «uid NGP → внешний uid» режима стенда (В-84, риск Р-1 плана С-стенд):
+// сброс пересоздаёт детектор, NGP выдаёт ему новый uid, а набор тестов знает прежний внешний.
+// Вне режима стенда таблица пустая.
+var aliases atomic.Pointer[map[string]string]
+
+// SetAliases заменяет таблицу псевдонимов; nil или пустая таблица её снимает. Таблицу задаёт
+// только режим стенда (CONFIGURATOR_TEST_STAND=ngp) из записи состояния стенда в SharedKV.
+func SetAliases(table map[string]string) {
+	if len(table) == 0 {
+		aliases.Store(nil)
+		return
+	}
+	copied := maps.Clone(table)
+	aliases.Store(&copied)
+}
+
+// FromNGP возвращает внешний uid: псевдоним из SetAliases, если он есть, иначе Hash.
 func FromNGP(ngpUID string) string {
+	if table := aliases.Load(); table != nil {
+		if uid, ok := (*table)[ngpUID]; ok {
+			return uid
+		}
+	}
+	return Hash(ngpUID)
+}
+
+// Hash возвращает внешний uid без псевдонимов: uid в форме UUID в нижнем регистре — как есть,
+// остальные — UUID v5 от uid (RFC 9562, раздел 5.5). Бакенд uid NGP не разбирает.
+func Hash(ngpUID string) string {
 	if canonical.MatchString(ngpUID) {
 		return ngpUID
 	}

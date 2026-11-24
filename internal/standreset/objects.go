@@ -10,6 +10,7 @@ import (
 	"os"
 	"sort"
 
+	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
 
@@ -33,9 +34,10 @@ type ObjectStore interface {
 	SetMembership(ctx context.Context, uid string, add, remove []string) (bool, error)
 }
 
-// ObjectResetter — шаги 1–3 сброса стенда перед очисткой SharedKV.
+// ObjectResetter — шаги 1–3 сброса стенда перед очисткой SharedKV. Reset возвращает
+// псевдонимы «uid NGP → внешний uid» пересозданных детекторов (В-84).
 type ObjectResetter interface {
-	Reset(ctx context.Context) error
+	Reset(ctx context.Context) (map[string]string, error)
 }
 
 // Objects приводит объекты NGP к файлу желаемого состояния при каждом вызове Reset.
@@ -156,27 +158,29 @@ type currentDetector struct {
 	factory   string
 }
 
-// Reset сравнивает фактическое состояние с desired.json и пишет только разницу.
-func (o *Objects) Reset(ctx context.Context) error {
+// Reset сравнивает фактическое состояние с desired.json и пишет только разницу. Детектор,
+// который NGP пересоздал под другим uid, получает псевдоним: внешний uid из desired.json
+// (В-84, риск Р-1). Так набор тестов, снятый с желаемого состояния, остаётся верным.
+func (o *Objects) Reset(ctx context.Context) (map[string]string, error) {
 	if o.Store == nil {
-		return errors.New("сброс объектов стенда: не задан ObjectStore")
+		return nil, errors.New("сброс объектов стенда: не задан ObjectStore")
 	}
 	desired, err := readDesired(o.DesiredPath)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if err := desired.validate(); err != nil {
-		return fmt.Errorf("желаемое состояние стенда: %w", err)
+		return nil, fmt.Errorf("желаемое состояние стенда: %w", err)
 	}
 	nodes, err := o.Store.EnumerateNodes(ctx)
 	if err != nil {
-		return fmt.Errorf("сброс объектов: узлы: %w", err)
+		return nil, fmt.Errorf("сброс объектов: узлы: %w", err)
 	}
 	if err := reconcileNodes(ctx, o.Store, desired, nodes); err != nil {
-		return err
+		return nil, err
 	}
 	if err := o.removeAndCreate(ctx, desired); err != nil {
-		return err
+		return nil, err
 	}
 	return o.restorePropertiesAndMembership(ctx, desired)
 }
@@ -482,28 +486,29 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 			return fmt.Errorf("создание детектора %s: NGP не вернул uid", detector.NGPUID)
 		}
 		if uid := result.Added[0].UID; uid != detector.NGPUID {
-			o.logger().Warn("пересозданный детектор получил новый uid; внешние ссылки на прежний uid надо обновить",
+			o.logger().Warn("пересозданный детектор получил новый uid NGP; внешний uid сохраняет псевдоним (В-84)",
 				"old_uid", detector.NGPUID, "new_uid", uid, "channel", detector.Channel)
 		}
 	}
 	return o.createMissingGroups(ctx, current.groups, desired)
 }
 
-func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired desiredState) error {
+func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired desiredState) (map[string]string, error) {
 	current, err := o.readCurrent(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	matchedDetectors := matchDetectors(current.detectors, desired)
+	aliases := map[string]string{}
 	var changes []ngp.UnitChange
 	for _, device := range desired.Devices {
 		currentDevice, ok := current.devices[deviceKey(device.Node, device.DisplayID)]
 		if !ok {
-			return fmt.Errorf("после создания не найдено устройство %s", device.DisplayID)
+			return nil, fmt.Errorf("после создания не найдено устройство %s", device.DisplayID)
 		}
 		channel, ok := currentDevice.channels[device.Channel]
 		if !ok {
-			return fmt.Errorf("после создания устройства %s не найден канал", device.DisplayID)
+			return nil, fmt.Errorf("после создания устройства %s не найден канал", device.DisplayID)
 		}
 		props := map[string]any{}
 		if channel.DisplayName != device.Name {
@@ -522,7 +527,7 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 	for _, storage := range desired.Storages {
 		currentStorage, ok := current.storages[storageKey(storage.Node, storage.Color)]
 		if !ok {
-			return fmt.Errorf("после создания не найдено хранилище %s", storage.Color)
+			return nil, fmt.Errorf("после создания не найдено хранилище %s", storage.Color)
 		}
 		if currentStorage.unit.DisplayName != storage.Name {
 			changes = append(changes, ngp.UnitChange{UID: currentStorage.unit.UID, Type: "MultimediaStorage", Props: map[string]any{"display_name": storage.Name}})
@@ -532,7 +537,10 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 		device := desiredDeviceByChannel(desired, detector.Channel)
 		uid := matchedDetectors[detectorKey(device.AccessPoint, detector.Detector)]
 		if uid == "" {
-			return fmt.Errorf("после создания не найден детектор %s", detector.NGPUID)
+			return nil, fmt.Errorf("после создания не найден детектор %s", detector.NGPUID)
+		}
+		if uid != detector.NGPUID {
+			aliases[uid] = extid.Hash(detector.NGPUID)
 		}
 		currentDetector := current.detectorsByUID()[uid]
 		if currentDetector.DisplayName != detector.Name {
@@ -542,24 +550,27 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 	if len(changes) > 0 {
 		result, err := o.Store.ChangeConfig(ctx, nil, changes, nil)
 		if err != nil {
-			return fmt.Errorf("возврат свойств: %w", err)
+			return nil, fmt.Errorf("возврат свойств: %w", err)
 		}
 		if len(result.Failed) > 0 {
-			return changeFailures("возврат свойств", result.Failed)
+			return nil, changeFailures("возврат свойств", result.Failed)
 		}
 	}
 	for _, folder := range desired.Folders {
 		group, ok := current.groups[folder.GUID]
 		if !ok {
-			return fmt.Errorf("после создания не найдена папка %s", folder.GUID)
+			return nil, fmt.Errorf("после создания не найдена папка %s", folder.GUID)
 		}
 		if group.Name != folder.Name || group.ParentID != folder.Parent {
 			if err := o.Store.ChangeGroup(ctx, ngp.Group{UID: folder.GUID, Name: folder.Name, ParentID: folder.Parent}); err != nil {
-				return fmt.Errorf("возврат папки %s: %w", folder.GUID, err)
+				return nil, fmt.Errorf("возврат папки %s: %w", folder.GUID, err)
 			}
 		}
 	}
-	return o.restoreMembership(ctx, desired)
+	if err := o.restoreMembership(ctx, desired); err != nil {
+		return nil, err
+	}
+	return aliases, nil
 }
 
 func (o *Objects) restoreMembership(ctx context.Context, desired desiredState) error {

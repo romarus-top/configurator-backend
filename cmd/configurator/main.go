@@ -16,6 +16,7 @@ import (
 	"github.com/romarus-top/configurator-backend/api"
 	"github.com/romarus-top/configurator-backend/internal/caps"
 	"github.com/romarus-top/configurator-backend/internal/config"
+	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/httpapi"
 	"github.com/romarus-top/configurator-backend/internal/index"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
@@ -86,7 +87,7 @@ func main() {
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
 			objects := &standreset.Objects{Store: conn, DesiredPath: cfg.TestStandDesired, Log: log}
-			kv := &standreset.KV{Store: conn, Objects: objects, Logins: conn, Do: httpapi.SystemDo(system)}
+			kv := &standreset.KV{Store: conn, Objects: objects, Logins: conn, Do: httpapi.SystemDo(system), Aliases: extid.SetAliases}
 			stand = kv
 			deps.Tests.Resetter = kv
 		}

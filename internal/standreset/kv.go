@@ -55,6 +55,9 @@ type KV struct {
 	// Do вызывает fn с контекстом, несущим токен системного аккаунта (К-32): состояние
 	// читается до того, как известна учётка запроса.
 	Do func(ctx context.Context, fn func(ctx context.Context) error) error
+	// Aliases получает псевдонимы детекторов из записи состояния при каждом чтении State
+	// (В-84); main передаёт их в extid.SetAliases. nil — псевдонимы не применяются.
+	Aliases func(map[string]string)
 	// Now — часы для поля at; по умолчанию time.Now.
 	Now func() time.Time
 	// Sleep — пауза между попытками коммита; по умолчанию таймер, прерываемый ctx.
@@ -79,7 +82,9 @@ type kvState struct {
 	Actor      string   `json:"actor,omitempty"`
 	Timezone   string   `json:"timezone,omitempty"`
 	HiddenIDs  []string `json:"hiddenIds,omitempty"`
-	At         string   `json:"at"`
+	// Aliases — «uid NGP → внешний uid» пересозданных детекторов (В-84, риск Р-1).
+	Aliases map[string]string `json:"aliases,omitempty"`
+	At      string            `json:"at"`
 }
 
 // State читает запись StateKey. Записи нет — поколение 0: стенд ещё не сбрасывали.
@@ -87,8 +92,14 @@ func (k *KV) State(ctx context.Context) (State, error) {
 	var state State
 	err := k.Do(ctx, func(ctx context.Context) error {
 		value, _, found, err := k.read(ctx)
-		if err != nil || !found {
+		if err != nil {
 			return err
+		}
+		if k.Aliases != nil {
+			k.Aliases(value.Aliases)
+		}
+		if !found {
+			return nil
 		}
 		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone}
 		return nil
@@ -126,8 +137,10 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				return ErrUnknownLogin
 			}
 		}
+		var aliases map[string]string
 		if k.Objects != nil {
-			if err := k.Objects.Reset(ctx); err != nil {
+			var err error
+			if aliases, err = k.Objects.Reset(ctx); err != nil {
 				return err
 			}
 		}
@@ -154,7 +167,7 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 			}
 			value, err := json.Marshal(kvState{
 				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs, Timezone: applied.timezone,
-				At: now().UTC().Format(time.RFC3339Nano),
+				Aliases: aliases, At: now().UTC().Format(time.RFC3339Nano),
 			})
 			if err != nil {
 				return err
@@ -165,6 +178,9 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				return err
 			}
 			if !res.Conflict {
+				if k.Aliases != nil {
+					k.Aliases(aliases)
+				}
 				if attempt > 0 {
 					slog.Info("сброс стенда: запись состояния принята после EConflict", "attempts", attempt+1,
 						"revision", revision, "wait_ms", time.Since(started).Milliseconds())

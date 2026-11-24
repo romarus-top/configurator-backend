@@ -285,3 +285,42 @@ func TestKVResetBadTimezoneIsBadPatch(t *testing.T) {
 		}
 	}
 }
+
+type aliasObjects map[string]string
+
+func (a aliasObjects) Reset(context.Context) (map[string]string, error) { return a, nil }
+
+// В-84 (Р-1): псевдонимы детекторов идут в запись состояния, и любой экземпляр получает их
+// при чтении State через крючок Aliases. Сброс без псевдонимов снимает таблицу.
+func TestKVResetStoresAliasesAndStateAppliesThem(t *testing.T) {
+	m := newMemKV()
+	k := newKV(m)
+	var applied []map[string]string
+	k.Aliases = func(a map[string]string) { applied = append(applied, a) }
+	k.Objects = aliasObjects{"hosts/Node1/AVDetector.6": "5cc90fec-4e31-5d5f-819b-3be6f86277c8"}
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	other := newKV(m)
+	var seen map[string]string
+	other.Aliases = func(a map[string]string) { seen = a }
+	if _, err := other.State(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if seen["hosts/Node1/AVDetector.6"] != "5cc90fec-4e31-5d5f-819b-3be6f86277c8" || len(seen) != 1 {
+		t.Fatalf("другой экземпляр получил %v", seen)
+	}
+	if len(applied) == 0 || len(applied[len(applied)-1]) != 1 {
+		t.Fatalf("экземпляр сброса применил %v", applied)
+	}
+	k.Objects = aliasObjects{}
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := other.State(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(seen) != 0 {
+		t.Fatalf("после сброса без псевдонимов: %v", seen)
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"maps"
 	"net"
 	"os"
 	"path/filepath"
@@ -71,7 +72,7 @@ func TestObjectsResetRestoresDesiredState(t *testing.T) {
 		t.Fatalf("AddNode = %q, %v", status, err)
 	}
 
-	if err := e.objects().Reset(e.ctx); err != nil {
+	if _, err := e.objects().Reset(e.ctx); err != nil {
 		t.Fatalf("Reset: %v", err)
 	}
 
@@ -133,7 +134,7 @@ func TestObjectsResetRestoresConnectionProperties(t *testing.T) {
 		"address": "", "port": int32(8080), "user": "other",
 	}})
 
-	if err := e.objects().Reset(e.ctx); err != nil {
+	if _, err := e.objects().Reset(e.ctx); err != nil {
 		t.Fatalf("Reset: %v", err)
 	}
 
@@ -153,7 +154,7 @@ func TestObjectsResetRestoresConnectionProperties(t *testing.T) {
 func TestObjectsResetWithoutChangesDoesNotWrite(t *testing.T) {
 	e := newObjectsBaseline(t)
 	e.server.ResetCalls()
-	if err := e.objects().Reset(e.ctx); err != nil {
+	if _, err := e.objects().Reset(e.ctx); err != nil {
 		t.Fatal(err)
 	}
 	if calls := objectWriteCalls(e.server.Calls()); calls != 0 {
@@ -168,7 +169,7 @@ func TestObjectsResetRefusesToDropLastNode(t *testing.T) {
 	}
 	writeDesired(t, e.desiredPath, e.desired)
 	e.server.ResetCalls()
-	if err := e.objects().Reset(e.ctx); err == nil {
+	if _, err := e.objects().Reset(e.ctx); err == nil {
 		t.Fatal("ожидали ошибку исключения последнего узла")
 	}
 	if got := e.server.Calls()["/axxonsoft.bl.domain.DomainManager/DropNode"]; got != 0 {
@@ -267,7 +268,7 @@ func newObjectsBaseline(t *testing.T) *objectsEnv {
 	path := filepath.Join(t.TempDir(), "desired.json")
 	writeDesired(t, path, desired)
 	e := &objectsEnv{conn: conn, server: server, ctx: ctx, desiredPath: path, desired: desired, logs: &bytes.Buffer{}}
-	if err := e.objects().Reset(ctx); err != nil {
+	if _, err := e.objects().Reset(ctx); err != nil {
 		t.Fatalf("начальный Reset: %v", err)
 	}
 	return e
@@ -441,4 +442,30 @@ func objectWriteCalls(calls map[string]int) int {
 		}
 	}
 	return total
+}
+
+// В-84 (Р-1): пересозданный детектор получает новый uid NGP. Reset отдаёт псевдоним
+// «новый uid → внешний uid из desired.json», и повторный Reset без изменений его сохраняет.
+func TestObjectsResetReturnsDetectorAliases(t *testing.T) {
+	e := newObjectsBaseline(t)
+	device := testDevice(t, e.desired, 0)
+	desiredUID := onlyDetectorUID(t, e, device["channel"].(string))
+	aliases, err := e.objects().Reset(e.ctx)
+	if err != nil || len(aliases) != 0 {
+		t.Fatalf("сброс без изменений: %v, %v", aliases, err)
+	}
+	removeUnits(t, e, ngp.UnitRemove{UID: device["ngpUid"].(string), Type: "DeviceIpint"})
+	aliases, err = e.objects().Reset(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newUID := onlyDetectorUID(t, e, device["channel"].(string))
+	want := map[string]string{newUID: extid.Hash(desiredUID)}
+	if !maps.Equal(aliases, want) {
+		t.Fatalf("псевдонимы %v, ждали %v", aliases, want)
+	}
+	again, err := e.objects().Reset(e.ctx)
+	if err != nil || !maps.Equal(again, want) {
+		t.Fatalf("повторный сброс: %v, %v; ждали %v", again, err, want)
+	}
 }

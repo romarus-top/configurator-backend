@@ -31,3 +31,25 @@ func TestFromNGPHashesUpperCaseUUID(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// В-84 (Р-1): псевдоним заменяет хэш только для своего uid NGP; nil снимает таблицу.
+func TestFromNGPUsesAliases(t *testing.T) {
+	const recreated, desired = "hosts/Node1/AVDetector.6", "hosts/Node1/AVDetector.1"
+	want := extid.FromNGP(desired)
+	other := extid.FromNGP("hosts/Node1/AVDetector.7")
+	extid.SetAliases(map[string]string{recreated: want})
+	t.Cleanup(func() { extid.SetAliases(nil) })
+	if got := extid.FromNGP(recreated); got != want {
+		t.Fatalf("псевдоним: %q, ждали %q", got, want)
+	}
+	if got := extid.FromNGP("hosts/Node1/AVDetector.7"); got != other {
+		t.Fatalf("чужой uid: %q, ждали %q", got, other)
+	}
+	if got := extid.Hash(recreated); got == want {
+		t.Fatalf("Hash не должен смотреть в псевдонимы: %q", got)
+	}
+	extid.SetAliases(nil)
+	if got := extid.FromNGP(recreated); got != extid.Hash(recreated) {
+		t.Fatalf("после снятия таблицы: %q", got)
+	}
+}
