@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 	"time"
@@ -29,6 +30,8 @@ import (
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	maintpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maintenance"
+	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	genericpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings/generic"
 	"google.golang.org/protobuf/types/known/structpb"
 )
@@ -144,6 +147,9 @@ func main() {
 	factoryType := flag.String("factory-type", "", "тип factory для -factory; пусто — все")
 	factoryProp := flag.String("factory-prop", "", "свойство factory для -factory; пусто — все")
 	addNode := flag.String("add-node", "", "ЗАПИСЬ: ввести свободный узел в домен (DomainManager.AddNode) и выйти")
+	users := flag.Bool("users", false, "только чтение: роли и их пользователи (ListRoles, ListUsers); затем вход учёток прогона из deploy/stand.env")
+	backupNode := flag.String("backup", "", "резервная копия CollectBackup (LOCAL и SHARED) узла в файл -backup-out; копия может содержать учётки камер, в git не кладётся")
+	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
 	nodes := readEnv("deploy/stand-nodes.env")
@@ -218,6 +224,30 @@ func main() {
 			k.SerialNumber = ""
 			fmt.Printf("узел %s: серийный номер задан=%v\n%s\n", n.GetNode(), serial, protojson.Format(k))
 		}
+		return
+	}
+	if *users {
+		probeUsers(actx, securitypb.NewSecurityServiceClient(cc))
+		actas := creds["CONFIGURATOR_TEST_ACTAS_PASSWORD"]
+		if actas == "" {
+			fmt.Println("пароль второго администратора не задан: вход с паролем З-1 (К-34)")
+			actas = creds["CONFIGURATOR_DEV_NGP_PASSWORD"]
+		}
+		if u := creds["CONFIGURATOR_TEST_ACTAS_USER"]; u != "" {
+			login(ctx, auth, "второй администратор actAs", u, actas)
+		}
+		if u, pw := creds["CONFIGURATOR_STAND_NARROW_NGP_USER"], creds["CONFIGURATOR_STAND_NARROW_NGP_PASSWORD"]; u != "" && pw != "" {
+			login(ctx, auth, "узкая учётка С-7", u, pw)
+		} else {
+			fmt.Println("узкая учётка: логин или пароль не заданы в deploy/stand.env, вход не проверен")
+		}
+		return
+	}
+	if *backupNode != "" {
+		if *backupOut == "" {
+			fail("для -backup нужен -backup-out")
+		}
+		probeBackup(actx, maintpb.NewConfigurationManagerClient(cc), *backupNode, *backupOut)
 		return
 	}
 	if *factory != "" {
@@ -515,6 +545,65 @@ func probeFactory(ctx context.Context, cfg configpb.ConfigurationServiceClient, 
 					}
 				}
 			}
+		}
+	}
+}
+
+// probeBackup сохраняет резервную копию узла частями потока CollectBackup.
+// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationManager.cpp:106-126,172-207 — копия создаётся синхронно и отдаётся частями.
+func probeBackup(ctx context.Context, cm maintpb.ConfigurationManagerClient, node, out string) {
+	stream, err := cm.CollectBackup(ctx, &maintpb.CollectBackupRequest{
+		Type: []maintpb.CollectBackupRequest_EBackupType{maintpb.CollectBackupRequest_LOCAL, maintpb.CollectBackupRequest_SHARED},
+		Node: node,
+	})
+	if err != nil {
+		fail("CollectBackup: %v", err)
+	}
+	if err := os.MkdirAll(filepath.Dir(out), 0o700); err != nil {
+		fail("каталог копии: %v", err)
+	}
+	f, err := os.OpenFile(out, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		fail("файл копии: %v", err)
+	}
+	defer f.Close()
+	var total, written uint64
+	chunks := 0
+	for {
+		resp, err := stream.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			fail("CollectBackup: %v", err)
+		}
+		total = resp.GetTotalSizeBytes()
+		n, err := f.Write(resp.GetChunkData())
+		if err != nil {
+			fail("запись копии: %v", err)
+		}
+		written += uint64(n)
+		chunks++
+	}
+	fmt.Printf("CollectBackup %s: частей %d, записано %d байт из %d, файл %s\n", node, chunks, written, total, out)
+}
+
+// probeUsers печатает роли и пользователей каждой роли. Пароли NGP не отдаёт.
+func probeUsers(ctx context.Context, sec securitypb.SecurityServiceClient) {
+	roles, err := sec.ListRoles(ctx, &securitypb.ListRolesRequest{PageSize: 100})
+	if err != nil {
+		fail("ListRoles: %v", err)
+	}
+	for _, role := range roles.GetRoles() {
+		fmt.Printf("роль %q id=%s timezone=%q\n", role.GetName(), role.GetIndex(), role.GetTimezoneId())
+		list, err := sec.ListUsers(ctx, &securitypb.ListUsersRequest{RoleIds: []string{role.GetIndex()}, PageSize: 100})
+		if err != nil {
+			fmt.Printf("  ListUsers: %v\n", err)
+			continue
+		}
+		for _, u := range list.GetUsers() {
+			fmt.Printf("  пользователь %q id=%s enabled=%v expires=%q locked_till=%q\n",
+				u.GetLogin(), u.GetIndex(), u.GetEnabled(), u.GetDateExpires(), u.GetLockedTill())
 		}
 	}
 }

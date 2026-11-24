@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "comment": "Желаемое состояние стенда этапа С (С-ПОДГ, 2026-11-24). Читают С-СБРОС и С-НАБОР. Без секретов: учётка камер — значение по умолчанию модели Virtual. Схема — docs/dev-notes/работа/стенд-подготовка.md, раздел 7.",
+  "domain": {"guid": "46fbf83c-eb6d-4913-9fa1-653b5a277358", "name": "Ubuntu", "rootGroup": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"},
+  "nodes": [
+    {"name": "Node1", "inDomain": true},
+    {"name": "Node2", "inDomain": true},
+    {"name": "Node3", "inDomain": false}
+  ],
+  "devices": [
+    {"ngpUid": "hosts/Node1/DeviceIpint.1", "node": "Node1", "displayId": "1", "name": "Главный вход", "vendor": "Virtual", "model": "Virtual", "enabled": true, "channel": "hosts/Node1/DeviceIpint.1/VideoChannel.0", "accessPoint": "hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"},
+    {"ngpUid": "hosts/Node1/DeviceIpint.2", "node": "Node1", "displayId": "2", "name": "Камера 2", "vendor": "Virtual", "model": "Virtual", "enabled": true, "channel": "hosts/Node1/DeviceIpint.2/VideoChannel.0", "accessPoint": "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"},
+    {"ngpUid": "hosts/Node2/DeviceIpint.3", "node": "Node2", "displayId": "3", "name": "Камера 3", "vendor": "Virtual", "model": "Virtual", "enabled": true, "channel": "hosts/Node2/DeviceIpint.3/VideoChannel.0", "accessPoint": "hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"},
+    {"ngpUid": "hosts/Node2/DeviceIpint.4", "node": "Node2", "displayId": "4", "name": "Камера 4", "vendor": "Virtual", "model": "Virtual", "enabled": false, "channel": "hosts/Node2/DeviceIpint.4/VideoChannel.0", "accessPoint": "hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0"}
+  ],
+  "storages": [
+    {"ngpUid": "hosts/Node1/MultimediaStorage.AliceBlue", "node": "Node1", "color": "AliceBlue", "name": "Archive AliceBlue",
+     "volumes": [{"volumeId": "98423085-d64f-4159-b0e7-a70401375526", "path": "/opt/AxxonSoft/AxxonNext/Archive"}]},
+    {"ngpUid": "hosts/Node1/MultimediaStorage.AntiqueWhite", "node": "Node1", "color": "AntiqueWhite", "name": "Archive AntiqueWhite",
+     "volumes": [{"volumeId": "4ad71fca-1a26-424c-9786-1821d30f3ac3", "path": "192.168.1.138\\D\\ArchiveAntiqueWhite"}]}
+  ],
+  "detectors": [
+    {"ngpUid": "hosts/Node1/AVDetector.1", "node": "Node1", "channel": "hosts/Node1/DeviceIpint.1/VideoChannel.0", "detector": "MotionDetection", "name": "Детектор движения"}
+  ],
+  "folders": [
+    {"guid": "363e21d7-7413-41ab-b50f-d5ac7798187e", "name": "Папка A", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",
+     "members": ["hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0", "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0", "hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"]},
+    {"guid": "b19df4d8-1f16-46f9-aa20-e4eb230ed690", "name": "Папка B", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",
+     "members": ["hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0"]}
+  ],
+  "users": [
+    {"login": "root", "role": "admin", "purpose": "разработческий вход З-1 и системный аккаунт К-32 (Ф-4)"},
+    {"login": "root2", "role": "admin", "purpose": "второй администратор для actAs"},
+    {"login": "u1", "role": "operator", "purpose": "узкая роль, проверка С-7"}
+  ],
+  "pending": [
+    "три свободных несистемных диска — на стенде их нет (stand_prep_disks.out.txt)"
+  ]
+}

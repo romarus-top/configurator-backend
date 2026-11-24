@@ -1,0 +1,8 @@
+всего 19 Counter({'stream': 4, 'camera': 4, 'server': 3, 'folder': 2, 'archive.local': 2, 'volume': 2, 'domain': 1, 'det': 1})
+camera Камера 2 None True
+camera Главный вход None True
+folder Папка A None None
+camera Камера 4 None False
+camera Камера 3 None True
+det Детектор движения 2ef43646-90fc-5042-afb9-018acc0d6b54 True
+folder Папка B None None

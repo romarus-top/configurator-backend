@@ -1,0 +1,11 @@
+== factory AVDetector у hosts/Node1/DeviceIpint.1/VideoChannel.0
+  detector
+    "NullAudioDetection" — "Audio loss"
+    "NoiseAudioDetection" — "Noise detector"
+    "SignalAudioDetection" — "Signal detector"
+    "TamperingDetector" — "Video clarity detector"
+    "MotionDetection" — "Motion detector"
+    "QueueDetector" — "Queue detector"
+    "PeopleCounter" — "Visitors counter"
+    "GlowEstimateDetector" — "Glow detector"
+    "SceneDescription" — "Object tracker"

@@ -30,7 +30,11 @@ func (s *Server) findUser(login string) (User, bool) {
 // (Н-2, NGP: ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:72-122).
 func (s *Server) AuthenticateEx2(_ context.Context, req *authpb.AuthenticateRequest) (*authpb.AuthenticateResponseEx, error) {
 	u, ok := s.findUser(req.GetUserName())
-	passOK := subtle.ConstantTimeCompare([]byte(req.GetPassword()), []byte(s.opts.Password)) == 1
+	want := s.opts.Password
+	if own, set := s.opts.Passwords[req.GetUserName()]; set {
+		want = own
+	}
+	passOK := subtle.ConstantTimeCompare([]byte(req.GetPassword()), []byte(want)) == 1
 
 	switch {
 	case !ok:

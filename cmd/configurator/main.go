@@ -76,7 +76,7 @@ func main() {
 		deps.Conn = conn
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
 		if standEnabled {
-			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now, stand)
+			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, cfg.DevLogin.ActAsPassword, time.Now, stand)
 		}
 		records := oprec.New()
 		vopts := versionOptions(cfg)

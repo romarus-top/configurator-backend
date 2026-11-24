@@ -1,0 +1,4 @@
+устройство display_id=77: hosts/Node1/DeviceIpint.77 → hosts/Node1/DeviceIpint.77: uid совпал
+хранилище color=ProbeUid: hosts/Node1/MultimediaStorage.ProbeUid → hosts/Node1/MultimediaStorage.ProbeUid: uid совпал
+детектор MotionDetection под hosts/Node1/DeviceIpint.2/VideoChannel.0: hosts/Node1/AVDetector.2 → hosts/Node1/AVDetector.3: uid ИЗМЕНИЛСЯ
+папка GUID 13c85613-df31-4572-841f-6d9d57578bcb: после пересоздания найдена=true, членов 1 (до удаления было 1)

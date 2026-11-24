@@ -63,8 +63,18 @@ func TestDevLoginReadsEnv(t *testing.T) {
 		t.Fatal(err)
 	}
 	d := cfg.DevLogin
-	if !d.Enabled || d.User != "root" || d.Password != "secret-pass" || d.AllowRemote {
+	if !d.Enabled || d.User != "root" || d.Password != "secret-pass" || d.AllowRemote || d.ActAsPassword != "" {
 		t.Errorf("DevLogin = %+v", d)
+	}
+}
+
+func TestDevLoginActAsPassword(t *testing.T) {
+	cfg, err := Load(devEnv(map[string]string{"CONFIGURATOR_TEST_ACTAS_PASSWORD": "actas-pass"}), "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.DevLogin.ActAsPassword != "actas-pass" {
+		t.Errorf("ActAsPassword = %q", cfg.DevLogin.ActAsPassword)
 	}
 }
 

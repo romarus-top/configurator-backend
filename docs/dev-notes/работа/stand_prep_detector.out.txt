@@ -1,0 +1,1 @@
+детектор "Детектор движения" (MotionDetection) под hosts/Node1/DeviceIpint.1/VideoChannel.0: added=[{hosts/Node1/AVDetector.1 []}] failed=[]

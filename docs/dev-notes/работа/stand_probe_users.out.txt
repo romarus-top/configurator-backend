@@ -1,0 +1,17 @@
+роль "operator" id=3500f7dc-7fd9-481b-89b9-2d5eb7efbda2 timezone="00000000-0000-0000-0000-000000000000"
+  пользователь "u1" id=947c9c8d-d39f-43bd-8012-0b668d7d0ab6 enabled=true expires="" locked_till=""
+роль "admin" id=9745b902-2a36-4035-bdd6-012e0dae66c0 timezone="00000000-0000-0000-0000-000000000000"
+  пользователь "root" id=328e3874-4a33-9dd1-29eb-44c37a44121c enabled=true expires="" locked_till=""
+  пользователь "root2" id=b21f05ac-971c-4137-9188-a2cb8b47d3da enabled=true expires="" locked_till=""
+== вход второй администратор actAs (логин "root2")
+error_code=AUTHENTICATE_CODE_OK за 21ms; user_id=b21f05ac-971c-4137-9188-a2cb8b47d3da; expires_at=20261123T222732; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=742
+  claim lgn = root2
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sub = b21f05ac-971c-4137-9188-a2cb8b47d3da
+== вход узкая учётка С-7 (логин "u1")
+error_code=AUTHENTICATE_CODE_OK за 15ms; user_id=947c9c8d-d39f-43bd-8012-0b668d7d0ab6; expires_at=20261123T222732; expires_in=300; roles_ids=[3500f7dc-7fd9-481b-89b9-2d5eb7efbda2]; длина токена=742
+  claim lgn = u1
+  claim rls = [3500f7dc-7fd9-481b-89b9-2d5eb7efbda2]
+  claim roles_names = [operator]
+  claim sub = 947c9c8d-d39f-43bd-8012-0b668d7d0ab6

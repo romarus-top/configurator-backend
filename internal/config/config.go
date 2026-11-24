@@ -46,6 +46,9 @@ type DevLogin struct {
 	Enabled bool
 	// User и Password — учётка NGP из CONFIGURATOR_DEV_NGP_USER и CONFIGURATOR_DEV_NGP_PASSWORD.
 	User, Password string
+	// ActAsPassword — CONFIGURATOR_TEST_ACTAS_PASSWORD: пароль учётки actAs на стенде, если он
+	// не совпадает с Password (В-82). Пусто — actAs входит с Password (К-34).
+	ActAsPassword string
 	// AllowRemote — CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE=1: разрешить З-1 на адресе не loopback.
 	AllowRemote bool
 }
@@ -68,10 +71,11 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			CallTimeout: ngp.DefaultCallTimeout,
 		},
 		DevLogin: DevLogin{
-			Enabled:     getenv("CONFIGURATOR_DEV_LOGIN") == "1",
-			User:        getenv("CONFIGURATOR_DEV_NGP_USER"),
-			Password:    getenv("CONFIGURATOR_DEV_NGP_PASSWORD"),
-			AllowRemote: getenv("CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE") == "1",
+			Enabled:       getenv("CONFIGURATOR_DEV_LOGIN") == "1",
+			User:          getenv("CONFIGURATOR_DEV_NGP_USER"),
+			Password:      getenv("CONFIGURATOR_DEV_NGP_PASSWORD"),
+			ActAsPassword: getenv("CONFIGURATOR_TEST_ACTAS_PASSWORD"),
+			AllowRemote:   getenv("CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE") == "1",
 		},
 		System: SystemAccount{
 			User:     getenv("CONFIGURATOR_SYSTEM_NGP_USER"),

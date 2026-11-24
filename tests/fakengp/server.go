@@ -39,7 +39,7 @@ const (
 	defaultNode     = "NODE1"
 )
 
-// User — учётная запись поддельного NGP. Пароль у всех общий (Options.Password).
+// User — учётная запись поддельного NGP. Пароль — общий Options.Password или свой из Options.Passwords.
 type User struct {
 	ID, Login, Name string
 	Enabled         bool
@@ -49,8 +49,10 @@ type User struct {
 type Options struct {
 	Users    []User
 	Password string
-	TokenTTL time.Duration    // по умолчанию 300 с
-	Now      func() time.Time // по умолчанию time.Now
+	// Passwords — свои пароли отдельных логинов; логина нет в карте — общий Password.
+	Passwords map[string]string
+	TokenTTL  time.Duration    // по умолчанию 300 с
+	Now       func() time.Time // по умолчанию time.Now
 	// Домен и узлы корня ListUnits; по умолчанию Domain1 и NODE1.
 	// Набор one-domain подставляет Task 8.
 	DomainName         string

@@ -1,0 +1,6 @@
+папка "Папка A" создана: 363e21d7-7413-41ab-b50f-d5ac7798187e
+  "Главный вход" (hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0): failed=false
+  "Камера 2" (hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0): failed=false
+  "Камера 3" (hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0): failed=false
+папка "Папка B" создана: b19df4d8-1f16-46f9-aa20-e4eb230ed690
+  "Камера 4" (hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0): failed=false

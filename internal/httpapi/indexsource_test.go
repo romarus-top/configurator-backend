@@ -57,7 +57,7 @@ func TestIndexRebuiltAfterResetOnOtherInstance(t *testing.T) {
 	stand := standreset.HTTP{URL: ctl.URL}
 	newHandler := func() http.Handler {
 		conn := f.conn(t)
-		sessions := NewStandDevLogin(conn, "root", devPassword, time.Now, stand)
+		sessions := NewStandDevLogin(conn, "root", devPassword, "", time.Now, stand)
 		cache := index.NewCache(time.Now)
 		t.Cleanup(cache.Close)
 		h, _ := newTestServerWith(t, Deps{

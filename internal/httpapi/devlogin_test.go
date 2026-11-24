@@ -48,9 +48,11 @@ type restartableFake struct {
 	// conns — соединения клиента с «NGP», открытые через dial (под mu).
 	conns []*trackedConn
 	// ttl — срок токена поддельного NGP; 0 — значение по умолчанию (300 с).
-	ttl    time.Duration
-	now    func() time.Time
-	server *fakengp.Server
+	ttl time.Duration
+	now func() time.Time
+	// passwords — свои пароли отдельных логинов (fakengp.Options.Passwords).
+	passwords map[string]string
+	server    *fakengp.Server
 	// renewHook, если задан, вызывается перед RenewSession2; ошибка срывает продление.
 	renewHook func(ctx context.Context) error
 }
@@ -76,7 +78,7 @@ func (f *restartableFake) start(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s := fakengp.New(fakengp.Options{Password: devPassword, TokenTTL: f.ttl, Now: f.now})
+	s := fakengp.New(fakengp.Options{Password: devPassword, Passwords: f.passwords, TokenTTL: f.ttl, Now: f.now})
 	s.Load(st)
 	dial, stop := fakengp.ServeBufconn(s)
 	f.mu.Lock()
@@ -608,7 +610,7 @@ func TestDevLoginUsesStandActor(t *testing.T) {
 	ctl := httptest.NewServer(f.server.ControlHandler())
 	defer ctl.Close()
 	stand := standreset.HTTP{URL: ctl.URL}
-	d := NewStandDevLogin(f.conn(t), "root", devPassword, time.Now, stand)
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, "", time.Now, stand)
 
 	assertLogin := func(want string) {
 		t.Helper()
@@ -636,6 +638,30 @@ func TestDevLoginUsesStandActor(t *testing.T) {
 	assertLogin("admin")
 	if n := f.auth.Load(); n != 2 {
 		t.Fatalf("AuthenticateEx2 вызван %d раз, ожидали 2: токен каждого логина кэшируется отдельно", n)
+	}
+}
+
+// На стенде у второго администратора свой пароль (В-82): actAs входит с ним, учётка З-1 — со своим.
+func TestDevLoginActAsOwnPassword(t *testing.T) {
+	const actAsPassword = "actas-pass-not-a-secret"
+	f := restartableFake{passwords: map[string]string{"admin": actAsPassword}}
+	f.start(t)
+	ctl := httptest.NewServer(f.server.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, actAsPassword, time.Now, stand)
+	for _, actor := range []string{"admin", "root"} {
+		if err := stand.Reset(t.Context(), "one-domain", nil, actor); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+			if s.Login != actor {
+				t.Errorf("Login = %q, ожидали %q", s.Login, actor)
+			}
+			return nil
+		}); err != nil {
+			t.Fatalf("вход %s: %v", actor, err)
+		}
 	}
 }
 

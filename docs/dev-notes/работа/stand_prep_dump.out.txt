@@ -1,0 +1,22 @@
+root [root] "" id=root
+  domains/46fbf83c-eb6d-4913-9fa1-653b5a277358 [Domain] "Ubuntu" id=46fbf83c-eb6d-4913-9fa1-653b5a277358
+    hosts/Node2 [Node] "Node2" id=Node2
+      hosts/Node2/DeviceIpint.3 [DeviceIpint] "Камера 3" id=3 enabled=true vendor=Virtual model=Virtual display_id=3 ap=hosts/Node2/DeviceIpint.3
+        hosts/Node2/DeviceIpint.3/VideoChannel.0 [VideoChannel] "" id=3 enabled=true ap=hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+      hosts/Node2/DeviceIpint.4 [DeviceIpint] "Камера 4" id=4 enabled=false vendor=Virtual model=Virtual display_id=4 ap=hosts/Node2/DeviceIpint.4
+        hosts/Node2/DeviceIpint.4/VideoChannel.0 [VideoChannel] "" id=4 enabled=true ap=hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0
+    hosts/Node1 [Node] "Node1" id=Node1
+      hosts/Node1/AVDetector.1 [AVDetector] "Детектор движения" id=1 enabled=true detector=MotionDetection ap=hosts/Node1/AVDetector.1/EventSupplier
+      hosts/Node1/DeviceIpint.1 [DeviceIpint] "Главный вход" id=1 enabled=true vendor=Virtual model=Virtual display_id=1 ap=hosts/Node1/DeviceIpint.1
+        hosts/Node1/DeviceIpint.1/VideoChannel.0 [VideoChannel] "" id=1 enabled=true ap=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0
+          hosts/Node1/AVDetector.1 [AVDetector] "Детектор движения" id=1 enabled=true detector=MotionDetection ap=hosts/Node1/AVDetector.1/EventSupplier
+      hosts/Node1/DeviceIpint.2 [DeviceIpint] "Камера 2" id=2 enabled=true vendor=Virtual model=Virtual display_id=2 ap=hosts/Node1/DeviceIpint.2
+        hosts/Node1/DeviceIpint.2/VideoChannel.0 [VideoChannel] "" id=2 enabled=true ap=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0
+      hosts/Node1/MultimediaStorage.AliceBlue [MultimediaStorage] "Archive AliceBlue" id=AliceBlue enabled=true ap=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage
+        hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526 [ArchiveVolume] "" id=/opt/AxxonSoft/AxxonNext/Archive volume_id=98423085-d64f-4159-b0e7-a70401375526
+      hosts/Node1/MultimediaStorage.AntiqueWhite [MultimediaStorage] "Archive AntiqueWhite" id=AntiqueWhite enabled=true ap=hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage
+        hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveVolume.4ad71fca-1a26-424c-9786-1821d30f3ac3 [ArchiveVolume] "" id=192.168.1.138\D\ArchiveAntiqueWhite volume_id=4ad71fca-1a26-424c-9786-1821d30f3ac3
+камера "Главный вход" hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 группы=[363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+камера "Камера 2" hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 группы=[363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+камера "Камера 3" hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 группы=[363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+камера "Камера 4" hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0 группы=[b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c]

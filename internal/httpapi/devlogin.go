@@ -93,9 +93,11 @@ func NewDevLogin(conn *ngp.Conn, login, password string, now func() time.Time) S
 
 // NewStandDevLogin добавляет к З-1 состояние стенда З-2. Оно нужно и для прогрева
 // индекса вне HTTP-запроса; в продуктовом запросе состояние уже даёт WithStandState.
-func NewStandDevLogin(conn *ngp.Conn, login, password string, now func() time.Time, stand StandStateReader) Sessions {
+// actAsPassword — пароль учётки actAs из состояния стенда (В-82); пустой — пароль З-1 (К-34).
+func NewStandDevLogin(conn *ngp.Conn, login, password, actAsPassword string, now func() time.Time, stand StandStateReader) Sessions {
 	d := NewDevLogin(conn, login, password, now).(*devLogin)
 	d.stand = stand
+	d.actAsPassword = actAsPassword
 	return d
 }
 
@@ -114,8 +116,10 @@ type devLogin struct {
 	conn     *ngp.Conn
 	login    string
 	password string
-	now      func() time.Time
-	stand    StandStateReader
+	// actAsPassword — пароль учётки actAs, если он не совпадает с паролем З-1 (NewStandDevLogin).
+	actAsPassword string
+	now           func() time.Time
+	stand         StandStateReader
 
 	actorsMu sync.Mutex
 	actors   map[string]*devLogin
@@ -170,7 +174,11 @@ func (d *devLogin) forLogin(login string) *devLogin {
 	if actor := d.actors[login]; actor != nil {
 		return actor
 	}
-	actor := &devLogin{conn: d.conn, login: login, password: d.password, now: d.now, sem: make(chan struct{}, 1)}
+	password := d.password
+	if login != d.login && d.actAsPassword != "" {
+		password = d.actAsPassword
+	}
+	actor := &devLogin{conn: d.conn, login: login, password: password, now: d.now, sem: make(chan struct{}, 1)}
 	d.actors[login] = actor
 	return actor
 }

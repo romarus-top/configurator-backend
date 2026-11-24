@@ -1,0 +1,2 @@
+CollectBackup Node1: частей 4, записано 100084 байт из 100084, файл .run/stand-backup/2026-11-24-Node1.backup
+CollectBackup Node2: частей 3, записано 90102 байт из 90102, файл .run/stand-backup/2026-11-24-Node2.backup
