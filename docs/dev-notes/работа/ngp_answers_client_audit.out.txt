@@ -1,0 +1,288 @@
+== Опорные утверждения ==
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2013 ← var request = new ChangeConfigRequest
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2027 ← ChangeConfigStreamAsync(request, _token)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2028 ← Added = response.Added
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2029 ← Failed = response.Failed
+[ok] NBL/ConfigurationService.cpp:2768 ← resp.add_added(unitConfigurator->AddUnit
+[ok] NBL/DetectorConfigurator.cpp:2146 ← SuggestObjectId
+[ok] NBL/DetectorConfigurator.cpp:2226 ← GenerateUUID
+[ok] NBL/ConfigurationService.cpp:2720 ← req.added()
+[ok] NBL/ArchiveConfigurator.cpp:1044 ← ConfigPackets()->Loaded
+[ok] NBL/ArchiveConfigurator.cpp:3766 ← ArchiveSettings settings(getPropertyString(props, "color"))
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:294 ← addOrUpdateUnitsAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1574 ← batchGetUnitsAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1618 ← var request = new ListUnitsStreamRequest
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:259 ← if (attempt > 1)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:260 ← Task.Delay(500, token)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:268 ← attempt < 10
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:278 ← throw new TimeoutException
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:230 ← if multiple parents
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:215 ← addUnitTask.Added.IsNullOrEmpty()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:221 ← addUnitTask.Failed.Count > 0
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2036 ← Error.Added = units
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2037 ← SetException(Error)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:207 ← await addUnitTask.Run()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:211 ← new UnitsFailedException(addUnitTask.Units, ex)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:191 ← RetryWithBackOff
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1809 ← NgpVersion.Is460Branch
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1812 ← client.ChangeConfigAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1821 ← grpc.Client.ChangeConfigStream
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1831 ← response.MergeFrom
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:53 ← Interlocked.Exchange
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:58 ← server discards duplicates
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:67 ← if (set.Add(unit.Uid))
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:81 ← executeInOrderAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:109 ← ChangeConfigStreamAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:110 ← response.Failed.Any()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:267 ← EServiceOpertions.Add, LONG_TIMEOUT_SEC
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:268 ← EServiceOpertions.Change, LONG_TIMEOUT_SEC
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:269 ← EServiceOpertions.Remove, LONG_TIMEOUT_SEC
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:270 ← EServiceOpertions.Stream, LONG_TIMEOUT_SEC
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:372 ← case StatusCode.Unavailable:
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:373 ← STATUS_UNAVAILABLE_ATTEMPTS
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:366 ← case StatusCode.ResourceExhausted:
+[ok] NBL/ConfigurationService.cpp:2019 ← MAX_ATTEMPTS = 15
+[ok] NBL/ConfigurationService.cpp:2030 ← XCurrentStateChanged
+[ok] NBL/ConfigurationService.cpp:2057 ← MAX_DELAY_TIME = 2000
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:722 ← updateChangedUnitsAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:727 ← var removedUnits = changes.Removed
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:730 ← removedUnits.ForEach(RemoveUnit)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:732 ← var changedUnits = changes.Changed
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:737 ← addOrUpdateUnitsAsync(changedUnits)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:79 ← VmWithSubUnits | EUnitDisplayMode.VmWithProperties
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1597 ← MAX_ITERATIONS = 3
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1616 ← Math.Pow(10, iteration - 1)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1649 ← iterator.NotFoundItems
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1646 ← iterator.UnreachableItems
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:591 ← BufferAsync(processConfigurationChangesAsync, TimeSpan.FromMilliseconds(800))
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:614 ← Task.Delay(TimeSpan.FromSeconds(5)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:645 ← foundUnit.Etag.StartsWith(item.Etag
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:663 ← runLoadUnitsTask(getUnitChanges(changeEventGroup))
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:665 ← case ConfigChangedEvent.Types.ChangeAction.Removed:
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2144 ← .Where(needToLoad)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2166 ← unitToLoad.ForceUpdate || unitToLoad.Etag.IsNullOrEmpty()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2174 ← !found.Etag.StartsWith(unitToLoad.Etag)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:53 ← CacheableEvent.Descriptor.FullName
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:54 ← RenewCachedEvent.Descriptor.FullName
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:55 ← WithdrawCachedEvent.Descriptor.FullName
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:68 ← SubscriptionId = subscriptionId.ToString()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:99 ← client.PullEvents
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:102 ← client.PullDetailedEvents
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:123 ← !_ignoredEventTypes.ContainsKey(ev.Body.TypeUrl)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.EventChannel.cs:89 ← DomainWide = domainWide
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:109 ← EtConfigChangedEvent
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:110 ← EtConfigLinkageChangedEvent
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:127 ← EtSharedConfigChangedEvent
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:196 ← UpdateSubscriptionAsync(eventFilters)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:208 ← _eventIterator = new EventIterator
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:210 ← failureCount <= 5 ? 500 * failureCount : 10000
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:231 ← _root.Grpc.MoveNext
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1293 ← Observable.Interval(DomainUnitPollingInterval)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1312 ← new ListUnitsStreamRequest
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.EventChannel.cs:148 ← ev.Body.TryUnpack(out result)
+[ok] NBL/gRpcEventsFactory.h:82 ← events.add_items()
+[ok] NBL/gRpcEventsFactory.h:86 ← events.add_items()->Swap(&ev)
+[ok] NBL/EventSender.cpp:98 ← mutable_cacheable()
+[ok] NBL/NotifierImpl.h:206 ← withEventDetails
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1137 ← GetUnitFactoriesAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Configurators/BaseConfigurator.cs:52 ← ListFactoryAsync(parent.Uid, unitType
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1853 ← EUnitDisplayMode.VmWithFactory
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/BaseUnitFactory.cs:22 ← var unit = new Unit { Type = Type }
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/BaseUnitFactory.cs:54 ← unitProperty.Value = property.Value
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/BaseDetectorUnitFactory.cs:33 ← unitProperty.ValueString = detectorType
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/DetectorUnitFactory.cs:16 ← PropertyName.DetectorTypeName
+[ok] ../axxonnext.ui/Src/Framework/ITV.Framework.UI.Utility/PropertyName.cs:51 ← DetectorTypeName = "detector"
+[ok] ../axxonnext.ui/Src/Framework/ITV.Framework.Utility/DetectorTypes.cs:18 ← MotionDetected = "MotionDetection"
+[ok] NBL/DetectorConfigurator.cpp:2101 ← if (cit == index.end())
+[ok] NBL/DetectorConfigurator.cpp:2206 ← initProperties
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:69 ← SourceCache<UnitSurrogates, string>(u => u.Uid)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:262 ← addedUnitsId
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DiscoveryProvider.cs:57 ← client.ProbeAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DiscoveryProvider.cs:59 ← Brand = brand
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DiscoveryProvider.cs:60 ← ConnectionInfo = connectionInfo
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:319 ← options.Deadline == null
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:320 ← DeadlineService.DefaultDeadline
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:27 ← DEFAULT_TIMEOUT_SEC = 60
+[ok] NBL/DiscoveryService.cpp:353 ← req.node()
+[ok] NBL/DiscoveryService.cpp:379 ← info += "|" + req.brand()
+[ok] NBL/DiscoveryService.cpp:383 ← dp->Probe
+[ok] NBL/DiscoveryService.cpp:388 ← Failed to execute Probe command.
+[ok] internal/ngp/discovery.go:30 ← ProbeRequest{ConnectionInfo: connectionInfo, Brand: brand, Node: node}
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/ArchiveUnitFactory.cs:17 ← public Unit Create
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/ArchiveVolumeUnitFactory.cs:77 ← Type = UnitType.ArchiveVolume
+[ok] NBL/ArchiveConfigurator.cpp:1054 ← added->type() == UNIT_TYPE_VOLUME
+[ok] NBL/ArchiveConfigurator.cpp:1365 ← fileName.empty()
+[ok] NBL/ArchiveConfigurator.cpp:1406 ← such volume already exists
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NodeRemoteFileSystem.cs:35 ← TimeSpan.FromMilliseconds(ROOTS_UPDATE_INTERVAL_MS)
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NodeRemoteFileSystem.cs:117 ← client.GetSpaceAsync
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Contracts/NativeBLExtensions/ConfigExtensions.cs:356 ← IsWritable
+[ok] P/config/FileSystemBrowser.proto:25 ← message FileInfo
+[ok] P/config/FileSystemBrowser.proto:39 ← Free space on the filesystem.
+[ok] IS/FileBrowser.cpp:2494 ← listMountedDevices
+[ok] IS/FileBrowser.cpp:2504 ← listRawDevices
+[ok] IS/FileBrowser.cpp:464 ← folders.end() && it == hiddenMounpoints.end()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/DomainComponentCollections.cs:173 ← GroupMembershipChanged.Connect()
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/DomainComponentCollections.cs:1862 ← View = EViewMode.ViewModeTree
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/DomainComponentCollections.cs:1874 ← CameraAccessForbid
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/MembershipManager.cs:123 ← new SetObjectsMembershipRequest
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/MembershipManager.cs:124 ← AddedObjects.AddRange
+[ok] ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/MembershipManager.cs:125 ← RemovedObjects.AddRange
+Всего опор: 128, расхождений: 0
+
+== Ссылки заметки ==
+заметка:29 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2011-2030 | public async Task Run()
+заметка:38 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:112-131 | _configurators = new List<IUnitConfigurator>
+заметка:38 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2764-2769 | continuation.connect([&, unitConfigurator, this, session]()
+заметка:38 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2142-2148 | std::string AddDetectorUnit(DECLARE_LOGGER_ARG, DetectorSettings const& essentialSettings,
+заметка:38 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2225-2243 | // Set detector GUID in
+заметка:40 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2720-2729 | for (const bl::config::Unit& parentUnit : req.added())
+заметка:40 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1038-1058 | virtual std::string AddUnit(const std::string& parent, const bl::config::Unit* added,
+заметка:40 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3761-3782 | std::string AddArchiveUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const bl::co
+заметка:44 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:284-304 | private async Task lookupCreatedUnits(IGrouping<IUnitTypeDescriptor, AddNewUnitsTask> addN
+заметка:44 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1574-1587 | private async Task<IList<BlUnitDescriptor>> batchGetUnitsAsync(string[] unitIds, EUnitDisp
+заметка:44 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1618-1637 | var request = new ListUnitsStreamRequest
+заметка:44 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:249-279 | private async Task<IEnumerable<IUnitTypeDescriptor>> lookupCreatedUnitsAsync(IEnumerable<s
+заметка:46 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:230-245 | // Finish task if multiple parents. Looking up created units is not possible.
+заметка:50 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:215-224 | if (addUnitTask.Added.IsNullOrEmpty())
+заметка:51 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2032-2049 | public void SetResult(IList<IUnitTypeDescriptor> units = null)
+заметка:51 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Contracts/UnitsFailedException.cs:8-18 | public class UnitsFailedException : Exception
+заметка:52 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:203-213 | private async Task runAddUnitTask(AddNewUnitsTask addUnitTask)
+заметка:53 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:171-196 | private Subject<AddNewUnitsTask> createAddUnitsTaskQueue()
+заметка:53 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:203-213 | private async Task runAddUnitTask(AddNewUnitsTask addUnitTask)
+заметка:69 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Utility/NgpVersion.cs:17-20 | private const int OUTDATED_MAJOR_VERSION = 4;
+заметка:69 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Utility/NgpVersion.cs:88-93 | private static bool is460Branch(Version version)
+заметка:69 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1804-1841 | public async Task<ChangeConfigResponse> ChangeConfigStreamAsync(ChangeConfigRequest reques
+заметка:69 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:439 | rpc ChangeConfigStream (ChangeConfigRequest) returns (stream ChangeConfigResponse);
+заметка:73 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:752-769 | public IDisposable BeginChanges(bool addFirst = false)
+заметка:73 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:39-42 | public void AddChanges(ChangeConfigRequest changes)
+заметка:80 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:51-101 | public async Task<ChangeConfigRequest> CommitAsync(CancellationToken token)
+заметка:82 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:104-112 | private async Task sendChangeConfigRequestAsync(ChangeConfigRequest request, CancellationT
+заметка:86 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:96-130 | private int getMaxTimeout(object service, IReadOnlyCollection<EServiceOpertions> operation
+заметка:86 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:263-271 | private Dictionary<EServiceOpertions, int> createConfigurationServiceTimeouts() =>
+заметка:86 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcInvoker.cs:279-286 | var client = getClient<TClient>(type, out var grpcChannel);
+заметка:86 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcInvoker.cs:309-314 | public async Task<bool> MoveNext<TResponse>(GrpcChannelIdentity channelId, IStreamCall<TRe
+заметка:88 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:356-386 | private bool processRpcExceptionError<TRequest, TResponse>(ClientInterceptorContext<TReque
+заметка:88 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ChangeConfigTransaction.cs:51-84 | public async Task<ChangeConfigRequest> CommitAsync(CancellationToken token)
+заметка:90 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2012-2058 | void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+заметка:102 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:878-905 | public async Task AddConfigChangesAsync(ChangeConfigRequest request)
+заметка:105 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:722-738 | private Task updateChangedUnitsAsync(ChangeConfigRequest changes)
+заметка:107 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1101-1124 | public void RemoveUnit(IUnitTypeDescriptor unit)
+заметка:109 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:76-80 | private const int LOAD_UNITS_DELAY_MILLISECONDS = 250;
+заметка:109 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1511-1518 | private EUnitDisplayMode unitDisplayMode(UnitChangeTag unit)
+заметка:109 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1590-1668 | private async Task loadUnitsWithRetryAsync(
+заметка:113 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:580-597 | private IDisposable subscribeUnitConfigurationChanged()
+заметка:113 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:600-624 | private async Task processConfigurationChangesAsync(IList<ConfigChangedEvent> changedEvent
+заметка:115 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:626-659 | case ConfigChangedEvent.Types.ChangeAction.Added:
+заметка:115 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:691-708 | private IEnumerable<UnitChangeTag> getUnitChanges(IEnumerable<ConfigChangedEvent> changeEv
+заметка:115 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:2139-2175 | public async Task Run()
+заметка:117 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:665-669 | case ConfigChangedEvent.Types.ChangeAction.Removed:
+заметка:133 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:109-110 | public IEventChannel<ConfigChangedEvent> ConfigChanged => getChannel<ConfigChangedEvent>(E
+заметка:133 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:127 | public IEventChannel<SharedConfigChangedEvent> SharedConfigChanged => getChannel<SharedCon
+заметка:133 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.EventChannel.cs:54-64 | public virtual IObservable<T> Connect(IList<string> subjects = null, bool domainWide = fal
+заметка:133 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.EventChannel.cs:76-101 | private IDisposable subscribe(IObserver<T> observer, IList<string> subjects, bool domainWi
+заметка:133 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ObjectActivatedServiceProxy.cs:45-54 | public ObjectActivatedServiceProxy(IRootContainer root)
+заметка:135 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:50-70 | public EventIterator(IBaseRootContainer root, EventFilters filters, CancellationToken toke
+заметка:135 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:95-105 | public IObservable<IEnumerable<Event>> Run()
+заметка:137 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:183-210 | private async Task updateSubscriptionAsync()
+заметка:137 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:168-197 | public async Task<bool> UpdateSubscriptionAsync(EventFilters filters)
+заметка:141 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:108-152 | return Observable.Create<IEnumerable<Event>>(async observer =>
+заметка:141 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:226-245 | private async Task<bool> moveNext()
+заметка:141 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:205-244 | if (_eventIterator == null)
+заметка:141 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:95-114 | public IObservable<IEnumerable<Event>> Run()
+заметка:143 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:74-82 | private void root_ConnectionSuspend(object sender, EventArgs e)
+заметка:143 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/RootContainer/BaseRootContainer.cs:333-351 | protected virtual Task CreateServicesAsync()
+заметка:143 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:183-210 | private async Task updateSubscriptionAsync()
+заметка:145 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:226-245 | private async Task<bool> moveNext()
+заметка:145 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:152-157 | listRootUnitAsync(_cancellation.Token).ConfigureAwait(false);
+заметка:145 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:580-598 | private IDisposable subscribeUnitConfigurationChanged()
+заметка:145 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1281-1325 | private void startDomainUnitPolling()
+заметка:149 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:40-69 | //
+заметка:159 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:37-55 | private const string EVENT_TYPE_PREFIX = "type.googleapis.com";
+заметка:159 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:119-128 | var items = _call.ResponseStream.Current.Items.ToArray();
+заметка:159 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.EventChannel.cs:116-149 | public void InvokeNext(IReadOnlyList<Event> source)
+заметка:161 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87 | inline void AppendCachedEvent(::axxonsoft::bl::events::Events& events, ::axxonsoft::bl::ev
+заметка:161 ../ngp.axxon/BL/NativeBL/EventSender.cpp:79-121 | void eventsTranformer(bl::events::Events& in)
+заметка:161 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:192-209 | void runPullEventsWriter(
+заметка:163 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ObjectActivatedServiceProxy.cs:57-68 | private void processEvents(IList<ObjectActivatedEvent> stateChangedEvents)
+заметка:163 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:127 | public IEventChannel<SharedConfigChangedEvent> SharedConfigChanged => getChannel<SharedCon
+заметка:163 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:131-150 | private IEventChannel<T> getChannel<T>(EEventType eventType) where T : IMessage, new()
+заметка:175 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1131-1145 | public async Task<T> GetUnitFactoryAsync<T>(UnitType unitType, IUnitTypeDescriptor parent 
+заметка:175 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Configurators/BaseConfigurator.cs:43-55 | public virtual async Task<IList<IUnitFactory>> GetUnitFactoriesAsync(UnitType unitType, st
+заметка:175 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1851-1855 | public async Task<IConfigUnit> ListFactoryAsync(string unitId, UnitType factoryType, Cance
+заметка:175 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:1618-1628 | var request = new ListUnitsStreamRequest
+заметка:175 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Configurators/DetectorConfigurator.cs:63-77 | protected override IUnitFactory TransformFactory(IConfigUnit configUnit, IUnitTypeDescript
+заметка:177 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/BaseUnitFactory.cs:20-73 | protected Unit CreateUnitWithProperties(Func<PropertyDescriptor, Property, bool> customPro
+заметка:177 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/BaseDetectorUnitFactory.cs:26-50 | public Unit Create(string detectorType)
+заметка:177 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/DetectorUnitFactory.cs:9-17 | public class DetectorUnitFactory : BaseDetectorUnitFactory
+заметка:177 ../axxonnext.ui/Src/Framework/ITV.Framework.UI.Utility/PropertyName.cs:51 | public static readonly PropertyName DetectorTypeName = "detector";
+заметка:177 ../axxonnext.ui/Src/Framework/ITV.Framework.Utility/DetectorTypes.cs:10-19 | /// <summary>
+заметка:179 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2088-2105 | boost::optional<std::string const&> detector;
+заметка:179 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2166-2207 | // Fill driver version and name
+заметка:183 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2142-2148 | std::string AddDetectorUnit(DECLARE_LOGGER_ARG, DetectorSettings const& essentialSettings,
+заметка:183 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2225-2231 | // Set detector GUID in
+заметка:185 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:66-70 | /// <summary>
+заметка:185 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:665-669 | case ConfigChangedEvent.Types.ChangeAction.Removed:
+заметка:185 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:249-281 | private async Task<IEnumerable<IUnitTypeDescriptor>> lookupCreatedUnitsAsync(IEnumerable<s
+заметка:185 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/DetectorUnitTypeDescriptor.cs:31-50 | public DetectorUnitTypeDescriptor(IConfigUnit configUnit, string domain,
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DiscoveryProvider.cs:54-65 | public async Task<IEnumerable<DeviceDescription>> Probe(string connectionInfo, string bran
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:307-325 | private ClientInterceptorContext<TRequest, TResponse> checkContext<TRequest, TResponse>(Cl
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:27-31 | public const int DEFAULT_TIMEOUT_SEC = 60; // 1 minute
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:58-62 | /// <summary>
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DiscoveryProvider.cs:54-65 | public async Task<IEnumerable<DeviceDescription>> Probe(string connectionInfo, string bran
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeviceCatalogProxy.cs:24-50 | public async Task<List<Device>> GetDevicesAsync(EDeviceCategory category, string vendor, s
+заметка:195 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeviceCatalogProxy.cs:53-77 | public async Task<List<string>> GetVendorsAsync(EDeviceCategory category, string nodeName,
+заметка:197 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:356-386 | private bool processRpcExceptionError<TRequest, TResponse>(ClientInterceptorContext<TReque
+заметка:197 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:101-129 | private async Task<TResponse> handleResponse()
+заметка:199 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:348-383 | void ProbeHandler(
+заметка:199 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:364-389 | NCorbaHelpers::PContainer cont = m_container;
+заметка:199 internal/ngp/discovery.go:24-43 | // Probe опрашивает устройство по адресной строке.
+заметка:199 /home/roman/Work/configurator-backend/docs/dev-notes/приёмка-С-находки.md:244 | | Р-П0-8 | «Определить модель: команда probe камеры и регистратора…» | 1.3 | `POST …/actio
+заметка:213 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/ArchiveUnitFactory.cs:17-40 | public Unit Create(string displayName, string colorName, string storageType)
+заметка:213 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/ArchiveVolumeUnitFactory.cs:67-124 | public Unit Create(EArchiveFileSystemType storageType, IReadOnlyCollection<PropertyDescrip
+заметка:213 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Configurators/ArchiveConfigurator.cs:41-53 | public override async Task<IList<IUnitFactory>> GetUnitFactoriesAsync(UnitType unitType, s
+заметка:213 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Configurators/BaseConfigurator.cs:58-65 | protected async Task<IList<IUnitFactory>> BatchGetUnitFactoriesAsync(string parentUid, Uni
+заметка:215 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3761-3782 | std::string AddArchiveUnit(DECLARE_LOGGER_ARG, const std::string& parentUnit, const bl::co
+заметка:215 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1038-1058 | virtual std::string AddUnit(const std::string& parent, const bl::config::Unit* added,
+заметка:215 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1342-1369 | auto readProperties = [&](const auto& properties)
+заметка:215 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1394-1408 | volume.sFileName = NUnicode::FromUtf8(fileName);
+заметка:217 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NodeRemoteFileSystem.cs:20-40 | public class NodeRemoteFileSystem : INodeRemoteFileSystem
+заметка:217 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NodeRemoteFileSystem.cs:166-190 | private async Task<IReadOnlyList<FileInfo>> getRootFoldersAsync(CancellationToken token)
+заметка:217 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NodeRemoteFileSystem.cs:114-147 | public async Task<SpaceInfo> GetSpaceInfoAsync(string path, string userName = null, string
+заметка:217 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Contracts/NativeBLExtensions/ConfigExtensions.cs:354-378 | public bool IsBackward { get; set; }
+заметка:217 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:25-40 | message FileInfo
+заметка:217 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2491-2508 | if (filter.type == ::InfraServer::Internal::FT_UNSPECIFIED ||
+заметка:217 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:452-466 | const auto& mountPoints = getBlockDevices(GET_LOGGER_PTR, &getMountpoints);
+заметка:219 /home/roman/Work/configurator-backend/docs/dev-notes/приёмка-С-находки.md:239 | | Р-П0-3 | «Хранилище: создать локальное с первым томом», «Том только с новым хранилищем…»
+заметка:233 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/DomainComponentCollections.cs:169-177 | _cleanup.Add(Observable.Return(Unit.Default)
+заметка:233 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/DomainComponentCollections.cs:1853-1869 | private async Task listGroupsAsync(CancellationToken token)
+заметка:233 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.Model/DomainComponentCollections.cs:1871-1884 | if (!NgpVersion.Is460Branch(this))
+заметка:235 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/MembershipManager.cs:32-61 | public MembershipManager(string accessPoint, IObservable<string[]> groupsChanged)
+заметка:235 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/MembershipManager.cs:85-99 | public void AddGroup(string groupId)
+заметка:235 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/MembershipManager.cs:121-131 | public void Save()
+заметка:247 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DeadlineService.cs:263-271 | private Dictionary<EServiceOpertions, int> createConfigurationServiceTimeouts() =>
+заметка:247 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2012-2058 | void ChangeConfigInternalHandler(const bl::config::ChangeConfigRequest& req,
+заметка:247 /home/roman/Work/configurator-backend/docs/dev-notes/приёмка-С-находки.md:54-60 | **Волна П1: ответ исследователя и решение владельца (2026-11-24).** Ответы Н-90…Н-92 — `do
+заметка:248 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:226-245 | private async Task<bool> moveNext()
+заметка:248 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NotificationServiceProxy.cs:205-244 | if (_eventIterator == null)
+заметка:249 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:249-281 | private async Task<IEnumerable<IUnitTypeDescriptor>> lookupCreatedUnitsAsync(IEnumerable<s
+заметка:250 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:50-55 | public EventIterator(IBaseRootContainer root, EventFilters filters, CancellationToken toke
+заметка:250 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/EventIterator.cs:119-128 | var items = _call.ResponseStream.Current.Items.ToArray();
+заметка:251 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/NodeRemoteFileSystem.cs:114-147 | public async Task<SpaceInfo> GetSpaceInfoAsync(string path, string userName = null, string
+заметка:251 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1038-1058 | virtual std::string AddUnit(const std::string& parent, const bl::config::Unit* added,
+заметка:252 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:722-738 | private Task updateChangedUnitsAsync(ChangeConfigRequest changes)
+заметка:252 /home/roman/Work/configurator-backend/docs/dev-notes/приёмка-С-находки.md:110-120 | **Р-П0-7 — чтение на другом экземпляре сразу после удаления.** Тест ищет под камерами стро
+заметка:253 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/DiscoveryProvider.cs:54-65 | public async Task<IEnumerable<DeviceDescription>> Probe(string connectionInfo, string bran
+заметка:253 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Connection/GrpcChannelInterceptor.cs:307-325 | private ClientInterceptorContext<TRequest, TResponse> checkContext<TRequest, TResponse>(Cl
+заметка:254 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:284-304 | private async Task lookupCreatedUnits(IGrouping<IUnitTypeDescriptor, AddNewUnitsTask> addN
+заметка:254 ../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/ConfigurationServiceProxy.cs:722-738 | private Task updateChangedUnitsAsync(ChangeConfigRequest changes)
+заметка:254 /home/roman/Work/configurator-backend/docs/dev-notes/приёмка-С-находки.md:187-194 | | № | Тест | Причина в отчёте | Что видно в журнале чередователя |
+заметка:254 /home/roman/Work/configurator-backend/docs/dev-notes/приёмка-С-находки.md:223-226 | **Вопросы владельцу:**
+
+Всего ссылок-диапазонов: 147, ошибок: 0
+
+== Состав вопросов и находок ==
+Вопросы: ['93', '94', '95', '96', '97', '98', '99', '100', '101']; ожидалось: ['93', '94', '95', '96', '97', '98', '99', '100', '101']
+Находки: ['Г-8', 'Г-9', 'Р-1', 'Ф-2', 'Р-П0-3', 'Р-П0-7', 'Р-П0-8', 'Р-ПЗ-1/2']; ожидалось: ['Г-8', 'Г-9', 'Р-1', 'Ф-2', 'Р-П0-3', 'Р-П0-7', 'Р-П0-8', 'Р-ПЗ-1/2']
+Расхождений: 0
+
+ИТОГ: опор 128, расхождений 0

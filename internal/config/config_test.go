@@ -292,3 +292,17 @@ func TestTestStandMode(t *testing.T) {
 		t.Error("без разработческего входа: ожидали ошибку")
 	}
 }
+
+// Г-10: узел NGP бакенда — CONFIGURATOR_NGP_NODE, без него — имя сертификата CONFIGURATOR_NGP_SERVER_NAME.
+func TestNGPNode(t *testing.T) {
+	env := map[string]string{"CONFIGURATOR_NGP_SERVER_NAME": "Node1"}
+	cfg, err := Load(devEnv(env), "127.0.0.1:18081")
+	if err != nil || cfg.NGP.Node != "Node1" {
+		t.Fatalf("Node по умолчанию = %q, err=%v", cfg.NGP.Node, err)
+	}
+	env["CONFIGURATOR_NGP_NODE"] = "Node2"
+	cfg, err = Load(devEnv(env), "127.0.0.1:18081")
+	if err != nil || cfg.NGP.Node != "Node2" {
+		t.Fatalf("Node = %q, err=%v", cfg.NGP.Node, err)
+	}
+}

@@ -54,6 +54,80 @@ func TestAlternatesRoundRobin(t *testing.T) {
 	}
 }
 
+// Режим switchReset (К-1, решение владельца 2026-11-24): экземпляр меняется на каждом POST /test/reset — границе
+// теста consolem — и держится до следующего сброса. Запросы до первого сброса идут на A, preflight OPTIONS сброс не считается.
+func TestSwitchOnResetKeepsInstanceUntilNextReset(t *testing.T) {
+	var mu sync.Mutex
+	var order []string
+	backend := func(instance string) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			mu.Lock()
+			order = append(order, r.Method+" "+r.URL.Path+" "+instance)
+			mu.Unlock()
+			w.WriteHeader(http.StatusNoContent)
+		}
+	}
+	a := httptest.NewServer(backend("A"))
+	defer a.Close()
+	b := httptest.NewServer(backend("B"))
+	defer b.Close()
+	alternator, err := newAlternator(config{aURL: a.URL, bURL: b.URL, switchMode: switchReset})
+	if err != nil {
+		t.Fatalf("создание прокси: %v", err)
+	}
+	proxy := httptest.NewServer(alternator)
+	defer func() {
+		proxy.Close()
+		alternator.Close()
+	}()
+
+	steps := []struct{ method, path string }{
+		{http.MethodGet, "/reference"},
+		{http.MethodPost, "/test/reset"},
+		{http.MethodGet, "/units"},
+		{http.MethodPost, "/units"},
+		{http.MethodOptions, "/test/reset"},
+		{http.MethodPost, "/test/reset"},
+		{http.MethodGet, "/units"},
+		{http.MethodGet, "/units"},
+		{http.MethodPost, "/test/reset"},
+		{http.MethodGet, "/units"},
+	}
+	for _, step := range steps {
+		req, _ := http.NewRequest(step.method, proxy.URL+step.path, nil)
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatalf("%s %s: %v", step.method, step.path, err)
+		}
+		resp.Body.Close()
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	want := []string{
+		"GET /reference A",
+		"POST /test/reset A", "GET /units A", "POST /units A", "OPTIONS /test/reset A",
+		"POST /test/reset B", "GET /units B", "GET /units B",
+		"POST /test/reset A", "GET /units A",
+	}
+	if fmt.Sprint(order) != fmt.Sprint(want) {
+		t.Fatalf("порядок:\n%v\nожидался:\n%v", order, want)
+	}
+}
+
+func TestParseSwitchMode(t *testing.T) {
+	for _, tc := range []struct {
+		in   string
+		want switchMode
+		ok   bool
+	}{{"request", switchRequest, true}, {"reset", switchReset, true}, {"", 0, false}, {"test", 0, false}} {
+		got, err := parseSwitchMode(tc.in)
+		if (err == nil) != tc.ok || (tc.ok && got != tc.want) {
+			t.Fatalf("parseSwitchMode(%q) = %v, %v", tc.in, got, err)
+		}
+	}
+}
+
 func TestSummaryWrittenAfterRequestsWithoutStop(t *testing.T) {
 	backend := func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)

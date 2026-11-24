@@ -26,7 +26,9 @@
     {"guid": "363e21d7-7413-41ab-b50f-d5ac7798187e", "name": "Папка A", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",
      "members": ["hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0", "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0", "hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"]},
     {"guid": "b19df4d8-1f16-46f9-aa20-e4eb230ed690", "name": "Папка B", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",
-     "members": ["hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0"]}
+     "members": ["hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0"]},
+    {"guid": "8a40c41e-7ac3-4928-a226-3639de5da532", "name": "Папка C", "parent": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c",
+     "members": ["hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"]}
   ],
   "users": [
     {"login": "root", "role": "admin", "purpose": "разработческий вход З-1 и системный аккаунт К-32 (Ф-4)"},

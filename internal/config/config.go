@@ -74,6 +74,9 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			CAFile:      getenv("CONFIGURATOR_NGP_CA_FILE"),
 			ServerName:  getenv("CONFIGURATOR_NGP_SERVER_NAME"),
 			CallTimeout: ngp.DefaultCallTimeout,
+			// Узел NGP бакенда (Г-10). Без CONFIGURATOR_NGP_NODE — имя сертификата: на стенде
+			// сертификат узла выписан на имя узла (scripts/stand-nodes.py). В продукте не проверено.
+			Node: getenv("CONFIGURATOR_NGP_NODE"),
 		},
 		DevLogin: DevLogin{
 			Enabled:       getenv("CONFIGURATOR_DEV_LOGIN") == "1",
@@ -91,6 +94,9 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		TestResetURL:     getenv("CONFIGURATOR_TEST_RESET_URL"),
 		TestStand:        getenv("CONFIGURATOR_TEST_STAND"),
 		TestStandDesired: "tests/stand/desired.json",
+	}
+	if cfg.NGP.Node == "" {
+		cfg.NGP.Node = cfg.NGP.ServerName
 	}
 	if path := getenv("CONFIGURATOR_TEST_STAND_DESIRED"); path != "" {
 		cfg.TestStandDesired = path

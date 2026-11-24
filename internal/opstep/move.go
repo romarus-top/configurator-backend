@@ -67,6 +67,11 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 	if current == desired {
 		return okResult(item)
 	}
+	// Бакенд жёстко связан со своим узлом NGP: исключённый узел перестаёт принимать вход бакенда
+	// (на стенде — до перезапуска NGP, Г-10). Отказ — как защита от самоблокировки у учёток.
+	if !desired && conn.Node() != "" && item.TargetID == conn.Node() {
+		return failResult(item, "SELF_LOCKOUT", map[string]any{"node": item.TargetID})
+	}
 	status := ""
 	if desired {
 		status, err = conn.AddNode(ctx, item.TargetID, spec.Endpoints)

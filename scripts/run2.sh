@@ -235,6 +235,7 @@ bin/alternator \
   --b http://127.0.0.1:18082 \
   --b-cmd "$b_cmd" \
   --restart-after "${RESTART_AFTER:-100}" \
+  --switch reset \
   --log .run/alternator.jsonl \
   --summary .run/summary.json \
   "${alternator_extra[@]}" &

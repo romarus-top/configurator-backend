@@ -37,6 +37,9 @@ type Config struct {
 	ServerName string
 	// CallTimeout — таймаут одного вызова; 0 — DefaultCallTimeout.
 	CallTimeout time.Duration
+	// Node — имя узла NGP, к которому подключён бакенд (EnumerateNodes.name). Бакенд жёстко связан
+	// с этим узлом: исключить его из домена шаг move отказывает (Г-10). Пусто — узел не известен.
+	Node string
 }
 
 // Conn — соединение с NGP. Потоковые ListUnits* повторяются только для недочитанных uid.
@@ -48,7 +51,11 @@ type Conn struct {
 	sec     securitypb.SecurityServiceClient
 	tz      tzpb.TimeZoneManagerClient
 	timeout time.Duration
+	node    string
 }
+
+// Node — имя узла NGP, к которому подключён бакенд (Config.Node); пусто, если не задано.
+func (c *Conn) Node() string { return c.node }
 
 // Dial создаёт канал без блокировки: соединение устанавливается при первом вызове.
 // Каждый унарный вызов (Auth, Config и Authenticate) получает таймаут CallTimeout, если у
@@ -91,6 +98,7 @@ func Dial(cfg Config, extra ...grpc.DialOption) (*Conn, error) {
 		sec:     securitypb.NewSecurityServiceClient(cc),
 		tz:      tzpb.NewTimeZoneManagerClient(cc),
 		timeout: timeout,
+		node:    cfg.Node,
 	}, nil
 }
 

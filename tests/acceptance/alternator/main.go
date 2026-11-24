@@ -32,9 +32,15 @@ func run(args []string) error {
 	flags.StringVar(&cfg.summaryPath, "summary", "", "путь к summary.json")
 	flags.BoolVar(&cfg.watchFallback, "watch-fallback", false, "подписку PUT /stream/{id}/watch с ответом 404 повторить на другом экземпляре")
 	flags.BoolVar(&cfg.noHeaderTimeout, "no-header-timeout", false, "ждать заголовок ответа экземпляра без предела (стенд)")
+	switchValue := flags.String("switch", "request", "когда менять экземпляр: request — каждый запрос, reset — каждый POST /test/reset")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
+	mode, err := parseSwitchMode(*switchValue)
+	if err != nil {
+		return err
+	}
+	cfg.switchMode = mode
 	if cfg.aURL == "" || cfg.bURL == "" {
 		return fmt.Errorf("нужны флаги --a и --b")
 	}

@@ -40,6 +40,27 @@ type config struct {
 	// создание устройства и проба ждут настоящий драйвер дольше 5 с (В-1 С-ЧТЕН, решение владельца
 	// 2026-11-24). На поддельном NGP предел остаётся.
 	noHeaderTimeout bool
+	// switchMode: когда менять экземпляр. switchRequest — на каждом запросе (прежний К-1);
+	// switchReset — на каждом POST /test/reset, границе теста consolem (решение владельца 2026-11-24:
+	// жёсткая связь бакенда с сервером NGP, штатного балансировщика нет).
+	switchMode switchMode
+}
+
+type switchMode int
+
+const (
+	switchRequest switchMode = iota
+	switchReset
+)
+
+func parseSwitchMode(value string) (switchMode, error) {
+	switch value {
+	case "request":
+		return switchRequest, nil
+	case "reset":
+		return switchReset, nil
+	}
+	return 0, fmt.Errorf("режим переключения %q: нужен request или reset", value)
 }
 
 type alternator struct {
@@ -47,6 +68,8 @@ type alternator struct {
 	b             *url.URL
 	transport     *http.Transport
 	sequence      atomic.Uint64
+	switchMode    switchMode
+	resets        atomic.Uint64
 	restartAfter  int
 	watchFallback bool
 	supervisor    *supervisor
@@ -115,6 +138,7 @@ func newAlternator(cfg config) (*alternator, error) {
 		b:             b,
 		restartAfter:  cfg.restartAfter,
 		watchFallback: cfg.watchFallback,
+		switchMode:    cfg.switchMode,
 		summaryPath:   cfg.summaryPath,
 		transport: &http.Transport{
 			DialContext:           (&net.Dialer{Timeout: 5 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
@@ -171,10 +195,7 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	seq := int(p.sequence.Add(1))
-	instance, target := "A", p.a
-	if seq%2 == 0 {
-		instance, target = "B", p.b
-	}
+	instance, target := p.pick(r, seq)
 	p.countRequest()
 	if instance == "B" {
 		p.waitForRestart(seq)
@@ -242,6 +263,23 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			p.recordBadGateway()
 		}
 	}
+}
+
+// pick выбирает экземпляр. В режиме switchReset сброс стенда открывает новый тест: первый сброс — A,
+// второй — B и так далее; запросы до первого сброса идут на A.
+func (p *alternator) pick(r *http.Request, seq int) (string, *url.URL) {
+	odd := seq%2 == 1
+	if p.switchMode == switchReset {
+		n := p.resets.Load()
+		if r.Method == http.MethodPost && r.URL.Path == "/test/reset" {
+			n = p.resets.Add(1)
+		}
+		odd = n == 0 || n%2 == 1
+	}
+	if odd {
+		return "A", p.a
+	}
+	return "B", p.b
 }
 
 func (p *alternator) serveControl(w http.ResponseWriter, r *http.Request) bool {

@@ -128,7 +128,7 @@ if [[ "$DRY_RUN" == 1 ]]; then
   echo "  CONFIGURATOR_TEST_STAND=ngp"
   echo "bin/configurator --listen 127.0.0.1:18081"
   echo "bin/configurator --listen 127.0.0.1:18082 (через --b-cmd чередователя)"
-  echo "bin/alternator --listen 127.0.0.1:18080 --a http://127.0.0.1:18081 --b http://127.0.0.1:18082 --restart-after ${RESTART_AFTER:-100} --no-header-timeout"
+  echo "bin/alternator --listen 127.0.0.1:18080 --a http://127.0.0.1:18081 --b http://127.0.0.1:18082 --restart-after ${RESTART_AFTER:-100} --no-header-timeout --switch reset"
   echo "python3 tests/acceptance/run.py --target stand --stand http://127.0.0.1:18080 --manifest tests/acceptance/manifest.yaml --prototype ${PROTOTYPE:-0.1a} --api $STAND_API --tests $STAND_TESTS --alternator-summary .run/summary.json"
   exit 0
 fi
@@ -208,6 +208,7 @@ bin/alternator \
   --b-cmd "bin/configurator --listen 127.0.0.1:18082" \
   --restart-after "${RESTART_AFTER:-100}" \
   --no-header-timeout \
+  --switch reset \
   --log .run/alternator.jsonl \
   --summary .run/summary.json &
 alternator_pid=$!

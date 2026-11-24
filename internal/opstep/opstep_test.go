@@ -57,6 +57,12 @@ func newStepEnvFixture(t *testing.T, fixture []byte) *stepEnv {
 // newStepEnvOptions — как newStepEnvFixture, но со своими настройками поддельного NGP; пароль подставляется.
 func newStepEnvOptions(t *testing.T, fixture []byte, opts fakengp.Options) *stepEnv {
 	t.Helper()
+	return newStepEnvNode(t, fixture, opts, "")
+}
+
+// newStepEnvNode — как newStepEnvOptions, но соединение знает свой узел NGP (ngp.Config.Node).
+func newStepEnvNode(t *testing.T, fixture []byte, opts fakengp.Options, node string) *stepEnv {
+	t.Helper()
 	st, err := fakengp.LoadFixture(fixture, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -68,7 +74,7 @@ func newStepEnvOptions(t *testing.T, fixture []byte, opts fakengp.Options) *step
 	}
 	dial, stop := fakengp.ServeBufconn(server)
 	e := &stepEnv{server: server}
-	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet", Node: node},
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return dial(ctx, "bufnet") }),
 		grpc.WithChainUnaryInterceptor(func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {

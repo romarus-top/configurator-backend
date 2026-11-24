@@ -620,7 +620,7 @@ func itemProblem(item oprec.Item) error {
 	}
 	status := http.StatusUnprocessableEntity
 	switch code {
-	case "BUSY":
+	case "BUSY", "SELF_LOCKOUT":
 		status = http.StatusConflict
 	case "VERSION_MISMATCH":
 		status = http.StatusPreconditionFailed
