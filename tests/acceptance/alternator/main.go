@@ -31,6 +31,7 @@ func run(args []string) error {
 	flags.StringVar(&cfg.logPath, "log", "", "путь к журналу JSON Lines")
 	flags.StringVar(&cfg.summaryPath, "summary", "", "путь к summary.json")
 	flags.BoolVar(&cfg.watchFallback, "watch-fallback", false, "подписку PUT /stream/{id}/watch с ответом 404 повторить на другом экземпляре")
+	flags.BoolVar(&cfg.noHeaderTimeout, "no-header-timeout", false, "ждать заголовок ответа экземпляра без предела (стенд)")
 	if err := flags.Parse(args); err != nil {
 		return err
 	}

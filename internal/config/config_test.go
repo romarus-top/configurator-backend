@@ -257,3 +257,29 @@ func TestIndexBuildBudget(t *testing.T) {
 		t.Fatal("неверный срок принят")
 	}
 }
+
+// С-СОСТ: CONFIGURATOR_TEST_STAND=ngp — режим стенда на реальном NGP (план С-стенд, 3.1).
+func TestTestStandMode(t *testing.T) {
+	stand := map[string]string{"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_STAND": "ngp"}
+	cfg, err := Load(devEnv(stand), "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.TestStand != "ngp" {
+		t.Fatalf("TestStand = %q", cfg.TestStand)
+	}
+	refused := map[string]map[string]string{
+		"неизвестный режим":      {"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_STAND": "fake"},
+		"без служебных операций": {"CONFIGURATOR_TEST_STAND": "ngp"},
+		"вместе с адресом поддельного NGP": {"CONFIGURATOR_TEST_SUPPORT": "1", "CONFIGURATOR_TEST_STAND": "ngp",
+			"CONFIGURATOR_TEST_RESET_URL": "http://127.0.0.1:21110"},
+	}
+	for name, env := range refused {
+		if _, err := Load(devEnv(env), "127.0.0.1:18081"); err == nil {
+			t.Errorf("%s: ожидали ошибку", name)
+		}
+	}
+	if _, err := Load(func(k string) string { return stand[k] }, "127.0.0.1:18081"); err == nil {
+		t.Error("без разработческего входа: ожидали ошибку")
+	}
+}

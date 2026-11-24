@@ -1,0 +1,314 @@
+== Опорные утверждения ==
+[ok] NBL/TimeZonesManager.cpp:139 ← void setTimezone
+[ok] NBL/TimeZonesManager.cpp:146 ← tzutil /s
+[ok] NBL/TimeZonesManager.cpp:150 ← --set
+[ok] NBL/TimeZonesManager.cpp:152 ← NGP::IO::Exec
+[ok] NBL/TimeZonesManager.cpp:156 ← Can't exec 'tzManager --set
+[ok] NBL/TimeZonesManager.cpp:215 ← #else
+[ok] NBL/TimeZonesManager.cpp:219 ← NGP::IO::Exec
+[ok] NBL/TimeZonesManager.cpp:231 ← set_timezone_id
+[ok] NBL/TimeZonesManager.cpp:411 ← void SetTimeZoneHandler
+[ok] NBL/TimeZonesManager.cpp:421 ← setTimezone
+[ok] NBL/TimeZonesManager.cpp:427 ← void GetTimeZoneHandler
+[ok] NBL/TimeZonesManager.cpp:437 ← fillResponse
+[ok] MMSS/TimeSynchronizer/tzManager/src/tzManager.cpp:32 ← setuid(0)
+[ok] MMSS/TimeSynchronizer/tzManager/src/tzManager.cpp:46 ← timedatectl status
+[ok] MMSS/TimeSynchronizer/tzManager/src/tzManager.cpp:98 ← timedatectl set-timezone
+[ok] P/tz/TimeZonesManager.proto:133 ← message SetTimeZoneRequest
+[ok] P/tz/TimeZonesManager.proto:139 ← message SetTimeZoneResponse
+[ok] internal/ngp/me.go:34 ← c.tz.GetTimeZone
+[ok] internal/ngp/me.go:42 ← Timezone: tz.GetCurrentTimezone().GetTimezoneId()
+[ok] P/security/SecurityService.proto:33 ← Method for unprivileged users
+[ok] P/security/SecurityService.proto:34 ← rpc CheckLogin
+[ok] P/security/SecurityService.proto:593 ← string login = 1
+[ok] P/security/SecurityService.proto:601 ← TAKEN = 1
+[ok] P/security/SecurityService.proto:602 ← FREE = 2
+[ok] P/security/SecurityService.proto:603 ← INVALID = 3
+[ok] NBL/SecurityService.cpp:3142 ← void ensureHasPermissions
+[ok] NBL/SecurityService.cpp:3143 ← USER_RIGHTS_SETUP_ACCESS_ALL
+[ok] NBL/SecurityService.cpp:3155 ← void CheckLoginHandler
+[ok] NBL/SecurityService.cpp:3181 ← CASE_SENSETIVE = false
+[ok] NBL/SecurityService.cpp:3182 ← sm->CheckLogin
+[ok] NBL/SecurityService.cpp:3183 ← CheckLoginResponse::FREE
+[ok] NBL/SecurityService.cpp:3187 ← CheckLoginResponse::TAKEN
+[ok] NBL/SecurityService.cpp:3192 ← CheckLoginResponse::UNSPECIFIED
+[ok] NBL/SecurityService.cpp:3197 ← CheckLoginResponse::INVALID
+[ok] NBL/SecurityService.cpp:3482 ← void ListUsersHandler
+[ok] NBL/SecurityService.cpp:3490 ← ensureHasPermissions(session)
+[ok] NBL/SecurityService.cpp:3510 ← sm->GetUsers
+[ok] NBL/SecurityService.cpp:3531 ← set_next_page_token
+[ok] NBL/PermissionsChecker.cpp:1307 ← HasUserRightsSetupAccess
+[ok] NBL/PermissionsChecker.cpp:1314 ← UNRESTRICTED_ACCESS_YES
+[ok] NBL/PermissionsChecker.cpp:1317 ← gp.user_rights_setup_access() >= access
+[ok] P/security/GlobalPermissions.proto:128 ← USER_RIGHTS_SETUP_ACCESS_ALL = 30
+[ok] P/security/SecurityService.proto:343 ← repeated string role_ids = 1
+[ok] P/security/SecurityService.proto:346 ← string page_token = 11
+[ok] P/security/SecurityService.proto:354 ← string next_page_token = 10
+[ok] NBL/ConfigurationService.cpp:2486 ← scheduleAddUnits
+[ok] NBL/ConfigurationService.cpp:2487 ← scheduleChangeUnits
+[ok] NBL/ConfigurationService.cpp:2488 ← scheduleRemoveUnits
+[ok] NBL/ConfigurationService.cpp:2833 ← req.removed()
+[ok] NBL/ConfigurationService.cpp:2839 ← boost::starts_with(currentUnitUid, prevUnitUid)
+[ok] NBL/ConfigurationService.cpp:2850 ← PrepareRemoveUnit
+[ok] NBL/ConfigurationService.cpp:2859 ← RemoveUnit
+[ok] NBL/IpintConfigurator.cpp:1095 ← DeviceIpintConfigurator::PrepareRemoveUnit
+[ok] NBL/IpintConfigurator.cpp:1101 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:1122 ← parsedUnitId.UnitPath.empty()
+[ok] NBL/IpintConfigurator.cpp:1129 ← state->MarkRemoved()
+[ok] NBL/ConfiguratorUtils.h:122 ← m_settings.SaveToPacket
+[ok] NBL/ConfiguratorUtils.h:127 ← h.changeSet.Removed
+[ok] NBL/IpintConfiguratorHelper.cpp:2738 ← createMembership(offers)
+[ok] NBL/IpintConfiguratorHelper.cpp:2781 ← void Settings::createMembership
+[ok] NBL/IpintConfiguratorHelper.cpp:2797 ← MEMBERSHIP_OFFER_TYPE
+[ok] NBL/DetectorConfigurator.cpp:2658 ← class RemoveDetectorsOnCameraRemove
+[ok] NBL/DetectorConfigurator.cpp:2665 ← VIDEO_SOURCE_OFFER
+[ok] NBL/DetectorConfigurator.cpp:2700 ← state->MarkRemoved()
+[ok] NBL/DetectorConfigurator.cpp:2714 ← class RemoveSubDetectorsOnDetectorRemove
+[ok] NBL/DetectorConfigurator.cpp:2757 ← state->MarkRemoved()
+[ok] NBL/ArchiveInterceptors.cpp:49 ← class RemoveBindingOnCameraChange
+[ok] NBL/ArchiveInterceptors.cpp:85 ← ArchiveSettings& current
+[ok] NBL/ArchiveInterceptors.cpp:91 ← contexts.erase(it)
+[ok] NBL/NodesConfigurator.cpp:304 ← UNIT_TYPE_DEVICEIPINT
+[ok] NBL/NodesConfigurator.cpp:323 ← UNIT_TYPE_DEVICEIPINT
+[ok] NBL/NodesConfigurator.cpp:325 ← AddIpintUnit
+[ok] NBL/IpintConfiguratorHelper.cpp:934 ← PropertyName::DISPLAY_ID
+[ok] NBL/IpintConfiguratorHelper.cpp:939 ← SuggestObjectId
+[ok] NBL/IpintConfiguratorHelper.cpp:957 ← Settings settings{id}
+[ok] NBL/IpintConfiguratorHelper.cpp:959 ← initModel
+[ok] NBL/IpintConfiguratorHelper.cpp:1164 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/IpintConfiguratorHelper.cpp:1201 ← CreateNewState<IpintConfigState>
+[ok] NBL/IpintConfiguratorHelper.cpp:1210 ← return ap
+[ok] NBL/DetectorConfigurator.cpp:2146 ← SuggestObjectId
+[ok] NBL/DetectorConfigurator.cpp:2226 ← GenerateUUID
+[ok] NBL/DetectorConfigurator.cpp:2231 ← CreateNewState<DetectorConfigState>
+[ok] NBL/GroupManager.cpp:132 ← MEMBERSHIP_OFFER_TYPE
+[ok] NBL/GroupManager.cpp:159 ← packet.MetaOffers = metaOffers
+[ok] NBL/GroupManager.cpp:166 ← m_configRepo->Commit
+[ok] NBL/gRpcEventsFactory.h:73 ← inline void AppendCachedEvent
+[ok] NBL/gRpcEventsFactory.h:78 ← set_is_retransmit(isRetransmit)
+[ok] NBL/gRpcEventsFactory.h:82 ← events.add_items()
+[ok] NBL/gRpcEventsFactory.h:83 ← makeEvent(cacheablePrefix, ev.event_type(), sysEvent)
+[ok] NBL/gRpcEventsFactory.h:86 ← events.add_items()->Swap(&ev)
+[ok] NBL/gRpcEventsFactory.h:124 ← guid, false
+[ok] NBL/EventSupplier.cpp:17 ← TGrpcEventsTraits::CopyCache
+[ok] NBL/EventSupplier.cpp:23 ← AppendCachedEvent
+[ok] NBL/EventSupplier.cpp:26 ← item.second.retransmit
+[ok] NBL/EventSupplier.cpp:71 ← TGrpcEventsTraits::PushBackCached
+[ok] NBL/EventSupplier.cpp:80 ← c.retransmit = prefix.is_retransmit()
+[ok] NBL/EventSupplier.cpp:83 ← c.event = event1
+[ok] NBL/NotifierImpl.h:120 ← runPullEventsWriter(req, resp, ctx, false
+[ok] NBL/NotifierImpl.h:188 ← runPullEventsWriter(req, resp, ctx, true
+[ok] NBL/EventSender.cpp:41 ← chunkLength
+[ok] NBL/EventSender.cpp:93 ← IsCacheable(ev0)
+[ok] NBL/EventSender.cpp:98 ← mutable_cacheable()
+[ok] NBL/EventSender.cpp:175 ← m_withEventDetails
+[ok] CN/include/CommonNotificationCpp/GenericEventSupplier.h:239 ← CopyCache(m_store.cleanAndGet())
+[ok] CN/include/CommonNotificationCpp/GenericEventSupplier.h:284 ← CopyCache(m_store.cleanAndGet())
+[ok] CN/include/CommonNotificationCpp/GenericEventsCache.h:184 ← mark as retransmit events from cache
+[ok] CN/include/CommonNotificationCpp/GenericEventsCache.h:185 ← retransmit = true
+[ok] NBL/StateEventsBroker.cpp:52 ← EEventType_Name
+[ok] NBL/StateEventsBroker.cpp:62 ← SendCachedEvent
+[ok] NBL/StateEventsBroker.cpp:64 ← SendOneShotEvent
+[ok] NBL/Events.cpp:374 ← makeTypedTag
+[ok] NBL/Events.cpp:377 ← fmt::underlying(eventTypeId)
+[ok] NBL/Events.cpp:398 ← NGrpcNotification::AppendCachedEvent
+[ok] NBL/Events.cpp:404 ← c.second.retransmit
+[ok] P/events/Notification.proto:43 ← oneof subtype
+[ok] P/events/Notification.proto:45 ← CacheableEvent
+[ok] P/events/Notification.proto:72 ← Only for PullDetailedEvents
+[ok] P/events/Notification.proto:88 ← message CacheableEvent
+[ok] P/events/Events.proto:43 ← ET_HostStatusChangedEvent = 18
+[ok] P/events/Events.proto:44 ← ET_InternalHostStatus = 50
+[ok] P/events/Events.proto:48 ← ET_ObjectActivatedEvent = 22
+[ok] internal/ngp/events.go:91 ← ET_HostStatusChangedEvent
+[ok] internal/ngp/events.go:442 ← ET_ObjectActivatedEvent
+[ok] internal/ngp/events.go:444 ← ObjectActivatedEvent{}
+[ok] NBL/DomainManager.cpp:334 ← E_ADDING
+[ok] NBL/DomainManager.cpp:364 ← ForceUpdate
+[ok] NBL/DomainManager.cpp:435 ← E_REMOVING
+[ok] NBL/DomainManager.cpp:461 ← ForceUpdate
+[ok] NBL/NodeStatesWatchdog.cpp:263 ← GetNodes
+[ok] NBL/NodeStatesWatchdog.cpp:409 ← EnumerateHostStatuses
+[ok] NBL/NodeStatesWatchdog.cpp:448 ← set_domain(in.DomainName.in())
+[ok] NBL/NodeStatesWatchdog.cpp:514 ← currentStatus.DomainName.in()
+[ok] NBL/NodeStatesWatchdog.cpp:531 ← makeEvent(currentStatus
+[ok] NBL/NodeStatesWatchdog.cpp:545 ← HOST_STOPPED
+[ok] NBL/NodeStatesWatchdog.cpp:582 ← MakeBinaryEvent(hostEv)
+[ok] NBL/NodeStatesWatchdog.cpp:585 ← InternalHostStatus
+[ok] NBL/NodeStatesWatchdog.cpp:598 ← AppendCachedEvent
+[ok] NBL/EventTypeTraits.h:500 ← ET_HostStatusChangedEvent
+[ok] NBL/EventTypeTraits.h:505 ← s.node_name()
+[ok] NBL/DomainNotificationService.cpp:57 ← ET_HostStatusChangedEvent
+[ok] NBL/DomainNotificationService.cpp:58 ← ET_InternalHostStatus
+[ok] NBL/DomainNotificationService.cpp:103 ← strictlyCurrentNode
+[ok] NBL/DomainNotificationService.cpp:111 ← m_cache[node].Include
+[ok] P/events/Events.proto:1711 ← string domain = 2
+[ok] P/events/Events.proto:1714 ← EHostState status = 6
+[ok] internal/ngp/events.go:434 ← ET_HostStatusChangedEvent
+[ok] internal/ngp/events.go:436 ← HostStatus{}
+[ok] internal/live/live.go:450 ← ngp.KindConfig, ngp.KindTopology
+[ok] internal/live/live.go:457 ← ngp.KindState
+[ok] internal/live/live.go:699 ← ngp.SourceHost
+[ok] internal/live/live.go:707 ← status.Link = ev.Link
+[ok] docs/dev-notes/работа/stand_probe_factory_avdetector.out.txt:9 ← PeopleCounter
+[ok] docs/dev-notes/работа/stand_probe_factory_avdetector.out.txt:11 ← SceneDescription
+[ok] NBL/DetectorConfigurator.cpp:99 ← MOTION_DETECTOR
+[ok] NBL/DetectorConfigurator.cpp:100 ← SCENE_DESCRIPTION_DETECTOR
+[ok] NBL/DetectorConfigurator.cpp:2045 ← crossoneline
+[ok] NBL/DetectorConfigurator.cpp:2048 ← boost::to_lower_copy(ref.detector)
+[ok] NBL/DetectorConfigurator.cpp:2296 ← PROP_DETECTOR_TYPE
+[ok] NBL/DetectorConfigurator.cpp:2305 ← index.find(detector.get())
+[ok] NBL/DetectorConfigurator.cpp:2435 ← UNIT_TYPE_AVDETECTOR
+[ok] NBL/DetectorConfigurator.cpp:2446 ← detector->AppDataSources
+[ok] NBL/DetectorConfigurator.cpp:2454 ← s.ParentDetector = detectorId
+[ok] NBL/DetectorConfigurator.cpp:2542 ← AddDetectorUnit
+[ok] NBL/DetectorConfigurator.cpp:2561 ← changePropertiesFromPublicParams
+[ok] NBL/DetectorConfigurator.cpp:2933 ← DetermineDetectorSubtype
+[ok] NBL/DetectorConfigurator.cpp:2935 ← AddAppDataDetectorFactory
+[ok] NBL/DetectorConfigurator.cpp:2967 ← PROP_DETECTOR_TYPE
+[ok] NBL/DetectorConfigurator.cpp:2990 ← detectorInfoRef.detector
+[ok] NBL/DetectorConfigurator.cpp:3058 ← SCENE_DESCRIPTION_DETECTOR
+[ok] NBL/DetectorConfigurator.cpp:3059 ← DetectorSubtype::FullTracker
+[ok] NBL/DetectorConfigurator.cpp:2208 ← settings.displayName.empty()
+[ok] NBL/DetectorConfigurator.cpp:2212 ← settings.displayName =
+[ok] NBL/DetectorConfigurator.cpp:2233 ← settings.GetServiceName().Qualify()
+[ok] NBL/DetectorConfigurator.cpp:2360 ← Try to find camera and stream by parentUnit
+[ok] NBL/DetectorConfigurator.cpp:2472 ← INPUT_TYPE_VIDEO
+[ok] NBL/ConfigurationService.cpp:2707 ← req.force_add_units()
+[ok] C/docs/axxon-one-coverage.html:1011 ← detector id=\"CrossOneLine\"
+[ok] internal/opplan/opplan.go:52 ← Detector: "linecross"
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 179, расхождений: 0
+
+== Разделы и обязательные примеры ==
+[ok] ## 1. Н-84.
+[ok] ## 2. Н-85.
+[ok] ## 3. Н-86.
+[ok] ## 4. Ф-2.
+[ok] ## 5. Ф-6.
+[ok] ## 6. Ф-10.
+[ok] **Н-84 — да.**
+[ok] **Н-85 — да.**
+[ok] **Н-86 — частично.**
+[ok] **Ф-2 — да.**
+[ok] **Ф-6 — да.**
+[ok] **Ф-10 — да.**
+[ok] event_name: "axxonsoft.bl.events.CacheableEvent"
+[ok] event_name: "axxonsoft.bl.events.ObjectActivatedEvent"
+[ok] is_retransmit: true
+[ok] type: "AppDataDetector"
+[ok] value_string: "SceneDescription"
+[ok] value_string: "CrossOneLine"
+[ok] uid: "hosts/Node1/AVDetector.1"
+[ok] ET_HostStatusChangedEvent
+[ok] HostStatus.domain
+[ok] SetObjectsMembership
+[ok] порядок: пара CacheableEvent → ObjectActivatedEvent
+[ok] порядок: пара SceneDescription → CrossOneLine
+Проверок содержимого: 24, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/plans/С-стенд.md:190-196 | ## 9. Вопросы исследователю NGP
+заметка:22 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:196 | rpc SetTimeZone (SetTimeZoneRequest) returns (SetTimeZoneResponse) {
+заметка:22 internal/ngp/me.go:25 | //   - Timezone — TimeZoneManager.GetTimeZone.current_timezone.timezone_id, Н-3: пояс ОС у
+заметка:22 internal/ngp/me.go:42 | Timezone: tz.GetCurrentTimezone().GetTimezoneId(),
+заметка:28 ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:139-157 | void setTimezone(DECLARE_LOGGER_ARG, const bl::tz::SetTimeZoneRequest& req)
+заметка:28 ../ngp.axxon/mmss/TimeSynchronizer/tzManager/src/tzManager.cpp:30-36 | int main(int argc, char **argv)
+заметка:28 ../ngp.axxon/mmss/TimeSynchronizer/tzManager/src/tzManager.cpp:90-99 | else if (std::string("--set") == argv[1])
+заметка:28 ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:141-146 | #ifdef _WIN32
+заметка:29 ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:411-425 | void SetTimeZoneHandler(
+заметка:30 ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:427-440 | void GetTimeZoneHandler(
+заметка:30 ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:215-237 | #else
+заметка:30 ../ngp.axxon/mmss/TimeSynchronizer/tzManager/src/tzManager.cpp:44-68 | if (std::string("--get") == argv[1])
+заметка:31 internal/ngp/me.go:29-43 | func (c *Conn) Me(ctx context.Context, s Session) (MeInfo, error) {
+заметка:35 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/tz/TimeZonesManager.proto:133-141 | message SetTimeZoneRequest
+заметка:35 ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:148-157 | NGP::IO::ProcessOutputLinesSequence pipeData;
+заметка:49 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:74 | rpc ListUsers (ListUsersRequest) returns (ListUsersResponse) {
+заметка:55 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:591-607 | message CheckLoginRequest
+заметка:55 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:29-38 | // ==================================
+заметка:56 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3155-3188 | void CheckLoginHandler(
+заметка:57 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3189-3200 | catch (const CORBA::Exception& ex)
+заметка:62 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3482-3491 | void ListUsersHandler(
+заметка:62 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3142-3146 | void ensureHasPermissions(PSessionReader const& session,
+заметка:62 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalPermissions.proto:122-129 | enum EUserRightsSetupAccess
+заметка:63 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1307-1318 | virtual bool HasUserRightsSetupAccess(bl::security::EUserRightsSetupAccess access, PSessio
+заметка:64 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:340-355 | message ListUsersRequest
+заметка:84 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2823-2861 | void scheduleRemoveUnits(
+заметка:85 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1095-1140 | bool DeviceIpintConfigurator::PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoad
+заметка:85 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:119-131 | void flushChangedState(ChangesHolder& h) const
+заметка:86 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2728-2739 | void Settings::saveMetaOffers(nis::TOffers& out) const
+заметка:86 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2781-2800 | void Settings::createMembership(NInfraServer::TOffers& offers) const
+заметка:87 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2658-2705 | class RemoveDetectorsOnCameraRemove : public IOffersChangeInterceptor, public NLogging::Wi
+заметка:87 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2714-2763 | class RemoveSubDetectorsOnDetectorRemove
+заметка:88 ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:49-108 | class RemoveBindingOnCameraChange
+заметка:88 docs/adr/021-unit-deletion-cascade/021-unit-deletion-cascade.md:48-56 | ### Решение
+заметка:92 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2481-2494 | boost::signals2::signal<void()> continuation;
+заметка:98 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:288-327 | bool PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit* added, BatchLoa
+заметка:99 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:929-960 | const auto& props = added->properties();
+заметка:99 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1210 | // Set new config
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2142-2148 | std::string AddDetectorUnit(DECLARE_LOGGER_ARG, DetectorSettings const& essentialSettings,
+заметка:100 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2225-2243 | // Set detector GUID in
+заметка:101 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:123-167 | bool commitChanges(const bl::groups::SetObjectsMembershipRequest& req, NGrpcHelpers::RpcCo
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1161-1166 | if (!detectorName.empty())
+заметка:126 docs/dev-notes/работа/стенд-подготовка.md:60 | **Ф-2. Предупреждения о теле `ET_ObjectActivatedEvent` (открыто, вопрос исследователю NGP)
+заметка:132 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87 | inline void AppendCachedEvent(::axxonsoft::bl::events::Events& events, ::axxonsoft::bl::ev
+заметка:133 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:71-84 | void TGrpcEventsTraits::PushBackCached(const TEvent& event0, const TEvent& event1, Parsed:
+заметка:134 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:115-121 | void PullEventsHandler(
+заметка:134 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:192-209 | void runPullEventsWriter(
+заметка:134 ../ngp.axxon/BL/NativeBL/EventSender.cpp:32-72 | std::deque<PEvents> SplitToChunksImpl(PEvents in)
+заметка:135 ../ngp.axxon/BL/NativeBL/EventSender.cpp:79-121 | void eventsTranformer(bl::events::Events& in)
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:38-80 | message Details
+заметка:139 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:139 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:274-287 | bool UpdateChannelFilter(const std::string& clientId, const TFilterType & filter)
+заметка:140 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:178-187 | cacheableEvents_t getCache()
+заметка:140 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:17-28 | PEvents TGrpcEventsTraits::CopyCache(const Parsed::cacheableEvents_t& cache)
+заметка:141 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:117-125 | template<typename TGrpcEvent>
+заметка:142 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 | void sendEvent(const std::string& id,
+заметка:146 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:41-53 | out.mutable_object_id_ext()->set_access_point(id);
+заметка:146 ../ngp.axxon/BL/NativeBL/Events.cpp:371-405 | // Ensures uniqueness of tags per gRPC event type when several events are produced from on
+заметка:172 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:42-49 | // Message type: HostStatus
+заметка:180 internal/ngp/events.go:390-399 | // convertEvent переводит событие NGP в Event. Типы вне белого списка и тела другого типа 
+заметка:180 internal/ngp/events.go:442-451 | case eventspb.EEventType_ET_ObjectActivatedEvent:
+заметка:188 docs/dev-notes/работа/стенд-подготовка.md:68 | **Ф-6. Живой индекс не видит ввод узла в домен (открыто, к С4).** После `AddNode` бакенд б
+заметка:194 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:315-343 | auto operation = [&]() -> bool
+заметка:194 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:410-439 | auto operation = [&]() -> bool
+заметка:194 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:360-368 | auto completionFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, std::move(op
+заметка:194 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:457-463 | auto completionFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, std::move(op
+заметка:195 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:251-266 | void syncNodesState()
+заметка:195 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:502-533 | for (auto const& currentStatus : NCorbaHelpers::make_range(currentNodes))
+заметка:195 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:535-553 | for (auto it = nodes.begin(); it != nodes.end();)
+заметка:196 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:439-475 | auto makeEvent = [&events, this](
+заметка:196 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1691-1716 | message HostStatus
+заметка:196 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:495-506 | template<>
+заметка:197 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:573-603 | // Send events
+заметка:197 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:42-49 | // Message type: HostStatus
+заметка:198 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-69 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:198 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:95-112 | for (const auto& eventFilters : boost::adaptors::values(m_sessionsMap))
+заметка:198 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:393-418 | static InfraServer::HostStatusSeq* GetNodes(
+заметка:202 internal/ngp/events.go:82-93 | // Тип 4 IpDeviceStateChangedEvent не берём (В-26 «б»). Поле domain_wide не ставим: новые 
+заметка:203 internal/ngp/events.go:434-451 | case eventspb.EEventType_ET_HostStatusChangedEvent:
+заметка:203 internal/live/live.go:450-458 | case ngp.KindConfig, ngp.KindTopology:
+заметка:204 internal/live/live.go:692-711 | // applyState применяет пачку событий связи без RPC. Объект, которого нет в индексе, пропу
+заметка:213 internal/opplan/opplan.go:52-54 | "linecross": {Detector: "linecross", SensitivityProperty: "sensitivity"},
+заметка:219 docs/dev-notes/работа/stand_probe_factory_avdetector.out.txt:1-11 | == factory AVDetector у hosts/Node1/DeviceIpint.1/VideoChannel.0
+заметка:219 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:99-100 | const char* const MOTION_DETECTOR = "MotionDetection";
+заметка:220 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3052-3060 | boost::optional<DetectorSubtype> DetermineDetectorSubtype(GDRV::DetectorInfo const& detect
+заметка:220 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2930-2935 | if (reqUnit.WithFactory() && detectorInfo)
+заметка:220 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2959-2992 | bl::config::EnumerationConstraints* detectorEnum = nullptr;
+заметка:221 ../consolem/docs/axxon-one-coverage.html:1011 | {"i":"det-364","a":"det","s":"cfg","v":"high","o":"Детектор Line crossing (Пересечение лин
+заметка:221 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2031-2066 | bool checkByParentDetectorSubtype(DetectorInfoRef const& ref, boost::optional<DetectorSubt
+заметка:222 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2434-2461 | else if (parentId.UnitPath.empty()
+заметка:223 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2296-2308 | detector = detector ? getPropertyStringOrDefault(added->properties(), PROP_DETECTOR_TYPE, 
+заметка:242 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2205-2213 | // Init device
+заметка:242 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2360-2405 | // Try to find camera and stream by parentUnit's UID.
+заметка:242 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2230-2243 | // Set new config
+заметка:261 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2441-2455 | auto const* detector = scopedAccess.GetComponent<NComponents::Detector>(detectorId);
+заметка:263 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2700-2716 | auto addErrorResp = [](const bl::config::ChangeConfigRequest& req,
+заметка:267 internal/opplan/opplan.go:50-54 | var detectorFactories = map[string]Factory{
+заметка:269 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2542-2562 | auto const ap = AddDetectorUnit(GET_LOGGER_PTR, s, yield, loader);
+заметка:292 docs/dev-notes/ngp-ответы-1.2б.md:39 | Factory перечисляет допустимые значения `detector` как `detectorInfoRef.detector` (`NBL/De
+заметка:292 ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2031-2066 | bool checkByParentDetectorSubtype(DetectorInfoRef const& ref, boost::optional<DetectorSubt
+
+Всего ссылок-диапазонов: 100, ошибок: 0
+
+ИТОГ: расхождений 0

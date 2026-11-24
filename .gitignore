@@ -17,6 +17,7 @@ deploy/stand-nodes.env
 bin/
 .run/
 tests/acceptance/reports/*.txt
+tests/acceptance/reports/stand/*.txt
 
 # Obsidian: общие настройки хранилища — в git; рабочее место и тема — личные
 .obsidian/workspace*.json

@@ -36,6 +36,10 @@ type config struct {
 	// Поток событий живёт на одном экземпляре, а чередователь шлёт подписку на любой. Для показа WebUI
 	// (run2.sh с WEBUI=1); приёмка идёт без флага и видит 404, как без закрепляющего балансировщика.
 	watchFallback bool
+	// noHeaderTimeout: ждать заголовок ответа экземпляра без предела. Для стенда (accept-stand.sh):
+	// создание устройства и проба ждут настоящий драйвер дольше 5 с (В-1 С-ЧТЕН, решение владельца
+	// 2026-11-24). На поддельном NGP предел остаётся.
+	noHeaderTimeout bool
 }
 
 type alternator struct {
@@ -122,6 +126,9 @@ func newAlternator(cfg config) (*alternator, error) {
 			ResponseHeaderTimeout: responseHeaderTimeout,
 			DisableCompression:    true,
 		},
+	}
+	if cfg.noHeaderTimeout {
+		p.transport.ResponseHeaderTimeout = 0
 	}
 	logWriter := io.Writer(io.Discard)
 	if cfg.logPath != "" {

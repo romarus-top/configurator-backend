@@ -31,6 +31,9 @@ type Config struct {
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
 	TestResetURL string
+	// TestStand — CONFIGURATOR_TEST_STAND: «ngp» — служебные операции на реальном NGP, состояние
+	// стенда в SharedKV (план С-стенд, 3.1); пусто — поддельный NGP по TestResetURL.
+	TestStand string
 	// TestLease и TestSkew — короткие сроки захвата для сценариев; читаются только при TestSupport.
 	TestLease time.Duration
 	TestSkew  time.Duration
@@ -84,6 +87,7 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		VisibilityAll: getenv("CONFIGURATOR_VISIBILITY_ALL") == "1",
 		TestSupport:   getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
 		TestResetURL:  getenv("CONFIGURATOR_TEST_RESET_URL"),
+		TestStand:     getenv("CONFIGURATOR_TEST_STAND"),
 	}
 	if raw := getenv("CONFIGURATOR_INDEX_BUILD_BUDGET"); raw != "" {
 		var err error
@@ -108,6 +112,17 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		if cfg.TestOpResolve, err = testDuration(getenv, "CONFIGURATOR_TEST_OP_RESOLVE"); err != nil {
 			return Config{}, err
 		}
+	}
+	switch {
+	case cfg.TestStand == "":
+	case cfg.TestStand != "ngp":
+		return Config{}, fmt.Errorf("CONFIGURATOR_TEST_STAND: известен только режим ngp, получено %q", cfg.TestStand)
+	case !cfg.TestSupport:
+		return Config{}, errors.New("CONFIGURATOR_TEST_STAND=ngp требует CONFIGURATOR_TEST_SUPPORT=1")
+	case cfg.TestResetURL != "":
+		return Config{}, errors.New("CONFIGURATOR_TEST_STAND=ngp и CONFIGURATOR_TEST_RESET_URL взаимоисключающие")
+	case !cfg.DevLogin.Enabled:
+		return Config{}, errors.New("CONFIGURATOR_TEST_STAND=ngp требует разработческого входа CONFIGURATOR_DEV_LOGIN=1")
 	}
 	if cfg.TestSupport && !netutil.IsLoopbackAddr(listen) {
 		return Config{}, errors.New("служебные операции /test/* на адресе не loopback запрещены")

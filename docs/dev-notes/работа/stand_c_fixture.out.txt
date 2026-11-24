@@ -1,0 +1,66 @@
+# С-НАБОР на стенде, 2026-11-24T06:24:23+05:00: scripts/stand-fixture.py --backend http://127.0.0.1:18081 --out .run/stand-c (CONFIGURATOR_TEST_STAND=ngp)
+units: заменено 19 (в исходном наборе 342)
+me: заменён по GET /me; timezone: заменён по GET /me
+access.users: текущий пользователь заменён, оставлено 386; остальной access оставлен
+$comment: оставлен как в исходном наборе
+version: оставлен как в исходном наборе
+capturedAt: оставлен как в исходном наборе
+kinds: оставлено 19
+profiles: оставлено 19
+layouts: оставлено 4
+rules: оставлено 7
+ruleVersions: оставлено 4
+ruleFires: оставлено 4
+schedules: оставлено 10
+dayGroups: оставлено 3
+modes: оставлен как в исходном наборе (3 ключей)
+modeManual: оставлен как в исходном наборе
+maintenanceWindows: оставлено 1
+network: оставлено 0
+discovery: оставлено 0
+settings: оставлен как в исходном наборе (2 ключей)
+licenses: оставлено 0
+licenseKeys: оставлено 0
+journal: оставлено 18
+reference: оставлен как в исходном наборе (10 ключей)
+streamAccounts: оставлено 2
+archiveWatches: оставлено 0
+archiveScans: оставлено 1
+relays: оставлен как в исходном наборе (1 ключей)
+stand: оставлен как в исходном наборе (6 ключей)
+ПРЕДУПРЕЖДЕНИЕ: в оставленных разделах 58 ссылок на uid исходного набора, которых нет у бакенда:
+  archiveScans[].archiveId: 1
+  archiveScans[].deviceId: 1
+  journal[].deviceId: 5
+  ruleFires[].events[].deviceId: 4
+  ruleFires[].sourceDeviceIds[]: 4
+  ruleFires[].steps[].action.target.include[].uid: 4
+  ruleFires[].steps[].deviceId: 4
+  ruleVersions[].rule.conditions[].target.include[].uid: 2
+  ruleVersions[].rule.serverId: 4
+  ruleVersions[].rule.steps[].target.include[].uid: 6
+  ruleVersions[].rule.triggers[].target.include[].uid: 4
+  rules[].conditions[].target.include[].uid: 1
+  rules[].serverId: 7
+  rules[].steps[].target.include[].uid: 4
+  rules[].triggers[].target.include[].uid: 7
+Версии не пересчитываются (риск Р-2); поля version в наборе:
+  version: 1
+  profiles[].version: 19
+  profiles[].uses[].version: 24
+  units[].version: 19
+  rules[].version: 7
+  schedules[].version: 10
+  dayGroups[].version: 3
+  modes.version: 1
+  maintenanceWindows[].version: 1
+  access.version: 1
+  settings.version: 1
+  archiveScans[].version: 1
+rc=0
+## diff -qr копии с consolem
+tests: без различий
+Files ../consolem/api/fixture.js and .run/stand-c/api/fixture.js differ
+Files ../consolem/api/fixtures/one-domain.json and .run/stand-c/api/fixtures/one-domain.json differ
+## виды объектов набора
+{'domain': 1, 'server': 3, 'stream': 4, 'camera': 4, 'folder': 2, 'det': 1, 'archive.local': 2, 'volume': 2}

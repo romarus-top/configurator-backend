@@ -54,8 +54,15 @@ func main() {
 	applyTestSupport(&deps, cfg)
 	// Описания видов постоянны для сборки: ETag одинаков у всех экземпляров (ADR-006).
 	log.Info("описания видов загружены", "etag", deps.Kinds.ETag(), "kinds", deps.Kinds.Len())
-	stand := standreset.HTTP{URL: cfg.TestResetURL}
-	standEnabled := cfg.TestSupport && cfg.TestResetURL != ""
+	// Состояние стенда З-2: у поддельного NGP — его управление (TestResetURL), у реального NGP —
+	// запись SharedKV (CONFIGURATOR_TEST_STAND=ngp, план С-стенд, 3.2); её создаёт вход ниже.
+	var stand standBackend
+	var signaler httpapi.Signaler
+	if cfg.TestResetURL != "" {
+		fake := standreset.HTTP{URL: cfg.TestResetURL}
+		stand, signaler = fake, fake
+	}
+	standEnabled := cfg.TestSupport && (cfg.TestResetURL != "" || cfg.TestStand == "ngp")
 	if cfg.TestSupport {
 		log.Warn("включены служебные операции /test/*", "listen", cfg.Listen)
 	}
@@ -75,6 +82,13 @@ func main() {
 		defer conn.Close()
 		deps.Conn = conn
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
+		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
+		if cfg.TestStand == "ngp" {
+			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
+			kv := &standreset.KV{Store: conn, Do: httpapi.SystemDo(system)}
+			stand = kv
+			deps.Tests.Resetter = kv
+		}
 		if standEnabled {
 			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, cfg.DevLogin.ActAsPassword, time.Now, stand)
 		}
@@ -89,7 +103,6 @@ func main() {
 		// видимость пользователя — фильтр на чтении; сейчас заглушка К-32.
 		log.Warn("видимость: заглушка К-32 «все видят всё» (CONFIGURATOR_VISIBILITY_ALL=1); NGP не отсекает недоступное пользователю")
 		visibility := httpapi.AllVisible{}
-		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, visibility)
 		instance := sse.RandomClientID()[:8]
 		liveIndex := live.New(live.Options{
@@ -141,7 +154,7 @@ func main() {
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere
 	if standEnabled {
 		watch := standWatch(log, stand, deps.Hub, afterStandReset)
-		deps.Tests.Events = stand
+		deps.Tests.Events = signaler
 		deps.Tests.AfterReset = watch.Check
 		go watch.Run(ctx, standWatchInterval)
 	}
@@ -164,6 +177,12 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("сервер остановлен")
+}
+
+// standBackend — состояние и сброс стенда: standreset.HTTP или standreset.KV.
+type standBackend interface {
+	httpapi.StandStateReader
+	httpapi.Resetter
 }
 
 // standWatchInterval — как часто экземпляр сверяет поколение стенда, если /test/reset пришёл

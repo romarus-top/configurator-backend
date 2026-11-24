@@ -36,6 +36,7 @@ CONFIGURATOR_DEV_NGP_USER=""
 CONFIGURATOR_DEV_NGP_PASSWORD=""
 CONFIGURATOR_SYSTEM_NGP_USER=""
 CONFIGURATOR_SYSTEM_NGP_PASSWORD=""
+CONFIGURATOR_TEST_ACTAS_PASSWORD=""
 line_number=0
 while IFS= read -r line || [[ -n "$line" ]]; do
   line_number=$((line_number + 1))
@@ -54,9 +55,13 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     CONFIGURATOR_DEV_NGP_PASSWORD) CONFIGURATOR_DEV_NGP_PASSWORD=$value ;;
     CONFIGURATOR_SYSTEM_NGP_USER) CONFIGURATOR_SYSTEM_NGP_USER=$value ;;
     CONFIGURATOR_SYSTEM_NGP_PASSWORD) CONFIGURATOR_SYSTEM_NGP_PASSWORD=$value ;;
+    # Пароль actAs (В-82): бакенд входит под логином actAs с ним; пусто — пароль З-1.
+    CONFIGURATOR_TEST_ACTAS_PASSWORD) CONFIGURATOR_TEST_ACTAS_PASSWORD=$value ;;
+    # Логины для проб стенда; бакенд их не читает.
+    CONFIGURATOR_TEST_ACTAS_USER|CONFIGURATOR_STAND_NARROW_NGP_USER|CONFIGURATOR_STAND_NARROW_NGP_PASSWORD) ;;
     *)
       echo "Неизвестный ключ $key в deploy/stand.env, строка $line_number." >&2
-      echo "Допустимы CONFIGURATOR_DEV_NGP_USER, CONFIGURATOR_DEV_NGP_PASSWORD, CONFIGURATOR_SYSTEM_NGP_USER, CONFIGURATOR_SYSTEM_NGP_PASSWORD." >&2
+      echo "Допустимы CONFIGURATOR_DEV_NGP_USER, CONFIGURATOR_DEV_NGP_PASSWORD, CONFIGURATOR_SYSTEM_NGP_USER, CONFIGURATOR_SYSTEM_NGP_PASSWORD, CONFIGURATOR_TEST_ACTAS_USER, CONFIGURATOR_TEST_ACTAS_PASSWORD, CONFIGURATOR_STAND_NARROW_NGP_USER, CONFIGURATOR_STAND_NARROW_NGP_PASSWORD." >&2
       exit 2
       ;;
   esac
@@ -67,6 +72,9 @@ if [[ -z "$CONFIGURATOR_DEV_NGP_PASSWORD" || -z "$CONFIGURATOR_SYSTEM_NGP_PASSWO
 fi
 export CONFIGURATOR_DEV_NGP_USER CONFIGURATOR_DEV_NGP_PASSWORD
 export CONFIGURATOR_SYSTEM_NGP_USER CONFIGURATOR_SYSTEM_NGP_PASSWORD
+if [[ -n "$CONFIGURATOR_TEST_ACTAS_PASSWORD" ]]; then
+  export CONFIGURATOR_TEST_ACTAS_PASSWORD
+fi
 
 if [[ ! -f deploy/stand-nodes.env ]]; then
   echo "Нет deploy/stand-nodes.env: его пишет scripts/stand-nodes.py." >&2
@@ -110,6 +118,7 @@ if [[ "$DRY_RUN" == 1 ]]; then
   echo "  CONFIGURATOR_DEV_NGP_PASSWORD=<скрыто>"
   echo "  CONFIGURATOR_SYSTEM_NGP_USER=$CONFIGURATOR_SYSTEM_NGP_USER"
   echo "  CONFIGURATOR_SYSTEM_NGP_PASSWORD=<скрыто>"
+  echo "  CONFIGURATOR_TEST_ACTAS_PASSWORD=${CONFIGURATOR_TEST_ACTAS_PASSWORD:+<скрыто>}"
   echo "  CONFIGURATOR_NGP_ADDR=$CONFIGURATOR_NGP_ADDR"
   echo "  CONFIGURATOR_NGP_SERVER_NAME=$CONFIGURATOR_NGP_SERVER_NAME"
   echo "  CONFIGURATOR_NGP_CA_FILE=$CONFIGURATOR_NGP_CA_FILE"
@@ -119,7 +128,7 @@ if [[ "$DRY_RUN" == 1 ]]; then
   echo "  CONFIGURATOR_TEST_STAND=ngp"
   echo "bin/configurator --listen 127.0.0.1:18081"
   echo "bin/configurator --listen 127.0.0.1:18082 (через --b-cmd чередователя)"
-  echo "bin/alternator --listen 127.0.0.1:18080 --a http://127.0.0.1:18081 --b http://127.0.0.1:18082 --restart-after ${RESTART_AFTER:-100}"
+  echo "bin/alternator --listen 127.0.0.1:18080 --a http://127.0.0.1:18081 --b http://127.0.0.1:18082 --restart-after ${RESTART_AFTER:-100} --no-header-timeout"
   echo "python3 tests/acceptance/run.py --target stand --stand http://127.0.0.1:18080 --manifest tests/acceptance/manifest.yaml --prototype ${PROTOTYPE:-0.1a} --api $STAND_API --tests $STAND_TESTS --alternator-summary .run/summary.json"
   exit 0
 fi
@@ -198,6 +207,7 @@ bin/alternator \
   --b http://127.0.0.1:18082 \
   --b-cmd "bin/configurator --listen 127.0.0.1:18082" \
   --restart-after "${RESTART_AFTER:-100}" \
+  --no-header-timeout \
   --log .run/alternator.jsonl \
   --summary .run/summary.json &
 alternator_pid=$!

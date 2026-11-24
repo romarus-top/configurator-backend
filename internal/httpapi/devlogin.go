@@ -110,6 +110,15 @@ func NewSystemLogin(conn *ngp.Conn, login, password string, now func() time.Time
 	return d
 }
 
+// SystemDo переводит сеанс в вызов с токеном без сведений о сеансе — форма standreset.KV.Do.
+// Режим стенда читает своё состояние под системным аккаунтом (К-32): учётка запроса
+// становится известна только из этого состояния.
+func SystemDo(sessions Sessions) func(ctx context.Context, fn func(ctx context.Context) error) error {
+	return func(ctx context.Context, fn func(ctx context.Context) error) error {
+		return sessions.Do(ctx, func(ctx context.Context, _ ngp.Session) error { return fn(ctx) })
+	}
+}
+
 type devLogin struct {
 	// system — сеанс системного аккаунта: состояние стенда не подменяет учётку (NewSystemLogin).
 	system   bool

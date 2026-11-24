@@ -325,6 +325,30 @@ class RunAcceptanceTests(unittest.TestCase):
         self.assertTrue(errors)
         self.assertTrue(any("restartFailed" in error for error in errors))
 
+    def test_alternator_slow_header_fails_on_fake(self):
+        summary = copy.deepcopy(self.summary)
+        summary["maxHeaderMs"] = 5001
+        errors = run.evaluate(
+            self.manifest, "0.0", self.report("green.txt"), self.baseline, [], summary
+        )
+        self.assertTrue(any("maxHeaderMs" in error for error in errors))
+
+    def test_alternator_slow_header_allowed_on_stand(self):
+        # В-1 (С-ЧТЕН, решение владельца 2026-11-24): на стенде предела времени ответа нет,
+        # создание устройства ждёт настоящий драйвер.
+        summary = copy.deepcopy(self.summary)
+        summary["maxHeaderMs"] = 60000
+        errors = run.evaluate(
+            self.manifest, "0.0", self.report("green.txt"), self.baseline, [], summary,
+            target="stand",
+        )
+        self.assertFalse(any("maxHeaderMs" in error for error in errors), errors)
+
+    def test_stand_reports_go_to_own_folder(self):
+        self.assertEqual(run.ACCEPTANCE_DIR / "reports" / "stand", run._report_path("0.0", None, "stand").parent)
+        self.assertEqual(run.ACCEPTANCE_DIR / "reports", run._report_path("0.0", None, "fake").parent)
+        self.assertEqual(Path("x/y.txt"), run._report_path("0.0", "x/y.txt", "stand"))
+
     def test_wrong_consolem_commit_refuses(self):
         with mock.patch.object(run, "consolem_commit", return_value="0000000"):
             code = run.main([

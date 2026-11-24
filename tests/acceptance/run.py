@@ -206,7 +206,8 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary, targ
         if summary.get("badGateway") != 0:
             errors.append("чередователь: badGateway должен быть равен 0")
         max_header_ms = summary.get("maxHeaderMs")
-        if max_header_ms is None or max_header_ms >= 5000:
+        # На стенде предела нет: настоящий драйвер отвечает дольше 5 с (В-1 С-ЧТЕН, 2026-11-24).
+        if target != "stand" and (max_header_ms is None or max_header_ms >= 5000):
             errors.append("чередователь: maxHeaderMs должен быть меньше 5000")
         if summary.get("restartFailed"):
             errors.append("чередователь: restartFailed == true")
@@ -325,11 +326,14 @@ def _fetch_capabilities(stand):
     return capabilities
 
 
-def _report_path(prototype, explicit):
+def _report_path(prototype, explicit, target="fake"):
     if explicit:
         return Path(explicit)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    return ACCEPTANCE_DIR / "reports" / f"{prototype}-{stamp}.txt"
+    folder = ACCEPTANCE_DIR / "reports"
+    if target == "stand":
+        folder = folder / "stand"
+    return folder / f"{prototype}-{stamp}.txt"
 
 
 def _read_stable_summary(path):
@@ -451,7 +455,7 @@ def main(argv=None):
         receiver[0].shutdown()
         receiver[0].server_close()
 
-    report_path = _report_path(args.prototype, args.report_out)
+    report_path = _report_path(args.prototype, args.report_out, args.target)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(full_report + "\n", encoding="utf-8")
     print(full_report)

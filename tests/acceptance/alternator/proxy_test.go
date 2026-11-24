@@ -376,6 +376,43 @@ func TestHeaderTimeout5s(t *testing.T) {
 	}
 }
 
+// TestNoHeaderTimeoutWaitsForSlowBackend: --no-header-timeout (стенд, В-1 С-ЧТЕН) ждёт ответ
+// дольше предела по умолчанию и не отвечает 502.
+func TestNoHeaderTimeoutWaitsForSlowBackend(t *testing.T) {
+	oldTimeout := responseHeaderTimeout
+	responseHeaderTimeout = 200 * time.Millisecond
+	t.Cleanup(func() { responseHeaderTimeout = oldTimeout })
+
+	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer a.Close()
+	b := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer b.Close()
+	alternator, err := newAlternator(config{aURL: a.URL, bURL: b.URL, noHeaderTimeout: true})
+	if err != nil {
+		t.Fatalf("создание прокси: %v", err)
+	}
+	proxy := httptest.NewServer(alternator)
+	t.Cleanup(func() {
+		proxy.Close()
+		alternator.Close()
+	})
+
+	resp, err := http.Get(proxy.URL + "/slow")
+	if err != nil {
+		t.Fatalf("запрос: %v", err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("статус = %d, ожидался 200 без предела времени", resp.StatusCode)
+	}
+}
+
 func TestStreamHeadersSentBeforeFirstEvent(t *testing.T) {
 	a := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
