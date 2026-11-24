@@ -511,8 +511,11 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 			return nil, fmt.Errorf("после создания устройства %s не найден канал", device.DisplayID)
 		}
 		props := map[string]any{}
-		if channel.DisplayName != device.Name {
-			props["display_name"] = device.Name
+		// Р-ПП-2: имя камеры с одним каналом хранится у устройства, имя канала пустое — NGP наследует
+		// имя устройства (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-170). Так же пишет
+		// бакенд правку имени (ngp.SetCameraName) и так видит камеру клиент AxxonNext.
+		if channel.DisplayName != "" {
+			props["display_name"] = ""
 		}
 		if unitEnabled(channel) != device.Enabled {
 			props["enabled"] = device.Enabled
@@ -520,7 +523,14 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 		if len(props) > 0 {
 			changes = append(changes, ngp.UnitChange{UID: device.Channel, Type: "VideoChannel", Props: props})
 		}
-		if connection := device.connectionProps(&currentDevice.unit); len(connection) > 0 {
+		connection := device.connectionProps(&currentDevice.unit)
+		if currentDevice.unit.DisplayName != device.Name {
+			if connection == nil {
+				connection = map[string]any{}
+			}
+			connection["display_name"] = device.Name
+		}
+		if len(connection) > 0 {
 			changes = append(changes, ngp.UnitChange{UID: currentDevice.unit.UID, Type: "DeviceIpint", Props: connection})
 		}
 	}

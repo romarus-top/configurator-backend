@@ -250,7 +250,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 				out.entry, out.idx = current, idx
 				return nil
 			}
-			target := writeTargets(current, merged, patch, recs[p.uid].Props, fresh[p.uid].ChannelUID, fresh[p.uid].PrivacyMasks)
+			target := writeTargets(current, merged, patch, recs[p.uid].Props, fresh[p.uid].ChannelUID, fresh[p.uid].SingleChannel, fresh[p.uid].PrivacyMasks)
 			_, privacyChanged := patch.Properties["privacyMasks"]
 			if (len(target.channel) > 0 || privacyChanged) && fresh[p.uid].ChannelUID == "" {
 				out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
@@ -632,10 +632,10 @@ func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher Ch
 
 // writeTargets раскладывает изменённые поля по объектам NGP (план 1.1, раздел 3.2).
 func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps map[string]any,
-	channelUID string, currentMasks []index.PrivacyMask) writeTarget {
+	channelUID string, singleChannel bool, currentMasks []index.PrivacyMask) writeTarget {
 	t := writeTarget{channel: map[string]any{}, device: map[string]any{}, stream: map[string]any{}, binding: map[string]any{}}
 	if merged.Name != current.Name {
-		t.channel["display_name"] = merged.Name
+		ngp.SetCameraName(t.channel, t.device, merged.Name, singleChannel)
 	}
 	for name := range patch.Properties {
 		before, after := current.Properties[name], merged.Properties[name]

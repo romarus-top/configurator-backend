@@ -1,0 +1,41 @@
+== 1. Сброс стенда
+POST /test/reset на A → 200 за 0.1 с
+== 2. Дерево домена
+GET /me → 200: login=root
+раскладка servers:
+  domain         Ubuntu
+    server         Node1
+      camera         Главный вход
+      camera         Камера 2
+    server         Node2
+      camera         Камера 3
+      camera         Камера 4
+    unalloc        Нераспределённые серверы
+      server         Node3
+раскладка folders:
+  domain         Ubuntu
+    folder         Папка A
+      camera         Камера 2
+      camera         Главный вход
+      camera         Камера 3
+    folder         Папка C
+      camera         Камера 2
+    folder         Папка B
+      camera         Камера 4
+GET /units?kind=camera → 200: камер 4: Камера 2, Главный вход, Камера 4, Камера 3
+== 3. Правка на А видна на Б, устаревшая — 412
+поток Б открыт, PUT /stream/…/watch на камеру → 204
+PATCH имени на A → 200 за 203 мс; версия c4037781.1 → c4037781.2
+GET на B: имя новое через 0.24 с, версия c4037781.2
+поток Б: entity.changed камеры через 0.24 с после PATCH на A
+PATCH на B со старой версией → 412 VERSION_MISMATCH
+== 4. Групповая операция: А остановлен посреди неё, Б доводит до конца
+POST /operations на A (4 шага) → 202 за 42 мс, операция 30df38c1…
+экземпляр A остановлен (SIGTERM) сразу после ответа
+операция на B: state=done total=4 ok=4 failed=0 через 121.7 с после остановки A
+  Камера показа С 1
+  Камера показа С 2
+  Камера показа С 3
+  Камера показа С 4
+== 5. Сброс стенда на B
+POST /test/reset на B → 200 за 0.5 с

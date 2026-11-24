@@ -50,8 +50,12 @@ func TestObjectsResetRestoresDesiredState(t *testing.T) {
 	if err := e.conn.ChangeGroups(e.ctx, nil, []ngp.Group{{UID: testFolder(t, e.desired)["guid"].(string)}}); err != nil {
 		t.Fatal(err)
 	}
+	// Переименование, как его пишет бакенд (Р-ПП-2): имя — у устройства, у канала — пустое; плюс
+	// чужое имя канала у того же канала до правки бакенда.
 	changeUnits(t, e, ngp.UnitChange{UID: renamed["channel"].(string), Type: "VideoChannel", Props: map[string]any{
 		"display_name": "Изменённое имя", "enabled": false,
+	}}, ngp.UnitChange{UID: renamed["ngpUid"].(string), Type: "DeviceIpint", Props: map[string]any{
+		"display_name": "Изменённое имя устройства",
 	}})
 	extraDeviceUID, _, err := e.conn.AddDevice(e.ctx, device["node"].(string), deviceProps("902", "Лишняя камера"))
 	if err != nil {
@@ -382,8 +386,12 @@ func assertDeviceRestored(t *testing.T, e *objectsEnv, desired map[string]any, n
 			channel = &units[0].Children[i]
 		}
 	}
-	if channel == nil || channel.AccessPoint != accessPoint || channel.DisplayName != name || unitEnabled(*channel) != enabled {
+	// Р-ПП-2: имя камеры с одним каналом — у устройства, имя канала пустое; NGP наследует имя устройства.
+	if channel == nil || channel.AccessPoint != accessPoint || channel.DisplayName != "" || unitEnabled(*channel) != enabled {
 		t.Fatalf("канал после Reset = %+v", channel)
+	}
+	if units[0].DisplayName != name {
+		t.Fatalf("имя устройства после Reset = %q, ожидали %q", units[0].DisplayName, name)
 	}
 }
 

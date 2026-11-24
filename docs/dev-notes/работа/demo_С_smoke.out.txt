@@ -1,0 +1,8 @@
+CARD pass: camera uid=2b3589c5-42af-53cb-899e-3ffda952f31e
+CARD pass: det uid=5cc90fec-4e31-5d5f-819b-3be6f86277c8
+CARD pass: server uid=140d9fa4-b741-5ab1-8cde-c8c5438b74fb
+CARD pass: archive.local uid=775a8b62-efb6-5f6f-a7a0-71b8026fc99e
+K9 pass: «Изменить» → POST /operations → 202; новое имя в дереве через 0.48 с
+INFO допуск: POST /units/a5a2262b-e5d0-57de-800d-78e22220b623/discovery → 404 (запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)
+<urlopen error [Errno 111] Connection refused>
+SMOKE fail (4.3 с)

@@ -30,9 +30,14 @@ type FreshCamera struct {
 	Access int32
 	// DeviceUID и ChannelUID — объекты NGP, в которые пишутся поля камеры (план 1.1, раздел 3.2).
 	// ChannelUID пуст, если пакет видеоканалов не прочитан.
-	DeviceUID    string
-	ChannelUID   string
-	PrivacyMasks []PrivacyMask
+	DeviceUID  string
+	ChannelUID string
+	// SingleChannel — у устройства камеры в индексе ровно одна камера (видеоканал). Тогда NGP
+	// называет камеру именем устройства, если имя канала пустое
+	// (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-170, ComponentModel.cpp:2144-2147),
+	// и правка имени пишет имя в устройство (Р-ПП-2).
+	SingleChannel bool
+	PrivacyMasks  []PrivacyMask
 	// Streams — потоки камеры из того же мини-снимка, с версиями-хэшами Rebuild; их подставляет
 	// точечное перечитывание (PatchCameras), WithCameras оставляет потоки индекса.
 	Streams []Entry
@@ -176,13 +181,14 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 			}
 		}
 		out[uid] = FreshCamera{
-			Streams:      streams,
-			Entry:        cloneEntry(entry),
-			Access:       access[entry.NGPUID],
-			DeviceUID:    meta.deviceUID,
-			ChannelUID:   meta.channelUID,
-			PrivacyMasks: slices.Clone(meta.privacyMasks),
-			meta:         meta,
+			Streams:       streams,
+			Entry:         cloneEntry(entry),
+			Access:        access[entry.NGPUID],
+			DeviceUID:     meta.deviceUID,
+			ChannelUID:    meta.channelUID,
+			SingleChannel: meta.deviceUID != "" && len(idx.DeviceCameras(uid)) == 1,
+			PrivacyMasks:  slices.Clone(meta.privacyMasks),
+			meta:          meta,
 		}
 	}
 	return out, nil

@@ -155,7 +155,13 @@ func (p *recordingPublisher) changed(uid string) bool {
 
 func newPatchEnv(t *testing.T, fake fakengp.Options, vopts unitver.Options) *patchEnv {
 	t.Helper()
-	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	return newPatchEnvFixture(t, fake, vopts, nil)
+}
+
+// newPatchEnvFixture — newPatchEnv с fixturePatch поддельного NGP (например, stand.multiChannel).
+func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Options, fixturePatch []byte) *patchEnv {
+	t.Helper()
+	st, err := fakengp.LoadFixture(data.OneDomain, fixturePatch)
 	if err != nil {
 		t.Fatal(err)
 	}

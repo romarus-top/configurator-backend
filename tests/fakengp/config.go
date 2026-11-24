@@ -634,7 +634,7 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 	}
 	id, _ := camera.Props["identifier"].(string)
 	unit.DisplayId = id
-	unit.DisplayName = camera.Name
+	unit.DisplayName = deviceDisplayName(camera)
 	unit.Status = enabledStatus(camera.Props)
 	if !properties {
 		return unit
@@ -650,7 +650,7 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 		stringProperty("address", address),
 		intProperty("port", port(camera.Props)),
 		stringProperty("display_id", id),
-		stringProperty("display_name", camera.Name),
+		stringProperty("display_name", deviceDisplayName(camera)),
 	}
 	if !stripped {
 		user, ok := camera.DeviceProps["user"].(string)
@@ -720,7 +720,9 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 		AccessPoint: camera.VideoAP,
 		Type:        "VideoChannel",
 		DisplayId:   decoratedCameraDisplayID(camera),
-		DisplayName: camera.Name,
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:591-603 — сырое сохранённое имя канала,
+		// без подстановки имени устройства.
+		DisplayName: channelDisplayName(camera),
 		Status:      enabledStatus(camera.Props),
 		Stripped:    stripped,
 		ConfigEtag:  camera.ConfigETag,
@@ -732,7 +734,7 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:682 — включённость видеоканала.
 		unit.Properties = append(unit.Properties,
 			boolProperty("enabled", enabled(camera.Props)),
-			stringProperty("display_name", camera.Name),
+			stringProperty("display_name", channelDisplayName(camera)),
 		)
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 — пустой сохранённый display_id не добавляется.
 		if value := rawChannelDisplayID(camera); value != "" {

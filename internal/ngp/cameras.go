@@ -249,3 +249,19 @@ func (c *Conn) BatchGetCameras(ctx context.Context, accessPoints []string) (came
 		unreachable = append(unreachable, resp.GetUnreachableObjects()...)
 	}
 }
+
+// SetCameraName раскладывает имя камеры по свойствам VideoChannel и DeviceIpint. У камеры с одним
+// каналом имя пишется в устройство, а имя канала очищается: NGP тогда называет камеру именем
+// устройства (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-170), и клиент AxxonNext видит
+// то же имя в настройках оборудования (../axxonnext.ui/Src/System/ITV.System.Configuration.Controllers/
+// Devices/Descriptors/CameraTypeDescriptor.cs:55). Так же камеру создаёт шаг createUnit
+// (internal/opstep/creation.go, cameraCreateProperties). У многоканального устройства имя — у канала.
+// Решение владельца 2026-11-24, Р-ПП-2.
+func SetCameraName(channel, device map[string]any, name string, singleChannel bool) {
+	if singleChannel {
+		device["display_name"] = name
+		channel["display_name"] = ""
+		return
+	}
+	channel["display_name"] = name
+}

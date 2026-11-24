@@ -505,10 +505,69 @@ func (st *Store) editCamera(index int, op, name string) []*eventspb.Event {
 	return st.finishCameraChange(index, true)
 }
 
+// setCameraName — правка имени через управление (/control/edit rename): имя получают и канал, и
+// устройство, как было до раздельных имён (Р-ПП-2).
+// UNVERIFIED: что пишет клиент AxxonNext при переименовании камеры — только DeviceIpint
+// (../axxonnext.ui/Src/System/ITV.System.Configuration.Controllers/Devices/Descriptors/CameraTypeDescriptor.cs:55, :301-305)
+// или и канал, — на стенде не проверено.
 func (st *Store) setCameraName(index int, name string) {
 	camera := &st.Cameras[index]
-	camera.Name = name
 	camera.ChannelProps["display_name"] = name
+	if camera.DeviceProps != nil {
+		camera.DeviceProps["display_name"] = name
+	}
+	st.setCameraDisplayName(index, name)
+}
+
+// deviceDisplayName — сырое имя DeviceIpint. Без записанного имени устройство называется как камера набора.
+func deviceDisplayName(camera Camera) string {
+	if name, ok := camera.DeviceProps["display_name"].(string); ok {
+		return name
+	}
+	return camera.Name
+}
+
+// channelDisplayName — сырое имя VideoChannel.
+func channelDisplayName(camera Camera) string {
+	if name, ok := camera.ChannelProps["display_name"].(string); ok {
+		return name
+	}
+	return camera.Name
+}
+
+// refreshDeviceCameraNames пересчитывает имена камер устройства по правилу NGP: имя канала, а при
+// пустом имени канала и одном канале — имя устройства
+// (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-170, ComponentModel.cpp:2144-2147).
+func (st *Store) refreshDeviceCameraNames(deviceUID string) {
+	var indexes []int
+	for i := range st.Cameras {
+		if st.Cameras[i].DeviceUID == deviceUID {
+			indexes = append(indexes, i)
+		}
+	}
+	for _, i := range indexes {
+		camera := st.Cameras[i]
+		name := channelDisplayName(camera)
+		if device := deviceDisplayName(camera); name == "" && device != "" && len(indexes) == 1 {
+			name = device
+		}
+		if name != camera.Name {
+			st.setCameraDisplayName(i, name)
+		}
+	}
+}
+
+// setCameraDisplayName меняет имя камеры в ListCameras и в индексах набора, не трогая сырые имена.
+func (st *Store) setCameraDisplayName(index int, name string) {
+	camera := &st.Cameras[index]
+	if _, ok := camera.DeviceProps["display_name"]; !ok && camera.DeviceProps != nil {
+		// Имя устройства до правки — прежнее имя камеры набора: фиксируем его до смены camera.Name.
+		camera.DeviceProps["display_name"] = camera.Name
+	}
+	if _, ok := camera.ChannelProps["display_name"]; !ok && camera.ChannelProps != nil {
+		camera.ChannelProps["display_name"] = camera.Name
+	}
+	camera.Name = name
 	for i := range st.Units {
 		if st.Units[i].UID == camera.UID {
 			st.Units[i].Name = name

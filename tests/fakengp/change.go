@@ -477,6 +477,13 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 			if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok && property.GetId() == "port" {
 				camera.Props["port"] = value.ValueInt32
 			}
+			if isString && property.GetId() == "display_name" {
+				// NGP: ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-170 — камера с одним каналом
+				// и пустым именем канала берёт имя устройства.
+				camera.DeviceProps["display_name"] = stringValue.ValueString
+				st.refreshDeviceCameraNames(camera.DeviceUID)
+				topologyChanged = true
+			}
 		case videoChannelUID(*camera):
 			if !isString && !isBool {
 				continue
@@ -484,7 +491,8 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 			switch property.GetId() {
 			case "display_name":
 				if isString {
-					st.setCameraName(cameraIndex, stringValue.ValueString)
+					camera.ChannelProps["display_name"] = stringValue.ValueString
+					st.refreshDeviceCameraNames(camera.DeviceUID)
 					topologyChanged = true
 				}
 			case "display_id":

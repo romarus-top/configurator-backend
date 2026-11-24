@@ -275,7 +275,7 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 	channelProps := map[string]any{}
 	deviceProps := map[string]any{}
 	if writeSpec.Name != nil {
-		channelProps["display_name"] = *writeSpec.Name
+		ngp.SetCameraName(channelProps, deviceProps, *writeSpec.Name, beforeRead.fresh.SingleChannel)
 	}
 	for name, value := range writeSpec.Properties {
 		switch name {
