@@ -2,6 +2,7 @@ package ngp
 
 import (
 	"context"
+	"time"
 
 	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
@@ -51,9 +52,15 @@ func (c *Conn) MeUser(ctx context.Context, s Session) (MeInfo, error) {
 	}, nil
 }
 
-// TimeZone — пояс ОС узла, принявшего вызов. На стенде вызов идёт 1,8 с (находка Г-2,
-// tests/stand/probe -me-timing), поэтому вызывающий его кэширует.
+// TimeZoneCallTimeout — предел GetTimeZone (предложено). Вызов дорогой: два запуска tzManager,
+// на стенде 1,8 с в С-ЧТЕН (Г-2) и 2,2–3 с в ПП (Р-ПП-1), общий предел DefaultCallTimeout ему мал.
+const TimeZoneCallTimeout = 10 * time.Second
+
+// TimeZone — пояс ОС узла, принявшего вызов. Вызов медленный (tests/stand/probe -me-timing),
+// поэтому у него свой предел TimeZoneCallTimeout, а вызывающий его кэширует.
 func (c *Conn) TimeZone(ctx context.Context) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, TimeZoneCallTimeout)
+	defer cancel()
 	tz, err := c.tz.GetTimeZone(ctx, &tzpb.GetTimeZoneRequest{})
 	if err != nil {
 		return "", err

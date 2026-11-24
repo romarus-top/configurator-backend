@@ -21,6 +21,7 @@ import (
 
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/standreset"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
@@ -55,6 +56,8 @@ type restartableFake struct {
 	server    *fakengp.Server
 	// renewHook, если задан, вызывается перед RenewSession2; ошибка срывает продление.
 	renewHook func(ctx context.Context) error
+	// tzHook, если задан, вызывается перед GetTimeZone; ошибка срывает вызов.
+	tzHook func(ctx context.Context) error
 }
 
 // trackedConn запоминает, что клиент закрыл соединение (то есть заметил обрыв).
@@ -110,6 +113,11 @@ func (f *restartableFake) conn(t *testing.T) *ngp.Conn {
 				if err := f.authHook(ctx, n); err != nil {
 					return err
 				}
+			}
+		}
+		if method == tzpb.TimeZoneManager_GetTimeZone_FullMethodName && f.tzHook != nil {
+			if err := f.tzHook(ctx); err != nil {
+				return err
 			}
 		}
 		if method == authpb.AuthenticationService_RenewSession2_FullMethodName && f.renewHook != nil {

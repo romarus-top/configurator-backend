@@ -3,12 +3,17 @@ package httpapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"regexp"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/standreset"
@@ -243,15 +248,146 @@ func TestMeTimezoneCachedPerStandGeneration(t *testing.T) {
 	}
 }
 
-func TestTimezoneCacheExpires(t *testing.T) {
+// Р-ПП-1: истёкший пояс отдаётся как устаревший, обновить его берётся один запрос.
+func TestTimezoneCacheStaleAndSingleRefresh(t *testing.T) {
 	now := time.Unix(0, 0)
 	c := &timezoneCache{now: func() time.Time { return now }}
 	c.put(0, "Europe/Moscow")
-	if tz, ok := c.get(0); !ok || tz != "Europe/Moscow" {
-		t.Fatalf("%q %v", tz, ok)
+	if tz, ok, stale := c.get(0); !ok || stale || tz != "Europe/Moscow" {
+		t.Fatalf("свежий: %q %v %v", tz, ok, stale)
 	}
 	now = now.Add(timezoneTTL)
-	if _, ok := c.get(0); ok {
-		t.Fatal("кэш пояса не истёк через timezoneTTL")
+	if tz, ok, stale := c.get(0); !ok || !stale || tz != "Europe/Moscow" {
+		t.Fatalf("истёкший: %q %v %v, ожидали устаревший Europe/Moscow", tz, ok, stale)
 	}
+	if _, ok, _ := c.get(1); ok {
+		t.Fatal("пояс другого поколения не годится даже устаревшим")
+	}
+	if !c.claim(0) || c.claim(0) {
+		t.Fatal("обновление должен взять ровно один запрос")
+	}
+	c.finish(0, "", errors.New("сбой"))
+	if tz, ok, stale := c.get(0); !ok || !stale || tz != "Europe/Moscow" {
+		t.Fatalf("после сбоя обновления: %q %v %v, ожидали прежний устаревший", tz, ok, stale)
+	}
+	if !c.claim(0) {
+		t.Fatal("после сбоя обновление можно взять снова")
+	}
+	c.finish(0, "Asia/Tokyo", nil)
+	if tz, ok, stale := c.get(0); !ok || stale || tz != "Asia/Tokyo" {
+		t.Fatalf("после обновления: %q %v %v", tz, ok, stale)
+	}
+	// Обновление старого поколения не затирает пояс нового.
+	c.put(2, "UTC")
+	c.claim(0)
+	c.finish(0, "Europe/Moscow", nil)
+	if tz, _, _ := c.get(2); tz != "UTC" {
+		t.Fatalf("пояс поколения 2 = %q, ожидали UTC", tz)
+	}
+}
+
+// Р-ПП-1: GetTimeZone на стенде идёт 2,2–3 с; у вызова свой предел TimeZoneCallTimeout,
+// а не общий предел вызова NGP (3 с).
+func TestMeTimeZoneCallHasOwnDeadline(t *testing.T) {
+	var f restartableFake
+	var left atomic.Int64
+	f.tzHook = func(ctx context.Context) error {
+		d, _ := ctx.Deadline()
+		left.Store(int64(time.Until(d)))
+		return nil
+	}
+	f.start(t)
+	h, _ := meServer(t, &f)
+	if rec := doReq(h, "GET", "/me", ""); rec.Code != 200 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if d := time.Duration(left.Load()); d < ngp.TimeZoneCallTimeout-time.Second {
+		t.Errorf("до срока GetTimeZone %v, ожидали около %v", d, ngp.TimeZoneCallTimeout)
+	}
+}
+
+// Р-ПП-1: после истечения кэша /me не ждёт GetTimeZone — отдаёт прежний пояс поколения,
+// а пояс обновляет в фоне один вызов. Сбой обновления не превращается в 503.
+func TestMeServesStaleTimezoneWhileRefreshing(t *testing.T) {
+	var f restartableFake
+	var calls atomic.Int32
+	var fail atomic.Bool
+	gate := make(chan struct{}, 10)
+	gate <- struct{}{} // первый вызов проходит сразу
+	f.tzHook = func(ctx context.Context) error {
+		calls.Add(1)
+		select {
+		case <-gate:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		if fail.Load() {
+			return status.Error(codes.DeadlineExceeded, "GetTimeZone не успел")
+		}
+		return nil
+	}
+	f.start(t)
+	c := f.conn(t)
+	var mu sync.Mutex
+	now := time.Unix(0, 0)
+	clock := func() time.Time { mu.Lock(); defer mu.Unlock(); return now }
+	advance := func() { mu.Lock(); now = now.Add(timezoneTTL); mu.Unlock() }
+	zones := &timezoneCache{now: clock}
+	h := getMeWith(c, NewDevLogin(c, "root", devPassword, time.Now), zones)
+	me := func() string {
+		t.Helper()
+		start := time.Now()
+		rec := doReq(h, "GET", "/me", "")
+		if rec.Code != 200 {
+			t.Fatalf("%d %s", rec.Code, rec.Body)
+		}
+		if d := time.Since(start); d > time.Second {
+			t.Fatalf("/me ждал %v", d)
+		}
+		var body struct{ Timezone string }
+		_ = json.Unmarshal(rec.Body.Bytes(), &body)
+		return body.Timezone
+	}
+	settle := func(want int32) {
+		t.Helper()
+		deadline := time.Now().Add(2 * time.Second)
+		for calls.Load() != want || zones.busy() {
+			if time.Now().After(deadline) {
+				t.Fatalf("GetTimeZone вызван %d раз (ожидали %d), обновление идёт: %v", calls.Load(), want, zones.busy())
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
+	if tz := me(); tz != "Europe/Moscow" {
+		t.Fatalf("timezone = %q", tz)
+	}
+	settle(1)
+
+	advance()
+	for i := 0; i < 3; i++ { // обновление висит: все три запроса — с прежним поясом
+		if tz := me(); tz != "Europe/Moscow" {
+			t.Fatalf("устаревший timezone = %q", tz)
+		}
+	}
+	if n := calls.Load(); n != 2 {
+		t.Fatalf("GetTimeZone вызван %d раз, ожидали одно фоновое обновление", n)
+	}
+	gate <- struct{}{}
+	settle(2)
+	if _, _, stale := zones.get(0); stale {
+		t.Fatal("после фонового обновления пояс всё ещё устаревший")
+	}
+
+	advance()
+	fail.Store(true)
+	gate <- struct{}{}
+	if tz := me(); tz != "Europe/Moscow" {
+		t.Fatalf("при сбое обновления timezone = %q", tz)
+	}
+	settle(3)
+	gate <- struct{}{}
+	if tz := me(); tz != "Europe/Moscow" { // сбой не держит пояс: следующий запрос снова обновляет
+		t.Fatalf("timezone = %q", tz)
+	}
+	settle(4)
 }
