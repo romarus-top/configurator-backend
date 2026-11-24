@@ -67,7 +67,7 @@ func main() {
 	if cfg.TestSupport {
 		log.Warn("включены служебные операции /test/*", "listen", cfg.Listen)
 	}
-	warnNullOriginRisk(log, cfg)
+	logNullOriginRefused(log, cfg)
 	// afterStandReset — что экземпляр делает со своим живым индексом при смене поколения стенда.
 	var afterStandReset func(generation uint64)
 	var runner *oprun.Runner
@@ -276,24 +276,31 @@ func pollOperations(ctx context.Context, runner *oprun.Runner, observer *oprun.O
 	}
 }
 
-// warnNullOriginRisk предупреждает о риске Origin: null. При ключе стенда
-// Origin: null отражается в CORS, а З-1 входит в NGP за любого вызывающего;
-// если NGP не на loopback, это учётка настоящего NGP.
-func warnNullOriginRisk(log *slog.Logger, cfg config.Config) {
-	if cfg.DevLogin.Enabled && cfg.TestSupport && !netutil.IsLoopbackAddr(cfg.NGP.Addr) {
-		log.Warn("страница с Origin null (в т.ч. sandbox-iframe любого сайта) получит данные учётки NGP",
-			"ngp_addr", cfg.NGP.Addr, "user", cfg.DevLogin.User)
+// nullOriginAllowed — отражать ли Origin: null при ключе служебных операций (К-4, вариант в).
+// Origin: null присылает и страница с диска, и sandbox-iframe любого сайта, а З-1 входит в NGP
+// за любого вызывающего. Поэтому null разрешён только с поддельным NGP на loopback (или без NGP);
+// с настоящим NGP страница тестов открывается с HTTP-адреса на loopback (tests/acceptance/run.py, С-К4).
+func nullOriginAllowed(cfg config.Config) bool {
+	return cfg.NGP.Addr == "" || netutil.IsLoopbackAddr(cfg.NGP.Addr)
+}
+
+// logNullOriginRefused пишет при старте, что Origin: null не принимается: страница тестов с диска
+// к такому экземпляру не подключится.
+func logNullOriginRefused(log *slog.Logger, cfg config.Config) {
+	if cfg.TestSupport && !nullOriginAllowed(cfg) {
+		log.Info("Origin: null не принимается: NGP не на loopback, страницу тестов открывать с HTTP-адреса на loopback",
+			"ngp_addr", cfg.NGP.Addr)
 	}
 }
 
 // applyTestSupport включает служебные операции /test/* и отражение Origin: null
-// по ключу CONFIGURATOR_TEST_SUPPORT=1. Resetter создаётся, только если задан
-// CONFIGURATOR_TEST_RESET_URL.
+// по ключу CONFIGURATOR_TEST_SUPPORT=1 (null — только при nullOriginAllowed). Resetter
+// создаётся, только если задан CONFIGURATOR_TEST_RESET_URL.
 func applyTestSupport(d *httpapi.Deps, cfg config.Config) {
 	if !cfg.TestSupport {
 		return
 	}
-	d.AllowNullOrigin = true
+	d.AllowNullOrigin = nullOriginAllowed(cfg)
 	d.Tests.Enabled = true
 	if cfg.TestResetURL != "" {
 		d.Tests.Resetter = standreset.HTTP{URL: cfg.TestResetURL}

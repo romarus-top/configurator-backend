@@ -3,6 +3,7 @@ import io
 import json
 import sys
 import tempfile
+import urllib.request
 import threading
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -48,6 +49,7 @@ class RunAcceptanceTests(unittest.TestCase):
             with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
                         "operations": ["getMe", "getReference", "stream"], "features": []
                     }), \
@@ -366,6 +368,7 @@ class RunAcceptanceTests(unittest.TestCase):
         with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
                 mock.patch.object(run, "_fetch_capabilities", side_effect=OSError("стенд недоступен")), \
                 redirect_stdout(io.StringIO()), redirect_stderr(stderr):
             code = run.main([
@@ -394,6 +397,7 @@ class RunAcceptanceTests(unittest.TestCase):
             with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
                         "operations": ["getMe", "getReference", "stream"], "features": []
                     }), \
@@ -436,6 +440,7 @@ class RunAcceptanceTests(unittest.TestCase):
             with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
                         "operations": ["getMe", "getReference", "stream"], "features": []
                     }), \
@@ -465,6 +470,7 @@ class RunAcceptanceTests(unittest.TestCase):
             with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                    mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
                     mock.patch.object(run, "_fetch_capabilities", return_value={
                         "operations": ["getMe", "getReference", "stream"], "features": []
                     }), \
@@ -498,6 +504,7 @@ class RunAcceptanceTests(unittest.TestCase):
                 mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
+                mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
                 mock.patch.object(run, "_fetch_capabilities", return_value={
                     "operations": ["getMe", "getReference", "stream"], "features": []
                 }), \
@@ -565,13 +572,9 @@ class StreamGuardPageTests(unittest.TestCase):
 
     def test_page_keeps_consolem_scripts_and_adds_guard(self):
         with tempfile.TemporaryDirectory() as d:
-            consolem = self.make_consolem(Path(d) / "consolem")
-            tests = consolem / "tests"
-            page = run.stream_guard_page(tests, Path(d) / "out", "fixture=one-domain&clock=real")
-            path, query = page.split("?", 1)
-            self.assertEqual("fixture=one-domain&clock=real", query)
-            html = Path(path).read_text(encoding="utf-8")
-            self.assertIn('<base href="' + tests.as_uri() + '/">', html)
+            tests = self.make_consolem(Path(d) / "consolem") / "tests"
+            html = run.stream_guard_html(tests, "http://127.0.0.1:1/tests/")
+            self.assertIn('<base href="http://127.0.0.1:1/tests/">', html)
             self.assertIn('<script src="harness.js"></script>', html)
             self.assertIn('<script src="api-read.js"></script>', html)
             # Обёртка — сразу после харнесса и до файлов проверок: они регистрируются при загрузке.
@@ -579,13 +582,36 @@ class StreamGuardPageTests(unittest.TestCase):
             self.assertLess(html.index("ApiTest.test"), html.index('src="api-read.js"'))
             self.assertNotIn("window.EventSource =", html)
 
+    # С-К4: страница и файлы consolem — с HTTP-адреса на loopback, не с диска.
+    def test_page_served_from_loopback_http(self):
+        with tempfile.TemporaryDirectory() as d:
+            consolem = self.make_consolem(Path(d) / "consolem")
+            (consolem / "api").mkdir()
+            (consolem / "api" / "openapi.json").write_text("{}", encoding="utf-8")
+            (consolem / "tests" / "api-read.js").write_text("// проверки", encoding="utf-8")
+            server, page = run.serve_page(consolem / "tests")
+            try:
+                self.assertTrue(page.startswith("http://127.0.0.1:"), page)
+                with urllib.request.urlopen(page, timeout=5) as response:
+                    html = response.read().decode("utf-8")
+                origin = page.rsplit("/", 1)[0]
+                self.assertIn(f'<base href="{origin}/tests/">', html)
+                self.assertIn("ApiTest.subscribeForTest", html)
+                with urllib.request.urlopen(origin + "/tests/api-read.js", timeout=5) as response:
+                    self.assertEqual(200, response.status)
+                with urllib.request.urlopen(origin + "/api/openapi.json", timeout=5) as response:
+                    self.assertEqual(b"{}", response.read())
+            finally:
+                server.shutdown()
+                server.server_close()
+
     def test_page_refuses_unknown_layout(self):
         with tempfile.TemporaryDirectory() as d:
             tests = Path(d) / "consolem" / "tests"
             tests.mkdir(parents=True)
             (tests / "api.html").write_text("<html><head></head></html>", encoding="utf-8")
             with self.assertRaises(run.Refusal):
-                run.stream_guard_page(tests, Path(d) / "out", "")
+                run.stream_guard_html(tests, "http://127.0.0.1:1/tests/")
 
     def test_check_stand_receives_custom_paths(self):
         with tempfile.TemporaryDirectory() as d:

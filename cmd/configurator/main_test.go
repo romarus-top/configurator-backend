@@ -55,6 +55,29 @@ func TestOriginNullOnlyWithTestSupport(t *testing.T) {
 	}
 }
 
+// К-4, вариант в) (С-К4): при NGP не на loopback страница тестов открывается с HTTP-адреса
+// на loopback, поэтому Origin: null не отражается даже с ключом служебных операций.
+func TestOriginNullRefusedWithRemoteNGP(t *testing.T) {
+	for _, c := range []struct {
+		addr string
+		want bool
+	}{
+		{"", true},
+		{"127.0.0.1:21109", true},
+		{"localhost:21109", true},
+		{"[::1]:21109", true},
+		{"192.168.1.51:11010", false},
+		{"10.0.0.5:20109", false},
+	} {
+		cfg := config.Config{TestSupport: true}
+		cfg.NGP.Addr = c.addr
+		got, d := originNullReflected(t, cfg)
+		if got != c.want || !d.Tests.Enabled {
+			t.Errorf("NGP %q: Origin null отражён=%v, ожидали %v; Tests=%+v", c.addr, got, c.want, d.Tests)
+		}
+	}
+}
+
 func TestVersionOptionsUseTestTiming(t *testing.T) {
 	opts := versionOptions(config.Config{TestLease: 5 * time.Second, TestSkew: 100 * time.Millisecond})
 	if opts.Lease != 5*time.Second || opts.Skew != 100*time.Millisecond {
@@ -196,48 +219,22 @@ func TestLoopbackHostOnlyFollowsFlags(t *testing.T) {
 	}
 }
 
-// Origin: null при З-1 и ключе стенда с NGP не на loopback — предупреждение при старте.
-func TestWarnNullOriginRisk(t *testing.T) {
-	devTest := map[string]string{
-		"CONFIGURATOR_DEV_LOGIN": "1", "CONFIGURATOR_VISIBILITY_ALL": "1", "CONFIGURATOR_DEV_NGP_USER": "u", "CONFIGURATOR_DEV_NGP_PASSWORD": "p",
-		"CONFIGURATOR_TEST_SUPPORT": "1",
-	}
-	with := func(extra map[string]string) map[string]string {
-		m := map[string]string{}
-		for k, v := range devTest {
-			m[k] = v
-		}
-		for k, v := range extra {
-			if v == "" {
-				delete(m, k)
-			} else {
-				m[k] = v
-			}
-		}
-		return m
-	}
+// С ключом стенда и NGP не на loopback бакенд пишет при старте, что Origin: null не принимает (К-4 в).
+func TestLogNullOriginRefused(t *testing.T) {
 	for _, c := range []struct {
 		name string
-		env  map[string]string
+		cfg  config.Config
 		want bool
 	}{
-		{"З-1, ключ, NGP удалённый", with(map[string]string{"CONFIGURATOR_NGP_ADDR": "10.0.0.5:20109"}), true},
-		{"З-1, ключ, NGP на loopback", with(map[string]string{"CONFIGURATOR_NGP_ADDR": "127.0.0.1:21109"}), false},
-		{"З-1, ключ, NGP localhost", with(map[string]string{"CONFIGURATOR_NGP_ADDR": "localhost:21109"}), false},
-		{"только З-1", with(map[string]string{"CONFIGURATOR_NGP_ADDR": "10.0.0.5:20109", "CONFIGURATOR_TEST_SUPPORT": ""}), false},
-		{"только ключ", with(map[string]string{"CONFIGURATOR_NGP_ADDR": "10.0.0.5:20109", "CONFIGURATOR_DEV_LOGIN": ""}), false},
+		{"ключ, NGP удалённый", config.Config{TestSupport: true, NGP: ngp.Config{Addr: "10.0.0.5:20109"}}, true},
+		{"ключ, NGP на loopback", config.Config{TestSupport: true, NGP: ngp.Config{Addr: "127.0.0.1:21109"}}, false},
+		{"без ключа, NGP удалённый", config.Config{NGP: ngp.Config{Addr: "10.0.0.5:20109"}}, false},
 	} {
-		cfg, err := config.Load(func(k string) string { return c.env[k] }, "127.0.0.1:18081")
-		if err != nil {
-			t.Fatalf("%s: %v", c.name, err)
-		}
 		var buf bytes.Buffer
-		warnNullOriginRisk(slog.New(slog.NewJSONHandler(&buf, nil)), cfg)
-		out := buf.String()
-		got := strings.Contains(out, `"level":"WARN"`) &&
-			strings.Contains(out, "страница с Origin null (в т.ч. sandbox-iframe любого сайта) получит данные учётки NGP")
+		logNullOriginRefused(slog.New(slog.NewJSONHandler(&buf, nil)), c.cfg)
+		got := strings.Contains(buf.String(), "Origin: null не принимается")
 		if got != c.want {
-			t.Errorf("%s: предупреждение = %v, ожидали %v; журнал %q", c.name, got, c.want, out)
+			t.Errorf("%s: запись = %v, ожидали %v; журнал %q", c.name, got, c.want, buf.String())
 		}
 	}
 }

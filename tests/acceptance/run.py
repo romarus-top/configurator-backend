@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 import argparse
 import copy
+import http.server
 import importlib
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -300,21 +304,81 @@ def _load_check_stand(api, tests):
         sys.argv = argv
 
 
-def stream_guard_page(tests, out_dir, query):
-    """Копия tests/api.html consolem с обёрткой З-3; возвращает путь страницы с параметрами."""
-    tests = Path(tests).resolve()
-    source = tests / "api.html"
+def stream_guard_html(tests, base):
+    """Копия tests/api.html consolem с обёрткой З-3 и <base href> на каталог тестов по адресу base."""
+    source = Path(tests) / "api.html"
     html = source.read_text(encoding="utf-8")
     if html.count(HARNESS_TAG) != 1 or html.count("<head>") != 1:
         raise Refusal(f"{source}: не найдены <head> и {HARNESS_TAG} — страница consolem изменилась, обёртку З-3 надо сверить")
-    base = '<base href="' + tests.as_uri() + '/">'
-    html = html.replace("<head>", "<head>\n" + base, 1)
-    html = html.replace(HARNESS_TAG, HARNESS_TAG + "\n" + STREAM_GUARD, 1)
-    out = Path(out_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    page = out / "api-stream-guard.html"
-    page.write_text(html, encoding="utf-8")
-    return f"{page}?{query}"
+    html = html.replace("<head>", '<head>\n<base href="' + base + '">', 1)
+    return html.replace(HARNESS_TAG, HARNESS_TAG + "\n" + STREAM_GUARD, 1)
+
+
+# С-К4 (К-4, вариант в): страница тестов открывается с HTTP-адреса на loopback, а не с диска.
+# Тогда её Origin — http://127.0.0.1:<порт>, и бакенд с настоящим NGP не отражает Origin: null.
+# check_stand.run_page открывает только file:// (../consolem/tools/check_stand.py:90), поэтому
+# браузер запускается здесь с теми же ключами, кроме --allow-file-access-from-files.
+PAGE_NAME = "__acceptance-api.html"
+
+
+def serve_page(tests):
+    """HTTP-сервер на 127.0.0.1: отдаёт каталог над tests и страницу PAGE_NAME; возвращает (сервер, адрес страницы)."""
+    tests = Path(tests).resolve()
+    root = tests.parent
+    holder = {}
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(root), **kwargs)
+
+        def do_GET(self):
+            if urllib.parse.urlsplit(self.path).path == "/" + PAGE_NAME:
+                body = holder["html"].encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            super().do_GET()
+
+        def log_message(self, *_args):
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    origin = f"http://127.0.0.1:{server.server_address[1]}"
+    holder["html"] = stream_guard_html(tests, f"{origin}/{urllib.parse.quote(tests.name)}/")
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, f"{origin}/{PAGE_NAME}"
+
+
+def run_page(check_stand, page_url, stand, report):
+    """Как check_stand.run_page, но страница — по адресу page_url, а не с диска."""
+    srv, got, done = report
+    got.clear()
+    done.clear()
+    to = f"http://127.0.0.1:{srv.server_address[1]}/report"
+    query = urllib.parse.urlencode({"api": stand, "report": to}, safe=":/")
+    url = f"{page_url}?{PAGE_QUERY}&{query}"
+    profile = tempfile.mkdtemp(prefix="configurator-accept-")
+    chrome = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"
+    browser = subprocess.Popen(
+        [chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--no-first-run",
+         f"--user-data-dir={profile}", "--window-size=1600,1000", "--remote-debugging-port=0", url],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    started = time.time()
+    try:
+        done.wait(check_stand.WAIT_SEC)
+    finally:
+        browser.kill()
+        browser.wait()
+        shutil.rmtree(profile, ignore_errors=True)
+    if not got:
+        return False, f"отчёт не пришёл за {check_stand.WAIT_SEC} с"
+    text = got[-1].rstrip()
+    lines = [line for line in text.splitlines() if not line.startswith("PASS")]
+    fails = [line for line in lines[:-12] if line.startswith(("FAIL", "LAYER"))]
+    return text.endswith("RESULT pass"), "\n".join(fails + lines[-12:]) + f"\n({time.time() - started:.0f} с)"
 
 
 def _fetch_capabilities(stand):
@@ -435,11 +499,11 @@ def main(argv=None):
             )
         summary = None
         check_stand = _load_check_stand(api, tests)
-        page = stream_guard_page(tests, ROOT / ".run", PAGE_QUERY)
         try:
             capabilities = _fetch_capabilities(args.stand)
         except (OSError, ValueError, json.JSONDecodeError) as error:
             raise Refusal(f"GET /reference: {error}") from error
+        page_server, page = serve_page(tests)
     except KeyError as error:
         print(f"Отказ запуска: в {args.manifest} нет ключа {error.args[0]}", file=sys.stderr)
         return 2
@@ -449,11 +513,13 @@ def main(argv=None):
 
     receiver = check_stand.receiver()
     try:
-        _, short_report = check_stand.run_page(page, args.stand, receiver)
+        _, short_report = run_page(check_stand, page, args.stand, receiver)
         full_report = receiver[1][-1].rstrip() if receiver[1] else short_report
     finally:
         receiver[0].shutdown()
         receiver[0].server_close()
+        page_server.shutdown()
+        page_server.server_close()
 
     report_path = _report_path(args.prototype, args.report_out, args.target)
     report_path.parent.mkdir(parents=True, exist_ok=True)

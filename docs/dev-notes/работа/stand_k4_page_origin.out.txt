@@ -1,0 +1,5 @@
+$ docs/dev-notes/работа/stand_k4_page_origin.sh <каталог>   # 2026-11-25; поддельный NGP 127.0.0.1:21209, бакенд 127.0.0.1:18190, consolem tests
+file: 55 PASS, 86 FAIL, RESULT fail
+http: 55 PASS, 86 FAIL, RESULT fail
+$ diff <(имена PASS/FAIL file) <(имена PASS/FAIL http)
+различий в наборе PASS/FAIL нет
