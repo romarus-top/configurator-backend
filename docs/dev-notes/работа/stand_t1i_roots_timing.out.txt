@@ -1,0 +1,4 @@
+# ADR-005, правка Т1и: длительность ListDirectory корня узла; go run ./tests/stand/probe -vol-read -node Node1 (только чтение; код — tests/stand/probe/t1i.go, probeVolRead), 2026-11-25T23:17:37Z
+# ngp.axxon 64aaee1c65, configurator-backend 2524790 + рабочая копия
+ListRoots Node1 через Node1: вызовов 20, медиана 24.783896ms, максимум 44.919609ms
+ListRoots Node2 через Node1: вызовов 20, медиана 20.603266ms, максимум 25.019444ms

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
@@ -30,24 +31,38 @@ type rootSource interface {
 	CachedRoots(ctx context.Context, node string) ([]ngp.Disk, error)
 }
 
-// loadNodeDisks читает корни распределённых узлов. Ошибка узла не срывает снимок: у сервера
-// остаётся пустой список дисков, а disk тома — его путь целиком.
-func loadNodeDisks(ctx context.Context, src SnapshotSource, nodes []Node, missing map[string]bool) {
+// rootsParallel — сколько узлов loadNodeDisks читает одновременно (предложено). По очереди
+// 250 узлов по 20–25 мс — 5–6 с (ADR-005, правка Т1и; stand_t1i_roots_timing.out.txt),
+// по 16 сразу — около 0,3–0,4 с.
+const rootsParallel = 16
+
+// loadNodeDisks читает корни распределённых узлов, не больше rootsParallel сразу. Ошибка узла не
+// срывает снимок: у сервера остаётся пустой список дисков, а disk тома — его путь целиком.
+// Каждый вызов пишет только свой nodes[i].
+func loadNodeDisks(ctx context.Context, src any, nodes []Node, missing map[string]bool) {
 	roots, ok := src.(rootSource)
 	if !ok {
 		return
 	}
+	slots := make(chan struct{}, rootsParallel)
+	var wg sync.WaitGroup
 	for i := range nodes {
 		if !nodes[i].Allocated || missing[nodes[i].UID] {
 			continue
 		}
-		list, err := roots.CachedRoots(ctx, strings.TrimPrefix(nodes[i].UID, "hosts/"))
-		if err != nil {
-			slog.Warn("корни узла NGP не прочитаны", "node", nodes[i].UID, "error", err)
-			continue
-		}
-		nodes[i].Disks = UsableDisks(list)
+		wg.Add(1)
+		slots <- struct{}{}
+		go func(node *Node) {
+			defer func() { <-slots; wg.Done() }()
+			list, err := roots.CachedRoots(ctx, strings.TrimPrefix(node.UID, "hosts/"))
+			if err != nil {
+				slog.Warn("корни узла NGP не прочитаны", "node", node.UID, "error", err)
+				return
+			}
+			node.Disks = UsableDisks(list)
+		}(&nodes[i])
 	}
+	wg.Wait()
 }
 
 // Load читает снимок домена семью шагами ADR-005.

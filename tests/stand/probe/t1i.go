@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
@@ -103,6 +104,22 @@ func probeVolRead(nodes, creds map[string]string, node string) {
 		fail("вход: %v", err)
 	}
 	c = ngp.WithToken(c, session.Token)
+	// ADR-005, правка Т1и: длительность одного ListDirectory корня узла (20 вызовов на узел).
+	for _, target := range []string{"Node1", "Node2"} {
+		var took []time.Duration
+		for range 20 {
+			t0 := time.Now()
+			if _, err := conn.ListRoots(c, target); err != nil {
+				fmt.Printf("ListRoots %s: %v\n", target, err)
+				break
+			}
+			took = append(took, time.Since(t0))
+		}
+		if len(took) > 0 {
+			sort.Slice(took, func(i, j int) bool { return took[i] < took[j] })
+			fmt.Printf("ListRoots %s через %s: вызовов %d, медиана %v, максимум %v\n", target, node, len(took), took[len(took)/2], took[len(took)-1])
+		}
+	}
 	snapshot, err := index.Load(c, conn)
 	if err != nil {
 		fail("index.Load: %v", err)
