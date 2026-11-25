@@ -1,0 +1,133 @@
+# python3 docs/dev-notes/работа/stand_k1_kv.py — журналы: go run ./tests/stand/probe -kv-k1 table|series|repl (2026-11-25 16:29–16:31), docs/dev-notes/работа/stand_k1_two.sh (K1_N=60 K1_RESETS=6, 16:35–16:37); бакенд 8fb6380
+== П11-1, П11-7: исходы Commit и STRIPPED (вывод -kv-k1 table, без строк входа)
+узел Node1, адрес 192.168.1.51:11449
+== К1 table: Consul ngp/shared/46fbf83c-eb6d-4913-9fa1-653b5a277358/data/roles/configurator/; журнал .run/k1/table.jsonl; старт 2026-11-25T16:29:23+05:00
+уборка: пробных ключей нет
+== П11-1: исходы Commit
+Т1. удаление отсутствующего ключа
+    NGP: error_code=EOK updated=[] за 3ms
+    Consul после: absent: нет
+Т2. создание a, пустая ревизия
+    NGP: error_code=EOK updated=[a@"34006.0.0.0.0"] за 3ms
+    Consul после: a: main.conf@34006(7B)
+    чтение a: "34006.0.0.0.0" через 3.005s; Consul ModifyIndex=34006 → "34006.0.0.0.0"
+Т3. создание empty с пустым значением
+    NGP: error_code=EOK updated=[empty@"0.0.0.0.0"] за 3ms
+    Consul после: empty: нет
+    чтение empty: "0.0.0.0.0" через 3.008s; Consul ModifyIndex=0 → "0.0.0.0.0"
+    FULL empty: [empty@"" total=0 chunk=0] err=<nil>
+Т4. перезапись empty пустым значением с верной ревизией (no-op пустого)
+    NGP: error_code=EOK updated=[empty@"0.0.0.0.0"] за 2ms
+    Consul после: empty: нет
+    чтение empty: "0.0.0.0.0" через 3.002s; Consul ModifyIndex=0 → "0.0.0.0.0"
+Т5. перезапись a пустым значением
+    NGP: error_code=EOK updated=[a@"34006.0.0.0.0"] за 3ms
+    Consul после: a: нет
+    чтение a: "34006.0.0.0.0" через 3.001s; Consul ModifyIndex=0 → "0.0.0.0.0"
+    FULL a: [a@"" total=0 chunk=0] err=<nil>
+Т6. создание b
+    NGP: error_code=EOK updated=[b@"34011.0.0.0.0"] за 3ms
+    Consul после: b: main.conf@34011(7B)
+    чтение b: "34011.0.0.0.0" через 3.007s; Consul ModifyIndex=34011 → "34011.0.0.0.0"
+Т7. no-op: b тем же значением с верной ревизией
+    NGP: error_code=EOK updated=[b@"34011.0.0.0.0"] за 5ms
+    Consul после: b: main.conf@34012(7B)
+    чтение b: "34012.0.0.0.0" через 2ms; Consul ModifyIndex=34012 → "34012.0.0.0.0"
+    no-op: ревизия "34011.0.0.0.0" → "34012.0.0.0.0", ModifyIndex 34011 → 34012
+Т8. b со старой ревизией (ждём EConflict)
+    NGP: error_code=EConflict updated=[] за 3ms
+    Consul после: b: main.conf@34012(7B)
+Т9. отсутствующий ключ с ненулевой ревизией 5.0.0.0.0
+    NGP: error_code=EConflict updated=[] за 2ms
+    Consul после: ghost: нет
+Т10. один ключ дважды в set
+    NGP: error_code=EConflict updated=[] за 2ms
+    Consul после: dup: нет
+Т11. один ключ в set и в removed
+    NGP: error_code=EConflict updated=[] за 2ms
+    Consul после: both: нет
+Т12. создание c и удаление отсутствующего одним коммитом
+    NGP: error_code=EOK updated=[c@"34013.0.0.0.0"] за 2ms
+    Consul после: c: main.conf@34013(2B); absent2: нет
+    чтение c: "34013.0.0.0.0" через 3.003s; Consul ModifyIndex=34013 → "34013.0.0.0.0"
+Т13. удаление a без ревизии (removed без CAS) и отсутствующего absent3
+    NGP: error_code=EOK updated=[] за 2ms
+    Consul после: a: нет; absent3: нет
+Т14. b со старой ревизией и удаление c: атомарность при EConflict
+    NGP: error_code=EConflict updated=[] за 1ms
+    Consul после: b: main.conf@34012(7B); c: main.conf@34013(2B)
+    c после Т14: [c@"34013.0.0.0.0" total=0 chunk=0]
+== П11-7: GetRecordsStream(ESHKV_STRIPPED)
+С1. items пуст: [b@"" total=0 chunk=0; c@"" total=0 chunk=0; s1@"" total=0 chunk=0; s2@"" total=0 chunk=0]; чужих ключей 1; за 3ms err=<nil>
+С2. items с текущими ревизиями map[b:34012.0.0.0.0 empty: s1:34016.0.0.0.0 s2:34016.0.0.0.0]: [empty@"" total=0 chunk=0] err=<nil>
+    чтение s2: "34017.0.0.0.0" через 8ms; Consul ModifyIndex=34017 → "34017.0.0.0.0"
+С3. после правки s2 ("34016.0.0.0.0" → "34017.0.0.0.0"), те же items: [empty@"" total=0 chunk=0; s2@"34017.0.0.0.0" total=0 chunk=0] err=<nil>
+С4. новый s3 между опросами, прежние items (без s3): [empty@"" total=0 chunk=0; s2@"34017.0.0.0.0" total=0 chunk=0] err=<nil>
+С5. items пуст после s3: [b@"" total=0 chunk=0; c@"" total=0 chunk=0; s1@"" total=0 chunk=0; s2@"" total=0 chunk=0; s3@"" total=0 chunk=0] err=<nil>
+С6. items: s3 без ревизии, nokey без ревизии, nokey2 с ревизией: [nokey@"" total=0 chunk=0; nokey2@"" total=0 chunk=0; s3@"34018.0.0.0.0" total=0 chunk=0] err=<nil>
+С7. то же, что С3, в ESHKV_FULL: [empty@"" total=0 chunk=0; s2@"34017.0.0.0.0" total=8 chunk=8] err=<nil>
+С8. s2 удалён, items s1@текущая, s2@последняя: [s2@"" total=0 chunk=0] err=<nil>
+уборка: удалено 4 ключей: EOK; в Consul под configurator/ осталось 1
+no-op: ревизия 34011.0.0.0.0 → 34012.0.0.0.0, ModifyIndex 34011 → 34012, updated={'b': '34011.0.0.0.0'}
+
+== Д11-2: время записи под серией (series.jsonl)
+перезаписей одного ключа (1 КиБ): 200, EConflict 0, эхо ревизии запроса в updated 199 из 200
+  записи 0–49: Commit p50=6.2 p95=10.9 max=14.0 мс (n=50); до настоящей ревизии p50=5.3 p95=12.9 max=13.5 мс (n=49)
+  записи 50–99: Commit p50=6.3 p95=11.9 max=13.9 мс (n=50); до настоящей ревизии p50=8.1 p95=13.9 max=14.1 мс (n=50)
+  записи 100–149: Commit p50=6.2 p95=9.9 max=11.1 мс (n=50); до настоящей ревизии p50=5.2 p95=12.6 max=13.9 мс (n=50)
+  записи 150–199: Commit p50=6.5 p95=10.8 max=13.2 мс (n=50); до настоящей ревизии p50=7.8 p95=15.9 max=18.0 мс (n=50)
+  партия 0: Commit 50 новых ключей 10 мс; затем ключей пробы 50, STRIPPED всех 20 мс, FULL всех 18 мс; ключей в Consul 52
+  партия 1: Commit 50 новых ключей 15 мс; затем ключей пробы 100, STRIPPED всех 32 мс, FULL всех 19 мс; ключей в Consul 102
+  партия 2: Commit 50 новых ключей 19 мс; затем ключей пробы 150, STRIPPED всех 33 мс, FULL всех 41 мс; ключей в Consul 152
+  партия 3: Commit 50 новых ключей 10 мс; затем ключей пробы 200, STRIPPED всех 22 мс, FULL всех 41 мс; ключей в Consul 202
+  перезапись при 200 соседях: Commit p50=6.7 p95=14.2 max=15.5 мс (n=50)
+
+== П-С-15, П12-3: Commit на узле → Consul → свой узел → другой узел (repl.jsonl)
+Node1 → Node2, пауза 1 с, записей 30:
+  Commit p50=3.7 p95=6.6 max=8.3 мс (n=30)
+  Consul сменил ModifyIndex p50=3.9 p95=6.7 max=6.8 мс (n=30)
+  свой узел вернул ревизию Consul p50=6.0 p95=9.8 max=11.2 мс (n=30)
+  другой узел вернул ревизию Consul p50=8.0 p95=12.5 max=15.3 мс (n=30)
+  первое чтение своего узла сразу после Commit — не ревизия Consul: 7 из 30; updated не равен ревизии Consul: 29 из 30; не догнал за 30 с: 0
+Node1 → Node2, подряд, записей 30:
+  Commit p50=4.3 p95=6.4 max=6.6 мс (n=30)
+  Consul сменил ModifyIndex p50=3.4 p95=6.5 max=7.6 мс (n=30)
+  свой узел вернул ревизию Consul p50=5.7 p95=10.7 max=15.5 мс (n=30)
+  другой узел вернул ревизию Consul p50=7.8 p95=11.8 max=14.5 мс (n=30)
+  первое чтение своего узла сразу после Commit — не ревизия Consul: 8 из 30; updated не равен ревизии Consul: 30 из 30; не догнал за 30 с: 0
+Node2 → Node1, пауза 1 с, записей 30:
+  Commit p50=3.8 p95=5.8 max=7.0 мс (n=30)
+  Consul сменил ModifyIndex p50=3.0 p95=6.5 max=6.8 мс (n=30)
+  свой узел вернул ревизию Consul p50=5.5 p95=11.2 max=11.8 мс (n=30)
+  другой узел вернул ревизию Consul p50=7.5 p95=12.8 max=15.5 мс (n=30)
+  первое чтение своего узла сразу после Commit — не ревизия Consul: 9 из 30; updated не равен ревизии Consul: 29 из 30; не догнал за 30 с: 0
+Node2 → Node1, подряд, записей 30:
+  Commit p50=3.9 p95=6.0 max=6.7 мс (n=30)
+  Consul сменил ModifyIndex p50=2.9 p95=4.9 max=5.5 мс (n=30)
+  свой узел вернул ревизию Consul p50=5.5 p95=7.2 max=7.7 мс (n=30)
+  другой узел вернул ревизию Consul p50=7.7 p95=9.3 max=10.8 мс (n=30)
+  первое чтение своего узла сразу после Commit — не ревизия Consul: 13 из 30; updated не равен ревизии Consul: 30 из 30; не догнал за 30 с: 0
+EConflict и ошибки: 0
+
+== П12-13, П-С-16: два экземпляра (A — Node1, root; B — Node2, root2), two-load.jsonl и журналы
+cas1 A: PATCH 60, коды {200: 60}, время 200 p50=86.0 p95=106.0 max=121.0 мс (n=60)
+cas1 B: PATCH 60, коды {200: 60}, время 200 p50=80.0 p95=109.0 max=141.0 мс (n=60)
+cas2 A: PATCH 120, коды {200: 120}, время 200 p50=93.0 p95=127.0 max=156.0 мс (n=120)
+cas2 B: PATCH 120, коды {200: 94, 409: 22, 412: 2, 502: 2}, время 200 p50=99.0 p95=128.0 max=159.0 мс (n=94)
+cas1 A: EConflict Commit с history 10; доля конфликтных попыток 10/70 = 14.3%
+cas1 B: EConflict Commit с history 8; доля конфликтных попыток 8/68 = 11.8%
+cas2 A: EConflict Commit с history 16; доля конфликтных попыток 16/136 = 11.8%
+cas2 B: EConflict Commit с history 24; доля конфликтных попыток 24/118 = 20.3%
+FinishSingle проиграл CAS трижды (502, затем 409 BUSY): ['16:36:03 B Камера 3', '16:36:03 B Камера 4']
+  B Камера 3: с t=10.7 по t=45.7 с — {502: 1, 409: 11, 412: 1}
+  B Камера 4: с t=10.9 по t=45.8 с — {502: 1, 409: 11, 412: 1}
+Прочие EConflict: {'reset-pair A test/stand': 1, 'reset-pair A units@ (индекс)': 4, 'reset-pair B test/stand': 2, 'reset-pair B units@ (индекс)': 8, 'reset-seq B units@ (индекс)': 5}
+reset-seq: сбросов 6, коды {200: 6}, время [0.1, 0.1, 0.1, 0.1, 0.1, 0.1] с
+reset-pair: сбросов 6, коды {200: 6}, время [0.1, 1.1, 0.1, 1.1, 0.1, 1.1] с
+Журнал сброса:
+  A 16:36:46 WARN сброс стенда: EConflict записи состояния, повтор после паузы attempt=1 revision=36022.0.0.0.0 generation=32 pause=1s
+  A 16:36:47 INFO сброс стенда: запись состояния принята после EConflict attempts=2 revision=36026.0.0.0.0 wait_ms=1032
+  B 16:36:44 WARN сброс стенда: EConflict записи состояния, повтор после паузы attempt=1 revision=36001.0.0.0.0 generation=28 pause=1s
+  B 16:36:45 INFO сброс стенда: запись состояния принята после EConflict attempts=2 revision=36004.0.0.0.0 wait_ms=1040
+  B 16:36:45 WARN сброс стенда: EConflict записи состояния, повтор после паузы attempt=1 revision=36012.0.0.0.0 generation=30 pause=1s
+  B 16:36:46 INFO сброс стенда: запись состояния принята после EConflict attempts=2 revision=36015.0.0.0.0 wait_ms=1022

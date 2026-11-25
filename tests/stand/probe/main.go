@@ -147,6 +147,10 @@ func main() {
 	generic := flag.Bool("generic", false, "ЗАПИСЬ: пробное сохранение, чтение, обновление и удаление GenericSettingsService")
 	kvRead := flag.Bool("kv-read", false, "только чтение SharedKV: корневые имена и ревизии ключей, как клиент AxxonNext")
 	kvChars := flag.Bool("kv-chars", false, "ЗАПИСЬ: какие символы ключа SharedKV проходят запись и чтение без искажений; пробные ключи удаляются")
+	kvK1 := flag.String("kv-k1", "", "ЗАПИСЬ: волна К1 — SharedKV под configurator/probe/k1/ с ModifyIndex Consul: table (П11-1, П11-7), series (Д11-2), repl (П-С-15, П12-3); пробные ключи удаляются")
+	kvK1N := flag.Int("kv-k1-n", 200, "число записей для -kv-k1 series и repl")
+	kvK1KB := flag.Int("kv-k1-kb", 1, "размер значения, КиБ, для -kv-k1 series")
+	kvK1Out := flag.String("kv-k1-out", "", "журнал JSONL для -kv-k1; пусто — .run/k1/<сценарий>.jsonl")
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
@@ -181,6 +185,14 @@ func main() {
 		}
 	}
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
+	if *kvK1 != "" {
+		out := *kvK1Out
+		if out == "" {
+			out = ".run/k1/" + *kvK1 + ".jsonl"
+		}
+		probeKVK1(nodes, creds, *kvK1, out, *kvK1N, *kvK1KB)
+		return
+	}
 	if *eventsWrite != "" {
 		probeEventsWrite(addr, name, nodes["CONFIGURATOR_NGP_CA_FILE"], creds, *eventsOut, *eventsWrite, *floodN)
 		return
