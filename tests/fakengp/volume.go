@@ -175,3 +175,16 @@ func fakeVolumeID(volume Volume) string {
 	}
 	return volume.UID
 }
+
+// splitUNC делит сетевой путь «\\host\share\rest» на сервер, общую папку и путь внутри неё.
+func splitUNC(path string) (host, share, rest string) {
+	parts := strings.SplitN(strings.TrimLeft(path, `\/`), `\`, 3)
+	host = parts[0]
+	if len(parts) > 1 {
+		share = parts[1]
+	}
+	if len(parts) > 2 {
+		rest = parts[2]
+	}
+	return host, share, rest
+}

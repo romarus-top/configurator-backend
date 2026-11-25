@@ -117,7 +117,18 @@ func underRoot(path, root string) bool {
 // (stand_t1_volumes.out.txt:77), у block-тома — volume_id, равный пути (:41-43).
 func volumePath(properties map[string]any, volumeType string) string {
 	if params, ok := properties[ngp.ConnectionParams].(map[string]any); ok {
-		if path, _ := params["path"].(string); path != "" {
+		path, _ := params["path"].(string)
+		if params["schema"] == "smb" {
+			// Т1и-2: у тома SMB path — внутри общей папки smb_share на host (стенд, том AntiqueWhite).
+			host, _ := params["host"].(string)
+			share, _ := params["smb_share"].(string)
+			unc := `\\` + host + `\` + share
+			if path != "" {
+				unc += `\` + path
+			}
+			return unc
+		}
+		if path != "" {
 			return path
 		}
 	}

@@ -21,3 +21,18 @@ func TestUsableDisksDropsSmallBlockDevices(t *testing.T) {
 		t.Fatalf("UsableDisks = %+v, want %+v", got, want)
 	}
 }
+
+// Т1и-2: у тома SMB NGP отдаёт path внутри общей папки; disk — сетевой путь целиком
+// (стенд, том AntiqueWhite; как у тома NAS набора consolem: «\\nas01\vms»).
+func TestVolumePathSMB(t *testing.T) {
+	props := map[string]any{"volume_id": "4ad71fca", ngp.ConnectionParams: map[string]any{
+		"schema": "smb", "host": "192.168.1.138", "smb_share": "D", "path": "ArchiveAntiqueWhite",
+	}}
+	path := volumePath(props, "object")
+	if path != `\\192.168.1.138\D\ArchiveAntiqueWhite` {
+		t.Fatalf("path = %q", path)
+	}
+	if got := volumeLayout(path, "object", []Disk{{Path: "/", Type: DiskDirectory}}); got["disk"] != path || got["mode"] != nil {
+		t.Fatalf("layout = %v", got)
+	}
+}

@@ -37,12 +37,25 @@ func publicProperties(properties []*configpb.PropertyDescriptor, public map[stri
 const ConnectionParams = "connection_params"
 
 // secretNames — имена учётных данных, которые адаптер отсеивает (ADR-018, правило 1), кроме publicNames.
-var secretNames = map[string]bool{"password": true, "passcode": true, "user": true, "login": true}
+// aes_key_hex — ключ шифрования тома (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:83, :1474); это
+// секрет, хоть NGP и не помечает его атрибутом secret (Т1и-2).
+var secretNames = map[string]bool{"password": true, "passcode": true, "user": true, "login": true, "aes_key_hex": true}
 
 // secretsSet отмечает секреты с непустым значением. Значение не читается дальше проверки на пустоту.
 func secretsSet(properties []*configpb.PropertyDescriptor) map[string]bool {
 	var result map[string]bool
 	for _, property := range properties {
+		if group := property.GetValueProperties(); group != nil && property.GetId() == ConnectionParams {
+			// Т1и-2: учётная запись object-тома SMB — в connection_params (стенд, том AntiqueWhite;
+			// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1991-2016).
+			for name := range secretsSet(group.GetProperties()) {
+				if result == nil {
+					result = make(map[string]bool)
+				}
+				result[name] = true
+			}
+			continue
+		}
 		if property == nil || !secretNames[property.GetId()] {
 			continue
 		}

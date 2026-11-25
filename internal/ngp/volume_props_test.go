@@ -81,3 +81,28 @@ func TestCachedRootsTTL(t *testing.T) {
 	}()
 	_, _ = c.CachedRoots(context.Background(), "Node1")
 }
+
+// Т1и-2: у object-тома SMB учётная запись — в группе connection_params (стенд, том AntiqueWhite;
+// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1991-2016). Наличие пароля отмечается в secrets,
+// а ключ шифрования тома aes_key_hex в свойства не попадает.
+func TestSecretsInsideConnectionParams(t *testing.T) {
+	str := func(id, v string) *configpb.PropertyDescriptor {
+		return &configpb.PropertyDescriptor{Id: id, Value: &configpb.PropertyDescriptor_ValueString{ValueString: v}}
+	}
+	properties := []*configpb.PropertyDescriptor{
+		str("aes_key_hex", "00ff"),
+		{Id: "connection_params", Value: &configpb.PropertyDescriptor_ValueProperties{
+			ValueProperties: &configpb.PropertyDescriptorGroup{Properties: []*configpb.PropertyDescriptor{
+				str("schema", "smb"), str("host", "192.168.1.138"), str("user", "u"), str("password", "p"),
+			}},
+		}},
+	}
+	set := secretsSet(properties)
+	if !set["password"] || !set["user"] {
+		t.Fatalf("secretsSet = %v, ждали password и user", set)
+	}
+	props := publicProperties(properties, nil)
+	if _, ok := props["aes_key_hex"]; ok {
+		t.Fatal("aes_key_hex попал в свойства")
+	}
+}

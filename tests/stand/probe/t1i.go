@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -79,5 +80,45 @@ func (z *z1Probe) phaseVolI(tag string, gap time.Duration) {
 		}
 		p := entry.Properties
 		z.say("Т1-2 том %s: disk=%v mode=%v dir=%v file=%v volume_id=%v", v.UID, p["disk"], p["mode"], p["dir"], p["file"], p["volume_id"])
+	}
+}
+
+// probeVolRead — только чтение, находка Т1и-2: индекс бакенда (index.Load, index.Build) по узлу
+// печатает у томов disk, mode, dir, file и наличие секретов. Значения секретов не печатаются.
+func probeVolRead(nodes, creds map[string]string, node string) {
+	addr := nodes["STAND_NODE_"+strings.ToUpper(node)+"_ADDR"]
+	ca := nodes["CONFIGURATOR_NGP_CA_FILE"]
+	if addr == "" {
+		fail("узла %s нет в deploy/stand-nodes.env", node)
+	}
+	conn, err := ngp.Dial(ngp.Config{Addr: addr, ServerName: node, CAFile: ca, CallTimeout: 60 * time.Second})
+	if err != nil {
+		fail("ngp.Dial: %v", err)
+	}
+	defer conn.Close()
+	c, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	session, err := conn.Authenticate(c, creds["CONFIGURATOR_DEV_NGP_USER"], creds["CONFIGURATOR_DEV_NGP_PASSWORD"])
+	if err != nil {
+		fail("вход: %v", err)
+	}
+	c = ngp.WithToken(c, session.Token)
+	snapshot, err := index.Load(c, conn)
+	if err != nil {
+		fail("index.Load: %v", err)
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		fail("index.Build: %v", err)
+	}
+	for _, v := range snapshot.Volumes {
+		entry, err := idx.Get(extid.FromNGP(v.UID))
+		if err != nil {
+			continue
+		}
+		p := entry.Properties
+		_, aes := p["aes_key_hex"]
+		fmt.Printf("том %s: disk=%v mode=%v dir=%v file=%v secrets=%v connection_params=%v aes_key_hex_в_свойствах=%v\n",
+			v.UID, p["disk"], p["mode"], p["dir"], p["file"], entry.Secrets, p[ngp.ConnectionParams], aes)
 	}
 }

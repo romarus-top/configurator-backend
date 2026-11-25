@@ -867,19 +867,30 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 	}
 	unit.Properties = append(unit.Properties, stringProperty("volume_id", volumeID))
 	unit.Properties = append(unit.Properties, boolProperty("readonly", boolValue("readonly", volume.Props["readonly"])))
+	user, hasUser := volume.Props["user"].(string)
+	password, hasPassword := volume.Props["password"].(string)
 	if volumeType != "block" {
 		// Путь object-тома NGP отдаёт только в группе connection_params (stand_t1_volumes.out.txt:77).
+		params := []*configpb.PropertyDescriptor{stringProperty("schema", "file"), stringProperty("path", path)}
+		if hasUser {
+			// Т1и-2: том SMB — схема smb, сервер, общая папка, путь внутри неё и учётная запись
+			// в той же группе (стенд, том AntiqueWhite; ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1991-2016).
+			host, share, rest := splitUNC(path)
+			params = []*configpb.PropertyDescriptor{
+				stringProperty("schema", "smb"), stringProperty("host", host), stringProperty("smb_share", share),
+				stringProperty("path", rest), stringProperty("user", user), secretStringProperty("password", password),
+			}
+			hasUser, hasPassword = false, false
+		}
 		unit.Properties = append(unit.Properties, &configpb.PropertyDescriptor{
-			Id: "connection_params",
-			Value: &configpb.PropertyDescriptor_ValueProperties{ValueProperties: &configpb.PropertyDescriptorGroup{
-				Properties: []*configpb.PropertyDescriptor{stringProperty("schema", "file"), stringProperty("path", path)},
-			}},
+			Id:    "connection_params",
+			Value: &configpb.PropertyDescriptor_ValueProperties{ValueProperties: &configpb.PropertyDescriptorGroup{Properties: params}},
 		})
 	}
-	if user, ok := volume.Props["user"].(string); ok {
+	if hasUser {
 		unit.Properties = append(unit.Properties, stringProperty("user", user))
 	}
-	if password, ok := volume.Props["password"].(string); ok {
+	if hasPassword {
 		unit.Properties = append(unit.Properties, secretStringProperty("password", password))
 	}
 	return unit

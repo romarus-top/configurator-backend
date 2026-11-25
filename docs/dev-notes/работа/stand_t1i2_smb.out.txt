@@ -1,0 +1,5 @@
+# Т1и-2: go run ./tests/stand/probe -vol-read -node Node1 (только чтение; код — tests/stand/probe/t1i.go, probeVolRead), 2026-11-25T22:56:19Z
+# ngp.axxon 64aaee1c65, configurator-backend 7c84c93 + рабочая копия
+# Снимок Node1 (-dump .run/t1i2): у тома AntiqueWhite connection_params = schema=smb host=192.168.1.138 smb_domain=RK smb_share=D path=ArchiveAntiqueWhite user=<непусто> password=<непусто, атрибут secret>; aes_key_hex=<пусто> на верхнем уровне
+том hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526: disk=/ mode=dir dir=/opt/AxxonSoft/AxxonNext/Archive file=<nil> secrets=map[] connection_params=map[path:/opt/AxxonSoft/AxxonNext/Archive schema:file] aes_key_hex_в_свойствах=false
+том hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveVolume.4ad71fca-1a26-424c-9786-1821d30f3ac3: disk=\\192.168.1.138\D\ArchiveAntiqueWhite mode=<nil> dir=<nil> file=<nil> secrets=map[password:true] connection_params=map[host:192.168.1.138 path:ArchiveAntiqueWhite schema:smb smb_domain:RK smb_share:D] aes_key_hex_в_свойствах=false

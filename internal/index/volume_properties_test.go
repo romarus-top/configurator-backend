@@ -95,3 +95,29 @@ func TestFixtureServerOnlineKeepsUID(t *testing.T) {
 		t.Fatalf("сервер набора: link=%q ngp=%q, ожидали online и hosts/%s", entry.Status.Link, entry.NGPUID, serverUID)
 	}
 }
+
+// Т1и-2: object-том SMB — disk как сетевой путь, наличие пароля из connection_params — в secrets.
+func TestNetworkObjectVolumeDiskAndSecret(t *testing.T) {
+	conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+	snapshot, err := index.Load(ctx, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	volume, err := idx.Get(extid.FromNGP("60000022-0000-4000-8000-000000000000"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if volume.Properties["disk"] != `\\nas01\vms` || volume.Properties["mode"] != nil {
+		t.Fatalf("disk/mode = %v/%v", volume.Properties["disk"], volume.Properties["mode"])
+	}
+	if !volume.Secrets["password"] {
+		t.Fatalf("secrets = %v, ждали password", volume.Secrets)
+	}
+	if _, leaked := volume.Properties["connection_params"].(map[string]any)["password"]; leaked {
+		t.Fatal("пароль попал в свойства индекса")
+	}
+}

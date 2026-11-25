@@ -180,6 +180,7 @@ func main() {
 	eventsWrite := flag.String("events-write", "", "ЗАПИСЬ: волна Е1, шаг 2 — правки объектов Node1 при журнале PullEvents: main (правки, разрыв, адрес вне сети, срок токена) или flood (серия правок при непрочитанной подписке); затем POST /test/reset")
 	floodN := flag.Int("flood-n", 1500, "число правок для -events-write flood")
 	eventsKA := flag.Duration("keepalive", 60*time.Second, "keepalive клиента gRPC для -events")
+	volRead := flag.Bool("vol-read", false, "только чтение: находка Т1и-2 — тома в индексе бакенда: disk, mode, dir, file, наличие секретов")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
@@ -192,6 +193,14 @@ func main() {
 		}
 	}
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
+	if *volRead {
+		n := *node
+		if n == "" {
+			n = "Node1"
+		}
+		probeVolRead(nodes, creds, n)
+		return
+	}
 	if *r1 {
 		n := *node
 		if n == "" {

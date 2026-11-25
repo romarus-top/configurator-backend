@@ -465,10 +465,22 @@ func TestFakeVolumePasswordHasSecretAttribute(t *testing.T) {
 	if volume == nil {
 		t.Fatalf("нет тома %q", fakeNetworkVolumeUID)
 	}
-	if prop := fakeProperty(volume, "user"); prop == nil || prop.GetValueString() != "fake-user" {
+	// Т1и-2: у object-тома SMB учётная запись — в группе connection_params, как у NGP на стенде.
+	params := fakeProperty(volume, "connection_params")
+	if params == nil || params.GetValueProperties() == nil {
+		t.Fatal("нет connection_params сетевого тома")
+	}
+	group := &configpb.UnitDescriptor{Properties: params.GetValueProperties().GetProperties()}
+	if prop := fakeProperty(group, "schema"); prop == nil || prop.GetValueString() != "smb" {
+		t.Errorf("schema = %v, ждали smb", prop)
+	}
+	if prop := fakeProperty(volume, "user"); prop != nil {
+		t.Error("user сетевого object-тома на верхнем уровне")
+	}
+	if prop := fakeProperty(group, "user"); prop == nil || prop.GetValueString() != "fake-user" {
 		t.Error("user сетевого тома не совпадает")
 	}
-	password := fakeProperty(volume, "password")
+	password := fakeProperty(group, "password")
 	if password == nil || password.GetValueString() != "fake-volume-secret" {
 		t.Fatal("password сетевого тома не передан открытым тестовым значением")
 	}
