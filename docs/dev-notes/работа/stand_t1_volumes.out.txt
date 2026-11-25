@@ -1,0 +1,175 @@
+# go run ./tests/stand/probe -z1 -z1-phases vol (ЗАПИСЬ; код — tests/stand/probe/t1.go, фазы vol и volrm), затем -z1-phases volrm; журнал .run/z1/z1-20261125-230351.jsonl
+# Строки ФАКТ и шаги записи из консоли; ответы ChangeConfig обрезаны до 400 символов. Паролей в пробе нет.
+
+## Фаза vol
+== З1 (ЗАПИСЬ): старт 2026-11-25T23:03:51+05:00, журнал .run/z1/z1-20261125-230351.jsonl, фазы "vol"
+t=   6.1s ==     фаза vol
+t=   6.1s ФАКТ   файлы до: /mnt/diskd — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diske — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diskf — каталог [lost+found]
+t=   6.1s ФАКТ   ListDirectory Node1 /mnt: [/mnt/diske DIRECTORY READ_WRITE 0 /mnt/diskf DIRECTORY READ_WRITE 0 /mnt/hgfs DIRECTORY READ_WRITE 0 /mnt/diskd DIRECTORY READ_WRITE 0]
+t=   6.1s ФАКТ   ListDirectory Node2 /mnt через Node1: [/mnt/diske DIRECTORY READ_WRITE 0 /mnt/diskf DIRECTORY READ_WRITE 0 /mnt/hgfs DIRECTORY READ_WRITE 0 /mnt/diskd DIRECTORY READ_WRITE 0]
+t=   6.1s W      шаг 1 [Node1] SB1 block Node1: {"added":["hosts/Node1/MultimediaStorage.T1b1x137"]} err=<nil>
+t=   6.2s W      шаг 2 [Node1] SB2 block Node2 через Node1: {"added":["hosts/Node2/MultimediaStorage.T1b2x137"]} err=<nil>
+t=   6.3s W      шаг 3 [Node1] SO object Node1: {"added":["hosts/Node1/MultimediaStorage.T1o1x137"]} err=<nil>
+t=   6.3s ФАКТ   хранилища: SB1="hosts/Node1/MultimediaStorage.T1b1x137" SB2="hosts/Node2/MultimediaStorage.T1b2x137" SO="hosts/Node1/MultimediaStorage.T1o1x137"
+t=   6.3s ФАКТ   фабрика тома SB1: верхнее свойство volume_type
+t=   6.3s ФАКТ   фабрика тома SB1: volume_type="block" вложенные [file_size volume_size format connection_params[]]
+t=   6.4s ФАКТ   фабрика тома SO: верхнее свойство volume_type
+t=   6.4s ФАКТ   фабрика тома SO: volume_type="object" вложенные [label connection_params[] format aes_key_hex volume_size max_block_size_mb optimal_read_size_mb incoming_buffer_size_mb block_flush_period_seconds index_snapshot_max_block_distance sequence_flush_period_seconds min_reclaim_blocks_count]
+t=   9.5s W      шаг 4 [Node1] П13-7 форма бакенда: плоские path/mode: {"failed":[{"type":"ArchiveVolume","properties":[{"id":"volume_type","valueString":"block"},{"id":"path","valueString":"/mnt/diskd/t1-flat-137.afs"},{"id":"mode","valueString":"file"},{"id":"volume_size","valueUint64":"1073741824"},{"id":"format","valueBool":true}]}],"failedReason":[{"code":"CONFIG_ERROR_INVALID_ARGUMENT","desc
+t=   9.5s ФАКТ   П13-7 форма бакенда: плоские path/mode: 0.1 с, uid="", failed=[ CONFIG_ERROR_INVALID_ARGUMENT [file_name path] "can't add volume to archive, file path is empty"] 
+t=   9.5s ФАКТ   после формы бакенда: /mnt/diskd — каталог [lost+found]
+t=   9.5s ФАКТ   после формы бакенда: /mnt/diske — каталог [lost+found]
+t=   9.5s ФАКТ   после формы бакенда: /mnt/diskf — каталог [lost+found]
+t=   9.5s W      шаг 5 [Node1] П13-7 block вложенный path, 1 ГиБ, format: {"added":["hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM"]} err=<nil>
+t=   9.5s ФАКТ   П13-7 block вложенный path, 1 ГиБ, format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM", failed=
+t=   9.5s ФАКТ   после V1: /mnt/diskd — каталог [lost+found t1-137.afs]
+t=   9.5s ФАКТ   после V1: /mnt/diske — каталог [lost+found]
+t=   9.5s ФАКТ   после V1: /mnt/diskf — каталог [lost+found]
+t=   9.7s W      шаг 6 [Node1] П13-7 тот же путь второй раз: {"failed":[{"type":"ArchiveVolume","properties":[{"id":"volume_type","valueString":"block","properties":[{"id":"path","valueString":"/mnt/diskd/t1-137.afs"}]},{"id":"volume_size","valueUint64":"1073741824"},{"id":"format","valueBool":true}]}],"failedReason":[{"code":"CONFIG_ERROR_INVALID_ARGUMENT","description":"can't add volume to archi
+t=   9.7s ФАКТ   П13-7 тот же путь второй раз: 0.1 с, uid="", failed=[ CONFIG_ERROR_INVALID_ARGUMENT [file_name path] "can't add volume to archive, such volume already exists"] 
+t=   9.7s W      шаг 7 [Node1] П13-7 путь — каталог /mnt/diskd, без размера и format: {"added":["hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23E"]} err=<nil>
+t=   9.7s ФАКТ   П13-7 путь — каталог /mnt/diskd, без размера и format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23E", failed=
+t=   9.8s W      шаг 8 [Node1] П13-7 путь без размера и format (файла нет): {"failed":[{"type":"ArchiveVolume","properties":[{"id":"volume_type","valueString":"block","properties":[{"id":"path","valueString":"/mnt/diskd/t1-none-137.afs"}]}]}],"failedReason":[{"description":"Operation failed"}]} err=failed 1
+t=   9.8s ФАКТ   П13-7 путь без размера и format (файла нет): 0.1 с, uid="", failed=[ CONFIG_ERROR_UNKNOWN [] "Operation failed"] 
+t=   9.9s W      шаг 9 [Node1] П13-7 volume_type=local (старая схема): {"added":["hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGEZTOLTBMZZQ"]} err=<nil>
+t=   9.9s ФАКТ   П13-7 volume_type=local (старая схема): 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGEZTOLTBMZZQ", failed=
+t=   9.9s ФАКТ   после отказов: /mnt/diskd — каталог [lost+found t1-137.afs t1-local-137.afs]
+t=   9.9s ФАКТ   после отказов: /mnt/diske — каталог [lost+found]
+t=   9.9s ФАКТ   после отказов: /mnt/diskf — каталог [lost+found]
+t=  10.0s ФАКТ   П13-19/П13-20 тома SB1: том hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM display_id="/mnt/diskd/t1-137.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t1-137.afs} readonly=&{false}]
+t=  10.0s ФАКТ   П13-19/П13-20 тома SB1: том hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23E display_id="/mnt/diskd" display_name="" свойства [volume_id=&{/mnt/diskd} readonly=&{false}]
+t=  10.0s ФАКТ   П13-19/П13-20 тома SB1: том hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGEZTOLTBMZZQ display_id="/mnt/diskd/t1-local-137.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t1-local-137.afs} readonly=&{false}]
+t=  10.0s ФАКТ   тома SB1: [hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23E hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGEZTOLTBMZZQ]; id V1 по uid: "F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM"
+t=  10.0s ФАКТ   GetVolumesState SB1 все: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-local-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  10.0s ФАКТ   VS SB1 после создания +0.0 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-local-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  40.1s ФАКТ   VS SB1 после создания: ожидание 30s кончилось, последнее /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-local-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  40.1s ФАКТ   П13-14 FormatVolumes SB1 /mnt/diskd: 0.0 с, [/mnt/diskd=DONE]
+t=  40.1s ФАКТ   П13-14 VS после FormatVolumes +0.0 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 130.4s ФАКТ   П13-14 VS после FormatVolumes: ожидание 1m30s кончилось, последнее /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 130.4s ФАКТ   П13-14 FormatVolumes дважды подряд (1): 0.0 с, [/mnt/diskd=DONE]
+t= 130.4s ФАКТ   П13-14 FormatVolumes дважды подряд (2): 0.0 с, [/mnt/diskd=DONE]
+t= 130.4s ФАКТ   П13-14 VS после двух +0.0 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 220.6s ФАКТ   П13-14 VS после двух: ожидание 1m30s кончилось, последнее /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 220.6s ФАКТ   П13-14 FormatVolumes неизвестный id: 0.0 с, [no-such-volume=NOT_FOUND]
+t= 220.6s ФАКТ   П13-14 FormatVolumes без томов: 0.0 с, []
+t= 220.7s W      шаг 10 [Node1] П13-7 block на Node2 через Node1: {"added":["hosts/Node2/MultimediaStorage.T1b2x137/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJRGM3S4YLGOM"]} err=<nil>
+t= 220.7s ФАКТ   П13-7 block на Node2 через Node1: 0.1 с, uid="hosts/Node2/MultimediaStorage.T1b2x137/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJRGM3S4YLGOM", failed=
+t= 220.7s ФАКТ   тома SB2 через Node2: том hosts/Node2/MultimediaStorage.T1b2x137/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJRGM3S4YLGOM display_id="/mnt/diske/t1-137.afs" display_name="" свойства [volume_id=&{/mnt/diske/t1-137.afs} readonly=&{false}]
+t= 220.7s ФАКТ   VS SB2 через Node1 +0.0 с: /mnt/diske/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 250.9s ФАКТ   VS SB2 через Node1: ожидание 30s кончилось, последнее /mnt/diske/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 250.9s ФАКТ   VS SB2 через Node2: /mnt/diske/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 250.9s ФАКТ   ProbeVolume block: 0.0 с, NOT_A_VOLUME "ProbeVolume for block storage not implemented" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume object file до создания: 0.0 с, NOT_A_VOLUME "not a volume" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume object file /mnt/diskf: 0.0 с, NOT_A_VOLUME "not a volume" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume object file без path: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"path\"" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume object smb без полей: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"host\"" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume object s3 без полей: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"host\"" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume object azure без полей: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"host\"" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume без schema: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Connection parameters should contain 'schema' with one of the following possible values: file, smb, azure, s3, s3_amazon, s3_huawei, s3_seagate, s3_wasabi" label="" cap=0 used=0 details=map[]
+t= 250.9s ФАКТ   ProbeVolume Node2 через Node1, file /mnt/diske: 0.0 с, NOT_A_VOLUME "not a volume" label="" cap=0 used=0 details=map[]
+t= 251.0s W      шаг 11 [Node1] П13-7 object file, volume_id задан, 1 ГиБ, format: {"added":["hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f"]} err=<nil>
+t= 251.0s ФАКТ   П13-7 object file, volume_id задан, 1 ГиБ, format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f", failed=
+t= 251.0s ФАКТ   после объектного тома: /mnt/diskd — каталог [lost+found t1-137.afs t1-local-137.afs]
+t= 251.0s ФАКТ   после объектного тома: /mnt/diske — каталог [lost+found t1-137.afs]
+t= 251.0s ФАКТ   после объектного тома: /mnt/diskf — каталог [lost+found t1-137]
+t= 251.0s ФАКТ   тома SO: том hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f display_id="t1-137" display_name="" свойства [label=&{t1-137} volume_id=&{13586b8b-b602-4aa5-ac68-b4641bd93d4f} readonly=&{false} connection_params=&{properties:{id:"schema" name:"ArchiveVolumeEditor_ParamSchema" type:"string" value_string:"file"} properties:{id:"path" name:"Volu
+t= 251.0s ФАКТ   VS SO +0.0 с: 13586b8b-b602-4aa5-ac68-b4641bd93d4f=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 311.2s ФАКТ   VS SO: ожидание 1m0s кончилось, последнее 13586b8b-b602-4aa5-ac68-b4641bd93d4f=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 311.2s ФАКТ   ProbeVolume object file после создания: 0.0 с, OK "" label="t1-137" cap=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 311.2s ФАКТ   П13-14 FormatVolumes object: 0.0 с, [13586b8b-b602-4aa5-ac68-b4641bd93d4f=DONE]
+t= 311.2s ФАКТ   VS SO после FormatVolumes +0.0 с: 13586b8b-b602-4aa5-ac68-b4641bd93d4f=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 371.4s ФАКТ   VS SO после FormatVolumes: ожидание 1m0s кончилось, последнее 13586b8b-b602-4aa5-ac68-b4641bd93d4f=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 371.5s W      шаг 12 [Node1] П13-8 удалить том V1 (флаги по умолчанию): {} err=<nil>
+t= 371.5s ФАКТ   П13-8 удалить том V1 (флаги по умолчанию): ok=true failed={}
+t= 371.5s ФАКТ   после удаления V1: /mnt/diskd — каталог [lost+found t1-137.afs t1-local-137.afs]
+t= 371.5s ФАКТ   после удаления V1: /mnt/diske — каталог [lost+found t1-137.afs]
+t= 371.5s ФАКТ   после удаления V1: /mnt/diskf — каталог [lost+found t1-137]
+t= 371.5s ФАКТ   VS SB1 после удаления V1: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-local-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 371.6s W      шаг 13 [Node1] П-С-5 V1 снова: тот же путь, без format и размера: {"added":["hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM"]} err=<nil>
+t= 371.6s ФАКТ   П-С-5 V1 снова: тот же путь, без format и размера: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM", failed=
+t= 371.6s ФАКТ   П-С-5 block: uid до "hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM" после "hosts/Node1/MultimediaStorage.T1b1x137/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM" совпадает=true
+t= 371.6s ФАКТ   VS SB1 после повторного V1 +0.0 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-local-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 401.9s ФАКТ   VS SB1 после повторного V1: ожидание 30s кончилось, последнее /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-local-137.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 402.0s W      шаг 14 [Node1] П13-8 удалить последний том SB2 (флаги по умолчанию): {} err=<nil>
+t= 402.0s ФАКТ   П13-8 удалить последний том SB2 (флаги по умолчанию): ok=true failed={}
+t= 402.0s ФАКТ   после удаления V2: /mnt/diskd — каталог [lost+found t1-137.afs t1-local-137.afs]
+t= 402.0s ФАКТ   после удаления V2: /mnt/diske — каталог [lost+found t1-137.afs]
+t= 402.0s ФАКТ   после удаления V2: /mnt/diskf — каталог [lost+found t1-137]
+t= 402.0s ФАКТ   SB2 без томов: томов нет
+t= 402.0s ФАКТ   VS SB2 без томов: 
+t= 402.0s W      шаг 15 [Node1] П13-8 удалить объектный том (флаги по умолчанию): {} err=<nil>
+t= 402.0s ФАКТ   П13-8 удалить объектный том (флаги по умолчанию): ok=true failed={}
+t= 402.0s ФАКТ   после удаления объектного: /mnt/diskd — каталог [lost+found t1-137.afs t1-local-137.afs]
+t= 402.0s ФАКТ   после удаления объектного: /mnt/diske — каталог [lost+found t1-137.afs]
+t= 402.0s ФАКТ   после удаления объектного: /mnt/diskf — каталог [lost+found t1-137]
+t= 402.1s W      шаг 16 [Node1] П-С-5 объектный снова: тот же volume_id и путь, без format: {"added":["hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f"]} err=<nil>
+t= 402.1s ФАКТ   П-С-5 объектный снова: тот же volume_id и путь, без format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f", failed=
+t= 402.1s ФАКТ   П-С-5 object: uid до "hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f" после "hosts/Node1/MultimediaStorage.T1o1x137/ArchiveVolume.13586b8b-b602-4aa5-ac68-b4641bd93d4f" совпадает=true
+t= 402.1s ФАКТ   VS SO после повторного +0.0 с: 13586b8b-b602-4aa5-ac68-b4641bd93d4f=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 432.3s ФАКТ   VS SO после повторного: ожидание 30s кончилось, последнее 13586b8b-b602-4aa5-ac68-b4641bd93d4f=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 450.4s W      шаг 17 [Node1] уборка hosts/Node1/MultimediaStorage.T1b1x137 remove_file=true: {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T1b1x137","type":"MultimediaStorage","properties":[{"id":"remove_file","valueBool":true}]}],"failedReason":[{"description":"fanout request has failed"}]} err=failed 1
+t= 450.4s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1b1x137 remove_file=true: ok=false failed={"failed":[{"uid":"hosts/Node1/MultimediaStorage.T1b1x137","type":"MultimediaStorage","properties":[{"id":"remove_file","valueBool":true}]}],"failedReason":[{"description":"fanout request has failed"}]}
+t= 450.5s W      шаг 18 [Node1] уборка hosts/Node2/MultimediaStorage.T1b2x137 remove_file=true: {} err=<nil>
+t= 450.5s ФАКТ   уборка hosts/Node2/MultimediaStorage.T1b2x137 remove_file=true: ok=true failed={}
+t= 450.7s W      шаг 19 [Node1] уборка hosts/Node1/MultimediaStorage.T1o1x137 erase_volume_data=true: {} err=<nil>
+t= 450.7s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1o1x137 erase_volume_data=true: ok=true failed={}
+t= 453.7s ФАКТ   файлы после уборки: /mnt/diskd — каталог [lost+found t1-137.afs t1-local-137.afs]
+t= 453.7s ФАКТ   файлы после уборки: /mnt/diske — каталог [lost+found t1-137.afs]
+t= 453.7s ФАКТ   файлы после уборки: /mnt/diskf — каталог [lost+found]
+t= 453.7s ==     фаза cleanup
+t= 453.7s W      шаг 20 [Node1] уборка hosts/Node1/MultimediaStorage.T1b1x137: {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T1b1x137","type":"MultimediaStorage"}],"failedReason":[{"description":"fanout request has failed"}]} err=failed 1
+
+## Фаза volrm (отдельный запуск)
+t=   9.1s ФАКТ   файлы-сироты: [/mnt/diskd/t1-137.afs /mnt/diskd/t1-local-137.afs /mnt/diske/t1-137.afs]
+t=   9.2s W      шаг 1 [Node1] временное хранилище для сирот: {"added":["hosts/Node1/MultimediaStorage.T1rmx541"]} err=<nil>
+t=   9.2s W      шаг 2 [Node1] подключить /mnt/diskd/t1-137.afs: {"added":["hosts/Node1/MultimediaStorage.T1rmx541/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM"]} err=<nil>
+t=   9.2s ФАКТ   подключить /mnt/diskd/t1-137.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx541/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJRGM3S4YLGOM", failed=
+t=   9.3s W      шаг 3 [Node1] подключить /mnt/diskd/t1-local-137.afs: {"added":["hosts/Node1/MultimediaStorage.T1rmx541/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGEZTOLTBMZZQ"]} err=<nil>
+t=   9.3s ФАКТ   подключить /mnt/diskd/t1-local-137.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx541/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGEZTOLTBMZZQ", failed=
+t=   9.4s W      шаг 4 [Node1] подключить /mnt/diske/t1-137.afs: {"added":["hosts/Node1/MultimediaStorage.T1rmx541/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJRGM3S4YLGOM"]} err=<nil>
+t=   9.4s ФАКТ   подключить /mnt/diske/t1-137.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx541/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJRGM3S4YLGOM", failed=
+t=  12.5s W      шаг 5 [Node1] уборка hosts/Node1/MultimediaStorage.T1rmx541, попытка 1: {} err=<nil>
+t=  12.5s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1rmx541, попытка 1: ok=true failed={}
+t=  15.5s ФАКТ   файлы после volrm: /mnt/diskd — каталог [lost+found]
+t=  15.5s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t=  15.5s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+
+## Журналы узла Node1 (/opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs) за время прогона
+# APP_HOST.MultimediaStorageT1b1x137.log — первые ошибки и аренда лицензии тома:
+~[807785]; 2026-11-25; 23:04:00.498; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd/t1-137.afs}: File open error!
+~[807785]; 2026-11-25; 23:04:00.696; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd}: File open error!
+~[807987]; 2026-11-25; 23:04:00.696; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd}: Is a directory
+~[807987]; 2026-11-25; 23:04:00.696; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd}: Failed to open file '"/mnt/diskd"', readonly: 0, buffering: 0, create missing: 0: Is a directory
+~[807988]; 2026-11-25; 23:04:00.696; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd}: Is a directory
+~[807988]; 2026-11-25; 23:04:00.696; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd}: Failed to open file '"/mnt/diskd"', readonly: 0, buffering: 0, create missing: 0: Is a directory
+~[807784]; 2026-11-25; 23:04:00.699; ERROR; /MultimediaStorage.T1b1x137: Can't acquire the lease for a storage volume. Error: LicenseFailed, Info: user exception, ID 'IDL:ovsoft.ru/InfraServer/LicenseService/LicenseFailed:1.0'
+~[807785]; 2026-11-25; 23:04:00.887; ERROR; /MultimediaStorage.T1b1x137/V{/mnt/diskd/t1-local-137.afs}: File open error!
+# число строк ERROR в этом журнале: 892
+# LicenseFailed в журналах хранилищ T1*:
+Node1/APP_HOST.MultimediaStorageT1b1x137.log: 851
+~[807784]; 2026-11-25; 23:04:00.699; ERROR; /MultimediaStorage.T1b1x137: Can't acquire the lease for a storage volume. Error: LicenseFailed, Info: user exception, ID 'IDL:ovsoft.ru/InfraServer/LicenseService/LicenseFailed:1.0'
+Node1/APP_HOST.MultimediaStorageT1o1x137.log: 201
+~[807875]; 2026-11-25; 23:08:01.965; ERROR; /MultimediaStorage.T1o1x137: Can't acquire the lease for a storage volume. Error: LicenseFailed, Info: user exception, ID 'IDL:ovsoft.ru/InfraServer/LicenseService/LicenseFailed:1.0'
+Node1/APP_HOST.MultimediaStorageT1rmx541.log: 6
+~[819387]; 2026-11-25; 23:13:29.946; ERROR; /MultimediaStorage.T1rmx541: Can't acquire the lease for a storage volume. Error: LicenseFailed, Info: user exception, ID 'IDL:ovsoft.ru/InfraServer/LicenseService/LicenseFailed:1.0'
+Node2/APP_HOST.MultimediaStorageT1b2x137.log: 181
+~[807813]; 2026-11-25; 23:07:32.676; ERROR; /MultimediaStorage.T1b2x137: Can't acquire the lease for a storage volume. Error: LicenseFailed, Info: user exception, ID 'IDL:ovsoft.ru/InfraServer/LicenseService/LicenseFailed:1.0'
+# APP_HOST.NativeBL.log — уборка SB1 с remove_file=true:
+~[395519]; 2026-11-25; 23:11:06.328; INFO; /NativeBL.0: Creating topology item with key : hosts/Node1/MultimediaStorage.T1b1x137/MultimediaStorage, for factory type : MultimediaStorage
+~[394830]; 2026-11-25; 23:11:06.431; WARN; /NativeBL.0/NodeSupplier/Store.0x7be3655f3f50: CEventSupplierImpl: Can't find cached event to erase with tag:hosts/Node1/MultimediaStorage.T1b1x137/MultimediaStorage.StorageVolumeHealthEvent_10 uuid:00000000-0000-0000-0000-000000000000
+~[394830]; 2026-11-25; 23:11:06.431; WARN; /NativeBL.0/NodeSupplier/Store.0x7be3655f3f50: CEventSupplierImpl: Can't find cached event to erase with tag:hosts/Node1/MultimediaStorage.T1b1x137/MultimediaStorage.StorageVolumeHealthEvent_10 uuid:00000000-0000-0000-0000-000000000000
+~[394830]; 2026-11-25; 23:11:06.432; WARN; /NativeBL.0/NodeSupplier/Store.0x7be3655f3f50: CEventSupplierImpl: Can't find cached event to erase with tag:hosts/Node1/MultimediaStorage.T1b1x137/MultimediaStorage.StorageVolumeHealthEvent_10 uuid:00000000-0000-0000-0000-000000000000
+~[394867]; 2026-11-25; 23:11:21.422; WARN; /NativeBL.0: Failed to execute post commit task: Attempt count reached max! error: boost::filesystem::remove: Permission denied [system:13]: "/mnt/diskd"
+~[394871]; 2026-11-25; 23:11:24.736; ERROR; /NativeBL.0/Request{HMgLY7s5RAO}: Can't change config. std exception: configuration packet is not found or has not been loaded: MultimediaStorage.T1b1x137
+~[816210]; 2026-11-25; 23:11:06.700; INFO; : Host process APP_HOST.MultimediaStorageT1b1x137 shutdown finished
+
+## После stand_reset.sh
+{"fixture":"one-domain","frozen":false,"now":"2026-11-25T18:14:18Z"}
+
+код 200 за 0.035579 с
+go run ./.run/camname: камер 4
+/mnt/diskd: lost+found 
+/mnt/diske: lost+found 
+/mnt/diskf: lost+found 
