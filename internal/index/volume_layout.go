@@ -22,6 +22,9 @@ const (
 	DiskBlockDevice = "BLOCK_DEVICE"
 )
 
+// MinBlockDeviceBytes — наименьшее блочное устройство под том: 1 ГиБ (решение владельца 2026-11-26).
+const MinBlockDeviceBytes = 1 << 30
+
 // diskProperty — служебное свойство сервера в индексе: его корни. В ответ уходит
 // status.observed.disks (httpapi), в properties оно не попадает: kinds его не разрешает.
 const diskProperty = "disks"
@@ -36,13 +39,15 @@ const (
 // только с правом записи и ненулевым размером, каталог — всегда (права корня NGP проверяет по
 // имени и пишет NONE, ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2466-2467).
 // ../axxonnext.ui/Src/System/ITV.System.Configuration.Controllers/Archives/Descriptors/BaseArchiveDescriptor.cs:326-335.
+// Блочное устройство меньше MinBlockDeviceBytes отсеивается: том на нём не создать (решение
+// владельца 2026-11-26; в коде NGP и клиента предел не найден). Системный диск не ограничен.
 func UsableDisks(roots []ngp.Disk) []Disk {
 	var result []Disk
 	for _, root := range roots {
 		switch root.Type {
 		case DiskDirectory:
 		case DiskBlockDevice:
-			if root.SizeBytes == 0 || (root.Permissions != "READ_WRITE" && root.Permissions != "WRITE") {
+			if root.SizeBytes < MinBlockDeviceBytes || (root.Permissions != "READ_WRITE" && root.Permissions != "WRITE") {
 				continue
 			}
 		default:
