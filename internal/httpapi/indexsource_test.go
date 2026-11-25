@@ -274,8 +274,8 @@ func TestNoSecretInResponses(t *testing.T) {
 		if rec.Code != http.StatusOK {
 			t.Fatalf("статус %d, тело %s", rec.Code, rec.Body)
 		}
-		// fake-user — пользователь сетевого тома; логин камеры не секрет (ADR-018, правка 1.1).
-		for _, secret := range []string{"fake-volume-secret", "fake-camera-secret", "fake-user"} {
+		// Логины камеры и тома NAS — не секрет (ADR-018, правки 1.1 и Т1и); пароли — секрет.
+		for _, secret := range []string{"fake-volume-secret", "fake-camera-secret"} {
 			if strings.Contains(rec.Body.String(), secret) {
 				t.Fatalf("в ответе найден секрет: %s", rec.Body.String())
 			}
@@ -294,6 +294,11 @@ func TestNoSecretInResponses(t *testing.T) {
 	}
 	for _, unit := range units.Items {
 		check(doReq(h, http.MethodGet, "/units/"+url.PathEscape(unit.UID), ""))
+	}
+	// ADR-018, правка Т1и: логин тома NAS виден, пароль — только признаком в secrets.
+	volume := doReq(h, http.MethodGet, "/units/60000022-0000-4000-8000-000000000000", "")
+	if !strings.Contains(volume.Body.String(), `"login":"fake-user"`) || !strings.Contains(volume.Body.String(), `"secrets":{"password":true}`) {
+		t.Fatalf("том NAS: %s", volume.Body.String())
 	}
 
 	for _, layout := range []string{"folders", "servers", "archives", "detectors"} {

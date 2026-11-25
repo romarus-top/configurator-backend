@@ -138,3 +138,14 @@ func volumePath(properties map[string]any, volumeType string) string {
 	path, _ := properties["volume_id"].(string)
 	return path
 }
+
+// volumeLogin — логин тома NAS (ADR-018, правка Т1и): user на верхнем уровне у block-тома,
+// connection_params.user у object-тома SMB.
+func volumeLogin(properties map[string]any) string {
+	if user, _ := properties["user"].(string); user != "" {
+		return user
+	}
+	params, _ := properties[ngp.ConnectionParams].(map[string]any)
+	user, _ := params["user"].(string)
+	return user
+}

@@ -4,10 +4,12 @@ import configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/b
 
 // publicNames — имена из secretNames, которые у этого типа объекта NGP не секрет.
 // ADR-018, правка 1.1: user устройства — логин камеры, его читает и правит WebUI
-// (../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:43, :117). user сетевого тома
-// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1923) остаётся под фильтром.
+// (../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:43, :117).
+// ADR-018, правка Т1и: user тома — логин NAS; NGP отдаёт его строкой без атрибута secret —
+// у block-тома на верхнем уровне (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1962-1966),
+// у object-тома SMB в группе connection_params (там же, :1991-2016; стенд, том AntiqueWhite).
 func publicNames(unitType string) map[string]bool {
-	if unitType == "DeviceIpint" {
+	if unitType == "DeviceIpint" || unitType == "ArchiveVolume" {
 		return map[string]bool{"user": true}
 	}
 	return nil

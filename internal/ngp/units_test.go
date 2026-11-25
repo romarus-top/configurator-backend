@@ -77,6 +77,14 @@ func TestAdapterStripsSecretProperties(t *testing.T) {
 			t.Fatal("сетевой том не найден среди детей хранилища")
 		}
 		assertNoSecretProperties(t, *volume)
+		// ADR-018, правка Т1и: user тома — логин NAS, открыт; пароль группы отсеян, его наличие — в SecretsSet.
+		params, _ := volume.Properties[ngp.ConnectionParams].(map[string]any)
+		if params["user"] != "fake-user" {
+			t.Errorf("connection_params.user = %#v, ожидали fake-user", params["user"])
+		}
+		if _, ok := params["password"]; ok || !volume.SecretsSet["password"] {
+			t.Errorf("пароль тома: в группе %v, SecretsSet %v", ok, volume.SecretsSet)
+		}
 		if volume.Properties["volume_id"] != volume.UID {
 			t.Errorf("volume_id = %v, ожидали %q", volume.Properties["volume_id"], volume.UID)
 		}

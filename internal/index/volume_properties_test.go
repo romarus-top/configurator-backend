@@ -120,4 +120,15 @@ func TestNetworkObjectVolumeDiskAndSecret(t *testing.T) {
 	if _, leaked := volume.Properties["connection_params"].(map[string]any)["password"]; leaked {
 		t.Fatal("пароль попал в свойства индекса")
 	}
+	// ADR-018, правка Т1и: user тома NGP отдаёт открытой строкой — это login тома NAS.
+	if volume.Properties["login"] != "fake-user" {
+		t.Fatalf("login = %v, ждали fake-user", volume.Properties["login"])
+	}
+	block, err := idx.Get(extid.FromNGP("60000026-0000-4000-8000-000000000000"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if block.Properties["login"] != "fake-user" || !block.Secrets["password"] {
+		t.Fatalf("block NAS: login=%v secrets=%v", block.Properties["login"], block.Secrets)
+	}
 }

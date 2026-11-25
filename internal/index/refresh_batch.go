@@ -1183,6 +1183,9 @@ func appendStorageSnapshot(snapshot *Snapshot, units []ngp.Unit, nodes map[strin
 				// вид — у хранилища (Т1-2). disk, mode, dir и file Build выводит по корням узла.
 				properties[volumePathProperty] = volumePath(properties, storageType)
 				properties[volumeTypeProperty] = storageType
+				if login := volumeLogin(properties); login != "" {
+					properties["login"] = login
+				}
 				snapshot.Volumes = append(snapshot.Volumes, Volume{
 					UID: child.UID, StorageUID: storage.UID, Name: name,
 					Properties: properties, SecretsSet: child.SecretsSet,

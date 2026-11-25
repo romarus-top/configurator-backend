@@ -23,6 +23,8 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 		"camera.ptz":       true,
 		"stream.codec":     true,
 		"stream.streamId":  true,
+		// ADR-018, правка Т1и: логин тома NAS читается из user, правки тома NAS на NGP нет.
+		"volume.login": true,
 	}
 	for _, kind := range catalog.Items {
 		for name, raw := range kind.Schema.Properties {
@@ -90,6 +92,7 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"stream.res":                  {From: "stream", Name: "resolution"},
 		"stream.codec":                {From: "stream", Name: "videoCodec"},
 		"volume.password":             {Name: "password", SecretPresence: true},
+		"volume.login":                {From: "index", Name: "user"},
 	}
 
 	for key, expected := range want {

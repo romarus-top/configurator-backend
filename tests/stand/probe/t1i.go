@@ -118,7 +118,7 @@ func probeVolRead(nodes, creds map[string]string, node string) {
 		}
 		p := entry.Properties
 		_, aes := p["aes_key_hex"]
-		fmt.Printf("том %s: disk=%v mode=%v dir=%v file=%v secrets=%v connection_params=%v aes_key_hex_в_свойствах=%v\n",
-			v.UID, p["disk"], p["mode"], p["dir"], p["file"], entry.Secrets, p[ngp.ConnectionParams], aes)
+		fmt.Printf("том %s: disk=%v mode=%v dir=%v file=%v login_задан=%v secrets=%v aes_key_hex_в_свойствах=%v\n",
+			v.UID, p["disk"], p["mode"], p["dir"], p["file"], p["login"] != nil, entry.Secrets, aes)
 	}
 }

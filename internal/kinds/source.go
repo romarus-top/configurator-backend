@@ -63,7 +63,8 @@ var sourceEntries = []sourceEntry{
 	{kind: "stream", prop: "fps", source: PropertySource{From: SourceStream, Name: "fps"}},                                  // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:65
 	{kind: "stream", prop: "res", source: PropertySource{From: SourceStream, Name: "resolution"}},                           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:104
 	{kind: "stream", prop: "codec", source: PropertySource{From: SourceStream, Name: "videoCodec"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:241
-	{kind: "volume", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1926
+	{kind: "volume", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1965
+	{kind: "volume", prop: "login", source: PropertySource{From: SourceIndex, Name: "user"}},                                // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1964; у object-тома — connection_params.user
 }
 
 var sources = func() map[string]map[string]PropertySource {
