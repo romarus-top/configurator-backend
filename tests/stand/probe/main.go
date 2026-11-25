@@ -25,6 +25,7 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
@@ -63,14 +64,19 @@ func fail(format string, a ...any) {
 }
 
 func dial(addr, serverName, caFile string) *grpc.ClientConn {
+	return dialOpts(addr, serverName, caFile)
+}
+
+func dialOpts(addr, serverName, caFile string, extra ...grpc.DialOption) *grpc.ClientConn {
 	pemData, err := os.ReadFile(caFile)
 	if err != nil {
 		fail("корневой сертификат: %v", err)
 	}
 	pool := x509.NewCertPool()
 	pool.AppendCertsFromPEM(pemData)
-	cc, err := grpc.NewClient(addr, grpc.WithTransportCredentials(credentials.NewTLS(
-		&tls.Config{MinVersion: tls.VersionTLS12, ServerName: serverName, RootCAs: pool})))
+	opts := append([]grpc.DialOption{grpc.WithTransportCredentials(credentials.NewTLS(
+		&tls.Config{MinVersion: tls.VersionTLS12, ServerName: serverName, RootCAs: pool}))}, extra...)
+	cc, err := grpc.NewClient(addr, opts...)
 	if err != nil {
 		fail("клиент: %v", err)
 	}
@@ -154,6 +160,15 @@ func main() {
 	authWave := flag.Bool("auth", false, "только чтение: волна Ч1 — срок токена, RenewSession2, PullEvents за сроком токена; идёт срок токена + 15 с + -auth-hold")
 	authHold := flag.Duration("auth-hold", 60*time.Second, "сколько держать потоки после срока исходного токена для -auth")
 	dumpDir := flag.String("dump", "", "только чтение: волна Ч2 — снимок ответов ListUnits, ListCameras, ListGroups, BatchGetCameras, EnumerateNodes в каталог (под .run/, в ответах могут быть пароли)")
+	dumpAs := flag.String("as", "", "учётка для -dump и -perms: пусто — администратор З-1, narrow — узкая учётка из CONFIGURATOR_STAND_NARROW_NGP_* (волна Ч3)")
+	perms := flag.Bool("perms", false, "только чтение: волна Ч3 — ListUserGlobalPermissions и GetRestrictedConfig под администратором и узкой учёткой")
+	events := flag.Bool("events", false, "только чтение: волна Е1, шаг 1 — журнал PullEvents (JSONL) в -events-out, keepalive простаивающего соединения, переоткрытие с тем же subscription_id")
+	eventsOut := flag.String("events-out", ".run/e1", "каталог журнала -events")
+	eventsFilter := flag.String("events-filter", "adapter", "фильтр -events: adapter (белый список адаптера и тип 4) или all (все типы)")
+	eventsDur := flag.Duration("events-dur", 10*time.Minute, "длительность -events")
+	eventsWrite := flag.String("events-write", "", "ЗАПИСЬ: волна Е1, шаг 2 — правки объектов Node1 при журнале PullEvents: main (правки, разрыв, адрес вне сети, срок токена) или flood (серия правок при непрочитанной подписке); затем POST /test/reset")
+	floodN := flag.Int("flood-n", 1500, "число правок для -events-write flood")
+	eventsKA := flag.Duration("keepalive", 60*time.Second, "keepalive клиента gRPC для -events")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
@@ -166,6 +181,14 @@ func main() {
 		}
 	}
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
+	if *eventsWrite != "" {
+		probeEventsWrite(addr, name, nodes["CONFIGURATOR_NGP_CA_FILE"], creds, *eventsOut, *eventsWrite, *floodN)
+		return
+	}
+	if *events {
+		probeEvents(addr, name, nodes["CONFIGURATOR_NGP_CA_FILE"], creds, *eventsOut, *eventsFilter, *eventsDur, *eventsKA)
+		return
+	}
 	cc := dial(addr, name, nodes["CONFIGURATOR_NGP_CA_FILE"])
 	defer cc.Close()
 	if *authWave {
@@ -182,10 +205,35 @@ func main() {
 		fail("вход администратора не удался")
 	}
 	actx := metadata.AppendToOutgoingContext(ctx, "auth_token", token)
+	narrow := func() string {
+		u, pw := creds["CONFIGURATOR_STAND_NARROW_NGP_USER"], creds["CONFIGURATOR_STAND_NARROW_NGP_PASSWORD"]
+		if u == "" || pw == "" {
+			fail("узкая учётка: логин или пароль не заданы в deploy/stand.env")
+		}
+		t := login(ctx, auth, "узкая учётка С-7", u, pw)
+		if t == "" {
+			fail("вход узкой учётки не удался")
+		}
+		return t
+	}
+	if *perms {
+		sec := securitypb.NewSecurityServiceClient(cc)
+		probePerms(actx, sec, "администратор З-1")
+		probePerms(metadata.AppendToOutgoingContext(ctx, "auth_token", narrow()), sec, "узкая учётка С-7")
+		return
+	}
 	if *dumpDir != "" {
-		dctx, dcancel := context.WithTimeout(metadata.AppendToOutgoingContext(context.Background(), "auth_token", token), 5*time.Minute)
+		dumpToken, who := token, name
+		switch *dumpAs {
+		case "":
+		case "narrow":
+			dumpToken, who = narrow(), name+".u1"
+		default:
+			fail("-as: неизвестная учётка %q", *dumpAs)
+		}
+		dctx, dcancel := context.WithTimeout(metadata.AppendToOutgoingContext(context.Background(), "auth_token", dumpToken), 5*time.Minute)
 		defer dcancel()
-		probeDump(dctx, cc, name, *dumpDir)
+		probeDump(dctx, cc, who, *dumpDir)
 		return
 	}
 	if *meTiming > 0 {
@@ -640,5 +688,23 @@ func probeMeTiming(ctx context.Context, sec securitypb.SecurityServiceClient, tz
 		fmt.Printf("%d: GetRestrictedConfig %v (%v), GetTimeZone %v (%v) timezone_id=%q timezone_name=%q\n", i+1,
 			cfg.Round(time.Millisecond), errCfg, zone.Round(time.Millisecond), errTZ,
 			resp.GetCurrentTimezone().GetTimezoneId(), resp.GetCurrentTimezone().GetTimezoneName())
+	}
+}
+
+// probePerms печатает глобальные права и ограниченную конфигурацию текущей учётки (волна Ч3, П11-8).
+func probePerms(ctx context.Context, sec securitypb.SecurityServiceClient, who string) {
+	fmt.Printf("== %s: ListUserGlobalPermissions\n", who)
+	gp, err := sec.ListUserGlobalPermissions(ctx, &emptypb.Empty{})
+	if err != nil {
+		fmt.Printf("ошибка gRPC: %v\n", err)
+	} else {
+		fmt.Println(protojson.Format(gp))
+	}
+	fmt.Printf("== %s: GetRestrictedConfig\n", who)
+	rc, err := sec.GetRestrictedConfig(ctx, &securitypb.GetRestrictedConfigRequest{})
+	if err != nil {
+		fmt.Printf("ошибка gRPC: %v\n", err)
+	} else {
+		fmt.Println(protojson.Format(rc))
 	}
 }

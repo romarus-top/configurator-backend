@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"google.golang.org/grpc"
@@ -183,8 +184,30 @@ func probeDump(ctx context.Context, cc *grpc.ClientConn, node, dir string) {
 	t = time.Now()
 	en, err := domainpb.NewDomainManagerClient(cc).EnumerateNodes(ctx, &domainpb.EnumerateNodesRequest{})
 	d.save("enumerate_nodes", []proto.Message{en}, time.Since(t), err)
+	// Ч3, П-БД-15: верхнее устройство потоком против ребёнка узла (lus_nodes_*).
+	d.unitsStream(ctx, cfg, "lus_dev1", []string{"hosts/Node1/DeviceIpint.1"}, 5)
+	// Ч3, П-БД-6, П1-5: хранилища — ListArchives, чтение по точке доступа и по uid.
+	t = time.Now()
+	arch, err := collect(dom.ListArchives(ctx, &domainpb.ListArchivesRequest{View: domainpb.EViewMode_VIEW_MODE_FULL, PageSize: 100}))
+	d.save("la_full", arch, time.Since(t), err)
+	for _, m := range arch {
+		for _, a := range m.(*domainpb.ListArchivesResponse).GetItems() {
+			ap := a.GetAccessPoint()
+			t = time.Now()
+			msgs, err := collect(cfg.ListUnitsByAccessPointsStream(ctx, &configpb.ListUnitsByAccessPointsStreamRequest{AccessPoints: []string{ap}, PortionSize: 5, DisplayMode: 5}))
+			d.save("luap_"+safeKey(ap), msgs, time.Since(t), err)
+		}
+	}
+	for _, st := range []string{"hosts/Node1/MultimediaStorage.AliceBlue", "hosts/Node1/MultimediaStorage.AntiqueWhite", "hosts/Node1/DeviceIpint.1/EmbeddedStorage.0"} {
+		d.unitsStream(ctx, cfg, "lus_"+safeKey(st), []string{st}, 5)
+	}
 	if d.meta != nil {
 		b, _ := json.Marshal(d.meta)
 		_ = os.WriteFile(filepath.Join(dir, node+".meta.json"), b, 0o600)
 	}
+}
+
+// safeKey делает из uid или точки доступа часть имени файла.
+func safeKey(s string) string {
+	return strings.NewReplacer("/", "_", ":", "_", ".", "-").Replace(s)
 }

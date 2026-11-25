@@ -1,0 +1,104 @@
+$ GRPC_GO_LOG_SEVERITY_LEVEL=info GRPC_GO_LOG_VERBOSITY_LEVEL=2 go run ./tests/stand/probe -node Node1 -events -events-dur 10m  # 2026-11-25, только чтение
+$ python3 docs/dev-notes/работа/stand_e1_events.py .run/e1/events-Node1-20261125-140420.jsonl .run/e1/step1.grpc.log
+журнал .run/e1/events-Node1-20261125-140420.jsonl
+узел Node1, фильтр adapter, длительность 600 с, keepalive клиента 60 с, начало 2026-11-25T14:04:20.696262501+05:00
+
+== Поток A: простой поток без правок
+пакетов 390 за 597 с, пустых (пульс) 360, с событиями 30
+промежутки между любыми пакетами: min 0.000, медиана 0.743, p95 4.257, max 4.258 с
+промежутки между пустыми пакетами: min 0.000, медиана 0.743, max 4.258 с
+события после снимка (снимок — первые 4 пакетов, разбор ниже):
+     20  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     10  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    210  ET_ObjectActivatedEvent RenewCachedEvent
+    145  ET_ObjectActivatedEvent RenewCachedEvent external
+Д11-3: событий конфигурации (44, 80, 3, 49, 52) за поток без правок — 0
+RenewCachedEvent: тегов 66, всего 385; период повтора одного тега: min 4.7, медиана 102.0, max 129.0 с
+  первый RenewCachedEvent на t=1.4 с от начала пробы
+
+== Что приходит сразу после открытия (П3-13, П-С-12)
+A: первый пакет через 0 мс, в нём 66 событий; снимок до первого пульса — 272 событий, пар 136, без пары 0, is_retransmit {True: 136}, is_transient {False: 136}
+       8  ET_IpDeviceStateChangedEvent CacheableEvent
+       4  ET_IpDeviceStateChangedEvent CacheableEvent external
+       8  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+       4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      70  ET_ObjectActivatedEvent CacheableEvent
+      54  ET_ObjectActivatedEvent CacheableEvent external
+      70  ET_ObjectActivatedEvent ObjectActivatedEvent
+      54  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    объектов в снимке: 60; узлы-источники: {'Node1': 78, 'Node2': 58}
+B1: первый пакет через 2 мс, в нём 66 событий; снимок до первого пульса — 132 событий, пар 66, без пары 0, is_retransmit {True: 66}, is_transient {False: 66}
+       4  ET_IpDeviceStateChangedEvent CacheableEvent
+       2  ET_IpDeviceStateChangedEvent CacheableEvent external
+       4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+       2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      31  ET_ObjectActivatedEvent CacheableEvent
+      29  ET_ObjectActivatedEvent CacheableEvent external
+      31  ET_ObjectActivatedEvent ObjectActivatedEvent
+      29  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    объектов в снимке: 60; узлы-источники: {'Node1': 35, 'Node2': 31}
+B3: первый пакет через 1 мс, в нём 66 событий; снимок до первого пульса — 132 событий, пар 66, без пары 0, is_retransmit {True: 66}, is_transient {False: 66}
+       4  ET_IpDeviceStateChangedEvent CacheableEvent
+       2  ET_IpDeviceStateChangedEvent CacheableEvent external
+       4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+       2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      31  ET_ObjectActivatedEvent CacheableEvent
+      29  ET_ObjectActivatedEvent CacheableEvent external
+      31  ET_ObjectActivatedEvent ObjectActivatedEvent
+      29  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    объектов в снимке: 60; узлы-источники: {'Node1': 35, 'Node2': 31}
+C1: первый пакет через 2 мс, в нём 66 событий; снимок до первого пульса — 161 событий, пар 66, без пары 0, is_retransmit {True: 66}, is_transient {False: 66}
+       4  ET_IpDeviceStateChangedEvent CacheableEvent
+       2  ET_IpDeviceStateChangedEvent CacheableEvent external
+       4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+       2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      31  ET_ObjectActivatedEvent CacheableEvent
+      29  ET_ObjectActivatedEvent CacheableEvent external
+      31  ET_ObjectActivatedEvent ObjectActivatedEvent
+      29  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      29  ET_ObjectActivatedEvent RenewCachedEvent external
+    объектов в снимке: 60; узлы-источники: {'Node1': 35, 'Node2': 31}
+C2: первый пакет через 0 мс, в нём 66 событий; снимок до первого пульса — 132 событий, пар 66, без пары 0, is_retransmit {True: 66}, is_transient {False: 66}
+       4  ET_IpDeviceStateChangedEvent CacheableEvent
+       2  ET_IpDeviceStateChangedEvent CacheableEvent external
+       4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+       2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      31  ET_ObjectActivatedEvent CacheableEvent
+      29  ET_ObjectActivatedEvent CacheableEvent external
+      31  ET_ObjectActivatedEvent ObjectActivatedEvent
+      29  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    объектов в снимке: 60; узлы-источники: {'Node1': 35, 'Node2': 31}
+A после снимка: пар 0, без пары 0, is_retransmit {}; RenewCachedEvent 385
+С-4: поток A открыт токеном без продления (срок 300 с); пакетов с событиями после срока — 13, событий 206, виды ['RenewCachedEvent']
+
+== Разрыв и тот же subscription_id (П3-1)
+  t= 40.014 B2dup  второе открытие при живом B1: AlreadyExists "Provided subscription id already exists (id: cfg-probe-e1-B-1795597460696222392)"
+  t= 60.002 B1     клиент отменяет поток (RST_STREAM)
+  t= 60.004 B3     попытка 1 через 2 мс: AlreadyExists "Provided subscription id already exists (id: cfg-probe-e1-B-1795597460696222392)"
+  t= 61.000 B3     попытка 20 через 998 мс: AlreadyExists "Provided subscription id already exists (id: cfg-probe-e1-B-1795597460696222392)"
+  t= 61.053 B3     открыт с попытки 21 через 1051 мс после начала переоткрытия
+  t=215.000 C1     клиент закрывает соединение целиком
+  t=215.001 C2     попытка 1 через 0 мс: AlreadyExists "Provided subscription id already exists (id: cfg-probe-e1-C-1795597460696222392)"
+  t=216.031 C2     попытка 21 через 1030 мс: AlreadyExists "Provided subscription id already exists (id: cfg-probe-e1-C-1795597460696222392)"
+  t=216.083 C2     открыт с попытки 22 через 1082 мс после начала переоткрытия
+  B1 закрыт: Canceled 'context canceled'
+  C1 закрыт: Canceled 'grpc: the client connection is closing'
+
+== Соединение без потоков с keepalive клиента (С-11)
+  t=  0.009 conn_state: CONNECTING
+  t=  0.012 conn_state: READY
+  t=  0.014 note: в начале: GetRestrictedConfig OK "", состояние READY
+  t=180.020 conn_state: IDLE
+  t=600.002 conn_state: CONNECTING
+  t=600.003 conn_state: READY
+  t=600.005 note: в конце: GetRestrictedConfig OK "", состояние READY
+  лог gRPC .run/e1/step1.grpc.log: строк о GOAWAY/keepalive/ping — 2
+    2026/11/25 14:07:20 ERROR: [transport] Client received GoAway with error code ENHANCE_YOUR_CALM and debug data equal to ASCII "too_many_pings".
+    2026/11/25 14:07:20 INFO: [transport] [client-transport 0x240a21700008] loopyWriter exiting with error: received GOAWAY with no active streams
+
+== Закрытия потоков
+  t= 60.002 B1     Canceled 'context canceled'
+  t=215.000 C1     Canceled 'grpc: the client connection is closing'
+  t=600.005 B3     Canceled 'context canceled'
+  t=600.005 A      Canceled 'context canceled'
+  t=600.005 C2     Canceled 'context canceled'

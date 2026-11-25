@@ -1,0 +1,906 @@
+$ go run ./tests/stand/probe -node Node1 -events-write main            # 2026-11-25 15:07, ЗАПИСЬ; лицензия без регистрации узла (Е1-5)
+$ go run ./tests/stand/probe -node Node1 -events-write flood -flood-n 1500  # 15:21
+$ go run ./tests/stand/probe -node Node1 -events-write main            # 16:13, повтор на демо-лицензии; после каждого — docs/dev-notes/работа/stand_reset.sh
+$ python3 docs/dev-notes/работа/stand_e1_write.py .run/e1/events-write-main-Node1-20261125-150731.jsonl .run/e1/events-write-flood-Node1-20261125-152119.jsonl
+журнал .run/e1/events-write-main-Node1-20261125-150731.jsonl; начало 2026-11-25T15:07:31.085991927+05:00
+
+== шаг 1 t=5.0: переименовать устройство 1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.1': '31672.31672.31672.31672.31672'}
+   +    10 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='29274.29274.29274.29276.29274'
+   +    13 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31672.31672.31672.31672.31672'
+   +    16 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    16 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ['hosts/Node1/DeviceIpint.1']
+
+== шаг 2 t=15.1: имя канала устройства 2
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '31673.31673.31673.31673.31673', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '31673.31673.31673.31673.31673'}
+   +    10 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='29586.29586.29586.29586.29586'
+   +    14 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31673.31673.31673.31673.31673'
+   +    16 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    16 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +    16 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2', 'hosts/Node1/DeviceIpint.2/VideoChannel.0']
+
+== шаг 3 t=25.2: пустое имя канала устройства 2
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '31675.31675.31675.31675.31675', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '31675.31675.31675.31675.31675'}
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31673.31673.31673.31673.31673'
+   +    11 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31675.31675.31675.31675.31675'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2', 'hosts/Node1/DeviceIpint.2/VideoChannel.0']
+
+== шаг 4 t=35.3: порт устройства 2 = 81
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '31676.31676.31676.31676.31676'}
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31675.31675.31675.31675.31675'
+   +    10 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31676.31676.31676.31676.31676'
+   +    12 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    12 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  5401 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  5401 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_LOST extra=EF_ON_STOP
+   +  5401 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  5401 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  5402 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  5402 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  5402 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_DISCONNECTED extra=None
+   +  5403 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  5403 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  5403 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 5 t=45.4: порт устройства 2 = 80
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '31678.31678.31678.31678.31678'}
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31676.31676.31676.31676.31676'
+   +     9 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +     9 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +     9 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31678.31678.31678.31678.31678'
+   +    15 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    15 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  5321 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  5321 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  5321 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 6 t=55.8: переименовать хранилище AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '31680.31680.31680.0.31680'}
+   +     7 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='1155.1155.1155.0.1155'
+   +     9 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31680.31680.31680.0.31680'
+   +    11 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +  4920 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  4920 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  4921 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  4921 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  4921 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  4921 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 7 t=65.9: выключить хранилище AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '31682.31682.31682.0.31682'}
+   +     7 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31680.31680.31680.0.31680'
+   +    10 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31682.31682.31682.0.31682'
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    73 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    73 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   +    73 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 8 t=76.0: включить хранилище AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '31683.31683.31683.0.31683'}
+   +     6 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31682.31682.31682.0.31682'
+   +     8 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.AliceBlue_ET_ObjectActivatedEvent_22
+   +     8 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   +     9 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   +    12 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31683.31683.31683.0.31683'
+   +    12 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    12 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +  1104 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.AliceBlue_ET_ObjectActivatedEvent_22
+   +  1104 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=True
+   +  1104 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=True
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 9 t=86.0: переименовать детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '31684.31684.31684.0.0'}
+   +     6 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='29275.29275.29275.0.0'
+   +     9 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31684.31684.31684.0.0'
+   +    11 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   +  4706 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  4706 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  4706 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  4706 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  4706 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  4707 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== шаг 10 t=96.1: выключить детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '31686.31686.31686.0.0'}
+   +     6 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31684.31684.31684.0.0'
+   +     9 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31686.31686.31686.0.0'
+   +    10 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    10 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   +    96 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    96 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   +    96 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== шаг 11 t=106.2: включить детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '31687.31687.31687.0.0'}
+   +     7 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31686.31686.31686.0.0'
+   +     7 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.38/EventSupplier_ET_ObjectActivatedEvent_22
+   +     7 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   +     8 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   +    10 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31687.31687.31687.0.0'
+   +    10 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    10 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   +  1528 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.38/EventSupplier_ET_ObjectActivatedEvent_22
+   +  1528 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=True
+   +  1528 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=True
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== шаг 12 t=116.3: создать детектор на канале устройства 2
+   added: ['hosts/Node1/AVDetector.39']
+   config_etag после правки: {'hosts/Node1/AVDetector.39': '31690.31690.31690.0.0', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '31678.31678.31678.31678.31678'}
+   +     6 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='29366.29366.29366.0.0'
+   +     6 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='29366.29366.29366.0.29366'
+   +     7 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/VMDA_DB.0_ET_ObjectActivatedEvent_22
+   +     7 мс  22 Activated hosts/Node1/VMDA_DB.0 is_activated=False
+   +     8 мс  22 Activated hosts/Node1/VMDA_DB.0 is_activated=False
+   +     8 мс  44 Config name=hosts/Node1/AVDetector.39 type=AVDetector action=ADDED node=Node1 etag='31690.31690.31690.0.0'
+   +     9 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.39/EventSupplier_ET_ObjectActivatedEvent_22
+   +     9 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +     9 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +    10 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='31690.31690.31690.0.31690'
+   +    10 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='31690.31690.31690.0.0'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/EventSupplier action=ADDED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.mask action=ADDED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.vmda action=ADDED
+   +    69 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.39/EventSupplier_ET_ObjectActivatedEvent_22
+   +    69 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=True
+   +    69 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=True
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.39: совпадает с config_etag ['hosts/Node1/AVDetector.39']
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ['hosts/Node1/AVDetector.39']
+
+== шаг 13 t=126.3: удалить созданный детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.39': 'not_found', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '31678.31678.31678.31678.31678'}
+   +     7 мс  44 Config name=hosts/Node1/AVDetector.39 type=AVDetector action=REMOVED node=Node1 etag='31690.31690.31690.0.0'
+   +     9 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +     9 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +     9 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='31690.31690.31690.0.0'
+   +     9 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='31690.31690.31690.0.31690'
+   +    10 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +    11 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='31692.31692.31692.0.31692'
+   +    11 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='31692.31692.31692.0.0'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/EventSupplier action=REMOVED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.vmda action=REMOVED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.mask action=REMOVED
+   etag события hosts/Node1/AVDetector.39: совпадает с config_etag ни одного
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ни одного
+
+== шаг 14 t=136.5: создать хранилище Lavender
+   added: ['hosts/Node1/MultimediaStorage.Lavender']
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.Lavender': '31693.31693.31693.0.0'}
+   +    32 мс  44 Config name=hosts/Node1/MultimediaStorage.Lavender type=MultimediaStorage action=ADDED node=Node1 etag='31693.31693.31693.0.0'
+   +    33 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.Lavender_ET_ObjectActivatedEvent_22
+   +    33 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +    33 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +    36 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=ADDED
+   +    36 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=ADDED
+   +  1155 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.Lavender_ET_ObjectActivatedEvent_22
+   +  1155 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=True
+   +  1155 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=True
+   etag события hosts/Node1/MultimediaStorage.Lavender: совпадает с config_etag ['hosts/Node1/MultimediaStorage.Lavender']
+
+== шаг 15 t=146.6: удалить хранилище Lavender
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.Lavender': 'not_found'}
+   +     6 мс  44 Config name=hosts/Node1/MultimediaStorage.Lavender type=MultimediaStorage action=REMOVED node=Node1 etag='31693.31693.31693.0.0'
+   +     7 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +     7 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +     8 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +     9 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=REMOVED
+   +     9 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=REMOVED
+   etag события hosts/Node1/MultimediaStorage.Lavender: совпадает с config_etag ни одного
+
+== шаг 16 t=156.7: создать выключенное устройство Virtual
+   added: ['hosts/Node1/DeviceIpint.3']
+   config_etag после правки: {'hosts/Node1/DeviceIpint.3': '31696.31696.31696.31696.31696'}
+   +    14 мс  44 Config name=hosts/Node1/AudioDecoder.43 type=AudioDecoder action=ADDED node=Node1 etag='31696.31696.31696.0.0'
+   +    14 мс  44 Config name=hosts/Node1/DeviceIpint.3 type=DeviceIpint action=ADDED node=Node1 etag='31696.31696.31696.31696.31696'
+   +    14 мс  44 Config name=hosts/Node1/VideoDecoder.43 type=VideoDecoder action=ADDED node=Node1 etag='31696.31696.31696.0.0'
+   +    15 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AudioDecoder.43_ET_ObjectActivatedEvent_22
+   +    15 мс  22 Activated hosts/Node1/AudioDecoder.43 is_activated=False
+   +    15 мс  22 Activated hosts/Node1/AudioDecoder.43 is_activated=False
+   +    16 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.3_ET_ObjectActivatedEvent_22
+   +    16 мс  22 Activated hosts/Node1/DeviceIpint.3 is_activated=False
+   +    16 мс  22 Activated hosts/Node1/DeviceIpint.3 is_activated=False
+   +    17 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/VideoDecoder.43_ET_ObjectActivatedEvent_22
+   +    17 мс  22 Activated hosts/Node1/VideoDecoder.43 is_activated=False
+   +    17 мс  22 Activated hosts/Node1/VideoDecoder.43 is_activated=False
+   +    17 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0 action=ADDED
+   +    17 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0 action=CHANGED
+   +    17 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.3/MultimediaStorage.0 action=ADDED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0 action=ADDED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/VideoDecoder.43/SourceEndpoint.video action=ADDED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.audio:0 action=ADDED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/AudioDecoder.43/SourceEndpoint.audio action=ADDED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.3/MultimediaStorage.0 action=ADDED
+   +    17 мс  19 Membership group=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+   +    81 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AudioDecoder.43_ET_ObjectActivatedEvent_22
+   +    81 мс  22 Activated hosts/Node1/AudioDecoder.43 is_activated=True
+   +    81 мс  22 Activated hosts/Node1/AudioDecoder.43 is_activated=True
+   +    82 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/VideoDecoder.43_ET_ObjectActivatedEvent_22
+   +    82 мс  22 Activated hosts/Node1/VideoDecoder.43 is_activated=True
+   +    82 мс  22 Activated hosts/Node1/VideoDecoder.43 is_activated=True
+   etag события hosts/Node1/AudioDecoder.43: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.3: совпадает с config_etag ['hosts/Node1/DeviceIpint.3']
+   etag события hosts/Node1/VideoDecoder.43: совпадает с config_etag ни одного
+
+== шаг 17 t=166.7: удалить созданное устройство
+   config_etag после правки: {'hosts/Node1/DeviceIpint.3': 'not_found'}
+   +     8 мс  44 Config name=hosts/Node1/AudioDecoder.43 type=AudioDecoder action=REMOVED node=Node1 etag='31696.31696.31696.0.0'
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.3 type=DeviceIpint action=REMOVED node=Node1 etag='31696.31696.31696.31696.31696'
+   +     8 мс  44 Config name=hosts/Node1/VideoDecoder.43 type=VideoDecoder action=REMOVED node=Node1 etag='31696.31696.31696.0.0'
+   +     8 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +     8 мс  22 Activated hosts/Node1/AudioDecoder.43 is_activated=False
+   +     9 мс  22 Activated hosts/Node1/AudioDecoder.43 is_activated=False
+   +     9 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +     9 мс  22 Activated hosts/Node1/DeviceIpint.3 is_activated=False
+   +    10 мс  22 Activated hosts/Node1/DeviceIpint.3 is_activated=False
+   +    10 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    10 мс  22 Activated hosts/Node1/VideoDecoder.43 is_activated=False
+   +    10 мс  22 Activated hosts/Node1/VideoDecoder.43 is_activated=False
+   +    11 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0 action=REMOVED
+   +    11 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.3/MultimediaStorage.0 action=REMOVED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0 action=REMOVED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/VideoDecoder.43/SourceEndpoint.video action=REMOVED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.3/SourceEndpoint.audio:0 action=REMOVED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/AudioDecoder.43/SourceEndpoint.audio action=REMOVED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.3/MultimediaStorage.0 action=REMOVED
+   +    11 мс  19 Membership group=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+   etag события hosts/Node1/AudioDecoder.43: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.3: совпадает с config_etag ни одного
+   etag события hosts/Node1/VideoDecoder.43: совпадает с config_etag ни одного
+
+== шаг 18 t=176.8: серия: имя устройства 1, правка 1 из 3
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31672.31672.31672.31672.31672'
+   +    10 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31700.31700.31700.31700.31700'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+
+== шаг 19 t=176.9: серия: имя устройства 1, правка 2 из 3
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31700.31700.31700.31700.31700'
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31701.31701.31701.31701.31701'
+   +    11 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    11 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+
+== шаг 20 t=177.0: серия: имя устройства 1, правка 3 из 3
+   config_etag после правки: {'hosts/Node1/DeviceIpint.1': '31702.31702.31702.31702.31702'}
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31701.31701.31701.31701.31701'
+   +    11 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31702.31702.31702.31702.31702'
+   +    14 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    14 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   +  3789 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  3789 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3789 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3790 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  3790 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3790 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ['hosts/Node1/DeviceIpint.1']
+
+== шаг 21 t=190.1: правка во время разрыва B
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31702.31702.31702.31702.31702'
+   +    10 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31705.31705.31705.31705.31705'
+   +    12 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    12 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   +   715 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +   715 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   715 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   715 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +   715 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   716 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 10717 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   + 10717 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 10717 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 10718 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   + 10718 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 10719 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+
+== шаг 22 t=208.1: адрес устройства 2 вне сети 10.255.255.1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '31707.31707.31707.31707.31707'}
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31678.31678.31678.31678.31678'
+   +     8 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +     8 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +     9 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +    11 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31707.31707.31707.31707.31707'
+   +    12 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    12 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  2644 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  2644 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  2644 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 12646 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   + 12646 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 12646 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 12646 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   + 12646 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 12647 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 42651 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   + 42651 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 42652 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 42653 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   + 42653 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 42653 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 52655 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   + 52655 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 52655 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 52656 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   + 52656 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 52656 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 23 t=270.5: адрес устройства 2 = 127.0.0.1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '31715.31715.31715.31715.31715'}
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31707.31707.31707.31707.31707'
+   +     9 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +     9 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +     9 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='31715.31715.31715.31715.31715'
+   +    14 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    14 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +   283 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +   283 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   283 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 20286 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   + 20286 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 20286 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 20286 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   + 20286 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 20287 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 40292 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   + 40292 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 40293 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 40294 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   + 40294 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   + 40294 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 24 t=319.9: после срока токена A: имя устройства 1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.1': '31720.31720.31720.31720.31720'}
+   +    11 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31705.31705.31705.31705.31705'
+   +    15 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='31720.31720.31720.31720.31720'
+   +    17 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    17 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   +   889 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +   889 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   890 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   890 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +   890 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   891 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ['hosts/Node1/DeviceIpint.1']
+
+== шаг 25 t=330.0: вернуть имя хранилища AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '31722.31722.31722.0.31722'}
+   +     7 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31683.31683.31683.0.31683'
+   +    10 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='31722.31722.31722.0.31722'
+   +    11 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +   781 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +   781 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   781 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   782 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +   782 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +   782 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 26 t=332.1: вернуть имя детектора
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '31723.31723.31723.0.0'}
+   +     5 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31687.31687.31687.0.0'
+   +     8 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='31723.31723.31723.0.0'
+   +    10 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    10 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   +  8719 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  8719 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  8719 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  8720 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  8720 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  8720 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== Разрыв B (П3-1)
+  t=187.054 B1 open 
+  t=190.056 B1 note клиент отменяет поток
+  t=190.056 B1 closed context canceled
+  t=190.126 B3 open 
+  t=190.127 B3 note открыт с попытки 1 через 0 мс после начала переоткрытия
+  t=200.131 B3 closed context canceled
+  B3 после переоткрытия: событий 136, из них ConfigChangedEvent 0
+
+== С-4: поток A открыт токеном без продления
+  t=    0.0 note открыт токеном системной учётки без продления, срок до 2026-11-25T10:12:31Z
+  t=  342.2 closed grpc: the client connection is closing
+
+== итоговая строка
+  конец, журнал .run/e1/events-write-main-Node1-20261125-150731.jsonl, ошибок правок 0
+
+
+######## flood: журнал .run/e1/events-write-flood-Node1-20261125-152119.jsonl
+  15:21:19.431 t=    0.0 A  открыт токеном системной учётки без продления, срок до 2026-11-25T10:26:19Z
+  15:21:19.434 t=    0.0 Q  открыт, не читается
+  15:21:27.517 t=    8.1 W  серия: 100 правок за 8.1 с
+  15:23:20.877 t=  121.5 W  серия: всего 1500 правок за 121.4 с
+  15:23:25.970 t=  126.6 Q  начинаю читать
+  15:23:25.971 t=  126.6 Q  прочитано пакетов 307, событий 256, ConfigChangedEvent 62 (разных etag 32); конец: rpc error: code = Internal desc = unexpected EOF
+  15:23:35.974 t=  136.6 -  конец, журнал .run/e1/events-write-flood-Node1-20261125-152119.jsonl, ошибок правок 0
+  A (читается): ConfigChangedEvent 3002, разных etag 1502
+  A: виды {'CacheableEvent': 134, 'ObjectActivatedEvent': 126, 'IpDeviceStateChangedEvent': 8, 'ConfigChangedEvent': 3002, 'CameraChangedEvent': 1501, 'ComponentChangedEvent': 1501, 'RenewCachedEvent': 70}
+  A: пакетов с событиями 4512, событий в пакете max 74
+
+
+######## повтор main на демо-лицензии
+$ python3 docs/dev-notes/работа/stand_e1_write.py .run/e1/events-write-main-Node1-20261125-161304.jsonl /dev/null
+журнал .run/e1/events-write-main-Node1-20261125-161304.jsonl; начало 2026-11-25T16:13:04.934798142+05:00
+
+== шаг 1 t=5.0: переименовать устройство 1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.1': '33895.33895.33895.33895.33895'}
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33715.33715.33715.33715.33715'
+   +    16 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33895.33895.33895.33895.33895'
+   +    19 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    19 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ['hosts/Node1/DeviceIpint.1']
+
+== шаг 2 t=15.1: имя канала устройства 2
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '33897.33897.33897.33897.33897', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '33897.33897.33897.33897.33897'}
+   +    11 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33717.33717.33717.33717.33717'
+   +    15 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33897.33897.33897.33897.33897'
+   +    21 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    21 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +    21 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2', 'hosts/Node1/DeviceIpint.2/VideoChannel.0']
+
+== шаг 3 t=25.2: пустое имя канала устройства 2
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '33899.33899.33899.33899.33899', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '33899.33899.33899.33899.33899'}
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33897.33897.33897.33897.33897'
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33899.33899.33899.33899.33899'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2', 'hosts/Node1/DeviceIpint.2/VideoChannel.0']
+
+== шаг 4 t=35.3: порт устройства 2 = 81
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '33901.33901.33901.33901.33901'}
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33899.33899.33899.33899.33899'
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33901.33901.33901.33901.33901'
+   +    17 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    17 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  3813 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  3813 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_LOST extra=EF_ON_STOP
+   +  3814 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  3814 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  3814 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  3814 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  3814 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_DISCONNECTED extra=None
+   +  3816 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  3816 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3816 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3822 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  3822 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_CONNECTED extra=None
+   +  3822 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  3822 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  3822 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  3831 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  3831 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=EF_ON_START
+   +  3832 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22
+   +  3832 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  3833 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  3836 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  3836 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=None
+   +  3836 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_DEVICE_CONFIGURATION_CHANGED extra=None
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 5 t=45.4: порт устройства 2 = 80
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '33902.33902.33902.33902.33902'}
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33901.33901.33901.33901.33901'
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33902.33902.33902.33902.33902'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  3747 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  3747 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_LOST extra=EF_ON_STOP
+   +  3748 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  3748 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  3749 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  3749 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_DISCONNECTED extra=None
+   +  3749 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  3750 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  3750 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3751 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  3755 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  3755 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_CONNECTED extra=None
+   +  3756 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  3756 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  3756 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  3766 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  3766 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=EF_ON_START
+   +  3766 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22
+   +  3766 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  3767 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  3769 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  3769 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=None
+   +  3769 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_DEVICE_CONFIGURATION_CHANGED extra=None
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 6 t=55.5: переименовать хранилище AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '33904.33904.33904.0.33904'}
+   +     8 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33769.33769.33769.0.33769'
+   +    11 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33904.33904.33904.0.33904'
+   +    13 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 7 t=65.6: выключить хранилище AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '33905.33905.33905.0.33905'}
+   +     7 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33904.33904.33904.0.33904'
+   +    13 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33905.33905.33905.0.33905'
+   +    17 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +   151 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +   151 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   +   152 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 8 t=75.7: включить хранилище AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '33907.33907.33907.0.33907'}
+   +    12 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33905.33905.33905.0.33905'
+   +    13 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33907.33907.33907.0.33907'
+   +    14 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.AliceBlue_ET_ObjectActivatedEvent_22
+   +    14 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   +    15 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=False
+   +    17 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +  1107 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.AliceBlue_ET_ObjectActivatedEvent_22
+   +  1107 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=True
+   +  1107 мс  22 Activated hosts/Node1/MultimediaStorage.AliceBlue is_activated=True
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 9 t=85.8: переименовать детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '33909.33909.33909.0.0'}
+   +     7 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33286.33286.33286.0.0'
+   +    10 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33909.33909.33909.0.0'
+   +    11 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    11 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== шаг 10 t=95.9: выключить детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '33912.33912.33912.0.0'}
+   +     8 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33909.33909.33909.0.0'
+   +    11 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33912.33912.33912.0.0'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   +    97 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    97 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   +    98 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== шаг 11 t=106.0: включить детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '33913.33913.33913.0.0'}
+   +     8 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33912.33912.33912.0.0'
+   +    10 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.38/EventSupplier_ET_ObjectActivatedEvent_22
+   +    10 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   +    10 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=False
+   +    12 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33913.33913.33913.0.0'
+   +    13 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    13 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   +  1569 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.38/EventSupplier_ET_ObjectActivatedEvent_22
+   +  1569 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=True
+   +  1569 мс  22 Activated hosts/Node1/AVDetector.38/EventSupplier is_activated=True
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== шаг 12 t=116.1: создать детектор на канале устройства 2
+   added: ['hosts/Node1/AVDetector.39']
+   config_etag после правки: {'hosts/Node1/AVDetector.39': '33919.33919.33919.0.0', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '33902.33902.33902.33902.33902'}
+   +    16 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='31692.31692.31692.0.0'
+   +    16 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='31692.31692.31692.0.31692'
+   +    18 мс  44 Config name=hosts/Node1/AVDetector.39 type=AVDetector action=ADDED node=Node1 etag='33919.33919.33919.0.0'
+   +    20 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='33919.33919.33919.0.33919'
+   +    20 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='33919.33919.33919.0.0'
+   +    22 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.39/EventSupplier_ET_ObjectActivatedEvent_22
+   +    22 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +    23 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +    25 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    25 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/EventSupplier action=ADDED
+   +    25 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.mask action=ADDED
+   +    25 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.vmda action=ADDED
+   +    84 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AVDetector.39/EventSupplier_ET_ObjectActivatedEvent_22
+   +    84 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=True
+   +    84 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=True
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.39: совпадает с config_etag ['hosts/Node1/AVDetector.39']
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ['hosts/Node1/AVDetector.39']
+
+== шаг 13 t=126.2: удалить созданный детектор
+   config_etag после правки: {'hosts/Node1/AVDetector.39': 'not_found', 'hosts/Node1/DeviceIpint.2/VideoChannel.0': '33902.33902.33902.33902.33902'}
+   +     8 мс  44 Config name=hosts/Node1/AVDetector.39 type=AVDetector action=REMOVED node=Node1 etag='33919.33919.33919.0.0'
+   +    10 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    10 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +    11 мс  22 Activated hosts/Node1/AVDetector.39/EventSupplier is_activated=False
+   +    11 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='33919.33919.33919.0.0'
+   +    11 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='33919.33919.33919.0.33919'
+   +    13 мс  44 Config name=hosts/Node1/VMDA_DB.0 type=VMDA_DB action=CHANGED node=Node1 etag='33920.33920.33920.0.33920'
+   +    13 мс  44 Config name=hosts/Node1/HeatMapBuilder.0 type=HeatMapBuilder action=CHANGED node=Node1 etag='33920.33920.33920.0.0'
+   +    14 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    14 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/EventSupplier action=REMOVED
+   +    14 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.vmda action=REMOVED
+   +    14 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.39/SourceEndpoint.mask action=REMOVED
+   etag события hosts/Node1/AVDetector.39: совпадает с config_etag ни одного
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/VMDA_DB.0: совпадает с config_etag ни одного
+   etag события hosts/Node1/HeatMapBuilder.0: совпадает с config_etag ни одного
+
+== шаг 14 t=136.3: создать хранилище Lavender
+   added: ['hosts/Node1/MultimediaStorage.Lavender']
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.Lavender': '33921.33921.33921.0.0'}
+   +    12 мс  44 Config name=hosts/Node1/MultimediaStorage.Lavender type=MultimediaStorage action=ADDED node=Node1 etag='33921.33921.33921.0.0'
+   +    13 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.Lavender_ET_ObjectActivatedEvent_22
+   +    13 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +    13 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +    17 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=ADDED
+   +    17 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=ADDED
+   +  1142 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/MultimediaStorage.Lavender_ET_ObjectActivatedEvent_22
+   +  1142 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=True
+   +  1142 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=True
+   etag события hosts/Node1/MultimediaStorage.Lavender: совпадает с config_etag ['hosts/Node1/MultimediaStorage.Lavender']
+
+== шаг 15 t=146.4: удалить хранилище Lavender
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.Lavender': 'not_found'}
+   +     6 мс  44 Config name=hosts/Node1/MultimediaStorage.Lavender type=MultimediaStorage action=REMOVED node=Node1 etag='33921.33921.33921.0.0'
+   +     8 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +     8 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +     8 мс  22 Activated hosts/Node1/MultimediaStorage.Lavender is_activated=False
+   +    10 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=REMOVED
+   +    10 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.Lavender/MultimediaStorage action=REMOVED
+   etag события hosts/Node1/MultimediaStorage.Lavender: совпадает с config_etag ни одного
+
+== шаг 16 t=156.5: создать выключенное устройство Virtual
+   added: ['hosts/Node1/DeviceIpint.4']
+   config_etag после правки: {'hosts/Node1/DeviceIpint.4': '33926.33926.33926.33926.33926'}
+   +    15 мс  44 Config name=hosts/Node1/AudioDecoder.46 type=AudioDecoder action=ADDED node=Node1 etag='33926.33926.33926.0.0'
+   +    15 мс  44 Config name=hosts/Node1/DeviceIpint.4 type=DeviceIpint action=ADDED node=Node1 etag='33926.33926.33926.33926.33926'
+   +    15 мс  44 Config name=hosts/Node1/VideoDecoder.46 type=VideoDecoder action=ADDED node=Node1 etag='33926.33926.33926.0.0'
+   +    16 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AudioDecoder.46_ET_ObjectActivatedEvent_22
+   +    16 мс  22 Activated hosts/Node1/AudioDecoder.46 is_activated=False
+   +    17 мс  22 Activated hosts/Node1/AudioDecoder.46 is_activated=False
+   +    17 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.4_ET_ObjectActivatedEvent_22
+   +    17 мс  22 Activated hosts/Node1/DeviceIpint.4 is_activated=False
+   +    18 мс  22 Activated hosts/Node1/DeviceIpint.4 is_activated=False
+   +    19 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/VideoDecoder.46_ET_ObjectActivatedEvent_22
+   +    19 мс  22 Activated hosts/Node1/VideoDecoder.46 is_activated=False
+   +    20 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 action=ADDED
+   +    20 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 action=CHANGED
+   +    20 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.4/MultimediaStorage.0 action=ADDED
+   +    20 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 action=ADDED
+   +    20 мс  ET_ComponentChangedEvent id=hosts/Node1/VideoDecoder.46/SourceEndpoint.video action=ADDED
+   +    20 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.audio:0 action=ADDED
+   +    20 мс  ET_ComponentChangedEvent id=hosts/Node1/AudioDecoder.46/SourceEndpoint.audio action=ADDED
+   +    20 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.4/MultimediaStorage.0 action=ADDED
+   +    20 мс  19 Membership group=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+   +    20 мс  22 Activated hosts/Node1/VideoDecoder.46 is_activated=False
+   +    88 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/AudioDecoder.46_ET_ObjectActivatedEvent_22
+   +    88 мс  22 Activated hosts/Node1/AudioDecoder.46 is_activated=True
+   +    88 мс  22 Activated hosts/Node1/AudioDecoder.46 is_activated=True
+   +    88 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/VideoDecoder.46_ET_ObjectActivatedEvent_22
+   +    88 мс  22 Activated hosts/Node1/VideoDecoder.46 is_activated=True
+   +    89 мс  22 Activated hosts/Node1/VideoDecoder.46 is_activated=True
+   etag события hosts/Node1/AudioDecoder.46: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.4: совпадает с config_etag ['hosts/Node1/DeviceIpint.4']
+   etag события hosts/Node1/VideoDecoder.46: совпадает с config_etag ни одного
+
+== шаг 17 t=166.5: удалить созданное устройство
+   config_etag после правки: {'hosts/Node1/DeviceIpint.4': 'not_found'}
+   +     8 мс  44 Config name=hosts/Node1/AudioDecoder.46 type=AudioDecoder action=REMOVED node=Node1 etag='33926.33926.33926.0.0'
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.4 type=DeviceIpint action=REMOVED node=Node1 etag='33926.33926.33926.33926.33926'
+   +     8 мс  44 Config name=hosts/Node1/VideoDecoder.46 type=VideoDecoder action=REMOVED node=Node1 etag='33926.33926.33926.0.0'
+   +    10 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    10 мс  22 Activated hosts/Node1/AudioDecoder.46 is_activated=False
+   +    10 мс  22 Activated hosts/Node1/AudioDecoder.46 is_activated=False
+   +    11 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    11 мс  22 Activated hosts/Node1/DeviceIpint.4 is_activated=False
+   +    11 мс  22 Activated hosts/Node1/DeviceIpint.4 is_activated=False
+   +    12 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +    12 мс  22 Activated hosts/Node1/VideoDecoder.46 is_activated=False
+   +    12 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 action=REMOVED
+   +    12 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.4/MultimediaStorage.0 action=REMOVED
+   +    12 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 action=REMOVED
+   +    12 мс  ET_ComponentChangedEvent id=hosts/Node1/VideoDecoder.46/SourceEndpoint.video action=REMOVED
+   +    12 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.4/SourceEndpoint.audio:0 action=REMOVED
+   +    12 мс  ET_ComponentChangedEvent id=hosts/Node1/AudioDecoder.46/SourceEndpoint.audio action=REMOVED
+   +    12 мс  ET_ComponentChangedEvent id=hosts/Node1/DeviceIpint.4/MultimediaStorage.0 action=REMOVED
+   +    12 мс  19 Membership group=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+   +    13 мс  22 Activated hosts/Node1/VideoDecoder.46 is_activated=False
+   etag события hosts/Node1/AudioDecoder.46: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.4: совпадает с config_etag ни одного
+   etag события hosts/Node1/VideoDecoder.46: совпадает с config_etag ни одного
+
+== шаг 18 t=176.6: серия: имя устройства 1, правка 1 из 3
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33895.33895.33895.33895.33895'
+   +    13 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33929.33929.33929.33929.33929'
+   +    15 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    15 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+
+== шаг 19 t=176.7: серия: имя устройства 1, правка 2 из 3
+   +     8 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33929.33929.33929.33929.33929'
+   +    11 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33930.33930.33930.33930.33930'
+   +    12 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    12 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+
+== шаг 20 t=176.8: серия: имя устройства 1, правка 3 из 3
+   config_etag после правки: {'hosts/Node1/DeviceIpint.1': '33931.33931.33931.33931.33931'}
+   +     7 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33930.33930.33930.33930.33930'
+   +    10 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33931.33931.33931.33931.33931'
+   +    15 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    15 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ['hosts/Node1/DeviceIpint.1']
+
+== шаг 21 t=189.9: правка во время разрыва B
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33931.33931.33931.33931.33931'
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33933.33933.33933.33933.33933'
+   +    14 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    14 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+
+== шаг 22 t=208.0: адрес устройства 2 вне сети 10.255.255.1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '33936.33936.33936.33936.33936'}
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33902.33902.33902.33902.33902'
+   +    13 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33936.33936.33936.33936.33936'
+   +    15 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    15 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  1204 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  1204 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_LOST extra=EF_ON_STOP
+   +  1205 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  1205 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  1206 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  1206 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_DISCONNECTED extra=None
+   +  1207 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  1207 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  1207 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  1208 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  1213 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  1213 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_CONNECTED extra=None
+   +  1214 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  1214 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  1214 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  1226 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  1226 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=EF_ON_START
+   +  1227 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22
+   +  1227 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  1228 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  1230 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  1230 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=None
+   +  1231 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_DEVICE_CONFIGURATION_CHANGED extra=None
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 23 t=270.1: адрес устройства 2 = 127.0.0.1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.2': '33942.33942.33942.33942.33942'}
+   +     9 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33936.33936.33936.33936.33936'
+   +    14 мс  44 Config name=hosts/Node1/DeviceIpint.2 type=DeviceIpint action=CHANGED node=Node1 etag='33942.33942.33942.33942.33942'
+   +    15 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 action=CHANGED
+   +    15 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.2/MultimediaStorage.0 action=CHANGED
+   +  9140 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  9140 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_LOST extra=EF_ON_STOP
+   +  9141 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  9141 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  9141 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=False
+   +  9142 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  9142 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_DISCONNECTED extra=None
+   +  9143 мс  ET_ObjectActivatedEvent WithdrawCachedEvent
+   +  9143 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  9143 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=False
+   +  9148 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2_4
+   +  9148 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2 state=IPDS_CONNECTED extra=None
+   +  9149 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_ET_ObjectActivatedEvent_22
+   +  9149 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  9149 мс  22 Activated hosts/Node1/DeviceIpint.2 is_activated=True
+   +  9161 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  9161 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=EF_ON_START
+   +  9161 мс  ET_ObjectActivatedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22
+   +  9161 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  9162 мс  22 Activated hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 is_activated=True
+   +  9165 мс  ET_IpDeviceStateChangedEvent Cacheable retransmit=False tag=hosts/Node1/DeviceIpint.2_hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0_4
+   +  9165 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_SIGNAL_RESTORED extra=None
+   +  9165 мс  4 IpDeviceState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 state=IPDS_DEVICE_CONFIGURATION_CHANGED extra=None
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.2: совпадает с config_etag ['hosts/Node1/DeviceIpint.2']
+
+== шаг 24 t=319.1: после срока токена A: имя устройства 1
+   config_etag после правки: {'hosts/Node1/DeviceIpint.1': '33945.33945.33945.33945.33945'}
+   +    12 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33933.33933.33933.33933.33933'
+   +    18 мс  44 Config name=hosts/Node1/DeviceIpint.1 type=DeviceIpint action=CHANGED node=Node1 etag='33945.33945.33945.33945.33945'
+   +    19 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    19 мс  ET_ArchiveChangedEvent id=hosts/Node1/DeviceIpint.1/MultimediaStorage.0 action=CHANGED
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ни одного
+   etag события hosts/Node1/DeviceIpint.1: совпадает с config_etag ['hosts/Node1/DeviceIpint.1']
+
+== шаг 25 t=329.2: вернуть имя хранилища AliceBlue
+   config_etag после правки: {'hosts/Node1/MultimediaStorage.AliceBlue': '33947.33947.33947.0.33947'}
+   +     8 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33907.33907.33907.0.33907'
+   +    12 мс  44 Config name=hosts/Node1/MultimediaStorage.AliceBlue type=MultimediaStorage action=CHANGED node=Node1 etag='33947.33947.33947.0.33947'
+   +    15 мс  ET_ArchiveChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   +    15 мс  ET_ComponentChangedEvent id=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage action=CHANGED
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ни одного
+   etag события hosts/Node1/MultimediaStorage.AliceBlue: совпадает с config_etag ['hosts/Node1/MultimediaStorage.AliceBlue']
+
+== шаг 26 t=331.3: вернуть имя детектора
+   config_etag после правки: {'hosts/Node1/AVDetector.38': '33948.33948.33948.0.0'}
+   +     7 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33913.33913.33913.0.0'
+   +    11 мс  44 Config name=hosts/Node1/AVDetector.38 type=AVDetector action=CHANGED node=Node1 etag='33948.33948.33948.0.0'
+   +    15 мс  ET_CameraChangedEvent id=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 action=CHANGED
+   +    15 мс  ET_ComponentChangedEvent id=hosts/Node1/AVDetector.38/EventSupplier action=CHANGED
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ни одного
+   etag события hosts/Node1/AVDetector.38: совпадает с config_etag ['hosts/Node1/AVDetector.38']
+
+== Разрыв B (П3-1)
+  t=186.870 B1 open 
+  t=189.873 B1 note клиент отменяет поток
+  t=189.873 B1 closed context canceled
+  t=189.983 B3 open 
+  t=189.985 B3 note открыт с попытки 1 через 1 мс после начала переоткрытия
+  t=199.989 B3 closed context canceled
+  B3 после переоткрытия: событий 146, из них ConfigChangedEvent 0
+
+== С-4: поток A открыт токеном без продления
+  t=    0.0 note открыт токеном системной учётки без продления, срок до 2026-11-25T11:18:04Z
+  t=  341.4 closed grpc: the client connection is closing
+
+== итоговая строка
+  конец, журнал .run/e1/events-write-main-Node1-20261125-161304.jsonl, ошибок правок 0
+
+######## журналы NGP Node1 (/opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs, выдержки; grep)
+== отключение Q (APP_HOST.NativeBL.log)
+~[11693]; 2026-11-25; 11:33:11.100; INFO; /NativeBL.0/NodeSupplier: Current waiting time tolerance threshold is 10s
+~[11695]; 2026-11-25; 15:21:29.894; ERROR; /NativeBL.0/Request{wfPYdRfdREK}/eventSender[cfg-probe-e1w-Q-1795602079411577741]: [Writer] Async write returned error! this:0x76d7b63ccfd0
+== лицензия (APP_HOST.InfraServer.log): первая потеря регистрации после перезапуска узла в 11:32
+~[16142]; 2026-11-25; 11:34:30.549; WARN; /LicenseService/App/CLeaseProducerExternal[0x7b6c3b01ce10]: node is not registered yet, do nothing
+~[12931]; 2026-11-25; 11:32:31.178; ERROR; /LicenseService/App: RegisterNode: error while execute query: /license/node
+~[1342588]; 2026-11-25; 01:54:55.177; INFO; /LicenseService/App: Release(f0284c0e-4454-cfa3-1e37-a093d019aa7d)
+~[ 8399]; 2026-11-25; 15:08:11.816; INFO; /LicenseService/App: Release(f0284c0e-4454-cfa3-1e37-a093d019aa7d)
+== устройство 2 (APP_HOST.Ipint.log)
+~[12189]; 2026-11-25; 15:08:11.821; ERROR; /DeviceIpint.2: std exception while starting: user exception, ID 'IDL:ovsoft.ru/InfraServer/LicenseService/InvalidArgument:1.0'
+строк «node is not registered yet» на Node2: 466

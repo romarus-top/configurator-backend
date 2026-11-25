@@ -1,0 +1,180 @@
+$ go run ./tests/stand/probe -node Node1 -perms   # 2026-11-25, только чтение; токены не печатаются
+== администратор З-1: ListUserGlobalPermissions
+{
+  "permissions": {
+    "9745b902-2a36-4035-bdd6-012e0dae66c0": {
+      "unrestrictedAccess": "UNRESTRICTED_ACCESS_YES",
+      "mapsAccess": "MAP_ACCESS_FORBID",
+      "featureAccess": [
+        "FEATURE_ACCESS_FORBID_ALL"
+      ],
+      "restrictions": {
+        "forceUsernameWatermarking": false,
+        "personalData": {
+          "prohibitFaceRecognition": false,
+          "prohibitLicensePlateRecognition": false,
+          "prohibitSimilaritySearch": false,
+          "prohibitVehicleRecognition": false
+        },
+        "prohibitPasswordChange": false
+      },
+      "alertAccess": "ALERT_ACCESS_FORBID",
+      "bookmarkAccess": "BOOKMARK_ACCESS_NO",
+      "userRightsSetupAccess": "USER_RIGHTS_SETUP_ACCESS_NO",
+      "defaultCameraAccess": "CAMERA_ACCESS_FORBID",
+      "defaultMicrophoneAccess": "MICROPHONE_ACCESS_FORBID",
+      "defaultTelemetryPriority": "TELEMETRY_PRIORITY_NO_ACCESS",
+      "defaultArchiveAccess": "ARCHIVE_ACCESS_FORBID",
+      "defaultAcfaAccess": "ACFA_ACCESS_FORBID",
+      "defaultVideowallAccess": "VIDEOWALL_ACCESS_FORBID",
+      "defaultPluginAccess": "PLUGIN_ACCESS_FORBID",
+      "archiveViewRestrictions": {
+        "depthHours": "0"
+      },
+      "defaultMacrosAccess": "MACROS_ACCESS_FORBID"
+    }
+  }
+}
+== узкая учётка С-7: ListUserGlobalPermissions
+{
+  "permissions": {
+    "3500f7dc-7fd9-481b-89b9-2d5eb7efbda2": {
+      "unrestrictedAccess": "UNRESTRICTED_ACCESS_NO",
+      "mapsAccess": "MAP_ACCESS_FORBID",
+      "featureAccess": [
+        "FEATURE_ACCESS_LAYOUTS_TAB",
+        "FEATURE_ACCESS_SEARCH",
+        "FEATURE_ACCESS_WEB_UI_LOGIN",
+        "FEATURE_ACCESS_ALLOW_UNPROTECTED_EXPORT",
+        "FEATURE_ACCESS_EXPORT"
+      ],
+      "restrictions": {
+        "forceUsernameWatermarking": false,
+        "personalData": {
+          "prohibitFaceRecognition": false,
+          "prohibitLicensePlateRecognition": false,
+          "prohibitSimilaritySearch": false,
+          "prohibitVehicleRecognition": false
+        },
+        "prohibitPasswordChange": false
+      },
+      "alertAccess": "ALERT_ACCESS_FORBID",
+      "bookmarkAccess": "BOOKMARK_ACCESS_NO",
+      "userRightsSetupAccess": "USER_RIGHTS_SETUP_ACCESS_NO",
+      "defaultCameraAccess": "CAMERA_ACCESS_ARCHIVE",
+      "defaultMicrophoneAccess": "MICROPHONE_ACCESS_FORBID",
+      "defaultTelemetryPriority": "TELEMETRY_PRIORITY_NO_ACCESS",
+      "defaultArchiveAccess": "ARCHIVE_ACCESS_FULL",
+      "defaultAcfaAccess": "ACFA_ACCESS_FORBID",
+      "defaultVideowallAccess": "VIDEOWALL_ACCESS_FORBID",
+      "defaultPluginAccess": "PLUGIN_ACCESS_FORBID",
+      "archiveViewRestrictions": {
+        "depthHours": "0"
+      },
+      "defaultMacrosAccess": "MACROS_ACCESS_FORBID"
+    }
+  }
+}
+== узкая учётка С-7: GetRestrictedConfig
+{
+  "currentUser": {
+  "currentRoles": [
+    {
+      "index": "9745b902-2a36-4035-bdd6-012e0dae66c0",
+      "name": "admin",
+      "timezoneId": "00000000-0000-0000-0000-000000000000"
+
+$ python3 docs/dev-notes/работа/stand_ch3_rights.py   # снимок: go run ./tests/stand/probe -node Node1 [-as narrow] -dump .run/ch3, 2026-11-25
+== П0-10 (остаток), П-БД-15: устройство и канал по uid без FEATURE_ACCESS_DEVICES_SETUP
+  Node1     lu_dev1_m5: объектов=3 not_found=[] unreachable=[] за 3.759 мс
+    DeviceIpint hosts/Node1/DeviceIpint.1 stripped=False свойств=21 детей=2 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    VideoChannel hosts/Node1/DeviceIpint.1/VideoChannel.0 stripped=True свойств=0 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    EmbeddedStorage hosts/Node1/DeviceIpint.1/EmbeddedStorage.0 stripped=False свойств=4 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+  Node1.u1  lu_dev1_m5: объектов=0 not_found=['hosts/Node1/DeviceIpint.1'] unreachable=[] за 0.372 мс
+  Node1     lus_dev1: объектов=3 not_found=[] unreachable=[] за 7.014 мс
+    DeviceIpint hosts/Node1/DeviceIpint.1 stripped=False свойств=21 детей=2 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    VideoChannel hosts/Node1/DeviceIpint.1/VideoChannel.0 stripped=True свойств=0 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    EmbeddedStorage hosts/Node1/DeviceIpint.1/EmbeddedStorage.0 stripped=False свойств=4 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+  Node1.u1  lus_dev1: объектов=0 not_found=['hosts/Node1/DeviceIpint.1'] unreachable=[] за 1.194 мс
+  Node1     lu_ch_m5_0: объектов=2 not_found=[] unreachable=[] за 3.171 мс
+    VideoChannel hosts/Node1/DeviceIpint.1/VideoChannel.0 stripped=False свойств=16 детей=3 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    AVDetector hosts/Node1/AVDetector.38 stripped=True свойств=4 детей=0 config_name='hosts/Node1/AVDetector.38' config_etag задан=True
+  Node1.u1  lu_ch_m5_0: объектов=0 not_found=['hosts/Node1/DeviceIpint.1/VideoChannel.0'] unreachable=[] за 0.384 мс
+
+== П-БД-15: ребёнок узла против верхнего устройства (администратор)
+  ребёнок:  DeviceIpint hosts/Node1/DeviceIpint.1 stripped=True свойств=7 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+  верхний:  DeviceIpint hosts/Node1/DeviceIpint.1 stripped=False свойств=21 детей=2 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+  дети верхнего: ['VideoChannel', 'EmbeddedStorage']
+  свойства ребёнка ⊂ свойств верхнего: True ; только у верхнего: ['blockingConfiguration', 'breakUnusedConnections', 'deviceSerialNumber', 'enabled', 'firmware', 'geoLocationAzimuth', 'geoLocationLatitude', 'geoLocationLongitude', 'mac_address', 'object_id', 'password', 'playFileOnce', 'useDefaultAuthentication', 'user']
+  config_name и config_etag совпадают: True
+
+== П1-5, П11-10, С-7: дети узлов и корень — администратор против u1
+  lu_empty_m0: ответы одинаковы: True
+  lu_node1_m5: ответы одинаковы: True
+  lu_node2_m5: ответы одинаковы: True
+  lus_root_0: ответы одинаковы: True
+  lus_nodes_0: ответы одинаковы: True
+  enumerate_nodes: ответы одинаковы: True
+  la_full: ответы одинаковы: True
+  Node1: DeviceIpint и MultimediaStorage среди детей узлов:
+    DeviceIpint hosts/Node2/DeviceIpint.3 stripped=True свойств=7 детей=0 config_name='hosts/Node2/DeviceIpint.3' config_etag задан=True
+    DeviceIpint hosts/Node2/DeviceIpint.4 stripped=True свойств=7 детей=0 config_name='hosts/Node2/DeviceIpint.4' config_etag задан=True
+    DeviceIpint hosts/Node1/DeviceIpint.1 stripped=True свойств=7 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    DeviceIpint hosts/Node1/DeviceIpint.2 stripped=True свойств=7 детей=0 config_name='hosts/Node1/DeviceIpint.2' config_etag задан=True
+    MultimediaStorage hosts/Node1/MultimediaStorage.AliceBlue stripped=True свойств=0 детей=0 config_name='hosts/Node1/MultimediaStorage.AliceBlue' config_etag задан=True
+    MultimediaStorage hosts/Node1/MultimediaStorage.AntiqueWhite stripped=True свойств=0 детей=0 config_name='hosts/Node1/MultimediaStorage.AntiqueWhite' config_etag задан=True
+  Node1.u1: DeviceIpint и MultimediaStorage среди детей узлов:
+    DeviceIpint hosts/Node2/DeviceIpint.3 stripped=True свойств=7 детей=0 config_name='hosts/Node2/DeviceIpint.3' config_etag задан=True
+    DeviceIpint hosts/Node2/DeviceIpint.4 stripped=True свойств=7 детей=0 config_name='hosts/Node2/DeviceIpint.4' config_etag задан=True
+    DeviceIpint hosts/Node1/DeviceIpint.1 stripped=True свойств=7 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+    DeviceIpint hosts/Node1/DeviceIpint.2 stripped=True свойств=7 детей=0 config_name='hosts/Node1/DeviceIpint.2' config_etag задан=True
+    MultimediaStorage hosts/Node1/MultimediaStorage.AliceBlue stripped=True свойств=0 детей=0 config_name='hosts/Node1/MultimediaStorage.AliceBlue' config_etag задан=True
+    MultimediaStorage hosts/Node1/MultimediaStorage.AntiqueWhite stripped=True свойств=0 детей=0 config_name='hosts/Node1/MultimediaStorage.AntiqueWhite' config_etag задан=True
+
+== П-БД-6: хранилище по точке доступа ArchiveChangedEvent.id и по uid
+  ListArchives (администратор): ['hosts/Node1/DeviceIpint.1/MultimediaStorage.0', 'hosts/Node1/DeviceIpint.2/MultimediaStorage.0', 'hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage', 'hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage', 'hosts/Node2/DeviceIpint.3/MultimediaStorage.0', 'hosts/Node2/DeviceIpint.4/MultimediaStorage.0']
+  ListArchives одинаков у u1: True
+  Node1     luap_hosts_Node1_DeviceIpint-1_MultimediaStorage-0: объектов=1 not_found=[] unreachable=[] за 4.076 мс
+    EmbeddedStorage hosts/Node1/DeviceIpint.1/EmbeddedStorage.0 stripped=False свойств=4 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+  Node1.u1  luap_hosts_Node1_DeviceIpint-1_MultimediaStorage-0: объектов=0 not_found=['hosts/Node1/DeviceIpint.1/MultimediaStorage.0'] unreachable=[] за 0.628 мс
+  Node1     luap_hosts_Node1_DeviceIpint-2_MultimediaStorage-0: объектов=1 not_found=[] unreachable=[] за 3.091 мс
+    EmbeddedStorage hosts/Node1/DeviceIpint.2/EmbeddedStorage.0 stripped=False свойств=4 детей=0 config_name='hosts/Node1/DeviceIpint.2' config_etag задан=True
+  Node1.u1  luap_hosts_Node1_DeviceIpint-2_MultimediaStorage-0: объектов=0 not_found=['hosts/Node1/DeviceIpint.2/MultimediaStorage.0'] unreachable=[] за 0.532 мс
+  Node1     luap_hosts_Node1_MultimediaStorage-AliceBlue_MultimediaStorage: объектов=2 not_found=[] unreachable=[] за 2.196 мс
+    MultimediaStorage hosts/Node1/MultimediaStorage.AliceBlue stripped=False свойств=4 детей=1 config_name='hosts/Node1/MultimediaStorage.AliceBlue' config_etag задан=True
+    ArchiveVolume hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526 stripped=False свойств=13 детей=0 config_name='hosts/Node1/MultimediaStorage.AliceBlue' config_etag задан=True
+  Node1.u1  luap_hosts_Node1_MultimediaStorage-AliceBlue_MultimediaStorage: объектов=0 not_found=['hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage'] unreachable=[] за 0.505 мс
+  Node1     luap_hosts_Node1_MultimediaStorage-AntiqueWhite_MultimediaStorage: объектов=2 not_found=[] unreachable=[] за 5.737 мс
+    MultimediaStorage hosts/Node1/MultimediaStorage.AntiqueWhite stripped=False свойств=4 детей=1 config_name='hosts/Node1/MultimediaStorage.AntiqueWhite' config_etag задан=True
+    ArchiveVolume hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveVolume.4ad71fca-1a26-424c-9786-1821d30f3ac3 stripped=False свойств=13 детей=0 config_name='hosts/Node1/MultimediaStorage.AntiqueWhite' config_etag задан=True
+  Node1.u1  luap_hosts_Node1_MultimediaStorage-AntiqueWhite_MultimediaStorage: объектов=0 not_found=['hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage'] unreachable=[] за 0.46 мс
+  Node1     lus_hosts_Node1_MultimediaStorage-AliceBlue: объектов=2 not_found=[] unreachable=[] за 5.848 мс
+    MultimediaStorage hosts/Node1/MultimediaStorage.AliceBlue stripped=False свойств=4 детей=1 config_name='hosts/Node1/MultimediaStorage.AliceBlue' config_etag задан=True
+    ArchiveVolume hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526 stripped=False свойств=13 детей=0 config_name='hosts/Node1/MultimediaStorage.AliceBlue' config_etag задан=True
+  Node1.u1  lus_hosts_Node1_MultimediaStorage-AliceBlue: объектов=0 not_found=['hosts/Node1/MultimediaStorage.AliceBlue'] unreachable=[] за 1.019 мс
+  Node1     lus_hosts_Node1_MultimediaStorage-AntiqueWhite: объектов=2 not_found=[] unreachable=[] за 5.503 мс
+    MultimediaStorage hosts/Node1/MultimediaStorage.AntiqueWhite stripped=False свойств=4 детей=1 config_name='hosts/Node1/MultimediaStorage.AntiqueWhite' config_etag задан=True
+    ArchiveVolume hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveVolume.4ad71fca-1a26-424c-9786-1821d30f3ac3 stripped=False свойств=13 детей=0 config_name='hosts/Node1/MultimediaStorage.AntiqueWhite' config_etag задан=True
+  Node1.u1  lus_hosts_Node1_MultimediaStorage-AntiqueWhite: объектов=0 not_found=['hosts/Node1/MultimediaStorage.AntiqueWhite'] unreachable=[] за 1.015 мс
+  Node1     lus_hosts_Node1_DeviceIpint-1_EmbeddedStorage-0: объектов=1 not_found=[] unreachable=[] за 6.389 мс
+    EmbeddedStorage hosts/Node1/DeviceIpint.1/EmbeddedStorage.0 stripped=False свойств=4 детей=0 config_name='hosts/Node1/DeviceIpint.1' config_etag задан=True
+  Node1.u1  lus_hosts_Node1_DeviceIpint-1_EmbeddedStorage-0: объектов=0 not_found=['hosts/Node1/DeviceIpint.1/EmbeddedStorage.0'] unreachable=[] за 0.923 мс
+  обычное: ответ по точке доступа равен ответу по uid: True
+  встроенное: ответ по точке доступа равен ответу по uid: True
+
+== П11-8, С-7: ListCameras и BatchGetCameras — администратор против u1 (сравнение по access_point)
+  lc_full: камер у администратора 4, у u1 4; набор одинаков: True
+    hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+    hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+    hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+    hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+  bgc_full: камер у администратора 4, у u1 4; набор одинаков: True
+    hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+    hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+    hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+    hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0: camera_access CAMERA_ACCESS_FULL → CAMERA_ACCESS_ARCHIVE; различаются поля ['cameraAccess', 'microphones']
+  ListGroups: различаются только права групп:
+    группа 363e21d7-7413-41ab-b50f-d5ac7798187e: поля ['permissions']; права u1 {'cameraAccess': 'CAMERA_ACCESS_ARCHIVE'}
+    группа 8a40c41e-7ac3-4928-a226-3639de5da532: поля ['permissions']; права u1 {'cameraAccess': 'CAMERA_ACCESS_ARCHIVE'}
+    группа b19df4d8-1f16-46f9-aa20-e4eb230ed690: поля ['permissions']; права u1 {'cameraAccess': 'CAMERA_ACCESS_ARCHIVE'}
+    группа e2f20843-7ce5-d04c-8a4f-826e8b16d39c: поля ['permissions']; права u1 {'cameraAccess': 'CAMERA_ACCESS_ARCHIVE'}
