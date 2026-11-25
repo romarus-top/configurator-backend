@@ -508,6 +508,10 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		}
 		z.phaseMulti(tag, fs, gap)
 	}
+	if want("detmask") {
+		mark("detmask")
+		z.phaseDetMask(tag, gap)
+	}
 	if want("num1") {
 		mark("num1")
 		z.phaseNumbers(tag, true)

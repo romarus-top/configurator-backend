@@ -45,6 +45,14 @@ for path in paths:
     dones = {r["step"]: r for r in rows if r["kind"] == "edit_done"}
     resp = {r["step"]: r for r in rows if r["kind"] == "change_resp"}
     steps = [r for r in rows if r["kind"] in ("edit_start", "phase")]
+    # Факт принадлежит последнему шагу или фазе перед ним в порядке журнала: при равном времени
+    # факт и следующая фаза по одному "s" не различить (З4: последний факт перед cleanup терялся).
+    owner, cur = defaultdict(list), -1
+    for r in rows:
+        if r["kind"] in ("edit_start", "phase"):
+            cur += 1
+        elif r["kind"] == "fact" and cur >= 0:
+            owner[cur].append(r)
     for i, r in enumerate(steps):
         t0 = r["s"]
         t1 = steps[i + 1]["s"] if i + 1 < len(steps) else rows[-1]["s"]
@@ -56,9 +64,8 @@ for path in paths:
                                              ("; ОШИБКА " + d["err"][:300]) if d.get("err") else ""))
         if r["step"] in resp:
             print("  ответ:", short(json.dumps(resp[r["step"]]["resp"], ensure_ascii=False))[:700])
-        for f in marks:
-            if f["kind"] == "fact" and t0 <= f["s"] < t1:
-                print("  ФАКТ", f["text"][:700])
+        for f in owner[i]:
+            print("  ФАКТ", f["text"][:700])
         td = d.get("s", t0)
         per = defaultdict(lambda: defaultdict(list))
         noise = Counter()
