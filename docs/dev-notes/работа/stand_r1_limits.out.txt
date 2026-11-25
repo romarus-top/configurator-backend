@@ -1,0 +1,119 @@
+# go run ./tests/stand/probe -r1 -r1-cc  (код — tests/stand/probe/r1.go; ChangeConfig только changed на несуществующие uid DeviceIpint.99999)
+узел Node1, адрес 192.168.1.51:12950
+== -r1 2026-11-25T18:47:42+05:00, узел Node1; клиент «широкий» — приём и отправка 67108864 байт; «как бакенд» — по умолчанию grpc-go
+точки доступа камер: 4; первая по узлам: map[Node1:hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 Node2:hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+
+== П2-5: ListUnitsByAccessPoints 4 точек, display_mode=0: ok за 10ms; ответ 36605 байт, units=4, not_found=0, unreachable=0, more_data=false
+  hosts/Node2/DeviceIpint.3/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=2 7685 байт: [Streaming(0 детей) Microphone(0 детей)]
+  hosts/Node2/DeviceIpint.4/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=2 7670 байт: [Streaming(0 детей) Microphone(0 детей)]
+  hosts/Node1/DeviceIpint.1/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=3 10644 байт: [Streaming(0 детей) Microphone(0 детей) AVDetector(0 детей)]
+  hosts/Node1/DeviceIpint.2/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=2 9383 байт: [Streaming(0 детей) Microphone(0 детей)]
+
+== П2-5: ListUnitsByAccessPoints 4 точек, display_mode=5: ok за 7ms; ответ 16642 байт, units=4, not_found=0, unreachable=0, more_data=false
+  hosts/Node2/DeviceIpint.3/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=2 3846 байт: [Streaming(0 детей) Microphone(0 детей)]
+  hosts/Node2/DeviceIpint.4/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=2 3831 байт: [Streaming(0 детей) Microphone(0 детей)]
+  hosts/Node1/DeviceIpint.1/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=3 5107 байт: [Streaming(0 детей) Microphone(0 детей) AVDetector(0 детей)]
+  hosts/Node1/DeviceIpint.2/VideoChannel.0 VideoChannel stripped=false свойств=16 детей=2 3846 байт: [Streaming(0 детей) Microphone(0 детей)]
+
+== П2-5/П3-9: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 ×78, маска 5, запрос 4058 байт: ok за 3ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+
+== П2-5/П3-9: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 ×1000, маска 5, запрос 52002 байт: ok за 4ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+размер одного видеоканала (маска 5): 5107 байт
+
+== П-БД-1/П-БД-3: ListUnitsByAccessPoints, несуществующие точки hosts/Node1
+  запрос 1048576 байт (10180 точек), клиент широкий: ok за 174ms; ответ 468280 байт, units=0, not_found=10180, unreachable=0, more_data=false
+  первая точка запроса "hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:00000000xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", первый not_found "hosts/Node1/DeviceIpint.99999/VideoChannel.0"
+  запрос 1048576 байт (10180 точек), клиент как бакенд: ok за 180ms; ответ 468280 байт, units=0, not_found=10180, unreachable=0, more_data=false
+  запрос 4193280 байт (40711 точек), клиент широкий: ok за 662ms; ответ 1872706 байт, units=0, not_found=40711, unreachable=0, more_data=false
+  запрос 4193280 байт (40711 точек), клиент как бакенд: ok за 634ms; ответ 1872706 байт, units=0, not_found=40711, unreachable=0, more_data=false
+  запрос 4194304 байт (40721 точек), клиент широкий: ok за 649ms; ответ 1873166 байт, units=0, not_found=40721, unreachable=0, more_data=false
+  запрос 4194304 байт (40721 точек), клиент как бакенд: ok за 664ms; ответ 1873166 байт, units=0, not_found=40721, unreachable=0, more_data=false
+  запрос 4194305 байт (40721 точек), клиент широкий: ResourceExhausted "Received message larger than max (4194305 vs. 4194304)" за 10ms; 
+  запрос 4194305 байт (40721 точек), клиент как бакенд: ResourceExhausted "Received message larger than max (4194305 vs. 4194304)" за 5ms; 
+  запрос 4195328 байт (40731 точек), клиент широкий: ResourceExhausted "Received message larger than max (4195328 vs. 4194304)" за 7ms; 
+  запрос 4195328 байт (40731 точек), клиент как бакенд: ResourceExhausted "Received message larger than max (4195328 vs. 4194304)" за 7ms; 
+  запрос 8388608 байт (81442 точек), клиент широкий: ResourceExhausted "Received message larger than max (8388608 vs. 4194304)" за 11ms; 
+  запрос 8388608 байт (81442 точек), клиент как бакенд: ResourceExhausted "Received message larger than max (8388608 vs. 4194304)" за 16ms; 
+
+== П-БД-1: ответ около и больше 4 МиБ, точка hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 узла Node1
+  ×807 (ожидаемый ответ ~4123770 байт, запрос 41966 байт), клиент широкий: ok за 5ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×807 (ожидаемый ответ ~4123770 байт, запрос 41966 байт), клиент как бакенд: ok за 3ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×833 (ожидаемый ответ ~4256630 байт, запрос 43318 байт), клиент широкий: ok за 4ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×833 (ожидаемый ответ ~4256630 байт, запрос 43318 байт), клиент как бакенд: ok за 5ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1231 (ожидаемый ответ ~6290410 байт, запрос 64014 байт), клиент широкий: ok за 6ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1231 (ожидаемый ответ ~6290410 байт, запрос 64014 байт), клиент как бакенд: ok за 4ms; ответ 5110 байт, units=1, not_found=0, unreachable=0, more_data=false
+
+== П-БД-1: ответ около и больше 4 МиБ, точка hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 узла Node2
+  ×807 (ожидаемый ответ ~4123770 байт, запрос 41966 байт), клиент широкий: ok за 5ms; ответ 3849 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×807 (ожидаемый ответ ~4123770 байт, запрос 41966 байт), клиент как бакенд: ok за 6ms; ответ 3849 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×833 (ожидаемый ответ ~4256630 байт, запрос 43318 байт), клиент широкий: ok за 5ms; ответ 3849 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×833 (ожидаемый ответ ~4256630 байт, запрос 43318 байт), клиент как бакенд: ok за 6ms; ответ 3849 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1231 (ожидаемый ответ ~6290410 байт, запрос 64014 байт), клиент широкий: ok за 3ms; ответ 3849 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1231 (ожидаемый ответ ~6290410 байт, запрос 64014 байт), клиент как бакенд: ok за 3ms; ответ 3849 байт, units=1, not_found=0, unreachable=0, more_data=false
+
+== П-БД-1: ListUnits hosts/Node1/DeviceIpint.1 повтором, display_mode=0
+  ×1, клиент широкий: ok за 2ms; ответ 2930 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1, клиент как бакенд: ok за 2ms; ответ 2930 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×2, клиент широкий: ok за 3ms; ответ 2930 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×2, клиент как бакенд: ok за 4ms; ответ 2930 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1000, клиент широкий: ok за 5ms; ответ 2930 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1000, клиент как бакенд: ok за 4ms; ответ 2930 байт, units=1, not_found=0, unreachable=0, more_data=false
+
+== П-БД-1: ListUnits hosts/Node2/DeviceIpint.3 повтором, display_mode=0
+  ×1, клиент широкий: ok за 4ms; ответ 2916 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1, клиент как бакенд: ok за 3ms; ответ 2916 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×2, клиент широкий: ok за 3ms; ответ 2916 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×2, клиент как бакенд: ok за 3ms; ответ 2916 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1000, клиент широкий: ok за 3ms; ответ 2916 байт, units=1, not_found=0, unreachable=0, more_data=false
+  ×1000, клиент как бакенд: ok за 3ms; ответ 2916 байт, units=1, not_found=0, unreachable=0, more_data=false
+
+== П-БД-3/П3-9: ListUnitsByAccessPointsStream, запрос из несуществующих точек
+  запрос 4194304 байт (40721 точек), portion_size=0, клиент как бакенд: ok за 1.467s: сообщений 408, units=0, not_found=40721, наибольшее сообщение 4602 байт
+  запрос 4194308 байт (40721 точек), portion_size=100000, клиент как бакенд: ResourceExhausted "Received message larger than max (4194308 vs. 4194304)" после 0 сообщений (units=0) за 6ms
+  запрос 4194305 байт (40721 точек), portion_size=0, клиент как бакенд: ResourceExhausted "Received message larger than max (4194305 vs. 4194304)" после 0 сообщений (units=0) за 7ms
+  запрос 4194309 байт (40721 точек), portion_size=100000, клиент как бакенд: ResourceExhausted "Received message larger than max (4194309 vs. 4194304)" после 0 сообщений (units=0) за 6ms
+
+== П-БД-1/П3-9: поток, hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 ×1231 (ответ ~6 МиБ)
+  portion_size=0, клиент как бакенд: ok за 33ms: сообщений 13, units=13, not_found=0, наибольшее сообщение 5112 байт
+  portion_size=100, клиент как бакенд: ok за 32ms: сообщений 13, units=13, not_found=0, наибольшее сообщение 5112 байт
+  portion_size=100000, клиент как бакенд: ok за 4ms: сообщений 1, units=1, not_found=0, наибольшее сообщение 5110 байт
+
+== П12-7: ChangeConfig changed hosts/Node1/DeviceIpint.99999 (несуществующий) через Node1, свойство r1.pad
+  запрос 1048576 байт: ok за 11ms; failed=[hosts/Node1/DeviceIpint.99999 причина CONFIG_ERROR_UNKNOWN "fanout request has failed"] added=[]
+  запрос 4193280 байт: ok за 45ms; failed=[hosts/Node1/DeviceIpint.99999 причина CONFIG_ERROR_UNKNOWN "fanout request has failed"] added=[]
+  запрос 4194304 байт: ok за 46ms; failed=[hosts/Node1/DeviceIpint.99999 причина CONFIG_ERROR_UNKNOWN "fanout request has failed"] added=[]
+  запрос 4194305 байт: ResourceExhausted "Received message larger than max (4194305 vs. 4194304)" за 7ms; failed=[] added=[]
+  запрос 4195328 байт: ResourceExhausted "Received message larger than max (4195328 vs. 4194304)" за 6ms; failed=[] added=[]
+  запрос 8388608 байт: ResourceExhausted "Received message larger than max (8388608 vs. 4194304)" за 12ms; failed=[] added=[]
+
+== П12-7: ChangeConfig changed hosts/Node2/DeviceIpint.99999 (несуществующий) через Node1, свойство r1.pad
+  запрос 1048576 байт: ok за 9ms; failed=[hosts/Node2/DeviceIpint.99999 причина CONFIG_ERROR_UNKNOWN "fanout request has failed"] added=[]
+  запрос 4193280 байт: ok за 47ms; failed=[hosts/Node2/DeviceIpint.99999 причина CONFIG_ERROR_UNKNOWN "fanout request has failed"] added=[]
+  запрос 4194304 байт: ok за 81ms; failed=[hosts/Node2/DeviceIpint.99999 причина CONFIG_ERROR_UNKNOWN "fanout request has failed"] added=[]
+  запрос 4194305 байт: ResourceExhausted "Received message larger than max (4194305 vs. 4194304)" за 4ms; failed=[] added=[]
+  запрос 4195328 байт: ResourceExhausted "Received message larger than max (4195328 vs. 4194304)" за 7ms; failed=[] added=[]
+  запрос 8388608 байт: ResourceExhausted "Received message larger than max (8388608 vs. 4194304)" за 12ms; failed=[] added=[]
+
+== П3-9: ListCameras, VIEW_MODE_FULL
+  page_size=0: ok за 2ms; камер 4, по сообщениям [2 2], сообщений с next_page_token 0
+  page_size=1: ok за 1ms; камер 1, по сообщениям [1 0], сообщений с next_page_token 1
+  page_size=1000: ok за 2ms; камер 4, по сообщениям [2 2], сообщений с next_page_token 0
+  page_size=1001: ok за 2ms; камер 4, по сообщениям [2 2], сообщений с next_page_token 0
+  page_size=100000: ok за 1ms; камер 4, по сообщениям [2 2], сообщений с next_page_token 0
+
+== П-БД-3: адаптер бакенда ListUnitsByAccessPointsStream [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] за 7ms
+  units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[] unreachable=[] ошибка=<nil>
+2026/11/25 18:47:47 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/25 18:47:47 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/25 18:47:47 ERROR объекты NGP не дочитаны после уменьшения порции iterations=3 remaining=1 uids=[hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] error=<nil>
+
+== П-БД-3: адаптер бакенда ListUnitsByAccessPointsStream [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] за 6ms
+  units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/DeviceIpint.99999/VideoChannel.0] unreachable=[] ошибка=NGP не вернул 1 объектов после 3 итераций; первые uid: hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0: UPSTREAM_UNAVAILABLE: NGP не завершил потоковое чтение
+
+# Журналы NativeBL узлов за время прогона (grep DeviceIpint.99999):
+Node1: ~[394868]; 2026-11-25; 18:47:46.903; ERROR; /NativeBL.0/Request{5WGUvKjWSlC}: Can't change config. std exception: configuration packet is not found or has not been loaded: DeviceIpint.99999
+Node1: ~[394876]; 2026-11-25; 18:47:46.974; ERROR; /NativeBL.0/Request{5TcrupshTGS}: Can't change config. std exception: configuration packet is not found or has not been loaded: DeviceIpint.99999
+Node1: ~[394874]; 2026-11-25; 18:47:47.032; ERROR; /NativeBL.0/Request{Hmhkslw6R4m}: Can't change config. std exception: configuration packet is not found or has not been loaded: DeviceIpint.99999
+Node2: ~[268848]; 2026-11-25; 18:47:47.209; ERROR; /NativeBL.0/Request{0HQSfb5pTOG}: Can't change config. std exception: configuration packet is not found or has not been loaded: DeviceIpint.99999
+Node2: ~[268847]; 2026-11-25; 18:47:47.263; ERROR; /NativeBL.0/Request{jI8gwObOTB2}: Can't change config. std exception: configuration packet is not found or has not been loaded: DeviceIpint.99999
+Node2: ~[268851]; 2026-11-25; 18:47:47.326; ERROR; /NativeBL.0/Request{iqX-BT1qSde}: Can't change config. std exception: configuration packet is not found or has not been loaded: DeviceIpint.99999

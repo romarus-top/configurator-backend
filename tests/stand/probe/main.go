@@ -157,6 +157,8 @@ func main() {
 	z1Phases := flag.String("z1-phases", "", "фазы -z1 через запятую: template,create,streams,edit,bind,remove,dup,mainst,batch,multi,detmask,lic,num1,num2 (multi — волна З2, detmask — волна З4, lic — волна З3); пусто — все, кроме multi, detmask, lic, num1 и num2")
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
+	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
+	r1CC := flag.Bool("r1-cc", false, "ЗАПИСЬ (попытка): с -r1 — ChangeConfig changed около 4 МиБ на несуществующие uid DeviceIpint.99999 узлов")
 	licRead := flag.Bool("lic-read", false, "только чтение: волна З3 — GetNodeRestrictions Node1 и Node2, IsPossibleToLaunch DeviceIpint и DeviceNVR")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
 	factory := flag.String("factory", "", "только чтение: factory объекта (VM_WITH_FACTORY) и перечисления его свойств; пример -factory hosts/Node1 -factory-type DeviceIpint -factory-prop archiveBinding")
@@ -190,6 +192,14 @@ func main() {
 		}
 	}
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
+	if *r1 {
+		n := *node
+		if n == "" {
+			n = "Node1"
+		}
+		probeR1(nodes, creds, n, *r1CC)
+		return
+	}
 	if *licRead {
 		probeLicRead(nodes, creds)
 		return
