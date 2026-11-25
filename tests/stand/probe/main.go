@@ -151,6 +151,9 @@ func main() {
 	users := flag.Bool("users", false, "только чтение: роли и их пользователи (ListRoles, ListUsers); затем вход учёток прогона из deploy/stand.env")
 	backupNode := flag.String("backup", "", "резервная копия CollectBackup (LOCAL и SHARED) узла в файл -backup-out; копия может содержать учётки камер, в git не кладётся")
 	meTiming := flag.Int("me-timing", 0, "только чтение: N раз замерить вызовы /me — GetRestrictedConfig и GetTimeZone (находка Г-2)")
+	authWave := flag.Bool("auth", false, "только чтение: волна Ч1 — срок токена, RenewSession2, PullEvents за сроком токена; идёт срок токена + 15 с + -auth-hold")
+	authHold := flag.Duration("auth-hold", 60*time.Second, "сколько держать потоки после срока исходного токена для -auth")
+	dumpDir := flag.String("dump", "", "только чтение: волна Ч2 — снимок ответов ListUnits, ListCameras, ListGroups, BatchGetCameras, EnumerateNodes в каталог (под .run/, в ответах могут быть пароли)")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
@@ -165,6 +168,10 @@ func main() {
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
 	cc := dial(addr, name, nodes["CONFIGURATOR_NGP_CA_FILE"])
 	defer cc.Close()
+	if *authWave {
+		probeAuth(cc, creds, *authHold)
+		return
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	auth := authpb.NewAuthenticationServiceClient(cc)
@@ -175,6 +182,12 @@ func main() {
 		fail("вход администратора не удался")
 	}
 	actx := metadata.AppendToOutgoingContext(ctx, "auth_token", token)
+	if *dumpDir != "" {
+		dctx, dcancel := context.WithTimeout(metadata.AppendToOutgoingContext(context.Background(), "auth_token", token), 5*time.Minute)
+		defer dcancel()
+		probeDump(dctx, cc, name, *dumpDir)
+		return
+	}
 	if *meTiming > 0 {
 		probeMeTiming(actx, securitypb.NewSecurityServiceClient(cc), tzpb.NewTimeZoneManagerClient(cc), *meTiming)
 		return

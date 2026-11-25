@@ -1,0 +1,44 @@
+$ go run ./tests/stand/probe -auth -auth-hold 60s   # волна Ч1, 2026-11-25T06:45:43Z
+узел Node1, адрес 192.168.1.51:11469
+== Ч1: старт 2026-11-25T11:45:43+05:00 (UTC 2026-11-25T06:45:43Z)
+t=  0.0s вход root: error_code=AUTHENTICATE_CODE_OK expires_at="20261125T065043" expires_in=300 user_id=328e3874-4a33-9dd1-29eb-44c37a44121c roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]
+  expires_at как UTC = 2026-11-25T06:50:43Z; минус время запроса (UTC) = 299 с
+  JWT: iat=2026-11-25T06:45:43Z exp=2026-11-25T06:50:43Z exp-iat=300 с sid=a3ed1dff-71e9-4cdb-8dcf-81fd77d86ff1 iss=Node1 aud=*.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  expires_at == JWT exp: true
+t=  0.0s П0-7 root: user_id="328e3874-4a33-9dd1-29eb-44c37a44121c" current_user.index="328e3874-4a33-9dd1-29eb-44c37a44121c" побуквенно равны=true login="root"
+t=  0.0s вход root2: error_code=AUTHENTICATE_CODE_OK expires_at="20261125T065043" expires_in=300 user_id=b21f05ac-971c-4137-9188-a2cb8b47d3da roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]
+  expires_at как UTC = 2026-11-25T06:50:43Z; минус время запроса (UTC) = 299 с
+  JWT: iat=2026-11-25T06:45:43Z exp=2026-11-25T06:50:43Z exp-iat=300 с sid=7c66f701-aae5-40cc-8c53-31edaeb1be70 iss=Node1 aud=*.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  expires_at == JWT exp: true
+t=  0.0s П0-7 root2: user_id="b21f05ac-971c-4137-9188-a2cb8b47d3da" current_user.index="b21f05ac-971c-4137-9188-a2cb8b47d3da" побуквенно равны=true login="root2"
+t=  0.0s вход u1: error_code=AUTHENTICATE_CODE_OK expires_at="20261125T065043" expires_in=300 user_id=947c9c8d-d39f-43bd-8012-0b668d7d0ab6 roles_ids=[3500f7dc-7fd9-481b-89b9-2d5eb7efbda2]
+  expires_at как UTC = 2026-11-25T06:50:43Z; минус время запроса (UTC) = 299 с
+  JWT: iat=2026-11-25T06:45:43Z exp=2026-11-25T06:50:43Z exp-iat=300 с sid=7147abd9-8462-4f55-a281-3572ec8f60b1 iss=Node1 aud=*.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  expires_at == JWT exp: true
+t=  0.0s П0-7 u1: user_id="947c9c8d-d39f-43bd-8012-0b668d7d0ab6" current_user.index="947c9c8d-d39f-43bd-8012-0b668d7d0ab6" побуквенно равны=true login="u1"
+t=  0.0s поток S0-T0 открыт (cfg-probe-auth-S0-T0-1795589143702177587)
+t=  2.5s поток S0-T0: первый пакет, событий 0
+t= 30.0s RenewSession2(T0) -> T1: error_code=AUTHENTICATE_CODE_OK expires_at="20261125T065113" expires_in=300 user_id=328e3874-4a33-9dd1-29eb-44c37a44121c roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]
+  expires_at как UTC = 2026-11-25T06:51:13Z; минус время запроса (UTC) = 299 с
+  JWT: iat=2026-11-25T06:46:13Z exp=2026-11-25T06:51:13Z exp-iat=300 с sid=a3ed1dff-71e9-4cdb-8dcf-81fd77d86ff1 iss=Node1 aud=*.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  expires_at == JWT exp: true
+t= 30.0s GetRestrictedConfig T1 (новый): OK ""
+t= 30.0s GetRestrictedConfig T0 после продления (П1-9): OK ""
+t=280.0s RenewSession2(T1) -> T2: error_code=AUTHENTICATE_CODE_OK expires_at="20261125T065523" expires_in=300 user_id=328e3874-4a33-9dd1-29eb-44c37a44121c roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]
+  expires_at как UTC = 2026-11-25T06:55:23Z; минус время запроса (UTC) = 299 с
+  JWT: iat=2026-11-25T06:50:23Z exp=2026-11-25T06:55:23Z exp-iat=300 с sid=a3ed1dff-71e9-4cdb-8dcf-81fd77d86ff1 iss=Node1 aud=*.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  expires_at == JWT exp: true
+t=280.0s GetRestrictedConfig T0 за 20 с до срока: OK ""
+== t=315.0s: срок T0 прошёл 15 с назад
+t=315.0s GetRestrictedConfig T0 после срока (П1-8): Unauthenticated "expired auth token"
+t=315.0s RenewSession2(T0) после срока (П1-8): gRPC Unauthenticated "expired auth token"
+t=315.0s GetRestrictedConfig T1 после продления в T2 (П1-9): OK ""
+t=315.0s поток S0-T0: пакетов 189 (событий 0), последний пакет t=313.2s; открыт
+t=315.0s поток S2-T2 открыт (cfg-probe-auth-S2-T2-1795589458669795003)
+t=315.0s GetRestrictedConfig T2 (цепочка дольше срока без пароля, С-3): OK ""
+t=317.5s поток S2-T2: первый пакет, событий 0
+== t=375.0s: итог
+t=375.0s поток S0-T0: пакетов 225 (событий 0), последний пакет t=373.2s; открыт
+t=375.0s поток S2-T2: пакетов 36 (событий 0), последний пакет t=373.2s; открыт
+t=375.0s поток S2-T2 закрыт: Canceled "context canceled"
+t=375.0s поток S0-T0 закрыт: Canceled "context canceled"

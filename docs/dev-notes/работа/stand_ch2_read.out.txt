@@ -1,0 +1,114 @@
+$ python3 docs/dev-notes/работа/stand_ch2_read.py   # снимок: go run ./tests/stand/probe -node Node1|Node2 -dump .run/ch2, 2026-11-25
+
+== П0-4: ListUnits([]) — корень, домен, узлы; влияние display_mode
+Node1: ответ при маске 0 и 7 одинаков: True
+Node2: ответ при маске 0 и 7 одинаков: True
+корень uid=root type=root
+домен uid=domains/46fbf83c-eb6d-4913-9fa1-653b5a277358 displayId=46fbf83c-eb6d-4913-9fa1-653b5a277358 displayName='Ubuntu' status=UNIT_STATUS_ACTIVE
+  узел uid=hosts/Node2 status=UNIT_STATUS_ACTIVE stripped=True детей=0
+  узел uid=hosts/Node1 status=UNIT_STATUS_ACTIVE stripped=True детей=0
+
+== П0-12: свойство display_name домена
+{"id": "display_name", "name": "Domain display name", "type": "string", "valueString": "Ubuntu"}
+
+== П0-13: ListUnits([hosts/<узел>]) — статус и дети
+hosts/Node1 status=UNIT_STATUS_ACTIVE детей=9 типы=['AVDetector', 'DeviceIpint', 'HeatMapBuilder', 'HttpServer', 'MultimediaStorage', 'VMDA2_DB', 'VMDA_DB'] все дети stripped=True
+hosts/Node2 status=UNIT_STATUS_ACTIVE детей=6 типы=['DeviceIpint', 'HeatMapBuilder', 'HttpServer', 'VMDA2_DB', 'VMDA_DB'] все дети stripped=True
+
+== П0-10 / П1-17 / П1-18: ответ на несуществующие и особые uid (через Node1 и Node2)
+Node1 узел, которого нет: units=0 not_found=[] unreachable=['hosts/NoSuchNode/DeviceIpint.1'] за 0.4 мс
+Node2 узел, которого нет: units=0 not_found=[] unreachable=['hosts/NoSuchNode/DeviceIpint.1'] за 0.4 мс
+Node1 устройство, которого нет, на живом узле: units=0 not_found=['hosts/Node1/DeviceIpint.999'] unreachable=[] за 1.4 мс
+Node2 устройство, которого нет, на живом узле: units=0 not_found=['hosts/Node1/DeviceIpint.999'] unreachable=[] за 1.8 мс
+Node1 свободный узел Node3: units=0 not_found=[] unreachable=['hosts/Node3'] за 0.4 мс
+Node2 свободный узел Node3: units=0 not_found=[] unreachable=['hosts/Node3'] за 0.4 мс
+Node1 точка доступа видеоканала: units=0 not_found=['hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0'] unreachable=[] за 1.5 мс
+Node2 точка доступа видеоканала: units=0 not_found=['hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0'] unreachable=[] за 1.9 мс
+ArchiveContext под видеоканалом DeviceIpint.1: 0
+
+== П0-1: символы в uid стенда и совпадение uid через два узла
+uid и точек доступа: 54; не буквы и не цифры: ['-', '.', '/', ':', '_']
+не ASCII: []
+lu_node1_m5: uid через Node1 и Node2 совпадают: True (10)
+lu_node2_m5: uid через Node1 и Node2 совпадают: True (7)
+lc_full: uid через Node1 и Node2 совпадают: True (4)
+lu_dev1_m5: uid через Node1 и Node2 совпадают: True (3)
+
+== П11-11 / П1-7: устройство по uid с VM_WITH_PROPERTIES: user, password
+user: type=string attributes=None 'root'
+password: type=string attributes=[{'secret': {}}] длина значения 0
+useDefaultAuthentication: type=bool attributes=None True
+среди детей узла у DeviceIpint.1 свойств: 7 ['address', 'display_id', 'display_name', 'model', 'model_display_name', 'port', 'vendor']
+
+== П2-1: видеоканал в ответе на устройство (маска 5)
+VideoChannel hosts/Node1/DeviceIpint.1/VideoChannel.0 stripped=True свойств=0 детей=0
+EmbeddedStorage hosts/Node1/DeviceIpint.1/EmbeddedStorage.0 stripped=None свойств=4 детей=0
+
+== П1-20: какие поля и свойства отсутствуют в ответе
+hosts/Node2/DeviceIpint.3 status=UNIT_STATUS_ACTIVE enabled=нет свойства
+hosts/Node2/DeviceIpint.4 status=UNIT_STATUS_INACTIVE enabled=нет свойства
+без поля status: HttpServer hosts/Node1/HttpServer.0
+ListCameras 1: enabled=True isActivated=True
+ListCameras 2: enabled=True isActivated=True
+ListCameras 3: enabled=True isActivated=True
+ListCameras 4: enabled=нет поля isActivated=нет поля
+
+== П2-2: ListUnits видеоканала: маска 5 против 7 (с диапазонами), 5 замеров
+Node1: маска 5 медиана 1.89 мс, маска 7 медиана 1.74 мс
+Node2: маска 5 медиана 2.58 мс, маска 7 медиана 2.47 мс
+размер ответа: маска 5 — 9961 байт JSON, маска 7 — 10603
+
+== Д11-8 / С-8: ListUnitsStream корня и узлов домена (как индекс), 3 замера, малый домен
+Node1: корень [1.358, 1.434, 1.38] мс; оба узла [2.714, 2.818, 2.632] мс; объектов в ответе узлов 17
+Node2: корень [1.51, 1.26, 1.26] мс; оба узла [2.527, 2.918, 2.724] мс; объектов в ответе узлов 17
+
+== П1-1: ListGroups(VIEW_MODE_DEFAULT)
+группа 363e21d7-7413-41ab-b50f-d5ac7798187e name='Папка A' parent=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+группа 8a40c41e-7ac3-4928-a226-3639de5da532 name='Папка C' parent=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+группа b19df4d8-1f16-46f9-aa20-e4eb230ed690 name='Папка B' parent=e2f20843-7ce5-d04c-8a4f-826e8b16d39c
+группа e2f20843-7ce5-d04c-8a4f-826e8b16d39c name='Ubuntu' parent=нет
+
+== П1-2 / П1-13: ListCameras FULL: точки доступа, device_id, группы
+1: access_point=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 device_id=hosts/Node1/DeviceIpint.1 device_id в ListUnits=True Default в group_ids=True
+2: access_point=hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 device_id=hosts/Node1/DeviceIpint.2 device_id в ListUnits=True Default в group_ids=True
+3: access_point=hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 device_id=hosts/Node2/DeviceIpint.3 device_id в ListUnits=True Default в group_ids=True
+4: access_point=hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0 device_id=hosts/Node2/DeviceIpint.4 device_id в ListUnits=True Default в group_ids=True
+ListCameras(group_ids=[363e21d7-7413-41ab-b50f-d5ac7798187e]): камеры ['1', '2', '3']
+ListCameras(group_ids=[8a40c41e-7ac3-4928-a226-3639de5da532]): камеры ['2']
+ListCameras(group_ids=[b19df4d8-1f16-46f9-aa20-e4eb230ed690]): камеры ['4']
+ListCameras(group_ids=[e2f20843-7ce5-d04c-8a4f-826e8b16d39c]): камеры ['3', '4', '1', '2']
+
+== П2-6: video_streams против потоков канала в ListUnits
+DeviceIpint.1: Streaming в ListUnits 1, video_streams 1
+1: stream_acess_point == access_point: [True] displayId потоков ['0']
+2: stream_acess_point == access_point: [True] displayId потоков ['0']
+3: stream_acess_point == access_point: [True] displayId потоков ['0']
+4: stream_acess_point == access_point: [True] displayId потоков ['0']
+
+== П2-7: detectors камеры против детей узла
+1: hosts/Node1/AVDetector.38/EventSupplier type=MotionDetection groups=['DG_MOTION_DETECTOR', 'DG_MASK', 'DG_TRACKER']; uid без хвоста hosts/Node1/AVDetector.38 среди детей узла: True
+
+== П1-15: привязки архива камер
+1: hasArchiveBindings=False привязки [('hosts/Node1/DeviceIpint.1/MultimediaStorage.0', 'ST_EMBEDDED')]
+2: hasArchiveBindings=False привязки [('hosts/Node1/DeviceIpint.2/MultimediaStorage.0', 'ST_EMBEDDED')]
+3: hasArchiveBindings=False привязки [('hosts/Node2/DeviceIpint.3/MultimediaStorage.0', 'ST_EMBEDDED')]
+4: hasArchiveBindings=False привязки [('hosts/Node2/DeviceIpint.4/MultimediaStorage.0', 'ST_EMBEDDED')]
+
+== П1-3: ListCameras page_size=1: пакеты каждой страницы
+страница 0: пакетов 2; камер 1 ['3'] токен=нет; камер 0 [] токен=да
+страница 1: пакетов 2; камер 1 ['1'] токен=нет; камер 0 [] токен=да
+страница 2: пакетов 2; камер 1 ['2'] токен=нет; камер 0 [] токен=да
+страница 3: пакетов 2; камер 1 ['4'] токен=нет; камер 0 [] токен=да
+страница 4: пакетов 0; 
+page_size=1000: пакетов 2, токен в пакетах: [False, False]
+
+== П11-12: BatchGetCameras по точкам доступа против ListCameras FULL
+через Node1: камер 4 из 4; различающиеся поля {'hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0': [], 'hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0': [], 'hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0': [], 'hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0': []}
+через Node2: камер 4 из 4; различающиеся поля {'hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0': [], 'hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0': [], 'hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0': [], 'hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0': []}
+
+== П1-21 / П2-4 / П1-14: EnumerateNodes
+домен name=46fbf83c-eb6d-4913-9fa1-653b5a277358 displayName='Ubuntu'
+nodes: name=Node2 displayName='Node2' state=STARTED grpc_endpoints=['10.8.1.4:11782', '192.168.1.51:11782', 'UB.loopback:11782']
+nodes: name=Node1 displayName='Node1' state=STARTED grpc_endpoints=['10.8.1.4:11469', '192.168.1.51:11469', 'UB.loopback:11469']
+freeNodes: name=Node3 displayName='Node3' state=STARTED grpc_endpoints=['10.8.1.4:11145', '192.168.1.51:11145', 'UB.loopback:11145']
+MultimediaStorage среди детей узлов: ['hosts/Node1/MultimediaStorage.AliceBlue', 'hosts/Node1/MultimediaStorage.AntiqueWhite']
