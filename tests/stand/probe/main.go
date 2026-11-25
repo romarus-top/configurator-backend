@@ -154,9 +154,10 @@ func main() {
 	m1 := flag.Bool("m1", false, "ЗАПИСЬ: волна М1 — подписки PullEvents на Node1 и Node2, правки камер, SharedKV, групп, привязки, детектора и охраны через оба узла; журнал .run/m1/; затем docs/dev-notes/работа/stand_reset.sh")
 	m1Phases := flag.String("m1-phases", "", "фазы -m1 через запятую: token,edit,kv,pages,groups,binding,arm,offline,rearm; пусто — все")
 	z1 := flag.Bool("z1", false, "ЗАПИСЬ: волна З1 — создание, правка и удаление пробных устройств, хранилищ, потоков, привязок и шаблона через Node1 и Node2 с журналом PullEvents в .run/z1/; затем docs/dev-notes/работа/stand_reset.sh")
-	z1Phases := flag.String("z1-phases", "", "фазы -z1 через запятую: template,create,streams,edit,bind,remove,dup,mainst,batch,multi,detmask,num1,num2 (multi — волна З2, detmask — волна З4); пусто — все, кроме multi, detmask, num1 и num2")
+	z1Phases := flag.String("z1-phases", "", "фазы -z1 через запятую: template,create,streams,edit,bind,remove,dup,mainst,batch,multi,detmask,lic,num1,num2 (multi — волна З2, detmask — волна З4, lic — волна З3); пусто — все, кроме multi, detmask, lic, num1 и num2")
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
+	licRead := flag.Bool("lic-read", false, "только чтение: волна З3 — GetNodeRestrictions Node1 и Node2, IsPossibleToLaunch DeviceIpint и DeviceNVR")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
 	factory := flag.String("factory", "", "только чтение: factory объекта (VM_WITH_FACTORY) и перечисления его свойств; пример -factory hosts/Node1 -factory-type DeviceIpint -factory-prop archiveBinding")
 	factoryType := flag.String("factory-type", "", "тип factory для -factory; пусто — все")
@@ -189,6 +190,10 @@ func main() {
 		}
 	}
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
+	if *licRead {
+		probeLicRead(nodes, creds)
+		return
+	}
 	if *m1 {
 		probeM1(nodes, creds, ".run/m1", *m1Phases)
 		return

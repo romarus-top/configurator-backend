@@ -44,6 +44,7 @@ var z1Secret = "z1-Пароль-" + fmt.Sprint(time.Now().Unix()%10000)
 type z1Probe struct {
 	*m1Probe
 	created []string // uid пробных объектов для уборки
+	creds   map[string]string
 }
 
 func z1Prop(name string, v any) *configpb.Property {
@@ -440,7 +441,7 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 	defer cancel()
 	go n1.renew(ctx, j)
 	go n2.renew(ctx, j)
-	z := &z1Probe{m1Probe: &m1Probe{j: j, n1: n1, n2: n2}}
+	z := &z1Probe{m1Probe: &m1Probe{j: j, n1: n1, n2: n2}, creds: creds}
 	stamp := start.UnixNano()
 	streams := map[string]*evStream{}
 	for _, n := range []*m1Node{n1, n2} {
@@ -511,6 +512,10 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 	if want("detmask") {
 		mark("detmask")
 		z.phaseDetMask(tag, gap)
+	}
+	if want("lic") {
+		mark("lic")
+		z.phaseLic(ctx, tag, gap)
 	}
 	if want("num1") {
 		mark("num1")
