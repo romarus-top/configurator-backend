@@ -1,0 +1,394 @@
+# python3 docs/dev-notes/работа/stand_z1.py .run/z1/z1-20261125-173451.jsonl
+# проба: go run ./tests/stand/probe -z1, фазы multi
+
+## фаза multi
+
+шаг 1 [Node1] M Virtual IP server, always, AliceBlue — 102 мс
+  ответ: {"added": ["Node1/DeviceIpint.4"]}
+  ФАКТ M сразу: hosts/Node1/DeviceIpint.4 дескриптор display_id="4", свойство display_id="4", детей 5, config_etag=36602.36602.36602.36602.36602
+  ФАКТ M сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] display_id="4.0"
+  ФАКТ M сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.1 [VideoChannel] display_id="4.1"
+  ФАКТ M сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.2 [VideoChannel] display_id="4.2"
+  ФАКТ M сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.3 [VideoChannel] display_id="4.3"
+  ФАКТ M сразу:     hosts/Node1/DeviceIpint.4/EmbeddedStorage.0 [EmbeddedStorage] display_id="4.0"
+  ФАКТ M сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 stripped=false дескриптор display_id="4.0", сырое свойство display_id есть=true значение="0", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ M сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 stripped=false дескриптор display_id="4.1", сырое свойство display_id есть=true значение="1", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ M сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 stripped=false дескриптор display_id="4.3", сырое свойство display_id есть=true значение="3", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ M сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 stripped=false дескриптор display_id="4.2", сырое свойство display_id есть=true значение="2", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ M сразу: BatchGetCameras hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" потоков 2 привязок 2 групп [e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+  ФАКТ П2-8: каналов VideoChannel у M — 4
+  ФАКТ П2-8 BatchGetCameras: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [] привязок 2
+  ФАКТ П2-8 BatchGetCameras: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  ФАКТ П2-8 BatchGetCameras: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:1] детекторы [] привязок 2
+  ФАКТ П2-8 BatchGetCameras: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:1] детекторы [] привязок 2
+  ФАКТ П2-8 ListCameras: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera"
+  ФАКТ П2-8 ListCameras: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="Camera"
+  ФАКТ П2-8 ListCameras: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera"
+  ФАКТ П2-8 ListCameras: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera"
+  ФАКТ П2-8: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0" etag=36602.36602.36602.36602.36602 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  ФАКТ П2-8: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.1 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0" etag=36602.36602.36602.36602.36602 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  ФАКТ П2-8: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.2 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0" etag=36602.36602.36602.36602.36602 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  ФАКТ П2-8: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.3 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0" etag=36602.36602.36602.36602.36602 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "ADDED"} | Z2: 1 шт., -63…-63 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "ADDED"} | Z1: 1 шт., -65…-65 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] ext {"action": "CHANGED"} | Z2: 1 шт., -63…-63 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] {"action": "CHANGED"} | Z1: 1 шт., -65…-65 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.4/AP",  | Z2: 1 шт., -49…-49 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.4/AP", "fri | Z1: 1 шт., -49…-49 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | Z2: 1 шт., -48…-48 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | Z1: 1 шт., -48…-48 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | Z2: 1 шт., -47…-47 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | Z1: 1 шт., -46…-46 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | Z2: 1 шт., -46…-46 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | Z1: 1 шт., -46…-46 мс
+  … ещё сигнатур событий: 102
+  ObjectActivatedEvent и обёртки кэша: Z1 CameraArmStateEvent: 4, Z1 ObjectActivatedEvent: 75, Z2 CameraArmStateEvent: 4, Z2 ObjectActivatedEvent: 75
+
+шаг 2 [Node1] канал 0 → папка A — 7 мс
+  ФАКТ П2-8 привязки каналов: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 stream_index=0; дети []
+  ФАКТ П2-8 привязки каналов: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 stream_index=0; дети []
+  ФАКТ П2-8 привязки каналов: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 stream_index=0; дети []
+  ФАКТ П2-8 привязки каналов: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 stream_index=0; дети []
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36602.36602 | Z1: 1 шт., -2…-2 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] ext CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36602.36602 | Z2: 1 шт., -2…-2 мс
+
+шаг 3 [Node1] канал 1 → папка B — 1097 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -1085…-1085 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -1086…-1086 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -1085…-1085 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., -1086…-1086 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -1085…-1085 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -1086…-1086 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., -1085…-1085 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., -1086…-1086 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., -1085…-1085 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., -1086…-1086 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36603.36602 | Z1: 2 шт., -1092…-8 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36604.36602 | Z1: 1 шт., -2…-2 мс
+  … ещё сигнатур событий: 4
+
+шаг 4 [Node1] канал 2 → папки A и B — 16 мс
+  ФАКТ П1-12 после членства: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [] привязок 2
+  ФАКТ П1-12 после членства: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="Camera" ip="127.0.0.1" группы [b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  ФАКТ П1-12 после членства: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:1] детекторы [] привязок 2
+  ФАКТ П1-12 после членства: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:1] детекторы [] привязок 2
+  ФАКТ П1-12 через Node2: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [] привязок 2
+  ФАКТ П1-12 через Node2: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="Camera" ip="127.0.0.1" группы [b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  ФАКТ П1-12 через Node2: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:1] детекторы [] привязок 2
+  ФАКТ П1-12 через Node2: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:1] детекторы [] привязок 2
+  ФАКТ П1-12: папка 363e21d7-7413-41ab-b50f-d5ac7798187e — камеры устройства [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0] err=<nil>
+  ФАКТ П1-12: папка b19df4d8-1f16-46f9-aa20-e4eb230ed690 — камеры устройства [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0] err=<nil>
+  ФАКТ П11-13 до правки: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 сам несёт свойство display_name=""
+  ФАКТ П11-13 до правки: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 сам несёт свойство display_name=""
+  ФАКТ П11-13 до правки: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 сам несёт свойство display_name=""
+  ФАКТ П11-13 до правки: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 сам несёт свойство display_name=""
+  ФАКТ П11-13 до правки: config_etag hosts/Node1/DeviceIpint.4=36602.36602.36602.36605.36602 hosts/Node1/DeviceIpint.4/VideoChannel.0=36602.36602.36602.36605.36602 hosts/Node1/DeviceIpint.4/VideoChannel.1=36602.36602.36602.36605.36602 hosts/Node1/DeviceIpint.4/VideoChannel.2=36602.36602.36602.36605.36602 hosts/Node1/DeviceIpint.4/VideoChannel.3=36602.36602.36602.36605.36602
+  ФАКТ П11-13 до правки: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0" etag=36602.36602.36602.36605.36602 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 2 шт., -14…2 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 2 шт., -14…1 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 2 шт., -14…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 2 шт., -14…1 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 2 шт., -14…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 2 шт., -14…1 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 2 шт., -14…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 2 шт., -14…1 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 2 шт., -14…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 2 шт., -14…1 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36604.36602 | Z1: 1 шт., -7…-7 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36605.36602 | Z1: 1 шт., -1…-1 мс
+  … ещё сигнатур событий: 6
+
+шаг 5 [Node1] П11-13 правка устройства: user — 376 мс
+  ответ: {}
+  ФАКТ П11-13 до правки: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.1 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0" etag=36602.36602.36602.36605.36602 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  ФАКТ П11-13 после правки user: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки user: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки user: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки user: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки user: config_etag hosts/Node1/DeviceIpint.4=36606.36606.36606.36606.36606 hosts/Node1/DeviceIpint.4/VideoChannel.0=36606.36606.36606.36606.36606 hosts/Node1/DeviceIpint.4/VideoChannel.1=36606.36606.36606.36606.36606 hosts/Node1/DeviceIpint.4/VideoChannel.2=36606.36606.36606.36606.36606 hosts/Node1/DeviceIpint.4/VideoChannel.3=36606.36606.36606.36606.36606
+  ФАКТ П11-13 после правки user: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0" etag=36606.36606.36606.36606.36606 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -354…-354 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., -354…-354 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., -354…-354 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36602.36602.36602.36605.36602 | Z1: 1 шт., -365…-365 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36606.36606.36606.36606.36606 | Z1: 1 шт., -359…-359 мс
+  … ещё сигнатур событий: 2
+
+шаг 6 [Node1] П11-13 правка устройства: password — 406 мс
+  ответ: {}
+  ФАКТ П11-13 после правки user: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.1 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0" etag=36606.36606.36606.36606.36606 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -382…-382 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., -382…-382 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., -382…-382 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36606.36606.36606.36606.36606 | Z1: 1 шт., -396…-396 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36607.36607.36607.36607.36607 | Z1: 1 шт., -389…-389 мс
+  … ещё сигнатур событий: 2
+
+шаг 7 [Node1] П11-13 правка канала 1: display_name — 406 мс
+  ответ: {}
+  ФАКТ П11-13 после правки password: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки password: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки password: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки password: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки password: config_etag hosts/Node1/DeviceIpint.4=36607.36607.36607.36607.36607 hosts/Node1/DeviceIpint.4/VideoChannel.0=36607.36607.36607.36607.36607 hosts/Node1/DeviceIpint.4/VideoChannel.1=36607.36607.36607.36607.36607 hosts/Node1/DeviceIpint.4/VideoChannel.2=36607.36607.36607.36607.36607 hosts/Node1/DeviceIpint.4/VideoChannel.3=36607.36607.36607.36607.36607
+  ФАКТ П11-13 после правки канала 1: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки канала 1: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 сам несёт свойство display_name="З2 канал 1 87"
+  ФАКТ П11-13 после правки канала 1: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки канала 1: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 сам несёт свойство display_name=""
+  ФАКТ П11-13 после правки канала 1: config_etag hosts/Node1/DeviceIpint.4=36608.36608.36608.36608.36608 hosts/Node1/DeviceIpint.4/VideoChannel.0=36608.36608.36608.36608.36608 hosts/Node1/DeviceIpint.4/VideoChannel.1=36608.36608.36608.36608.36608 hosts/Node1/DeviceIpint.4/VideoChannel.2=36608.36608.36608.36608.36608 hosts/Node1/DeviceIpint.4/VideoChannel.3=36608.36608.36608.36608.36608
+  ФАКТ П11-13: правка user сменила config_etag у [hosts/Node1/DeviceIpint.4 hosts/Node1/DeviceIpint.4/VideoChannel.0 hosts/Node1/DeviceIpint.4/VideoChannel.1 hosts/Node1/DeviceIpint.4/VideoChannel.2 hosts/Node1/DeviceIpint.4/VideoChannel.3]
+  ФАКТ П11-13: правка password сменила config_etag у [hosts/Node1/DeviceIpint.4 hosts/Node1/DeviceIpint.4/VideoChannel.0 hosts/Node1/DeviceIpint.4/VideoChannel.1 hosts/Node1/DeviceIpint.4/VideoChannel.2 hosts/Node1/DeviceIpint.4/VideoChannel.3]
+  ФАКТ П11-13: правка канала 1 сменила config_etag у [hosts/Node1/DeviceIpint.4 hosts/Node1/DeviceIpint.4/VideoChannel.0 hosts/Node1/DeviceIpint.4/VideoChannel.1 hosts/Node1/DeviceIpint.4/VideoChannel.2 hosts/Node1/DeviceIpint.4/VideoChannel.3]
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -380…-380 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., -380…-380 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., -380…-380 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -380…-380 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -380…-380 мс
+  … ещё сигнатур событий: 6
+
+шаг 8 [Node1] детектор MotionDetection на канале 0 — 74 мс
+  ответ: {"added": ["Node1/AVDetector.39"]}
+  ФАКТ П11-13 камеры после правок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [] привязок 2
+  ФАКТ П11-13 камеры после правок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="З2 канал 1 87" ip="127.0.0.1" группы [b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -44…-44 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -44…-44 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] ext {"action": "CHANGED"} | Z2: 1 шт., -44…-44 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] {"action": "CHANGED"} | Z1: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., -44…-44 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., -44…-44 мс
+  … ещё сигнатур событий: 30
+  ObjectActivatedEvent и обёртки кэша: Z1 ObjectActivatedEvent: 3, Z2 ObjectActivatedEvent: 3
+
+шаг 9 [Node1] канал 0 → ещё и папка B — 21 мс
+  ФАКТ П-С-11 до удаления: hosts/Node1/DeviceIpint.4 дескриптор display_id="4", свойство display_id="4", детей 5, config_etag=36609.36609.36609.36610.36609
+  ФАКТ П-С-11 до удаления:     hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] display_id="4.0"
+  ФАКТ П-С-11 до удаления:     hosts/Node1/DeviceIpint.4/VideoChannel.1 [VideoChannel] display_id="4.1"
+  ФАКТ П-С-11 до удаления:     hosts/Node1/DeviceIpint.4/VideoChannel.2 [VideoChannel] display_id="4.2"
+  ФАКТ П-С-11 до удаления:     hosts/Node1/DeviceIpint.4/VideoChannel.3 [VideoChannel] display_id="4.3"
+  ФАКТ П-С-11 до удаления:     hosts/Node1/DeviceIpint.4/EmbeddedStorage.0 [EmbeddedStorage] display_id="4.0"
+  ФАКТ П-С-11 до удаления: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 stripped=false дескриптор display_id="4.0", сырое свойство display_id есть=true значение="0", дети [Streaming Streaming Microphone ArchiveContext AVDetector]
+  ФАКТ П-С-11 до удаления: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 stripped=false дескриптор display_id="4.1", сырое свойство display_id есть=true значение="1", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 до удаления: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 stripped=false дескриптор display_id="4.3", сырое свойство display_id есть=true значение="3", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 до удаления: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 stripped=false дескриптор display_id="4.2", сырое свойство display_id есть=true значение="2", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 до удаления: BatchGetCameras hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" потоков 2 привязок 2 групп [363e21d7-7413-41ab-b50f-d5ac7798187e b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.0:   hosts/Node1/DeviceIpint.4/VideoChannel.0/Streaming.0 [Streaming] display_id="0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.0:     hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.0:   hosts/Node1/DeviceIpint.4/VideoChannel.0/Streaming.1 [Streaming] display_id="1"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.0:   hosts/Node1/DeviceIpint.4/Microphone.0 [Microphone] display_id="4.0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.0:   hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.0:   hosts/Node1/AVDetector.39 [AVDetector] display_id="39"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.1:   hosts/Node1/DeviceIpint.4/VideoChannel.1/Streaming.0 [Streaming] display_id="0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.1:     hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GE5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.1:   hosts/Node1/DeviceIpint.4/VideoChannel.1/Streaming.1 [Streaming] display_id="1"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.1:   hosts/Node1/DeviceIpint.4/Microphone.1 [Microphone] display_id="4.1"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.1:   hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GE5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.2:   hosts/Node1/DeviceIpint.4/VideoChannel.2/Streaming.0 [Streaming] display_id="0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.2:     hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GI5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.2:   hosts/Node1/DeviceIpint.4/VideoChannel.2/Streaming.1 [Streaming] display_id="1"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.2:   hosts/Node1/DeviceIpint.4/Microphone.2 [Microphone] display_id="4.2"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.2:   hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GI5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.3:   hosts/Node1/DeviceIpint.4/VideoChannel.3/Streaming.0 [Streaming] display_id="0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.3:     hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GM5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.3:   hosts/Node1/DeviceIpint.4/VideoChannel.3/Streaming.1 [Streaming] display_id="1"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.3:   hosts/Node1/DeviceIpint.4/Microphone.3 [Microphone] display_id="4.3"
+  ФАКТ П-С-11 до удаления hosts/Node1/DeviceIpint.4/VideoChannel.3:   hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDIL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GM5DA [ArchiveContext] display_id="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0"
+  ФАКТ П-С-11 до удаления: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [hosts/Node1/AVDetector.39/EventSupplier] привязок 2
+  ФАКТ П-С-11 до удаления: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="З2 канал 1 87" ip="127.0.0.1" группы [b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  ФАКТ П-С-11 до удаления: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:1] детекторы [] привязок 2
+  ФАКТ П-С-11 до удаления: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:1] детекторы [] привязок 2
+  ФАКТ П-С-11 до удаления: папка 363e21d7-7413-41ab-b50f-d5ac7798187e — камеры устройства [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0] err=<nil>
+  ФАКТ П-С-11 до удаления: папка b19df4d8-1f16-46f9-aa20-e4eb230ed690 — камеры устройства [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0] err=<nil>
+  ФАКТ П-С-11 привязки до удаления: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 stream_index=0; дети []
+  ФАКТ П-С-11 привязки до удаления: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 stream_index=0; дети []
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., 2…2 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., 2…2 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., 2…2 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36609.36609.36609.36609.36609 | Z1: 1 шт., -7…-7 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36609.36609.36609.36610.36609 | Z1: 1 шт., -4…-4 мс
+  … ещё сигнатур событий: 4
+  ObjectActivatedEvent и обёртки кэша: Z1 ObjectActivatedEvent: 3, Z2 ObjectActivatedEvent: 3
+
+шаг 10 [Node1] П-С-11 удалить M — 93 мс
+  ответ: {}
+  ФАКТ П-С-11 привязки до удаления: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 stream_index=0; дети []
+  ФАКТ П-С-11 привязки до удаления: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 stream_index=0; дети []
+  ФАКТ П-С-11: детектор hosts/Node1/AVDetector.39, display_id устройства "4"
+  ФАКТ П-С-11: удаление — added_macros [], removed_macros [], failed 0
+  ФАКТ П-С-11: после удаления not_found=[hosts/Node1/DeviceIpint.4 hosts/Node1/AVDetector.39]
+  ФАКТ П-С-11 после удаления: папка 363e21d7-7413-41ab-b50f-d5ac7798187e — камеры устройства [] err=<nil>
+  ФАКТ П-С-11 после удаления: папка b19df4d8-1f16-46f9-aa20-e4eb230ed690 — камеры устройства [] err=<nil>
+  ФАКТ П-С-11 привязки после удаления: привязок в hosts/Node1/MultimediaStorage.AliceBlue нет
+  ФАКТ П-С-11: группы удалённой камеры hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0: [] err=NOT_FOUND: объект не найден в NGP
+  ФАКТ П-С-11: группы удалённой камеры hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0: [] err=NOT_FOUND: объект не найден в NGP
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "REMOVED"} | Z2: 1 шт., -61…-61 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "REMOVED"} | Z1: 1 шт., -62…-62 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -61…-61 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "REMOVED"} | Z1: 1 шт., -62…-62 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "REMOVED"} | Z2: 1 шт., -61…-61 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "REMOVED"} | Z1: 1 шт., -62…-62 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "REMOVED"} | Z2: 1 шт., -61…-61 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "REMOVED"} | Z1: 1 шт., -62…-62 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "REMOVED"} | Z2: 1 шт., -61…-61 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "REMOVED"} | Z1: 1 шт., -62…-62 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/EventSupplier] ext {"action": "REMOVED"} | Z2: 1 шт., -61…-61 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/EventSupplier] {"action": "REMOVED"} | Z1: 1 шт., -62…-62 мс
+  … ещё сигнатур событий: 102
+  ObjectActivatedEvent и обёртки кэша: Z1 ObjectActivatedEvent: 42, Z2 ObjectActivatedEvent: 42
+
+шаг 11 [Node1] П-С-11 пересоздать M — 95 мс
+  ответ: {"added": ["Node1/DeviceIpint.4"]}
+  ФАКТ П-С-11: группы удалённой камеры hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0: [] err=NOT_FOUND: объект не найден в NGP
+  ФАКТ П-С-11: прежний uid hosts/Node1/DeviceIpint.4, новый hosts/Node1/DeviceIpint.4
+  ФАКТ П-С-11 пересозданный сразу: hosts/Node1/DeviceIpint.4 дескриптор display_id="4", свойство display_id="4", детей 5, config_etag=36613.36613.36613.36613.36613
+  ФАКТ П-С-11 пересозданный сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] display_id="4.0"
+  ФАКТ П-С-11 пересозданный сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.1 [VideoChannel] display_id="4.1"
+  ФАКТ П-С-11 пересозданный сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.2 [VideoChannel] display_id="4.2"
+  ФАКТ П-С-11 пересозданный сразу:     hosts/Node1/DeviceIpint.4/VideoChannel.3 [VideoChannel] display_id="4.3"
+  ФАКТ П-С-11 пересозданный сразу:     hosts/Node1/DeviceIpint.4/EmbeddedStorage.0 [EmbeddedStorage] display_id="4.0"
+  ФАКТ П-С-11 пересозданный сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.0 stripped=false дескриптор display_id="4.0", сырое свойство display_id есть=true значение="0", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 пересозданный сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.1 stripped=false дескриптор display_id="4.1", сырое свойство display_id есть=true значение="1", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 пересозданный сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.3 stripped=false дескриптор display_id="4.3", сырое свойство display_id есть=true значение="3", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 пересозданный сразу: канал hosts/Node1/DeviceIpint.4/VideoChannel.2 stripped=false дескриптор display_id="4.2", сырое свойство display_id есть=true значение="2", дети [Streaming Streaming Microphone ArchiveContext]
+  ФАКТ П-С-11 пересозданный сразу: BatchGetCameras hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" потоков 2 привязок 2 групп [e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+  ФАКТ П-С-11 пересозданный до папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный до папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный до папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный до папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный до папок: папка 363e21d7-7413-41ab-b50f-d5ac7798187e — камеры устройства [] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "ADDED"} | Z2: 1 шт., -61…-61 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "ADDED"} | Z1: 1 шт., -62…-62 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] ext {"action": "CHANGED"} | Z2: 1 шт., -61…-61 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] {"action": "CHANGED"} | Z1: 1 шт., -62…-62 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.4/AP",  | Z2: 1 шт., -45…-45 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.4/AP", "fri | Z1: 1 шт., -46…-46 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | Z2: 1 шт., -45…-45 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | Z1: 1 шт., -45…-45 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | Z2: 1 шт., -44…-44 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | Z1: 1 шт., -44…-44 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | Z2: 1 шт., -44…-44 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | Z1: 1 шт., -44…-44 мс
+  … ещё сигнатур событий: 102
+  ObjectActivatedEvent и обёртки кэша: Z1 CameraArmStateEvent: 4, Z1 ObjectActivatedEvent: 57, Z2 CameraArmStateEvent: 4, Z2 ObjectActivatedEvent: 57
+
+шаг 12 [Node1] детектор на пересозданном канале 0 — 78 мс
+  ответ: {"added": ["Node1/AVDetector.40"]}
+  ФАКТ П-С-11 пересозданный до папок: папка b19df4d8-1f16-46f9-aa20-e4eb230ed690 — камеры устройства [] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -40…-40 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -40…-40 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] ext {"action": "CHANGED"} | Z2: 1 шт., -40…-40 мс
+  событие ArchiveChangedEvent [Node1/MultimediaStorage.AliceBlue/MultimediaStorage] {"action": "CHANGED"} | Z1: 1 шт., -40…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 2 шт., -46…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 2 шт., -47…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., -40…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., -40…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., -40…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., -40…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., -40…-40 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., -40…-40 мс
+  … ещё сигнатур событий: 30
+  ObjectActivatedEvent и обёртки кэша: Z1 ObjectActivatedEvent: 21, Z2 ObjectActivatedEvent: 21
+
+шаг 13 [Node1] пересозданный канал 0 → папки A и B — 13 мс
+  ФАКТ П-С-11: детектор прежний hosts/Node1/AVDetector.39, новый hosts/Node1/AVDetector.40
+  ФАКТ П-С-11 пересозданный после папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 display_id="4.0" display_name="Camera" ip="127.0.0.1" группы [363e21d7-7413-41ab-b50f-d5ac7798187e b19df4d8-1f16-46f9-aa20-e4eb230ed690 e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:1] детекторы [hosts/Node1/AVDetector.40/EventSupplier] привязок 2
+  ФАКТ П-С-11 пересозданный после папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 display_id="4.1" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный после папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 display_id="4.2" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный после папок: камера hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 display_id="4.3" display_name="Camera" ip="127.0.0.1" группы [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] потоки [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:1] детекторы [] привязок 2
+  ФАКТ П-С-11 пересозданный после папок: папка 363e21d7-7413-41ab-b50f-d5ac7798187e — камеры устройства [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0] err=<nil>
+  ФАКТ П-С-11 пересозданный после папок: папка b19df4d8-1f16-46f9-aa20-e4eb230ed690 — камеры устройства [hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0] err=<nil>
+  ФАКТ П-С-11 привязки пересозданного: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 stream_index=0; дети []
+  ФАКТ П-С-11 привязки пересозданного: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:1:0 stream_index=0; дети []
+  ФАКТ П-С-11 привязки пересозданного: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:2:0 stream_index=0; дети []
+  ФАКТ П-С-11 привязки пересозданного: hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 constant_recording=true prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.4/SourceEndpoint.video:3:0 stream_index=0; дети []
+  ФАКТ П-С-11 пересозданный: ListUnitsByAccessPoints hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0 → [hosts/Node1/DeviceIpint.4/VideoChannel.0 [VideoChannel] ap="hosts/Node1/DeviceIpint.4/SourceEndpoint.video:0:0" etag=36614.36614.36614.36615.36614 user=<nil> (есть=false) secrets=map[]] not_found=[] unreachable=[] err=<nil>
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., 14…14 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., 12…12 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., 14…14 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "CHANGED"} | Z1: 1 шт., 12…12 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "CHANGED"} | Z2: 1 шт., 14…14 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "CHANGED"} | Z1: 1 шт., 12…12 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "CHANGED"} | Z2: 1 шт., 14…14 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "CHANGED"} | Z1: 1 шт., 12…12 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "CHANGED"} | Z2: 1 шт., 14…14 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "CHANGED"} | Z1: 1 шт., 12…12 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36614.36614.36614.36614.36614 | Z1: 1 шт., -6…-6 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.4,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.4 etag=36614.36614.36614.36615.36614 | Z1: 1 шт., 4…4 мс
+  … ещё сигнатур событий: 6
+  ObjectActivatedEvent и обёртки кэша: Z1 ObjectActivatedEvent: 3, Z2 ObjectActivatedEvent: 3
+
+## фаза cleanup
+
+шаг 14 [Node1] уборка hosts/Node1/DeviceIpint.4 — 125 мс
+  ответ: {}
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "REMOVED"} | Z2: 1 шт., -79…-79 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "REMOVED"} | Z1: 1 шт., -78…-78 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -79…-79 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "REMOVED"} | Z1: 1 шт., -78…-78 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "REMOVED"} | Z2: 1 шт., -79…-79 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "REMOVED"} | Z1: 1 шт., -78…-78 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "REMOVED"} | Z2: 1 шт., -79…-79 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "REMOVED"} | Z1: 1 шт., -78…-78 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "REMOVED"} | Z2: 1 шт., -79…-79 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "REMOVED"} | Z1: 1 шт., -78…-78 мс
+  событие ComponentChangedEvent [Node1/AVDetector.40/EventSupplier] ext {"action": "REMOVED"} | Z2: 1 шт., -79…-79 мс
+  событие ComponentChangedEvent [Node1/AVDetector.40/EventSupplier] {"action": "REMOVED"} | Z1: 1 шт., -78…-78 мс
+  … ещё сигнатур событий: 102
+  ObjectActivatedEvent и обёртки кэша: Z1 CameraArmStateEvent: 7, Z1 ObjectActivatedEvent: 42, Z2 CameraArmStateEvent: 7, Z2 ObjectActivatedEvent: 42
+
+## итог потоков (поток, тип: число событий)
+  Z1 ET_ArchiveChangedEvent: 18
+  Z1 ET_CameraArmStateEvent: 37
+  Z1 ET_CameraChangedEvent: 65
+  Z1 ET_ComponentChangedEvent: 114
+  Z1 ET_ConfigChangedEvent: 104
+  Z1 ET_ConfigLinkageChangedEvent: 13
+  Z1 ET_GroupMembershipChangedEvent: 15
+  Z1 ET_IpDeviceStateChangedEvent: 12
+  Z1 ET_ObjectActivatedEvent: 384
+  Z2 ET_ArchiveChangedEvent: 18
+  Z2 ET_CameraArmStateEvent: 37
+  Z2 ET_CameraChangedEvent: 65
+  Z2 ET_ComponentChangedEvent: 114
+  Z2 ET_ConfigChangedEvent: 104
+  Z2 ET_ConfigLinkageChangedEvent: 13
+  Z2 ET_GroupMembershipChangedEvent: 15
+  Z2 ET_IpDeviceStateChangedEvent: 12
+  Z2 ET_ObjectActivatedEvent: 384
+  note -: {'kind': 'note', 'msg': 'конец, журнал .run/z1/z1-20261125-173451.jsonl, ошибок шагов 0', 's': 27.206, 'stream': '-', 't': '2026-11-25T17:35:18.605886551+05:00'}
+  closed Z1: {'code': 'Canceled', 'kind': 'closed', 'msg': 'context canceled', 's': 27.207, 'stream': 'Z1', 't': '2026-11-25T17:35:18.606164615+05:00'}
+  closed Z2: {'code': 'Canceled', 'kind': 'closed', 'msg': 'context canceled', 's': 27.207, 'stream': 'Z2', 't': '2026-11-25T17:35:18.606179566+05:00'}
+

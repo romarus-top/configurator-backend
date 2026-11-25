@@ -497,6 +497,17 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("batch")
 		z.phaseBatch(gap)
 	}
+	if want("multi") {
+		mark("multi")
+		var fs []string
+		for _, f := range desired.Folders {
+			fs = append(fs, f.GUID)
+		}
+		if len(fs) < 2 {
+			fail("tests/stand/desired.json: для multi нужны две папки")
+		}
+		z.phaseMulti(tag, fs, gap)
+	}
 	if want("num1") {
 		mark("num1")
 		z.phaseNumbers(tag, true)
