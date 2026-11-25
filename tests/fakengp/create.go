@@ -1,8 +1,6 @@
 package fakengp
 
 import (
-	"crypto/sha1"
-	"encoding/hex"
 	"sort"
 	"strconv"
 	"strings"
@@ -269,41 +267,54 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		return
 	}
-	volumeType := changeStringProperty(child, "volume_type")
-	if volumeType == "" {
-		volumeType, _ = storage.Props["storage_type"].(string)
+	settings := readVolumeSettings(child)
+	if !settings.hasType {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1322-1328 — без volume_type том не создаётся.
+		addChangeFailureProps(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "undefined volume_type!", "volume_type")
+		return
 	}
-	path := changeStringProperty(child, "path")
-	if volumeType == "block" && path == "" {
-		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "path is required")
+	volumeType := settings.volumeType
+	if volumeType == "local" || volumeType == "remote" {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1322-1324 — старая схема block-тома.
+		volumeType = "block"
+	}
+	path := settings.path
+	if path == "" {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1363-1367; на стенде —
+		// stand_t1_volumes.out.txt:21. UNVERIFIED: у object-тома без пути тот же отказ.
+		addChangeFailureProps(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT,
+			"can't add volume to archive, file path is empty", "file_name", "path")
 		return
 	}
 	for _, volume := range s.store.Volumes {
-		if volume.StorageUID == storage.UID && volume.Props["path"] == path && path != "" {
-			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1360-1370 — путь уникален внутри хранилища.
-			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "volume path already exists")
+		if volume.StorageUID == storage.UID && volume.Props[volumePathProp] == path {
+			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1396-1406 — путь уникален внутри хранилища.
+			addChangeFailureProps(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT,
+				"can't add volume to archive, such volume already exists", "file_name", "path")
 			return
 		}
 	}
-	volumeID := changeStringProperty(child, "volume_id")
-	if volumeID == "" {
-		if volumeType == "block" {
-			// UNVERIFIED: настоящий id зависит от раздела; подделка детерминированно выводит его из пути (П13-19).
-			digest := sha1.Sum([]byte(path))
-			volumeID = hex.EncodeToString(digest[:8])
-		} else {
-			digest := sha1.Sum([]byte(storage.UID + strconv.Itoa(len(s.store.Volumes))))
-			volumeID = hex.EncodeToString(digest[:16])
+	volumeID := settings.volumeID
+	name := path
+	if volumeType == "block" {
+		volumeID = blockVolumeID(path)
+	} else {
+		if volumeID == "" {
+			volumeID = newPrivacyMaskUUID()
+		}
+		if settings.label != "" {
+			name = settings.label
 		}
 	}
 	uid := storage.UID + "/ArchiveVolume." + volumeID
-	props := creationProps(child)
-	props["path"] = path
-	props["disk"] = path
-	props["volume_type"] = volumeType
-	props["sizeBytes"] = changeUint64Property(child, "volume_size")
-	props["enabled"] = true
-	unit := Unit{UID: uid, Kind: "volume", Name: path, ParentID: storage.UID, Props: props}
+	props := map[string]any{
+		volumePathProp: path, volumeTypeProp: volumeType, "sizeBytes": settings.size, "enabled": true,
+	}
+	if volumeType != "block" {
+		props["volume_id"] = volumeID
+		props["label"] = name
+	}
+	unit := Unit{UID: uid, Kind: "volume", Name: name, ParentID: storage.UID, Props: props}
 	s.store.Volumes = append(s.store.Volumes, Volume{Unit: unit, StorageUID: storage.UID})
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit

@@ -22,7 +22,7 @@ func (s *Server) FormatVolumes(_ context.Context, req *archivepb.FormatVolumesRe
 		result := &archivepb.FormatVolumesResponse_Result{VolumeId: requested.GetId(), StatusCode: archivepb.FormatVolumesResponse_NOT_FOUND}
 		if found {
 			for _, volume := range s.store.Volumes {
-				if volume.StorageUID != storage.UID || (volume.UID != requested.GetId() && volume.Props["volume_id"] != requested.GetId()) {
+				if volume.StorageUID != storage.UID || (volume.UID != requested.GetId() && fakeVolumeID(volume) != requested.GetId()) {
 					continue
 				}
 				result.StatusCode = archivepb.FormatVolumesResponse_DONE
@@ -78,12 +78,12 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1078-1088 — ключ ответа — имя файла тома (volume_id),
 		// то же, по которому том запрошен; uid — только у тома без volume_id.
 		key := volume.UID
-		if id, _ := volume.Props["volume_id"].(string); id != "" && !wanted[volume.UID] {
+		if id := fakeVolumeID(volume); id != "" && !wanted[volume.UID] {
 			key = id
 		}
 		resp.VolumesState[key] = state
 		matched[volume.UID] = true
-		if id, _ := volume.Props["volume_id"].(string); id != "" {
+		if id := fakeVolumeID(volume); id != "" {
 			matched[id] = true
 		}
 	}
@@ -96,6 +96,6 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 }
 
 func matchesVolumeID(volume Volume, wanted map[string]bool) bool {
-	id, _ := volume.Props["volume_id"].(string)
+	id := fakeVolumeID(volume)
 	return id != "" && wanted[id]
 }

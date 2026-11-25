@@ -34,6 +34,15 @@ func TestIndexBuildRPCCount(t *testing.T) {
 	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
 	server.ResetCalls()
 
+	// Первая сборка читает корни каждого распределённого узла (Т1-2): 12 узлов — 12 ListDirectory.
+	if _, err := index.Load(ctx, conn); err != nil {
+		t.Fatal(err)
+	}
+	if got := server.Calls()[configpb.FileSystemBrowser_ListDirectory_FullMethodName]; got != 12 {
+		t.Errorf("ListDirectory первой сборки = %d, ожидали 12", got)
+	}
+	// Сборка на прогретом кэше корней (ngp.RootsTTL) укладывается в прежний бюджет.
+	server.ResetCalls()
 	_, err := index.Load(ctx, conn)
 	if err != nil {
 		t.Fatal(err)

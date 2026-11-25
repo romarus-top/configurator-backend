@@ -50,7 +50,7 @@ func storage(server string, disks ...string) unitcreate.UnitCreate {
 	row := unitcreate.UnitCreate{
 		Kind: "archive.local", ParentID: str(server), Name: str("Хранилище — тест"),
 		Properties: map[string]any{
-			"storage": "block", "encrypted": false, "retentionDays": float64(14), "provider": nil,
+			"storage": "object", "encrypted": false, "retentionDays": float64(14), "provider": nil,
 		},
 	}
 	for _, disk := range disks {
@@ -163,6 +163,42 @@ func TestCheckStorageRows(t *testing.T) {
 	}
 }
 
+// Т1-2, Т1-4: disk — из дисков сервера, mode — по виду тома, part — только блочное устройство.
+func TestCheckVolumeDiskAndMode(t *testing.T) {
+	idx := baseIndex()
+	idx.entries["server2"] = index.Entry{UID: "server2", Kind: "server", DomainID: "d1", Properties: map[string]any{
+		"disks": []index.Disk{{Path: "/mnt/diskd", Type: index.DiskDirectory}, {Path: "/dev/sdb", Type: index.DiskBlockDevice}},
+	}}
+	row := func(storageType, disk, mode string) unitcreate.UnitCreate {
+		r := storage("server2")
+		r.Properties["storage"] = storageType
+		r.Children = []unitcreate.UnitCreate{{Kind: "volume", Name: str(disk),
+			Properties: map[string]any{"disk": disk, "sizeBytes": float64(1024), "mode": mode}}}
+		return r
+	}
+	got := checkRows(t, []unitcreate.UnitCreate{
+		row("object", "/mnt/nope", "dir"),
+		row("object", "/mnt/diskd", "file"),
+		row("block", "/mnt/diskd", "dir"),
+		row("block", "/mnt/diskd", "part"),
+		row("block", "/dev/sdb", "part"),
+		row("block", "/mnt/diskd", "file"),
+		row("object", "/mnt/diskd", "dir"),
+	}, idx)
+	want := []*unitcreate.Failure{
+		{Code: "VALIDATION_FAILED", Field: "/children/0/properties/disk", Params: map[string]any{"keyword": "x-ref"}},
+		{Code: "VALIDATION_FAILED", Field: "/children/0/properties/mode", Params: map[string]any{"keyword": "enum", "storage": "object"}},
+		{Code: "VALIDATION_FAILED", Field: "/children/0/properties/mode", Params: map[string]any{"keyword": "enum", "storage": "block"}},
+		{Code: "VALIDATION_FAILED", Field: "/children/0/properties/mode", Params: map[string]any{"reason": "notBlockDevice"}},
+		nil, nil, nil,
+	}
+	for i, expected := range want {
+		if !reflect.DeepEqual(got[i].Failed, expected) {
+			t.Errorf("строка %d: failed = %+v, ожидали %+v", i, got[i].Failed, expected)
+		}
+	}
+}
+
 func TestCheckRejectsUnknownAndUnsupportedFields(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -219,6 +255,7 @@ func TestCheckSameIdentifierInTwoRowsTaken(t *testing.T) {
 
 func TestCheckSameDiskInTwoNewStoragesTaken(t *testing.T) {
 	first := storage("server1", "Z")
+	first.Properties["storage"] = "block"
 	first.Children[0].Properties["mode"] = "part"
 	second := storage("server1", "Z")
 	got := checkRows(t, []unitcreate.UnitCreate{first, second}, baseIndex())

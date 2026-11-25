@@ -339,9 +339,7 @@ func TestPatchRefreshStorageMatchesRebuild(t *testing.T) {
 		t.Run(map[bool]string{false: "без записей", true: "SharedKV"}[versioned], func(t *testing.T) {
 			t.Run("добавление тома", func(t *testing.T) {
 				conn, _, ctx, versions, idx, storage := refreshStorageBase(t, versioned)
-				_, result, err := conn.AddVolume(ctx, storage.NGPUID, map[string]any{
-					"volume_type": "block", "path": "/var/lib/ngp/refresh-add.afs", "volume_size": uint64(1 << 30),
-				})
+				_, result, err := conn.AddVolume(ctx, storage.NGPUID, ngp.VolumeProps("object", "D:\\refresh-add", 1<<30))
 				if err != nil || len(result.Failed) != 0 {
 					t.Fatalf("AddVolume: %+v, %v", result, err)
 				}

@@ -62,6 +62,11 @@ func (s *Server) ChangeConfig(ctx context.Context, req *configpb.ChangeConfigReq
 	if after && err == nil {
 		err = s.waitForChangeRelease()
 	}
+	if err == nil && len(resp.GetFailed()) == 0 && s.consumeFailAfter("ChangeConfig") != nil {
+		// fail-next с after: правка применена, а ответ — failed, как удаление хранилища, у
+		// которого remove_file упал на томе-каталоге (находка Т1-4, stand_t1_volumes.out.txt:112-113).
+		return changeFailure(req), nil
+	}
 	return resp, err
 }
 
@@ -296,6 +301,12 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 func addChangeFailure(resp *configpb.ChangeConfigResponse, unit *configpb.Unit, code configpb.EConfigurationError, description string) {
 	resp.Failed = append(resp.Failed, unit)
 	resp.FailedReason = append(resp.FailedReason, &configpb.DetailedConfigurationError{Code: code, Description: description})
+}
+
+// addChangeFailureProps — отказ с именами свойств, как XConfigurationError NGP.
+func addChangeFailureProps(resp *configpb.ChangeConfigResponse, unit *configpb.Unit, code configpb.EConfigurationError, description string, properties ...string) {
+	resp.Failed = append(resp.Failed, unit)
+	resp.FailedReason = append(resp.FailedReason, &configpb.DetailedConfigurationError{Code: code, Description: description, Properties: properties})
 }
 
 func (s *Server) addPrivacyMaskLocked(resp *configpb.ChangeConfigResponse, parent *configpb.Unit, cameraIndex int, unit *configpb.Unit) {

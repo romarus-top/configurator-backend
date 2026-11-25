@@ -26,6 +26,17 @@ type UnitAdd struct {
 	Props      map[string]any
 }
 
+// Nested — значение свойства со вложенными свойствами (Property.properties).
+// NGP так читает параметры тома: путь вложен в volume_type
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1342-1366).
+type Nested struct {
+	Value any
+	Props map[string]any
+}
+
+// PropGroup — группа свойств (Property.value_properties), например connection_params тома.
+type PropGroup map[string]any
+
 // UnitRemove — удаляемый объект NGP.
 type UnitRemove struct {
 	UID  string
@@ -114,20 +125,28 @@ func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []Unit
 }
 
 func changeUnit(uid, unitType string, props map[string]any) (*configpb.Unit, error) {
-	unit := &configpb.Unit{Uid: uid, Type: unitType}
+	properties, err := changeProperties(props)
+	if err != nil {
+		return nil, err
+	}
+	return &configpb.Unit{Uid: uid, Type: unitType, Properties: properties}, nil
+}
+
+func changeProperties(props map[string]any) ([]*configpb.Property, error) {
 	names := make([]string, 0, len(props))
 	for name := range props {
 		names = append(names, name)
 	}
 	sort.Strings(names)
+	var result []*configpb.Property
 	for _, name := range names {
 		property, err := changeProperty(name, props[name])
 		if err != nil {
 			return nil, err
 		}
-		unit.Properties = append(unit.Properties, property)
+		result = append(result, property)
 	}
-	return unit, nil
+	return result, nil
 }
 
 func changeProperty(name string, value any) (*configpb.Property, error) {
@@ -145,6 +164,23 @@ func changeProperty(name string, value any) (*configpb.Property, error) {
 		property.Value = &configpb.Property_ValueUint64{ValueUint64: value}
 	case float64:
 		property.Value = &configpb.Property_ValueDouble{ValueDouble: value}
+	case Nested:
+		inner, err := changeProperty(name, value.Value)
+		if err != nil {
+			return nil, err
+		}
+		nested, err := changeProperties(value.Props)
+		if err != nil {
+			return nil, err
+		}
+		inner.Properties = nested
+		return inner, nil
+	case PropGroup:
+		group, err := changeProperties(value)
+		if err != nil {
+			return nil, err
+		}
+		property.Value = &configpb.Property_ValueProperties{ValueProperties: &configpb.PropertyGroup{Properties: group}}
 	case SimplePolygon:
 		polygon := &primitivepb.SimplePolygon{}
 		for _, point := range value.Points {

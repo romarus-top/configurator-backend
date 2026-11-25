@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"github.com/romarus-top/configurator-backend/internal/problem"
@@ -109,4 +110,38 @@ func (c *Conn) Remove(ctx context.Context, uids []UnitRemove) (ChangeResult, err
 		return ChangeResult{}, ToProblem(err)
 	}
 	return c.ChangeConfig(ctx, nil, nil, uids)
+}
+
+// VolumeProps — свойства нового тома в форме клиента AxxonNext (находка Т1-1): на верхнем уровне
+// volume_type, volume_size и format, путь — в группе connection_params, вложенной в volume_type
+// (../axxonnext.ui/Src/BusinessLayer/ITV.BusinessLayer.NblServices/Configurator/Descriptors/ArchiveVolumeUnitFactory.cs:67-121).
+// NGP читает путь только так (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1342-1366); плоский
+// path отклоняет: «can't add volume to archive, file path is empty» (stand_t1_volumes.out.txt:21).
+// У object-тома ещё label и schema=file (stand_t1_volumes.out.txt:72-77).
+func VolumeProps(volumeType, path string, sizeBytes uint64) map[string]any {
+	params := PropGroup{"path": path}
+	nested := map[string]any{ConnectionParams: params}
+	if volumeType == "object" {
+		params["schema"] = "file"
+		nested["label"] = volumeLabel(path)
+	}
+	props := map[string]any{"volume_type": Nested{Value: volumeType, Props: nested}}
+	if sizeBytes > 0 {
+		// Без размера NGP подключает существующий файл или каталог тома и не форматирует его.
+		props["volume_size"] = sizeBytes
+		props["format"] = true
+	}
+	return props
+}
+
+// volumeLabel — метка object-тома: последний элемент пути, как имя каталога тома.
+func volumeLabel(path string) string {
+	trimmed := strings.TrimRight(path, `/\`)
+	if cut := strings.LastIndexAny(trimmed, `/\`); cut >= 0 && cut+1 < len(trimmed) {
+		return trimmed[cut+1:]
+	}
+	if trimmed == "" {
+		return path
+	}
+	return trimmed
 }

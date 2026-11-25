@@ -52,6 +52,7 @@ type Conn struct {
 	tz      tzpb.TimeZoneManagerClient
 	timeout time.Duration
 	node    string
+	roots   rootCache
 }
 
 // Node — имя узла NGP, к которому подключён бакенд (Config.Node); пусто, если не задано.

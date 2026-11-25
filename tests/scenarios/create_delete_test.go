@@ -128,13 +128,15 @@ func detectorRow(name string) map[string]any {
 	}
 }
 
+// storageRow — block-хранилище с томом-файлом на диске сервера набора. disk — из disks[] сервера
+// (корни узла, Т1-2); раздел целиком (part) возможен только на блочном устройстве (Т1-4).
 func storageRow(name, disk string) map[string]any {
 	return map[string]any{
 		"kind": "archive.local", "parentId": scenarioServerUID, "name": name,
 		"properties": map[string]any{"storage": "block", "encrypted": false, "retentionDays": 14, "provider": nil},
 		"children": []map[string]any{{
 			"kind": "volume", "name": disk,
-			"properties": map[string]any{"disk": disk, "sizeBytes": 1024, "mode": "part"},
+			"properties": map[string]any{"disk": disk, "sizeBytes": 1024, "mode": "file"},
 		}},
 	}
 }
@@ -427,7 +429,7 @@ func TestCreateSecondCallFailureCompensates(t *testing.T) {
 		name := scenarioName("Хранилище с отказом тома")
 		s.resetCalls(t)
 		failNext(t, s, "ChangeConfig", 2, false)
-		response, _ := createUnits(t, s.a, scenarioName("fail-volume"), storageRow(name, "Q:"))
+		response, _ := createUnits(t, s.a, scenarioName("fail-volume"), storageRow(name, "N:"))
 		assertCreateFailure(t, response)
 		waitNoNamedUnit(t, s, "archive.local", name)
 		if got := s.changeCalls(t); got != 3 {

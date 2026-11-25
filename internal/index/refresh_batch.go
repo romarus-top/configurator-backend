@@ -271,7 +271,7 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 		serverID, _ := idx.cameraServer.get(uid)
 		if node, ok := idx.entry(serverID); ok {
 			allocated, _ := node.Properties["allocated"].(bool)
-			nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated, State: node.Status.Link}
+			nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated, State: node.Status.Link, Disks: DisksOf(*node)}
 		}
 	}
 	for _, camera := range cameras {
@@ -296,7 +296,7 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			return Refresh{}, fmt.Errorf("%w: сервер %s", ErrNotFound, nodeUID)
 		}
 		allocated, _ := node.Properties["allocated"].(bool)
-		nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated}
+		nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated, Disks: DisksOf(node)}
 		if snapshot.Domain.UID == "" {
 			if domain, ok := idx.entry(node.DomainID); ok {
 				snapshot.Domain = Domain{UID: domain.NGPUID, Name: domain.Name}
@@ -574,7 +574,7 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 				return nil, fmt.Errorf("%w: сервер хранилища %s", ErrNotFound, nodeUID)
 			}
 			allocated, _ := node.Properties["allocated"].(bool)
-			nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated}
+			nodeSet[node.NGPUID] = Node{UID: node.NGPUID, Name: node.Name, Allocated: allocated, Disks: DisksOf(node)}
 			if domain, ok := idx.entry(node.DomainID); ok {
 				snapshot.Domain = Domain{UID: domain.NGPUID, Name: domain.Name}
 			}
@@ -1178,9 +1178,14 @@ func appendStorageSnapshot(snapshot *Snapshot, units []ngp.Unit, nodes map[strin
 				if name == "" {
 					name = child.DisplayID
 				}
+				properties := volumeProperties(child)
+				// Путь и вид тома NGP отдаёт не полями: путь — volume_id или connection_params,
+				// вид — у хранилища (Т1-2). disk, mode, dir и file Build выводит по корням узла.
+				properties[volumePathProperty] = volumePath(properties, storageType)
+				properties[volumeTypeProperty] = storageType
 				snapshot.Volumes = append(snapshot.Volumes, Volume{
 					UID: child.UID, StorageUID: storage.UID, Name: name,
-					Properties: volumeProperties(child), SecretsSet: child.SecretsSet,
+					Properties: properties, SecretsSet: child.SecretsSet,
 				})
 			case "ArchiveContext":
 				cameraRef, _ := child.Properties["camera_ref"].(string)

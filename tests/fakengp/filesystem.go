@@ -10,10 +10,9 @@ import (
 // ListDirectory перечисляет корневые каталоги и неразмеченные устройства узла.
 // NGP: ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:200-224,2408-2499.
 func (s *Server) ListDirectory(_ context.Context, req *configpb.ListDirectoryRequest) (*configpb.ListDirectoryResponse, error) {
-	entries := []*configpb.FileInfo{
-		{Path: "/var/lib/ngp", Name: "ngp", Type: configpb.EFileType_DIRECTORY, Perms: configpb.EFSPermissions_READ_WRITE, SizeBytes: 4 << 30},
-		{Path: "/dev/sdb", Name: "sdb", Type: configpb.EFileType_BLOCK_DEVICE, Perms: configpb.EFSPermissions_READ_WRITE, SizeBytes: 2 << 40},
-	}
+	s.mu.Lock()
+	entries := s.store.fakeRoots(req.GetNodeName())
+	s.mu.Unlock()
 	filtered := entries[:0]
 	for _, entry := range entries {
 		if req.GetType() == configpb.EFileType_FILE_TYPE_UNSPECIFIED || req.GetType() == entry.GetType() {

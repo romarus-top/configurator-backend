@@ -447,15 +447,19 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 			if existed && hasDesiredVolume([]desiredVolume{volume}, currentStorage.volumes...) {
 				continue
 			}
-			props := map[string]any{}
-			if volume.VolumeID != "" {
-				props["volume_id"] = volume.VolumeID
+			// Т1-1: путь — в connection_params, вложенной в volume_type (ngp.VolumeProps); без
+			// размера NGP подключает существующий каталог тома, не форматируя его. Вид тома
+			// по умолчанию — object: тома стенда — каталоги с UUID в volumeId (desired.json).
+			volumeType := volume.VolumeType
+			if volumeType == "" {
+				volumeType = storage.StorageType
 			}
-			if volume.Path != "" {
-				props["path"] = volume.Path
+			if volumeType == "" {
+				volumeType = "object"
 			}
-			if volume.VolumeType != "" {
-				props["volume_type"] = volume.VolumeType
+			props := ngp.VolumeProps(volumeType, volume.Path, 0)
+			if volume.VolumeID != "" && volumeType == "object" {
+				props["volume_type"].(ngp.Nested).Props["volume_id"] = volume.VolumeID
 			}
 			_, result, err := o.Store.AddVolume(ctx, storage.NGPUID, props)
 			if err != nil {
@@ -817,6 +821,10 @@ func hasDesiredVolume(desired []desiredVolume, current ...ngp.Unit) bool {
 		for _, volume := range current {
 			id := stringProperty(volume.Properties, "volume_id")
 			path := stringProperty(volume.Properties, "path")
+			// NGP отдаёт путь object-тома только в connection_params (Т1-2).
+			if params, ok := volume.Properties[ngp.ConnectionParams].(map[string]any); ok && path == "" {
+				path, _ = params["path"].(string)
+			}
 			if (wanted.VolumeID != "" && wanted.VolumeID == id) || (wanted.Path != "" && wanted.Path == path) {
 				return true
 			}

@@ -106,8 +106,12 @@ func addFakeVolume(t *testing.T, e *env, token, storageUID, volumeType, path str
 		Added: []*configpb.Unit{{
 			Uid: storageUID, Type: "MultimediaStorage",
 			Units: []*configpb.Unit{{Type: "ArchiveVolume", Properties: []*configpb.Property{
-				stringChangeProperty("volume_type", volumeType),
-				stringChangeProperty("path", path),
+				// Путь вложен в volume_type, как у клиента AxxonNext (Т1-1).
+				{Id: "volume_type", Value: &configpb.Property_ValueString{ValueString: volumeType}, Properties: []*configpb.Property{
+					{Id: "connection_params", Value: &configpb.Property_ValueProperties{ValueProperties: &configpb.PropertyGroup{
+						Properties: []*configpb.Property{stringChangeProperty("path", path)},
+					}}},
+				}},
 				uint64ChangeProperty("volume_size", 1<<30),
 				boolChangeProperty("format", true),
 			}}},
@@ -338,8 +342,45 @@ func TestStorageThenVolume(t *testing.T) {
 	if units[storageUID] == nil || units[volumeUID] == nil || units[volumeUID].GetType() != "ArchiveVolume" {
 		t.Fatalf("storage/volume = %v", units)
 	}
-	if prop := fakeProperty(units[volumeUID], "path"); prop == nil || prop.GetValueString() != "/var/lib/ngp/fake-archive-a.afs" {
-		t.Fatalf("volume path = %v", prop)
+	// NGP отдаёт у block-тома только volume_id (путь) и readonly; uid — base32 пути (Т1-2, Т1-3).
+	if prop := fakeProperty(units[volumeUID], "volume_id"); prop == nil || prop.GetValueString() != "/var/lib/ngp/fake-archive-a.afs" {
+		t.Fatalf("volume_id = %v", prop)
+	}
+	for _, name := range []string{"path", "volume_type", "disk", "mode"} {
+		if prop := fakeProperty(units[volumeUID], name); prop != nil {
+			t.Errorf("том отдаёт %s = %v, NGP его не отдаёт", name, prop)
+		}
+	}
+	if want := storageUID + "/ArchiveVolume.F53GC4RPNRUWEL3OM5YC6ZTBNNSS2YLSMNUGS5TFFVQS4YLGOM"; volumeUID != want {
+		t.Fatalf("volume uid = %q, want %q", volumeUID, want)
+	}
+	again, err := addFakeVolume(t, e, token, storageUID, "block", "/var/lib/ngp/fake-archive-a.afs")
+	if err != nil || len(again.GetFailedReason()) != 1 ||
+		again.GetFailedReason()[0].GetDescription() != "can't add volume to archive, such volume already exists" {
+		t.Fatalf("тот же путь = %v err=%v", again, err)
+	}
+}
+
+// Т1-1: плоский path на верхнем уровне NGP не читает (stand_t1_volumes.out.txt:21).
+func TestFlatVolumePathRejected(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	storageUID := addFakeStorage(t, e, token, "fake-archive-flat", "block")
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{Uid: storageUID, Type: "MultimediaStorage", Units: []*configpb.Unit{{Type: "ArchiveVolume", Properties: []*configpb.Property{
+			stringChangeProperty("volume_type", "block"),
+			stringChangeProperty("path", "/var/lib/ngp/flat.afs"),
+			uint64ChangeProperty("volume_size", 1<<30),
+		}}}}},
+	})
+	if err != nil || len(resp.GetFailedReason()) != 1 {
+		t.Fatalf("flat = %v err=%v", resp, err)
+	}
+	reason := resp.GetFailedReason()[0]
+	if reason.GetCode() != configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT ||
+		reason.GetDescription() != "can't add volume to archive, file path is empty" ||
+		!slices.Equal(reason.GetProperties(), []string{"file_name", "path"}) {
+		t.Fatalf("reason = %v", reason)
 	}
 }
 
@@ -566,8 +607,14 @@ func TestProbeUnsupportedAndListDirectory(t *testing.T) {
 	}
 
 	fs := configpb.NewFileSystemBrowserClient(e.conn)
-	disks, err := fs.ListDirectory(withToken(token), &configpb.ListDirectoryRequest{NodeName: testNodeUID, Type: configpb.EFileType_BLOCK_DEVICE})
-	if err != nil || len(disks.GetEntries()) == 0 {
+	// Корни узла — диски сервера набора: раздел с томом part — блочное устройство, остальные — каталоги.
+	roots, err := fs.ListDirectory(withToken(token), &configpb.ListDirectoryRequest{NodeName: testNodeUID})
+	if err != nil || len(roots.GetEntries()) != 14 || roots.GetEntries()[1].GetPath() != "D:" ||
+		roots.GetEntries()[1].GetType() != configpb.EFileType_DIRECTORY {
+		t.Fatalf("корни: resp=%v err=%v", roots, err)
+	}
+	disks, err := fs.ListDirectory(withToken(token), &configpb.ListDirectoryRequest{NodeName: "20000005-0000-4000-8000-000000000000", Type: configpb.EFileType_BLOCK_DEVICE})
+	if err != nil || len(disks.GetEntries()) != 1 || disks.GetEntries()[0].GetPath() != "D:" {
 		t.Fatalf("ListDirectory: resp=%v err=%v", disks, err)
 	}
 	for _, entry := range disks.GetEntries() {

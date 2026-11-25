@@ -25,8 +25,25 @@ func TestVolumePropertiesIncludeDiskAndMode(t *testing.T) {
 	if volume.Properties["disk"] != "D:" || volume.Properties["mode"] != "part" {
 		t.Fatalf("volume disk/mode = %v/%v, want D:/part", volume.Properties["disk"], volume.Properties["mode"])
 	}
-	if volume.Properties["volume_id"] != "60000020-0000-4000-8000-000000000000" {
+	// У block-тома NGP volume_id — путь (stand_t1_volumes.out.txt:41-43).
+	if volume.Properties["volume_id"] != "D:" {
 		t.Fatalf("volume_id = %v", volume.Properties["volume_id"])
+	}
+	// Object-том в папке: disk — корень, путь — dir (В-mode).
+	object, err := idx.Get(extid.FromNGP("60000001-0000-4000-8000-000000000000"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if object.Properties["disk"] != "D:" || object.Properties["mode"] != "dir" || object.Properties["dir"] == nil {
+		t.Fatalf("object volume = %v", object.Properties)
+	}
+	server, err := idx.Get(extid.FromNGP("20000005-0000-4000-8000-000000000000"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	disks := index.DisksOf(server)
+	if len(disks) != 5 || disks[1] != (index.Disk{Path: "D:", Type: index.DiskBlockDevice, SizeBytes: 4398046511104}) {
+		t.Fatalf("disks = %+v", disks)
 	}
 	page, err := idx.List(index.Filter{Kinds: []string{"volume"}}, "", 1000)
 	if err != nil {

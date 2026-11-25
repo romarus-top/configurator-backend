@@ -334,3 +334,26 @@ func stepDomainID(t *testing.T, e *stepEnv) string {
 	}
 	return page.Items[0].Entry.UID
 }
+
+// Т1-4: NGP удалил хранилище, но ответил ошибкой (на стенде — failed «fanout request has failed»,
+// stand_t1_volumes.out.txt:112-113). Перечитывание показывает, что объекта нет: шаг выполнен.
+func TestDeleteFailedButGoneIsOK(t *testing.T) {
+	e := newStepEnv(t)
+	entry, err := e.idx.Get(stepBlockStorage)
+	if err != nil {
+		t.Fatal(err)
+	}
+	postStepControl(t, e, "/control/fail-next", `{"method":"ChangeConfig","n":1,"after":true}`)
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{deleteItem(t, stepBlockStorage)})
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 1 {
+		t.Fatalf("ChangeConfig = %d, ожидали одно удаление", got)
+	}
+	if final.Items[0].State != "ok" {
+		t.Fatalf("delete = %+v", final.Items[0])
+	}
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{entry.NGPUID}, 0)
+	if err != nil || len(units) != 0 {
+		t.Fatalf("хранилище осталось: %v %v", units, err)
+	}
+}

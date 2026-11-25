@@ -32,7 +32,7 @@ func TestCreateDeleteAndFormatLatency(t *testing.T) {
 
 	t.Run("storage with first volume", func(t *testing.T) {
 		s := operationStand(t)
-		response, result := createUnits(t, s.a, scenarioName("latency-storage"), storageRow("Хранилище замера", "R:"))
+		response, result := createUnits(t, s.a, scenarioName("latency-storage"), storageRow("Хранилище замера", "O:"))
 		if len(response.Done) != 1 || len(response.Failed) != 0 || len(response.Done[0].Units) != 2 {
 			t.Fatalf("хранилище для замера: %+v", response)
 		}
@@ -79,7 +79,7 @@ func TestCreateDeleteAndFormatLatency(t *testing.T) {
 
 	t.Run("format volume", func(t *testing.T) {
 		s := operationStand(t)
-		created := mustCreateRow(t, s.a, scenarioName("latency-format-create"), storageRow("Хранилище замера форматирования", "S:"))
+		created := mustCreateRow(t, s.a, scenarioName("latency-format-create"), storageRow("Хранилище замера форматирования", "P:"))
 		volume := created.Units[1]
 		mustDo(t, http.MethodPost, s.control+"/control/format-duration", map[string]any{"ms": 1500}, http.StatusNoContent)
 		started := time.Now()

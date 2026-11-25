@@ -201,10 +201,10 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		if err != nil {
 			return parentFailure(item, err)
 		}
-		props := map[string]any{
-			"volume_type": "block", "path": body.Properties["disk"], "mode": body.Properties["mode"],
-			"volume_size": uint64Or(body.Properties["sizeBytes"], 1<<30), "format": true,
-		}
+		storageType := stringOr(parent.root.Properties["storage_type"], "block")
+		props := ngp.VolumeProps(storageType,
+			volumePath(body.Properties, storageType, parent.root.UID),
+			uint64Or(body.Properties["sizeBytes"], 1<<30))
 		uid, created, err := conn.AddVolume(ctx, parent.root.UID, props)
 		if err != nil {
 			return addCallFailure(item, err)
@@ -576,8 +576,10 @@ func (s *Stepper) findCreatedRoot(ctx context.Context, conn *ngp.Conn, op oprec.
 		}
 		if body.Kind == "volume" {
 			for _, child := range parent.root.Children {
+				storageType := stringOr(parent.root.Properties["storage_type"], "block")
 				if child.Type == "ArchiveVolume" &&
-					(child.Properties["path"] == body.Properties["disk"] || child.Properties["volume_id"] == body.Properties["volume_id"]) {
+					(ngpVolumePath(child) == volumePath(body.Properties, storageType, parent.root.UID) ||
+						child.Properties["volume_id"] == body.Properties["volume_id"]) {
 					return child, true, nil
 				}
 			}

@@ -79,6 +79,8 @@ type parentContext struct {
 	domainID string
 	parentID string
 	rows     []draft
+	// properties — свойства родителя: у хранилища — storage (вид тома, Т1-2).
+	properties map[string]any
 }
 
 type draft struct {
@@ -170,7 +172,7 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 		if err != nil {
 			return UnitCreate{}, failure("VALIDATION_FAILED", at+"/parentId", map[string]any{"keyword": "x-ref"})
 		}
-		par = &parentContext{uid: entry.UID, kind: entry.Kind, domainID: entry.DomainID, parentID: entry.ParentID}
+		par = &parentContext{uid: entry.UID, kind: entry.Kind, domainID: entry.DomainID, parentID: entry.ParentID, properties: entry.Properties}
 	}
 
 	var parentKind *string
@@ -245,7 +247,7 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 		par.rows = append(par.rows, draft{kind: spec.Kind, properties: maps.Clone(spec.Properties)})
 	}
 
-	fresh := &parentContext{fresh: true, kind: spec.Kind, domainID: domainID}
+	fresh := &parentContext{fresh: true, kind: spec.Kind, domainID: domainID, properties: spec.Properties}
 	if par != nil && !par.fresh {
 		fresh.parentID = par.uid
 	}
@@ -390,6 +392,52 @@ func (c *checker) checkDisk(spec UnitCreate, parent *parentContext, at string) *
 	}
 	serverID := parent.parentID
 	mode, _ := spec.Properties["mode"].(string)
+	// Т1-2: disk — один из дисков сервера (../consolem/api/profiles/vms.server.json:102-121),
+	// диски — корни узла NGP. Корни не прочитаны — диск не проверяется.
+	var root *index.Disk
+	if server, err := c.get(serverID); err == nil && server.Kind == "server" {
+		disks := index.DisksOf(server)
+		for i := range disks {
+			if disks[i].Path == disk {
+				root = &disks[i]
+			}
+		}
+		if len(disks) > 0 && root == nil {
+			return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "x-ref"})
+		}
+	}
+	if failed := c.checkDiskTaken(spec, parent, serverID, disk, mode, field); failed != nil {
+		return failed
+	}
+	return checkVolumeMode(parent, root, mode, at+"/properties/mode")
+}
+
+// checkVolumeMode сверяет mode тома локального хранилища с видом тома NGP (решение В-mode): у object-хранилища том — каталог
+// (dir), у block — файл (file) или раздел целиком (part). Раздел целиком — только блочное
+// устройство: смонтированный каталог NGP примет, но том уйдёт в FILE_ERROR_STATE, а удаление с
+// remove_file упадёт (находка Т1-4, stand_t1_volumes.out.txt:33, :112-113).
+func checkVolumeMode(parent *parentContext, root *index.Disk, mode, field string) *Failure {
+	if parent.kind != "archive.local" {
+		return nil
+	}
+	storage, _ := parent.properties["storage"].(string)
+	if storage == "" {
+		storage = "block"
+	}
+	switch {
+	case mode == "":
+		return nil
+	case storage == "object" && mode != "dir":
+		return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "enum", "storage": storage})
+	case storage != "object" && mode == "dir":
+		return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "enum", "storage": storage})
+	case mode == "part" && root != nil && root.Type != index.DiskBlockDevice:
+		return failure("VALIDATION_FAILED", field, map[string]any{"reason": "notBlockDevice"})
+	}
+	return nil
+}
+
+func (c *checker) checkDiskTaken(spec UnitCreate, parent *parentContext, serverID, disk, mode, field string) *Failure {
 	for _, volume := range c.entries {
 		if volume.Kind != "volume" || volume.Properties["disk"] != disk {
 			continue

@@ -1,0 +1,128 @@
+# Т1и: go run ./tests/stand/probe -z1 -z1-phases voli (ЗАПИСЬ; код — tests/stand/probe/t1i.go), 2026-11-25T22:17:40Z
+# ngp.axxon 64aaee1c65, configurator-backend ee782ff + рабочая копия
+узел Node1, адрес 192.168.1.51:12950
+== З1 (ЗАПИСЬ): старт 2026-11-26T03:17:12+05:00, журнал .run/z1/z1-20261126-031712.jsonl, фазы "voli"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-25T22:22:12Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-25T22:22:12Z
+t=   0.0s Z1     первый пакет через 3 мс, событий 76
+t=   0.0s Z1     пакет 2: событий 78
+t=   0.0s Z1     пакет 3: событий 34
+t=   0.0s Z1     пакет 4: событий 36
+t=   0.0s Z1     пакет 5: событий 14
+t=   0.0s Z1     пакет 6: событий 56
+t=   0.0s Z1     пакет 7: событий 26
+t=   0.0s Z2     первый пакет через 6 мс, событий 70
+t=   0.0s Z2     пакет 2: событий 96
+t=   6.0s ==     фаза voli
+t=   6.1s ФАКТ   Т1-2 корни Node1: все [/=DIRECTORY/NONE /mnt/diskd=DIRECTORY/NONE /mnt/diske=DIRECTORY/NONE /mnt/diskf=DIRECTORY/NONE /dev/fd0=BLOCK_DEVICE/READ_WRITE /dev/sda1=BLOCK_DEVICE/READ_WRITE]; для архива [/=DIRECTORY /mnt/diskd=DIRECTORY /mnt/diske=DIRECTORY /mnt/diskf=DIRECTORY /dev/fd0=BLOCK_DEVICE /dev/sda1=BLOCK_DEVICE]
+t=   6.1s ФАКТ   Т1-2 корни Node2: все [/=DIRECTORY/NONE /mnt/diskd=DIRECTORY/NONE /mnt/diske=DIRECTORY/NONE /mnt/diskf=DIRECTORY/NONE /dev/fd0=BLOCK_DEVICE/READ_WRITE /dev/sda1=BLOCK_DEVICE/READ_WRITE]; для архива [/=DIRECTORY /mnt/diskd=DIRECTORY /mnt/diske=DIRECTORY /mnt/diskf=DIRECTORY /dev/fd0=BLOCK_DEVICE /dev/sda1=BLOCK_DEVICE]
+t=   6.1s Z2     пакет 7: событий 1
+t=   6.1s Z1     пакет 12: событий 1
+t=   6.1s Z1     пакет 13: событий 2
+t=   6.1s Z2     пакет 8: событий 2
+t=   6.1s Z1     пакет 14: событий 1
+t=   6.1s Z2     пакет 9: событий 1
+t=   6.1s Z1     пакет 17: событий 2
+t=   6.1s Z2     пакет 12: событий 2
+t=   6.2s W      шаг 1 [Node1] Т1и SB block Node1: {"added":["hosts/Node1/MultimediaStorage.T1ib35"]} err=<nil>
+t=   6.2s Z1     пакет 20: событий 1
+t=   6.2s Z2     пакет 15: событий 1
+t=   6.2s Z1     пакет 21: событий 2
+t=   6.2s Z2     пакет 16: событий 2
+t=   6.2s Z2     пакет 19: событий 1
+t=   6.2s Z1     пакет 24: событий 1
+t=   6.3s Z1     пакет 25: событий 2
+t=   6.3s Z2     пакет 20: событий 2
+t=   6.3s W      шаг 2 [Node1] Т1и SO object Node1: {"added":["hosts/Node1/MultimediaStorage.T1io35"]} err=<nil>
+t=   6.3s Z1     пакет 28: событий 1
+t=   6.3s Z2     пакет 23: событий 1
+t=   6.4s Z1     пакет 31: событий 1
+t=   6.4s Z2     пакет 28: событий 1
+t=   6.4s ФАКТ   Т1-1 block file через ngp.VolumeProps: uid="hosts/Node1/MultimediaStorage.T1ib35/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLJGM2S4YLGOM" failed=[] err=<nil>
+t=   6.4s Z2     пакет 31: событий 1
+t=   6.4s Z1     пакет 36: событий 1
+t=   6.4s Z1     пакет 39: событий 1
+t=   6.4s Z2     пакет 34: событий 1
+t=   6.5s ФАКТ   Т1-1 object dir через ngp.VolumeProps: uid="hosts/Node1/MultimediaStorage.T1io35/ArchiveVolume.8f3995bf-590f-477f-b1c7-33e47c7f262f" failed=[] err=<nil>
+t=   7.3s Z1     пакет 46: событий 2
+t=   7.3s Z2     пакет 41: событий 2
+t=   7.3s Z1     пакет 47: событий 1
+t=   7.3s Z2     пакет 42: событий 1
+t=   7.4s Z2     пакет 43: событий 2
+t=   7.4s Z2     пакет 44: событий 1
+t=   7.4s Z1     пакет 48: событий 2
+t=   7.4s Z1     пакет 49: событий 1
+t=   9.5s ФАКТ   файлы после Т1и: /mnt/diskd — каталог [lost+found t1-i35.afs]
+t=   9.5s ФАКТ   файлы после Т1и: /mnt/diske — каталог [lost+found]
+t=   9.5s ФАКТ   файлы после Т1и: /mnt/diskf — каталог [lost+found t1-i35]
+2026/11/26 03:17:22 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t=   9.6s ФАКТ   Т1-2 disks[] сервера hosts/Node2: [{Path:/ Type:DIRECTORY SizeBytes:0} {Path:/mnt/diskd Type:DIRECTORY SizeBytes:0} {Path:/mnt/diske Type:DIRECTORY SizeBytes:0} {Path:/mnt/diskf Type:DIRECTORY SizeBytes:0} {Path:/dev/fd0 Type:BLOCK_DEVICE SizeBytes:1474560} {Path:/dev/sda1 Type:BLOCK_DEVICE SizeBytes:1048576}]
+t=   9.6s ФАКТ   Т1-2 disks[] сервера hosts/Node1: [{Path:/ Type:DIRECTORY SizeBytes:0} {Path:/mnt/diskd Type:DIRECTORY SizeBytes:0} {Path:/mnt/diske Type:DIRECTORY SizeBytes:0} {Path:/mnt/diskf Type:DIRECTORY SizeBytes:0} {Path:/dev/fd0 Type:BLOCK_DEVICE SizeBytes:1474560} {Path:/dev/sda1 Type:BLOCK_DEVICE SizeBytes:1048576}]
+t=   9.6s ФАКТ   Т1-2 disks[] сервера hosts/Node4: []
+t=   9.6s ФАКТ   Т1-2 disks[] сервера hosts/Node3: []
+t=   9.6s ФАКТ   Т1-2 том hosts/Node1/MultimediaStorage.T1ib35/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLJGM2S4YLGOM: disk=/mnt/diskd mode=file dir=/mnt/diskd file=t1-i35.afs volume_id=/mnt/diskd/t1-i35.afs
+t=   9.6s ФАКТ   Т1-2 том hosts/Node1/MultimediaStorage.T1io35/ArchiveVolume.8f3995bf-590f-477f-b1c7-33e47c7f262f: disk=/mnt/diskf mode=dir dir=/mnt/diskf/t1-i35 file=<nil> volume_id=8f3995bf-590f-477f-b1c7-33e47c7f262f
+t=   9.6s ==     фаза volrm
+t=   9.6s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T1ib35/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLJGM2S4YLGOM display_id="/mnt/diskd/t1-i35.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t1-i35.afs} readonly=&{false}]
+t=   9.6s Z1     пакет 51: событий 1
+t=   9.6s Z2     пакет 45: событий 1
+t=   9.6s Z2     пакет 46: событий 2
+t=   9.6s Z1     пакет 53: событий 2
+t=   9.6s Z1     пакет 55: событий 1
+t=   9.6s Z2     пакет 49: событий 1
+t=   9.6s Z1     пакет 56: событий 2
+t=   9.6s Z2     пакет 50: событий 2
+t=   9.7s W      шаг 3 [Node1] уборка hosts/Node1/MultimediaStorage.T1ib35, попытка 1: {} err=<nil>
+t=   9.7s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1ib35, попытка 1: ok=true failed={}
+t=   9.7s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T1io35/ArchiveVolume.8f3995bf-590f-477f-b1c7-33e47c7f262f display_id="t1-i35" display_name="" свойства [label=&{t1-i35} volume_id=&{8f3995bf-590f-477f-b1c7-33e47c7f262f} readonly=&{false} connection_params=&{properties:{id:"path" name:"Volume path" type:"string" readonly:true value_string:"/mnt/diskf/t1-i35"} properties:{id:"schema" name:"ArchiveVolumeEditor_ParamSchema" type:"string" value_string:"file"}} connection_params/path=&{/mnt/diskf/t1-i35} connection_params/schema=&{file} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t=   9.7s Z1     пакет 59: событий 1
+t=   9.7s Z2     пакет 53: событий 1
+t=   9.7s Z1     пакет 60: событий 2
+t=   9.7s Z2     пакет 54: событий 2
+t=   9.7s Z2     пакет 55: событий 1
+t=   9.7s Z1     пакет 61: событий 1
+t=   9.7s Z1     пакет 64: событий 2
+t=   9.7s Z2     пакет 58: событий 2
+t=   9.8s W      шаг 4 [Node1] уборка hosts/Node1/MultimediaStorage.T1io35, попытка 1: {} err=<nil>
+t=   9.8s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1io35, попытка 1: ok=true failed={}
+t=  12.8s ФАКТ   файлы-сироты: []
+t=  15.9s ФАКТ   файлы после volrm: /mnt/diskd — каталог [lost+found]
+t=  15.9s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t=  15.9s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+t=  15.9s ==     фаза cleanup
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1795645032809435035)
+  пакетов 71, пустых 40, событий 354
+  первый пакет через 3 мс после открытия, последний t=15.4s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 748ms, max 4.208s
+      4  ET_ArchiveChangedEvent ArchiveChangedEvent
+     28  ET_CameraArmStateEvent CacheableEvent
+      8  ET_CameraArmStateEvent CacheableEvent external
+     28  ET_CameraArmStateEvent CameraArmStateEvent
+      8  ET_CameraArmStateEvent CameraArmStateEvent external
+      4  ET_ComponentChangedEvent ComponentChangedEvent
+      8  ET_ConfigChangedEvent ConfigChangedEvent
+     67  ET_ObjectActivatedEvent CacheableEvent
+     61  ET_ObjectActivatedEvent CacheableEvent external
+     75  ET_ObjectActivatedEvent ObjectActivatedEvent
+     61  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      2  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1795645032809435035)
+  пакетов 66, пустых 40, событий 200
+  первый пакет через 6 мс после открытия, последний t=15.4s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 749ms, max 4.386s
+      4  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      4  ET_CameraArmStateEvent CacheableEvent
+     14  ET_CameraArmStateEvent CacheableEvent external
+      4  ET_CameraArmStateEvent CameraArmStateEvent
+     14  ET_CameraArmStateEvent CameraArmStateEvent external
+      4  ET_ComponentChangedEvent ComponentChangedEvent external
+      8  ET_ConfigChangedEvent ConfigChangedEvent external
+     31  ET_ObjectActivatedEvent CacheableEvent
+     38  ET_ObjectActivatedEvent CacheableEvent external
+     31  ET_ObjectActivatedEvent ObjectActivatedEvent
+     46  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      2  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t=  18.9s -      конец, журнал .run/z1/z1-20261126-031712.jsonl, ошибок шагов 0

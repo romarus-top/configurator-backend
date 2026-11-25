@@ -129,7 +129,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			NGPUID:      node.UID,
 			Name:        node.Name,
 			DomainID:    domainID,
-			Properties:  map[string]any{"allocated": node.Allocated},
+			Properties:  nodeProperties(node),
 			Unreachable: missingNodes[node.UID],
 			Status:      Status{Link: nodeLink(node.State)},
 		}); err != nil {
@@ -220,8 +220,22 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 	}
 
+	storageDisks := make(map[string][]Disk, len(snapshot.Storages))
+	nodeDisks := make(map[string][]Disk, len(snapshot.Nodes))
+	for _, node := range snapshot.Nodes {
+		nodeDisks[node.UID] = node.Disks
+	}
+	for _, storage := range snapshot.Storages {
+		storageDisks[storage.UID] = nodeDisks[storage.NodeUID]
+	}
 	for _, volume := range snapshot.Volumes {
 		properties := cloneProperties(volume.Properties)
+		if path, _ := properties[volumePathProperty].(string); path != "" {
+			volumeType, _ := properties[volumeTypeProperty].(string)
+			for name, value := range volumeLayout(path, volumeType, storageDisks[volume.StorageUID]) {
+				properties[name] = value
+			}
+		}
 		if properties == nil {
 			properties = map[string]any{}
 		}
@@ -1022,4 +1036,12 @@ func allDigits(text string) bool {
 		}
 	}
 	return true
+}
+
+func nodeProperties(node Node) map[string]any {
+	properties := map[string]any{"allocated": node.Allocated}
+	if node.Disks != nil {
+		properties[diskProperty] = node.Disks
+	}
+	return properties
 }

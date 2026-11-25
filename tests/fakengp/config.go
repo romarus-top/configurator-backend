@@ -845,28 +845,36 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 		DisplayId: volume.Name,
 		Status:    enabledStatus(volume.Props),
 	}
-	volumeID := volume.UID
-	if value, ok := volume.Props["volume_id"].(string); ok && value != "" {
-		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1984-1990 — object-том отдаёт сохранённый volumeId.
-		volumeID = value
+	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1984-1990 — у block-тома volume_id — путь
+	// (stand_t1_volumes.out.txt:41-43), у object-тома — сохранённый UUID (:77).
+	path, _ := volume.Props[volumePathProp].(string)
+	volumeType, _ := volume.Props[volumeTypeProp].(string)
+	volumeID := fakeVolumeID(volume)
+	if volumeType == "block" {
+		unit.DisplayId = path
 	}
-	// UNVERIFIED: у тома набора без сохранённого volume_id подделка использует uid тома.
-	unit.Properties = append(unit.Properties, stringProperty("volume_id", volumeID))
 	if !properties {
+		unit.Properties = append(unit.Properties, stringProperty("volume_id", volumeID))
 		return unit
 	}
-	unit.Properties = append(unit.Properties, boolProperty("readonly", boolValue("readonly", volume.Props["readonly"])))
-	if path, ok := volume.Props["path"].(string); ok {
-		unit.Properties = append(unit.Properties, stringProperty("path", path))
-	}
-	if volumeType, ok := volume.Props["volume_type"].(string); ok {
-		unit.Properties = append(unit.Properties, stringProperty("volume_type", volumeType))
-	}
-	for _, name := range []string{"disk", "mode"} {
-		if value, ok := volume.Props[name].(string); ok {
-			// UNVERIFIED П13-20: соответствие полей консоли disk/mode свойствам NGP и пути тома.
-			unit.Properties = append(unit.Properties, stringProperty(name, value))
+	if volumeType != "block" {
+		label, _ := volume.Props["label"].(string)
+		if label == "" {
+			label = volume.Name
 		}
+		unit.DisplayId = label
+		unit.Properties = append(unit.Properties, stringProperty("label", label))
+	}
+	unit.Properties = append(unit.Properties, stringProperty("volume_id", volumeID))
+	unit.Properties = append(unit.Properties, boolProperty("readonly", boolValue("readonly", volume.Props["readonly"])))
+	if volumeType != "block" {
+		// Путь object-тома NGP отдаёт только в группе connection_params (stand_t1_volumes.out.txt:77).
+		unit.Properties = append(unit.Properties, &configpb.PropertyDescriptor{
+			Id: "connection_params",
+			Value: &configpb.PropertyDescriptor_ValueProperties{ValueProperties: &configpb.PropertyDescriptorGroup{
+				Properties: []*configpb.PropertyDescriptor{stringProperty("schema", "file"), stringProperty("path", path)},
+			}},
+		})
 	}
 	if user, ok := volume.Props["user"].(string); ok {
 		unit.Properties = append(unit.Properties, stringProperty("user", user))

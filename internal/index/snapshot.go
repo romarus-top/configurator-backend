@@ -30,6 +30,8 @@ type Node struct {
 	Name      string
 	Allocated bool
 	State     string
+	// Disks — корни узла для томов (Т1-2); nil — корни не прочитаны.
+	Disks []Disk
 }
 
 type Device struct {

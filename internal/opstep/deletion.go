@@ -269,7 +269,11 @@ func (s *Stepper) execDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if err != nil {
 		return unknownResult(item)
 	}
-	if !exists && removeErr == nil {
+	// Объекта нет — удаление состоялось, даже если NGP ответил отказом: удаление хранилища
+	// фиксируется до удаления файлов томов, и сбой remove_file даёт failed при уже удалённом
+	// хранилище (находка Т1-4, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:292-296,
+	// stand_t1_volumes.out.txt:112-113, :122).
+	if !exists {
 		return s.deleteResult(ctx, conn, op, item, intent)
 	}
 	if removeErr != nil {

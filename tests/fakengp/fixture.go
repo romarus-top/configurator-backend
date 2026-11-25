@@ -136,7 +136,10 @@ type fixtureFile struct {
 		Folders    []string       `json:"folders"`
 		Properties map[string]any `json:"properties"`
 		Status     struct {
-			Link string `json:"link"`
+			Link     string `json:"link"`
+			Observed struct {
+				Disks []any `json:"disks"`
+			} `json:"observed"`
 		} `json:"status"`
 	} `json:"units"`
 	Access struct {
@@ -228,6 +231,13 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 	}
 	for _, u := range f.Units {
 		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, ParentID: u.ParentID, Folders: u.Folders, Props: u.Properties, Link: u.Status.Link}
+		if u.Kind == "server" && len(u.Status.Observed.Disks) > 0 {
+			// Диски сервера из набора — корни ListDirectory этого узла (fakeRoots).
+			if unit.Props == nil {
+				unit.Props = map[string]any{}
+			}
+			unit.Props[serverDisksProp] = u.Status.Observed.Disks
+		}
 		st.Units = append(st.Units, unit)
 		st.byUID[u.UID] = unit
 		if u.Kind == "domain" && st.Domain == "" {
@@ -489,11 +499,9 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		}
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:799-808 — ArchiveVolume находится под хранилищем.
 		volume := Volume{Unit: u, StorageUID: storage.UID}
+		volume.Props = fixtureVolumeProps(u.Props, storage.Props)
 		if storage.Kind == "archive.network" {
-			props := make(map[string]any, len(u.Props)+2)
-			for k, v := range u.Props {
-				props[k] = v
-			}
+			props := volume.Props
 			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1923-1927 — учётная запись в свойствах тома.
 			// UNVERIFIED: fake-user и fake-volume-secret — фиксированные значения для теста ADR-018.
 			props["user"] = "fake-user"

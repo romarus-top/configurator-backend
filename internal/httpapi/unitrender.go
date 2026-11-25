@@ -21,7 +21,7 @@ func renderUnit(entry index.Entry) map[string]any {
 	case "archive.local":
 		additional = []string{"encrypted"}
 	case "volume":
-		additional = []string{"disk", "mode", "state", "volume_id"}
+		additional = []string{"disk", "mode", "dir", "file", "state", "volume_id"}
 	}
 	for _, name := range additional {
 		if value, ok := entry.Properties[name]; ok {
@@ -47,8 +47,15 @@ func renderUnit(entry index.Entry) map[string]any {
 	if entry.Kind == "server" {
 		// WebUI при запуске читает r.disks.map у каждого сервера и без массива падает
 		// (../consolem/index.html:4900; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
-		// UNVERIFIED: источник дисков сервера в NGP не найден — вопрос 0.2; пока пустой массив.
-		out["status"] = map[string]any{"observed": map[string]any{"disks": []any{}}}
+		// Диски — корни узла NGP (находка Т1-2); корни не прочитаны — пустой массив.
+		// Признака системного диска NGP не отдаёт; системным считается корень «/» — его NGP
+		// показывает среди корней узла (stand_t1i_volumes.out.txt:17). Предложено; системный
+		// диск Windows не распознаётся. Размер каталога NGP отдаёт нулём (там же, :60).
+		disks := []any{}
+		for _, disk := range index.DisksOf(entry) {
+			disks = append(disks, map[string]any{"disk": disk.Path, "sizeBytes": disk.SizeBytes, "system": disk.Path == "/"})
+		}
+		out["status"] = map[string]any{"observed": map[string]any{"disks": disks}}
 	}
 	if entry.Kind == "stream" {
 		if res, _ := properties["res"].(string); res != "" {

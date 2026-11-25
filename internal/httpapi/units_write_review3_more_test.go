@@ -13,7 +13,7 @@ import (
 
 func TestCreateStorageVolumesKeepDisks(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
-	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Два тома","properties":{"storage":"block","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"E","properties":{"disk":"E:","sizeBytes":1024,"mode":"part"}},{"kind":"volume","name":"F","properties":{"disk":"F:","sizeBytes":1024,"mode":"part"}}]}]}`
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Два тома","properties":{"storage":"block","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"E","properties":{"disk":"E:","sizeBytes":1024,"mode":"file"}},{"kind":"volume","name":"F","properties":{"disk":"F:","sizeBytes":1024,"mode":"file"}}]}]}`
 	rec := doReq(e.h, http.MethodPost, "/units", body)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("создание томов: %d %s", rec.Code, rec.Body)
@@ -28,8 +28,10 @@ func TestCreateStorageVolumesKeepDisks(t *testing.T) {
 	}
 	for i, want := range []string{"E:", "F:"} {
 		volume := response.Done[0].Units[i+1]
-		if got := volume["properties"].(map[string]any)["disk"]; got != want {
-			t.Errorf("том %d disk = %#v, ожидали %q", i, got, want)
+		// Т1-2: disk и mode бакенд выводит из пути тома NGP и корней узла.
+		properties := volume["properties"].(map[string]any)
+		if properties["disk"] != want || properties["mode"] != "file" || properties["dir"] != want {
+			t.Errorf("том %d = %#v, ожидали disk и dir %q, mode file", i, properties, want)
 		}
 	}
 }

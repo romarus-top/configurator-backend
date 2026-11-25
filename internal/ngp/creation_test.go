@@ -66,9 +66,7 @@ func TestAddStorageAndVolume(t *testing.T) {
 	if err != nil || storageUID == "" || storageResult.UID != storageUID || len(storageResult.Failed) != 0 {
 		t.Fatalf("AddStorage = uid %q, result %+v, err %v", storageUID, storageResult, err)
 	}
-	volumeUID, volumeResult, err := conn.AddVolume(ctx, storageUID, map[string]any{
-		"volume_type": "block", "path": "/var/lib/ngp/adapter.afs", "volume_size": uint64(1 << 30), "format": true,
-	})
+	volumeUID, volumeResult, err := conn.AddVolume(ctx, storageUID, ngp.VolumeProps("block", "/var/lib/ngp/adapter.afs", 1<<30))
 	if err != nil || volumeUID == "" || volumeResult.UID != volumeUID || len(volumeResult.Failed) != 0 {
 		t.Fatalf("AddVolume = uid %q, result %+v, err %v", volumeUID, volumeResult, err)
 	}
@@ -190,8 +188,13 @@ func TestProbeAndListDisksAdapter(t *testing.T) {
 	if err != nil || len(descriptions) != 1 || descriptions[0].SupportMode != "UNSUPPORTED" {
 		t.Fatalf("Probe = %+v, err=%v", descriptions, err)
 	}
-	disks, err := conn.ListDisks(ctx, strings.TrimPrefix(adapterNode, "hosts/"))
-	if err != nil || len(disks) == 0 || disks[0].Path == "" || disks[0].SizeBytes == 0 {
+	// Блочное устройство набора — раздел с томом part на сервере 20000005.
+	disks, err := conn.ListDisks(ctx, "20000005-0000-4000-8000-000000000000")
+	if err != nil || len(disks) != 1 || disks[0].Path != "D:" || disks[0].SizeBytes == 0 {
 		t.Fatalf("ListDisks = %+v, err=%v", disks, err)
+	}
+	roots, err := conn.ListRoots(ctx, strings.TrimPrefix(adapterNode, "hosts/"))
+	if err != nil || len(roots) != 14 || roots[0].Type != "DIRECTORY" {
+		t.Fatalf("ListRoots = %+v, err=%v", roots, err)
 	}
 }

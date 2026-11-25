@@ -433,7 +433,9 @@ func assertStorageRestored(t *testing.T, e *objectsEnv) {
 	}
 	volume := desired["volumes"].([]any)[0].(map[string]any)
 	for _, child := range units[0].Children {
-		if child.Type == "ArchiveVolume" && child.Properties["volume_id"] == volume["volumeId"] && child.Properties["path"] == volume["path"] {
+		// NGP отдаёт путь object-тома в группе connection_params (Т1-2).
+		params, _ := child.Properties[ngp.ConnectionParams].(map[string]any)
+		if child.Type == "ArchiveVolume" && child.Properties["volume_id"] == volume["volumeId"] && params["path"] == volume["path"] {
 			return
 		}
 	}

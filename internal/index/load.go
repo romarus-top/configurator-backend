@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
+	"strings"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 )
@@ -21,6 +22,32 @@ type SnapshotSource interface {
 	ListGroups(ctx context.Context) ([]ngp.Group, error)
 	ListCameras(ctx context.Context, pageSize int32) ([]ngp.Camera, error)
 	ListUnitsByAccessPointsStream(ctx context.Context, accessPoints []string, mask int32) (units []ngp.Unit, notFound []string, unreachable []string, err error)
+}
+
+// rootSource — корни узла с кэшем (ngp.Conn.CachedRoots, срок ngp.RootsTTL). Источник без них
+// (подделки тестов) оставляет диски серверов пустыми.
+type rootSource interface {
+	CachedRoots(ctx context.Context, node string) ([]ngp.Disk, error)
+}
+
+// loadNodeDisks читает корни распределённых узлов. Ошибка узла не срывает снимок: у сервера
+// остаётся пустой список дисков, а disk тома — его путь целиком.
+func loadNodeDisks(ctx context.Context, src SnapshotSource, nodes []Node, missing map[string]bool) {
+	roots, ok := src.(rootSource)
+	if !ok {
+		return
+	}
+	for i := range nodes {
+		if !nodes[i].Allocated || missing[nodes[i].UID] {
+			continue
+		}
+		list, err := roots.CachedRoots(ctx, strings.TrimPrefix(nodes[i].UID, "hosts/"))
+		if err != nil {
+			slog.Warn("корни узла NGP не прочитаны", "node", nodes[i].UID, "error", err)
+			continue
+		}
+		nodes[i].Disks = UsableDisks(list)
+	}
 }
 
 // Load читает снимок домена семью шагами ADR-005.
@@ -88,6 +115,8 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 			missingNodes[node.UID] = true
 		}
 	}
+
+	loadNodeDisks(ctx, src, snapshot.Nodes, missingNodes)
 
 	storageNodes := make(map[string]string)
 	for _, node := range nodeUnits {
@@ -397,9 +426,6 @@ func volumeProperties(unit ngp.Unit) map[string]any {
 	properties := cloneProperties(unit.Properties)
 	if properties == nil {
 		properties = map[string]any{}
-	}
-	if _, ok := properties["disk"]; !ok {
-		properties["disk"] = properties["path"]
 	}
 	if _, ok := properties["state"]; !ok {
 		properties["state"] = "ready"

@@ -216,6 +216,38 @@ func TestRenderServerHasEmptyDisks(t *testing.T) {
 	}
 }
 
+// Т1-2: диски сервера — корни узла из индекса; в properties они не попадают.
+func TestRenderServerDisksFromRoots(t *testing.T) {
+	snapshot := index.Snapshot{
+		Domain: index.Domain{UID: "domain"},
+		Nodes: []index.Node{{UID: "hosts/Node1", Name: "Node1", Allocated: true, Disks: []index.Disk{
+			{Path: "/", Type: index.DiskDirectory},
+			{Path: "/mnt/diskd", Type: index.DiskDirectory, SizeBytes: 2 << 30},
+		}}},
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var server index.Entry
+	page, _ := idx.List(index.Filter{Kinds: []string{"server"}}, "", 10)
+	for _, item := range page.Items {
+		server = item.Entry
+	}
+	unit := renderUnit(server)
+	observed := unit["status"].(map[string]any)["observed"].(map[string]any)
+	want := []any{
+		map[string]any{"disk": "/", "sizeBytes": uint64(0), "system": true},
+		map[string]any{"disk": "/mnt/diskd", "sizeBytes": uint64(2 << 30), "system": false},
+	}
+	if !reflect.DeepEqual(observed["disks"], want) {
+		t.Fatalf("disks = %#v", observed["disks"])
+	}
+	if _, leaked := unit["properties"].(map[string]any)["disks"]; leaked {
+		t.Fatal("disks попали в properties")
+	}
+}
+
 func TestRenderStatusLinkByKind(t *testing.T) {
 	for _, test := range []struct {
 		name       string

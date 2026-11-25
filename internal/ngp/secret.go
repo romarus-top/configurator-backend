@@ -21,10 +21,20 @@ func publicProperties(properties []*configpb.PropertyDescriptor, public map[stri
 		}
 		if value, ok := scalarPropertyValue(property); ok {
 			result[property.GetId()] = value
+			continue
+		}
+		// Т1-2: путь object-тома NGP отдаёт только в группе connection_params
+		// (docs/dev-notes/работа/stand_t1_volumes.out.txt:77); секреты группы отсеиваются так же.
+		if group := property.GetValueProperties(); group != nil && property.GetId() == ConnectionParams {
+			result[property.GetId()] = publicProperties(group.GetProperties(), public)
 		}
 	}
 	return result
 }
+
+// ConnectionParams — группа параметров подключения тома
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1358).
+const ConnectionParams = "connection_params"
 
 // secretNames — имена учётных данных, которые адаптер отсеивает (ADR-018, правило 1), кроме publicNames.
 var secretNames = map[string]bool{"password": true, "passcode": true, "user": true, "login": true}

@@ -130,7 +130,7 @@ func TestCreateNestedFolderParent(t *testing.T) {
 
 func TestCreateStorageReturnsFullObjects(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
-	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Хранилище HTTP","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"Z:\\A","properties":{"disk":"Z:","sizeBytes":1024,"mode":"dir"}}]}]}`
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Хранилище HTTP","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"O:\\A","properties":{"disk":"O:","dir":"O:\\A","sizeBytes":1024,"mode":"dir"}}]}]}`
 	rec := doReq(e.h, http.MethodPost, "/units", body)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("хранилище: %d %s", rec.Code, rec.Body)
@@ -153,6 +153,19 @@ func TestCreateStorageReturnsFullObjects(t *testing.T) {
 	observed, _ := status["observed"].(map[string]any)
 	if properties["state"] != "ready" || observed["usedPercent"] != float64(0) || volume["parentId"] != archive["uid"] {
 		t.Fatalf("том: %+v", volume)
+	}
+	if properties["disk"] != "O:" || properties["mode"] != "dir" || properties["dir"] != `O:\A` {
+		t.Fatalf("disk/mode/dir тома: %+v", properties)
+	}
+}
+
+// Т1-2: диск не из disks[] сервера — 422 VALIDATION_FAILED на disk (../consolem/tests/api-storage.js:64).
+func TestCreateStorageUnknownDisk(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Нет диска","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"Z:","properties":{"disk":"Z:","sizeBytes":1024,"mode":"dir"}}]}]}`
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	if !strings.Contains(rec.Body.String(), `"field":"/children/0/properties/disk"`) || !strings.Contains(rec.Body.String(), "VALIDATION_FAILED") {
+		t.Fatalf("Z: = %d %s", rec.Code, rec.Body)
 	}
 }
 
