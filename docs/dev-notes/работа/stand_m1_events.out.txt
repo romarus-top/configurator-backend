@@ -1,0 +1,963 @@
+# Волна М1: go run ./tests/stand/probe -m1 (все фазы; .run/m1/m1-20261125-165530.jsonl) и -m1 -m1-phases pages,binding,arm (.run/m1/m1-20261125-165941.jsonl); разбор ниже
+# python3 docs/dev-notes/работа/stand_m1_events.py .run/m1/m1-20261125-165530.jsonl
+
+## С-5: токен узла на другом узле
+  токен Node1 на Node2: GetRestrictedConfig OK ''; PullEvents открыт, пакетов 2
+  токен Node2 на Node1: GetRestrictedConfig OK ''; PullEvents открыт, пакетов 2
+
+## События по шагам (окно — от начала шага до начала следующего; задержка — от конца правки)
+
+### фаза token
+
+### фаза edit
+
+шаг 1 [Node1] имя устройства 1 через Node1 — 90 мс
+        -81 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=33945.33945.33945.33945.33945
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -77 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36137.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -75 мс CameraChangedEvent [Node1/DeviceIpint.1/AP] {"id": "Node1/DeviceIpint.1/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+        -74 мс ArchiveChangedEvent [Node1/DeviceIpint.1/MultimediaStorage.0] {"id": "Node1/DeviceIpint.1/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+шаг 2 [Node2] имя устройства 3 через Node2 — 92 мс
+        -79 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=33719.33719.33719.33719.33719
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -74 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36138.36138.36138.36138.36138
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -71 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -71 мс ArchiveChangedEvent [Node2/DeviceIpint.3/MultimediaStorage.0] {"id": "Node2/DeviceIpint.3/MultimediaStorage.0", "action": "CHANGED"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+
+шаг 3 [Node1] имя устройства 3 через Node1 (чужой узел) — 96 мс
+        -87 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36138.36138.36138.36138.36138
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -82 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36139.36139.36139.36139.36139
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -79 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -79 мс ArchiveChangedEvent [Node2/DeviceIpint.3/MultimediaStorage.0] {"id": "Node2/DeviceIpint.3/MultimediaStorage.0", "action": "CHANGED"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+
+### фаза kv
+
+шаг 4 [Node1] SharedKV запись через Node1 — 4 мс
+         +4 мс SharedConfigChangedEvent [roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa] {"name": "roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa", "action": "ADDED", "etag": "36140.0.0.0.0", "timestamp": "2026-11-25T11:55:53.551Z"}
+              N2×1  N2cur×1
+         +4 мс SharedConfigChangedEvent [roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa] {"name": "roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa", "action": "ADDED", "etag": "36140.0.0.0.0", "timestamp": "2026-11-25T11:55:53.550Z"}
+              N1×1  N1cur×1  N1ex×1
+    ObjectActivatedEvent: N1×6  N1cur×3  N1ex×6  N2×6  N2cur×3
+
+шаг 5 [Node2] SharedKV запись через Node2 — 9 мс
+         +0 мс SharedConfigChangedEvent [roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa] {"name": "roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa", "action": "CHANGED", "etag": "36140.0.0.0.0", "timestamp": "2026-11-25T11:55:58.559Z"}
+              N2×1  N2cur×1
+         +2 мс SharedConfigChangedEvent [roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa] {"name": "roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa", "action": "CHANGED", "etag": "36143.0.0.0.0", "timestamp": "2026-11-25T11:55:58.561Z"}
+              N1×1  N1cur×1  N1ex×1  N2×1  N2cur×1
+
+шаг 6 [Node1] SharedKV удаление через Node1 — 4 мс
+         +2 мс SharedConfigChangedEvent [roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa] {"name": "roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa", "action": "REMOVED", "etag": "36143.0.0.0.0", "timestamp": "2026-11-25T11:56:03.569Z"}
+              N1×1  N1cur×1  N1ex×1
+         +5 мс SharedConfigChangedEvent [roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa] {"name": "roles/configurator/k.configurator%2Fprobe%2Fm1%2Fa", "action": "REMOVED", "etag": "36143.0.0.0.0", "timestamp": "2026-11-25T11:56:03.570Z"}
+              N2×1  N2cur×1
+    ObjectActivatedEvent: N1×6  N1cur×3  N1ex×6  N2×6  N2cur×3
+
+### фаза pages
+
+шаг 7 [Node1] создать группу S — 19 мс
+         -9 мс SharedConfigChangedEvent [groups/Group.15763360459730351098] {"name": "groups/Group.15763360459730351098", "action": "ADDED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:08.581Z"}
+              N1×1  N1cur×1  N1ex×1
+         -9 мс SharedConfigChangedEvent [relations/Relation.14327247058934401934] {"name": "relations/Relation.14327247058934401934", "action": "ADDED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:08.581Z"}
+              N1×1  N1cur×1  N1ex×1
+         -6 мс SharedConfigChangedEvent [relations/Relation.14327247058934401934] {"name": "relations/Relation.14327247058934401934", "action": "ADDED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:08.583Z"}
+              N2×1  N2cur×1
+         -6 мс SharedConfigChangedEvent [groups/Group.15763360459730351098] {"name": "groups/Group.15763360459730351098", "action": "ADDED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:08.583Z"}
+              N2×1  N2cur×1
+    ObjectActivatedEvent: N1×6  N1cur×6  N1ex×6  N2×6
+
+шаг 8 [Node1] камеры 1 и 3 в группу S — 38 мс
+        -31 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36137.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -23 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36146.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -20 мс CameraChangedEvent [Node1/DeviceIpint.1/AP] {"id": "Node1/DeviceIpint.1/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+        -20 мс ArchiveChangedEvent [Node1/DeviceIpint.1/MultimediaStorage.0] {"id": "Node1/DeviceIpint.1/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -20 мс GroupMembershipChangedEvent [67d95541-dbcb-4d75-a7e4-f77bc0dc165e] {"group_id": "67d95541-dbcb-4d75-a7e4-f77bc0dc165e"}
+              N1×1  N1cur×1  N1ex×1  N1ex·ext×1  N1·ext×1  N2×1  N2cur×1  N2·ext×1
+         -7 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36139.36139.36139.36139.36139
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+         -2 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36139.36139.36139.36147.36139
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+         +2 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+         +2 мс ArchiveChangedEvent [Node2/DeviceIpint.3/MultimediaStorage.0] {"id": "Node2/DeviceIpint.3/MultimediaStorage.0", "action": "CHANGED"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×6  N1ex×6  N2×6  N2cur×6
+
+шаг 9 [Node2] группа S: камера 2 в, камера 1 из (через Node2) — 19 мс
+        -14 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.33942.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -9 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.36149.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -5 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36146.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -4 мс CameraChangedEvent [Node1/DeviceIpint.2/AP] {"id": "Node1/DeviceIpint.2/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -4 мс ArchiveChangedEvent [Node1/DeviceIpint.2/MultimediaStorage.0] {"id": "Node1/DeviceIpint.2/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+         -4 мс GroupMembershipChangedEvent [67d95541-dbcb-4d75-a7e4-f77bc0dc165e] {"group_id": "67d95541-dbcb-4d75-a7e4-f77bc0dc165e"}
+              N1×2  N1cur×2  N1ex×2  N2·ext×2
+         -1 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36150.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         +1 мс CameraChangedEvent [Node1/DeviceIpint.1/AP] {"id": "Node1/DeviceIpint.1/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс ArchiveChangedEvent [Node1/DeviceIpint.1/MultimediaStorage.0] {"id": "Node1/DeviceIpint.1/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+### фаза groups
+
+шаг 10 [Node1] создать P, P1, P2 — 14 мс
+         -7 мс SharedConfigChangedEvent [groups/Group.11010539534597927892] {"name": "groups/Group.11010539534597927892", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.164Z"}
+              N1×1  N1cur×1  N1ex×1
+         -7 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.164Z"}
+              N1×1  N1cur×1  N1ex×1
+         -7 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.164Z"}
+              N1×1  N1cur×1  N1ex×1
+         -7 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.164Z"}
+              N1×1  N1cur×1  N1ex×1
+         -7 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.164Z"}
+              N1×1  N1cur×1  N1ex×1
+         -7 мс SharedConfigChangedEvent [relations/Relation.9267518216631495665] {"name": "relations/Relation.9267518216631495665", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.164Z"}
+              N1×1  N1cur×1  N1ex×1
+         -7 мс SharedConfigChangedEvent [relations/Relation.9267518216631495665] {"name": "relations/Relation.9267518216631495665", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.165Z"}
+              N2×1  N2cur×1
+         -7 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.165Z"}
+              N2×1  N2cur×1
+         -7 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.165Z"}
+              N2×1  N2cur×1
+         -7 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.165Z"}
+              N2×1  N2cur×1
+         -7 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.165Z"}
+              N2×1  N2cur×1
+         -7 мс SharedConfigChangedEvent [groups/Group.11010539534597927892] {"name": "groups/Group.11010539534597927892", "action": "ADDED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:18.165Z"}
+              N2×1  N2cur×1
+    ObjectActivatedEvent: N1×36  N1cur×18  N1ex×36  N2×36  N2cur×18
+
+шаг 11 [Node1] камера 2 в P1 — 8 мс
+         -3 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.36149.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         +2 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.36152.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         +6 мс CameraChangedEvent [Node1/DeviceIpint.2/AP] {"id": "Node1/DeviceIpint.2/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         +6 мс ArchiveChangedEvent [Node1/DeviceIpint.2/MultimediaStorage.0] {"id": "Node1/DeviceIpint.2/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+         +6 мс GroupMembershipChangedEvent [0b30bb57-7c73-489c-b07e-8d2be710e39a] {"group_id": "0b30bb57-7c73-489c-b07e-8d2be710e39a"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+шаг 12 [Node1] удалить P (без потомков в запросе) — 12 мс
+         -5 мс SharedConfigChangedEvent [groups/Group.11010539534597927892] {"name": "groups/Group.11010539534597927892", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.247Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.247Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.247Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.247Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.247Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.9267518216631495665] {"name": "relations/Relation.9267518216631495665", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.247Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.248Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.9267518216631495665] {"name": "relations/Relation.9267518216631495665", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.248Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [groups/Group.11010539534597927892] {"name": "groups/Group.11010539534597927892", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.248Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.248Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.248Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "REMOVED", "etag": "36151.0.0.0.0", "timestamp": "2026-11-25T11:56:28.248Z"}
+              N2×1  N2cur×1
+       +666 мс CameraArmStateEvent [Node2/DeviceIpint.3/AP] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.3/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+       +666 мс CameraArmStateEvent [Node2/DeviceIpint.4/AP] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.4/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×36  N1cur×18  N1ex×36  N2×36  N2cur×18
+
+шаг 13 [Node2] пересоздать P и P1 с прежними GUID (через Node2) — 11 мс
+         -6 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.269Z"}
+              N2×1  N2cur×1
+         -6 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.269Z"}
+              N2×1  N2cur×1
+         -6 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.269Z"}
+              N2×1  N2cur×1
+         -6 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.269Z"}
+              N2×1  N2cur×1
+         -4 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.271Z"}
+              N1×1  N1cur×1  N1ex×1
+         -4 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.271Z"}
+              N1×1  N1cur×1  N1ex×1
+         -4 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.271Z"}
+              N1×1  N1cur×1  N1ex×1
+         -4 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "ADDED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:33.271Z"}
+              N1×1  N1cur×1  N1ex×1
+      +5945 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+      +5945 мс CameraArmStateEvent [Node1/DeviceIpint.2/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+      +5945 мс CameraArmStateEvent [] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.3/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+      +5945 мс CameraArmStateEvent [] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.4/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+    ObjectActivatedEvent: N1×24  N1cur×12  N1ex×24  N2×24  N2cur×12
+
+шаг 14 [Node1] удалить P1, P, S — 11 мс
+         -6 мс SharedConfigChangedEvent [groups/Group.15763360459730351098] {"name": "groups/Group.15763360459730351098", "action": "REMOVED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:40.285Z"}
+              N1×1  N1cur×1  N1ex×1
+         -6 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.285Z"}
+              N1×1  N1cur×1  N1ex×1
+         -6 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.285Z"}
+              N1×1  N1cur×1  N1ex×1
+         -6 мс SharedConfigChangedEvent [relations/Relation.14327247058934401934] {"name": "relations/Relation.14327247058934401934", "action": "REMOVED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:40.285Z"}
+              N1×1  N1cur×1  N1ex×1
+         -6 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.285Z"}
+              N1×1  N1cur×1  N1ex×1
+         -6 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.285Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.7022192037093779203] {"name": "relations/Relation.7022192037093779203", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.286Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [groups/Group.1615725210086023621] {"name": "groups/Group.1615725210086023621", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.286Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.14327247058934401934] {"name": "relations/Relation.14327247058934401934", "action": "REMOVED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:40.286Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [groups/Group.15763360459730351098] {"name": "groups/Group.15763360459730351098", "action": "REMOVED", "etag": "36145.0.0.0.0", "timestamp": "2026-11-25T11:56:40.286Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [groups/Group.7841796291964112670] {"name": "groups/Group.7841796291964112670", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.286Z"}
+              N2×1  N2cur×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.1583764372963717145] {"name": "relations/Relation.1583764372963717145", "action": "REMOVED", "etag": "36156.0.0.0.0", "timestamp": "2026-11-25T11:56:40.286Z"}
+              N2×1  N2cur×1
+    ObjectActivatedEvent: N1×70  N1cur×18  N1ex×70  N2×70  N2cur×52
+
+### фаза binding
+
+шаг 15 [Node1] привязать камеру 3 к AntiqueWhite — 103 мс; ОШИБКА failed: [{UID: Type:ArchiveContext Reason:CONFIG_ERROR_NOT_FOUND Description:can't find camera that corresponds to hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 Properties:[]}]
+        -98 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=238.238.238.0.238
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -94 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36159.36159.36159.0.36159
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+
+шаг 16 [Node2] создать детектор на канале камеры 3 — 71 мс
+        -59 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=121.121.121.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -59 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=121.121.121.0.121
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -56 мс ConfigChangedEvent [Node2/AVDetector.1,AVDetector,Node2] ADDED Node2/AVDetector.1 etag=36160.36160.36160.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -54 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36160.36160.36160.0.36160
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -54 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36160.36160.36160.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -53 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -53 мс ComponentChangedEvent [Node2/AVDetector.1/EventSupplier] {"id": "Node2/AVDetector.1/EventSupplier", "action": "ADDED"}
+              N1·ext×1  N2×1  N2cur×1
+        -53 мс ComponentChangedEvent [Node2/AVDetector.1/SourceEndpoint.mask] {"id": "Node2/AVDetector.1/SourceEndpoint.mask", "action": "ADDED"}
+              N1·ext×1  N2×1  N2cur×1
+        -53 мс ComponentChangedEvent [Node2/AVDetector.1/SourceEndpoint.vmda] {"id": "Node2/AVDetector.1/SourceEndpoint.vmda", "action": "ADDED"}
+              N1·ext×1  N2×1  N2cur×1
+        -53 мс ConfigLinkageChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] {"name": "Node2/DeviceIpint.3", "type": "DeviceIpint", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+        -53 мс ConfigLinkageChangedEvent [Node2/VideoDecoder.1,VideoDecoder,Node2] {"name": "Node2/VideoDecoder.1", "type": "VideoDecoder", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×12  N1ex×12  N2×12  N2cur×12
+
+шаг 17 [Node1] переименовать детектор камеры 3 (через Node1) — 106 мс
+       -101 мс ConfigChangedEvent [Node2/AVDetector.1,AVDetector,Node2] CHANGED Node2/AVDetector.1 etag=36160.36160.36160.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -98 мс ConfigChangedEvent [Node2/AVDetector.1,AVDetector,Node2] CHANGED Node2/AVDetector.1 etag=36163.36163.36163.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -95 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -95 мс ComponentChangedEvent [Node2/AVDetector.1/EventSupplier] {"id": "Node2/AVDetector.1/EventSupplier", "action": "CHANGED"}
+              N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×6  N1ex×6  N2×6  N2cur×6
+
+шаг 18 [Node2] удалить детектор камеры 3 — 100 мс
+        -91 мс ConfigChangedEvent [Node2/AVDetector.1,AVDetector,Node2] REMOVED Node2/AVDetector.1 etag=36163.36163.36163.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -90 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36160.36160.36160.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -90 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36160.36160.36160.0.36160
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -87 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36164.36164.36164.0.36164
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -87 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36164.36164.36164.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -81 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -81 мс ComponentChangedEvent [Node2/AVDetector.1/EventSupplier] {"id": "Node2/AVDetector.1/EventSupplier", "action": "REMOVED"}
+              N1·ext×1  N2×1  N2cur×1
+        -81 мс ComponentChangedEvent [Node2/AVDetector.1/SourceEndpoint.vmda] {"id": "Node2/AVDetector.1/SourceEndpoint.vmda", "action": "REMOVED"}
+              N1·ext×1  N2×1  N2cur×1
+        -81 мс ComponentChangedEvent [Node2/AVDetector.1/SourceEndpoint.mask] {"id": "Node2/AVDetector.1/SourceEndpoint.mask", "action": "REMOVED"}
+              N1·ext×1  N2×1  N2cur×1
+        -81 мс ConfigLinkageChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] {"name": "Node2/DeviceIpint.3", "type": "DeviceIpint", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+        -81 мс ConfigLinkageChangedEvent [Node2/VideoDecoder.1,VideoDecoder,Node2] {"name": "Node2/VideoDecoder.1", "type": "VideoDecoder", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×15  N1ex×15  N2×15  N2cur×15
+
+### фаза arm
+
+шаг 19 [Node1] охрана Disarm: root — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+
+шаг 20 [Node1] охрана Arm: root — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+    ObjectActivatedEvent: N1×3  N1ex×3  N2×3  N2cur×3
+
+шаг 21 [Node1] охрана ArmPrivate: root — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+    ObjectActivatedEvent: N1×41  N1cur×41  N1ex×41  N2×41
+
+шаг 22 [Node2] охрана ArmPrivate: root2 — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+
+шаг 23 [Node2] охрана ArmPrivate: root2 — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+
+шаг 24 [Node1] охрана Arm: root — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+      +2295 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1_Node1/DeviceIpint.1_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1×1  N1cur×1  N2·ext×1
+      +2295 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1_Node1/DeviceIpint.1/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1×1  N1cur×1  N2·ext×1
+
+шаг 25 [Node2] охрана ArmPrivate: root2 — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+      +1021 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1·ext×1  N2×1  N2cur×1
+      +1021 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1·ext×1  N2×1  N2cur×1
+
+шаг 26 [Node1] охрана Disarm: root — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+    ObjectActivatedEvent: N1×6  N1ex×6  N2×6  N2cur×6
+
+шаг 27 [Node1] охрана ArmPrivate: root, timeout 8s — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+      +7374 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2_Node1/DeviceIpint.2_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1×1  N1cur×1  N2·ext×1
+      +7374 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2_Node1/DeviceIpint.2/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1×1  N1cur×1  N2·ext×1
+    ObjectActivatedEvent: N1×3  N1ex×3  N2×3  N2cur×3
+
+шаг 28 [Node2] охрана Arm: root2 — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+
+шаг 29 [Node1] охрана ArmPrivate: root, timeout 8s — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+
+шаг 30 [Node1] охрана Disarm: root — 0 мс; ОШИБКА rpc error: code = Unauthenticated desc = missing auth token
+
+### фаза offline
+
+шаг 31 [Node2] адрес устройства 3 вне сети 10.255.255.1 — 103 мс
+        -93 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36139.36139.36139.36147.36139
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -87 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36171.36171.36171.36171.36171
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -82 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -82 мс ArchiveChangedEvent [Node2/DeviceIpint.3/MultimediaStorage.0] {"id": "Node2/DeviceIpint.3/MultimediaStorage.0", "action": "CHANGED"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+      +4995 мс CameraArmStateEvent [Node2/DeviceIpint.3/AP] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.3/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+      +4995 мс CameraArmStateEvent [Node2/DeviceIpint.4/AP] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.4/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+      +7229 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] <CacheableEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3/AP_4"}
+              N1·ext×3  N2×3  N2cur×3
+      +7229 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_LOST 
+              N1·ext×1  N2×1  N2cur×1
+      +7230 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] <CacheableEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3_4"}
+              N1·ext×2  N2×2  N2cur×2
+      +7230 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_DISCONNECTED 
+              N1·ext×1  N2×1  N2cur×1
+      +7239 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_CONNECTED 
+              N1late·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+      +7249 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_RESTORED 
+              N1late·ext×1  N1·ext×2  N2×2  N2cur×2  N2late×1
+      +7254 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_DEVICE_CONFIGURATION_CHANGED 
+              N1·ext×1  N2×1  N2cur×1
+     +40296 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+     +40296 мс CameraArmStateEvent [Node1/DeviceIpint.2/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+     +40296 мс CameraArmStateEvent [] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.3/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+     +40296 мс CameraArmStateEvent [] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.4/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+     +45003 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1late×1  N2late·ext×1
+     +45003 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] state=IPDS_SIGNAL_RESTORED 
+              N1late×1  N2late·ext×1
+     +45003 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1] state=IPDS_CONNECTED 
+              N1late×1  N2late·ext×1
+     +45003 мс CameraArmStateEvent [Node1/DeviceIpint.2/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+              N1late×1  N2late·ext×1
+     +45003 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] state=IPDS_SIGNAL_RESTORED 
+              N1late×1  N2late·ext×1
+     +45003 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2] state=IPDS_CONNECTED 
+              N1late×1  N2late·ext×1
+     +45003 мс CameraArmStateEvent [Node1/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+              N1late×1  N2late·ext×1
+     +45003 мс CameraArmStateEvent [Node1/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+              N1late×1  N2late·ext×1
+     +45003 мс CameraArmStateEvent [Node2/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+              N1late·ext×1  N2late×1
+     +45003 мс CameraArmStateEvent [Node2/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+              N1late·ext×1  N2late×1
+    ObjectActivatedEvent: N1×47  N1ex×47  N1late×67  N2×47  N2cur×47  N2late×67
+
+шаг 32 [Node2] адрес устройства 3 = 127.0.0.1 — 102 мс
+        -95 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36171.36171.36171.36171.36171
+              N1ex·ext×1  N1late·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+        -92 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36176.36176.36176.36176.36176
+              N1ex·ext×1  N1late·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+        -91 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1late·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+        -91 мс ArchiveChangedEvent [Node2/DeviceIpint.3/MultimediaStorage.0] {"id": "Node2/DeviceIpint.3/MultimediaStorage.0", "action": "CHANGED"}
+              N1ex·ext×1  N1late·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+      +2135 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] <CacheableEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3/AP_4"}
+              N1late·ext×3  N1·ext×3  N2×3  N2cur×3  N2late×3
+      +2135 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_LOST 
+              N1late·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+      +2137 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] <CacheableEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3_4"}
+              N1late·ext×2  N1·ext×2  N2×2  N2cur×2  N2late×2
+      +2137 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_DISCONNECTED 
+              N1late·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+      +2145 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_CONNECTED 
+              N1late·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+      +2157 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_RESTORED 
+              N1late·ext×2  N1·ext×2  N2×2  N2cur×2  N2late×2
+      +2160 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_DEVICE_CONFIGURATION_CHANGED 
+              N1late·ext×1  N1·ext×1  N2×1  N2cur×1  N2late×1
+      +6012 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1_Node1/DeviceIpint.1_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1×1  N1cur×1  N1late×1  N2late·ext×1  N2·ext×1
+      +6012 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1_Node1/DeviceIpint.1/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1×1  N1cur×1  N1late×1  N2late·ext×1  N2·ext×1
+     +18123 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2_Node1/DeviceIpint.2_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1×1  N1cur×1  N1late×1  N2late·ext×1  N2·ext×1
+     +18123 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2_Node1/DeviceIpint.2/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1×1  N1cur×1  N1late×1  N2late·ext×1  N2·ext×1
+    ObjectActivatedEvent: N1×53  N1cur×41  N1ex×53  N1late×53  N2×53  N2cur×12  N2late×53
+
+### фаза end
+
+## П11-4: видимость правки через оба узла (опрос 20 мс)
+  шаг 1 BatchGetCameras через Node1: 2 мс, попыток 1, последнее 'Главный вход М1-930'
+  шаг 1 BatchGetCameras через Node2: 2 мс, попыток 1, последнее 'Главный вход М1-930'
+  шаг 1 ListUnitsStream через Node1: 6 мс, попыток 1, последнее 'Главный вход М1-930'
+  шаг 1 ListUnitsStream через Node2: 6 мс, попыток 1, последнее 'Главный вход М1-930'
+  шаг 2 BatchGetCameras через Node1: 2 мс, попыток 1, последнее 'Камера 3 М1-930'
+  шаг 2 BatchGetCameras через Node2: 2 мс, попыток 1, последнее 'Камера 3 М1-930'
+  шаг 2 ListUnitsStream через Node2: 5 мс, попыток 1, последнее 'Камера 3 М1-930'
+  шаг 2 ListUnitsStream через Node1: 5 мс, попыток 1, последнее 'Камера 3 М1-930'
+  шаг 3 BatchGetCameras через Node2: 1 мс, попыток 1, последнее 'Камера 3 М1-930x'
+  шаг 3 BatchGetCameras через Node1: 1 мс, попыток 1, последнее 'Камера 3 М1-930x'
+  шаг 3 ListUnitsStream через Node2: 4 мс, попыток 1, последнее 'Камера 3 М1-930x'
+  шаг 3 ListUnitsStream через Node1: 4 мс, попыток 1, последнее 'Камера 3 М1-930x'
+
+## П-БД-8: ListCameras(group_ids=[S]) по страницам
+  группа S: камеры 1 и 3 через Node1 (size 1): стр0:ОШИБКА missing auth token
+  группа S: камеры 1 и 3 через Node2 (size 1): стр0:ОШИБКА missing auth token
+  группа S после смены, +0s через Node1 (size 1): стр0:ОШИБКА missing auth token
+  группа S после смены, +0s через Node2 (size 1): стр0:ОШИБКА missing auth token
+  группа S после смены, +500ms через Node1 (size 1): стр0:ОШИБКА missing auth token
+  группа S после смены, +500ms через Node2 (size 1): стр0:ОШИБКА missing auth token
+  группа S после смены, +2s через Node1 (size 1): стр0:ОШИБКА missing auth token
+  группа S после смены, +2s через Node2 (size 1): стр0:ОШИБКА missing auth token
+  группа P1 после пересоздания через Node1 (size 10): стр0:ОШИБКА missing auth token
+
+## П13-17, П13-18: группы
+  шаг 11 Node1/DeviceIpint.2/AP через Node1: группа 0b30bb57… появилась за 53 мс
+  шаг 11 Node1/DeviceIpint.2/AP через Node2: группа 0b30bb57… появилась за 1 мс
+  шаг 11 group_ids Node1/DeviceIpint.2/AP через Node1: ['0b30bb57', '363e21d7', '67d95541', '8a40c41e', 'e2f20843']
+  шаг 12 Node1/DeviceIpint.2/AP через Node1: группа 0b30bb57… исчезла за 1 мс
+  шаг 12 Node1/DeviceIpint.2/AP через Node2: группа 0b30bb57… исчезла за 2 мс
+  шаг 12 после удаления P остались: []
+  шаг 12 group_ids Node1/DeviceIpint.2/AP через Node1: ['363e21d7', '67d95541', '8a40c41e', 'e2f20843']
+  шаг 12 group_ids Node1/DeviceIpint.2/AP через Node2: ['363e21d7', '67d95541', '8a40c41e', 'e2f20843']
+  шаг 13 group_ids Node1/DeviceIpint.2/AP через Node1: ['0b30bb57', '363e21d7', '67d95541', '8a40c41e', 'e2f20843']
+  шаг 13 group_ids Node1/DeviceIpint.2/AP через Node2: ['0b30bb57', '363e21d7', '67d95541', '8a40c41e', 'e2f20843']
+
+## П-БД-17: дети хранилища AntiqueWhite до привязки
+  ArchiveVolume Node1/MultimediaStorage.AntiqueWhite/ArchiveVolume.4ad71fca-1a26-424c-9786-1821d30f3ac3 {"aes_key_hex": "", "block_flush_period_seconds": 60, "incoming_buffer_size_mb": 2048, "index_snapshot_max_block_distance": 256, "label": "192.168.1.138\\D\\ArchiveAntiqueWhite", "max_block_size_mb": 
+
+## П-БД-26: чтение охраны камеры 1
+  до охраны          Node1: armed=None props={}
+  до охраны          Node2: armed=None props={}
+  после шага 19      Node1: armed=None props={}
+  после шага 19      Node2: armed=None props={}
+  после шага 20      Node1: armed=None props={}
+  после шага 20      Node2: armed=None props={}
+  после шага 21      Node1: armed=None props={}
+  после шага 21      Node2: armed=None props={}
+  после шага 22      Node1: armed=None props={}
+  после шага 22      Node2: armed=None props={}
+  после шага 23      Node1: armed=None props={}
+  после шага 23      Node2: armed=None props={}
+  после шага 24      Node1: armed=None props={}
+  после шага 24      Node2: armed=None props={}
+  после шага 25      Node1: armed=None props={}
+  после шага 25      Node2: armed=None props={}
+  после шага 26      Node1: armed=None props={}
+  после шага 26      Node2: armed=None props={}
+  после шага 27      Node1: armed=None props={}
+  после шага 27      Node2: armed=None props={}
+  после шага 28      Node1: armed=None props={}
+  после шага 28      Node2: armed=None props={}
+  после шага 29      Node1: armed=None props={}
+  после шага 29      Node2: armed=None props={}
+  после шага 30      Node1: armed=None props={}
+  после шага 30      Node2: armed=None props={}
+
+## П3-11: кэш состояний (типы 4 и 21) в первых 3 с новых подписчиков, без маркеров кэша
+  N1:
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.2/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.3/AP] ext state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.4/AP] ext state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1] state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2] state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3] ext state=IPDS_CONNECTED 
+  N2:
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.1/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.2/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.3/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.4/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1] ext state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2] ext state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_CONNECTED 
+  N1late:
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.2/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.3/AP] ext state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.4/AP] ext state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1] state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2] state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3] ext state=IPDS_CONNECTED 
+  N2late:
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.1/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.2/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.3/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+    ×1 CameraArmStateEvent [Node1/DeviceIpint.4/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+    ×1 CameraArmStateEvent [Node2/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.1] ext state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node1/DeviceIpint.2] ext state=IPDS_CONNECTED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_RESTORED 
+    ×1 IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_CONNECTED 
+
+## Итоги потоков
+  N1: {'ArchiveChangedEvent': 5, 'ArchiveChangedEvent ext': 5, 'CameraArmStateEvent': 16, 'CameraArmStateEvent ext': 8, 'CameraChangedEvent': 5, 'CameraChangedEvent ext': 8, 'ComponentChangedEvent ext': 7, 'ConfigChangedEvent': 12, 'ConfigChangedEvent ext': 22, 'ConfigLinkageChangedEvent ext': 4, 'GroupMembershipChangedEvent': 4, 'GroupMembershipChangedEvent ext': 1, 'IpDeviceStateChangedEvent': 18, 'IpDeviceStateChangedEvent ext': 28, 'ObjectActivatedEvent': 242, 'ObjectActivatedEvent ext': 284, 'SharedConfigChangedEvent': 27}
+  N1cur: {'ArchiveChangedEvent': 5, 'CameraArmStateEvent': 16, 'CameraChangedEvent': 5, 'ConfigChangedEvent': 12, 'GroupMembershipChangedEvent': 4, 'IpDeviceStateChangedEvent': 18, 'ObjectActivatedEvent': 242, 'SharedConfigChangedEvent': 27}
+  N1ex: {'ArchiveChangedEvent': 5, 'ArchiveChangedEvent ext': 5, 'CameraArmStateEvent': 16, 'CameraArmStateEvent ext': 8, 'CameraChangedEvent': 5, 'CameraChangedEvent ext': 8, 'ConfigChangedEvent': 12, 'ConfigChangedEvent ext': 22, 'ConfigLinkageChangedEvent ext': 4, 'GroupMembershipChangedEvent': 4, 'GroupMembershipChangedEvent ext': 1, 'ObjectActivatedEvent': 242, 'ObjectActivatedEvent ext': 266, 'SharedConfigChangedEvent': 27}
+  N1late: {'ArchiveChangedEvent ext': 1, 'CameraArmStateEvent': 8, 'CameraArmStateEvent ext': 4, 'CameraChangedEvent ext': 1, 'ConfigChangedEvent ext': 2, 'IpDeviceStateChangedEvent': 12, 'IpDeviceStateChangedEvent ext': 15, 'ObjectActivatedEvent': 123, 'ObjectActivatedEvent ext': 64}
+  N1nar: {'CameraArmStateEvent': 16, 'CameraArmStateEvent ext': 8, 'CameraChangedEvent': 5, 'CameraChangedEvent ext': 8, 'ConfigChangedEvent': 12, 'ConfigChangedEvent ext': 22}
+  N2: {'ArchiveChangedEvent': 5, 'ArchiveChangedEvent ext': 5, 'CameraArmStateEvent': 8, 'CameraArmStateEvent ext': 16, 'CameraChangedEvent': 8, 'CameraChangedEvent ext': 5, 'ComponentChangedEvent': 7, 'ConfigChangedEvent': 22, 'ConfigChangedEvent ext': 12, 'ConfigLinkageChangedEvent': 4, 'GroupMembershipChangedEvent': 1, 'GroupMembershipChangedEvent ext': 4, 'IpDeviceStateChangedEvent': 28, 'IpDeviceStateChangedEvent ext': 18, 'ObjectActivatedEvent': 284, 'ObjectActivatedEvent ext': 242, 'SharedConfigChangedEvent': 28}
+  N2cur: {'ArchiveChangedEvent': 5, 'CameraArmStateEvent': 8, 'CameraChangedEvent': 8, 'ComponentChangedEvent': 7, 'ConfigChangedEvent': 22, 'ConfigLinkageChangedEvent': 4, 'GroupMembershipChangedEvent': 1, 'IpDeviceStateChangedEvent': 28, 'ObjectActivatedEvent': 266, 'SharedConfigChangedEvent': 28}
+  N2late: {'ArchiveChangedEvent': 1, 'CameraArmStateEvent': 4, 'CameraArmStateEvent ext': 8, 'CameraChangedEvent': 1, 'ConfigChangedEvent': 2, 'IpDeviceStateChangedEvent': 15, 'IpDeviceStateChangedEvent ext': 12, 'ObjectActivatedEvent': 64, 'ObjectActivatedEvent ext': 123}
+  N2subj: {'CameraArmStateEvent ext': 4, 'CameraChangedEvent ext': 3}
+  X12: {'CameraArmStateEvent': 4, 'CameraArmStateEvent ext': 8, 'IpDeviceStateChangedEvent': 4, 'IpDeviceStateChangedEvent ext': 8, 'ObjectActivatedEvent': 50, 'ObjectActivatedEvent ext': 82}
+  X21: {'CameraArmStateEvent': 8, 'CameraArmStateEvent ext': 4, 'IpDeviceStateChangedEvent': 8, 'IpDeviceStateChangedEvent ext': 4, 'ObjectActivatedEvent': 82, 'ObjectActivatedEvent ext': 50}
+  поток X12 закрыт: Canceled context canceled
+  поток X21 закрыт: Canceled context canceled
+  поток N1 закрыт: Canceled context canceled
+  поток N2 закрыт: Canceled context canceled
+  поток N1cur закрыт: Canceled context canceled
+  поток N1ex закрыт: Canceled context canceled
+  поток N2subj закрыт: Canceled context canceled
+  поток N1late закрыт: Canceled context canceled
+  поток N2late закрыт: Canceled context canceled
+  поток N2cur закрыт: Canceled context canceled
+  поток N1nar закрыт: Canceled context canceled
+  заметка: после удаления P остались группы: []
+  заметка: конец, журнал .run/m1/m1-20261125-165530.jsonl, ошибок шагов 13
+
+# python3 docs/dev-notes/работа/stand_m1_events.py .run/m1/m1-20261125-165941.jsonl
+
+## С-5: токен узла на другом узле
+
+## События по шагам (окно — от начала шага до начала следующего; задержка — от конца правки)
+
+### фаза pages
+
+шаг 1 [Node1] создать группу S — 11 мс
+         -5 мс SharedConfigChangedEvent [groups/Group.15490944157981083358] {"name": "groups/Group.15490944157981083358", "action": "ADDED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:49.642Z"}
+              N1×1  N1cur×1  N1ex×1
+         -5 мс SharedConfigChangedEvent [relations/Relation.10474821901308607898] {"name": "relations/Relation.10474821901308607898", "action": "ADDED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:49.642Z"}
+              N1×1  N1cur×1  N1ex×1
+         -4 мс SharedConfigChangedEvent [relations/Relation.10474821901308607898] {"name": "relations/Relation.10474821901308607898", "action": "ADDED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:49.643Z"}
+              N2×1  N2cur×1
+         -4 мс SharedConfigChangedEvent [groups/Group.15490944157981083358] {"name": "groups/Group.15490944157981083358", "action": "ADDED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:49.643Z"}
+              N2×1  N2cur×1
+    ObjectActivatedEvent: N1×11  N1cur×6  N1ex×11  N2×10  N2cur×5
+
+шаг 2 [Node1] камеры 1 и 3 в группу S — 30 мс
+        -22 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36150.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -18 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36181.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -12 мс CameraChangedEvent [Node1/DeviceIpint.1/AP] {"id": "Node1/DeviceIpint.1/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+        -12 мс ArchiveChangedEvent [Node1/DeviceIpint.1/MultimediaStorage.0] {"id": "Node1/DeviceIpint.1/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -12 мс GroupMembershipChangedEvent [f831a3fd-c452-493b-8018-270c600ab677] {"group_id": "f831a3fd-c452-493b-8018-270c600ab677"}
+              N1×1  N1cur×1  N1ex×1  N1ex·ext×1  N1·ext×1  N2×1  N2cur×1  N2·ext×1
+         -6 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36176.36176.36176.36176.36176
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+         -5 мс ConfigChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] CHANGED Node2/DeviceIpint.3 etag=36176.36176.36176.36182.36176
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+         +1 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+         +1 мс ArchiveChangedEvent [Node2/DeviceIpint.3/MultimediaStorage.0] {"id": "Node2/DeviceIpint.3/MultimediaStorage.0", "action": "CHANGED"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×1  N1ex×1  N2×2  N2cur×1
+
+шаг 3 [Node2] группа S: камера 2 в, камера 1 из (через Node2) — 24 мс
+        -16 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.36152.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -12 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.36183.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -8 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36181.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -7 мс CameraChangedEvent [Node1/DeviceIpint.2/AP] {"id": "Node1/DeviceIpint.2/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         -7 мс ArchiveChangedEvent [Node1/DeviceIpint.2/MultimediaStorage.0] {"id": "Node1/DeviceIpint.2/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+         -7 мс GroupMembershipChangedEvent [f831a3fd-c452-493b-8018-270c600ab677] {"group_id": "f831a3fd-c452-493b-8018-270c600ab677"}
+              N1×2  N1cur×2  N1ex×2  N2·ext×2
+         -2 мс ConfigChangedEvent [Node1/DeviceIpint.1,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.1 etag=36137.36137.36137.36184.36137
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+         +2 мс CameraChangedEvent [Node1/DeviceIpint.1/AP] {"id": "Node1/DeviceIpint.1/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +2 мс ArchiveChangedEvent [Node1/DeviceIpint.1/MultimediaStorage.0] {"id": "Node1/DeviceIpint.1/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+шаг 4 [Node1] удалить группу S — 18 мс
+        -10 мс SharedConfigChangedEvent [groups/Group.15490944157981083358] {"name": "groups/Group.15490944157981083358", "action": "REMOVED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:59.252Z"}
+              N1×1  N1cur×1  N1ex×1
+        -10 мс SharedConfigChangedEvent [relations/Relation.10474821901308607898] {"name": "relations/Relation.10474821901308607898", "action": "REMOVED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:59.252Z"}
+              N1×1  N1cur×1  N1ex×1
+         -9 мс SharedConfigChangedEvent [groups/Group.15490944157981083358] {"name": "groups/Group.15490944157981083358", "action": "REMOVED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:59.253Z"}
+              N2×1  N2cur×1
+         -9 мс SharedConfigChangedEvent [relations/Relation.10474821901308607898] {"name": "relations/Relation.10474821901308607898", "action": "REMOVED", "etag": "36180.0.0.0.0", "timestamp": "2026-11-25T11:59:59.253Z"}
+              N2×1  N2cur×1
+    ObjectActivatedEvent: N1×12  N1cur×6  N1ex×12  N2×12  N2cur×6
+
+### фаза binding
+
+шаг 5 [Node1] привязать камеру . к AntiqueWhite — 85 мс
+        -71 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=33942.33942.33942.36183.33942
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -71 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36159.36159.36159.0.36159
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -64 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36186.36186.36186.0.36186
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -64 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=36186.36186.36186.36186.36186
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -63 мс CameraChangedEvent [Node1/DeviceIpint.2/AP] {"id": "Node1/DeviceIpint.2/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -63 мс ArchiveChangedEvent [Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage] {"id": "Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -63 мс ArchiveChangedEvent [Node1/DeviceIpint.2/MultimediaStorage.0] {"id": "Node1/DeviceIpint.2/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -63 мс ConfigLinkageChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] {"name": "Node1/DeviceIpint.2", "type": "DeviceIpint", "node_name": "Node1"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -63 мс ConfigLinkageChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] {"name": "Node1/MultimediaStorage.AntiqueWhite", "type": "MultimediaStorage", "node_name": "Node1"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+шаг 6 [Node2] привязка: constant_recording=true (через Node2) — 74 мс
+        -66 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36186.36186.36186.0.36186
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -62 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36192.36192.36192.0.36192
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -60 мс CameraChangedEvent [Node1/DeviceIpint.2/AP] {"id": "Node1/DeviceIpint.2/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -60 мс ArchiveChangedEvent [Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage] {"id": "Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+шаг 7 [Node1] удалить привязку — 108 мс
+        -92 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=36186.36186.36186.36186.36186
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -92 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36192.36192.36192.0.36192
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -84 мс ConfigChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] CHANGED Node1/MultimediaStorage.AntiqueWhite etag=36193.36193.36193.0.36193
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -84 мс ConfigChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.2 etag=36193.36193.36193.36193.36193
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -82 мс CameraChangedEvent [Node1/DeviceIpint.2/AP] {"id": "Node1/DeviceIpint.2/AP", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+        -82 мс ArchiveChangedEvent [Node1/DeviceIpint.2/MultimediaStorage.0] {"id": "Node1/DeviceIpint.2/MultimediaStorage.0", "action": "CHANGED"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -82 мс ConfigLinkageChangedEvent [Node1/DeviceIpint.2,DeviceIpint,Node1] {"name": "Node1/DeviceIpint.2", "type": "DeviceIpint", "node_name": "Node1"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+        -82 мс ConfigLinkageChangedEvent [Node1/MultimediaStorage.AntiqueWhite,MultimediaStorage,Node1] {"name": "Node1/MultimediaStorage.AntiqueWhite", "type": "MultimediaStorage", "node_name": "Node1"}
+              N1×1  N1cur×1  N1ex×1  N2·ext×1
+
+шаг 8 [Node2] создать детектор на канале камеры 3 — 114 мс
+       -103 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36164.36164.36164.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+       -103 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36164.36164.36164.0.36164
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+       -101 мс ConfigChangedEvent [Node2/AVDetector.2,AVDetector,Node2] ADDED Node2/AVDetector.2 etag=36194.36194.36194.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -97 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36194.36194.36194.0.36194
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -97 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36194.36194.36194.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -91 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -91 мс ComponentChangedEvent [Node2/AVDetector.2/EventSupplier] {"id": "Node2/AVDetector.2/EventSupplier", "action": "ADDED"}
+              N1·ext×1  N2×1  N2cur×1
+        -91 мс ComponentChangedEvent [Node2/AVDetector.2/SourceEndpoint.mask] {"id": "Node2/AVDetector.2/SourceEndpoint.mask", "action": "ADDED"}
+              N1·ext×1  N2×1  N2cur×1
+        -91 мс ComponentChangedEvent [Node2/AVDetector.2/SourceEndpoint.vmda] {"id": "Node2/AVDetector.2/SourceEndpoint.vmda", "action": "ADDED"}
+              N1·ext×1  N2×1  N2cur×1
+        -91 мс ConfigLinkageChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] {"name": "Node2/DeviceIpint.3", "type": "DeviceIpint", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+        -91 мс ConfigLinkageChangedEvent [Node2/VideoDecoder.1,VideoDecoder,Node2] {"name": "Node2/VideoDecoder.1", "type": "VideoDecoder", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×12  N1ex×12  N2×12  N2cur×12
+
+шаг 9 [Node1] переименовать детектор камеры 3 (через Node1) — 106 мс
+        -98 мс ConfigChangedEvent [Node2/AVDetector.2,AVDetector,Node2] CHANGED Node2/AVDetector.2 etag=36194.36194.36194.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -96 мс ConfigChangedEvent [Node2/AVDetector.2,AVDetector,Node2] CHANGED Node2/AVDetector.2 etag=36195.36195.36195.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -93 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -93 мс ComponentChangedEvent [Node2/AVDetector.2/EventSupplier] {"id": "Node2/AVDetector.2/EventSupplier", "action": "CHANGED"}
+              N1·ext×1  N2×1  N2cur×1
+
+шаг 10 [Node2] удалить детектор камеры 3 — 70 мс
+        -58 мс ConfigChangedEvent [Node2/AVDetector.2,AVDetector,Node2] REMOVED Node2/AVDetector.2 etag=36195.36195.36195.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -56 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36194.36194.36194.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -56 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36194.36194.36194.0.36194
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -50 мс ConfigChangedEvent [Node2/VMDA_DB.0,VMDA_DB,Node2] CHANGED Node2/VMDA_DB.0 etag=36196.36196.36196.0.36196
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -50 мс ConfigChangedEvent [Node2/HeatMapBuilder.0,HeatMapBuilder,Node2] CHANGED Node2/HeatMapBuilder.0 etag=36196.36196.36196.0.0
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -45 мс CameraChangedEvent [Node2/DeviceIpint.3/AP] {"id": "Node2/DeviceIpint.3/AP", "action": "CHANGED"}
+              N1ex·ext×1  N1nar·ext×1  N1·ext×1  N2×1  N2cur×1
+        -45 мс ComponentChangedEvent [Node2/AVDetector.2/EventSupplier] {"id": "Node2/AVDetector.2/EventSupplier", "action": "REMOVED"}
+              N1·ext×1  N2×1  N2cur×1
+        -45 мс ComponentChangedEvent [Node2/AVDetector.2/SourceEndpoint.vmda] {"id": "Node2/AVDetector.2/SourceEndpoint.vmda", "action": "REMOVED"}
+              N1·ext×1  N2×1  N2cur×1
+        -45 мс ComponentChangedEvent [Node2/AVDetector.2/SourceEndpoint.mask] {"id": "Node2/AVDetector.2/SourceEndpoint.mask", "action": "REMOVED"}
+              N1·ext×1  N2×1  N2cur×1
+        -45 мс ConfigLinkageChangedEvent [Node2/DeviceIpint.3,DeviceIpint,Node2] {"name": "Node2/DeviceIpint.3", "type": "DeviceIpint", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+        -45 мс ConfigLinkageChangedEvent [Node2/VideoDecoder.1,VideoDecoder,Node2] {"name": "Node2/VideoDecoder.1", "type": "VideoDecoder", "node_name": "Node2"}
+              N1ex·ext×1  N1·ext×1  N2×1  N2cur×1
+      +2378 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+      +2378 мс CameraArmStateEvent [Node1/DeviceIpint.2/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+      +2378 мс CameraArmStateEvent [] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.3/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+      +2378 мс CameraArmStateEvent [] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.4/AP.ZoneArmedStateEvent_21", "original": {"event_type": "ET_CameraArmStateEvent", "subjects"
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2·ext×1
+    ObjectActivatedEvent: N1×12  N1ex×12  N2×12  N2cur×12
+
+### фаза arm
+
+шаг 11 [Node1] охрана Disarm: root — 4 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Disarm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 12 [Node1] охрана Arm: root — 2 мс
+         +2 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +2 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+    ObjectActivatedEvent: N1×3  N1ex×3  N2×3  N2cur×3
+
+шаг 13 [Node1] охрана ArmPrivate: root — 3 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_ArmPrivate initiator='root' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 14 [Node2] охрана ArmPrivate: root2 — 5 мс
+      +2131 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1_Node1/DeviceIpint.1_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1×1  N1cur×1  N2·ext×1
+      +2131 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.1_Node1/DeviceIpint.1/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1×1  N1cur×1  N2·ext×1
+    ObjectActivatedEvent: N1×35  N1ex×35  N2×35  N2cur×35
+
+шаг 15 [Node2] охрана ArmPrivate: root2 — 3 мс
+
+шаг 16 [Node1] охрана Arm: root — 1 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 17 [Node2] охрана ArmPrivate: root2 — 2 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_ArmPrivate initiator='root2' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 18 [Node1] охрана Disarm: root — 4 мс
+         +0 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +0 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Disarm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 19 [Node1] охрана ArmPrivate: root, timeout 8s — 1 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×2  N1cur×2  N1ex×2  N1nar×2  N2subj·ext×2  N2·ext×2
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_ArmPrivate initiator='root' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+      +8002 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Disarm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+     +12168 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1·ext×1  N2×1  N2cur×1
+     +12168 мс IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] <RenewCachedEvent> {"tag": "Node2/DeviceIpint.3_Node2/DeviceIpint.3/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1·ext×1  N2×1  N2cur×1
+    ObjectActivatedEvent: N1×41  N1cur×41  N1ex×41  N2×41
+
+шаг 20 [Node2] охрана Arm: root2 — 2 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 21 [Node1] охрана ArmPrivate: root, timeout 8s — 1 мс
+         +0 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×2  N1cur×2  N1ex×2  N1nar×2  N2subj·ext×2  N2·ext×2
+         +0 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_ArmPrivate initiator='root' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+      +8001 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+
+шаг 22 [Node1] охрана Disarm: root — 1 мс
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] <CacheableEvent> {"tag": "Node1/DeviceIpint.1/AP.ZoneArmedStateEvent_21"}
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+         +1 мс CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Disarm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+              N1×1  N1cur×1  N1ex×1  N1nar×1  N2subj·ext×1  N2·ext×1
+      +7110 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2_Node1/DeviceIpint.2_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subject
+              N1×1  N1cur×1  N2·ext×1
+      +7110 мс IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] <RenewCachedEvent> {"tag": "Node1/DeviceIpint.2_Node1/DeviceIpint.2/AP_4", "original": {"event_type": "ET_IpDeviceStateChangedEvent", "subj
+              N1×1  N1cur×1  N2·ext×1
+
+### фаза end
+
+## П11-4: видимость правки через оба узла (опрос 20 мс)
+
+## П-БД-8: ListCameras(group_ids=[S]) по страницам
+  группа S: камеры 1 и 3 через Node1 (size 1): стр0:Node1/DeviceIpint.1/AP; стр0:пусто+next; стр1:Node2/DeviceIpint.3/AP; стр1:пусто+next
+  группа S: камеры 1 и 3 через Node2 (size 1): стр0:Node2/DeviceIpint.3/AP; стр0:пусто+next; стр1:Node1/DeviceIpint.1/AP; стр1:пусто+next
+  группа S после смены, +0s через Node1 (size 1): стр0:Node2/DeviceIpint.3/AP; стр0:пусто+next; стр1:Node1/DeviceIpint.2/AP; стр1:пусто+next
+  группа S после смены, +0s через Node2 (size 1): стр0:Node1/DeviceIpint.2/AP; стр0:пусто+next; стр1:Node2/DeviceIpint.3/AP; стр1:пусто+next
+  группа S после смены, +500ms через Node1 (size 1): стр0:Node1/DeviceIpint.2/AP; стр0:пусто+next; стр1:Node2/DeviceIpint.3/AP; стр1:пусто+next
+  группа S после смены, +500ms через Node2 (size 1): стр0:Node1/DeviceIpint.2/AP; стр0:пусто+next; стр1:Node2/DeviceIpint.3/AP; стр1:пусто+next
+  группа S после смены, +2s через Node1 (size 1): стр0:Node1/DeviceIpint.2/AP; стр0:пусто+next; стр1:Node2/DeviceIpint.3/AP; стр1:пусто+next
+  группа S после смены, +2s через Node2 (size 1): стр0:Node1/DeviceIpint.2/AP; стр0:пусто+next; стр1:Node2/DeviceIpint.3/AP; стр1:пусто+next
+
+## П13-17, П13-18: группы
+
+## П-БД-17: дети хранилища AntiqueWhite до привязки
+  ArchiveVolume Node1/MultimediaStorage.AntiqueWhite/ArchiveVolume.4ad71fca-1a26-424c-9786-1821d30f3ac3 {"aes_key_hex": "", "block_flush_period_seconds": 60, "incoming_buffer_size_mb": 2048, "index_snapshot_max_block_distance": 256, "label": "192.168.1.138\\D\\ArchiveAntiqueWhite", "max_block_size_mb": 
+
+## П-БД-26: чтение охраны камеры 1
+  до охраны          Node1: armed=True props={}
+  до охраны          Node2: armed=True props={}
+  после шага 11      Node1: armed=False props={}
+  после шага 11      Node2: armed=False props={}
+  после шага 12      Node1: armed=True props={}
+  после шага 12      Node2: armed=True props={}
+  после шага 13      Node1: armed=True props={}
+  после шага 13      Node2: armed=True props={}
+  после шага 14      Node1: armed=True props={}
+  после шага 14      Node2: armed=True props={}
+  после шага 15      Node1: armed=True props={}
+  после шага 15      Node2: armed=True props={}
+  после шага 16      Node1: armed=True props={}
+  после шага 16      Node2: armed=True props={}
+  после шага 17      Node1: armed=True props={}
+  после шага 17      Node2: armed=True props={}
+  после шага 18      Node1: armed=False props={}
+  после шага 18      Node2: armed=False props={}
+  после шага 19      Node1: armed=False props={}
+  после шага 19      Node2: armed=False props={}
+  после шага 20      Node1: armed=True props={}
+  после шага 20      Node2: armed=True props={}
+  после шага 21      Node1: armed=True props={}
+  после шага 21      Node2: armed=True props={}
+  после шага 22      Node1: armed=False props={}
+  после шага 22      Node2: armed=False props={}
+
+## П3-11: кэш состояний (типы 4 и 21) в первых 3 с новых подписчиков, без маркеров кэша
+  N1:
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.1/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.2/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+    ×2 CameraArmStateEvent [Node2/DeviceIpint.3/AP] ext state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+    ×2 CameraArmStateEvent [Node2/DeviceIpint.4/AP] ext state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] state=IPDS_SIGNAL_RESTORED 
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.1] state=IPDS_CONNECTED 
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] state=IPDS_SIGNAL_RESTORED 
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.2] state=IPDS_CONNECTED 
+    ×2 IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×2 IpDeviceStateChangedEvent [Node2/DeviceIpint.3] ext state=IPDS_CONNECTED 
+  N2:
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.1/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.1/AP node=Node1
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.2/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.2/AP node=Node1
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.3/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.3/AP node=Node1
+    ×2 CameraArmStateEvent [Node1/DeviceIpint.4/AP] ext state=CS_Arm initiator='' camera=Node1/DeviceIpint.4/AP node=Node1
+    ×2 CameraArmStateEvent [Node2/DeviceIpint.3/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.3/AP node=Node2
+    ×2 CameraArmStateEvent [Node2/DeviceIpint.4/AP] state=CS_Arm initiator='' camera=Node2/DeviceIpint.4/AP node=Node2
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.1/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.1] ext state=IPDS_CONNECTED 
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.2/AP] ext state=IPDS_SIGNAL_RESTORED 
+    ×2 IpDeviceStateChangedEvent [Node1/DeviceIpint.2] ext state=IPDS_CONNECTED 
+    ×2 IpDeviceStateChangedEvent [Node2/DeviceIpint.3/AP] state=IPDS_SIGNAL_RESTORED 
+    ×2 IpDeviceStateChangedEvent [Node2/DeviceIpint.3] state=IPDS_CONNECTED 
+
+## Итоги потоков
+  N1: {'ArchiveChangedEvent': 7, 'ArchiveChangedEvent ext': 1, 'CameraArmStateEvent': 44, 'CameraArmStateEvent ext': 10, 'CameraChangedEvent': 6, 'CameraChangedEvent ext': 4, 'ComponentChangedEvent ext': 7, 'ConfigChangedEvent': 16, 'ConfigChangedEvent ext': 14, 'ConfigLinkageChangedEvent': 4, 'ConfigLinkageChangedEvent ext': 4, 'GroupMembershipChangedEvent': 3, 'GroupMembershipChangedEvent ext': 1, 'IpDeviceStateChangedEvent': 20, 'IpDeviceStateChangedEvent ext': 10, 'ObjectActivatedEvent': 217, 'ObjectActivatedEvent ext': 196, 'SharedConfigChangedEvent': 4}
+  N1cur: {'ArchiveChangedEvent': 7, 'CameraArmStateEvent': 36, 'CameraChangedEvent': 6, 'ConfigChangedEvent': 16, 'ConfigLinkageChangedEvent': 4, 'GroupMembershipChangedEvent': 3, 'IpDeviceStateChangedEvent': 12, 'ObjectActivatedEvent': 117, 'SharedConfigChangedEvent': 4}
+  N1ex: {'ArchiveChangedEvent': 7, 'ArchiveChangedEvent ext': 1, 'CameraArmStateEvent': 36, 'CameraArmStateEvent ext': 6, 'CameraChangedEvent': 6, 'CameraChangedEvent ext': 4, 'ConfigChangedEvent': 16, 'ConfigChangedEvent ext': 14, 'ConfigLinkageChangedEvent': 4, 'ConfigLinkageChangedEvent ext': 4, 'GroupMembershipChangedEvent': 3, 'GroupMembershipChangedEvent ext': 1, 'ObjectActivatedEvent': 117, 'ObjectActivatedEvent ext': 144, 'SharedConfigChangedEvent': 4}
+  N1nar: {'CameraArmStateEvent': 36, 'CameraArmStateEvent ext': 6, 'CameraChangedEvent': 6, 'CameraChangedEvent ext': 4, 'ConfigChangedEvent': 16, 'ConfigChangedEvent ext': 14}
+  N2: {'ArchiveChangedEvent': 1, 'ArchiveChangedEvent ext': 7, 'CameraArmStateEvent': 10, 'CameraArmStateEvent ext': 44, 'CameraChangedEvent': 4, 'CameraChangedEvent ext': 6, 'ComponentChangedEvent': 7, 'ConfigChangedEvent': 14, 'ConfigChangedEvent ext': 16, 'ConfigLinkageChangedEvent': 4, 'ConfigLinkageChangedEvent ext': 4, 'GroupMembershipChangedEvent': 1, 'GroupMembershipChangedEvent ext': 3, 'IpDeviceStateChangedEvent': 10, 'IpDeviceStateChangedEvent ext': 20, 'ObjectActivatedEvent': 196, 'ObjectActivatedEvent ext': 217, 'SharedConfigChangedEvent': 4}
+  N2cur: {'ArchiveChangedEvent': 1, 'CameraArmStateEvent': 6, 'CameraChangedEvent': 4, 'ComponentChangedEvent': 7, 'ConfigChangedEvent': 14, 'ConfigLinkageChangedEvent': 4, 'GroupMembershipChangedEvent': 1, 'IpDeviceStateChangedEvent': 6, 'ObjectActivatedEvent': 126, 'SharedConfigChangedEvent': 4}
+  N2subj: {'CameraArmStateEvent ext': 27, 'CameraChangedEvent ext': 2}
+  поток N2cur закрыт: Canceled context canceled
+  поток N1 закрыт: Canceled context canceled
+  поток N2 закрыт: Canceled context canceled
+  поток N1ex закрыт: Canceled context canceled
+  поток N1nar закрыт: Canceled context canceled
+  поток N1cur закрыт: Canceled context canceled
+  поток N2subj закрыт: Canceled context canceled
+  заметка: конец, журнал .run/m1/m1-20261125-165941.jsonl, ошибок шагов 0
