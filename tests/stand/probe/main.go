@@ -153,6 +153,8 @@ func main() {
 	kvK1Out := flag.String("kv-k1-out", "", "журнал JSONL для -kv-k1; пусто — .run/k1/<сценарий>.jsonl")
 	m1 := flag.Bool("m1", false, "ЗАПИСЬ: волна М1 — подписки PullEvents на Node1 и Node2, правки камер, SharedKV, групп, привязки, детектора и охраны через оба узла; журнал .run/m1/; затем docs/dev-notes/работа/stand_reset.sh")
 	m1Phases := flag.String("m1-phases", "", "фазы -m1 через запятую: token,edit,kv,pages,groups,binding,arm,offline,rearm; пусто — все")
+	z1 := flag.Bool("z1", false, "ЗАПИСЬ: волна З1 — создание, правка и удаление пробных устройств, хранилищ, потоков, привязок и шаблона через Node1 и Node2 с журналом PullEvents в .run/z1/; затем docs/dev-notes/работа/stand_reset.sh")
+	z1Phases := flag.String("z1-phases", "", "фазы -z1 через запятую: template,create,streams,edit,bind,remove,dup,mainst,batch,num1,num2; пусто — все, кроме num1 и num2")
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
@@ -189,6 +191,14 @@ func main() {
 	fmt.Printf("узел %s, адрес %s\n", name, addr)
 	if *m1 {
 		probeM1(nodes, creds, ".run/m1", *m1Phases)
+		return
+	}
+	if *z1 {
+		ph := *z1Phases
+		if ph == "" {
+			ph = "template,create,streams,edit,bind,remove,dup,mainst,batch"
+		}
+		probeZ1(nodes, creds, ".run/z1", ph)
 		return
 	}
 	if *kvK1 != "" {
