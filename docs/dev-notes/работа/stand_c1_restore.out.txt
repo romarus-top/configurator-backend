@@ -1,0 +1,99 @@
+# go run ./tests/stand/probe -c1 before; go run ./tests/stand/probe -c1 restore; CollectBackup после — go run ./tests/stand/probe -node <узел> -backup <узел> -backup-out .run/c1/after/<узел>.backup; сравнение — python3 docs/dev-notes/работа/stand_c1_compare.py
+## -c1 before (2026-11-26 13:40:14 +05)
+узел Node1, адрес 192.168.1.51:12950
+== С1 before: старт 2026-11-26T13:40:14+05:00, журнал .run/c1/c1-before-20261126-134014.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T08:45:14Z
+t=   0.0s S      [до] задачи map[Node1:run/running Node2:run/running Node3:run/running Node4:run/running]; узлов 4 [Node1 state=STARTED allocated=true Node2 state=STARTED allocated=true Node3 state=STARTED allocated=false Node4 state=STARTED allocated=false]; корень 21 uid; камер 4; групп 4; ключей configurator/ 1; ключей Consul 375; ошибки []
+== состояние [до] — .run/c1/state-до.json
+t=   0.1s H      POST /config/backup: 201 за 29 мс: "/backups/svisor-2026-11-26T13-40-14+05-00.backup2" <nil>
+t=   0.1s H      снимок /backups/svisor-2026-11-26T13-40-14+05-00.backup2: 83839 байт, sha256 de741c2e81cfedb4, копия .run/c1/svisor-2026-11-26T13-40-14+05-00.backup2
+CollectBackup Node1: частей 4, записано 102079 байт из 102079, файл .run/c1/Node1.backup
+t=   0.1s Node2  вход root2 и системной учётки; срок администратора до 2026-11-26T08:45:14Z
+CollectBackup Node2: частей 3, записано 89134 байт из 89134, файл .run/c1/Node2.backup
+== конец, журнал .run/c1/c1-before-20261126-134014.jsonl
+## -c1 restore (2026-11-26 13:54:58 +05)
+узел Node1, адрес 192.168.1.51:12950
+== С1 restore (ЗАПИСЬ): старт 2026-11-26T13:54:58+05:00, журнал .run/c1/c1-restore-20261126-135458.jsonl, снимок .run/c1/svisor-2026-11-26T13-40-14+05-00.backup2 (83839 байт)
+t=   0.0s H      задачи до: map[Node1:run/running Node2:run/running Node3:run/running Node4:run/running]; здоровье: Node1:12950[passing passing] Node2:11207[passing passing] Node3:11977[passing passing] Node4:12425[passing passing]
+t=   0.0s H      POST /config/restore отправлен
+t=   2.0s J      задачи: map[Node1:stop/running Node2:stop/running Node3:stop/running Node4:stop/running] ok
+t=   2.0s A      агент: { "initialized": true, "nodeName": "UB", "serviceDiscoveryOk": true, "taskSchedulerOk": true, "standAlone": true, "multiCluster": true, "datacenter": "primary" } ok
+t=   3.7s J      задачи: map[] http://127.0.0.1:4000/v1/tasks/ngp/*/jobs: 500 Error: Can't get DCs, error: Can't list nomad regions: Get "http://127.0.0.1:4646/v1/regions": dial tcp 127.0.0.1:4646: connect: connection refused
+t=   3.7s H      здоровье: Node1:12950[passing passing] Node2:11207[passing passing] Node3:11977[passing passing] Node4:12425[passing passing]
+t=   3.7s A      агент: { "initialized": true, "nodeName": "UB", "serviceDiscoveryOk": true, "taskSchedulerOk": false, "standAlone": true, "multiCluster": true, "datacenter": "primary" } ok
+t=   3.7s H      POST /config/restore: 200 за 3.718s: "Cluster is restored!" ok
+t=   9.8s A      агент: { "initialized": true, "nodeName": "UB", "serviceDiscoveryOk": true, "taskSchedulerOk": true, "standAlone": true, "multiCluster": true, "datacenter": "primary" } ok
+t=  15.8s J      задачи: map[Node1:stop/complete Node2:stop/complete Node3:stop/complete Node4:stop/complete] ok
+t= 124.8s H      супервизор сам запустил все задачи: false (ждали 2m1s после ответа restore)
+t= 124.8s H      PUT /tasks/ngp/Node1/jobs: 201 за 5 мс:  ok
+t= 124.8s H      PUT /tasks/ngp/Node2/jobs: 201 за 3 мс:  ok
+t= 124.8s H      PUT /tasks/ngp/Node3/jobs: 201 за 5 мс:  ok
+t= 124.8s H      PUT /tasks/ngp/Node4/jobs: 201 за 5 мс:  ok
+t= 124.8s J      задачи: map[Node1:run/pending Node2:run/pending Node3:run/pending Node4:run/pending] ok
+t= 124.8s N      Node1 (после restore 2m5s, после PUT 0s): супервизор "192.168.1.51:12950" [passing passing]; Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+t= 124.8s N      Node2 (после restore 2m5s, после PUT 0s): супервизор "192.168.1.51:11207" [passing passing]; Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+t= 126.8s H      здоровье: Node1:11371[passing critical] Node1:12950[passing passing] Node2:11207[passing passing] Node2:11504[passing critical] Node3:11572[passing critical] Node3:11977[passing passing] Node4:11076[passing critical] Node4:12425[passing passing]
+t= 126.8s N      Node2 (после restore 2m7s, после PUT 2s): супервизор "192.168.1.51:11504" [passing critical]; Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+t= 185.2s H      здоровье: Node1:11371[passing passing] Node1:12950[passing passing] Node2:11207[passing passing] Node2:11504[passing passing] Node3:11572[passing passing] Node3:11977[passing passing] Node4:11076[passing passing] Node4:12425[passing passing]
+t= 185.2s N      Node2 (после restore 3m5s, после PUT 1m0s): супервизор "192.168.1.51:11504" [passing passing]; Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+t= 284.0s H      здоровье: Node1:11371[passing passing] Node2:11504[passing passing] Node3:11572[passing passing] Node4:11076[passing passing]
+t= 284.0s N      Node1 (после restore 4m44s, после PUT 2m39s): супервизор "192.168.1.51:11371" [passing passing]; Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+t= 294.1s N      Node1 (после restore 4m54s, после PUT 2m49s): супервизор "192.168.1.51:11371" [passing passing]; Authenticate ok; EnumerateNodes ok [Node1=STARTED]; ListUnitsStream(hosts/Node1) ok units=1 детей 9 nf=[] unr=[]
+t= 294.1s N      Node1 отвечает: адрес 192.168.1.51:11371, через 4m50s после ответа restore, 2m49s после PUT
+t= 294.1s N      Node2 (после restore 4m54s, после PUT 2m49s): супервизор "192.168.1.51:11504" [passing passing]; Authenticate ok; EnumerateNodes ok [Node1=STARTED Node2=STARTED]; ListUnitsStream(hosts/Node2) ok units=1 детей 6 nf=[] unr=[]
+t= 294.1s N      Node2 отвечает: адрес 192.168.1.51:11504, через 4m50s после ответа restore, 2m49s после PUT
+t= 316.2s Node1  вход root и системной учётки; срок администратора до 2026-11-26T09:05:14Z
+t= 316.2s S      [после] задачи map[Node1:run/pending Node2:run/pending Node3:run/pending Node4:run/pending]; узлов 4 [Node1 state=STARTED allocated=true Node2 state=STARTED allocated=true Node3 state=STARTED allocated=false Node4 state=STARTED allocated=false]; корень 21 uid; камер 4; групп 4; ключей configurator/ 1; ключей Consul 375; ошибки []
+== состояние [после] — .run/c1/state-после.json
+== сравнение [до] → [после]
+  задачи   до 4, после 4, пропало 0 [], появилось 0 [], изменилось 4 [Node1 Node2 Node3 Node4]
+  узлы     до 4, после 4, пропало 0 [], появилось 0 []
+  корень   до 21, после 21, пропало 0 [], появилось 0 []
+  камеры   до 4, после 4, пропало 0 [], появилось 0 []
+  группы   до 4, после 4, пропало 0 [], появилось 0 []
+  KV       до 1, после 1, пропало 0 [], появилось 0 [], изменилось 0 []
+  KV-рев   до 1, после 1, пропало 0 [], появилось 0 [], изменилось 0 []
+  Consul   до 375, после 375, пропало 0 [], появилось 0 [], изменилось 14 [ngp/tickets/Node1/data/tickets/tickets.xml ngp/tickets/Node1/keys/.keypass.enc.lock ngp/tickets/Node1/keys/Node1.lock ngp/tickets/Node2/data/tickets/tickets.xml ngp/tickets/Node2/keys/.keypass.enc.lock ngp/tickets/Node2/keys/Node2.lock ngp/tickets/Node3/keys/.keypass.enc.lock ngp/tickets/Node3/keys/Node3.lock ngp/tickets/Node4/keys/.keypass.enc.lock ngp/tickets/Node4/keys/Node4.lock svisor/allocs/Node1.log svisor/allocs/Node2.log svisor/allocs/Node3.log svisor/allocs/Node4.log]
+== конец, журнал .run/c1/c1-restore-20261126-135458.jsonl
+## сравнение
+# python3 docs/dev-notes/работа/stand_c1_compare.py
+jobs: до 4, после 4, различий 4
+  Node1: run/running → run/pending
+  Node2: run/running → run/pending
+  Node3: run/running → run/pending
+  Node4: run/running → run/pending
+nodes: до 4, после 4, совпадают True
+root: до 21, после 21, совпадают True
+cameras: до 4, после 4, совпадают True
+groups: до 4, после 4, совпадают True
+kv: до 1, после 1, различий 0
+kv_rev: до 1, после 1, различий 0
+consul: до 375, после 375, различий 14
+  ngp/tickets/Node1/data/tickets/tickets.xml
+  ngp/tickets/Node1/keys/.keypass.enc.lock
+  ngp/tickets/Node1/keys/Node1.lock
+  ngp/tickets/Node2/data/tickets/tickets.xml
+  ngp/tickets/Node2/keys/.keypass.enc.lock
+  ngp/tickets/Node2/keys/Node2.lock
+  ngp/tickets/Node3/keys/.keypass.enc.lock
+  ngp/tickets/Node3/keys/Node3.lock
+  ngp/tickets/Node4/keys/.keypass.enc.lock
+  ngp/tickets/Node4/keys/Node4.lock
+  svisor/allocs/Node1.log
+  svisor/allocs/Node2.log
+  svisor/allocs/Node3.log
+  svisor/allocs/Node4.log
+CollectBackup Node1: листьев до 1365, после 1369, различий 6
+  /SharedConfig[27]/Main/Value/Charset 
+  /SharedConfig[27]/Main/Value/ContentType 
+  /SharedConfig[27]/Meta/FriendlyName/LongForm нет до
+  /SharedConfig[27]/Meta/FriendlyName/ShortForm нет до
+  /SharedConfig[27]/Meta/LauncherId нет до
+  /SharedConfig[27]/Meta/StartupType нет до
+CollectBackup Node2: листьев до 1201, после 1201, различий 0
+## после: задачи супервизора и камеры (go run ./.run/camname), 2026-11-26 14:03 +05
+{'Node1': ('run', 'running'), 'Node2': ('run', 'running'), 'Node3': ('run', 'running'), 'Node4': ('run', 'running')}
+hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 'Камера 3' Enabled=true Activated=true
+hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0 'Камера 4' Enabled=false Activated=false
+hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 'Главный вход' Enabled=true Activated=true
+hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 'Камера 2' Enabled=true Activated=true

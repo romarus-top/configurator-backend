@@ -186,6 +186,8 @@ func main() {
 	licEdgeUntil := flag.String("lic-edge-until", "18:07:00", "время стенда, до которого работает -lic-edge")
 	d1 := flag.Bool("d1", false, "ЗАПИСЬ: волна Д1 — AddNode Node3 через Node1 (узкая учётка, неверный адрес, штатно, повтор), DropNode Node3 и повтор при открытых PullEvents на Node1, Node2, Node3; журнал .run/d1/; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
 	d1Ident := flag.Bool("d1-ident", false, "ЗАПИСЬ: волна Д1 — AddNode с именем Node3 и CORBA-адресами Node4, AddNode неизвестного имени; вошедший узел проба сразу исключает; журнал .run/d1/")
+	c1 := flag.String("c1", "", "волна С1 (П-С-7): before — состояние через Node1, ключи Consul, POST /v1/config/backup с копией в .run/c1/ и CollectBackup Node1, Node2; restore — ЗАПИСЬ, все узлы останавливаются: POST /v1/config/restore снимком фазы before, запуск задач, ожидание NativeBL и сравнение состояний; только после «да» владельца")
+	c1Wait := flag.Duration("c1-wait", 2*time.Minute, "сколько -c1 restore ждёт, что супервизор сам запустит задачи")
 	o1Hold := flag.Duration("o1-hold", 90*time.Second, "сколько держать Node2 остановленным для -o1")
 	volRead := flag.Bool("vol-read", false, "только чтение: находка Т1и-2 — тома в индексе бакенда: disk, mode, dir, file, наличие секретов")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
@@ -227,6 +229,17 @@ func main() {
 	if *d1 {
 		probeD1(nodes, creds, ".run/d1")
 		return
+	}
+	switch *c1 {
+	case "before":
+		probeC1Before(nodes, creds, ".run/c1")
+		return
+	case "restore":
+		probeC1Restore(nodes, creds, ".run/c1", *c1Wait)
+		return
+	case "":
+	default:
+		fail("-c1: before или restore")
 	}
 	if *o1 {
 		probeO1(nodes, creds, ".run/o1", *o1Hold)
