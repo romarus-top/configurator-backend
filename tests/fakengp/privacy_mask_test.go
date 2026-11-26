@@ -78,9 +78,13 @@ func TestPrivacyMaskAddReadAndConfigEvent(t *testing.T) {
 	if got := fakeProperty(masks[0], "privacy_mask_type").GetValueInt32(); got != 1 {
 		t.Fatalf("privacy_mask_type = %d", got)
 	}
-	event := decodeConfigEvent(t, nextEvent(t, stream))
+	event := nextConfigChange(t, stream)
 	if event.GetName() != fakeDeviceUID || event.GetEtag() == before.GetConfigEtag() || after.GetConfigEtag() != event.GetEtag() {
 		t.Fatalf("событие = %v, etag до %q после %q", event, before.GetConfigEtag(), after.GetConfigEtag())
+	}
+	// Стенд: запись маски даёт и CameraChangedEvent камеры (З4-1).
+	if camera := decodeCameraEvent(t, nextEvent(t, stream)); camera.GetId() != cameraUID {
+		t.Fatalf("событие камеры = %v", camera)
 	}
 	expectNoEvent(t, stream, cancel)
 }

@@ -381,7 +381,9 @@ func (s *Server) addStreamLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	s.store.byUID[uid] = unit
 	// UNVERIFIED П13-13: AddVideoStream возвращает новый размер коллекции, а ListUnitsStream — нулевую позицию.
 	resp.Added = append(resp.Added, parent.GetUid()+"/Streaming."+strconv.Itoa(len(camera.Streams)))
-	s.PublishEvent(newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_CHANGED, s.store.nextETag(camera.DeviceUID)))
+	for _, event := range newConfigChangedPair(camera.DeviceUID, camera.NodeUID, camera.ConfigETag, s.store.nextETag(camera.DeviceUID)) {
+		s.PublishEvent(event)
+	}
 	s.PublishEvent(newComponentChangedEvent(streamAccessPoint(*camera, stream), eventspb.ComponentChangedEvent_ADDED))
 }
 
@@ -612,7 +614,9 @@ func (s *Server) removeStreamLocked(uid string) bool {
 				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 — источник потока вырезается, привязка остаётся.
 				s.store.Bindings[bindingIndex].Props["sources"] = withoutDetectorSources(s.store.Bindings[bindingIndex].Props["sources"], map[string]bool{accessPoint: true})
 			}
-			s.PublishEvent(newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_CHANGED, s.store.nextETag(camera.DeviceUID)))
+			for _, event := range newConfigChangedPair(camera.DeviceUID, camera.NodeUID, camera.ConfigETag, s.store.nextETag(camera.DeviceUID)) {
+				s.PublishEvent(event)
+			}
 			s.PublishEvent(newComponentChangedEvent(accessPoint, eventspb.ComponentChangedEvent_REMOVED))
 			return true
 		}

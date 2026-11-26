@@ -26,6 +26,16 @@ func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent
 	}, name)
 }
 
+// newConfigChangedPair — пара событий одной фиксации пакета, как на стенде: сначала с etag до правки,
+// затем с новым через 2–4 мс (Е1-4, docs/dev-notes/работа/stand_e1_write.out.txt:9-10, :72-73).
+// ADDED и REMOVED остаются одиночными: пар для них стенд не показал.
+func newConfigChangedPair(name, node, before, after string) []*eventspb.Event {
+	return []*eventspb.Event{
+		newConfigChangedEvent(name, node, eventspb.ConfigChangedEvent_CHANGED, before),
+		newConfigChangedEvent(name, node, eventspb.ConfigChangedEvent_CHANGED, after),
+	}
+}
+
 // NGP: ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-198 — событие топологии называет точку доступа без etag.
 func newCameraChangedEvent(id string, action eventspb.CameraChangedEvent_ChangeAction) *eventspb.Event {
 	return packEvent(eventspb.EEventType_ET_CameraChangedEvent, &eventspb.CameraChangedEvent{Id: id, Action: action}, id)

@@ -243,6 +243,8 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			unit := req.GetChanged()[i]
 			if _, maskIndex, ok := changePrivacyMaskIndex(s.store, unit.GetUid()); ok {
 				applyPrivacyMaskChange(&s.store.Cameras[group.cameraIndex].PrivacyMasks[maskIndex], unit)
+				// Стенд: правка маски даёт CameraChangedEvent камеры (З4-1, stand_z4_detmask.out.txt:46-61).
+				topologyChanged = true
 				continue
 			}
 			if group.streamIndex >= 0 {
@@ -280,7 +282,8 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			}
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1173-1218 — удаляется параметр маски из канала.
 			camera.PrivacyMasks = append(camera.PrivacyMasks[:maskIndex], camera.PrivacyMasks[maskIndex+1:]...)
-			for _, event := range s.store.finishCameraChange(cameraIndex, false) {
+			// Стенд: удаление маски даёт CameraChangedEvent камеры (З4-1, docs/dev-notes/работа/stand_z4_detmask.out.txt:144-163).
+			for _, event := range s.store.finishCameraChange(cameraIndex, true) {
 				s.PublishEvent(event)
 			}
 			continue
@@ -324,7 +327,8 @@ func (s *Server) addPrivacyMaskLocked(resp *configpb.ChangeConfigResponse, paren
 	}
 	camera.PrivacyMasks = append(camera.PrivacyMasks, mask)
 	resp.Added = append(resp.Added, mask.UID)
-	for _, event := range s.store.finishCameraChange(cameraIndex, false) {
+	// Стенд: запись маски даёт CameraChangedEvent камеры (З4-1, docs/dev-notes/работа/stand_z4_detmask.out.txt:28-44).
+	for _, event := range s.store.finishCameraChange(cameraIndex, true) {
 		s.PublishEvent(event)
 	}
 }
@@ -529,15 +533,14 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 
 func (st *Store) finishCameraChange(cameraIndex int, topologyChanged bool) []*eventspb.Event {
 	camera := &st.Cameras[cameraIndex]
+	before := camera.ConfigETag
 	camera.ConfigETag = st.nextETag(camera.DeviceUID)
 	for i := range st.Cameras {
 		if st.Cameras[i].DeviceUID == camera.DeviceUID {
 			st.Cameras[i].ConfigETag = camera.ConfigETag
 		}
 	}
-	events := []*eventspb.Event{
-		newConfigChangedEvent(camera.DeviceUID, camera.NodeUID, eventspb.ConfigChangedEvent_CHANGED, camera.ConfigETag),
-	}
+	events := newConfigChangedPair(camera.DeviceUID, camera.NodeUID, before, camera.ConfigETag)
 	if topologyChanged {
 		events = append(events, newCameraChangedEvent(camera.VideoAP, eventspb.CameraChangedEvent_CHANGED))
 	}
@@ -559,6 +562,7 @@ func applyDetectorChange(detector *Detector, unit *configpb.Unit) {
 
 func (st *Store) finishDetectorChange(detectorIndex int) []*eventspb.Event {
 	detector := &st.Detectors[detectorIndex]
+	before := detector.ConfigETag
 	detector.ConfigETag = st.nextETag(detector.UID)
 	detector.Unit.Name = detector.Name
 	for i := range st.Units {
@@ -569,10 +573,14 @@ func (st *Store) finishDetectorChange(detectorIndex int) []*eventspb.Event {
 	unit := st.byUID[detector.UID]
 	unit.Name = detector.Name
 	st.byUID[detector.UID] = unit
-	return []*eventspb.Event{
-		newConfigChangedEvent(detector.UID, detector.NodeUID, eventspb.ConfigChangedEvent_CHANGED, detector.ConfigETag),
-		newComponentChangedEvent(detectorAccessPoint(*detector), eventspb.ComponentChangedEvent_CHANGED),
+	events := newConfigChangedPair(detector.UID, detector.NodeUID, before, detector.ConfigETag)
+	events = append(events, newComponentChangedEvent(detectorAccessPoint(*detector), eventspb.ComponentChangedEvent_CHANGED))
+	if detector.CameraRef != "" {
+		// Стенд: переименование AVDetector и AppDataDetector даёт CameraChangedEvent камеры
+		// (З4-1, docs/dev-notes/работа/stand_z4_detmask.out.txt:1522-1534, :1765-1790).
+		events = append(events, newCameraChangedEvent(detector.CameraRef, eventspb.CameraChangedEvent_CHANGED))
 	}
+	return events
 }
 
 func (st *Store) removeDetector(detectorIndex int) []*eventspb.Event {
@@ -795,6 +803,7 @@ func (s *Server) changeArchiveContextLocked(unit *configpb.Unit) bool {
 }
 
 func (s *Server) publishStorageChanged(storage Storage, action eventspb.ConfigChangedEvent_ChangeAction) {
+	before := storage.ConfigETag
 	etag := s.store.nextETag(storage.UID)
 	storage.ConfigETag = etag
 	for i := range s.store.Storages {
@@ -803,7 +812,13 @@ func (s *Server) publishStorageChanged(storage Storage, action eventspb.ConfigCh
 			break
 		}
 	}
-	s.PublishEvent(newConfigChangedEvent(storage.UID, storage.NodeUID, action, etag))
+	if action == eventspb.ConfigChangedEvent_CHANGED {
+		for _, event := range newConfigChangedPair(storage.UID, storage.NodeUID, before, etag) {
+			s.PublishEvent(event)
+		}
+	} else {
+		s.PublishEvent(newConfigChangedEvent(storage.UID, storage.NodeUID, action, etag))
+	}
 	archiveAction := eventspb.ArchiveChangedEvent_CHANGED
 	if action == eventspb.ConfigChangedEvent_ADDED {
 		archiveAction = eventspb.ArchiveChangedEvent_ADDED

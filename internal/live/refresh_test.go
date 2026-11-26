@@ -311,6 +311,28 @@ func TestRefreshFailsThriceOneRebuild(t *testing.T) {
 }
 
 // Красный тест БД-4: совпавший etag пакета устройства пропускает перечитывание (отклик на свою запись).
+// Е1-4: стенд шлёт на правку пакета пару ConfigChangedEvent — с прежним etag, затем с новым
+// (docs/dev-notes/работа/stand_e1_write.out.txt:9-10). Первое пропускается по известному etag,
+// пачка даёт одно перечитывание.
+func TestConfigPairRefreshesOnceAndSkipsPrevious(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.cameraNm = "После пары"; f.etag = "e2" })
+	pair := cameraEdit("e2")
+	r.sendAll([]ngp.Event{cameraEdit("e1")[0], pair[0], pair[1]})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 })
+	r.settle()
+	if rf.count() != 1 || r.ngp.rebuilds() != 2 {
+		t.Fatalf("перечитываний %d, пересборок %d: пара должна давать одно перечитывание", rf.count(), r.ngp.rebuilds())
+	}
+	if got := r.m.Stats().Skipped; got != 1 {
+		t.Fatalf("Skipped = %d, ожидали 1 (событие с прежним etag)", got)
+	}
+	if r.camera().Name != "После пары" {
+		t.Fatalf("имя в индексе %q", r.camera().Name)
+	}
+}
+
 func TestMatchingETagSkipsRefresh(t *testing.T) {
 	r, rf := newRefreshRig(t)
 	r.sendAll(cameraEdit("e1"))

@@ -148,7 +148,7 @@ func TestControlEditRenamePublishesPairAndChangesRPC(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("rename: %d %s", rec.Code, rec.Body)
 	}
-	cfg := decodeConfigEvent(t, nextEvent(t, stream))
+	cfg := nextConfigChange(t, stream)
 	if cfg.GetName() != fakeDeviceUID || cfg.GetNodeName() != fakeServerUID || cfg.GetAction() != eventspb.ConfigChangedEvent_CHANGED || cfg.GetEtag() == "" {
 		t.Fatalf("Cfg после rename = %v", cfg)
 	}
@@ -183,7 +183,7 @@ func TestControlEditDisableEnableAndValidation(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("disable: %d %s", rec.Code, rec.Body)
 	}
-	firstETag := decodeConfigEvent(t, nextEvent(t, stream)).GetEtag()
+	firstETag := nextConfigChange(t, stream).GetEtag()
 	if got := decodeCameraEvent(t, nextEvent(t, stream)); got.GetAction() != eventspb.CameraChangedEvent_CHANGED || got.GetId() != cameraUID {
 		t.Fatalf("Camera после disable = %v", got)
 	}
@@ -205,7 +205,7 @@ func TestControlEditDisableEnableAndValidation(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("enable: %d %s", rec.Code, rec.Body)
 	}
-	secondETag := decodeConfigEvent(t, nextEvent(t, stream)).GetEtag()
+	secondETag := nextConfigChange(t, stream).GetEtag()
 	if secondETag == "" || secondETag == firstETag {
 		t.Fatalf("etag после enable = %q, прежний = %q", secondETag, firstETag)
 	}

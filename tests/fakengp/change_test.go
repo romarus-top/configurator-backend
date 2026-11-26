@@ -137,7 +137,7 @@ func TestChangeConfigPartialUpdateAndEventMatchesReadETag(t *testing.T) {
 	if err != nil || len(resp.GetFailed()) != 0 {
 		t.Fatalf("ChangeConfig: resp=%v err=%v", resp, err)
 	}
-	event := decodeConfigEvent(t, nextEvent(t, stream))
+	event := nextConfigChange(t, stream)
 	if event.GetName() != fakeDeviceUID || event.GetAction() != eventspb.ConfigChangedEvent_CHANGED ||
 		!regexp.MustCompile(`^[0-9a-fA-F]{40}$`).MatchString(event.GetEtag()) || event.GetEtag() == beforeETag {
 		t.Fatalf("событие пакета = %v, прежний etag = %q", event, beforeETag)
@@ -260,7 +260,7 @@ func TestChangeConfigMultipleChangesOnePackageSingleRevision(t *testing.T) {
 	if err != nil || len(resp.GetFailed()) != 0 {
 		t.Fatalf("ChangeConfig: resp=%v err=%v", resp, err)
 	}
-	event := decodeConfigEvent(t, nextEvent(t, stream))
+	event := nextConfigChange(t, stream)
 	units := readChangeUnits(t, n.env, n.token, fakeDeviceUID, fakeDeviceUID+"/VideoChannel.0")
 	if units[fakeDeviceUID].GetConfigEtag() != event.GetEtag() ||
 		units[fakeDeviceUID+"/VideoChannel.0"].GetConfigEtag() != event.GetEtag() {
@@ -297,7 +297,7 @@ func TestChangeConfigSameValueGetsNewRevision(t *testing.T) {
 	if err != nil || len(resp.GetFailed()) != 0 {
 		t.Fatalf("ChangeConfig: resp=%v err=%v", resp, err)
 	}
-	event := decodeConfigEvent(t, nextEvent(t, stream))
+	event := nextConfigChange(t, stream)
 	after := readChangeUnits(t, n.env, n.token, fakeDeviceUID)[fakeDeviceUID].GetConfigEtag()
 	if after == before || after != event.GetEtag() {
 		t.Fatalf("etag повтора = %q, был %q, событие %q", after, before, event.GetEtag())
@@ -367,7 +367,7 @@ func TestChangeConfigMicrophoneChangesPackageNotCamera(t *testing.T) {
 	if err != nil || len(resp.GetFailed()) != 0 {
 		t.Fatalf("ChangeConfig: resp=%v err=%v", resp, err)
 	}
-	event := decodeConfigEvent(t, nextEvent(t, stream))
+	event := nextConfigChange(t, stream)
 	units := readChangeUnits(t, n.env, n.token, fakeDeviceUID, fakeDeviceUID+"/VideoChannel.0", microphoneUID)
 	microphone := units[microphoneUID]
 	if microphone == nil || microphone.GetDisplayName() != "Новый микрофон" {
@@ -420,7 +420,7 @@ func TestControlDeleteEventUsesPreviousETag(t *testing.T) {
 	if rec := postControlPath(t, h, "/control/edit", `{"op":"rename","uid":"`+cameraUID+`","name":"Перед удалением"}`); rec.Code != 200 {
 		t.Fatalf("rename: %d %s", rec.Code, rec.Body)
 	}
-	previous := decodeConfigEvent(t, nextEvent(t, stream)).GetEtag()
+	previous := nextConfigChange(t, stream).GetEtag()
 	_ = decodeCameraEvent(t, nextEvent(t, stream))
 	if rec := postControlPath(t, h, "/control/edit", `{"op":"delete","uid":"`+cameraUID+`"}`); rec.Code != 200 {
 		t.Fatalf("delete: %d %s", rec.Code, rec.Body)
@@ -561,7 +561,7 @@ func TestControlEditDirectSet(t *testing.T) {
 			if rec := postControlPath(t, n.server.ControlHandler(), "/control/edit", body); rec.Code != 200 {
 				t.Fatalf("set: %d %s", rec.Code, rec.Body)
 			}
-			event := decodeConfigEvent(t, nextEvent(t, stream))
+			event := nextConfigChange(t, stream)
 			uids := []string{fakeDeviceUID, fakeDeviceUID + "/VideoChannel.0", fakeDeviceUID + "/Microphone.0"}
 			units := readChangeUnits(t, n.env, n.token, uids...)
 			if units[fakeDeviceUID].GetConfigEtag() != event.GetEtag() {
