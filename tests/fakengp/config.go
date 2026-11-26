@@ -158,6 +158,16 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 		}
 		seen[accessPoint] = true
 		storage := idx.storageByAP[accessPoint]
+		if storage == nil && strings.HasSuffix(accessPoint, storageAPSuffix) && strings.Contains(accessPoint, "/MultimediaStorage.") {
+			// Р1-1, Н-В1: право проверяется до перевода точки (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:849-865);
+			// переведённый uid хранилища без пакета — в not_found_objects (:862-894).
+			if s.opts.NoArchiveSetup {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			} else {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, strings.TrimSuffix(accessPoint, storageAPSuffix))
+			}
+			continue
+		}
 		if storage != nil && s.opts.NoArchiveSetup {
 			// Ч3-2: NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:862-865 — без права точка доступа
 			// хранилища в not_found_objects.
@@ -184,8 +194,15 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 			found = nil
 		}
 		if found == nil {
-			// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:180-192 — незнакомая точка доступа отклоняется.
-			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			// Р1-1, Н-В1: точку видеоканала NGP переводит в uid VideoChannel.<канал>
+			// (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992), и ненайденным идёт он
+			// (IpintConfigurator.cpp:261-272, :520-538); стенд — stand_r1_limits.out.txt:25.
+			// Точку не того вида NGP не переводит и отклоняет как есть (IpintConfigurator.cpp:180-192).
+			if uid := videoChannelUIDFromAP(accessPoint); uid != "" {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, uid)
+			} else {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			}
 			continue
 		}
 		if s.unreachableUID(st, idx, found.DeviceUID) {
@@ -1158,4 +1175,21 @@ func boolProperty(id string, value bool) *configpb.PropertyDescriptor {
 		Type:  "bool",
 		Value: &configpb.PropertyDescriptor_ValueBool{ValueBool: value},
 	}
+}
+
+// storageAPSuffix — хвост точки доступа хранилища «hosts/<узел>/MultimediaStorage.<color>/MultimediaStorage».
+const storageAPSuffix = "/MultimediaStorage"
+
+// videoChannelUIDFromAP — uid видеоканала по точке «<устройство>/SourceEndpoint.video:<канал>:<поток>»;
+// не тот вид — пустая строка. NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992.
+func videoChannelUIDFromAP(accessPoint string) string {
+	device, endpoint, ok := strings.Cut(accessPoint, "/SourceEndpoint.video:")
+	if !ok || device == "" {
+		return ""
+	}
+	channel, _, ok := strings.Cut(endpoint, ":")
+	if !ok || channel == "" || strings.Contains(channel, "/") {
+		return ""
+	}
+	return device + "/VideoChannel." + channel
 }

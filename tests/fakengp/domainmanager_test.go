@@ -2,7 +2,9 @@ package fakengp_test
 
 import (
 	"context"
+	"slices"
 	"testing"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -121,5 +123,85 @@ func assertEnumerateNodes(t *testing.T, got []*domainpb.Node, want []fakengp.Uni
 		if node.GetName() != unit.UID || node.GetDisplayName() != unit.Name || node.GetState() != wantState {
 			t.Errorf("узел %d = %v, ожидали name=%q display_name=%q state=%v", i, node, unit.UID, unit.Name, wantState)
 		}
+	}
+}
+
+// Д1-3: ответы AddNode в отказах, как на стенде (stand_d1_domain.out.txt:22-30, :218-220):
+// повтор — NODE_IS_NOT_FREE с пустым node_name (../ngp.axxon/BL/NativeBL/DomainManager.cpp:308-313, имя — только при
+// успехе, :367); неизвестное имя без адресов — INVALID_ARGUMENT «Unknown endpoints» (:255-259);
+// неизвестное имя с адресами — FAILED (:283-286).
+func TestAddNodeRefusalsMatchStand(t *testing.T) {
+	e, _ := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	client := domainpb.NewDomainManagerClient(e.conn)
+	st := loadOneDomain(t, nil)
+	name := st.FreeNodes[0].UID
+	if resp, err := client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: name}); err != nil || resp.GetStatus() != domainpb.AddNodeResponse_OK {
+		t.Fatalf("AddNode: resp=%v err=%v", resp, err)
+	}
+	resp, err := client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: name})
+	if err != nil || resp.GetStatus() != domainpb.AddNodeResponse_NODE_IS_NOT_FREE || resp.GetNodeName() != "" {
+		t.Fatalf("повтор AddNode: resp=%v err=%v", resp, err)
+	}
+	_, err = client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: "NoSuchNode"})
+	if status.Code(err) != codes.InvalidArgument || status.Convert(err).Message() != "Unknown endpoints" {
+		t.Fatalf("неизвестное имя без адресов: %v", err)
+	}
+	resp, err = client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: "NoSuchNode", Option: &domainpb.AddNodeRequest_CorbaInterface{
+		CorbaInterface: &domainpb.AddNodeRequest_CorbaInterfaceOption{Endpoints: []string{"192.0.2.1:20111"}},
+	}})
+	if err != nil || resp.GetStatus() != domainpb.AddNodeResponse_FAILED || resp.GetNodeName() != "" {
+		t.Fatalf("неизвестное имя с адресами: resp=%v err=%v", resp, err)
+	}
+}
+
+// Д1-3: без FEATURE_ACCESS_DOMAIN_MANAGING_OPS AddNode и DropNode — PERMISSION_DENIED
+// «Insufficient privileges to manage domain» до любых проверок (../ngp.axxon/BL/NativeBL/DomainManager.cpp:220, :375, :629-635).
+func TestNoDomainManageRefusesMembership(t *testing.T) {
+	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword, NoDomainManage: true})
+	st := loadOneDomain(t, nil)
+	if err := server.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	token := e.login(t).GetTokenValue()
+	client := domainpb.NewDomainManagerClient(e.conn)
+	_, err := client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: st.FreeNodes[0].UID})
+	if status.Code(err) != codes.PermissionDenied || status.Convert(err).Message() != "Insufficient privileges to manage domain" {
+		t.Fatalf("AddNode без права: %v", err)
+	}
+	_, err = client.DropNode(withToken(token), &domainpb.DropNodeRequest{NodeName: allocatedFixtureNodes(st)[0].UID})
+	if status.Code(err) != codes.PermissionDenied {
+		t.Fatalf("DropNode без права: %v", err)
+	}
+	nodes, err := client.EnumerateNodes(withToken(token), &domainpb.EnumerateNodesRequest{})
+	if err != nil || len(nodes.GetFreeNodes()) != len(st.FreeNodes) {
+		t.Fatalf("состав домена изменился: resp=%v err=%v", nodes, err)
+	}
+}
+
+// Д1-2: узел в переходе после смены членства NGP отдаёт в other_nodes, а не прячет: домен узла на время
+// перехода — «<домен>-TRANSIENT» (../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:494-502), и fillResponse кладёт
+// такой узел в other_nodes (../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-127).
+func TestNodeInTransitionInOtherNodes(t *testing.T) {
+	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword, NodeTransition: time.Minute})
+	st := loadOneDomain(t, nil)
+	if err := server.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	token := e.login(t).GetTokenValue()
+	client := domainpb.NewDomainManagerClient(e.conn)
+	name := st.FreeNodes[0].UID
+	if resp, err := client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: name}); err != nil || resp.GetStatus() != domainpb.AddNodeResponse_OK {
+		t.Fatalf("AddNode: resp=%v err=%v", resp, err)
+	}
+	nodes, err := client.EnumerateNodes(withToken(token), &domainpb.EnumerateNodesRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	has := func(list []*domainpb.Node) bool {
+		return slices.ContainsFunc(list, func(n *domainpb.Node) bool { return n.GetName() == name })
+	}
+	if has(nodes.GetNodes()) || has(nodes.GetFreeNodes()) || !has(nodes.GetOtherNodes()) {
+		t.Fatalf("узел в переходе: nodes=%v free=%v other=%v", nodes.GetNodes(), nodes.GetFreeNodes(), nodes.GetOtherNodes())
 	}
 }

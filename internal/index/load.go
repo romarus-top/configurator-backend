@@ -444,6 +444,11 @@ func volumeProperties(unit ngp.Unit) map[string]any {
 	}
 	if _, ok := properties["state"]; !ok {
 		properties["state"] = "ready"
+		// В-В2: том с autoMount=false NGP отдаёт как UNIT_STATUS_INACTIVE
+		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958); в контракте это off.
+		if unit.Status == "UNIT_STATUS_INACTIVE" {
+			properties["state"] = "off"
+		}
 	}
 	properties["usedPercent"] = float64(0)
 	return properties

@@ -3,12 +3,14 @@ package opstep
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"github.com/romarus-top/configurator-backend/internal/problem"
 )
 
 type moveSpec struct {
@@ -79,6 +81,16 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 		status, err = conn.DropNode(ctx, item.TargetID)
 	}
 	if err != nil {
+		// В-В3: точный отказ NGP (право домена, адреса узла) не ждёт разбора — запись не началась.
+		var p *problem.Problem
+		if errors.As(err, &p) {
+			switch p.Code {
+			case problem.CodePermissionDenied:
+				return failResult(item, problem.CodePermissionDenied, nil)
+			case problem.CodeValidationFailed:
+				return failResult(item, problem.CodeValidationFailed, map[string]any{"field": p.Field})
+			}
+		}
 		return unknownResult(item)
 	}
 	if status != "OK" {

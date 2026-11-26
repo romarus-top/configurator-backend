@@ -3,6 +3,11 @@ package ngp
 import (
 	"context"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	"github.com/romarus-top/configurator-backend/internal/problem"
+
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 )
 
@@ -63,6 +68,13 @@ func (c *Conn) AddNode(ctx context.Context, node string, endpoints []string) (st
 	client := domainpb.NewDomainManagerClient(c.cc)
 	resp, err := client.AddNode(ctx, req)
 	if err != nil {
+		// Д1-3, В-В3: INVALID_ARGUMENT — точный отказ NGP по адресам узла: «Unknown endpoints» или
+		// «real node name differs from the requested» (../ngp.axxon/BL/NativeBL/DomainManager.cpp:255-259, :296-304).
+		if st, ok := status.FromError(err); ok && st.Code() == codes.InvalidArgument {
+			p := problem.New(422, problem.CodeValidationFailed, "NGP не принял адреса узла: "+st.Message())
+			p.Field = "/endpoints"
+			return "", p
+		}
 		return "", ToProblem(err)
 	}
 	return resp.GetStatus().String(), nil

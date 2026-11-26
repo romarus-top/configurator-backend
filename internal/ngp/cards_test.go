@@ -2,6 +2,7 @@ package ngp_test
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -113,4 +114,37 @@ func TestSecretPresenceWithoutValue(t *testing.T) {
 		t.Error("значение пароля попало в структуру адаптера")
 	}
 	assertNoSecretProperties(t, device, "user")
+}
+
+// Р1-1, В-В5: на точку несуществующего видеоканала и хранилища NGP кладёт в not_found_objects канонический
+// uid (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992, ArchiveConfigurator.cpp:862-894).
+// Адаптер сверяет его с точкой запроса и за один круг отдаёт точки в notFound, без лишних кругов.
+func TestListUnitsByAccessPointsCanonicalNotFound(t *testing.T) {
+	c, s, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	videoAP := "hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0"
+	storageAP := "hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage"
+	before := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPointsStream"]
+	units, notFound, unreachable, err := c.ListUnitsByAccessPointsStream(ctx, []string{videoAP, storageAP}, 0x5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Calls()["/axxonsoft.bl.config.ConfigurationService/ListUnitsByAccessPointsStream"] - before; got != 1 {
+		t.Errorf("ListUnitsByAccessPointsStream вызван %d раз, ожидали 1", got)
+	}
+	if len(units) != 0 || len(unreachable) != 0 || !slices.Equal(notFound, []string{videoAP, storageAP}) {
+		t.Fatalf("units %d, notFound %v, unreachable %v", len(units), notFound, unreachable)
+	}
+}
+
+func TestAccessPointCanonicalUID(t *testing.T) {
+	cases := map[string]string{
+		"hosts/N/DeviceIpint.7/SourceEndpoint.video:2:1":  "hosts/N/DeviceIpint.7/VideoChannel.2",
+		"hosts/N/MultimediaStorage.Red/MultimediaStorage": "hosts/N/MultimediaStorage.Red",
+		"no/such/ap": "",
+	}
+	for ap, want := range cases {
+		if got := ngp.AccessPointCanonicalUID(ap); got != want {
+			t.Errorf("%s: %q, ожидали %q", ap, got, want)
+		}
+	}
 }

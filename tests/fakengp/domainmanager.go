@@ -5,6 +5,9 @@ import (
 	"strings"
 	"time"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
@@ -28,8 +31,16 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 		}
 		return resp, nil
 	}
+	// Д1-2: узел в переходе — домен «<домен>-TRANSIENT» (../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:494-502),
+	// и fillResponse кладёт его в other_nodes (../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-127).
 	for _, unit := range s.store.Units {
-		if unit.Kind == "server" && unit.Props["allocated"] == true && !s.nodeInTransitionLocked(unit.UID) {
+		if unit.Kind != "server" {
+			continue
+		}
+		switch {
+		case s.nodeInTransitionLocked(unit.UID):
+			resp.OtherNodes = append(resp.OtherNodes, s.enumerateFixtureNode(unit))
+		case unit.Props["allocated"] == true:
 			resp.Nodes = append(resp.Nodes, s.enumerateFixtureNode(unit))
 		}
 	}
@@ -139,9 +150,24 @@ func enumerateNode(name, displayName string) *domainpb.Node {
 	return &domainpb.Node{Name: name, DisplayName: displayName, State: domainpb.NodeStateEnum_STARTED}
 }
 
+// errNoDomainManage — отказ без FEATURE_ACCESS_DOMAIN_MANAGING_OPS (Д1-3).
+// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:629-635.
+func (s *Server) errNoDomainManage() error {
+	if s.opts.NoDomainManage {
+		return status.Error(codes.PermissionDenied, "Insufficient privileges to manage domain")
+	}
+	return nil
+}
+
 // AddNode принимает только известный свободный узел.
-// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:267-368 — проверка HostName, DomainName и adding-ticket.
+// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:215-368 — право домена, адреса, HostName, DomainName и adding-ticket.
+// Д1-3 (stand_d1_domain.out.txt:22-30, :218-220): неизвестное имя без адресов — INVALID_ARGUMENT
+// «Unknown endpoints» (:255-259); адреса, за которыми нет узла, — FAILED (:283-286); повтор —
+// NODE_IS_NOT_FREE без node_name (:308-313; имя NGP ставит только при успехе, :367).
 func (s *Server) AddNode(_ context.Context, req *domainpb.AddNodeRequest) (*domainpb.AddNodeResponse, error) {
+	if err := s.errNoDomainManage(); err != nil {
+		return nil, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.store == nil {
@@ -154,7 +180,7 @@ func (s *Server) AddNode(_ context.Context, req *domainpb.AddNodeRequest) (*doma
 		}
 		if allocated, _ := unit.Props["allocated"].(bool); allocated {
 			// NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:295-313 — повторный приём не является no-op.
-			return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_NODE_IS_NOT_FREE, NodeName: unit.UID}, nil
+			return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_NODE_IS_NOT_FREE}, nil
 		}
 		if unit.Props == nil {
 			unit.Props = map[string]any{}
@@ -168,12 +194,18 @@ func (s *Server) AddNode(_ context.Context, req *domainpb.AddNodeRequest) (*doma
 		s.publishMembershipLocked(unit.UID, unit.Name, true)
 		return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_OK, NodeName: unit.UID}, nil
 	}
+	if len(req.GetCorbaInterface().GetEndpoints()) == 0 {
+		return nil, status.Error(codes.InvalidArgument, "Unknown endpoints")
+	}
 	return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_FAILED}, nil
 }
 
 // DropNode исключает члена текущего домена обратно в свободные узлы.
 // NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:370-463 — removing-ticket и обновление снимка.
 func (s *Server) DropNode(_ context.Context, req *domainpb.DropNodeRequest) (*domainpb.DropNodeResponse, error) {
+	if err := s.errNoDomainManage(); err != nil {
+		return nil, err
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.store == nil {
@@ -240,7 +272,7 @@ func (s *Server) publishMembershipLocked(node, displayName string, added bool) {
 // ngpTransientSuffix — суффикс промежуточного домена (stand_d1_domain.out.txt:297-335).
 const ngpTransientSuffix = "-TRANSIENT"
 
-// startNodeTransitionLocked прячет узел на Options.NodeTransition после смены членства.
+// startNodeTransitionLocked переводит узел в other_nodes на Options.NodeTransition после смены членства.
 // Стенд (Г-1, волна С2): AddNode вернул OK, а EnumerateNodes и корень ListUnits ~3 с не знают узла.
 func (s *Server) startNodeTransitionLocked(node string) {
 	if s.opts.NodeTransition <= 0 {

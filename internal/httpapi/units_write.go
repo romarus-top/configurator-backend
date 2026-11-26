@@ -626,6 +626,9 @@ func itemProblem(item oprec.Item) error {
 		status = http.StatusPreconditionFailed
 	case "NOT_FOUND":
 		status = http.StatusNotFound
+	case "PERMISSION_DENIED":
+		// В-В3: AddNode и DropNode без права управлять доменом (Д1-3).
+		status = http.StatusForbidden
 	case "UPSTREAM_UNAVAILABLE":
 		status = http.StatusServiceUnavailable
 	}

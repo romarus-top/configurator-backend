@@ -74,9 +74,11 @@ func TestFormatFailureCodeContract(t *testing.T) {
 	}
 }
 
+// Д1-3: адреса, за которыми нет узла, — статус FAILED (без адресов неизвестное имя — INVALID_ARGUMENT,
+// TestMoveAddNodeUnknownEndpointsFails).
 func TestMoveFailureCodeContract(t *testing.T) {
 	e := newStepEnv(t)
-	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": stepDomainID(t, e)}), "missing-node")
+	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": stepDomainID(t, e), "endpoints": []string{"192.0.2.1:20111"}}), "missing-node")
 	result := e.stepper(time.Second).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
 	assertStepCode(t, result, "fail", "UPSTREAM_UNAVAILABLE")
 	if result.Item.Params["reason"] != "FAILED" {

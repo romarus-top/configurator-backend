@@ -67,7 +67,10 @@ type Options struct {
 	NoDeviceSetup    bool // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
 	// NoArchiveSetup — все пользователи без FEATURE_ACCESS_ARCHIVES_SETUP: хранилище, том и привязка
 	// по uid и хранилище по точке доступа — not_found_objects, среди детей узла хранилище остаётся (Ч3-2).
-	NoArchiveSetup     bool
+	NoArchiveSetup bool
+	// NoDomainManage — все пользователи без FEATURE_ACCESS_DOMAIN_MANAGING_OPS: AddNode и DropNode —
+	// PERMISSION_DENIED (Д1-3, ../ngp.axxon/BL/NativeBL/DomainManager.cpp:629-635).
+	NoDomainManage     bool
 	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
 	EventHeartbeat     time.Duration // по умолчанию 5 с
 	EventQueueSize     int           // по умолчанию 1024
@@ -78,8 +81,8 @@ type Options struct {
 	// По умолчанию — верхняя граница замера, чтобы ветка адаптера ALREADY_EXISTS проходилась наверняка.
 	// Ноль — 1 с, отрицательное — без занятости.
 	SubscriptionLinger time.Duration
-	// NodeTransition — сколько узел после AddNode или DropNode не виден ни в EnumerateNodes, ни
-	// в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
+	// NodeTransition — сколько узел после AddNode или DropNode не виден ни в nodes и free_nodes
+	// EnumerateNodes (он в other_nodes, Д1-2), ни в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
 	// Ноль — узел виден сразу. Отсчёт идёт по time.Now, а не по Now: часы тестов бывают заморожены.
 	NodeTransition time.Duration
 	// NodeReturnForbidden — сколько узел после /control/node-offline {"offline":false} остаётся FORBIDDEN:

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"maps"
 	"net/http"
 	"strings"
@@ -173,7 +174,12 @@ func readVolumeState(ctx context.Context, source any, idx *index.Index, entry in
 	}
 	states, err := reader.VolumesState(ctx, storage.NGPUID+"/MultimediaStorage", []string{volumeID})
 	if err != nil {
-		return entry, err
+		// Л-2, В-В2: стенд ~0,9 с после создания хранилища отвечает INVALID_ARGUMENT «Can't resolve
+		// reference» (stand_lic_volumes.out.txt:106-110). Том при этом есть: тело без state и usedPercent.
+		slog.Warn("состояние тома не прочитано", "volume", entry.NGPUID, "error", err)
+		delete(entry.Properties, "state")
+		delete(entry.Properties, "usedPercent")
+		return entry, nil
 	}
 	state, ok := states[volumeID]
 	if !ok {
@@ -182,20 +188,41 @@ func readVolumeState(ctx context.Context, source any, idx *index.Index, entry in
 	if !ok {
 		return entry, nil
 	}
-	switch state.State {
-	case "FORMATTING":
-		entry.Properties["state"] = "format"
-	case "MOUNTED":
-		entry.Properties["state"] = "ready"
-	default:
-		entry.Properties["state"] = strings.ToLower(state.State)
-	}
+	inactive := entry.Properties["state"] == "off"
+	entry.Properties["state"] = contractVolumeState(state.State, inactive)
 	if state.CapacityBytes > 0 {
 		entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
 	} else {
 		entry.Properties["usedPercent"] = float64(0)
 	}
 	return entry, nil
+}
+
+// contractVolumeState переводит состояние тома NGP в перечень контракта (В-В2, Н-В2:
+// docs/dev-notes/ngp-ответы-стенд-отказы.md:83-143). UNMOUNTED — открытый, но не смонтированный том:
+// бывает долгим без аренды лицензии, поэтому это open, а не off. off — только том с autoMount=false
+// (UNIT_STATUS_INACTIVE в ListUnits, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958), кроме ошибок.
+// unfmt бакенд не отдаёт: у NGP нет состояния «не отформатирован» (П-С-26).
+func contractVolumeState(ngpState string, inactive bool) string {
+	var state string
+	switch ngpState {
+	case "OPENING", "UNMOUNTED":
+		state = "open"
+	case "FORMATTING":
+		state = "format"
+	case "MOUNTED":
+		state = "ready"
+	case "ERROR_STATE":
+		state = "broken"
+	case "IN_MAINTENANCE":
+		state = "maint"
+	default: // FILE_ERROR_STATE, STATE_UNSPECIFIED и неизвестные значения
+		state = "error"
+	}
+	if inactive && state != "broken" && state != "error" {
+		return "off"
+	}
+	return state
 }
 
 // formatRunning сообщает, держит ли том идущая операция команды format. Захват записи версии

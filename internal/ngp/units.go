@@ -72,6 +72,17 @@ type listUnitsStreamOpener func(context.Context, []string, int32) (listUnitsRece
 func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint bool, open listUnitsStreamOpener) ([]Unit, []string, []string, error) {
 	requested := uniqueStrings(identifiers)
 	remaining := requested
+	// Р1-1, В-В5: NGP кладёт в not_found_objects не точку, а канонический uid её объекта; обратный словарь
+	// сводит его к точке запроса, иначе точка остаётся в remaining на все круги.
+	var canonical map[string]string
+	if byAccessPoint {
+		canonical = make(map[string]string, len(requested))
+		for _, ap := range requested {
+			if uid := AccessPointCanonicalUID(ap); uid != "" {
+				canonical[uid] = ap
+			}
+		}
+	}
 	loaded := make(map[string]bool, len(requested))
 	notFoundSet := map[string]bool{}
 	unreachableSet := map[string]bool{}
@@ -116,6 +127,9 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 			}
 		}
 		for _, uid := range attemptNotFound {
+			if ap, ok := canonical[uid]; ok {
+				uid = ap
+			}
 			if !notFoundSet[uid] {
 				notFoundSet[uid] = true
 				notFound = append(notFound, uid)
@@ -307,4 +321,23 @@ func convertUnit(descriptor *configpb.UnitDescriptor) Unit {
 		unit.Children = append(unit.Children, convertUnit(child))
 	}
 	return unit
+}
+
+// AccessPointCanonicalUID переводит точку доступа в uid объекта, как это делает NGP перед чтением по точке
+// (В-В5, Н-В1: docs/dev-notes/ngp-ответы-стенд-отказы.md:14-82): «<устройство>/SourceEndpoint.video:<k>:<n>» —
+// «<устройство>/VideoChannel.<k>» (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992), точка хранилища
+// «…/MultimediaStorage.<color>/MultimediaStorage» — uid хранилища без хвоста (ArchiveConfigurator.cpp:862-883).
+// Точка другого вида — пустая строка: NGP её не переводит и возвращает как есть.
+func AccessPointCanonicalUID(accessPoint string) string {
+	if device, endpoint, ok := strings.Cut(accessPoint, "/SourceEndpoint.video:"); ok && device != "" {
+		channel, _, ok := strings.Cut(endpoint, ":")
+		if !ok || channel == "" || strings.Contains(channel, "/") {
+			return ""
+		}
+		return device + "/VideoChannel." + channel
+	}
+	if storage, ok := strings.CutSuffix(accessPoint, "/MultimediaStorage"); ok && StorageColor(storage) != "" {
+		return storage
+	}
+	return ""
 }

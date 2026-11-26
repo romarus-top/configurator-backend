@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -719,4 +720,25 @@ func fixtureWithoutCameraNode(t *testing.T, cameraUID string) []byte {
 		t.Fatal(err)
 	}
 	return patch
+}
+
+// Р1-1, Н-В1: незнакомая точка видеоканала — в not_found_objects uid видеоканала
+// (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992, IpintConfigurator.cpp:261-272;
+// стенд — stand_r1_limits.out.txt:25), точка хранилища — uid хранилища без /MultimediaStorage
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:862-894). Точка не того вида — сама точка.
+func TestListUnitsByAccessPointsNotFoundCanonical(t *testing.T) {
+	e, _ := loadedEnv(t)
+	tok := e.login(t).GetTokenValue()
+	resp, err := e.cfg.ListUnitsByAccessPoints(withToken(tok), &configpb.ListUnitsByAccessPointsRequest{AccessPoints: []string{
+		"hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:3:1",
+		"hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage",
+		"no/such/ap",
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"hosts/Node1/DeviceIpint.99999/VideoChannel.3", "hosts/Node1/MultimediaStorage.NoSuch", "no/such/ap"}
+	if !slices.Equal(resp.GetNotFoundObjects(), want) {
+		t.Fatalf("not_found_objects = %v, ожидали %v", resp.GetNotFoundObjects(), want)
+	}
 }
