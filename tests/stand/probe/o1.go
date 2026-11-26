@@ -20,6 +20,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -82,39 +83,124 @@ func o1SVCall(method, path string) (int, string, error) {
 	return resp.StatusCode, strings.TrimSpace(string(b)), nil
 }
 
-// o1Health — адрес NativeBL и состояния проверок узла по /health/service/axxon-next-node.
-func o1Health(node string) (string, []string) {
-	resp, err := http.Get(o1SV + "/health/service/axxon-next-node")
+type o1HealthEntry struct {
+	Service struct {
+		Address string
+		Tags    []string
+	}
+	Checks []struct{ Status string }
+}
+
+type o1Job struct {
+	JobID     string `json:"jobId"`
+	TaskGroup string `json:"taskGroup"`
+	Allocated struct {
+		NetworkPorts []struct {
+			Label string
+			Value int
+		} `json:"networkPorts"`
+	} `json:"allocated"`
+}
+
+func o1GetJSON(url string, v any) error {
+	resp, err := http.Get(url)
 	if err != nil {
-		return "", []string{err.Error()}
+		return err
 	}
 	defer resp.Body.Close()
-	var entries []struct {
-		Service struct {
-			Address string
-			Tags    []string
+	return json.NewDecoder(resp.Body).Decode(v)
+}
+
+// o1AddAllocated — выделенные порты NativeBL задач узлов: группа ngp/ngprunner,
+// jobId ngprunner.<узел> (../supervisor2/svisor/logmonitor/loader.go:33-34), метка NGP_NATIVE_BL.
+func o1AddAllocated(out map[string]map[string]bool, jobs []o1Job) {
+	for _, j := range jobs {
+		if j.TaskGroup != "ngp/ngprunner" {
+			continue
 		}
-		Checks []struct{ Status string }
+		node := strings.TrimPrefix(j.JobID, "ngprunner.")
+		for _, p := range j.Allocated.NetworkPorts {
+			if p.Label == "NGP_NATIVE_BL" {
+				if out[node] == nil {
+					out[node] = map[string]bool{}
+				}
+				out[node][strconv.Itoa(p.Value)] = true
+			}
+		}
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&entries); err != nil {
-		return "", []string{err.Error()}
+}
+
+// o1PickHealth — адрес NativeBL и проверки узла по записям здоровья. После restore у узла
+// ~2-3 мин две записи: старый порт из снимка (passing, процесса нет) и новый (С1-2,
+// docs/dev-notes/работа/stand_c1_restore.out.txt:35-39). Из нескольких записей берётся одна:
+// все проверки passing и порт выделен задаче узла; иначе адреса нет. То же правило —
+// scripts/stand-nodes.py (nodes_from_health).
+func o1PickHealth(node string, entries []o1HealthEntry, alloc map[string]map[string]bool) (string, []string) {
+	type rec struct {
+		addr, port string
+		checks     []string
+		passing    bool
 	}
+	var recs []rec
 	for _, e := range entries {
 		if len(e.Service.Tags) == 0 || e.Service.Tags[0] != node {
 			continue
 		}
-		var checks []string
+		r := rec{passing: len(e.Checks) > 0}
 		for _, c := range e.Checks {
-			checks = append(checks, c.Status)
+			r.checks = append(r.checks, c.Status)
+			r.passing = r.passing && c.Status == "passing"
 		}
 		for _, t := range e.Service.Tags {
 			if v, ok := strings.CutPrefix(t, "port-nativebl="); ok {
-				return e.Service.Address + ":" + v, checks
+				r.addr, r.port = e.Service.Address+":"+v, v
+				break
 			}
 		}
-		return "", checks
+		recs = append(recs, r)
 	}
-	return "", nil
+	switch len(recs) {
+	case 0:
+		return "", nil
+	case 1:
+		return recs[0].addr, recs[0].checks
+	}
+	var good []rec
+	for _, r := range recs {
+		if r.passing && alloc[node][r.port] {
+			good = append(good, r)
+		}
+	}
+	if len(good) == 1 {
+		return good[0].addr, good[0].checks
+	}
+	out := []string{"дубли записей, подождите"}
+	for _, r := range recs {
+		out = append(out, fmt.Sprintf("%s[%s]", r.port, strings.Join(r.checks, " ")))
+	}
+	return "", out
+}
+
+// o1Health — адрес NativeBL и состояния проверок узла по /health/service/axxon-next-node
+// и выделенным портам задач агентов (/nodes, /nodes/<агент>/jobs).
+func o1Health(node string) (string, []string) {
+	var entries []o1HealthEntry
+	if err := o1GetJSON(o1SV+"/health/service/axxon-next-node", &entries); err != nil {
+		return "", []string{err.Error()}
+	}
+	alloc := map[string]map[string]bool{}
+	var agents []struct{ Name string }
+	if err := o1GetJSON(o1SV+"/nodes", &agents); err != nil {
+		return "", []string{err.Error()}
+	}
+	for _, a := range agents {
+		var jobs []o1Job
+		if err := o1GetJSON(o1SV+"/nodes/"+a.Name+"/jobs", &jobs); err != nil {
+			return "", []string{err.Error()}
+		}
+		o1AddAllocated(alloc, jobs)
+	}
+	return o1PickHealth(node, entries, alloc)
 }
 
 // snap — снимок чтений через Node1.

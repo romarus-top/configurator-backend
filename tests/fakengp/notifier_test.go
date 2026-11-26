@@ -163,6 +163,34 @@ func expectEvent(t *testing.T, stream eventStream, name string) {
 	}
 }
 
+// expectCachedEvent — Е1-1: кэшируемое состояние приходит парой «префикс CacheableEvent + тело»
+// (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87).
+func expectCachedEvent(t *testing.T, stream eventStream, tag, name string, retransmit bool) {
+	t.Helper()
+	for {
+		packet, err := recvPacket(t, stream)
+		if err != nil {
+			t.Fatalf("Recv: %v", err)
+		}
+		items := packet.GetItems()
+		if len(items) == 0 {
+			continue
+		}
+		if len(items) != 2 || items[1].GetEventName() != name {
+			t.Fatalf("пакет = %v, ждали префикс и событие %q", packet, name)
+		}
+		prefix := &eventspb.CacheableEvent{}
+		if items[0].GetEventName() != "axxonsoft.bl.events.CacheableEvent" || items[0].GetBody().UnmarshalTo(prefix) != nil {
+			t.Fatalf("префикс = %v, ждали CacheableEvent", items[0])
+		}
+		if prefix.GetTag() != tag || prefix.GetIsRetransmit() != retransmit || prefix.GetId() == "" ||
+			items[0].GetEventType() != items[1].GetEventType() {
+			t.Fatalf("префикс = %v, ждали tag %q is_retransmit %v и тип тела", prefix, tag, retransmit)
+		}
+		return
+	}
+}
+
 func expectHeartbeat(t *testing.T, stream eventStream) {
 	t.Helper()
 	packet, err := recvPacket(t, stream)
@@ -288,7 +316,7 @@ func TestUpdateSubscriptionChangesFiltersAndReplaysCache(t *testing.T) {
 	if err := n.update("update", filters); err != nil {
 		t.Fatalf("UpdateSubscription: %v", err)
 	}
-	expectEvent(t, stream, "cached-state")
+	expectCachedEvent(t, stream, "camera", "cached-state", false)
 	n.server.PublishEvent(testEvent("old-filter", eventspb.EEventType_ET_ConfigChangedEvent))
 	n.server.PublishEvent(testEvent("new-filter", eventspb.EEventType_ET_ObjectActivatedEvent))
 	expectEvent(t, stream, "new-filter")
@@ -407,12 +435,46 @@ func TestPullEventsCachedStateReplayedAndReplaced(t *testing.T) {
 	n.server.PublishCachedEvent("camera", testEvent("current-state", eventspb.EEventType_ET_ObjectActivatedEvent))
 
 	stream, cancel := n.pull(t, "cached", filters)
-	expectEvent(t, stream, "current-state")
+	expectCachedEvent(t, stream, "camera", "current-state", false)
 	expectHeartbeat(t, stream)
+	n.server.PublishCachedEvent("camera", testEvent("live-state", eventspb.EEventType_ET_ObjectActivatedEvent))
+	expectCachedEvent(t, stream, "camera", "live-state", false)
 	cancel()
 	n.awaitRemoved(t, "cached")
 
 	reopened, _ := n.pull(t, "cached", filters)
-	expectEvent(t, reopened, "current-state")
+	expectCachedEvent(t, reopened, "camera", "live-state", false)
 	expectHeartbeat(t, reopened)
+}
+
+// Е1-1: NGP раз в ~100 с повторяет кэш одним элементом RenewCachedEvent{original}
+// с типом исходного события (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:89-101, EventSupplier.cpp:31-43).
+func TestRenewCachedEventsSendsOriginal(t *testing.T) {
+	n := newNotifierEnv(t, 0)
+	filters := &eventspb.EventFilters{Include: []*eventspb.EventFilter{
+		{EventType: eventspb.EEventType_ET_ObjectActivatedEvent},
+	}}
+	n.server.PublishCachedEvent("camera", testEvent("state", eventspb.EEventType_ET_ObjectActivatedEvent, "camera"))
+	stream, _ := n.pull(t, "renew", filters)
+	expectCachedEvent(t, stream, "camera", "state", false)
+	n.server.RenewCachedEvents()
+	for {
+		packet, err := recvPacket(t, stream)
+		if err != nil {
+			t.Fatalf("Recv: %v", err)
+		}
+		items := packet.GetItems()
+		if len(items) == 0 {
+			continue
+		}
+		r := &eventspb.RenewCachedEvent{}
+		if len(items) != 1 || items[0].GetEventName() != "axxonsoft.bl.events.RenewCachedEvent" || items[0].GetBody().UnmarshalTo(r) != nil {
+			t.Fatalf("пакет = %v, ждали один RenewCachedEvent", packet)
+		}
+		if r.GetTag() != "camera" || r.GetOriginal().GetEventName() != "state" ||
+			items[0].GetEventType() != eventspb.EEventType_ET_ObjectActivatedEvent || len(items[0].GetSubjects()) != 1 {
+			t.Fatalf("RenewCachedEvent = %v / %v", items[0], r)
+		}
+		return
+	}
 }

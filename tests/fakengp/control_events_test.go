@@ -57,6 +57,25 @@ func nextEvent(t *testing.T, stream eventStream) *eventspb.Event {
 	}
 }
 
+// nextCachedEvent — тело кэшируемого состояния: пакет «префикс CacheableEvent + тело» (Е1-1).
+func nextCachedEvent(t *testing.T, stream eventStream) *eventspb.Event {
+	t.Helper()
+	for {
+		packet, err := recvPacket(t, stream)
+		if err != nil {
+			t.Fatalf("Recv: %v", err)
+		}
+		items := packet.GetItems()
+		if len(items) == 0 {
+			continue
+		}
+		if len(items) != 2 || items[0].GetEventName() != "axxonsoft.bl.events.CacheableEvent" {
+			t.Fatalf("пакет = %v, ждали префикс CacheableEvent и тело", packet)
+		}
+		return items[1]
+	}
+}
+
 func decodeConfigEvent(t *testing.T, event *eventspb.Event) *eventspb.ConfigChangedEvent {
 	t.Helper()
 	if event.GetEventType() != eventspb.EEventType_ET_ConfigChangedEvent {
@@ -283,21 +302,21 @@ func TestControlDeviceSignalChangesStateAndReplaysLatestCache(t *testing.T) {
 	if rec := postControlPath(t, h, "/control/events", `{"type":"device.signal","deviceId":"`+cameraUID+`","online":false}`); rec.Code != http.StatusOK {
 		t.Fatalf("offline: %d %s", rec.Code, rec.Body)
 	}
-	assertActivationEvent(t, nextEvent(t, first), false)
+	assertActivationEvent(t, nextCachedEvent(t, first), false)
 	cancel()
 	n.awaitRemoved(t, "signal-1")
 
 	second, cancelSecond := n.pull(t, "signal-2", filters)
-	assertActivationEvent(t, nextEvent(t, second), false)
+	assertActivationEvent(t, nextCachedEvent(t, second), false)
 	if rec := postControlPath(t, h, "/control/events", `{"type":"device.signal","deviceId":"`+cameraUID+`","online":true}`); rec.Code != http.StatusOK {
 		t.Fatalf("online: %d %s", rec.Code, rec.Body)
 	}
-	assertActivationEvent(t, nextEvent(t, second), true)
+	assertActivationEvent(t, nextCachedEvent(t, second), true)
 	cancelSecond()
 	n.awaitRemoved(t, "signal-2")
 
 	third, _ := n.pull(t, "signal-3", filters)
-	assertActivationEvent(t, nextEvent(t, third), true)
+	assertActivationEvent(t, nextCachedEvent(t, third), true)
 
 	for _, tc := range []struct {
 		name string
@@ -338,7 +357,7 @@ func TestControlResetDisconnectsAndClearsCachedEvents(t *testing.T) {
 	if rec := postControlPath(t, n.server.ControlHandler(), "/control/events", `{"type":"device.signal","deviceId":"`+cameraUID+`","online":false}`); rec.Code != http.StatusOK {
 		t.Fatalf("signal: %d %s", rec.Code, rec.Body)
 	}
-	assertActivationEvent(t, nextEvent(t, stream), false)
+	assertActivationEvent(t, nextCachedEvent(t, stream), false)
 
 	if rec := postControl(t, n.server.ControlHandler(), `{"fixture":"one-domain"}`); rec.Code != http.StatusOK {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body)

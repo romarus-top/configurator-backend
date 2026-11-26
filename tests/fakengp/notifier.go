@@ -29,7 +29,7 @@ type notifier struct {
 
 	mu     sync.Mutex
 	subs   map[string]*eventSubscription
-	cached map[string]*eventspb.Event
+	cached map[string]cachedEvent
 	// pausedUntil — конец разрыва событий (POST /control/events/break).
 	pausedUntil time.Time
 }
@@ -52,13 +52,18 @@ func newNotifier(heartbeat time.Duration, queueSize int) *notifier {
 		heartbeat: heartbeat,
 		queueSize: queueSize,
 		subs:      map[string]*eventSubscription{},
-		cached:    map[string]*eventspb.Event{},
+		cached:    map[string]cachedEvent{},
 	}
 }
 
 // PublishEvent передаёт обычное событие текущим подписчикам.
 func (s *Server) PublishEvent(ev *eventspb.Event) {
 	s.notifier.Publish(ev)
+}
+
+// RenewCachedEvents шлёт подписчикам повтор кэша RenewCachedEvent, как NGP раз в ~100 с (Е1-1).
+func (s *Server) RenewCachedEvents() {
+	s.notifier.RenewCached()
 }
 
 // PublishCachedEvent заменяет состояние с тем же тегом и передаёт событие подписчикам.
@@ -115,10 +120,25 @@ func (n *notifier) PublishCached(tag string, ev *eventspb.Event) {
 	defer n.mu.Unlock()
 	// NGP: ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:52-65 — кэшируемое состояние
 	// заменяет прежнее по тегу и одновременно уходит как обычное событие.
-	n.cached[tag] = cloneEvent(ev)
-	packet := &eventspb.Events{Items: []*eventspb.Event{cloneEvent(ev)}}
+	c := cachedEvent{tag: tag, id: fmt.Sprintf("cached-%d", n.nextID.Add(1)), ev: cloneEvent(ev)}
+	n.cached[tag] = c
 	for _, sub := range n.subs {
-		n.enqueueLocked(sub, packet)
+		n.enqueueLocked(sub, c.packet())
+	}
+}
+
+// RenewCached — ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:31-43, gRpcEventsFactory.h:89-101:
+// один элемент RenewCachedEvent{original} с типом и subjects исходного события.
+func (n *notifier) RenewCached() {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	for _, c := range n.cached {
+		renew := &eventspb.RenewCachedEvent{Tag: c.tag, Id: c.id, Original: cloneEvent(c.ev)}
+		item := packEvent(c.ev.GetEventType(), renew, c.ev.GetSubjects()...)
+		item.External = c.ev.GetExternal()
+		for _, sub := range n.subs {
+			n.enqueueLocked(sub, &eventspb.Events{Items: []*eventspb.Event{cloneEvent(item)}})
+		}
 	}
 }
 
@@ -237,8 +257,8 @@ func (n *notifier) remove(id string, sub *eventSubscription) {
 func (n *notifier) replayCachedLocked(sub *eventSubscription) {
 	// NGP: ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 —
 	// новому подписчику отправляется снимок кэшированных состояний, а не журнал событий.
-	for _, ev := range n.cached {
-		n.enqueueLocked(sub, &eventspb.Events{Items: []*eventspb.Event{cloneEvent(ev)}})
+	for _, c := range n.cached {
+		n.enqueueLocked(sub, c.packet())
 	}
 }
 
@@ -294,6 +314,21 @@ func cloneFilters(filters *eventspb.EventFilters) *eventspb.EventFilters {
 		return &eventspb.EventFilters{}
 	}
 	return proto.Clone(filters).(*eventspb.EventFilters)
+}
+
+// cachedEvent — состояние в кэше по тегу. id — uuid записи кэша, как у NGP (Е1-1).
+type cachedEvent struct {
+	tag, id string
+	ev      *eventspb.Event
+}
+
+// packet — пара «префикс CacheableEvent + тело», как ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87:
+// префикс несёт тип, subjects и external тела. Повтор кэша копирует сохранённый is_retransmit
+// (EventSupplier.cpp:17-28); подделка не ставит retransmit, поэтому он всегда false.
+func (c cachedEvent) packet() *eventspb.Events {
+	prefix := packEvent(c.ev.GetEventType(), &eventspb.CacheableEvent{Tag: c.tag, Id: c.id}, c.ev.GetSubjects()...)
+	prefix.External = c.ev.GetExternal()
+	return &eventspb.Events{Items: []*eventspb.Event{prefix, cloneEvent(c.ev)}}
 }
 
 func cloneEvent(ev *eventspb.Event) *eventspb.Event {

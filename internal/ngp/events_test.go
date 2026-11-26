@@ -1,8 +1,10 @@
 package ngp_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net"
 	"strings"
 	"testing"
@@ -218,6 +220,44 @@ func TestSubscribeSkipsNotWhitelisted(t *testing.T) {
 	got, _ := next(t, ch)
 	if got.Source != ngp.SourceMembership || got.Name != "after" {
 		t.Fatalf("событие = %+v, ожидали только состав папки after", got)
+	}
+}
+
+// Е1-1, Е1-8: префиксы кэша CacheableEvent и WithdrawCachedEvent и повтор RenewCachedEvent
+// несут тело своего типа с event_type исходного события (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-116).
+// Адаптер пропускает их молча; тело после префикса применяется как обычно.
+func TestSubscribeSkipsCachePrefixesSilently(t *testing.T) {
+	var logs bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+
+	env := startEventsFake(t, 20*time.Millisecond, time.Hour)
+	ch, err := env.conn.Subscribe(t.Context(), fastOptions("cfg-test-prefix", env.session))
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitResync(t, ch)
+	ap := "hosts/NODE1/DeviceIpint.2/SourceEndpoint.video:0:0"
+	body := &eventspb.Event{EventType: eventspb.EEventType_ET_ObjectActivatedEvent, EventName: "axxonsoft.bl.events.ObjectActivatedEvent",
+		Body: mustAny(t, &eventspb.ObjectActivatedEvent{IsActivated: true, ObjectIdExt: &eventspb.ComponentRef{AccessPoint: ap},
+			NodeInfo: &eventspb.NodeRef{Name: "NODE1"}}), Subjects: []string{ap}}
+	env.fake.PublishCachedEvent(ap+"_ET_ObjectActivatedEvent_22", body)
+	env.fake.RenewCachedEvents()
+	env.fake.PublishEvent(&eventspb.Event{EventType: eventspb.EEventType_ET_ObjectActivatedEvent, EventName: "axxonsoft.bl.events.WithdrawCachedEvent",
+		Body: mustAny(t, &eventspb.WithdrawCachedEvent{Tag: ap + "_ET_ObjectActivatedEvent_22", Id: "u1"}), Subjects: []string{ap}})
+	env.fake.PublishEvent(&eventspb.Event{EventType: eventspb.EEventType_ET_GroupMembershipChangedEvent,
+		Body: mustAny(t, &eventspb.GroupMembershipChangedEvent{GroupId: "after"})})
+
+	got, _ := next(t, ch)
+	if want := (ngp.Event{Kind: ngp.KindState, Source: ngp.SourceActivated, Name: ap, Node: "NODE1", Link: "online"}); got != want {
+		t.Fatalf("первое событие = %+v, ожидали тело после префикса %+v", got, want)
+	}
+	if got, _ = next(t, ch); got.Source != ngp.SourceMembership || got.Name != "after" {
+		t.Fatalf("событие = %+v, ожидали только состав папки after: префиксы и повтор кэша — не события", got)
+	}
+	if strings.Contains(logs.String(), "не разобрано") {
+		t.Fatalf("предупреждение на префиксе кэша:\n%s", logs.String())
 	}
 }
 

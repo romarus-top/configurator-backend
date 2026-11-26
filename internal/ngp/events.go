@@ -14,6 +14,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
@@ -393,6 +394,9 @@ func whitelist() *eventspb.EventFilters {
 // convertEvent переводит событие NGP в Event. Типы вне белого списка и тела другого типа пропускаются.
 // Поля — по таблице Н-29 (docs/dev-notes/ngp-ответы-0.3.md:69-95).
 func convertEvent(item *eventspb.Event) (Event, bool) {
+	if isCacheService(item) {
+		return Event{}, false
+	}
 	ev := Event{External: item.GetExternal()}
 	switch item.GetEventType() {
 	case eventspb.EEventType_ET_ConfigChangedEvent:
@@ -457,6 +461,22 @@ func convertEvent(item *eventspb.Event) (Event, bool) {
 		return Event{}, false
 	}
 	return ev, true
+}
+
+// Служебные элементы кэша состояний (Е1-1, Е1-8). NGP шлёт их с event_type исходного события,
+// а тело и event_name — своего типа (../ngp.axxon/BL/NativeBL.common/include/common/PackEvent.h:19-22):
+// префиксы CacheableEvent и WithdrawCachedEvent идут перед телом состояния, RenewCachedEvent{original} —
+// повтор кэша раз в ~100 с (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-116). Тело после префикса
+// разбирается как обычно; повтор не несёт нового состояния, а отказ узла даёт тип 18 (И2).
+var cacheServiceTypes = map[protoreflect.FullName]bool{
+	(&eventspb.CacheableEvent{}).ProtoReflect().Descriptor().FullName():      true,
+	(&eventspb.RenewCachedEvent{}).ProtoReflect().Descriptor().FullName():    true,
+	(&eventspb.WithdrawCachedEvent{}).ProtoReflect().Descriptor().FullName(): true,
+}
+
+// isCacheService — элемент кэша по типу тела; event_name NGP совпадает с ним (PackEvent.h:20).
+func isCacheService(item *eventspb.Event) bool {
+	return item.GetBody() != nil && cacheServiceTypes[item.GetBody().MessageName()]
 }
 
 // unpack разбирает тело события. UnmarshalTo сверяет полное имя типа после последнего «/»,

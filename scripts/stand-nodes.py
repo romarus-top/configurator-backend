@@ -6,7 +6,8 @@
 разделы 3, 4.1). Поэтому файл узлов не хранится в git и строится перед запуском бакенда.
 Секретов в нём нет: учётки и пароли лежат в deploy/stand.env.
 
-Скрипт только читает супервизор (GET /v1/tasks/ngp, GET /v1/health/service/axxon-next-node).
+Скрипт только читает супервизор (GET /v1/tasks/ngp, GET /v1/nodes, GET /v1/nodes/<агент>/jobs,
+GET /v1/health/service/axxon-next-node).
 
     python3 scripts/stand-nodes.py                 # бакенд — на первый живой узел
     python3 scripts/stand-nodes.py --node Node2    # бакенд — на Node2
@@ -31,13 +32,34 @@ def get(url: str):
         return json.load(resp)
 
 
-def nodes_from_health(entries) -> dict:
+def allocated_ports(jobs) -> dict:
+    """Имя узла → выделенные порты NativeBL по задачам агента (GET /v1/nodes/<агент>/jobs).
+
+    Группа ngp/ngprunner, jobId ngprunner.<узел> (../supervisor2/svisor/logmonitor/loader.go:33-34),
+    порт — метка NGP_NATIVE_BL (docs/dev-notes/стенд-супервизор-команды.md:65).
+    """
+    out = {}
+    for j in jobs:
+        if j.get("taskGroup") != "ngp/ngprunner":
+            continue
+        node = (j.get("jobId") or "").removeprefix("ngprunner.")
+        ports = (j.get("allocated") or {}).get("networkPorts") or []
+        out.setdefault(node, set()).update(str(p.get("Value")) for p in ports if p.get("Label") == "NGP_NATIVE_BL")
+    return out
+
+
+def nodes_from_health(entries, allocated: dict) -> dict:
     """Имя узла → адрес, порт NativeBL и живость по записям службы axxon-next-node.
 
     Первый тег службы — имя узла, тег port-nativebl=<порт> — порт NativeBL
     (../supervisor2/svisor/tasks/ngp_job.go, вывод GET /v1/health/service 2026-11-24).
+
+    После restore у узла ~2-3 мин две записи: старый порт из снимка (passing, процесса нет)
+    и новый (С1-2, docs/dev-notes/работа/stand_c1_restore.out.txt:35-39). Из нескольких записей
+    берётся одна: все проверки passing и порт выделен задаче узла. Если такой нет или их
+    больше одной — адреса нет, dup=True.
     """
-    out = {}
+    per = {}
     for e in entries:
         svc = e.get("Service") or {}
         tags = svc.get("Tags") or []
@@ -47,10 +69,22 @@ def nodes_from_health(entries) -> dict:
         if not port.isdigit():
             continue
         checks = [c.get("Status") for c in e.get("Checks") or []]
-        out[tags[0]] = {
+        per.setdefault(tags[0], []).append({
             "addr": f"{svc.get('Address')}:{port}",
+            "port": port,
             "passing": bool(checks) and all(s == "passing" for s in checks),
-        }
+        })
+    out = {}
+    for node, recs in per.items():
+        if len(recs) == 1:
+            r = recs[0]
+            out[node] = {"addr": r["addr"], "passing": r["passing"], "dup": False}
+            continue
+        good = [r for r in recs if r["passing"] and r["port"] in allocated.get(node, set())]
+        if len(good) == 1:
+            out[node] = {"addr": good[0]["addr"], "passing": True, "dup": False}
+        else:
+            out[node] = {"addr": "", "passing": False, "dup": True}
     return out
 
 
@@ -65,7 +99,12 @@ def render(defined: list, live: dict, node: str, ca: str, sv: str) -> str:
     ]
     for name in defined:
         info = live.get(name)
-        state = "passing" if info and info["passing"] else ("не passing" if info else "не запущен")
+        if info and info["dup"]:
+            state = "дубли записей, подождите"
+        elif info:
+            state = "passing" if info["passing"] else "не passing"
+        else:
+            state = "не запущен"
         lines.append(f"# {name}: {state}")
         lines.append(f"STAND_NODE_{key(name)}_ADDR={info['addr'] if info else ''}")
     # Бакенд подключается к одному узлу (internal/config/config.go:65-67).
@@ -90,7 +129,10 @@ def main(argv=None) -> int:
     sv = args.supervisor.rstrip("/")
     try:
         defined = sorted(get(f"{sv}/tasks/ngp"))
-        live = nodes_from_health(get(f"{sv}/health/service/{SERVICE}"))
+        allocated = {}
+        for agent in get(f"{sv}/nodes"):
+            allocated.update(allocated_ports(get(f"{sv}/nodes/{agent['Name']}/jobs")))
+        live = nodes_from_health(get(f"{sv}/health/service/{SERVICE}"), allocated)
     except OSError as err:
         print(f"Супервизор {sv} недоступен: {err}", file=sys.stderr)
         return 1
@@ -103,6 +145,9 @@ def main(argv=None) -> int:
         return 1
     if node not in live:
         print(f"Узел {node} не запущен или не найден: узлы {', '.join(defined)}.", file=sys.stderr)
+        return 1
+    if live[node]["dup"]:
+        print(f"У узла {node} дубли записей в здоровье Consul (С1-2): подождите ~3 мин и повторите.", file=sys.stderr)
         return 1
     if not live[node]["passing"]:
         print(f"Предупреждение: узел {node} не passing.", file=sys.stderr)
