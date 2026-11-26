@@ -1,0 +1,401 @@
+# python3 docs/dev-notes/работа/stand_z1.py .run/z1/z1-20261126-185219.jsonl
+# проба: go run ./tests/stand/probe -z1 -z1-phases lic, постоянный ключ (с 18:45:35); configurator-backend a7897ba, ngp.axxon 64aaee1c65
+# python3 docs/dev-notes/работа/stand_z1.py .run/z1/z1-20261126-185219.jsonl
+# проба: go run ./tests/stand/probe -z1, фазы lic
+
+## фаза lic
+
+шаг 1 [Node1] П13-2 Virtual выключен — 75 мс
+  ответ: {"added": ["Node1/DeviceIpint.3"]}
+  событие ArchiveChangedEvent [Node1/DeviceIpint.3/MultimediaStorage.0] ext {"action": "ADDED"} | Z2: 1 шт., -56…-56 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.3/MultimediaStorage.0] {"action": "ADDED"} | Z1: 1 шт., -56…-56 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.3/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.3/AP",  | L2: 1 шт., -47…-47 мс; Z2: 1 шт., -47…-47 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.3/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.3/AP", "fri | L1: 1 шт., -47…-47 мс; Z1: 1 шт., -47…-47 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "ADDED"} | Z2: 1 шт., -56…-56 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -56…-56 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] {"action": "ADDED"} | Z1: 1 шт., -56…-56 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] {"action": "CHANGED"} | Z1: 1 шт., -56…-56 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.45/SourceEndpoint.audio] ext {"action": "ADDED"} | Z2: 1 шт., -56…-56 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.45/SourceEndpoint.audio] {"action": "ADDED"} | Z1: 1 шт., -56…-56 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "ADDED"} | Z2: 1 шт., -56…-56 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.3/AP] {"action": "ADDED"} | Z1: 1 шт., -56…-56 мс
+  … ещё сигнатур событий: 16
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 1, L1 ObjectActivatedEvent: 9, L2 CameraArmStateEvent: 1, L2 ObjectActivatedEvent: 9, Z1 CameraArmStateEvent: 1, Z1 ObjectActivatedEvent: 9, Z2 CameraArmStateEvent: 1, Z2 ObjectActivatedEvent: 9
+
+шаг 2 [Node1] П13-2 включить Virtual — 165 мс
+  ответ: {}
+  ФАКТ П13-2: ответ ChangeConfig включения hosts/Node1/DeviceIpint.3 получен в 18:52:31.893 (t=0.2s от начала фазы)
+  ФАКТ П13-2 после включения: hosts/Node1/DeviceIpint.3 дескриптор display_id="3", свойство display_id="3", детей 2, config_etag=47350.47350.47350.47350.47350
+  ФАКТ П13-2 после включения:     hosts/Node1/DeviceIpint.3/VideoChannel.0 [VideoChannel] display_id="3"
+  ФАКТ П13-2 после включения:     hosts/Node1/DeviceIpint.3/EmbeddedStorage.0 [EmbeddedStorage] display_id="3.0"
+  ФАКТ П13-2 после включения: канал hosts/Node1/DeviceIpint.3/VideoChannel.0 stripped=false дескриптор display_id="3", сырое свойство display_id есть=false значение="", дети [Streaming Microphone]
+  ФАКТ П13-2 после включения: BatchGetCameras hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0 display_id="3" потоков 1 привязок 1 групп [e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+  ФАКТ П13-1 после включения одноканального: DeviceIpint,1 = true
+  ФАКТ П13-1 после включения одноканального: DeviceIpint,100 = true
+  ФАКТ П13-1 после включения одноканального: DeviceNVR,1 = true
+  ФАКТ П13-1 после включения одноканального: DeviceNVR,100 = true
+  ФАКТ П13-1 после включения одноканального: Node1 = DeviceIpint 3/— (нет в total); MultimediaStorage_Space 2/— (нет в total); VmdaChannelBindingLight 1/— (нет в total)
+  ФАКТ П13-1 после включения одноканального: Node2 = DeviceIpint 1/— (нет в total)
+  событие ArchiveChangedEvent [Node1/DeviceIpint.3/MultimediaStorage.0] ext {"action": "CHANGED"} | Z2: 1 шт., -143…-143 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.3/MultimediaStorage.0] {"action": "CHANGED"} | Z1: 1 шт., -143…-143 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.1/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.1/AP", "fri | L1late: 1 шт., 20013…20013 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.2/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.2/AP", "fri | L1late: 1 шт., 20013…20013 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.3/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.3/AP", "fri | L1late: 1 шт., 20013…20013 мс
+  событие CameraArmStateEvent [Node2/DeviceIpint.3/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node2", "friendly_name": "Node2"}, "camera": {"access_point": "Node2/DeviceIpint.3/AP",  | L1late: 1 шт., 20013…20013 мс
+  событие CameraArmStateEvent [Node2/DeviceIpint.4/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node2", "friendly_name": "Node2"}, "camera": {"access_point": "Node2/DeviceIpint.4/AP",  | L1late: 1 шт., 20014…20014 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -143…-143 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] {"action": "CHANGED"} | Z1: 1 шт., -143…-143 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -143…-143 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.3/AP] {"action": "CHANGED"} | Z1: 1 шт., -143…-143 мс
+  событие ConfigChangedEvent [Node1/DeviceIpint.3,DeviceIpint,Node1] CHANGED Node1/DeviceIpint.3 etag=47349.47349.47349.47349.47349 | L1: 1 шт., -151…-151 мс; Z1: 1 шт., -151…-151 мс
+  … ещё сигнатур событий: 74
+  ObjectActivatedEvent и обёртки кэша: L1 IpDeviceStateChangedEvent: 4, L1 ObjectActivatedEvent: 12, L1 ServiceStatus: 3, L1late CameraArmStateEvent: 5, L1late IpDeviceStateChangedEvent: 8, L1late ObjectActivatedEvent: 132, L1late ServiceStatus: 58, L2 IpDeviceStateChangedEvent: 4, L2 ObjectActivatedEvent: 12, L2 ServiceStatus: 3, Z1 IpDeviceStateChangedEvent: 4, Z1 ObjectActivatedEvent: 12, Z2 IpDeviceStateChangedEvent: 4, Z2 ObjectActivatedEvent: 12
+
+шаг 3 [Node1] П13-1 Virtual IP server включён — 113 мс
+  ответ: {"added": ["Node1/DeviceIpint.4"]}
+  ФАКТ П13-1 после включения многоканального: DeviceIpint,1 = true
+  ФАКТ П13-1 после включения многоканального: DeviceIpint,100 = true
+  ФАКТ П13-1 после включения многоканального: DeviceNVR,1 = true
+  ФАКТ П13-1 после включения многоканального: DeviceNVR,100 = true
+  ФАКТ П13-1 после включения многоканального: Node1 = DeviceIpint 3/— (нет в total); DeviceNVR16 4/— (нет в total); MultimediaStorage_Space 2/— (нет в total); VmdaChannelBindingLight 1/— (нет в total)
+  ФАКТ П13-1 после включения многоканального: Node2 = DeviceIpint 1/— (нет в total)
+  ФАКТ П13-9 прогресс Node1 до запуска #1 t=0.0s: state=INTERRUPTED has_new_data=true promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 прогресс Node1 до запуска: поток отменён клиентом после 1 сообщений
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "ADDED"} | Z2: 1 шт., -81…-81 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "ADDED"} | Z1: 1 шт., -81…-81 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.4/AP",  | L2: 1 шт., -67…-67 мс; Z2: 1 шт., -67…-67 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.4/AP", "fri | L1: 1 шт., -67…-67 мс; L1late: 1 шт., -67…-67 мс; Z1: 1 шт., -67…-67 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | L2: 1 шт., -66…-66 мс; Z2: 1 шт., -66…-66 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | L1: 1 шт., -66…-66 мс; L1late: 1 шт., -66…-66 мс; Z1: 1 шт., -66…-66 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | L2: 1 шт., -65…-65 мс; Z2: 1 шт., -65…-65 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | L1: 1 шт., -65…-65 мс; L1late: 1 шт., -65…-65 мс; Z1: 1 шт., -66…-66 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Nod | L2: 1 шт., -65…-65 мс; Z2: 1 шт., -65…-65 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/D | L1: 1 шт., -65…-65 мс; L1late: 1 шт., -65…-65 мс; Z1: 1 шт., -65…-65 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "ADDED"} | Z2: 1 шт., -81…-81 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -81…-81 мс
+  … ещё сигнатур событий: 138
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 4, L1 IpDeviceStateChangedEvent: 9, L1 ObjectActivatedEvent: 132, L1 ServiceStatus: 13, L1late CameraArmStateEvent: 4, L1late IpDeviceStateChangedEvent: 9, L1late ObjectActivatedEvent: 132, L1late ServiceStatus: 13, L2 CameraArmStateEvent: 4, L2 IpDeviceStateChangedEvent: 9, L2 ObjectActivatedEvent: 132, L2 ServiceStatus: 13, Z1 CameraArmStateEvent: 4, Z1 IpDeviceStateChangedEvent: 9, Z1 ObjectActivatedEvent: 132, Z2 CameraArmStateEvent: 4, Z2 IpDeviceStateChangedEvent: 9, Z2 ObjectActivatedEvent: 132
+
+шаг 4 [Node1] П13-9 DiscoverNode Node1 — 30001 мс; ОШИБКА rpc error: code = Internal desc = Failed to execute Discover command.
+  ФАКТ П13-9 прогресс Node2 до запуска #1 t=0.0s: state=INTERRUPTED has_new_data=true promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 прогресс Node2 до запуска: поток отменён клиентом после 1 сообщений
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 9, L1 IpDeviceStateChangedEvent: 4, L1 ObjectActivatedEvent: 61, L1late CameraArmStateEvent: 9, L1late IpDeviceStateChangedEvent: 4, L1late ObjectActivatedEvent: 61, L2 CameraArmStateEvent: 9, L2 IpDeviceStateChangedEvent: 4, L2 ObjectActivatedEvent: 61, Z1 CameraArmStateEvent: 9, Z1 IpDeviceStateChangedEvent: 4, Z1 ObjectActivatedEvent: 61, Z2 CameraArmStateEvent: 9, Z2 IpDeviceStateChangedEvent: 4, Z2 ObjectActivatedEvent: 61
+
+шаг 5 [Node2] П13-9 DiscoverNode Node2 — 30002 мс; ОШИБКА rpc error: code = Internal desc = Failed to execute Discover command.
+  ObjectActivatedEvent и обёртки кэша: L1 ServiceStatus: 25, L1late ServiceStatus: 25, L2 ServiceStatus: 25
+
+шаг 6 [Node1] П13-12 DiscoverNode Node1 после завершения — 4 мс
+  ФАКТ П13-9 отмена потока Node1 #1 t=0.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 отмена потока Node1 #2 t=5.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 отмена потока Node1: поток отменён клиентом после 2 сообщений
+  ФАКТ П13-9 поток после отмены Node1 #1 t=0.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #2 t=5.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #3 t=10.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #4 t=15.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #5 t=20.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #6 t=25.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #7 t=30.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #8 t=35.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #9 t=40.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #10 t=45.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #11 t=50.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #12 t=55.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #13 t=60.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #14 t=65.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #15 t=70.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #16 t=75.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #17 t=80.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #18 t=85.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #19 t=90.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #20 t=95.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #21 t=100.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #22 t=105.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #23 t=110.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #24 t=115.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #25 t=120.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #26 t=125.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #27 t=130.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #28 t=135.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #29 t=140.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #30 t=145.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #31 t=150.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #32 t=155.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #33 t=160.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #34 t=165.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #35 t=170.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #36 t=175.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #37 t=180.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #38 t=185.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #39 t=190.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #40 t=195.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #41 t=200.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #42 t=205.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #43 t=210.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #44 t=215.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #45 t=220.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #46 t=225.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #47 t=230.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1 #48 t=235.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-9 поток после отмены Node1: конец потока через 240.0s после 48 сообщений: rpc error: code = DeadlineExceeded desc = Deadline Exceeded
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 18, L1 IpDeviceStateChangedEvent: 36, L1 ObjectActivatedEvent: 182, L1 ServiceStatus: 188, L1late CameraArmStateEvent: 18, L1late IpDeviceStateChangedEvent: 36, L1late ObjectActivatedEvent: 182, L1late ServiceStatus: 188, L2 CameraArmStateEvent: 18, L2 IpDeviceStateChangedEvent: 36, L2 ObjectActivatedEvent: 182, L2 ServiceStatus: 188, Z1 CameraArmStateEvent: 18, Z1 IpDeviceStateChangedEvent: 36, Z1 ObjectActivatedEvent: 182, Z2 CameraArmStateEvent: 18, Z2 IpDeviceStateChangedEvent: 36, Z2 ObjectActivatedEvent: 182
+
+шаг 7 [Node1] П13-9 Probe адрес без brand — 6498 мс; ОШИБКА rpc error: code = Internal desc = Internal errors occurred: tracking-id:TBSJfqToQ-O@Node1
+  ФАКТ П13-9 Probe адрес без brand: ошибка за 6.5s: rpc error: code = Internal desc = Internal errors occurred: tracking-id:TBSJfqToQ-O@Node1
+
+шаг 8 [Node1] П13-9 Probe с brand Virtual — 1 мс
+  ФАКТ П13-9 Probe с brand Virtual: за 0.0s устройств 1: [driver=Virtual vendor="Virtual" model="Virtual" mac="" ip=127.0.0.1:80 fw="1.0.0" support=FULL_SUPPORT cat=[IP_DEVICE IP_DEVICE_WITH_STORAGE]]
+
+шаг 9 [Node1] П13-12 Probe с неверным brand — 5012 мс; ОШИБКА rpc error: code = Internal desc = Internal errors occurred: tracking-id:r77Leg2ZQ0e@Node1
+  ФАКТ П13-12 Probe с неверным brand: ошибка за 5.0s: rpc error: code = Internal desc = Internal errors occurred: tracking-id:r77Leg2ZQ0e@Node1
+  ObjectActivatedEvent и обёртки кэша: L1 IpDeviceStateChangedEvent: 2, L1late IpDeviceStateChangedEvent: 2, L2 IpDeviceStateChangedEvent: 2, Z1 IpDeviceStateChangedEvent: 2, Z2 IpDeviceStateChangedEvent: 2
+
+шаг 10 [Node1] П13-12 Probe адрес без устройства — 10001 мс; ОШИБКА rpc error: code = Internal desc = Failed to execute Probe command.
+  ФАКТ П13-12 Probe адрес без устройства: ошибка за 10.0s: rpc error: code = Internal desc = Failed to execute Probe command.
+
+шаг 11 [Node1] П13-12 Probe пустая строка — 1 мс; ОШИБКА rpc error: code = InvalidArgument desc = Connection info is empty.
+  ФАКТ П13-12 Probe пустая строка: ошибка за 0.0s: rpc error: code = InvalidArgument desc = Connection info is empty.
+
+шаг 12 [Node2] П13-9 Probe через Node2 для Node1 — 5014 мс; ОШИБКА rpc error: code = Internal desc = Internal errors occurred: tracking-id:AD2qY5MiQa2@Node1
+  ФАКТ П13-9 Probe через Node2 для Node1: ошибка за 5.0s: rpc error: code = Internal desc = Internal errors occurred: tracking-id:AD2qY5MiQa2@Node1
+
+шаг 13 [Node1.u1] П13-9 DiscoverNode Node1 узкой u1 — 1 мс
+
+шаг 14 [Node1.u1] П13-9 Probe узкой u1 — 5013 мс; ОШИБКА rpc error: code = Internal desc = Internal errors occurred: tracking-id:xBxBjhbnTLS@Node1
+  ФАКТ П13-9 Probe узкой u1: ошибка за 5.0s: rpc error: code = Internal desc = Internal errors occurred: tracking-id:xBxBjhbnTLS@Node1
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 7, L1late CameraArmStateEvent: 7, L2 CameraArmStateEvent: 7, Z1 CameraArmStateEvent: 7, Z2 CameraArmStateEvent: 7
+
+шаг 15 [Node1] П13-12 Virtual с mac_address 02:00:5e:00:53:01 — 105 мс
+  ответ: {"added": ["Node1/DeviceIpint.5"]}
+  ФАКТ П13-12: записан mac_address="02:00:5e:00:53:01", прочитан "02:00:5e:00:53:01" (есть=true)
+  событие ArchiveChangedEvent [Node1/DeviceIpint.5/MultimediaStorage.0] ext {"action": "ADDED"} | Z2: 1 шт., -92…-92 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.5/MultimediaStorage.0] {"action": "ADDED"} | Z1: 1 шт., -92…-92 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.5/AP] ext {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.5/AP",  | L2: 1 шт., -84…-84 мс; Z2: 1 шт., -84…-84 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.5/AP] {"state": "CS_Arm", "node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.5/AP", "fri | L1: 1 шт., -84…-84 мс; L1late: 1 шт., -83…-83 мс; Z1: 1 шт., -84…-84 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.5/AP] ext {"action": "ADDED"} | Z2: 1 шт., -92…-92 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.5/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -92…-92 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.5/AP] {"action": "ADDED"} | Z1: 1 шт., -92…-92 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.5/AP] {"action": "CHANGED"} | Z1: 1 шт., -92…-92 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.50/SourceEndpoint.audio] ext {"action": "ADDED"} | Z2: 1 шт., -92…-92 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.50/SourceEndpoint.audio] {"action": "ADDED"} | Z1: 1 шт., -92…-92 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/AP] ext {"action": "ADDED"} | Z2: 1 шт., -92…-92 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/AP] {"action": "ADDED"} | Z1: 1 шт., -92…-92 мс
+  … ещё сигнатур событий: 19
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 1, L1 ObjectActivatedEvent: 9, L1 ServiceStatus: 1, L1late CameraArmStateEvent: 1, L1late ObjectActivatedEvent: 9, L2 CameraArmStateEvent: 1, L2 ObjectActivatedEvent: 9, L2 ServiceStatus: 2, Z1 CameraArmStateEvent: 1, Z1 ObjectActivatedEvent: 9, Z2 CameraArmStateEvent: 1, Z2 ObjectActivatedEvent: 9
+
+шаг 16 [Node1] П13-12 DiscoverNode Node1 после создания по MAC — 1 мс
+  ФАКТ П13-12 прогресс после создания #1 t=0.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #2 t=5.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #3 t=10.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #4 t=15.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #5 t=20.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #6 t=25.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #7 t=30.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #8 t=35.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #9 t=40.0s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #10 t=45.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #11 t=50.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #12 t=55.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #13 t=60.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #14 t=65.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #15 t=70.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #16 t=75.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #17 t=80.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #18 t=85.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #19 t=90.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #20 t=95.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #21 t=100.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #22 t=105.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #23 t=110.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #24 t=115.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #25 t=120.1s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #26 t=125.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #27 t=130.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #28 t=135.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #29 t=140.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #30 t=145.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #31 t=150.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #32 t=155.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #33 t=160.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #34 t=165.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #35 t=170.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #36 t=175.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #37 t=180.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #38 t=185.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #39 t=190.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #40 t=195.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #41 t=200.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #42 t=205.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #43 t=210.2s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #44 t=215.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #45 t=220.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #46 t=225.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #47 t=230.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания #48 t=235.3s: state=RUNNING has_new_data=false promille=0 finished_time=0 устройств=0, повторов внутри сообщения 0, первые: []
+  ФАКТ П13-12 прогресс после создания: конец потока через 240.0s после 48 сообщений: rpc error: code = DeadlineExceeded desc = Deadline Exceeded
+  ФАКТ П13-12: MAC 02:00:5e:00:53:01 в итоге поиска после создания устройства: false
+  событие ServiceStatus [Node1/AudioDecoder.50] {"service_name": "Node1/AudioDecoder.50", "status": "STARTED"} | L1late: 1 шт., -1…-1 мс
+  событие ServiceStatus [Node1/VideoDecoder.54] {"service_name": "Node1/VideoDecoder.54", "status": "STARTED"} | L1: 1 шт., -1…-1 мс; L1late: 1 шт., -1…-1 мс
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 22, L1 IpDeviceStateChangedEvent: 45, L1 ObjectActivatedEvent: 258, L1 ServiceStatus: 195, L1late CameraArmStateEvent: 22, L1late IpDeviceStateChangedEvent: 45, L1late ObjectActivatedEvent: 258, L1late ServiceStatus: 196, L2 CameraArmStateEvent: 22, L2 IpDeviceStateChangedEvent: 45, L2 ObjectActivatedEvent: 258, L2 ServiceStatus: 194, Z1 CameraArmStateEvent: 22, Z1 IpDeviceStateChangedEvent: 45, Z1 ObjectActivatedEvent: 258, Z2 CameraArmStateEvent: 22, Z2 IpDeviceStateChangedEvent: 45, Z2 ObjectActivatedEvent: 258
+
+шаг 17 [Node1] П13-10 включить IO.0 — 4 мс; ОШИБКА failed 1
+  ответ: {"failed": [{"uid": "Node1/DeviceIpint.3/IO.0", "type": "IO", "properties": [{"id": "enabled", "valueBool": true}]}], "failedReason": [{"description": "fanout request has failed"}]}
+
+шаг 18 [Node1] П13-10 включить Relay.0 — 2 мс; ОШИБКА failed 1
+  ответ: {"failed": [{"uid": "Node1/DeviceIpint.3/IO.0/Relay.0", "type": "Relay", "properties": [{"id": "enabled", "valueBool": true}]}], "failedReason": [{"description": "fanout request has failed"}]}
+
+шаг 19 [Node1.u1] П13-10 охрана CS_Arm узкой u1 — 0 мс; ОШИБКА rpc error: code = PermissionDenied desc = Insufficient privileges to change ArmState!
+  ФАКТ П13-10 охрана CS_Arm узкой u1: ответ err=rpc error: code = PermissionDenied desc = Insufficient privileges to change ArmState!
+
+шаг 20 [Node1] П13-10 охрана CS_Arm администратором — 1 мс
+  ФАКТ П13-10 охрана CS_Arm администратором: ответ err=<nil>
+
+шаг 21 [Node1] П13-10 охрана CS_Disarm администратором — 1 мс
+  ФАКТ П13-10 охрана CS_Disarm администратором: ответ err=<nil>
+  ФАКТ П13-10 реле до через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 реле до через Node1.u1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  событие CameraArmStateEvent [Node1/DeviceIpint.3/AP] ext {"node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.3/AP", "friendly_name": "3 | L2: 1 шт., 1…1 мс; Z2: 1 шт., 1…1 мс
+  событие CameraArmStateEvent [Node1/DeviceIpint.3/AP] {"node_info": {"name": "Node1", "friendly_name": "Node1"}, "camera": {"access_point": "Node1/DeviceIpint.3/AP", "friendly_name": "3.З3  | L1: 1 шт., 1…1 мс; L1late: 1 шт., 1…1 мс; Z1: 1 шт., 1…1 мс
+  ObjectActivatedEvent и обёртки кэша: L1 CameraArmStateEvent: 1, L1late CameraArmStateEvent: 1, L2 CameraArmStateEvent: 1, Z1 CameraArmStateEvent: 1, Z2 CameraArmStateEvent: 1
+
+шаг 22 [Node1.u1] П13-10 SetState ON узкой u1 — 0 мс; ОШИБКА rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 SetState ON узкой u1: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+
+шаг 23 [Node1] П13-10 SetState ON администратором — 0 мс; ОШИБКА rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 SetState ON администратором: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 реле после ON через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ObjectActivatedEvent и обёртки кэша: L1 IpDeviceStateChangedEvent: 2, L1late IpDeviceStateChangedEvent: 2, L2 IpDeviceStateChangedEvent: 2, Z1 IpDeviceStateChangedEvent: 2, Z2 IpDeviceStateChangedEvent: 2
+
+шаг 24 [Node1] П13-10 SetState OFF администратором — 0 мс; ОШИБКА rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 SetState OFF администратором: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+
+шаг 25 [Node1] П13-10 SetState NEUTRAL администратором — 0 мс; ОШИБКА rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 SetState NEUTRAL администратором: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+
+шаг 26 [Node1] П13-10 SetState ON несуществующего реле — 0 мс; ОШИБКА rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:99
+  ФАКТ П13-10 SetState ON несуществующего реле: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:99
+  ФАКТ П13-10 реле после OFF и NEUTRAL через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/StateControl.relay0:0
+  ФАКТ П13-10 ACFA: ListUnitsActions hosts/Node1/DeviceIpint.3 действия []
+  ФАКТ П13-10 ACFA: ListUnitsActions hosts/Node1/DeviceIpint.3/IO.0/Relay.0 действия []
+
+шаг 27 [Node1] П13-10 PerformAction на камере администратором — 0 мс; ОШИБКА rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/AcfaDevice
+  ФАКТ П13-10 PerformAction на камере администратором: error_message="" свойств=0 err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.3/AcfaDevice
+
+шаг 28 [Node1.u1] П13-10 PerformAction на камере узкой u1 — 0 мс; ОШИБКА rpc error: code = PermissionDenied desc = Insufficient privileges to perform actions
+  ФАКТ П13-10 PerformAction на камере узкой u1: error_message="" свойств=0 err=rpc error: code = PermissionDenied desc = Insufficient privileges to perform actions
+
+шаг 29 [Node1] П13-10 трекер на пробной камере — 74 мс
+  ответ: {"added": ["Node1/AVDetector.39"]}
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "CHANGED"} | Z2: 1 шт., -59…-59 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] {"action": "CHANGED"} | Z1: 1 шт., -59…-59 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/EventSupplier] ext {"action": "ADDED"} | Z2: 1 шт., -59…-59 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/EventSupplier] {"action": "ADDED"} | Z1: 1 шт., -59…-59 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/SourceEndpoint.vmda] ext {"action": "ADDED"} | Z2: 1 шт., -59…-59 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/SourceEndpoint.vmda] {"action": "ADDED"} | Z1: 1 шт., -59…-59 мс
+  событие ConfigChangedEvent [Node1/AVDetector.39,AVDetector,Node1] ADDED Node1/AVDetector.39 etag=47409.47409.47409.0.0 | L1: 1 шт., -63…-63 мс; L1late: 1 шт., -63…-63 мс; Z1: 1 шт., -65…-65 мс
+  событие ConfigChangedEvent [Node1/AVDetector.39,AVDetector,Node1] ext ADDED Node1/AVDetector.39 etag=47409.47409.47409.0.0 | L2: 1 шт., -65…-65 мс; Z2: 1 шт., -65…-65 мс
+  событие ConfigChangedEvent [Node1/HeatMapBuilder.0,HeatMapBuilder,Node1] CHANGED Node1/HeatMapBuilder.0 etag=37061.37061.37061.0.0 | L1: 1 шт., -67…-67 мс; L1late: 1 шт., -66…-66 мс; Z1: 1 шт., -67…-67 мс
+  событие ConfigChangedEvent [Node1/HeatMapBuilder.0,HeatMapBuilder,Node1] CHANGED Node1/HeatMapBuilder.0 etag=47409.47409.47409.0.0 | L1: 1 шт., -60…-60 мс; L1late: 1 шт., -60…-60 мс; Z1: 1 шт., -60…-60 мс
+  событие ConfigChangedEvent [Node1/HeatMapBuilder.0,HeatMapBuilder,Node1] ext CHANGED Node1/HeatMapBuilder.0 etag=37061.37061.37061.0.0 | L2: 1 шт., -66…-66 мс; Z2: 1 шт., -66…-66 мс
+  событие ConfigChangedEvent [Node1/HeatMapBuilder.0,HeatMapBuilder,Node1] ext CHANGED Node1/HeatMapBuilder.0 etag=47409.47409.47409.0.0 | L2: 1 шт., -60…-60 мс; Z2: 1 шт., -60…-60 мс
+  … ещё сигнатур событий: 8
+  ObjectActivatedEvent и обёртки кэша: L1 ObjectActivatedEvent: 3, L1late ObjectActivatedEvent: 3, L2 ObjectActivatedEvent: 3, Z1 ObjectActivatedEvent: 3, Z2 ObjectActivatedEvent: 3
+
+шаг 30 [Node1] П13-10 streaming_id трекера на поток камеры 2 — 4 мс; ОШИБКА failed 1
+  ответ: {"failed": [{"uid": "Node1/AVDetector.39", "type": "AVDetector", "properties": [{"id": "streaming_id", "valueString": "Node1/DeviceIpint.2/AP"}]}], "failedReason": [{"description": "fanout request has failed"}]}
+  ФАКТ П13-10: смена streaming_id на hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 — failed=1 ответ={"failed":[{"uid":"hosts/Node1/AVDetector.39","type":"AVDetector","properties":[{"id":"streaming_id","valueString":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"}]}],"failedReason":[{"description":"fanout request has failed"}]}
+  ФАКТ П13-10: streaming_id трекера после попытки = hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0
+  событие ServiceStatus [Node1/HeatMapBuilder.0] ext {"service_name": "Node1/HeatMapBuilder.0", "status": "RESTART_REQUIRED"} | L2: 1 шт., -1…-1 мс
+  событие ServiceStatus [Node1/HeatMapBuilder.0] {"service_name": "Node1/HeatMapBuilder.0", "status": "RESTART_REQUIRED"} | L1: 1 шт., -1…-1 мс; L1late: 1 шт., -1…-1 мс
+  ObjectActivatedEvent и обёртки кэша: L1 ServiceStatus: 1, L1late ServiceStatus: 1, L2 ServiceStatus: 1
+
+## фаза cleanup
+
+шаг 31 [Node1] уборка hosts/Node1/DeviceIpint.3 — 89 мс
+  ответ: {}
+  событие ArchiveChangedEvent [Node1/DeviceIpint.3/MultimediaStorage.0] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.3/MultimediaStorage.0] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.3/AP] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/EventSupplier] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/EventSupplier] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/SourceEndpoint.vmda] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AVDetector.39/SourceEndpoint.vmda] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.45/SourceEndpoint.audio] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.45/SourceEndpoint.audio] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.3/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.3/AP] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  … ещё сигнатур событий: 28
+  ObjectActivatedEvent и обёртки кэша: L1 ObjectActivatedEvent: 18, L1 ServiceStatus: 2, L1late ObjectActivatedEvent: 18, L1late ServiceStatus: 2, L2 ObjectActivatedEvent: 18, L2 ServiceStatus: 2, Z1 ObjectActivatedEvent: 18, Z2 ObjectActivatedEvent: 18
+
+шаг 32 [Node1] уборка hosts/Node1/DeviceIpint.4 — 73 мс
+  ответ: {}
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] ext {"action": "REMOVED"} | Z2: 1 шт., -52…-52 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.4/MultimediaStorage.0] {"action": "REMOVED"} | Z1: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/AP] {"action": "REMOVED"} | Z1: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] ext {"action": "REMOVED"} | Z2: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:1:0] {"action": "REMOVED"} | Z1: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] ext {"action": "REMOVED"} | Z2: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:2:0] {"action": "REMOVED"} | Z1: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] ext {"action": "REMOVED"} | Z2: 1 шт., -52…-52 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.4/SourceEndpoint.video:3:0] {"action": "REMOVED"} | Z1: 1 шт., -52…-52 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.46/SourceEndpoint.audio] ext {"action": "REMOVED"} | Z2: 1 шт., -52…-52 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.46/SourceEndpoint.audio] {"action": "REMOVED"} | Z1: 1 шт., -52…-52 мс
+  … ещё сигнатур событий: 92
+  ObjectActivatedEvent и обёртки кэша: L1 IpDeviceStateChangedEvent: 2, L1 ObjectActivatedEvent: 66, L1 ServiceStatus: 6, L1late IpDeviceStateChangedEvent: 2, L1late ObjectActivatedEvent: 66, L1late ServiceStatus: 6, L2 IpDeviceStateChangedEvent: 2, L2 ObjectActivatedEvent: 66, L2 ServiceStatus: 6, Z1 IpDeviceStateChangedEvent: 2, Z1 ObjectActivatedEvent: 66, Z2 IpDeviceStateChangedEvent: 2, Z2 ObjectActivatedEvent: 66
+
+шаг 33 [Node1] уборка hosts/Node1/DeviceIpint.5 — 90 мс
+  ответ: {}
+  событие ArchiveChangedEvent [Node1/DeviceIpint.5/MultimediaStorage.0] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ArchiveChangedEvent [Node1/DeviceIpint.5/MultimediaStorage.0] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.5/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие CameraChangedEvent [Node1/DeviceIpint.5/AP] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.50/SourceEndpoint.audio] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/AudioDecoder.50/SourceEndpoint.audio] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/AP] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/AP] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/MultimediaStorage.0] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/MultimediaStorage.0] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/SourceEndpoint.audio:0] ext {"action": "REMOVED"} | Z2: 1 шт., -68…-68 мс
+  событие ComponentChangedEvent [Node1/DeviceIpint.5/SourceEndpoint.audio:0] {"action": "REMOVED"} | Z1: 1 шт., -68…-68 мс
+  … ещё сигнатур событий: 58
+  ObjectActivatedEvent и обёртки кэша: L1 IpDeviceStateChangedEvent: 9, L1 ObjectActivatedEvent: 9, L1 ServiceStatus: 15, L1late IpDeviceStateChangedEvent: 9, L1late ObjectActivatedEvent: 9, L1late ServiceStatus: 15, L2 IpDeviceStateChangedEvent: 9, L2 ObjectActivatedEvent: 9, L2 ServiceStatus: 15, Z1 IpDeviceStateChangedEvent: 9, Z1 ObjectActivatedEvent: 9, Z2 IpDeviceStateChangedEvent: 9, Z2 ObjectActivatedEvent: 9
+
+## итог потоков (поток, тип: число событий)
+  L1 ET_CameraArmStateEvent: 86
+  L1 ET_ConfigChangedEvent: 50
+  L1 ET_IpDeviceStateChangedEvent: 159
+  L1 ET_ObjectActivatedEvent: 1015
+  L1 ET_ServiceStatus: 631
+  L1late ET_CameraArmStateEvent: 78
+  L1late ET_ConfigChangedEvent: 45
+  L1late ET_IpDeviceStateChangedEvent: 145
+  L1late ET_ObjectActivatedEvent: 870
+  L1late ET_ServiceStatus: 601
+  L2 ET_CameraArmStateEvent: 86
+  L2 ET_ConfigChangedEvent: 50
+  L2 ET_IpDeviceStateChangedEvent: 159
+  L2 ET_ObjectActivatedEvent: 1015
+  L2 ET_ServiceStatus: 631
+  Z1 ET_ArchiveChangedEvent: 7
+  Z1 ET_CameraArmStateEvent: 94
+  Z1 ET_CameraChangedEvent: 20
+  Z1 ET_ComponentChangedEvent: 75
+  Z1 ET_ConfigChangedEvent: 50
+  Z1 ET_ConfigLinkageChangedEvent: 5
+  Z1 ET_GroupMembershipChangedEvent: 6
+  Z1 ET_IpDeviceStateChangedEvent: 171
+  Z1 ET_ObjectActivatedEvent: 1147
+  Z2 ET_ArchiveChangedEvent: 7
+  Z2 ET_CameraArmStateEvent: 86
+  Z2 ET_CameraChangedEvent: 20
+  Z2 ET_ComponentChangedEvent: 75
+  Z2 ET_ConfigChangedEvent: 50
+  Z2 ET_ConfigLinkageChangedEvent: 5
+  Z2 ET_GroupMembershipChangedEvent: 6
+  Z2 ET_IpDeviceStateChangedEvent: 159
+  Z2 ET_ObjectActivatedEvent: 1023
+  note -: {'kind': 'note', 'msg': 'конец, журнал .run/z1/z1-20261126-185219.jsonl, ошибок шагов 19', 's': 658.533, 'stream': '-', 't': '2026-11-26T19:03:18.113248144+05:00'}
+  closed Z2: {'code': 'Canceled', 'kind': 'closed', 'msg': 'context canceled', 's': 658.533, 'stream': 'Z2', 't': '2026-11-26T19:03:18.113328707+05:00'}
+  closed Z1: {'code': 'Canceled', 'kind': 'closed', 'msg': 'context canceled', 's': 658.533, 'stream': 'Z1', 't': '2026-11-26T19:03:18.113337187+05:00'}
+
