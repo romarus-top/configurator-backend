@@ -63,6 +63,13 @@ type Options struct {
 	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
 	EventHeartbeat     time.Duration // по умолчанию 5 с
 	EventQueueSize     int           // по умолчанию 1024
+	// SubscriptionLinger — сколько subscription_id остаётся занятым после конца потока со стороны клиента:
+	// повторный PullEvents с ним получает ALREADY_EXISTS. Стенд — 0–1082 мс, обычно ~25 мс (Е1-2, П-С-21,
+	// docs/dev-notes/работа/stand_sca2.out.txt:13-25); это стендовый параметр, а не правило NGP: таймера в коде
+	// нет, id занят, пока старый отправитель не завершён (docs/dev-notes/ngp-ответы-стенд-события.md, раздел 2).
+	// По умолчанию — верхняя граница замера, чтобы ветка адаптера ALREADY_EXISTS проходилась наверняка.
+	// Ноль — 1 с, отрицательное — без занятости.
+	SubscriptionLinger time.Duration
 	// NodeTransition — сколько узел после AddNode или DropNode не виден ни в EnumerateNodes, ни
 	// в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
 	// Ноль — узел виден сразу. Отсчёт идёт по time.Now, а не по Now: часы тестов бывают заморожены.
@@ -153,7 +160,7 @@ func New(opts Options) *Server {
 		users:    append([]User(nil), opts.Users...),
 		calls:    map[string]int{},
 		kv:       map[string]sharedKVEntry{},
-		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize),
+		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger),
 		replica:  newReplicaState(),
 	}
 }

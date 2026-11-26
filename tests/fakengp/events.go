@@ -21,9 +21,10 @@ func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent
 		}
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — тип пакета входит в ConfigChangedEvent.
+	// NGP: ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:786-799 — subjects: имя пакета, тип и короткое имя узла (М1-4).
 	return packEvent(eventspb.EEventType_ET_ConfigChangedEvent, &eventspb.ConfigChangedEvent{
 		Name: name, NodeName: node, Type: packetType, Action: action, Etag: etag,
-	}, name)
+	}, name, packetType, node)
 }
 
 // newConfigChangedPair — пара событий одной фиксации пакета, как на стенде: сначала с etag до правки,

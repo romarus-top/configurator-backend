@@ -18,6 +18,8 @@ import (
 const (
 	defaultEventHeartbeat = 5 * time.Second
 	defaultEventQueueSize = 1024
+	// defaultSubscriptionLinger — замер стенда, Е1-2.
+	defaultSubscriptionLinger = time.Second
 )
 
 type notifier struct {
@@ -25,11 +27,14 @@ type notifier struct {
 
 	heartbeat time.Duration
 	queueSize int
+	linger    time.Duration
 	nextID    atomic.Uint64
 
 	mu     sync.Mutex
 	subs   map[string]*eventSubscription
 	cached map[string]cachedEvent
+	// lingering — id, занятые после конца потока со стороны клиента, и срок их освобождения (Е1-2).
+	lingering map[string]time.Time
 	// pausedUntil — конец разрыва событий (POST /control/events/break).
 	pausedUntil time.Time
 }
@@ -41,18 +46,23 @@ type eventSubscription struct {
 	once    sync.Once
 }
 
-func newNotifier(heartbeat time.Duration, queueSize int) *notifier {
+func newNotifier(heartbeat time.Duration, queueSize int, linger time.Duration) *notifier {
 	if heartbeat <= 0 {
 		heartbeat = defaultEventHeartbeat
 	}
 	if queueSize <= 0 {
 		queueSize = defaultEventQueueSize
 	}
+	if linger == 0 {
+		linger = defaultSubscriptionLinger
+	}
 	return &notifier{
 		heartbeat: heartbeat,
 		queueSize: queueSize,
+		linger:    linger,
 		subs:      map[string]*eventSubscription{},
 		cached:    map[string]cachedEvent{},
+		lingering: map[string]time.Time{},
 	}
 }
 
@@ -151,6 +161,7 @@ func (n *notifier) DisconnectAll() {
 		delete(n.subs, id)
 		sub.once.Do(func() { close(sub.done) })
 	}
+	clear(n.lingering)
 }
 
 func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.DomainNotifier_PullEventsServer) error {
@@ -171,7 +182,11 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 		n.mu.Unlock()
 		return status.Error(codes.Unavailable, "поддельный NGP: разрыв событий")
 	}
-	if _, exists := n.subs[id]; exists {
+	if until, ok := n.lingering[id]; ok && !time.Now().Before(until) {
+		delete(n.lingering, id)
+	}
+	_, lingering := n.lingering[id]
+	if _, exists := n.subs[id]; exists || lingering {
 		n.mu.Unlock()
 		// NGP: ../ngp.axxon/BL/NativeBL/NotifierImpl.h:211-218 — активный id нельзя открыть дважды.
 		return status.Errorf(codes.AlreadyExists, "подписка %q уже существует", id)
@@ -240,6 +255,8 @@ func (n *notifier) DisconnectEventChannel(_ context.Context, req *eventspb.Disco
 		delete(n.subs, req.GetSubscriptionId())
 		sub.once.Do(func() { close(sub.done) })
 	}
+	// Disconnect удаляет запись до ответа RPC — id свободен сразу, без окна занятости (Е1-2).
+	delete(n.lingering, req.GetSubscriptionId())
 	// NGP: ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:245-257 —
 	// отсутствующий id молча игнорируется.
 	return &eventspb.DisconnectEventChannelResponse{}, nil
@@ -251,6 +268,12 @@ func (n *notifier) remove(id string, sub *eventSubscription) {
 	if current, ok := n.subs[id]; ok && current == sub {
 		delete(n.subs, id)
 		sub.once.Do(func() { close(sub.done) })
+		// Поток кончился со стороны клиента (отмена, ошибка Send): стенд ещё ~1 с держит id занятым,
+		// пока старый отправитель не завершится (Е1-2). Отключение сервером запись удаляет раньше —
+		// сюда оно не доходит.
+		if n.linger > 0 {
+			n.lingering[id] = time.Now().Add(n.linger)
+		}
 	}
 }
 

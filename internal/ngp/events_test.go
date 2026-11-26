@@ -350,6 +350,44 @@ func TestSubscribeAlreadyExistsRetries(t *testing.T) {
 	}
 }
 
+// Е1-2: адаптер сам рвёт канал по тишине, а NGP ещё ~1 с держит id занятым (ALREADY_EXISTS).
+// Переподключение проходит ветку «ALREADY_EXISTS → DisconnectEventChannel → повтор».
+func TestSubscribeReopenAfterOwnBreakPassesAlreadyExists(t *testing.T) {
+	env := startEventsFake(t, time.Hour, time.Hour)
+	ch, err := env.conn.Subscribe(t.Context(), fastOptions("cfg-test-linger", env.session))
+	if err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(3 * time.Second)
+	for env.fake.Calls()[eventspb.DomainNotifier_DisconnectEventChannel_FullMethodName] == 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("за 3 с нет DisconnectEventChannel, PullEvents %d", env.fake.Calls()[eventspb.DomainNotifier_PullEvents_FullMethodName])
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	// Обычные события получает только открытый канал: публикуем, пока одно не дойдёт.
+	tick := time.NewTicker(50 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		select {
+		case ev := <-ch:
+			if ev.Kind == ngp.KindResync || ev.Kind == ngp.KindHeartbeat {
+				continue
+			}
+			if ev.Source != ngp.SourceMembership {
+				t.Fatalf("после переоткрытия событие = %+v", ev)
+			}
+			return
+		case <-tick.C:
+			if time.Now().After(deadline.Add(3 * time.Second)) {
+				t.Fatal("после переоткрытия события нет")
+			}
+			env.fake.PublishEvent(&eventspb.Event{EventType: eventspb.EEventType_ET_GroupMembershipChangedEvent,
+				Body: mustAny(t, &eventspb.GroupMembershipChangedEvent{GroupId: "g"})})
+		}
+	}
+}
+
 func TestSubscribeRenewsToken(t *testing.T) {
 	env := startEventsFake(t, 20*time.Millisecond, 2*time.Second)
 	renewed := make(chan ngp.Session, 4)

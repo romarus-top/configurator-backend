@@ -1,6 +1,7 @@
 package fakengp
 
 import (
+	"slices"
 	"testing"
 
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
@@ -44,8 +45,13 @@ func TestEventBuilders(t *testing.T) {
 			if tc.event.GetEventType() != tc.eventType {
 				t.Fatalf("тип = %v, want %v", tc.event.GetEventType(), tc.eventType)
 			}
-			if len(tc.event.GetSubjects()) != 1 || tc.event.GetSubjects()[0] != tc.subject {
-				t.Fatalf("subjects = %v, want [%s]", tc.event.GetSubjects(), tc.subject)
+			want := []string{tc.subject}
+			if tc.eventType == eventspb.EEventType_ET_ConfigChangedEvent {
+				// М1-4: имя пакета, тип и короткое имя узла (../ngp.axxon/BL/NativeBL/EventTypeTraits.h:786-799).
+				want = []string{tc.subject, "DeviceIpint", "n1"}
+			}
+			if got := tc.event.GetSubjects(); !slices.Equal(got, want) {
+				t.Fatalf("subjects = %v, want %v", got, want)
 			}
 			switch tc.eventType {
 			case eventspb.EEventType_ET_ConfigChangedEvent:

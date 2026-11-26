@@ -1,0 +1,31 @@
+$ go run ./tests/stand/probe -sc-a2     # 2026-11-26 18:13 (+05), ЗАПИСЬ: имя устройства 1 меняется и возвращается; демо-лицензия вне окна (INACTIVE)
+# журнал .run/sca2/sca2-20261126-181320.jsonl (не в git); строки событий потоков S20 опущены, итог — строки ФАКТ
+узел Node1, адрес 192.168.1.51:11371
+== С-А2: старт 2026-11-26T18:13:20+05:00, журнал .run/sca2/sca2-20261126-181320.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T13:18:20Z
+t=   3.4s S20    ЗАПИСЬ имя устройства 1: "Главный вход С-А2-543" err=<nil>
+t=   7.8s S20    ЗАПИСЬ возврат имени устройства 1: "Главный вход" err=<nil>
+ФАКТ П-С-20: фильтр subject="Node1" — событий пакета hosts/Node1/DeviceIpint.1: 4; subjects события [hosts/Node1/DeviceIpint.1 DeviceIpint Node1]
+ФАКТ П-С-20: фильтр subject="hosts/Node1/DeviceIpint.1" — событий пакета hosts/Node1/DeviceIpint.1: 4; subjects события [hosts/Node1/DeviceIpint.1 DeviceIpint Node1]
+ФАКТ П-С-20: фильтр subject="DeviceIpint" — событий пакета hosts/Node1/DeviceIpint.1: 4; subjects события [hosts/Node1/DeviceIpint.1 DeviceIpint Node1]
+ФАКТ П-С-20: фильтр subject="hosts/Node1" — событий пакета hosts/Node1/DeviceIpint.1: 0; subjects события []
+ФАКТ П-С-20: фильтр subject="" — событий пакета hosts/Node1/DeviceIpint.1: 4; subjects события [hosts/Node1/DeviceIpint.1 DeviceIpint Node1]
+t=  12.8s S21    повтор 0: открыт через 977 мс после разрыва, ALREADY_EXISTS 36 раз
+t=  12.8s S21    повтор 1: открыт через 25 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  12.8s S21    повтор 2: открыт через 26 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  12.9s S21    повтор 3: открыт через 27 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  12.9s S21    повтор 4: открыт через 26 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  12.9s S21    повтор 5: открыт через 25 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  13.0s S21    повтор 6: открыт через 26 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  13.0s S21    повтор 7: открыт через 27 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  13.0s S21    повтор 8: открыт через 26 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  13.1s S21    повтор 9: открыт через 26 мс после разрыва, ALREADY_EXISTS 1 раз
+t=  13.1s S21    повтор 10: открыт через 0 мс после разрыва, ALREADY_EXISTS 0 раз
+t=  13.1s S21    повтор 11: открыт через 26 мс после разрыва, ALREADY_EXISTS 1 раз
+ФАКТ П-С-21: задержка до открытия тем же id после разрыва, мс (12 повторов): 0, 25, 25, 26, 26, 26, 26, 26, 26, 27, 27, 977
+ФАКТ П-С-21: разрыв, сразу DisconnectEventChannel (err=<nil>), открытие тем же id — OK
+ФАКТ П-С-21: разрыв, сразу DisconnectEventChannel (err=<nil>), открытие тем же id — OK
+ФАКТ П-С-21: разрыв, сразу DisconnectEventChannel (err=<nil>), открытие тем же id — OK
+ФАКТ П-С-21: разрыв, сразу DisconnectEventChannel (err=<nil>), открытие тем же id — OK
+ФАКТ П-С-21: разрыв, сразу DisconnectEventChannel (err=<nil>), открытие тем же id — OK
+ФАКТ П-С-21: разрыв, сразу DisconnectEventChannel (err=<nil>), открытие тем же id — OK

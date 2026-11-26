@@ -223,6 +223,7 @@ func TestPullEventsNoReplayAfterReconnect(t *testing.T) {
 	n.awaitActive(t, "reconnect", includeConfig())
 	cancel()
 	n.awaitRemoved(t, "reconnect")
+	n.release(t, "reconnect")
 
 	n.server.PublishEvent(testEvent("lost", eventspb.EEventType_ET_ConfigChangedEvent, "packet"))
 
@@ -441,6 +442,7 @@ func TestPullEventsCachedStateReplayedAndReplaced(t *testing.T) {
 	expectCachedEvent(t, stream, "camera", "live-state", false)
 	cancel()
 	n.awaitRemoved(t, "cached")
+	n.release(t, "cached")
 
 	reopened, _ := n.pull(t, "cached", filters)
 	expectCachedEvent(t, reopened, "camera", "live-state", false)
