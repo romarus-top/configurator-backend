@@ -180,6 +180,8 @@ func main() {
 	eventsWrite := flag.String("events-write", "", "ЗАПИСЬ: волна Е1, шаг 2 — правки объектов Node1 при журнале PullEvents: main (правки, разрыв, адрес вне сети, срок токена) или flood (серия правок при непрочитанной подписке); затем POST /test/reset")
 	floodN := flag.Int("flood-n", 1500, "число правок для -events-write flood")
 	eventsKA := flag.Duration("keepalive", 60*time.Second, "keepalive клиента gRPC для -events")
+	o1 := flag.Bool("o1", false, "ЗАПИСЬ: волна О1 — остановка задачи Node2 через супервизор при открытых PullEvents, чтения и правки через Node1, запуск Node2 и ответы NativeBL до входа в домен; журнал .run/o1/; затем scripts/stand-nodes.py и docs/dev-notes/работа/stand_reset.sh")
+	o1Hold := flag.Duration("o1-hold", 90*time.Second, "сколько держать Node2 остановленным для -o1")
 	volRead := flag.Bool("vol-read", false, "только чтение: находка Т1и-2 — тома в индексе бакенда: disk, mode, dir, file, наличие секретов")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
@@ -207,6 +209,10 @@ func main() {
 			n = "Node1"
 		}
 		probeR1(nodes, creds, n, *r1CC)
+		return
+	}
+	if *o1 {
+		probeO1(nodes, creds, ".run/o1", *o1Hold)
 		return
 	}
 	if *licRead {
