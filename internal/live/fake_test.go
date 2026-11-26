@@ -401,3 +401,86 @@ func TestLiveDomainMembershipAgainstFakeNGP(t *testing.T) {
 		break
 	}
 }
+
+// TestLiveNodeOfflineAgainstFakeNGP — отказ и возврат узла (О1-1, В-А1): по HOST_STOPPED узел offline,
+// его камеры unknown (В-И2); HOST_FORBIDDEN держит узел не online; по событию без status (HOST_STARTED)
+// узел online, а связь камер возвращает пересборка (Л-5).
+func TestLiveNodeOfflineAgainstFakeNGP(t *testing.T) {
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := fakengp.New(fakengp.Options{Password: "secret", EventHeartbeat: 200 * time.Millisecond, NodeReturnForbidden: 300 * time.Millisecond})
+	if err := s.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(s)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) { return dialBuf(ctx, addr) }))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close(); stop() })
+	control := httptest.NewServer(s.ControlHandler())
+	t.Cleanup(control.Close)
+	session, err := conn.Authenticate(t.Context(), "root", "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	store := &recStore{Cache: cache}
+	hub := make(chanHub, 256)
+	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: buildFromNGP(conn)})
+	t.Cleanup(m.Close)
+	key := index.Key{Generation: 1}
+	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
+		return buildFromNGP(conn)(ctx, session, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	m.Ensure(key, session)
+	waitFor3s(t, func() bool { live, _ := store.lastLive(); return live })
+
+	nodeOffline := func(offline bool) {
+		t.Helper()
+		body := `{"node":"` + st.Cameras[0].NodeUID + `","offline":false}`
+		if offline {
+			body = `{"node":"` + st.Cameras[0].NodeUID + `","offline":true}`
+		}
+		resp, err := http.Post(control.URL+"/control/node-offline", "application/json", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusNoContent {
+			t.Fatalf("node-offline: %d", resp.StatusCode)
+		}
+	}
+	link := func(ngpUID string) string {
+		t.Helper()
+		entry, ok := cache.Current(key).ByNGP(ngpUID)
+		if !ok {
+			t.Fatalf("%s нет в индексе", ngpUID)
+		}
+		return entry.Status.Link
+	}
+	nodeUID := "hosts/" + st.Cameras[0].NodeUID
+	camera := st.Cameras[0].VideoAP
+	cameraBefore := link(camera)
+	if got := link(nodeUID); got != "online" || cameraBefore == "unknown" {
+		t.Fatalf("до отказа: узел %q, камера %q", got, cameraBefore)
+	}
+
+	nodeOffline(true)
+	waitFor3s(t, func() bool { return link(nodeUID) == "offline" && link(camera) == "unknown" })
+
+	nodeOffline(false)
+	waitFor3s(t, func() bool { return link(nodeUID) == "unknown" }) // HOST_FORBIDDEN
+	if got := link(camera); got != "unknown" {
+		t.Errorf("камера в окне FORBIDDEN: %q, ждали unknown", got)
+	}
+	waitFor3s(t, func() bool { return link(nodeUID) == "online" && link(camera) == cameraBefore })
+}

@@ -74,6 +74,11 @@ type Options struct {
 	// в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
 	// Ноль — узел виден сразу. Отсчёт идёт по time.Now, а не по Now: часы тестов бывают заморожены.
 	NodeTransition time.Duration
+	// NodeReturnForbidden — сколько узел после /control/node-offline {"offline":false} остаётся FORBIDDEN:
+	// HOST_FORBIDDEN в начале, событие без status (HOST_STARTED) и STARTED в EnumerateNodes в конце.
+	// Стенд с лицензией — ~10 с (О1-1, stand_lic_o1_cameras.out.txt:83, :237-242). Ноль — оба события сразу.
+	// Отсчёт по time.Now.
+	NodeReturnForbidden time.Duration
 	// KVEchoLag — SharedKV как на Consul (стенд, волна С2, часть 4): перезапись существующего ключа
 	// отдаёт в Updated ревизию из запроса, и столько же чтение отдаёт её, а любой Commit этого ключа
 	// конфликтует; потом виден настоящий номер. Запись того же значения тоже меняет ревизию.

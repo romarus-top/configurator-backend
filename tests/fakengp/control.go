@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
@@ -29,14 +30,20 @@ type controlBody struct {
 }
 
 type controlState struct {
-	mu             sync.Mutex
-	generation     uint64
-	actor          string
-	holdArmed      bool
-	holdAfter      bool
-	holdWaiting    bool
-	holdRelease    chan struct{}
-	offlineNodes   map[string]bool
+	mu           sync.Mutex
+	generation   uint64
+	actor        string
+	holdArmed    bool
+	holdAfter    bool
+	holdWaiting  bool
+	holdRelease  chan struct{}
+	offlineNodes map[string]bool
+	// nodeStates — состояние узла в EnumerateNodes после node-offline (О1-1); нет записи — по набору.
+	nodeStates map[string]domainpb.NodeStateEnum_NodeState
+	// nodeSeq — счётчик вызовов node-offline, nodeLast — номер последнего вызова узла:
+	// отложенный конец возврата не перетирает более поздний вызов или сброс.
+	nodeSeq        uint64
+	nodeLast       map[string]uint64
 	kvOffline      bool
 	licenseLimits  map[string]int
 	failNext       map[string]int
@@ -150,6 +157,8 @@ func (s *Server) ControlHandler() http.Handler {
 		state.mu.Lock()
 		state.actor = b.ActAs
 		clear(state.offlineNodes)
+		clear(state.nodeStates)
+		clear(state.nodeLast)
 		state.kvOffline = false
 		clear(state.licenseLimits)
 		clear(state.failNext)
@@ -314,27 +323,11 @@ func (s *Server) ControlHandler() http.Handler {
 			http.Error(w, "нужен непустой node", http.StatusBadRequest)
 			return
 		}
-		s.mu.Lock()
-		known := false
-		if s.store != nil {
-			for _, unit := range s.store.Units {
-				if unit.Kind == "server" && unit.UID == body.Node {
-					known = true
-					break
-				}
-			}
-		}
-		s.mu.Unlock()
-		if !known {
+		if _, known := s.serverUnit(body.Node); !known {
 			http.Error(w, "узел не найден", http.StatusNotFound)
 			return
 		}
-		state.mu.Lock()
-		if state.offlineNodes == nil {
-			state.offlineNodes = map[string]bool{}
-		}
-		state.offlineNodes[body.Node] = body.Offline
-		state.mu.Unlock()
+		s.setNodeOffline(body.Node, body.Offline)
 		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("POST /control/token-ttl", func(w http.ResponseWriter, r *http.Request) {

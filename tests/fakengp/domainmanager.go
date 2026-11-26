@@ -30,24 +30,108 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 	}
 	for _, unit := range s.store.Units {
 		if unit.Kind == "server" && unit.Props["allocated"] == true && !s.nodeInTransitionLocked(unit.UID) {
-			resp.Nodes = append(resp.Nodes, enumerateFixtureNode(unit))
+			resp.Nodes = append(resp.Nodes, s.enumerateFixtureNode(unit))
 		}
 	}
 	for _, unit := range s.store.FreeNodes {
 		if !s.nodeInTransitionLocked(unit.UID) {
-			resp.FreeNodes = append(resp.FreeNodes, enumerateFixtureNode(unit))
+			resp.FreeNodes = append(resp.FreeNodes, s.enumerateFixtureNode(unit))
 		}
 	}
 	return resp, nil
 }
 
-func enumerateFixtureNode(unit Unit) *domainpb.Node {
+// enumerateFixtureNode зовётся под s.mu; состояние после /control/node-offline важнее набора.
+func (s *Server) enumerateFixtureNode(unit Unit) *domainpb.Node {
 	node := enumerateNode(unit.UID, unit.Name)
+	node.State = s.nodeState(unit)
+	return node
+}
+
+// nodeState — состояние узла для EnumerateNodes: после node-offline — из управления (О1-1), иначе из набора.
+func (s *Server) nodeState(unit Unit) domainpb.NodeStateEnum_NodeState {
+	s.control.mu.Lock()
+	state, ok := s.control.nodeStates[unit.UID]
+	s.control.mu.Unlock()
+	if ok {
+		return state
+	}
 	// UNVERIFIED: status.link=offline набора отображается в STOPPED; состояния живого NGP проверяются в П3-5.
 	if unit.Link == "offline" {
-		node.State = domainpb.NodeStateEnum_STOPPED
+		return domainpb.NodeStateEnum_STOPPED
 	}
-	return node
+	return domainpb.NodeStateEnum_STARTED
+}
+
+// serverUnit ищет узел набора по uid.
+func (s *Server) serverUnit(uid string) (Unit, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.store != nil {
+		for _, unit := range s.store.Units {
+			if unit.Kind == "server" && unit.UID == uid {
+				return unit, true
+			}
+		}
+	}
+	return Unit{}, false
+}
+
+// setNodeOffline — /control/node-offline: отказ и возврат узла по прогону с лицензией (О1-1, В-А1):
+// отказ — HOST_STOPPED и STOPPED (stand_lic_o1_cameras.out.txt:237); возврат — HOST_FORBIDDEN и FORBIDDEN
+// (:83, :238-239), через Options.NodeReturnForbidden — событие без status (HOST_STARTED) и STARTED (:240-242).
+// Задержку отказа (~2 с на стенде) подделка не повторяет: тест сам решает, когда звать node-offline.
+// Ночной путь без лицензии (HOST_CRASHED, затем HOST_STOPPED) подделка не повторяет.
+// Повтор того же состояния событий не даёт. Чтения недоступного узла (offlineNodes) меняются сразу.
+func (s *Server) setNodeOffline(node string, offline bool) {
+	unit, _ := s.serverUnit(node)
+	s.mu.Lock()
+	_, domainUID := s.domainNames(s.store)
+	forbidden := s.opts.NodeReturnForbidden
+	s.mu.Unlock()
+	domain := strings.TrimPrefix(domainUID, "domains/")
+	publish := func(st eventspb.HostStatus_EHostState) {
+		s.PublishEvent(newHostStatusChangedEvent(node, unit.Name, domain, st))
+	}
+
+	current := s.nodeState(unit)
+	state := &s.control
+	state.mu.Lock()
+	defer state.mu.Unlock()
+	if state.offlineNodes == nil {
+		state.offlineNodes = map[string]bool{}
+		state.nodeStates = map[string]domainpb.NodeStateEnum_NodeState{}
+		state.nodeLast = map[string]uint64{}
+	}
+	state.offlineNodes[node] = offline
+	switch {
+	case offline && current != domainpb.NodeStateEnum_STOPPED:
+		state.nodeSeq++
+		state.nodeLast[node] = state.nodeSeq
+		state.nodeStates[node] = domainpb.NodeStateEnum_STOPPED
+		publish(eventspb.HostStatus_HOST_STOPPED)
+	case !offline && current == domainpb.NodeStateEnum_STOPPED:
+		state.nodeSeq++
+		seq := state.nodeSeq
+		state.nodeLast[node] = seq
+		state.nodeStates[node] = domainpb.NodeStateEnum_FORBIDDEN
+		publish(eventspb.HostStatus_HOST_FORBIDDEN)
+		finish := func() {
+			state.nodeStates[node] = domainpb.NodeStateEnum_STARTED
+			publish(eventspb.HostStatus_HOST_STARTED)
+		}
+		if forbidden <= 0 {
+			finish()
+			return
+		}
+		time.AfterFunc(forbidden, func() {
+			state.mu.Lock()
+			defer state.mu.Unlock()
+			if state.nodeLast[node] == seq {
+				finish()
+			}
+		})
+	}
 }
 
 // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54,85-97
