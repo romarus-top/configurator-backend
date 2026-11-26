@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -523,6 +524,14 @@ func TestStateEventWithoutRPC(t *testing.T) {
 		t.Errorf("в поток ушло %+v, ожидали entity.changed со status", changes)
 	}
 
+	// Пересборка не теряет связь, которую NGP в снимке не знает (is_activated=false).
+	r.ngp.set(func(f *fakeNGP) { f.activated = false })
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(3)
+	if got := r.camera().Status.Link; got != "offline" {
+		t.Errorf("связь после пересборки = %q, ожидали offline", got)
+	}
+
 	// Узел по имени из HostStatus.
 	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID, Link: "offline"})
 	r.settle()
@@ -532,13 +541,9 @@ func TestStateEventWithoutRPC(t *testing.T) {
 	if node.Status.Link != "offline" {
 		t.Errorf("узел после HostStatus: %q", node.Status.Link)
 	}
-
-	// Пересборка не теряет связь, которую NGP в снимке не знает (is_activated=false).
-	r.ngp.set(func(f *fakeNGP) { f.activated = false })
-	r.send(ngp.Event{Kind: ngp.KindResync})
-	r.waitRebuilds(3)
-	if got := r.camera().Status.Link; got != "offline" {
-		t.Errorf("связь после пересборки = %q, ожидали offline", got)
+	// Камера узла не в сети — unknown (Л-5, В-И2).
+	if got := r.camera().Status.Link; got != "unknown" {
+		t.Errorf("камера после отказа узла: %q, ожидали unknown", got)
 	}
 }
 
@@ -617,6 +622,69 @@ func TestHostStoppedInDomainIsOutage(t *testing.T) {
 	}
 	if node, _ := r.cache.Current(r.key).ByNGP(nodeUID); node.Status.Link != "offline" {
 		t.Errorf("узел после отказа: link=%q, ожидали offline", node.Status.Link)
+	}
+}
+
+// Л-5, В-И2: кэш состояний NGP отдаёт камеры остановленного узла как is_activated=true
+// (stand_lic_o1_cameras.out.txt:333-337). Пока узел не online, камера узла — unknown.
+func TestNodeOutageMakesCamerasUnknown(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	if got := r.camera().Status.Link; got != "online" {
+		t.Fatalf("до отказа: link=%q, ожидали online", got)
+	}
+	step := func(events ...ngp.Event) {
+		t.Helper()
+		for _, ev := range events {
+			r.send(ev)
+		}
+		r.settle()
+		r.clock.Advance(100 * time.Millisecond)
+		r.settle()
+	}
+	host := func(link string) ngp.Event {
+		return ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID, Link: link}
+	}
+	cameraEv := func(link string) ngp.Event {
+		return ngp.Event{Kind: ngp.KindState, Source: ngp.SourceActivated, Name: cameraAP, Node: nodeName, Link: link}
+	}
+
+	step(host("offline"))
+	if got := r.camera().Status.Link; got != "unknown" {
+		t.Errorf("после отказа узла: link=%q, ожидали unknown", got)
+	}
+	idx := r.cache.Current(r.key)
+	node, _ := idx.ByNGP(nodeUID)
+	deps := idx.ServerEntries(node.UID)
+	if len(deps) != 2 || !slices.Contains(deps, r.camera().UID) { // камера и её поток
+		t.Errorf("записи узла %v, ожидали камеру %s и её поток", deps, r.camera().UID)
+	}
+	for _, uid := range deps {
+		if e, _ := idx.Get(uid); e.Status.Link != "unknown" {
+			t.Errorf("%s (%s) после отказа узла: link=%q, ожидали unknown", uid, e.Kind, e.Status.Link)
+		}
+	}
+	// Новый поток во время отказа получает из кэша is_activated=true.
+	step(cameraEv("online"))
+	if got := r.camera().Status.Link; got != "unknown" {
+		t.Errorf("кэш при остановленном узле: link=%q, ожидали unknown", got)
+	}
+	// Узел вернулся: связь камеры даёт пересборка (снимок is_activated=true), а не повтор кэша.
+	step(host("online"))
+	r.waitRebuilds(3)
+	if got := r.camera().Status.Link; got != "online" {
+		t.Errorf("после возврата узла: link=%q, ожидали online из снимка", got)
+	}
+	// Узел, который и так online, пересборку не запускает.
+	step(host("online"))
+	if got := r.ngp.rebuilds(); got != 3 {
+		t.Errorf("пересборок после повторного online: %d, ожидали 3", got)
+	}
+	// Отказ и кэш камеры в одной пачке: порядок событий в пачке соблюдается.
+	step(host("offline"), cameraEv("online"))
+	if got := r.camera().Status.Link; got != "unknown" {
+		t.Errorf("отказ и кэш в одной пачке: link=%q, ожидали unknown", got)
 	}
 }
 

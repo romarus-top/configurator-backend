@@ -48,13 +48,14 @@ const (
 
 // Причины пересборки — для журнала (ADR-012, index_rebuilds_total{reason}).
 const (
-	reasonEvent     = "event"
-	reasonReconnect = "reconnect"
-	reasonAudit     = "audit"
-	reasonRetry     = "retry"
-	reasonPoll      = "poll"
-	reasonFallback  = "refresh-fallback"
-	reasonDomain    = "domain-membership" // событие узла сменило состав домена (Д1-1)
+	reasonEvent      = "event"
+	reasonReconnect  = "reconnect"
+	reasonAudit      = "audit"
+	reasonRetry      = "retry"
+	reasonPoll       = "poll"
+	reasonFallback   = "refresh-fallback"
+	reasonDomain     = "domain-membership" // событие узла сменило состав домена (Д1-1)
+	reasonNodeOnline = "node-online"       // узел вернулся в сеть (Л-5)
 )
 
 // Source открывает подписку на события NGP; *ngp.Conn подходит.
@@ -326,7 +327,7 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		if len(stateEvents) > 0 {
 			pending := stateEvents
 			stateEvents = nil
-			// Смена состава домена (Д1-1) не требует отдельной пересборки: она уже идёт.
+			// Смена состава домена и возврат узла не требуют отдельной пересборки: она уже идёт.
 			if _, err := w.applyState(pending); errors.Is(err, index.ErrGone) {
 				w.log.Info("живой индекс: ключа больше нет в кэше")
 				return false
@@ -507,11 +508,11 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			stateBatch = nil
 			events := stateEvents
 			stateEvents = nil
-			need, err := w.applyState(events)
+			reason, err := w.applyState(events)
 			if errors.Is(err, index.ErrGone) {
 				return
 			}
-			if need && !rebuild(reasonDomain) {
+			if reason != "" && !rebuild(reason) {
 				return
 			}
 		case <-timerC(retry):
@@ -697,12 +698,15 @@ func (w *watcher) poll(ctx context.Context) (need bool, err error) {
 
 // applyState применяет пачку событий связи без RPC. Объект, которого нет в индексе, пропускается:
 // его состояние придёт с ближайшей пересборкой. ByNGP разрешается внутри Store.Update по актуальному индексу.
-// need — событие узла сменило состав домена (Д1-1): индекс нужно пересобрать.
-func (w *watcher) applyState(events []ngp.Event) (need bool, err error) {
+// reason — причина пересборки, если она нужна: событие узла сменило состав домена (Д1-1)
+// или узел вернулся в сеть (Л-5); пусто — не нужна.
+func (w *watcher) applyState(events []ngp.Event) (reason string, err error) {
 	skip := domainPairStops(events)
 	_, _, changes, err := w.m.o.Store.Edit(w.key, func(idx *index.Index) (*index.Index, []index.Change, error) {
-		need = false // Edit может повторить fn на индексе пересборки
+		reason = "" // Edit может повторить fn на индексе пересборки
 		updates := make([]index.StatusUpdate, 0, len(events))
+		// Связь узлов с учётом уже разобранных событий пачки: порядок событий соблюдается (Л-5).
+		nodeLinks := map[string]string{}
 		for n, ev := range events {
 			ngpUID := ev.Name
 			if ev.Source == ngp.SourceHost {
@@ -713,10 +717,11 @@ func (w *watcher) applyState(events []ngp.Event) (need bool, err error) {
 				// Узел, которого нет в индексе, вошёл в домен или вышел из него: после AddNode
 				// NGP ~3 с не перечисляет узел (Г-1), и пересборка могла его не увидеть.
 				if ev.Source == ngp.SourceHost && !strings.HasSuffix(ev.Domain, ngp.TransientDomainSuffix) {
-					need = true
+					reason = reasonDomain
 				}
 				continue
 			}
+			link := ev.Link
 			if ev.Source == ngp.SourceHost {
 				if skip[n] {
 					continue
@@ -725,22 +730,70 @@ func (w *watcher) applyState(events []ngp.Event) (need bool, err error) {
 				case membershipTransient:
 					continue
 				case membershipChanged:
-					need = true
+					reason = reasonDomain
 					continue
 				}
+				prev, seen := nodeLinks[ngpUID]
+				if !seen {
+					prev = entry.Status.Link
+				}
+				nodeLinks[ngpUID] = link
+				if link == "online" && prev != "online" {
+					// Узел вернулся: события камер могли прийти, пока он не был online, и дать
+					// unknown, а повтора кэша после HOST_STARTED может не быть (И2, stand_i2_o1live.out.txt).
+					// Связь камер берёт пересборка: снимок после возврата знает is_activated.
+					if reason == "" {
+						reason = reasonNodeOnline
+					}
+				}
+				if link != "online" {
+					// Узел не в сети: кэш NGP о его камерах врёт (Л-5), их связь неизвестна (В-И2).
+					for _, uid := range idx.ServerEntries(entry.UID) {
+						if dep, err := idx.Get(uid); err == nil {
+							status := dep.Status
+							status.Link = "unknown"
+							updates = append(updates, index.StatusUpdate{UID: uid, Status: status})
+						}
+					}
+				}
+			} else if nodeDown(idx, entry.NGPUID, nodeLinks) {
+				link = "unknown"
 			}
 			status := entry.Status
-			status.Link = ev.Link
+			status.Link = link
 			updates = append(updates, index.StatusUpdate{UID: entry.UID, Status: status})
 		}
 		updated, changes := idx.ApplyStatus(updates)
 		return updated, changes, nil
 	})
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	w.publish(changes)
-	return need, nil
+	return reason, nil
+}
+
+// nodeDown — узел объекта (hosts/<узел>/… в NGP uid) не в сети или недоступен снимку.
+// Кэш состояний NGP отдаёт камеры остановленного узла как is_activated=true
+// (Л-5, stand_lic_o1_cameras.out.txt:333-337), поэтому связь таких объектов — unknown (В-И2).
+func nodeDown(idx *index.Index, ngpUID string, nodeLinks map[string]string) bool {
+	rest, ok := strings.CutPrefix(ngpUID, "hosts/")
+	if !ok {
+		return false
+	}
+	name, _, ok := strings.Cut(rest, "/")
+	if !ok {
+		return false
+	}
+	nodeUID := "hosts/" + name
+	if link, ok := nodeLinks[nodeUID]; ok {
+		return link != "online"
+	}
+	node, ok := idx.ByNGP(nodeUID)
+	if !ok {
+		return false
+	}
+	return node.Unreachable || node.Status.Link != "online"
 }
 
 // domainPairStops отмечает HOST_STOPPED, за которым в той же пачке идёт событие того же узла

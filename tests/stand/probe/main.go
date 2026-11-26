@@ -184,6 +184,7 @@ func main() {
 	licEdge := flag.Bool("lic-edge", false, "ЗАПИСЬ: граница окна демо-ключа (Л-1) — потоки событий и раз в 5 с состояние лицензии, камер и архива AliceBlue через Node1; в -lic-edge-enable включает камеру 4, в конце выключает; журнал .run/licedge/")
 	licEdgeEnable := flag.String("lic-edge-enable", "18:01:30", "время стенда, когда -lic-edge включает камеру 4")
 	licEdgeUntil := flag.String("lic-edge-until", "18:07:00", "время стенда, до которого работает -lic-edge")
+	o1Live := flag.Bool("o1-live", false, "ЗАПИСЬ: волна И2 — живой индекс бакенда через Node1, остановка Node2 через супервизор на 60 с и запуск; связь Node2 и камер в индексе; затем python3 scripts/stand-nodes.py")
 	d1Live := flag.Bool("d1-live", false, "ЗАПИСЬ: волна И1 — живой индекс бакенда через Node1, AddNode и DropNode Node3; изменения узлов в потоке и allocated Node3; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
 	d1 := flag.Bool("d1", false, "ЗАПИСЬ: волна Д1 — AddNode Node3 через Node1 (узкая учётка, неверный адрес, штатно, повтор), DropNode Node3 и повтор при открытых PullEvents на Node1, Node2, Node3; журнал .run/d1/; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
 	d1Ident := flag.Bool("d1-ident", false, "ЗАПИСЬ: волна Д1 — AddNode с именем Node3 и CORBA-адресами Node4, AddNode неизвестного имени; вошедший узел проба сразу исключает; журнал .run/d1/")
@@ -229,6 +230,10 @@ func main() {
 	}
 	if *d1 {
 		probeD1(nodes, creds, ".run/d1")
+		return
+	}
+	if *o1Live {
+		probeO1Live(nodes, creds)
 		return
 	}
 	if *d1Live {

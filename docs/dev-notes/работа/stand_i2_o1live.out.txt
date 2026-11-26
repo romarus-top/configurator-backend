@@ -1,0 +1,122 @@
+# go run ./tests/stand/probe -o1-live (И2, ЗАПИСЬ); без строк «пакетное чтение» и «тело события не разобрано»
+# Прогон 1, o1live-155856.log: правило без пересборки при возврате узла; «камера3» — запись, которую дал ByNGP(точка доступа) (поток или камера)
+узел Node1, адрес 192.168.1.51:11371
+== И2 (ЗАПИСЬ): старт 2026-11-26T15:58:57+05:00; живой индекс через Node1, остановка и запуск Node2
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T11:03:57Z
+time=2026-11-26T15:58:57.632+05:00 level=INFO msg="живой индекс: подписка запущена" key=e235d692276b2872
+time=2026-11-26T15:58:57.656+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=reconnect duration=21.842933ms changes=0
++194ms    поток: entity.changed stream камера1 status_only=true link=online allocated=<nil>
++5.09s    [до] Node2=online камера1=online камера3=unknown камера4=unknown
++5.094s   DELETE /tasks/ngp/Node2/jobs: 200  ok
++10.099s  [отказ] Node2=online камера1=online камера3=unknown камера4=unknown
++10.567s  поток: entity.changed server Node2 status_only=true link=offline allocated=true
++15.101s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++20.104s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++25.108s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++30.112s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++35.116s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++40.12s   [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++45.123s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++50.127s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++55.128s  [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++1m0.128s [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++1m5.133s [отказ] Node2=offline камера1=online камера3=unknown камера4=unknown
++1m5.139s PUT /tasks/ngp/Node2/jobs: 201  ok
++1m10.142s [возврат] Node2=offline камера1=online камера3=unknown камера4=unknown
++1m15.146s [возврат] Node2=offline камера1=online камера3=unknown камера4=unknown
++1m17.388s поток: entity.changed server Node2 status_only=true link=unknown allocated=true
++1m20.15s [возврат] Node2=unknown камера1=online камера3=unknown камера4=unknown
++1m25.154s [возврат] Node2=unknown камера1=online камера3=unknown камера4=unknown
++1m28.374s поток: entity.changed server Node2 status_only=true link=online allocated=true
++1m30.155s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++1m35.157s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++1m40.16s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++1m45.161s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++1m50.165s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++1m55.167s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m0.168s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m5.169s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m10.171s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m15.173s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m20.176s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m25.178s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m30.179s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m35.18s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m40.182s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m45.183s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m50.186s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++2m55.189s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m0.189s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m5.192s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m10.194s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m15.196s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m20.198s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m25.201s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m30.204s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m35.207s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m40.208s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m45.209s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m50.211s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++3m55.212s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m0.213s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m5.215s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m10.218s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m15.22s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m20.22s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m25.223s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m30.225s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m35.227s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m40.23s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m45.232s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m50.234s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++4m55.237s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++5m0.24s  [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++5m5.241s [возврат] Node2=online камера1=online камера3=unknown камера4=unknown
++5m15.242s [итог] Node2=online камера1=online камера3=unknown камера4=unknown
+time=2026-11-26T16:04:12.784+05:00 level=INFO msg="живой индекс: подписка закрыта" key=e235d692276b2872
+
+# Прогон 2, o1live-160703.log: с пересборкой node-online; метки — записи камер Node2 по виду (camera, stream)
+узел Node1, адрес 192.168.1.51:11371
+== И2 (ЗАПИСЬ): старт 2026-11-26T16:07:05+05:00; живой индекс через Node1, остановка и запуск Node2
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T11:12:05Z
+time=2026-11-26T16:07:05.100+05:00 level=INFO msg="живой индекс: подписка запущена" key=e235d692276b2872
+time=2026-11-26T16:07:05.124+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=reconnect duration=22.572463ms changes=0
++194ms    поток: entity.changed stream stream:DeviceIpint.3 status_only=true link=online allocated=<nil>
++5.092s   [до] Node1=online Node2=online camera:DeviceIpint.3=online stream:DeviceIpint.3=online camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++5.097s   DELETE /tasks/ngp/Node2/jobs: 200  ok
++10.099s  [отказ] Node1=online Node2=online camera:DeviceIpint.3=online stream:DeviceIpint.3=online camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++11.093s  поток: entity.changed camera camera:DeviceIpint.3 status_only=true link=unknown allocated=<nil>
++11.093s  поток: entity.changed server Node2 status_only=true link=offline allocated=true
++11.093s  поток: entity.changed stream stream:DeviceIpint.3 status_only=true link=unknown allocated=<nil>
++15.1s    [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++20.103s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++25.103s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++30.104s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++35.105s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++40.108s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++45.109s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++50.111s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++55.111s  [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m0.113s [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m5.114s [отказ] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m5.122s PUT /tasks/ngp/Node2/jobs: 201  ok
++1m10.123s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m15.124s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m20.125s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m25.125s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m30.126s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m35.127s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m40.129s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m45.131s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m50.133s [возврат] Node1=online Node2=offline camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++1m54.85s поток: entity.changed server Node2 status_only=true link=unknown allocated=true
++1m55.134s [возврат] Node1=online Node2=unknown camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++2m0.136s [возврат] Node1=online Node2=unknown camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++2m5.137s [возврат] Node1=online Node2=unknown camera:DeviceIpint.3=unknown stream:DeviceIpint.3=unknown camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++2m5.138s поток: entity.changed server Node2 status_only=true link=online allocated=true
++2m5.138s поток: entity.changed stream stream:DeviceIpint.3 status_only=true link=online allocated=<nil>
+time=2026-11-26T16:09:10.221+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=node-online duration=73.90015ms changes=1
++2m5.212s поток: entity.changed camera camera:DeviceIpint.3 status_only=true link=online allocated=<nil>
++2m10.138s [возврат] Node1=online Node2=online camera:DeviceIpint.3=online stream:DeviceIpint.3=online camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
++2m20.141s [итог] Node1=online Node2=online camera:DeviceIpint.3=online stream:DeviceIpint.3=online camera:DeviceIpint.4=unknown stream:DeviceIpint.4=unknown
+time=2026-11-26T16:09:25.150+05:00 level=INFO msg="живой индекс: подписка закрыта" key=e235d692276b2872

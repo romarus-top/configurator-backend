@@ -28,8 +28,8 @@ type d1LivePub struct {
 	start   time.Time
 	cache   *index.Cache
 	key     index.Key
-	nodeUID map[string]string // внешний uid → имя узла
-	status  int               // StatusOnly у узлов
+	nodeUID map[string]string // внешний uid → метка (узел или камера)
+	status  int               // StatusOnly у отслеживаемых записей
 }
 
 func (p *d1LivePub) Publish(_ string, changes []index.Change) {
@@ -49,8 +49,8 @@ func (p *d1LivePub) Publish(_ string, changes []index.Change) {
 		if c.StatusOnly {
 			p.status++
 		}
-		fmt.Printf("+%-8v поток: %s %s uid=%s status_only=%v link=%s allocated=%v\n",
-			time.Since(p.start).Round(time.Millisecond), c.Type, c.Kind, c.UID, c.StatusOnly, link, allocated)
+		fmt.Printf("+%-8v поток: %s %s %s status_only=%v link=%s allocated=%v\n",
+			time.Since(p.start).Round(time.Millisecond), c.Type, c.Kind, p.nodeUID[c.UID], c.StatusOnly, link, allocated)
 	}
 }
 

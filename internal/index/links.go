@@ -235,3 +235,19 @@ func entryReferences(entry Entry) []string {
 	}
 	return refs
 }
+
+// ServerEntries — uid камер сервера и их потомков (потоки, детекторы): записи, чья связь
+// зависит от связи узла (Л-5).
+func (i *Index) ServerEntries(serverID string) []string {
+	cameras, _ := i.serverCameras.get(serverID)
+	var out []string
+	var walk func(entries []*Entry)
+	walk = func(entries []*Entry) {
+		for _, entry := range entries {
+			out = append(out, entry.UID)
+			walk(i.childrenOf(entry.UID))
+		}
+	}
+	walk(cameras)
+	return out
+}
