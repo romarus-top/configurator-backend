@@ -1,0 +1,180 @@
+== Опорные утверждения ==
+[ok] NBL/ConfiguratorUtils.h:75 ← GetVersion() const
+[ok] NBL/IpintConfigurator.cpp:279 ← settings.GetVersion()
+[ok] NBL/IpintConfigurator.cpp:290 ← FillConfigInfoDFT
+[ok] NBL/ConfiguratorUtils.cpp:310 ← FillConfigInfo(&unit
+[ok] NBL/ConfiguratorUtils.cpp:313 ← unit.mutable_units()
+[ok] NBL/ConfiguratorUtils.h:190 ← set_config_etag
+[ok] NBL/TopologyProvider.cpp:470 ← packet.Version.Id.in()
+[ok] NBL/TopologyProvider.cpp:583 ← m_configVersions.find
+[ok] NBL/IpintConfigurator.cpp:2472 ← GetConfigVersion
+[ok] NBL/GlobalTrackerConfigurator.cpp:764 ← GetConfigVersion
+[ok] IS/ConfigCodec.h:15 ← PART_MAIN
+[ok] IS/ConfigCodec.h:19 ← PART_SECRETS
+[ok] IS/ConfigCodec.cpp:21 ← VERSION_PARTS = 5
+[ok] IS/ConfigCodec.cpp:26 ← SLOT_SECRETS = 4
+[ok] IS/ConfigCodec.cpp:36 ← main.meta.offers.metaoffers.secrets
+[ok] IS/ConfigBackendConsul.cpp:54 ← rec.ModifyIndex
+[ok] IS/ConfigCodec.cpp:94 ← part.version.empty()
+[ok] IS/ConfigCodec.cpp:101 ← stored.version.empty()
+[ok] IS/ConfigCodec.cpp:103 ← JoinVersion
+[ok] IS/ConfigCodec.cpp:293 ← outPacket.Version.Id
+[ok] IS/ConfigCodec.cpp:333 ← src.Mask & nis::CONF_MAIN
+[ok] IS/ConfigCodec.cpp:343 ← JoinVersion(destTokens)
+[ok] IS/tests/TestConfigCodec.cpp:203 ← "1.2.3.4.5"
+[ok] IS/tests/TestConfigCodec.cpp:223 ← "1.1.9.1.1"
+[ok] IS/ConfigBackendHg.cpp:81 ← content.GetRevision()
+[ok] IS/ConfigManager.cpp:306 ← EnableConsulConfigManager()
+[ok] IS/ConfigManager.cpp:308 ← CConfigManagerConsul
+[ok] IS/ConfigManager.cpp:313 ← CConfigManagerHg
+[ok] IS/SharedDatabaseManager.cpp:380 ← EnableConsulConfigManager()
+[ok] IS/ConfigRepo.cpp:874 ← CreateConfigBackendHg
+[ok] IS/ConfigRepo.cpp:887 ← CreateConfigBackendConsul
+[ok] RC/src/Envar.cpp:745 ← NGP_ENABLE_CONSUL_CONFIG_MANAGER
+[ok] RC/src/Envar.cpp:790 ← false
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:177 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/ConfigurationService.cpp:590 ← PrepareListUnit
+[ok] NBL/ConfigurationService.cpp:612 ← add_not_found_objects
+[ok] NBL/ConfigurationService.cpp:1757 ← listUnits
+[ok] NBL/ConfigurationService.cpp:1805 ← AsyncListUnits
+[ok] NBL/ConfigurationService.cpp:1922 ← PrepareListUnitByAPs
+[ok] NBL/ConfigurationService.cpp:1945 ← add_not_found_objects(ap)
+[ok] NBL/NodesConfigurator.cpp:97 ← loader.Nodes()->Order()
+[ok] NBL/NodesConfigurator.cpp:98 ← loader.ConfigNames()->Order()
+[ok] NBL/NodesConfigurator.cpp:164 ← UNIT_TYPE_DEVICEIPINT
+[ok] NBL/NodesConfigurator.cpp:166 ← AddStrippedDeviceUnit
+[ok] NBL/IpintConfigurator.cpp:2464 ← set_stripped(true)
+[ok] NBL/IpintConfigurator.cpp:2474 ← WithProperties()
+[ok] NBL/IpintConfigurator.cpp:2476 ← PROP_NAME_VENDOR
+[ok] NBL/IpintConfigurator.cpp:2491 ← DISPLAY_ID
+[ok] OUT/stand_ch3_rights.out.txt:93 ← not_found=['hosts/Node1/DeviceIpint.1']
+[ok] OUT/stand_ch3_rights.out.txt:102 ← not_found=['hosts/Node1/DeviceIpint.1/VideoChannel.0']
+[ok] OUT/stand_ch3_rights.out.txt:113 ← ответы одинаковы: True
+[ok] OUT/stand_ch3_rights.out.txt:127 ← stripped=True
+[ok] NBL/IpintChangeBrandModel.cpp:72 ← initEmbeddedStorages(settings)
+[ok] NBL/IpintConfiguratorHelper.cpp:1703 ← embeddedStorages
+[ok] NBL/IpintConfiguratorHelper.cpp:1719 ← deviceInfo.storageRef
+[ok] NBL/GenericDeviceConfigurator.cpp:1908 ← isMember("embeddedStorages")
+[ok] NBL/GenericDeviceConfigurator.cpp:1334 ← not associated with video channels
+[ok] NBL/IpintConfigurator.cpp:640 ← EMBEDDEDSTORAGE_UNITTYPE
+[ok] NBL/IpintAddUnit.cpp:422 ← embeddedStorages.empty()
+[ok] NBL/IpintAddUnit.cpp:433 ← EMBEDDEDSTORAGE_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:1919 ← storageRef.empty()
+[ok] MMS/CIpInt30.cpp:249 ← embeddedStorages.begin()
+[ok] MMS/CIpInt30.cpp:691 ← EmbeddedStoragePtr
+[ok] MMS/EmbeddedStorage.cpp:322 ← MultimediaStorage.
+[ok] MMS/EmbeddedStorage.cpp:448 ← "src."
+[ok] MMS/EmbeddedStorage.cpp:455 ← ActivateServant
+[ok] NBL/IpintConfigurator.cpp:356 ← ListEmbeddedStorages
+[ok] NBL/IpintListUnit.cpp:1901 ← EMBEDDEDSTORAGE_UNITTYPE
+[ok] NBL/IpintListUnit.cpp:1904 ← deviceUnit->add_units()
+[ok] NBL/IpintListUnit.cpp:1828 ← composeMultimediaStorageAP
+[ok] NBL/IpintListUnit.cpp:1835 ← set_uid(reqUnit.id)
+[ok] NBL/IpintListUnit.cpp:1836 ← set_access_point(accessPoint)
+[ok] NBL/IpintConfiguratorHelper.cpp:1807 ← MULTIMEDIA_STORAGE
+[ok] NBL/IpintConfiguratorHelper.cpp:2071 ← EMBEDDEDSTORAGE_UNITTYPE
+[ok] OUT/stand_ch3_rights.out.txt:135 ← hosts/Node1/DeviceIpint.1/MultimediaStorage.0
+[ok] OUT/stand_ch3_rights.out.txt:163 ← встроенное: ответ по точке доступа равен ответу по uid: True
+[ok] NBL/ComponentModel.cpp:930 ← MultimediaStorage(f.AccessPoint()
+[ok] NBL/ComponentModel.cpp:941 ← EmbeddedIntoIpDevice
+[ok] NBL/ComponentModel.cpp:1670 ← Archive(ms.Id()
+[ok] NBL/ComponentConverter.cpp:100 ← set_access_point(inLogical.Id())
+[ok] NBL/ComponentConverter.cpp:269 ← set_is_embedded
+[ok] NBL/NodeService.cpp:81 ← std::any_of
+[ok] NBL/NodeService.cpp:93 ← HasArchiveAccess
+[ok] NBL/NodeService.cpp:1039 ← ArchivesSorted()
+[ok] NBL/NodeService.cpp:1050 ← hasArchiveAccess
+[ok] NBL/NodeService.cpp:1063 ← fillArchive
+[ok] NBL/ArchiveConfigurator.cpp:855 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:864 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:878 ← UNIT_TYPE_ARCHIVE
+[ok] docs/dev-notes/стенд-проверки-находки.md:18 ← FEATURE_ACCESS_DEVICES_SETUP
+Всего опор: 91, расхождений: 0
+
+== Структура ==
+[ok] вопрос Н-Б1: 1
+[ok] вопрос Н-Б2: 1
+[ok] вопрос Н-Б3: 1
+[ok] строк таблицы Н-Б2: 6
+
+== Ссылки заметки ==
+заметка:3 docs/plans/С-чтение-и-права.md:79-81 | * **Н-Б1** (Е1-6, на волну не влияет): как собирается `config_etag` камеры и устройства в 
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:62-76 | class SettingsBase : public MetaConfigHolder
+заметка:23 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:275-290 | Settings& settings = loader.AcquireExistingState<IpintConfigState>(parsedUnitId.Unqualifie
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:295-314 | void FillConfigInfoDFT(bl::config::UnitDescriptor* const unit, std::string const& configNa
+заметка:23 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:185-190 | // Fill in configuration packet info only to current unit
+заметка:25 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:452-470 | for (const auto& packet : NCorbaHelpers::make_range(updates))
+заметка:25 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:580-586 | std::string const& TopologyProvider::ScoppedAccess::GetConfigVersion(std::string const& co
+заметка:25 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:2469-2473 | if (const auto* info = scoppedAccess.GetComponent<NComponents::IpComponentConnectionInfo>(
+заметка:25 ../ngp.axxon/BL/NativeBL/GlobalTrackerConfigurator.cpp:755-765 | auto const& facilities = scopedAccess.Offers().Facilities();
+заметка:29 ../ngp.axxon/CIS/InfraServer/ConfigCodec.h:15-19 | inline constexpr const char* PART_MAIN = "main.conf";
+заметка:29 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:21-27 | constexpr std::size_t VERSION_PARTS = 5;
+заметка:29 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:36-38 | // Packet.Version for Consul is "main.meta.offers.metaoffers.secrets".
+заметка:31 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:41-56 | RepoStorageSnapshot RecordsToSnapshot(const NConsulUtils::RecordsList_t& records, std::int
+заметка:31 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:86-104 | VersionTokens TokensFromParts(const std::vector<RepoStoragePart>& parts)
+заметка:31 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:278-294 | // Complete object: missing part on disk/KV == empty part.
+заметка:33 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:325-343 | void MergePacket(const nis::SConfigPacket& src, nis::SConfigPacket& dest, bool joinPartVer
+заметка:33 ../ngp.axxon/CIS/InfraServer/tests/TestConfigCodec.cpp:193-223 | BOOST_AUTO_TEST_CASE(VersionIdFromStoredTokens)
+заметка:35 docs/dev-notes/стенд-проверки-находки.md:43 | | Е1-6 | Формат `etag` на стенде — пять чисел через точку (`31672.31672.31672.31672.31672`
+заметка:39 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:77-92 | RepoStoredObject LoadObjectParts(const fs::path& repoPath, const CPacketContent& content)
+заметка:39 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:99-104 | std::string VersionIdFromStoredImpl(const RepoStoredObject& stored)
+заметка:41 ../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:299-315 | using CConfigManagerHg = CConfigManagerBase<HgBackend>;
+заметка:41 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:375-389 | namespace
+заметка:41 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:866-889 | IConfigRepo* CreateConfigRepoHg(
+заметка:41 ../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:280-285 | IConfigRepo* CreateConfigRepo(NCorbaHelpers::IContainerNamed *container, NCommonNotificati
+заметка:43 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:745-748 | static const char* const NGP_ENABLE_CONSUL_CONFIG_MANAGER  = "NGP_ENABLE_CONSUL_CONFIG_MAN
+заметка:43 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:789-790 | void CEnvar::EnableConsulConfigManager(bool value) { Set(NGP_ENABLE_CONSUL_CONFIG_MANAGER,
+заметка:63 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-172 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& load
+заметка:63 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:125-131 | INIT_LOGGER_HOLDER;
+заметка:65 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
+заметка:65 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1751-1758 | void ListUnitsHandler(const bl::config::ListUnitsRequest& req,
+заметка:65 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1805 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:67 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-193 | std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoad
+заметка:67 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1916-1945 | for (const std::string& ap : aps)
+заметка:71 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:92-100 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReade
+заметка:71 ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:150-172 | // Node children
+заметка:73 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:2450-2465 | bl::config::UnitDescriptor* AddStrippedDeviceUnit(const RequestedUnit& reqUnit,
+заметка:73 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:2469-2493 | if (const auto* info = scoppedAccess.GetComponent<NComponents::IpComponentConnectionInfo>(
+заметка:75 docs/dev-notes/работа/stand_ch3_rights.out.txt:89-102 | Node1     lu_dev1_m5: объектов=3 not_found=[] unreachable=[] за 3.759 мс
+заметка:75 docs/dev-notes/работа/stand_ch3_rights.out.txt:111-132 | == П1-5, П11-10, С-7: дети узлов и корень — администратор против u1
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:58-75 | // Handling subunits
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1677-1704 | void initEmbeddedStorage(DECLARE_LOGGER_ARG,
+заметка:108 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1711-1721 | void IpintFactory::initEmbeddedStorages(Settings& settings) const
+заметка:110 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1902-1933 | Settings::EmbeddedStorages getEmbeddedStoragesForGeneric(Settings const& settings)
+заметка:110 ../ngp.axxon/BL/NativeBL/GenericDeviceConfigurator.cpp:1332-1336 | void parseEmbeddedStorageElement(DECLARE_LOGGER_ARG, NNativeBL::Config::Settings& settings
+заметка:112 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:636-643 | else if (added->type() == MICROPHONE_UNITTYPE)
+заметка:112 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:416-437 | std::string DeviceIpintConfigurator::AddStorage(const unit_t* added, const std::string& un
+заметка:112 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1915-1930 | auto const& deviceInfo = settings.DeviceInfo();
+заметка:114 ../ngp.axxon/mmss/DeviceIpint_3/CIpInt30.cpp:245-252 | for_each(m_settingsPtr->textEventSources.begin(), m_settingsPtr->textEventSources.end(),
+заметка:114 ../ngp.axxon/mmss/DeviceIpint_3/CIpInt30.cpp:679-695 | void CDevice::CreateEmbeddedStorage(const SEmbeddedStoragesParam& settings, bool isOffline
+заметка:114 ../ngp.axxon/mmss/DeviceIpint_3/EmbeddedStorage.cpp:318-326 | void EmbeddedStorage::OnEnabled()
+заметка:114 ../ngp.axxon/mmss/DeviceIpint_3/EmbeddedStorage.cpp:400-417 | void EmbeddedStorage::handleRecordingsInfo(const ITV8::Utility::recordingInfoList& recordi
+заметка:114 ../ngp.axxon/mmss/DeviceIpint_3/EmbeddedStorage.cpp:434-486 | for (recordingInfoList::size_type index = 0; index < storageSrcCount; ++index)
+заметка:118 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:353-357 | // Child units
+заметка:118 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1886-1912 | void DeviceIpintConfigurator::ListEmbeddedStorages(
+заметка:120 ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1828-1837 | const std::string accessPoint = composeMultimediaStorageAP(NCorbaHelpers::CObjectName::Fro
+заметка:120 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1805-1808 | std::string composeMultimediaStorageAP(const NCorbaHelpers::CObjectName& objectName, const
+заметка:120 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2064-2072 | // hosts/Node_Name/DeviceIpint.5/MultimediaStorage.0
+заметка:130 docs/dev-notes/работа/stand_ch3_rights.out.txt:135-141 | ListArchives (администратор): ['hosts/Node1/DeviceIpint.1/MultimediaStorage.0', 'hosts/Nod
+заметка:130 docs/dev-notes/работа/stand_ch3_rights.out.txt:159-163 | Node1     lus_hosts_Node1_DeviceIpint-1_EmbeddedStorage-0: объектов=1 not_found=[] unreach
+заметка:134 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:927-946 | ComponentNamePair createMultimediaStorage(DECLARE_LOGGER_ARG, const Facility& f, const Off
+заметка:134 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1667-1677 | void operator()(const MultimediaStorage& ms)
+заметка:134 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:92-109 | template<typename TEntry, typename TGrpsMessage>
+заметка:134 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:261-281 | void fillArchive(
+заметка:136 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1019-1074 | void ListArchivesHandler(const bl::domain::ListArchivesRequest& req,
+заметка:136 ../ngp.axxon/BL/NativeBL/NodeService.cpp:65-95 | bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, P
+заметка:138 docs/dev-notes/работа/stand_ch3_rights.out.txt:134-136 | == П-БД-6: хранилище по точке доступа ArchiveChangedEvent.id и по uid
+заметка:142 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:125-131 | INIT_LOGGER_HOLDER;
+заметка:142 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-162 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& load
+заметка:142 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-193 | std::string DeviceIpintConfigurator::PrepareListUnitByAPs(const std::string& ap, BatchLoad
+заметка:142 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2064-2072 | // hosts/Node_Name/DeviceIpint.5/MultimediaStorage.0
+заметка:144 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-864 | bool match(const FullUnitId& fullUnitId) const
+заметка:144 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:878-882 | if (on.GetObjectType() != UNIT_TYPE_ARCHIVE)
+заметка:144 docs/dev-notes/стенд-проверки-находки.md:18-23 | Права — `go run ./tests/stand/probe -node Node1 -perms`; снимки — `-dump .run/ch3` под адм
+заметка:155 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:422-437 | if (mainConf.embeddedStorages.empty())
+заметка:155 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1692-1708 | try
+
+Всего ссылок-диапазонов: 75, ошибок: 0
+
+ИТОГ: расхождений 0

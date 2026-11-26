@@ -1095,3 +1095,14 @@
 - **UNVERIFIED:** причина именно секундной занятости id и ночного пути `CRASHED → STOPPED` оставлена на стенд; для А2 задержка ~1,05 с — параметр сценария, не константа NGP.
 - **Проверка:** аудит — 85 опор, 9 фрагментов, 3 ответа, 3 строки subjects, 57 ссылок-диапазонов, расхождений 0. Код и соседние репозитории не менялись.
 - **Ревью (Claude, 2026-11-26):** принято. Самопроверка — 57 ссылок, ошибок 0. Сверены `../ngp.axxon/BL/NativeBL/EventSupplier.cpp:193-216` (точное сравнение subject), `EventTypeTraits.h:786-799` (subjects типа 44 — name, type, node_name), `../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-257` (занятость id до shutdown, `Disconnect` удаляет сразу), `../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:649-685` (CRASHED после второй ошибки, STOPPED после снятия регистрации). Исправлено: заметка:117 приписывала В-А1 ночной сценарий; В-А1 — дневной (с лицензией).
+
+
+
+### 2026-11-26 · ngp-c-read · Ревизии Consul, права чтения и EmbeddedStorage (Н-Б1…Н-Б3)
+- **Сделано:** заметка `docs/dev-notes/ngp-ответы-стенд-чтение.md`, аудит `работа/ngp_answers_c_read_audit.{py,out.txt}`, строка оглавления; факты добавлены в `.kimi-code/AGENTS.md`.
+- **Н-Б1:** Consul соединяет пять `ModifyIndex` частей `main/meta/offers/meta_offers/secrets`; частичная правка сохраняет остальные позиции. Выбор делает `NGP_ENABLE_CONSUL_CONFIG_MANAGER`, по умолчанию Hg.
+- **Н-Б2:** без права настройки устройств прямые uid устройства и канала дают `not_found` у обоих RPC; ребёнок узла остаётся укороченным устройством без детей, канала там нет. Для Ч3-1 составлена таблица шести случаев.
+- **Н-Б3:** `EmbeddedStorage` — ребёнок устройства; uid и точка доступа различаются суффиксами `EmbeddedStorage.<id>`/`MultimediaStorage.<id>`. `ListArchives` требует доступный источник, прямое чтение — право настройки устройств.
+- **UNVERIFIED:** `added EmbeddedStorage` на модели без поддержки, `ListArchives` без `StorageSource` и изолированный случай «device setup есть, archive setup нет» оставлены для стенда; живой NGP не вызывался.
+- **Проверка:** аудит — 91 опора, 3 вопроса, 6 строк таблицы, 75 ссылок-диапазонов, расхождений 0. Код и соседние репозитории не менялись.
+- **Ревью (Claude, 2026-11-26):** принято. Аудит повторён — расхождений 0; сверены `IpintConfigurator.cpp:155-172`, `NodesConfigurator.cpp:150-172`, `ConfigCodec.cpp:86-104`, `Envar.cpp:745-790`, `ConfigManager.cpp:299-315`. Пункты «проверить на стенде» — П-С-22…П-С-24.

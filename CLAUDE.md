@@ -20,6 +20,10 @@
 | consolem | `../consolem` | WebUI, `api/openapi.json`, `api/BACKEND.md` |
 | NGP | `../ngp.axxon` | NativeBL: proto в `BL/bl.grpc.proto/`, C++ реализация в `BL/NativeBL/` |
 | W2C и курс | `../server-vms-course` | бакенд W2C: `VMS/11-backend/`, `VMS/11-backend/data/mapping.tsv` |
+| Пакет драйверов | `/opt/AxxonSoft/Ipint.DriverPack/3.0.0/` (на стенде) | `Ipint.<вендор>.rep` — XML-описания моделей: свойства, значения по умолчанию, каналы, PTZ, реле и датчики, встроенные хранилища, детекторы; драйверы `.ipd` — двоичные. NGP читает `.rep` в `../ngp.axxon/BL/NativeBL/DeviceInfoLoader.cpp:70-95` |
+| Пакет детекторов | `/opt/AxxonSoft/DetectorPack/` (на стенде) | `*.rep` детекторов; сами детекторы `.so` — двоичные |
+
+Пакеты не в git: в «Источниках и ревизиях» вместо коммита пиши версию пакета — `dpkg -l axxon-drivers-pack axxon-detector-pack` (на 2026-11-26 — 3.94.571 и 3.17.2.2). Ссылка — `/opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:<строка>`. Для сложных сценариев на стенде у вендора `Virtual` есть модель `TestDevice` (`Ipint.Virtual.rep:505-541`): PTZ, 2 датчика и 5 реле, встроенное хранилище `NVR`, тестовые детекторы; на стенде сейчас только модель `Virtual` (`tests/stand/desired.json`).
 
 Ссылки на NGP в документах пиши как `../ngp.axxon/<путь>:<строка>` — путь от корня этого репозитория. Старый путь `/home/roman/Work/Ngp/ngp.axxon/` заменён во всех документах и скриптах `notes/`; не возвращай его. Не правь соседние репозитории: они — доказательная база.
 
