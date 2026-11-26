@@ -1,0 +1,163 @@
+== Опорные утверждения ==
+[ok] NBL/EventSupplier.cpp:197 ← std::any_of
+[ok] NBL/EventSupplier.cpp:208 ← fType != eType
+[ok] NBL/EventSupplier.cpp:211 ← fSubject.empty()
+[ok] NBL/EventSupplier.cpp:214 ← fSubject == esubject
+[ok] NBL/DomainNotificationService.cpp:110 ← GetNodeName(i.subject())
+[ok] NBL/DomainNotificationService.cpp:111 ← m_cache[node].Include(i.subject(), i.event_type())
+[ok] NBL/DomainNotificationService.cpp:342 ← filterBuilder
+[ok] NBC/FilterBuilder.h:18 ← GetObjectParent()
+[ok] NBC/FilterBuilder.h:43 ← NgpNodeName()
+[ok] NBL/gRpcEventsFactory.h:142 ← SetEventSubjects(subjects, e)
+[ok] NBL/EventTypeTraits.h:72 ← ET_CameraChangedEvent
+[ok] NBL/EventTypeTraits.h:77 ← t.id()
+[ok] NBL/EventTypeTraits.h:472 ← ET_CameraArmStateEvent
+[ok] NBL/EventTypeTraits.h:477 ← g.camera().access_point()
+[ok] NBL/EventTypeTraits.h:791 ← ET_ConfigChangedEvent
+[ok] NBL/EventTypeTraits.h:796 ← t.name()
+[ok] NBL/EventTypeTraits.h:797 ← t.type()
+[ok] NBL/EventTypeTraits.h:798 ← t.node_name()
+[ok] NBL/TopologyProvider.cpp:185 ← changed.set_id(c)
+[ok] NBL/EventTransform.cpp:1736 ← out.set_name(in.ServiceName.in())
+[ok] NBL/EventTransform.cpp:1738 ← out.set_type(objName.GetObjectType())
+[ok] NBL/EventTransform.cpp:1739 ← out.set_node_name(objName.GetObjectParent())
+[ok] P/events/Events.proto:18 ← ET_CameraChangedEvent = 3
+[ok] P/events/Events.proto:47 ← ET_CameraArmStateEvent = 21
+[ok] P/events/Events.proto:79 ← ET_ConfigChangedEvent = 44
+[ok] docs/dev-notes/работа/stand_m1_events.py:26 ← replace("hosts/", "")
+[ok] docs/dev-notes/работа/stand_m1_events.out.txt:15 ← [Node1/DeviceIpint.1,DeviceIpint,Node1]
+[ok] docs/dev-notes/работа/stand_m1_events.out.txt:582 ← N2subj
+[ok] tests/stand/probe/m1.go:476 ← Subject: "hosts/Node1"
+[ok] tests/fakengp/notifier.go:304 ← subject == filter.GetSubject()
+[ok] tests/fakengp/events.go:26 ← }, name)
+[ok] NCN/GenericEventSupplier.h:223 ← m_jobs.emplace(clientId, job)
+[ok] NCN/GenericEventSupplier.h:228 ← !old_job->IsShutdown()
+[ok] NCN/GenericEventSupplier.h:232 ← job->Shutdown()
+[ok] NCN/GenericEventSupplier.h:235 ← old_job = job
+[ok] NBL/NotifierImpl.h:213 ← m_supplier->Connect(subscription_id
+[ok] NBL/NotifierImpl.h:216 ← ALREADY_EXISTS
+[ok] NBL/NotifierImpl.h:230 ← writer->Run()
+[ok] NBL/NotifierImpl.h:232 ← disconnectFn
+[ok] NBL/EventSender.cpp:163 ← AsyncWaitForAny
+[ok] NBL/EventSender.cpp:214 ← if (isError)
+[ok] NBL/EventSender.cpp:399 ← /*shutdownOnError=*/true
+[ok] NCN/GenericEventSenderJob.h:293 ← m_shutdownOnError
+[ok] NCN/GenericEventSenderJob.h:295 ← Shutdown()
+[ok] NCN/GenericEventSenderJob.h:347 ← std::chrono::seconds(1)
+[ok] docs/dev-notes/работа/stand_e1_events.out.txt:79 ← 1051
+[ok] docs/dev-notes/работа/stand_e1_events.out.txt:83 ← 1082
+[ok] NBL/NotifierImpl.h:135 ← AsyncRun
+[ok] NBL/NotifierImpl.h:138 ← m_supplier->Disconnect(req.subscription_id())
+[ok] NBL/NotifierImpl.h:141 ← SafeWaitExec
+[ok] ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:22 ← return f.get()
+[ok] NCN/GenericEventSupplier.h:253 ← m_jobs.erase(it)
+[ok] NCN/GenericEventSupplier.h:256 ← job->Shutdown()
+[ok] NCN/GenericEventSenderJob.h:175 ← m_sender->Cancel()
+[ok] tests/fakengp/notifier.go:186 ← n.remove(id, sub)
+[ok] IS/RemoteNodeProxy.h:790 ← GetLocalKeyID()
+[ok] IS/RemoteNodeProxy.h:792 ← catch(const CORBA::Exception&)
+[ok] IS/RemoteNodeProxy.h:796 ← return false
+[ok] IS/RemoteNodeProxy.h:811 ← SameLicense()
+[ok] IS/RemoteNodeProxy.h:819 ← NodeForbidden
+[ok] IS/RemoteNodeProxy.h:183 ← GetLicenseID()
+[ok] IS/NodeNotifier.h:119 ← HOST_FORBIDDEN
+[ok] IS/NodeNotifier.h:65 ← node.Certificate().empty()
+[ok] docs/dev-notes/работа/stand_o1_node_down.out.txt:210 ← HOST_CRASHED
+[ok] docs/dev-notes/работа/stand_o1_node_down.out.txt:212 ← HOST_STOPPED
+[ok] docs/dev-notes/работа/stand_lic_o1_cameras.out.txt:237 ← HOST_STOPPED
+[ok] docs/dev-notes/работа/stand_lic_o1_cameras.out.txt:238 ← HOST_FORBIDDEN
+[ok] IS/RemoteNodeProxy.h:24 ← ALLOWED_ATTEMPTS_COUNT = 2
+[ok] IS/RemoteNodeProxy.h:655 ← GetSelfStatus()
+[ok] IS/RemoteNodeProxy.h:677 ← IsUnregisteredMember()
+[ok] IS/RemoteNodeProxy.h:678 ← MemberStopped()
+[ok] IS/RemoteNodeProxy.h:681 ← m_successiveFailedAttempts < ALLOWED_ATTEMPTS_COUNT
+[ok] IS/RemoteNodeProxy.h:683 ← MemberCrashed()
+[ok] IS/RemoteNodeProxy.h:528 ← REG_DOMAIN_OUT
+[ok] IS/Domain.cpp:662 ← REG_DOMAIN_OUT
+[ok] IS/RemoteNodeProxy.h:839 ← NodeCrashed
+[ok] IS/NodeNotifier.h:102 ← HOST_CRASHED
+[ok] IS/RemoteNodeProxy.h:827 ← NodeStopped
+[ok] IS/NodeNotifier.h:80 ← HOST_STOPPED
+[ok] NBL/NodeStatesWatchdog.cpp:463 ← overriddenState
+[ok] NBL/NodeStatesWatchdog.cpp:531 ← makeEvent(currentStatus
+[ok] IS/DomainImpl.cpp:295 ← DomainVerificationPeriodMs()
+[ok] IS/DomainImpl.cpp:395 ← m_verificationPeriod + m_verificationJitterGenerator
+[ok] RC/Envar.cpp:1386 ← 10000
+[ok] IS/RemoteNodeProxy.h:867 ← PING_TIMEOUT_SECONDS = 5
+Всего опор: 85, расхождений: 0
+
+== Обязательные фрагменты ==
+[ok] точное совпадение хотя бы с одним subject
+[ok] не совпадает ни с одним subject
+[ok] Таймера удержания id на одну секунду в коде нет
+[ok] после успешного RPC запись того же id не мешает новому `Connect`
+[ok] не доказательство неработающей службы лицензий
+[ok] не универсальное правило NGP
+[ok] | 3, `CameraChangedEvent` |
+[ok] | 21, `CameraArmStateEvent` |
+[ok] | 44, `ConfigChangedEvent` |
+Разделов с ответами: 3, строк таблицы subjects: 3
+Всего фрагментов: 9, расхождений: 0
+
+== Ссылки заметки ==
+заметка:23 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:193-216 | private:
+заметка:24 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:97-112 | for (const auto& i : eventFilters.include())
+заметка:24 ../ngp.axxon/BL/NativeBLClient/include/NativeBLClient/FilterBuilder.h:14-45 | inline std::string GetNodeNameEx(const std::string& accessPoint)
+заметка:24 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:327-359 | // Update filters for each node
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:18 | ET_CameraChangedEvent = 3;
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:47 | ET_CameraArmStateEvent = 21; // JE_Type = 19
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:79 | ET_ConfigChangedEvent = 44;
+заметка:29 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:130-154 | template<typename TGrpcEvent>
+заметка:33 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:67-78 | template<>
+заметка:33 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:176-188 | template<class TEvent>
+заметка:34 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:467-478 | template<>
+заметка:35 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:786-799 | template<>
+заметка:35 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:37 docs/dev-notes/работа/stand_m1_events.out.txt:14-18 | шаг 1 [Node1] имя устройства 1 через Node1 — 90 мс
+заметка:37 docs/dev-notes/работа/stand_m1_events.py:25-27 | def short(s):
+заметка:37 docs/dev-notes/работа/stand_m1_events.py:50-57 | def sig_noext(it):
+заметка:39 tests/stand/probe/m1.go:475-480 | subj := &eventspb.EventFilters{Include: []*eventspb.EventFilter{
+заметка:39 docs/dev-notes/работа/stand_m1_events.out.txt:573-582 | ## Итоги потоков
+заметка:55 tests/fakengp/notifier.go:277-310 | // NGP: ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:165-234 — include и exclude
+заметка:56 tests/fakengp/events.go:13-27 | // NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — событие пакета несёт имя, узел, дейс
+заметка:71 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:72 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:211-233 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [this, &subscription_id, &writer, 
+заметка:73 ../ngp.axxon/BL/NativeBL/EventSender.cpp:156-216 | void Run()
+заметка:73 ../ngp.axxon/BL/NativeBL/EventSender.cpp:378-402 | std::unique_ptr<IRunnableSender> CreateEventSender(
+заметка:73 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:281-304 | void onEventSendingFinished(TPEvents ev, bool error, SenderStats const& stats)
+заметка:74 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:328-349 | void onTimer(boost::system::error_code er)
+заметка:74 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:292-304 | // We have an error, check if we can proceed
+заметка:75 docs/dev-notes/работа/stand_e1_events.out.txt:74-85 | == Разрыв и тот же subscription_id (П3-1)
+заметка:79 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:123-142 | void DisconnectHandler(
+заметка:79 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:17-23 | template<typename TValue>
+заметка:79 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:50-63 | template<typename TValue, typename FOnError = detail::DefaultOnError>
+заметка:80 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:245-257 | void Disconnect(const std::string& clientId)
+заметка:81 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:169-181 | void Shutdown()
+заметка:86 tests/fakengp/notifier.go:156-187 | func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.DomainNotifier_PullEv
+заметка:101 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:799-821 | void MemberStarted(const std::string& sharedDbRev, CosNaming::NamingContextExt_var namingContext)
+заметка:102 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:786-797 | bool SameLicense()
+заметка:102 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:158-193 | class CLicenseKeyProvider
+заметка:103 ../ngp.axxon/CIS/InfraServer/NodeNotifier.h:108-120 | void NodeForbidden(const std::string &domainName, const CNode &node, const std::string& reason)
+заметка:103 ../ngp.axxon/CIS/InfraServer/NodeNotifier.h:53-74 | void NodeStarted(const std::string &domainName, const CNode &node, IHostsNamingContext::context_prov
+заметка:104 docs/dev-notes/работа/stand_o1_node_down.out.txt:209-217 | == HostStatusChangedEvent (поток, мс от открытия, узел, статус, endpoints, timestamp)
+заметка:104 docs/dev-notes/работа/stand_lic_o1_cameras.out.txt:236-242 | == HostStatusChangedEvent (поток, мс от открытия, узел, статус, endpoints, timestamp)
+заметка:108 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:649-685 | void DoRefreshNodeStatus()
+заметка:108 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:22-25 | namespace
+заметка:109 ../ngp.axxon/CIS/InfraServer/Domain.cpp:652-669 | virtual void DoReactOnRegistration(const CNode& node, const std::string& domain, bool registered) ov
+заметка:109 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:525-529 | bool IsUnregisteredMember() const
+заметка:110 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:836-840 | void MemberCrashed()
+заметка:110 ../ngp.axxon/CIS/InfraServer/NodeNotifier.h:98-106 | void NodeCrashed(const std::string &domainName, const CNode &node)
+заметка:110 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:824-828 | void MemberStopped()
+заметка:110 ../ngp.axxon/CIS/InfraServer/NodeNotifier.h:75-84 | void NodeStopped(const std::string &domainName, const CNode &node)
+заметка:111 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:439-475 | auto makeEvent = [&events, this](
+заметка:111 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:502-532 | for (auto const& currentStatus : NCorbaHelpers::make_range(currentNodes))
+заметка:112 docs/dev-notes/работа/stand_o1_node_down.out.txt:209-213 | == HostStatusChangedEvent (поток, мс от открытия, узел, статус, endpoints, timestamp)
+заметка:112 docs/dev-notes/работа/stand_lic_o1_cameras.out.txt:236-242 | == HostStatusChangedEvent (поток, мс от открытия, узел, статус, endpoints, timestamp)
+заметка:118 ../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:285-297 | NCommonNotification::PEventSupplierSink eventSink,
+заметка:118 ../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:355-397 | void scheduleVerification()
+заметка:118 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1384-1388 | std::chrono::milliseconds CEnvar::DomainVerificationPeriodMs() noexcept
+заметка:118 ../ngp.axxon/CIS/InfraServer/RemoteNodeProxy.h:865-873 | InfraServer::HostStatus_var GetSelfStatus()
+
+Всего ссылок-диапазонов: 57, ошибок: 0
+
+ИТОГ: расхождений 0
