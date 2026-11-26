@@ -139,7 +139,7 @@ func TestChangeConfigPartialUpdateAndEventMatchesReadETag(t *testing.T) {
 	}
 	event := nextConfigChange(t, stream)
 	if event.GetName() != fakeDeviceUID || event.GetAction() != eventspb.ConfigChangedEvent_CHANGED ||
-		!regexp.MustCompile(`^[0-9a-fA-F]{40}$`).MatchString(event.GetEtag()) || event.GetEtag() == beforeETag {
+		!regexp.MustCompile(`^\d+(\.\d+){4}$`).MatchString(event.GetEtag()) || event.GetEtag() == beforeETag {
 		t.Fatalf("событие пакета = %v, прежний etag = %q", event, beforeETag)
 	}
 	if cameraEvent := decodeCameraEvent(t, nextEvent(t, stream)); cameraEvent.GetId() != cameraUID {
@@ -161,8 +161,10 @@ func TestChangeConfigPartialUpdateAndEventMatchesReadETag(t *testing.T) {
 	if prop := fakeProperty(channel, "display_id"); prop == nil || prop.GetValueString() != "55" {
 		t.Fatalf("display_id после записи = %v", prop)
 	}
+	// З2-1: непустое display_id канала одноканальной камеры NGP показывает как <устройство>.<канал>
+	// (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-40, стенд — docs/dev-notes/работа/stand_z1.out.txt:1200).
 	if camera := findDomainCamera(t, n.env, cameraUID); camera == nil ||
-		camera.GetDisplayName() != "Изменённая камера" || camera.GetDisplayId() != "55" {
+		camera.GetDisplayName() != "Изменённая камера" || camera.GetDisplayId() != "1.55" {
 		t.Fatalf("ListCameras после записи = %v", camera)
 	}
 }

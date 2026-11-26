@@ -569,12 +569,13 @@ func TestFakeListUnitsReturnsDetectorAndVolumeByUID(t *testing.T) {
 	}
 }
 
+// Точка доступа видеоканала по uid — not_found_objects (стенд: docs/dev-notes/работа/stand_ch2_read.out.txt:25-26).
+// Привязку ArchiveContext по uid стенд отдаёт (З1-4) — TestArchiveContextByUID.
 func TestFakeListUnitsMarksIntentionallyUnsupportedUIDsNotFound(t *testing.T) {
 	e, _ := loadedEnv(t)
 	tok := e.login(t).GetTokenValue()
-	bindingUID := fakeStorageUID + "/ArchiveContext." + cameraUID
-	resp := listFakeUnits(t, e, tok, 0, cameraUID, bindingUID)
-	if !reflect.DeepEqual(resp.GetNotFoundObjects(), []string{cameraUID, bindingUID}) {
+	resp := listFakeUnits(t, e, tok, 0, cameraUID)
+	if !reflect.DeepEqual(resp.GetNotFoundObjects(), []string{cameraUID}) {
 		t.Fatalf("not_found = %v", resp.GetNotFoundObjects())
 	}
 }

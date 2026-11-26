@@ -47,6 +47,11 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	// а поиск по display_id (findCreatedRoot) принял бы чужое устройство за созданное.
 	// Поэтому номера устройств узла читаются из NGP до резерва.
 	taken, err := s.nodeDisplayIDs(ctx, conn, item.TargetID)
+	if errors.Is(err, errNodeUnreachable) {
+		// В-Б4: индекс считает узел живым, а NGP — нет. Шаг отвечает, как при выпавшем узле.
+		result := failResult(item, "SERVER_OFFLINE", nil)
+		return oprun.Prepared{Final: &result}, nil
+	}
 	if err != nil {
 		return oprun.Prepared{}, err
 	}
@@ -110,13 +115,22 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	return oprun.Prepared{Before: []string{"identifier:" + strconv.Itoa(reserved)}}, nil
 }
 
+// errNodeUnreachable — NGP отдал узел шага в unreachable_objects.
+var errNodeUnreachable = errors.New("узел NGP недоступен")
+
 // nodeDisplayIDs — номера устройств узла target по чтению NGP, а не по индексу (З1-1).
 // Номер — display_id дескриптора (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:307)
 // либо свойство display_id, как его сверяет findCreatedRoot.
+// Выпавший и свободный узел NGP по uid отдаёт в unreachable_objects (Ч2-2,
+// docs/dev-notes/работа/stand_ch2_read.out.txt:23-24): тогда errNodeUnreachable, а не пустой
+// список, иначе проверка З1-1 молча не работает (В-Б4).
 func (s *Stepper) nodeDisplayIDs(ctx context.Context, conn *ngp.Conn, targetID string) (map[string]bool, error) {
-	units, _, _, err := conn.ListUnitsStream(ctx, []string{s.serverNode(targetID)}, 5)
+	units, _, unreachable, err := conn.ListUnitsStream(ctx, []string{s.serverNode(targetID)}, 5)
 	if err != nil {
 		return nil, err
+	}
+	if len(unreachable) > 0 {
+		return nil, errNodeUnreachable
 	}
 	taken := map[string]bool{}
 	for _, root := range units {

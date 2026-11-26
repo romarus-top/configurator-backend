@@ -50,13 +50,9 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 			resp.Units = append(resp.Units, u)
 			continue
 		}
-		if idx.unsupportedDirect(uid) {
-			// UNVERIFIED: видеоканал VideoAP и ArchiveContext намеренно не отдаются по uid; проверить на стенде.
-			resp.NotFoundObjects = append(resp.NotFoundObjects, uid)
-			continue
-		}
 		// Н-5: несуществующий объект живого узла уходит в not_found_objects.
-		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:609-613
+		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:609-613. Туда же — точка доступа
+		// видеоканала по uid, как на стенде (docs/dev-notes/работа/stand_ch2_read.out.txt:25-26).
 		resp.NotFoundObjects = append(resp.NotFoundObjects, uid)
 	}
 	return resp, nil
@@ -219,6 +215,13 @@ func withSubunits(mode int32) bool {
 }
 
 func (s *Server) unreachableUID(st *Store, idx *configStoreIndex, uid string) bool {
+	if st != nil {
+		if unit, ok := st.byUID[uid]; ok && unit.Kind == "server" && unit.Props["allocated"] != true {
+			// Ч2-2: свободный узел по uid NGP отдаёт в unreachable_objects, как узел вне домена
+			// (docs/dev-notes/работа/stand_ch2_read.out.txt:23-24); ветка hosts/<имя> ниже — так же.
+			return true
+		}
+	}
 	if node, ok := idx.nodeForUID(st, uid); ok {
 		return node != "" && s.nodeUnavailable(node)
 	}
@@ -442,12 +445,10 @@ func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
 	return "", false
 }
 
-func (idx *configStoreIndex) unsupportedDirect(uid string) bool {
-	return idx.byVideoAP[uid] != nil || idx.byBinding[uid] != nil
-}
-
 // rootUnit собирает root → домен → узлы. Маска display_mode на корень не действует (Н-1).
-// domainNames — имя и uid домена корня: uid из набора или domains/<имя>.
+// domainNames — имя и uid домена корня: uid из набора или domains/<GUID> из Options.DomainGUID.
+// Стенд: uid домена — domains/<GUID>, имя — только в display_name (Ч2-1,
+// docs/dev-notes/стенд-проверки-находки.md:13).
 func (s *Server) domainNames(st *Store) (name, domainUID string) {
 	name = s.opts.DomainName
 	if st != nil {
@@ -462,7 +463,7 @@ func (s *Server) domainNames(st *Store) (name, domainUID string) {
 		}
 	}
 	if domainUID == "" {
-		domainUID = "domains/" + name
+		domainUID = "domains/" + s.opts.DomainGUID
 	}
 	return name, domainUID
 }
@@ -473,10 +474,10 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 
 	// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:208-239 (домен и узлы)
 	name, domainUID := s.domainNames(st)
-	// UNVERIFIED: настоящий домен имеет uid domains/<имя>; для набора поддельный NGP использует uid домена из набора.
+	// Ч2-1: display_id домена — его GUID, как на стенде; uid из набора по-прежнему главнее.
 	dom := &configpb.UnitDescriptor{
 		Type:        "Domain", // NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:26
-		DisplayId:   name,
+		DisplayId:   strings.TrimPrefix(domainUID, "domains/"),
 		Uid:         domainUID,
 		DisplayName: name,
 		Status:      configpb.EUnitStatus_UNIT_STATUS_ACTIVE,
@@ -526,7 +527,6 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		return nil
 	}
 	if unit, ok := st.byUID[uid]; ok && unit.Kind == "server" {
-		// UNVERIFIED: свободный узел (allocated=false) отдаём как Node без детей; ответ NativeBL на такой uid не проверен.
 		return nodeFromStore(st, idx, unit, mode)
 	}
 	if nodeName, ok := strings.CutPrefix(uid, "hosts/"); ok && !strings.Contains(nodeName, "/") {
@@ -556,6 +556,16 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 	}
 	if storage := idx.byStorage[uid]; storage != nil {
 		return storageFromStore(idx, *storage, mode)
+	}
+	if binding := idx.byBinding[uid]; binding != nil && idx.cameraHasNode[binding.CameraRef] {
+		if storage := idx.byStorage[binding.StorageUID]; storage != nil {
+			// З1-4: привязку по прямому uid NGP отдаёт, как ребёнка хранилища: ArchiveConfigurator
+			// принимает uid MultimediaStorage.<id>/ArchiveContext.<id> (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-858;
+			// стенд — docs/dev-notes/работа/stand_z1.out.txt:474-476).
+			unit := archiveContextUnit(storageUnit(*storage, false), *binding, withProperties(mode))
+			unit.Stripped = false
+			return unit
+		}
 	}
 	if volume := idx.byVolume[uid]; volume != nil {
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:880-891, :2018-2042 — ArchiveConfigurator обслуживает uid тома.
@@ -688,18 +698,35 @@ func microphoneUID(camera Camera) string {
 	return camera.DeviceUID + "/Microphone.0"
 }
 
+// rawChannelDisplayID — сырое свойство display_id видеоканала; "" — свойства нет.
+// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 — у многоканального устройства свойство есть всегда,
+// пустое сохранённое значение заменяет номер канала; у одноканального — только непустое сохранённое.
 func rawChannelDisplayID(camera Camera) string {
 	value, _ := camera.ChannelProps["display_id"].(string)
+	if value == "" && camera.MultiChannel {
+		return strconv.Itoa(camera.ChannelNumber)
+	}
 	return value
 }
 
+// decoratedCameraDisplayID — display_id камеры, как его собирает DisplayIdDecoratorImpl (З2-1):
+// одноканальное устройство с каналом "0" — номер устройства, иначе <номер устройства>.<номер канала>.
+// NGP: ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-40; стенд —
+// docs/dev-notes/работа/stand_z2_multi.out.txt:9-17, docs/dev-notes/работа/stand_z1.out.txt:1200.
 func decoratedCameraDisplayID(camera Camera) string {
-	if value := rawChannelDisplayID(camera); value != "" {
-		return value
+	device := camera.DeviceDisplayID
+	if device == "" {
+		device, _ = camera.Props["identifier"].(string)
 	}
-	// NGP: ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-41 — одноканальная камера наследует display_id устройства.
-	value, _ := camera.Props["identifier"].(string)
-	return value
+	channel := rawChannelDisplayID(camera)
+	if channel == "" {
+		// UNVERIFIED: без сохранённого display_id топология даёт каналу его номер; тело Camera::DisplayId не читали.
+		channel = strconv.Itoa(camera.ChannelNumber)
+	}
+	if channel == "0" && !camera.MultiChannel {
+		return device
+	}
+	return device + "." + channel
 }
 
 func microphoneUnit(camera Camera) *configpb.UnitDescriptor {

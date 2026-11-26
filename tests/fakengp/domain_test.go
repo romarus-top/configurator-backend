@@ -188,9 +188,11 @@ func TestFakeListCamerasFields(t *testing.T) {
 		t.Fatalf("камер=%d next=%q, want 78 и пустой токен", len(items), next)
 	}
 	camera := items[0]
+	// З2-1: набор хранит у канала сырое display_id = номер, и NGP показывает камеру как <устройство>.<канал>
+	// (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-40).
 	if camera.GetAccessPoint() != cameraUID ||
 		camera.GetDeviceId() != "hosts/20000001-0000-4000-8000-000000000000/DeviceIpint.1" ||
-		camera.GetDisplayName() != "Главный вход" || camera.GetDisplayId() != "1" ||
+		camera.GetDisplayName() != "Главный вход" || camera.GetDisplayId() != "1.1" ||
 		camera.GetIpAddress() != "192.168.1.21" || camera.GetPort() != 80 ||
 		camera.GetVendor() != "Hikvision" || camera.GetModel() != "DS-2CD2143G2" || !camera.GetEnabled() {
 		t.Fatalf("поля первой камеры: %v", camera)

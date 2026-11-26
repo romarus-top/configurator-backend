@@ -559,3 +559,35 @@ func TestAutoIdentifierSkipsNGPOnlyNumber(t *testing.T) {
 		t.Fatalf("резерв пропущенного номера %s остался", unitid.Key(n))
 	}
 }
+
+// В-Б4: узел выпал в NGP, а индекс ещё считает его живым. На стенде ListUnits по uid такого узла
+// отдаёт его в unreachable_objects (Ч2-2, docs/dev-notes/работа/stand_ch2_read.out.txt:23-24).
+// Пустой список номеров молча выключил бы проверку З1-1, поэтому шаг отвечает SERVER_OFFLINE,
+// как при выпавшем узле, и номер не резервирует.
+func TestCreateCameraUnreachableNodeFails(t *testing.T) {
+	e := newStepEnv(t)
+	recorder := httptest.NewRecorder()
+	e.server.ControlHandler().ServeHTTP(recorder, httptest.NewRequest(http.MethodPost, "/control/node-offline",
+		bytes.NewBufferString(`{"node":"`+stepServer+`","offline":true}`)))
+	if recorder.Code != http.StatusNoContent {
+		t.Fatal(recorder.Body.String())
+	}
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	item := createRootItem(t, "camera", cameraProperties(strconv.Itoa(n)))
+	op := oprec.Op{ID: "op-unreachable", Items: []oprec.Item{item}}
+	prepared, err := e.stepper(time.Second).Prepare(e.ctx, e.conn, op, item)
+	if err != nil {
+		t.Fatalf("prepare: %v", err)
+	}
+	if prepared.Final == nil || prepared.Final.Item.Code == nil || *prepared.Final.Item.Code != "SERVER_OFFLINE" {
+		t.Fatalf("недоступный узел: %+v", prepared)
+	}
+	if records, err := e.conn.KVGet(e.ctx, []ngp.KVRecord{{Key: unitid.Key(n)}}, false); err != nil {
+		t.Fatal(err)
+	} else if len(records) > 0 && records[0].Revision != "" {
+		t.Fatalf("резерв %s остался при недоступном узле", unitid.Key(n))
+	}
+}

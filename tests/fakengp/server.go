@@ -36,7 +36,9 @@ const (
 
 	defaultTokenTTL = 300 * time.Second // документ 14, раздел 2.3; см. П0-2 в проверки-на-стенде.md
 	defaultDomain   = "Domain1"
-	defaultNode     = "NODE1"
+	// defaultDomainGUID — GUID домена корня без домена в наборе (Ч2-1).
+	defaultDomainGUID = "10000000-0000-4000-8000-00000000d0e1"
+	defaultNode       = "NODE1"
 )
 
 // User — учётная запись поддельного NGP. Пароль — общий Options.Password или свой из Options.Passwords.
@@ -55,7 +57,10 @@ type Options struct {
 	Now       func() time.Time // по умолчанию time.Now
 	// Домен и узлы корня ListUnits; по умолчанию Domain1 и NODE1.
 	// Набор one-domain подставляет Task 8.
-	DomainName         string
+	DomainName string
+	// DomainGUID — GUID домена корня без домена в наборе: uid domains/<GUID>, display_id — GUID (Ч2-1).
+	// По умолчанию — постоянный defaultDomainGUID.
+	DomainGUID         string
 	Nodes              []string
 	Delay              time.Duration
 	UnavailableNodes   []string
@@ -155,6 +160,9 @@ func New(opts Options) *Server {
 	}
 	if opts.DomainName == "" {
 		opts.DomainName = defaultDomain
+	}
+	if opts.DomainGUID == "" {
+		opts.DomainGUID = defaultDomainGUID
 	}
 	if len(opts.Nodes) == 0 {
 		opts.Nodes = []string{defaultNode}

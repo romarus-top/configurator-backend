@@ -62,6 +62,11 @@ type Camera struct {
 	ConfigETag     string
 	ChannelNumber  int
 	Telemetry      bool
+	// MultiChannel — у устройства больше одного видеоканала: от этого зависят display_id камеры
+	// и сырое display_id канала (З2-1).
+	MultiChannel bool
+	// DeviceDisplayID — номер устройства для второго и следующих каналов; пусто — Props["identifier"].
+	DeviceDisplayID string
 }
 
 // Storage — хранилище на узле.
@@ -444,6 +449,15 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		if sharedDevice {
 			camera.ChannelNumber = 1
 			camera.DeviceProps = st.Cameras[0].DeviceProps
+			// З2-1: на стенде сохранённое display_id каналов регистратора пустое, NGP подставляет номер канала
+			// (docs/dev-notes/работа/stand_z2_multi.out.txt:14-17).
+			camera.MultiChannel = true
+			delete(camera.ChannelProps, "display_id")
+			first := &st.Cameras[0]
+			first.MultiChannel = true
+			delete(first.ChannelProps, "display_id")
+			cameraByAP[first.VideoAP] = *first
+			camera.DeviceDisplayID, _ = first.Props["identifier"].(string)
 		}
 		if len(st.Cameras) == 0 {
 			// UNVERIFIED: первый микрофон — тестовый сосед камеры по пакету DeviceIpint для сценария T-03.

@@ -1,8 +1,6 @@
 package fakengp
 
 import (
-	"crypto/sha1"
-	"encoding/hex"
 	"encoding/json"
 	"io"
 	"log/slog"
@@ -627,12 +625,17 @@ func (st *Store) deleteCamera(index int) []*eventspb.Event {
 	return events
 }
 
-func (st *Store) nextETag(packet string) string {
+// nextETag — новый config_etag пакета на каждую фиксацию, в формате варианта consul (Е1-6, В-Б3):
+// пять ModifyIndex частей пакета main.meta.offers.meta_offers.secrets через точку
+// (../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:86-104; стенд — 31672.31672.31672.31672.31672).
+// Подделка ставит во все пять позиций один счётчик ревизий: частичную правку, которая меняет только
+// свои позиции, она не моделирует. Standalone-сервер хранит конфигурацию в Hg, и там etag — ревизия Hg
+// (../ngp.axxon/CIS/InfraServer/ConfigManager.cpp:299-315, NGP_ENABLE_CONSUL_CONFIG_MANAGER).
+// Бакенд считает etag непрозрачной строкой.
+func (st *Store) nextETag(string) string {
 	st.revision++
-	// NGP: ../ngp.axxon/CIS/InfraServer/Hg.cpp:1341-1408 — Hg-ревизия пакета имеет 40 hex и собирается XOR node id файлов.
-	// Подделка сохраняет формат и новую ревизию на каждую фиксацию, но не моделирует node id содержимого.
-	digest := sha1.Sum([]byte(packet + "\x00" + strconv.FormatUint(st.revision, 10)))
-	return hex.EncodeToString(digest[:])
+	n := strconv.FormatUint(st.revision, 10)
+	return strings.Join([]string{n, n, n, n, n}, ".")
 }
 
 func filterUnits(units []Unit, removed map[string]bool) []Unit {
