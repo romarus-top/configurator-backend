@@ -1,0 +1,204 @@
+== Ссылки заметки ==
+заметка:3 ../consolem/api/profiles/vms.volume.md:33 | | `state` | string: `ready`, `format`, `open`, `off`, `maint`, `broken`, `unfmt`, `error` 
+заметка:22 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-178 | bool DeviceIpintConfigurator::PrepareListUnit(const std::string& unitId, BatchLoader& load
+заметка:22 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:849-865 | virtual bool PrepareListUnit(const std::string& unitId, BatchLoader& loader, PSessionReade
+заметка:39 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1751-1757 | void ListUnitsHandler(const bl::config::ListUnitsRequest& req,
+заметка:39 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1760-1805 | void ListUnitsStreamHandler(const bl::config::ListUnitsStreamRequest& req,
+заметка:41 ../ngp.axxon/BL/NativeBL/UnitConfigurator.cpp:280-307 | FullUnitId FullUnitId::FromString(const std::string& in)
+заметка:41 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
+заметка:45 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1968-1971 | void ListUnitsByAccessPointsHandler(const bl::config::ListUnitsByAccessPointsRequest& req,
+заметка:45 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1974-1991 | void ListUnitsByAccessPointsStreamHandler(const bl::config::ListUnitsByAccessPointsStreamR
+заметка:45 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:1916-1945 | for (const std::string& ap : aps)
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992 | std::string composeUid(const NCorbaHelpers::CObjectName& on)
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:261-272 | void DeviceIpintConfigurator::ListUnit(const RequestedUnit& reqUnit,
+заметка:47 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:520-538 | if (isLastSubUnit())
+заметка:47 docs/dev-notes/работа/stand_r1_limits.out.txt:25 | первая точка запроса "hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:00000000xxxxxxx
+заметка:49 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:862-883 | virtual std::string PrepareListUnitByAPs(const std::string& ap, BatchLoader& loader, PSess
+заметка:49 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:720-725 | CObjectName ReplaceAccessPoint(const std::string& value) const
+заметка:49 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:885-894 | virtual void ListUnit(const RequestedUnit& reqUnit, bl::config::ListUnitsResponse& resp,
+заметка:49 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:918-944 | if (!parsedId.UnitPath.empty())
+заметка:69 internal/ngp/units.go:72-88 | func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint bool, ope
+заметка:69 internal/ngp/units.go:118-143 | for _, uid := range attemptNotFound {
+заметка:69 docs/dev-notes/стенд-проверки-находки.md:126 | | Р1-1 | Для точки доступа видеоканала несуществующего устройства NGP кладёт в `not_found_
+заметка:75 docs/dev-notes/стенд-проверки-находки.md:126 | | Р1-1 | Для точки доступа видеоканала несуществующего устройства NGP кладёт в `not_found_
+заметка:91 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1076-1095 | // Iterate through all available volumes
+заметка:91 ../ngp.axxon/mmss/MMServer/StorageVolume.cpp:137-177 | ::MMSS::Volume::EVolumeState CVolume::GetState(::MMSS::Volume::VolumeStatistics_out stats)
+заметка:91 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:95-124 | void fillVolumeState(MMSS::Volume::EVolumeState const state,
+заметка:91 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-372 | message VolumeState
+заметка:91 ../ngp.axxon/mmss/MMIDL/MMStorage.idl:84-93 | enum EVolumeState
+заметка:97 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2170-2192 | CFsVolume(const std::wstring& fileName,
+заметка:97 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2243-2249 | void Reopen()
+заметка:97 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:145-148 | VFS::EVolumeState m_state = VFS::VS_Opening;
+заметка:97 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:293-343 | virtual bool RequestReopen() noexcept override
+заметка:97 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:348-384 | virtual bool Mount() noexcept override
+заметка:98 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2130-2167 | void DoUpdate()
+заметка:98 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:299-335 | bool requestReopenLocked(std::unique_lock<std::mutex>& lock)
+заметка:98 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:416-451 | virtual bool Unmount() noexcept override
+заметка:98 ../ngp.axxon/mmss/MMServer/Storage.cpp:1028-1047 | bool CStorage::Mount(int nHandle)
+заметка:98 ../ngp.axxon/mmss/MMServer/Storage.cpp:436-451 | void CStorage::createVolume(const std::wstring& path, bool autoMount, std::function<int()>
+заметка:98 ../ngp.axxon/mmss/MMServer/Storage.cpp:517-533 | void CStorage::UpdateVolume(const std::wstring& path, bool autoMount)
+заметка:99 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2134-2155 | if(nOpenCommand!=0 && m_pAsyncVolume->GetOperationQueue(nOpenCommand)==0)
+заметка:99 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2287-2315 | VideoFileSystem::EVolumeState GetState(VideoFileSystem::SVolumeStatistics& stats, std::set
+заметка:99 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:744-755 | virtual void OnStopped(bsys::error_code ec) noexcept override
+заметка:99 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:798-817 | virtual void OnReindexStatusChanged(OFS::IRawVolumeWriter::ReindexStatus status, float pro
+заметка:99 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1014-1022 | VFS::EVolumeState errorCodeToVolumeState(bsys::error_code const& ec)
+заметка:99 ../ngp.axxon/mmss/MMServer/Storage.cpp:141-179 | void CStorage::CheckVolumeHealths(boost::mutex::scoped_lock& lock)
+заметка:100 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2287-2297 | VideoFileSystem::EVolumeState GetState(VideoFileSystem::SVolumeStatistics& stats, std::set
+заметка:100 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:563-574 | void FileErrorNotification()
+заметка:100 docs/dev-notes/работа/stand_lic_volumes.out.txt:32 | t=  10.0s ФАКТ   GetVolumesState SB1 все: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— 
+заметка:100 ../ngp.axxon/mmss/MMServer/Storage.cpp:163-179 | boost::optional<MMSS::EVolumeHealth> health;
+заметка:100 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1014-1022 | VFS::EVolumeState errorCodeToVolumeState(bsys::error_code const& ec)
+заметка:101 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2298-2315 | if (VideoFileSystem::VS_Mounted == theLastState)
+заметка:101 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:798-817 | virtual void OnReindexStatusChanged(OFS::IRawVolumeWriter::ReindexStatus status, float pro
+заметка:101 ../ngp.axxon/mmss/VideoFileSystem/VFS.h:388-391 | inline bool IsVolumeMounted(EVolumeState state)
+заметка:101 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:369-372 | // Restore is in progress.
+заметка:101 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageFS.cpp:805-820 | virtual void OnStateChanged(int volumeIndex, std::shared_ptr<IVolumeAdaptor> const& volume
+заметка:103 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2142-2155 | if(nFormatCommand!=0)
+заметка:103 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageFS.cpp:761-764 | virtual void FormatVolume(int hVolume, size_t nBlockSize, bool bWipe) override
+заметка:103 ../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1204 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:103 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1151-1178 | resp.mutable_results()->Reserve(req.volumes_size());
+заметка:103 docs/dev-notes/работа/stand_lic_volumes.out.txt:65-66 | t=  15.2s ФАКТ   П13-14 FormatVolumes object: 0.0 с, [a4a48660-69c7-46a9-9f2b-2e1dd2d4d005
+заметка:107 ../ngp.axxon/mmss/MMServer/Storage.cpp:1028-1047 | bool CStorage::Mount(int nHandle)
+заметка:107 ../ngp.axxon/mmss/MMServer/Storage.cpp:1070-1125 | bool CStorage::AcquireLeases(int nHandle)
+заметка:111 docs/dev-notes/стенд-проверки-находки.md:139 | | Т1-5 | Без лицензии хранилище не получает аренду тома: «Can't acquire the lease for a st
+заметка:112 docs/dev-notes/работа/stand_lic_volumes.out.txt:32-47 | t=  10.0s ФАКТ   GetVolumesState SB1 все: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— 
+заметка:112 docs/dev-notes/работа/stand_lic_volumes.out.txt:58-66 | t=  15.1s ФАКТ   П13-7 object file, volume_id задан, 1 ГиБ, format: 0.1 с, uid="hosts/Node
+заметка:116 ../ngp.axxon/mmss/MMServer/Storage.cpp:436-451 | void CStorage::createVolume(const std::wstring& path, bool autoMount, std::function<int()>
+заметка:116 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1952-1958 | void FillBlockVolume(bl::config::UnitDescriptor* v, const SVolumeSettings& volume, const R
+заметка:116 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1976-1982 | void FillObjectStorageVolume(bl::config::UnitDescriptor* v, const SObjectStorageVolumeSett
+заметка:118 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3394-3400 | void saveMetaConf(nis::SMetaConfig& out) const
+заметка:118 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1050-1061 | NCorbaHelpers::PContainer cont = m_container;
+заметка:122 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:361-367 | // An error occurred due to the volume structure.
+заметка:122 ../ngp.axxon/mmss/MMIDL/MMStorage.idl:90-92 | EVolError, ///< ошибка в структуре тома, работа с томом возможна только после форматирован
+заметка:124 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-373 | message VolumeState
+заметка:124 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:861-889 | struct SLoadCommand: public ICommand
+заметка:126 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:365-367 | // An error occurred during opening.
+заметка:126 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1148-1178 | MMSS::Volumes_var volumes = storage->GetVolumes();
+заметка:126 ../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1204 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:130 internal/httpapi/units.go:185-192 | switch state.State {
+заметка:154 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:84-89 | std::string errorMessage = "ProbeVolume for block storage not implemented";
+
+Всего ссылок-диапазонов: 78, ошибок: 0
+
+== Опорные утверждения ==
+[ok] NBL/ConfigurationService.cpp:1757 ← listUnits(uidList
+[ok] NBL/ConfigurationService.cpp:1805 ← AsyncListUnits
+[ok] NBL/ConfigurationService.cpp:1971 ← listUnitsByAps(aps
+[ok] NBL/ConfigurationService.cpp:1990 ← listUnitsByAps(aps
+[ok] NBL/ConfigurationService.cpp:1922 ← PrepareListUnitByAPs(ap
+[ok] NBL/ConfigurationService.cpp:1933 ← RequestedUnit(uid
+[ok] NBL/ConfigurationService.cpp:1945 ← add_not_found_objects(ap)
+[ok] NBL/ConfigurationService.cpp:600 ← RequestedUnit(unitId
+[ok] NBL/ConfigurationService.cpp:612 ← add_not_found_objects(unitId)
+[ok] NBL/UnitConfigurator.cpp:299 ← sregex srex2
+[ok] NBL/UnitConfigurator.cpp:303 ← return FullUnitId{}
+[ok] NBL/IpintConfigurator.cpp:161 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:177 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/IpintConfigurator.cpp:193 ← composeUid(on)
+[ok] NBL/IpintConfigurator.cpp:271 ← add_not_found_objects(reqUnit.id)
+[ok] NBL/IpintConfigurator.cpp:538 ← add_not_found_objects(reqUnit.id)
+[ok] NBL/IpintConfiguratorHelper.cpp:1985 ← starts_with(ap, "SourceEndpoint.video:")
+[ok] NBL/IpintConfiguratorHelper.cpp:1991 ← VIDEO_CHANNEL_UNITTYPE
+[ok] NBL/ArchiveConfigurator.cpp:855 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:864 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:882 ← ReplaceAccessPoint("")
+[ok] NBL/ArchiveConfigurator.cpp:892 ← add_not_found_objects(reqUnit.id)
+[ok] NBL/ArchiveConfigurator.cpp:943 ← add_not_found_objects(reqUnit.id)
+[ok] CH/ObjectName.h:724 ← res.m_data.AccessPoint = value
+[ok] internal/ngp/units.go:118 ← for _, uid := range attemptNotFound
+[ok] internal/ngp/units.go:136 ← if !loaded[uid] && !notFoundSet[uid]
+[ok] NBL/ArchiveSupport.cpp:1088 ← volume->GetState(stat.out())
+[ok] NBL/ArchiveSupport.cpp:1089 ← fillVolumeState(state
+[ok] NBL/ArchiveSupport.cpp:104 ← Volume::EVolOpening
+[ok] NBL/ArchiveSupport.cpp:108 ← Volume::EVolUnmounted
+[ok] NBL/ArchiveSupport.cpp:112 ← Volume::EVolError
+[ok] NBL/ArchiveSupport.cpp:114 ← Volume::EVolFileError
+[ok] NBL/ArchiveSupport.cpp:116 ← Volume::EVolInMaintenance
+[ok] MMS/MMServer/StorageVolume.cpp:144 ← GetVolumeState(nHandle
+[ok] MMS/MMServer/StorageVolume.cpp:170 ← VS_Error
+[ok] MMS/MMServer/StorageVolume.cpp:171 ← VS_FileError
+[ok] MMS/MMServer/StorageVolume.cpp:174 ← VS_Opening
+[ok] MMS/MMServer/StorageVolume.cpp:175 ← VS_Unmounted
+[ok] MMS/MMServer/StorageVolume.cpp:176 ← VS_Maintenance
+[ok] P/archive/ArchiveSupport.proto:349 ← Opening is in progress
+[ok] P/archive/ArchiveSupport.proto:355 ← open but not mounted
+[ok] P/archive/ArchiveSupport.proto:361 ← volume structure
+[ok] P/archive/ArchiveSupport.proto:362 ← after formatting or restore
+[ok] P/archive/ArchiveSupport.proto:365 ← error occurred during opening
+[ok] P/archive/ArchiveSupport.proto:369 ← Restore is in progress
+[ok] MMS/VideoFileSystem/newFS.cpp:2137 ← VS_Unmounted
+[ok] MMS/VideoFileSystem/newFS.cpp:2154 ← VS_Formatting
+[ok] MMS/VideoFileSystem/newFS.cpp:2164 ← VS_Unmounted
+[ok] MMS/VideoFileSystem/newFS.cpp:2191 ← VS_Opening
+[ok] MMS/VideoFileSystem/newFS.cpp:2248 ← VS_Opening
+[ok] MMS/VideoFileSystem/newFS.cpp:2295 ← VS_FileError
+[ok] MMS/VideoFileSystem/newFS.cpp:2296 ← stats.hasFileErrors
+[ok] MMS/VideoFileSystem/newFS.cpp:2303 ← VS_Maintenance
+[ok] MMS/VideoFileSystem/newFS.cpp:2312 ← VS_Mounted
+[ok] MMS/VideoFileSystem/newFS.cpp:2322 ← VS_Unmounted
+[ok] MMS/VideoFileSystem/AsyncVolume.cpp:569 ← theStatistics.hasFileErrors = true
+[ok] MMS/VideoFileSystem/AsyncVolume.cpp:872 ← GetStatus() == "ERROR: Volume is empty"
+[ok] MMS/VideoFileSystem/AsyncVolume.cpp:875 ← pVolume->Format
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:145 ← VS_Opening
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:304 ← VS_Opening
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:322 ← VS_Unmounted
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:332 ← errorCodeToVolumeState
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:376 ← VS_Opening
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:404 ← VS_Mounted
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:440 ← VS_Unmounted
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:755 ← VS_Error
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:806 ← VS_Maintenance
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:810 ← VS_Mounted
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:813 ← VS_Error
+[ok] MMS/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1022 ← return VFS::VS_Error
+[ok] MMS/VideoFileSystem/ObjectStorageFS.cpp:763 ← FormatVolume for ObjectStorage is not allowed
+[ok] MMS/VideoFileSystem/ObjectStorageFS.cpp:808 ← newState == VFS::VS_Mounted
+[ok] MMS/VideoFileSystem/ObjectStorageFS.cpp:818 ← RemoveWriter(volumeIndex)
+[ok] MMS/VideoFileSystem/ObjectStorageFS.cpp:820 ← RemoveVolume(volumeIndex)
+[ok] MMS/VideoFileSystem/VFS.h:390 ← VS_Mounted == state || VS_Maintenance == state
+[ok] MMS/MMServer/Storage.cpp:449 ← if (autoMount)
+[ok] MMS/MMServer/Storage.cpp:450 ← m_volumesToRemount.insert(nHandle)
+[ok] MMS/MMServer/Storage.cpp:529 ← Automount = autoMount
+[ok] MMS/MMServer/Storage.cpp:531 ← m_volumesToRemount.insert(iter->first)
+[ok] MMS/MMServer/Storage.cpp:533 ← m_volumesToRemount.erase(iter->first)
+[ok] MMS/MMServer/Storage.cpp:1035 ← VS_Unmounted
+[ok] MMS/MMServer/Storage.cpp:1038 ← AcquireLeases(nHandle)
+[ok] MMS/MMServer/Storage.cpp:1040 ← MountVolume(nHandle)
+[ok] MMS/MMServer/Storage.cpp:1092 ← m_licenseChecker->Acquire
+[ok] MMS/MMServer/Storage.cpp:1125 ← return false
+[ok] MMS/MMServer/Storage.cpp:1194 ← IsVolumeMounted
+[ok] MMS/MMServer/Storage.cpp:1201 ← Format for ObjectStorage is not supported
+[ok] MMS/MMServer/Storage.cpp:1204 ← FormatVolume(nHandle
+[ok] MMS/MMServer/Storage.cpp:168 ← ReopenTime
+[ok] MMS/MMServer/Storage.cpp:171 ← ReopenVolume(volume)
+[ok] NBL/ArchiveConfigurator.cpp:1958 ← volume.bAutoMount
+[ok] NBL/ArchiveConfigurator.cpp:1982 ← volume.autoMount
+[ok] NBL/ArchiveConfigurator.cpp:3397 ← STARTUP_TYPE_DISABLED
+[ok] NBL/ArchiveSupport.cpp:1059 ← INVALID_ARGUMENT
+[ok] NBL/ArchiveSupport.cpp:1060 ← Can't resolve reference
+[ok] NBL/ArchiveSupport.cpp:1151 ← resp.mutable_results()->Reserve
+[ok] NBL/ArchiveSupport.cpp:1173 ← (*it)->Format
+[ok] OUT/stand_lic_volumes.out.txt:65 ← FormatVolumes object
+[ok] OUT/stand_lic_volumes.out.txt:66 ← =MOUNTED
+[ok] NBL/ArchiveVolumeService.cpp:84 ← not implemented
+[ok] NBL/ArchiveVolumeService.cpp:88 ← NOT_A_VOLUME
+[ok] internal/httpapi/units.go:186 ← case "FORMATTING"
+[ok] internal/httpapi/units.go:191 ← strings.ToLower(state.State)
+[ok] ../consolem/api/profiles/vms.volume.md:33 ← `ready`, `format`, `open`, `off`, `maint`, `broken`, `unfmt`, `error`
+Всего опор: 104, расхождений: 0
+
+== Структура и язык ==
+[ok] вопросов: 2, ожидалось 2
+[ok] строк матрицы RPC: 8, ожидалось 8
+[ok] строк состояний: 5, ожидалось 5
+[ok] нет placeholder итога самопроверки
+[ok] нет слова «осуществляется»
+[ok] нет слова «в целях»
+[ok] нет слова «данный»
+[ok] нет слова «настоящий»
+[ok] нет слова «в рамках»
+[ok] нет слова «функционал»
+[ok] нет слова «оптимизация»
+Структурных расхождений: 0
+
+ИТОГ: опор 104, ссылок-диапазонов 78, расхождений 0
