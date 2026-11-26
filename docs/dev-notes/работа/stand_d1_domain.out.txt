@@ -1,0 +1,351 @@
+# go run ./tests/stand/probe -d1 (ЗАПИСЬ) — два прогона, go run ./tests/stand/probe -d1-ident (ЗАПИСЬ), разбор python3 docs/dev-notes/работа/stand_d1_events.py; 2026-11-26; журналы .run/d1/ (в git не кладутся); ngp.axxon 64aaee1c65; строки «пакет N: событий M» вывода пробы убраны
+## прогон 1
+узел Node1, адрес 192.168.1.51:12950
+== Д1 (ЗАПИСЬ): старт 2026-11-26T12:32:53+05:00, журнал .run/d1/d1-20261126-123253.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T07:37:53Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-26T07:37:53Z
+t=   0.0s H      до: Node3 по супервизору 192.168.1.51:11977 [passing passing], в stand-nodes.env 192.168.1.51:11977
+t=   0.1s N3     Node3 192.168.1.51:11977: Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=   0.1s N1     первый пакет через 4 мс, событий 86
+t=   0.1s N2     первый пакет через 4 мс, событий 78
+t=   0.1s N3     вход для потока: error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  10.1s S      [до] EnumerateNodes ok: nodes=[Node2(display="Node2" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12201 192.168.1.51:12201 UB.loopback:12201] corba=3) Node1(display="Node1" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12950 192.168.1.51:12950 UB.loopback:12950] corba=3)] free_nodes=[Node4(display="Node4" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12425 192.168.1.51:12425 UB.loopback:12425] corba=3) Node3(display="Node3" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:11977 192.168.1.51:11977 UB.loopback:11977] corba=3)] other_nodes=[]
+t=  10.1s S      [до] порядок nodes | free_nodes за 20 вызовов: map[Node2,Node1 | Node4,Node3:20]
+t=  10.1s S      [до] корень: узлы [hosts/Node2 hosts/Node1] ok
+2026/11/26 12:33:03 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 12:33:03 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 12:33:03 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t=  10.1s S      [до] ListUnitsStream hosts/Node3 ok: units=[] not_found=[] unreachable=[hosts/Node3]
+2026/11/26 12:33:03 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t=  10.2s S      [до] index.Load за 83 мс: узлы [hosts/Node2 hosts/Node1 hosts/Node4 hosts/Node3]; камер 4; MissingNodes=[]; Build ok
+t=  10.2s E      до: EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+t=  10.2s W      AddNode узкая учётка за 1 мс: err=PermissionDenied "Insufficient privileges to manage domain" status=OK node_name=""
+t=  10.2s W      AddNode неверный CORBA-адрес за 0 мс: err=ok status=FAILED node_name=""
+t=  10.2s W      AddNode штатно за 27 мс: err=ok status=OK node_name="Node3"
+t=  10.2s E      [после AddNode] +36ms EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+t=  18.6s E      [после AddNode] +8.401s EnumerateNodes ok: Node3 в nodes STARTED; nodes=[Node3 Node2 Node1] free=[Node4] other=[]; корень ok: Node3=true
+t=  18.6s E      Node3 в nodes и в корне через 8.401s после AddNode
+t=  18.6s N3     +8.409s Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  79.0s H      после приёма: Node3 по супервизору 192.168.1.51:11977 [passing passing]
+t=  89.0s W      AddNode повтор за 4 мс: err=ok status=NODE_IS_NOT_FREE node_name=""
+t=  89.0s S      [в домене] EnumerateNodes ok: nodes=[Node3(display="Node3" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:11977 192.168.1.51:11977 UB.loopback:11977] corba=3) Node2(display="Node2" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12201 192.168.1.51:12201 UB.loopback:12201] corba=3) Node1(display="Node1" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12950 192.168.1.51:12950 UB.loopback:12950] corba=3)] free_nodes=[Node4(display="Node4" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12425 192.168.1.51:12425 UB.loopback:12425] corba=3)] other_nodes=[]
+t=  89.0s S      [в домене] порядок nodes | free_nodes за 20 вызовов: map[Node3,Node2,Node1 | Node4:20]
+t=  89.0s S      [в домене] корень: узлы [hosts/Node3 hosts/Node2 hosts/Node1] ok
+t=  89.1s S      [в домене] ListUnitsStream hosts/Node3 ok: units=[hosts/Node3(Node, display="Node3", status="UNIT_STATUS_ACTIVE", детей 4: [hosts/Node3/HeatMapBuilder.0 hosts/Node3/HttpServer.0 hosts/Node3/VMDA2_DB.0 hosts/Node3/VMDA_DB.0])] not_found=[] unreachable=[]
+2026/11/26 12:34:22 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t=  89.1s S      [в домене] index.Load за 45 мс: узлы [hosts/Node3 hosts/Node2 hosts/Node1 hosts/Node4]; камер 4; MissingNodes=[]; Build ok
+t= 109.1s W      DropNode штатно (Node3) за 24 мс: err=ok status=OK
+t= 109.2s E      [после DropNode] +29ms EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+t= 109.4s E      [после DropNode] +232ms EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+t= 109.4s E      Node3 в free_nodes и не в корне через 232ms после DropNode
+t= 109.4s W      DropNode повтор (Node3) за 0 мс: err=ok status=FAILED
+t= 109.4s W      DropNode неизвестный узел (NodeX) за 0 мс: err=ok status=FAILED
+t= 109.4s N3     +233ms Authenticate Unavailable "server is currently being initialized, try again later"
+t= 121.4s N3     +12.254s Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 139.5s H      после исключения: Node3 по супервизору 192.168.1.51:11977 [passing passing]
+t= 139.5s S      [после] EnumerateNodes ok: nodes=[Node2(display="Node2" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12201 192.168.1.51:12201 UB.loopback:12201] corba=3) Node1(display="Node1" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12950 192.168.1.51:12950 UB.loopback:12950] corba=3)] free_nodes=[Node4(display="Node4" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12425 192.168.1.51:12425 UB.loopback:12425] corba=3) Node3(display="Node3" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:11977 192.168.1.51:11977 UB.loopback:11977] corba=3)] other_nodes=[]
+t= 139.5s S      [после] порядок nodes | free_nodes за 20 вызовов: map[Node2,Node1 | Node4,Node3:20]
+t= 139.5s S      [после] корень: узлы [hosts/Node2 hosts/Node1] ok
+2026/11/26 12:35:12 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 12:35:12 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 12:35:12 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t= 139.5s S      [после] ListUnitsStream hosts/Node3 ok: units=[] not_found=[] unreachable=[hosts/Node3]
+2026/11/26 12:35:12 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t= 139.5s S      [после] index.Load за 15 мс: узлы [hosts/Node2 hosts/Node1 hosts/Node4 hosts/Node3]; камер 4; MissingNodes=[]; Build ok
+== итог потоков
+== поток N1 (cfg-probe-d1-N1-1795678373469944667)
+  пакетов 48, пустых 17, событий 538
+  первый пакет через 4 мс после открытия, последний t=25.4s
+  промежутки между пакетами: min 0s, медиана 3ms, p95 2.754s, max 4.441s
+     28  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+     28  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      4  ET_HostStatusChangedEvent HostStatus
+      6  ET_InternalHostStatus CacheableEvent
+      8  ET_InternalHostStatus InternalHostStatus
+      2  ET_InternalHostStatus WithdrawCachedEvent
+      8  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+      8  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     77  ET_ObjectActivatedEvent CacheableEvent
+    113  ET_ObjectActivatedEvent CacheableEvent external
+     83  ET_ObjectActivatedEvent ObjectActivatedEvent
+    119  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     31  ET_ObjectActivatedEvent RenewCachedEvent external
+      2  ET_ObjectActivatedEvent WithdrawCachedEvent
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  закрыт t=26.2s: Canceled "Cancelled on the server side"
+== поток N2 (cfg-probe-d1-N2-1795678373469944667)
+  пакетов 41, пустых 16, событий 364
+  первый пакет через 4 мс после открытия, последний t=25.4s
+  промежутки между пакетами: min 0s, медиана 1ms, p95 3.508s, max 4.998s
+      2  ET_CameraArmStateEvent CacheableEvent
+     14  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+     14  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_HostStatusChangedEvent HostStatus
+      5  ET_InternalHostStatus CacheableEvent
+      6  ET_InternalHostStatus InternalHostStatus
+      4  ET_InternalHostStatus RenewCachedEvent
+      1  ET_InternalHostStatus WithdrawCachedEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     32  ET_ObjectActivatedEvent CacheableEvent
+     94  ET_ObjectActivatedEvent CacheableEvent external
+     35  ET_ObjectActivatedEvent ObjectActivatedEvent
+    103  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     31  ET_ObjectActivatedEvent RenewCachedEvent
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent
+      2  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  закрыт t=26.2s: Canceled "Cancelled on the server side"
+== конец, журнал .run/d1/d1-20261126-123253.jsonl
+## прогон 2
+узел Node1, адрес 192.168.1.51:12950
+== Д1 (ЗАПИСЬ): старт 2026-11-26T12:41:42+05:00, журнал .run/d1/d1-20261126-124142.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T07:46:42Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-26T07:46:42Z
+t=   0.0s H      до: Node3 по супервизору 192.168.1.51:11977 [passing passing], в stand-nodes.env 192.168.1.51:11977
+t=   0.0s N3     Node3 192.168.1.51:11977: Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=   0.1s N3     вход системной учётки для потока: error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=   0.1s N1     первый пакет через 3 мс, событий 118
+t=   0.1s N2     первый пакет через 5 мс, событий 68
+t=  10.1s S      [до] EnumerateNodes ok: nodes=[Node2(display="Node2" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12201 192.168.1.51:12201 UB.loopback:12201] corba=3) Node1(display="Node1" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12950 192.168.1.51:12950 UB.loopback:12950] corba=3)] free_nodes=[Node4(display="Node4" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12425 192.168.1.51:12425 UB.loopback:12425] corba=3) Node3(display="Node3" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:11977 192.168.1.51:11977 UB.loopback:11977] corba=3)] other_nodes=[]
+t=  10.1s S      [до] порядок nodes | free_nodes за 20 вызовов: map[Node2,Node1 | Node4,Node3:20]
+t=  10.1s S      [до] корень: узлы [hosts/Node2 hosts/Node1] ok
+2026/11/26 12:41:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 12:41:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 12:41:52 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t=  10.1s S      [до] ListUnitsStream hosts/Node3 ok: units=[] not_found=[] unreachable=[hosts/Node3]
+2026/11/26 12:41:52 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t=  10.1s S      [до] index.Load за 44 мс: узлы [hosts/Node2 hosts/Node1 hosts/Node4 hosts/Node3]; камер 4; MissingNodes=[]; Build ok
+t=  10.1s E      до: EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+t=  10.1s W      AddNode узкая учётка за 0 мс: err=PermissionDenied "Insufficient privileges to manage domain" status=OK node_name=""
+t=  10.1s W      AddNode неверный CORBA-адрес за 0 мс: err=ok status=FAILED node_name=""
+t=  10.1s W      AddNode штатно за 14 мс: err=ok status=OK node_name="Node3"
+t=  10.1s E      [после AddNode] +21ms EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+t=  13.0s E      [после AddNode] +2.883s EnumerateNodes ok: Node3 в nodes STARTED; nodes=[Node3 Node2 Node1] free=[Node4] other=[]; корень ok: Node3=true
+t=  13.0s E      Node3 в nodes и в корне через 2.883s после AddNode
+t=  13.0s N3     +2.893s Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  73.4s H      после приёма: Node3 по супервизору 192.168.1.51:11977 [passing passing]
+t=  83.4s W      AddNode повтор за 2 мс: err=ok status=NODE_IS_NOT_FREE node_name=""
+t=  83.4s S      [в домене] EnumerateNodes ok: nodes=[Node3(display="Node3" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:11977 192.168.1.51:11977 UB.loopback:11977] corba=3) Node2(display="Node2" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12201 192.168.1.51:12201 UB.loopback:12201] corba=3) Node1(display="Node1" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12950 192.168.1.51:12950 UB.loopback:12950] corba=3)] free_nodes=[Node4(display="Node4" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12425 192.168.1.51:12425 UB.loopback:12425] corba=3)] other_nodes=[]
+t=  83.4s S      [в домене] порядок nodes | free_nodes за 20 вызовов: map[Node3,Node2,Node1 | Node4:20]
+t=  83.4s S      [в домене] корень: узлы [hosts/Node3 hosts/Node2 hosts/Node1] ok
+t=  83.5s S      [в домене] ListUnitsStream hosts/Node3 ok: units=[hosts/Node3(Node, display="Node3", status="UNIT_STATUS_ACTIVE", детей 4: [hosts/Node3/HeatMapBuilder.0 hosts/Node3/HttpServer.0 hosts/Node3/VMDA2_DB.0 hosts/Node3/VMDA_DB.0])] not_found=[] unreachable=[]
+2026/11/26 12:43:05 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t=  83.5s S      [в домене] index.Load за 41 мс: узлы [hosts/Node3 hosts/Node2 hosts/Node1 hosts/Node4]; камер 4; MissingNodes=[]; Build ok
+t= 103.5s W      DropNode штатно (Node3) за 17 мс: err=ok status=OK
+t= 103.5s E      [после DropNode] +37ms EnumerateNodes ok: Node3 в other_nodes STOPPED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+t= 103.7s E      [после DropNode] +240ms EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+t= 103.7s E      Node3 в free_nodes и не в корне через 240ms после DropNode
+t= 103.7s W      DropNode повтор (Node3) за 0 мс: err=ok status=FAILED
+t= 103.7s W      DropNode неизвестный узел (NodeX) за 0 мс: err=ok status=FAILED
+t= 103.7s N3     +241ms Authenticate Unavailable "server is currently being initialized, try again later"
+t= 115.8s N3     +12.268s Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 133.9s H      после исключения: Node3 по супервизору 192.168.1.51:11977 [passing passing]
+t= 133.9s S      [после] EnumerateNodes ok: nodes=[Node2(display="Node2" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12201 192.168.1.51:12201 UB.loopback:12201] corba=3) Node1(display="Node1" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12950 192.168.1.51:12950 UB.loopback:12950] corba=3)] free_nodes=[Node4(display="Node4" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:12425 192.168.1.51:12425 UB.loopback:12425] corba=3) Node3(display="Node3" state=STARTED integrity=TRUSTED grpc=[10.8.1.4:11977 192.168.1.51:11977 UB.loopback:11977] corba=3)] other_nodes=[]
+t= 133.9s S      [после] порядок nodes | free_nodes за 20 вызовов: map[Node2,Node1 | Node4,Node3:20]
+t= 133.9s S      [после] корень: узлы [hosts/Node2 hosts/Node1] ok
+2026/11/26 12:43:56 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 12:43:56 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 12:43:56 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t= 133.9s S      [после] ListUnitsStream hosts/Node3 ok: units=[] not_found=[] unreachable=[hosts/Node3]
+2026/11/26 12:43:56 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t= 133.9s S      [после] index.Load за 18 мс: узлы [hosts/Node2 hosts/Node1 hosts/Node4 hosts/Node3]; камер 4; MissingNodes=[]; Build ok
+== итог потоков
+== поток N1 (cfg-probe-d1-N1-1795678902445921224)
+  пакетов 321, пустых 97, событий 840
+  первый пакет через 3 мс после открытия, последний t=131.3s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 2.965s, max 4.477s
+      4  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+      4  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+      8  ET_HostStatusChangedEvent HostStatus
+      9  ET_InternalHostStatus CacheableEvent
+     12  ET_InternalHostStatus InternalHostStatus
+      4  ET_InternalHostStatus RenewCachedEvent
+      3  ET_InternalHostStatus WithdrawCachedEvent
+     99  ET_ObjectActivatedEvent CacheableEvent
+    120  ET_ObjectActivatedEvent CacheableEvent external
+    213  ET_ObjectActivatedEvent ObjectActivatedEvent
+    160  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     31  ET_ObjectActivatedEvent RenewCachedEvent
+    110  ET_ObjectActivatedEvent RenewCachedEvent external
+     38  ET_ObjectActivatedEvent WithdrawCachedEvent
+     13  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+== поток N2 (cfg-probe-d1-N2-1795678902445921224)
+  пакетов 327, пустых 100, событий 735
+  первый пакет через 5 мс после открытия, последний t=131.3s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 2.789s, max 4.461s
+      2  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+      5  ET_HostStatusChangedEvent HostStatus
+      7  ET_InternalHostStatus CacheableEvent
+      9  ET_InternalHostStatus InternalHostStatus
+      8  ET_InternalHostStatus RenewCachedEvent
+      2  ET_InternalHostStatus WithdrawCachedEvent
+     44  ET_ObjectActivatedEvent CacheableEvent
+    123  ET_ObjectActivatedEvent CacheableEvent external
+     83  ET_ObjectActivatedEvent ObjectActivatedEvent
+    246  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     56  ET_ObjectActivatedEvent RenewCachedEvent
+     85  ET_ObjectActivatedEvent RenewCachedEvent external
+     13  ET_ObjectActivatedEvent WithdrawCachedEvent
+     42  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+== конец, журнал .run/d1/d1-20261126-124142.jsonl
+t= 133.9s N1     поток закрыт: Canceled "context canceled"; переоткрываю
+t= 133.9s N2     поток закрыт: Canceled "context canceled"; переоткрываю
+## личность узла
+узел Node1, адрес 192.168.1.51:12950
+== Д1 личность узла (ЗАПИСЬ): старт 2026-11-26T12:45:24+05:00, журнал .run/d1/d1ident-20261126-124524.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T07:50:24Z
+t=   0.0s S      CORBA-адреса Node4 из free_nodes: [iiop:1.2@10.8.1.4:11701 iiop:1.2@192.168.1.51:11701 iiop:1.2@UB.loopback:11701]
+t=   0.0s W      AddNode имя Node3, адреса Node4 за 3 мс: err=InvalidArgument "real node name differs from the requested ('Node4' vs. 'Node3')" status=OK node_name=""
+t=  10.0s E      [имя Node3, адреса Node4] через 10 с: nodes=[Node2 Node1]; EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+t=  10.0s W      AddNode NodeX за 0 мс: err=InvalidArgument "Unknown endpoints" status=OK node_name=""
+t=  20.1s E      [NodeX] через 10 с: nodes=[Node2 Node1]; EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+== конец, журнал .run/d1/d1ident-20261126-124524.jsonl
+## разбор журналов
+== журнал .run/d1/d1-20261126-123253.jsonl, строк 148
+   домен 46fbf83c-eb6d-4913-9fa1-653b5a277358
+== операции (метка, статус, ошибка gRPC, мс)
+   add  узкая учётка           status=OK               err=PermissionDenied "Insufficient privileges to manage domain" 1 мс
+   add  неверный CORBA-адрес   status=FAILED           err=ok 0 мс
+   add  штатно                 status=OK               err=ok 27 мс
+   add  повтор                 status=NODE_IS_NOT_FREE err=ok 4 мс
+   drop штатно                 status=OK               err=ok 24 мс
+   drop повтор                 status=FAILED           err=ok 0 мс
+   drop неизвестный узел       status=FAILED           err=ok 0 мс
+== смены состояния Node3 через Node1
+   [после AddNode] +35 мс: EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+   [после AddNode] +8401 мс: EnumerateNodes ok: Node3 в nodes STARTED; nodes=[Node3 Node2 Node1] free=[Node4] other=[]; корень ok: Node3=true
+   [после DropNode] +29 мс: EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+   [после DropNode] +231 мс: EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+== события узлов (поток, время от операции, тип, узел, domain, status, external)
+   N1    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node1 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node1']
+   N1    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node2 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node2']
+   N1    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node4 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node4']
+   N2    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node1 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node1']
+   N2    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node2 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node2']
+   N2    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2    до операций (66 мс от старта)  тип 50 InternalHostStatus   Node4 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node4']
+   N1            add+6 мс  тип 18 HostStatus           Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N1            add+6 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1            add+6 мс  тип 50 CacheableEvent        ['Node3']
+   N1            add+6 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1            add+6 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N1            add+6 мс  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N1         add+8342 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N1         add+8342 мс  тип 18 HostStatus           Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1         add+8342 мс  тип 50 CacheableEvent        ['Node3']
+   N1         add+8342 мс  тип 50 InternalHostStatus   Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1         add+8342 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N1         add+8342 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N2        add+11857 мс  тип 18 HostStatus           Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N2        add+11857 мс  тип 18 HostStatus           Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2        add+11857 мс  тип 50 CacheableEvent        ['Node3']
+   N2        add+11857 мс  тип 50 InternalHostStatus   Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2        add+11857 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N2        add+11857 мс  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+== закрытые потоки
+   N2 add+15931 мс: Canceled 'Cancelled on the server side'
+   N1 add+15935 мс: Canceled 'Cancelled on the server side'
+== порядок узлов в снимках (nodes | free_nodes → число вызовов из 20)
+   [до] {'Node2,Node1 | Node4,Node3': 20}; корень ['hosts/Node2', 'hosts/Node1']; index ['hosts/Node2', 'hosts/Node1', 'hosts/Node4', 'hosts/Node3']
+   [в домене] {'Node3,Node2,Node1 | Node4': 20}; корень ['hosts/Node3', 'hosts/Node2', 'hosts/Node1']; index ['hosts/Node3', 'hosts/Node2', 'hosts/Node1', 'hosts/Node4']
+   [после] {'Node2,Node1 | Node4,Node3': 20}; корень ['hosts/Node2', 'hosts/Node1']; index ['hosts/Node2', 'hosts/Node1', 'hosts/Node4', 'hosts/Node3']
+== журнал .run/d1/d1-20261126-124142.jsonl, строк 709
+   домен 46fbf83c-eb6d-4913-9fa1-653b5a277358
+== операции (метка, статус, ошибка gRPC, мс)
+   add  узкая учётка           status=OK               err=PermissionDenied "Insufficient privileges to manage domain" 0 мс
+   add  неверный CORBA-адрес   status=FAILED           err=ok 0 мс
+   add  штатно                 status=OK               err=ok 14 мс
+   add  повтор                 status=NODE_IS_NOT_FREE err=ok 2 мс
+   drop штатно                 status=OK               err=ok 17 мс
+   drop повтор                 status=FAILED           err=ok 0 мс
+   drop неизвестный узел       status=FAILED           err=ok 0 мс
+== смены состояния Node3 через Node1
+   [после AddNode] +21 мс: EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+   [после AddNode] +2881 мс: EnumerateNodes ok: Node3 в nodes STARTED; nodes=[Node3 Node2 Node1] free=[Node4] other=[]; корень ok: Node3=true
+   [после DropNode] +36 мс: EnumerateNodes ok: Node3 в other_nodes STOPPED; nodes=[Node2 Node1] free=[Node4] other=[Node3]; корень ok: Node3=false
+   [после DropNode] +240 мс: EnumerateNodes ok: Node3 в free_nodes STARTED; nodes=[Node2 Node1] free=[Node4 Node3] other=[]; корень ok: Node3=false
+== события узлов (поток, время от операции, тип, узел, domain, status, external)
+   N2    до операций (53 мс от старта)  тип 50 InternalHostStatus   Node1 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node1']
+   N2    до операций (53 мс от старта)  тип 50 InternalHostStatus   Node2 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node2']
+   N2    до операций (53 мс от старта)  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2    до операций (53 мс от старта)  тип 50 InternalHostStatus   Node4 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node4']
+   N1    до операций (54 мс от старта)  тип 50 InternalHostStatus   Node1 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node1']
+   N1    до операций (54 мс от старта)  тип 50 InternalHostStatus   Node2 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node2']
+   N1    до операций (54 мс от старта)  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1    до операций (54 мс от старта)  тип 50 InternalHostStatus   Node4 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node4']
+   N1            add+4 мс  тип 18 HostStatus           Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N1            add+4 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1            add+4 мс  тип 50 CacheableEvent        ['Node3']
+   N1            add+4 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1            add+4 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N1            add+4 мс  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N1         add+2865 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N1         add+2865 мс  тип 18 HostStatus           Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1         add+2865 мс  тип 50 CacheableEvent        ['Node3']
+   N1         add+2865 мс  тип 50 InternalHostStatus   Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1         add+2865 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N1         add+2865 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N2         add+3020 мс  тип 18 HostStatus           Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N2         add+3020 мс  тип 18 HostStatus           Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2         add+3020 мс  тип 50 CacheableEvent        ['Node3']
+   N2         add+3020 мс  тип 50 InternalHostStatus   Node3 domain=<домен> status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2         add+3020 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N2         add+3020 мс  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STOPPED external=False subjects=['Node3']
+   N1           drop+8 мс  тип 18 HostStatus           Node3 domain=<домен> status=HOST_STOPPED external=False subjects=['Node3']
+   N1           drop+8 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1           drop+8 мс  тип 50 CacheableEvent        ['Node3']
+   N1           drop+8 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1           drop+8 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N1           drop+8 мс  тип 50 InternalHostStatus   Node3 domain=<домен> status=HOST_STOPPED external=False subjects=['Node3']
+   N1          drop+19 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N1          drop+19 мс  тип 50 CacheableEvent        ['Node3']
+   N1          drop+19 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N2          drop+20 мс  тип 18 HostStatus           Node3 domain=<домен> status=HOST_STOPPED external=False subjects=['Node3']
+   N2          drop+20 мс  тип 18 HostStatus           Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N2          drop+20 мс  тип 50 CacheableEvent        ['Node3']
+   N2          drop+20 мс  тип 50 InternalHostStatus   Node3 domain=<домен>-TRANSIENT status=HOST_STOPPED external=False subjects=['Node3']
+   N2          drop+20 мс  тип 50 WithdrawCachedEvent   ['Node3']
+   N2          drop+20 мс  тип 50 InternalHostStatus   Node3 domain=<домен> status=HOST_STOPPED external=False subjects=['Node3']
+   N2          drop+27 мс  тип 18 HostStatus           Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N2          drop+27 мс  тип 50 CacheableEvent        ['Node3']
+   N2          drop+27 мс  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1          drop+27 мс  тип 18 HostStatus           Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+   N1          drop+27 мс  тип 50 CacheableEvent        ['Node3']
+   N1          drop+27 мс  тип 50 InternalHostStatus   Node3 domain=— status=HOST_STARTED (поле опущено) external=False subjects=['Node3']
+== закрытые потоки
+   N1 drop+30396 мс: Canceled 'context canceled'
+   N2 drop+30396 мс: Canceled 'context canceled'
+== порядок узлов в снимках (nodes | free_nodes → число вызовов из 20)
+   [до] {'Node2,Node1 | Node4,Node3': 20}; корень ['hosts/Node2', 'hosts/Node1']; index ['hosts/Node2', 'hosts/Node1', 'hosts/Node4', 'hosts/Node3']
+   [в домене] {'Node3,Node2,Node1 | Node4': 20}; корень ['hosts/Node3', 'hosts/Node2', 'hosts/Node1']; index ['hosts/Node3', 'hosts/Node2', 'hosts/Node1', 'hosts/Node4']
+   [после] {'Node2,Node1 | Node4,Node3': 20}; корень ['hosts/Node2', 'hosts/Node1']; index ['hosts/Node2', 'hosts/Node1', 'hosts/Node4', 'hosts/Node3']
+== журнал .run/d1/d1ident-20261126-124524.jsonl, строк 9
+   домен 
+== операции (метка, статус, ошибка gRPC, мс)
+   add  имя Node3, адреса Node4 status=OK               err=InvalidArgument "real node name differs from the requested ('Node4' vs. 'Node3')" 3 мс
+   add  неизвестное имя NodeX  status=OK               err=InvalidArgument "Unknown endpoints" 0 мс
+== смены состояния Node3 через Node1
+== события узлов (поток, время от операции, тип, узел, domain, status, external)
+== закрытые потоки
+== порядок узлов в снимках (nodes | free_nodes → число вызовов из 20)

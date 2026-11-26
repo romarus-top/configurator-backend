@@ -1,0 +1,388 @@
+# go run ./tests/stand/probe -o1 (ЗАПИСЬ: остановка и запуск Node2) с лицензией, 2026-11-26 13:03; разбор — python3 docs/dev-notes/работа/stand_o1_events.py и stand_lic_events.py o1cam; журнал .run/o1/o1-20261126-130321.jsonl (в git не кладётся); ngp.axxon 64aaee1c65; строки «пакет N: событий M» убраны
+## вывод пробы
+узел Node1, адрес 192.168.1.51:12950
+== О1 (ЗАПИСЬ): старт 2026-11-26T13:03:21+05:00, журнал .run/o1/o1-20261126-130321.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T08:08:21Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-26T08:08:21Z
+t=   0.0s H      до: Node2 по супервизору 192.168.1.51:12201, в stand-nodes.env 192.168.1.51:12201
+t=   0.1s N1     первый пакет через 4 мс, событий 72
+t=   0.1s N2     первый пакет через 4 мс, событий 72
+t=   8.1s N1     первые 8 с: map[ET_CameraArmStateEvent CacheableEvent:4 ET_CameraArmStateEvent CacheableEvent external:4 ET_CameraArmStateEvent CameraArmStateEvent:4 ET_CameraArmStateEvent CameraArmStateEvent external:4 ET_IpDeviceStateChangedEvent CacheableEvent:8 ET_IpDeviceStateChangedEvent CacheableEvent external:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent:8 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external:4 ET_IpDeviceStateChangedEvent RenewCachedEvent external:2 ET_ObjectActivatedEvent CacheableEvent:74 ET_ObjectActivatedEvent CacheableEvent external:57 ET_ObjectActivatedEvent ObjectActivatedEvent:74 ET_ObjectActivatedEvent ObjectActivatedEvent external:57]
+t=  16.1s N2     первые 8 с: map[ET_CameraArmStateEvent CacheableEvent:4 ET_CameraArmStateEvent CacheableEvent external:4 ET_CameraArmStateEvent CameraArmStateEvent:4 ET_CameraArmStateEvent CameraArmStateEvent external:4 ET_IpDeviceStateChangedEvent CacheableEvent:4 ET_IpDeviceStateChangedEvent CacheableEvent external:8 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external:8 ET_IpDeviceStateChangedEvent RenewCachedEvent:2 ET_ObjectActivatedEvent CacheableEvent:57 ET_ObjectActivatedEvent CacheableEvent external:74 ET_ObjectActivatedEvent ObjectActivatedEvent:57 ET_ObjectActivatedEvent ObjectActivatedEvent external:74]
+t=  16.1s S      [до] EnumerateNodes ok за 1 мс: [Node1 state=STARTED allocated=true Node2 state=STARTED allocated=true Node3 state=STARTED allocated=false Node4 state=STARTED allocated=false]
+t=  16.1s S      [до] ListUnitsStream nodes ok за 10 мс: units=[hosts/Node2(Node, status="UNIT_STATUS_ACTIVE", детей 6) hosts/Node1(Node, status="UNIT_STATUS_ACTIVE", детей 9)] not_found=[] unreachable=[]
+t=  16.1s S      [до] ListUnitsStream mixed ok за 7 мс: units=[hosts/Node1/DeviceIpint.1(DeviceIpint, status="UNIT_STATUS_ACTIVE", детей 2) hosts/Node2/DeviceIpint.3(DeviceIpint, status="UNIT_STATUS_ACTIVE", детей 2) hosts/Node2/DeviceIpint.4(DeviceIpint, status="UNIT_STATUS_INACTIVE", детей 2) hosts/Node2/DeviceIpint.3/VideoChannel.0(VideoChannel, status="UNIT_STATUS_ACTIVE", детей 2)] not_found=[] unreachable=[]
+t=  16.1s S      [до] ListCameras ok за 3 мс: 4 камер [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0]
+t=  16.1s S      [до] BatchGetCameras(ap1, ap3) ok за 3 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0] not_found=[] unreachable=[]
+t=  16.1s S      [до] GetCamerasByComponents(ap1, ap3) ok за 2 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0] not_found=[] unreachable=[]
+2026/11/26 13:03:37 INFO пакетное чтение видеоканалов NGP выполнено access_points=4 outcome=ok streams=4
+t=  16.2s S      [до] index.Load за 78 мс: камер 4 [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0 hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0]; устройств [hosts/Node1/DeviceIpint.1 hosts/Node1/DeviceIpint.2 hosts/Node2/DeviceIpint.3 hosts/Node2/DeviceIpint.4]; MissingNodes=[]; ArchivesComplete=true; хранилищ 2; Build ok
+t=  16.2s H      DELETE /tasks/ngp/Node2/jobs
+t=  16.2s H      DELETE ответ 200 за 14 мс:  <nil>
+t=  16.2s H      задача Node2: {Desired:stop Status:running}
+t=  17.1s E      EnumerateNodes(Node1): [Node1=STARTED/true Node2=STARTED/true Node3=STARTED/false Node4=STARTED/false] ok
+t=  19.1s E      EnumerateNodes(Node1): [Node1=STARTED/true Node2=STOPPED/true Node3=STARTED/false Node4=STARTED/false] ok
+t=  19.2s H      задача Node2: {Desired:stop Status:complete}
+t=  19.2s N2c    EnumerateNodes на старом адресе Node2: UPSTREAM_UNAVAILABLE: NGP недоступен
+t=  31.2s S      [отказ+15с] EnumerateNodes ok за 0 мс: [Node1 state=STARTED allocated=true Node2 state=STOPPED allocated=true Node3 state=STARTED allocated=false Node4 state=STARTED allocated=false]
+2026/11/26 13:03:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 13:03:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 13:03:52 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t=  31.2s S      [отказ+15с] ListUnitsStream nodes ok за 9 мс: units=[hosts/Node1(Node, status="UNIT_STATUS_ACTIVE", детей 9)] not_found=[] unreachable=[hosts/Node2]
+2026/11/26 13:03:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=3 next_portion=100 error=<nil>
+2026/11/26 13:03:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=3 next_portion=10 error=<nil>
+2026/11/26 13:03:52 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=3
+t=  31.2s S      [отказ+15с] ListUnitsStream mixed ok за 8 мс: units=[hosts/Node1/DeviceIpint.1(DeviceIpint, status="UNIT_STATUS_ACTIVE", детей 2)] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/VideoChannel.0 hosts/Node2/DeviceIpint.4 hosts/Node2/DeviceIpint.3]
+t=  31.2s S      [отказ+15с] ListCameras ok за 1 мс: 2 камер [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]
+t=  31.2s S      [отказ+15с] BatchGetCameras(ap1, ap3) ok за 1 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+t=  31.2s S      [отказ+15с] GetCamerasByComponents(ap1, ap3) ok за 1 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+2026/11/26 13:03:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 13:03:52 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 13:03:52 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+2026/11/26 13:03:52 INFO пакетное чтение видеоканалов NGP выполнено access_points=2 outcome=ok streams=2
+2026/11/26 13:03:52 WARN при построении снимка выпали узлы NGP uids=[hosts/Node2]
+t=  31.2s S      [отказ+15с] index.Load за 18 мс: камер 2 [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]; устройств [hosts/Node1/DeviceIpint.1 hosts/Node1/DeviceIpint.2]; MissingNodes=[hosts/Node2]; ArchivesComplete=false; хранилищ 2; Build ok
+t=  31.2s W      ChangeConfig dev3 (Node2) display_name за 1 мс: err=ok failed=[{UID:hosts/Node2/DeviceIpint.3 Type:DeviceIpint Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}]
+t=  31.3s W      ChangeConfig dev1 (Node1) + dev3 (Node2) display_name за 82 мс: err=ok failed=[{UID:hosts/Node2/DeviceIpint.3 Type:DeviceIpint Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}]
+t=  31.3s W      ChangeConfig dev4 (Node2) enabled=true за 0 мс: err=ok failed=[{UID:hosts/Node2/DeviceIpint.4 Type:DeviceIpint Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}]
+t=  31.3s W      после правки: имя dev1 через Node1 = "Главный вход О1"
+t=  31.3s W      SetObjectsMembership ap3 (Node2) → папка A за 0 мс: err=ok failed_added=[group_id:"363e21d7-7413-41ab-b50f-d5ac7798187e" object:"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"] failed_removed=[]
+t=  31.3s W      SetObjectsMembership ap1 (Node1) + ap3 (Node2) → папка A за 11 мс: err=ok failed_added=[group_id:"363e21d7-7413-41ab-b50f-d5ac7798187e" object:"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"] failed_removed=[]
+t=  31.3s W      SetObjectsMembership ap1 + ap3 из папки A за 13 мс: err=ok failed_added=[] failed_removed=[group_id:"363e21d7-7413-41ab-b50f-d5ac7798187e" object:"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"]
+t=  31.3s W      после: группы ap1 через Node1 = [e2f20843-7ce5-d04c-8a4f-826e8b16d39c] ok
+t=  31.3s W      RenewSession2 на Node1 токеном Node2 за 2 мс: ok error_code=AUTHENTICATE_CODE_OK expires_at=20261126T080852 длина токена=742
+t=  31.4s W      GetRestrictedConfig на Node1 токеном Node2: ok
+t=  31.4s W      GetRestrictedConfig на Node1 продлённым токеном: ok
+t=  31.4s N1down первый пакет через 0 мс, событий 72
+t=  39.4s N1down первые 8 с: map[ET_CameraArmStateEvent CacheableEvent:2 ET_CameraArmStateEvent CacheableEvent external:2 ET_CameraArmStateEvent CameraArmStateEvent:2 ET_CameraArmStateEvent CameraArmStateEvent external:2 ET_IpDeviceStateChangedEvent CacheableEvent:4 ET_IpDeviceStateChangedEvent CacheableEvent external:2 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external:2 ET_IpDeviceStateChangedEvent RenewCachedEvent:2 ET_ObjectActivatedEvent CacheableEvent:32 ET_ObjectActivatedEvent CacheableEvent external:31 ET_ObjectActivatedEvent ObjectActivatedEvent:32 ET_ObjectActivatedEvent ObjectActivatedEvent external:31]
+t= 106.2s S      [отказ+1m30s] EnumerateNodes ok за 0 мс: [Node1 state=STARTED allocated=true Node2 state=STOPPED allocated=true Node3 state=STARTED allocated=false Node4 state=STARTED allocated=false]
+2026/11/26 13:05:07 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 13:05:07 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 13:05:07 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t= 106.2s S      [отказ+1m30s] ListUnitsStream nodes ok за 9 мс: units=[hosts/Node1(Node, status="UNIT_STATUS_ACTIVE", детей 9)] not_found=[] unreachable=[hosts/Node2]
+2026/11/26 13:05:07 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=3 next_portion=100 error=<nil>
+2026/11/26 13:05:07 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=3 next_portion=10 error=<nil>
+2026/11/26 13:05:07 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=3
+t= 106.2s S      [отказ+1m30s] ListUnitsStream mixed ok за 5 мс: units=[hosts/Node1/DeviceIpint.1(DeviceIpint, status="UNIT_STATUS_ACTIVE", детей 2)] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/VideoChannel.0 hosts/Node2/DeviceIpint.4 hosts/Node2/DeviceIpint.3]
+t= 106.2s S      [отказ+1m30s] ListCameras ok за 1 мс: 2 камер [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]
+t= 106.2s S      [отказ+1m30s] BatchGetCameras(ap1, ap3) ok за 1 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+t= 106.2s S      [отказ+1m30s] GetCamerasByComponents(ap1, ap3) ok за 1 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+2026/11/26 13:05:07 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 13:05:07 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 13:05:07 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+2026/11/26 13:05:07 INFO пакетное чтение видеоканалов NGP выполнено access_points=2 outcome=ok streams=2
+2026/11/26 13:05:07 WARN при построении снимка выпали узлы NGP uids=[hosts/Node2]
+t= 106.3s S      [отказ+1m30s] index.Load за 63 мс: камер 2 [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]; устройств [hosts/Node1/DeviceIpint.1 hosts/Node1/DeviceIpint.2]; MissingNodes=[hosts/Node2]; ArchivesComplete=false; хранилищ 2; Build ok
+t= 106.3s H      PUT /tasks/ngp/Node2/jobs
+t= 106.3s H      PUT ответ 201 за 12 мс:  <nil>
+t= 106.3s H      супервизор: Node2 адрес "" проверки []
+t= 108.3s H      супервизор: Node2 адрес "192.168.1.51:11207" проверки [passing critical]
+t= 108.3s A      Node2 192.168.1.51:11207 (за 0 мс): Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+t= 118.3s A      Node2 192.168.1.51:11207 (за 12 мс): Authenticate ok; EnumerateNodes ok [Node1=STARTED Node2=STARTED]; ListUnitsStream(dev3, dev1) ok units=[hosts/Node2/DeviceIpint.3 hosts/Node1/DeviceIpint.1] nf=[] unr=[]
+t= 118.3s H      Node2 снова отвечает через 12s после PUT, адрес 192.168.1.51:11207 (был 192.168.1.51:12201)
+t= 120.2s E      EnumerateNodes(Node1): [Node1=STARTED/true Node2=FORBIDDEN/true Node3=STARTED/false Node4=STARTED/false] ok
+t= 128.3s S      [после] EnumerateNodes ok за 0 мс: [Node1 state=STARTED allocated=true Node2 state=FORBIDDEN allocated=true Node3 state=STARTED allocated=false Node4 state=STARTED allocated=false]
+2026/11/26 13:05:29 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 13:05:29 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 13:05:29 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+t= 128.3s S      [после] ListUnitsStream nodes ok за 8 мс: units=[hosts/Node1(Node, status="UNIT_STATUS_ACTIVE", детей 9)] not_found=[] unreachable=[hosts/Node2]
+2026/11/26 13:05:29 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=3 next_portion=100 error=<nil>
+2026/11/26 13:05:29 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=3 next_portion=10 error=<nil>
+2026/11/26 13:05:29 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=3
+t= 128.3s S      [после] ListUnitsStream mixed ok за 4 мс: units=[hosts/Node1/DeviceIpint.1(DeviceIpint, status="UNIT_STATUS_ACTIVE", детей 2)] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/VideoChannel.0 hosts/Node2/DeviceIpint.4 hosts/Node2/DeviceIpint.3]
+t= 128.3s S      [после] ListCameras ok за 1 мс: 2 камер [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]
+t= 128.3s S      [после] BatchGetCameras(ap1, ap3) ok за 1 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+t= 128.3s S      [после] GetCamerasByComponents(ap1, ap3) ok за 1 мс: cameras=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] not_found=[] unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+2026/11/26 13:05:29 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=1 remaining=1 next_portion=100 error=<nil>
+2026/11/26 13:05:29 WARN потоковое чтение объектов NGP не завершено, порция уменьшается iteration=2 remaining=1 next_portion=10 error=<nil>
+2026/11/26 13:05:29 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+2026/11/26 13:05:29 INFO пакетное чтение видеоканалов NGP выполнено access_points=2 outcome=ok streams=2
+2026/11/26 13:05:29 WARN при построении снимка выпали узлы NGP uids=[hosts/Node2]
+t= 128.4s S      [после] index.Load за 18 мс: камер 2 [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0]; устройств [hosts/Node1/DeviceIpint.1 hosts/Node1/DeviceIpint.2]; MissingNodes=[hosts/Node2]; ArchivesComplete=false; хранилищ 2; Build ok
+t= 128.4s Node2  вход root2 и системной учётки; срок администратора до 2026-11-26T08:10:29Z
+t= 128.4s N2re   первый пакет через 4 мс, событий 68
+t= 128.4s N2new  первый пакет через 0 мс, событий 72
+t= 128.4s N1new  первый пакет через 0 мс, событий 72
+t= 131.2s E      EnumerateNodes(Node1): [Node1=STARTED/true Node2=STARTED/true Node3=STARTED/false Node4=STARTED/false] ok
+t= 136.4s N2re   первые 8 с: map[ET_CameraArmStateEvent CacheableEvent:2 ET_CameraArmStateEvent CacheableEvent external:2 ET_CameraArmStateEvent CameraArmStateEvent:2 ET_CameraArmStateEvent CameraArmStateEvent external:2 ET_IpDeviceStateChangedEvent CacheableEvent:2 ET_IpDeviceStateChangedEvent CacheableEvent external:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent:2 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external:4 ET_ObjectActivatedEvent CacheableEvent:30 ET_ObjectActivatedEvent CacheableEvent external:37 ET_ObjectActivatedEvent ObjectActivatedEvent:30 ET_ObjectActivatedEvent ObjectActivatedEvent external:38]
+t= 144.4s N2new  первые 8 с: map[ET_CameraArmStateEvent CacheableEvent:2 ET_CameraArmStateEvent CacheableEvent external:2 ET_CameraArmStateEvent CameraArmStateEvent:2 ET_CameraArmStateEvent CameraArmStateEvent external:2 ET_IpDeviceStateChangedEvent CacheableEvent:2 ET_IpDeviceStateChangedEvent CacheableEvent external:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent:2 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external:4 ET_ObjectActivatedEvent CacheableEvent:27 ET_ObjectActivatedEvent CacheableEvent external:37 ET_ObjectActivatedEvent ObjectActivatedEvent:27 ET_ObjectActivatedEvent ObjectActivatedEvent external:38]
+t= 152.4s N1new  первые 8 с: map[ET_CameraArmStateEvent CacheableEvent:2 ET_CameraArmStateEvent CacheableEvent external:4 ET_CameraArmStateEvent CameraArmStateEvent:2 ET_CameraArmStateEvent CameraArmStateEvent external:4 ET_HostStatusChangedEvent HostStatus:1 ET_IpDeviceStateChangedEvent CacheableEvent:4 ET_IpDeviceStateChangedEvent CacheableEvent external:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent:4 ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external:4 ET_ObjectActivatedEvent CacheableEvent:33 ET_ObjectActivatedEvent CacheableEvent external:61 ET_ObjectActivatedEvent ObjectActivatedEvent:34 ET_ObjectActivatedEvent ObjectActivatedEvent external:61]
+== uid до 29, после 14, совпадают false
+== итог потоков
+== поток N1 (cfg-probe-o1-N1-1795680201559641916)
+  пакетов 134, пустых 107, событий 438
+  первый пакет через 4 мс после открытия, последний t=170.9s
+  промежутки между пакетами: min 0s, медиана 21ms, p95 4.98s, max 4.98s
+      3  ET_ArchiveChangedEvent ArchiveChangedEvent
+      4  ET_CameraArmStateEvent CacheableEvent
+      6  ET_CameraArmStateEvent CacheableEvent external
+      4  ET_CameraArmStateEvent CameraArmStateEvent
+      6  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      3  ET_CameraChangedEvent CameraChangedEvent
+      6  ET_ConfigChangedEvent ConfigChangedEvent
+      1  ET_GroupMembershipChangedEvent GroupMembershipChangedEvent
+      3  ET_HostStatusChangedEvent HostStatus
+      8  ET_IpDeviceStateChangedEvent CacheableEvent
+      6  ET_IpDeviceStateChangedEvent CacheableEvent external
+      8  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      6  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      6  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     75  ET_ObjectActivatedEvent CacheableEvent
+     87  ET_ObjectActivatedEvent CacheableEvent external
+     78  ET_ObjectActivatedEvent ObjectActivatedEvent
+     87  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     36  ET_ObjectActivatedEvent RenewCachedEvent
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток N1down (cfg-probe-o1-N1down-1795680201559641916)
+  пакетов 78, пустых 66, событий 263
+  первый пакет через 0 мс после открытия, последний t=170.9s
+  промежутки между пакетами: min 0s, медиана 1.042s, p95 4.98s, max 4.98s
+      2  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_HostStatusChangedEvent HostStatus
+      4  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      6  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     33  ET_ObjectActivatedEvent CacheableEvent
+     61  ET_ObjectActivatedEvent CacheableEvent external
+     34  ET_ObjectActivatedEvent ObjectActivatedEvent
+     61  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     36  ET_ObjectActivatedEvent RenewCachedEvent
+  открыт
+== поток N1new (cfg-probe-o1-N1new-1795680201559641916)
+  пакетов 33, пустых 26, событий 220
+  первый пакет через 0 мс после открытия, последний t=170.9s
+  промежутки между пакетами: min 0s, медиана 1.959s, p95 2.596s, max 2.597s
+      2  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      1  ET_HostStatusChangedEvent HostStatus
+      4  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     33  ET_ObjectActivatedEvent CacheableEvent
+     61  ET_ObjectActivatedEvent CacheableEvent external
+     34  ET_ObjectActivatedEvent ObjectActivatedEvent
+     61  ET_ObjectActivatedEvent ObjectActivatedEvent external
+  открыт
+== поток N2 (cfg-probe-o1-N2-1795680201559641916)
+  пакетов 15, пустых 10, событий 304
+  первый пакет через 4 мс после открытия, последний t=15.9s
+  промежутки между пакетами: min 0s, медиана 93ms, p95 4.463s, max 4.464s
+      4  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+      4  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      4  ET_IpDeviceStateChangedEvent CacheableEvent
+      8  ET_IpDeviceStateChangedEvent CacheableEvent external
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      8  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     57  ET_ObjectActivatedEvent CacheableEvent
+     74  ET_ObjectActivatedEvent CacheableEvent external
+     57  ET_ObjectActivatedEvent ObjectActivatedEvent
+     74  ET_ObjectActivatedEvent ObjectActivatedEvent external
+  закрыт t=16.2s: Canceled "Cancelled on the server side"
+== поток N2new (cfg-probe-o1-N2new-1795680201559641916)
+  пакетов 32, пустых 27, событий 151
+  первый пакет через 0 мс после открытия, последний t=170.9s
+  промежутки между пакетами: min 1ms, медиана 2.05s, p95 2.617s, max 2.618s
+      2  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     27  ET_ObjectActivatedEvent CacheableEvent
+     37  ET_ObjectActivatedEvent CacheableEvent external
+     27  ET_ObjectActivatedEvent ObjectActivatedEvent
+     38  ET_ObjectActivatedEvent ObjectActivatedEvent external
+  открыт
+== поток N2re (cfg-probe-o1-N2-1795680201559641916)
+  пакетов 32, пустых 27, событий 157
+  первый пакет через 4 мс после открытия, последний t=170.9s
+  промежутки между пакетами: min 0s, медиана 2.05s, p95 2.618s, max 2.618s
+      2  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     30  ET_ObjectActivatedEvent CacheableEvent
+     37  ET_ObjectActivatedEvent CacheableEvent external
+     30  ET_ObjectActivatedEvent ObjectActivatedEvent
+     38  ET_ObjectActivatedEvent ObjectActivatedEvent external
+  открыт
+== конец, журнал .run/o1/o1-20261126-130321.jsonl
+## stand_o1_events.py
+== журнал .run/o1/o1-20261126-130321.jsonl, строк 415
+== HostStatusChangedEvent (поток, мс от открытия, узел, статус, endpoints, timestamp)
+   N1 18173 Node2 HOST_STOPPED 10.8.1.4:12201,192.168.1.51:12201,UB.loopback:12201 20261126T080339.771703
+   N1down 88841 Node2 HOST_FORBIDDEN 10.8.1.4:11207,192.168.1.51:11207,UB.loopback:11207 20261126T080521.743057
+   N1 120143 Node2 HOST_FORBIDDEN 10.8.1.4:11207,192.168.1.51:11207,UB.loopback:11207 20261126T080521.743057
+   N1new 1960 Node2 HOST_STARTED (поле опущено) 10.8.1.4:11207,192.168.1.51:11207,UB.loopback:11207 20261126T080531.892477
+   N1 130292 Node2 HOST_STARTED (поле опущено) 10.8.1.4:11207,192.168.1.51:11207,UB.loopback:11207 20261126T080531.892477
+   N1down 98990 Node2 HOST_STARTED (поле опущено) 10.8.1.4:11207,192.168.1.51:11207,UB.loopback:11207 20261126T080531.892477
+== ConfigChangedEvent REMOVED: 0 []
+== WithdrawCachedEvent: [('N1', 18175, ['hosts/Node2'])]
+== закрытые потоки: [('N2', 'Canceled', 'Cancelled on the server side'), ('N2re', 'Canceled', 'context canceled'), ('N2new', 'Canceled', 'context canceled'), ('N1new', 'Canceled', 'context canceled'), ('N1', 'Canceled', 'context canceled'), ('N1down', 'Canceled', 'context canceled')]
+== первая секунда потоков: число событий; виды событий по камерам
+  N1: событий 302
+     Node1/DeviceIpint.1: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node1/DeviceIpint.2: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.3: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.4: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent']
+  N1down: событий 146
+     Node1/DeviceIpint.1: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node1/DeviceIpint.2: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.3: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.4: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent']
+  N1new: событий 146
+     Node1/DeviceIpint.1: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node1/DeviceIpint.2: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.3: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.4: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent']
+  N2: событий 302
+     Node1/DeviceIpint.1: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node1/DeviceIpint.2: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.3: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.4: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent']
+  N2new: событий 146
+     Node1/DeviceIpint.1: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node1/DeviceIpint.2: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.3: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.4: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent']
+  N2re: событий 152
+     Node1/DeviceIpint.1: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node1/DeviceIpint.2: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.3: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent', 'IpDeviceStateChangedEvent/CacheableEvent', 'IpDeviceStateChangedEvent/IpDeviceStateChangedEvent', 'ObjectActivatedEvent/CacheableEvent', 'ObjectActivatedEvent/ObjectActivatedEvent']
+     Node2/DeviceIpint.4: ['CameraArmStateEvent/CacheableEvent', 'CameraArmStateEvent/CameraArmStateEvent']
+== снимки чтений через Node1
+  [до] EnumerateNodes ['Node1 state=STARTED allocated=true', 'Node2 state=STARTED allocated=true', 'Node3 state=STARTED allocated=false', 'Node4 state=STARTED allocated=false']; ListCameras 4; mixed unreachable None; BatchGetCameras unreachable None; индекс камер 4, MissingNodes None
+  [отказ+15с] EnumerateNodes ['Node1 state=STARTED allocated=true', 'Node2 state=STOPPED allocated=true', 'Node3 state=STARTED allocated=false', 'Node4 state=STARTED allocated=false']; ListCameras 2; mixed unreachable ['hosts/Node2/DeviceIpint.3/VideoChannel.0', 'hosts/Node2/DeviceIpint.4', 'hosts/Node2/DeviceIpint.3']; BatchGetCameras unreachable ['hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0']; индекс камер 2, MissingNodes ['hosts/Node2']
+  [отказ+1m30s] EnumerateNodes ['Node1 state=STARTED allocated=true', 'Node2 state=STOPPED allocated=true', 'Node3 state=STARTED allocated=false', 'Node4 state=STARTED allocated=false']; ListCameras 2; mixed unreachable ['hosts/Node2/DeviceIpint.3/VideoChannel.0', 'hosts/Node2/DeviceIpint.4', 'hosts/Node2/DeviceIpint.3']; BatchGetCameras unreachable ['hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0']; индекс камер 2, MissingNodes ['hosts/Node2']
+  [после] EnumerateNodes ['Node1 state=STARTED allocated=true', 'Node2 state=FORBIDDEN allocated=true', 'Node3 state=STARTED allocated=false', 'Node4 state=STARTED allocated=false']; ListCameras 2; mixed unreachable ['hosts/Node2/DeviceIpint.3/VideoChannel.0', 'hosts/Node2/DeviceIpint.4', 'hosts/Node2/DeviceIpint.3']; BatchGetCameras unreachable ['hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0']; индекс камер 2, MissingNodes ['hosts/Node2']
+== правки во время отказа
+   {'err': 'ok', 'failed': '[{UID:hosts/Node2/DeviceIpint.3 Type:DeviceIpint Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}]', 'label': 'dev3 (Node2) display_name', 's': 31.232, 't': '2026-11-26T13:03:52.792616863+05:00'}
+   {'err': 'ok', 'failed': '[{UID:hosts/Node2/DeviceIpint.3 Type:DeviceIpint Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}]', 'label': 'dev1 (Node1) + dev3 (Node2) display_name', 's': 31.315, 't': '2026-11-26T13:03:52.874982208+05:00'}
+   {'err': 'ok', 'failed': '[{UID:hosts/Node2/DeviceIpint.4 Type:DeviceIpint Reason:CONFIG_ERROR_UNKNOWN Description:fanout request has failed Properties:[]}]', 'label': 'dev4 (Node2) enabled=true', 's': 31.316, 't': '2026-11-26T13:03:52.875644471+05:00'}
+   {'err': 'ok', 'failed_added': '[group_id:"363e21d7-7413-41ab-b50f-d5ac7798187e" object:"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"]', 'failed_removed': '[]', 'label': 'ap3 (Node2) → папка A', 's': 31.319, 't': '2026-11-26T13:03:52.879524658+05:00'}
+   {'err': 'ok', 'failed_added': '[group_id:"363e21d7-7413-41ab-b50f-d5ac7798187e" object:"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"]', 'failed_removed': '[]', 'label': 'ap1 (Node1) + ap3 (Node2) → папка A', 's': 31.33, 't': '2026-11-26T13:03:52.890569269+05:00'}
+   {'err': 'ok', 'failed_added': '[]', 'failed_removed': '[group_id:"363e21d7-7413-41ab-b50f-d5ac7798187e" object:"hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"]', 'label': 'ap1 + ap3 из папки A', 's': 31.344, 't': '2026-11-26T13:03:52.904385114+05:00'}
+   {'err': 'ok', 'error_code': 'AUTHENTICATE_CODE_OK', 'expires_at': '20261126T080852', 's': 31.348, 't': '2026-11-26T13:03:52.908299127+05:00', 'token_len': 742}
+== супервизор и Node2 после PUT
+   до: Node2 по супервизору 192.168.1.51:12201, в stand-nodes.env 192.168.1.51:12201
+   DELETE /tasks/ngp/Node2/jobs
+   DELETE ответ 200 за 14 мс:  <nil>
+   задача Node2: {Desired:stop Status:running}
+   задача Node2: {Desired:stop Status:complete}
+   PUT /tasks/ngp/Node2/jobs
+   PUT ответ 201 за 12 мс:  <nil>
+   супервизор: Node2 адрес "" проверки []
+   супервизор: Node2 адрес "192.168.1.51:11207" проверки [passing critical]
+   Node2 192.168.1.51:11207 (за 0 мс): Authenticate UPSTREAM_UNAVAILABLE: NGP недоступен
+   Node2 192.168.1.51:11207 (за 12 мс): Authenticate ok; EnumerateNodes ok [Node1=STARTED Node2=STARTED]; ListUnitsStream(dev3, dev1) ok units=[hosts/Node2/DeviceIpint.3 hosts/Node1/DeviceIpint.1] nf=[] unr=[]
+   Node2 снова отвечает через 12s после PUT, адрес 192.168.1.51:11207 (был 192.168.1.51:12201)
+== uid до 29, после 14, совпадают False
+## stand_lic_events.py o1cam
+== журнал .run/o1/o1-20261126-130321.jsonl
+     0.056 N1     +     6 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.056 N1     +     6 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+     0.056 N1     +     6 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.056 N1     +     6 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+     0.056 N1     +     6 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+     0.056 N1     +     7 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.056 N1     +     7 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+     0.056 N1     +     7 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.056 N1     +     7 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+     0.056 N1     +     7 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+     0.057 N1     +     7 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+     0.064 N2     +     7 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.064 N2     +     7 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3
+     0.064 N2     +     7 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED                        hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.064 N2     +     7 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)            hosts/Node2/DeviceIpint.3
+     0.064 N2     +     7 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+     0.064 N2     +     8 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.064 N2     +     8 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3
+     0.064 N2     +     8 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED                        hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+     0.064 N2     +     8 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)            hosts/Node2/DeviceIpint.3
+     0.064 N2     +     8 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+     0.065 N2     +     8 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   ШАГ  16.174 DELETE /tasks/ngp/Node2/jobs
+    18.223 N1     + 18173 мс  HostStatusChangedEvent HOST_STOPPED                                Node2
+    18.224 N1     + 18175 мс  WithdrawCachedEvent hosts/Node2_ET_ObjectActivatedEvent_22
+    18.224 N1     + 18175 мс  ObjectActivatedEvent   is_activated=False                          hosts/Node2
+    18.225 N1     + 18176 мс  ObjectActivatedEvent   is_activated=False                          hosts/Node2
+    31.352 N1down +     1 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+    31.352 N1down +     1 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+    31.352 N1down +     1 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+    31.352 N1down +     1 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+    31.352 N1down +     1 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   ШАГ 106.274 PUT /tasks/ngp/Node2/jobs
+   120.193 N1down + 88841 мс  HostStatusChangedEvent HOST_FORBIDDEN                              Node2
+   120.193 N1     +120143 мс  HostStatusChangedEvent HOST_FORBIDDEN                              Node2
+   128.379 N2re   +     4 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   128.379 N2re   +     4 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3
+   128.379 N2re   +     4 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED                        hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   128.379 N2re   +     4 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)            hosts/Node2/DeviceIpint.3
+   128.379 N2re   +     4 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   128.381 N2new  +     1 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   128.381 N2new  +     1 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2/DeviceIpint.3
+   128.381 N2new  +     1 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED                        hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   128.381 N2new  +     1 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)            hosts/Node2/DeviceIpint.3
+   128.381 N2new  +     1 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   128.383 N1new  +     1 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   128.383 N1new  +     1 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+   128.383 N1new  +     1 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   128.383 N1new  +     1 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+   128.383 N1new  +     1 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.342 N1new  +  1960 мс  HostStatusChangedEvent HOST_STARTED (поле опущено)                 Node2
+   130.342 N1     +130292 мс  HostStatusChangedEvent HOST_STARTED (поле опущено)                 Node2
+   130.342 N1down + 98990 мс  HostStatusChangedEvent HOST_STARTED (поле опущено)                 Node2
+   130.343 N2new  +  1963 мс  CacheableEvent (новое, не повтор) ['hosts/Node2']
+   130.343 N2new  +  1963 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.343 N2re   +  1968 мс  CacheableEvent (новое, не повтор) ['hosts/Node2']
+   130.343 N2re   +  1968 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.343 N2re   +  1968 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.343 N1     +130294 мс  CacheableEvent (новое, не повтор) ['hosts/Node2']
+   130.343 N1     +130294 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   130.343 N1new  +  1961 мс  CacheableEvent (новое, не повтор) ['hosts/Node2']
+   130.343 N1new  +  1961 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   130.343 N1down + 98992 мс  CacheableEvent (новое, не повтор) ['hosts/Node2']
+   130.343 N1down + 98992 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   130.343 N1     +130294 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   130.343 N1new  +  1961 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   130.343 N1down + 98992 мс  ObjectActivatedEvent   is_activated=True                           hosts/Node2
+   130.343 N2new  +  1964 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.345 N1     +130295 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   130.345 N1     +130295 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+   130.345 N1     +130295 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   130.345 N1     +130295 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+   130.345 N1     +130295 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.345 N1down + 98993 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   130.345 N1down + 98993 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+   130.345 N1down + 98993 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   130.345 N1down + 98993 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+   130.345 N1down + 98993 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2
+   130.345 N1new  +  1963 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   130.345 N1new  +  1963 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2/DeviceIpint.3
+   130.345 N1new  +  1963 мс  IpDeviceStateChangedEv IPDS_SIGNAL_RESTORED               external hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0
+   130.345 N1new  +  1963 мс  IpDeviceStateChangedEv IPDS_CONNECTED (0, поле опущено)   external hosts/Node2/DeviceIpint.3
+   130.345 N1new  +  1963 мс  ObjectActivatedEvent   is_activated=True                  external hosts/Node2

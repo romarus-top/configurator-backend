@@ -154,7 +154,7 @@ func main() {
 	m1 := flag.Bool("m1", false, "ЗАПИСЬ: волна М1 — подписки PullEvents на Node1 и Node2, правки камер, SharedKV, групп, привязки, детектора и охраны через оба узла; журнал .run/m1/; затем docs/dev-notes/работа/stand_reset.sh")
 	m1Phases := flag.String("m1-phases", "", "фазы -m1 через запятую: token,edit,kv,pages,groups,binding,arm,offline,rearm; пусто — все")
 	z1 := flag.Bool("z1", false, "ЗАПИСЬ: волна З1 — создание, правка и удаление пробных устройств, хранилищ, потоков, привязок и шаблона через Node1 и Node2 с журналом PullEvents в .run/z1/; затем docs/dev-notes/работа/stand_reset.sh")
-	z1Phases := flag.String("z1-phases", "", "фазы -z1 через запятую: template,create,streams,edit,bind,remove,dup,mainst,batch,multi,detmask,lic,vol,voli,volrm,num1,num2 (multi — волна З2, detmask — волна З4, lic — волна З3, vol — волна Т1: тома в /mnt/disk{d,e,f}, после неё сама идёт volrm — уборка хранилищ T1* и файлов t1-*; voli — волна Т1и: тома кодом бакенда и чтение индексом, затем volrm); пусто — все, кроме multi, detmask, lic, vol, voli, volrm, num1 и num2")
+	z1Phases := flag.String("z1-phases", "", "фазы -z1 через запятую: template,create,streams,edit,bind,remove,dup,mainst,batch,multi,detmask,lic,vol,voli,volrm,num1,num2 (multi — волна З2, detmask — волна З4, lic — волна З3, vol — волна Т1: тома в /mnt/disk{d,e,f}, после неё сама идёт volrm — уборка хранилищ T1* и файлов t1-*; voli — волна Т1и: тома кодом бакенда и чтение индексом, затем volrm; volrec — запись камеры 2 во время удаления тома, последнего тома и хранилища, затем volrm); пусто — все, кроме multi, detmask, lic, vol, voli, volrec, volrm, num1 и num2")
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
@@ -181,6 +181,11 @@ func main() {
 	floodN := flag.Int("flood-n", 1500, "число правок для -events-write flood")
 	eventsKA := flag.Duration("keepalive", 60*time.Second, "keepalive клиента gRPC для -events")
 	o1 := flag.Bool("o1", false, "ЗАПИСЬ: волна О1 — остановка задачи Node2 через супервизор при открытых PullEvents, чтения и правки через Node1, запуск Node2 и ответы NativeBL до входа в домен; журнал .run/o1/; затем scripts/stand-nodes.py и docs/dev-notes/работа/stand_reset.sh")
+	licEdge := flag.Bool("lic-edge", false, "ЗАПИСЬ: граница окна демо-ключа (Л-1) — потоки событий и раз в 5 с состояние лицензии, камер и архива AliceBlue через Node1; в -lic-edge-enable включает камеру 4, в конце выключает; журнал .run/licedge/")
+	licEdgeEnable := flag.String("lic-edge-enable", "18:01:30", "время стенда, когда -lic-edge включает камеру 4")
+	licEdgeUntil := flag.String("lic-edge-until", "18:07:00", "время стенда, до которого работает -lic-edge")
+	d1 := flag.Bool("d1", false, "ЗАПИСЬ: волна Д1 — AddNode Node3 через Node1 (узкая учётка, неверный адрес, штатно, повтор), DropNode Node3 и повтор при открытых PullEvents на Node1, Node2, Node3; журнал .run/d1/; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
+	d1Ident := flag.Bool("d1-ident", false, "ЗАПИСЬ: волна Д1 — AddNode с именем Node3 и CORBA-адресами Node4, AddNode неизвестного имени; вошедший узел проба сразу исключает; журнал .run/d1/")
 	o1Hold := flag.Duration("o1-hold", 90*time.Second, "сколько держать Node2 остановленным для -o1")
 	volRead := flag.Bool("vol-read", false, "только чтение: находка Т1и-2 — тома в индексе бакенда: disk, mode, dir, file, наличие секретов")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
@@ -209,6 +214,18 @@ func main() {
 			n = "Node1"
 		}
 		probeR1(nodes, creds, n, *r1CC)
+		return
+	}
+	if *licEdge {
+		probeLicEdge(nodes, creds, ".run/licedge", *licEdgeEnable, *licEdgeUntil)
+		return
+	}
+	if *d1Ident {
+		probeD1Ident(nodes, creds, ".run/d1")
+		return
+	}
+	if *d1 {
+		probeD1(nodes, creds, ".run/d1")
 		return
 	}
 	if *o1 {

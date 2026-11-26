@@ -1,0 +1,241 @@
+# Проверки с лицензией (окно демо-ключа, Л-1), 2026-11-26 12:57–13:03: go run ./tests/stand/probe -z1 -z1-phases vol (ЗАПИСЬ; код — tests/stand/probe/t1.go, затем volrm), -z1 -z1-phases volrec (ЗАПИСЬ; код — tests/stand/probe/volrec.go, затем volrm); события — python3 docs/dev-notes/работа/stand_lic_events.py volrec; журналы .run/z1/ (в git не кладутся); ngp.axxon 64aaee1c65. Строки ФАКТ из консоли, ответы обрезаны до 400 символов; паролей в пробе нет
+## фаза vol
+t=   6.1s ФАКТ   файлы до: /mnt/diskd — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diske — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diskf — каталог [lost+found]
+t=   6.1s ФАКТ   ListDirectory Node1 /mnt: [/mnt/diske DIRECTORY READ_WRITE 0 /mnt/diskf DIRECTORY READ_WRITE 0 /mnt/hgfs DIRECTORY READ_WRITE 0 /mnt/diskd DIRECTORY READ_WRITE 0]
+t=   6.1s ФАКТ   ListDirectory Node2 /mnt через Node1: [/mnt/diske DIRECTORY READ_WRITE 0 /mnt/diskf DIRECTORY READ_WRITE 0 /mnt/hgfs DIRECTORY READ_WRITE 0 /mnt/diskd DIRECTORY READ_WRITE 0]
+t=   6.4s ФАКТ   хранилища: SB1="hosts/Node1/MultimediaStorage.T1b1x273" SB2="hosts/Node2/MultimediaStorage.T1b2x273" SO="hosts/Node1/MultimediaStorage.T1o1x273"
+t=   6.4s ФАКТ   фабрика тома SB1: верхнее свойство volume_type
+t=   6.4s ФАКТ   фабрика тома SB1: volume_type="block" вложенные [file_size volume_size format connection_params[]]
+t=   6.4s ФАКТ   фабрика тома SO: верхнее свойство volume_type
+t=   6.4s ФАКТ   фабрика тома SO: volume_type="object" вложенные [label connection_params[] format aes_key_hex volume_size max_block_size_mb optimal_read_size_mb incoming_buffer_size_mb block_flush_period_seconds index_snapshot_max_block_distance sequence_flush_period_seconds min_reclaim_blocks_count]
+t=   9.5s ФАКТ   П13-7 форма бакенда: плоские path/mode: 0.1 с, uid="", failed=[ CONFIG_ERROR_INVALID_ARGUMENT [file_name path] "can't add volume to archive, file path is empty"] 
+t=   9.5s ФАКТ   после формы бакенда: /mnt/diskd — каталог [lost+found]
+t=   9.5s ФАКТ   после формы бакенда: /mnt/diske — каталог [lost+found]
+t=   9.5s ФАКТ   после формы бакенда: /mnt/diskf — каталог [lost+found]
+t=   9.6s ФАКТ   П13-7 block вложенный path, 1 ГиБ, format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM", failed=
+t=   9.6s ФАКТ   после V1: /mnt/diskd — каталог [lost+found t1-273.afs]
+t=   9.6s ФАКТ   после V1: /mnt/diske — каталог [lost+found]
+t=   9.6s ФАКТ   после V1: /mnt/diskf — каталог [lost+found]
+t=   9.7s ФАКТ   П13-7 тот же путь второй раз: 0.1 с, uid="", failed=[ CONFIG_ERROR_INVALID_ARGUMENT [file_name path] "can't add volume to archive, such volume already exists"] 
+t=   9.8s ФАКТ   П13-7 путь — каталог /mnt/diskd, без размера и format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23E", failed=
+t=   9.9s ФАКТ   П13-7 путь без размера и format (файла нет): 0.1 с, uid="", failed=[ CONFIG_ERROR_UNKNOWN [] "Operation failed"] 
+t=  10.0s ФАКТ   П13-7 volume_type=local (старая схема): 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGI3TGLTBMZZQ", failed=
+t=  10.0s ФАКТ   после отказов: /mnt/diskd — каталог [lost+found t1-273.afs t1-local-273.afs]
+t=  10.0s ФАКТ   после отказов: /mnt/diske — каталог [lost+found]
+t=  10.0s ФАКТ   после отказов: /mnt/diskf — каталог [lost+found]
+t=  10.0s ФАКТ   П13-19/П13-20 тома SB1: том hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM display_id="/mnt/diskd/t1-273.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t1-273.afs} readonly=&{false}]
+t=  10.0s ФАКТ   П13-19/П13-20 тома SB1: том hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23E display_id="/mnt/diskd" display_name="" свойства [volume_id=&{/mnt/diskd} readonly=&{false}]
+t=  10.0s ФАКТ   П13-19/П13-20 тома SB1: том hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGI3TGLTBMZZQ display_id="/mnt/diskd/t1-local-273.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t1-local-273.afs} readonly=&{false}]
+t=  10.0s ФАКТ   тома SB1: [hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23E hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGI3TGLTBMZZQ]; id V1 по uid: "F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM"
+t=  10.0s ФАКТ   GetVolumesState SB1 все: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t1-local-273.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  10.0s ФАКТ   VS SB1 после создания +0.0 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t1-local-273.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  11.2s ФАКТ   VS SB1 после создания +1.2 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t1-local-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  11.2s ФАКТ   П13-14 FormatVolumes SB1 /mnt/diskd/t1-local-273.afs: 0.0 с, [/mnt/diskd/t1-local-273.afs=DONE]
+t=  11.2s ФАКТ   П13-14 VS после FormatVolumes +0.0 с: /mnt/diskd/t1-local-273.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  12.4s ФАКТ   П13-14 VS после FormatVolumes +1.2 с: /mnt/diskd/t1-local-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  12.4s ФАКТ   П13-14 FormatVolumes дважды подряд (1): 0.0 с, [/mnt/diskd/t1-local-273.afs=DONE]
+t=  12.5s ФАКТ   П13-14 FormatVolumes дважды подряд (2): 0.0 с, [/mnt/diskd/t1-local-273.afs=DONE]
+t=  12.5s ФАКТ   П13-14 VS после двух +0.0 с: /mnt/diskd/t1-local-273.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  13.7s ФАКТ   П13-14 VS после двух +1.2 с: /mnt/diskd/t1-local-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  13.7s ФАКТ   П13-14 FormatVolumes неизвестный id: 0.0 с, [no-such-volume=NOT_FOUND]
+t=  13.7s ФАКТ   П13-14 FormatVolumes без томов: 0.0 с, []
+t=  13.8s ФАКТ   П13-7 block на Node2 через Node1: 0.1 с, uid="hosts/Node2/MultimediaStorage.T1b2x273/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJSG4ZS4YLGOM", failed=
+t=  13.8s ФАКТ   тома SB2 через Node2: том hosts/Node2/MultimediaStorage.T1b2x273/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJSG4ZS4YLGOM display_id="/mnt/diske/t1-273.afs" display_name="" свойства [volume_id=&{/mnt/diske/t1-273.afs} readonly=&{false}]
+t=  13.8s ФАКТ   VS SB2 через Node1 +0.0 с: /mnt/diske/t1-273.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  15.0s ФАКТ   VS SB2 через Node1 +1.2 с: /mnt/diske/t1-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  15.0s ФАКТ   VS SB2 через Node2: /mnt/diske/t1-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  15.0s ФАКТ   ProbeVolume block: 0.0 с, NOT_A_VOLUME "ProbeVolume for block storage not implemented" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume object file до создания: 0.0 с, NOT_A_VOLUME "not a volume" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume object file /mnt/diskf: 0.0 с, NOT_A_VOLUME "not a volume" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume object file без path: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"path\"" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume object smb без полей: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"host\"" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume object s3 без полей: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"host\"" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume object azure без полей: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Required connection param \"host\"" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume без schema: 0.0 с, INVALID_ARGUMENT "CreateVolumeFromParams invalid_argument exception: Can't create object storage volume. Reason: Connection parameters should contain 'schema' with one of the following possible values: file, smb, azure, s3, s3_amazon, s3_huawei, s3_seagate, s3_wasabi" label="" cap=0 used=0 details=map[]
+t=  15.0s ФАКТ   ProbeVolume Node2 через Node1, file /mnt/diske: 0.0 с, NOT_A_VOLUME "not a volume" label="" cap=0 used=0 details=map[]
+t=  15.1s ФАКТ   П13-7 object file, volume_id задан, 1 ГиБ, format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1o1x273/ArchiveVolume.a4a48660-69c7-46a9-9f2b-2e1dd2d4d005", failed=
+t=  15.1s ФАКТ   после объектного тома: /mnt/diskd — каталог [lost+found t1-273.afs t1-local-273.afs]
+t=  15.1s ФАКТ   после объектного тома: /mnt/diske — каталог [lost+found t1-273.afs]
+t=  15.1s ФАКТ   после объектного тома: /mnt/diskf — каталог [lost+found t1-273]
+t=  15.1s ФАКТ   тома SO: том hosts/Node1/MultimediaStorage.T1o1x273/ArchiveVolume.a4a48660-69c7-46a9-9f2b-2e1dd2d4d005 display_id="t1-273" display_name="" свойства [label=&{t1-273} volume_id=&{a4a48660-69c7-46a9-9f2b-2e1dd2d4d005} readonly=&{false} connection_params=&{properties:{id:"schema" name:"ArchiveVolumeEditor_ParamSchema" type:"string" value_string:"file"} properties:{id:"path" name:"Volu
+t=  15.2s ФАКТ   VS SO +0.1 с: a4a48660-69c7-46a9-9f2b-2e1dd2d4d005=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  15.2s ФАКТ   ProbeVolume object file после создания: 0.0 с, OK "" label="t1-273" cap=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t=  15.2s ФАКТ   П13-14 FormatVolumes object: 0.0 с, [a4a48660-69c7-46a9-9f2b-2e1dd2d4d005=DONE]
+t=  15.3s ФАКТ   VS SO после FormatVolumes +0.1 с: a4a48660-69c7-46a9-9f2b-2e1dd2d4d005=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  15.4s ФАКТ   П13-8 удалить том V1 (флаги по умолчанию): ok=true failed={}
+t=  15.4s ФАКТ   после удаления V1: /mnt/diskd — каталог [lost+found t1-273.afs t1-local-273.afs]
+t=  15.4s ФАКТ   после удаления V1: /mnt/diske — каталог [lost+found t1-273.afs]
+t=  15.4s ФАКТ   после удаления V1: /mnt/diskf — каталог [lost+found t1-273]
+t=  15.4s ФАКТ   VS SB1 после удаления V1: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-local-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  15.5s ФАКТ   П-С-5 V1 снова: тот же путь, без format и размера: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM", failed=
+t=  15.5s ФАКТ   П-С-5 block: uid до "hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM" после "hosts/Node1/MultimediaStorage.T1b1x273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM" совпадает=true
+t=  15.5s ФАКТ   VS SB1 после повторного V1 +0.0 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-273.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-local-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  16.4s ФАКТ   VS SB1 после повторного V1 +0.9 с: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskd/t1-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t1-local-273.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  16.5s ФАКТ   П13-8 удалить последний том SB2 (флаги по умолчанию): ok=true failed={}
+t=  16.5s ФАКТ   после удаления V2: /mnt/diskd — каталог [lost+found t1-273.afs t1-local-273.afs]
+t=  16.5s ФАКТ   после удаления V2: /mnt/diske — каталог [lost+found t1-273.afs]
+t=  16.5s ФАКТ   после удаления V2: /mnt/diskf — каталог [lost+found t1-273]
+t=  16.5s ФАКТ   SB2 без томов: томов нет
+t=  16.5s ФАКТ   VS SB2 без томов: 
+t=  16.6s ФАКТ   П13-8 удалить объектный том (флаги по умолчанию): ok=true failed={}
+t=  16.6s ФАКТ   после удаления объектного: /mnt/diskd — каталог [lost+found t1-273.afs t1-local-273.afs]
+t=  16.6s ФАКТ   после удаления объектного: /mnt/diske — каталог [lost+found t1-273.afs]
+t=  16.6s ФАКТ   после удаления объектного: /mnt/diskf — каталог [lost+found t1-273]
+t=  16.7s ФАКТ   П-С-5 объектный снова: тот же volume_id и путь, без format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1o1x273/ArchiveVolume.a4a48660-69c7-46a9-9f2b-2e1dd2d4d005", failed=
+t=  16.7s ФАКТ   П-С-5 object: uid до "hosts/Node1/MultimediaStorage.T1o1x273/ArchiveVolume.a4a48660-69c7-46a9-9f2b-2e1dd2d4d005" после "hosts/Node1/MultimediaStorage.T1o1x273/ArchiveVolume.a4a48660-69c7-46a9-9f2b-2e1dd2d4d005" совпадает=true
+t=  16.8s ФАКТ   VS SO после повторного +0.1 с: a4a48660-69c7-46a9-9f2b-2e1dd2d4d005=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  34.9s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1b1x273 remove_file=true: ok=false failed={"failed":[{"uid":"hosts/Node1/MultimediaStorage.T1b1x273","type":"MultimediaStorage","properties":[{"id":"remove_file","valueBool":true}]}],"failedReason":[{"description":"fanout request has failed"}]}
+t=  35.0s ФАКТ   уборка hosts/Node2/MultimediaStorage.T1b2x273 remove_file=true: ok=true failed={}
+t=  36.3s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1o1x273 erase_volume_data=true: ok=true failed={}
+t=  39.3s ФАКТ   файлы после уборки: /mnt/diskd — каталог [lost+found t1-273.afs t1-local-273.afs]
+t=  39.3s ФАКТ   файлы после уборки: /mnt/diske — каталог [lost+found t1-273.afs]
+t=  39.3s ФАКТ   файлы после уборки: /mnt/diskf — каталог [lost+found]
+t=  42.3s ФАКТ   файлы-сироты: [/mnt/diskd/t1-273.afs /mnt/diskd/t1-local-273.afs /mnt/diske/t1-273.afs]
+t=  42.5s ФАКТ   подключить /mnt/diskd/t1-273.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLJSG4ZS4YLGOM", failed=
+t=  42.6s ФАКТ   подключить /mnt/diskd/t1-local-273.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx273/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLMN5RWC3BNGI3TGLTBMZZQ", failed=
+t=  42.7s ФАКТ   подключить /mnt/diske/t1-273.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx273/ArchiveVolume.F5WW45BPMRUXG23FF52DCLJSG4ZS4YLGOM", failed=
+t=  45.8s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1rmx273, попытка 1: ok=true failed={}
+t=  48.8s ФАКТ   файлы после volrm: /mnt/diskd — каталог [lost+found]
+t=  48.8s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t=  48.8s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+## фаза volrec
+t=   6.2s ФАКТ   том A 1 ГиБ format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNAS2NJUGUXGCZTT", failed=
+t=   6.3s ФАКТ   том B 1 ГиБ format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNBC2NJUGUXGCZTT", failed=
+t=   6.3s ФАКТ   тома T1rc после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage
+t=   6.6s ФАКТ   тома T1rc после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage
+t=   6.9s ФАКТ   тома T1rc после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage
+t=   7.2s ФАКТ   тома T1rc после создания +0.9 с: /mnt/diskd/t1-rcA-545.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t1-rcB-545.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=   8.4s ФАКТ   тома T1rc после создания +2.1 с: /mnt/diskd/t1-rcA-545.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t1-rcB-545.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=   8.5s ФАКТ   привязка: "hosts/Node1/MultimediaStorage.T1rcx545/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"; тома A="hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNAS2NJUGUXGCZTT" B="hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNBC2NJUGUXGCZTT"
+t=  53.5s ФАКТ   запись 45 с: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T1
+t=  53.5s ФАКТ   запись 45 с: GetRecordingInfo hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage: ok {"recordingInfo":{"systemSize":"8","recordingSize":"8","recordingRate":"195083","capacity":"2048","lastUpdate":"1795680062"}}
+t=  53.5s ФАКТ   запись 45 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [45.0…0.1 с назад]
+t=  53.5s ФАКТ   запись 45 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t=  53.5s ФАКТ   запись 45 с: GetVolumesState: /mnt/diskd/t1-rcA-545.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t1-rcB-545.afs=MOUNTED ro=false progress=1 used=12582912 cap=1073741824
+t=  53.5s ФАКТ   файлы при записи: /mnt/diskd — каталог [lost+found t1-rcA-545.afs t1-rcB-545.afs]
+t=  53.5s ФАКТ   файлы при записи: /mnt/diske — каталог [lost+found]
+t=  53.5s ФАКТ   файлы при записи: /mnt/diskf — каталог [lost+found]
+t=  53.6s ФАКТ   П13-8 удалить том A во время записи: ok=true failed={}
+t=  53.6s ФАКТ   удаление тома A за 94 мс
+t=  56.6s ФАКТ   после удаления A +3 с: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/Multimedia
+t=  56.6s ФАКТ   после удаления A +3 с: GetRecordingInfo hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage: ok {"recordingInfo":{"systemSize":"4","recordingSize":"8","recordingRate":"195083","capacity":"1024","lastUpdate":"1795680065"}}
+t=  56.6s ФАКТ   после удаления A +3 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [48.1…0.0 с назад]
+t=  56.6s ФАКТ   после удаления A +3 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t=  56.6s ФАКТ   после удаления A +3 с: GetVolumesState: /mnt/diskd/t1-rcB-545.afs=MOUNTED ro=false progress=1 used=12582912 cap=1073741824
+t=  86.6s ФАКТ   после удаления A +33 с: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/Multimedi
+t=  86.6s ФАКТ   после удаления A +33 с: GetRecordingInfo hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage: ok {"recordingInfo":{"systemSize":"4","recordingSize":"12","recordingRate":"209715","capacity":"1024","lastUpdate":"1795680095"}}
+t=  86.6s ФАКТ   после удаления A +33 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [78.1…0.0 с назад]
+t=  86.6s ФАКТ   после удаления A +33 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t=  86.6s ФАКТ   после удаления A +33 с: GetVolumesState: /mnt/diskd/t1-rcB-545.afs=MOUNTED ro=false progress=1 used=20971520 cap=1073741824
+t=  86.7s ФАКТ   П13-8 удалить последний том B во время записи: ok=true failed={}
+t=  89.7s ФАКТ   без томов +3 с: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage
+t=  89.7s ФАКТ   без томов +3 с: GetRecordingInfo hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage: ok {"recordingInfo":{"lastUpdate":"1795680098"}}
+t=  89.7s ФАКТ   без томов +3 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы []
+t=  89.7s ФАКТ   без томов +3 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t=  89.7s ФАКТ   без томов +3 с: GetVolumesState: 
+t= 109.7s ФАКТ   без томов +23 с: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorag
+t= 109.7s ФАКТ   без томов +23 с: GetRecordingInfo hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage: ok {"recordingInfo":{"lastUpdate":"1795680118"}}
+t= 109.7s ФАКТ   без томов +23 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы []
+t= 109.7s ФАКТ   без томов +23 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 109.7s ФАКТ   без томов +23 с: GetVolumesState: 
+t= 109.7s ФАКТ   файлы без томов: /mnt/diskd — каталог [lost+found t1-rcA-545.afs t1-rcB-545.afs]
+t= 109.7s ФАКТ   файлы без томов: /mnt/diske — каталог [lost+found]
+t= 109.7s ФАКТ   файлы без томов: /mnt/diskf — каталог [lost+found]
+t= 109.8s ФАКТ   том C 1 ГиБ format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNBS2NJUGUXGCZTT", failed=
+t= 109.8s ФАКТ   том C +0.0 с: /mnt/diskd/t1-rcC-545.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 111.0s ФАКТ   том C +1.2 с: /mnt/diskd/t1-rcC-545.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 141.0s ФАКТ   том C, запись 30 с: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaSto
+t= 141.0s ФАКТ   том C, запись 30 с: GetRecordingInfo hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage: ok {"recordingInfo":{"systemSize":"4","recordingSize":"8","recordingRate":"289262","capacity":"1024","lastUpdate":"1795680149"}}
+t= 141.0s ФАКТ   том C, запись 30 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [30.3…0.0 с назад]
+t= 141.0s ФАКТ   том C, запись 30 с: GetHistory2 hosts/Node1/MultimediaStorage.T1rcx545/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 141.0s ФАКТ   том C, запись 30 с: GetVolumesState: /mnt/diskd/t1-rcC-545.afs=MOUNTED ro=false progress=1 used=12582912 cap=1073741824
+t= 141.0s ФАКТ   том C "hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNBS2NJUGUXGCZTT"
+t= 141.2s ФАКТ   П13-8 удалить хранилище во время записи (remove_file=true): ok=true failed={}
+t= 144.2s ФАКТ   после удаления хранилища: привязка камеры 2 storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" default=false
+t= 144.2s ФАКТ   после удаления хранилища: найдено 0, not_found [hosts/Node1/MultimediaStorage.T1rcx545/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA hosts/Node1/MultimediaStorage.T1rcx545]
+t= 147.2s ФАКТ   файлы после удаления хранилища: /mnt/diskd — каталог [lost+found t1-rcA-545.afs t1-rcB-545.afs]
+t= 147.2s ФАКТ   файлы после удаления хранилища: /mnt/diske — каталог [lost+found]
+t= 147.2s ФАКТ   файлы после удаления хранилища: /mnt/diskf — каталог [lost+found]
+t= 150.2s ФАКТ   файлы-сироты: [/mnt/diskd/t1-rcA-545.afs /mnt/diskd/t1-rcB-545.afs]
+t= 150.4s ФАКТ   подключить /mnt/diskd/t1-rcA-545.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNAS2NJUGUXGCZTT", failed=
+t= 150.5s ФАКТ   подключить /mnt/diskd/t1-rcB-545.afs: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rmx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSMNBC2NJUGUXGCZTT", failed=
+t= 153.6s ФАКТ   уборка hosts/Node1/MultimediaStorage.T1rmx545, попытка 1: ok=true failed={}
+t= 156.6s ФАКТ   файлы после volrm: /mnt/diskd — каталог [lost+found]
+t= 156.6s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t= 156.6s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+## события volrec
+== журнал .run/z1/z1-20261126-130008.jsonl
+   ШАГ   8.502 привязка: "hosts/Node1/MultimediaStorage.T1rcx545/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHI
+   ШАГ  53.614 П13-8 удалить том A во время записи: ok=true failed={}
+   ШАГ  86.710 П13-8 удалить последний том B во время записи: ok=true failed={}
+   ШАГ 109.817 том C 1 ГиБ format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T1rcx545/ArchiveVolume.F5WW45BPMRUXG23EF52DCLLSM
+   ШАГ 141.153 П13-8 удалить хранилище во время записи (remove_file=true): ok=true failed={}
+== события T1rc* и камеры 2 (с, поток, тип, тело, action, subjects)
+     6.057 Z2 ConfigChangedEvent ConfigChangedEvent ADDED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.057 Z1 ConfigChangedEvent ConfigChangedEvent ADDED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.063 Z1 ArchiveChangedEvent ArchiveChangedEvent ADDED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+     6.063 Z1 ComponentChangedEvent ComponentChangedEvent ADDED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+     6.063 Z2 ArchiveChangedEvent ArchiveChangedEvent ADDED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+     6.063 Z2 ComponentChangedEvent ComponentChangedEvent ADDED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+     6.129 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.129 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.134 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.134 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.214 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.214 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.218 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     6.218 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     8.423 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+     8.423 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     8.423 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+     8.423 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     8.429 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     8.429 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+     8.429 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+     8.429 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+     8.432 Z2 CameraChangedEvent CameraChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0']
+     8.432 Z2 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+     8.432 Z2 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/MultimediaStorage.0']
+     8.432 Z2 ConfigLinkageChangedEvent ConfigLinkageChangedEvent  ['hosts/Node1/DeviceIpint.2']
+     8.432 Z2 ConfigLinkageChangedEvent ConfigLinkageChangedEvent  ['hosts/Node1/MultimediaStorage.T1rcx545']
+     8.432 Z1 CameraChangedEvent CameraChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0']
+     8.432 Z1 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+     8.432 Z1 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/MultimediaStorage.0']
+     8.432 Z1 ConfigLinkageChangedEvent ConfigLinkageChangedEvent  ['hosts/Node1/DeviceIpint.2']
+     8.432 Z1 ConfigLinkageChangedEvent ConfigLinkageChangedEvent  ['hosts/Node1/MultimediaStorage.T1rcx545']
+    53.525 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    53.525 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    53.529 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    53.529 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    53.530 Z1 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+    53.530 Z2 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+    86.651 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    86.651 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    86.655 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    86.655 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+    86.659 Z1 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+    86.660 Z2 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   109.746 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+   109.747 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+   109.753 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+   109.753 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545']
+   109.755 Z1 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   109.756 Z2 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   141.055 Z1 ConfigChangedEvent ConfigChangedEvent REMOVED ['hosts/Node1/MultimediaStorage.T1rcx545']
+   141.055 Z2 ConfigChangedEvent ConfigChangedEvent REMOVED ['hosts/Node1/MultimediaStorage.T1rcx545']
+   141.056 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+   141.056 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+   141.057 Z1 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+   141.057 Z2 ConfigChangedEvent ConfigChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2']
+   141.062 Z1 CameraChangedEvent CameraChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0']
+   141.062 Z1 ArchiveChangedEvent ArchiveChangedEvent REMOVED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   141.062 Z1 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/MultimediaStorage.0']
+   141.062 Z1 ComponentChangedEvent ComponentChangedEvent REMOVED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   141.062 Z1 ConfigLinkageChangedEvent ConfigLinkageChangedEvent  ['hosts/Node1/DeviceIpint.2']
+   141.062 Z2 CameraChangedEvent CameraChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0']
+   141.062 Z2 ArchiveChangedEvent ArchiveChangedEvent REMOVED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   141.062 Z2 ArchiveChangedEvent ArchiveChangedEvent CHANGED ['hosts/Node1/DeviceIpint.2/MultimediaStorage.0']
+   141.062 Z2 ComponentChangedEvent ComponentChangedEvent REMOVED ['hosts/Node1/MultimediaStorage.T1rcx545/MultimediaStorage']
+   141.062 Z2 ConfigLinkageChangedEvent ConfigLinkageChangedEvent  ['hosts/Node1/DeviceIpint.2']
