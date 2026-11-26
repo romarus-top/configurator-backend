@@ -524,7 +524,7 @@ func TestStateEventWithoutRPC(t *testing.T) {
 	}
 
 	// Узел по имени из HostStatus.
-	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Link: "offline"})
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID, Link: "offline"})
 	r.settle()
 	r.clock.Advance(100 * time.Millisecond)
 	r.settle()
@@ -539,6 +539,84 @@ func TestStateEventWithoutRPC(t *testing.T) {
 	r.waitRebuilds(3)
 	if got := r.camera().Status.Link; got != "offline" {
 		t.Errorf("связь после пересборки = %q, ожидали offline", got)
+	}
+}
+
+// Д1-1: при смене домена watchdog шлёт парой прежний domain с HOST_STOPPED и новый domain
+// (../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:513-530). Пара — не отказ узла, а смена
+// состава домена: связь не меняется, индекс пересобирается.
+func TestHostDomainChangeIsNotOutage(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+
+	// DropNode на втором узле домена: прежний домен STOPPED, -TRANSIENT STOPPED, затем пустой domain.
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID, Link: "offline"})
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID + "-TRANSIENT", Link: "offline"})
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: "", Link: "online"})
+	r.settle()
+	r.clock.Advance(100 * time.Millisecond)
+	r.waitRebuilds(3)
+	node, _ := r.cache.Current(r.key).ByNGP(nodeUID)
+	if node.Status.Link != "online" {
+		t.Errorf("узел после смены домена: link=%q, ожидали прежнее online", node.Status.Link)
+	}
+	for _, change := range r.hub.take() {
+		if change.StatusOnly && change.UID == node.UID {
+			t.Errorf("смена домена ушла в поток как смена связи: %+v", change)
+		}
+	}
+}
+
+// Окончательное событие о узле, которого нет в индексе (пересборка шла, пока NGP прятал узел), — пересборка.
+func TestHostUnknownNodeRebuilds(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: "Server9", Domain: domainUID + "-TRANSIENT", Link: "offline"})
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: "Server9", Domain: domainUID, Link: "online"})
+	r.settle()
+	r.clock.Advance(100 * time.Millisecond)
+	r.waitRebuilds(3)
+}
+
+// -TRANSIENT — промежуточный домен при приёме и исключении: связь по нему не меняется,
+// пересборки нет (окончательное событие придёт следом).
+func TestHostTransientDomainIgnored(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID + "-TRANSIENT", Link: "offline"})
+	r.settle()
+	r.clock.Advance(100 * time.Millisecond)
+	r.settle()
+	if got := r.ngp.rebuilds(); got != 2 {
+		t.Errorf("пересборок: %d, ожидали 2", got)
+	}
+	if node, _ := r.cache.Current(r.key).ByNGP(nodeUID); node.Status.Link != "online" {
+		t.Errorf("узел после -TRANSIENT: link=%q, ожидали online", node.Status.Link)
+	}
+}
+
+// Отказ узла в домене (О1): HOST_STOPPED с доменом индекса без следующего события другого домена — offline.
+func TestHostStoppedInDomainIsOutage(t *testing.T) {
+	r := newRig(t)
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+
+	r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: nodeName, Domain: domainUID, Link: "offline"})
+	r.settle()
+	r.clock.Advance(100 * time.Millisecond)
+	r.settle()
+	if got := r.ngp.rebuilds(); got != 2 {
+		t.Errorf("пересборок: %d, ожидали 2", got)
+	}
+	if node, _ := r.cache.Current(r.key).ByNGP(nodeUID); node.Status.Link != "offline" {
+		t.Errorf("узел после отказа: link=%q, ожидали offline", node.Status.Link)
 	}
 }
 

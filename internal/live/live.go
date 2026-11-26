@@ -54,6 +54,7 @@ const (
 	reasonRetry     = "retry"
 	reasonPoll      = "poll"
 	reasonFallback  = "refresh-fallback"
+	reasonDomain    = "domain-membership" // событие узла сменило состав домена (Д1-1)
 )
 
 // Source открывает подписку на события NGP; *ngp.Conn подходит.
@@ -325,7 +326,8 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 		if len(stateEvents) > 0 {
 			pending := stateEvents
 			stateEvents = nil
-			if err := w.applyState(pending); errors.Is(err, index.ErrGone) {
+			// Смена состава домена (Д1-1) не требует отдельной пересборки: она уже идёт.
+			if _, err := w.applyState(pending); errors.Is(err, index.ErrGone) {
 				w.log.Info("живой индекс: ключа больше нет в кэше")
 				return false
 			}
@@ -505,7 +507,11 @@ func (w *watcher) run(ctx context.Context, events <-chan ngp.Event) {
 			stateBatch = nil
 			events := stateEvents
 			stateEvents = nil
-			if err := w.applyState(events); errors.Is(err, index.ErrGone) {
+			need, err := w.applyState(events)
+			if errors.Is(err, index.ErrGone) {
+				return
+			}
+			if need && !rebuild(reasonDomain) {
 				return
 			}
 		case <-timerC(retry):
@@ -691,17 +697,37 @@ func (w *watcher) poll(ctx context.Context) (need bool, err error) {
 
 // applyState применяет пачку событий связи без RPC. Объект, которого нет в индексе, пропускается:
 // его состояние придёт с ближайшей пересборкой. ByNGP разрешается внутри Store.Update по актуальному индексу.
-func (w *watcher) applyState(events []ngp.Event) error {
+// need — событие узла сменило состав домена (Д1-1): индекс нужно пересобрать.
+func (w *watcher) applyState(events []ngp.Event) (need bool, err error) {
+	skip := domainPairStops(events)
 	_, _, changes, err := w.m.o.Store.Edit(w.key, func(idx *index.Index) (*index.Index, []index.Change, error) {
+		need = false // Edit может повторить fn на индексе пересборки
 		updates := make([]index.StatusUpdate, 0, len(events))
-		for _, ev := range events {
+		for n, ev := range events {
 			ngpUID := ev.Name
 			if ev.Source == ngp.SourceHost {
 				ngpUID = "hosts/" + ev.Name // uid узла — hosts/<имя> (internal/ngp/nodes.go:44)
 			}
 			entry, ok := idx.ByNGP(ngpUID)
 			if !ok {
+				// Узел, которого нет в индексе, вошёл в домен или вышел из него: после AddNode
+				// NGP ~3 с не перечисляет узел (Г-1), и пересборка могла его не увидеть.
+				if ev.Source == ngp.SourceHost && !strings.HasSuffix(ev.Domain, ngp.TransientDomainSuffix) {
+					need = true
+				}
 				continue
+			}
+			if ev.Source == ngp.SourceHost {
+				if skip[n] {
+					continue
+				}
+				switch hostMembership(idx, entry, ev) {
+				case membershipTransient:
+					continue
+				case membershipChanged:
+					need = true
+					continue
+				}
 			}
 			status := entry.Status
 			status.Link = ev.Link
@@ -711,10 +737,60 @@ func (w *watcher) applyState(events []ngp.Event) error {
 		return updated, changes, nil
 	})
 	if err != nil {
-		return err
+		return false, err
 	}
 	w.publish(changes)
-	return nil
+	return need, nil
+}
+
+// domainPairStops отмечает HOST_STOPPED, за которым в той же пачке идёт событие того же узла
+// с другим domain. Watchdog «останавливает» узел в прежнем домене перед «запуском» в новом
+// (../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:513-530); пара может разойтись по пакетам
+// на 7–11 мс (Д1-1), окно StateBatch (100 мс) её склеивает.
+func domainPairStops(events []ngp.Event) map[int]bool {
+	var skip map[int]bool
+	for n, ev := range events {
+		if ev.Source != ngp.SourceHost || ev.Link != "offline" {
+			continue
+		}
+		for _, next := range events[n+1:] {
+			if next.Source == ngp.SourceHost && next.Name == ev.Name && next.Domain != ev.Domain {
+				if skip == nil {
+					skip = make(map[int]bool)
+				}
+				skip[n] = true
+				break
+			}
+		}
+	}
+	return skip
+}
+
+type membership int
+
+const (
+	membershipSame      membership = iota // членство узла не изменилось: событие — связь
+	membershipTransient                   // промежуточный домен: ждём окончательного события
+	membershipChanged                     // узел вошёл в домен индекса или вышел из него
+)
+
+// hostMembership сверяет domain события узла с членством узла в индексе (Node.allocated).
+// Членство — по domain, а не по status: после DropNode последнее событие — HOST_STARTED
+// с пустым domain (Д1-1, stand_d1_domain.out.txt:335).
+func hostMembership(idx *index.Index, node index.Entry, ev ngp.Event) membership {
+	if strings.HasSuffix(ev.Domain, ngp.TransientDomainSuffix) {
+		return membershipTransient
+	}
+	domain, err := idx.Get(node.DomainID)
+	if err != nil {
+		return membershipSame
+	}
+	inDomain := ev.Domain != "" && ev.Domain == ngp.DomainName(domain.NGPUID)
+	allocated, _ := node.Properties["allocated"].(bool)
+	if inDomain != allocated {
+		return membershipChanged
+	}
+	return membershipSame
 }
 
 func (w *watcher) publish(changes []index.Change) {

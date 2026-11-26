@@ -104,7 +104,7 @@ func TestSharedMembershipHostAndActivationEventBuilders(t *testing.T) {
 		t.Fatalf("Member = %v, тело %v", member, &memberBody)
 	}
 
-	host := newHostStatusChangedEvent("n1", "Узел 1", eventspb.HostStatus_HOST_STOPPED)
+	host := newHostStatusChangedEvent("n1", "Узел 1", "d1", eventspb.HostStatus_HOST_STOPPED)
 	var hostBody eventspb.HostStatus
 	if err := host.GetBody().UnmarshalTo(&hostBody); err != nil {
 		t.Fatal(err)

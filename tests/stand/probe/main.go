@@ -184,6 +184,7 @@ func main() {
 	licEdge := flag.Bool("lic-edge", false, "ЗАПИСЬ: граница окна демо-ключа (Л-1) — потоки событий и раз в 5 с состояние лицензии, камер и архива AliceBlue через Node1; в -lic-edge-enable включает камеру 4, в конце выключает; журнал .run/licedge/")
 	licEdgeEnable := flag.String("lic-edge-enable", "18:01:30", "время стенда, когда -lic-edge включает камеру 4")
 	licEdgeUntil := flag.String("lic-edge-until", "18:07:00", "время стенда, до которого работает -lic-edge")
+	d1Live := flag.Bool("d1-live", false, "ЗАПИСЬ: волна И1 — живой индекс бакенда через Node1, AddNode и DropNode Node3; изменения узлов в потоке и allocated Node3; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
 	d1 := flag.Bool("d1", false, "ЗАПИСЬ: волна Д1 — AddNode Node3 через Node1 (узкая учётка, неверный адрес, штатно, повтор), DropNode Node3 и повтор при открытых PullEvents на Node1, Node2, Node3; журнал .run/d1/; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
 	d1Ident := flag.Bool("d1-ident", false, "ЗАПИСЬ: волна Д1 — AddNode с именем Node3 и CORBA-адресами Node4, AddNode неизвестного имени; вошедший узел проба сразу исключает; журнал .run/d1/")
 	c1 := flag.String("c1", "", "волна С1 (П-С-7): before — состояние через Node1, ключи Consul, POST /v1/config/backup с копией в .run/c1/ и CollectBackup Node1, Node2; restore — ЗАПИСЬ, все узлы останавливаются: POST /v1/config/restore снимком фазы before, запуск задач, ожидание NativeBL и сравнение состояний; только после «да» владельца")
@@ -228,6 +229,10 @@ func main() {
 	}
 	if *d1 {
 		probeD1(nodes, creds, ".run/d1")
+		return
+	}
+	if *d1Live {
+		probeD1Live(nodes, creds)
 		return
 	}
 	switch *c1 {

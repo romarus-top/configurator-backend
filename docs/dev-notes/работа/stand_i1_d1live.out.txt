@@ -1,0 +1,39 @@
+# go run ./tests/stand/probe -d1-live (И1, ЗАПИСЬ); без строк «пакетное чтение» и «тело события не разобрано» (Е1-1: 400 и 295 строк)
+# Прогон 1, d1live-154150.log
+узел Node1, адрес 192.168.1.51:11371
+== И1 (ЗАПИСЬ): старт 2026-11-26T15:41:50+05:00; живой индекс через Node1, AddNode и DropNode Node3
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T10:46:50Z
+time=2026-11-26T15:41:50.374+05:00 level=INFO msg="живой индекс: подписка запущена" key=e235d692276b2872
+time=2026-11-26T15:41:50.404+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=reconnect duration=23.986894ms changes=0
++5.094s   до приёма: Node3 uid=ced8cdc7-a58d-5707-a2d1-0182e98a2377 link=online allocated=false
++5.122s   AddNode Node3: OK ok
+time=2026-11-26T15:42:07.282+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=domain-membership duration=66.189101ms changes=1
++17.002s  поток: entity.changed server uid=ced8cdc7-a58d-5707-a2d1-0182e98a2377 status_only=false link=online allocated=true
++17.168s  приём: индекс через 12.045s — Node3 link=online allocated=true
+2026/11/26 15:42:10 WARN ngp: подписка на события прервана, переоткрываем subscription=cfg-probe-i1-e235d692276b2872 error="rpc error: code = Canceled desc = Cancelled on the server side" delay=500ms
+2026/11/26 15:42:10 WARN ngp: подписка на события прервана, переоткрываем subscription=cfg-probe-i1-e235d692276b2872 error="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 192.168.1.51:11371: connect: connection refused\"" delay=1s
+2026/11/26 15:42:11 WARN ngp: подписка на события прервана, переоткрываем subscription=cfg-probe-i1-e235d692276b2872 error="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 192.168.1.51:11371: connect: connection refused\"" delay=2s
+2026/11/26 15:42:13 WARN ngp: подписка на события прервана, переоткрываем subscription=cfg-probe-i1-e235d692276b2872 error="rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 192.168.1.51:11371: connect: connection refused\"" delay=4s
++27.191s  DropNode Node3: OK ok
+time=2026-11-26T15:42:18.053+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=reconnect duration=2.667624102s changes=0
++1m57.346s исключение: за 90 с индекс не сменил allocated (есть=true link=online allocated=true)
+== итог: StatusOnly у узлов 0 (ждали 0); Node3 link online → online, allocated false → true
+time=2026-11-26T15:43:57.627+05:00 level=INFO msg="живой индекс: подписка закрыта" key=e235d692276b2872
+
+# Прогон 2, d1live-154743.log (после починки состава домена)
+узел Node1, адрес 192.168.1.51:11371
+== И1 (ЗАПИСЬ): старт 2026-11-26T15:47:44+05:00; живой индекс через Node1, AddNode и DropNode Node3
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-26T10:52:44Z
+time=2026-11-26T15:47:44.116+05:00 level=INFO msg="живой индекс: подписка запущена" key=e235d692276b2872
+time=2026-11-26T15:47:44.144+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=reconnect duration=26.850807ms changes=0
++5.076s   до приёма: Node3 uid=ced8cdc7-a58d-5707-a2d1-0182e98a2377 link=online allocated=false
++5.097s   AddNode Node3: OK ok
+time=2026-11-26T15:47:54.961+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=domain-membership duration=67.854164ms changes=1
++10.921s  поток: entity.changed server uid=ced8cdc7-a58d-5707-a2d1-0182e98a2377 status_only=false link=online allocated=true
++11.12s   приём: индекс через 6.023s — Node3 link=online allocated=true
++21.146s  DropNode Node3: OK ok
+time=2026-11-26T15:48:05.311+05:00 level=INFO msg="живой индекс: пересборка" key=e235d692276b2872 reason=domain-membership duration=21.850843ms changes=1
++21.271s  поток: entity.changed server uid=ced8cdc7-a58d-5707-a2d1-0182e98a2377 status_only=false link=online allocated=false
++21.347s  исключение: индекс через 201ms — Node3 link=online allocated=false
+== итог: StatusOnly у узлов 0 (ждали 0); Node3 link online → online, allocated false → false
+time=2026-11-26T15:48:15.388+05:00 level=INFO msg="живой индекс: подписка закрыта" key=e235d692276b2872

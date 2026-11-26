@@ -57,9 +57,9 @@ func newGroupMembershipChangedEvent(groupID string) *eventspb.Event {
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-547 — локальный watchdog сообщает состояние любого узла домена.
-func newHostStatusChangedEvent(node, displayName string, state eventspb.HostStatus_EHostState) *eventspb.Event {
+func newHostStatusChangedEvent(node, displayName, domain string, state eventspb.HostStatus_EHostState) *eventspb.Event {
 	return packEvent(eventspb.EEventType_ET_HostStatusChangedEvent, &eventspb.HostStatus{
-		NodeName: node, NodeDisplayName: displayName, Status: state,
+		NodeName: node, NodeDisplayName: displayName, Domain: domain, Status: state,
 	}, node)
 }
 

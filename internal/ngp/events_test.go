@@ -170,8 +170,14 @@ func TestSubscribeConvertsWhitelistedEvents(t *testing.T) {
 		},
 		{
 			ev: &eventspb.Event{EventType: eventspb.EEventType_ET_HostStatusChangedEvent, Body: mustAny(t, &eventspb.HostStatus{
-				NodeName: "NODE2", Status: eventspb.HostStatus_HOST_CRASHED})},
-			want: ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: "NODE2", Node: "NODE2", Link: "offline"},
+				NodeName: "NODE2", Domain: "d1", Status: eventspb.HostStatus_HOST_CRASHED})},
+			want: ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: "NODE2", Node: "NODE2", Domain: "d1", Link: "offline"},
+		},
+		{
+			// Д1-1: после DropNode узел вне домена — пустой domain, status опущен (HOST_STARTED).
+			ev: &eventspb.Event{EventType: eventspb.EEventType_ET_HostStatusChangedEvent, Body: mustAny(t, &eventspb.HostStatus{
+				NodeName: "NODE4", Domain: "d1-TRANSIENT"})},
+			want: ngp.Event{Kind: ngp.KindState, Source: ngp.SourceHost, Name: "NODE4", Node: "NODE4", Domain: "d1-TRANSIENT", Link: "online"},
 		},
 		{
 			ev: &eventspb.Event{EventType: eventspb.EEventType_ET_HostStatusChangedEvent, Body: mustAny(t, &eventspb.HostStatus{

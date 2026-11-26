@@ -72,6 +72,9 @@ type Event struct {
 	Node string
 	// Link — online, offline или unknown у KindState.
 	Link string
+	// Domain — HostStatus.domain у SourceHost: имя домена без «domains/», «<домен>-TRANSIENT»
+	// при приёме и исключении или пусто у узла вне домена (Д1-1, stand_d1_domain.out.txt:297-335).
+	Domain string
 	// External — событие пришло с другого узла домена.
 	External bool
 	// Err — причина остановки у KindStopped.
@@ -438,7 +441,7 @@ func convertEvent(item *eventspb.Event) (Event, bool) {
 			return Event{}, false
 		}
 		ev.Kind, ev.Source, ev.Name, ev.Node = KindState, SourceHost, m.GetNodeName(), m.GetNodeName()
-		ev.Link = hostLink(m.GetStatus())
+		ev.Link, ev.Domain = hostLink(m.GetStatus()), m.GetDomain()
 	case eventspb.EEventType_ET_ObjectActivatedEvent:
 		// ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65: точка доступа — object_id_ext.access_point.
 		m := &eventspb.ObjectActivatedEvent{}
@@ -479,6 +482,12 @@ func action(name string) string {
 	}
 	return ""
 }
+
+// TransientDomainSuffix — суффикс промежуточного домена узла при AddNode и DropNode (Д1-1).
+const TransientDomainSuffix = "-TRANSIENT"
+
+// DomainName — имя домена в HostStatus.domain по uid домена из снимка (domains/<имя>).
+func DomainName(uid string) string { return strings.TrimPrefix(uid, "domains/") }
 
 // hostLink — связь узла, как у Node.state в индексе (план 0.3, раздел 3.6).
 func hostLink(st eventspb.HostStatus_EHostState) string {

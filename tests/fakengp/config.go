@@ -447,13 +447,9 @@ func (idx *configStoreIndex) unsupportedDirect(uid string) bool {
 }
 
 // rootUnit собирает root → домен → узлы. Маска display_mode на корень не действует (Н-1).
-func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
-	// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:81-98 (поля корня)
-	root := &configpb.UnitDescriptor{Uid: rootUID, DisplayId: rootUID, Type: rootUID}
-
-	// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:208-239 (домен и узлы)
-	name := s.opts.DomainName
-	domainUID := ""
+// domainNames — имя и uid домена корня: uid из набора или domains/<имя>.
+func (s *Server) domainNames(st *Store) (name, domainUID string) {
+	name = s.opts.DomainName
 	if st != nil {
 		if st.Domain != "" {
 			name = st.Domain
@@ -468,6 +464,15 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 	if domainUID == "" {
 		domainUID = "domains/" + name
 	}
+	return name, domainUID
+}
+
+func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
+	// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:81-98 (поля корня)
+	root := &configpb.UnitDescriptor{Uid: rootUID, DisplayId: rootUID, Type: rootUID}
+
+	// NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:208-239 (домен и узлы)
+	name, domainUID := s.domainNames(st)
 	// UNVERIFIED: настоящий домен имеет uid domains/<имя>; для набора поддельный NGP использует uid домена из набора.
 	dom := &configpb.UnitDescriptor{
 		Type:        "Domain", // NGP: ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:26

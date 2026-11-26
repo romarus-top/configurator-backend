@@ -318,3 +318,86 @@ func (c *atomicCounter) get() int {
 	defer c.mu.Unlock()
 	return c.n
 }
+
+// Д1-1 сквозь поддельный NGP: AddNode и DropNode шлют пары типа 18. Живой индекс не показывает
+// отказ узла и пересобирается: узел меняет членство (allocated), связь не уходит в offline.
+func TestLiveDomainMembershipAgainstFakeNGP(t *testing.T) {
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(st.FreeNodes) == 0 {
+		t.Fatal("в наборе нет свободного узла")
+	}
+	free := st.FreeNodes[0].UID
+	s := fakengp.New(fakengp.Options{Password: "secret", EventHeartbeat: 200 * time.Millisecond, NodeTransition: 300 * time.Millisecond})
+	if err := s.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	dialBuf, stop := fakengp.ServeBufconn(s)
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithContextDialer(func(ctx context.Context, addr string) (net.Conn, error) { return dialBuf(ctx, addr) }))
+	if err != nil {
+		stop()
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close(); stop() })
+	session, err := conn.Authenticate(t.Context(), "root", "secret")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache := index.NewCache(time.Now)
+	t.Cleanup(cache.Close)
+	store := &recStore{Cache: cache}
+	hub := make(chanHub, 256)
+	m := New(Options{Instance: "t", Source: conn, Store: store, Publisher: hub, Build: buildFromNGP(conn)})
+	t.Cleanup(m.Close)
+	key := index.Key{Generation: 1}
+	if _, err := cache.Get(t.Context(), key, func(ctx context.Context) (*index.Index, error) {
+		return buildFromNGP(conn)(ctx, session, nil)
+	}); err != nil {
+		t.Fatal(err)
+	}
+	m.Ensure(key, session)
+	waitFor3s(t, func() bool { live, _ := store.lastLive(); return live })
+
+	node := func() (index.Entry, bool) { return cache.Current(key).ByNGP("hosts/" + free) }
+	allocated := func() bool {
+		entry, ok := node()
+		a, _ := entry.Properties["allocated"].(bool)
+		return ok && a
+	}
+	before, ok := node()
+	if !ok || allocated() {
+		t.Fatalf("свободный узел %q до приёма: ok=%v allocated=%v", free, ok, allocated())
+	}
+	ctx := ngp.WithToken(t.Context(), session.Token)
+
+	if status, err := conn.AddNode(ctx, free, nil); err != nil || status != "OK" {
+		t.Fatalf("AddNode: %q %v", status, err)
+	}
+	waitFor3s(t, allocated)
+	if status, err := conn.DropNode(ctx, free); err != nil || status != "OK" {
+		t.Fatalf("DropNode: %q %v", status, err)
+	}
+	waitFor3s(t, func() bool { _, ok := node(); return ok && !allocated() })
+
+	after, _ := node()
+	if after.Status.Link != before.Status.Link {
+		t.Errorf("связь узла после приёма и исключения: %q, было %q", after.Status.Link, before.Status.Link)
+	}
+	for {
+		select {
+		case changes := <-hub:
+			for _, c := range changes {
+				if c.StatusOnly && c.UID == after.UID {
+					t.Errorf("смена членства ушла в поток как смена связи: %+v", c)
+				}
+			}
+			continue
+		default:
+		}
+		break
+	}
+}

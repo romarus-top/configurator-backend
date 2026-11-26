@@ -1,11 +1,12 @@
 package fakengp
 
 import (
+	"context"
+	"strings"
 	"time"
 
-	"context"
-
 	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 // EnumerateNodes раскладывает узлы по членству в домене; отдельных прав для чтения не требует.
@@ -80,6 +81,7 @@ func (s *Server) AddNode(_ context.Context, req *domainpb.AddNodeRequest) (*doma
 		s.store.byUID[unit.UID] = stored
 		s.refreshFreeNodesLocked()
 		s.startNodeTransitionLocked(unit.UID)
+		s.publishMembershipLocked(unit.UID, unit.Name, true)
 		return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_OK, NodeName: unit.UID}, nil
 	}
 	return &domainpb.AddNodeResponse{Status: domainpb.AddNodeResponse_FAILED}, nil
@@ -107,10 +109,52 @@ func (s *Server) DropNode(_ context.Context, req *domainpb.DropNodeRequest) (*do
 		s.store.byUID[unit.UID] = stored
 		s.refreshFreeNodesLocked()
 		s.startNodeTransitionLocked(unit.UID)
+		s.publishMembershipLocked(unit.UID, unit.Name, false)
 		return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_OK}, nil
 	}
 	return &domainpb.DropNodeResponse{Status: domainpb.DropNodeResponse_FAILED}, nil
 }
+
+// publishMembershipLocked шлёт события типа 18 о смене членства узла, как watchdog NGP:
+// перед новым domain — прежний с HOST_STOPPED (../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:513-530),
+// между ними — промежуточный «<домен>-TRANSIENT». Последовательности — со стенда
+// (stand_d1_domain.out.txt:297-335): приём — как у входного узла (пустой STOPPED, -TRANSIENT,
+// затем -TRANSIENT STOPPED и домен), исключение — как у второго узла (домен STOPPED,
+// -TRANSIENT STOPPED, затем пустой domain). Окончательное событие
+// подделка шлёт в конце Options.NodeTransition, когда EnumerateNodes снова видит узел.
+// UNVERIFIED: кэшируемые пары типа 50 (InternalHostStatus) подделка не шлёт.
+func (s *Server) publishMembershipLocked(node, displayName string, added bool) {
+	_, domainUID := s.domainNames(s.store)
+	domain := strings.TrimPrefix(domainUID, "domains/")
+	ev := func(d string, st eventspb.HostStatus_EHostState) *eventspb.Event {
+		return newHostStatusChangedEvent(node, displayName, d, st)
+	}
+	var first, last []*eventspb.Event
+	if added {
+		first = []*eventspb.Event{ev("", eventspb.HostStatus_HOST_STOPPED), ev(domain+ngpTransientSuffix, eventspb.HostStatus_HOST_STARTED)}
+		last = []*eventspb.Event{ev(domain+ngpTransientSuffix, eventspb.HostStatus_HOST_STOPPED), ev(domain, eventspb.HostStatus_HOST_STARTED)}
+	} else {
+		first = []*eventspb.Event{ev(domain, eventspb.HostStatus_HOST_STOPPED), ev(domain+ngpTransientSuffix, eventspb.HostStatus_HOST_STOPPED)}
+		last = []*eventspb.Event{ev("", eventspb.HostStatus_HOST_STARTED)}
+	}
+	for _, e := range first {
+		s.PublishEvent(e)
+	}
+	if s.opts.NodeTransition <= 0 {
+		for _, e := range last {
+			s.PublishEvent(e)
+		}
+		return
+	}
+	time.AfterFunc(s.opts.NodeTransition, func() {
+		for _, e := range last {
+			s.PublishEvent(e)
+		}
+	})
+}
+
+// ngpTransientSuffix — суффикс промежуточного домена (stand_d1_domain.out.txt:297-335).
+const ngpTransientSuffix = "-TRANSIENT"
 
 // startNodeTransitionLocked прячет узел на Options.NodeTransition после смены членства.
 // Стенд (Г-1, волна С2): AddNode вернул OK, а EnumerateNodes и корень ListUnits ~3 с не знают узла.

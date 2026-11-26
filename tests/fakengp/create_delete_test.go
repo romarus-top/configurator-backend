@@ -1,10 +1,12 @@
 package fakengp_test
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -726,5 +728,63 @@ func TestStorageCreationDoesNotAcceptNestedVolume(t *testing.T) {
 	storage := readChangeUnits(t, e, token, storageUID)[storageUID]
 	if storage == nil || len(storage.GetUnits()) != 0 {
 		t.Fatalf("nested volume was accepted in one call: %v", storage)
+	}
+}
+
+// Д1-1: AddNode и DropNode шлют события типа 18 парами, как watchdog NGP (stand_d1_domain.out.txt:297-335).
+func TestAddDropNodePublishesHostStatusPairs(t *testing.T) {
+	e, _ := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	st := loadOneDomain(t, nil)
+	name := st.FreeNodes[0].UID
+	ctx, cancel := context.WithCancel(withToken(token))
+	t.Cleanup(cancel)
+	notifier := eventspb.NewDomainNotifierClient(e.conn)
+	filters := &eventspb.EventFilters{Include: []*eventspb.EventFilter{{EventType: eventspb.EEventType_ET_HostStatusChangedEvent}}}
+	stream, err := notifier.PullEvents(ctx, &eventspb.PullEventsRequest{SubscriptionId: "d1-1", Filters: filters})
+	if err != nil {
+		t.Fatalf("PullEvents: %v", err)
+	}
+	if _, err := stream.Recv(); err != nil { // первый пакет — подписка открыта
+		t.Fatalf("Recv: %v", err)
+	}
+	client := domainpb.NewDomainManagerClient(e.conn)
+	if resp, err := client.AddNode(withToken(token), &domainpb.AddNodeRequest{NodeName: name}); err != nil || resp.GetStatus() != domainpb.AddNodeResponse_OK {
+		t.Fatalf("AddNode: resp=%v err=%v", resp, err)
+	}
+	if resp, err := client.DropNode(withToken(token), &domainpb.DropNodeRequest{NodeName: name}); err != nil || resp.GetStatus() != domainpb.DropNodeResponse_OK {
+		t.Fatalf("DropNode: resp=%v err=%v", resp, err)
+	}
+	var got []string
+	for len(got) < 7 {
+		packet, err := stream.Recv()
+		if err != nil {
+			t.Fatalf("Recv: %v (получено %v)", err, got)
+		}
+		for _, item := range packet.GetItems() {
+			var host eventspb.HostStatus
+			if err := item.GetBody().UnmarshalTo(&host); err != nil || host.GetNodeName() != name {
+				t.Fatalf("событие %v: %v", item, err)
+			}
+			domain, transient := strings.CutSuffix(host.GetDomain(), "-TRANSIENT")
+			mark := ""
+			switch {
+			case domain == "":
+			case strings.HasPrefix(domain, "domains/"):
+				t.Fatalf("domain с префиксом uid: %q", domain)
+			case transient:
+				mark = "D-TRANSIENT"
+			default:
+				mark = "D"
+			}
+			got = append(got, mark+"/"+host.GetStatus().String())
+		}
+	}
+	want := []string{
+		"/HOST_STOPPED", "D-TRANSIENT/HOST_STARTED", "D-TRANSIENT/HOST_STOPPED", "D/HOST_STARTED",
+		"D/HOST_STOPPED", "D-TRANSIENT/HOST_STOPPED", "/HOST_STARTED",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("события: %v\nждали:   %v", got, want)
 	}
 }
