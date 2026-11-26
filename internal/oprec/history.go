@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"maps"
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"time"
@@ -186,9 +187,36 @@ func (s *Store) writeHistory(ctx context.Context, kv KV, history History) (Histo
 	return history, nil
 }
 
+// finishRetryPauses — паузы перед попытками итога (Finish, FinishSingle) после EConflict.
+// Конфликт итога — обычно настоящая запись history другим экземпляром, который правит другую
+// камеру: на стенде 12–20 % попыток при двух экземплярах, и три попытки подряд без паузы
+// проигрывали все (К1-3, docs/dev-notes/стенд-проверки-находки.md). 8 попыток за ~1–1,5 с;
+// разброс паузы ±50 % разводит два экземпляра, которые конфликтуют в такт.
+var finishRetryPauses = []time.Duration{0, 20 * time.Millisecond, 40 * time.Millisecond, 80 * time.Millisecond,
+	120 * time.Millisecond, 160 * time.Millisecond, 240 * time.Millisecond, 320 * time.Millisecond}
+
+// finishPause ждёт паузу перед перечитыванием для попытки attempt итога; ctx отменён — его ошибка.
+// Пауза стоит до чтения, а не между чтением и Commit: иначе она расширяет окно гонки
+// (первый прогон К1-3 на стенде: доля конфликтов выросла с 12–20 % до 37–47 %).
+func finishPause(ctx context.Context, attempt int) error {
+	pause := finishRetryPauses[attempt]
+	if pause <= 0 {
+		return nil
+	}
+	pause = pause/2 + rand.N(pause)
+	timer := time.NewTimer(pause)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
 // Finish завершает операцию и меняет историю тем же атомарным Commit.
 func (s *Store) Finish(ctx context.Context, kv KV, op Op, rev string, history History, at time.Time) (Op, History, error) {
-	for range 3 {
+	for attempt := range finishRetryPauses {
 		nextOp := op
 		nextOp.State = "done"
 		nextOp.FinishedAt = &at
@@ -218,6 +246,13 @@ func (s *Store) Finish(ctx context.Context, kv KV, op Op, rev string, history Hi
 			nextHistory.Revision = revision(result, HistoryKey, history.Revision)
 			return nextOp, nextHistory, nil
 		}
+		if attempt == len(finishRetryPauses)-1 {
+			break
+		}
+		// Пауза — до перечитывания: между чтением history и Commit окно гонки должно быть коротким.
+		if err := finishPause(ctx, attempt+1); err != nil {
+			return op, history, err
+		}
 		fresh, found, err := readOp(ctx, kv, op.ID)
 		if err != nil {
 			return op, history, err
@@ -240,7 +275,7 @@ func (s *Store) FinishSingle(ctx context.Context, kv KV, op Op, history History,
 	if !op.Single || len(op.Items) != 1 {
 		return nil, errors.New("oprec: одиночная операция должна содержать один шаг")
 	}
-	for range 3 {
+	for attempt := range finishRetryPauses {
 		nextOp := op
 		nextOp.State = "done"
 		nextOp.FinishedAt = &at
@@ -282,6 +317,12 @@ func (s *Store) FinishSingle(ctx context.Context, kv KV, op Op, history History,
 				nextRecords[uid] = record
 			}
 			return nextRecords, nil
+		}
+		if attempt == len(finishRetryPauses)-1 {
+			break
+		}
+		if err := finishPause(ctx, attempt+1); err != nil {
+			return nil, err
 		}
 		history, err = s.ReadHistory(ctx, kv)
 		if err != nil {

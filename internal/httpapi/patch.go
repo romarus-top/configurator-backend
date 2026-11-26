@@ -500,7 +500,16 @@ func (p *patchRun) finishRecords(ctx context.Context, held map[string]unitver.Re
 	if err != nil {
 		return nil, err
 	}
-	return p.w.Operations.FinishSingle(ctx, p.w.NGP, op, history, now, held, p.owner, updates)
+	recs, err := p.w.Operations.FinishSingle(ctx, p.w.NGP, op, history, now, held, p.owner, updates)
+	if !errors.Is(err, oprec.ErrConflict) {
+		return recs, err
+	}
+	// history всё время перехватывал другой писатель (К1-3). Правка камеры уже в NGP: записываем
+	// итог и снимаем захват без истории — правка не попадёт в стопку отката, но камера не будет
+	// занята до конца срока захвата, а администратор не получит 502 за чужую правку другой камеры.
+	slog.Warn("история правки не записана: конфликт CAS на history, итог записан без неё",
+		"uid", p.uid, "operation", op.ID)
+	return p.w.Versions.Finish(ctx, p.w.NGP, held, p.owner, updates)
 }
 
 func patchFields(entry index.Entry, body json.RawMessage) map[string]any {
@@ -532,7 +541,8 @@ func (p *patchRun) release(ctx context.Context, held map[string]unitver.Record, 
 	}
 }
 
-// finishFailed — CAS итога не прошёл: захват перехвачен (ErrLost) или SharedKV недоступен — 502.
+// finishFailed — итог не записан: захват перехвачен (ErrLost) или SharedKV недоступен — 502.
+// Конфликт только на history сюда не доходит: finishRecords пишет итог без истории (К1-3).
 func (p *patchRun) finishFailed(err error, out *patchOutcome) {
 	slog.Warn("итог записи камеры не записан", "uid", p.uid, "error", err)
 	out.problem = problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "исход записи неизвестен, повторите")

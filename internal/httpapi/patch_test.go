@@ -32,23 +32,30 @@ const patchCamera = "30000013-0000-4000-8000-000000000000"
 // changeHook подменяет ответ ChangeConfig: неизвестный исход (ADR-008, таблица исходов).
 type changeHook struct {
 	WriteNGP
-	mu        sync.Mutex
-	hook      func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
-	kvCommits int
-	added     []ngp.UnitAdd
-	changed   []ngp.UnitChange
-	removed   []ngp.UnitRemove
+	mu sync.Mutex
+	// historyConflict — Commit с ключом history отвечает конфликтом, ничего не записав (К1-3).
+	historyConflict bool
+	hook            func(ctx context.Context, changed []ngp.UnitChange) (ngp.ChangeResult, error)
+	kvCommits       int
+	added           []ngp.UnitAdd
+	changed         []ngp.UnitChange
+	removed         []ngp.UnitRemove
 }
 
 func (c *changeHook) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
 	c.mu.Lock()
+	refuse := false
 	for _, record := range set {
 		if strings.HasPrefix(record.Key, "ops/") || record.Key == "history" {
 			c.kvCommits++
+			refuse = c.historyConflict
 			break
 		}
 	}
 	c.mu.Unlock()
+	if refuse {
+		return ngp.KVCommitResult{Conflict: true}, nil
+	}
 	return c.WriteNGP.KVCommit(ctx, set)
 }
 
@@ -616,5 +623,36 @@ func TestPatchNullIdentifierLoginPassword(t *testing.T) {
 	_ = json.Unmarshal(rec.Body.Bytes(), &d)
 	if d.Secrets["password"] {
 		t.Fatal("пароль не снят")
+	}
+}
+
+// История не записалась ни с одной попытки (К1-3): правка камеры уже в NGP, поэтому PATCH
+// отвечает 200, захват снят, версия поднята; следующая правка не получает 409 BUSY.
+func TestPatchHistoryConflictReleasesCapture(t *testing.T) {
+	for name, body := range map[string]string{
+		"только short":   `{"properties":{"short":"ИС"}}`,
+		"с ChangeConfig": `{"name":"Без истории"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+			e.ngp.historyConflict = true
+			_, version := e.get(t, patchCamera)
+			_, n := versionN(t, version)
+			rec := e.patch(patchCamera, version, body)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("PATCH: %d %s, ожидали 200", rec.Code, rec.Body)
+			}
+			r := e.record(t, patchCamera)
+			if r.Pending != nil || r.N != n+1 {
+				t.Fatalf("запись: n %d pending %v, ожидали n=%d без захвата", r.N, r.Pending, n+1)
+			}
+			if got := strings.Trim(rec.Header().Get("ETag"), `"`); got != unitver.Version(r) {
+				t.Fatalf("ETag %q, запись %q", got, unitver.Version(r))
+			}
+			e.ngp.historyConflict = false
+			if again := e.patch(patchCamera, unitver.Version(r), `{"properties":{"short":"СН"}}`); again.Code != http.StatusOK {
+				t.Fatalf("следующий PATCH: %d %s", again.Code, again.Body)
+			}
+		})
 	}
 }

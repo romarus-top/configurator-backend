@@ -519,3 +519,135 @@ func TestStartRevertWaitsForStaleHistorySnapshot(t *testing.T) {
 		t.Fatalf("StartRevert при отставшем снимке: %v (чтений эха %d)", err, kv.staleReads)
 	}
 }
+
+// rivalHistoryKV перед каждым из первых rivals Commit с history делает чужую запись history —
+// как второй экземпляр, который правит другую камеру (К1-3, волна К1 проверок на стенде).
+type rivalHistoryKV struct {
+	*ngp.Conn
+	rivals   int
+	attempts int
+	times    []time.Time
+	lastRead time.Time     // последнее чтение history через этот KV
+	maxGap   time.Duration // наибольший разрыв «чтение history → Commit» в повторах
+}
+
+func (k *rivalHistoryKV) KVGet(ctx context.Context, items []ngp.KVRecord, stripped bool) ([]ngp.KVRecord, error) {
+	if len(items) == 1 && items[0].Key == oprec.HistoryKey {
+		k.lastRead = time.Now()
+	}
+	return k.Conn.KVGet(ctx, items, stripped)
+}
+
+func (k *rivalHistoryKV) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
+	for _, record := range set {
+		if record.Key != oprec.HistoryKey {
+			continue
+		}
+		k.attempts++
+		k.times = append(k.times, time.Now())
+		if k.attempts > 1 {
+			k.maxGap = max(k.maxGap, time.Since(k.lastRead))
+		}
+		if k.rivals > 0 {
+			k.rivals--
+			records, err := k.Conn.KVGet(ctx, []ngp.KVRecord{{Key: oprec.HistoryKey}}, false)
+			if err != nil {
+				return ngp.KVCommitResult{}, err
+			}
+			var rival oprec.History
+			rev := ""
+			if len(records) == 1 {
+				rev = records[0].Revision
+				_ = json.Unmarshal(records[0].Value, &rival)
+			}
+			rival.V = oprec.FormatV
+			rival.Reverted = map[string]bool{fmt.Sprintf("rival-%d", k.attempts): true}
+			value, _ := json.Marshal(rival)
+			if res, err := k.Conn.KVCommit(ctx, []ngp.KVRecord{{Key: oprec.HistoryKey, Revision: rev, Value: value}}); err != nil || res.Conflict {
+				return ngp.KVCommitResult{}, fmt.Errorf("чужая запись history: %+v %v", res, err)
+			}
+		}
+		break
+	}
+	return k.Conn.KVCommit(ctx, set)
+}
+
+// spread — время от первой до последней попытки.
+func (k *rivalHistoryKV) spread() time.Duration {
+	if len(k.times) < 2 {
+		return 0
+	}
+	return k.times[len(k.times)-1].Sub(k.times[0])
+}
+
+func TestFinishSingleOutlastsRivalHistoryWrites(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-single-rival", at)
+	op.Single, op.State = true, "done"
+	kv := &rivalHistoryKV{Conn: conn, rivals: 5}
+	history, err := s.ReadHistory(ctx, kv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.FinishSingle(ctx, kv, op, history, at, nil, "instance-a", nil); err != nil {
+		t.Fatalf("FinishSingle после 5 чужих записей history: %v (попыток %d)", err, kv.attempts)
+	}
+	if kv.attempts != 6 {
+		t.Fatalf("попыток %d, want 6", kv.attempts)
+	}
+	if kv.spread() < 50*time.Millisecond {
+		t.Fatalf("повторы без пауз: %v за %d попыток", kv.spread(), kv.attempts)
+	}
+	// Пауза — до перечитывания, не между чтением и Commit (первый прогон К1-3 на стенде).
+	if kv.maxGap > 8*time.Millisecond {
+		t.Fatalf("между чтением history и Commit %v: пауза расширяет окно гонки", kv.maxGap)
+	}
+	got, err := s.ReadHistory(ctx, conn)
+	if err != nil || len(got.Top) == 0 || got.Top[len(got.Top)-1] != op.ID {
+		t.Fatalf("history.top: %+v %v", got.Top, err)
+	}
+}
+
+func TestFinishSingleGivesUpWithinTwoSeconds(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-single-lost", at)
+	op.Single, op.State = true, "done"
+	kv := &rivalHistoryKV{Conn: conn, rivals: 1000}
+	history, err := s.ReadHistory(ctx, kv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := time.Now()
+	_, err = s.FinishSingle(ctx, kv, op, history, at, nil, "instance-a", nil)
+	if !errors.Is(err, oprec.ErrConflict) {
+		t.Fatalf("FinishSingle: %v, want ErrConflict", err)
+	}
+	if kv.attempts < 8 || time.Since(start) > 2500*time.Millisecond {
+		t.Fatalf("попыток %d за %v, want ≥8 не дольше ~2 с", kv.attempts, time.Since(start))
+	}
+}
+
+func TestFinishOutlastsRivalHistoryWrites(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC)
+	op := testOp("op-finish-rival", at)
+	create(t, s, conn, ctx, op, testIdem(op, "finish-rival", 1), nil)
+	op = readOp(t, s, conn, ctx, op.ID)
+	op.Items[0].State = "ok"
+	kv := &rivalHistoryKV{Conn: conn, rivals: 5}
+	history, err := s.ReadHistory(ctx, kv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.Finish(ctx, kv, op, op.Revision, history, at.Add(time.Second)); err != nil {
+		t.Fatalf("Finish после 5 чужих записей history: %v (попыток %d)", err, kv.attempts)
+	}
+	if kv.attempts != 6 || kv.spread() < 50*time.Millisecond || kv.maxGap > 8*time.Millisecond {
+		t.Fatalf("попыток %d за %v, разрыв чтение→Commit %v: want 6 с паузами до чтения", kv.attempts, kv.spread(), kv.maxGap)
+	}
+}
