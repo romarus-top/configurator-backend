@@ -107,8 +107,9 @@ func TestProbeUsesVendorCatalog(t *testing.T) {
 	}
 	body = strings.Replace(body, "Axis", "Noname", 1)
 	rec = doReq(e.h, http.MethodPost, "/units/"+patchCamera+"/actions/probe", body)
-	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || response.Result["model"] != nil {
-		t.Fatalf("неизвестный производитель: %s", rec.Body)
+	// З3-4: Probe с неизвестным brand у NGP — Internal, бакенд отдаёт probeFailed.
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "probeFailed") {
+		t.Fatalf("неизвестный производитель: %d %s", rec.Code, rec.Body)
 	}
 }
 

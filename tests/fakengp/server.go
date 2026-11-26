@@ -87,6 +87,10 @@ type Options struct {
 	// Стенд с лицензией — ~10 с (О1-1, stand_lic_o1_cameras.out.txt:83, :237-242). Ноль — оба события сразу.
 	// Отсчёт по time.Now.
 	NodeReturnForbidden time.Duration
+	// StorageResolveDelay — окно после создания хранилища, когда GetVolumesState отвечает
+	// INVALID_ARGUMENT «Can't resolve reference» (Л-2, stand_lic_volumes.out.txt:106-110).
+	// Ноль — без окна, чтобы не замедлять остальные тесты. Отсчёт по time.Now.
+	StorageResolveDelay time.Duration
 	// KVEchoLag — SharedKV как на Consul (стенд, волна С2, часть 4): перезапись существующего ключа
 	// отдаёт в Updated ревизию из запроса, и столько же чтение отдаёт её, а любой Commit этого ключа
 	// конфликтует; потом виден настоящий номер. Запись того же значения тоже меняет ревизию.
@@ -144,7 +148,10 @@ type Server struct {
 	control     controlState
 	notifier    *notifier
 	replica     *replicaState
-	formats     map[string]time.Time
+	// formats — срок UNMOUNTED progress=100 после создания block-тома или FormatVolumes (Л-2).
+	formats map[string]time.Time
+	// storageCreated — время создания хранилища для Options.StorageResolveDelay; под mu.
+	storageCreated map[string]time.Time
 	// nodeHiddenUntil — узлы в переходе AddNode/DropNode (Options.NodeTransition); под mu.
 	nodeHiddenUntil map[string]time.Time
 }

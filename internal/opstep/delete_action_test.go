@@ -289,7 +289,7 @@ func TestFormatDoneIsNotFinished(t *testing.T) {
 func TestProbeInstant(t *testing.T) {
 	e := newStepEnv(t)
 	item := withItemTarget(stepItem(t, "action", map[string]any{"id": "probe", "params": map[string]any{
-		"connectionInfo": "192.0.2.190:80:u:p|UnknownVendor",
+		"connectionInfo": "192.0.2.190:80:u:p|Axis",
 	}}), stepCamera)
 	final := runCreation(t, e, []oprec.Item{item})
 	if final.Items[0].State != "ok" || final.Items[0].Params["result"] == nil {

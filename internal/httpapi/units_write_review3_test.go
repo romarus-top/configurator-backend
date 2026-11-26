@@ -212,3 +212,15 @@ func TestStreamSeesCameraFpsOnOtherInstance(t *testing.T) {
 		t.Fatalf("fps потока на другом экземпляре: %d %s", got.Code, got.Body)
 	}
 }
+
+// З1-1, В-В1: color хранилища клиент не задаёт — схема archive.local закрыта (additionalProperties: false),
+// поэтому занятый color у NGP бывает только у своего хранилища той же операции.
+func TestCreateStorageColorRejected(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"С цветом","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null,"color":"Lavender"}}]}`
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	// POST /units отдаёт отказ строкой failed с кодом VALIDATION_FAILED (422 строки), а не ответом 422.
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"code":"VALIDATION_FAILED","field":"/properties/color","params":{"keyword":"additionalProperties"}`) {
+		t.Fatalf("color = %d %s", rec.Code, rec.Body)
+	}
+}

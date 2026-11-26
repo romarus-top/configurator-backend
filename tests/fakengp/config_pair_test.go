@@ -152,3 +152,32 @@ func TestPrivacyMaskWritesGiveConfigPairAndCameraEvent(t *testing.T) {
 	expectCamera("удаление")
 	expectNoEvent(t, stream, cancel)
 }
+
+// Добавление и удаление потока дают пару ConfigChangedEvent устройства, и чтение после них
+// отдаёт etag второго события (найдено в волне А1, docs/plans/С-кластер-В.md, таблица 2.1).
+func TestStreamAddRemoveStoresEventETag(t *testing.T) {
+	n := loadedNotifierEnv(t)
+	stream, cancel := n.pull(t, "pair-stream", includeConfig())
+	n.awaitActive(t, "pair-stream", includeConfig())
+	channelUID := fakeDeviceUID + "/VideoChannel.0"
+	before := readChangeUnits(t, n.env, n.token, fakeDeviceUID)[fakeDeviceUID].GetConfigEtag()
+	resp, err := n.env.cfg.ChangeConfig(withToken(n.token), &configpb.ChangeConfigRequest{ForceAddUnits: true, Added: []*configpb.Unit{{
+		Uid: channelUID, Type: "VideoChannel", Units: []*configpb.Unit{{Type: "Streaming", Properties: []*configpb.Property{
+			int32ChangeProperty("streaming_id", 1),
+		}}},
+	}}})
+	if err != nil || len(resp.GetAdded()) != 1 {
+		t.Fatalf("добавление потока: resp=%v err=%v", resp, err)
+	}
+	afterAdd := readChangeUnits(t, n.env, n.token, fakeDeviceUID)[fakeDeviceUID].GetConfigEtag()
+	expectConfigPair(t, stream, fakeDeviceUID, before, afterAdd)
+
+	channel := readChangeUnits(t, n.env, n.token, channelUID)[channelUID]
+	last := channel.GetUnits()[len(channel.GetUnits())-1].GetUid()
+	if removed := removeFakeUnit(t, n.env, n.token, last, "Streaming"); len(removed.GetFailed()) != 0 {
+		t.Fatalf("удаление потока %s = %v", last, removed)
+	}
+	afterRemove := readChangeUnits(t, n.env, n.token, fakeDeviceUID)[fakeDeviceUID].GetConfigEtag()
+	expectConfigPair(t, stream, fakeDeviceUID, afterAdd, afterRemove)
+	expectNoEvent(t, stream, cancel)
+}

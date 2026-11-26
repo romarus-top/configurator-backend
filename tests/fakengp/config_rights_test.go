@@ -128,3 +128,31 @@ func TestControlNoArchiveSetup(t *testing.T) {
 		t.Fatalf("после сброса без noArchiveSetup: not_found=%v", got.GetNotFoundObjects())
 	}
 }
+
+// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP ChangeConfig хранилища и его привязки отказывает generic failed
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095, ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174);
+// событий нет, устройства право не трогает.
+func TestNoArchiveSetupRefusesStorageChange(t *testing.T) {
+	full, fullToken := rightsEnv(t, fakengp.Options{})
+	var binding string
+	for _, child := range readChangeUnits(t, full, fullToken, fakeStorageUID)[fakeStorageUID].GetUnits() {
+		if child.GetType() == "ArchiveContext" {
+			binding = child.GetUid()
+		}
+	}
+	n := loadedNotifierEnvWithOptions(t, fakengp.Options{NoArchiveSetup: true})
+	stream, cancel := n.pull(t, "no-archive-change", includeConfig())
+	n.awaitActive(t, "no-archive-change", includeConfig())
+	for _, change := range []*configpb.Unit{
+		{Uid: fakeStorageUID, Type: "MultimediaStorage", Properties: []*configpb.Property{stringChangeProperty("display_name", "Не записать")}},
+		{Uid: binding, Type: "ArchiveContext", Properties: []*configpb.Property{int32ChangeProperty("prerecord_sec", 7)}},
+	} {
+		resp, err := changeConfig(t, n.env, n.token, change)
+		if err != nil || len(resp.GetFailed()) != 1 || len(resp.GetFailedReason()) != 1 ||
+			resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN ||
+			resp.GetFailedReason()[0].GetDescription() != "fanout request has failed" {
+			t.Fatalf("%s: resp=%v err=%v", change.GetType(), resp, err)
+		}
+	}
+	expectNoEvent(t, stream, cancel)
+}

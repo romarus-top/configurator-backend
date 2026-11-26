@@ -136,9 +136,13 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		name = "IP camera " + id
 	}
 
-	// NGP: ../ngp.axxon/BL/NativeBL/BatchLoader.h:174-180 и
-	// ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-410 — созданный пакет с тем же display_id перезаписывает состояние.
-	s.removeDeviceSilently(deviceUID)
+	// Стенд (З1-1): display_id, занятый на узле, — failed родителя Node без кода, «fanout request has failed»,
+	// старый пакет цел, событий нет (docs/dev-notes/работа/stand_z1.out.txt:668-672). Задержку стенда 13,6 с
+	// подделка не повторяет.
+	if s.deviceExists(deviceUID) {
+		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		return
+	}
 	address := changeStringProperty(child, "address")
 	if address == "" {
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:138-151 — адрес по умолчанию.
@@ -206,6 +210,15 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	s.PublishEvent(newComponentChangedEvent(streamAccessPoint(camera, camera.Streams[0]), eventspb.ComponentChangedEvent_ADDED))
 }
 
+func (s *Server) deviceExists(deviceUID string) bool {
+	for _, camera := range s.store.Cameras {
+		if camera.DeviceUID == deviceUID {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *Server) nextDeviceID(nodeUID string) string {
 	maxID := 0
 	for _, camera := range s.store.Cameras {
@@ -232,6 +245,12 @@ func (s *Server) addStorageLocked(resp *configpb.ChangeConfigResponse, parent, c
 		color = "archive-" + strconv.Itoa(len(s.store.Storages)+1)
 	}
 	uid := parent.GetUid() + "/MultimediaStorage." + color
+	// Стенд (З1-1): занятый color — тот же отказ, что у занятого display_id устройства, ~16 с
+	// (docs/dev-notes/работа/stand_z1.out.txt:687-688).
+	if _, taken := s.storageByUID(uid); taken {
+		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		return
+	}
 	storageType := changeStringProperty(child, "storage_type")
 	if storageType == "" {
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3683-3699 — storage_type по умолчанию block.
@@ -250,6 +269,7 @@ func (s *Server) addStorageLocked(resp *configpb.ChangeConfigResponse, parent, c
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2720-2729 и
 	// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 — вложенный added тома при создании хранилища игнорируется.
 	s.store.Storages = append(s.store.Storages, storage)
+	s.rememberStorageCreated(storage)
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit
 	resp.Added = append(resp.Added, uid)
@@ -316,6 +336,7 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	}
 	unit := Unit{UID: uid, Kind: "volume", Name: name, ParentID: storage.UID, Props: props}
 	s.store.Volumes = append(s.store.Volumes, Volume{Unit: unit, StorageUID: storage.UID})
+	s.rememberVolumeCreated(s.store.Volumes[len(s.store.Volumes)-1])
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit
 	resp.Added = append(resp.Added, uid)
@@ -379,9 +400,11 @@ func (s *Server) addStreamLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	camera.Streams = append(camera.Streams, stream)
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit
-	// UNVERIFIED П13-13: AddVideoStream возвращает новый размер коллекции, а ListUnitsStream — нулевую позицию.
+	// Стенд (З1-2, П13-13): AddVideoStream возвращает новый размер коллекции (Streaming.3), а поток лежит
+	// на позиции 2 (../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:86-91, docs/dev-notes/стенд-проверки-находки.md:77).
 	resp.Added = append(resp.Added, parent.GetUid()+"/Streaming."+strconv.Itoa(len(camera.Streams)))
-	for _, event := range newConfigChangedPair(camera.DeviceUID, camera.NodeUID, camera.ConfigETag, s.store.nextETag(camera.DeviceUID)) {
+	// Новый etag пакета сохраняется камере: чтение после события отдаёт его же.
+	for _, event := range s.store.finishCameraChange(cameraIndex, false) {
 		s.PublishEvent(event)
 	}
 	s.PublishEvent(newComponentChangedEvent(streamAccessPoint(*camera, stream), eventspb.ComponentChangedEvent_ADDED))
@@ -418,19 +441,6 @@ func (s *Server) removeCreationLocked(resp *configpb.ChangeConfigResponse, unit 
 		return false
 	}
 	return true
-}
-
-func (s *Server) removeDeviceSilently(deviceUID string) {
-	cameras := map[string]bool{}
-	for _, camera := range s.store.Cameras {
-		if camera.DeviceUID == deviceUID {
-			cameras[camera.VideoAP] = true
-		}
-	}
-	if len(cameras) == 0 {
-		return
-	}
-	s.removeCameraRefs(cameras)
 }
 
 func (s *Server) removeCameraRefs(refs map[string]bool) {
@@ -614,7 +624,7 @@ func (s *Server) removeStreamLocked(uid string) bool {
 				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveInterceptors.cpp:111-171 — источник потока вырезается, привязка остаётся.
 				s.store.Bindings[bindingIndex].Props["sources"] = withoutDetectorSources(s.store.Bindings[bindingIndex].Props["sources"], map[string]bool{accessPoint: true})
 			}
-			for _, event := range newConfigChangedPair(camera.DeviceUID, camera.NodeUID, camera.ConfigETag, s.store.nextETag(camera.DeviceUID)) {
+			for _, event := range s.store.finishCameraChange(cameraIndex, false) {
 				s.PublishEvent(event)
 			}
 			s.PublishEvent(newComponentChangedEvent(accessPoint, eventspb.ComponentChangedEvent_REMOVED))

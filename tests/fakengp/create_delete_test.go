@@ -192,17 +192,59 @@ func TestAddDeviceBuildsChildren(t *testing.T) {
 	}
 }
 
-func TestAddDeviceTakenDisplayIDOverwrites(t *testing.T) {
-	e, token := newChangeEnv(t, fakengp.Options{})
-	first := addFakeDevice(t, e, token, "9002", "Первая запись")
-	second := addFakeDevice(t, e, token, "9002", "Поверх первой")
-	if first != second {
-		t.Fatalf("taken display_id produced another uid: %q and %q", first, second)
+// З1-1: стенд на создание DeviceIpint с занятым display_id и MultimediaStorage с занятым color
+// отвечает failed с родителем Node и вложенным объектом, без кода, «fanout request has failed»;
+// старый пакет цел, событий нет (docs/dev-notes/работа/stand_z1.out.txt:668-672).
+func TestAddTakenDisplayIDAndColorFail(t *testing.T) {
+	n := loadedNotifierEnv(t)
+	storageUID := addFakeStorage(t, n.env, n.token, "z1-color", "block")
+	filters := includeEventTypes(eventspb.EEventType_ET_ConfigChangedEvent, eventspb.EEventType_ET_CameraChangedEvent)
+	stream, cancel := n.pull(t, "z1-taken", filters)
+	defer cancel()
+	n.awaitActive(t, "z1-taken", filters)
+	before := readChangeUnits(t, n.env, n.token, fakeDeviceUID, storageUID)
+
+	cases := []struct {
+		name string
+		unit *configpb.Unit
+	}{
+		{"устройство", &configpb.Unit{Type: "DeviceIpint", Properties: []*configpb.Property{
+			stringChangeProperty("vendor", "ACME"), stringChangeProperty("model", "Camera1"),
+			stringChangeProperty("display_id", strings.TrimPrefix(fakeDeviceUID, testNode+"/DeviceIpint.")),
+			stringChangeProperty("display_name", "Поверх первой"),
+		}}},
+		{"хранилище", &configpb.Unit{Type: "MultimediaStorage", Properties: []*configpb.Property{
+			stringChangeProperty("color", "z1-color"), stringChangeProperty("display_name", "Второй архив"),
+		}}},
 	}
-	units := readChangeUnits(t, e, token, first)
-	if got := units[first]; got == nil || got.GetDisplayName() != "Поверх первой" || len(got.GetUnits()) != 1 {
-		t.Fatalf("overwritten package = %v", got)
+	for _, c := range cases {
+		resp, err := n.env.cfg.ChangeConfig(withToken(n.token), &configpb.ChangeConfigRequest{
+			ForceAddUnits: true,
+			Added:         []*configpb.Unit{{Uid: testNode, Type: "Node", Units: []*configpb.Unit{c.unit}}},
+		})
+		if err != nil {
+			t.Fatalf("%s: %v", c.name, err)
+		}
+		if len(resp.GetAdded()) != 0 || len(resp.GetFailed()) != 1 || len(resp.GetFailedReason()) != 1 {
+			t.Fatalf("%s: ответ = %v", c.name, resp)
+		}
+		failed, reason := resp.GetFailed()[0], resp.GetFailedReason()[0]
+		if failed.GetUid() != testNode || failed.GetType() != "Node" || len(failed.GetUnits()) != 1 ||
+			failed.GetUnits()[0].GetType() != c.unit.GetType() {
+			t.Fatalf("%s: failed = %v", c.name, failed)
+		}
+		if reason.GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN || reason.GetDescription() != "fanout request has failed" {
+			t.Fatalf("%s: причина = %v", c.name, reason)
+		}
 	}
+	after := readChangeUnits(t, n.env, n.token, fakeDeviceUID, storageUID)
+	for _, uid := range []string{fakeDeviceUID, storageUID} {
+		if after[uid] == nil || after[uid].GetDisplayName() != before[uid].GetDisplayName() ||
+			after[uid].GetConfigEtag() != before[uid].GetConfigEtag() {
+			t.Fatalf("%s изменился: до %v, после %v", uid, before[uid], after[uid])
+		}
+	}
+	expectNoEvent(t, stream, cancel)
 }
 
 func TestRemoveDeviceCascade(t *testing.T) {
@@ -450,8 +492,9 @@ func TestFormatBlockThenMounted(t *testing.T) {
 		t.Fatalf("FormatVolumes: resp=%v err=%v", resp, err)
 	}
 	state, err := client.GetVolumesState(withToken(token), &archivepb.GetVolumesStateRequest{AccessPoint: storageAP, VolumeIds: []string{volumeID}})
-	if err != nil || state.GetVolumesState()[volumeID].GetState() != archivepb.VolumeState_FORMATTING {
-		t.Fatalf("initial state: resp=%v err=%v", state, err)
+	if err != nil || state.GetVolumesState()[volumeID].GetState() != archivepb.VolumeState_UNMOUNTED ||
+		state.GetVolumesState()[volumeID].GetProgress().GetValue() != 100 {
+		t.Fatalf("initial state: resp=%v err=%v, want UNMOUNTED progress=100", state, err)
 	}
 	deadline := time.Now().Add(time.Second)
 	for {
@@ -461,6 +504,67 @@ func TestFormatBlockThenMounted(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			t.Fatalf("volume did not mount: resp=%v err=%v", state, err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestNewBlockVolumeUnmountsBeforeMounted(t *testing.T) {
+	e, server := newChangeEnvWithServer(t)
+	token := e.login(t).GetTokenValue()
+	if rec := postControlPath(t, server.ControlHandler(), "/control/format-duration", `{"ms":200}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("format-duration: %d %s", rec.Code, rec.Body)
+	}
+	storageUID := addFakeStorage(t, e, token, "new-block", "block")
+	const path = "/mnt/new-block.afs"
+	resp, err := addFakeVolume(t, e, token, storageUID, "block", path)
+	if err != nil || len(resp.GetAdded()) != 1 || len(resp.GetFailed()) != 0 {
+		t.Fatalf("add volume: resp=%v err=%v", resp, err)
+	}
+	client := archivepb.NewArchiveServiceClient(e.conn)
+	request := &archivepb.GetVolumesStateRequest{AccessPoint: storageUID + "/MultimediaStorage", VolumeIds: []string{path}}
+	state, err := client.GetVolumesState(withToken(token), request)
+	if err != nil || state.GetVolumesState()[path].GetState() != archivepb.VolumeState_UNMOUNTED ||
+		state.GetVolumesState()[path].GetProgress().GetValue() != 100 {
+		t.Fatalf("new volume state: resp=%v err=%v, want UNMOUNTED progress=100", state, err)
+	}
+	deadline := time.Now().Add(time.Second)
+	for {
+		state, err = client.GetVolumesState(withToken(token), request)
+		if err == nil && state.GetVolumesState()[path].GetState() == archivepb.VolumeState_MOUNTED {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("new volume did not mount: resp=%v err=%v", state, err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestNewStorageResolveDelay(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{StorageResolveDelay: 200 * time.Millisecond})
+	storageUID := addFakeStorage(t, e, token, "resolve-delay", "block")
+	client := archivepb.NewArchiveServiceClient(e.conn)
+	request := &archivepb.GetVolumesStateRequest{AccessPoint: storageUID + "/MultimediaStorage"}
+	_, err := client.GetVolumesState(withToken(token), request)
+	wantMessage := "Can't resolve reference to " + storageUID + "/MultimediaStorage"
+	if status.Code(err) != codes.InvalidArgument || status.Convert(err).Message() != wantMessage {
+		t.Fatalf("new storage state error = %v, want INVALID_ARGUMENT %q", err, wantMessage)
+	}
+	deadline := time.Now().Add(time.Second)
+	for {
+		state, err := client.GetVolumesState(withToken(token), request)
+		if err == nil {
+			if len(state.GetVolumesState()) != 0 {
+				t.Fatalf("new storage volumes = %v, want empty", state)
+			}
+			break
+		}
+		if status.Code(err) != codes.InvalidArgument {
+			t.Fatalf("state after resolve window = %v", err)
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("storage reference did not resolve: %v", err)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -572,7 +676,7 @@ func TestAdditionalStreamOnlyLastRemovable(t *testing.T) {
 		}
 		return resp.GetAdded()[0]
 	}
-	// UNVERIFIED П13-13: response.added на единицу больше нулевой позиции ListUnitsStream.
+	// Стенд (З1-2, П13-13): response.added на единицу больше нулевой позиции ListUnitsStream.
 	if got, want := addStream(1), channelUID+"/Streaming.2"; got != want {
 		t.Fatalf("second stream response = %q, want %q", got, want)
 	}
@@ -593,14 +697,24 @@ func TestAdditionalStreamOnlyLastRemovable(t *testing.T) {
 	}
 }
 
-func TestProbeUnsupportedAndListDirectory(t *testing.T) {
+func TestProbeResultsAndListDirectory(t *testing.T) {
 	e, token := newChangeEnv(t, fakengp.Options{})
 	discovery := discoverypb.NewDiscoveryServiceClient(e.conn)
-	resp, err := discovery.Probe(withToken(token), &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p|UnknownVendor"})
-	if err != nil || len(resp.GetDeviceDescription()) != 1 || resp.GetDeviceDescription()[0].GetSupportMode() != discoverypb.ESupportMode_UNSUPPORTED {
-		t.Fatalf("unknown probe: resp=%v err=%v", resp, err)
+	for _, tc := range []struct {
+		name string
+		req  *discoverypb.ProbeRequest
+	}{
+		{name: "unknown brand", req: &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p|UnknownVendor"}},
+		{name: "empty brand without suffix", req: &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p"}},
+		{name: "address without device", req: &discoverypb.ProbeRequest{ConnectionInfo: "198.51.100.7:80:u:p|ACME"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := discovery.Probe(withToken(token), tc.req); status.Code(err) != codes.Internal {
+				t.Fatalf("Probe = %v, want INTERNAL", err)
+			}
+		})
 	}
-	resp, err = discovery.Probe(withToken(token), &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p|ACME"})
+	resp, err := discovery.Probe(withToken(token), &discoverypb.ProbeRequest{ConnectionInfo: "192.0.2.100:80:u:p|ACME"})
 	if err != nil || len(resp.GetDeviceDescription()) != 1 || resp.GetDeviceDescription()[0].GetSupportMode() != discoverypb.ESupportMode_FULL_SUPPORT {
 		t.Fatalf("known probe: resp=%v err=%v", resp, err)
 	}

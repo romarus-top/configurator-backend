@@ -2,6 +2,7 @@ package fakengp_test
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -89,25 +90,62 @@ func TestPrivacyMaskAddReadAndConfigEvent(t *testing.T) {
 	expectNoEvent(t, stream, cancel)
 }
 
-func TestPrivacyMaskRejectsTwoPointsAndHundredFirst(t *testing.T) {
+// З4-2: отказ добавления маски — в failed сам вложенный PrivacyMask без uid, код INVALID_ARGUMENT
+// и тексты NGP (docs/dev-notes/работа/stand_z4_detmask.out.txt:165-166, :281-282, :293-294, :1431-1432).
+func TestPrivacyMaskAddRefusalsMatchStand(t *testing.T) {
 	e, token := newChangeEnv(t, fakengp.Options{})
 	channelUID := fakeDeviceUID + "/VideoChannel.0"
-	resp := addPrivacyMask(t, e, token, channelUID,
-		privacyMaskUnit([2]float64{0.1, 0.2}, [2]float64{0.3, 0.2}))
-	if len(resp.GetFailed()) != 1 || resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT {
-		t.Fatalf("две точки: %v", resp)
+	expectRefusal := func(name string, resp *configpb.ChangeConfigResponse, description string) {
+		t.Helper()
+		if len(resp.GetFailed()) != 1 || len(resp.GetAdded()) != 0 {
+			t.Fatalf("%s: %v", name, resp)
+		}
+		failed, reason := resp.GetFailed()[0], resp.GetFailedReason()[0]
+		if failed.GetType() != "PrivacyMask" || failed.GetUid() != "" ||
+			reason.GetCode() != configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT || reason.GetDescription() != description {
+			t.Fatalf("%s: failed=%v причина=%v", name, failed, reason)
+		}
+	}
+	expectRefusal("две точки", addPrivacyMask(t, e, token, channelUID,
+		privacyMaskUnit([2]float64{0.1, 0.2}, [2]float64{0.3, 0.2})), "invalid PrivacyMask size")
+	expectRefusal("пустой полигон", addPrivacyMask(t, e, token, channelUID, privacyMaskUnit()), "invalid PrivacyMask size")
+	noPolygon := addPrivacyMask(t, e, token, channelUID, &configpb.Unit{Type: "PrivacyMask", Properties: []*configpb.Property{
+		{Id: "privacy_mask_type", Value: &configpb.Property_ValueInt32{ValueInt32: 0}},
+	}})
+	expectRefusal("без privacy_mask", noPolygon, "can't add PrivacyMask, expects privacy_mask property")
+	if got := noPolygon.GetFailedReason()[0].GetProperties(); !slices.Equal(got, []string{"privacy_mask"}) {
+		t.Fatalf("без privacy_mask: properties = %v", got)
 	}
 	for i := 0; i < 100; i++ {
-		resp = addPrivacyMask(t, e, token, channelUID,
+		resp := addPrivacyMask(t, e, token, channelUID,
 			privacyMaskUnit([2]float64{0.1, 0.2}, [2]float64{0.3, 0.2}, [2]float64{0.3, 0.4}))
 		if len(resp.GetFailed()) != 0 || len(resp.GetAdded()) != 1 {
 			t.Fatalf("маска %d: %v", i+1, resp)
 		}
 	}
-	resp = addPrivacyMask(t, e, token, channelUID,
+	expectRefusal("101-я маска", addPrivacyMask(t, e, token, channelUID,
+		privacyMaskUnit([2]float64{0.1, 0.2}, [2]float64{0.3, 0.2}, [2]float64{0.3, 0.4})), "exceeded max number of PrivacyMask")
+}
+
+// З4-2: правка маски без privacy_mask (только тип) — failed без кода и «fanout request has failed»
+// (docs/dev-notes/работа/stand_z4_detmask.out.txt:118-121); маска не меняется.
+func TestPrivacyMaskChangeOnlyTypeFailsUnknown(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	channelUID := fakeDeviceUID + "/VideoChannel.0"
+	resp := addPrivacyMask(t, e, token, channelUID,
 		privacyMaskUnit([2]float64{0.1, 0.2}, [2]float64{0.3, 0.2}, [2]float64{0.3, 0.4}))
-	if len(resp.GetFailed()) != 1 || resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT {
-		t.Fatalf("101-я маска: %v", resp)
+	if len(resp.GetAdded()) != 1 {
+		t.Fatalf("добавление = %v", resp)
+	}
+	changed, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{Changed: []*configpb.Unit{{
+		Uid: resp.GetAdded()[0], Type: "PrivacyMask", Properties: []*configpb.Property{
+			{Id: "privacy_mask_type", Value: &configpb.Property_ValueInt32{ValueInt32: 1}},
+		},
+	}}})
+	if err != nil || len(changed.GetFailed()) != 1 ||
+		changed.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN ||
+		changed.GetFailedReason()[0].GetDescription() != "fanout request has failed" {
+		t.Fatalf("правка только типа = %v, %v", changed, err)
 	}
 }
 

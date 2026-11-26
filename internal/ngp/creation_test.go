@@ -121,7 +121,8 @@ func TestFormatAndPollState(t *testing.T) {
 		t.Fatalf("FormatVolumes = %v, err=%v", result, err)
 	}
 	state, err := conn.VolumesState(ctx, storageAP, []string{volumeID})
-	if err != nil || state[volumeID].State != archivepb.VolumeState_FORMATTING.String() {
+	// Л-2: после FormatVolumes стенд показывает UNMOUNTED с progress=100, FORMATTING не виден.
+	if err != nil || state[volumeID].State != archivepb.VolumeState_UNMOUNTED.String() {
 		t.Fatalf("initial state = %+v, err=%v", state, err)
 	}
 	deadline := time.Now().Add(time.Second)
@@ -184,9 +185,13 @@ func TestAddDropNodeAdapter(t *testing.T) {
 
 func TestProbeAndListDisksAdapter(t *testing.T) {
 	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
-	descriptions, err := conn.Probe(ctx, "192.0.2.130:80:u:p|UnknownVendor", "", "")
+	descriptions, err := conn.Probe(ctx, "192.0.2.130:80:u:p|Axis", "", "")
 	if err != nil || len(descriptions) != 1 || descriptions[0].SupportMode != "UNSUPPORTED" {
 		t.Fatalf("Probe = %+v, err=%v", descriptions, err)
+	}
+	// З3-4: неизвестный brand — ошибка RPC, а не описание UNSUPPORTED.
+	if _, err := conn.Probe(ctx, "192.0.2.130:80:u:p|UnknownVendor", "", ""); err == nil {
+		t.Fatal("Probe с неизвестным brand прошёл")
 	}
 	// Блочное устройство набора — раздел с томом part на сервере 20000005.
 	disks, err := conn.ListDisks(ctx, "20000005-0000-4000-8000-000000000000")

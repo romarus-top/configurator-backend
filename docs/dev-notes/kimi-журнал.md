@@ -1116,3 +1116,15 @@
 - **UNVERIFIED:** форма `not_found` хранилища и права на живом NGP, состояние неформатированного раздела, отключённого диска и выключенного хранилища, доступность object в maintenance — П-В-1…П-В-3 и список стендовых проб в заметке; живой NGP не вызывался.
 - **Проверка:** аудит — 104 опоры, 78 ссылок-диапазонов, 2 вопроса, 8 строк матрицы RPC, 5 строк состояний, расхождений 0. Код и соседние репозитории не менялись.
 - **Ревью (Claude, 2026-11-26):** принято. Аудит повторён — расхождений 0; сверены `IpintConfiguratorHelper.cpp:1979-1992`, `ArchiveConfigurator.cpp:862-894`, `:1952-1958`, `mmss/MMServer/Storage.cpp:436-451`. Пункты «проверить на стенде» — П-С-25 (форма `not_found` хранилища), П-С-26 (состояния томов).
+
+
+### 2026-11-27 · fake-c-v2 · SharedKV, Probe и состояния томов
+- **Сделано:** поддельный NGP приведён к находкам К1-1, К1-2, З3-4 и Л-2; код бакенда не менялся, в `create.go` добавлены только два разрешённых вызова.
+- **SharedKV:** пустой `set` не создаёт ключ и отвечает `updated=0.0.0.0.0`, а для существующего удаляет его, шлёт `REMOVED` и возвращает ревизию запроса; явный `removed` больше не попадает в `updated`.
+- **Probe:** неизвестный/неизвлечённый brand и адрес без устройства дают `Internal`; сохранены успешные ответы для отвечающих ACME, Axis и Virtual.
+- **Тома:** создание block-тома и `FormatVolumes` дают окно `UNMOUNTED progress=100`, затем `MOUNTED`; `Options.StorageResolveDelay` добавляет окно `InvalidArgument` нового хранилища, по умолчанию выключено.
+- **TDD:** красными подтверждены запись пустого ключа, снятие чужого эха таким no-op, `updated` у `removed`, успешные отказы Probe, `FORMATTING`/сразу `MOUNTED` и отсутствие `StorageResolveDelay`; после правок тесты подделки зелёные.
+- **Проверка:** `go vet ./...`, gofmt и `git diff --check` зелёные; полный `go test ./...` красный только на четырёх прежних ожиданиях: `TestProbeInstant`, `TestProbeUsesVendorCatalog`, `TestFormatAndPollState`, `TestProbeAndListDisksAdapter`. Полный `go test -race ./...` с пропуском ровно этих тестов зелёный.
+- **Следующей задаче:** обновить старые тесты бакенда отдельно: успешный Probe перевести на известный brand/адрес, неизвестный brand ждать `probeFailed`, форматирование — `UNMOUNTED progress=100`.
+- **Файлы:** `tests/fakengp/{sharedkv,discovery,archive,server,control,create}.go`, тесты `sharedkv_test.go`/`create_delete_test.go`, `.kimi-code/AGENTS.md`.
+- **Ревью (Claude, 2026-11-27):** принято с правкой. SharedKV, тома и `StorageResolveDelay` — без замечаний. `Probe`: белый список адресов (`192.0.2.100`, `.201`) заменён правилом «известный brand отвечает везде, кроме `198.51.100.0/24`», тексты ошибок — со стенда. Четыре теста бакенда переведены на новое поведение: `TestProbeInstant` и `TestProbeAndListDisksAdapter` — на `Axis`, `TestProbeUsesVendorCatalog` ждёт `503 probeFailed`, `TestFormatAndPollState` — `UNMOUNTED`. `go test ./...` и тесты Python зелёные.

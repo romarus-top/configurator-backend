@@ -149,6 +149,7 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(s.kv)
 		s.kvSeq = 0
 		clear(s.formats)
+		clear(s.storageCreated)
 		s.mu.Unlock()
 		s.DisconnectEventChannels()
 		s.notifier.mu.Lock()

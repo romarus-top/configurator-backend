@@ -169,6 +169,13 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	failedUnits := make([]bool, len(req.GetChanged()))
 	invalidUnits := make([]bool, len(req.GetChanged()))
 	for i, unit := range req.GetChanged() {
+		// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareChangeUnit хранилища и привязки отвечает false
+		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095), и ChangeConfig даёт generic failed
+		// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174).
+		if s.opts.NoArchiveSetup && s.archiveUnitLocked(unit.GetUid()) {
+			failedUnits[i] = true
+			continue
+		}
 		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) {
 			continue
 		}
@@ -199,7 +206,13 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			}
 			group.streamIndex = streamIndex.stream
 		} else if maskCamera, _, ok := changePrivacyMaskIndex(s.store, unit.GetUid()); ok {
-			if changePolygonProperty(unit) == nil || len(changePolygonProperty(unit).GetPoints()) < 3 {
+			// Стенд (З4-2): правка без privacy_mask — failed без кода (stand_z4_detmask.out.txt:118-121).
+			if changePolygonProperty(unit) == nil {
+				failedUnits[i] = true
+				continue
+			}
+			// UNVERIFIED: правку с полигоном меньше 3 точек стенд не проверял; код — как у добавления.
+			if len(changePolygonProperty(unit).GetPoints()) < 3 {
 				failedUnits[i] = true
 				invalidUnits[i] = true
 				continue
@@ -316,8 +329,18 @@ func (s *Server) addPrivacyMaskLocked(resp *configpb.ChangeConfigResponse, paren
 	camera := &s.store.Cameras[cameraIndex]
 	polygon := changePolygonProperty(unit)
 	// NGP: ../ngp.axxon/BL/NativeBL/VisualElementHelper.cpp:30-32,258-270,1422-1438 — минимум 3 точки и максимум 100 масок.
-	if polygon == nil || len(polygon.GetPoints()) < 3 || len(camera.PrivacyMasks) >= 100 {
-		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "invalid privacy mask")
+	// Стенд (З4-2): в failed — сам вложенный PrivacyMask, тексты NGP
+	// (docs/dev-notes/работа/stand_z4_detmask.out.txt:165-166, :281-282, :293-294, :1431-1432).
+	switch {
+	case polygon == nil:
+		addChangeFailureProps(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT,
+			"can't add PrivacyMask, expects privacy_mask property", "privacy_mask")
+		return
+	case len(polygon.GetPoints()) < 3:
+		addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "invalid PrivacyMask size")
+		return
+	case len(camera.PrivacyMasks) >= 100:
+		addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "exceeded max number of PrivacyMask")
 		return
 	}
 	mask := PrivacyMask{UID: videoChannelUID(*camera) + "/PrivacyMask." + newPrivacyMaskUUID(), Type: privacyMaskType(unit)}
@@ -773,6 +796,19 @@ func (s *Server) changeStorageLocked(unit *configpb.Unit) bool {
 	s.store.byUID[storage.UID] = storage.Unit
 	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
 	return true
+}
+
+// archiveUnitLocked — uid хранилища или его привязки ArchiveContext.
+func (s *Server) archiveUnitLocked(uid string) bool {
+	if _, ok := s.storageByUID(uid); ok {
+		return true
+	}
+	for _, binding := range s.store.Bindings {
+		if archiveContextUID(binding.StorageUID, binding.CameraRef) == uid {
+			return true
+		}
+	}
+	return false
 }
 
 // changeArchiveContextLocked меняет привязку внутри пакета хранилища.

@@ -591,3 +591,50 @@ func TestCreateCameraUnreachableNodeFails(t *testing.T) {
 		t.Fatalf("резерв %s остался при недоступном узле", unitid.Key(n))
 	}
 }
+
+// З1-1: номер заняли между проверкой по NGP и AddDevice (окно гонки,
+// docs/dev-notes/стенд-проверки-находки.md:282). NGP отвечает failed без кода, старое устройство цело
+// (docs/dev-notes/работа/stand_z1.out.txt:668-672); шаг не повторяет added.
+func TestCreateIdentifierTakenInRaceKeepsForeignDevice(t *testing.T) {
+	e := newStepEnv(t)
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	identifier := strconv.Itoa(n)
+	postStepControl(t, e, "/control/hold-change", `{"on":true}`)
+	op, runner := newOperationRunner(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(identifier))}, 60*time.Millisecond)
+	result := make(chan struct {
+		op  oprec.Op
+		err error
+	}, 1)
+	go func() {
+		final, err := runner.Run(context.Background(), op)
+		result <- struct {
+			op  oprec.Op
+			err error
+		}{final, err}
+	}()
+	e.waitHold(t)
+	// Второй ChangeConfig удержание не ждёт: чужой клиент создаёт устройство с тем же номером.
+	foreign, added, err := e.conn.AddDevice(e.ctx, stepServer, map[string]any{
+		"vendor": "ACME", "model": "Camera1", "display_id": identifier, "display_name": "Чужая камера",
+	})
+	if err != nil || len(added.Failed) != 0 {
+		t.Fatalf("чужое устройство: uid=%q result=%+v err=%v", foreign, added, err)
+	}
+	postStepControl(t, e, "/control/hold-change", `{"on":false}`)
+	got := <-result
+	// Известный риск (docs/plans/С-кластер-В.md, раздел 13): поиск после неизвестного исхода находит
+	// устройство по номеру и принимает чужое. Тест закрепляет это, чтобы правка поиска была заметна.
+	if got.err != nil || got.op.Items[0].State != "ok" || got.op.Items[0].CreatedID == nil {
+		t.Fatalf("итог шага = %+v, err %v", got.op.Items[0], got.err)
+	}
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{foreign}, 5)
+	if err != nil || len(units) != 1 || units[0].DisplayName != "Чужая камера" {
+		t.Fatalf("чужое устройство перезаписано: units=%+v err=%v", units, err)
+	}
+	if calls := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; calls != 2 {
+		t.Fatalf("ChangeConfig: %d вызовов, ждали 2 (шаг и чужой клиент)", calls)
+	}
+}

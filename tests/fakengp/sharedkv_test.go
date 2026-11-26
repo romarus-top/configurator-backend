@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,11 +13,13 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 )
 
@@ -78,6 +81,20 @@ func oneRecord(t *testing.T, e sharedKVEnv, prefix, key string) *configpb.GetRec
 		t.Fatalf("записей %q = %d, ожидали 1: %v", key, len(responses), responses)
 	}
 	return responses[0]
+}
+
+func newSharedKVEventEnv(t *testing.T) (sharedKVEnv, *notifierEnv) {
+	t.Helper()
+	e := newSharedKVEnv(t)
+	envB, serverB := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword})
+	controlA := httptest.NewServer(e.server.ControlHandler())
+	controlB := httptest.NewServer(serverB.ControlHandler())
+	t.Cleanup(controlA.Close)
+	t.Cleanup(controlB.Close)
+	postReplicaConfig(t, controlA.URL, fmt.Sprintf(`{"peer":%q,"delayMs":10,"primary":true}`, controlB.URL))
+	postReplicaConfig(t, controlB.URL, fmt.Sprintf(`{"peer":%q,"delayMs":10}`, controlA.URL))
+	n := &notifierEnv{env: envB, server: serverB, client: eventspb.NewDomainNotifierClient(envB.conn), token: envB.login(t).GetTokenValue()}
+	return e, n
 }
 
 func TestCommitCreatesWithEmptyAndZeroRevision(t *testing.T) {
@@ -193,19 +210,97 @@ func TestCommitEmptyConflict(t *testing.T) {
 	}
 }
 
-func TestRemovedIgnoresRevision(t *testing.T) {
+func TestCommitEmptyValueDoesNotCreateKey(t *testing.T) {
 	e := newSharedKVEnv(t)
+	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("empty.1", "", ""),
+	}})
+	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK || len(resp.GetUpdated()) != 1 ||
+		resp.GetUpdated()[0].GetKey() != "empty.1" || resp.GetUpdated()[0].GetRevision() != "0.0.0.0.0" {
+		t.Fatalf("ответ пустого создания = %v, ожидали EOK и ревизию 0.0.0.0.0", resp)
+	}
+	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
+		t.Fatalf("пустое значение создало ключ: %v", got)
+	}
+}
+
+func TestCommitEmptyValueMissingKeepsOtherEcho(t *testing.T) {
+	env, _ := newEnvWithOptions(t, fakengp.Options{
+		Users: []fakengp.User{testUser}, Password: testPassword,
+		KVEchoLag: time.Hour, KVEchoUntilNextWrite: true, KVCreateEchoesZero: true,
+	})
+	e := sharedKVEnv{
+		client: configpb.NewSharedKVStorageServiceClient(env.conn),
+		ctx:    withToken(env.login(t).GetTokenValue()),
+	}
+	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("existing.1", "", "value"),
+	}})
+	if len(created.GetUpdated()) != 1 || created.GetUpdated()[0].GetRevision() != "0.0.0.0.0" {
+		t.Fatalf("создание в окне эха = %v", created)
+	}
+	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("missing.1", "", ""),
+	}})
+	if got := oneRecord(t, e, "configurator", "existing.1").GetInfo().GetRevision(); got != "0.0.0.0.0" {
+		t.Fatalf("пустой set отсутствующего ключа снял чужое эхо: ревизия %q", got)
+	}
+}
+
+func TestCommitEmptyValueDeletesExistingKey(t *testing.T) {
+	e, n := newSharedKVEventEnv(t)
+	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("empty.1", "", "value"),
+	}})
+	filters := includeEventTypes(eventspb.EEventType_ET_SharedConfigChangedEvent)
+	stream, cancel := n.pull(t, "shared-empty-remove", filters)
+	defer cancel()
+	n.awaitActive(t, "shared-empty-remove", filters)
+	assertSharedKVEvent(t, nextEvent(t, stream), "roles/configurator/empty.1", eventspb.SharedConfigChangedEvent_ADDED)
+	revision := created.GetUpdated()[0].GetRevision()
+	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("empty.1", revision, ""),
+	}})
+	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK || len(resp.GetUpdated()) != 1 ||
+		resp.GetUpdated()[0].GetKey() != "empty.1" || resp.GetUpdated()[0].GetRevision() != revision {
+		t.Fatalf("ответ пустой перезаписи = %v, ожидали ревизию запроса %q", resp, revision)
+	}
+	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
+		t.Fatalf("пустое значение не удалило ключ: %v", got)
+	}
+	assertSharedKVEvent(t, nextEvent(t, stream), "roles/configurator/empty.1", eventspb.SharedConfigChangedEvent_REMOVED)
+}
+
+func TestRemovedIgnoresRevision(t *testing.T) {
+	e, n := newSharedKVEventEnv(t)
 	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
 		setRecord("key.1", "", "value"),
 	}})
+	filters := includeEventTypes(eventspb.EEventType_ET_SharedConfigChangedEvent)
+	stream, cancel := n.pull(t, "shared-explicit-remove", filters)
+	defer cancel()
+	n.awaitActive(t, "shared-explicit-remove", filters)
+	assertSharedKVEvent(t, nextEvent(t, stream), "roles/configurator/key.1", eventspb.SharedConfigChangedEvent_ADDED)
 	resp := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Removed: []*configpb.SharedKVRecordInfo{
 		{Key: "key.1", Revision: "any-stale-revision"},
 	}})
-	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK {
-		t.Fatalf("ответ = %v, ожидали EOK", resp)
+	if resp.GetErrorCode() != configpb.SharedKVCommitResponse_EOK || len(resp.GetUpdated()) != 0 {
+		t.Fatalf("ответ = %v, ожидали EOK без updated", resp)
 	}
 	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
 		t.Fatalf("ключ не удалён: %v", got)
+	}
+	assertSharedKVEvent(t, nextEvent(t, stream), "roles/configurator/key.1", eventspb.SharedConfigChangedEvent_REMOVED)
+}
+
+func assertSharedKVEvent(t *testing.T, event *eventspb.Event, name string, action eventspb.SharedConfigChangedEvent_ChangeAction) {
+	t.Helper()
+	body := &eventspb.SharedConfigChangedEvent{}
+	if err := event.GetBody().UnmarshalTo(body); err != nil {
+		t.Fatal(err)
+	}
+	if body.GetName() != name || body.GetAction() != action {
+		t.Fatalf("событие = %v, ожидали %s %s", body, name, action)
 	}
 }
 

@@ -135,12 +135,19 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 	}
 
 	echo := s.opts.KVEchoLag > 0
-	changed := echo && len(req.GetSet()) > 0
+	changed := false
+	hasEmptyValue := false
 	for _, record := range req.GetSet() {
 		current, exists := s.kv[prefix+record.GetKey()]
-		if !exists || !bytes.Equal(current.value, record.GetValue()) {
+		// К1-1: пустой blob удаляет существующий ключ, а для отсутствующего не создаёт запись
+		// (../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:66-71).
+		if len(record.GetValue()) == 0 {
+			hasEmptyValue = true
+			changed = changed || exists
+			continue
+		}
+		if echo || !exists || !bytes.Equal(current.value, record.GetValue()) {
 			changed = true
-			break
 		}
 	}
 	for _, record := range req.GetRemoved() {
@@ -150,8 +157,18 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 		}
 	}
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-175 — no-op не создаёт фиксацию Hg.
+	// Пустой set отсутствующего ключа отвечает updated с нулевой ревизией, но не будит watch
+	// и не снимает эхо других ключей (К1-1, ConfigBackendConsul.cpp:66-71).
 	if !changed {
-		return &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}, nil
+		resp := &configpb.SharedKVCommitResponse{ErrorCode: configpb.SharedKVCommitResponse_EOK}
+		if hasEmptyValue {
+			for _, record := range req.GetSet() {
+				if len(record.GetValue()) == 0 {
+					resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: zeroSharedKVRevision})
+				}
+			}
+		}
+		return resp, nil
 	}
 
 	if s.opts.KVEchoUntilNextWrite {
@@ -169,6 +186,19 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 	for _, record := range req.GetSet() {
 		key := prefix + record.GetKey()
 		current, exists := s.kv[key]
+		// К1-1: пустое значение — удаление; updated возвращает 0.0.0.0.0 для отсутствующего
+		// ключа и ревизию запроса при перезаписи существующего
+		// (../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:66-71).
+		if len(record.GetValue()) == 0 {
+			updated := zeroSharedKVRevision
+			if exists {
+				delete(s.kv, key)
+				events = append(events, newSharedConfigChangedEvent(key, eventspb.SharedConfigChangedEvent_REMOVED, current.revision))
+				updated = record.GetRevision()
+			}
+			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: updated})
+			continue
+		}
 		if !echo && exists && bytes.Equal(current.value, record.GetValue()) {
 			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: current.revision})
 			continue
@@ -197,12 +227,12 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 		resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: updated})
 	}
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 — removed не проверяет ревизию.
+	// К1-2: удалённый ключ даёт событие REMOVED, но не попадает в updated.
 	for _, record := range req.GetRemoved() {
 		key := prefix + record.GetKey()
 		if current, exists := s.kv[key]; exists {
 			delete(s.kv, key)
 			events = append(events, newSharedConfigChangedEvent(key, eventspb.SharedConfigChangedEvent_REMOVED, current.revision))
-			resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: current.revision})
 		}
 	}
 	if s.replica.enabled.Load() {
