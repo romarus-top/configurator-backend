@@ -75,10 +75,11 @@ func TestHashGroupsIndependentOfDeviceRights(t *testing.T) {
 		if l.Core != h.Core || l.Archive != h.Archive {
 			t.Fatalf("%s: core/archive зависят от прав: %+v и %+v", uid, h, l)
 		}
-		// Без права NGP не отдаёт видеоканалы (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:175-178).
-		// DeviceIpint по uid тоже скрыт (:161), а среди детей узла подделка его отдаёт: группа device
-		// либо пуста, либо равна полной — в обоих случаях не «изменилась».
-		if l.Channel != "" || (l.Device != "" && l.Device != h.Device) {
+		// Путь стенда (Ч3-1): без права NGP не отдаёт видеоканалы по точке доступа и DeviceIpint и
+		// VideoChannel по uid (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-193); среди детей узла
+		// устройство укорочено (NodesConfigurator.cpp:150-172), дочитывание его не находит, Full = false.
+		// Поэтому группы device и channel пусты, а пустая группа — «не прочитано», не изменение.
+		if l.Channel != "" || l.Device != "" {
 			t.Fatalf("%s: группы без права: %+v, полный снимок %+v", uid, l, h)
 		}
 		if h.Differs(l) {

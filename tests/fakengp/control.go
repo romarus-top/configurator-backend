@@ -24,6 +24,7 @@ type controlBody struct {
 	FixturePatch       json.RawMessage `json:"fixturePatch"`
 	ActAs              string          `json:"actAs"`
 	NoDeviceSetup      bool            `json:"noDeviceSetup"`
+	NoArchiveSetup     bool            `json:"noArchiveSetup"`
 	NoCameraFullAccess bool            `json:"noCameraFullAccess"`
 }
 
@@ -143,6 +144,7 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		s.mu.Lock()
 		s.opts.NoDeviceSetup = b.NoDeviceSetup
+		s.opts.NoArchiveSetup = b.NoArchiveSetup
 		s.opts.NoCameraFullAccess = b.NoCameraFullAccess
 		clear(s.kv)
 		s.kvSeq = 0

@@ -158,6 +158,12 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 		}
 		seen[accessPoint] = true
 		storage := idx.storageByAP[accessPoint]
+		if storage != nil && s.opts.NoArchiveSetup {
+			// Ч3-2: NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:862-865 — без права точка доступа
+			// хранилища в not_found_objects.
+			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+			continue
+		}
 		if storage != nil {
 			// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 — по точке доступа вызывается обычный ListUnit.
 			if s.unreachableUID(st, idx, storage.UID) {
@@ -412,6 +418,16 @@ func (idx *configStoreIndex) addBinding(binding *Binding) {
 	idx.bindingsByStorage[binding.StorageUID] = append(idx.bindingsByStorage[binding.StorageUID], binding)
 }
 
+// deviceUID — uid пути DeviceIpint: устройство, видеоканал, микрофон.
+func (idx *configStoreIndex) deviceUID(uid string) bool {
+	return idx.byDevice[uid] != nil || idx.byChannel[uid] != nil || idx.byMicrophone[uid] != nil
+}
+
+// archiveUID — uid пути MultimediaStorage: хранилище, том, привязка.
+func (idx *configStoreIndex) archiveUID(uid string) bool {
+	return idx.byStorage[uid] != nil || idx.byVolume[uid] != nil || idx.byBinding[uid] != nil
+}
+
 func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
 	if st == nil {
 		return "", false
@@ -533,6 +549,19 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		if unit, exists := st.byUID[nodeName]; exists && unit.Kind == "server" {
 			return nodeFromStore(st, idx, unit, mode)
 		}
+	}
+	if s.opts.NoDeviceSetup && idx.deviceUID(uid) {
+		// Ч3-1: без права DeviceIpintConfigurator не принимает uid всего пути DeviceIpint (устройство,
+		// канал, микрофон), и uid уходит в not_found_objects. Среди детей узла устройство остаётся:
+		// NodeConfigurator право не проверяет (nodeFromStore).
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:125-131, :155-172; ConfigurationService.cpp:584-613.
+		// Стенд: docs/dev-notes/работа/stand_ch3_rights.out.txt:89-102.
+		return nil
+	}
+	if s.opts.NoArchiveSetup && idx.archiveUID(uid) {
+		// Ч3-2: без права ArchiveConfigurator не принимает uid пути MultimediaStorage (хранилище, том,
+		// привязка). NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-858.
+		return nil
 	}
 	if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
 		unit := cameraUnit(*camera, false, withProperties(mode), st.Hidden[camera.VideoAP])

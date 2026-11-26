@@ -556,7 +556,9 @@ func TestControlEditDirectSet(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			n := loadedNotifierEnvWithOptions(t, fakengp.Options{NoDeviceSetup: true, NoCameraFullAccess: true})
+			// Без полного доступа к камере ChangeConfig отказывает, прямая правка проходит. NoDeviceSetup здесь
+			// не годится: без права устройство и канал по uid скрыты, и прочитать итог нельзя (Ч3-1).
+			n := loadedNotifierEnvWithOptions(t, fakengp.Options{NoCameraFullAccess: true})
 			stream, _ := n.pull(t, "direct-"+tc.field, includeConfig())
 			n.awaitActive(t, "direct-"+tc.field, includeConfig())
 			body := `{"op":"set","uid":"` + cameraUID + `","field":"` + tc.field + `","value":"` + tc.value + `","direct":true}`

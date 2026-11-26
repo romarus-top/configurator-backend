@@ -60,11 +60,14 @@ type Options struct {
 	DomainName string
 	// DomainGUID — GUID домена корня без домена в наборе: uid domains/<GUID>, display_id — GUID (Ч2-1).
 	// По умолчанию — постоянный defaultDomainGUID.
-	DomainGUID         string
-	Nodes              []string
-	Delay              time.Duration
-	UnavailableNodes   []string
-	NoDeviceSetup      bool          // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
+	DomainGUID       string
+	Nodes            []string
+	Delay            time.Duration
+	UnavailableNodes []string
+	NoDeviceSetup    bool // все пользователи без FEATURE_ACCESS_DEVICES_SETUP
+	// NoArchiveSetup — все пользователи без FEATURE_ACCESS_ARCHIVES_SETUP: хранилище, том и привязка
+	// по uid и хранилище по точке доступа — not_found_objects, среди детей узла хранилище остаётся (Ч3-2).
+	NoArchiveSetup     bool
 	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
 	EventHeartbeat     time.Duration // по умолчанию 5 с
 	EventQueueSize     int           // по умолчанию 1024
