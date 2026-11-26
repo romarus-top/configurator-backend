@@ -133,6 +133,8 @@ type fakeNGP struct {
 	extraDetector bool
 	folderName    string
 	membership    bool
+	// sharedStreamAP — точка доступа главного потока равна точке камеры, как в NGP (И2-2).
+	sharedStreamAP bool
 	// gate — пока не закрыт, build держит прочитанный снимок и не возвращается (долгая пересборка).
 	gate chan struct{}
 }
@@ -152,10 +154,14 @@ func (f *fakeNGP) snapshot() index.Snapshot {
 		if f.membership {
 			groupIDs = []string{folderUID}
 		}
+		streamAP := ap + "/stream"
+		if f.sharedStreamAP {
+			streamAP = ap
+		}
 		cameras[n] = index.Camera{
 			AccessPoint: ap, DeviceID: deviceUID, Name: f.cameraNm, Enabled: true, Activated: f.activated, GroupIDs: groupIDs,
 			ChannelLoaded: true, ChannelUID: "channel-" + ap, ChannelProperties: map[string]any{},
-			Streams: []index.Stream{{UID: fmt.Sprintf("stream-%d", n), AccessPoint: ap + "/stream", DisplayName: "Основной", Number: 1}},
+			Streams: []index.Stream{{UID: fmt.Sprintf("stream-%d", n), AccessPoint: streamAP, DisplayName: "Основной", Number: 1}},
 		}
 	}
 	snapshot := index.Snapshot{
@@ -544,6 +550,44 @@ func TestStateEventWithoutRPC(t *testing.T) {
 	// Камера узла не в сети — unknown (Л-5, В-И2).
 	if got := r.camera().Status.Link; got != "unknown" {
 		t.Errorf("камера после отказа узла: %q, ожидали unknown", got)
+	}
+}
+
+// И2-2: у камеры и главного потока одна точка доступа (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605,
+// :712-714). Событие связи по ней меняет обе записи, а не ту, что первой легла в карту byNGP.
+func TestStateEventChangesCameraAndPrimaryStream(t *testing.T) {
+	r := newRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.sharedStreamAP = true })
+	r.send(ngp.Event{Kind: ngp.KindResync})
+	r.waitRebuilds(2)
+	r.hub.take()
+
+	for _, link := range []string{"offline", "online"} {
+		r.send(ngp.Event{Kind: ngp.KindState, Source: ngp.SourceActivated, Name: cameraAP, Link: link})
+		r.settle()
+		r.clock.Advance(100 * time.Millisecond)
+		r.settle()
+		idx := r.cache.Current(r.key)
+		stream, ok := idx.StreamByAP(cameraAP)
+		if !ok {
+			t.Fatal("главного потока нет в индексе")
+		}
+		if got := r.camera().Status.Link; got != link {
+			t.Errorf("камера после события %s: %q", link, got)
+		}
+		if stream.Status.Link != link {
+			t.Errorf("главный поток после события %s: %q", link, stream.Status.Link)
+		}
+		changed := map[string]bool{}
+		for _, change := range r.hub.take() {
+			changed[change.UID] = change.StatusOnly
+		}
+		if !changed[r.camera().UID] || !changed[stream.UID] {
+			t.Errorf("событие %s: в поток ушло %v, ждали камеру и поток", link, changed)
+		}
+	}
+	if got := r.ngp.rebuilds(); got != 2 {
+		t.Errorf("событие связи вызвало пересборку: %d", got)
 	}
 }
 

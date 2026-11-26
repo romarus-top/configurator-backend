@@ -345,8 +345,8 @@ func (p *patchBuilder) finalEntry(uid string) (*Entry, bool) {
 
 func (p *patchBuilder) remove(entry *Entry) {
 	p.byUID.delete(entry.UID)
-	if uid, ok := p.byNGP.get(entry.NGPUID); ok && uid == entry.UID {
-		p.byNGP.delete(entry.NGPUID)
+	if uid, ok := p.byNGP.get(ngpKey(entry)); ok && uid == entry.UID {
+		p.byNGP.delete(ngpKey(entry))
 	}
 	p.next.ordered.Delete(entry)
 	if tree := p.next.byKind[entry.Kind]; tree != nil {
@@ -372,7 +372,7 @@ func (p *patchBuilder) remove(entry *Entry) {
 
 func (p *patchBuilder) insert(entry *Entry) {
 	p.byUID.put(entry.UID, entry)
-	p.byNGP.put(entry.NGPUID, entry.UID)
+	p.byNGP.put(ngpKey(entry), entry.UID)
 	p.next.ordered.ReplaceOrInsert(entry)
 	tree := p.next.byKind[entry.Kind]
 	if tree == nil {

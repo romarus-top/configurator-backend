@@ -713,6 +713,14 @@ func (w *watcher) applyState(events []ngp.Event) (reason string, err error) {
 				ngpUID = "hosts/" + ev.Name // uid узла — hosts/<имя> (internal/ngp/nodes.go:44)
 			}
 			entry, ok := idx.ByNGP(ngpUID)
+			// Главный поток делит точку доступа с камерой (И2-2): событие точки меняет обе записи.
+			stream, hasStream := index.Entry{}, false
+			if ev.Source != ngp.SourceHost {
+				stream, hasStream = idx.StreamByAP(ngpUID)
+				if !ok && hasStream {
+					entry, ok, hasStream = stream, true, false
+				}
+			}
 			if !ok {
 				// Узел, которого нет в индексе, вошёл в домен или вышел из него: после AddNode
 				// NGP ~3 с не перечисляет узел (Г-1), и пересборка могла его не увидеть.
@@ -762,6 +770,11 @@ func (w *watcher) applyState(events []ngp.Event) (reason string, err error) {
 			status := entry.Status
 			status.Link = link
 			updates = append(updates, index.StatusUpdate{UID: entry.UID, Status: status})
+			if hasStream {
+				status := stream.Status
+				status.Link = link
+				updates = append(updates, index.StatusUpdate{UID: stream.UID, Status: status})
+			}
 		}
 		updated, changes := idx.ApplyStatus(updates)
 		return updated, changes, nil

@@ -47,7 +47,7 @@ func newIndex(byUID map[string]Entry, cameraServer map[string]string, dangling [
 	for n := range arena {
 		entry := &arena[n]
 		idx.byUID.put(entry.UID, entry)
-		idx.byNGP.put(entry.NGPUID, entry.UID)
+		idx.byNGP.put(ngpKey(entry), entry.UID)
 		byKind[entry.Kind] = append(byKind[entry.Kind], entry)
 		children[entry.ParentID] = append(children[entry.ParentID], entry)
 		for _, folderID := range entry.Folders {

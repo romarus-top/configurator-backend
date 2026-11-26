@@ -529,9 +529,32 @@ func sortCameraChildren(idx *Index) {
 }
 
 // ByNGP находит запись по идентификатору NGP: точке доступа камеры, uid узла, группы и т. п.
-// Нужен событиям состояния, которые называют объект на языке NGP.
+// Нужен событиям состояния, которые называют объект на языке NGP. Потоки ByNGP не находит:
+// у главного потока та же точка доступа, что у камеры (И2-2), — их ищет StreamByAP.
 func (i *Index) ByNGP(ngpUID string) (Entry, bool) {
-	uid, ok := i.byNGP.get(ngpUID)
+	return i.byNGPKey(ngpUID)
+}
+
+// StreamByAP находит поток по его точке доступа.
+func (i *Index) StreamByAP(accessPoint string) (Entry, bool) {
+	return i.byNGPKey(streamKeyPrefix + accessPoint)
+}
+
+// streamKeyPrefix отделяет ключи потоков в byNGP от ключей камер: точка доступа главного
+// потока совпадает с точкой камеры (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:604-605, :712-714),
+// и одна карта «uid NGP → запись» отдавала то камеру, то поток по порядку обхода (И2-2).
+const streamKeyPrefix = "\x00stream\x00"
+
+// ngpKey — ключ записи в byNGP.
+func ngpKey(entry *Entry) string {
+	if entry.Kind == "stream" {
+		return streamKeyPrefix + entry.NGPUID
+	}
+	return entry.NGPUID
+}
+
+func (i *Index) byNGPKey(key string) (Entry, bool) {
+	uid, ok := i.byNGP.get(key)
 	if !ok {
 		return Entry{}, false
 	}

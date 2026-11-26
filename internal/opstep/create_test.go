@@ -488,3 +488,74 @@ func TestCreateRootOnServerWithHashedExternalUID(t *testing.T) {
 		}
 	}
 }
+
+// addForeignDevice создаёт устройство прямо в NGP, мимо индекса шага: так выглядит устаревший
+// индекс или камера, созданная другим клиентом (З1-1).
+func addForeignDevice(t *testing.T, e *stepEnv, displayID string) string {
+	t.Helper()
+	server, err := e.idx.Get(stepServer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	uid, result, err := e.conn.AddDevice(e.ctx, server.NGPUID, map[string]any{
+		"vendor": "ACME", "model": "Camera1", "display_id": displayID, "display_name": "Чужая",
+		"address": "192.0.2.151", "port": int32(80), "user": "operator", "password": "camera-secret", "enabled": true,
+	})
+	if err != nil || len(result.Failed) != 0 || uid == "" {
+		t.Fatalf("чужое устройство: uid=%q result=%+v err=%v", uid, result, err)
+	}
+	return uid
+}
+
+// З1-1: номер занят в NGP, а индекс об этом не знает. NGP отклонил бы создание через ~14 с, бакенд
+// по таймауту 3 с получил бы «исход неизвестен», а поиск по display_id принял бы чужое устройство
+// за созданное. Шаг проверяет номер по NGP до вызова и отвечает IDENTIFIER_TAKEN.
+func TestIdentifierTakenInNGPOnly(t *testing.T) {
+	e := newStepEnv(t)
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign := addForeignDevice(t, e, strconv.Itoa(n))
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(strconv.Itoa(n)))})
+	if final.Items[0].Code == nil || *final.Items[0].Code != "IDENTIFIER_TAKEN" {
+		t.Fatalf("номер занят в NGP: результат %+v", final.Items[0])
+	}
+	if final.Items[0].CreatedID != nil {
+		t.Fatalf("чужое устройство %s принято за созданное: %s", foreign, *final.Items[0].CreatedID)
+	}
+	if calls := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; calls != 0 {
+		t.Fatalf("создание с занятым номером ушло в NGP: %d вызовов", calls)
+	}
+	if records, err := e.conn.KVGet(e.ctx, []ngp.KVRecord{{Key: unitid.Key(n)}}, false); err != nil {
+		t.Fatal(err)
+	} else if len(records) > 0 && records[0].Revision != "" {
+		t.Fatalf("резерв %s остался после отказа", unitid.Key(n))
+	}
+}
+
+// З1-1, номер без запроса: NextFree по индексу и резервам предлагает номер, занятый в NGP.
+// Шаг его пропускает, берёт следующий и не оставляет резерва пропущенного.
+func TestAutoIdentifierSkipsNGPOnlyNumber(t *testing.T) {
+	e := newStepEnv(t)
+	n, err := unitid.NextFree(e.ctx, e.idx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	addForeignDevice(t, e, strconv.Itoa(n))
+	item := createRootItem(t, "camera", cameraProperties(""))
+	op := oprec.Op{ID: "op-auto-skip", Items: []oprec.Item{item}}
+	prepared, err := e.stepper(time.Second).Prepare(e.ctx, e.conn, op, item)
+	if err != nil || prepared.Final != nil || len(prepared.Before) != 1 {
+		t.Fatalf("prepare: %+v %v", prepared, err)
+	}
+	if prepared.Before[0] == "identifier:"+strconv.Itoa(n) {
+		t.Fatalf("шаг взял номер %d, занятый в NGP", n)
+	}
+	if records, err := e.conn.KVGet(e.ctx, []ngp.KVRecord{{Key: unitid.Key(n)}}, false); err != nil {
+		t.Fatal(err)
+	} else if len(records) > 0 && records[0].Revision != "" {
+		t.Fatalf("резерв пропущенного номера %s остался", unitid.Key(n))
+	}
+}

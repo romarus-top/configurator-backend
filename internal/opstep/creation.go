@@ -42,19 +42,41 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	owner := "op/" + op.ID
 	identifier, _ := body.Properties["identifier"].(string)
 	auto := identifier == ""
+	// З1-1: номер мог занять объект, которого индекс не видит (индекс устарел, камеру создал другой
+	// клиент). NGP такое создание отклоняет через ~14 с, после таймаута вызова 3 с исход неизвестен,
+	// а поиск по display_id (findCreatedRoot) принял бы чужое устройство за созданное.
+	// Поэтому номера устройств узла читаются из NGP до резерва.
+	taken, err := s.nodeDisplayIDs(ctx, conn, item.TargetID)
+	if err != nil {
+		return oprun.Prepared{}, err
+	}
 	reserved := 0
 	if auto {
+		// Номер, занятый в NGP, держится резервом шага, пока NextFree не предложит свободный:
+		// иначе NextFree отдавал бы его снова. Резервы пропущенных номеров снимаются.
+		var skipped []int
+		defer func() {
+			for _, n := range skipped {
+				_ = unitid.Release(ctx, conn, n, owner)
+			}
+		}()
 		for {
 			n, err := unitid.NextFree(ctx, s.idx, conn)
 			if err != nil {
 				return oprun.Prepared{}, err
 			}
-			if err := unitid.Reserve(ctx, conn, n, owner); err == nil {
-				reserved = n
-				break
-			} else if !errors.Is(err, unitid.ErrConflict) {
-				return oprun.Prepared{}, err
+			if err := unitid.Reserve(ctx, conn, n, owner); err != nil {
+				if !errors.Is(err, unitid.ErrConflict) {
+					return oprun.Prepared{}, err
+				}
+				continue
 			}
+			if taken[strconv.Itoa(n)] {
+				skipped = append(skipped, n)
+				continue
+			}
+			reserved = n
+			break
 		}
 	} else {
 		n, err := strconv.Atoi(identifier)
@@ -62,7 +84,7 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 			result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/properties/identifier"})
 			return oprun.Prepared{Final: &result}, nil
 		}
-		if s.identifierExists(identifier) {
+		if s.identifierExists(identifier) || taken[strconv.Itoa(n)] {
 			result := failResult(item, "IDENTIFIER_TAKEN", map[string]any{"field": "/properties/identifier"})
 			return oprun.Prepared{Final: &result}, nil
 		}
@@ -86,6 +108,37 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		return oprun.Prepared{Final: &result}, nil
 	}
 	return oprun.Prepared{Before: []string{"identifier:" + strconv.Itoa(reserved)}}, nil
+}
+
+// nodeDisplayIDs — номера устройств узла target по чтению NGP, а не по индексу (З1-1).
+// Номер — display_id дескриптора (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:307)
+// либо свойство display_id, как его сверяет findCreatedRoot.
+func (s *Stepper) nodeDisplayIDs(ctx context.Context, conn *ngp.Conn, targetID string) (map[string]bool, error) {
+	units, _, _, err := conn.ListUnitsStream(ctx, []string{s.serverNode(targetID)}, 5)
+	if err != nil {
+		return nil, err
+	}
+	taken := map[string]bool{}
+	for _, root := range units {
+		for _, child := range root.Children {
+			if child.Type != "DeviceIpint" {
+				continue
+			}
+			if id := deviceDisplayID(child); id != "" {
+				taken[id] = true
+			}
+		}
+	}
+	return taken, nil
+}
+
+// deviceDisplayID — номер устройства NGP: поле дескриптора, а без него — свойство display_id.
+func deviceDisplayID(unit ngp.Unit) string {
+	if unit.DisplayID != "" {
+		return unit.DisplayID
+	}
+	id, _ := unit.Properties["display_id"].(string)
+	return id
 }
 
 func (s *Stepper) identifierExists(identifier string) bool {
