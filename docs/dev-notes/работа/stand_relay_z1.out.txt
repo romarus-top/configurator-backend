@@ -1,0 +1,389 @@
+узел Node1, адрес 192.168.1.51:11371
+== З1 (ЗАПИСЬ): старт 2026-11-28T00:27:41+05:00, журнал .run/z1/z1-20261128-002741.jsonl, фазы "relay"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-27T19:32:41Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-27T19:32:41Z
+t=   0.1s Z1     первый пакет через 6 мс, событий 74
+t=   0.1s Z1     пакет 2: событий 76
+t=   0.1s Z1     пакет 3: событий 94
+t=   0.1s Z1     пакет 4: событий 122
+t=   0.1s Z2     первый пакет через 8 мс, событий 94
+t=   0.1s Z2     пакет 2: событий 122
+t=   6.1s ==     фаза relay
+t=   6.1s R1     первый пакет через 3 мс, событий 90
+t=   6.1s Z1     пакет 8: событий 42
+t=   6.1s Z1     пакет 9: событий 64
+t=   6.1s R1     пакет 2: событий 92
+t=   6.1s Z1     пакет 10: событий 52
+t=   6.1s R1     пакет 3: событий 72
+t=   6.1s Z1     пакет 11: событий 58
+t=   6.1s R1     пакет 4: событий 120
+t=   6.1s R1     пакет 5: событий 72
+t=   6.1s R1     пакет 6: событий 122
+t=  12.1s Z1     пакет 16: событий 3
+t=  12.1s R1     пакет 11: событий 3
+t=  12.1s Z2     пакет 11: событий 3
+t=  12.1s R1     пакет 12: событий 2
+t=  12.1s Z2     пакет 12: событий 2
+t=  12.1s R1     пакет 13: событий 1
+t=  12.1s Z1     пакет 17: событий 2
+t=  12.1s Z2     пакет 13: событий 1
+t=  12.1s Z2     пакет 16: событий 2
+t=  12.1s Z1     пакет 18: событий 1
+t=  12.1s Z1     пакет 21: событий 2
+t=  12.1s R1     пакет 16: событий 2
+t=  12.1s Z1     пакет 22: событий 1
+t=  12.1s Z2     пакет 17: событий 1
+t=  12.1s R1     пакет 17: событий 1
+t=  12.1s Z2     пакет 18: событий 2
+t=  12.1s Z1     пакет 23: событий 2
+t=  12.1s Z2     пакет 19: событий 1
+t=  12.1s Z1     пакет 24: событий 1
+t=  12.1s R1     пакет 18: событий 2
+t=  12.1s R1     пакет 19: событий 1
+t=  12.1s Z1     пакет 25: событий 19
+t=  12.1s Z2     пакет 20: событий 19
+t=  12.1s Z1     пакет 26: событий 2
+t=  12.1s Z2     пакет 21: событий 2
+t=  12.1s R1     пакет 20: событий 2
+t=  12.2s W      шаг 1 [Node1] П13-10 TestDevice включён: {"added":["hosts/Node1/DeviceIpint.9"]} err=<nil>
+t=  12.2s R1     пакет 23: событий 2
+t=  12.2s R1     пакет 24: событий 2
+t=  12.2s Z2     пакет 24: событий 2
+t=  12.2s Z1     пакет 29: событий 2
+t=  12.2s R1     пакет 25: событий 2
+t=  12.2s Z2     пакет 25: событий 1
+t=  12.2s Z2     пакет 26: событий 2
+t=  12.2s Z2     пакет 27: событий 1
+t=  12.2s R1     пакет 26: событий 1
+t=  12.2s Z1     пакет 30: событий 1
+t=  12.2s Z1     пакет 31: событий 2
+t=  12.2s Z1     пакет 32: событий 1
+t=  12.2s R1     пакет 27: событий 2
+t=  12.2s R1     пакет 28: событий 1
+t=  12.2s R1     пакет 29: событий 2
+t=  12.2s Z1     пакет 33: событий 2
+t=  12.2s R1     пакет 30: событий 2
+t=  12.2s Z1     пакет 34: событий 2
+t=  12.2s R1     пакет 31: событий 2
+t=  12.2s Z2     пакет 28: событий 2
+t=  12.2s R1     пакет 32: событий 2
+t=  12.2s Z1     пакет 35: событий 2
+t=  12.2s Z1     пакет 36: событий 1
+t=  12.2s R1     пакет 33: событий 1
+t=  12.2s Z2     пакет 29: событий 2
+t=  12.2s Z2     пакет 30: событий 2
+t=  12.2s R1     пакет 34: событий 2
+t=  12.2s Z1     пакет 37: событий 2
+t=  12.2s Z2     пакет 31: событий 1
+t=  12.2s Z2     пакет 32: событий 2
+t=  12.2s Z1     пакет 38: событий 2
+t=  12.2s R1     пакет 35: событий 2
+t=  12.2s Z2     пакет 33: событий 2
+t=  12.2s Z1     пакет 39: событий 1
+t=  12.2s R1     пакет 36: событий 1
+t=  12.2s Z2     пакет 34: событий 1
+t=  12.2s Z1     пакет 40: событий 2
+t=  12.2s R1     пакет 37: событий 2
+t=  12.2s Z2     пакет 35: событий 2
+t=  12.2s Z2     пакет 36: событий 1
+t=  12.2s Z1     пакет 41: событий 1
+t=  12.2s R1     пакет 38: событий 1
+t=  14.4s Z1     пакет 44: событий 2
+t=  14.4s R1     пакет 41: событий 2
+t=  14.4s Z2     пакет 38: событий 2
+t=  20.2s Z2     пакет 42: событий 43
+t=  20.2s Z1     пакет 48: событий 43
+t=  20.2s R1     пакет 45: событий 43
+t=  32.2s ФАКТ   П13-10 TestDevice после создания: hosts/Node1/DeviceIpint.9 дескриптор display_id="9", свойство display_id="9", детей 2, config_etag=54339.54339.54339.54339.54339
+t=  32.2s ФАКТ   П13-10 TestDevice после создания:     hosts/Node1/DeviceIpint.9/VideoChannel.0 [VideoChannel] display_id="9"
+t=  32.2s ФАКТ   П13-10 TestDevice после создания:     hosts/Node1/DeviceIpint.9/EmbeddedStorage.0 [EmbeddedStorage] display_id="9.0"
+t=  32.2s ФАКТ   П13-10 TestDevice после создания: канал hosts/Node1/DeviceIpint.9/VideoChannel.0 stripped=false дескриптор display_id="9", сырое свойство display_id есть=false значение="", дети [Streaming Microphone Speaker Telemetry IO]
+t=  32.2s ФАКТ   П13-10 TestDevice после создания: BatchGetCameras hosts/Node1/DeviceIpint.9/SourceEndpoint.video:0:0 display_id="9" потоков 1 привязок 1 групп [e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+t=  32.2s ФАКТ   П13-10 IO.0 при создании: hosts/Node1/DeviceIpint.9/IO.0 enabled=false детей 7: hosts/Node1/DeviceIpint.9/IO.0/Ray.0 [Ray] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Ray.1 [Ray] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.0 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.1 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.2 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.3 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.4 [Relay] enabled=false normal_state=
+t=  32.2s ФАКТ   П13-10 реле 0 до включения IO через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:0; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:0
+t=  32.2s ФАКТ   П13-10 SetState ON выключенного реле 0: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:0
+t=  32.2s W      шаг 2 [Node1] П13-10 SetState ON выключенного реле 0: <nil> err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:0
+t=  32.2s R1     пакет 53: событий 1
+t=  32.2s Z2     пакет 51: событий 1
+t=  32.2s Z1     пакет 56: событий 1
+t=  32.2s Z1     пакет 59: событий 1
+t=  32.2s Z2     пакет 54: событий 1
+t=  32.2s R1     пакет 56: событий 1
+t=  32.2s Z1     пакет 60: событий 2
+t=  32.2s Z2     пакет 55: событий 2
+t=  32.3s R1     пакет 64: событий 2
+t=  32.3s Z2     пакет 62: событий 2
+t=  32.3s Z1     пакет 68: событий 2
+t=  32.3s W      шаг 3 [Node1] П13-10 включить IO.0: {} err=<nil>
+t=  32.3s Z2     пакет 63: событий 2
+t=  32.3s R1     пакет 65: событий 2
+t=  32.3s R1     пакет 66: событий 1
+t=  32.3s Z2     пакет 64: событий 1
+t=  32.3s Z1     пакет 69: событий 2
+t=  32.3s Z1     пакет 70: событий 1
+t=  32.3s Z2     пакет 65: событий 1
+t=  32.3s Z1     пакет 71: событий 1
+t=  32.3s R1     пакет 67: событий 1
+t=  32.3s Z2     пакет 68: событий 1
+t=  32.3s R1     пакет 70: событий 1
+t=  32.3s Z1     пакет 74: событий 1
+t=  32.3s Z1     пакет 75: событий 3
+t=  32.3s Z2     пакет 69: событий 3
+t=  32.3s Z2     пакет 74: событий 2
+t=  32.3s Z1     пакет 80: событий 2
+t=  32.3s R1     пакет 75: событий 2
+t=  32.3s R1     пакет 76: событий 2
+t=  32.3s Z2     пакет 75: событий 2
+t=  32.3s Z1     пакет 81: событий 2
+t=  32.3s Z2     пакет 78: событий 2
+t=  32.3s Z2     пакет 79: событий 1
+t=  32.3s W      шаг 4 [Node1] П13-10 включить Relay.0: {} err=<nil>
+t=  32.3s R1     пакет 79: событий 2
+t=  32.3s Z1     пакет 84: событий 2
+t=  32.3s R1     пакет 80: событий 1
+t=  32.3s Z1     пакет 85: событий 1
+t=  32.3s R1     пакет 81: событий 1
+t=  32.3s Z1     пакет 86: событий 1
+t=  32.3s Z2     пакет 80: событий 1
+t=  32.3s Z1     пакет 89: событий 1
+t=  32.3s Z2     пакет 83: событий 1
+t=  32.3s R1     пакет 84: событий 1
+t=  32.4s Z2     пакет 86: событий 3
+t=  32.4s Z1     пакет 92: событий 3
+t=  32.4s Z1     пакет 95: событий 2
+t=  32.4s R1     пакет 89: событий 2
+t=  32.4s Z2     пакет 89: событий 2
+t=  32.4s Z1     пакет 96: событий 2
+t=  32.4s R1     пакет 90: событий 2
+t=  32.4s R1     пакет 91: событий 1
+t=  32.4s Z2     пакет 90: событий 2
+t=  32.4s Z1     пакет 97: событий 1
+t=  32.4s Z2     пакет 91: событий 1
+t=  32.4s W      шаг 5 [Node1] П13-10 включить Ray.0: {} err=<nil>
+t=  40.4s ФАКТ   П13-10 IO.0 после включения: hosts/Node1/DeviceIpint.9/IO.0 enabled=true детей 7: hosts/Node1/DeviceIpint.9/IO.0/Ray.0 [Ray] enabled=true normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Ray.1 [Ray] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.0 [Relay] enabled=true normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.1 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.2 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.3 [Relay] enabled=false normal_state=; hosts/Node1/DeviceIpint.9/IO.0/Relay.4 [Relay] enabled=false normal_state=
+t=  40.4s ФАКТ   П13-10 реле 0 после включения через Node1: GetCurrentState=false err=<nil>; GetDefaultState=false err=<nil>
+t=  40.4s ФАКТ   П13-10 реле 1 (не включено) через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:1; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:1
+t=  40.4s ФАКТ   П13-10 датчик 0 через StateControl через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Failed to execute CurrentState command.; GetDefaultState=false err=rpc error: code = Internal desc = Failed to execute DefaultState command.
+t=  40.5s ФАКТ   П13-10 реле 0 узкой u1 через Node1.u1: GetCurrentState=false err=<nil>; GetDefaultState=false err=<nil>
+t=  40.5s ФАКТ   П13-10 SetState ON реле 0 узкой u1: result=true
+t=  40.5s W      шаг 6 [Node1.u1] П13-10 SetState ON реле 0 узкой u1: true err=<nil>
+t=  40.5s R1     пакет 96: событий 2
+t=  40.5s Z2     пакет 96: событий 9
+t=  40.5s Z1     пакет 102: событий 9
+t=  40.5s R1     пакет 97: событий 9
+t=  42.8s R1     пакет 101: событий 1
+t=  43.5s ФАКТ   П13-10 реле 0 после попытки u1 через Node1: GetCurrentState=true err=<nil>; GetDefaultState=false err=<nil>
+t=  43.5s ФАКТ   П13-10: SetState ON реле 0 в 00:28:25.377
+t=  43.5s ФАКТ   П13-10 SetState ON реле 0 администратором: result=true
+t=  43.5s W      шаг 7 [Node1] П13-10 SetState ON реле 0 администратором: true err=<nil>
+t=  46.5s ФАКТ   П13-10 реле 0 после ON через Node1: GetCurrentState=true err=<nil>; GetDefaultState=false err=<nil>
+t=  46.5s ФАКТ   П13-10: SetState ON повторно реле 0 в 00:28:28.385
+t=  46.5s ФАКТ   П13-10 SetState ON повторно реле 0 администратором: result=true
+t=  46.5s W      шаг 8 [Node1] П13-10 SetState ON повторно реле 0 администратором: true err=<nil>
+t=  49.5s ФАКТ   П13-10 реле 0 после ON повторно через Node1: GetCurrentState=true err=<nil>; GetDefaultState=false err=<nil>
+t=  49.5s ФАКТ   П13-10: SetState OFF реле 0 в 00:28:31.393
+t=  49.5s ФАКТ   П13-10 SetState OFF реле 0 администратором: result=false
+t=  49.5s W      шаг 9 [Node1] П13-10 SetState OFF реле 0 администратором: false err=<nil>
+t=  49.5s R1     пакет 105: событий 2
+t=  52.5s ФАКТ   П13-10 реле 0 после OFF через Node1: GetCurrentState=false err=<nil>; GetDefaultState=false err=<nil>
+t=  52.5s ФАКТ   П13-10: SetState NEUTRAL реле 0 в 00:28:34.400
+t=  52.5s ФАКТ   П13-10 SetState NEUTRAL реле 0 администратором: result=false
+t=  52.5s W      шаг 10 [Node1] П13-10 SetState NEUTRAL реле 0 администратором: false err=<nil>
+t=  55.5s ФАКТ   П13-10 реле 0 после NEUTRAL через Node1: GetCurrentState=false err=<nil>; GetDefaultState=false err=<nil>
+t=  55.5s ФАКТ   П13-10 SetState ON выключенного реле 1 при включённом IO: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:1
+t=  55.5s W      шаг 11 [Node1] П13-10 SetState ON выключенного реле 1 при включённом IO: <nil> err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:1
+t=  55.5s ФАКТ   П13-10 SetState ON реле 0:9 вне relayCount: ошибка rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:9
+t=  55.5s W      шаг 12 [Node1] П13-10 SetState ON реле 0:9 вне relayCount: <nil> err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:9
+t=  56.2s R1     пакет 109: событий 62
+t=  58.5s ФАКТ   П13-10 ACFA TestDevice: ListUnitsActions hosts/Node1/DeviceIpint.9 действия []
+t=  58.5s ФАКТ   П13-10 ACFA TestDevice: ListUnitsActions hosts/Node1/DeviceIpint.9/IO.0 действия []
+t=  58.5s ФАКТ   П13-10 ACFA TestDevice: ListUnitsActions hosts/Node1/DeviceIpint.9/IO.0/Relay.0 действия []
+t=  58.5s ФАКТ   П13-10 PerformAction на реле администратором: error_message="" свойств=0 err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/AcfaDevice
+t=  58.5s W      шаг 13 [Node1] П13-10 PerformAction на реле администратором: <nil> err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/AcfaDevice
+t=  58.5s ФАКТ   П13-10 SetState ON реле 0 перед выключением: result=true
+t=  58.5s W      шаг 14 [Node1] П13-10 SetState ON реле 0 перед выключением: true err=<nil>
+t=  58.5s R1     пакет 113: событий 2
+t=  61.5s Z1     пакет 116: событий 1
+t=  61.5s R1     пакет 115: событий 1
+t=  61.5s Z2     пакет 111: событий 1
+t=  61.5s Z1     пакет 119: событий 1
+t=  61.5s Z2     пакет 114: событий 1
+t=  61.5s Z2     пакет 115: событий 3
+t=  61.5s Z1     пакет 120: событий 3
+t=  61.5s R1     пакет 118: событий 1
+t=  61.6s Z2     пакет 118: событий 2
+t=  61.6s R1     пакет 121: событий 2
+t=  61.6s R1     пакет 122: событий 2
+t=  61.6s Z1     пакет 123: событий 2
+t=  61.6s Z2     пакет 121: событий 2
+t=  61.6s Z2     пакет 122: событий 1
+t=  61.6s W      шаг 15 [Node1] П13-10 выключить Relay.0 во включённом состоянии: {} err=<nil>
+t=  61.6s Z1     пакет 126: событий 2
+t=  61.6s R1     пакет 125: событий 2
+t=  61.6s Z1     пакет 127: событий 1
+t=  61.6s R1     пакет 126: событий 1
+t=  62.3s Z2     пакет 123: событий 2
+t=  62.3s Z1     пакет 129: событий 2
+t=  62.3s R1     пакет 128: событий 2
+t=  67.4s Z1     пакет 133: событий 2
+t=  67.4s Z2     пакет 127: событий 2
+t=  67.4s R1     пакет 132: событий 2
+t=  69.6s ФАКТ   П13-10 реле 0 после выключения объекта через Node1: GetCurrentState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:0; GetDefaultState=false err=rpc error: code = Internal desc = Can't resolve reference to hosts/Node1/DeviceIpint.9/StateControl.relay0:0
+== поток R1 (cfg-probe-relay-367-1795807667983461535)
+  пакетов 133, пустых 71, событий 768
+  первый пакет через 3 мс после открытия, последний t=67.6s
+  промежутки между пакетами: min 0s, медиана 3ms, p95 2.862s, max 3.646s
+     17  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+     17  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      9  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+     11  ET_ConfigChangedEvent ConfigChangedEvent
+      1  ET_DetectorEvent CacheableEvent
+      1  ET_DetectorEvent DetectorEvent
+      1  ET_DetectorEvent RenewCachedEvent
+     16  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+     16  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent
+    109  ET_ObjectActivatedEvent CacheableEvent
+     69  ET_ObjectActivatedEvent CacheableEvent external
+    122  ET_ObjectActivatedEvent ObjectActivatedEvent
+     69  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     43  ET_ObjectActivatedEvent RenewCachedEvent external
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent
+     62  ET_ServiceStatus CacheableEvent
+     25  ET_ServiceStatus CacheableEvent external
+     62  ET_ServiceStatus RenewCachedEvent
+     62  ET_ServiceStatus ServiceStatus
+     25  ET_ServiceStatus ServiceStatus external
+      4  ET_StateControlStateChangeEvent CacheableEvent
+      4  ET_StateControlStateChangeEvent StateControlStateChangeEvent
+  открыт
+t=  69.6s ==     фаза cleanup
+t=  69.6s Z2     пакет 129: событий 3
+t=  69.6s Z1     пакет 135: событий 3
+t=  69.6s R1     пакет 134: событий 3
+t=  69.6s Z2     пакет 132: событий 2
+t=  69.6s R1     пакет 137: событий 2
+t=  69.6s R1     пакет 138: событий 1
+t=  69.6s Z1     пакет 138: событий 2
+t=  69.6s Z1     пакет 139: событий 1
+t=  69.6s Z2     пакет 133: событий 1
+t=  69.6s R1     пакет 139: событий 2
+t=  69.6s Z1     пакет 140: событий 2
+t=  69.6s Z2     пакет 134: событий 2
+t=  69.6s R1     пакет 140: событий 1
+t=  69.6s Z1     пакет 141: событий 1
+t=  69.6s Z2     пакет 135: событий 1
+t=  69.6s R1     пакет 141: событий 2
+t=  69.6s Z1     пакет 142: событий 2
+t=  69.6s Z2     пакет 136: событий 2
+t=  69.6s R1     пакет 142: событий 1
+t=  69.6s Z1     пакет 143: событий 1
+t=  69.6s Z2     пакет 137: событий 1
+t=  69.6s Z1     пакет 144: событий 17
+t=  69.6s Z1     пакет 145: событий 2
+t=  69.6s Z2     пакет 138: событий 17
+t=  69.6s Z2     пакет 139: событий 2
+t=  69.6s R1     пакет 143: событий 2
+t=  69.6s Z1     пакет 146: событий 1
+t=  69.6s R1     пакет 144: событий 1
+t=  69.6s Z2     пакет 140: событий 1
+t=  69.6s R1     пакет 145: событий 2
+t=  69.6s Z2     пакет 141: событий 2
+t=  69.6s Z1     пакет 147: событий 2
+t=  69.6s Z1     пакет 148: событий 1
+t=  69.6s R1     пакет 146: событий 1
+t=  69.6s Z2     пакет 142: событий 1
+t=  69.6s R1     пакет 147: событий 2
+t=  69.6s Z2     пакет 143: событий 2
+t=  69.6s Z1     пакет 149: событий 2
+t=  69.6s R1     пакет 148: событий 1
+t=  69.6s Z2     пакет 144: событий 1
+t=  69.6s Z1     пакет 150: событий 1
+t=  69.6s Z1     пакет 151: событий 2
+t=  69.6s R1     пакет 149: событий 2
+t=  69.6s R1     пакет 150: событий 1
+t=  69.6s Z1     пакет 152: событий 1
+t=  69.6s Z2     пакет 145: событий 2
+t=  69.6s Z2     пакет 146: событий 1
+t=  69.7s W      шаг 16 [Node1] уборка hosts/Node1/DeviceIpint.9: {} err=<nil>
+t=  69.7s R1     пакет 153: событий 2
+t=  69.7s R1     пакет 154: событий 2
+t=  69.7s Z1     пакет 155: событий 2
+t=  69.7s Z2     пакет 149: событий 2
+t=  69.7s R1     пакет 155: событий 2
+t=  69.7s Z2     пакет 150: событий 2
+t=  69.7s Z1     пакет 156: событий 2
+t=  69.7s R1     пакет 156: событий 2
+t=  69.7s Z2     пакет 151: событий 2
+t=  69.7s R1     пакет 157: событий 2
+t=  69.7s R1     пакет 158: событий 2
+t=  69.7s Z2     пакет 152: событий 2
+t=  69.7s Z1     пакет 157: событий 2
+t=  69.7s Z1     пакет 158: событий 2
+t=  69.7s R1     пакет 159: событий 2
+t=  69.7s Z2     пакет 153: событий 2
+t=  69.7s R1     пакет 160: событий 2
+t=  69.7s Z1     пакет 159: событий 2
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1795807661917003367)
+  пакетов 162, пустых 81, событий 786
+  первый пакет через 6 мс после открытия, последний t=72.6s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 3.644s, max 3.646s
+      6  ET_ArchiveChangedEvent ArchiveChangedEvent
+     17  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+     17  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      9  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+      7  ET_CameraChangedEvent CameraChangedEvent
+     31  ET_ComponentChangedEvent ComponentChangedEvent
+     14  ET_ConfigChangedEvent ConfigChangedEvent
+      1  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent
+      2  ET_GroupMembershipChangedEvent GroupMembershipChangedEvent
+     21  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+     21  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent
+    141  ET_ObjectActivatedEvent CacheableEvent
+    129  ET_ObjectActivatedEvent CacheableEvent external
+    168  ET_ObjectActivatedEvent ObjectActivatedEvent
+    129  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     43  ET_ObjectActivatedEvent RenewCachedEvent external
+      8  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1795807661917003367)
+  пакетов 156, пустых 81, событий 420
+  первый пакет через 8 мс после открытия, последний t=72.6s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 3.192s, max 3.194s
+      6  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      2  ET_CameraArmStateEvent CacheableEvent
+      9  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      9  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      9  ET_CameraArmStateEvent RenewCachedEvent external
+      7  ET_CameraChangedEvent CameraChangedEvent external
+     31  ET_ComponentChangedEvent ComponentChangedEvent external
+     14  ET_ConfigChangedEvent ConfigChangedEvent external
+      1  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent external
+      2  ET_GroupMembershipChangedEvent GroupMembershipChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+     17  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     17  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     43  ET_ObjectActivatedEvent CacheableEvent
+     60  ET_ObjectActivatedEvent CacheableEvent external
+     43  ET_ObjectActivatedEvent ObjectActivatedEvent
+     87  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     43  ET_ObjectActivatedEvent RenewCachedEvent
+      8  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t=  72.7s -      конец, журнал .run/z1/z1-20261128-002741.jsonl, ошибок шагов 4

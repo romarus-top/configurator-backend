@@ -517,6 +517,11 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("lic")
 		z.phaseLic(ctx, tag, gap)
 	}
+	// relay — только по явному -z1-phases relay: пробное устройство TestDevice с реле (П13-10).
+	if phases != "" && want("relay") {
+		mark("relay")
+		z.phaseRelay(ctx, tag, gap)
+	}
 	if want("vol") {
 		mark("vol")
 		z.phaseVol(tag, gap)
