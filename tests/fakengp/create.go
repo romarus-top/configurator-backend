@@ -465,15 +465,7 @@ func (s *Server) storageByUID(uid string) (Storage, bool) {
 }
 
 func (s *Server) removeCreationLocked(resp *configpb.ChangeConfigResponse, unit *configpb.Unit) bool {
-	// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareRemoveUnit ArchiveConfigurator отвечает false
-	// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1170-1171), ChangeConfig узла бросает исключение
-	// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2850-2855), разветвитель отдаёт generic failed (:146-174).
-	// Стенд — stand_b2_rights.out.txt, случаи 4–5: failed без кода (CONFIG_ERROR_UNKNOWN), объект остаётся.
-	// UNVERIFIED: NGP так отказывает всем объектам запроса к узлу, подделка — только этому.
-	if s.opts.NoArchiveSetup && (unit.GetType() == "MultimediaStorage" || unit.GetType() == "ArchiveVolume") {
-		addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
-		return true
-	}
+	// Б2-2: удаление хранилища и тома без права архивов отказывает всему узлу раньше — refuseNodesLocked.
 	switch unit.GetType() {
 	case "DeviceIpint":
 		if !s.removeDeviceLocked(unit.GetUid()) {

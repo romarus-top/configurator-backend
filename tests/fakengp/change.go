@@ -9,6 +9,7 @@ import (
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	"google.golang.org/protobuf/proto"
 )
 
 // detectorFactory — значение detector в factory AVDetector видеоканала и свойства, которые знает поддельный NGP.
@@ -82,6 +83,8 @@ func (s *Server) changeConfig(ctx context.Context, req *configpb.ChangeConfigReq
 }
 
 func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
+	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-267 — пустой changed отбрасывается до планирования.
+	req = dropEmptyChanged(req)
 	resp := &configpb.ChangeConfigResponse{}
 	if len(req.GetAdded()) == 0 && len(req.GetChanged()) == 0 && len(req.GetRemoved()) == 0 {
 		return resp, nil
@@ -92,6 +95,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	if s.store == nil {
 		return changeFailure(req), nil
 	}
+	req, resp = s.refuseNodesLocked(req)
 
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаются дети внешнего родителя added.
 	for _, parent := range req.GetAdded() {
@@ -172,13 +176,6 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 		if handled, success := s.changeEmbeddedStorageLocked(unit); handled {
 			// Стенд: docs/dev-notes/работа/stand_edge.out.txt:316-320,417-421,459-463 — право устройств и FULL, не archive setup.
 			failedUnits[i] = !success
-			continue
-		}
-		// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareChangeUnit хранилища и привязки отвечает false
-		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095), и ChangeConfig даёт generic failed
-		// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174).
-		if s.opts.NoArchiveSetup && s.archiveUnitLocked(unit.GetUid()) {
-			failedUnits[i] = true
 			continue
 		}
 		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) || s.changeObjectVolumeLocked(unit) {
@@ -844,17 +841,109 @@ func (s *Server) changeStorageLocked(unit *configpb.Unit) bool {
 	return true
 }
 
-// archiveUnitLocked — uid хранилища или его привязки ArchiveContext.
-func (s *Server) archiveUnitLocked(uid string) bool {
-	if _, ok := s.storageByUID(uid); ok {
-		return true
+// archiveNodeLocked — узел объекта конфигуратора хранилищ: хранилища, его тома или привязки ArchiveContext.
+func (s *Server) archiveNodeLocked(uid string) (string, bool) {
+	if storage, ok := s.storageByUID(uid); ok {
+		return storage.NodeUID, true
+	}
+	for _, volume := range s.store.Volumes {
+		if volume.UID == uid {
+			storage, ok := s.storageByUID(volume.StorageUID)
+			return storage.NodeUID, ok
+		}
 	}
 	for _, binding := range s.store.Bindings {
 		if archiveContextUID(binding.StorageUID, binding.CameraRef) == uid {
-			return true
+			storage, ok := s.storageByUID(binding.StorageUID)
+			return storage.NodeUID, ok
 		}
 	}
-	return false
+	return "", false
+}
+
+// unitNodeLocked — узел, которому разветвитель NGP отдаёт объект запроса; "" — узел не найден.
+func (s *Server) unitNodeLocked(uid string) string {
+	if node, ok := s.archiveNodeLocked(uid); ok {
+		return node
+	}
+	if rest, ok := strings.CutPrefix(uid, "hosts/"); ok {
+		node, _, _ := strings.Cut(rest, "/")
+		return node
+	}
+	if i, ok := changeCameraIndex(s.store, uid); ok {
+		return s.store.Cameras[i].NodeUID
+	}
+	if ref, ok := changeStreamIndex(s.store, uid); ok {
+		return s.store.Cameras[ref.camera].NodeUID
+	}
+	if i, ok := changeDetectorIndex(s.store, uid); ok {
+		return s.store.Detectors[i].NodeUID
+	}
+	return ""
+}
+
+// refuseNodesLocked — Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP правку и удаление объекта хранилищ не берёт ни
+// один конфигуратор (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095, :1170-1171). ChangeConfig узла
+// бросает исключение при планировании, до фиксации (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2810-2814,
+// :2850-2855, :2486-2493), и разветвитель ставит generic failed всем added, changed и removed узла (:146-174).
+// Стенд — docs/dev-notes/работа/stand_b2_mixed.out.txt:24-31. Добавление отказывает по объектам (addCreationLocked).
+// Возвращает запрос без объектов отказавших узлов и ответ с их отказами.
+func (s *Server) refuseNodesLocked(req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigRequest, *configpb.ChangeConfigResponse) {
+	resp := &configpb.ChangeConfigResponse{}
+	if !s.opts.NoArchiveSetup {
+		return req, resp
+	}
+	refused := map[string]bool{}
+	for _, units := range [][]*configpb.Unit{req.GetChanged(), req.GetRemoved()} {
+		for _, unit := range units {
+			if node, ok := s.archiveNodeLocked(unit.GetUid()); ok {
+				refused[node] = true
+			}
+		}
+	}
+	if len(refused) == 0 {
+		return req, resp
+	}
+	rest := &configpb.ChangeConfigRequest{ForceAddUnits: req.GetForceAddUnits(), ResetUnits: req.GetResetUnits()}
+	keep := func(unit *configpb.Unit) bool {
+		if refused[s.unitNodeLocked(unit.GetUid())] {
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+			return false
+		}
+		return true
+	}
+	for _, unit := range req.GetAdded() {
+		if keep(unit) {
+			rest.Added = append(rest.Added, unit)
+		}
+	}
+	for _, unit := range req.GetChanged() {
+		if keep(unit) {
+			rest.Changed = append(rest.Changed, unit)
+		}
+	}
+	for _, unit := range req.GetRemoved() {
+		if keep(unit) {
+			rest.Removed = append(rest.Removed, unit)
+		}
+	}
+	return rest, resp
+}
+
+// dropEmptyChanged убирает из changed объекты без свойств, детей, шаблонов и opaque_params, как filter NGP.
+func dropEmptyChanged(req *configpb.ChangeConfigRequest) *configpb.ChangeConfigRequest {
+	changed := make([]*configpb.Unit, 0, len(req.GetChanged()))
+	for _, unit := range req.GetChanged() {
+		if len(unit.GetProperties()) != 0 || len(unit.GetUnits()) != 0 || len(unit.GetAssignedTemplates()) != 0 || len(unit.GetOpaqueParams()) != 0 {
+			changed = append(changed, unit)
+		}
+	}
+	if len(changed) == len(req.GetChanged()) {
+		return req
+	}
+	out := proto.Clone(req).(*configpb.ChangeConfigRequest)
+	out.Changed = changed
+	return out
 }
 
 // changeArchiveContextLocked меняет привязку внутри пакета хранилища.

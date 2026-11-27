@@ -220,3 +220,61 @@ func TestNoArchiveSetupRefusesStorageAddRemove(t *testing.T) {
 		t.Fatal("хранилище пропало среди детей узла после отказа удаления")
 	}
 }
+
+// Б2-2, смешанный запрос (стенд — docs/dev-notes/работа/stand_b2_mixed.out.txt:24-31): правку или удаление
+// объекта хранилищ без FEATURE_ACCESS_ARCHIVES_SETUP не берёт ни один конфигуратор, ChangeConfig узла бросает
+// исключение (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2810-2814, :2850-2855), и разветвитель отказывает
+// всем объектам запроса к узлу (:146-174). Переименование камеры того же узла тоже не применяется.
+func TestNoArchiveSetupMixedRequestRefusesWholeNode(t *testing.T) {
+	channelUID := fakeDeviceUID + "/VideoChannel.0"
+	rename := &configpb.Unit{Uid: channelUID, Type: "VideoChannel",
+		Properties: []*configpb.Property{stringChangeProperty("display_name", "Смешанный запрос")}}
+	for _, tc := range []struct {
+		name string
+		req  *configpb.ChangeConfigRequest
+	}{
+		{name: "правка камеры и удаление хранилища", req: &configpb.ChangeConfigRequest{
+			Changed: []*configpb.Unit{rename}, Removed: []*configpb.Unit{{Uid: fakeStorageUID, Type: "MultimediaStorage"}}}},
+		{name: "правка камеры и правка хранилища", req: &configpb.ChangeConfigRequest{
+			Changed: []*configpb.Unit{rename, {Uid: fakeStorageUID, Type: "MultimediaStorage",
+				Properties: []*configpb.Property{stringChangeProperty("display_name", "Без права")}}}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, token := rightsEnv(t, fakengp.Options{NoArchiveSetup: true})
+			before := fakeProperty(readChangeUnits(t, e, token, channelUID)[channelUID], "display_name").GetValueString()
+			resp, err := e.cfg.ChangeConfig(withToken(token), tc.req)
+			if err != nil || len(resp.GetFailed()) != 2 || len(resp.GetFailedReason()) != 2 {
+				t.Fatalf("resp=%v err=%v; ожидали отказ обоим объектам", resp, err)
+			}
+			for _, reason := range resp.GetFailedReason() {
+				if reason.GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN || reason.GetDescription() != "fanout request has failed" {
+					t.Fatalf("причина = %v", reason)
+				}
+			}
+			if after := fakeProperty(readChangeUnits(t, e, token, channelUID)[channelUID], "display_name").GetValueString(); after != before {
+				t.Fatalf("имя камеры = %q, было %q: правка применилась при отказе узла", after, before)
+			}
+			if nodeChild(t, e, token, fakeStorageUID) == nil {
+				t.Fatal("хранилище пропало")
+			}
+		})
+	}
+}
+
+// changed без свойств, детей, шаблонов и opaque_params NGP отбрасывает до планирования
+// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-267; стенд — первый прогон случая 7 -b2, 2026-11-28):
+// такой объект не даёт отказа, даже если его не берёт ни один конфигуратор.
+func TestChangeConfigDropsEmptyChanged(t *testing.T) {
+	e, token := rightsEnv(t, fakengp.Options{})
+	channelUID := fakeDeviceUID + "/VideoChannel.0"
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{Changed: []*configpb.Unit{
+		{Uid: channelUID, Type: "VideoChannel", Properties: []*configpb.Property{stringChangeProperty("display_name", "С пустой правкой")}},
+		{Uid: "hosts/" + fakeServerUID + "/NoConfigurator.1", Type: "NoConfigurator"},
+	}})
+	if err != nil || len(resp.GetFailed()) != 0 {
+		t.Fatalf("resp=%v err=%v; пустой changed должен отбрасываться", resp, err)
+	}
+	if got := fakeProperty(readChangeUnits(t, e, token, channelUID)[channelUID], "display_name").GetValueString(); got != "С пустой правкой" {
+		t.Fatalf("имя камеры = %q", got)
+	}
+}

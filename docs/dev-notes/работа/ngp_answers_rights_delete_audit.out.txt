@@ -1,0 +1,210 @@
+== Опорные утверждения ==
+[ok] NBL/SecurityService.cpp:2181 ← CAMERA_ACCESS_UNSPECIFIED
+[ok] NBL/SecurityService.cpp:2182 ← AccessInherited
+[ok] NBL/SecurityService.cpp:4154 ← CObjectName::FromString(n)
+[ok] NBL/SecurityService.cpp:4157 ← CONF_META
+[ok] NBL/PermissionsIO.cpp:1036 ← packet.Meta.AccessControlList
+[ok] NBL/PermissionsIO.h:59 ← roleId2Permissions_t
+[ok] NBL/PermissionsIO.cpp:1081 ← packet.Meta.AccessControlList = acl
+[ok] NBL/SecurityService.cpp:4479 ← Object Permissions update
+[ok] NBL/IpintConfigurator.cpp:1122 ← parsedUnitId.UnitPath.empty()
+[ok] NBL/IpintConfigurator.cpp:1129 ← state->MarkRemoved()
+[ok] NBL/ConfiguratorUtils.h:127 ← h.changeSet.Removed
+[ok] NBL/ConfiguratorUtils.cpp:52 ← if (stripped)
+[ok] NBL/ConfigurationService.cpp:2546 ← CommitAsync
+[ok] NBL/ConfigurationService.cpp:2566 ← commitStatus->Done
+[ok] NBL/ConfigurationService.cpp:2074 ← SendFanoutRequest
+[ok] IS/ConfigSnapshot.cpp:423 ← removedKeys
+[ok] IS/ConfigSnapshot.cpp:466 ← m_cache.erase(it)
+[ok] IS/ConfigBackendHg.cpp:140 ← hg->Remove(rnames)
+[ok] IS/ConfigBackendConsul.cpp:140 ← request.removedKeys
+[ok] NBL/IpintConfigurator.cpp:1184 ← removeUnitLeaveOne
+[ok] NBL/ConfiguratorUtils.h:129 ← h.changeSet.Modified
+[ok] NBL/IpintConfiguratorHelper.h:347 ← collection.size() == 1
+[ok] NBL/ConfiguratorUtils.cpp:348 ← m_meta(packet.Meta)
+[ok] NBL/ConfiguratorUtils.cpp:381 ← if (m_meta)
+[ok] NBL/PermissionsChecker.cpp:557 ← SubscribeLocal
+[ok] NBL/PermissionsChecker.cpp:1132 ← p.Mask == nis::CONF_NONE
+[ok] NBL/PermissionsChecker.cpp:1144 ← m_objects.erase(r)
+[ok] P/security/SecurityService.proto:456 ← repeated string camera_ids
+[ok] NBL/SecurityService.cpp:4218 ← CAMERA_ACCESS_UNSPECIFIED
+[ok] NBL/SecurityService.cpp:4222 ← rp.mutable_camera_access()
+[ok] IS/ConfigRepo.cpp:421 ← InitEmptyPacket
+[ok] IS/ConfigSnapshot.cpp:272 ← m_cache.end()
+[ok] NBL/PermissionsIO.cpp:1032 ← CONF_META
+[ok] NBL/PermissionsIO.cpp:1048 ← map.end()
+[ok] NBL/PermissionsIO.cpp:1052 ← permissions.end()
+[ok] NBL/SecurityService.cpp:4182 ← add_unreachable_objects
+[ok] P/security/SecurityService.proto:764 ← parent_access_point
+[ok] NBL/SecurityService.cpp:4307 ← scoppedAccess.Cameras().find(parentAccessPoint)
+[ok] NBL/SecurityService.cpp:4333 ← PermissionInfoPaginationEngine
+[ok] NBL/SecurityService.cpp:993 ← resp.add_items()
+[ok] NBL/SecurityService.cpp:4362 ← CamerasSorted()
+[ok] NBL/SecurityService.cpp:833 ← result.AccessLevel
+[ok] NBL/SecurityService.cpp:4396 ← USER_RIGHTS_SETUP_ACCESS_DEVICES_RIGHTS_ONLY
+[ok] NBL/SecurityService.cpp:4397 ← validateRequest
+[ok] NBL/SecurityService.cpp:2875 ← cannot modify its own object permissions
+[ok] NBL/PermissionsIO.cpp:1060 ← map[serviceName].Permissions
+[ok] NBL/PermissionsIO.cpp:529 ← NCorbaHelpers::AppendBack(acls)
+[ok] NBL/PermissionsIO.cpp:1079 ← auto packet = Packet
+[ok] CH/ObjectName.h:533 ← if(name.empty())
+[ok] CH/ObjectName.h:534 ← An empty name is not acceptable
+[ok] IS/ConfigSnapshot.cpp:388 ← PacketKeyChecked(packet.ServiceName)
+[ok] BC/SafeWaitAsyncExec.h:32 ← grpc::StatusCode::INTERNAL
+[ok] NBL/SecurityService.cpp:4484 ← resp.add_failed(uid)
+[ok] NBL/SendFanoutRequest.h:51 ← m_makeErrorResponseFunc(request)
+[ok] NBL/PermissionsIO.cpp:1076 ← if (noChanges)
+[ok] NBL/SecurityService.cpp:4478 ← changeSet.Modified.length()
+[ok] NBL/SecurityService.cpp:1598 ← mutable_camera_access()
+[ok] NBL/IpintConfiguratorHelper.cpp:957 ← Settings settings{id}
+[ok] NBL/IpintConfiguratorHelper.cpp:2145 ← SettingsBase(id, enable)
+[ok] NBL/ConfiguratorUtils.cpp:380 ← CMetaConfig meta
+[ok] NBL/ConfiguratorUtils.cpp:387 ← APP_HOST.
+[ok] IS/MetaConfig.h:247 ← TObjectACL m_acl
+[ok] IS/MetaConfig.h:250 ← CMetaConfig()
+[ok] NBL/IpintConfiguratorHelper.cpp:1201 ← CreateNewState<IpintConfigState>
+[ok] NBL/ConfiguratorUtils.h:131 ← h.changeSet.Created
+[ok] NBL/ConfigurationService.cpp:167 ← result->add_failed()
+[ok] NBL/ConfigurationService.cpp:193 ← GetHandlerNodeByUID
+[ok] NBL/IpintAddUnit.cpp:32 ← channelIndex
+[ok] NBL/IpintAddUnit.cpp:37 ← unitAlreadyExists
+[ok] NBL/IpintAddUnit.cpp:43 ← composeVideoAP
+[ok] tests/stand/probe/edge.go:567 ← p.setCamera
+[ok] tests/stand/probe/edge.go:610 ← restore()
+[ok] tests/stand/probe/edge.go:150 ← удалить устройство
+[ok] NBL/SecurityService.cpp:3067 ← CConfigRepoGetter(container, std::string())
+[ok] SM/ObjrefGetters.h:67 ← ConfigManagement/Manager
+[ok] SM/ObjrefGetters.h:76 ← ConfigRepository()
+[ok] SM/ObjrefGetters.h:40 ← GetSharedRepository()
+[ok] NBL/SecurityService.cpp:1551 ← map[getNodeName(objId)]
+[ok] NBL/SecurityService.cpp:1640 ← map[getNodeName(id)]
+[ok] NBL/PermissionsChecker.cpp:562 ← SubscribeShared
+[ok] NBL/PermissionsChecker.cpp:1242 ← updateObjectPermissions(filteredPackets)
+[ok] docs/dev-notes/работа/stand_edge.run1.out.txt:442 ← CAMERA_ACCESS_ARCHIVE
+[ok] docs/dev-notes/работа/stand_edge_unset.out.txt:4 ← CAMERA_ACCESS_UNSPECIFIED
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 84, расхождений: 0
+
+== Состав заметки ==
+[ok] фрагмент: Н-П1: частично
+[ok] фрагмент: Н-П2: частично
+[ok] фрагмент: Н-П3: частично
+[ok] фрагмент: Н-П4: на узле камеры
+[ok] фрагмент: Первый прогон записал `CAMERA_ACCESS_ARCHIVE` до удаления устройства
+[ok] фрагмент: П-П-1, владельцу
+[ok] сериализация: UNSPECIFIED отсутствует в CameraAccessTraits
+Вопросов: 4 (Н-П1, Н-П2, Н-П3, Н-П4), строк таблицы подделки: 11, расхождений: 0
+
+== Ссылки заметки ==
+заметка:7 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2177-2183 | std::string cameraAccessKeyGetter(bl::security::ECameraAccess ca)
+заметка:25 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4146-4158 | ObjectsPermissionsMap_t loadObjectsPermissions(const std::vector<std::string>& objects)
+заметка:25 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4152-4155 | for (const auto& n : objects)
+заметка:26 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1026-1037 | ObjectsPermissionsMap_t ParseObjectsACL(DECLARE_LOGGER_ARG, const nis::TConfigPackets& packets)
+заметка:26 ../ngp.axxon/BL/NativeBL/PermissionsIO.h:56-65 | struct ObjectsPermissionsPackage
+заметка:27 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1064-1082 | void ObjectsPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:27 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4480 | // Commit updated permissions
+заметка:28 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1041-1054 | const bl::security::ObjectsPermissions* locateObjectPermissions(const std::string& objectId, const r
+заметка:32 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1122-1140 | if (parsedUnitId.UnitPath.empty())
+заметка:33 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:119-131 | void flushChangedState(ChangesHolder& h) const
+заметка:33 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:47-55 | void SettingsBase::SaveToPacket(nis::SConfigPacket& packet, bool stripped) const
+заметка:34 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2542-2568 | // Commit to configuration repository
+заметка:34 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2085 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:421-423 | request.removedKeys.reserve(changeSet.Removed.length());
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:454-468 | SnapshotChanges ApplyLocalCommit(const nis::SChangeSet& changeSet, const RepoStorageSnapshot& storag
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:129-176 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view comment) override
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-157 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:40 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1171-1185 | const auto& scoppedAccess = loader.GetTopology()->Get();
+заметка:40 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:126-131 | if (m_action == ConfigStateAction::Removing)
+заметка:41 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.h:343-349 | template<typename TCollection>
+заметка:42 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2176-2185 | void Settings::saveToPacketFull(nis::SConfigPacket& packet) const
+заметка:42 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:347-350 | MetaConfigHolder::MetaConfigHolder(::InfraServer::New::SConfigPacket const& packet) :
+заметка:42 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:380-388 | CMetaConfig meta;
+заметка:46 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:554-561 | void Init(PConfigSnapshot cs)
+заметка:46 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1124-1149 | void updateObjectPermissions(const nis::TConfigPackets& packets)
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:453-469 | message ListObjectPermissionsRequest
+заметка:64 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4210-4223 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:65 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:409-425 | nis::TConfigPackets* GetSeveralConfigParts(const InfraServer::TNames& servicesNames, nis::TMask mask
+заметка:65 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:256-283 | ConfigSnapshot::EFillConfigResult FillConfigUnlocked(
+заметка:65 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1026-1037 | ObjectsPermissionsMap_t ParseObjectsACL(DECLARE_LOGGER_ARG, const nis::TConfigPackets& packets)
+заметка:66 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1041-1054 | const bl::security::ObjectsPermissions* locateObjectPermissions(const std::string& objectId, const r
+заметка:67 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4170-4205 | const std::string currentNode = NRuntimeConfig::CEnvar::NgpNodeName();
+заметка:71 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:759-775 | message ListObjectsPermissionsInfoRequest
+заметка:72 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4292-4335 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:72 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:991-998 | void addItem(TResponse& resp, TIterator const& it, TRequest const& req) const override
+заметка:73 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4337-4381 | else
+заметка:74 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:824-835 | void fillPermissionInfo(const NComponents::Camera& c, const std::string& parentAccessPoint, bl::secu
+заметка:78 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4388-4399 | void SetObjectPermissionsHandler(
+заметка:78 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2851-2876 | void validateRequest(bl::security::SetObjectPermissionsRequest const& req, NSecurityManager::ISessio
+заметка:79 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1057-1062 | bl::security::ObjectsPermissions& getObjectPermissions(const std::string& objectId, const roleId_t& 
+заметка:80 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:516-536 | template<typename TTraitsMapping, typename TEnum>
+заметка:80 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:638-650 | nis::TObjectACL serializeObjectsACL(const ObjectsPermissionsPackage::roleId2Permissions_t& pmap)
+заметка:80 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1079-1082 | auto packet = Packet;
+заметка:80 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:530-535 | void Parse(const std::string &name)
+заметка:80 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:332-340 | std::string PacketKeyChecked(const InfraServer::TName& serviceName) const
+заметка:80 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:386-410 | auto encodeOne = [&](const nis::SConfigPacket& packet)
+заметка:81 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:81 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:50-62 | template<typename TValue, typename FOnError = detail::DefaultOnError>
+заметка:81 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4482-4487 | auto onError = [&objects, &resp]() {
+заметка:81 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4421-4444 | std::function<std::shared_ptr<bl::security::SetObjectPermissionsResponse>(bl::security::SetObjectPer
+заметка:81 ../ngp.axxon/BL/NativeBL/SendFanoutRequest.h:47-52 | void onError(std::string const& node,
+заметка:82 ../ngp.axxon/BL/NativeBL/PermissionsTraits.inl:138-147 | using CameraAccessTraits = TraitsGeneric<bl::security::ECameraAccess, 7>;
+заметка:82 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1064-1077 | void ObjectsPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4487 | // Commit updated permissions
+заметка:83 docs/dev-notes/работа/stand_edge_unset.out.txt:3-5 | до: {"cameraAccess":{"hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED
+заметка:88 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1592-1599 | template<typename TDestGetter>
+заметка:88 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1064-1082 | void ObjectsPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:89 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:638-650 | nis::TObjectACL serializeObjectsACL(const ObjectsPermissionsPackage::roleId2Permissions_t& pmap)
+заметка:89 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1064-1082 | void ObjectsPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:105 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:920-959 | std::string IpintFactory::operator()(const std::string& parentUnit,
+заметка:105 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2144-2147 | Settings::Settings(const std::string& id, bool enable /* = false*/) :
+заметка:106 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:380-388 | CMetaConfig meta;
+заметка:106 ../ngp.axxon/CIS/InfraServer/MetaConfig.h:241-251 | struct CMetaConfig
+заметка:107 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1200-1203 | // Set new config
+заметка:107 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.h:126-131 | if (m_action == ConfigStateAction::Removing)
+заметка:109 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::ChangeConfigRe
+заметка:109 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2085 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:114 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:19-50 | std::string DeviceIpintConfigurator::AddVideoSource(const unit_t* added,
+заметка:115 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:41-46 | const GDRV::VideoSourceRef& sourceRef = deviceInfo.videoSources[channelIndex];
+заметка:120 docs/dev-notes/работа/stand_edge.run1.out.txt:439-445 | [admin] возврат значений (402ms): {}
+заметка:121 tests/stand/probe/edge.go:563-575 | var once sync.Once
+заметка:121 tests/stand/probe/edge.go:607-611 | p.setCamera("FULL", role, camAP, securitypb.ECameraAccess_CAMERA_ACCESS_FULL)
+заметка:121 tests/stand/probe/edge.go:146-155 | p.section("6. П-С-24: права u1 по В-Е2")
+заметка:122 docs/dev-notes/работа/stand_edge_unset.out.txt:3-5 | до: {"cameraAccess":{"hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED
+заметка:138 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3059-3068 | SecurityServiceImpl(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, const NGrpcHelpers::PG
+заметка:139 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:47-77 | class CConfigRepoGetter
+заметка:139 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:16-41 | class CSharedRepoGetter
+заметка:140 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4146-4158 | ObjectsPermissionsMap_t loadObjectsPermissions(const std::vector<std::string>& objects)
+заметка:140 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4480 | // Commit updated permissions
+заметка:141 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1541-1553 | std::string getNodeName(const std::string& objId)
+заметка:141 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1632-1652 | std::map<std::string, bl::security::SetObjectPermissionsRequest> split_request_by_node(const bl::sec
+заметка:141 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:176-206 | NNativeBL::TNodeRequestMap<bl::config::ChangeConfigRequest> splitChangeConfigRequest(const bl::confi
+заметка:143 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:562-570 | cs->SubscribeShared(THIS_PLACE_FULL, [weak](const nis::TConfigPackets& updates)
+заметка:143 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1224-1242 | void updateImportedObjectPermissions(const nis::TConfigPackets& packets)
+заметка:155 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1122-1140 | if (parsedUnitId.UnitPath.empty())
+заметка:155 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:460-468 | for (const auto& key : storageResult.removedKeys)
+заметка:156 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1171-1185 | const auto& scoppedAccess = loader.GetTopology()->Get();
+заметка:156 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:347-350 | MetaConfigHolder::MetaConfigHolder(::InfraServer::New::SConfigPacket const& packet) :
+заметка:157 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.h:343-349 | template<typename TCollection>
+заметка:158 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4210-4223 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:158 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1041-1054 | const bl::security::ObjectsPermissions* locateObjectPermissions(const std::string& objectId, const r
+заметка:159 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4216-4222 | for (const std::string& objId : req.camera_ids())
+заметка:160 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4177-4205 | std::function<std::shared_ptr<bl::security::ListObjectPermissionsResponse>(bl::security::ListObjectP
+заметка:161 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4304-4335 | if (!parentAccessPoint.empty())
+заметка:161 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:991-998 | void addItem(TResponse& resp, TIterator const& it, TRequest const& req) const override
+заметка:162 ../ngp.axxon/BL/NativeBL/PermissionsTraits.inl:138-147 | using CameraAccessTraits = TraitsGeneric<bl::security::ECameraAccess, 7>;
+заметка:162 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4487 | // Commit updated permissions
+заметка:163 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:530-535 | void Parse(const std::string &name)
+заметка:163 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:163 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4482-4487 | auto onError = [&objects, &resp]() {
+заметка:164 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4448-4480 | std::vector<std::string> objects = get_object_ids(req);
+заметка:164 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1057-1062 | bl::security::ObjectsPermissions& getObjectPermissions(const std::string& objectId, const roleId_t& 
+заметка:165 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:638-650 | nis::TObjectACL serializeObjectsACL(const ObjectsPermissionsPackage::roleId2Permissions_t& pmap)
+заметка:165 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1064-1082 | void ObjectsPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:166 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:957-959 | Settings settings{id};
+заметка:166 ../ngp.axxon/CIS/InfraServer/MetaConfig.h:241-251 | struct CMetaConfig
+заметка:167 ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:19-50 | std::string DeviceIpintConfigurator::AddVideoSource(const unit_t* added,
+заметка:210 proto/ngp/PIN:1 | commit=64aaee1c65
+
+Всего ссылок-диапазонов: 108, ошибок: 0
+
+ИТОГ: расхождений 0

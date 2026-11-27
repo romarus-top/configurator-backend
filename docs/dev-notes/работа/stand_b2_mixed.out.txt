@@ -1,0 +1,39 @@
+узел Node1, адрес 192.168.1.51:11371
+== -b2 2026-11-28T01:26:51+05:00; метка 012651
+права admin: {"permissions":{"9745b902-2a36-4035-bdd6-012e0dae66c0":{"unrestrictedAccess":"UNRESTRICTED_ACCESS_YES","mapsAccess":"MAP_ACCESS_FORBID","featureAccess":["FEATURE_ACCESS_FORBID_ALL"],"restrictions":{"forceUsernameWatermarking":false,"personalData":{"prohibitFaceRecognition":false,"prohibitLicensePlateRecognition":false,"prohibitSimilaritySearch":false,"prohibitVehicleRecognition":false},"prohibitPasswordChange":false},"alertAccess":"ALERT_ACCESS_FORBID","bookmarkAccess":"BOOKMARK_ACCESS_NO","userRightsSetupAccess":"USER_RIGHTS_SETUP_ACCESS_NO","defaultCameraAccess":"CAMERA_ACCESS_FORBID","defaultMicrophoneAccess":"MICROPHONE_ACCESS_FORBID","defaultTelemetryPriority":"TELEMETRY_PRIORITY_NO_ACCESS","defaultArchiveAccess":"ARCHIVE_ACCESS_FORBID","defaultAcfaAccess":"ACFA_ACCESS_FORBID","defaultVideowallAccess":"VIDEOWALL_ACCESS_FORBID","defaultPluginAccess":"PLUGIN_ACCESS_FORBID","archiveViewRestrictions":{"depthHours":"0"},"defaultMacrosAccess":"MACROS_ACCESS_FORBID"}}}
+права u1: {"permissions":{"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2":{"unrestrictedAccess":"UNRESTRICTED_ACCESS_NO","mapsAccess":"MAP_ACCESS_FORBID","featureAccess":["FEATURE_ACCESS_LAYOUTS_TAB","FEATURE_ACCESS_SEARCH","FEATURE_ACCESS_WEB_UI_LOGIN","FEATURE_ACCESS_ALLOW_UNPROTECTED_EXPORT","FEATURE_ACCESS_EXPORT"],"restrictions":{"forceUsernameWatermarking":false,"personalData":{"prohibitFaceRecognition":false,"prohibitLicensePlateRecognition":false,"prohibitSimilaritySearch":false,"prohibitVehicleRecognition":false},"prohibitPasswordChange":false},"alertAccess":"ALERT_ACCESS_FORBID","bookmarkAccess":"BOOKMARK_ACCESS_NO","userRightsSetupAccess":"USER_RIGHTS_SETUP_ACCESS_NO","defaultCameraAccess":"CAMERA_ACCESS_ARCHIVE","defaultMicrophoneAccess":"MICROPHONE_ACCESS_FORBID","defaultTelemetryPriority":"TELEMETRY_PRIORITY_NO_ACCESS","defaultArchiveAccess":"ARCHIVE_ACCESS_FULL","defaultAcfaAccess":"ACFA_ACCESS_FORBID","defaultVideowallAccess":"VIDEOWALL_ACCESS_FORBID","defaultPluginAccess":"PLUGIN_ACCESS_FORBID","archiveViewRestrictions":{"depthHours":"0"},"defaultMacrosAccess":"MACROS_ACCESS_FORBID"}}}
+
+[admin] подготовка: пробное хранилище (97ms): {"added":["hosts/Node1/MultimediaStorage.T2b2x012651"]}
+
+[admin] подготовка: пробный том (94ms): {"added":["hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ"]}
+  администратор, после подготовки: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[u1] 1 добавить хранилище, force_add_units=true (1ms): {"failed":[{"type":"MultimediaStorage","properties":[{"id":"color","valueString":"T2b2u012651"},{"id":"display_name","valueString":"Б2 T2b2u012651"},{"id":"storage_type","valueString":"block"},{"id":"day_depth","valueInt32":30}]}],"failedReason":[{"code":"CONFIG_ERROR_NOT_FOUND","description":"No suitable configurator found"}]}
+
+[u1] 2 добавить хранилище, force_add_units=false (1ms): {}
+
+[u1] 3 добавить том (1ms): {"failed":[{"type":"ArchiveVolume","properties":[{"id":"volume_type","valueString":"block","properties":[{"id":"connection_params","valueProperties":{"properties":[{"id":"path","valueString":"/mnt/diskd/t2-b2u-012651.afs"}]}}]},{"id":"volume_size","valueUint64":"1073741824"},{"id":"format","valueBool":false}]}],"failedReason":[{"code":"CONFIG_ERROR_NOT_FOUND","description":"No suitable configurator found"}]}
+  администратор, после 3: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[u1] 4 удалить том (1ms): {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ","type":"ArchiveVolume"}],"failedReason":[{"description":"fanout request has failed"}]}
+  администратор, после 4: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[u1] 5 удалить хранилище (1ms): {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T2b2x012651","type":"MultimediaStorage"}],"failedReason":[{"description":"fanout request has failed"}]}
+  администратор, после 5: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[admin] 6 changed: имя хранилища + removed: объект без конфигуратора (1ms): {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T2b2x012651","type":"MultimediaStorage","properties":[{"id":"display_name","valueString":"Б2 смешанный 6"}]},{"uid":"hosts/Node1/B2NoConfigurator.1","type":"B2NoConfigurator"}],"failedReason":[{"description":"fanout request has failed"},{"description":"fanout request has failed"}]}
+  администратор, после 6: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[admin] 7 changed: имя хранилища + changed: объект без конфигуратора (1ms): {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T2b2x012651","type":"MultimediaStorage","properties":[{"id":"display_name","valueString":"Б2 смешанный 7"}]},{"uid":"hosts/Node1/B2NoConfigurator.1","type":"B2NoConfigurator","properties":[{"id":"display_name","valueString":"Б2"}]}],"failedReason":[{"description":"fanout request has failed"},{"description":"fanout request has failed"}]}
+  администратор, после 7: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[admin] 8 added: том + removed: объект без конфигуратора (1ms): {"failed":[{"uid":"hosts/Node1/MultimediaStorage.T2b2x012651","type":"MultimediaStorage","units":[{"type":"ArchiveVolume","properties":[{"id":"volume_type","valueString":"block","properties":[{"id":"connection_params","valueProperties":{"properties":[{"id":"path","valueString":"/mnt/diskd/t2-b2m-012651.afs"}]}}]},{"id":"volume_size","valueUint64":"1073741824"},{"id":"format","valueBool":false}]}]},{"uid":"hosts/Node1/B2NoConfigurator.1","type":"B2NoConfigurator"}],"failedReason":[{"description":"fanout request has failed"},{"description":"fanout request has failed"}]}
+  администратор, после 8: units=1 not_found=[] имя=["Б2 T2b2x012651"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[admin] 9 контроль: только имя хранилища (99ms): {}
+  администратор, после 9: units=1 not_found=[] имя=["Б2 контроль 9"] дети=[ArchiveVolume hosts/Node1/MultimediaStorage.T2b2x012651/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCGIWTAMJSGY2TCLTBMZZQ]
+
+[admin] уборка: хранилище с файлом тома (107ms): {}
+  администратор, после уборки: units=0 not_found=[hosts/Node1/MultimediaStorage.T2b2x012651] имя=[] дети=[]
+
+остатки T2*, t2-* после обрыва убирает: go run ./tests/stand/probe -z1 -z1-phases volrm

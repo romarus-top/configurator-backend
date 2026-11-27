@@ -7,6 +7,7 @@ package main
 // После каждой попытки администратор читает хранилище. В конце администратор удаляет пробные объекты;
 // файлы t2-* и хранилища T2* оставшиеся после обрыва убирает -z1 -z1-phases volrm. Желаемые хранилища
 // стенда (AliceBlue, AntiqueWhite) проба не трогает. Печатаются uid, коды и тексты отказов, не пароли.
+// Случаи 6–9 — смешанный запрос администратора с объектом без конфигуратора (Б2-2, отказ узла целиком).
 
 import (
 	"fmt"
@@ -91,7 +92,11 @@ func probeB2(nodes, creds map[string]string) {
 				kids = append(kids, child.GetType()+" "+child.GetUid())
 			}
 		}
-		fmt.Printf("  администратор, %s: units=%d not_found=%v дети=%v\n", label, len(resp.GetUnits()), resp.GetNotFoundObjects(), kids)
+		var names []string
+		for _, u := range resp.GetUnits() {
+			names = append(names, fmt.Sprintf("%q", u.GetDisplayName()))
+		}
+		fmt.Printf("  администратор, %s: units=%d not_found=%v имя=%v дети=%v\n", label, len(resp.GetUnits()), resp.GetNotFoundObjects(), names, kids)
 	}
 	// Хранилище, которое u1 неожиданно смогла создать, удаляет администратор.
 	cleanupAdded := func(resp *configpb.ChangeConfigResponse) {
@@ -131,6 +136,31 @@ func probeB2(nodes, creds map[string]string) {
 	show("после 4", storage)
 	remove("u1", "5 удалить хранилище", &configpb.Unit{Uid: storage, Type: "MultimediaStorage"})
 	show("после 5", storage)
+
+	// Б2-2, смешанный запрос (6–8): объект без конфигуратора в changed или removed — исключение при
+	// планировании (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2810-2814, :2850-2855), и разветвитель
+	// отказывает всем added/changed/removed узла (:146-174). Права тут ни при чём — механизм тот же, что у u1
+	// без права архивов, поэтому запросы шлёт администратор, а права роли u1 проба не меняет.
+	bogus := &configpb.Unit{Uid: "hosts/Node1/B2NoConfigurator.1", Type: "B2NoConfigurator"}
+	rename := func(name string) *configpb.Unit {
+		return &configpb.Unit{Uid: storage, Type: "MultimediaStorage", Properties: []*configpb.Property{t1S("display_name", name)}}
+	}
+	change("admin", "6 changed: имя хранилища + removed: объект без конфигуратора",
+		&configpb.ChangeConfigRequest{Changed: []*configpb.Unit{rename("Б2 смешанный 6")}, Removed: []*configpb.Unit{bogus}})
+	show("после 6", storage)
+	// changed без свойств, детей и шаблонов NGP отбрасывает до планирования (ConfigurationService.cpp:252-267),
+	// поэтому у объекта без конфигуратора в changed есть свойство.
+	bogusChanged := &configpb.Unit{Uid: bogus.Uid, Type: bogus.Type, Properties: []*configpb.Property{t1S("display_name", "Б2")}}
+	change("admin", "7 changed: имя хранилища + changed: объект без конфигуратора",
+		&configpb.ChangeConfigRequest{Changed: []*configpb.Unit{rename("Б2 смешанный 7"), bogusChanged}})
+	show("после 7", storage)
+	change("admin", "8 added: том + removed: объект без конфигуратора", &configpb.ChangeConfigRequest{ForceAddUnits: true,
+		Added: []*configpb.Unit{{Uid: storage, Type: "MultimediaStorage", Units: []*configpb.Unit{{
+			Type: "ArchiveVolume", Properties: volumeProps("/mnt/diskd/t2-b2m-" + tag + ".afs")}}}},
+		Removed: []*configpb.Unit{bogus}})
+	show("после 8", storage)
+	change("admin", "9 контроль: только имя хранилища", &configpb.ChangeConfigRequest{Changed: []*configpb.Unit{rename("Б2 контроль 9")}})
+	show("после 9", storage)
 
 	// Как phaseVolRm (t1.go): хранилище с remove_file и erase_volume_data удаляет и файл тома.
 	remove("admin", "уборка: хранилище с файлом тома", &configpb.Unit{Uid: storage, Type: "MultimediaStorage",
