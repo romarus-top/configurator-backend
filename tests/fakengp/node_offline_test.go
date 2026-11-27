@@ -16,7 +16,8 @@ import (
 // отказ — HOST_STOPPED и STOPPED; возврат — HOST_FORBIDDEN и FORBIDDEN, затем событие без status и STARTED.
 func TestNodeOfflinePublishesHostStatusAndNodeState(t *testing.T) {
 	const forbidden = 300 * time.Millisecond
-	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword, NodeReturnForbidden: forbidden})
+	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword, NodeReturnForbidden: forbidden,
+		EventHeartbeat: hostStatusHeartbeat})
 	if err := server.Load(loadOneDomain(t, nil)); err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +61,7 @@ func TestNodeOfflinePublishesHostStatusAndNodeState(t *testing.T) {
 }
 
 func TestNodeOfflineReturnWithoutForbiddenWindow(t *testing.T) {
-	e, server := newChangeEnvWithServer(t)
+	e, server := newHostStatusEnv(t)
 	token := e.login(t).GetTokenValue()
 	stream := pullHostStatus(t, e, token, "o1-2")
 	h := server.ControlHandler()
@@ -95,6 +96,20 @@ func TestNodeOfflineStateClearedByReset(t *testing.T) {
 	if state := enumerateState(t, e, token, fakeServerUID); state != domainpb.NodeStateEnum_STARTED {
 		t.Fatalf("EnumerateNodes после сброса: %v, ждали STARTED", state)
 	}
+}
+
+// hostStatusHeartbeat — частый пустой пакет. У подписки типа 18 нет кэшированных событий, и её первый пакет —
+// heartbeat (tests/fakengp/notifier.go:203-221); при 5 с по умолчанию каждый тест ждал его 5 с.
+const hostStatusHeartbeat = 15 * time.Millisecond
+
+// newHostStatusEnv — как newChangeEnvWithServer, но с частым heartbeat для подписки типа 18.
+func newHostStatusEnv(t *testing.T) (*env, *fakengp.Server) {
+	t.Helper()
+	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword, EventHeartbeat: hostStatusHeartbeat})
+	if err := server.Load(loadOneDomain(t, nil)); err != nil {
+		t.Fatal(err)
+	}
+	return e, server
 }
 
 // hostStream — поток типа 18; события одного пакета отдаются по одному.

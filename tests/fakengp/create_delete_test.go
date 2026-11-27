@@ -847,7 +847,7 @@ func TestStorageCreationDoesNotAcceptNestedVolume(t *testing.T) {
 
 // Д1-1: AddNode и DropNode шлют события типа 18 парами, как watchdog NGP (stand_d1_domain.out.txt:297-335).
 func TestAddDropNodePublishesHostStatusPairs(t *testing.T) {
-	e, _ := newChangeEnvWithServer(t)
+	e, _ := newHostStatusEnv(t)
 	token := e.login(t).GetTokenValue()
 	st := loadOneDomain(t, nil)
 	name := st.FreeNodes[0].UID
