@@ -317,3 +317,41 @@ func TestItemProblemMoveRefusals(t *testing.T) {
 		t.Fatalf("VALIDATION_FAILED: %+v", p)
 	}
 }
+
+// Т2и, открытое «событие тома без state». Сообщение потока объекта не несёт (sse.Hub.Publish):
+// по entity.changed консоль перечитывает GET /units/{id} (../consolem/index.html:6475), а он
+// дописывает state (readVolumeState). Остался бы ответ PATCH: консоль кладёт его в кэш
+// (hwApplyUnit, :10975) и пропускает entity.changed той же версии (:6474), поэтому том без state
+// она показала бы «Готов» (volStateText, :7863-7867). Сейчас том не правится (kinds.writable),
+// и страж требует: успешный ответ правки тома — только с state.
+func TestPatchVolumeResponseHasState(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Правка","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"O:\\A","properties":{"disk":"O:","dir":"O:\\A","sizeBytes":1024,"mode":"dir"}}]}]}`
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("хранилище: %d %s", rec.Code, rec.Body)
+	}
+	var response struct {
+		Done []struct {
+			Units []map[string]any `json:"units"`
+		} `json:"done"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || len(response.Done) != 1 || len(response.Done[0].Units) != 2 {
+		t.Fatalf("ответ хранилища: %s", rec.Body)
+	}
+	volumeID := response.Done[0].Units[1]["uid"].(string)
+	for _, patch := range []string{`{"name":"Новое имя"}`, `{"properties":{"enabled":false}}`, `{}`} {
+		_, version := e.get(t, volumeID)
+		got := e.patch(volumeID, version, patch)
+		if got.Code != http.StatusOK {
+			continue
+		}
+		var current map[string]any
+		if err := json.Unmarshal(got.Body.Bytes(), &current); err != nil {
+			t.Fatal(err)
+		}
+		if state := current["properties"].(map[string]any)["state"]; state != "ready" {
+			t.Errorf("%s: том в ответе правки state=%v, ожидали ready", patch, state)
+		}
+	}
+}

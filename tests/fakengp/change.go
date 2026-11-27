@@ -95,7 +95,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаются дети внешнего родителя added.
 	for _, parent := range req.GetAdded() {
-		if s.addCreationLocked(resp, parent) {
+		if s.addCreationLocked(resp, parent, req.GetForceAddUnits()) {
 			continue
 		}
 		cameraIndex := -1

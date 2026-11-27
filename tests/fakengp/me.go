@@ -61,15 +61,20 @@ func (ss securityServer) GetRestrictedConfig(ctx context.Context, _ *securitypb.
 	}, nil
 }
 
-// ListUserGlobalPermissions отдаёт глобальное право настройки устройств по выключателю стенда.
+// ListUserGlobalPermissions отдаёт глобальные права настройки устройств и архивов по выключателям
+// стенда NoDeviceSetup и NoArchiveSetup (В-Б2).
 // NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4012-4035 — ответ содержит GlobalPermissions активных ролей.
 func (ss securityServer) ListUserGlobalPermissions(_ context.Context, _ *emptypb.Empty) (*securitypb.ListUserGlobalPermissionsResponse, error) {
 	ss.s.mu.Lock()
 	noDeviceSetup := ss.s.opts.NoDeviceSetup
+	noArchiveSetup := ss.s.opts.NoArchiveSetup
 	ss.s.mu.Unlock()
 	permissions := &securitypb.GlobalPermissions{}
 	if !noDeviceSetup {
 		permissions.FeatureAccess = append(permissions.FeatureAccess, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
+	}
+	if !noArchiveSetup {
+		permissions.FeatureAccess = append(permissions.FeatureAccess, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP)
 	}
 	// UNVERIFIED: в наборе нет ролей, поэтому единственная запись имеет служебный идентификатор fake-role.
 	return &securitypb.ListUserGlobalPermissionsResponse{Permissions: map[string]*securitypb.GlobalPermissions{

@@ -60,6 +60,8 @@ type DevLogin struct {
 
 // SystemAccount — учётка NGP, от имени которой бакенд строит общий индекс и держит подписку.
 // CONFIGURATOR_SYSTEM_NGP_USER и CONFIGURATOR_SYSTEM_NGP_PASSWORD; без них — учётка З-1.
+// В-Б2: роль учётки обязана иметь FEATURE_ACCESS_DEVICES_SETUP и FEATURE_ACCESS_ARCHIVES_SETUP
+// (deploy/README.md); при старте их проверяет httpapi.CheckSystemRights.
 type SystemAccount struct {
 	User, Password string
 }

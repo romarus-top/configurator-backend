@@ -161,6 +161,7 @@ func main() {
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
+	b2 := flag.Bool("b2", false, "ЗАПИСЬ: волна Б2с — добавление и удаление хранилища и тома под u1 без права архивов (Б2-2); пробные T2b2x* и t2-b2-* на Node1 удаляются, остатки — -z1 -z1-phases volrm")
 	r2 := flag.Bool("r2", false, "только чтение: волна Р2 — форма not_found_objects для точек доступа (П-С-25): четыре RPC ListUnits* под администратором и u1 на Node1 и Node2, затем адаптер бакенда с журналом кругов")
 	r1CC := flag.Bool("r1-cc", false, "ЗАПИСЬ (попытка): с -r1 — ChangeConfig changed около 4 МиБ на несуществующие uid DeviceIpint.99999 узлов")
 	licRead := flag.Bool("lic-read", false, "только чтение: волна З3 — GetNodeRestrictions Node1 и Node2, IsPossibleToLaunch DeviceIpint и DeviceNVR")
@@ -214,6 +215,10 @@ func main() {
 			n = "Node1"
 		}
 		probeVolRead(nodes, creds, n)
+		return
+	}
+	if *b2 {
+		probeB2(nodes, creds)
 		return
 	}
 	if *r2 {

@@ -156,3 +156,67 @@ func TestNoArchiveSetupRefusesStorageChange(t *testing.T) {
 	}
 	expectNoEvent(t, stream, cancel)
 }
+
+// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP добавление и удаление под путём MultimediaStorage
+// отказывают, как правка; стенд — docs/dev-notes/работа/stand_b2_rights.out.txt (проба -b2). Добавление: PrepareAddUnit отвечает false
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1026-1027), другого конфигуратора нет, и при
+// force_add_units ребёнок уходит в failed с CONFIG_ERROR_NOT_FOUND «No suitable configurator found»
+// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2707-2733). Удаление: PrepareRemoveUnit отвечает
+// false (ArchiveConfigurator.cpp:1170-1171), ChangeConfig узла бросает исключение (ConfigurationService.cpp:2850-2855),
+// и разветвитель отдаёт generic failed (ConfigurationService.cpp:146-174). Хранилище и том остаются.
+func TestNoArchiveSetupRefusesStorageAddRemove(t *testing.T) {
+	full, fullToken := rightsEnv(t, fakengp.Options{})
+	var volumeUID string
+	for _, child := range readChangeUnits(t, full, fullToken, fakeStorageUID)[fakeStorageUID].GetUnits() {
+		if child.GetType() == "ArchiveVolume" {
+			volumeUID = child.GetUid()
+		}
+	}
+	if volumeUID == "" {
+		t.Fatal("у хранилища набора нет тома")
+	}
+
+	e, token := rightsEnv(t, fakengp.Options{NoArchiveSetup: true})
+	wantAddRefused := func(name string, resp *configpb.ChangeConfigResponse, err error) {
+		t.Helper()
+		if err != nil || len(resp.GetAdded()) != 0 || len(resp.GetFailed()) != 1 || len(resp.GetFailedReason()) != 1 ||
+			resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND ||
+			resp.GetFailedReason()[0].GetDescription() != "No suitable configurator found" {
+			t.Fatalf("%s: resp=%v err=%v", name, resp, err)
+		}
+	}
+	storage, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{Uid: "hosts/" + fakeServerUID, Type: "Node", Units: []*configpb.Unit{{Type: "MultimediaStorage", Properties: []*configpb.Property{
+			stringChangeProperty("color", "fake-no-right"),
+			stringChangeProperty("display_name", "Без права"),
+			stringChangeProperty("storage_type", "object"),
+			int32ChangeProperty("day_depth", 30),
+		}}}}},
+	})
+	wantAddRefused("хранилище", storage, err)
+	// Стенд, случай 2 (docs/dev-notes/работа/stand_b2_rights.out.txt): без force_add_units — пустой ответ.
+	silent, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		Added: []*configpb.Unit{{Uid: "hosts/" + fakeServerUID, Type: "Node", Units: []*configpb.Unit{{Type: "MultimediaStorage", Properties: []*configpb.Property{
+			stringChangeProperty("color", "fake-no-right-silent"),
+			stringChangeProperty("storage_type", "object"),
+		}}}}},
+	})
+	if err != nil || len(silent.GetAdded()) != 0 || len(silent.GetFailed()) != 0 || len(silent.GetFailedReason()) != 0 {
+		t.Fatalf("без force_add_units: resp=%v err=%v", silent, err)
+	}
+	volume, err := addFakeVolume(t, e, token, fakeStorageUID, "object", "/var/lib/ngp/no-right")
+	wantAddRefused("том", volume, err)
+
+	for _, unit := range []*configpb.Unit{{Uid: volumeUID, Type: "ArchiveVolume"}, {Uid: fakeStorageUID, Type: "MultimediaStorage"}} {
+		resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{Removed: []*configpb.Unit{unit}})
+		if err != nil || len(resp.GetFailed()) != 1 || len(resp.GetFailedReason()) != 1 ||
+			resp.GetFailedReason()[0].GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN ||
+			resp.GetFailedReason()[0].GetDescription() != "fanout request has failed" {
+			t.Fatalf("удаление %s: resp=%v err=%v", unit.GetType(), resp, err)
+		}
+	}
+	if nodeChild(t, e, token, fakeStorageUID) == nil {
+		t.Fatal("хранилище пропало среди детей узла после отказа удаления")
+	}
+}

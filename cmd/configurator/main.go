@@ -137,6 +137,9 @@ func main() {
 		}
 		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
+		// В-Б2: без прав настройки устройств и архивов у системной учётки индекс неполон молча —
+		// предупреждение в журнал, старт не прерывается.
+		go httpapi.CheckSystemRights(context.Background(), log, system, conn)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
 			// Подписка нового поколения открывается с индексом: без прогрева экземпляр, к которому

@@ -739,3 +739,40 @@ func TestListUnitsStreamEmptyListSendsNothing(t *testing.T) {
 		t.Fatalf("unit_uids=[root]: %v, ожидали корень", got)
 	}
 }
+
+// В-Б2: право настройки архивов в ListUserGlobalPermissions идёт за выключателем NoArchiveSetup,
+// как право устройств за NoDeviceSetup; NGP проверяет FEATURE_ACCESS_ARCHIVES_SETUP по тем же
+// глобальным правам ролей (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1026,
+// ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1245-1255).
+func TestListUserGlobalPermissionsArchiveSetupSwitch(t *testing.T) {
+	for _, tc := range []struct {
+		name           string
+		noArchiveSetup bool
+		want           bool
+	}{
+		{name: "default", want: true},
+		{name: "disabled", noArchiveSetup: true, want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, token := newChangeEnv(t, fakengp.Options{NoArchiveSetup: tc.noArchiveSetup})
+			resp, err := securitypb.NewSecurityServiceClient(e.conn).ListUserGlobalPermissions(withToken(token), &emptypb.Empty{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			found, devices := false, false
+			for _, permissions := range resp.GetPermissions() {
+				for _, feature := range permissions.GetFeatureAccess() {
+					switch feature {
+					case securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP:
+						found = true
+					case securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP:
+						devices = true
+					}
+				}
+			}
+			if found != tc.want || !devices {
+				t.Fatalf("FEATURE_ACCESS_ARCHIVES_SETUP = %v, ожидали %v; DEVICES_SETUP = %v; permissions=%v", found, tc.want, devices, resp.GetPermissions())
+			}
+		})
+	}
+}

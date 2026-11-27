@@ -9,10 +9,26 @@ import (
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
-func (s *Server) addCreationLocked(resp *configpb.ChangeConfigResponse, parent *configpb.Unit) bool {
+func (s *Server) addCreationLocked(resp *configpb.ChangeConfigResponse, parent *configpb.Unit, force bool) bool {
 	children := parent.GetUnits()
 	if len(children) == 0 {
 		return false
+	}
+	switch children[0].GetType() {
+	case "MultimediaStorage", "ArchiveVolume":
+		// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareAddUnit ArchiveConfigurator отвечает false
+		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1026-1027), другого конфигуратора нет, и
+		// при force_add_units ребёнок уходит в failed, без флага — молча пропускается
+		// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2707-2733). Стенд — оба случая:
+		// docs/dev-notes/работа/stand_b2_rights.out.txt (проба -b2, случаи 1–3).
+		if s.opts.NoArchiveSetup {
+			if force {
+				for _, child := range children {
+					addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "No suitable configurator found")
+				}
+			}
+			return true
+		}
 	}
 	switch children[0].GetType() {
 	case "DeviceIpint":
@@ -425,6 +441,15 @@ func (s *Server) storageByUID(uid string) (Storage, bool) {
 }
 
 func (s *Server) removeCreationLocked(resp *configpb.ChangeConfigResponse, unit *configpb.Unit) bool {
+	// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareRemoveUnit ArchiveConfigurator отвечает false
+	// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1170-1171), ChangeConfig узла бросает исключение
+	// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2850-2855), разветвитель отдаёт generic failed (:146-174).
+	// Стенд — stand_b2_rights.out.txt, случаи 4–5: failed без кода (CONFIG_ERROR_UNKNOWN), объект остаётся.
+	// UNVERIFIED: NGP так отказывает всем объектам запроса к узлу, подделка — только этому.
+	if s.opts.NoArchiveSetup && (unit.GetType() == "MultimediaStorage" || unit.GetType() == "ArchiveVolume") {
+		addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		return true
+	}
 	switch unit.GetType() {
 	case "DeviceIpint":
 		if !s.removeDeviceLocked(unit.GetUid()) {
