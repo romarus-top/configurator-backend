@@ -1,0 +1,299 @@
+== Опорные утверждения ==
+[ok] NBL/DomainNotificationService.cpp:281 ← AddCallBack
+[ok] NBL/DomainNotificationService.cpp:324 ← m_readers.erase
+[ok] NBL/DomainNotificationService.cpp:338 ← AsyncEventReader_t
+[ok] NBL/NotifierImpl.h:213 ← m_supplier->Connect
+[ok] NBL/NotifierImpl.h:225 ← m_supplier->Disconnect
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/GrpcSpawnCommon.h:299 ← sc->TryCancel
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:135 ← m_cancellation.Cancel
+[ok] NBL/Module.cpp:367 ← m_grpcServer->Shutdown
+[ok] docs/dev-notes/работа/stand_d1_domain.out.txt:267 ← Cancelled on the server side
+[ok] docs/dev-notes/работа/stand_d1_domain.out.txt:337 ← context canceled
+[ok] SM/SecurityManagerImpl.cpp:1234 ← GetConfigPart
+[ok] SM/SecurityManagerImpl.cpp:1241 ← CreateEmptyConfiguration
+[ok] SM/SecurityManagerImpl.cpp:798 ← FindUser
+[ok] SM/PersistenceBackendDecorator.cpp:227 ← GetConfigPart
+[ok] SM/PersistenceBackendDecorator.cpp:234 ← createAndAssignDefaultBackend
+[ok] IS/SecurityManager.cpp:1455 ← security/ShadowPasswdBackend.0
+[ok] IS/Domain.cpp:1105 ← ArchiveSharedDatabase
+[ok] IS/Domain.cpp:1117 ← ReplicateSharedDatabase
+[ok] IS/SharedDatabaseManagerConsul.cpp:43 ← ConsulSharedConfigPrefix
+[ok] IS/SharedDatabaseManagerConsul.cpp:60 ← CreateConfigRepoConsul
+[ok] SM/SecurityManagerImpl.cpp:1217 ← IsCurrentNodeStateChanged
+[ok] SM/PersistenceBackendDecorator.cpp:344 ← isNodeStateChanged
+[ok] NBL/AuthMetadataProcessor.cpp:106 ← GetDomainName
+[ok] NBL/AuthMetadataProcessor.cpp:110 ← server is currently being initialized
+[ok] NBL/ArchiveSupport.cpp:1166 ← NOT_FOUND
+[ok] NBL/ArchiveSupport.cpp:1173 ← Format(DEFAULT_BLOCK_SIZE_IN_MEGABYTES
+[ok] NBL/ArchiveSupport.cpp:1177 ← FAILED
+[ok] P/archive/ArchiveSupport.proto:435 ← DONE = 0
+[ok] MMS/StorageVolume.cpp:53 ← storage->Format
+[ok] MMS/Storage.cpp:1194 ← IsVolumeMounted
+[ok] MMS/Storage.cpp:1201 ← Format for ObjectStorage is not supported
+[ok] MMS/Storage.cpp:1204 ← fs->FormatVolume
+[ok] VFS/newFS.cpp:2283 ← DoUnmount
+[ok] VFS/newFS.cpp:2284 ← BeginFormat
+[ok] VFS/AsyncVolume.cpp:1556 ← m_isFormatPending = true
+[ok] VFS/AsyncVolume.cpp:1564 ← CFormatCommand
+[ok] VFS/AsyncVolume.cpp:916 ← pVolume->Format
+[ok] NBL/ArchiveSupport.cpp:1130 ← grpc::NOT_FOUND
+[ok] DI3/DeviceIpintApp.cpp:138 ← Acquire("DeviceIpint"
+[ok] DI3/DeviceIpintApp.cpp:142 ← No free leases for DeviceIpint
+[ok] AH/HostProcess/HostProcessImpl.cpp:290 ← ESSRunning
+[ok] AH/HostProcess/HostProcessImpl.cpp:309 ← ESSStopped
+[ok] ../ngp.axxon/CIS/InfraServer_IDL/LicenseChecker.cpp:305 ← OnLicenseFailed
+[ok] ../ngp.axxon/CIS/InfraServer_IDL/LicenseChecker.cpp:405 ← LicenseFailed
+[ok] AH/HostProcess/HostProcessImpl.cpp:405 ← ESSRunning
+[ok] AH/HostProcess/HostProcessImpl.cpp:406 ← ESSLicenseFailed
+[ok] EM2/HostProcessSynchronizer.cpp:610 ← S_LicenseFailed
+[ok] NBL/EventTransform.cpp:1714 ← LICENSE_FAILED
+[ok] AH/HostProcess/HostProcessScheduler.cpp:269 ← ESSStopped
+[ok] P/events/Events.proto:2144 ← service_name
+[ok] P/events/Events.proto:2156 ← LICENSE_FAILED = 7
+[ok] NBL/SharedKVStorageService.cpp:278 ← CONF_MAIN
+[ok] NBL/SharedKVStorageService.cpp:280 ← std::string()
+[ok] ../ngp.axxon/CIS/InfraServer_IDL/MainConfig.cpp:25 ← mainConfig.Charset
+[ok] IS/ConfigCodec.cpp:162 ← CONF_META
+[ok] IS/ConfigSnapshot.cpp:483 ← CopyMaskedIntoCache
+[ok] IS/ConfigSnapshot.cpp:135 ← DecodeObject
+[ok] IS/ConfigCodec.cpp:227 ← text/xml
+[ok] IS/MetaConfig.h:307 ← START_DISABLED
+[ok] ../ngp.axxon/CIS/Backup/BackupJson.cpp:51 ← CONF_META
+[ok] NBL/SharedKVStorageService.cpp:247 ← packet.Version.Id
+[ok] NBL/TopologyProvider.cpp:557 ← BackwardLinks
+[ok] NBL/TopologyProvider.cpp:563 ← findNearestCameraImpl
+[ok] NBL/TopologyProvider.cpp:43 ← ForwardLinks
+[ok] NBL/IpintConfiguratorHelper.cpp:3004 ← STORAGE_PROP, storage
+[ok] NBL/IpintConfiguratorHelper.cpp:3020 ← MULTIMEDIA_STORAGE_OFFER
+[ok] NBL/NodeService.cpp:1542 ← archives.find
+[ok] NBL/NodeService.cpp:2179 ← addChilds
+[ok] NBL/NodeService.cpp:473 ← add_bindings
+[ok] NBL/ComponentConverter.cpp:929 ← binding->mutable_camera
+[ok] IS/ConfigSnapshot.cpp:308 ← m_backend->Commit
+[ok] IS/ConfigSnapshot.cpp:311 ← ApplyLocalCommit
+[ok] IS/ConfigBackendConsul.cpp:163 ← stored.complete = false
+[ok] IS/ConfigSnapshot.cpp:491 ← joinPartVersions
+[ok] IS/ConfigCodec.cpp:334 ← srcTokens[SLOT_MAIN]
+[ok] IS/ConfigRepo.cpp:854 ← packet.revision
+[ok] IS/ConfigBackendConsul.cpp:325 ← fullReplace
+[ok] IS/ConfigSnapshot.cpp:594 ← knownVersions
+[ok] IS/ConfigSnapshot.cpp:466 ← m_cache.erase
+[ok] IS/ConfigRepo.cpp:170 ← m_deferredEvents
+[ok] RC/src/Envar.cpp:1604 ← NGP_EVENTS_SUPPLIER_CACHEABLE_TTL_MINUTES
+[ok] NCN/src/GenericEventSupplier.cpp:54 ← m_timeuot / 4
+[ok] NCN/src/GenericEventSupplier.cpp:55 ← keepAliveBase / 2
+[ok] NCN/include/CommonNotificationCpp/GenericEventSupplier.h:364 ← keepAliveAndGet
+[ok] NCN/include/CommonNotificationCpp/GenericEventsCache.h:226 ← item.second.keepAlive
+[ok] NBL/Module.cpp:274 ← REFRESH_CACHED_EVENTS
+[ok] NBL/gRpcEventsFactory.h:96 ← mutable_original
+[ok] NBL/gRpcEventsFactory.h:108 ← set_id
+[ok] P/events/Notification.proto:104 ← message WithdrawCachedEvent
+[ok] NCN/include/CommonNotificationCpp/GenericEventsCache.h:276 ← event.uuid == item.uuid
+[ok] NBL/StateEventsBroker.cpp:58 ← SendWithdrawEvent
+[ok] NCN/include/CommonNotificationCpp/GenericEventsCache.h:206 ← m_autoRefreshCachedEvents
+[ok] DRV/Ipint.Virtual.rep:453 ← as-virtual_1st_channel
+[ok] DRV/Ipint.Virtual.rep:76 ← value="1"
+[ok] NBL/IpintConfiguratorHelper.cpp:1413 ← GetRelatedChannelOrDefault
+[ok] NBL/IpintConfiguratorHelper.cpp:1418 ← audio.enabled = 0
+[ok] NBL/IpintConfiguratorHelper.cpp:1428 ← mainConf.microphones
+[ok] NBL/IpintConfiguratorHelper.cpp:1388 ← videoChannelExists
+[ok] NBL/IpintConfiguratorHelper.cpp:1392 ← serviceName.ToString
+[ok] NBL/IpintConfigurator.cpp:1184 ← removeUnitLeaveOne
+[ok] NBL/IpintConfigurator.cpp:1256 ← mainConf.microphones
+[ok] NBL/IpintConfigurator.cpp:1819 ← GetParentComponentByAssociation
+[ok] NBL/TopologyContext.cpp:238 ← Components().find
+[ok] NBL/IpintConfigurator.cpp:1853 ← mainConf.telemetries
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 105, расхождений: 0
+
+== Состав заметки ==
+[ok] фрагмент: Н-Р1 — не найдено
+[ok] фрагмент: Н-Р2 — частично
+[ok] фрагмент: Н-Р3 — да
+[ok] фрагмент: Н-Р4 — да
+[ok] фрагмент: Н-Р5 — частично
+[ok] фрагмент: Н-Р6 — да
+[ok] фрагмент: Н-Р7 — да
+[ok] фрагмент: Н-Р8 — да
+[ok] фрагмент: Н-Р9 — да
+[ok] фрагмент: 90–135 с
+[ok] фрагмент: bindings[].camera
+[ok] фрагмент: О-1, владельцу
+[ok] таблица Н-Р1: строк 3, нужно 3
+[ok] таблица Н-Р3: строк 5, нужно 5
+[ok] таблица Н-Р4: строк 3, нужно 3
+[ok] таблица Н-Р7: строк 3, нужно 3
+[ok] таблица Н-Р8: строк 5, нужно 5
+Вопросов: 9 (Н-Р1, Н-Р2, Н-Р3, Н-Р4, Н-Р5, Н-Р6, Н-Р7, Н-Р8, Н-Р9), таблиц подделки: 5, расхождений: 0
+
+== Ссылки заметки ==
+заметка:27 docs/dev-notes/работа/stand_d1_domain.out.txt:267-268 | N2 add+15931 мс: Canceled 'Cancelled on the server side'
+заметка:33 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:265-282 | void Init()
+заметка:33 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:315-360 | void onChanged()
+заметка:35 ../ngp.axxon/BL/NativeBL/NotifierImpl.h:192-233 | void runPullEventsWriter(
+заметка:35 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:410-423 | void OnPullEvents(const bl::events::PullEventsRequest& req) override
+заметка:37 ../ngp.axxon/Primitives/GrpcHelpers/include/GrpcHelpers/GrpcSpawnCommon.h:288-300 | inline std::function<void()> make_cancellation(const std::shared_ptr<::grpc::ServerContext>& sc)
+заметка:37 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:128-150 | ~CGrpcServer() override
+заметка:37 ../ngp.axxon/BL/NativeBL/Module.cpp:364-373 | ~NativeBLModule()
+заметка:39 docs/dev-notes/работа/stand_d1_domain.out.txt:336-338 | == закрытые потоки
+заметка:43 internal/ngp/events.go:311-327 | return false, s.handleOpenError(ctx, err)
+заметка:47 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:315-360 | void onChanged()
+заметка:48 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:321-325 | // Remove staled readers. We have one reader for each node.
+заметка:49 ../ngp.axxon/Primitives/GrpcHelpers/src/GrpcServer.cpp:133-150 | void Shutdown() override
+заметка:60 docs/dev-notes/работа/stand_d1_domain.out.txt:28 | t=  18.6s N3     +8.409s Authenticate error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+заметка:60 docs/dev-notes/работа/stand_d1_domain.out.txt:43-44 | t= 109.4s N3     +233ms Authenticate Unavailable "server is currently being initialized, try again l
+заметка:60 docs/dev-notes/работа/stand_d1_domain.out.txt:149-150 | t= 103.7s N3     +241ms Authenticate Unavailable "server is currently being initialized, try again l
+заметка:60 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:106-111 | const auto maybeDomainName = m_nodesStateWatchdog->GetDomainName();
+заметка:66 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1226-1267 | IConfiguration* LoadConfiguration()
+заметка:66 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:794-799 | SUser::index_type GetUserByLogin(const wchar_t* login)
+заметка:68 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:214-264 | VersionedBackend* LoadAuthBackend()
+заметка:68 ../ngp.axxon/CIS/InfraServer/SecurityManager.cpp:1448-1459 | NSecurityManager::IAuthBackend* CreateBackend(const char* globalObjectName)
+заметка:70 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1098-1118 | virtual void DoVerifyStructure() override
+заметка:70 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1268-1289 | bool ArchiveSharedDatabase()
+заметка:70 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:38-44 | void OnDomainNameChanged(std::string_view domainName) override
+заметка:70 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:57-61 | private:
+заметка:70 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:26-31 | void Replicate() override
+заметка:70 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:129-155 | void SharedDatabaseManagerBaseImpl::OnReplicationFinished()
+заметка:72 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1169-1223 | void CheckEvents()
+заметка:72 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:327-348 | void checkEvents() const
+заметка:76 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:100-118 | grpc::Status Process(
+заметка:76 docs/dev-notes/работа/stand_d1_domain.out.txt:25-29 | t=  10.2s E      [после AddNode] +36ms EnumerateNodes ok: Node3 в other_nodes STARTED; nodes=[Node2 
+заметка:95 docs/dev-notes/работа/stand_t1_volumes.out.txt:45-56 | t=  10.0s ФАКТ   GetVolumesState SB1 все: /mnt/diskd=FILE_ERROR_STATE ro=false progress=— used=0 cap
+заметка:95 docs/dev-notes/работа/stand_t1_volumes.out.txt:81-83 | t= 311.2s ФАКТ   П13-14 FormatVolumes object: 0.0 с, [13586b8b-b602-4aa5-ac68-b4641bd93d4f=DONE]
+заметка:95 docs/dev-notes/работа/stand_t1_volumes.out.txt:147-158 | ~[807784]; 2026-11-25; 23:04:00.699; ERROR; /MultimediaStorage.T1b1x137: Can't acquire the lease for
+заметка:101 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1148-1178 | MMSS::Volumes_var volumes = storage->GetVolumes();
+заметка:101 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:431-447 | message FormatVolumesResponse
+заметка:103 ../ngp.axxon/mmss/MMServer/StorageVolume.cpp:48-55 | void CVolume::Format(::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe) throw()
+заметка:103 ../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1213 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:105 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285 | void Format(size_t nBlockSize, bool bWipe)
+заметка:105 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565 | virtual int BeginFormat(size_t nBlockSize, bool bWipe)
+заметка:105 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:893-930 | class CFormatCommand: public ICommand
+заметка:105 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2251-2276 | void WaitLoading()
+заметка:111 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1170-1178 | try
+заметка:112 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103-1111 | void FormatVolumesHandler(bl::archive::FormatVolumesRequest const& req,
+заметка:112 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1141-1146 | MMSS::Storage_var storage = NCorbaHelpers::ResolveServant<MMSS::Storage>(cont.Get(), req.access_poin
+заметка:113 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1127-1133 | auto session = m_permChecker->GetReader(ctx.client_metadata());
+заметка:114 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1113-1120 | auto const nodeName = NNativeBL::GetNodeName(req.access_point());
+заметка:118 internal/ngp/archive.go:19-20 | short = tail
+заметка:122 ../ngp.axxon/mmss/MMServer/Storage.cpp:1192-1213 | VideoFileSystem::SVolumeStatistics stats;
+заметка:122 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565 | virtual int BeginFormat(size_t nBlockSize, bool bWipe)
+заметка:123 ../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1205 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:123 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285 | void Format(size_t nBlockSize, bool bWipe)
+заметка:124 ../ngp.axxon/mmss/MMServer/Storage.cpp:1198-1204 | if (m_config.storageType == ST_ObjectStorage)
+заметка:125 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1157-1167 | auto const& volumeId = NUnicode::FromUtf8(requested.id());
+заметка:126 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1170-1178 | try
+заметка:134 docs/dev-notes/ngp-ответы-1.3.md:55-62 | 
+заметка:134 docs/dev-notes/работа/stand_z3_lic.out.txt:437-458 | ~[427750]; 2026-11-25; 18:21:46.730; ERROR; /DeviceIpint.6: No free leases for DeviceIpint
+заметка:140 ../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:116-145 | CDeviceIpintApp::CDeviceIpintApp(const char* szObjectID, NCorbaHelpers::IContainerNamed* pContainer,
+заметка:142 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:212-290 | void Start() /*throw(CORBA::SystemException)*/ override
+заметка:142 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:292-317 | catch (const ::InfraServer::New::ConfigRepository::XNotFound& e)
+заметка:142 docs/dev-notes/работа/stand_z3_lic.out.txt:455-460 | # ServiceStatus пробных устройств в подписке L1 (Node1, фильтр z3Types; тело события, без обёрток Ca
+заметка:146 ../ngp.axxon/CIS/InfraServer_IDL/LicenseChecker.cpp:317-355 | void updateLease(const std::string& leaseId, boost::mutex::scoped_lock& lock) noexcept
+заметка:146 ../ngp.axxon/CIS/InfraServer_IDL/LicenseChecker.cpp:378-424 | UpdateResult tryUpdate(boost::mutex::scoped_lock& lock, SLicenseInfo& info) noexcept
+заметка:146 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:402-407 | void OnLicenseFailed() override
+заметка:148 ../ngp.axxon/CIS/ExecManager2/HostProcessSynchronizer.cpp:603-618 | InfraServer::EStatus convertStatus(DECLARE_LOGGER_ARG, InfraServer::EServiceStatus status)
+заметка:148 ../ngp.axxon/CIS/ExecManager2/HostProcessSynchronizer.cpp:629-635 | void NotifyCached(NCommonNotification::CEventSupplier* connector,
+заметка:148 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1694-1726 | bool Converter::transform(const InfraServer::SServiceStatus& in, ::axxonsoft::bl::events::ServiceSta
+заметка:148 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessScheduler.cpp:246-273 | std::int64_t AppliedRevision() noexcept
+заметка:152 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2141-2158 | // The status of the service (the server's app)
+заметка:154 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:557-592 | void IsPossibleToLaunchHandler(const bl::license::IsPossibleToLaunchRequest& req,
+заметка:160 ../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:128-145 | if (settingsPtr->videoChannels.size() == 1) // for cameras but not for video channels of video serve
+заметка:160 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:292-317 | catch (const ::InfraServer::New::ConfigRepository::XNotFound& e)
+заметка:161 ../ngp.axxon/CIS/InfraServer_IDL/LicenseChecker.cpp:350-355 | NGP_ASSERT(status == UpdateResult::FAILED);
+заметка:161 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessImpl.cpp:402-407 | void OnLicenseFailed() override
+заметка:162 ../ngp.axxon/CIS/AppHost/HostProcess/HostProcessScheduler.cpp:246-273 | std::int64_t AppliedRevision() noexcept
+заметка:172 docs/dev-notes/работа/stand_c1_restore.out.txt:86-93 | CollectBackup Node1: листьев до 1365, после 1369, различий 6
+заметка:178 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:262-293 | void CommitHandler(
+заметка:178 ../ngp.axxon/CIS/InfraServer_IDL/MainConfig.cpp:23-29 | void CreateMainConfig(const std::string& data, const std::string& contentType, const std::string& ch
+заметка:178 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:145-169 | RepoStorageObject EncodePacket(const nis::SConfigPacket& packet, std::optional<std::string> secretsB
+заметка:180 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:452-485 | // Apply a commit we just wrote: packet bodies from changeSet (incl. plaintext secrets),
+заметка:182 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:117-140 | DecodedCache DecodeSnapshot(
+заметка:182 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:204-228 | void DecodeObject(
+заметка:182 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:229-237 | auto applyMeta = [&](const std::string& value)
+заметка:182 ../ngp.axxon/CIS/InfraServer/MetaConfig.h:298-310 | void Convert(InfraServer::New::SMetaConfig& meta) const
+заметка:184 ../ngp.axxon/CIS/Backup/BackupJson.cpp:37-52 | Json::Value serializeConfigPacket(const InfraServer::New::SConfigPacket_var configPacket)
+заметка:184 ../ngp.axxon/CIS/Backup/BackupJson.cpp:66-82 | InfraServer::New::SConfigPacket deserializeConfigPacket(const Json::Value& packet)
+заметка:188 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-624 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outChanges = n
+заметка:188 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:242-258 | for (const auto& packet : NCorbaHelpers::make_range(packets.in()))
+заметка:205 ../ngp.axxon/BL/NativeBL/NodeService.cpp:977-982 | {
+заметка:205 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:552-565 | std::string FindCameraByComponent(DECLARE_LOGGER_ARG,
+заметка:211 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:552-565 | std::string FindCameraByComponent(DECLARE_LOGGER_ARG,
+заметка:211 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:20-65 | boost::optional<NComponents::Camera const&> findNearestCameraImpl(DECLARE_LOGGER_ARG,
+заметка:222 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2997-3013 | // A storage for each channel.
+заметка:222 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3017-3025 | for (const auto& strg : mainConf.embeddedStorages)
+заметка:228 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1524-1561 | void BatchGetArchivesHandler(
+заметка:228 ../ngp.axxon/BL/NativeBL/NodeService.cpp:2166-2180 | void fillArchive(const NComponents::Archive& in,
+заметка:228 ../ngp.axxon/BL/NativeBL/NodeService.cpp:457-479 | void operator()(const NComponents::StorageSource& s)
+заметка:228 ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:919-930 | void ConvertBinding(const StorageSource& in, bl::domain::ArchiveBinding* binding) const override
+заметка:230 ../ngp.axxon/BL/NativeBL/NodeService.cpp:76-94 | bool hasArchiveAccess(DECLARE_LOGGER_ARG, NComponents::Archive const& a, PSessionReader const& sessi
+заметка:242 docs/dev-notes/работа/stand_m1_events.out.txt:44-65 | ### фаза kv
+заметка:242 tests/stand/probe/m1.go:472-490 | open(n1, "N1cur", n1.sys.Token, m1Filter(m1Types, true))
+заметка:242 docs/dev-notes/ngp-ответы-1.2.md:116-118 | После изменения локального снимка `ConfigRepo` создаёт событие `RT_SHARED` и записывает в него имя п
+заметка:248 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-318 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view comment)
+заметка:248 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-199 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:250 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:470-496 | auto applyOne = [&](const nis::SConfigPacket& src)
+заметка:250 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:325-343 | void MergePacket(const nis::SConfigPacket& src, nis::SConfigPacket& dest, bool joinPartVersions)
+заметка:250 ../ngp.axxon/BL/NativeBL/SharedKVStorageService.cpp:272-283 | nis::SChangeSet changeSet;
+заметка:252 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-857 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:252 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-69 | // Returns true if the event type must always be treated as strictly local
+заметка:256 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:286-326 | void onRepositoryChanged(std::int64_t newIndex, const std::string& newDC)
+заметка:256 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-630 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outChanges = n
+заметка:258 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:156-173 | class DeferredEventsGuard
+заметка:262 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:480-485 | auto old = m_cache.find(key);
+заметка:262 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:589-600 | // Skip XML/vault for unchanged objects on watch (fullReplace). Reload/Init force a full decode.
+заметка:262 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:460-467 | for (const auto& key : storageResult.removedKeys)
+заметка:262 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:513-533 | void ReplaceCache(const RepoStorageSnapshot& snapshot, DecodedCache& decoded, SnapshotChanges& chang
+заметка:264 docs/dev-notes/работа/stand_m1_events.out.txt:44-64 | ### фаза kv
+заметка:272 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:480-485 | auto old = m_cache.find(key);
+заметка:272 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:589-600 | // Skip XML/vault for unchanged objects on watch (fullReplace). Reload/Init force a full decode.
+заметка:273 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:490-496 | auto next = std::make_shared<nis::SConfigPacket>(*old->second);
+заметка:273 ../ngp.axxon/CIS/InfraServer/ConfigCodec.cpp:325-343 | void MergePacket(const nis::SConfigPacket& src, nis::SConfigPacket& dest, bool joinPartVersions)
+заметка:274 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:460-467 | for (const auto& key : storageResult.removedKeys)
+заметка:274 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:513-533 | void ReplaceCache(const RepoStorageSnapshot& snapshot, DecodedCache& decoded, SnapshotChanges& chang
+заметка:284 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:88-100 | 
+заметка:284 ../ngp.axxon/BL/NativeBL/EventSupplier.cpp:17-43 | PEvents TGrpcEventsTraits::CopyCache(const Parsed::cacheableEvents_t& cache)
+заметка:290 ../ngp.axxon/Notification/CommonNotificationCpp/src/EventSupplierServer.cpp:37-40 | NBpt::time_duration GetCacheableEventDefaultTimeOut()
+заметка:290 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1602-1605 | unsigned CEnvar::EventsSupplierCacheableTTLMinutes() noexcept
+заметка:290 ../ngp.axxon/Notification/CommonNotificationCpp/src/GenericEventSupplier.cpp:47-82 | void scheduleTimer()
+заметка:292 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:361-378 | void sendRefreshEvents()
+заметка:292 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:151-156 | cacheableEvents_t keepAliveAndGet()
+заметка:292 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:222-228 | void keepAlive()
+заметка:294 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:498-516 | NGrpcHelpers::PAsyncGrpcService CreateDomainNotificationService(DECLARE_LOGGER_ARG,
+заметка:294 ../ngp.axxon/BL/NativeBL/Module.cpp:259-268 | const auto keys = readNodeKeys(container);
+заметка:294 ../ngp.axxon/BL/NativeBL/Module.cpp:270-275 | NCommonNotification::PEventSupplier corbaEventSupplier(
+заметка:294 ../ngp.axxon/BL/NativeBL/Events.cpp:409-424 | void appendRefresh(DECLARE_LOGGER_ARG, const CorbaParsed::refreshEventList_t& input, bl::events::Eve
+заметка:296 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:89-101 | inline void AppendRefreshEvent(::axxonsoft::bl::events::Events& events, ::axxonsoft::bl::events::Eve
+заметка:296 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:96-102 | message RenewCachedEvent
+заметка:300 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:103-115 | inline void AppendWithdrawEvent(::axxonsoft::bl::events::Events& events, ::axxonsoft::bl::events::Ev
+заметка:300 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Notification.proto:104-108 | message WithdrawCachedEvent
+заметка:300 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:269-289 | void invalidateCachedEvents(const withdrawList_t& topicsList)
+заметка:304 ../ngp.axxon/BL/NativeBL/EventSupplier.h:79-101 | // Send two phase event when overlapping events can occur.
+заметка:305 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:24-65 | void sendEvent(const std::string& id,
+заметка:305 ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:401-427 | template<class TEvent>
+заметка:306 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:573-602 | // Send events
+заметка:308 docs/dev-notes/стенд-проверки-находки.md:196 | | Л-5 | Отказ узла с лицензией (повтор О1): `HOST_STOPPED` на `Node1` через 2 с после остановки `Nod
+заметка:308 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:202-219 | void clean()
+заметка:312 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:318 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87 | inline void AppendCachedEvent(::axxonsoft::bl::events::Events& events, ::axxonsoft::bl::events::Even
+заметка:319 ../ngp.axxon/Notification/CommonNotificationCpp/src/GenericEventSupplier.cpp:47-82 | void scheduleTimer()
+заметка:319 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:361-378 | void sendRefreshEvents()
+заметка:320 ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:103-115 | inline void AppendWithdrawEvent(::axxonsoft::bl::events::Events& events, ::axxonsoft::bl::events::Ev
+заметка:320 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:269-289 | void invalidateCachedEvents(const withdrawList_t& topicsList)
+заметка:321 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:202-219 | void clean()
+заметка:322 ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242 | bool Connect(const std::string& clientId, TPEventSenderJob job)
+заметка:332 docs/dev-notes/работа/stand_rightsdel.out.txt:49-64 | [admin] удалить VideoChannel.1 (82ms): {}
+заметка:338 /opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:420-457 | <device>
+заметка:338 /opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:63-93 | <audioSource id="as-virtual_1st_channel">
+заметка:340 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1406-1433 | void initAudioSource(DECLARE_LOGGER_ARG,
+заметка:344 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1366-1393 | // Association device access point depends of several conditions
+заметка:346 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1171-1185 | const auto& scoppedAccess = loader.GetTopology()->Get();
+заметка:346 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1246-1257 | else if (subUnitIt->Type == MICROPHONE_UNITTYPE && isLastSubUnit())
+заметка:348 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1776-1832 | void DeviceIpintConfigurator::ListUnassociatedDeviceComponents(
+заметка:348 ../ngp.axxon/BL/NativeBL/TopologyContext.cpp:228-243 | boost::optional<StringRef> TopologyContext::GetParentComponentByAssociation(std::string const& ap) c
+заметка:352 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2579-2601 | Settings::AudioStreams Settings::SupportedMicrophones() const
+заметка:354 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1794-1862 | for (const auto& io : mainConf.ioDevices)
+заметка:396 proto/ngp/PIN:1 | commit=64aaee1c65
+
+Всего ссылок-диапазонов: 166, ошибок: 0
+
+ИТОГ: расхождений 0
