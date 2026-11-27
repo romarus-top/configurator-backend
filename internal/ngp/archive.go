@@ -2,10 +2,25 @@ package ngp
 
 import (
 	"context"
+	"encoding/base32"
 	"strings"
 
 	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
 )
+
+// ArchiveContextUID — uid привязки камеры к хранилищу (ArchiveContext): id контекста — base32 без «=» от точки
+// доступа камеры без префикса hosts/<узел>/ (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:433-436, :745).
+// Правку по uid с сырой точкой NGP отклоняет: декодирует id как base32 и не находит привязку (:2651-2660;
+// стенд — docs/dev-notes/работа/stand_actx_uid.out.txt).
+func ArchiveContextUID(storageUID, cameraAccessPoint string) string {
+	short := cameraAccessPoint
+	if rest, ok := strings.CutPrefix(cameraAccessPoint, "hosts/"); ok {
+		if _, tail, found := strings.Cut(rest, "/"); found {
+			short = tail
+		}
+	}
+	return storageUID + "/ArchiveContext." + base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString([]byte(short))
+}
 
 // VolumeState — состояние тома без типов protobuf.
 type VolumeState struct {

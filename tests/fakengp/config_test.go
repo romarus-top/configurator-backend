@@ -443,7 +443,7 @@ func TestArchiveContextConstantRecordingFromFixture(t *testing.T) {
 				t.Fatal(err)
 			}
 			resp := listFakeUnits(t, e, e.login(t).GetTokenValue(), 0, fakeStorageUID)
-			binding := fakeChild(resp.GetUnits()[0], fakeStorageUID+"/ArchiveContext."+cameraUID)
+			binding := fakeChild(resp.GetUnits()[0], fakeBindingUID)
 			if binding == nil {
 				t.Fatal("нет ArchiveContext первой камеры")
 			}
@@ -526,7 +526,7 @@ func TestFakeListUnitsUnavailableNodeIsUnreachable(t *testing.T) {
 		t.Fatal(err)
 	}
 	tok := e.login(t).GetTokenValue()
-	bindingUID := fakeStorageUID + "/ArchiveContext." + cameraUID
+	bindingUID := fakeBindingUID
 	uids := []string{
 		fakeServerUID,
 		fakeDeviceUID,

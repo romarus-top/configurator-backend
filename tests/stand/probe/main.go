@@ -163,6 +163,7 @@ func main() {
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
 	b2 := flag.Bool("b2", false, "ЗАПИСЬ: волна Б2с — добавление и удаление хранилища и тома под u1 без права архивов (Б2-2); пробные T2b2x* и t2-b2-* на Node1 удаляются, остатки — -z1 -z1-phases volrm")
 	edge := flag.Bool("edge", false, "ЗАПИСЬ: волна Е1 — встроенное хранилище пробных устройств «Е1 …» на Node1: свойства, границы, added/removed, П-С-22, П-С-23, П-С-24 (права роли u1 выдаются и возвращаются, В-Е2); устройства удаляются")
+	archCtxProbe := flag.Bool("actx", false, "ЗАПИСЬ: пробное устройство ACTX* с привязкой к AliceBlue, правка привязки с прежним prerecord_sec по uid ArchiveContext с сырой точкой камеры и по base32-uid NGP; устройство удаляется")
 	rightsDel := flag.Bool("rightsdel", false, "ЗАПИСЬ: П-С-27, П-С-28 — права роли u1 к пробным камерам RD* на Node1 при удалении устройства и VideoChannel, запись права к точке без пакета; права возвращаются в UNSPECIFIED, устройства удаляются")
 	rightsDelNode2 := flag.Bool("rightsdel-node2", false, "с -rightsdel: ещё сценарий 4 — устройство на Node2 и его удаление через Node1 при остановленной задаче Node2 (супервизор), затем запуск Node2; после — python3 scripts/stand-nodes.py")
 	edgeUnsetAPs := flag.String("edge-unset", "", "ЗАПИСЬ: точки доступа камер через запятую — вернуть праву роли u1 к ним CAMERA_ACCESS_UNSPECIFIED («наследуется»)")
@@ -223,6 +224,10 @@ func main() {
 	}
 	if *b2 {
 		probeB2(nodes, creds)
+		return
+	}
+	if *archCtxProbe {
+		probeArchiveContextUID(nodes, creds)
 		return
 	}
 	if *rightsDel {

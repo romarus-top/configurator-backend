@@ -1,0 +1,18 @@
+узел Node1, адрес 192.168.1.51:11371
+
+[admin] пробное устройство с привязкой к AliceBlue (104ms): {"added":["hosts/Node1/DeviceIpint.ACTX021948"]}
+привязка hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXECQ2ULAYDEMJZGQ4C6U3POVZGGZKFNZSHA33JNZ2C45TJMRSW6ORQHIYA
+камера hosts/Node1/DeviceIpint.ACTX021948/SourceEndpoint.video:0:0
+base32-uid совпадает с uid NGP: true
+  до правок: prerecord_sec=3
+
+[admin] uid с сырой точкой камеры (как internal/httpapi/patch.go:404) (1ms): {"failed":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.hosts/Node1/DeviceIpint.ACTX021948/SourceEndpoint.video:0:0", "type":"ArchiveContext", "properties":[{"id":"prerecord_sec", "valueInt32":3}]}], "failedReason":[{"description":"fanout request has failed"}]}
+  после правки по сырому uid: prerecord_sec=3
+
+[admin] uid NGP (base32) (80ms): {}
+  после правки по uid NGP: prerecord_sec=3
+
+=== уборка
+
+[admin] уборка hosts/Node1/DeviceIpint.ACTX021948 (71ms): {}
+событий всего за пробу: 0

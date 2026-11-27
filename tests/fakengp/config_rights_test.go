@@ -333,3 +333,33 @@ func TestChangeConfigDropsEmptyChanged(t *testing.T) {
 		t.Fatalf("имя камеры = %q", got)
 	}
 }
+
+// uid ArchiveContext — base32 без «=» от точки камеры без hosts/<узел>/ (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:433-436,
+// :745; стенд — docs/dev-notes/работа/stand_actx_uid.out.txt). Значение посчитано отдельно:
+// base64.b32encode(b"30000013-0000-4000-8000-000000000000").rstrip("=").
+const fakeBindingUID = fakeStorageUID + "/ArchiveContext.GMYDAMBQGAYTGLJQGAYDALJUGAYDALJYGAYDALJQGAYDAMBQGAYDAMBQGA"
+
+// Правка привязки по uid NGP проходит, а по uid с сырой точкой камеры — отказ узла: NGP декодирует id контекста
+// как base32 и не находит привязку (ArchiveConfigurator.cpp:2651-2660). Стенд — stand_actx_uid.out.txt.
+func TestArchiveContextChangeNeedsNGPUID(t *testing.T) {
+	e, token := rightsEnv(t, fakengp.Options{})
+	change := func(uid string) *configpb.ChangeConfigResponse {
+		resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{Changed: []*configpb.Unit{
+			{Uid: uid, Type: "ArchiveContext", Properties: []*configpb.Property{{Id: "prerecord_sec", Value: &configpb.Property_ValueInt32{ValueInt32: 7}}}}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return resp
+	}
+	if resp := change(fakeStorageUID + "/ArchiveContext." + cameraUID); len(resp.GetFailed()) != 1 ||
+		resp.GetFailedReason()[0].GetDescription() != "fanout request has failed" {
+		t.Fatalf("правка по сырому uid: %v; ожидали отказ", resp)
+	}
+	if resp := change(fakeBindingUID); len(resp.GetFailed()) != 0 {
+		t.Fatalf("правка по uid NGP: %v", resp)
+	}
+	binding := readChangeUnits(t, e, token, fakeBindingUID)[fakeBindingUID]
+	if prop := fakeProperty(binding, "prerecord_sec"); prop.GetValueInt32() != 7 {
+		t.Fatalf("prerecord_sec = %v, ожидали 7", prop)
+	}
+}

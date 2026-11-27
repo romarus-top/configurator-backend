@@ -2,6 +2,7 @@ package fakengp
 
 import (
 	"context"
+	"encoding/base32"
 	"fmt"
 	"hash/maphash"
 	"math"
@@ -1037,7 +1038,6 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-723
 func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, properties bool) *configpb.UnitDescriptor {
 	unit := &configpb.UnitDescriptor{
-		// UNVERIFIED: uid привязки строится из uid хранилища и видеоканала набора.
 		Uid:       archiveContextUID(storage.Uid, binding.CameraRef),
 		Type:      "ArchiveContext",
 		DisplayId: binding.CameraRef,
@@ -1054,8 +1054,12 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587, :593 — prerecord_sec и day_depth целые;
 		// :621 — streaming_id строкой. Набор задаёт их не у всех камер: нет значения — нет свойства.
 		for _, name := range []string{"day_depth", "prerecord_sec"} {
-			if value, ok := binding.Props[name].(float64); ok {
+			// Набор кладёт числа float64 (JSON), правка ChangeConfig — int32 (creationProps).
+			switch value := binding.Props[name].(type) {
+			case float64:
 				unit.Properties = append(unit.Properties, intProperty(name, int32(value)))
+			case int32:
+				unit.Properties = append(unit.Properties, intProperty(name, value))
 			}
 		}
 		if value, ok := binding.Props["streaming_id"].(string); ok {
@@ -1069,8 +1073,16 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 	return unit
 }
 
+// archiveContextUID — uid привязки, как у NGP: base32 без «=» от точки камеры без hosts/<узел>/
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:433-436, :745; стенд — docs/dev-notes/работа/stand_actx_uid.out.txt).
 func archiveContextUID(storageUID, cameraRef string) string {
-	return storageUID + "/ArchiveContext." + cameraRef
+	short := cameraRef
+	if rest, ok := strings.CutPrefix(cameraRef, "hosts/"); ok {
+		if _, tail, found := strings.Cut(rest, "/"); found {
+			short = tail
+		}
+	}
+	return storageUID + "/ArchiveContext." + base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString([]byte(short))
 }
 
 func detectorAccessPoint(detector Detector) string {

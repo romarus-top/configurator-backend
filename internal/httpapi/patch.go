@@ -401,7 +401,7 @@ func (p *patchRun) write(ctx context.Context, idx *index.Index, held map[string]
 			} else if stream, ok := cameraStreamByID(idx, fresh.Entry.UID, target.binding["stream_index"]); ok {
 				target.binding["streaming_id"] = stream.NGPUID
 				changes = append(changes, ngp.UnitChange{
-					UID: archive.NGPUID + "/ArchiveContext." + fresh.Entry.NGPUID, Type: "ArchiveContext", Props: target.binding,
+					UID: ngp.ArchiveContextUID(archive.NGPUID, fresh.Entry.NGPUID), Type: "ArchiveContext", Props: target.binding,
 				})
 			} else {
 				streamErr = errors.New("поток записи не найден")
