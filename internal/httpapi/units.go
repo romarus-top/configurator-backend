@@ -16,7 +16,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
-func listUnits(src IndexSource, sessions Sessions) http.Handler {
+func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		params, p := parseListParams(r.URL.Query())
 		if p != nil {
@@ -42,6 +42,15 @@ func listUnits(src IndexSource, sessions Sessions) http.Handler {
 				return err
 			}
 			page, err = idx.List(filter, params.Cursor, params.Limit)
+			if err == nil && wr != nil && wr.NGP != nil {
+				entries := make([]index.Entry, len(page.Items))
+				for i, item := range page.Items {
+					entries[i] = item.Entry
+				}
+				for i, entry := range readVolumeStates(ctx, wr.NGP, idx, entries) {
+					page.Items[i].Entry = entry
+				}
+			}
 			return err
 		})
 		if err != nil {
@@ -155,47 +164,119 @@ type volumeStateReader interface {
 }
 
 func readVolumeState(ctx context.Context, source any, idx *index.Index, entry index.Entry) (index.Entry, error) {
-	// Свойства записи индекса общие с индексом экземпляра: чтение их не меняет.
-	entry.Properties = maps.Clone(entry.Properties)
-	if entry.Properties == nil {
-		entry.Properties = map[string]any{}
-	}
-	reader, ok := source.(volumeStateReader)
-	if !ok {
+	if _, ok := source.(volumeStateReader); !ok {
 		return entry, nil
 	}
-	storage, err := idx.Get(entry.ParentID)
-	if err != nil {
+	if _, err := idx.Get(entry.ParentID); err != nil {
 		return entry, err
 	}
-	volumeID := entry.NGPUID
-	if value, _ := entry.Properties["volume_id"].(string); value != "" {
-		volumeID = value
-	}
-	states, err := reader.VolumesState(ctx, storage.NGPUID+"/MultimediaStorage", []string{volumeID})
-	if err != nil {
-		// Л-2, В-В2: стенд ~0,9 с после создания хранилища отвечает INVALID_ARGUMENT «Can't resolve
-		// reference» (stand_lic_volumes.out.txt:106-110). Том при этом есть: тело без state и usedPercent.
-		slog.Warn("состояние тома не прочитано", "volume", entry.NGPUID, "error", err)
-		delete(entry.Properties, "state")
-		delete(entry.Properties, "usedPercent")
-		return entry, nil
-	}
-	state, ok := states[volumeID]
+	return readVolumeStates(ctx, source, idx, []index.Entry{entry})[0], nil
+}
+
+// readVolumeStates дописывает томам state и usedPercent из GetVolumesState — один вызов на
+// хранилище (Т2-1): список, карточка и ответ создания показывают одно и то же состояние.
+// Прочие объекты и тома без найденного хранилища остаются как есть. Свойства записей индекса
+// общие с индексом экземпляра: чтение работает с копиями.
+func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries []index.Entry) []index.Entry {
+	reader, ok := source.(volumeStateReader)
 	if !ok {
-		state, ok = states[entry.NGPUID]
+		return entries
 	}
-	if !ok {
-		return entry, nil
+	out := make([]index.Entry, len(entries))
+	copy(out, entries)
+	type pending struct {
+		at       int
+		volumeID string
 	}
-	inactive := entry.Properties["state"] == "off"
-	entry.Properties["state"] = contractVolumeState(state.State, inactive)
-	if state.CapacityBytes > 0 {
-		entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
-	} else {
-		entry.Properties["usedPercent"] = float64(0)
+	byStorage := map[string][]pending{}
+	var order []string
+	for i, entry := range out {
+		if entry.Kind != "volume" {
+			continue
+		}
+		storage, err := idx.Get(entry.ParentID)
+		if err != nil {
+			continue
+		}
+		entry.Properties = maps.Clone(entry.Properties)
+		if entry.Properties == nil {
+			entry.Properties = map[string]any{}
+		}
+		out[i] = entry
+		volumeID := entry.NGPUID
+		if value, _ := entry.Properties["volume_id"].(string); value != "" {
+			volumeID = value
+		}
+		ap := storage.NGPUID + "/MultimediaStorage"
+		if _, seen := byStorage[ap]; !seen {
+			order = append(order, ap)
+		}
+		byStorage[ap] = append(byStorage[ap], pending{at: i, volumeID: volumeID})
 	}
-	return entry, nil
+	for _, ap := range order {
+		volumes := byStorage[ap]
+		ids := make([]string, 0, len(volumes))
+		for _, v := range volumes {
+			ids = append(ids, v.volumeID)
+		}
+		states, err := reader.VolumesState(ctx, ap, ids)
+		for _, v := range volumes {
+			entry := out[v.at]
+			if err != nil {
+				// Л-2, В-В2: стенд ~0,9 с после создания хранилища и всё время, пока хранилище выключено,
+				// отвечает INVALID_ARGUMENT «Can't resolve reference» (stand_lic_volumes.out.txt:106-110,
+				// stand_t2_volumes.out.txt:39-41). Том при этом есть: тело без state и usedPercent.
+				slog.Warn("состояние тома не прочитано", "volume", entry.NGPUID, "error", err)
+				delete(entry.Properties, "state")
+				delete(entry.Properties, "usedPercent")
+				continue
+			}
+			state, ok := states[v.volumeID]
+			if !ok {
+				state, ok = states[entry.NGPUID]
+			}
+			if !ok {
+				continue
+			}
+			inactive := entry.Properties["state"] == "off"
+			entry.Properties["state"] = contractVolumeState(state.State, inactive)
+			if state.CapacityBytes > 0 {
+				entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
+			} else {
+				entry.Properties["usedPercent"] = float64(0)
+			}
+		}
+	}
+	return out
+}
+
+// createdVolumeStateWait — сколько ответ создания ждёт состояние нового тома. Стенд ~0,9 с после
+// создания хранилища отвечает в GetVolumesState INVALID_ARGUMENT (stand_lic_volumes.out.txt:106-110),
+// а object-том монтируется сразу (stand_t2i_list.out.txt): без ожидания том в ответе POST /units
+// уходил бы без state, хотя через секунду он ready (строка 1.1 «Хранилище: создать локальное с первым томом»).
+const createdVolumeStateWait = 2 * time.Second
+
+// readVolumeStatesSettled — readVolumeStates с повтором, пока у томов нет state, но не дольше wait.
+func readVolumeStatesSettled(ctx context.Context, source any, idx *index.Index, entries []index.Entry, wait time.Duration) []index.Entry {
+	deadline := time.Now().Add(wait)
+	for {
+		out := readVolumeStates(ctx, source, idx, entries)
+		missing := false
+		for _, entry := range out {
+			if _, ok := entry.Properties["state"]; entry.Kind == "volume" && !ok {
+				missing = true
+				break
+			}
+		}
+		if !missing || time.Now().After(deadline) || ctx.Err() != nil {
+			return out
+		}
+		select {
+		case <-ctx.Done():
+			return out
+		case <-time.After(300 * time.Millisecond):
+		}
+	}
 }
 
 // contractVolumeState переводит состояние тома NGP в перечень контракта (В-В2, Н-В2:

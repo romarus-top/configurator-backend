@@ -231,7 +231,8 @@ type createdRowFailed struct {
 	Params map[string]any `json:"params,omitempty"`
 }
 
-func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index) (createdUnitsResponse, error) {
+// states дописывает созданным томам состояние из NGP (Т2-1); nil — объекты как в индексе.
+func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index, states func([]index.Entry) []index.Entry) (createdUnitsResponse, error) {
 	response := createdUnitsResponse{Done: []createdRow{}, Failed: []createdRowFailed{}}
 	for row, spec := range rows {
 		items := rowItems(op, row)
@@ -254,6 +255,7 @@ func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.In
 			continue
 		}
 		created := createdRow{Index: row, Units: []map[string]any{}}
+		var entries []index.Entry
 		for _, item := range items {
 			if item.Action != "createUnit" || item.CreatedID == nil {
 				continue
@@ -262,6 +264,12 @@ func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.In
 			if err != nil {
 				return createdUnitsResponse{}, fmt.Errorf("шаг %d %s %s: %w", item.Index, item.Action, *item.CreatedID, err)
 			}
+			entries = append(entries, entry)
+		}
+		if states != nil {
+			entries = states(entries)
+		}
+		for _, entry := range entries {
 			unit := renderUnit(entry)
 			unit["hasChildren"] = unitHasChildren(idx, entry)
 			created.Units = append(created.Units, unit)
@@ -272,7 +280,14 @@ func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.In
 }
 
 func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index, session ngp.Session) (createdUnitsResponse, error) {
-	response, err := renderCreatedUnits(op, rows, idx)
+	var states func([]index.Entry) []index.Entry
+	if s.Runner != nil && s.Runner.Conn != nil {
+		// ctx уже несёт токен сессии: обработчик вызывается внутри Sessions.Do (operations.go:76).
+		states = func(entries []index.Entry) []index.Entry {
+			return readVolumeStatesSettled(ctx, s.Runner.Conn, idx, entries, createdVolumeStateWait)
+		}
+	}
+	response, err := renderCreatedUnits(op, rows, idx, states)
 	if err == nil {
 		return response, nil
 	}
@@ -283,7 +298,12 @@ func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, 
 	if sourceErr != nil {
 		return createdUnitsResponse{}, sourceErr
 	}
-	return renderCreatedUnits(op, rows, current)
+	if states != nil {
+		states = func(entries []index.Entry) []index.Entry {
+			return readVolumeStatesSettled(ctx, s.Runner.Conn, current, entries, createdVolumeStateWait)
+		}
+	}
+	return renderCreatedUnits(op, rows, current, states)
 }
 
 func createdEntry(idx *index.Index, item oprec.Item) (index.Entry, error) {

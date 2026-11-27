@@ -27,7 +27,7 @@ func (s stubVolumeStates) VolumesState(context.Context, string, []string) (map[s
 
 func volumeStateIndex(t *testing.T, inactive bool) (*index.Index, index.Entry) {
 	t.Helper()
-	properties := map[string]any{"state": "ready", "usedPercent": float64(0)}
+	properties := map[string]any{}
 	if inactive {
 		properties["state"] = "off"
 	}
@@ -97,7 +97,7 @@ func TestVolumeStateErrorDropsState(t *testing.T) {
 	if _, ok := got.Properties["usedPercent"]; ok {
 		t.Errorf("usedPercent при ошибке: %v", got.Properties["usedPercent"])
 	}
-	if entry.Properties["state"] != "ready" {
+	if len(entry.Properties) != 0 {
 		t.Errorf("чтение изменило свойства индекса: %v", entry.Properties)
 	}
 }
@@ -130,6 +130,135 @@ func TestGetVolumeInStorageResolveWindow(t *testing.T) {
 	}
 	if state, ok := current["properties"].(map[string]any)["state"]; ok {
 		t.Fatalf("state в окне ошибки: %v", state)
+	}
+}
+
+type countingVolumeStates struct {
+	calls  map[string][]string
+	states map[string]map[string]ngp.VolumeState
+	errs   map[string]error
+}
+
+func (s *countingVolumeStates) VolumesState(_ context.Context, ap string, ids []string) (map[string]ngp.VolumeState, error) {
+	if s.calls == nil {
+		s.calls = map[string][]string{}
+	}
+	s.calls[ap] = append(s.calls[ap], ids...)
+	return s.states[ap], s.errs[ap]
+}
+
+// Т2-1: список томов читает состояние так же, как карточка, — один GetVolumesState на хранилище.
+// Индекс state не придумывает: без чтения тома в ответе нет и state.
+func TestReadVolumeStatesPerStorage(t *testing.T) {
+	const a, b = "hosts/N/MultimediaStorage.A", "hosts/N/MultimediaStorage.B"
+	snapshot := index.Snapshot{
+		Domain: index.Domain{UID: "D"},
+		Nodes:  []index.Node{{UID: "hosts/N", Name: "N", Allocated: true}},
+		Storages: []index.Storage{
+			{UID: a, NodeUID: "hosts/N", Name: "A", Storage: "block"},
+			{UID: b, NodeUID: "hosts/N", Name: "B", Storage: "object"},
+		},
+		Volumes: []index.Volume{
+			{UID: a + "/ArchiveVolume.v1", StorageUID: a, Name: "v1", Properties: map[string]any{"volume_id": "/d/v1.afs"}},
+			{UID: a + "/ArchiveVolume.v2", StorageUID: a, Name: "v2", Properties: map[string]any{"volume_id": "/d/v2.afs"}},
+			{UID: b + "/ArchiveVolume.o1", StorageUID: b, Name: "o1", Properties: map[string]any{"volume_id": "o1", "state": "off"}},
+		},
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := idx.List(index.Filter{Kinds: []string{"volume"}}, "", 10)
+	if err != nil || len(page.Items) != 3 {
+		t.Fatalf("тома в индексе: %v %+v", err, page)
+	}
+	entries := make([]index.Entry, 0, len(page.Items))
+	for _, item := range page.Items {
+		entries = append(entries, item.Entry)
+	}
+	source := &countingVolumeStates{
+		states: map[string]map[string]ngp.VolumeState{
+			a + "/MultimediaStorage": {
+				"/d/v1.afs": {State: "FILE_ERROR_STATE"},
+				"/d/v2.afs": {State: "MOUNTED", CapacityBytes: 4, UsedBytes: 1},
+			},
+		},
+		errs: map[string]error{b + "/MultimediaStorage": errors.New("Can't resolve reference")},
+	}
+	got := readVolumeStates(t.Context(), source, idx, entries)
+	if len(source.calls) != 2 || len(source.calls[a+"/MultimediaStorage"]) != 2 || len(source.calls[b+"/MultimediaStorage"]) != 1 {
+		t.Fatalf("вызовы GetVolumesState: %v", source.calls)
+	}
+	want := map[string]any{a + "/ArchiveVolume.v1": "error", a + "/ArchiveVolume.v2": "ready", b + "/ArchiveVolume.o1": nil}
+	for _, entry := range got {
+		state, ok := entry.Properties["state"]
+		if w := want[entry.NGPUID]; (w == nil && ok) || (w != nil && state != w) {
+			t.Errorf("%s: state=%v (есть=%v), ожидали %v", entry.NGPUID, state, ok, w)
+		}
+	}
+	for _, entry := range got {
+		if entry.NGPUID == a+"/ArchiveVolume.v2" && entry.Properties["usedPercent"] != float64(25) {
+			t.Errorf("usedPercent v2: %v", entry.Properties["usedPercent"])
+		}
+	}
+	for _, entry := range entries {
+		if _, ok := entry.Properties["usedPercent"]; ok {
+			t.Errorf("чтение изменило свойства индекса: %s %v", entry.NGPUID, entry.Properties)
+		}
+	}
+}
+
+// Т2-1: в окне ошибки GetVolumesState том в списке — без state, как в карточке, а не ready.
+func TestListVolumeInStorageResolveWindow(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{StorageResolveDelay: time.Minute}, unitver.Options{})
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Окно","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"O:\\A","properties":{"disk":"O:","dir":"O:\\A","sizeBytes":1024,"mode":"dir"}}]}]}`
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("хранилище: %d %s", rec.Code, rec.Body)
+	}
+	var response struct {
+		Done []struct {
+			Units []map[string]any `json:"units"`
+		} `json:"done"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || len(response.Done) != 1 || len(response.Done[0].Units) != 2 {
+		t.Fatalf("ответ хранилища: %s", rec.Body)
+	}
+	storageID := response.Done[0].Units[0]["uid"].(string)
+	got := doReq(e.h, http.MethodGet, "/units?parentId="+storageID+"&implements=vms.volume/1", "")
+	if got.Code != http.StatusOK {
+		t.Fatalf("список томов: %d %s", got.Code, got.Body)
+	}
+	var list struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(got.Body.Bytes(), &list); err != nil || len(list.Items) != 1 {
+		t.Fatalf("список томов: %s", got.Body)
+	}
+	if state, ok := list.Items[0]["properties"].(map[string]any)["state"]; ok {
+		t.Fatalf("state в списке в окне ошибки: %v", state)
+	}
+}
+
+// Т2-1: стенд ~0,9 с после создания хранилища не отдаёт состояние томов; ответ POST /units ждёт
+// его до createdVolumeStateWait, и новый object-том приходит ready, как раньше (строка 1.1).
+func TestCreateStorageResponseWaitsResolveWindow(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{StorageResolveDelay: 900 * time.Millisecond}, unitver.Options{})
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Окно","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"O:\\A","properties":{"disk":"O:","dir":"O:\\A","sizeBytes":1024,"mode":"dir"}}]}]}`
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("хранилище: %d %s", rec.Code, rec.Body)
+	}
+	var response struct {
+		Done []struct {
+			Units []map[string]any `json:"units"`
+		} `json:"done"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || len(response.Done) != 1 || len(response.Done[0].Units) != 2 {
+		t.Fatalf("ответ хранилища: %s", rec.Body)
+	}
+	if state := response.Done[0].Units[1]["properties"].(map[string]any)["state"]; state != "ready" {
+		t.Fatalf("том в ответе создания: state=%v, ожидали ready", state)
 	}
 }
 

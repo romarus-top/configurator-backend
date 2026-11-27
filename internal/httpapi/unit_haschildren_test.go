@@ -83,7 +83,7 @@ var hasChildrenWant = map[string]bool{
 }
 
 func TestListUnitsHasChildren(t *testing.T) {
-	h := listUnits(staticIndexSource{idx: hasChildrenTestIndex(t)}, stubSessions{})
+	h := listUnits(staticIndexSource{idx: hasChildrenTestIndex(t)}, stubSessions{}, nil)
 	rr := serveHandler(h, "/units?limit=1000")
 	if rr.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", rr.Code, rr.Body.String())

@@ -442,14 +442,13 @@ func volumeProperties(unit ngp.Unit) map[string]any {
 	if properties == nil {
 		properties = map[string]any{}
 	}
-	if _, ok := properties["state"]; !ok {
-		properties["state"] = "ready"
-		// В-В2: том с autoMount=false NGP отдаёт как UNIT_STATUS_INACTIVE
-		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958); в контракте это off.
-		if unit.Status == "UNIT_STATUS_INACTIVE" {
-			properties["state"] = "off"
-		}
+	// В-В2: том с autoMount=false NGP отдаёт как UNIT_STATUS_INACTIVE
+	// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958); в контракте это off.
+	// Т2-1: остальные state и usedPercent индекс не придумывает — их читает GetVolumesState
+	// при ответе (internal/httpapi/units.go, readVolumeStates): стенд держит том в ошибке,
+	// а прежнее ready по умолчанию показывало его исправным (stand_t2_volumes.out.txt:85, :115).
+	if _, ok := properties["state"]; !ok && unit.Status == "UNIT_STATUS_INACTIVE" {
+		properties["state"] = "off"
 	}
-	properties["usedPercent"] = float64(0)
 	return properties
 }

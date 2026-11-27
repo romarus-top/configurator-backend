@@ -1,0 +1,8 @@
+# Т2и: python3 docs/dev-notes/работа/stand_t2i_list.py (ЗАПИСЬ), 2026-11-27T13:47:27+0500
+t=   2.3s ФАКТ создание: хранилище 0204b3fc-bebb-56be-9864-9885f047968d; том в ответе POST state=ready usedPercent=0
+t=   5.3s ФАКТ включено: список: том 1434b975-afa4-5939-bab8-517b998dc940 state=ready usedPercent=0
+t=   5.3s ФАКТ включено: карточка: код 200 state=ready
+t=   6.3s ФАКТ ещё +1 с: список: том 1434b975-afa4-5939-bab8-517b998dc940 state=ready usedPercent=0
+t=   6.3s ФАКТ ещё +1 с: карточка: код 200 state=ready
+t=  36.3s ФАКТ ещё +30 с: список: том 1434b975-afa4-5939-bab8-517b998dc940 state=ready usedPercent=0
+t=  36.3s ФАКТ ещё +30 с: карточка: код 200 state=ready

@@ -27,7 +27,7 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		"putStreamWatch":  hub.WatchHandler(),
 		"getTreeChildren": getTreeChildren(source, sessions),
 		"getTreePaths":    getTreePaths(source, sessions),
-		"listUnits":       listUnits(source, sessions),
+		"listUnits":       listUnits(source, sessions, writer),
 		"getUnit":         getUnit(source, sessions, writer, hub),
 		"listKinds":       listKinds(catalog, sessions),
 		"getKind":         getKind(catalog, sessions),

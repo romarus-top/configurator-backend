@@ -44,7 +44,7 @@ func TestGetUnitUnknown404(t *testing.T) {
 }
 
 func TestListUnitsTotalOnlyWithoutFilter(t *testing.T) {
-	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil)
 	for _, tt := range []struct {
 		name      string
 		target    string
@@ -72,7 +72,7 @@ func TestListUnitsTotalOnlyWithoutFilter(t *testing.T) {
 }
 
 func TestListUnitsMatchField(t *testing.T) {
-	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil)
 	target := "/units?" + url.Values{"q": {"Axis"}, "fields": {"vendor"}}.Encode()
 	rr := serveHandler(h, target)
 	if rr.Code != http.StatusOK {
@@ -94,13 +94,13 @@ func TestListUnitsMatchField(t *testing.T) {
 }
 
 func TestListUnitsBadCursor422(t *testing.T) {
-	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil)
 	rr := serveHandler(h, "/units?cursor=broken")
 	requireHandlerProblem(t, rr, http.StatusUnprocessableEntity, "INVALID_CURSOR", "cursor")
 }
 
 func TestListUnitsPagination(t *testing.T) {
-	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{})
+	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil)
 	rr := serveHandler(h, "/units?limit=1")
 	if rr.Code != http.StatusOK {
 		t.Fatalf("status = %d, body = %s", rr.Code, rr.Body.String())
@@ -122,7 +122,7 @@ func TestListUnitsPagination(t *testing.T) {
 }
 
 func TestUnitsIndexSourceError(t *testing.T) {
-	h := listUnits(staticIndexSource{err: errors.New("источник недоступен")}, stubSessions{})
+	h := listUnits(staticIndexSource{err: errors.New("источник недоступен")}, stubSessions{}, nil)
 	rr := serveHandler(h, "/units")
 	requireHandlerProblem(t, rr, http.StatusBadGateway, "UPSTREAM_UNAVAILABLE", "")
 }
@@ -219,7 +219,7 @@ func TestGetUnitDomainStandFlagsDisabled(t *testing.T) {
 // Харнес consolem дописывает &cursor= к пути, где cursor уже есть (../consolem/tests/harness.js:135-136);
 // с первым значением обход страниц не кончался, и приёмка висела 900 с.
 func TestListUnitsRepeatedCursorTakesLast(t *testing.T) {
-	h := withLastQueryValues(listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}))
+	h := withLastQueryValues(listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil))
 	page := func(target string) map[string]any {
 		t.Helper()
 		rr := serveHandler(h, target)
