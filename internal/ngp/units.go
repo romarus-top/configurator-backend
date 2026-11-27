@@ -157,7 +157,13 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 			}
 		}
 		if iteration < maxListUnitsIterations {
-			slog.Warn("потоковое чтение объектов NGP не завершено, порция уменьшается",
+			// Повтор только недоступных uid — штатный ход при остановленном узле: одно WARN даёт итог после
+			// последнего круга, промежуточные круги — Debug (стенд О1: stand_o1_node_down.out.txt:34-36).
+			level := slog.LevelWarn
+			if lastErr == nil && allIn(remaining, unreachableSet) {
+				level = slog.LevelDebug
+			}
+			slog.Log(ctx, level, "потоковое чтение объектов NGP не завершено, порция уменьшается",
 				"iteration", iteration, "remaining", len(remaining), "next_portion", portion/10, "error", lastErr)
 		}
 	}
@@ -165,14 +171,7 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 		slog.Error("потоковое чтение корня NGP не завершено", "iterations", maxListUnitsIterations, "error", lastErr)
 		return nil, nil, nil, listUnitsError(fmt.Sprintf("NGP не завершил потоковое чтение после %d итераций", maxListUnitsIterations), lastErr)
 	}
-	allUnreachable := len(remaining) > 0
-	for _, uid := range remaining {
-		if !unreachableSet[uid] {
-			allUnreachable = false
-			break
-		}
-	}
-	if allUnreachable {
+	if allIn(remaining, unreachableSet) {
 		slog.Warn("недоступные объекты NGP не прочитаны после уменьшения порции",
 			"iterations", maxListUnitsIterations, "remaining", len(remaining))
 		return units, notFound, unreachable, nil
@@ -186,6 +185,19 @@ func listUnitsWithRetry(ctx context.Context, identifiers []string, byAccessPoint
 	message := fmt.Sprintf("NGP не вернул %d объектов после %d итераций; первые uid: %s",
 		len(remaining), maxListUnitsIterations, strings.Join(shown, ", "))
 	return units, notFound, unreachable, listUnitsError(message, lastErr)
+}
+
+// allIn сообщает, что список непуст и каждый его элемент есть в set.
+func allIn(values []string, set map[string]bool) bool {
+	if len(values) == 0 {
+		return false
+	}
+	for _, value := range values {
+		if !set[value] {
+			return false
+		}
+	}
+	return true
 }
 
 func logListUnitsSuccess(iteration, units int) {

@@ -1,8 +1,10 @@
 package ngp_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
 	"net"
 	"strings"
 	"testing"
@@ -186,6 +188,56 @@ func TestListUnitsStreamRetriesOnlyUnreadWithSmallerPortions(t *testing.T) {
 			}
 			if !equalStringBatches(server.unitRequests, tc.wantRequests) {
 				t.Errorf("запросы = %v, ожидали %v", server.unitRequests, tc.wantRequests)
+			}
+		})
+	}
+}
+
+// Недоступный узел: адаптер повторяет его uid три круга, как клиент AxxonNext, но пишет одно WARN на чтение,
+// а не по строке на круг (стенд О1: stand_o1_node_down.out.txt:34-36). Недочитанный доступный uid — по-прежнему WARN на круг.
+func TestListUnitsStreamLogsUnreachableOnce(t *testing.T) {
+	unreachableRound := func(uid string) streamScript {
+		return streamScript{responses: []*configpb.ListUnitsResponse{{UnreachableObjects: []string{uid}}}}
+	}
+	for _, tc := range []struct {
+		name        string
+		scripts     []streamScript
+		wantWarn    int
+		wantRetries int
+	}{
+		{
+			name: "только недоступные — одно WARN",
+			scripts: []streamScript{
+				{responses: []*configpb.ListUnitsResponse{{UnreachableObjects: []string{"u1"}, Units: []*configpb.UnitDescriptor{streamUnit("u2")}}}},
+				unreachableRound("u1"), unreachableRound("u1"),
+			},
+			wantWarn: 1, wantRetries: 0,
+		},
+		{
+			name: "недочитанный доступный — WARN на каждый круг",
+			scripts: []streamScript{
+				{responses: []*configpb.ListUnitsResponse{{Units: []*configpb.UnitDescriptor{streamUnit("u1")}}}},
+				{responses: []*configpb.ListUnitsResponse{{Units: []*configpb.UnitDescriptor{streamUnit("u2")}}}},
+			},
+			wantWarn: 1, wantRetries: 1,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var logs bytes.Buffer
+			prev := slog.Default()
+			slog.SetDefault(slog.New(slog.NewTextHandler(&logs, nil)))
+			t.Cleanup(func() { slog.SetDefault(prev) })
+
+			conn := startScriptedConfig(t, &scriptedConfigServer{unitScripts: tc.scripts})
+			if _, _, _, err := conn.ListUnitsStream(context.Background(), []string{"u1", "u2"}, 5); err != nil {
+				t.Fatal(err)
+			}
+			text := logs.String()
+			if got := strings.Count(text, "level=WARN"); got != tc.wantWarn {
+				t.Errorf("WARN = %d, ожидали %d:\n%s", got, tc.wantWarn, text)
+			}
+			if got := strings.Count(text, "порция уменьшается"); got != tc.wantRetries {
+				t.Errorf("строк «порция уменьшается» = %d, ожидали %d:\n%s", got, tc.wantRetries, text)
 			}
 		})
 	}
