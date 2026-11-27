@@ -1,0 +1,108 @@
+# Волна Р2 (П-С-25), 2026-11-27T12:55:11+05:00: go run ./tests/stand/probe -r2 (только чтение; код — tests/stand/probe/r2.go); ngp.axxon 64aaee1c65, стенд 5.8.0.129-e10b8d3028. Паролей и токенов в выводе нет
+узел Node1, адрес 192.168.1.51:11371
+== -r2 2026-11-27T12:55:13+05:00; u1 вошла: Node1=true Node2=true
+знакомые точки: хранилище hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage, камера hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0
+
+== случай 1 нет хранилища (admin, Node1): hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage
+  ждём: AP: hosts/Node1/MultimediaStorage.NoSuch; ListUnits*: исходная строка
+  одна точка [hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage] unreachable=[]
+  со знакомой [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage]
+    ListUnitsByAccessPoints:       units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/MultimediaStorage.NoSuch] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/MultimediaStorage.NoSuch] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+  адаптер, одна точка
+time=2026-11-27T12:55:13.209+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 2ms: units=[] notFound=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage] unreachable=[] ошибка=<nil>
+  адаптер, со знакомой
+time=2026-11-27T12:55:13.212+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=1
+    адаптер за 3ms: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0 ap=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] notFound=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage] unreachable=[] ошибка=<nil>
+
+== случай 2 u1 без FEATURE_ACCESS_ARCHIVES_SETUP (u1, Node1): hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage
+  ждём: AP: исходная точка; ListUnits*: исходная строка
+  одна точка [hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+  со знакомой [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+  адаптер, одна точка
+time=2026-11-27T12:55:13.219+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 1ms: units=[] notFound=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[] ошибка=<nil>
+  адаптер, со знакомой
+time=2026-11-27T12:55:13.220+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 1ms: units=[] notFound=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[] ошибка=<nil>
+
+== случай 3 канала 7 нет (admin, Node1): hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0
+  ждём: AP: hosts/Node1/DeviceIpint.1/VideoChannel.7; ListUnits*: исходная строка
+  одна точка [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/DeviceIpint.1/VideoChannel.7] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/DeviceIpint.1/VideoChannel.7] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0] unreachable=[]
+  со знакомой [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0]
+    ListUnitsByAccessPoints:       units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/DeviceIpint.1/VideoChannel.7] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/DeviceIpint.1/VideoChannel.7] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0 hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0] unreachable=[]
+  адаптер, одна точка
+time=2026-11-27T12:55:13.246+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 3ms: units=[] notFound=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0] unreachable=[] ошибка=<nil>
+  адаптер, со знакомой
+time=2026-11-27T12:55:13.249+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=1
+    адаптер за 3ms: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0 ap=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] notFound=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0] unreachable=[] ошибка=<nil>
+
+== случай 4 нет устройства (admin, Node1): hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0
+  ждём: не выведено — записать факт
+  одна точка [hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/DeviceIpint.99999/VideoChannel.0] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/DeviceIpint.99999/VideoChannel.0] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] unreachable=[]
+  со знакомой [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0]
+    ListUnitsByAccessPoints:       units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/DeviceIpint.99999/VideoChannel.0] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/DeviceIpint.99999/VideoChannel.0] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] unreachable=[]
+  адаптер, одна точка
+time=2026-11-27T12:55:13.275+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 1ms: units=[] notFound=[hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] unreachable=[] ошибка=<nil>
+  адаптер, со знакомой
+time=2026-11-27T12:55:13.278+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=1
+    адаптер за 2ms: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0 ap=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] notFound=[hosts/Node1/DeviceIpint.99999/SourceEndpoint.video:0:0] unreachable=[] ошибка=<nil>
+
+== случай 5 u1 без FEATURE_ACCESS_DEVICES_SETUP (u1, Node1): hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0
+  ждём: AP: исходная точка; ListUnits*: исходная строка
+  одна точка [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+  со знакомой [hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]
+    ListUnitsByAccessPoints:       units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+  адаптер, одна точка
+time=2026-11-27T12:55:13.284+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 1ms: units=[] notFound=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[] ошибка=<nil>
+  адаптер, со знакомой
+time=2026-11-27T12:55:13.285+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=0
+    адаптер за 1ms: units=[] notFound=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage] unreachable=[] ошибка=<nil>
+
+== случай 6: точки случаев 1 и 3 через Node2 (объекты Node1)
+  ждём: как случаи 1 и 3
+    ListUnitsByAccessPoints:       units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/MultimediaStorage.NoSuch hosts/Node1/DeviceIpint.1/VideoChannel.7] unreachable=[]
+    ListUnitsByAccessPointsStream: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0] not_found=[hosts/Node1/MultimediaStorage.NoSuch hosts/Node1/DeviceIpint.1/VideoChannel.7] unreachable=[]
+    ListUnits:                     units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0 hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+    ListUnitsStream:               units=[] not_found=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0 hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] unreachable=[]
+time=2026-11-27T12:55:13.308+05:00 level=DEBUG msg="потоковое чтение объектов NGP завершено" iterations=1 units=1
+    адаптер за 3ms: units=[hosts/Node1/DeviceIpint.1/VideoChannel.0 ap=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] notFound=[hosts/Node1/MultimediaStorage.NoSuch/MultimediaStorage hosts/Node1/DeviceIpint.1/SourceEndpoint.video:7:0] unreachable=[] ошибка=<nil>

@@ -160,6 +160,7 @@ func main() {
 	kvTest := flag.Bool("kv", false, "ЗАПИСЬ: пробные коммиты SharedKV под configurator/probe/ и их удаление")
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
+	r2 := flag.Bool("r2", false, "только чтение: волна Р2 — форма not_found_objects для точек доступа (П-С-25): четыре RPC ListUnits* под администратором и u1 на Node1 и Node2, затем адаптер бакенда с журналом кругов")
 	r1CC := flag.Bool("r1-cc", false, "ЗАПИСЬ (попытка): с -r1 — ChangeConfig changed около 4 МиБ на несуществующие uid DeviceIpint.99999 узлов")
 	licRead := flag.Bool("lic-read", false, "только чтение: волна З3 — GetNodeRestrictions Node1 и Node2, IsPossibleToLaunch DeviceIpint и DeviceNVR")
 	license := flag.Bool("license", false, "только лицензия домена (GetDomainLicenseKeyInfo); серийный номер не печатается")
@@ -212,6 +213,10 @@ func main() {
 			n = "Node1"
 		}
 		probeVolRead(nodes, creds, n)
+		return
+	}
+	if *r2 {
+		probeR2(nodes, creds)
 		return
 	}
 	if *r1 {
