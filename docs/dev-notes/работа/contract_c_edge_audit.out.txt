@@ -1,0 +1,299 @@
+== Прямые тесты ==
+api-archive.js:51 | catalog | вне списков; SKIP kind:archive.edge | Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind | needs=createUnits,kind:archive.edge
+api-archive.js:66 | write | вне списков; SKIP kind:archive.edge | Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет | needs=createUnits,patchUnit,kind:archive.edge
+api-archive.js:93 | write | вне списков; SKIP kind:archive.edge | Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры | needs=patchUnit,deleteUnit,kind:archive.edge,kind:camera
+api-archive.js:187 | write | вне списков; SKIP kind:storage | replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream | needs=patchUnit,kind:storage,kind:camera
+api-archive.js:199 | write | вне списков; SKIP kind:storage | replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED | needs=patchUnit,kind:storage,kind:camera
+api-archive.js:215 | write | known_fail M:559; RUN/FAIL | replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину | needs=patchUnit,deleteUnit,kind:camera
+api-archive.js:232 | write | вне списков; SKIP kind:storage | replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком | needs=patchUnit,kind:storage,kind:camera
+api-archive.js:257 | write | вне списков; SKIP kind:storage | Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает | needs=patchUnit,kind:storage,kind:camera
+api-archive.js:268 | write | вне списков; SKIP createArchiveWatch | Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403 | needs=createArchiveWatch
+api-archive.js:293 | write | вне списков; SKIP kind:storage | Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома | needs=patchUnit,kind:storage
+api-archive.js:308 | write | вне списков; SKIP kind:storage | Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение | needs=patchUnit,kind:storage,kind:camera
+api-archive.js:373 | write | вне списков; SKIP kind:storage | Микрофон записи: запись mic этой камеры, null — первый | needs=patchUnit,kind:storage,kind:camera
+api-archive.js:398 | write | вне списков; SKIP createArchiveWatch, kind:storage | Обход архива: завести, умолчания, правка, снять; отказы | needs=createArchiveWatch,kind:storage
+api-archive.js:420 | write | вне списков; SKIP createArchiveWatch, kind:storage | Обход архива: снята камера — снят и он; снят архив — только ищет | needs=createArchiveWatch,deleteUnit,kind:storage
+api-devices.js:242 | write | вне списков; SKIP kind:sensor | Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вида без полей — отказ | needs=kind:sensor,createUnits,patchUnit
+api-edge.js:41 | read-writable | вне списков; SKIP implements:vms.edge/1, kind:storage | Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря | needs=patchUnit,implements:vms.edge/1,kind:storage,profile:vms.edge/1
+api-edge.js:73 | write | вне списков; SKIP implements:vms.edge/1 | Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode | needs=patchUnit,implements:vms.edge/1,kind:camera,profile:vms.edge/1
+api-edge.js:105 | write | вне списков; SKIP implements:vms.edge/1, kind:ipsrv | Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка | needs=patchUnit,implements:vms.edge/1,kind:ipsrv,profile:vms.edge/1
+api-edge.js:124 | write | вне списков; SKIP implements:vms.edge/1, kind:storage | Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica | needs=patchUnit,implements:vms.edge/1,kind:storage,profile:vms.edge/1
+api-edge.js:149 | write | вне списков; SKIP implements:vms.edge/1, clock, kind:storage | Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и replication.done | needs=patchUnit,implements:vms.edge/1,clock,kind:storage,profile:vms.edge/1
+api-edge.js:175 | write | вне списков; SKIP implements:vms.edge/1, clock, kind:storage | Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает | needs=patchUnit,implements:vms.edge/1,clock,kind:storage,profile:vms.edge/1
+api-edge.js:192 | write | вне списков; SKIP implements:vms.edge/1, clock, kind:storage | Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed | needs=patchUnit,implements:vms.edge/1,clock,kind:storage,profile:vms.edge/1
+api-edge.js:220 | write | вне списков; SKIP implements:vms.edge/1, clock, kind:storage, createRule | Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила) | needs=patchUnit,implements:vms.edge/1,clock,kind:storage,createRule,profile:vms.edge/1
+api-edge.js:277 | write | вне списков; SKIP implements:vms.edge/1, createRule | Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида | needs=patchUnit,implements:vms.edge/1,createRule,kind:camera,profile:vms.edge/1
+api-edge.js:296 | write | вне списков; SKIP implements:vms.edge/1, createRule, kind:storage | Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned | needs=patchUnit,implements:vms.edge/1,createRule,kind:storage,profile:vms.edge/1
+api-edge.js:311 | write | вне списков; SKIP implements:vms.edge/1, clock | Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает | needs=patchUnit,implements:vms.edge/1,clock,kind:camera,profile:vms.edge/1
+api-edge.js:334 | write | вне списков; SKIP implements:vms.edge/1, kind:storage, createRule | Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит | needs=patchUnit,implements:vms.edge/1,kind:storage,createRule,profile:vms.edge/1
+api-edge.js:349 | write | вне списков; SKIP implements:vms.edge/1, kind:ipsrv | Правка скорости не трогает камеры; mode all — только если все камеры (кроме исключённых) забирают с хранилища; смешанное — off | needs=patchUnit,implements:vms.edge/1,kind:ipsrv,profile:vms.edge/1
+api-edge.js:368 | write | вне списков; SKIP implements:vms.edge/1 | Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always | needs=patchUnit,implements:vms.edge/1,kind:camera,profile:vms.edge/1
+api-edge.js:383 | write | вне списков; SKIP implements:vms.edge/1, kind:ipsrv | Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту | needs=patchUnit,implements:vms.edge/1,kind:ipsrv,profile:vms.edge/1
+api-edge.js:401 | write | вне списков; SKIP implements:vms.edge/1, clock, kind:storage | Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ | needs=patchUnit,implements:vms.edge/1,clock,kind:storage,profile:vms.edge/1
+api-edge.js:426 | write | вне списков; SKIP implements:vms.edge/1, clock, kind:storage | Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется | needs=patchUnit,implements:vms.edge/1,clock,kind:storage,profile:vms.edge/1
+api-edge.js:444 | write | вне списков; SKIP implements:vms.edge/1 | Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено | needs=patchUnit,implements:vms.edge/1,kind:camera,profile:vms.edge/1
+
+== Смежные тесты ==
+api-storage.js:187 | known_fail M:556; RUN/FAIL | Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть | needs=deleteUnit,revertOperation,implements:vms.archive/1,profile:vms.archive/1
+api-automation.js:944 | вне списков; SKIP createRule | Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска | needs=kind:camera
+
+== Общие тесты каталога ==
+api-units.js:58 | вне списков; SKIP kind:security_controller/CONTROLLER | /kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304 | needs=listKinds,getKind,kind:security_controller/CONTROLLER
+api-units.js:84 | вне списков; RUN | Профили 0.25.0: version и uses в GET /kinds — M.m своей старшей, зависимость не младше указанной | needs=listKinds
+api-units.js:1074 | required M:349; RUN | Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1 | needs=listKinds,kind:camera
+
+== Количества ==
+DIRECT_TOTAL 33
+DIRECT_BY_FILE {'api-archive.js': 14, 'api-devices.js': 1, 'api-edge.js': 18}
+DIRECT_SLICES {'catalog': 1, 'read-writable': 1, 'write': 31}
+DIRECT_KNOWN_FAIL 1
+DIRECT_SKIP 32
+DIRECT_REQUIRED 0
+EDGE_CLOCK_REAL_SKIP 7
+READ_ONLY_CATALOG_CANDIDATES 1
+BACKEND_KINDS 8
+BACKEND_EDGE_PROFILE 1
+BACKEND_EDGE_IMPLEMENTERS 0
+BACKEND_STORAGE_KIND 0
+BACKEND_ARCHIVE_EDGE_KIND 0
+ONE_DOMAIN_KINDS 19
+ONE_DOMAIN_UNITS 342
+ONE_DOMAIN_STORAGE_UNITS 0
+ONE_DOMAIN_ARCHIVE_EDGE_UNITS 1
+ONE_DOMAIN_EDGE_PROFILE 1
+DEMO_KINDS 36
+DEMO_UNITS 743
+DEMO_STORAGE_UNITS 37
+DEMO_ARCHIVE_EDGE_UNITS 1
+DEMO_EDGE_PROFILE 1
+EDGE_PROFILE_PROPERTIES 4
+EDGE_PROFILE_STATUS 3
+ARCHIVE_EDGE_X_FIELDS 10
+ARCHIVE_EDGE_X_VALUES {"address": "disk", "admits": true, "archiveModeDefault": "backup", "archiveModes": ["backup", "always"], "check": false, "encryption": false, "recordModes": [], "replicaSource": true, "serverRequired": true, "serverWide": true}
+UNIT_REQUIRED 6
+EDGE_STATUS_REQUIRED 2
+EDGE_GAP_REQUIRED 3
+X_ARCHIVE_REQUIRED 9
+
+== Опоры ==
+ok /home/roman/Work/consolem/api/profiles/vms.edge.md:8 | Виды эталонного набора: `storage`.
+ok /home/roman/Work/consolem/api/profiles/vms.edge.md:14 | | `replication` | object | Настройка репликации в архив сервера. `mode`: `off` — сервер сам не забирает (правила с `replicate` и ручной забо
+ok /home/roman/Work/consolem/api/profiles/vms.edge.md:23 | | `replicationStatus` | object | `state`: `off`, `waiting` (есть что забрать, нет связи), `planned` (ждёт правила, ручного забора или времен
+ok /home/roman/Work/consolem/api/profiles/vms.edge.md:24 | | `mediaOk` | boolean | Носитель устройства на месте и пишет. Нет значения — true. false: хранилище ждёт, забор не идёт, сервер поднимает од
+ok /home/roman/Work/consolem/api/profiles/vms.edge.md:25 | | `profileG` | boolean | Устройство отдаёт записи по ONVIF Profile G. Нет значения — true. false: хранилище ждёт, забор не идёт, сервер подн
+ok /home/roman/Work/consolem/api/profiles/vms.archive.md:8 | Виды эталонного набора: `archive.local`, `archive.network`, `archive.cloud`, `archive.backup`, `archive.edge`, `archive.incidents`.
+ok /home/roman/Work/consolem/api/BACKEND.md:170 | - **Виды хранилищ.** Вид хранилища — вид объекта `archive.<код>` с профилем `vms.archive/1`, что он умеет — `x-archive` описания вида (схема
+ok /home/roman/Work/consolem/api/BACKEND.md:171 | - **`replica` и `backup`.** `replica` забирает записи без постоянного потока. `replicaFrom` у камеры и строки `extraArchives`: `null` — встр
+ok /home/roman/Work/consolem/api/BACKEND.md:174 | - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit
+ok /home/roman/Work/consolem/api/README.md:273 | - **Профиль `vms.edge/1`** у вида `storage` (встроенное хранилище: карта камеры, диск регистратора). Свойство `replication` (п. 1 запроса): 
+ok /home/roman/Work/consolem/api/README.md:277 | - **Событие потока `replication.changed`** (п. 3 дополнения): `kind: storage`, `entityId` — хранилище, `payload {state, cameraId?, gap?}`. П
+ok /home/roman/Work/consolem/api/fixtures/one-domain.json:1368 | "kind": "archive.edge",
+ok /home/roman/Work/consolem/api/fixtures/one-domain.json:1496 | "recordModes": [],
+ok /home/roman/Work/consolem/api/fixtures/one-domain.json:1498 | "serverWide": true,
+ok /home/roman/Work/consolem/api/fixtures/one-domain.json:1504 | "address": "disk",
+ok /home/roman/Work/consolem/api/fixtures/one-domain.json:9552 | "kind": "archive.edge",
+ok /home/roman/Work/consolem/api/fixtures/demo.json:6828 | "kind": "storage",
+ok /home/roman/Work/consolem/api/fixtures/demo.json:6835 | "parents": [
+ok /home/roman/Work/consolem/api/fixtures/demo.json:6840 | "vms.edge/1"
+ok /home/roman/Work/consolem/api/fixtures/demo.json:6843 | "bulkSet"
+ok /home/roman/Work/consolem/api/openapi.json:10704 | "replication.changed": "Изменилось состояние репликации встроенного хранилища (профиль vms.edge/1): kind=storage, entityId — хранилище, payl
+ok /home/roman/Work/consolem/api/openapi.json:18601 | "serverRequired",
+ok /home/roman/Work/consolem/api/openapi.json:18921 | "description": "Что у этого объекта правится сейчас: имена полей UnitPatch — name и имена свойств. Нет поля — решает описание вида (name — п
+ok /home/roman/Work/consolem/api/openapi.json:19576 | "state",
+ok /home/roman/Work/consolem/api/openapi.json:19577 | "gaps"
+ok /home/roman/Work/consolem/tests/harness.js:257 | const usableKind = (code) => !!KINDS && KINDS.items.some((k) => k.kind === code && ((k.capabilities || []).includes("create") || ((RAW && RA
+ok /home/roman/Work/consolem/tests/harness.js:290 | if (n.startsWith("implements:")) return !KINDS || !KINDS.items.some((k) => (k.implements || []).includes(n.slice(11)) && usableKind(k.kind))
+ok /home/roman/Work/consolem/tests/api-archive.js:59 | assert.eq(archives.map((x) => x.kind).sort(), kinds, fixtureName === "demo" ? "шесть видов с cloud" : "пять видов, cloud не объявляется");
+ok /home/roman/Work/consolem/tests/api-archive.js:312 | assert.eq([cardRec.writable, list.filter((u) => writable(u)).length], [["recordMode", "sizeBytes", "replication"], 1], "одна карта в наборе"
+ok /home/roman/Work/consolem/tests/api-archive.js:319 | assert.eq(plain.writable, ["replication"], "у обычного встроенного — только репликация");
+ok /home/roman/Work/consolem/tests/api-edge.js:20 | const S = { off: id(30000029), all: id(30000042), wait: id(30000040), lost: id(30000045), nvr: id(30000047), card: id(30000124) };
+ok /home/roman/Work/consolem/tests/api-edge.js:47 | assert.eq(all.writable, ["replication"], "правится настройка");
+ok /home/roman/Work/consolem/index.html:4591 | function profileKinds(id){return[...KINDS.keys()].filter(k=>(KINDS.get(k).implements||[]).includes(id))}
+ok /home/roman/Work/consolem/index.html:14463 | if(archScope(n))return edgeOn()?[["stor","Хранилища"],["edges","Встроенные хранилища"],["gen","Общие"]]:[["stor","Хранилища"],["gen","Общие"
+ok /home/roman/Work/consolem/index.html:35421 | return{type:r.mode==="all"?"all":"off",arch:r.archiveId||null,speed:r.speedLimitMbps||0,excl:new Set(r.excludedCameras||[])};
+ok /home/roman/Work/consolem/index.html:35446 | const s=st.replicationStatus;if(!s||typeof s!=="object")return null;
+ok /home/roman/Work/consolem/index.html:35541 | const rows=[[st.online!==false&&st.mediaOk!==false,nvr?"Диск регистратора на месте и пишет":"Карта на месте и пишет",st.online===false?"Нет 
+ok /home/roman/Work/consolem/index.html:35542 | [st.profileG!==false,"Устройство отдаёт записи по ONVIF Profile G",st.profileG===false?"Устройство не отдаёт записи по ONVIF Profile G. Серв
+ok /home/roman/Work/consolem/index.html:35552 | function edgePatch(id,set,done,quiet){
+ok /home/roman/Work/consolem/index.html:35649 | if(!edgeOn())return"";
+ok /home/roman/Work/consolem/index.html:35680 | function edgeOn(){return profileKinds("vms.edge/1").length>0}
+ok /home/roman/Work/configurator-backend.kimi-contract-c-edge/internal/kinds/data/kinds.json:4453 | "id": "vms.edge/1",
+ok /home/roman/Work/configurator-backend.kimi-contract-c-edge/internal/caps/caps.go:13 | var Declared = []string{
+ok /home/roman/Work/configurator-backend.kimi-contract-c-edge/tests/acceptance/manifest.yaml:471 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchem
+ok /home/roman/Work/configurator-backend.kimi-contract-c-edge/tests/acceptance/manifest.yaml:559 | - {test: "replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину", until: owner, reas
+ok /home/roman/Work/configurator-backend.kimi-contract-c-edge/scripts/stand-fixture.py:183 | result["units"] = copy.deepcopy(units)
+
+== Ссылки заметки ==
+ok M:559 | - {test: "replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину", until: owner, reas
+ok C/api/fixtures/one-domain.json:1368-1391 | "kind": "archive.edge",
+ok C/tests/api-archive.js:33-36 | // Карта сервера строкой UnitCreate: хранилище archive.edge под сервером, первый том — дочерний той же строки
+ok C/api/fixtures/demo.json:6828-6841 | "kind": "storage",
+ok C/api/README.md:273 | - **Профиль `vms.edge/1`** у вида `storage` (встроенное хранилище: карта камеры, диск регистратора). Свойство `replication` (п. 1 запроса): 
+ok C/api/BACKEND.md:174 | - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit
+ok C/api/fixtures/demo.json:6842-6844 | "capabilities": [
+ok C/api/profiles/vms.archive.md:8 | Виды эталонного набора: `archive.local`, `archive.network`, `archive.cloud`, `archive.backup`, `archive.edge`, `archive.incidents`.
+ok C/api/profiles/vms.edge.md:8 | Виды эталонного набора: `storage`.
+ok C/api/profiles/vms.edge.json:9-18 | "uses": [
+ok C/tests/api-archive.js:321 | assert.ok(!(await env.list("/units?implements=vms.archive/1")).some((a) => a.uid === cardRec.uid), "среди хранилищ её нет");
+ok C/api/fixtures/one-domain.json:1492-1505 | "x-archive": {
+ok C/api/openapi.json:18597-18611 | "x-archive": {
+ok C/api/openapi.json:18660-18666 | "archiveModeDefault": {
+ok C/api/BACKEND.md:170 | - **Виды хранилищ.** Вид хранилища — вид объекта `archive.<код>` с профилем `vms.archive/1`, что он умеет — `x-archive` описания вида (схема
+ok C/api/fixtures/one-domain.json:1404-1412 | "schema": {
+ok C/tests/api-archive.js:72-73 | const [made] = (await create(env, card())).done[0].units;
+ok C/api/fixtures/one-domain.json:9550-9564 | {
+ok C/index.html:35319-35321 | function edgeStorage(n){return(n?.devices||[]).find(d=>handOf(d,"storage"))||null}
+ok C/index.html:35709-35716 | // Вкладки камеры читают только хранилище этой камеры или её регистратора, а не все хранилища системы
+ok C/api/BACKEND.md:171 | - **`replica` и `backup`.** `replica` забирает записи без постоянного потока. `replicaFrom` у камеры и строки `extraArchives`: `null` — встр
+ok C/index.html:9372 | if(k==="replicaFrom")return v?locName(archById(v)||{name:v}):i18n("Встроенное хранилище");
+ok C/api/profiles/vms.edge.md:14 | | `replication` | object | Настройка репликации в архив сервера. `mode`: `off` — сервер сам не забирает (правила с `replicate` и ручной забо
+ok C/tests/api-archive.js:93-107 | test("Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры", async () => {
+ok N/ngp-ответы-стенд-чтение.md:116-130 | ### 3.2. Родитель, uid и точка доступа
+ok C/api/openapi.json:5663-5671 | "/kinds": {
+ok C/index.html:35679-35680 | // Профиль vms.edge/1 объявил хоть один вид (встроенное хранилище, вид плагина): без него вкладок репликации нет
+ok C/api/openapi.json:18611 | "description": "x-archive — что умеет вид хранилища (у видов vms.archive/1). Читают сервер (смысл хранилища: обязателен ли сервер, поля тома
+ok C/api/openapi.json:5724 | "operationId": "getKind",
+ok C/tests/api-edge.js:291-293 | const events = (await env.ok("GET", "/kinds/storage")).events.map((e) => e.id);
+ok C/api/openapi.json:5860-5868 | "/units": {
+ok C/index.html:35705 | unitsAll({implements:"vms.edge/1"}).then(rows=>{rows.forEach(u=>{if(hwVer.has(u.uid))hwApplyUnit(u)});ruleIdxDrop();edgeLoadRepaint()}).catc
+ok C/index.html:35715 | unitsAll({implements:"vms.edge/1",parentId:id}).then(rows=>hwEnsure(rows.map(r=>r.uid)).then(()=>edgeRefresh(rows.map(r=>r.uid)))).then(()=>
+ok C/index.html:35721 | unitsAll({implements:"vms.edge/1"}).then(rows=>hwEnsure(rows.map(r=>r.uid)).then(()=>hwFullAll(rows.map(r=>r.uid)))).then(()=>{edgeLoad={don
+ok C/api/openapi.json:5962-5969 | {
+ok C/api/openapi.json:6108-6134 | "/units/{uid}": {
+ok C/index.html:35547-35555 | // Правка настройки: PATCH хранилища, затем камеры перечитываются — режим записи им ставит сервер
+ok C/api/openapi.json:5962-5969 | {
+ok C/index.html:35723-35726 | function edgeOfServer(sid){
+ok C/api/openapi.json:18826-18837 | "Unit": {
+ok C/api/profiles/vms.edge.json:20-64 | "replication": {
+ok C/index.html:35418-35421 | // Настройка с сервера: type — mode (off, all), arch — хранилище назначения, speed — предел, excl — исключённые камеры
+ok C/api/profiles/vms.edge.md:15-17 | | `enabled` | boolean (только чтение) | «Включено» | 1.1 |
+ok C/api/profiles/vms.edge.md:16 | | `recordMode` | string: `none`, `always`, `motion`, `sched`, `replica`, `backup` | «Когда писать»: Режим записи. replica — забирать записи 
+ok C/api/BACKEND.md:174 | - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit
+ok C/api/fixtures/demo.json:6928-6941 | "sizeBytes": {
+ok C/index.html:35751-35754 | const o=edgeOwner(st),p=edgeRep(st),s=edgeStat(st),t=archById(p.arch),nvr=handOf(o,"ipsrv");
+ok C/api/profiles/vms.edge.md:23 | | `replicationStatus` | object | `state`: `off`, `waiting` (есть что забрать, нет связи), `planned` (ждёт правила, ручного забора или времен
+ok C/api/openapi.json:19571-19589 | "EdgeReplicationStatus": {
+ok C/api/openapi.json:19687-19717 | "EdgeReplicationGap": {
+ok C/api/openapi.json:19591-19633 | "lagSec": {
+ok C/api/profiles/vms.edge.md:24-25 | | `mediaOk` | boolean | Носитель устройства на месте и пишет. Нет значения — true. false: хранилище ждёт, забор не идёт, сервер поднимает од
+ok C/index.html:35538-35545 | // Проверки перед репликацией: носитель и Profile G говорит сервер (status.observed.mediaOk, profileG)
+ok C/tests/api-edge.js:426-430 | test("Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется", async () => {
+ok C/index.html:35444-35459 | function edgeStat(st,camId){
+ok C/api/openapi.json:18916-18921 | "writable": {
+ok C/api/BACKEND.md:441 | | `readOnly`, `Unit.writable` | что у объекта правится: поле `readOnly` в схеме вида заполняет сервер; `Unit.writable` — что правится у этог
+ok C/api/openapi.json:6154-6179 | "patch": {
+ok C/api/README.md:274 | - **`mode all` и `recordMode: replica` — одно и то же.** `mode` в ответе — `all`, только если каждая камера, кроме `excludedCameras`, забира
+ok C/tests/api-edge.js:124-147 | test("Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica", asyn
+ok C/tests/api-edge.js:140-141 | const pr = await env.call("PATCH", U(s.uid), { properties: { sizeBytes: 1 } }, v(await get(env, S.off)));
+ok C/api/BACKEND.md:174 | - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit
+ok C/tests/api-archive.js:293-320 | test("Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома", async () => {
+ok C/api/BACKEND.md:174 | - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit
+ok C/tests/api-archive.js:66-107 | test("Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет", async () => {
+ok C/api/openapi.json:6067-6075 | "post": {
+ok C/api/openapi.json:6231-6256 | "delete": {
+ok C/api/openapi.json:10704 | "replication.changed": "Изменилось состояние репликации встроенного хранилища (профиль vms.edge/1): kind=storage, entityId — хранилище, payl
+ok C/index.html:35681-35697 | // Событие replication.changed: состояние хранилища изменилось — перечитать его и перерисовать то, что на экране
+ok C/api/openapi.json:10665-10690 | "enum": [
+ok C/api/fixtures/demo.json:7032-7066 | "events": [
+ok C/api/README.md:278 | - **События хранилища** (п. 4 дополнения): `replication.done` (сервер закончил забор), `replication.failed` с уточнением `reason` — `no_link
+ok C/tests/api-edge.js:277-294 | test("Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида"
+ok C/api/openapi.json:18051-18075 | "ArchiveFetchRequest": {
+ok C/api/server.js:5838-5844 | // Встроенное хранилище (vms.edge/1): пропуск, проверка носителя, отказ забора
+ok C/api/openapi.json:10984-11022 | "description": "edge.gap, edge.fail: камера регистратора, к которой относится пропуск или отказ"
+ok C/tests/harness.js:252-257 | // Профили системы (GET /kinds) — строятся после чтения видов
+ok C/tests/harness.js:289-290 | if (n.startsWith("profile:")) return !!ConsolemTestLayers.profileLack(n, DECLARED);
+ok B/internal/kinds/data/kinds.json:4453-4480 | "id": "vms.edge/1",
+ok B/internal/caps/caps.go:13-22 | var Declared = []string{
+ok M:471 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchem
+ok C/tests/api-archive.js:51 | test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", async () => {
+ok C/tests/api-archive.js:66 | test("Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет", async () => {
+ok C/tests/api-archive.js:93 | test("Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры", async () => {
+ok C/tests/api-archive.js:187 | test("replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", async () => {
+ok C/tests/api-archive.js:199 | test("replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED", async () => {
+ok C/tests/api-archive.js:215 | test("replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину", async () => {
+ok M:559 | - {test: "replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину", until: owner, reas
+ok C/tests/api-archive.js:232 | test("replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", async () => {
+ok C/tests/api-archive.js:257 | test("Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает", async () => {
+ok C/tests/api-archive.js:268 | test("Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+ok C/tests/api-archive.js:293 | test("Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома", async () => {
+ok C/tests/api-archive.js:308 | test("Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", async () => {
+ok C/tests/api-archive.js:373 | test("Микрофон записи: запись mic этой камеры, null — первый", async () => {
+ok C/tests/api-archive.js:398 | test("Обход архива: завести, умолчания, правка, снять; отказы", async () => {
+ok C/tests/api-archive.js:420 | test("Обход архива: снята камера — снят и он; снят архив — только ищет", async () => {
+ok C/tests/api-devices.js:242 | kindTest("sensor", "Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вида без полей — отказ", async ()
+ok C/tests/api-edge.js:41 | test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+ok C/tests/api-edge.js:73 | test("Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode", async () => {
+ok C/tests/api-edge.js:105 | test("Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из спи
+ok C/tests/api-edge.js:124 | test("Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica", asyn
+ok C/tests/api-edge.js:149 | test("Состояние: пропуск в очереди у камеры с mode all сервер забирает по часам — running, потом ok; пропуск done; replication.changed и rep
+ok C/tests/api-edge.js:175 | test("Состояние: у выключенной репликации пропуск ждёт (planned); нет связи — waiting; связь вернулась — забирает", async () => {
+ok C/tests/api-edge.js:192 | test("Потеря: пропуск, который сервер не забрал за срок хранения устройства, — lost; segment.lost камеры с from и to; replication.changed", 
+ok C/tests/api-edge.js:220 | test("Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (
+ok C/tests/api-edge.js:277 | test("Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида"
+ok C/tests/api-edge.js:296 | test("Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned
+ok C/tests/api-edge.js:311 | test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не т
+ok C/tests/api-edge.js:334 | test("Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит", async () => {
+ok C/tests/api-edge.js:349 | test("Правка скорости не трогает камеры; mode all — только если все камеры (кроме исключённых) забирают с хранилища; смешанное — off", async
+ok C/tests/api-edge.js:368 | test("Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always", async () => {
+ok C/tests/api-edge.js:383 | test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит 
+ok C/tests/api-edge.js:401 | test("Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ", async () =
+ok C/tests/api-edge.js:426 | test("Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется", async () => {
+ok C/tests/api-edge.js:444 | test("Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено", async () => {
+ok C/tests/api-storage.js:187 | test("Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернуть", 
+ok M:556 | - {test: "Хранилище: удалить путём ядра — replicaFrom (onDelete: keep) остаётся, запись ждёт: waiting, SOURCE_GONE; удаление назад не вернут
+ok C/tests/api-automation.js:944 | test("Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журн
+ok C/tests/api-units.js:58 | test("/kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304", async () => {
+ok C/tests/api-units.js:84 | test("Профили 0.25.0: version и uses в GET /kinds — M.m своей старшей, зависимость не младше указанной", async () => {
+ok C/tests/api-units.js:1074 | test("Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1
+ok M:258 | - "Профили: свойства ручных экранов — recordMode у vms.archive/1, channel, enabled, short у vms.talk/1, подключение и единицы у vms.acs/1"
+ok C/tests/api-assist.js:180 | test("Что за реплика, решает сервер: поля kind в запросе нет, слова правил — план правил, иначе настройка", async () => {
+ok C/tests/api-archive.js:54-61 | const archives = (await env.ok("GET", "/kinds")).items.filter((k) => (k.implements || []).includes("vms.archive/1"));
+ok B/scripts/stand-fixture.py:66-85 | def read_backend(backend):
+ok B/scripts/stand-fixture.py:180-185 | def build_fixture(original, units, me, stand_users=None):
+ok C/tests/api-edge.js:19-22 | // Хранилища набора: камера без репликации, камера с репликацией, камера без связи, регистратор
+ok C/tests/api-edge.js:58-66 | const nvr = await get(env, S.nvr);
+ok C/tests/api-archive.js:308-320 | test("Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", async () => {
+ok C/tests/api-edge.js:41-70 | test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+ok C/tests/api-archive.js:51 | test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", async () => {
+ok C/tests/api-archive.js:31-36 | const emptySrv = FX.servers.find((s) => s.allocated && s.online && !FX.archives.some((a) => a.kind === "edge" && a.serverId === s.id) && s.d
+ok M:4 | run: {fixture: one-domain, clock: real}
+ok B/internal/kinds/data/kinds.json:4453-4480 | "id": "vms.edge/1",
+ok C/index.html:4590-4591 | // Виды, которые объявили профиль (implements); описаний нет — пусто
+ok C/index.html:35679-35680 | // Профиль vms.edge/1 объявил хоть один вид (встроенное хранилище, вид плагина): без него вкладок репликации нет
+ok C/api/BACKEND.md:467 | - **Форма зовёт только объявленное.** При запуске обязательны `getMe`, `getReference`, `stream`, всё остальное — по `capabilities`. Раздела 
+ok C/index.html:35647-35652 | // Карточка на вкладке «Архив» камеры и регистратора: итог и переход к настройке
+ok C/index.html:14480 | if(n.type==="camera")return(can("startUnitLive")?[["view","Просмотр"]]:[]).concat([["gen","Подключение"],["vid","Видео"],["rec","Архив"],["d
+ok C/index.html:14462-14473 | function tabsForHand(n){
+ok C/index.html:14466-14472 | if(handOf(n,"server")&&isUnallocated(n.id))return[["gen","Общие"],["topo","Топология"]];
+ok C/api/BACKEND.md:170 | - **Виды хранилищ.** Вид хранилища — вид объекта `archive.<код>` с профилем `vms.archive/1`, что он умеет — `x-archive` описания вида (схема
+ok C/tests/harness.js:258-290 | function lacks(needs) {
+ok C/index.html:35679-35680 | // Профиль vms.edge/1 объявил хоть один вид (встроенное хранилище, вид плагина): без него вкладок репликации нет
+ok C/index.html:35709-35721 | // Вкладки камеры читают только хранилище этой камеры или её регистратора, а не все хранилища системы
+ok C/index.html:35751-35754 | const o=edgeOwner(st),p=edgeRep(st),s=edgeStat(st),t=archById(p.arch),nvr=handOf(o,"ipsrv");
+ok C/index.html:35418-35421 | // Настройка с сервера: type — mode (off, all), arch — хранилище назначения, speed — предел, excl — исключённые камеры
+ok C/index.html:35444-35459 | function edgeStat(st,camId){
+ok C/index.html:35538-35545 | // Проверки перед репликацией: носитель и Profile G говорит сервер (status.observed.mediaOk, profileG)
+ok C/index.html:35523-35535 | // Редактор репликации одного встроенного хранилища
+ok C/index.html:35400-35403 | function edgePullCardHtml(st){
+ok C/index.html:35584-35596 | function edgePull(id,from,to){
+ok N/ngp-ответы-стенд-чтение.md:118-138 | Верхнее чтение устройства вызывает `ListEmbeddedStorages` наряду с `ListVideoSources` (`NBL/IpintConfigurator.cpp:353-357`). Для каждой запи
+ok N/ngp-ответы-стенд-чтение.md:116-120 | ### 3.2. Родитель, uid и точка доступа
+ok N/ngp-ответы-стенд-чтение.md:114 | Драйвер создаёт рабочие объекты для каждой записи настроек (`MMS/CIpInt30.cpp:245-252`, `MMS/CIpInt30.cpp:679-695`). При включении хранилище
+ok C/api/README.md:276 | - **Проверки перед репликацией** (п. 6 запроса): `status.observed.mediaOk` — носитель на месте и пишет, `profileG` — устройство отдаёт запис
+ok C/tests/api-edge.js:426-430 | test("Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется", async () => {
+ok N/ngp-ответы-стенд-чтение.md:106-114 | ### 3.1. Когда появляется объект
+ok C/api/openapi.json:18921 | "description": "Что у этого объекта правится сейчас: имена полей UnitPatch — name и имена свойств. Нет поля — решает описание вида (name — п
+ok C/api/BACKEND.md:174 | - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit
+ok C/tests/api-edge.js:47 | assert.eq(all.writable, ["replication"], "правится настройка");
+ok C/tests/api-archive.js:319 | assert.eq(plain.writable, ["replication"], "у обычного встроенного — только репликация");
+ok C/tests/api-archive.js:293-320 | test("Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома", async () => {
+ok C/api/profiles/vms.edge.md:23 | | `replicationStatus` | object | `state`: `off`, `waiting` (есть что забрать, нет связи), `planned` (ждёт правила, ручного забора или времен
+ok C/api/openapi.json:19571-19589 | "EdgeReplicationStatus": {
+ok C/tests/api-edge.js:19-22 | // Хранилища набора: камера без репликации, камера с репликацией, камера без связи, регистратор
+ok C/tests/api-edge.js:58-66 | const nvr = await get(env, S.nvr);
+
+== Итог аудита ==
+ANCHORS 46
+REFS 167
+DIRECT_TESTS 33
+DISCREPANCIES 0
