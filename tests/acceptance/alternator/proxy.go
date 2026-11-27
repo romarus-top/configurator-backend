@@ -203,10 +203,10 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	body, status, err := readRequestBody(w, r)
 	if err != nil {
-		http.Error(w, http.StatusText(status), status)
 		p.writeRequestJournal(requestLogEntry{
 			Seq: seq, Method: r.Method, Path: r.URL.Path, Instance: instance, Status: status,
 		})
+		http.Error(w, http.StatusText(status), status)
 		return
 	}
 
@@ -239,24 +239,25 @@ func (p *alternator) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p.restartAfterRequest(seq)
 	if err != nil {
 		p.recordBadGateway()
-		http.Error(w, http.StatusText(http.StatusBadGateway), http.StatusBadGateway)
 		p.writeRequestJournal(requestLogEntry{
 			Seq: seq, Method: r.Method, Path: r.URL.Path, Instance: instance, Served: "",
 			Status: http.StatusBadGateway, Retried: retried, HeaderMS: headerMS,
 		})
+		http.Error(w, http.StatusText(http.StatusBadGateway), http.StatusBadGateway)
 		return
 	}
 	defer resp.Body.Close()
 	p.recordServed(served, seq)
+	// Запись журнала — до ответа клиенту: клиент, получивший заголовки, уже видит её в журнале.
+	p.writeRequestJournal(requestLogEntry{
+		Seq: seq, Method: r.Method, Path: r.URL.Path, Instance: instance, Served: served,
+		Status: resp.StatusCode, Retried: retried, HeaderMS: headerMS,
+	})
 	copyHeaders(w.Header(), resp.Header)
 	w.WriteHeader(resp.StatusCode)
 	if flusher, ok := w.(http.Flusher); ok {
 		flusher.Flush()
 	}
-	p.writeRequestJournal(requestLogEntry{
-		Seq: seq, Method: r.Method, Path: r.URL.Path, Instance: instance, Served: served,
-		Status: resp.StatusCode, Retried: retried, HeaderMS: headerMS,
-	})
 	if _, err := io.Copy(flushWriter{writer: w}, resp.Body); err != nil {
 		p.writeJournal(copyJournalEntry{Event: "copyFailed", Seq: seq, Served: served, Error: err.Error()})
 		if !errors.Is(err, context.Canceled) && !errors.Is(r.Context().Err(), context.Canceled) {

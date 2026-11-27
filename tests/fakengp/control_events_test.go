@@ -3,6 +3,7 @@ package fakengp_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -418,7 +419,11 @@ func TestControlEventsBreakRefusesUntilPauseEnds(t *testing.T) {
 			t.Fatalf("break %s: %d, want 400", body, rec.Code)
 		}
 	}
-	if rec := postControlPath(t, h, "/control/events/break", `{"ms":300}`); rec.Code != http.StatusOK {
+	// Пауза с запасом: между разрывом и отказом идут конец потока, чтение состояния и новый PullEvents.
+	// При 300 мс под нагрузкой пауза кончалась раньше отказа — задержка 310 мс перед pull роняла тест.
+	const pause = 1500 * time.Millisecond
+	breakAt := time.Now()
+	if rec := postControlPath(t, h, "/control/events/break", fmt.Sprintf(`{"ms":%d}`, pause.Milliseconds())); rec.Code != http.StatusOK {
 		t.Fatalf("break: %d %s", rec.Code, rec.Body)
 	}
 	expectStreamEnd(t, stream)
@@ -431,7 +436,7 @@ func TestControlEventsBreakRefusesUntilPauseEnds(t *testing.T) {
 		t.Fatalf("PullEvents в паузе: %v, want UNAVAILABLE", err)
 	}
 
-	time.Sleep(350 * time.Millisecond)
+	time.Sleep(time.Until(breakAt.Add(pause + 50*time.Millisecond)))
 	reopened, _ := n.pull(t, "break-new", filters)
 	expectHeartbeat(t, reopened)
 }

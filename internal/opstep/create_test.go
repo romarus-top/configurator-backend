@@ -213,12 +213,20 @@ func TestCreateStorageCompensateOnVolumeFail(t *testing.T) {
 	}
 }
 
+// Сроки тестов неизвестного исхода. ChangeConfig удержан после применения и истекает по Call; Resolve
+// ищет созданный объект один раз, в срок, тем же Call. При Call = 30 мс чтение узла под -race и нагрузкой
+// не успевало, и поиск кончался unknownOutcome (5 из 360 прогонов на одном процессоре). Запас — в несколько раз.
+const (
+	unknownOutcomeCall    = 200 * time.Millisecond
+	unknownOutcomeResolve = 400 * time.Millisecond
+)
+
 func TestCreateUnknownOutcomeFindsByDisplayID(t *testing.T) {
 	e := newStepEnv(t)
 	root := createRootItem(t, "camera", cameraProperties(""))
 	postStepControl(t, e, "/control/hold-change", `{"on":true,"after":true}`)
-	op, runner := newOperationRunner(t, e, []oprec.Item{root}, 60*time.Millisecond)
-	runner.Options.Call = 30 * time.Millisecond
+	op, runner := newOperationRunner(t, e, []oprec.Item{root}, unknownOutcomeResolve)
+	runner.Options.Call = unknownOutcomeCall
 	result := make(chan struct {
 		op  oprec.Op
 		err error
@@ -231,7 +239,7 @@ func TestCreateUnknownOutcomeFindsByDisplayID(t *testing.T) {
 		}{final, err}
 	}()
 	e.waitHold(t)
-	time.Sleep(60 * time.Millisecond)
+	time.Sleep(unknownOutcomeResolve)
 	postStepControl(t, e, "/control/hold-change", `{"on":false}`)
 	got := <-result
 	if got.err != nil || got.op.Items[0].State != "ok" || got.op.Items[0].CreatedID == nil {
@@ -246,8 +254,8 @@ func TestCreateStorageUnknownOutcomeFindsByColor(t *testing.T) {
 	e := newStepEnv(t)
 	storage := createRootItem(t, "archive.local", map[string]any{"storage": "block"})
 	postStepControl(t, e, "/control/hold-change", `{"on":true,"after":true}`)
-	op, runner := newOperationRunner(t, e, []oprec.Item{storage}, 60*time.Millisecond)
-	runner.Options.Call = 30 * time.Millisecond
+	op, runner := newOperationRunner(t, e, []oprec.Item{storage}, unknownOutcomeResolve)
+	runner.Options.Call = unknownOutcomeCall
 	result := make(chan struct {
 		op  oprec.Op
 		err error
@@ -260,7 +268,7 @@ func TestCreateStorageUnknownOutcomeFindsByColor(t *testing.T) {
 		}{final, err}
 	}()
 	e.waitHold(t)
-	time.Sleep(60 * time.Millisecond)
+	time.Sleep(unknownOutcomeResolve)
 	postStepControl(t, e, "/control/hold-change", `{"on":false}`)
 	got := <-result
 	if got.err != nil || got.op.Items[0].State != "ok" || got.op.Items[0].CreatedID == nil {
