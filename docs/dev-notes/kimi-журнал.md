@@ -1149,3 +1149,14 @@
 - **UNVERIFIED:** defaults и запись свойств, standalone added/removed и смена модели, П-С-22…П-С-24, работа репликации и предела скорости, активация/события и потеря носителя оставлены для стенда; живой NGP не вызывался.
 - **Проверка:** аудит — 209 опор, 139 ссылок-диапазонов, 6 вопросов, 4 свойства, 10 строк подделки, 9 стендовых проверок, расхождений 0. Код и соседние репозитории не менялись.
 - **Ревью (Claude, 2026-11-27):** принято. Аудит повторён: 139 ссылок, расхождений 0; сверены `IpintListUnit.cpp:1828-1864`, `ArchiveConfigurator.cpp:1906-1914`, `IpintConfiguratorHelper.cpp:1685-1698`.
+
+
+### 2026-11-27 · fake-c-edge-e2 · EmbeddedStorage в поддельном NGP
+- **Сделано:** модели `Virtual` со `embeddedStorageRef` получают `EmbeddedStorage.0` при создании устройства и при разборе набора; `Virtual several streams` остаётся без объекта, хотя standalone `added` возвращает uid.
+- **Хранение:** `Store.EmbeddedStorages` связывает объект с `DeviceUID`; отдельные индексы uid/AP/устройство не смешивают его с серверными `MultimediaStorage`. `configFingerprint` учитывает новый срез.
+- **Поведение:** чтение по uid и точке, дети перед `VideoChannel`, factory после `removed`, четыре свойства с диапазонами, права устройств/FULL, duplicate/remove/add и каскадное удаление воспроизводят `stand_edge.out.txt`.
+- **События:** правки дают пару Config пакета устройства, Camera/Archive/Component; включение и выключение дополнительно публикуют кэшируемую активацию по `MultimediaStorage.0`.
+- **Снимок для Е3:** `buildTree` создаёт хранилище по `properties.vendor/model` камеры после JSON Merge Patch, поэтому отдельный вызов создания не нужен; тест строит такой patch программно, не меняя `one-domain.json`.
+- **TDD и проверка:** RED — неизвестная модель `Virtual` и отсутствующий объект в снимке; новые тесты и весь пакет подделки зелёные. `go vet ./... && go test ./tests/fakengp/ && go test ./...` прошло; race упал только на известном `TestRetriesOnlyDialErrors/dial_error`, отдельный повтор зелёный.
+- **Файлы:** `tests/fakengp/{embedded,embedded_test,create,config,change,fixture}.go`; состояние Е2 в `.kimi-code/AGENTS.md`.
+- **Ревью (Claude, 2026-11-27):** принято. Дескрипторы четырёх свойств сверены со `stand_edge.out.txt:28`; свой прогон `go vet ./...`, `go test ./tests/fakengp/` и полный `go test ./...` зелёные. Не воспроизведено и для Е3 не нужно: перезапуск устройства при `removed` хранилища (события активации устройства и камеры, `stand_edge.out.txt:179-219`).

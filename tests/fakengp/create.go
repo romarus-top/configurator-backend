@@ -47,6 +47,10 @@ func (s *Server) addCreationLocked(resp *configpb.ChangeConfigResponse, parent *
 		for _, child := range children {
 			s.addStreamLocked(resp, parent, child)
 		}
+	case "EmbeddedStorage":
+		for _, child := range children {
+			s.addEmbeddedStorageLocked(resp, parent, child)
+		}
 	default:
 		return false
 	}
@@ -113,6 +117,11 @@ func creationProps(child *configpb.Unit) map[string]any {
 var fakeDriverModels = map[string]map[string]bool{
 	"ACME": {"Camera1": true},
 	"Axis": {"P3245-LV": true, "M3067-P": true, "A1001": true, "Q1656": true},
+	// /opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:338-359,388-419,420-457,460-481,485-505,508-541,545-566.
+	"Virtual": {
+		"Virtual": true, "Virtual several streams": true, "Virtual IP server": true,
+		"ExternalArchive": true, "ExternalArchive muted": true, "TestDevice": true, "generic": true,
+	},
 }
 
 func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, child *configpb.Unit) {
@@ -206,6 +215,12 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		s.store.Bindings = append(s.store.Bindings, Binding{StorageUID: archiveUID, CameraRef: videoAP, Props: bindingProperties(cameraProps)})
 	}
 	s.store.Cameras = append(s.store.Cameras, camera)
+	embedded, hasEmbedded := EmbeddedStorage{}, false
+	if hasEmbeddedStorageModel(camera) {
+		// Стенд: docs/dev-notes/работа/stand_edge.out.txt:6-21,24-30 — модельное хранилище создаётся вместе с устройством.
+		embedded, hasEmbedded = newEmbeddedStorage(camera), true
+		s.store.EmbeddedStorages = append(s.store.EmbeddedStorages, embedded)
+	}
 	s.store.Units = append(s.store.Units, cameraUnit, streamUnit)
 	s.store.byUID[videoAP] = cameraUnit
 	s.store.byUID[streamUID] = streamUnit
@@ -213,6 +228,9 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	s.store.Memberships = append(s.store.Memberships, Membership{GroupID: defaultGroupID, VideoAP: videoAP})
 	if s.configIdx != nil {
 		s.configIdx.addCamera(&s.store.Cameras[len(s.store.Cameras)-1])
+		if hasEmbedded {
+			s.configIdx.addEmbeddedStorage(&s.store.EmbeddedStorages[len(s.store.EmbeddedStorages)-1])
+		}
 		for i := range s.store.Bindings {
 			if s.store.Bindings[i].CameraRef == videoAP {
 				s.configIdx.addBinding(&s.store.Bindings[i])
@@ -223,7 +241,13 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	resp.Added = append(resp.Added, deviceUID)
 	s.PublishEvent(newConfigChangedEvent(deviceUID, nodeUID, eventspb.ConfigChangedEvent_ADDED, camera.ConfigETag))
 	s.PublishEvent(newCameraChangedEvent(videoAP, eventspb.CameraChangedEvent_ADDED))
+	if hasEmbedded {
+		s.PublishEvent(newArchiveChangedEvent(embedded.AccessPoint, eventspb.ArchiveChangedEvent_ADDED))
+	}
 	s.PublishEvent(newComponentChangedEvent(streamAccessPoint(camera, camera.Streams[0]), eventspb.ComponentChangedEvent_ADDED))
+	if hasEmbedded {
+		s.PublishEvent(newComponentChangedEvent(embedded.AccessPoint, eventspb.ComponentChangedEvent_ADDED))
+	}
 }
 
 func (s *Server) deviceExists(deviceUID string) bool {
@@ -467,6 +491,10 @@ func (s *Server) removeCreationLocked(resp *configpb.ChangeConfigResponse, unit 
 		if !s.removeStreamLocked(unit.GetUid()) {
 			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		}
+	case "EmbeddedStorage":
+		if !s.removeEmbeddedStorageLocked(unit.GetUid()) {
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		}
 	default:
 		return false
 	}
@@ -544,14 +572,25 @@ func (s *Server) removeDeviceLocked(deviceUID string) bool {
 	for _, camera := range removed {
 		refs[camera.VideoAP] = true
 	}
+	embedded, hasEmbedded := s.takeDeviceEmbeddedStorageLocked(deviceUID)
 	s.removeCameraRefs(refs)
 	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1108-1140 — корневой removed помечает весь пакет устройства.
 	s.PublishEvent(newConfigChangedEvent(deviceUID, removed[0].NodeUID, eventspb.ConfigChangedEvent_REMOVED, removed[0].ConfigETag))
-	for _, camera := range removed {
+	for i, camera := range removed {
 		s.PublishEvent(newCameraChangedEvent(camera.VideoAP, eventspb.CameraChangedEvent_REMOVED))
+		if i == 0 && hasEmbedded {
+			// Стенд: docs/dev-notes/работа/stand_edge.out.txt:527-554 — встроенный архив и компонент удаляются с устройством.
+			s.PublishEvent(newArchiveChangedEvent(embedded.AccessPoint, eventspb.ArchiveChangedEvent_REMOVED))
+		}
 		for _, stream := range camera.Streams {
 			s.PublishEvent(newComponentChangedEvent(streamAccessPoint(camera, stream), eventspb.ComponentChangedEvent_REMOVED))
 		}
+		if i == len(removed)-1 && hasEmbedded {
+			s.PublishEvent(newComponentChangedEvent(embedded.AccessPoint, eventspb.ComponentChangedEvent_REMOVED))
+		}
+	}
+	if hasEmbedded && enabled(embedded.Props) {
+		s.PublishCachedEvent(objectActivatedCacheTag(embedded.AccessPoint), newObjectActivatedEvent(embedded.AccessPoint, embedded.NodeUID, false))
 	}
 	for _, detector := range detectors {
 		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2633-2739 — серверные детекторы удаляются перехватчиками.

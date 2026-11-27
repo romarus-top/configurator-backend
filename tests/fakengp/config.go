@@ -157,6 +157,29 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 			continue
 		}
 		seen[accessPoint] = true
+		if embeddedUID := embeddedStorageUIDFromAP(accessPoint); embeddedUID != "" {
+			// Стенд: docs/dev-notes/работа/stand_edge.out.txt:310-311,453-454 — без device setup не переводится точка;
+			// после removed и без archive setup читается тот же EmbeddedStorage (:177-178,331-336).
+			if noDeviceSetup {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
+				continue
+			}
+			embedded := idx.embeddedByAP[accessPoint]
+			var camera *Camera
+			if embedded != nil {
+				camera = idx.byDevice[embedded.DeviceUID]
+			}
+			if embedded == nil || camera == nil {
+				resp.NotFoundObjects = append(resp.NotFoundObjects, embeddedUID)
+				continue
+			}
+			if s.unreachableUID(st, idx, embedded.UID) {
+				resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
+				continue
+			}
+			resp.Units = append(resp.Units, embeddedStorageUnit(*embedded, *camera, withProperties(req.GetDisplayMode()), s.opts.NoCameraFullAccess, st.Hidden[camera.VideoAP]))
+			continue
+		}
 		storage := idx.storageByAP[accessPoint]
 		if storage == nil && strings.HasSuffix(accessPoint, storageAPSuffix) && strings.Contains(accessPoint, "/MultimediaStorage.") {
 			// Р1-1, Н-В1: право проверяется до перевода точки (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:849-865);
@@ -300,6 +323,9 @@ type configStoreIndex struct {
 	byStorage         map[string]*Storage
 	storageByAP       map[string]*Storage
 	storagesByNode    map[string][]*Storage
+	embeddedByUID     map[string]*EmbeddedStorage
+	embeddedByAP      map[string]*EmbeddedStorage
+	embeddedByDevice  map[string]*EmbeddedStorage
 	byVolume          map[string]*Volume
 	volumesByStorage  map[string][]*Volume
 	byBinding         map[string]*Binding
@@ -348,6 +374,10 @@ func configFingerprint(st *Store) uint64 {
 	for i := range st.Storages {
 		sep(st.Storages[i].UID, st.Storages[i].NodeUID)
 	}
+	slice(len(st.EmbeddedStorages), unsafe.Pointer(unsafe.SliceData(st.EmbeddedStorages)))
+	for i := range st.EmbeddedStorages {
+		sep(st.EmbeddedStorages[i].UID, st.EmbeddedStorages[i].AccessPoint, st.EmbeddedStorages[i].DeviceUID, st.EmbeddedStorages[i].NodeUID)
+	}
 	slice(len(st.Volumes), unsafe.Pointer(unsafe.SliceData(st.Volumes)))
 	for i := range st.Volumes {
 		sep(st.Volumes[i].UID, st.Volumes[i].StorageUID)
@@ -370,7 +400,8 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 		byDevice: map[string]*Camera{}, channelsByDevice: map[string][]*Camera{},
 		byVideoAP: map[string]*Camera{}, byChannel: map[string]*Camera{}, byMicrophone: map[string]*Camera{},
 		camerasByNode: map[string][]*Camera{}, byStorage: map[string]*Storage{}, storageByAP: map[string]*Storage{},
-		storagesByNode: map[string][]*Storage{}, byVolume: map[string]*Volume{},
+		storagesByNode: map[string][]*Storage{}, embeddedByUID: map[string]*EmbeddedStorage{},
+		embeddedByAP: map[string]*EmbeddedStorage{}, embeddedByDevice: map[string]*EmbeddedStorage{}, byVolume: map[string]*Volume{},
 		volumesByStorage: map[string][]*Volume{}, byBinding: map[string]*Binding{},
 		bindingsByStorage: map[string][]*Binding{}, cameraHasNode: map[string]bool{},
 		byDetector: map[string]*Detector{}, detectorsByNode: map[string][]*Detector{},
@@ -397,6 +428,12 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 		idx.byStorage[storage.UID] = storage
 		idx.storageByAP[storage.UID+"/MultimediaStorage"] = storage
 		idx.storagesByNode[storage.NodeUID] = append(idx.storagesByNode[storage.NodeUID], storage)
+	}
+	for i := range st.EmbeddedStorages {
+		storage := &st.EmbeddedStorages[i]
+		idx.embeddedByUID[storage.UID] = storage
+		idx.embeddedByAP[storage.AccessPoint] = storage
+		idx.embeddedByDevice[storage.DeviceUID] = storage
 	}
 	for i := range st.Volumes {
 		volume := &st.Volumes[i]
@@ -430,14 +467,20 @@ func (idx *configStoreIndex) addCamera(camera *Camera) {
 	idx.cameraHasNode[camera.VideoAP] = camera.NodeUID != ""
 }
 
+func (idx *configStoreIndex) addEmbeddedStorage(storage *EmbeddedStorage) {
+	idx.embeddedByUID[storage.UID] = storage
+	idx.embeddedByAP[storage.AccessPoint] = storage
+	idx.embeddedByDevice[storage.DeviceUID] = storage
+}
+
 func (idx *configStoreIndex) addBinding(binding *Binding) {
 	idx.byBinding[archiveContextUID(binding.StorageUID, binding.CameraRef)] = binding
 	idx.bindingsByStorage[binding.StorageUID] = append(idx.bindingsByStorage[binding.StorageUID], binding)
 }
 
-// deviceUID — uid пути DeviceIpint: устройство, видеоканал, микрофон.
+// deviceUID — uid пути DeviceIpint: устройство, видеоканал, микрофон и встроенное хранилище.
 func (idx *configStoreIndex) deviceUID(uid string) bool {
-	return idx.byDevice[uid] != nil || idx.byChannel[uid] != nil || idx.byMicrophone[uid] != nil
+	return idx.byDevice[uid] != nil || idx.byChannel[uid] != nil || idx.byMicrophone[uid] != nil || idx.embeddedByUID[uid] != nil
 }
 
 // archiveUID — uid пути MultimediaStorage: хранилище, том, привязка.
@@ -456,6 +499,9 @@ func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
 		if camera := byUID[uid]; camera != nil {
 			return camera.NodeUID, true
 		}
+	}
+	if storage := idx.embeddedByUID[uid]; storage != nil {
+		return storage.NodeUID, true
 	}
 	if storage := idx.byStorage[uid]; storage != nil {
 		return storage.NodeUID, true
@@ -580,15 +626,28 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		// привязка). NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-858.
 		return nil
 	}
+	if storage := idx.embeddedByUID[uid]; storage != nil {
+		if camera := idx.byDevice[storage.DeviceUID]; camera != nil && camera.NodeUID != "" {
+			return embeddedStorageUnit(*storage, *camera, withProperties(mode), s.opts.NoCameraFullAccess, st.Hidden[camera.VideoAP])
+		}
+		return nil
+	}
 	if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
 		unit := cameraUnit(*camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
 		if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
+			if storage := idx.embeddedByDevice[uid]; storage != nil {
+				// Стенд: docs/dev-notes/работа/stand_edge.out.txt:24-26 — EmbeddedStorage идёт перед VideoChannel.
+				unit.Units = append(unit.Units, embeddedStorageUnit(*storage, *camera, withProperties(mode), s.opts.NoCameraFullAccess, false))
+			}
 			for _, channel := range idx.channelsByDevice[uid] {
 				if channel.NodeUID != "" && !st.Hidden[channel.VideoAP] {
 					// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:620-621, :839-853 — канал устройства укорочен.
 					unit.Units = append(unit.Units, videoChannelUnit(*channel, true, mode))
 				}
 			}
+		}
+		if mode&int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY) != 0 && idx.embeddedByDevice[uid] == nil && hasEmbeddedStorageModel(*camera) {
+			unit.Factory = append(unit.Factory, embeddedStorageFactory())
 		}
 		return unit
 	}

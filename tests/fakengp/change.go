@@ -169,6 +169,11 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	failedUnits := make([]bool, len(req.GetChanged()))
 	invalidUnits := make([]bool, len(req.GetChanged()))
 	for i, unit := range req.GetChanged() {
+		if handled, success := s.changeEmbeddedStorageLocked(unit); handled {
+			// Стенд: docs/dev-notes/работа/stand_edge.out.txt:316-320,417-421,459-463 — право устройств и FULL, не archive setup.
+			failedUnits[i] = !success
+			continue
+		}
 		// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareChangeUnit хранилища и привязки отвечает false
 		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095), и ChangeConfig даёт generic failed
 		// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174).

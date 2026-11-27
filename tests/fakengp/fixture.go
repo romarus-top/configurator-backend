@@ -76,6 +76,14 @@ type Storage struct {
 	ConfigETag string
 }
 
+// EmbeddedStorage — встроенное хранилище пакета устройства.
+type EmbeddedStorage struct {
+	Unit
+	DeviceUID   string
+	AccessPoint string
+	NodeUID     string
+}
+
 // Volume — том хранилища.
 type Volume struct {
 	Unit
@@ -115,20 +123,21 @@ type Store struct {
 	byUID    map[string]Unit
 	byServer map[string][]Unit // камеры по uid сервера
 
-	Folders      []Folder
-	Memberships  []Membership
-	Cameras      []Camera
-	Storages     []Storage
-	Volumes      []Volume
-	Bindings     []Binding
-	Detectors    []Detector
-	FreeNodes    []Unit
-	Hidden       map[string]bool
-	Stand        StandState
-	DeviceModels map[string][]string
-	multiChannel bool
-	revision     uint64
-	detectorSeq  uint64
+	Folders          []Folder
+	Memberships      []Membership
+	Cameras          []Camera
+	Storages         []Storage
+	EmbeddedStorages []EmbeddedStorage
+	Volumes          []Volume
+	Bindings         []Binding
+	Detectors        []Detector
+	FreeNodes        []Unit
+	Hidden           map[string]bool
+	Stand            StandState
+	DeviceModels     map[string][]string
+	multiChannel     bool
+	revision         uint64
+	detectorSeq      uint64
 }
 
 type fixtureFile struct {
@@ -478,6 +487,16 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		}
 		st.Cameras = append(st.Cameras, camera)
 		cameraByAP[camera.VideoAP] = camera
+	}
+
+	embeddedDevices := map[string]bool{}
+	for _, camera := range st.Cameras {
+		if embeddedDevices[camera.DeviceUID] || !hasEmbeddedStorageModel(camera) {
+			continue
+		}
+		// Стенд: docs/dev-notes/работа/stand_edge.out.txt:24-30 — модель создаёт хранилище в исходном пакете устройства.
+		st.EmbeddedStorages = append(st.EmbeddedStorages, newEmbeddedStorage(camera))
+		embeddedDevices[camera.DeviceUID] = true
 	}
 
 	storageByUID := map[string]Storage{}
