@@ -866,8 +866,7 @@ func (s *Server) unitNodeLocked(uid string) string {
 	if node, ok := s.archiveNodeLocked(uid); ok {
 		return node
 	}
-	if rest, ok := strings.CutPrefix(uid, "hosts/"); ok {
-		node, _, _ := strings.Cut(rest, "/")
+	if node := hostsNode(uid); node != "" {
 		return node
 	}
 	if i, ok := changeCameraIndex(s.store, uid); ok {
@@ -882,21 +881,27 @@ func (s *Server) unitNodeLocked(uid string) string {
 	return ""
 }
 
-// refuseNodesLocked — Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP правку и удаление объекта хранилищ не берёт ни
-// один конфигуратор (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095, :1170-1171). ChangeConfig узла
-// бросает исключение при планировании, до фиксации (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2810-2814,
+// refuseNodesLocked — Б2-2: объект в changed или removed, которого не берёт ни один конфигуратор, даёт отказ всему
+// узлу. ChangeConfig узла бросает исключение при планировании, до фиксации (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2810-2814,
 // :2850-2855, :2486-2493), и разветвитель ставит generic failed всем added, changed и removed узла (:146-174).
-// Стенд — docs/dev-notes/работа/stand_b2_mixed.out.txt:24-31. Добавление отказывает по объектам (addCreationLocked).
-// Возвращает запрос без объектов отказавших узлов и ответ с их отказами.
+// Так бывает в двух случаях. Без FEATURE_ACCESS_ARCHIVES_SETUP правку и удаление объекта хранилищ конфигуратор
+// хранилищ не берёт (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1094-1095, :1170-1171). Объект, которого
+// подделка не знает, она считает объектом без конфигуратора; узел — из префикса hosts/<узел>/, как у
+// GetHandlerNodeByUID (../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:450-462). Стенд — docs/dev-notes/работа/stand_b2_mixed.out.txt:24-31.
+// Добавление отказывает по объектам (addCreationLocked). Возвращает запрос без объектов отказавших узлов и ответ
+// с их отказами.
 func (s *Server) refuseNodesLocked(req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigRequest, *configpb.ChangeConfigResponse) {
 	resp := &configpb.ChangeConfigResponse{}
-	if !s.opts.NoArchiveSetup {
-		return req, resp
-	}
 	refused := map[string]bool{}
 	for _, units := range [][]*configpb.Unit{req.GetChanged(), req.GetRemoved()} {
 		for _, unit := range units {
 			if node, ok := s.archiveNodeLocked(unit.GetUid()); ok {
+				if s.opts.NoArchiveSetup {
+					refused[node] = true
+				}
+				continue
+			}
+			if node := hostsNode(unit.GetUid()); node != "" && !s.knownUnitLocked(unit.GetUid()) {
 				refused[node] = true
 			}
 		}
@@ -928,6 +933,36 @@ func (s *Server) refuseNodesLocked(req *configpb.ChangeConfigRequest) (*configpb
 		}
 	}
 	return rest, resp
+}
+
+// hostsNode — узел из uid вида hosts/<узел>/…; "" — у uid нет префикса узла.
+func hostsNode(uid string) string {
+	rest, ok := strings.CutPrefix(uid, "hosts/")
+	if !ok {
+		return ""
+	}
+	node, _, _ := strings.Cut(rest, "/")
+	return node
+}
+
+// knownUnitLocked — подделка знает объект и разбирает его правку или удаление сама (объекты хранилищ — archiveNodeLocked).
+// UNVERIFIED: отказ узла целиком на объект известного типа, которого нет в конфигурации, стенд не проверял.
+// По коду NGP это тоже исключение до фиксации (AcquireExistingState, ../ngp.axxon/BL/NativeBL/BatchLoader.h:183-193).
+func (s *Server) knownUnitLocked(uid string) bool {
+	if _, ok := s.store.embeddedStorageIndex(uid); ok {
+		return true
+	}
+	if _, ok := changeCameraIndex(s.store, uid); ok {
+		return true
+	}
+	if _, ok := changeStreamIndex(s.store, uid); ok {
+		return true
+	}
+	if _, _, ok := changePrivacyMaskIndex(s.store, uid); ok {
+		return true
+	}
+	_, ok := changeDetectorIndex(s.store, uid)
+	return ok
 }
 
 // dropEmptyChanged убирает из changed объекты без свойств, детей, шаблонов и opaque_params, как filter NGP.

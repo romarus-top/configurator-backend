@@ -261,6 +261,61 @@ func TestNoArchiveSetupMixedRequestRefusesWholeNode(t *testing.T) {
 	}
 }
 
+// Объект в changed или removed, которого не берёт ни один конфигуратор, даёт отказ всем added, changed и removed
+// его узла, и ничего не применяется: NGP бросает исключение при планировании (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2810-2814,
+// :2850-2855), разветвитель ставит generic failed всему запросу узла (:146-174). Стенд — stand_b2_mixed.out.txt:24-28.
+// Объект чужого узла этот узел не задевает: разветвитель делит запрос по узлам (:176-196).
+func TestUnknownUnitRefusesWholeNode(t *testing.T) {
+	channelUID := fakeDeviceUID + "/VideoChannel.0"
+	rename := func() *configpb.Unit {
+		return &configpb.Unit{Uid: channelUID, Type: "VideoChannel",
+			Properties: []*configpb.Property{stringChangeProperty("display_name", "Смешанный запрос")}}
+	}
+	unknown := func(node string) *configpb.Unit {
+		return &configpb.Unit{Uid: "hosts/" + node + "/B2NoConfigurator.1", Type: "B2NoConfigurator",
+			Properties: []*configpb.Property{stringChangeProperty("display_name", "Б2")}}
+	}
+	for _, tc := range []struct {
+		name    string
+		req     *configpb.ChangeConfigRequest
+		failed  int
+		renamed bool
+	}{
+		{name: "правка камеры и удаление неизвестного", failed: 2, req: &configpb.ChangeConfigRequest{
+			Changed: []*configpb.Unit{rename()}, Removed: []*configpb.Unit{unknown(fakeServerUID)}}},
+		{name: "правка камеры и правка неизвестного", failed: 2, req: &configpb.ChangeConfigRequest{
+			Changed: []*configpb.Unit{rename(), unknown(fakeServerUID)}}},
+		{name: "удаление хранилища и удаление неизвестного", failed: 2, req: &configpb.ChangeConfigRequest{
+			Removed: []*configpb.Unit{{Uid: fakeStorageUID, Type: "MultimediaStorage"}, unknown(fakeServerUID)}}},
+		{name: "неизвестный объект чужого узла", failed: 1, renamed: true, req: &configpb.ChangeConfigRequest{
+			Changed: []*configpb.Unit{rename()}, Removed: []*configpb.Unit{unknown("OtherNode")}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, token := rightsEnv(t, fakengp.Options{})
+			before := fakeProperty(readChangeUnits(t, e, token, channelUID)[channelUID], "display_name").GetValueString()
+			resp, err := e.cfg.ChangeConfig(withToken(token), tc.req)
+			if err != nil || len(resp.GetFailed()) != tc.failed || len(resp.GetFailedReason()) != tc.failed {
+				t.Fatalf("resp=%v err=%v; ожидали отказ %d объектам", resp, err, tc.failed)
+			}
+			for _, reason := range resp.GetFailedReason() {
+				if reason.GetCode() != configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN || reason.GetDescription() != "fanout request has failed" {
+					t.Fatalf("причина = %v", reason)
+				}
+			}
+			after := fakeProperty(readChangeUnits(t, e, token, channelUID)[channelUID], "display_name").GetValueString()
+			if tc.renamed && after != "Смешанный запрос" {
+				t.Fatalf("имя камеры = %q: отказ чужого узла задел этот узел", after)
+			}
+			if !tc.renamed && after != before {
+				t.Fatalf("имя камеры = %q, было %q: правка применилась при отказе узла", after, before)
+			}
+			if nodeChild(t, e, token, fakeStorageUID) == nil {
+				t.Fatal("хранилище пропало")
+			}
+		})
+	}
+}
+
 // changed без свойств, детей, шаблонов и opaque_params NGP отбрасывает до планирования
 // (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-267; стенд — первый прогон случая 7 -b2, 2026-11-28):
 // такой объект не даёт отказа, даже если его не берёт ни один конфигуратор.
