@@ -1,0 +1,5 @@
+узел Node1, адрес 192.168.1.51:11371
+роль u1: "operator" id=3500f7dc-7fd9-481b-89b9-2d5eb7efbda2, пользователей в роли 1
+до: {"cameraAccess":{"hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+[admin] права: наследуется — hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+после: {"cameraAccess":{"hosts/Node1/DeviceIpint.3/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
