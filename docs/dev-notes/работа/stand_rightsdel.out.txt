@@ -1,0 +1,79 @@
+узел Node1, адрес 192.168.1.51:11371
+== -rightsdel 2026-11-28T02:09:08+05:00; метка 020908; сценарий 4: false
+роль u1: "operator" id=3500f7dc-7fd9-481b-89b9-2d5eb7efbda2, пользователей в роли 1
+доступ роли u1 к камерам по умолчанию: CAMERA_ACCESS_ARCHIVE
+
+=== 1. Корень DeviceIpint и повтор uid (П-С-27)
+
+[admin] создать Node1/Virtual display_id=RD1020908 (77ms): {"added":["hosts/Node1/DeviceIpint.RD1020908"]}
+  [admin] ACL до записи: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+[admin] права: явное FORBID — hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+  [admin] ACL после FORBID: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_FORBID"}}
+  [u1] ListCameras при FORBID: hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0 нет (камер всего 4)
+
+[admin] удалить устройство (96ms): {}
+  [admin] ACL сразу после удаления: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+  [admin] ListUnits hosts/Node1/DeviceIpint.RD1020908: units=0 not_found=[hosts/Node1/DeviceIpint.RD1020908] unreachable=[]
+  [admin] ACL через 2 с после удаления: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+
+[admin] создать Node1/Virtual display_id=RD1020908 (77ms): {"added":["hosts/Node1/DeviceIpint.RD1020908"]}
+  uid: было hosts/Node1/DeviceIpint.RD1020908, стало hosts/Node1/DeviceIpint.RD1020908, совпадают true
+  [admin] ACL новое устройство с тем же uid: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+  [u1] ListCameras новое устройство: hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0 есть, camera_access=CAMERA_ACCESS_ARCHIVE (камер всего 3+)
+
+[admin] удалить новое устройство (88ms): {}
+
+=== 2. Точка без пакета устройства (П-С-28)
+  [admin] ListUnits hosts/Node1/DeviceIpint.RD1020908: units=0 not_found=[hosts/Node1/DeviceIpint.RD1020908] unreachable=[]
+  [admin] ACL до записи: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+[admin] права: явное FULL к точке без пакета — hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0=CAMERA_ACCESS_FULL, failed=[], ошибка=Internal "Operation failed"
+  [admin] ACL после FULL: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+[admin] права: UNSPECIFIED к точке без пакета — hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+  [admin] ACL после UNSPECIFIED: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+
+=== 3. Отдельный VideoChannel (П-С-27, П-П-1)
+
+[admin] создать Node1/Virtual IP server display_id=RD3020908 (106ms): {"added":["hosts/Node1/DeviceIpint.RD3020908"]}
+  дети устройства: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.RD3020908/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.0 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.1 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.2 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.3 UNIT_STATUS_ACTIVE
+  [admin] ACL канала 1 до записи: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+[admin] права: явное FORBID к каналу 1 — hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+  [admin] ACL канала 1 после FORBID: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0":"CAMERA_ACCESS_FORBID"}}
+  [u1] ListCameras канал 1 при FORBID: hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0 нет (камер всего 7)
+  [u1] ListCameras канал 0 для сравнения: hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:0:0 есть, camera_access=CAMERA_ACCESS_ARCHIVE (камер всего 3+)
+
+[admin] удалить VideoChannel.1 (82ms): {}
+  дети после удаления канала: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.RD3020908/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    Microphone hosts/Node1/DeviceIpint.RD3020908/Microphone.1 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.0 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.2 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.3 UNIT_STATUS_ACTIVE
+  [admin] ACL канала 1 после удаления канала: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0":"CAMERA_ACCESS_FORBID"}}
+
+[admin] добавить VideoChannel channel_id=1 (70ms): {"added":["hosts/Node1/DeviceIpint.RD3020908/VideoChannel.1"]}
+  дети после повторного канала: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.RD3020908/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.0 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.1 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.2 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.RD3020908/VideoChannel.3 UNIT_STATUS_ACTIVE
+  [admin] ACL канала 1 после повторного канала: {"cameraAccess":{"hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0":"CAMERA_ACCESS_FORBID"}}
+  [u1] ListCameras новый канал 1: hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0 нет (камер всего 7)
+[admin] права: вернуть каналу 1 UNSPECIFIED — hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+
+[admin] удалить устройство (83ms): {}
+
+=== возврат прав u1
+[admin] права: UNSPECIFIED — hosts/Node1/DeviceIpint.RD1020908/SourceEndpoint.video:0:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+[admin] права: UNSPECIFIED — hosts/Node1/DeviceIpint.RD3020908/SourceEndpoint.video:1:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+
+=== уборка
+  hosts/Node1/DeviceIpint.RD1020908 уже удалено
+  hosts/Node1/DeviceIpint.RD1020908 уже удалено
+  hosts/Node1/DeviceIpint.RD3020908 уже удалено
+событий всего за пробу: 0
