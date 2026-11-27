@@ -645,3 +645,24 @@ func TestFolderConfigAndMembershipRefreshWithoutRebuild(t *testing.T) {
 		}
 	})
 }
+
+// Е3-1 (docs/dev-notes/стенд-проверки-находки.md, «Волна Е3»): события архива и компонента по точке
+// встроенного архива устройства пропускаются. GetCamerasByComponents по ней отвечает not_found и на стенде
+// (docs/dev-notes/работа/stand_e3_edgecomp.out.txt:2-5), а камеру и пакет той же правки покрывают
+// CameraChangedEvent и ConfigChangedEvent (Е1-7).
+func TestEmbeddedArchiveEventsIgnored(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	const ap = "hosts/Node1/DeviceIpint.1/MultimediaStorage.0"
+	for _, action := range []string{ngp.ActionChanged, ngp.ActionAdded, ngp.ActionRemoved} {
+		r.sendAll([]ngp.Event{
+			{Kind: ngp.KindTopology, Source: ngp.SourceArchive, Name: ap, Action: action},
+			{Kind: ngp.KindTopology, Source: ngp.SourceComponent, Name: ap, Action: action},
+		})
+		r.clock.Advance(DefaultDebounce)
+	}
+	waitUntil(t, func() bool { return r.m.Stats().Ignored == 6 })
+	r.settle()
+	if stats := r.m.Stats(); stats.Fallbacks != 0 || rf.count() != 0 {
+		t.Fatalf("встроенный архив: %+v, чтений %d", stats, rf.count())
+	}
+}

@@ -1,0 +1,5 @@
+# go run ./.run/edgecomp (только чтение), 2026-11-27T17:53:44Z; утилита не в git: ListUnitsByAccessPoints и GetCamerasByComponents по …/DeviceIpint.N/MultimediaStorage.0 через Node1
+unit hosts/Node2/DeviceIpint.3/EmbeddedStorage.0 type=EmbeddedStorage; ap_not_found=[]; hosts/Node2/DeviceIpint.3/MultimediaStorage.0: err=<nil> not_found=[hosts/Node2/DeviceIpint.3/MultimediaStorage.0] unreachable=[] cameras=
+unit hosts/Node2/DeviceIpint.4/EmbeddedStorage.0 type=EmbeddedStorage; ap_not_found=[]; hosts/Node2/DeviceIpint.4/MultimediaStorage.0: err=<nil> not_found=[hosts/Node2/DeviceIpint.4/MultimediaStorage.0] unreachable=[] cameras=
+unit hosts/Node1/DeviceIpint.1/EmbeddedStorage.0 type=EmbeddedStorage; ap_not_found=[]; hosts/Node1/DeviceIpint.1/MultimediaStorage.0: err=<nil> not_found=[hosts/Node1/DeviceIpint.1/MultimediaStorage.0] unreachable=[] cameras=
+unit hosts/Node1/DeviceIpint.2/EmbeddedStorage.0 type=EmbeddedStorage; ap_not_found=[]; hosts/Node1/DeviceIpint.2/MultimediaStorage.0: err=<nil> not_found=[hosts/Node1/DeviceIpint.2/MultimediaStorage.0] unreachable=[] cameras=

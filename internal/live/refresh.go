@@ -68,6 +68,7 @@ type refreshPlan struct {
 // Полная пересборка остаётся для неизвестных типов и компонентов, которым нельзя найти камеру.
 func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 	var plan refreshPlan
+	events = w.dropEmbeddedArchiveEvents(events)
 	cameras := map[string]bool{}
 	addedCameras := map[string]bool{}
 	removedCameras := map[string]bool{}
@@ -345,6 +346,50 @@ func (w *watcher) classifyStorages(idx *index.Index, events []ngp.Event, storage
 		}
 	}
 	return false
+}
+
+// dropEmbeddedArchiveEvents пропускает события архива и компонента по точке встроенного архива
+// устройства …/DeviceIpint.N/MultimediaStorage.M (Е3-1). Индекс встроенных хранилищ не показывает (В-Е1),
+// а GetCamerasByComponents по такой точке отвечает not_found, и чтение пачки уходило в пересборку
+// (docs/dev-notes/работа/stand_e3_edgecomp.out.txt:2-5). Камеру и пакет устройства той же правки
+// покрывают CameraChangedEvent и ConfigChangedEvent (Е1-7, docs/dev-notes/стенд-проверки-находки.md).
+func (w *watcher) dropEmbeddedArchiveEvents(events []ngp.Event) []ngp.Event {
+	var out []ngp.Event
+	for n, ev := range events {
+		if (ev.Source == ngp.SourceArchive || ev.Source == ngp.SourceComponent) && embeddedArchiveAP(ev.Name) {
+			if out == nil {
+				out = slices.Clone(events[:n])
+			}
+			w.ignore(ev)
+			continue
+		}
+		if out != nil {
+			out = append(out, ev)
+		}
+	}
+	if out == nil {
+		return events
+	}
+	return out
+}
+
+// embeddedArchiveAP — точка доступа встроенного архива: последний сегмент MultimediaStorage.<id>
+// прямо под DeviceIpint.<n> (стенд: docs/dev-notes/работа/stand_edge.out.txt:24-30).
+func embeddedArchiveAP(accessPoint string) bool {
+	parent, last, ok := cutLast(accessPoint)
+	if !ok || !strings.HasPrefix(last, "MultimediaStorage.") || len(last) == len("MultimediaStorage.") {
+		return false
+	}
+	_, device, ok := cutLast(parent)
+	return ok && strings.HasPrefix(device, "DeviceIpint.")
+}
+
+func cutLast(s string) (head, tail string, ok bool) {
+	i := strings.LastIndex(s, "/")
+	if i < 0 {
+		return "", "", false
+	}
+	return s[:i], s[i+1:], true
 }
 
 // cameraRemovedByDevice проверяет по карте устройства, удаляется ли камера вместе с его пакетом.
