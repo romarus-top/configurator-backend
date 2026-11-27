@@ -183,6 +183,27 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		out.problem = pr
 		return nil
 	}
+	// Вид без правимых полей (Unit.writable = []): поле правки Validate уже отклонил 422 NOT_SUPPORTED,
+	// значит, правка пустая. Она ничего не пишет: ответ — объект из индекса после проверки If-Match,
+	// как у мока (../consolem/api/server.js:4683-4698). Путь камеры ниже прочитал бы объект из NGP
+	// как камеру и ответил 404.
+	if len(kinds.Writable(cached.Kind)) == 0 {
+		if cached.Version != p.ifMatch {
+			out.problem = problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
+			return nil
+		}
+		// Том — с состоянием, как в GET /units/{uid} (units.go, ветка volume).
+		if cached.Kind == "volume" {
+			if cached, err = readVolumeState(ctx, p.w.NGP, idx, cached); err != nil {
+				return err
+			}
+			if p.w.Operations != nil && formatRunning(ctx, p.w, cached.UID) {
+				cached.Properties["state"] = "format"
+			}
+		}
+		out.entry, out.idx = cached, idx
+		return nil
+	}
 
 	if cached.Kind == "camera" {
 		if value, ok := patch.Properties["stream"]; ok && !cameraStreamExists(idx, cached.UID, value) {

@@ -25,10 +25,16 @@ func (c *Conn) SetupRights(ctx context.Context) (SetupRights, error) {
 	if err != nil {
 		return SetupRights{}, ToProblem(err)
 	}
+	return setupRightsOf(resp.GetPermissions()), nil
+}
+
+// setupRightsOf сводит GlobalPermissions активных ролей в права настройки: unrestricted_access=YES
+// у любой роли даёт оба права, иначе право есть, если оно в feature_access хоть одной роли.
+func setupRightsOf(permissions map[string]*securitypb.GlobalPermissions) SetupRights {
 	var rights SetupRights
-	for _, gp := range resp.GetPermissions() {
+	for _, gp := range permissions {
 		if gp.GetUnrestrictedAccess() == securitypb.EUnrestrictedAccess_UNRESTRICTED_ACCESS_YES {
-			return SetupRights{Devices: true, Archives: true}, nil
+			return SetupRights{Devices: true, Archives: true}
 		}
 		for _, f := range gp.GetFeatureAccess() {
 			switch f {
@@ -39,7 +45,7 @@ func (c *Conn) SetupRights(ctx context.Context) (SetupRights, error) {
 			}
 		}
 	}
-	return rights, nil
+	return rights
 }
 
 // CanSetupDevices сообщает, даёт ли хоть одна активная роль сеанса право настройки устройств —
