@@ -475,7 +475,7 @@ func (z *z1Probe) phaseVolRm(tag string, gap time.Duration) {
 			continue
 		}
 		for _, u := range us[0].GetUnits() {
-			if u.GetType() == "MultimediaStorage" && strings.Contains(u.GetUid(), "/MultimediaStorage.T1") {
+			if u.GetType() == "MultimediaStorage" && (strings.Contains(u.GetUid(), "/MultimediaStorage.T1") || strings.Contains(u.GetUid(), "/MultimediaStorage.T2")) {
 				z.volDesc(z.n1, "перед уборкой", u.GetUid())
 				rm(u.GetUid())
 			}
@@ -486,7 +486,7 @@ func (z *z1Probe) phaseVolRm(tag string, gap time.Duration) {
 	for _, d := range []string{"/mnt/diskd", "/mnt/diske", "/mnt/diskf"} {
 		es, _ := os.ReadDir(d)
 		for _, e := range es {
-			if strings.HasPrefix(e.Name(), "t1-") && !e.IsDir() {
+			if (strings.HasPrefix(e.Name(), "t1-") || strings.HasPrefix(e.Name(), "t2-")) && !e.IsDir() {
 				orphans = append(orphans, d+"/"+e.Name())
 			}
 		}

@@ -529,7 +529,11 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("volrec")
 		z.phaseVolRec(tag, gap)
 	}
-	if want("vol") || want("voli") || want("volrec") || want("volrm") {
+	if want("volst") {
+		mark("volst")
+		z.phaseVolSt(tag, gap, z1T2Manual)
+	}
+	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volrm") {
 		mark("volrm")
 		z.phaseVolRm(tag, gap)
 	}

@@ -1,0 +1,136 @@
+# Волна Т2 (П-С-26), 2026-11-27: go run ./tests/stand/probe -z1 -z1-phases volst (ЗАПИСЬ; код — tests/stand/probe/t2.go; сценарии а, б, е, ж, з), затем -t2-manual в и -t2-manual д с паузами для владельца (В-Т2-1); уборка volrm, затем docs/dev-notes/работа/stand_reset.sh. ngp.axxon 64aaee1c65, стенд 5.8.0.129-e10b8d3028, постоянный ключ лицензии. Строки ФАКТ из консоли, обрезаны до 400 символов; журналы .run/z1/ в git не кладутся; паролей в пробе нет
+## автоматические сценарии а, б, е, ж, з
+t=   6.1s ФАКТ   файлы до: /mnt/diskd — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diske — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diskf — каталог [lost+found]
+t=   9.3s ФАКТ   а: создание block 1 ГиБ format=true, во время +0.11 с: /mnt/diskd/t2-a-731.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=   9.3s ФАКТ   а: создание: uid="hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLBFU3TGMJOMFTHG" failed=[] err=<nil>
+t=   9.4s ФАКТ   а: после создания +0.0 с: /mnt/diskd/t2-a-731.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  10.5s ФАКТ   а: после создания +1.0 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  19.6s ФАКТ   а: после создания: конец опроса 10s, последнее /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  19.7s ФАКТ   а: после создания: том hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLBFU3TGMJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t=  19.7s ФАКТ   а: FormatVolumes: 0.0 с, [/mnt/diskd/t2-a-731.afs=DONE]
+t=  19.7s ФАКТ   а: FormatVolumes смонтированного, во время +0.00 с: /mnt/diskd/t2-a-731.afs=FORMATTING ro=false progress=50 used=4194304 cap=1073741824
+t=  19.8s ФАКТ   а: после FormatVolumes +0.0 с: /mnt/diskd/t2-a-731.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  20.8s ФАКТ   а: после FormatVolumes +1.0 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  30.0s ФАКТ   а: после FormatVolumes: конец опроса 10s, последнее /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  30.1s ФАКТ   б: block 1 ГиБ без format: 0.1 с, uid="hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCFU3TGMJOMFTHG", failed=
+t=  30.1s ФАКТ   б: после создания +0.0 с: /mnt/diskd/t2-b-731.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  31.1s ФАКТ   б: после создания +1.0 с: /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  90.5s ФАКТ   б: после создания: конец опроса 1m0s, последнее /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  90.5s ФАКТ   б: через 60 с: том hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCFU3TGMJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t=  90.6s ФАКТ   е: object auto_mount=false: 0.1 с, uid="hosts/Node1/MultimediaStorage.T2ox731/ArchiveVolume.d0377c45-00c2-40e2-96d0-7cbced8abfa1", failed=
+t=  90.6s ФАКТ   е: auto_mount=false +0.0 с: d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 120.8s ФАКТ   е: auto_mount=false: конец опроса 30s, последнее d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 120.8s ФАКТ   е: auto_mount=false: том hosts/Node1/MultimediaStorage.T2ox731/ArchiveVolume.d0377c45-00c2-40e2-96d0-7cbced8abfa1 ListUnits=UNIT_STATUS_INACTIVE NGP=UNMOUNTED; список бакенда state=off usedPercent=0; GET /units/{том} по В-В2=off
+t= 120.9s ФАКТ   е: после auto_mount=true +0.0 с: d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 140.9s ФАКТ   е: после auto_mount=true: конец опроса 20s, последнее d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 140.9s ФАКТ   е: после auto_mount=true: том hosts/Node1/MultimediaStorage.T2ox731/ArchiveVolume.d0377c45-00c2-40e2-96d0-7cbced8abfa1 ListUnits=UNIT_STATUS_ACTIVE NGP=UNMOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=open
+t= 141.0s ФАКТ   е: снова auto_mount=false +0.0 с: d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 161.0s ФАКТ   е: снова auto_mount=false: конец опроса 20s, последнее d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 161.1s ФАКТ   е: снова auto_mount=false: том hosts/Node1/MultimediaStorage.T2ox731/ArchiveVolume.d0377c45-00c2-40e2-96d0-7cbced8abfa1 ListUnits=UNIT_STATUS_INACTIVE NGP=UNMOUNTED; список бакенда state=off usedPercent=0; GET /units/{том} по В-В2=off
+t= 161.2s ФАКТ   е: после правки readonly +0.0 с: d0377c45-00c2-40e2-96d0-7cbced8abfa1=UNMOUNTED ro=false progress=— used=0 cap=1073741824
+t= 180.7s ФАКТ   е: после правки readonly +19.6 с: d0377c45-00c2-40e2-96d0-7cbced8abfa1=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 181.3s ФАКТ   е: после правки readonly: конец опроса 20s, последнее d0377c45-00c2-40e2-96d0-7cbced8abfa1=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 181.4s ФАКТ   е: после правки readonly: том hosts/Node1/MultimediaStorage.T2ox731/ArchiveVolume.d0377c45-00c2-40e2-96d0-7cbced8abfa1 ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t= 181.5s ФАКТ   з: привязка "hosts/Node1/MultimediaStorage.T2bx731/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t= 221.5s ФАКТ   з: запись 40 с +0.0 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=1 used=12582912 cap=1073741824
+t= 223.5s ФАКТ   з: запись 40 с: конец опроса 2s, последнее /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=1 used=12582912 cap=1073741824
+t= 224.6s ФАКТ   ж: GetVolumesState выключенного (+1s): ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 229.6s ФАКТ   ж: GetVolumesState выключенного (+5s): ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 249.6s ФАКТ   ж: GetVolumesState выключенного (+20s): ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 249.6s ФАКТ   ж: хранилище выключено: GetVolumesState: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 249.6s ФАКТ   ж: хранилище выключено: том hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLBFU3TGMJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=—; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=без state (ошибка GetVolumesState)
+t= 249.6s ФАКТ   ж: хранилище выключено: том hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCFU3TGMJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=—; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=без state (ошибка GetVolumesState)
+t= 249.7s ФАКТ   з: после включения: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 249.9s ФАКТ   з: после включения: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 250.1s ФАКТ   з: после включения: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 250.3s ФАКТ   з: после включения: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 250.5s ФАКТ   з: после включения: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 250.7s ФАКТ   з: после включения: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2bx731/MultimediaStorage
+t= 250.9s ФАКТ   з: после включения +1.2 с: /mnt/diskd/t2-a-731.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=UNMOUNTED ro=false progress=100 used=20971520 cap=1073741824
+t= 251.7s ФАКТ   з: после включения +2.0 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=1 used=20971520 cap=1073741824
+t= 272.1s ФАКТ   з: после включения +22.4 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=2 used=25165824 cap=1073741824
+t= 282.3s ФАКТ   з: после включения +32.6 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=2 used=29360128 cap=1073741824
+t= 302.6s ФАКТ   з: после включения +53.0 с: /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=3 used=33554432 cap=1073741824
+t= 309.8s ФАКТ   з: после включения: конец опроса 1m0s, последнее /mnt/diskd/t2-a-731.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824; /mnt/diskd/t2-b-731.afs=MOUNTED ro=false progress=3 used=33554432 cap=1073741824
+t= 309.8s ФАКТ   з: после включения: том hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLBFU3TGMJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t= 309.8s ФАКТ   з: после включения: том hosts/Node1/MultimediaStorage.T2bx731/ArchiveVolume.F5WW45BPMRUXG23EF52DELLCFU3TGMJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t= 309.9s ФАКТ   в, д: пропущены, нет -t2-manual
+t= 310.0s ФАКТ   уборка hosts/Node1/MultimediaStorage.T2bx731, попытка 1: ok=true failed={}
+t= 311.3s ФАКТ   уборка hosts/Node1/MultimediaStorage.T2ox731, попытка 1: ok=true failed={}
+t= 314.3s ФАКТ   файлы-сироты: []
+t= 317.3s ФАКТ   файлы после volrm: /mnt/diskd — каталог [lost+found]
+t= 317.3s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t= 317.3s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+## сценарий в (первый ручной прогон; его «д» сорвался — токен фазы истёк, UNAUTHORIZED; проба остановлена, затем volrm)
+t=   9.4s ФАКТ   в: том C "hosts/Node1/MultimediaStorage.T2cx189/ArchiveVolume.F5WW45BPMRUXG23FF52DELLDFUYTQOJOMFTHG" err=<nil>
+t=   9.4s ФАКТ   в: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t=   9.7s ФАКТ   в: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t=  10.0s ФАКТ   в: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t=  10.3s ФАКТ   в: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t=  10.6s ФАКТ   в: после создания +1.2 с: /mnt/diske/t2-c-189.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  11.5s ФАКТ   в: после создания +2.1 с: /mnt/diske/t2-c-189.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  14.6s ФАКТ   в: после создания: конец опроса 5s, последнее /mnt/diske/t2-c-189.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  14.6s ФАКТ   ПАУЗА в: испортить начало тома C: владелец выполняет в терминале команды ниже, затем создаётся .run/t2/continue
+t= 168.7s ФАКТ   ПАУЗА в: испортить начало тома C: продолжение через 154 с
+t= 168.7s ФАКТ   в: после порчи, без переоткрытия +0.0 с: /mnt/diske/t2-c-189.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 208.8s ФАКТ   в: после порчи, без переоткрытия: конец опроса 40s, последнее /mnt/diske/t2-c-189.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 211.9s ФАКТ   в: переоткрыть: GetVolumesState выключенного: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t= 212.0s ФАКТ   в: после переоткрытия: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t= 212.5s ФАКТ   в: после переоткрытия: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t= 213.0s ФАКТ   в: после переоткрытия: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx189/MultimediaStorage
+t= 213.5s ФАКТ   в: после переоткрытия +1.5 с: /mnt/diske/t2-c-189.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 302.2s ФАКТ   в: после переоткрытия: конец опроса 1m30s, последнее /mnt/diske/t2-c-189.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 302.2s ФАКТ   в: испорченный том: том hosts/Node1/MultimediaStorage.T2cx189/ArchiveVolume.F5WW45BPMRUXG23FF52DELLDFUYTQOJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=FILE_ERROR_STATE; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=error
+t= 302.2s ФАКТ   в: FormatVolumes испорченного: 0.0 с, [/mnt/diske/t2-c-189.afs=DONE]
+t= 302.2s ФАКТ   в: после FormatVolumes +0.0 с: /mnt/diske/t2-c-189.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 332.3s ФАКТ   в: после FormatVolumes: конец опроса 30s, последнее /mnt/diske/t2-c-189.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 332.4s ФАКТ   в: после FormatVolumes: том hosts/Node1/MultimediaStorage.T2cx189/ArchiveVolume.F5WW45BPMRUXG23FF52DELLDFUYTQOJOMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=FILE_ERROR_STATE; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=error
+t= 332.4s ФАКТ   д: block-том D "" err=UNAUTHORIZED: NGP не принял токен
+## сценарий д (второй ручной прогон, свежий токен на каждый вызов)
+t=   9.4s ФАКТ   д: block-том D "hosts/Node1/MultimediaStorage.T2cx172/ArchiveVolume.F5WW45BPMRUXG23FF52DELLEFUYTOMROMFTHG" err=<nil>
+t=   9.6s ФАКТ   д: object-том D "hosts/Node1/MultimediaStorage.T2ox172/ArchiveVolume.bb1ca3bf-86dd-4eb8-9749-fb55d34fa166" err=<nil>
+t=   9.6s ФАКТ   д: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx172/MultimediaStorage
+t=   9.9s ФАКТ   д: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx172/MultimediaStorage
+t=  10.2s ФАКТ   д: после создания: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx172/MultimediaStorage
+t=  10.5s ФАКТ   д: после создания +0.9 с: /mnt/diske/t2-d-172.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=  11.4s ФАКТ   д: после создания +1.8 с: /mnt/diske/t2-d-172.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  14.7s ФАКТ   д: после создания: конец опроса 5s, последнее /mnt/diske/t2-d-172.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=  14.7s ФАКТ   д: object после создания +0.0 с: bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  19.9s ФАКТ   д: object после создания: конец опроса 5s, последнее bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  19.9s ФАКТ   д: права файла D до отключения 600, каталог object-тома — каталог [lock trn volume.info volume.status]
+t=  19.9s ФАКТ   ПАУЗА д: отключить том D и каталог object-тома: владелец выполняет в терминале команды ниже, затем создаётся .run/t2/continue
+t= 287.1s ФАКТ   ПАУЗА д: отключить том D и каталог object-тома: продолжение через 267 с
+t= 287.1s ФАКТ   д: block без доступа +0.0 с: /mnt/diske/t2-d-172.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 357.3s ФАКТ   д: block без доступа: конец опроса 1m10s, последнее /mnt/diske/t2-d-172.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 357.3s ФАКТ   д: object без каталога +0.0 с: bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 427.6s ФАКТ   д: object без каталога: конец опроса 1m10s, последнее bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 430.7s ФАКТ   д: переоткрыть block: GetVolumesState выключенного: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2cx172/MultimediaStorage
+t= 433.9s ФАКТ   д: переоткрыть object: GetVolumesState выключенного: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T2ox172/MultimediaStorage
+t= 433.9s ФАКТ   д: block после переоткрытия +0.0 с: /mnt/diske/t2-d-172.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 474.1s ФАКТ   д: block после переоткрытия: конец опроса 40s, последнее /mnt/diske/t2-d-172.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 474.1s ФАКТ   д: object после переоткрытия +0.0 с: bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=ERROR_STATE ro=false progress=— used=0 cap=0
+t= 514.2s ФАКТ   д: object после переоткрытия: конец опроса 40s, последнее bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=ERROR_STATE ro=false progress=— used=0 cap=0
+t= 514.3s ФАКТ   д: block отключён: том hosts/Node1/MultimediaStorage.T2cx172/ArchiveVolume.F5WW45BPMRUXG23FF52DELLEFUYTOMROMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=FILE_ERROR_STATE; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=error
+t= 514.3s ФАКТ   д: object отключён: том hosts/Node1/MultimediaStorage.T2ox172/ArchiveVolume.bb1ca3bf-86dd-4eb8-9749-fb55d34fa166 ListUnits=UNIT_STATUS_ACTIVE NGP=ERROR_STATE; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=broken
+t= 514.3s ФАКТ   ПАУЗА д: вернуть том D и каталог: владелец выполняет в терминале команды ниже, затем создаётся .run/t2/continue
+t= 527.3s ФАКТ   ПАУЗА д: вернуть том D и каталог: продолжение через 13 с
+t= 527.3s ФАКТ   д: block после возврата +0.0 с: /mnt/diske/t2-d-172.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 588.6s ФАКТ   д: block после возврата +61.2 с: /mnt/diske/t2-d-172.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t= 589.6s ФАКТ   д: block после возврата +62.2 с: /mnt/diske/t2-d-172.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 597.6s ФАКТ   д: block после возврата: конец опроса 1m10s, последнее /mnt/diske/t2-d-172.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t= 597.6s ФАКТ   д: object после возврата +0.0 с: bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 667.8s ФАКТ   д: object после возврата: конец опроса 1m10s, последнее bb1ca3bf-86dd-4eb8-9749-fb55d34fa166=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 667.9s ФАКТ   д: block возвращён: том hosts/Node1/MultimediaStorage.T2cx172/ArchiveVolume.F5WW45BPMRUXG23FF52DELLEFUYTOMROMFTHG ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t= 667.9s ФАКТ   д: object возвращён: том hosts/Node1/MultimediaStorage.T2ox172/ArchiveVolume.bb1ca3bf-86dd-4eb8-9749-fb55d34fa166 ListUnits=UNIT_STATUS_ACTIVE NGP=MOUNTED; список бакенда state=ready usedPercent=0; GET /units/{том} по В-В2=ready
+t= 667.9s ФАКТ   файлы после volst: /mnt/diskd — каталог [lost+found]
+t= 667.9s ФАКТ   файлы после volst: /mnt/diske — каталог [lost+found t2-d-172.afs]
+t= 667.9s ФАКТ   файлы после volst: /mnt/diskf — каталог [lost+found t2-d-172]
+t= 668.0s ФАКТ   уборка hosts/Node1/MultimediaStorage.T2bx172, попытка 1: ok=true failed={}
+t= 668.1s ФАКТ   уборка hosts/Node1/MultimediaStorage.T2cx172, попытка 1: ok=true failed={}
+t= 669.3s ФАКТ   уборка hosts/Node1/MultimediaStorage.T2ox172, попытка 1: ok=true failed={}
+t= 672.3s ФАКТ   файлы-сироты: []
+t= 675.3s ФАКТ   файлы после volrm: /mnt/diskd — каталог [lost+found]
+t= 675.3s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t= 675.3s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
