@@ -189,6 +189,7 @@ func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries
 		volumeID string
 	}
 	byStorage := map[string][]pending{}
+	object := map[int]bool{}
 	var order []string
 	for i, entry := range out {
 		if entry.Kind != "volume" {
@@ -207,6 +208,7 @@ func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries
 		if value, _ := entry.Properties["volume_id"].(string); value != "" {
 			volumeID = value
 		}
+		object[i] = storage.Properties["storage"] == "object"
 		ap := storage.NGPUID + "/MultimediaStorage"
 		if _, seen := byStorage[ap]; !seen {
 			order = append(order, ap)
@@ -239,7 +241,7 @@ func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries
 				continue
 			}
 			inactive := entry.Properties["state"] == "off"
-			entry.Properties["state"] = contractVolumeState(state.State, inactive)
+			entry.Properties["state"] = contractVolumeState(state.State, inactive, object[v.at])
 			if state.CapacityBytes > 0 {
 				entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
 			} else {
@@ -284,7 +286,11 @@ func readVolumeStatesSettled(ctx context.Context, source any, idx *index.Index, 
 // бывает долгим без аренды лицензии, поэтому это open, а не off. off — только том с autoMount=false
 // (UNIT_STATUS_INACTIVE в ListUnits, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958), кроме ошибок.
 // unfmt бакенд не отдаёт: у NGP нет состояния «не отформатирован» (П-С-26).
-func contractVolumeState(ngpState string, inactive bool) string {
+// objectVolume — том object-хранилища: его ERROR_STATE — любая ошибка открытия и монтирования
+// (../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1014-1022; стенд — пропавший каталог,
+// stand_t2_volumes.out.txt:113), а форматировать object-том NGP не умеет, поэтому error, а не
+// broken «нужно форматировать» (Т2-4, решение владельца 2026-11-27).
+func contractVolumeState(ngpState string, inactive, objectVolume bool) string {
 	var state string
 	switch ngpState {
 	case "OPENING", "UNMOUNTED":
@@ -295,6 +301,9 @@ func contractVolumeState(ngpState string, inactive bool) string {
 		state = "ready"
 	case "ERROR_STATE":
 		state = "broken"
+		if objectVolume {
+			state = "error"
+		}
 	case "IN_MAINTENANCE":
 		state = "maint"
 	default: // FILE_ERROR_STATE, STATE_UNSPECIFIED и неизвестные значения

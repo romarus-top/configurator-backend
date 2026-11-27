@@ -208,6 +208,49 @@ func TestReadVolumeStatesPerStorage(t *testing.T) {
 	}
 }
 
+// Т2-4, решение владельца 2026-11-27: ERROR_STATE у object-тома — любая ошибка открытия и монтирования
+// (../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1014-1022; стенд — пропавший каталог,
+// stand_t2_volumes.out.txt:113), а форматировать object-том NGP не умеет. Поэтому object → error;
+// у block-тома ERROR_STATE — повреждённая структура → broken.
+func TestErrorStateByStorageKind(t *testing.T) {
+	const block, object = "hosts/N/MultimediaStorage.A", "hosts/N/MultimediaStorage.B"
+	snapshot := index.Snapshot{
+		Domain: index.Domain{UID: "D"},
+		Nodes:  []index.Node{{UID: "hosts/N", Name: "N", Allocated: true}},
+		Storages: []index.Storage{
+			{UID: block, NodeUID: "hosts/N", Name: "A", Storage: "block"},
+			{UID: object, NodeUID: "hosts/N", Name: "B", Storage: "object"},
+		},
+		Volumes: []index.Volume{
+			{UID: block + "/ArchiveVolume.v", StorageUID: block, Name: "v", Properties: map[string]any{"volume_id": "/d/v.afs"}},
+			{UID: object + "/ArchiveVolume.o", StorageUID: object, Name: "o", Properties: map[string]any{"volume_id": "o"}},
+			{UID: object + "/ArchiveVolume.off", StorageUID: object, Name: "off", Properties: map[string]any{"volume_id": "off", "state": "off"}},
+		},
+	}
+	idx, err := index.Build(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := idx.List(index.Filter{Kinds: []string{"volume"}}, "", 10)
+	if err != nil || len(page.Items) != 3 {
+		t.Fatalf("тома в индексе: %v %+v", err, page)
+	}
+	entries := make([]index.Entry, 0, len(page.Items))
+	for _, item := range page.Items {
+		entries = append(entries, item.Entry)
+	}
+	source := &countingVolumeStates{states: map[string]map[string]ngp.VolumeState{
+		block + "/MultimediaStorage":  {"/d/v.afs": {State: "ERROR_STATE"}},
+		object + "/MultimediaStorage": {"o": {State: "ERROR_STATE"}, "off": {State: "ERROR_STATE"}},
+	}}
+	want := map[string]string{block + "/ArchiveVolume.v": "broken", object + "/ArchiveVolume.o": "error", object + "/ArchiveVolume.off": "error"}
+	for _, entry := range readVolumeStates(t.Context(), source, idx, entries) {
+		if got := entry.Properties["state"]; got != want[entry.NGPUID] {
+			t.Errorf("%s: state=%v, ожидали %s", entry.NGPUID, got, want[entry.NGPUID])
+		}
+	}
+}
+
 // Т2-1: в окне ошибки GetVolumesState том в списке — без state, как в карточке, а не ready.
 func TestListVolumeInStorageResolveWindow(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{StorageResolveDelay: time.Minute}, unitver.Options{})
