@@ -94,6 +94,11 @@ type Options struct {
 	// INVALID_ARGUMENT «Can't resolve reference» (Л-2, stand_lic_volumes.out.txt:106-110).
 	// Ноль — без окна, чтобы не замедлять остальные тесты. Отсчёт по time.Now.
 	StorageResolveDelay time.Duration
+	// FormattingDuration — окно после FormatVolumes block-тома, когда GetVolumesState отдаёт
+	// FORMATTING progress=50; затем идёт окно UNMOUNTED progress=100 (formatDuration).
+	// На стенде FORMATTING виден меньше 100 мс (Т2-4, stand_t2_volumes.out.txt:13). Ноль — без окна,
+	// как раньше: бакенд показывает форматирование по своей операции, а не по этому состоянию.
+	FormattingDuration time.Duration
 	// KVEchoLag — SharedKV как на Consul (стенд, волна С2, часть 4): перезапись существующего ключа
 	// отдаёт в Updated ревизию из запроса, и столько же чтение отдаёт её, а любой Commit этого ключа
 	// конфликтует; потом виден настоящий номер. Запись того же значения тоже меняет ревизию.
@@ -153,6 +158,8 @@ type Server struct {
 	replica     *replicaState
 	// formats — срок UNMOUNTED progress=100 после создания block-тома или FormatVolumes (Л-2).
 	formats map[string]time.Time
+	// formatting — до какого времени block-том после FormatVolumes отдаёт FORMATTING (Options.FormattingDuration).
+	formatting map[string]time.Time
 	// storageCreated — время создания хранилища для Options.StorageResolveDelay; под mu.
 	storageCreated map[string]time.Time
 	// nodeHiddenUntil — узлы в переходе AddNode/DropNode (Options.NodeTransition); под mu.

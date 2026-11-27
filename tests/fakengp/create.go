@@ -327,12 +327,17 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		}
 	}
 	uid := storage.UID + "/ArchiveVolume." + volumeID
+	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1336 — у block-тома auto_mount всегда true;
+	// у object-тома — свойство auto_mount, по умолчанию true (:1468). Статус тома — из него (Т2-2).
 	props := map[string]any{
-		volumePathProp: path, volumeTypeProp: volumeType, "sizeBytes": settings.size, "enabled": true,
+		volumePathProp: path, volumeTypeProp: volumeType, "sizeBytes": settings.size, volumeAutoMountProp: true,
 	}
 	if volumeType != "block" {
 		props["volume_id"] = volumeID
 		props["label"] = name
+		if autoMount, present := changeBoolProperty(child, volumeAutoMountProp); present {
+			props[volumeAutoMountProp] = autoMount
+		}
 	}
 	unit := Unit{UID: uid, Kind: "volume", Name: name, ParentID: storage.UID, Props: props}
 	s.store.Volumes = append(s.store.Volumes, Volume{Unit: unit, StorageUID: storage.UID})

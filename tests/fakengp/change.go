@@ -176,7 +176,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			failedUnits[i] = true
 			continue
 		}
-		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) {
+		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) || s.changeObjectVolumeLocked(unit) {
 			continue
 		}
 		var group *changeGroup
@@ -763,6 +763,41 @@ func (s *Server) SetDetectorParent(uid, parentUID string) bool {
 	return false
 }
 
+// changeObjectVolumeLocked меняет object-том. NGP при каждой правке берёт auto_mount из запроса
+// с умолчанием true, а readonly и label — прежние, если их нет в запросе
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1468-1472, вызов правки — :2876). Поэтому правка
+// без auto_mount возвращает выключенному тому автомонтирование (Т2-2, stand_t2_volumes.out.txt:29-33).
+// UNVERIFIED: стенд монтирует том через ~20 с после правки (там же, :33); подделка — сразу.
+// Правку block-тома подделка не поддерживает: бакенд правку тома в NGP не шлёт.
+func (s *Server) changeObjectVolumeLocked(unit *configpb.Unit) bool {
+	for i := range s.store.Volumes {
+		volume := &s.store.Volumes[i]
+		if volume.UID != unit.GetUid() || volume.Props[volumeTypeProp] == "block" {
+			continue
+		}
+		autoMount, present := changeBoolProperty(unit, volumeAutoMountProp)
+		volume.Props[volumeAutoMountProp] = autoMount || !present
+		if readonly, ok := changeBoolProperty(unit, "readonly"); ok {
+			volume.Props["readonly"] = readonly
+		}
+		if label := changeStringProperty(unit, "label"); label != "" {
+			volume.Props["label"] = label
+		}
+		s.store.byUID[volume.UID] = volume.Unit
+		for j := range s.store.Units {
+			if s.store.Units[j].UID == volume.UID {
+				s.store.Units[j] = volume.Unit
+				break
+			}
+		}
+		if storage, ok := s.storageByUID(volume.StorageUID); ok {
+			s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
+		}
+		return true
+	}
+	return false
+}
+
 // changeStorageLocked меняет свойства пакета хранилища.
 // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3680-3701 — display_name и day_depth хранятся в пакете.
 func (s *Server) changeStorageLocked(unit *configpb.Unit) bool {
@@ -771,8 +806,14 @@ func (s *Server) changeStorageLocked(unit *configpb.Unit) bool {
 		return false
 	}
 	properties := creationProps(unit)
+	wasEnabled := enabled(storage.Props)
 	for name, value := range properties {
 		storage.Props[name] = value
+	}
+	if !wasEnabled && enabled(storage.Props) {
+		// Т2-5: после включения стенд ещё ~1 с не разрешает ссылку на хранилище, как после создания
+		// (stand_t2_volumes.out.txt:45-50).
+		s.rememberStorageCreated(storage)
 	}
 	if name, ok := properties["display_name"].(string); ok {
 		storage.Name = name

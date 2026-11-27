@@ -921,7 +921,7 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 		Uid:       volume.UID,
 		Type:      "ArchiveVolume",
 		DisplayId: volume.Name,
-		Status:    enabledStatus(volume.Props),
+		Status:    volumeStatus(volume.Props),
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1984-1990 — у block-тома volume_id — путь
 	// (stand_t1_volumes.out.txt:41-43), у object-тома — сохранённый UUID (:77).

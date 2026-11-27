@@ -15,7 +15,26 @@ const serverDisksProp = "_disks"
 const (
 	volumePathProp = "path"
 	volumeTypeProp = "volume_type"
+	// volumeAutoMountProp — auto_mount тома NGP: от него зависят статус тома в ListUnits и монтирование.
+	volumeAutoMountProp = "auto_mount"
 )
+
+// volumeAutoMount — монтирует ли NGP том. Том набора без auto_mount берёт enabled, как раньше.
+func volumeAutoMount(props map[string]any) bool {
+	if value, ok := props[volumeAutoMountProp].(bool); ok {
+		return value
+	}
+	return enabled(props)
+}
+
+// volumeStatus — статус тома в ListUnits: ACTIVE при auto_mount=true
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958 у block-тома, :1982 у object-тома; Т2-2).
+func volumeStatus(props map[string]any) configpb.EUnitStatus {
+	if volumeAutoMount(props) {
+		return configpb.EUnitStatus_UNIT_STATUS_ACTIVE
+	}
+	return configpb.EUnitStatus_UNIT_STATUS_INACTIVE
+}
 
 // fixtureVolumeProps переводит том набора consolem (disk, mode, dir, file) в путь NGP — так,
 // как это делает бакенд при создании (решение В-mode): part — раздел целиком, file — файл в

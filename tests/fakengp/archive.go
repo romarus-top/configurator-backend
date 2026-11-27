@@ -12,12 +12,17 @@ import (
 	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
 )
 
-// blockVolumePending держит block-том UNMOUNTED progress=100 на время formatDuration.
-// Л-2: это состояние видно и после создания, и после FormatVolumes; FORMATTING не отдаётся
-// (docs/dev-notes/работа/stand_lic_volumes.out.txt:32-41).
-func (s *Server) blockVolumePending(uid string) {
+// blockVolumePending держит block-том UNMOUNTED progress=100 на время formatDuration после
+// окна formatting (FORMATTING progress=50). Л-2: UNMOUNTED видно и после создания, и после
+// FormatVolumes (docs/dev-notes/работа/stand_lic_volumes.out.txt:32-41). FORMATTING стенд
+// отдаёт только во время FormatVolumes исправного тома, меньше 100 мс; при создании с format=true
+// — нет (Т2-4, stand_t2_volumes.out.txt:6, :13-15).
+func (s *Server) blockVolumePending(uid string, formatting time.Duration) {
 	if s.formats == nil {
 		s.formats = map[string]time.Time{}
+	}
+	if s.formatting == nil {
+		s.formatting = map[string]time.Time{}
 	}
 	s.control.mu.Lock()
 	duration := s.control.formatDuration
@@ -25,12 +30,18 @@ func (s *Server) blockVolumePending(uid string) {
 	if duration <= 0 {
 		duration = 50 * time.Millisecond
 	}
-	s.formats[uid] = time.Now().Add(duration)
+	now := time.Now()
+	if formatting > 0 {
+		s.formatting[uid] = now.Add(formatting)
+	} else {
+		delete(s.formatting, uid)
+	}
+	s.formats[uid] = now.Add(formatting + duration)
 }
 
 func (s *Server) rememberVolumeCreated(volume Volume) {
 	if volume.Props[volumeTypeProp] == "block" {
-		s.blockVolumePending(volume.UID)
+		s.blockVolumePending(volume.UID, 0)
 	}
 }
 
@@ -64,7 +75,7 @@ func (s *Server) FormatVolumes(_ context.Context, req *archivepb.FormatVolumesRe
 				result.StatusCode = archivepb.FormatVolumesResponse_DONE
 				storageType, _ := storage.Props["storage_type"].(string)
 				if storageType == "block" {
-					s.blockVolumePending(volume.UID)
+					s.blockVolumePending(volume.UID, s.opts.FormattingDuration)
 				}
 				break
 			}
@@ -89,6 +100,10 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 		}
 		delete(s.storageCreated, storageUID)
 	}
+	if storage, ok := s.storageByUID(storageUID); ok && !enabled(storage.Props) {
+		// Т2-5: выключенное хранилище стенд не разрешает всё время выключения (stand_t2_volumes.out.txt:39-41).
+		return nil, status.Errorf(codes.InvalidArgument, "Can't resolve reference to %s/MultimediaStorage", storageUID)
+	}
 	wanted := map[string]bool{}
 	for _, id := range req.GetVolumeIds() {
 		wanted[id] = true
@@ -102,7 +117,19 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 			continue
 		}
 		state := &archivepb.VolumeState{State: archivepb.VolumeState_MOUNTED, Progress: wrapperspb.UInt32(100)}
-		if until, ok := s.formats[volume.UID]; ok {
+		if !volumeAutoMount(volume.Props) {
+			// Т2-2: object-том с auto_mount=false — UNMOUNTED без progress (stand_t2_volumes.out.txt:18-19).
+			state = &archivepb.VolumeState{State: archivepb.VolumeState_UNMOUNTED}
+		}
+		if until, ok := s.formatting[volume.UID]; ok {
+			if time.Now().Before(until) {
+				state.State = archivepb.VolumeState_FORMATTING
+				state.Progress = wrapperspb.UInt32(50)
+			} else {
+				delete(s.formatting, volume.UID)
+			}
+		}
+		if until, ok := s.formats[volume.UID]; ok && state.State != archivepb.VolumeState_FORMATTING {
 			if time.Now().Before(until) {
 				state.State = archivepb.VolumeState_UNMOUNTED
 				state.Progress = wrapperspb.UInt32(100)
