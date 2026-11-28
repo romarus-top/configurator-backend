@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strconv"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/index"
+	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/oprun"
@@ -37,9 +39,15 @@ func (s *Stepper) prepareDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op
 			result := failResult(item, "NOT_SUPPORTED", map[string]any{"field": "/properties/streamId"})
 			return oprun.Prepared{Final: &result}, nil
 		}
-		if camera, getErr := s.idx.Get(entry.ParentID); getErr == nil && camera.Properties["stream"] == streamID {
-			result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/properties/stream"})
-			return oprun.Prepared{Final: &result}, nil
+		if camera, getErr := s.idx.Get(entry.ParentID); getErr == nil {
+			recorded, readErr := s.recordedStream(ctx, conn, camera)
+			if readErr != nil {
+				return oprun.Prepared{}, readErr
+			}
+			if recorded == streamID {
+				result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/properties/stream"})
+				return oprun.Prepared{Final: &result}, nil
+			}
 		}
 	}
 	if s.entryOffline(entry) {
@@ -126,6 +134,43 @@ func (s *Stepper) prepareDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		return oprun.Prepared{Final: &result}, nil
 	}
 	return oprun.Prepared{Before: []string{string(rawJSON(intent))}}, nil
+}
+
+// recordedStream — поток, который пишет основной архив камеры, по свежей привязке ArchiveContext из NGP
+// (ADR-024, симптом 5: правка поля stream на другом экземпляре ещё не дошла до индекса). Свежее чтение
+// камеры (readCamera) поля архива берёт из индекса (index.withArchiveFields), поэтому привязку шаг читает
+// сам, прямым uid (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-858); stream_index — DisplayId
+// записываемого потока (там же, :650-660). Основной архив и его uid —
+// из индекса: новую привязку к другому хранилищу шаг не увидит. Привязки нет в ответе (снята или нет
+// права FEATURE_ACCESS_ARCHIVES_SETUP) — остаётся значение индекса: лишний отказ безопаснее удаления
+// записываемого потока.
+func (s *Stepper) recordedStream(ctx context.Context, conn *ngp.Conn, camera index.Entry) (any, error) {
+	indexed := camera.Properties["stream"]
+	if len(camera.Archives) == 0 {
+		return indexed, nil
+	}
+	archive, err := s.idx.Get(camera.Archives[0])
+	if err != nil {
+		return indexed, nil
+	}
+	source, ok := kinds.Source("camera", "stream")
+	if !ok {
+		return indexed, nil
+	}
+	uid := ngp.ArchiveContextUID(archive.NGPUID, camera.NGPUID)
+	units, _, unreachable, err := conn.ListUnitsStream(ctx, []string{uid}, 0x1)
+	if err != nil {
+		return nil, fmt.Errorf("opstep: чтение привязки записи: %w", err)
+	}
+	if len(unreachable) > 0 {
+		return nil, fmt.Errorf("opstep: привязка записи недоступна: %v", unreachable)
+	}
+	for _, unit := range units {
+		if unit.UID == uid && unit.Type == "ArchiveContext" {
+			return unit.Properties[source.Name], nil
+		}
+	}
+	return indexed, nil
 }
 
 func ngpTypeForDelete(kind string) string {
