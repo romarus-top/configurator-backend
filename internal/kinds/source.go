@@ -61,7 +61,7 @@ var sourceEntries = []sourceEntry{
 	{kind: "det", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "parent"}},                              // NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173
 	{kind: "archive.local", prop: "retentionDays", source: PropertySource{From: SourceIndex, Name: "day_depth"}},            // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:927
 	{kind: "archive.local", prop: "storage", source: PropertySource{From: SourceIndex, Name: "storage_type"}},               // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:924
-	{kind: "stream", prop: "streamId", source: PropertySource{From: SourceStream, Name: "streaming_id"}},                    // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:205
+	{kind: "stream", prop: "streamId", source: PropertySource{From: SourceStream, Name: "stream_index"}},                    // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:201-202 — строка, как stream_index привязки (СП-2); streaming_id — целое
 	{kind: "stream", prop: "fps", source: PropertySource{From: SourceStream, Name: "fps"}},                                  // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:65
 	{kind: "stream", prop: "res", source: PropertySource{From: SourceStream, Name: "resolution"}},                           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:104
 	{kind: "stream", prop: "codec", source: PropertySource{From: SourceStream, Name: "videoCodec"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:241

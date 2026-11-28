@@ -708,7 +708,7 @@ func (b *builder) danglingList() []Dangling {
 func streamNGPProperties(stream Stream) map[string]any {
 	values := make(map[string]any, len(stream.Properties)+2)
 	values["fps"] = stream.FPS
-	values["streaming_id"] = stream.DisplayID
+	values["stream_index"] = stream.DisplayID // запасное значение, пока канал не прочитан; NGP: VideoStreaming.display_id (СП-2)
 	for name, value := range stream.Properties {
 		values[name] = value
 	}

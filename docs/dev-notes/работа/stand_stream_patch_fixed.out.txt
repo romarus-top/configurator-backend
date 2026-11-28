@@ -1,0 +1,12 @@
+POST камеры: 200
+камера 6283a2d7-c521-5681-9c16-81819f37f991
+до правки, A: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=d45dfa01.1
+  поток b613a1f4-ed8b-5630-a44f-5daebb504623 name='Main stream' streamId='0' res='100x100'
+  поток 74728067-0bc5-5034-8192-e25076eb2aca name='Second stream' streamId='1' res='100x100'
+PATCH stream на второй поток ('1'): 200 stream='1'
+после правки на второй поток, A: stream='1' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=d45dfa01.2
+после правки на второй поток, B: stream='1' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=d45dfa01.2
+PATCH stream обратно на первый ('0'): 200 stream='0'
+после правки обратно на первый, A: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=d45dfa01.3
+после правки обратно на первый, B: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=d45dfa01.3
+DELETE камеры: 204 

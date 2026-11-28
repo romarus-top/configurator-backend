@@ -409,6 +409,11 @@ func TestFakeStorageHasVolumesAndBindings(t *testing.T) {
 	if prop := fakeProperty(binding, "archive_name"); prop == nil || prop.GetValueString() != "Хранилище — Офис" {
 		t.Error("у ArchiveContext неверный archive_name")
 	}
+	// СП-1: ребёнок хранилища укорочен, как у NGP (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:751-759).
+	if fakeProperty(binding, "day_depth") != nil || fakeProperty(binding, "constant_recording") != nil {
+		t.Error("у ребёнка хранилища ArchiveContext полные свойства")
+	}
+	binding = listFakeUnits(t, e, tok, 0, binding.GetUid()).GetUnits()[0]
 	// retentionDays: 45 у камеры набора → day_depth привязки; prerecord_sec и streaming_id набор не задаёт.
 	if prop := fakeProperty(binding, "day_depth"); prop == nil || prop.GetValueInt32() != 45 {
 		t.Error("у ArchiveContext day_depth != 45")
@@ -442,11 +447,11 @@ func TestArchiveContextConstantRecordingFromFixture(t *testing.T) {
 			if err := s.Load(loadOneDomain(t, patch)); err != nil {
 				t.Fatal(err)
 			}
-			resp := listFakeUnits(t, e, e.login(t).GetTokenValue(), 0, fakeStorageUID)
-			binding := fakeChild(resp.GetUnits()[0], fakeBindingUID)
-			if binding == nil {
+			resp := listFakeUnits(t, e, e.login(t).GetTokenValue(), 0, fakeBindingUID)
+			if len(resp.GetUnits()) != 1 {
 				t.Fatal("нет ArchiveContext первой камеры")
 			}
+			binding := resp.GetUnits()[0]
 			prop := fakeProperty(binding, "constant_recording")
 			if prop == nil || prop.GetValueBool() != tc.want {
 				t.Fatalf("constant_recording = %v, want %v", prop, tc.want)

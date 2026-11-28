@@ -87,7 +87,7 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"det.serverId":                {From: "index", Name: "parent"},
 		"archive.local.retentionDays": {From: "index", Name: "day_depth"},
 		"archive.local.storage":       {From: "index", Name: "storage_type"},
-		"stream.streamId":             {From: "stream", Name: "streaming_id"},
+		"stream.streamId":             {From: "stream", Name: "stream_index"},
 		"stream.fps":                  {From: "stream", Name: "fps"},
 		"stream.res":                  {From: "stream", Name: "resolution"},
 		"stream.codec":                {From: "stream", Name: "videoCodec"},

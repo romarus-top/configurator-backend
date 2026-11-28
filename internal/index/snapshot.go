@@ -113,6 +113,8 @@ type Volume struct {
 }
 
 type Binding struct {
+	// UID — uid привязки ArchiveContext в NGP; по нему loadFullBindings дочитывает свойства (СП-1).
+	UID        string
 	StorageUID string
 	CameraRef  string
 	Properties map[string]any

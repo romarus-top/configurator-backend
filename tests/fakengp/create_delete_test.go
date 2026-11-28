@@ -181,7 +181,9 @@ func TestAddDeviceBuildsChildren(t *testing.T) {
 	foundBinding := false
 	for _, child := range units[storageUID].GetUnits() {
 		if child.GetType() == "ArchiveContext" && fakeProperty(child, "camera_ref").GetValueString() == channel.GetAccessPoint() {
-			foundBinding = fakeProperty(child, "constant_recording").GetValueBool()
+			// СП-1: полные свойства привязки — по её uid.
+			full := listFakeUnits(t, e, token, 0, child.GetUid()).GetUnits()
+			foundBinding = len(full) == 1 && fakeProperty(full[0], "constant_recording").GetValueBool()
 		}
 	}
 	if !foundBinding {

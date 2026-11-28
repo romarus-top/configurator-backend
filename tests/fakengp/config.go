@@ -668,7 +668,7 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 			// З1-4: привязку по прямому uid NGP отдаёт, как ребёнка хранилища: ArchiveConfigurator
 			// принимает uid MultimediaStorage.<id>/ArchiveContext.<id> (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-858;
 			// стенд — docs/dev-notes/работа/stand_z1.out.txt:474-476).
-			unit := archiveContextUnit(storageUnit(*storage, false), *binding, withProperties(mode))
+			unit := archiveContextUnit(storageUnit(*storage, false), *binding, withProperties(mode), true)
 			unit.Stripped = false
 			return unit
 		}
@@ -898,8 +898,12 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 			Status:      status,
 		}
 		if withProperties(mode) {
-			// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-65, :87-105, :236-242 — fps, resolution, videoCodec.
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:54-65, :87-105, :236-242 — fps, resolution, videoCodec;
+			// :201-206 — stream_index строкой и streaming_id целым (стенд: docs/dev-notes/работа/stand_streambind.out.txt:7, :9).
+			// stream_index подделки — DisplayId потока набора, как stream_index привязки (ArchiveConfigurator.cpp:650-660).
 			child.Properties = []*configpb.PropertyDescriptor{
+				stringProperty("stream_index", displayID),
+				intProperty("streaming_id", int32(index)),
 				intProperty("fps", stream.FPS),
 				stringProperty("resolution", stream.Res),
 				stringProperty("videoCodec", stream.Codec),
@@ -969,7 +973,9 @@ func storageFromStore(idx *configStoreIndex, storage Storage, mode int32) *confi
 			// UNVERIFIED: у NGP устройства без узла нет, поэтому его ArchiveContext не создаём.
 			continue
 		}
-		unit.Units = append(unit.Units, archiveContextUnit(unit, *binding, withProperties(mode)))
+		// СП-1: ребёнок хранилища — укороченная привязка (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:741-759;
+		// стенд — docs/dev-notes/работа/stand_streambind.out.txt:11-13), полная — только по uid привязки.
+		unit.Units = append(unit.Units, archiveContextUnit(unit, *binding, withProperties(mode), false))
 	}
 	return unit
 }
@@ -1036,7 +1042,9 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 
 // archiveContextUnit — привязка видеоканала к хранилищу.
 // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-723
-func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, properties bool) *configpb.UnitDescriptor {
+// full=false — привязка ребёнком хранилища: только archive_ref, archive_name и camera_ref
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:751-759).
+func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, properties, full bool) *configpb.UnitDescriptor {
 	unit := &configpb.UnitDescriptor{
 		Uid:       archiveContextUID(storage.Uid, binding.CameraRef),
 		Type:      "ArchiveContext",
@@ -1048,9 +1056,14 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 			stringProperty("archive_ref", storage.AccessPoint),
 			stringProperty("archive_name", storage.DisplayName),
 			stringProperty("camera_ref", binding.CameraRef),
+		}
+		if !full {
+			return unit
+		}
+		unit.Properties = append(unit.Properties,
 			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:582-586 — признак постоянной записи возвращается всегда.
 			boolProperty("constant_recording", boolValue("constant_recording", binding.Props["constant_recording"])),
-		}
+		)
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587, :593 — prerecord_sec и day_depth целые;
 		// :621 — streaming_id строкой. Набор задаёт их не у всех камер: нет значения — нет свойства.
 		for _, name := range []string{"day_depth", "prerecord_sec"} {

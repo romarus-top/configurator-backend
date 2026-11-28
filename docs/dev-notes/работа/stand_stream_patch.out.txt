@@ -1,0 +1,16 @@
+POST камеры: 200
+камера 8d5ddd35-5431-5b89-b437-218f33ad55f0
+до правки, A: stream=None archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=668569d6.1
+  поток a738a3f4-5c2a-5957-b21d-f394a2e41046 name='Main stream' streamId=0 res='100x100'
+  поток 656df9fa-677a-5f07-a67f-a77e84e13469 name='Second stream' streamId=1 res='100x100'
+PATCH stream на второй поток (1): 422 {"code": "VALIDATION_FAILED", "message": "поле запроса не прошло проверку", "field": "/properties/stream", "params": {"keyword": "type"}, "errors": [{"code": "VALIDATION_FAILED", "field": "/properties/stream", "params": {"keyword": "type"}}]}
+после правки на второй поток, A: stream=None archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=668569d6.1
+после правки на второй поток, B: stream=None archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=668569d6.1
+PATCH stream обратно на первый (0): 422 {"code": "VALIDATION_FAILED", "message": "поле запроса не прошло проверку", "field": "/properties/stream", "params": {"keyword": "type"}, "errors": [{"code": "VALIDATION_FAILED", "field": "/properties/stream", "params": {"keyword": "type"}}]}
+после правки обратно на первый, A: stream=None archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=668569d6.1
+после правки обратно на первый, B: stream=None archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' version=668569d6.1
+DELETE камеры: 204 
+ОТКАЗ PATCH на второй поток: 422
+ОТКАЗ B после правки на второй поток: stream=None, ждали 1
+ОТКАЗ PATCH обратно на первый: 422
+ОТКАЗ B после правки обратно на первый: stream=None, ждали 0

@@ -418,6 +418,52 @@ func TestPatchRefreshStorageMatchesRebuild(t *testing.T) {
 				})
 			})
 
+			// СП-1: поток записи и прочие свойства привязки NGP отдаёт только по её uid, ребёнок хранилища укорочен.
+			t.Run("смена потока записи привязки", func(t *testing.T) {
+				conn, _, ctx, versions, idx, storage := refreshStorageBase(t, versioned)
+				var camera index.Entry
+				var second string
+				for _, candidate := range byKind(t, idx, "camera") {
+					if candidate.Archives == nil || candidate.Archives[0] != storage.UID {
+						continue
+					}
+					page, err := idx.List(index.Filter{ParentID: candidate.UID, Kinds: []string{"stream"}}, "", 10)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if len(page.Items) > 1 {
+						camera = candidate
+						second, _ = page.Items[1].Entry.Properties["streamId"].(string)
+						break
+					}
+				}
+				if camera.UID == "" || second == "" {
+					t.Fatal("нет камеры с двумя потоками и основным архивом в хранилище")
+				}
+				if camera.Properties["stream"] == second {
+					t.Fatalf("камера уже пишет поток %q", second)
+				}
+				result, err := conn.ChangeConfig(ctx, nil, []ngp.UnitChange{{
+					UID: ngp.ArchiveContextUID(storage.NGPUID, camera.NGPUID), Type: "ArchiveContext",
+					Props: map[string]any{"stream_index": second},
+				}}, nil)
+				if err != nil || len(result.Failed) != 0 {
+					t.Fatalf("ChangeConfig binding: %+v, %v", result, err)
+				}
+				read, err := index.ReadRefresh(ctx, conn, nil, nil, idx, index.RefreshRequest{
+					Storages: []index.RefreshStorage{{UID: storage.NGPUID}},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := read.Fresh[camera.UID].Entry.Properties["stream"]; got != second {
+					t.Fatalf("stream после обновления хранилища = %#v, ждали %q", got, second)
+				}
+				checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, index.RefreshRequest{
+					Storages: []index.RefreshStorage{{UID: storage.NGPUID}},
+				})
+			})
+
 			t.Run("создание хранилища", func(t *testing.T) {
 				conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
 				versions := (*unitver.Store)(nil)

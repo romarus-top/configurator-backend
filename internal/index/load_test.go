@@ -52,12 +52,13 @@ func TestIndexBuildRPCCount(t *testing.T) {
 	for _, count := range calls {
 		total += count
 	}
-	// Семь шагов ADR-005 и дочитывание устройств по uid (план 1.1, W1: login и secrets.password).
-	if total != 8 {
-		t.Errorf("всего RPC = %d, ожидали 8; вызовы: %v", total, calls)
+	// Семь шагов ADR-005, дочитывание устройств по uid (план 1.1, W1: login и secrets.password)
+	// и дочитывание привязок ArchiveContext по uid (СП-1: ребёнок хранилища у NGP укорочен).
+	if total != 9 {
+		t.Errorf("всего RPC = %d, ожидали 9; вызовы: %v", total, calls)
 	}
-	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 4 {
-		t.Errorf("ListUnitsStream = %d, ожидали 4", got)
+	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 5 {
+		t.Errorf("ListUnitsStream = %d, ожидали 5", got)
 	}
 	if got := calls[domainpb.DomainManager_EnumerateNodes_FullMethodName]; got != 1 {
 		t.Errorf("EnumerateNodes = %d, ожидали 1", got)

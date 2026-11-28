@@ -374,6 +374,9 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			return Refresh{}, fmt.Errorf("%w: хранилища %v %v", ErrNotFound, notFound, unreachable)
 		}
 		appendStorageSnapshot(&snapshot, units, storageNodes)
+		if err := loadFullBindings(ctx, src, snapshot.Bindings); err != nil {
+			return Refresh{}, err
+		}
 		snapshot.ArchivesComplete = indexArchivesComplete(idx)
 	}
 	applyDetectorGroups(&snapshot, cameras)
@@ -624,6 +627,9 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 		snapshot.Nodes = append(snapshot.Nodes, nodeSet[uid])
 	}
 	appendStorageSnapshot(&snapshot, units, storageNodes)
+	if err := loadFullBindings(ctx, src, snapshot.Bindings); err != nil {
+		return nil, err
+	}
 	built, err := Rebuild(snapshot, idx)
 	if err != nil && len(snapshot.Storages) > 0 {
 		return nil, err
@@ -1193,7 +1199,7 @@ func appendStorageSnapshot(snapshot *Snapshot, units []ngp.Unit, nodes map[strin
 			case "ArchiveContext":
 				cameraRef, _ := child.Properties["camera_ref"].(string)
 				snapshot.Bindings = append(snapshot.Bindings, Binding{
-					StorageUID: storage.UID, CameraRef: cameraRef, Properties: child.Properties,
+					UID: child.UID, StorageUID: storage.UID, CameraRef: cameraRef, Properties: child.Properties,
 				})
 			}
 		}

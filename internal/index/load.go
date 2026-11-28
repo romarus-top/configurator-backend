@@ -176,6 +176,10 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		}
 	}
 	storagesSeen := appendStorageSnapshot(&snapshot, storageUnits, storageNodes)
+	if err := loadFullBindings(ctx, src, snapshot.Bindings); err != nil {
+		// Привязки остаются укороченными: у камер нет stream, preRecordSec и recordMode из NGP.
+		slog.Warn("чтение привязок архива NGP по uid не выполнено", "bindings", len(snapshot.Bindings), "error", err)
+	}
 
 	groups, err := src.ListGroups(ctx)
 	if err != nil {
@@ -265,6 +269,42 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 			}
 		}
 	}
+}
+
+// loadFullBindings дочитывает привязки ArchiveContext по uid (СП-1). Ребёнок хранилища у NGP укорочен:
+// только archive_ref, archive_name и camera_ref (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:741-759);
+// stream_index, streaming_id, prerecord_sec, day_depth и constant_recording NGP отдаёт только по uid привязки
+// (там же, :606-660, :837-858; стенд — docs/dev-notes/работа/stand_streambind.out.txt:11-15).
+// Привязка, которой нет в ответе, остаётся укороченной.
+func loadFullBindings(ctx context.Context, src deviceSource, bindings []Binding) error {
+	uids := make([]string, 0, len(bindings))
+	for _, binding := range bindings {
+		if binding.UID != "" {
+			uids = append(uids, binding.UID)
+		}
+	}
+	if len(uids) == 0 {
+		return nil
+	}
+	full := make(map[string]ngp.Unit, len(uids))
+	for start := 0; start < len(uids); start += listRequestBatchSize {
+		end := min(start+listRequestBatchSize, len(uids))
+		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], vmWithProperties)
+		if err != nil {
+			return fmt.Errorf("чтение привязок архива: %w", err)
+		}
+		for _, unit := range batch {
+			if unit.Type == "ArchiveContext" {
+				full[unit.UID] = unit
+			}
+		}
+	}
+	for i := range bindings {
+		if unit, ok := full[bindings[i].UID]; ok {
+			bindings[i].Properties = unit.Properties
+		}
+	}
+	return nil
 }
 
 // snapshotCamera переводит камеру ListCameras или BatchGetCameras в камеру снимка.

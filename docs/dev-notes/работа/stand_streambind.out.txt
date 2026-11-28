@@ -1,0 +1,36 @@
+узел Node1, адрес 192.168.1.51:11371
+
+[admin] пробное устройство с двумя потоками и привязкой к AliceBlue (116ms): {"added":["hosts/Node1/DeviceIpint.SB190348"]}
+
+=== потоки канала
+  hosts/Node1/DeviceIpint.SB190348/VideoChannel.0/Streaming.0 display_id="0" access_point="hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:0"
+    stream_index=&{0} streaming_id=&{0} useForGreenStream=&{true} folder=&{} parseFolderTimeout=&{60} compression=&{1} videoCodec=&{vc-raw} fps=&{25} resolution=&{100x100}
+  hosts/Node1/DeviceIpint.SB190348/VideoChannel.0/Streaming.1 display_id="1" access_point="hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:1"
+    stream_index=&{1} streaming_id=&{1} enabled=&{true} useForGreenStream=&{true} folder=&{} parseFolderTimeout=&{60} compression=&{1} videoCodec=&{vc-raw} fps=&{25} resolution=&{100x100}
+
+=== привязка в детях AliceBlue
+  hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFGQRRHEYDGNBYF5JW65LSMNSUK3TEOBXWS3TUFZ3GSZDFN45DAORQ
+    archive_ref=&{hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage} archive_name=&{Archive AliceBlue} camera_ref=&{hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:0}
+  до правок: streaming_id=&{hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:0}
+  до правок: stream_index=&{0}
+
+[admin] stream_index "1" (70ms): {}
+  после stream_index "1": streaming_id=&{hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:1}
+  после stream_index "1": stream_index=&{1}
+
+[admin] stream_index "0" (100ms): {}
+  после stream_index "0": streaming_id=&{hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:0}
+  после stream_index "0": stream_index=&{0}
+
+[admin] streaming_id — access point второго потока (66ms): {}
+  после streaming_id — access point второго потока: streaming_id=&{hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:1}
+  после streaming_id — access point второго потока: stream_index=&{1}
+
+[admin] stream_index "0" обратно (108ms): {}
+  после stream_index "0" обратно: streaming_id=&{hosts/Node1/DeviceIpint.SB190348/SourceEndpoint.video:0:0}
+  после stream_index "0" обратно: stream_index=&{0}
+
+=== уборка
+
+[admin] уборка hosts/Node1/DeviceIpint.SB190348 (77ms): {}
+событий всего за пробу: 0
