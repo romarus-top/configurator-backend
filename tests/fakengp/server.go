@@ -74,6 +74,11 @@ type Options struct {
 	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
 	EventHeartbeat     time.Duration // по умолчанию 5 с
 	EventQueueSize     int           // по умолчанию 1024
+	// CachedEventTTL — срок кэшируемых событий. Пока есть подписчики, подделка раз в TTL/4 + 0…TTL/8
+	// шлёт RenewCachedEvent на каждый тег, как NGP (Н-Р8, ../ngp.axxon/Notification/CommonNotificationCpp/src/GenericEventSupplier.cpp:47-82).
+	// Ноль — 6 мин, как NGP по умолчанию (EventSupplierServer.cpp:37-40): продление раз в 90–135 с.
+	// Отрицательное — без таймера, только RenewCachedEvents.
+	CachedEventTTL time.Duration
 	// SubscriptionLinger — сколько subscription_id остаётся занятым после конца потока со стороны клиента:
 	// повторный PullEvents с ним получает ALREADY_EXISTS. Стенд — 0–1082 мс, обычно ~25 мс (Е1-2, П-С-21,
 	// docs/dev-notes/работа/stand_sca2.out.txt:13-25); это стендовый параметр, а не правило NGP: таймера в коде
@@ -193,7 +198,7 @@ func New(opts Options) *Server {
 		users:    append([]User(nil), opts.Users...),
 		calls:    map[string]int{},
 		kv:       map[string]sharedKVEntry{},
-		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger),
+		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL),
 		replica:  newReplicaState(),
 	}
 }

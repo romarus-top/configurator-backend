@@ -53,10 +53,9 @@ func newArchiveChangedEvent(id string, action eventspb.ArchiveChangedEvent_Chang
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 — папка является общим пакетом groups/Group.<uuid>.
+// etag есть у всех действий, у REMOVED — прежняя ревизия (EventTransform.cpp:1773-1775;
+// стенд — docs/dev-notes/работа/stand_m1_events.out.txt:59-62).
 func newSharedConfigChangedEvent(name string, action eventspb.SharedConfigChangedEvent_ChangeAction, etag string) *eventspb.Event {
-	if action == eventspb.SharedConfigChangedEvent_REMOVED {
-		etag = ""
-	}
 	return packEvent(eventspb.EEventType_ET_SharedConfigChangedEvent, &eventspb.SharedConfigChangedEvent{
 		Name: name, Action: action, Etag: etag,
 	}, name)

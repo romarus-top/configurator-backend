@@ -85,7 +85,17 @@ func oneRecord(t *testing.T, e sharedKVEnv, prefix, key string) *configpb.GetRec
 
 func newSharedKVEventEnv(t *testing.T) (sharedKVEnv, *notifierEnv) {
 	t.Helper()
-	e := newSharedKVEnv(t)
+	e, _, n := newSharedKVReplicaEnv(t)
+	return e, n
+}
+
+// newSharedKVReplicaEnv — узел записи A (SharedKV и подписка) и соседний узел B (подписка).
+func newSharedKVReplicaEnv(t *testing.T) (sharedKVEnv, *notifierEnv, *notifierEnv) {
+	t.Helper()
+	envA, serverA := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword})
+	tokenA := envA.login(t).GetTokenValue()
+	e := sharedKVEnv{client: configpb.NewSharedKVStorageServiceClient(envA.conn), server: serverA, ctx: withToken(tokenA)}
+	writer := &notifierEnv{env: envA, server: serverA, client: eventspb.NewDomainNotifierClient(envA.conn), token: tokenA}
 	envB, serverB := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword})
 	controlA := httptest.NewServer(e.server.ControlHandler())
 	controlB := httptest.NewServer(serverB.ControlHandler())
@@ -94,7 +104,7 @@ func newSharedKVEventEnv(t *testing.T) (sharedKVEnv, *notifierEnv) {
 	postReplicaConfig(t, controlA.URL, fmt.Sprintf(`{"peer":%q,"delayMs":10,"primary":true}`, controlB.URL))
 	postReplicaConfig(t, controlB.URL, fmt.Sprintf(`{"peer":%q,"delayMs":10}`, controlA.URL))
 	n := &notifierEnv{env: envB, server: serverB, client: eventspb.NewDomainNotifierClient(envB.conn), token: envB.login(t).GetTokenValue()}
-	return e, n
+	return e, writer, n
 }
 
 func TestCommitCreatesWithEmptyAndZeroRevision(t *testing.T) {
@@ -291,6 +301,57 @@ func TestRemovedIgnoresRevision(t *testing.T) {
 		t.Fatalf("ключ не удалён: %v", got)
 	}
 	assertSharedKVEvent(t, nextEvent(t, stream), "roles/configurator/key.1", eventspb.SharedConfigChangedEvent_REMOVED)
+}
+
+// Н-Р7: на узле записи перезапись существующего ключа даёт CHANGED со старой ревизией (локальное эхо,
+// ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:470-496, ConfigCodec.cpp:325-343), затем CHANGED с новой
+// (watch, ConfigSnapshot.cpp:575-630); создание и удаление — по одному событию. Сосед получает по одному
+// событию с новой ревизией (docs/dev-notes/работа/stand_m1_events.out.txt:44-65). REMOVED несёт прежнюю
+// ревизию (../ngp.axxon/BL/NativeBL/EventTransform.cpp:1773-1775).
+func TestSharedKVWriterGetsOldThenNewRevision(t *testing.T) {
+	e, writer, neighbor := newSharedKVReplicaEnv(t)
+	filters := includeEventTypes(eventspb.EEventType_ET_SharedConfigChangedEvent)
+	ws, cancelW := writer.pull(t, "kv-writer", filters)
+	defer cancelW()
+	writer.awaitActive(t, "kv-writer", filters)
+	ns, cancelN := neighbor.pull(t, "kv-neighbor", filters)
+	defer cancelN()
+	neighbor.awaitActive(t, "kv-neighbor", filters)
+	const name = "roles/configurator/pair.1"
+
+	created := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("pair.1", "", "a"),
+	}})
+	oldRev := created.GetUpdated()[0].GetRevision()
+	assertSharedKVEtag(t, nextEvent(t, ws), name, eventspb.SharedConfigChangedEvent_ADDED, oldRev)
+	assertSharedKVEtag(t, nextEvent(t, ns), name, eventspb.SharedConfigChangedEvent_ADDED, oldRev)
+
+	changed := e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Set: []*configpb.SharedKVRecord{
+		setRecord("pair.1", oldRev, "b"),
+	}})
+	newRev := changed.GetUpdated()[0].GetRevision()
+	if newRev == oldRev {
+		t.Fatalf("ревизия не изменилась: %q", newRev)
+	}
+	assertSharedKVEtag(t, nextEvent(t, ws), name, eventspb.SharedConfigChangedEvent_CHANGED, oldRev)
+	assertSharedKVEtag(t, nextEvent(t, ws), name, eventspb.SharedConfigChangedEvent_CHANGED, newRev)
+	assertSharedKVEtag(t, nextEvent(t, ns), name, eventspb.SharedConfigChangedEvent_CHANGED, newRev)
+
+	e.commit(t, &configpb.SharedKVCommitRequest{Prefix: "configurator", Removed: []*configpb.SharedKVRecordInfo{{Key: "pair.1"}}})
+	assertSharedKVEtag(t, nextEvent(t, ws), name, eventspb.SharedConfigChangedEvent_REMOVED, newRev)
+	assertSharedKVEtag(t, nextEvent(t, ns), name, eventspb.SharedConfigChangedEvent_REMOVED, newRev)
+}
+
+func assertSharedKVEtag(t *testing.T, event *eventspb.Event, name string, action eventspb.SharedConfigChangedEvent_ChangeAction, etag string) {
+	t.Helper()
+	assertSharedKVEvent(t, event, name, action)
+	body := &eventspb.SharedConfigChangedEvent{}
+	if err := event.GetBody().UnmarshalTo(body); err != nil {
+		t.Fatal(err)
+	}
+	if body.GetEtag() != etag {
+		t.Fatalf("%s %s: etag = %q, ожидали %q", name, action, body.GetEtag(), etag)
+	}
 }
 
 func assertSharedKVEvent(t *testing.T, event *eventspb.Event, name string, action eventspb.SharedConfigChangedEvent_ChangeAction) {

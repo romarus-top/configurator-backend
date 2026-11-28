@@ -222,6 +222,12 @@ func (s *Server) commitLocal(req *configpb.SharedKVCommitRequest) (*configpb.Sha
 		action := eventspb.SharedConfigChangedEvent_CHANGED
 		if !exists {
 			action = eventspb.SharedConfigChangedEvent_ADDED
+		} else {
+			// Н-Р7: на узле записи локальное эхо существующего ключа сначала публикует ревизию
+			// запроса, затем watch — новую; соседняя реплика видит только второе (sharedKVDiffEvents).
+			// NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:470-496, :575-630, ConfigCodec.cpp:325-343;
+			// стенд — docs/dev-notes/работа/stand_m1_events.out.txt:52-56.
+			events = append(events, newSharedConfigChangedEvent(key, action, record.GetRevision()))
 		}
 		events = append(events, newSharedConfigChangedEvent(key, action, revision))
 		resp.Updated = append(resp.Updated, &configpb.SharedKVRecordInfo{Key: record.GetKey(), Revision: updated})

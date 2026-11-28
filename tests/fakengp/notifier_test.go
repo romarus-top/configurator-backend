@@ -480,3 +480,92 @@ func TestRenewCachedEventsSendsOriginal(t *testing.T) {
 		return
 	}
 }
+
+func newNotifierEnvWithOptions(t *testing.T, opts fakengp.Options) *notifierEnv {
+	t.Helper()
+	opts.Users, opts.Password = []fakengp.User{testUser}, testPassword
+	if opts.EventHeartbeat == 0 {
+		opts.EventHeartbeat = 15 * time.Millisecond
+	}
+	e, server := newEnvWithOptions(t, opts)
+	return &notifierEnv{env: e, server: server, client: eventspb.NewDomainNotifierClient(e.conn), token: e.login(t).GetTokenValue()}
+}
+
+// nextNonEmpty — следующий непустой пакет потока (heartbeat пропускается).
+func nextNonEmpty(t *testing.T, stream eventStream) *eventspb.Events {
+	t.Helper()
+	for {
+		packet, err := recvPacket(t, stream)
+		if err != nil {
+			t.Fatalf("Recv: %v", err)
+		}
+		if len(packet.GetItems()) > 0 {
+			return packet
+		}
+	}
+}
+
+// Н-Р8: поставщик сам продлевает весь кэш раз в TTL/4 + 0…TTL/8 одним RenewCachedEvent на тег
+// (../ngp.axxon/Notification/CommonNotificationCpp/src/GenericEventSupplier.cpp:47-82,
+// include/CommonNotificationCpp/GenericEventSupplier.h:361-378).
+func TestCachedEventsRenewOnTimer(t *testing.T) {
+	n := newNotifierEnvWithOptions(t, fakengp.Options{CachedEventTTL: 80 * time.Millisecond})
+	filters := &eventspb.EventFilters{Include: []*eventspb.EventFilter{{EventType: eventspb.EEventType_ET_ObjectActivatedEvent}}}
+	n.server.PublishCachedEvent("camera", testEvent("state", eventspb.EEventType_ET_ObjectActivatedEvent, "camera"))
+	stream, _ := n.pull(t, "renew-timer", filters)
+	expectCachedEvent(t, stream, "camera", "state", false)
+	start := time.Now()
+	for i := 0; i < 2; i++ {
+		packet := nextNonEmpty(t, stream)
+		r := &eventspb.RenewCachedEvent{}
+		items := packet.GetItems()
+		if len(items) != 1 || items[0].GetBody().UnmarshalTo(r) != nil || r.GetTag() != "camera" {
+			t.Fatalf("пакет %d = %v, ждали один RenewCachedEvent", i, packet)
+		}
+	}
+	// Два продления — не раньше 2·TTL/4.
+	if elapsed := time.Since(start); elapsed < 40*time.Millisecond {
+		t.Fatalf("два продления за %v, ждали не меньше 40 мс", elapsed)
+	}
+}
+
+// Н-Р8: явное снятие — пара «WithdrawCachedEvent{tag,id} + полезное событие»; тег уходит из кэша,
+// и новый подписчик его не получает (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:103-115,
+// ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242).
+func TestWithdrawCachedEventSendsPairAndClearsCache(t *testing.T) {
+	n := newNotifierEnv(t, 0)
+	filters := &eventspb.EventFilters{Include: []*eventspb.EventFilter{{EventType: eventspb.EEventType_ET_ObjectActivatedEvent}}}
+	n.server.PublishCachedEvent("camera", testEvent("state", eventspb.EEventType_ET_ObjectActivatedEvent, "camera"))
+	n.server.PublishCachedEvent("other", testEvent("other-state", eventspb.EEventType_ET_ObjectActivatedEvent, "other"))
+	stream, _ := n.pull(t, "withdraw", filters)
+	seen := map[string]string{}
+	for len(seen) < 2 {
+		items := nextNonEmpty(t, stream).GetItems()
+		c := &eventspb.CacheableEvent{}
+		if len(items) != 2 || items[0].GetBody().UnmarshalTo(c) != nil {
+			t.Fatalf("ждали пару кэша, пришло %v", items)
+		}
+		seen[c.GetTag()] = c.GetId()
+	}
+	if !n.server.WithdrawCachedEvent("camera", testEvent("final", eventspb.EEventType_ET_ObjectActivatedEvent, "camera")) {
+		t.Fatal("WithdrawCachedEvent не нашёл тег camera")
+	}
+	items := nextNonEmpty(t, stream).GetItems()
+	w := &eventspb.WithdrawCachedEvent{}
+	if len(items) != 2 || items[0].GetEventName() != "axxonsoft.bl.events.WithdrawCachedEvent" || items[0].GetBody().UnmarshalTo(w) != nil {
+		t.Fatalf("ждали пару WithdrawCachedEvent + тело, пришло %v", items)
+	}
+	if w.GetTag() != "camera" || w.GetId() != seen["camera"] || items[0].GetEventType() != eventspb.EEventType_ET_ObjectActivatedEvent ||
+		len(items[0].GetSubjects()) != 1 || items[0].GetSubjects()[0] != "camera" || items[1].GetEventName() != "final" {
+		t.Fatalf("пара снятия = %v / %v", items, w)
+	}
+	if n.server.WithdrawCachedEvent("camera", testEvent("final", eventspb.EEventType_ET_ObjectActivatedEvent, "camera")) {
+		t.Fatal("повторное снятие нашло тег, ждали false")
+	}
+	late, _ := n.pull(t, "withdraw-late", filters)
+	expectCachedEvent(t, late, "other", "other-state", false)
+	n.server.PublishEvent(testEvent("marker", eventspb.EEventType_ET_ObjectActivatedEvent, "marker"))
+	if items := nextNonEmpty(t, late).GetItems(); len(items) != 1 || items[0].GetEventName() != "marker" {
+		t.Fatalf("новый подписчик получил снятый тег: %v", items)
+	}
+}

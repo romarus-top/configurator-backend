@@ -3,6 +3,7 @@ package fakengp
 import (
 	"context"
 	"fmt"
+	"math/rand/v2"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -20,6 +21,9 @@ const (
 	defaultEventQueueSize = 1024
 	// defaultSubscriptionLinger — замер стенда, Е1-2.
 	defaultSubscriptionLinger = time.Second
+	// defaultCachedEventTTL — NGP_EVENTS_SUPPLIER_CACHEABLE_TTL_MINUTES по умолчанию
+	// (../ngp.axxon/Notification/CommonNotificationCpp/src/EventSupplierServer.cpp:37-40).
+	defaultCachedEventTTL = 6 * time.Minute
 )
 
 type notifier struct {
@@ -28,6 +32,7 @@ type notifier struct {
 	heartbeat time.Duration
 	queueSize int
 	linger    time.Duration
+	renewTTL  time.Duration // ≤0 — без таймера продления
 	nextID    atomic.Uint64
 
 	mu     sync.Mutex
@@ -37,6 +42,8 @@ type notifier struct {
 	lingering map[string]time.Time
 	// pausedUntil — конец разрыва событий (POST /control/events/break).
 	pausedUntil time.Time
+	// renewing — работает таймер продления; он идёт, пока есть подписчики.
+	renewing bool
 }
 
 type eventSubscription struct {
@@ -46,7 +53,7 @@ type eventSubscription struct {
 	once    sync.Once
 }
 
-func newNotifier(heartbeat time.Duration, queueSize int, linger time.Duration) *notifier {
+func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL time.Duration) *notifier {
 	if heartbeat <= 0 {
 		heartbeat = defaultEventHeartbeat
 	}
@@ -56,10 +63,14 @@ func newNotifier(heartbeat time.Duration, queueSize int, linger time.Duration) *
 	if linger == 0 {
 		linger = defaultSubscriptionLinger
 	}
+	if cachedTTL == 0 {
+		cachedTTL = defaultCachedEventTTL
+	}
 	return &notifier{
 		heartbeat: heartbeat,
 		queueSize: queueSize,
 		linger:    linger,
+		renewTTL:  cachedTTL,
 		subs:      map[string]*eventSubscription{},
 		cached:    map[string]cachedEvent{},
 		lingering: map[string]time.Time{},
@@ -79,6 +90,13 @@ func (s *Server) RenewCachedEvents() {
 // PublishCachedEvent заменяет состояние с тем же тегом и передаёт событие подписчикам.
 func (s *Server) PublishCachedEvent(tag string, ev *eventspb.Event) {
 	s.notifier.PublishCached(tag, ev)
+}
+
+// WithdrawCachedEvent снимает состояние с тегом: подписчики получают пару
+// «WithdrawCachedEvent{tag,id} + ev», новые подписчики тег уже не видят. false — тега в кэше нет.
+// NGP шлёт снятие только явным вызовом производителя, а не при любом удалении объекта (Н-Р8).
+func (s *Server) WithdrawCachedEvent(tag string, ev *eventspb.Event) bool {
+	return s.notifier.WithdrawCached(tag, ev)
 }
 
 // DisconnectEventChannels разрывает все подписки для сброса стенда.
@@ -142,6 +160,51 @@ func (n *notifier) PublishCached(tag string, ev *eventspb.Event) {
 func (n *notifier) RenewCached() {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	n.renewLocked()
+}
+
+// WithdrawCached — ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:103-115: префикс WithdrawCachedEvent
+// с тегом и id записи, тип и subjects — полезного события; затем само событие. Получатель стирает тег
+// (../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:269-289).
+func (n *notifier) WithdrawCached(tag string, ev *eventspb.Event) bool {
+	if ev == nil {
+		return false
+	}
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	c, ok := n.cached[tag]
+	if !ok {
+		return false
+	}
+	delete(n.cached, tag)
+	prefix := packEvent(ev.GetEventType(), &eventspb.WithdrawCachedEvent{Tag: c.tag, Id: c.id}, ev.GetSubjects()...)
+	prefix.External = ev.GetExternal()
+	for _, sub := range n.subs {
+		n.enqueueLocked(sub, &eventspb.Events{Items: []*eventspb.Event{cloneEvent(prefix), cloneEvent(ev)}})
+	}
+	return true
+}
+
+// renewLoop — таймер продления кэша: TTL/4 + случайные 0…TTL/8 и перезапуск после каждого срабатывания
+// (../ngp.axxon/Notification/CommonNotificationCpp/src/GenericEventSupplier.cpp:47-82). У NGP случайная
+// добавка — целые секунды; здесь — непрерывная, чтобы короткий TTL тестов тоже работал. Таймер
+// останавливается, когда подписчиков не осталось, и снова стартует с первой подпиской.
+func (n *notifier) renewLoop() {
+	base := n.renewTTL / 4
+	for {
+		time.Sleep(base + rand.N(base/2+1))
+		n.mu.Lock()
+		if len(n.subs) == 0 {
+			n.renewing = false
+			n.mu.Unlock()
+			return
+		}
+		n.renewLocked()
+		n.mu.Unlock()
+	}
+}
+
+func (n *notifier) renewLocked() {
 	for _, c := range n.cached {
 		renew := &eventspb.RenewCachedEvent{Tag: c.tag, Id: c.id, Original: cloneEvent(c.ev)}
 		item := packEvent(c.ev.GetEventType(), renew, c.ev.GetSubjects()...)
@@ -193,6 +256,10 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 	}
 	n.subs[id] = sub
 	n.replayCachedLocked(sub)
+	if n.renewTTL > 0 && !n.renewing {
+		n.renewing = true
+		go n.renewLoop()
+	}
 	n.mu.Unlock()
 
 	defer func() {
