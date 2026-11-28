@@ -27,6 +27,9 @@ type Config struct {
 	// IndexBuildBudget — CONFIGURATOR_INDEX_BUILD_BUDGET: срок одного построения общего индекса
 	// (план «Большой домен», 3.6); 0 — index.DefaultBuildBudget (10 мин).
 	IndexBuildBudget time.Duration
+	// MissWait — CONFIGURATOR_MISS_WAIT: сколько путь записи ждёт объекты запроса в индексе после
+	// недавней записи на другом экземпляре (ADR-024); по умолчанию 1 с, «0» выключает, не больше 10 с.
+	MissWait time.Duration
 	// TestSupport — CONFIGURATOR_TEST_SUPPORT=1: служебные операции /test/*; только на loopback.
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
@@ -103,6 +106,11 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 	if path := getenv("CONFIGURATOR_TEST_STAND_DESIRED"); path != "" {
 		cfg.TestStandDesired = path
 	}
+	missWait, err := missWait(getenv("CONFIGURATOR_MISS_WAIT"))
+	if err != nil {
+		return Config{}, err
+	}
+	cfg.MissWait = missWait
 	if raw := getenv("CONFIGURATOR_INDEX_BUILD_BUDGET"); raw != "" {
 		var err error
 		if cfg.IndexBuildBudget, err = testDuration(getenv, "CONFIGURATOR_INDEX_BUILD_BUDGET"); err != nil {
@@ -159,6 +167,22 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		}
 	}
 	return cfg, nil
+}
+
+// missWait разбирает CONFIGURATOR_MISS_WAIT: пусто — 1 с; 0 — не ждать; дольше 10 с — ошибка:
+// ожидание держит запрос записи, а событие, которое не дошло за 10 с, уже не ждут.
+func missWait(raw string) (time.Duration, error) {
+	if raw == "" {
+		return time.Second, nil
+	}
+	if raw == "0" {
+		return 0, nil
+	}
+	d, err := time.ParseDuration(raw)
+	if err != nil || d < 0 || d > 10*time.Second {
+		return 0, fmt.Errorf("CONFIGURATOR_MISS_WAIT: нужен срок от 0 до 10s, получено %q", raw)
+	}
+	return d, nil
 }
 
 // testDuration читает положительный срок; пусто — 0.

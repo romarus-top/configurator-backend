@@ -119,7 +119,9 @@ func main() {
 				// План «Большой домен», 3.6: индекс строится при старте, до готовности чтения — 503.
 				Startup: httpapi.StartupOptions{Enabled: true, Log: log},
 			})
-		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records}
+		// ADR-024: при промахе индекса путь записи ждёт события до cfg.MissWait, если недавно была запись.
+		miss := &httpapi.MissWaiter{Wait: cfg.MissWait, Records: records, KV: conn}
+		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records, Miss: miss}
 		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
 		stepper.Source = deps.IndexSource
 		stepper.Sessions = deps.Sessions
@@ -133,7 +135,7 @@ func main() {
 		}
 		deps.Operations = &httpapi.OperationService{
 			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,
-			Catalog: deps.Kinds, Stepper: stepper,
+			Catalog: deps.Kinds, Stepper: stepper, Miss: miss,
 		}
 		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)

@@ -107,7 +107,11 @@ type History struct {
 	Redo     []string        `json:"redo"`
 	Reverted map[string]bool `json:"reverted,omitempty"`
 	Running  string          `json:"running,omitempty"`
-	Revision string          `json:"-"`
+	// LastFinishedAt — когда какой-то экземпляр завершил последнюю операцию. Его пишет тот же Commit,
+	// что завершает операцию (Finish, FinishSingle, откат, повтор), поэтому лишней записи нет.
+	// По нему путь записи решает, ждать ли индекс при промахе (В-Г1, план С-ADR-024, раздел 10).
+	LastFinishedAt *time.Time `json:"lastFinishedAt,omitempty"`
+	Revision       string     `json:"-"`
 }
 
 // OpKey возвращает ключ операции без префикса configurator.

@@ -44,6 +44,9 @@ type Cache struct {
 	wg      sync.WaitGroup
 	closed  bool
 	budget  time.Duration
+	// changed закрывается и заменяется на каждой записи индекса любого ключа, сбросе и Close:
+	// по нему просыпаются ожидающие Await (ADR-024, план С-ADR-024, раздел 2.2).
+	changed chan struct{}
 }
 
 type cacheEntry struct {
@@ -85,6 +88,7 @@ func NewCache(now func() time.Time) *Cache {
 		ctx:     ctx,
 		cancel:  cancel,
 		budget:  DefaultBuildBudget,
+		changed: make(chan struct{}),
 	}
 }
 
@@ -236,6 +240,7 @@ func (c *Cache) Refresh(ctx context.Context, key Key, build func(context.Context
 	entry.index = idx
 	entry.builtAt = c.now()
 	entry.seq++
+	c.notifyLocked()
 	return old, idx, nil
 }
 
@@ -279,6 +284,7 @@ func (c *Cache) Edit(key Key, fn EditFunc) (old, updated *Index, changes []Chang
 	entry.index = next.Shared()
 	entry.builtAt = c.now()
 	entry.seq++
+	c.notifyLocked()
 	if entry.refreshing > 0 {
 		entry.journal = append(entry.journal, journalEdit{seq: entry.seq, fn: fn})
 	}
@@ -299,6 +305,7 @@ func (c *Cache) Update(key Key, fn func(*Index) *Index) (old, updated *Index, er
 		entry.index = updated
 		entry.builtAt = c.now()
 		entry.seq++
+		c.notifyLocked()
 	}
 	return old, updated, nil
 }
@@ -307,6 +314,7 @@ func (c *Cache) Update(key Key, fn func(*Index) *Index) (old, updated *Index, er
 func (c *Cache) Invalidate(key Key) {
 	c.mu.Lock()
 	delete(c.entries, key)
+	c.notifyLocked()
 	c.mu.Unlock()
 }
 
@@ -314,6 +322,7 @@ func (c *Cache) Invalidate(key Key) {
 func (c *Cache) Reset() {
 	c.mu.Lock()
 	clear(c.entries)
+	c.notifyLocked()
 	c.mu.Unlock()
 }
 
@@ -322,8 +331,57 @@ func (c *Cache) Close() {
 	c.mu.Lock()
 	c.closed = true
 	c.cancel()
+	c.notifyLocked()
 	c.mu.Unlock()
 	c.wg.Wait()
+}
+
+// Await ждёт записи индекса ключа, пока have не скажет «есть» или не выйдет max, и возвращает
+// последний индекс ключа в любом случае (nil — индекса нет). Записи не ждёт, если have уже
+// согласен, max <= 0, отменён ctx или кэш закрыт. Построение Await не запускает: индекс строит Get.
+//
+// Ожидание идёт по кэшу, а не по наблюдателю событий: наблюдатель не знает о событиях, которых NGP
+// ещё не прислал, а появление нужных объектов в индексе — ровно то, что нужно проверке записи
+// (план С-ADR-024, раздел 3). have вызывается без замка кэша и должна быть быстрой.
+func (c *Cache) Await(ctx context.Context, key Key, have func(*Index) bool, max time.Duration) *Index {
+	idx, changed, closed := c.awaitState(key)
+	if closed || max <= 0 || (idx != nil && have(idx)) {
+		return idx
+	}
+	timer := time.NewTimer(max)
+	defer timer.Stop()
+	for {
+		select {
+		case <-changed:
+		case <-timer.C:
+			idx, _, _ = c.awaitState(key)
+			return idx
+		case <-ctx.Done():
+			idx, _, _ = c.awaitState(key)
+			return idx
+		}
+		idx, changed, closed = c.awaitState(key)
+		if closed || (idx != nil && have(idx)) {
+			return idx
+		}
+	}
+}
+
+// awaitState — текущий индекс ключа, канал следующей записи и признак закрытого кэша.
+func (c *Cache) awaitState(key Key) (*Index, <-chan struct{}, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	var idx *Index
+	if entry, ok := c.entries[key]; ok {
+		idx = entry.index
+	}
+	return idx, c.changed, c.closed
+}
+
+// notifyLocked будит ожидающих Await. Вызывается под c.mu.
+func (c *Cache) notifyLocked() {
+	close(c.changed)
+	c.changed = make(chan struct{})
 }
 
 func (c *Cache) touchLocked(entry *cacheEntry) {
@@ -370,6 +428,7 @@ func (c *Cache) runBuild(ctx context.Context, cancel context.CancelFunc, key Key
 			entry.index = idx
 			entry.builtAt = c.now()
 			entry.seq++
+			c.notifyLocked()
 		}
 	}
 	call.index = idx

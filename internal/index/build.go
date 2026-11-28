@@ -591,6 +591,13 @@ func (i *Index) ByIdentifierAndServer(identifier, serverUID string) (Entry, bool
 	return Entry{}, false
 }
 
+// Has — есть ли объект uid в индексе, без фильтра видимости. Ожиданию индекса при промахе
+// (ADR-024) важно, дошёл ли объект до экземпляра, а не видит ли его пользователь.
+func (i *Index) Has(uid string) bool {
+	_, ok := i.entry(uid)
+	return ok
+}
+
 // Get возвращает независимую копию объекта по внешнему uid.
 func (i *Index) Get(uid string) (Entry, error) {
 	entry, ok := i.entry(uid)

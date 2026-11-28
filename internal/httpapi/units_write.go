@@ -102,7 +102,8 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 			if existing.State != "done" {
 				return s.render(r.Context(), *existing), http.StatusAccepted, nil
 			}
-			idx, err := s.Source.Index(r.Context(), session)
+			// Операцию мог выполнить другой экземпляр: его итога в индексе ещё нет (симптом 3 ADR-024).
+			idx, err := s.indexWith(r.Context(), session, createdUIDs(*existing)...)
 			if err != nil {
 				return nil, 0, err
 			}
@@ -110,11 +111,7 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 			return response, http.StatusOK, err
 		}
 	}
-	idx, err := s.Source.Index(r.Context(), session)
-	if err != nil {
-		return nil, 0, err
-	}
-	checked, err := unitcreate.Check(req.Items, idx, s.Catalog)
+	idx, checked, err := s.checkCreate(r.Context(), session, req.Items)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -190,6 +187,39 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 	}
 	return response, http.StatusOK, nil
+}
+
+// checkCreate проверяет строки по индексу. Проверка не нашла объект, на который ссылается
+// запрос (родитель, домен, папка, хранилище, x-ref схемы), — после недавней записи она ждёт его
+// в индексе и повторяется (симптом 1 ADR-024).
+func (s *OperationService) checkCreate(ctx context.Context, session ngp.Session, items []unitcreate.UnitCreate) (*index.Index, []unitcreate.RowResult, error) {
+	idx, err := s.Source.Index(ctx, session)
+	if err != nil {
+		return nil, nil, err
+	}
+	recorder := &missRecorder{Index: idx}
+	checked, err := unitcreate.Check(items, recorder, s.Catalog)
+	if err != nil {
+		return nil, nil, err
+	}
+	if next, waited := s.Miss.Await(ctx, s.Source, session, idx, recorder.missing); waited {
+		idx = next
+		if checked, err = unitcreate.Check(items, idx, s.Catalog); err != nil {
+			return nil, nil, err
+		}
+	}
+	return idx, checked, nil
+}
+
+// createdUIDs — uid объектов, созданных операцией.
+func createdUIDs(op oprec.Op) []string {
+	var uids []string
+	for _, item := range op.Items {
+		if item.CreatedID != nil {
+			uids = append(uids, *item.CreatedID)
+		}
+	}
+	return uids
 }
 
 func createTarget(row unitcreate.UnitCreate) string {
@@ -407,7 +437,7 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 		return nil, 0, problem.New(http.StatusPreconditionRequired, problem.CodePreconditionRequired, "Нужен заголовок If-Match с версией объекта")
 	}
 	uid := r.PathValue("uid")
-	idx, err := s.Source.Index(r.Context(), session)
+	idx, err := s.indexWith(r.Context(), session, uid)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -479,7 +509,11 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 	if existing != nil {
 		return renderDeletedObjects(*existing), http.StatusOK, nil
 	}
-	idx, err := s.Source.Index(r.Context(), session)
+	rowIDs := make([]string, 0, len(req.Items))
+	for _, row := range req.Items {
+		rowIDs = append(rowIDs, row.ID)
+	}
+	idx, err := s.indexWith(r.Context(), session, rowIDs...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -828,11 +862,15 @@ func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, 
 	if err := decodeWriteBody(r, &req); err != nil {
 		return nil, 0, err
 	}
-	idx, err := s.Source.Index(r.Context(), session)
+	uid := r.PathValue("uid")
+	refs := []string{uid}
+	if req.ParentID != nil {
+		refs = append(refs, *req.ParentID)
+	}
+	idx, err := s.indexWith(r.Context(), session, refs...)
 	if err != nil {
 		return nil, 0, err
 	}
-	uid := r.PathValue("uid")
 	entry, err := idx.Get(uid)
 	if err != nil {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
@@ -940,11 +978,12 @@ func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (
 	if err := decodeWriteBody(r, &req); err != nil {
 		return nil, 0, err
 	}
-	idx, err := s.Source.Index(r.Context(), session)
+	uid := r.PathValue("uid")
+	serverRef, _ := req.Params["serverId"].(string)
+	idx, err := s.indexWith(r.Context(), session, uid, serverRef)
 	if err != nil {
 		return nil, 0, err
 	}
-	uid := r.PathValue("uid")
 	entry, err := idx.Get(uid)
 	if err != nil {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
@@ -1019,7 +1058,8 @@ func (s *OperationService) runKindAction(r *http.Request, session ngp.Session) (
 	if !ok || !slices.Contains(descriptor.Scope, "kind") {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Команда вида не найдена")
 	}
-	idx, err := s.Source.Index(r.Context(), session)
+	serverRef, _ := req.Params["serverId"].(string)
+	idx, err := s.indexWith(r.Context(), session, serverRef)
 	if err != nil {
 		return nil, 0, err
 	}

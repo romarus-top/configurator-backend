@@ -306,3 +306,26 @@ func TestNGPNode(t *testing.T) {
 		t.Fatalf("Node = %q, err=%v", cfg.NGP.Node, err)
 	}
 }
+
+// ADR-024: ожидание индекса при промахе — CONFIGURATOR_MISS_WAIT; по умолчанию 1 с, «0» выключает.
+func TestMissWait(t *testing.T) {
+	load := func(raw string) (Config, error) {
+		return Load(func(k string) string {
+			if k == "CONFIGURATOR_MISS_WAIT" {
+				return raw
+			}
+			return ""
+		}, "127.0.0.1:18081")
+	}
+	for raw, want := range map[string]time.Duration{"": time.Second, "0": 0, "250ms": 250 * time.Millisecond} {
+		cfg, err := load(raw)
+		if err != nil || cfg.MissWait != want {
+			t.Fatalf("CONFIGURATOR_MISS_WAIT=%q: %v, %v; want %v", raw, cfg.MissWait, err, want)
+		}
+	}
+	for _, raw := range []string{"-1s", "много", "11s"} {
+		if _, err := load(raw); err == nil {
+			t.Fatalf("CONFIGURATOR_MISS_WAIT=%q принят", raw)
+		}
+	}
+}

@@ -31,6 +31,16 @@ func (s *Store) ReadHistory(ctx context.Context, kv KV) (History, error) {
 	return History{V: FormatV, Top: []string{}, Redo: []string{}}, nil
 }
 
+// RecentWrite — завершил ли какой-то экземпляр операцию за window до now (В-Г1). Время конца
+// пишет экземпляр-писатель своими часами; экземпляры одного стенда живут на одном сервере.
+func (s *Store) RecentWrite(ctx context.Context, kv KV, now time.Time, window time.Duration) (bool, error) {
+	history, err := s.ReadHistory(ctx, kv)
+	if err != nil {
+		return false, err
+	}
+	return history.LastFinishedAt != nil && now.Sub(*history.LastFinishedAt) < window, nil
+}
+
 // RevertReason возвращает params.reason для 409 NOT_REVERTIBLE либо пустую строку.
 func RevertReason(op Op, history History, now time.Time) string {
 	switch {
@@ -343,6 +353,7 @@ func finishHistory(history History, op Op) (History, error) {
 	next.Top = slices.Clone(history.Top)
 	next.Redo = slices.Clone(history.Redo)
 	next.Reverted = maps.Clone(history.Reverted)
+	next.LastFinishedAt = op.FinishedAt
 	switch {
 	case op.RevertOf != nil:
 		if history.Running != op.ID {

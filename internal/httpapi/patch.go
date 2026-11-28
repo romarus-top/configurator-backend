@@ -64,6 +64,9 @@ type UnitWriter struct {
 	// Operations — история одиночных правок; nil — запись single не ведётся.
 	Operations *oprec.Store
 	Now        func() time.Time
+	// Miss — ожидание индекса при промахе (ADR-024): правка объекта или ссылки x-ref, созданных
+	// мгновение назад на другом экземпляре. nil — не ждать.
+	Miss *MissWaiter
 }
 
 // patchOutcome — ответ записи. Шаги после захвата не возвращают ошибку в Sessions.Do:
@@ -167,6 +170,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	if err != nil {
 		return err
 	}
+	idx, _ = p.w.Miss.Await(ctx, p.src, p.session, idx, []string{p.uid})
 	cached, err := idx.Get(p.uid)
 	if err != nil {
 		return err // 404
@@ -178,7 +182,15 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		out.problem = pr
 		return nil
 	}
-	patch, pr := unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx})
+	lookup := indexLookup{idx: idx, missing: new([]string)}
+	patch, pr := unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, lookup)
+	if pr != nil {
+		// Ссылка x-ref правки не нашлась: объект мог создать другой экземпляр мгновение назад.
+		if next, waited := p.w.Miss.Await(ctx, p.src, p.session, idx, *lookup.missing); waited {
+			idx = next
+			patch, pr = unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx: idx})
+		}
+	}
 	if pr != nil {
 		out.problem = pr
 		return nil
@@ -819,11 +831,18 @@ func permissionDenied() *problem.Problem {
 }
 
 // indexLookup проверяет ссылки x-ref по индексу пользователя.
-type indexLookup struct{ idx *index.Index }
+// indexLookup — ссылки x-ref правки по индексу. missing != nil — сюда пишутся uid, которых нет в индексе.
+type indexLookup struct {
+	idx     *index.Index
+	missing *[]string
+}
 
 func (l indexLookup) Exists(uid string, ref unitpatch.Ref) bool {
 	entry, err := l.idx.Get(uid)
 	if err != nil {
+		if l.missing != nil {
+			*l.missing = append(*l.missing, uid)
+		}
 		return false
 	}
 	if slices.Contains(ref.Kinds, entry.Kind) {

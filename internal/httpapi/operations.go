@@ -34,6 +34,18 @@ type OperationService struct {
 	Catalog *kinds.Catalog
 	Stepper *OperationStepper
 	Now     func() time.Time
+	// Miss — ожидание индекса при промахе на пути записи (ADR-024); nil — не ждать.
+	Miss *MissWaiter
+}
+
+// indexWith — индекс запроса; если uids в нём нет, после недавней записи ждёт их до Miss.Wait.
+func (s *OperationService) indexWith(ctx context.Context, session ngp.Session, uids ...string) (*index.Index, error) {
+	idx, err := s.Source.Index(ctx, session)
+	if err != nil {
+		return nil, err
+	}
+	idx, _ = s.Miss.Await(ctx, s.Source, session, idx, uids)
+	return idx, nil
 }
 
 func (s *OperationService) now() time.Time {

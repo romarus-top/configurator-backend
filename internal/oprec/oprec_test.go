@@ -651,3 +651,28 @@ func TestFinishOutlastsRivalHistoryWrites(t *testing.T) {
 		t.Fatalf("попыток %d за %v, разрыв чтение→Commit %v: want 6 с паузами до чтения", kv.attempts, kv.spread(), kv.maxGap)
 	}
 }
+
+// В-Г1: конец операции пишет LastFinishedAt в history тем же Commit; RecentWrite сверяет его с окном.
+func TestRecentWriteFollowsLastFinish(t *testing.T) {
+	kv, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 11, 28, 12, 0, 0, 0, time.UTC)
+	if recent, err := s.RecentWrite(ctx, kv, at, 2*time.Second); err != nil || recent {
+		t.Fatalf("пустая история: recent=%v err=%v", recent, err)
+	}
+	op := testOp("recent-1", at)
+	create(t, s, kv, ctx, op, oprec.Idem{}, nil)
+	history := finish(t, s, kv, ctx, op.ID, at)
+	if history.LastFinishedAt == nil || !history.LastFinishedAt.Equal(at) {
+		t.Fatalf("LastFinishedAt = %v, want %v", history.LastFinishedAt, at)
+	}
+	for _, c := range []struct {
+		now  time.Time
+		want bool
+	}{{at.Add(time.Second), true}, {at.Add(2 * time.Second), false}, {at.Add(time.Minute), false}} {
+		recent, err := s.RecentWrite(ctx, kv, c.now, 2*time.Second)
+		if err != nil || recent != c.want {
+			t.Fatalf("RecentWrite через %v: %v %v, want %v", c.now.Sub(at), recent, err, c.want)
+		}
+	}
+}
