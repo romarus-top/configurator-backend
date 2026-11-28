@@ -910,19 +910,10 @@ func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, 
 		p.Current = renderUnit(current)
 		return nil, 0, p
 	}
-	moveTarget := entry.NGPUID
-	nodes, err := s.Runner.Conn.EnumerateNodes(r.Context())
-	if err != nil {
-		return nil, 0, err
-	}
-	for _, node := range nodes {
-		if node.UID == entry.NGPUID {
-			moveTarget = node.Name
-			break
-		}
-	}
+	// Цель шага — внешний uid, как в POST /operations: по TargetID строятся захваты отката, повтора и
+	// retryFailed и holds операции. Имя узла NGP шаг находит сам (opstep, moveNodeKey).
 	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, CreatedAt: s.now(), State: "running", Items: []oprec.Item{{
-		Index: 0, TargetID: moveTarget, Action: "move", Req: rawJSONValue(req), State: "wait", Version: ifMatch,
+		Index: 0, TargetID: uid, Action: "move", Req: rawJSONValue(req), State: "wait", Version: ifMatch,
 	}}}
 	_, existing, err := s.Records.Create(r.Context(), s.KV, op, oprec.Idem{}, recs, s.Runner.Instance)
 	if err != nil {

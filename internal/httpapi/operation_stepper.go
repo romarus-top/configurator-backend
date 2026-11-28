@@ -162,8 +162,8 @@ func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn,
 	return result
 }
 
-// versionAfterStep — версия цели шага в индексе, пересобранном после шага. Цель — внешний uid
-// (POST /operations) или имя узла NGP (POST /units/{uid}/move).
+// versionAfterStep — версия цели шага в индексе, пересобранном после шага. Цель — внешний uid;
+// имя узла NGP встречается только в шагах move, записанных до правки занятости (POST /units/{uid}/move).
 func (s *OperationStepper) versionAfterStep(op oprec.Op, target string) string {
 	s.mu.RLock()
 	idx := s.byOp[op.ID]

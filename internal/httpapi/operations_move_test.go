@@ -1,12 +1,14 @@
 package httpapi
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
 
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
 
 // ПО-1 (стенд, 2026-11-28): шаг move в POST /operations собирается так же, как POST /units/{uid}/move.
@@ -91,4 +93,88 @@ func TestOperationMoveServer(t *testing.T) {
 		t.Fatalf("исключение: allocated = %s, ждали false", got)
 	}
 	checkVersion("исключение", exclude)
+}
+
+// Занятость шага move (передача после ПО-3а): POST /units/{uid}/move писал в шаг TargetID — имя узла
+// NGP, а POST /operations — внешний uid сервера. По TargetID строятся захваты отката, повтора и
+// retryFailed (operationPlanItems) и holds операции, поэтому откат переноса захватывал ключ имени узла
+// и не видел операцию над тем же сервером. Цель шага — внешний uid в обоих путях.
+func TestMoveUnitTargetIsExternalUID(t *testing.T) {
+	e := newPatchEnvFixture(t, fakengp.Options{}, unitver.Options{}, namedFreeNodePatch(t, "Node9"))
+	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idx, err := e.source.Index(e.ctx, session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := freeServer(t, idx)
+	if server.NGPUID != "hosts/Node9" || server.UID == "Node9" {
+		t.Fatalf("свободный сервер: uid %s, NGP %s; ждали hosts/Node9 с внешним uid-хэшем", server.UID, server.NGPUID)
+	}
+	_, version := e.get(t, server.UID)
+	if rec := moveWithVersion(e.h, server.UID, version, `{"parentId":"`+server.DomainID+`"}`); rec.Code != http.StatusOK {
+		t.Fatalf("приём: %d %s", rec.Code, rec.Body)
+	}
+	history, err := e.records.ReadHistory(e.ctx, e.conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(history.Top) != 1 {
+		t.Fatalf("история после переноса: %v, ждали одну операцию", history.Top)
+	}
+	op, err := e.records.Read(e.ctx, e.conn, history.Top[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(op.Items) != 1 || op.Items[0].Action != "move" || op.Items[0].TargetID != server.UID {
+		t.Fatalf("шаг переноса: %+v, ждали move с TargetID %s", op.Items, server.UID)
+	}
+	for target := range op.Holds {
+		if target != server.UID {
+			t.Fatalf("holds операции переноса: ключ %q, ждали %s", target, server.UID)
+		}
+	}
+	revert := doReq(e.h, http.MethodPost, "/operations/"+op.ID+"/revert", "")
+	if revert.Code != http.StatusAccepted {
+		t.Fatalf("откат переноса: %d %s", revert.Code, revert.Body)
+	}
+	done := e.waitOperation(t, decodeOperation(t, revert.Body.String())["id"].(string))
+	item := done["items"].([]any)[0].(map[string]any)
+	if done["state"] != "done" || item["state"] != "ok" || item["targetId"] != server.UID {
+		t.Fatalf("откат переноса: %+v", done)
+	}
+	if rec := doReq(e.h, http.MethodGet, "/units/"+server.UID, ""); !strings.Contains(rec.Body.String(), `"allocated":false`) {
+		t.Fatalf("после отката сервер не свободен: %s", rec.Body)
+	}
+}
+
+// namedFreeNodePatch — патч набора: свободный сервер получает имя узла NGP не в форме UUID, как на
+// стенде (hosts/Node3). Тогда его внешний uid — хэш uid NGP и не совпадает с именем узла
+// (internal/index/build.go, nodeExternalUID).
+func namedFreeNodePatch(t *testing.T, name string) []byte {
+	t.Helper()
+	var doc struct {
+		Units []map[string]any `json:"units"`
+	}
+	if err := json.Unmarshal(data.OneDomain, &doc); err != nil {
+		t.Fatal(err)
+	}
+	renamed := false
+	for _, unit := range doc.Units {
+		props, _ := unit["properties"].(map[string]any)
+		if unit["kind"] == "server" && props["allocated"] == false && !renamed {
+			unit["uid"] = name
+			renamed = true
+		}
+	}
+	if !renamed {
+		t.Fatal("в наборе нет свободного сервера")
+	}
+	patch, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return patch
 }

@@ -151,7 +151,8 @@ func (s *Stepper) moveNodeKey(target string) string {
 
 // checkMoveParent проверяет домен приёма, как moveUnit (internal/httpapi/units_write.go): неизвестный
 // домен — шаг fail NOT_FOUND (../consolem/tests/api-domains.js:160-163), не свой домен — PARENT_MISMATCH.
-// Цель, которой нет в индексе (шаг moveUnit с именем узла), домен уже проверил moveUnit.
+// Цель, которой нет в индексе (шаг moveUnit с именем узла, записанный до правки занятости), домен уже
+// проверил moveUnit.
 func (s *Stepper) checkMoveParent(item oprec.Item, parentID string) (oprun.StepResult, bool) {
 	if s.idx == nil {
 		return oprun.StepResult{}, false
