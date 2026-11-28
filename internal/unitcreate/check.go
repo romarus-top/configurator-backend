@@ -216,7 +216,7 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 		return UnitCreate{}, failure("VALIDATION_FAILED", at+"/domainId", map[string]any{"keyword": "const", "value": domainID})
 	}
 
-	if spec.Name != nil && strings.TrimSpace(*spec.Name) == "" {
+	if spec.Name != nil && strings.TrimSpace(*spec.Name) == "" || spec.Name == nil && nameRequired(doc.Implements) {
 		return UnitCreate{}, failure("NAME_REQUIRED", at+"/name", nil)
 	}
 	if spec.CandidateID != nil {
@@ -515,4 +515,18 @@ func failure(code, field string, params map[string]any) *Failure {
 func escape(name string) string {
 	name = strings.ReplaceAll(name, "~", "~0")
 	return strings.ReplaceAll(name, "/", "~1")
+}
+
+// nameRequired — у профиля нет имени по шаблону: без name создание отказывает NAME_REQUIRED.
+// Контракт разрешает не передавать name («нет — сервер даёт по шаблону вида», UnitCreate.name),
+// но хуки beforeCreate мока этих профилей требуют имя: домен (../consolem/api/profiles.js:55, :146),
+// папка (:314), хранилище (:361), поток (:1221-1223); привязка хуков к профилям — :2304-2305.
+func nameRequired(implements []string) bool {
+	return slices.ContainsFunc(implements, func(profile string) bool {
+		switch profile {
+		case "core.domain/1", "core.folder/1", "vms.archive/1", "vms.stream/1":
+			return true
+		}
+		return false
+	})
 }

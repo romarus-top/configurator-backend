@@ -570,3 +570,23 @@ func TestCreateUnitsRootRejectedReturnsFailedRow(t *testing.T) {
 		t.Fatalf("ChangeConfig = %d, ожидали 1: детектор без камеры не создаётся", calls)
 	}
 }
+
+// Без name вид с обязательным именем отказывает NAME_REQUIRED /name, как хуки beforeCreate мока
+// (../consolem/api/profiles.js:1221-1223 — поток, :314 — папка, :361 — хранилище); камера получает имя по шаблону.
+func TestCreateWithoutNameRequiredByProfile(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	for _, row := range []string{
+		`{"kind":"stream","parentId":"` + patchCamera + `","properties":{}}`,
+		`{"kind":"folder","domainId":"` + writeDomain + `","properties":{}}`,
+		`{"kind":"archive.local","parentId":"` + writeServer + `","properties":{"storage":"block","encrypted":false,"retentionDays":14,"provider":null}}`,
+	} {
+		code, field := failedRow(t, doReq(e.h, http.MethodPost, "/units", `{"items":[`+row+`]}`))
+		if code != "NAME_REQUIRED" || field != "/name" {
+			t.Errorf("%s: %s %s, ожидали NAME_REQUIRED /name", row, code, field)
+		}
+	}
+	body := strings.Replace(cameraCreateBody("no-name-camera", ""), `"name":"HTTP камера",`, "", 1)
+	if code, field := failedRow(t, doReq(e.h, http.MethodPost, "/units", body)); code != "" {
+		t.Fatalf("камера без name: %s %s, ожидали имя по шаблону", code, field)
+	}
+}

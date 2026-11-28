@@ -308,13 +308,14 @@ func TestCheckIdentifierFallsBackOnlyToNumericShort(t *testing.T) {
 	}
 }
 
-func TestCheckAllowsDefaultFolderAndStreamNames(t *testing.T) {
+// Папка и поток без name — NAME_REQUIRED, как хуки beforeCreate мока (../consolem/api/profiles.js:314, :1221-1223).
+func TestCheckRequiresFolderAndStreamNames(t *testing.T) {
 	folder := unitcreate.UnitCreate{Kind: "folder", DomainID: "d1", Properties: map[string]any{}}
 	stream := unitcreate.UnitCreate{Kind: "stream", ParentID: str("cam1"), Properties: map[string]any{}}
 	got := checkRows(t, []unitcreate.UnitCreate{folder, stream}, baseIndex())
 	for i, result := range got {
-		if result.Failed != nil {
-			t.Errorf("строка %d без имени отклонена: %+v", i, result.Failed)
+		if result.Failed == nil || result.Failed.Code != "NAME_REQUIRED" || result.Failed.Field != "/name" {
+			t.Errorf("строка %d без имени: %+v, ожидали NAME_REQUIRED /name", i, result.Failed)
 		}
 	}
 }
