@@ -25,9 +25,11 @@ func TestOperationMoveServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	server := freeServer(t, idx)
+	before := ""
 	run := func(label, move string) map[string]any {
 		t.Helper()
 		_, version := e.get(t, server.UID)
+		before = version
 		body := `{"idempotencyKey":"move-` + label + `","items":[{"uid":"` + server.UID + `","move":` + move +
 			`,"params":{}}],"expectedVersions":{"` + server.UID + `":"` + version + `"},"wait":true}`
 		rec := doReq(e.h, http.MethodPost, "/operations", body)
@@ -70,6 +72,16 @@ func TestOperationMoveServer(t *testing.T) {
 	if got := allocated(); got != "true" {
 		t.Fatalf("приём: allocated = %s, ждали true", got)
 	}
+	// ПО-6: версия шага — версия объекта после шага, как у GET (тест WebUI «Серверы: повтор операции…»,
+	// ../consolem/tests/api-domains.js:174-181).
+	checkVersion := func(label string, item map[string]any) {
+		t.Helper()
+		_, after := e.get(t, server.UID)
+		if item["version"] != after || after == before {
+			t.Fatalf("%s: версия шага %v, GET %s, до шага %s", label, item["version"], after, before)
+		}
+	}
+	checkVersion("приём", accept)
 
 	exclude := run("exclude", `null`)
 	if exclude["state"] != "ok" {
@@ -78,4 +90,5 @@ func TestOperationMoveServer(t *testing.T) {
 	if got := allocated(); got != "false" {
 		t.Fatalf("исключение: allocated = %s, ждали false", got)
 	}
+	checkVersion("исключение", exclude)
 }

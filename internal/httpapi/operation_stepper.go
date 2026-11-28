@@ -149,9 +149,35 @@ func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn,
 		if err := s.refreshCreated(ctx, conn, op); err != nil {
 			slog.Warn("индекс после шага не обновлён", "operation_id", op.ID, "error", err)
 			result.Unknown = true
+			return result
+		}
+		if item.Action == "move" {
+			// ПО-6: шаг move своей версии не пишет, и в шаге оставалась версия до переноса из
+			// expectedVersions. Версия шага — версия объекта после шага, как у GET.
+			if version := s.versionAfterStep(op, item.TargetID); version != "" {
+				result.Item.Version = version
+			}
 		}
 	}
 	return result
+}
+
+// versionAfterStep — версия цели шага в индексе, пересобранном после шага. Цель — внешний uid
+// (POST /operations) или имя узла NGP (POST /units/{uid}/move).
+func (s *OperationStepper) versionAfterStep(op oprec.Op, target string) string {
+	s.mu.RLock()
+	idx := s.byOp[op.ID]
+	s.mu.RUnlock()
+	if idx == nil {
+		return ""
+	}
+	if entry, err := idx.Get(target); err == nil {
+		return entry.Version
+	}
+	if entry, ok := idx.ByNGP("hosts/" + target); ok {
+		return entry.Version
+	}
+	return ""
 }
 
 func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, op oprec.Op) error {

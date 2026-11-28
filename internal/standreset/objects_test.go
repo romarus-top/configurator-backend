@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -166,6 +167,47 @@ func TestObjectsResetWithoutChangesDoesNotWrite(t *testing.T) {
 	}
 }
 
+// ПО-3: после DropNode NGP 0,1–2,7 с не показывает узел в EnumerateNodes (Г-1). Сброс ждёт, пока
+// узел снова виден с желаемым allocated: иначе индекс нового поколения строится без сервера.
+func TestObjectsResetWaitsUntilDroppedNodeVisible(t *testing.T) {
+	const transition = 300 * time.Millisecond
+	e := newObjectsBaselineWith(t, fakengp.Options{NodeTransition: transition})
+	freeNode := freeNodeName(t, e)
+	if status, err := e.conn.AddNode(e.ctx, freeNode, nil); err != nil || status != "OK" {
+		t.Fatalf("AddNode = %q, %v", status, err)
+	}
+	waitNode(t, e, freeNode, true)
+
+	started := time.Now()
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+	nodes, err := e.conn.EnumerateNodes(e.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(nodes, func(n ngp.NodeInfo) bool { return n.Name == freeNode && !n.Allocated }) {
+		t.Fatalf("сразу после сброса (%v) узла %s нет среди свободных: %+v", time.Since(started), freeNode, nodes)
+	}
+}
+
+// waitNode ждёт, пока узел появится в EnumerateNodes с allocated, — конец перехода подделки.
+func waitNode(t *testing.T, e *objectsEnv, name string, allocated bool) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		nodes, err := e.conn.EnumerateNodes(e.ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if slices.ContainsFunc(nodes, func(n ngp.NodeInfo) bool { return n.Name == name && n.Allocated == allocated }) {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	t.Fatalf("узел %s не стал allocated=%v", name, allocated)
+}
+
 func TestObjectsResetRefusesToDropLastNode(t *testing.T) {
 	e := newObjectsBaseline(t)
 	for _, raw := range e.desired["nodes"].([]any) {
@@ -214,11 +256,18 @@ func (f failingAddDeviceStore) AddDevice(context.Context, string, map[string]any
 
 func newObjectsBaseline(t *testing.T) *objectsEnv {
 	t.Helper()
+	return newObjectsBaselineWith(t, fakengp.Options{})
+}
+
+// newObjectsBaselineWith — newObjectsBaseline с опциями поддельного NGP (пароль подставляется).
+func newObjectsBaselineWith(t *testing.T, opts fakengp.Options) *objectsEnv {
+	t.Helper()
 	store, err := fakengp.LoadFixture(data.OneDomain, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	server := fakengp.New(fakengp.Options{Password: objectsTestPassword})
+	opts.Password = objectsTestPassword
+	server := fakengp.New(opts)
 	if err := server.Load(store); err != nil {
 		t.Fatal(err)
 	}

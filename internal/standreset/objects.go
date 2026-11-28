@@ -9,6 +9,8 @@ import (
 	"maps"
 	"os"
 	"sort"
+	"strings"
+	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -325,10 +327,12 @@ func reconcileNodes(ctx context.Context, store ObjectStore, desired desiredState
 	if remaining == 0 {
 		return errors.New("сброс объектов: желаемое состояние исключает последний узел домена")
 	}
+	changed := map[string]bool{} // узел → желаемый allocated после DropNode/AddNode
 	for _, node := range current {
 		if !node.Allocated || desiredMembership[node.Name] {
 			continue
 		}
+		changed[node.Name] = false
 		status, err := store.DropNode(ctx, node.Name)
 		if err != nil {
 			return fmt.Errorf("исключение узла %s: %w", node.Name, err)
@@ -342,6 +346,7 @@ func reconcileNodes(ctx context.Context, store ObjectStore, desired desiredState
 		if !node.InDomain || currentNode.Allocated {
 			continue
 		}
+		changed[node.Name] = true
 		status, err := store.AddNode(ctx, node.Name, nil)
 		if err != nil {
 			return fmt.Errorf("приём узла %s: %w", node.Name, err)
@@ -350,7 +355,66 @@ func reconcileNodes(ctx context.Context, store ObjectStore, desired desiredState
 			return fmt.Errorf("приём узла %s: NGP ответил %s", node.Name, status)
 		}
 	}
-	return nil
+	return waitNodesSettled(ctx, store, changed)
+}
+
+const (
+	// nodeSettlePoll — шаг опроса EnumerateNodes после смены членства в сбросе.
+	nodeSettlePoll = 100 * time.Millisecond
+	// nodeSettleMax — предел ожидания конца перехода. Стенд (Г-1): после DropNode 0,1–2,7 с,
+	// после AddNode — до 18,6 с.
+	nodeSettleMax = 30 * time.Second
+)
+
+// waitNodesSettled ждёт, пока каждый узел из changed снова виден в EnumerateNodes с желаемым
+// allocated. После AddNode/DropNode NGP какое-то время не показывает узел ни в домене, ни среди
+// свободных (Г-1). Без ожидания сброс повышал поколение на стенде в переходе, и индекс следующего
+// теста строился без сервера (ПО-3).
+func waitNodesSettled(ctx context.Context, store ObjectStore, changed map[string]bool) error {
+	if len(changed) == 0 {
+		return nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, nodeSettleMax)
+	defer cancel()
+	ticker := time.NewTicker(nodeSettlePoll)
+	defer ticker.Stop()
+	for {
+		pending, err := unsettledNodes(ctx, store, changed)
+		if err == nil && len(pending) == 0 {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			if err != nil {
+				return fmt.Errorf("ожидание узлов после смены членства: %w", err)
+			}
+			return fmt.Errorf("узлы %s не стали видны после смены членства за %v", strings.Join(pending, ", "), nodeSettleMax)
+		case <-ticker.C:
+		}
+	}
+}
+
+// unsettledNodes возвращает отсортированные имена узлов, которых EnumerateNodes ещё не показывает
+// с желаемым allocated.
+func unsettledNodes(ctx context.Context, store ObjectStore, changed map[string]bool) ([]string, error) {
+	nodes, err := store.EnumerateNodes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	seen := make(map[string]bool, len(nodes))
+	for _, node := range nodes {
+		if want, ok := changed[node.Name]; ok && node.Allocated == want {
+			seen[node.Name] = true
+		}
+	}
+	var pending []string
+	for name := range changed {
+		if !seen[name] {
+			pending = append(pending, name)
+		}
+	}
+	sort.Strings(pending)
+	return pending, nil
 }
 
 func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) error {
