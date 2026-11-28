@@ -225,7 +225,11 @@ func operationAction(item opplan.OperationItemRequest) (string, json.RawMessage)
 	case item.Delete != nil:
 		return "delete", nil
 	default:
-		return "move", item.Move
+		// Та же форма шага, что у moveUnit (unitMoveRequest): её читает opstep.parseMove (ПО-1).
+		// move запроса — uid домена или null; params (fingerprint) едут в шаг.
+		var parent *string
+		_ = json.Unmarshal(item.Move, &parent)
+		return "move", rawJSONValue(unitMoveRequest{ParentID: parent, Params: item.Params})
 	}
 }
 

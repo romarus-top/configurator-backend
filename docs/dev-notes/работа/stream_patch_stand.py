@@ -50,7 +50,9 @@ def show(label, base, uid):
         print(f"{label}: GET {code} {cam}")
         return None
     props = cam["properties"]
-    print(f"{label}: stream={props.get('stream')!r} archiveId={props.get('archiveId')!r} version={cam['version']}")
+    print(f"{label}: stream={props.get('stream')!r} archiveId={props.get('archiveId')!r} "
+          f"preRecordSec={props.get('preRecordSec')!r} retentionDays={props.get('retentionDays')!r} "
+          f"recordMode={props.get('recordMode')!r} version={cam['version']}")
     return cam
 
 
@@ -101,6 +103,19 @@ def main():
                 failures.append(f"B после правки {label}: stream={other['properties'].get('stream')!r}, ждали {value!r}")
             if cam is None:
                 break
+        # Сверка полей привязки после СП-1: правка preRecordSec и retentionDays, чтение на A и B.
+        if cam is not None:
+            patch = {"preRecordSec": 7, "retentionDays": 3}
+            code, resp = call(A, "PATCH", f"/units/{uid}", {"properties": patch}, cam["version"])
+            print(f"PATCH {patch}: {code} {json.dumps(resp, ensure_ascii=False)[:400] if code != 200 else ''}")
+            time.sleep(2)
+            cam = show("после правки привязки, A", A, uid)
+            other = show("после правки привязки, B", B, uid)
+            # Правка preRecordSec и retentionDays вне среза (К-18): 422 NOT_SUPPORTED — ожидаемо, не отказ пробы.
+            for name, value in (patch.items() if code == 200 else ()):
+                for side, unit in (("A", cam), ("B", other)):
+                    if unit and unit["properties"].get(name) != value:
+                        failures.append(f"{side}: {name}={unit['properties'].get(name)!r}, ждали {value!r}")
     finally:
         code, cam = call(A, "GET", f"/units/{uid}")
         if code == 200:

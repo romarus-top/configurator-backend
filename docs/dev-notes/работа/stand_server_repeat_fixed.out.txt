@@ -1,0 +1,60 @@
+   0.01s домен a5a2262b-e5d0-57de-800d-78e22220b623; версия Node3 в наборе 1ed257c5e57dff8f
+== 1. Эталон: сброс, затем тело теста 77
+   0.06s reset → 200
+   0.22s Node3: allocated=False version=1ed257c5e57dff8f
+   0.30s эталон: первый POST /operations → 202, второй → 202, ответы равны: True
+    итог операции: state=done items=[{"code": null, "index": 0, "state": "ok", "targetId": "ced8cdc7-a58d-5707-a2d1-0182e98a2377", "version": "1ed257c5e57dff8f"}]
+   2.97s Node3 после операции: allocated=True version=9f09c6d17d10b2eb
+== 2. Приём Node3 (тест 75), сброс, сразу тело теста 77 (как тесты 75 → 77)
+   3.06s reset → 200
+  13.35s POST /units/Node3/move в домен → 200 allocated=True
+  13.48s reset → 200
+  13.67s сразу после сброса: первый POST /operations → 202, второй → 202, ответы равны: True
+    итог операции: state=done items=[{"code": null, "index": 0, "state": "ok", "targetId": "ced8cdc7-a58d-5707-a2d1-0182e98a2377", "version": "1ed257c5e57dff8f"}]
+  23.95s серверы A: [('Node1', True, 'f5a2aa5a4965aa91'), ('Node2', True, '491ac174ab9489cb'), ('Node3', True, '9f09c6d17d10b2eb')]
+  23.95s Node3: allocated=True version=9f09c6d17d10b2eb
+== 3. Опрос Node3 после сброса
+  23.95s Node3: allocated=True version=9f09c6d17d10b2eb
+  24.46s Node3: allocated=True version=9f09c6d17d10b2eb
+  24.96s Node3: allocated=True version=9f09c6d17d10b2eb
+  25.46s Node3: allocated=True version=9f09c6d17d10b2eb
+  25.97s Node3: allocated=True version=9f09c6d17d10b2eb
+  26.48s Node3: allocated=True version=9f09c6d17d10b2eb
+  26.98s Node3: allocated=True version=9f09c6d17d10b2eb
+  27.48s Node3: allocated=True version=9f09c6d17d10b2eb
+  27.99s Node3: allocated=True version=9f09c6d17d10b2eb
+  28.49s Node3: allocated=True version=9f09c6d17d10b2eb
+  29.00s Node3: allocated=True version=9f09c6d17d10b2eb
+  29.50s Node3: allocated=True version=9f09c6d17d10b2eb
+  30.01s Node3: allocated=True version=9f09c6d17d10b2eb
+  30.51s Node3: allocated=True version=9f09c6d17d10b2eb
+  31.01s Node3: allocated=True version=9f09c6d17d10b2eb
+  31.52s Node3: allocated=True version=9f09c6d17d10b2eb
+  32.02s Node3: allocated=True version=9f09c6d17d10b2eb
+  32.52s Node3: allocated=True version=9f09c6d17d10b2eb
+  33.03s Node3: allocated=True version=9f09c6d17d10b2eb
+  33.53s Node3: allocated=True version=9f09c6d17d10b2eb
+  34.04s Node3: allocated=True version=9f09c6d17d10b2eb
+  34.54s Node3: allocated=True version=9f09c6d17d10b2eb
+  35.04s Node3: allocated=True version=9f09c6d17d10b2eb
+  35.55s Node3: allocated=True version=9f09c6d17d10b2eb
+  36.05s Node3: allocated=True version=9f09c6d17d10b2eb
+  36.56s Node3: allocated=True version=9f09c6d17d10b2eb
+  37.06s Node3: allocated=True version=9f09c6d17d10b2eb
+  37.57s Node3: allocated=True version=9f09c6d17d10b2eb
+  38.07s Node3: allocated=True version=9f09c6d17d10b2eb
+  38.57s Node3: allocated=True version=9f09c6d17d10b2eb
+  39.08s Node3: allocated=True version=9f09c6d17d10b2eb
+  39.58s Node3: allocated=True version=9f09c6d17d10b2eb
+  40.08s Node3: allocated=True version=9f09c6d17d10b2eb
+  40.59s Node3: allocated=True version=9f09c6d17d10b2eb
+  41.09s Node3: allocated=True version=9f09c6d17d10b2eb
+  41.60s Node3: allocated=True version=9f09c6d17d10b2eb
+  42.11s Node3: allocated=True version=9f09c6d17d10b2eb
+  42.61s Node3: allocated=True version=9f09c6d17d10b2eb
+  43.11s Node3: allocated=True version=9f09c6d17d10b2eb
+  43.62s Node3: allocated=True version=9f09c6d17d10b2eb
+  44.12s серверы A: [('Node1', True, 'f5a2aa5a4965aa91'), ('Node2', True, '491ac174ab9489cb'), ('Node3', True, '9f09c6d17d10b2eb')]
+== Уборка
+  44.21s reset → 200
+  44.21s Node3 нераспределённый: True; allocated=False version=1ed257c5e57dff8f

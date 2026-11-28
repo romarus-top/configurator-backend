@@ -28,7 +28,7 @@ func freeNodeName(t *testing.T, e *stepEnv) string {
 // PERMISSION_DENIED, а не уходит в неизвестный исход.
 func TestMoveAddNodePermissionDeniedFails(t *testing.T) {
 	e := newStepEnvNode(t, data.OneDomain, fakengp.Options{NoDomainManage: true}, "")
-	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": "domain"}), freeNodeName(t, e))
+	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": stepDomainID(t, e)}), freeNodeName(t, e))
 	result := e.stepper(time.Second).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
 	assertStepCode(t, result, "fail", "PERMISSION_DENIED")
 	if result.Unknown {
@@ -40,7 +40,7 @@ func TestMoveAddNodePermissionDeniedFails(t *testing.T) {
 // шаг отказывает VALIDATION_FAILED на поле endpoints.
 func TestMoveAddNodeUnknownEndpointsFails(t *testing.T) {
 	e := newStepEnvNode(t, data.OneDomain, fakengp.Options{}, "")
-	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": "domain"}), "NoSuchNode")
+	item := withItemTarget(stepItem(t, "move", map[string]any{"parentId": stepDomainID(t, e)}), "NoSuchNode")
 	result := e.stepper(time.Second).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
 	assertStepCode(t, result, "fail", "VALIDATION_FAILED")
 	if result.Unknown || result.Item.Params["field"] != "/endpoints" {

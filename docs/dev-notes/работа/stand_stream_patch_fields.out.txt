@@ -1,0 +1,15 @@
+POST камеры: 200
+камера 9ad9f77b-4e08-5d75-874c-cb094ed3ee95
+до правки, A: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.1
+  поток 21e9e406-a109-5640-aef3-6f11e7fcd15a name='Main stream' streamId='0' res='100x100'
+  поток cb633415-3f8b-567d-b3bf-07c23a77e072 name='Second stream' streamId='1' res='100x100'
+PATCH stream на второй поток ('1'): 200 stream='1'
+после правки на второй поток, A: stream='1' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.2
+после правки на второй поток, B: stream='1' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.2
+PATCH stream обратно на первый ('0'): 200 stream='0'
+после правки обратно на первый, A: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.3
+после правки обратно на первый, B: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.3
+PATCH {'preRecordSec': 7, 'retentionDays': 3}: 422 {"code": "NOT_SUPPORTED", "message": "поле запроса не прошло проверку", "field": "/properties/preRecordSec", "errors": [{"code": "NOT_SUPPORTED", "field": "/properties/preRecordSec"}]}
+после правки привязки, A: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.3
+после правки привязки, B: stream='0' archiveId='775a8b62-efb6-5f6f-a7a0-71b8026fc99e' preRecordSec=3 retentionDays=0 recordMode=None version=61d3ce66.3
+DELETE камеры: 204 

@@ -1,0 +1,41 @@
+   0.01s домен a5a2262b-e5d0-57de-800d-78e22220b623; версия Node3 в наборе 1ed257c5e57dff8f
+== 1. Эталон: сброс, затем тело теста 77
+   0.07s reset → 200
+   0.19s Node3: allocated=False version=1ed257c5e57dff8f
+   0.26s эталон: первый POST /operations → 202, второй → 202, ответы равны: True
+    итог операции: state=done items=[{"code": "VALIDATION_FAILED", "index": 0, "state": "fail", "targetId": "ced8cdc7-a58d-5707-a2d1-0182e98a2377", "version": "1ed257c5e57dff8f"}]
+   0.48s Node3 после операции: allocated=False version=1ed257c5e57dff8f
+== 2. Приём Node3 (тест 75), сброс, сразу тело теста 77 (как тесты 75 → 77)
+   0.53s reset → 200
+  12.81s POST /units/Node3/move в домен → 200 allocated=True
+  12.92s reset → 200
+  13.10s сразу после сброса: первый POST /operations → 202, второй → 202, ответы равны: True
+    итог операции: state=done items=[{"code": "VALIDATION_FAILED", "index": 0, "state": "fail", "targetId": "ced8cdc7-a58d-5707-a2d1-0182e98a2377", "version": "1ed257c5e57dff8f"}]
+  13.31s серверы A: [('Node1', True, 'f5a2aa5a4965aa91'), ('Node2', True, '491ac174ab9489cb'), ('Node3', False, '1ed257c5e57dff8f')]
+  13.31s Node3: allocated=False version=1ed257c5e57dff8f
+== 3. Опрос Node3 после сброса
+  13.31s Node3: allocated=False version=1ed257c5e57dff8f
+  13.32s серверы A: [('Node1', True, 'f5a2aa5a4965aa91'), ('Node2', True, '491ac174ab9489cb'), ('Node3', False, '1ed257c5e57dff8f')]
+== 4.1. Приём Node3, сброс, опрос списка серверов A каждые 0,1 с в течение 5 с
+  23.44s move → 200
+  23.55s reset → 200
+  23.70s Node3 в списке A: [('Node3', False, '1ed257c5e57dff8f')]
+== 4.2. Приём Node3, сброс, опрос списка серверов A каждые 0,1 с в течение 5 с
+  32.40s move → 200
+  32.50s reset → 200
+  32.63s Node3 в списке A: [('Node3', False, '1ed257c5e57dff8f')]
+== 4.3. Приём Node3, сброс, опрос списка серверов A каждые 0,1 с в течение 5 с
+  37.81s move → 200
+  37.92s reset → 200
+  38.04s Node3 в списке A: [('Node3', False, '1ed257c5e57dff8f')]
+== 4.4. Приём Node3, сброс, опрос списка серверов A каждые 0,1 с в течение 5 с
+  55.13s move → 200
+  55.22s reset → 200
+  55.35s Node3 в списке A: [('Node3', False, '1ed257c5e57dff8f')]
+== 4.5. Приём Node3, сброс, опрос списка серверов A каждые 0,1 с в течение 5 с
+  60.53s move → 200
+  60.64s reset → 200
+  60.79s Node3 в списке A: [('Node3', False, '1ed257c5e57dff8f')]
+== Уборка
+  65.78s reset → 200
+  65.78s Node3 нераспределённый: True; allocated=False version=1ed257c5e57dff8f

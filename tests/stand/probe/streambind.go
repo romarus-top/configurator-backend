@@ -83,7 +83,8 @@ func probeStreamBinding(nodes, creds map[string]string) {
 		}
 		u := r.GetUnits()[0]
 		for _, prop := range u.GetProperties() {
-			if prop.GetId() == "stream_index" || prop.GetId() == "streaming_id" {
+			switch prop.GetId() {
+			case "stream_index", "streaming_id", "prerecord_sec", "day_depth", "constant_recording":
 				fmt.Printf("  %s: %s=%s\n", label, prop.GetId(), fmt.Sprintf("%v", prop.GetValue()))
 			}
 		}

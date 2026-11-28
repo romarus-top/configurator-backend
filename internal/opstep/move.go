@@ -62,23 +62,32 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 		item.Undo.Before = rawJSON(map[string]any{"allocated": !desired})
 		item.Undo.After = rawJSON(map[string]any{"allocated": desired})
 	}
-	current, _, err := moveAllocated(ctx, conn, item.TargetID)
+	if op.RevertOf == nil && op.RedoOf == nil && spec.ParentID != "" {
+		if result, refused := s.checkMoveParent(item, spec.ParentID); refused {
+			return result
+		}
+	}
+	key := s.moveNodeKey(item.TargetID)
+	current, found, name, err := findNode(ctx, conn, key)
 	if err != nil {
 		return unknownResult(item)
+	}
+	if !found {
+		name = key
 	}
 	if current == desired {
 		return okResult(item)
 	}
 	// Бакенд жёстко связан со своим узлом NGP: исключённый узел перестаёт принимать вход бакенда
 	// (на стенде — до перезапуска NGP, Г-10). Отказ — как защита от самоблокировки у учёток.
-	if !desired && conn.Node() != "" && item.TargetID == conn.Node() {
-		return failResult(item, "SELF_LOCKOUT", map[string]any{"node": item.TargetID})
+	if !desired && conn.Node() != "" && name == conn.Node() {
+		return failResult(item, "SELF_LOCKOUT", map[string]any{"node": name})
 	}
 	status := ""
 	if desired {
-		status, err = conn.AddNode(ctx, item.TargetID, spec.Endpoints)
+		status, err = conn.AddNode(ctx, name, spec.Endpoints)
 	} else {
-		status, err = conn.DropNode(ctx, item.TargetID)
+		status, err = conn.DropNode(ctx, name)
 	}
 	if err != nil {
 		// В-В3: точный отказ NGP (право домена, адреса узла) не ждёт разбора — запись не началась.
@@ -96,7 +105,7 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 	if status != "OK" {
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": status})
 	}
-	if err := waitNodeVisible(ctx, conn, item.TargetID, desired); err != nil {
+	if err := waitNodeVisible(ctx, conn, name, desired); err != nil {
 		// NGP принял запись, узел ещё в переходе: разбор проверит его через moveRecheck,
 		// а не через всё окно Resolve (на стенде переход после AddNode бывал дольше 8 с).
 		result := unknownResult(item)
@@ -111,16 +120,54 @@ func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 
 // moveAllocated сообщает, входит ли узел в домен и виден ли он в EnumerateNodes вообще.
 func moveAllocated(ctx context.Context, conn *ngp.Conn, uid string) (allocated, found bool, err error) {
+	allocated, found, _, err = findNode(ctx, conn, uid)
+	return allocated, found, err
+}
+
+// findNode ищет узел в EnumerateNodes по имени или uid NGP и возвращает его членство и имя.
+func findNode(ctx context.Context, conn *ngp.Conn, key string) (allocated, found bool, name string, err error) {
 	nodes, err := conn.EnumerateNodes(ctx)
 	if err != nil {
-		return false, false, err
+		return false, false, "", err
 	}
 	for _, node := range nodes {
-		if node.Name == uid || node.UID == uid {
-			return node.Allocated, true, nil
+		if node.Name == key || node.UID == key {
+			return node.Allocated, true, node.Name, nil
 		}
 	}
-	return false, false, nil
+	return false, false, "", nil
+}
+
+// moveNodeKey переводит цель шага move в ключ узла EnumerateNodes. Шаг POST /operations несёт внешний
+// uid сервера — его видит WebUI в targetId (ПО-1); шаг moveUnit несёт уже имя узла NGP.
+func (s *Stepper) moveNodeKey(target string) string {
+	if s.idx != nil {
+		if entry, err := s.idx.Get(target); err == nil && entry.Kind == "server" && entry.NGPUID != "" {
+			return entry.NGPUID
+		}
+	}
+	return target
+}
+
+// checkMoveParent проверяет домен приёма, как moveUnit (internal/httpapi/units_write.go): неизвестный
+// домен — шаг fail NOT_FOUND (../consolem/tests/api-domains.js:160-163), не свой домен — PARENT_MISMATCH.
+// Цель, которой нет в индексе (шаг moveUnit с именем узла), домен уже проверил moveUnit.
+func (s *Stepper) checkMoveParent(item oprec.Item, parentID string) (oprun.StepResult, bool) {
+	if s.idx == nil {
+		return oprun.StepResult{}, false
+	}
+	entry, err := s.idx.Get(item.TargetID)
+	if err != nil {
+		return oprun.StepResult{}, false
+	}
+	parent, err := s.idx.Get(parentID)
+	if err != nil || parent.Kind != "domain" {
+		return failResult(item, "NOT_FOUND", map[string]any{"field": "/move"}), true
+	}
+	if entry.DomainID != parent.UID {
+		return failResult(item, "PARENT_MISMATCH", map[string]any{"field": "/move"}), true
+	}
+	return oprun.StepResult{}, false
 }
 
 const (
@@ -175,7 +222,7 @@ func (s *Stepper) resolveMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, 
 	} else if op.RedoOf != nil {
 		desired = boolField(item.Undo.After, "allocated")
 	}
-	current, found, err := moveAllocated(ctx, conn, item.TargetID)
+	current, found, err := moveAllocated(ctx, conn, s.moveNodeKey(item.TargetID))
 	if err == nil && found && current == desired {
 		return okResult(item)
 	}
