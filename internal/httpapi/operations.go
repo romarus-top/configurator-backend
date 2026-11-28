@@ -145,7 +145,15 @@ func (s *OperationService) create(r *http.Request, session ngp.Session) (any, in
 	if err != nil {
 		return nil, 0, err
 	}
-	plan, validation := opplan.Validate(req, operationPlanSource{idx: idx, catalog: s.Catalog}, 500)
+	var missing []string
+	plan, validation := opplan.Validate(req, operationPlanSource{idx: idx, catalog: s.Catalog, missing: &missing}, 500)
+	// ADR-024: план ссылается на объект, созданный мгновение назад на другом экземпляре (цель,
+	// папка, x-ref createUnit), — после недавней записи ждём его в индексе и проверяем план заново.
+	// Новый индекс получают и шаги.
+	if next, waited := s.Miss.Await(r.Context(), s.Source, session, idx, missing); waited {
+		idx = next
+		plan, validation = opplan.Validate(req, operationPlanSource{idx: idx, catalog: s.Catalog}, 500)
+	}
 	if validation != nil {
 		return nil, 0, validation
 	}
@@ -436,7 +444,7 @@ func (s *OperationService) retryFailed(r *http.Request, session ngp.Session) (an
 		}
 		retry.Items = append(retry.Items, item)
 	}
-	idx, err := s.Source.Index(r.Context(), session)
+	idx, err := s.indexWith(r.Context(), session, stepTargets(retry.Items)...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -463,6 +471,19 @@ func retryVersion(items []oprec.Item, failed oprec.Item) string {
 		}
 	}
 	return version
+}
+
+// stepTargets — объекты, которые шаги ищут в индексе: цели и созданные объекты. Повтор, откат и
+// redo операции, только что завершённой на другом экземпляре, ждут их в индексе (ADR-024).
+func stepTargets(items []oprec.Item) []string {
+	var uids []string
+	for _, item := range items {
+		uids = append(uids, item.TargetID)
+		if item.CreatedID != nil {
+			uids = append(uids, *item.CreatedID)
+		}
+	}
+	return uids
 }
 
 func operationPlanItems(items []oprec.Item) []opplan.Item {
@@ -520,7 +541,7 @@ func (s *OperationService) revertRedo(r *http.Request, session ngp.Session, redo
 			}
 		}
 	}
-	idx, err := s.Source.Index(r.Context(), session)
+	idx, err := s.indexWith(r.Context(), session, stepTargets(newOp.Items)...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -582,10 +603,14 @@ func countOperationItems(items []oprec.Item, states ...string) int {
 type operationPlanSource struct {
 	idx     *index.Index
 	catalog *kinds.Catalog
+	missing *[]string // uid, которых нет в индексе; nil — не запоминать
 }
 
 func (s operationPlanSource) Unit(uid string) (index.Entry, bool) {
 	entry, err := s.idx.Get(uid)
+	if err != nil && s.missing != nil {
+		*s.missing = append(*s.missing, uid)
+	}
 	return entry, err == nil
 }
 func (s operationPlanSource) Kind(code string) ([]byte, bool) {

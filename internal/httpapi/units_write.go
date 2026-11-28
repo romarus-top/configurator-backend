@@ -757,10 +757,14 @@ func hasParentKind(parents []*string, wanted *string) bool {
 type unitRefLookup struct {
 	idx     *index.Index
 	catalog *kinds.Catalog
+	missing *[]string // uid, которых нет в индексе; nil — не запоминать
 }
 
 func (l unitRefLookup) Exists(uid string, ref unitpatch.Ref) bool {
 	entry, err := l.idx.Get(uid)
+	if err != nil && l.missing != nil {
+		*l.missing = append(*l.missing, uid)
+	}
 	if err != nil || len(ref.Kinds) > 0 && !slices.Contains(ref.Kinds, entry.Kind) {
 		return false
 	}
@@ -815,14 +819,35 @@ func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (
 	if err != nil {
 		return nil, 0, err
 	}
-	response := map[string]any{"items": []validateRowResult{}}
+	var missing []string
+	results, err := s.validateRows(req, idx, &missing)
+	if err != nil {
+		return nil, 0, err
+	}
+	// ADR-024: строка ссылается на объект, созданный мгновение назад на другом экземпляре, —
+	// после недавней записи ждём его в индексе и проверяем строки заново, как POST /units.
+	if next, waited := s.Miss.Await(r.Context(), s.Source, session, idx, missing); waited {
+		if results, err = s.validateRows(req, next, nil); err != nil {
+			return nil, 0, err
+		}
+	}
+	return map[string]any{"items": results}, http.StatusOK, nil
+}
+
+// validateRows проверяет строки POST /units/validate по индексу; missing (если не nil) получает
+// uid, которых проверка не нашла.
+func (s *OperationService) validateRows(req unitsValidateRequest, idx *index.Index, missing *[]string) ([]validateRowResult, error) {
 	results := make([]validateRowResult, 0, len(req.Items))
 	for i, row := range req.Items {
 		result := validateRowResult{Index: i}
 		if row.Create != nil {
-			checked, err := unitcreate.Check([]unitcreate.UnitCreate{*row.Create}, idx, s.Catalog)
+			recorder := &missRecorder{Index: idx}
+			checked, err := unitcreate.Check([]unitcreate.UnitCreate{*row.Create}, recorder, s.Catalog)
 			if err != nil {
-				return nil, 0, err
+				return nil, err
+			}
+			if missing != nil {
+				*missing = append(*missing, recorder.missing...)
 			}
 			result.OK = checked[0].Failed == nil
 			if checked[0].Failed != nil {
@@ -831,6 +856,9 @@ func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (
 		} else {
 			entry, getErr := idx.Get(row.UID)
 			if getErr != nil {
+				if missing != nil {
+					*missing = append(*missing, row.UID)
+				}
 				result.Errors = []problem.ProblemError{{Code: "NOT_FOUND"}}
 			} else {
 				kindJSON, _ := s.Catalog.Kind(entry.Kind)
@@ -838,7 +866,7 @@ func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (
 				if len(writable) > 0 {
 					writable = append(writable, "folders")
 				}
-				_, validation := unitpatch.Validate(kindJSON, writable, nil, entry.Properties, row.Patch, unitRefLookup{idx: idx, catalog: s.Catalog})
+				_, validation := unitpatch.Validate(kindJSON, writable, nil, entry.Properties, row.Patch, unitRefLookup{idx: idx, catalog: s.Catalog, missing: missing})
 				result.OK = validation == nil
 				if validation != nil {
 					result.Errors = validation.Errors
@@ -850,8 +878,7 @@ func (s *OperationService) validateUnits(r *http.Request, session ngp.Session) (
 		}
 		results = append(results, result)
 	}
-	response["items"] = results
-	return response, http.StatusOK, nil
+	return results, nil
 }
 
 type unitMoveRequest struct {
