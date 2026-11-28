@@ -152,6 +152,7 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(s.storageCreated)
 		s.mu.Unlock()
 		s.DisconnectEventChannels()
+		s.SetEventDelay(0)
 		s.notifier.mu.Lock()
 		clear(s.notifier.cached)
 		s.notifier.mu.Unlock()
@@ -311,6 +312,24 @@ func (s *Server) ControlHandler() http.Handler {
 			return
 		}
 		s.BreakEventChannels(time.Duration(body.MS) * time.Millisecond)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}"))
+	})
+	// POST /control/events/delay {"delayMs": 0…60000} — задержка пакетов событий подписки (В1, ADR-024).
+	// Средство сценариев гонки между экземплярами бакенда, не API NGP; POST /control/reset сбрасывает её в 0.
+	mux.HandleFunc("POST /control/events/delay", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			DelayMS *int `json:"delayMs"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		if body.DelayMS == nil || *body.DelayMS < 0 || *body.DelayMS > 60000 {
+			http.Error(w, "delayMs — от 0 до 60000", http.StatusBadRequest)
+			return
+		}
+		s.SetEventDelay(time.Duration(*body.DelayMS) * time.Millisecond)
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte("{}"))
 	})

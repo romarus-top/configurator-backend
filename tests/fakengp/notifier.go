@@ -34,6 +34,8 @@ type notifier struct {
 	linger    time.Duration
 	renewTTL  time.Duration // ≤0 — без таймера продления
 	nextID    atomic.Uint64
+	// delay — задержка пакетов событий (Options.EventDelay, POST /control/events/delay).
+	delay atomic.Int64
 
 	mu     sync.Mutex
 	subs   map[string]*eventSubscription
@@ -46,14 +48,20 @@ type notifier struct {
 	renewing bool
 }
 
+// queuedPacket — пакет в очереди подписчика и момент, раньше которого его не отправлять (В1).
+type queuedPacket struct {
+	packet *eventspb.Events
+	due    time.Time
+}
+
 type eventSubscription struct {
 	filters *eventspb.EventFilters
-	queue   chan *eventspb.Events
+	queue   chan queuedPacket
 	done    chan struct{}
 	once    sync.Once
 }
 
-func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL time.Duration) *notifier {
+func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL, delay time.Duration) *notifier {
 	if heartbeat <= 0 {
 		heartbeat = defaultEventHeartbeat
 	}
@@ -66,7 +74,7 @@ func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL time.
 	if cachedTTL == 0 {
 		cachedTTL = defaultCachedEventTTL
 	}
-	return &notifier{
+	n := &notifier{
 		heartbeat: heartbeat,
 		queueSize: queueSize,
 		linger:    linger,
@@ -75,6 +83,8 @@ func newNotifier(heartbeat time.Duration, queueSize int, linger, cachedTTL time.
 		cached:    map[string]cachedEvent{},
 		lingering: map[string]time.Time{},
 	}
+	n.delay.Store(int64(max(delay, 0)))
+	return n
 }
 
 // PublishEvent передаёт обычное событие текущим подписчикам.
@@ -97,6 +107,14 @@ func (s *Server) PublishCachedEvent(tag string, ev *eventspb.Event) {
 // NGP шлёт снятие только явным вызовом производителя, а не при любом удалении объекта (Н-Р8).
 func (s *Server) WithdrawCachedEvent(tag string, ev *eventspb.Event) bool {
 	return s.notifier.WithdrawCached(tag, ev)
+}
+
+// SetEventDelay задаёт задержку пакетов событий подписки: пакет уходит не раньше, чем через d после
+// публикации. Это средство сценариев гонки между экземплярами бакенда (В1, ADR-024), а не поведение NGP.
+// Пульс не задерживается, порядок пакетов сохраняется. Срок пакета считается при постановке в очередь:
+// смена задержки не трогает пакеты, уже стоящие в очереди. Ноль и меньше — без задержки.
+func (s *Server) SetEventDelay(d time.Duration) {
+	s.notifier.delay.Store(int64(max(d, 0)))
 }
 
 // DisconnectEventChannels разрывает все подписки для сброса стенда.
@@ -236,7 +254,7 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 	}
 	sub := &eventSubscription{
 		filters: cloneFilters(req.GetFilters()),
-		queue:   make(chan *eventspb.Events, n.queueSize),
+		queue:   make(chan queuedPacket, n.queueSize),
 		done:    make(chan struct{}),
 	}
 
@@ -269,6 +287,12 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 	}()
 	ticker := time.NewTicker(n.heartbeat)
 	defer ticker.Stop()
+	// held — голова очереди, которая ждёт своего срока (В1). Пока она ждёт, очередь не читается:
+	// так порядок событий сохраняется, а пульс идёт своим чередом.
+	var held *queuedPacket
+	wait := time.NewTimer(0)
+	<-wait.C
+	defer wait.Stop()
 
 	for {
 		select {
@@ -276,8 +300,23 @@ func (n *notifier) PullEvents(req *eventspb.PullEventsRequest, stream eventspb.D
 			return nil
 		default:
 		}
+		queue := sub.queue
+		if held != nil {
+			queue = nil
+		}
 		select {
-		case packet := <-sub.queue:
+		case q := <-queue:
+			if d := time.Until(q.due); d > 0 {
+				held = &q
+				wait.Reset(d)
+				continue
+			}
+			if err := stream.Send(q.packet); err != nil {
+				return err
+			}
+		case <-wait.C:
+			packet := held.packet
+			held = nil
 			if err := stream.Send(packet); err != nil {
 				return err
 			}
@@ -356,8 +395,12 @@ func (n *notifier) enqueueLocked(sub *eventSubscription, packet *eventspb.Events
 	if !matchesEventFilters(packet.GetItems()[0], sub.filters) {
 		return
 	}
+	q := queuedPacket{packet: packet}
+	if d := time.Duration(n.delay.Load()); d > 0 {
+		q.due = time.Now().Add(d)
+	}
 	select {
-	case sub.queue <- packet:
+	case sub.queue <- q:
 	default:
 		// NGP: ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSenderJob.h:222-239, :359-362 —
 		// при переполнении очереди новый пакет отбрасывается без блокировки издателя.

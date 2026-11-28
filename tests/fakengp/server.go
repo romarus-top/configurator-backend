@@ -74,6 +74,11 @@ type Options struct {
 	NoCameraFullAccess bool          // у всех камер доступ ниже CAMERA_ACCESS_FULL
 	EventHeartbeat     time.Duration // по умолчанию 5 с
 	EventQueueSize     int           // по умолчанию 1024
+	// EventDelay — задержка пакетов событий подписки (В1, ADR-024): пакет уходит не раньше, чем через
+	// EventDelay после публикации, пульс — без задержки. Не поведение NGP, а средство сценариев гонки
+	// «записал на A — проверил на B». Ноль — без задержки. Меняется POST /control/events/delay,
+	// POST /control/reset сбрасывает её в 0.
+	EventDelay time.Duration
 	// CachedEventTTL — срок кэшируемых событий. Пока есть подписчики, подделка раз в TTL/4 + 0…TTL/8
 	// шлёт RenewCachedEvent на каждый тег, как NGP (Н-Р8, ../ngp.axxon/Notification/CommonNotificationCpp/src/GenericEventSupplier.cpp:47-82).
 	// Ноль — 6 мин, как NGP по умолчанию (EventSupplierServer.cpp:37-40): продление раз в 90–135 с.
@@ -198,7 +203,7 @@ func New(opts Options) *Server {
 		users:    append([]User(nil), opts.Users...),
 		calls:    map[string]int{},
 		kv:       map[string]sharedKVEntry{},
-		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL),
+		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
 		replica:  newReplicaState(),
 	}
 }
