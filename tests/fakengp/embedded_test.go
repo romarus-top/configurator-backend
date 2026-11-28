@@ -434,13 +434,17 @@ func TestEmbeddedStorageEnabledPublishesActivation(t *testing.T) {
 		if err != nil || len(resp.GetFailed()) != 0 {
 			t.Fatalf("enabled=%v: resp=%v err=%v", activated, resp, err)
 		}
-		event := nextCachedEvent(t, stream)
-		var body eventspb.ObjectActivatedEvent
-		if err := event.GetBody().UnmarshalTo(&body); err != nil {
-			t.Fatal(err)
+		// Выключение снимает состояние парой WithdrawCachedEvent (stand_edge.out.txt:143-145).
+		body := &eventspb.ObjectActivatedEvent{}
+		if activated {
+			if err := nextCachedEvent(t, stream).GetBody().UnmarshalTo(body); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			_, body = nextWithdraw(t, stream)
 		}
 		if body.GetIsActivated() != activated || body.GetObjectIdExt().GetAccessPoint() != accessPoint {
-			t.Fatalf("активация = %v, want %v %s", &body, activated, accessPoint)
+			t.Fatalf("активация = %v, want %v %s", body, activated, accessPoint)
 		}
 	}
 }
@@ -473,5 +477,116 @@ func TestEmbeddedStorageAppearsInPatchedFixture(t *testing.T) {
 	resp := listFakeUnits(t, e, token, 0, storageUID)
 	if len(resp.GetUnits()) != 1 || len(resp.GetNotFoundObjects()) != 0 {
 		t.Fatalf("снимок после fixturePatch: units=%v not_found=%v", resp.GetUnits(), resp.GetNotFoundObjects())
+	}
+}
+
+// nextWithdraw ждёт пару «WithdrawCachedEvent{tag,id} + тело» и возвращает префикс и тело.
+func nextWithdraw(t *testing.T, stream eventStream) (*eventspb.WithdrawCachedEvent, *eventspb.ObjectActivatedEvent) {
+	t.Helper()
+	items := nextNonEmpty(t, stream).GetItems()
+	w := &eventspb.WithdrawCachedEvent{}
+	if len(items) != 2 || items[0].GetEventName() != "axxonsoft.bl.events.WithdrawCachedEvent" || items[0].GetBody().UnmarshalTo(w) != nil {
+		t.Fatalf("ждали пару WithdrawCachedEvent + тело, пришло %v", items)
+	}
+	body := &eventspb.ObjectActivatedEvent{}
+	if items[1].GetEventType() != eventspb.EEventType_ET_ObjectActivatedEvent || items[1].GetBody().UnmarshalTo(body) != nil {
+		t.Fatalf("тело пары = %v", items[1])
+	}
+	return w, body
+}
+
+// cachedTagsUntilMarker открывает новую подписку и собирает теги начального снимка до маркера.
+func cachedTagsUntilMarker(t *testing.T, n *notifierEnv, id string, filters *eventspb.EventFilters) map[string]bool {
+	t.Helper()
+	stream, cancel := n.pull(t, id, filters)
+	defer cancel()
+	n.awaitActive(t, id, filters)
+	n.server.PublishEvent(testEvent("marker", eventspb.EEventType_ET_ObjectActivatedEvent, "marker"))
+	tags := map[string]bool{}
+	for {
+		items := nextNonEmpty(t, stream).GetItems()
+		if len(items) == 1 && items[0].GetEventName() == "marker" {
+			return tags
+		}
+		c := &eventspb.CacheableEvent{}
+		if len(items) == 2 && items[0].GetBody().UnmarshalTo(c) == nil {
+			tags[c.GetTag()] = true
+		}
+	}
+}
+
+// Стенд (Е1, Е2-5): выключение встроенного хранилища снимает его состояние парой WithdrawCachedEvent,
+// а не публикует кэшируемое «не активно» (docs/dev-notes/работа/stand_edge.out.txt:143-145);
+// NGP: ../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:366-373, :402-427.
+func TestEmbeddedStorageDisableWithdrawsCachedState(t *testing.T) {
+	n := loadedNotifierEnvWithOptions(t, fakengp.Options{})
+	deviceUID := addVirtualDevice(t, n.env, n.token, "Virtual", "9210")
+	storageUID := deviceUID + "/EmbeddedStorage.0"
+	accessPoint := deviceUID + "/MultimediaStorage.0"
+	tag := accessPoint + "_ET_ObjectActivatedEvent_22"
+	filters := includeEventTypes(eventspb.EEventType_ET_ObjectActivatedEvent)
+	stream, _ := n.pull(t, "embedded-withdraw", filters)
+	n.awaitActive(t, "embedded-withdraw", filters)
+	set := func(v bool) {
+		resp, err := changeConfig(t, n.env, n.token, &configpb.Unit{Uid: storageUID, Type: "EmbeddedStorage",
+			Properties: []*configpb.Property{boolChangeProperty("enabled", v)}})
+		if err != nil || len(resp.GetFailed()) != 0 {
+			t.Fatalf("enabled=%v: resp=%v err=%v", v, resp, err)
+		}
+	}
+	set(true)
+	var on eventspb.ObjectActivatedEvent
+	if err := nextCachedEvent(t, stream).GetBody().UnmarshalTo(&on); err != nil || !on.GetIsActivated() {
+		t.Fatalf("включение = %v, err=%v", &on, err)
+	}
+	set(false)
+	w, body := nextWithdraw(t, stream)
+	if w.GetTag() != tag || body.GetIsActivated() || body.GetObjectIdExt().GetAccessPoint() != accessPoint {
+		t.Fatalf("снятие = %v / %v, want тег %s", w, body, tag)
+	}
+	if tags := cachedTagsUntilMarker(t, n, "embedded-withdraw-late", filters); tags[tag] {
+		t.Fatalf("новый подписчик получил снятый тег %s", tag)
+	}
+}
+
+// Стенд (Е2-4, Е2-5): удаление устройства снимает кэшируемые состояния его точек парами
+// WithdrawCachedEvent (docs/dev-notes/работа/stand_e2_events.out.txt:189-208, stand_edge.out.txt:530-533).
+func TestDeviceRemovalWithdrawsCachedStates(t *testing.T) {
+	n := loadedNotifierEnvWithOptions(t, fakengp.Options{})
+	deviceUID := addVirtualDevice(t, n.env, n.token, "Virtual", "9211")
+	accessPoint := deviceUID + "/MultimediaStorage.0"
+	tag := accessPoint + "_ET_ObjectActivatedEvent_22"
+	if resp, err := changeConfig(t, n.env, n.token, &configpb.Unit{Uid: deviceUID + "/EmbeddedStorage.0", Type: "EmbeddedStorage",
+		Properties: []*configpb.Property{boolChangeProperty("enabled", true)}}); err != nil || len(resp.GetFailed()) != 0 {
+		t.Fatalf("enabled=true: resp=%v err=%v", resp, err)
+	}
+	filters := includeEventTypes(eventspb.EEventType_ET_ObjectActivatedEvent)
+	if tags := cachedTagsUntilMarker(t, n, "device-withdraw-before", filters); !tags[tag] {
+		t.Fatalf("до удаления в кэше нет %s: %v", tag, tags)
+	}
+	stream, _ := n.pull(t, "device-withdraw", filters)
+	n.awaitActive(t, "device-withdraw", filters)
+	// Начальный снимок новой подписки — до маркера.
+	n.server.PublishEvent(testEvent("marker", eventspb.EEventType_ET_ObjectActivatedEvent, "marker"))
+	for {
+		if items := nextNonEmpty(t, stream).GetItems(); len(items) == 1 && items[0].GetEventName() == "marker" {
+			break
+		}
+	}
+	if resp := removeFakeUnit(t, n.env, n.token, deviceUID, "DeviceIpint"); len(resp.GetFailed()) != 0 {
+		t.Fatalf("удаление устройства = %v", resp)
+	}
+	for {
+		items := nextNonEmpty(t, stream).GetItems()
+		if len(items) == 2 && items[0].GetEventName() == "axxonsoft.bl.events.CacheableEvent" {
+			t.Fatalf("удаление опубликовало кэшируемое состояние вместо снятия: %v", items)
+		}
+		w := &eventspb.WithdrawCachedEvent{}
+		if len(items) == 2 && items[0].GetBody().UnmarshalTo(w) == nil && w.GetTag() == tag {
+			break
+		}
+	}
+	if tags := cachedTagsUntilMarker(t, n, "device-withdraw-late", filters); tags[tag] {
+		t.Fatalf("новый подписчик получил снятый тег %s", tag)
 	}
 }

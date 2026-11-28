@@ -568,9 +568,9 @@ func (s *Server) removeDeviceLocked(deviceUID string) bool {
 			s.PublishEvent(newComponentChangedEvent(embedded.AccessPoint, eventspb.ComponentChangedEvent_REMOVED))
 		}
 	}
-	if hasEmbedded && enabled(embedded.Props) {
-		s.PublishCachedEvent(objectActivatedCacheTag(embedded.AccessPoint), newObjectActivatedEvent(embedded.AccessPoint, embedded.NodeUID, false))
-	}
+	// Стенд: stand_edge.out.txt:530-533, stand_e2_events.out.txt:189-208 — удаление устройства снимает
+	// кэшируемые состояния всех его точек (камер, встроенного архива).
+	s.withdrawActivated(deviceUID, removed[0].NodeUID, true)
 	for _, detector := range detectors {
 		// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2633-2739 — серверные детекторы удаляются перехватчиками.
 		s.PublishEvent(newConfigChangedEvent(detector.UID, detector.NodeUID, eventspb.ConfigChangedEvent_REMOVED, detector.ConfigETag))

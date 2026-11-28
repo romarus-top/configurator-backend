@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -104,9 +105,44 @@ func (s *Server) PublishCachedEvent(tag string, ev *eventspb.Event) {
 
 // WithdrawCachedEvent снимает состояние с тегом: подписчики получают пару
 // «WithdrawCachedEvent{tag,id} + ev», новые подписчики тег уже не видят. false — тега в кэше нет.
-// NGP шлёт снятие только явным вызовом производителя, а не при любом удалении объекта (Н-Р8).
+// NGP шлёт снятие явным вызовом производителя (Н-Р8); для ObjectActivatedEvent это делает
+// StateEventsBroker при неактивном состоянии службы — см. withdrawActivated.
 func (s *Server) WithdrawCachedEvent(tag string, ev *eventspb.Event) bool {
 	return s.notifier.WithdrawCached(tag, ev)
+}
+
+// withdrawActivated снимает кэшируемые ObjectActivatedEvent точки ap, а с under — и всех точек под ней:
+// подписчики получают пары «WithdrawCachedEvent + ObjectActivatedEvent без is_activated», новые подписчики
+// этих тегов не видят. Так NGP отвечает на неактивное состояние службы: StateEventsBroker.setState
+// вызывает removeFromHolder, а тот снимает все записи кэша с точкой из этой службы
+// (../ngp.axxon/BL/NativeBL/StateEventsBroker.cpp:366-373, :402-427). Стенд: выключение и удаление
+// встроенного хранилища, удаление устройства (docs/dev-notes/работа/stand_edge.out.txt:143-145, :195-205,
+// :530-533; stand_e2_events.out.txt:189-208). Тега нет в кэше — события нет, как у NGP. Возвращает число снятых тегов.
+func (s *Server) withdrawActivated(ap, node string, under bool) int {
+	suffix := objectActivatedCacheTag("")
+	n := 0
+	for _, tag := range s.notifier.cachedTags() {
+		point, ok := strings.CutSuffix(tag, suffix)
+		if !ok || (point != ap && !(under && strings.HasPrefix(point, ap+"/"))) {
+			continue
+		}
+		if s.notifier.WithdrawCached(tag, newObjectActivatedEvent(point, node, false)) {
+			n++
+		}
+	}
+	return n
+}
+
+// cachedTags — отсортированные теги кэша.
+func (n *notifier) cachedTags() []string {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	out := make([]string, 0, len(n.cached))
+	for tag := range n.cached {
+		out = append(out, tag)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // SetEventDelay задаёт задержку пакетов событий подписки: пакет уходит не раньше, чем через d после

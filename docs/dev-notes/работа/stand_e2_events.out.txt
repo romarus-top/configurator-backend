@@ -1,0 +1,212 @@
+# go run ./tests/stand/probe -e2 (2026-11-29T01:58:42+05:00)
+узел Node1, адрес 192.168.1.51:11371
+== -e2 2026-11-29T01:58:43+05:00; метка 015843; фазы [arch cache kv]; журнал .run/e2/events.jsonl
+PullEvents N1 (cfg-probe-e2-N1-015843) открыт, все типы
+PullEvents N2 (cfg-probe-e2-N2-015843) открыт, все типы
+
+[admin] подготовка: устройство Virtual IP server, enabled=true (73ms): {"added":["hosts/Node1/DeviceIpint.10"]}
+  дети устройства: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.10/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.10/VideoChannel.0 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.10/VideoChannel.1 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.10/VideoChannel.2 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.10/VideoChannel.3 UNIT_STATUS_ACTIVE
+
+=== arch: П-С-34, BatchGetArchives(FULL) по встроенному архиву (Н-Р6)
+  [admin] ListCameras: камер всего 9, устройства 4
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 display_id=10.0 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 display_id=10.1 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 display_id=10.2 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 display_id=10.3 enabled=true
+  [admin] EmbeddedStorage.0 как создано: units=1 not_found=[] unreachable=[]
+    {"uid":"hosts/Node1/DeviceIpint.10/EmbeddedStorage.0","displayId":"10.0","type":"EmbeddedStorage","accessPoint":"hosts/Node1/DeviceIpint.10/MultimediaStorage.0","properties":[{"id":"display_name","name":"Name","description":"Embedded storage name.","type":"string","valueString":""},{"id":"enabled","name":"Enable","description":"Enable embedded storage.","type":"bool","valueBool":false},{"id":"cacheDepth","name":"Cache depth","type":"int32","valueInt32":0,"rangeConstraint":{"minInt":0,"maxInt":365,"defaultInt":0}},{"id":"cacheUpdatePeriod","name":"Cache update period","type":"int32","valueInt32":0,"rangeConstraint":{"minInt":0,"maxInt":86400,"defaultInt":0}}],"status":"UNIT_STATUS_INACTIVE","configName":"hosts/Node1/DeviceIpint.10","configEtag":"77652.77652.77652.77652.77652"}
+  [admin] как создано: items=1 not_found=[] unreachable=[]
+    archive hosts/Node1/DeviceIpint.10/MultimediaStorage.0 display_name="Embedded storage" storage_type=ST_EMBEDDED enabled=false activated=false access=ARCHIVE_ACCESS_FULL incomplete=false bindings=4
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0" camera.display_id="10.0" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0" camera.display_id="10.1" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0" camera.display_id="10.2" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0" camera.display_id="10.3" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3}]
+
+[admin] EmbeddedStorage.0 enabled=true (99ms): {}
+  [admin] хранилище включено: items=1 not_found=[] unreachable=[]
+    archive hosts/Node1/DeviceIpint.10/MultimediaStorage.0 display_name="Embedded storage" storage_type=ST_EMBEDDED enabled=true activated=true access=ARCHIVE_ACCESS_FULL incomplete=false bindings=4
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0" camera.display_id="10.0" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0" camera.display_id="10.1" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0" camera.display_id="10.2" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0" camera.display_id="10.3" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3}]
+  [u1] хранилище включено, права u1 как есть: items=1 not_found=[] unreachable=[]
+    archive hosts/Node1/DeviceIpint.10/MultimediaStorage.0 display_name="Embedded storage" storage_type=ST_EMBEDDED enabled=true activated=true access=ARCHIVE_ACCESS_FULL incomplete=false bindings=4
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0" camera.display_id="10.0" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0" camera.display_id="10.1" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0" camera.display_id="10.2" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0" camera.display_id="10.3" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3}]
+  [u1] ListCameras u1 как есть: камер всего 9, устройства 4
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 display_id=10.0 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 display_id=10.1 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 display_id=10.2 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 display_id=10.3 enabled=true
+роль u1: "operator" id=3500f7dc-7fd9-481b-89b9-2d5eb7efbda2, пользователей в роли 1
+  исходное право роли u1 к hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0: CAMERA_ACCESS_UNSPECIFIED
+[admin] права: запрет канала 3 — hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0=CAMERA_ACCESS_FORBID, failed=[], ошибка=нет
+  [u1] права u1: канал 3 FORBID: items=1 not_found=[] unreachable=[]
+    archive hosts/Node1/DeviceIpint.10/MultimediaStorage.0 display_name="Embedded storage" storage_type=ST_EMBEDDED enabled=true activated=true access=ARCHIVE_ACCESS_FULL incomplete=false bindings=3
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0" camera.display_id="10.0" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0" camera.display_id="10.1" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0" camera.display_id="10.2" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2}]
+  [u1] ListCameras u1: канал 3 FORBID: камер всего 8, устройства 3
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 display_id=10.0 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 display_id=10.1 enabled=true
+    hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 display_id=10.2 enabled=true
+[admin] права: возврат — hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0=CAMERA_ACCESS_UNSPECIFIED, failed=[], ошибка=нет
+  право роли u1 к hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 после возврата: {"cameraAccess":{"hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0":"CAMERA_ACCESS_UNSPECIFIED"}}
+
+[admin] EmbeddedStorage.0 enabled=false (1.959s): {}
+  [admin] хранилище выключено: items=1 not_found=[] unreachable=[]
+    archive hosts/Node1/DeviceIpint.10/MultimediaStorage.0 display_name="Embedded storage" storage_type=ST_EMBEDDED enabled=false activated=false access=ARCHIVE_ACCESS_FULL incomplete=false bindings=4
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0" camera.display_id="10.0" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:0 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:0}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0" camera.display_id="10.1" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:1 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:1}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0" camera.display_id="10.2" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:2 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:2}]
+      binding name=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 storage=hosts/Node1/DeviceIpint.10/MultimediaStorage.0 default=false live=true camera.access_point="hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0" camera.display_id="10.3" sources=[{ap=hosts/Node1/DeviceIpint.10/Sources/src.3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0} {ap=hosts/Node1/DeviceIpint.10/Sources/src.audio:3 origin=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3 media=hosts/Node1/DeviceIpint.10/SourceEndpoint.audio:3}]
+
+[admin] EmbeddedStorage.0 enabled=true (для фазы cache) (103ms): {}
+
+=== kv: П-С-35, SharedConfigChangedEvent на create, overwrite, remove (Н-Р7)
+== вход администратор З-1 на Node1 (логин "root")
+error_code=AUTHENTICATE_CODE_OK за 9ms; user_id=328e3874-4a33-9dd1-29eb-44c37a44121c; expires_at=20261128T210407; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=740
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795899847e+09
+  claim iat = 1.795899547e+09
+  claim iss = Node1
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 0e8618fc-01f0-4644-b031-d07f22448821
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+== вход администратор З-1 на Node2 (логин "root")
+error_code=AUTHENTICATE_CODE_OK за 9ms; user_id=328e3874-4a33-9dd1-29eb-44c37a44121c; expires_at=20261128T210434; expires_in=300; roles_ids=[9745b902-2a36-4035-bdd6-012e0dae66c0]; длина токена=740
+  claim aud = *.46fbf83c-eb6d-4913-9fa1-653b5a277358
+  claim exp = 1.795899874e+09
+  claim iat = 1.795899574e+09
+  claim iss = Node2
+  claim lgn = root
+  claim rls = [9745b902-2a36-4035-bdd6-012e0dae66c0]
+  claim roles_names = [admin]
+  claim sid = 0ef546b1-db1f-4652-973c-37e89e82b74b
+  claim sub = 328e3874-4a33-9dd1-29eb-44c37a44121c
+операций 180, событий SharedConfigChangedEvent с меткой 420
+пример события: {"eventType":"ET_SharedConfigChangedEvent","subjects":["roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk00x"],"eventName":"axxonsoft.bl.events.SharedConfigChangedEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.SharedConfigChangedEvent","name":"roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk00x","action":"ADDED","etag":"77659.0.0.0.0","timestamp":"2026-11-28T20:59:07.199Z"}}
+ответов Commit не OK: 0
+сводка форм (вид, узел записи, подписка: последовательность — число операций):
+  create    через Node1, писатель: ADDED:новая — 30
+  create    через Node1, сосед   : ADDED:новая — 30
+  create    через Node2, писатель: ADDED:новая — 30
+  create    через Node2, сосед   : ADDED:новая — 30
+  overwrite через Node1, писатель: CHANGED:старая → CHANGED:? — 30
+  overwrite через Node1, сосед   : CHANGED:? — 30
+  overwrite через Node2, писатель: CHANGED:старая → CHANGED:? — 30
+  overwrite через Node2, сосед   : CHANGED:? — 30
+  remove    через Node1, писатель: REMOVED:? — 30
+  remove    через Node1, сосед   : REMOVED:? — 30
+  remove    через Node2, писатель: REMOVED:? — 30
+  remove    через Node2, сосед   : REMOVED:? — 30
+подробно (первые 3 операции каждого вида и узла; время — от ответа Commit):
+  create Node1 e2/015843/n1/k00x sent="" got="77659.0.0.0.0" Commit 5ms: писатель [ADDED:новая(+3мс)]; сосед [ADDED:новая(+4мс)]
+  create Node1 e2/015843/n1/k01x sent="" got="77661.0.0.0.0" Commit 5ms: писатель [ADDED:новая(+1мс)]; сосед [ADDED:новая(+13мс)]
+  create Node1 e2/015843/n1/k02x sent="" got="77662.0.0.0.0" Commit 4ms: писатель [ADDED:новая(+1мс)]; сосед [ADDED:новая(+12мс)]
+  overwrite Node1 e2/015843/n1/k00x sent="77659.0.0.0.0" got="77659.0.0.0.0" Commit 4ms: писатель [CHANGED:старая(+3мс) CHANGED:?(+10мс)]; сосед [CHANGED:?(+10мс)]
+  overwrite Node1 e2/015843/n1/k01x sent="77661.0.0.0.0" got="77661.0.0.0.0" Commit 3ms: писатель [CHANGED:старая(+5мс) CHANGED:?(+9мс)]; сосед [CHANGED:?(+7мс)]
+  overwrite Node1 e2/015843/n1/k02x sent="77662.0.0.0.0" got="77662.0.0.0.0" Commit 4ms: писатель [CHANGED:старая(+6мс) CHANGED:?(+9мс)]; сосед [CHANGED:?(+8мс)]
+  remove Node1 e2/015843/n1/k00x sent="77659.0.0.0.0" got="" Commit 4ms: писатель [REMOVED:?(+5мс)]; сосед [REMOVED:?(+7мс)]
+  remove Node1 e2/015843/n1/k01x sent="77661.0.0.0.0" got="" Commit 4ms: писатель [REMOVED:?(+6мс)]; сосед [REMOVED:?(+7мс)]
+  remove Node1 e2/015843/n1/k02x sent="77662.0.0.0.0" got="" Commit 4ms: писатель [REMOVED:?(+1мс)]; сосед [REMOVED:?(+5мс)]
+  create Node2 e2/015843/n2/k00x sent="" got="77752.0.0.0.0" Commit 5ms: писатель [ADDED:новая(+2мс)]; сосед [ADDED:новая(+11мс)]
+  create Node2 e2/015843/n2/k01x sent="" got="77753.0.0.0.0" Commit 6ms: писатель [ADDED:новая(-1мс)]; сосед [ADDED:новая(+3мс)]
+  create Node2 e2/015843/n2/k02x sent="" got="77754.0.0.0.0" Commit 5ms: писатель [ADDED:новая(+1мс)]; сосед [ADDED:новая(+4мс)]
+  overwrite Node2 e2/015843/n2/k00x sent="77752.0.0.0.0" got="77752.0.0.0.0" Commit 3ms: писатель [CHANGED:старая(+0мс) CHANGED:?(+6мс)]; сосед [CHANGED:?(+12мс)]
+  overwrite Node2 e2/015843/n2/k01x sent="77753.0.0.0.0" got="77753.0.0.0.0" Commit 4ms: писатель [CHANGED:старая(+2мс) CHANGED:?(+10мс)]; сосед [CHANGED:?(+11мс)]
+  overwrite Node2 e2/015843/n2/k02x sent="77754.0.0.0.0" got="77754.0.0.0.0" Commit 4ms: писатель [CHANGED:старая(+6мс) CHANGED:?(+6мс)]; сосед [CHANGED:?(+9мс)]
+  remove Node2 e2/015843/n2/k00x sent="77752.0.0.0.0" got="" Commit 6ms: писатель [REMOVED:?(+0мс)]; сосед [REMOVED:?(+2мс)]
+  remove Node2 e2/015843/n2/k01x sent="77753.0.0.0.0" got="" Commit 3ms: писатель [REMOVED:?(+3мс)]; сосед [REMOVED:?(+4мс)]
+  remove Node2 e2/015843/n2/k02x sent="77754.0.0.0.0" got="" Commit 3ms: писатель [REMOVED:?(+3мс)]; сосед [REMOVED:?(+9мс)]
+
+=== cache: П-С-36, RenewCachedEvent и WithdrawCachedEvent (Н-Р8)
+ждём 5m7s до 6m30s от открытия подписок
+[N1] подписка 6m30s: тегов в начальном снимке 668, живых CacheableEvent 198, тегов с продлением 750, продлений на тег map[1:20 3:103 4:620 6:1 8:6]
+[N1] интервалы между продлениями одного тега, с: n=2113 min=3.2 median=95.0 max=134.0
+[N1] первое продление от открытия, с: min=7.9 max=133.1
+[N1] срабатывания (время от открытия × тегов): [7.9с×3 14.4с×4 17.5с×516 24.5с×38 30.9с×6 35.2с×31 55.3с×86 69.2с×54 81.5с×1 95.7с×1 103.9с×1 107.9с×3 110.1с×6 112.5с×516 129.4с×2 133.1с×13 138.5с×35 143.5с×1 148.2с×102 152.5с×2 180.2с×54 209.5с×2 218.5с×516 220.7с×4 230.4с×2 235.1с×6 239.1с×10 241.9с×74 249.5с×35 270.5с×1 275.5с×2 279.2с×31 309.5с×516 312.2с×54 328.4с×2 337.9с×37 339.9с×1 342.7с×1 350.3с×71 355.9с×2 361.1с×10 369.1с×8 372.9с×3]
+[N1] продлённых тегов вне начального снимка: 82 [hosts/Node1/AudioDecoder.93_ET_ObjectActivatedEvent_22 hosts/Node1/AudioDecoder.93_ExecutionStatus_24 hosts/Node1/AudioDecoder.93_ExecutionStatus_81 hosts/Node1/AudioDecoder.94_ET_ObjectActivatedEvent_22 hosts/Node1/AudioDecoder.94_ExecutionStatus_24 …]
+[N2] подписка 6m30s: тегов в начальном снимке 668, живых CacheableEvent 198, тегов с продлением 750, продлений на тег map[1:20 3:103 4:620 6:1 8:6]
+[N2] интервалы между продлениями одного тега, с: n=2113 min=3.2 median=95.0 max=134.0
+[N2] первое продление от открытия, с: min=7.9 max=133.1
+[N2] срабатывания (время от открытия × тегов): [7.9с×3 14.4с×4 17.5с×516 24.5с×42 30.9с×6 35.2с×31 55.3с×82 69.2с×54 81.5с×1 95.7с×1 103.9с×1 107.9с×3 110.1с×6 112.5с×516 129.4с×2 133.1с×13 138.5с×39 143.5с×1 148.2с×98 152.5с×2 180.2с×54 209.5с×2 218.5с×516 220.7с×4 230.4с×2 235.1с×6 239.1с×10 241.9с×70 249.5с×39 270.5с×1 275.5с×2 279.2с×31 309.5с×516 312.2с×54 328.4с×2 337.9с×41 339.9с×1 342.7с×1 350.3с×67 355.9с×2 361.1с×10 369.1с×8 372.9с×3]
+[N2] продлённых тегов вне начального снимка: 82 [hosts/Node1/AudioDecoder.93_ET_ObjectActivatedEvent_22 hosts/Node1/AudioDecoder.93_ExecutionStatus_24 hosts/Node1/AudioDecoder.93_ExecutionStatus_81 hosts/Node1/AudioDecoder.94_ET_ObjectActivatedEvent_22 hosts/Node1/AudioDecoder.94_ExecutionStatus_24 …]
+
+-- снятие кэша: удаление hosts/Node1/DeviceIpint.10
+[N1] кэшируемых тегов устройства до удаления: 13 [hosts/Node1/DeviceIpint.10/MultimediaStorage.0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:1_ET_ObjectActivatedEvent_22]
+[N2] кэшируемых тегов устройства до удаления: 13 [hosts/Node1/DeviceIpint.10/MultimediaStorage.0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:0:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:1:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:2:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.10/SourceEndpoint.video:3:1_ET_ObjectActivatedEvent_22]
+
+[admin] удалить устройство: ошибка Unauthenticated "expired auth token" (1ms)
+[N1] WithdrawCachedEvent по устройству за 10 с: 0
+[N2] WithdrawCachedEvent по устройству за 10 с: 0
+PullEvents N1b (cfg-probe-e2-N1b-015843) открыт, все типы
+t= 400.1s N1b    PullEvents закрыт: Unauthenticated "expired auth token"
+[N1b] новая подписка после удаления: CacheableEvent в снимке 0, тегов устройства 0 []
+
+=== уборка
+событий всего за пробу: 11850
+
+# --- повтор фазы cache после правки токена: go run ./tests/stand/probe -e2 -e2-phases cache -e2-cache-wait 40s (2026-11-29T02:06:21+05:00)
+узел Node1, адрес 192.168.1.51:11371
+== -e2 2026-11-29T02:06:23+05:00; метка 020623; фазы [cache]; журнал .run/e2/events.jsonl
+PullEvents N1 (cfg-probe-e2-N1-020623) открыт, все типы
+PullEvents N2 (cfg-probe-e2-N2-020623) открыт, все типы
+
+[admin] подготовка: устройство Virtual IP server, enabled=true (100ms): {"added":["hosts/Node1/DeviceIpint.11"]}
+  дети устройства: units=1 not_found=[]
+    EmbeddedStorage hosts/Node1/DeviceIpint.11/EmbeddedStorage.0 UNIT_STATUS_INACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.11/VideoChannel.0 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.11/VideoChannel.1 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.11/VideoChannel.2 UNIT_STATUS_ACTIVE
+    VideoChannel hosts/Node1/DeviceIpint.11/VideoChannel.3 UNIT_STATUS_ACTIVE
+
+=== cache: П-С-36, RenewCachedEvent и WithdrawCachedEvent (Н-Р8)
+ждём 35s до 40s от открытия подписок
+[N1] подписка 40s: тегов в начальном снимке 730, живых CacheableEvent 73, тегов с продлением 17, продлений на тег map[1:17]
+[N1] первое продление от открытия, с: min=6.0 max=36.1
+[N1] срабатывания (время от открытия × тегов): [6.0с×2 14.6с×10 35.5с×5]
+[N1] продлённых тегов вне начального снимка: 0 []
+[N2] подписка 40s: тегов в начальном снимке 730, живых CacheableEvent 73, тегов с продлением 17, продлений на тег map[1:17]
+[N2] первое продление от открытия, с: min=6.0 max=36.1
+[N2] срабатывания (время от открытия × тегов): [6.0с×2 14.6с×10 35.5с×5]
+[N2] продлённых тегов вне начального снимка: 0 []
+
+-- снятие кэша: удаление hosts/Node1/DeviceIpint.11
+[N1] кэшируемых тегов устройства до удаления: 12 [hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:1_ET_ObjectActivatedEvent_22]
+[N2] кэшируемых тегов устройства до удаления: 12 [hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:1_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0_ET_ObjectActivatedEvent_22 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:1_ET_ObjectActivatedEvent_22]
+
+[admin] удалить устройство (99ms): {}
+[N1] WithdrawCachedEvent по устройству за 10 с: 8
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22 (+25мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:1_ET_ObjectActivatedEvent_22 (+30мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0_ET_ObjectActivatedEvent_22 (+27мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:1_ET_ObjectActivatedEvent_22 (+29мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0_ET_ObjectActivatedEvent_22 (+32мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:1_ET_ObjectActivatedEvent_22 (+30мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0_ET_ObjectActivatedEvent_22 (+33мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:1_ET_ObjectActivatedEvent_22 (+34мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+[N2] WithdrawCachedEvent по устройству за 10 с: 8
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0_ET_ObjectActivatedEvent_22 (+25мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:1_ET_ObjectActivatedEvent_22 (+30мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0_ET_ObjectActivatedEvent_22 (+27мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:1_ET_ObjectActivatedEvent_22 (+29мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0_ET_ObjectActivatedEvent_22 (+32мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:1_ET_ObjectActivatedEvent_22 (+31мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0_ET_ObjectActivatedEvent_22 (+34мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+    hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:1_ET_ObjectActivatedEvent_22 (+34мс, id совпал, тип ET_ObjectActivatedEvent; следом: ET_ObjectActivatedEvent )
+PullEvents N1b (cfg-probe-e2-N1b-020623) открыт, все типы
+[N1b] новая подписка после удаления: CacheableEvent в снимке 769, тегов устройства 4 [hosts/Node1/DeviceIpint.11/SourceEndpoint.video:0:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:1:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:2:0.ZoneArmedStateEvent_21 hosts/Node1/DeviceIpint.11/SourceEndpoint.video:3:0.ZoneArmedStateEvent_21]
+
+=== уборка
+  hosts/Node1/DeviceIpint.11 уже удалено
+событий всего за пробу: 8354

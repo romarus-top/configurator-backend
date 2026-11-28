@@ -157,7 +157,7 @@
 | `removed` последнего `VideoChannel.N` | Не удалять канал и не менять его права | `NBL/IpintConfiguratorHelper.h:343-349` |
 | `ListObjectPermissions`, пакета устройства нет, узел доступен | `permissions.camera_access[точка] = CAMERA_ACCESS_UNSPECIFIED`, без `unreachable_objects` | `NBL/SecurityService.cpp:4210-4223`, `NBL/PermissionsIO.cpp:1041-1054` |
 | `ListObjectPermissions`, канала нет, пакет и явное право есть | Вернуть сохранённое явное значение | `NBL/SecurityService.cpp:4216-4222` |
-| `ListObjectPermissions`, узел недоступен | Добавить исходную точку в `unreachable_objects` | `NBL/SecurityService.cpp:4177-4205` |
+| `ListObjectPermissions`, узел недоступен | Добавить исходную точку в `unreachable_objects`. **Стенд 2026-11-28 (РД-5, `docs/dev-notes/стенд-проверки-находки.md`):** пустой ответ `{}` без ошибки и без точки — подделке воспроизводить его | `NBL/SecurityService.cpp:4177-4205` |
 | `ListObjectsPermissionsInfo`, `parent_access_point` отсутствующей камеры | Пустой `items`, без элемента с `UNSPECIFIED` | `NBL/SecurityService.cpp:4304-4335`, `NBL/SecurityService.cpp:991-998` |
 | `SetObjectPermissions = UNSPECIFIED`, пакета нет | Успех, пустой `failed`, хранилище не меняется | `NBL/PermissionsTraits.inl:138-147`, `NBL/SecurityService.cpp:4474-4487` |
 | `SetObjectPermissions = явное значение`, пакета нет | gRPC `INTERNAL Operation failed`; обработчик добавляет точку в `failed`, права не сохраняются | `CH/ObjectName.h:530-535`, `BC/SafeWaitAsyncExec.h:29-38`, `NBL/SecurityService.cpp:4482-4487` |

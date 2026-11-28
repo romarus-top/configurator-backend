@@ -162,6 +162,9 @@ func main() {
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
 	b2 := flag.Bool("b2", false, "ЗАПИСЬ: волна Б2с — добавление и удаление хранилища и тома под u1 без права архивов (Б2-2); пробные T2b2x* и t2-b2-* на Node1 удаляются, остатки — -z1 -z1-phases volrm")
+	e2 := flag.Bool("e2", false, "ЗАПИСЬ: волна Е2 плана С-пробы-П-С-29-36 — PullEvents на Node1 и Node2; arch — устройство «Е2 …» Virtual IP server и BatchGetArchives(FULL) встроенного архива (П-С-34, право u1 к каналу 3 возвращается); kv — по 30 созданий, перезаписей и удалений SharedKV через каждый узел (П-С-35); cache — RenewCachedEvent и WithdrawCachedEvent при удалении устройства (П-С-36); журнал .run/e2/")
+	e2Phases := flag.String("e2-phases", "", "фазы -e2 через запятую: arch,kv,cache; пусто — все")
+	e2CacheWait := flag.Duration("e2-cache-wait", 6*time.Minute+30*time.Second, "сколько -e2 cache держит подписки от открытия до разбора продлений")
 	edge := flag.Bool("edge", false, "ЗАПИСЬ: волна Е1 — встроенное хранилище пробных устройств «Е1 …» на Node1: свойства, границы, added/removed, П-С-22, П-С-23, П-С-24 (права роли u1 выдаются и возвращаются, В-Е2); устройства удаляются")
 	streamBind := flag.Bool("streambind", false, "ЗАПИСЬ: пробное устройство SB* модели Virtual several streams с привязкой к AliceBlue, свойства потоков и привязки, правка stream_index и streaming_id привязки; устройство удаляется")
 	archCtxProbe := flag.Bool("actx", false, "ЗАПИСЬ: пробное устройство ACTX* с привязкой к AliceBlue, правка привязки с прежним prerecord_sec по uid ArchiveContext с сырой точкой камеры и по base32-uid NGP; устройство удаляется")
@@ -248,6 +251,10 @@ func main() {
 	}
 	if *edgeUnsetAPs != "" {
 		edgeUnset(nodes, creds, strings.Split(*edgeUnsetAPs, ","))
+		return
+	}
+	if *e2 {
+		probeE2(nodes, creds, *e2Phases, *e2CacheWait)
 		return
 	}
 	if *edge {

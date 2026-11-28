@@ -261,8 +261,15 @@ func (s *Server) changeEmbeddedStorageLocked(unit *configpb.Unit) (handled, succ
 	applyEmbeddedStorageProperties(storage, unit)
 	s.finishEmbeddedStorageChange(cameraIndex, eventspb.ConfigChangedEvent_CHANGED)
 	if value, present := changeBoolProperty(unit, "enabled"); present && value != wasEnabled {
-		// Стенд: docs/dev-notes/работа/stand_edge.out.txt:131-145 — включение и выключение дают ObjectActivatedEvent.
-		s.PublishCachedEvent(objectActivatedCacheTag(storage.AccessPoint), newObjectActivatedEvent(storage.AccessPoint, storage.NodeUID, value))
+		// Стенд: docs/dev-notes/работа/stand_edge.out.txt:131-145 — включение даёт кэшируемое ObjectActivatedEvent,
+		// выключение снимает его парой WithdrawCachedEvent (:143-145).
+		if value {
+			s.PublishCachedEvent(objectActivatedCacheTag(storage.AccessPoint), newObjectActivatedEvent(storage.AccessPoint, storage.NodeUID, true))
+		} else if s.withdrawActivated(storage.AccessPoint, storage.NodeUID, false) == 0 {
+			// Подделка не кладёт состояния в кэш при загрузке набора и создании (стенд кладёт:
+			// stand_edge.out.txt:120-126). Тогда хранилище, включённое в наборе, без тега: шлём обычное событие.
+			s.PublishEvent(newObjectActivatedEvent(storage.AccessPoint, storage.NodeUID, false))
+		}
 	}
 	return true, true
 }
@@ -280,9 +287,8 @@ func (s *Server) removeEmbeddedStorageLocked(uid string) bool {
 	s.store.EmbeddedStorages = append(s.store.EmbeddedStorages[:index], s.store.EmbeddedStorages[index+1:]...)
 	s.configIdx = nil
 	s.finishEmbeddedStorageChange(cameraIndex, eventspb.ConfigChangedEvent_REMOVED)
-	if enabled(storage.Props) {
-		s.PublishCachedEvent(objectActivatedCacheTag(storage.AccessPoint), newObjectActivatedEvent(storage.AccessPoint, storage.NodeUID, false))
-	}
+	// Стенд: docs/dev-notes/работа/stand_edge.out.txt:195-197 — удаление снимает состояние хранилища.
+	s.withdrawActivated(storage.AccessPoint, storage.NodeUID, false)
 	return true
 }
 

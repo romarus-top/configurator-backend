@@ -1,0 +1,37 @@
+# python3 docs/dev-notes/работа/stand_e2_analyze.py .run/e2/events-run1.jsonl 015843
+== журнал .run/e2/events-run1.jsonl: событий 11850, потоки ['N1', 'N2']
+событий без разобранного тела (тип внутри original не описан в proto бакенда): {'type.googleapis.com/axxonsoft.bl.events.SItemStatus': 1456, 'type.googleapis.com/axxonsoft.bl.events.ServiceLifeEvent': 2, 'type.googleapis.com/axxonsoft.bl.events.RenewCachedEvent': 2234}
+продления таких тегов в разделе П-С-36 не учтены; полные числа — в выводе пробы stand_e2_events.out.txt
+
+== П-С-35: формы последовательностей по ключу (узел записи, роль подписки, форма — ключей)
+  n1 писатель ADDED CHANGED CHANGED REMOVED; ревизии как в Н-Р7 — 30
+  n1 сосед    ADDED CHANGED REMOVED; ревизии как в Н-Р7 — 30
+  n2 писатель ADDED CHANGED CHANGED REMOVED; ревизии как в Н-Р7 — 30
+  n2 сосед    ADDED CHANGED REMOVED; ревизии как в Н-Р7 — 30
+ключей с отклонением: 0
+писатель: второй CHANGED после первого, мс: min=0 median=3 max=14
+
+== П-С-36: тегов с продлением на N1 464, продлений на тег {1: 20, 3: 44, 4: 393, 6: 1, 8: 6}
+  1 продлений (20 тегов), примеры: ['roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk00x_ET_ObjectActivatedEvent_22', 'roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk01x_ET_ObjectActivatedEvent_22', 'roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk02x_ET_ObjectActivatedEvent_22', 'roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk03x_ET_ObjectActivatedEvent_22']
+    roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk00x_ET_ObjectActivatedEvent_22: время от открытия [24.5]
+    roles/configurator/k.probe%2Fk1%2Fe2%2F015843%2Fn1%2Fk01x_ET_ObjectActivatedEvent_22: время от открытия [24.5]
+  6 продлений (1 тегов), примеры: ['HostAgent_Integrity_30']
+    HostAgent_Integrity_30: время от открытия [81.5, 95.7, 209.5, 220.7, 339.5, 342.7]
+  8 продлений (6 тегов), примеры: ['groups/Group.4017191926496611768_ET_ObjectActivatedEvent_22', 'hosts/Node1_ET_ObjectActivatedEvent_22', 'hosts/Node2_ET_ObjectActivatedEvent_22', 'hosts/Node3_ET_ObjectActivatedEvent_22']
+    groups/Group.4017191926496611768_ET_ObjectActivatedEvent_22: время от открытия [24.5, 55.3, 138.5, 148.3, 242.3, 249.5, 339.5, 350.3]
+    hosts/Node1_ET_ObjectActivatedEvent_22: время от открытия [24.5, 55.3, 138.5, 148.3, 242.3, 249.5, 339.5, 350.3]
+волны по первому продлению (с от открытия: тегов, интервалы между продлениями первого тега, с):
+     8:    3 тегов, [100.0, 113.0, 117.0]; узлы тегов {'Node1': 3}
+    14:    2 тегов, [115.0, 101.0, 98.0]; узлы тегов {'Node1': 2}
+    15:    2 тегов, [124.0, 112.0, 105.0]; узлы тегов {'Node2': 2}
+    17:  258 тегов, [95.0, 106.0, 91.0]; узлы тегов {'Node1': 258}
+    25:   38 тегов, [30.7, 83.3, 9.7, 94.0, 7.3, 90.0, 10.7]; узлы тегов {'Group.4017191926496611768_ET_ObjectActivatedEvent_22': 1, 'Node1_ET_ObjectActivatedEvent_22': 1, 'Node2': 27, 'Node2_ET_ObjectActivatedEvent_22': 1, 'Node3_ET_ObjectActivatedEvent_22': 1, 'Relation.10953782569323838516_ET_ObjectActivatedEvent_22': 1, 'configurator': 6}
+    31:    3 тегов, [104.0, 107.0, 131.0]; узлы тегов {'Node2': 3}
+    32:    2 тегов, [121.0, 123.0, 95.0]; узлы тегов {'Node1': 2}
+    35:   31 тегов, [113.0, 131.0, 114.0]; узлы тегов {'Node1': 31}
+    55:   80 тегов, [93.0, 94.0, 108.0]; узлы тегов {'Node1': 60, 'Node1_axxonsoft.bl.events.InternalHostStatus_50': 1, 'Node2_axxonsoft.bl.events.InternalHostStatus_50': 1, 'Node3_axxonsoft.bl.events.InternalHostStatus_50': 1, 'Node4_axxonsoft.bl.events.InternalHostStatus_50': 1, 'configurator': 15, 'SecurityManager.0_ET_ObjectActivatedEvent_22': 1}
+    69:   27 тегов, [111.0, 132.0]; узлы тегов {'Node2': 27}
+    81:    1 тегов, [14.2, 113.8, 11.2, 118.8, 3.2]; узлы тегов {'HostAgent_Integrity_30': 1}
+   104:    1 тегов, [106.0, 130.0]; узлы тегов {'Node1': 1}
+   110:    6 тегов, [125.0, 134.0]; узлы тегов {'Node1': 6}
+   133:   10 тегов, [106.0, 122.0]; узлы тегов {'Node1': 10}
