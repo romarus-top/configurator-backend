@@ -1,0 +1,14 @@
+# go run ./tests/stand/probe -w5 -w5-n 50 [-node Node2] [-w5-bind], 2026-11-28T12:32:28Z
+узел Node1, адрес 192.168.1.51:11371
+history (RecentWrite): n=50 мин=900µs медиана=2ms p95=4.1ms макс=4.4ms
+привязок ArchiveContext у AliceBlue: 0
+узел Node2, адрес 192.168.1.51:11228
+history (RecentWrite): n=50 мин=1.5ms медиана=2.5ms p95=5.3ms макс=5.6ms
+привязок ArchiveContext у AliceBlue: 0
+узел Node1, адрес 192.168.1.51:11371
+history (RecentWrite): n=50 мин=1.2ms медиана=2.6ms p95=4.8ms макс=4.8ms
+привязок ArchiveContext у AliceBlue: 0
+[admin] пробное устройство с привязкой к AliceBlue (113ms): {"added":["hosts/Node1/DeviceIpint.W5173230"]}
+пробная привязка hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFONJRG4ZTEMZQF5JW65LSMNSUK3TEOBXWS3TUFZ3GSZDFN45DAORQ
+ArchiveContext (ListUnitsStream, 0x1): n=50 мин=3.4ms медиана=8.5ms p95=14.5ms макс=16.1ms
+[admin] уборка hosts/Node1/DeviceIpint.W5173230 (121ms): {}

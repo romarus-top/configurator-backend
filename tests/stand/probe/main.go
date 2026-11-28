@@ -202,6 +202,9 @@ func main() {
 	c1Wait := flag.Duration("c1-wait", 2*time.Minute, "сколько -c1 restore ждёт, что супервизор сам запустит задачи")
 	o1Hold := flag.Duration("o1-hold", 90*time.Second, "сколько держать Node2 остановленным для -o1")
 	volRead := flag.Bool("vol-read", false, "только чтение: находка Т1и-2 — тома в индексе бакенда: disk, mode, dir, file, наличие секретов")
+	w5 := flag.Bool("w5", false, "только чтение: волна В5 С-ADR-024 — цена чтения ключа history (признак недавней записи) и привязки ArchiveContext (ListUnitsStream 0x1); узел -node, по умолчанию Node1")
+	w5N := flag.Int("w5-n", 50, "число чтений каждого вида для -w5")
+	w5Bind := flag.Bool("w5-bind", false, "ЗАПИСЬ: с -w5 — если у AliceBlue нет привязок, создать на Node1 пробное устройство W5* с привязкой к AliceBlue и удалить его после замера")
 	backupOut := flag.String("backup-out", "", "файл для -backup, например .run/stand-backup/Node1.backup")
 	flag.Parse()
 	creds := readEnv("deploy/stand.env")
@@ -224,6 +227,10 @@ func main() {
 	}
 	if *b2 {
 		probeB2(nodes, creds)
+		return
+	}
+	if *w5 {
+		probeW5(nodes, creds, *node, *w5N, *w5Bind)
 		return
 	}
 	if *archCtxProbe {

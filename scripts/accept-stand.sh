@@ -215,6 +215,16 @@ alternator_pid=$!
 pids+=("$alternator_pid")
 wait_http http://127.0.0.1:18080/reference "$alternator_pid"
 
+# STAND_CMD — вместо приёмки выполнить команду при поднятых A (18081), B (18082) и чередователе
+# (замеры на стенде, например docs/dev-notes/работа/adr024_miss_wait_stand.py).
+if [[ -n "${STAND_CMD:-}" ]]; then
+  set +e
+  bash -c "$STAND_CMD"
+  status=$?
+  set -e
+  exit "$status"
+fi
+
 set +e
 python3 tests/acceptance/run.py \
   --target stand \
