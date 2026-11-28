@@ -410,28 +410,15 @@ func (s *Server) addStreamLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	}
 	position := len(camera.Streams)
 	uid := parent.GetUid() + "/Streaming." + strconv.Itoa(position)
-	props := creationProps(child)
-	name := changeStringProperty(child, "display_name")
-	if name == "" {
-		name = "Дополнительный поток"
-	}
-	fps := float64(15)
-	if value, ok := props["fps"].(float64); ok {
-		fps = value
-	}
-	res := "1280x720"
-	if value, ok := props["res"].(string); ok && value != "" {
-		res = value
-	}
-	parts := strings.Split(res, "x")
-	if len(parts) == 2 {
-		if _, ok := props["width"]; !ok {
-			props["width"], _ = strconv.Atoi(parts[0])
-		}
-		if _, ok := props["height"]; !ok {
-			props["height"], _ = strconv.Atoi(parts[1])
-		}
-	}
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:71-90 — AddVideoStream берёт из запроса только
+	// streaming_id; имя, разрешение и fps — по умолчанию модели (стенд, А-24-1: «Third stream»,
+	// 100x100, 25 вместо запрошенных). Имя потока NGP не хранит: ListUnits отдаёт переведённое имя
+	// по номеру (IpintListUnit.cpp:184-189).
+	props := map[string]any{}
+	name := ngpStreamName(position)
+	fps := float64(25)
+	res := "100x100"
+	props["width"], props["height"] = 100, 100
 	props["streamId"] = strconv.Itoa(int(streamingID))
 	props["resolution"] = res
 	props["fps"] = fps
@@ -693,4 +680,15 @@ func (s *Server) removeStreamLocked(uid string) bool {
 		}
 	}
 	return false
+}
+
+// ngpStreamName — имя потока, которое NGP отдаёт по номеру в канале (IpintListUnit.cpp:184-189;
+// на стенде — «Main stream», «Second stream», «Third stream»).
+func ngpStreamName(position int) string {
+	names := []string{"Main stream", "Second stream", "Third stream", "Fourth stream", "Fifth stream",
+		"Sixth stream", "Seventh stream", "Eighth stream", "Ninth stream", "Tenth stream"}
+	if position >= 0 && position < len(names) {
+		return names[position]
+	}
+	return "Stream " + strconv.Itoa(position+1)
 }

@@ -107,7 +107,7 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 			if err != nil {
 				return nil, 0, err
 			}
-			response, err := s.renderCreatedUnits(r.Context(), *existing, req.Items, idx, session)
+			response, err := s.renderCreatedUnits(r.Context(), *existing, req.Items, idx, session, false)
 			return response, http.StatusOK, err
 		}
 	}
@@ -182,7 +182,7 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 	if err != nil {
 		return nil, 0, err
 	}
-	response, err := s.renderCreatedUnits(r.Context(), finished, req.Items, current, session)
+	response, err := s.renderCreatedUnits(r.Context(), finished, req.Items, current, session, true)
 	if err != nil {
 		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 	}
@@ -309,7 +309,8 @@ func renderCreatedUnits(op oprec.Op, rows []unitcreate.UnitCreate, idx *index.In
 	return response, nil
 }
 
-func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index, session ngp.Session) (createdUnitsResponse, error) {
+// rebuild разрешает пересобрать индекс, если в нём нет созданных объектов; повтор его не просит.
+func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, rows []unitcreate.UnitCreate, idx *index.Index, session ngp.Session, rebuild bool) (createdUnitsResponse, error) {
 	var states func([]index.Entry) []index.Entry
 	if s.Runner != nil && s.Runner.Conn != nil {
 		// ctx уже несёт токен сессии: обработчик вызывается внутри Sessions.Do (operations.go:76).
@@ -320,6 +321,12 @@ func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, 
 	response, err := renderCreatedUnits(op, rows, idx, states)
 	if err == nil {
 		return response, nil
+	}
+	// Повтор по idempotencyKey: операцию мог выполнить другой экземпляр, и ожидание не дождалось
+	// её итога. Тогда прежний отказ: пересборка индекса домена целиком стоила бы минуты на большом
+	// домене (ADR-024, вопрос 5; ответ владельца 2026-11-28).
+	if !rebuild {
+		return createdUnitsResponse{}, err
 	}
 	if refreshErr := s.Stepper.refreshCreated(ctx, s.Runner.Conn, op); refreshErr != nil {
 		return createdUnitsResponse{}, err

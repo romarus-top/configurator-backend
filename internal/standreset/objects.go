@@ -82,6 +82,14 @@ type desiredDevice struct {
 	User        string `json:"user,omitempty"`
 	Channel     string `json:"channel"`
 	AccessPoint string `json:"accessPoint"`
+	// Streams — потоки канала по порядку (А-24-2): лишние сброс удаляет, у оставшихся возвращает
+	// resolution и fps. Пусто — потоки устройства сброс не трогает.
+	Streams []desiredStream `json:"streams,omitempty"`
+}
+
+type desiredStream struct {
+	Res string `json:"res"`
+	FPS int32  `json:"fps"`
 }
 
 // connectionProps — свойства подключения из желаемого состояния, которые надо записать в устройство.
@@ -527,6 +535,11 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 		if len(props) > 0 {
 			changes = append(changes, ngp.UnitChange{UID: device.Channel, Type: "VideoChannel", Props: props})
 		}
+		streamChanges, err := o.restoreStreams(ctx, device)
+		if err != nil {
+			return nil, err
+		}
+		changes = append(changes, streamChanges...)
 		connection := device.connectionProps(&currentDevice.unit)
 		if currentDevice.unit.DisplayName != device.Name {
 			if connection == nil {
@@ -585,6 +598,51 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 		return nil, err
 	}
 	return aliases, nil
+}
+
+// restoreStreams удаляет потоки канала сверх desired.streams (с конца) и возвращает правки
+// resolution и fps оставшихся. Поток NGP удаляется Remove с типом Streaming, как в шаге
+// удаления бакенда (internal/opstep/deletion.go).
+func (o *Objects) restoreStreams(ctx context.Context, device desiredDevice) ([]ngp.UnitChange, error) {
+	if len(device.Streams) == 0 {
+		return nil, nil
+	}
+	units, err := o.readUnits(ctx, []string{device.Channel})
+	if err != nil {
+		return nil, err
+	}
+	if len(units) != 1 {
+		return nil, fmt.Errorf("канал устройства %s не прочитан", device.DisplayID)
+	}
+	var streams []ngp.Unit
+	for _, child := range units[0].Children {
+		if child.Type == "Streaming" {
+			streams = append(streams, child)
+		}
+	}
+	var changes []ngp.UnitChange
+	for i, stream := range streams {
+		if i >= len(device.Streams) {
+			break
+		}
+		want := device.Streams[i]
+		props := map[string]any{}
+		if want.Res != "" && stringProperty(stream.Properties, "resolution") != want.Res {
+			props["resolution"] = want.Res
+		}
+		if fps, _ := stream.Properties["fps"].(int32); want.FPS != 0 && fps != want.FPS {
+			props["fps"] = want.FPS
+		}
+		if len(props) > 0 {
+			changes = append(changes, ngp.UnitChange{UID: stream.UID, Type: "Streaming", Props: props})
+		}
+	}
+	for i := len(streams) - 1; i >= len(device.Streams); i-- {
+		if err := o.remove(ctx, "поток", []ngp.UnitRemove{{UID: streams[i].UID, Type: "Streaming"}}); err != nil {
+			return nil, err
+		}
+	}
+	return changes, nil
 }
 
 func (o *Objects) restoreMembership(ctx context.Context, desired desiredState) error {

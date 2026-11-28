@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "comment": "Желаемое состояние стенда этапа С (С-ПОДГ, 2026-11-24). Читают С-СБРОС и С-НАБОР. Без секретов: учётка камер — значение по умолчанию модели Virtual. Схема — docs/dev-notes/работа/стенд-подготовка.md, раздел 7; С-СБРОС дополнительно принимает необязательные storageType у хранилища и volumeType у тома.",
+  "comment": "Желаемое состояние стенда этапа С (С-ПОДГ, 2026-11-24). Читают С-СБРОС и С-НАБОР. Без секретов: учётка камер — значение по умолчанию модели Virtual. Схема — docs/dev-notes/работа/стенд-подготовка.md, раздел 7; С-СБРОС дополнительно принимает необязательные storageType у хранилища, volumeType у тома и streams у устройства (потоки канала по порядку: res, fps; А-24-2).",
   "domain": {"guid": "46fbf83c-eb6d-4913-9fa1-653b5a277358", "name": "Ubuntu", "rootGroup": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"},
   "nodes": [
     {"name": "Node1", "inDomain": true},
@@ -11,7 +11,9 @@
     {"ngpUid": "hosts/Node1/DeviceIpint.1", "node": "Node1", "displayId": "1", "name": "Главный вход", "vendor": "Virtual", "model": "Virtual", "enabled": true, "address": "127.0.0.1", "port": 80, "user": "root", "channel": "hosts/Node1/DeviceIpint.1/VideoChannel.0", "accessPoint": "hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"},
     {"ngpUid": "hosts/Node1/DeviceIpint.2", "node": "Node1", "displayId": "2", "name": "Камера 2", "vendor": "Virtual", "model": "Virtual", "enabled": true, "address": "127.0.0.1", "port": 80, "user": "root", "channel": "hosts/Node1/DeviceIpint.2/VideoChannel.0", "accessPoint": "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"},
     {"ngpUid": "hosts/Node2/DeviceIpint.3", "node": "Node2", "displayId": "3", "name": "Камера 3", "vendor": "Virtual", "model": "Virtual", "enabled": true, "address": "127.0.0.1", "port": 80, "user": "root", "channel": "hosts/Node2/DeviceIpint.3/VideoChannel.0", "accessPoint": "hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0"},
-    {"ngpUid": "hosts/Node2/DeviceIpint.4", "node": "Node2", "displayId": "4", "name": "Камера 4", "vendor": "Virtual", "model": "Virtual", "enabled": false, "address": "127.0.0.1", "port": 80, "user": "root", "channel": "hosts/Node2/DeviceIpint.4/VideoChannel.0", "accessPoint": "hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0"}
+    {"ngpUid": "hosts/Node2/DeviceIpint.4", "node": "Node2", "displayId": "4", "name": "Камера 4", "vendor": "Virtual", "model": "Virtual", "enabled": false, "address": "127.0.0.1", "port": 80, "user": "root", "channel": "hosts/Node2/DeviceIpint.4/VideoChannel.0", "accessPoint": "hosts/Node2/DeviceIpint.4/SourceEndpoint.video:0:0"},
+    {"ngpUid": "hosts/Node1/DeviceIpint.5", "node": "Node1", "displayId": "5", "name": "Камера 5 (несколько потоков)", "vendor": "Virtual", "model": "Virtual several streams", "enabled": true, "address": "127.0.0.1", "port": 80, "user": "root", "channel": "hosts/Node1/DeviceIpint.5/VideoChannel.0", "accessPoint": "hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0",
+     "streams": [{"res": "100x100", "fps": 25}, {"res": "100x100", "fps": 25}]}
   ],
   "storages": [
     {"ngpUid": "hosts/Node1/MultimediaStorage.AliceBlue", "node": "Node1", "color": "AliceBlue", "name": "Archive AliceBlue",

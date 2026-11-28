@@ -213,9 +213,9 @@ func TestStreamPatchReturnsStoredVersion(t *testing.T) {
 	}
 	uid := created.Done[0].Units[0]["uid"].(string)
 	_, version := e.get(t, uid)
-	named := e.patch(uid, version, `{"name":"Облако-2"}`)
+	named := e.patch(uid, version, `{"properties":{"res":"320x240"}}`)
 	if named.Code != http.StatusOK {
-		t.Fatalf("PATCH имени: %d %s", named.Code, named.Body)
+		t.Fatalf("PATCH res: %d %s", named.Code, named.Body)
 	}
 	var body map[string]any
 	if err := json.Unmarshal(named.Body.Bytes(), &body); err != nil {

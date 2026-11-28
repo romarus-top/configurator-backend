@@ -289,34 +289,45 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		if streamingID < 0 {
 			streamingID = nextStreamingID(parent.channel.Children)
 		}
-		props := map[string]any{"streaming_id": streamingID, "display_name": name}
-		for _, key := range []string{"res", "fps"} {
-			if value, ok := body.Properties[key]; ok {
-				if source, found := kinds.Source("stream", key); found {
-					props[source.Name] = value
-				}
-			}
-		}
+		// AddVideoStream берёт из запроса только streaming_id, имя и параметры — по умолчанию
+		// модели (../ngp.axxon/BL/NativeBL/IpintAddUnit.cpp:71-90). Имя потока NGP не хранит
+		// (IpintListUnit.cpp:184-189), поэтому name строки не отправляется: поток получает имя NGP
+		// (решение владельца 2026-11-28, А-24-1). Разрешение и fps — второй правкой нового потока.
 		call, err := conn.ChangeConfig(ctx, []ngp.UnitAdd{{
 			ParentUID: parent.channel.UID, ParentType: "VideoChannel", Type: "Streaming",
-			Props: props,
+			Props: map[string]any{"streaming_id": streamingID},
 		}}, nil, nil)
-		if err == nil && len(call.Failed) == 0 {
+		if err != nil || len(call.Failed) != 0 {
+			return unknownResult(item)
+		}
+		find := func() (ngp.Unit, bool) {
 			for _, child := range parent.channel.Children {
 				if child.Type == "Streaming" && child.DisplayID == strconv.Itoa(int(streamingID)) {
-					return createdResult(ctx, conn, item, child, false)
+					return child, true
 				}
 			}
 			units, _, _, readErr := conn.ListUnitsStream(ctx, []string{parent.channel.UID}, 5)
 			if readErr == nil && len(units) == 1 {
 				for _, child := range units[0].Children {
 					if child.Type == "Streaming" && child.DisplayID == strconv.Itoa(int(streamingID)) {
-						return createdResult(ctx, conn, item, child, false)
+						return child, true
 					}
 				}
 			}
+			return ngp.Unit{}, false
 		}
-		return unknownResult(item)
+		child, found := find()
+		if !found {
+			return unknownResult(item)
+		}
+		if settings := streamSettings(body.Properties); len(settings) > 0 {
+			changed, changeErr := conn.ChangeConfig(ctx, nil, []ngp.UnitChange{{UID: child.UID, Type: "Streaming", Props: settings}}, nil)
+			if changeErr != nil || len(changed.Failed) != 0 {
+				// Поток создан, а параметры не записаны: исход строки неизвестен, разбор найдёт поток.
+				return unknownResult(item)
+			}
+		}
+		return createdResult(ctx, conn, item, child, false)
 	case "folder":
 		id := folderGUID(op, item)
 		parent := ""
@@ -335,6 +346,19 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 	default:
 		return unsupported(item, body.Kind)
 	}
+}
+
+// streamSettings — свойства NGP нового потока из строки создания: resolution и fps (int32).
+func streamSettings(properties map[string]any) map[string]any {
+	settings := map[string]any{}
+	for _, key := range []string{"res", "fps"} {
+		if value, ok := properties[key]; ok {
+			if source, found := kinds.Source("stream", key); found {
+				settings[source.Name] = kinds.NGPStreamValue(key, value)
+			}
+		}
+	}
+	return settings
 }
 
 func nextStreamingID(children []ngp.Unit) int32 {

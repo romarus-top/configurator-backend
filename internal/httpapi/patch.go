@@ -692,7 +692,7 @@ func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps m
 			t.device["user"] = stringOrEmpty(after)
 		case "fps", "res":
 			if source, ok := kinds.Source(merged.Kind, name); ok {
-				t.stream[source.Name] = after
+				t.stream[source.Name] = kinds.NGPStreamValue(name, after)
 			}
 		case "stream":
 			t.binding["stream_index"] = after

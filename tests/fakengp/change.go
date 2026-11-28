@@ -438,15 +438,16 @@ func applyStreamChange(st *Store, cameraIndex, streamIndex int, unit *configpb.U
 	stream := &st.Cameras[cameraIndex].Streams[streamIndex]
 	for _, property := range unit.GetProperties() {
 		switch property.GetId() {
-		case "display_name":
-			stream.Name = property.GetValueString()
+		// display_name потока NGP не применяет: ChangeVideoStream его не читает
+		// (../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:851-927), имя — по номеру (А-24-1).
 		case "resolution":
 			stream.Res = property.GetValueString()
 			stream.Props["resolution"] = property.GetValueString()
 		case "fps":
-			if value, ok := property.GetValue().(*configpb.Property_ValueDouble); ok {
-				stream.FPS = int32(value.ValueDouble)
-				stream.Props["fps"] = value.ValueDouble
+			// NGP хранит fps потока как int32 и значение double молча пропускает (стенд, А-24-1).
+			if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok {
+				stream.FPS = value.ValueInt32
+				stream.Props["fps"] = float64(value.ValueInt32)
 			}
 		}
 	}

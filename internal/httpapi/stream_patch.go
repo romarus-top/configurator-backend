@@ -37,6 +37,15 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 		out.problem = pr
 		return
 	}
+	// Имя потока NGP не хранит: ListUnits отдаёт переведённое имя по номеру, а display_name
+	// ChangeVideoStream не читает (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:184-189,
+	// IpintChangeUnit.cpp:851-927; решение владельца 2026-11-28, А-24-1).
+	if patch.Name != nil && *patch.Name != current.Name {
+		pr := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Имя потока NGP не хранит")
+		pr.Field = "/name"
+		out.problem = pr
+		return
+	}
 	merged, changed := unitpatch.Merge(current, patch)
 	held, conflict, err := store.Acquire(ctx, kv, recs, []string{p.uid}, p.owner)
 	if err != nil || conflict {
@@ -61,13 +70,10 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 		return
 	}
 	props := map[string]any{}
-	if patch.Name != nil {
-		props["display_name"] = *patch.Name
-	}
 	for _, name := range []string{"fps", "res"} {
 		if _, ok := patch.Properties[name]; ok {
 			if source, found := kinds.Source("stream", name); found {
-				props[source.Name] = merged.Properties[name]
+				props[source.Name] = kinds.NGPStreamValue(name, merged.Properties[name])
 			}
 		}
 	}
@@ -114,9 +120,6 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 }
 
 func streamPatchApplied(fresh, merged index.Entry, patch unitpatch.Patch) bool {
-	if patch.Name != nil && fresh.Name != merged.Name {
-		return false
-	}
 	for name := range patch.Properties {
 		if !reflect.DeepEqual(fresh.Properties[name], merged.Properties[name]) && fmt.Sprint(fresh.Properties[name]) != fmt.Sprint(merged.Properties[name]) {
 			return false

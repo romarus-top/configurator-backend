@@ -65,8 +65,13 @@ func TestCreateStreamUnderExistingCamera(t *testing.T) {
 		t.Fatalf("созданный поток: %+v", stream)
 	}
 	_, version := e.get(t, stream["uid"].(string))
-	if rec := e.patch(stream["uid"].(string), version, `{"name":"Облако"}`); rec.Code != http.StatusOK {
-		t.Fatalf("PATCH имени потока: %d %s", rec.Code, rec.Body)
+	// Имя потока NGP не хранит (IpintListUnit.cpp:184-189), решение владельца 2026-11-28 (А-24-1).
+	if rec := e.patch(stream["uid"].(string), version, `{"name":"Облако"}`); rec.Code != http.StatusUnprocessableEntity ||
+		!strings.Contains(rec.Body.String(), `"NOT_SUPPORTED"`) || !strings.Contains(rec.Body.String(), `"/name"`) {
+		t.Fatalf("PATCH имени потока: %d %s, ожидали 422 NOT_SUPPORTED /name", rec.Code, rec.Body)
+	}
+	if stream["name"] != "Third stream" {
+		t.Fatalf("имя созданного потока = %v, ожидали имя NGP по номеру", stream["name"])
 	}
 	session, err := e.conn.Authenticate(t.Context(), "root", devPassword)
 	if err != nil {

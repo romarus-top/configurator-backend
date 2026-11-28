@@ -263,3 +263,19 @@ func TestDeleteAndPatchOnOtherInstanceWait(t *testing.T) {
 	}
 	<-caught
 }
+
+// Повтор на B, который не дождался createdId за MissWait: прежний отказ, без пересборки индекса
+// домена (ответ владельца 2026-11-28 на открытое «refreshCreated» плана С-ADR-024, раздел 11).
+func TestRepeatCreateOnOtherInstanceNoRebuild(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	b := e.replica(t, 50*time.Millisecond)
+	body := cameraCreateBody("repeat-other-2", "")
+	first := doReq(e.h, http.MethodPost, "/units", body)
+	if code, field := failedRow(t, first); code != "" {
+		t.Fatalf("создание на A: %s %s", code, field)
+	}
+	repeat := doReq(b.h, http.MethodPost, "/units", body)
+	if repeat.Code != http.StatusBadGateway {
+		t.Fatalf("повтор на B без события: %d, ожидали прежний отказ 502, как в журнале 1.3 (пересборка индекса?) %s", repeat.Code, repeat.Body)
+	}
+}

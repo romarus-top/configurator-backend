@@ -1,5 +1,7 @@
 package kinds
 
+import "math"
+
 const (
 	SourceDevice         = "device"
 	SourceVideoChannel   = "videoChannel"
@@ -94,4 +96,22 @@ var ngpTypes = map[string]string{
 func Source(kind, prop string) (PropertySource, bool) {
 	source, ok := sources[kind][prop]
 	return source, ok
+}
+
+// NGPStreamValue приводит значение свойства потока к типу, который NGP применяет. fps потока
+// NGP хранит как int32 (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:65) и значение double
+// в ChangeConfig молча пропускает (стенд 2026-11-28, А-24-1); дробный fps округляется.
+func NGPStreamValue(prop string, value any) any {
+	if prop != "fps" {
+		return value
+	}
+	switch v := value.(type) {
+	case float64:
+		return int32(math.Round(v))
+	case int:
+		return int32(v)
+	case int64:
+		return int32(v)
+	}
+	return value
 }

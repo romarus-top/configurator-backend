@@ -479,3 +479,46 @@ func TestObjectsResetReturnsDetectorAliases(t *testing.T) {
 		t.Fatalf("повторный сброс: %v, %v; ждали %v", again, err, want)
 	}
 }
+
+// А-24-2: сброс держит заданный список потоков устройства — лишние удаляет, у оставшихся
+// возвращает resolution и fps. Без поля streams потоки устройства сброс не трогает.
+func TestObjectsResetRestoresDeviceStreams(t *testing.T) {
+	e := newObjectsBaseline(t)
+	device := testDevice(t, e.desired, 0)
+	device["streams"] = []any{map[string]any{"res": "640x480", "fps": 12}}
+	writeDesired(t, e.desiredPath, e.desired)
+	channel := device["channel"].(string)
+	added, err := e.conn.ChangeConfig(e.ctx, []ngp.UnitAdd{{ParentUID: channel, ParentType: "VideoChannel", Type: "Streaming",
+		Props: map[string]any{"streaming_id": int32(1)}}}, nil, nil)
+	if err != nil || len(added.Failed) != 0 {
+		t.Fatalf("добавление потока: %+v %v", added, err)
+	}
+
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{channel}, 5)
+	if err != nil || len(units) != 1 {
+		t.Fatalf("канал: %d %v", len(units), err)
+	}
+	var streams []ngp.Unit
+	for _, child := range units[0].Children {
+		if child.Type == "Streaming" {
+			streams = append(streams, child)
+		}
+	}
+	if len(streams) != 1 {
+		t.Fatalf("потоков после Reset: %d, ожидали 1", len(streams))
+	}
+	if streams[0].Properties["resolution"] != "640x480" || streams[0].Properties["fps"] != int32(12) {
+		t.Fatalf("основной поток после Reset: %v", streams[0].Properties)
+	}
+	e.server.ResetCalls()
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatal(err)
+	}
+	if calls := objectWriteCalls(e.server.Calls()); calls != 0 {
+		t.Fatalf("повторный Reset сделал %d записей", calls)
+	}
+}
