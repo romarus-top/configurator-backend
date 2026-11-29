@@ -519,6 +519,10 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 			if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok && property.GetId() == "port" {
 				camera.Props["port"] = value.ValueInt32
 			}
+			if isString && property.GetId() == "display_id" {
+				st.setDeviceDisplayID(camera.DeviceUID, stringValue.ValueString)
+				topologyChanged = true
+			}
 			if isString && property.GetId() == "display_name" {
 				// NGP: ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:160-170 — камера с одним каналом
 				// и пустым именем канала берёт имя устройства.
@@ -1047,4 +1051,24 @@ func (s *Server) recordRemovalLocked(unit *configpb.Unit) {
 		}
 	}
 	s.removals = append(s.removals, Removal{UID: unit.GetUid(), Type: unit.GetType(), Props: props})
+}
+
+// setDeviceDisplayID меняет номер устройства у всех его камер. Пустой номер NGP не хранит:
+// читается номер объекта DeviceIpint.<N> (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2192-2195,
+// :2232-2237).
+func (st *Store) setDeviceDisplayID(deviceUID, value string) {
+	if value == "" {
+		value = deviceUID[strings.LastIndex(deviceUID, ".")+1:]
+	}
+	for i := range st.Cameras {
+		camera := &st.Cameras[i]
+		if camera.DeviceUID != deviceUID {
+			continue
+		}
+		if camera.DeviceDisplayID != "" {
+			camera.DeviceDisplayID = value
+		} else {
+			camera.Props["identifier"] = value
+		}
+	}
 }

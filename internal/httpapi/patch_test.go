@@ -609,9 +609,7 @@ func TestPatchNullIdentifierLoginPassword(t *testing.T) {
 		Secrets    map[string]bool `json:"secrets"`
 	}
 	_ = json.Unmarshal(rec.Body.Bytes(), &d)
-	if _, ok := d.Properties["identifier"]; ok {
-		t.Fatalf("identifier не убран: %v", d.Properties["identifier"])
-	}
+	// Б1-2: identifier после null не пропадает — NGP читает номер объекта (TestPatchIdentifierWritesDevice).
 	if _, ok := d.Properties["password"]; ok || d.Properties["login"] != "admin" || !d.Secrets["password"] || d.Secrets["login"] {
 		t.Fatalf("login %v, secrets %v, password в properties: %v", d.Properties["login"], d.Secrets, ok)
 	}
@@ -654,5 +652,47 @@ func TestPatchHistoryConflictReleasesCapture(t *testing.T) {
 				t.Fatalf("следующий PATCH: %d %s", again.Code, again.Body)
 			}
 		})
+	}
+}
+
+// Б1-2 (решение владельца 2026-11-30): номер одноканальной камеры — display_id устройства, номер
+// канала очищается. Пустой номер NGP у устройства не хранит: после null читается номер объекта
+// DeviceIpint.<N> (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2192-2195, :2232-2237).
+func TestPatchIdentifierWritesDevice(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	_, version := e.get(t, patchCamera)
+	rec := e.patch(patchCamera, version, `{"properties":{"identifier":"77"}}`)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("PATCH 77: %d %s", rec.Code, rec.Body)
+	}
+	var device string
+	e.ngp.mu.Lock()
+	for _, change := range e.ngp.changed {
+		switch change.Type {
+		case "DeviceIpint":
+			if change.Props["display_id"] == "77" {
+				device = change.UID
+			}
+		case "VideoChannel":
+			if value, ok := change.Props["display_id"]; ok && value != "" {
+				t.Errorf("номер канала %v, ожидали пустой", value)
+			}
+		}
+	}
+	e.ngp.mu.Unlock()
+	if device == "" {
+		t.Fatalf("display_id=77 устройству не записан: %+v", e.ngp.changed)
+	}
+	body, version := e.get(t, patchCamera)
+	if got := body["properties"].(map[string]any)["identifier"]; got != "77" {
+		t.Fatalf("identifier после записи %v, ожидали 77", got)
+	}
+	if rec := e.patch(patchCamera, version, `{"properties":{"identifier":null}}`); rec.Code != http.StatusOK {
+		t.Fatalf("PATCH null: %d %s", rec.Code, rec.Body)
+	}
+	body, _ = e.get(t, patchCamera)
+	want := device[strings.LastIndex(device, ".")+1:]
+	if got := body["properties"].(map[string]any)["identifier"]; got != want {
+		t.Fatalf("identifier после null %v, ожидали номер объекта %s", got, want)
 	}
 }

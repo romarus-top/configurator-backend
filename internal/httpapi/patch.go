@@ -687,7 +687,7 @@ func writeTargets(current, merged index.Entry, patch unitpatch.Patch, recProps m
 		}
 		switch name {
 		case "identifier":
-			t.channel["display_id"] = stringOrEmpty(after)
+			ngp.SetCameraIdentifier(t.channel, t.device, stringOrEmpty(after), singleChannel)
 		case "login":
 			t.device["user"] = stringOrEmpty(after)
 		case "fps", "res":

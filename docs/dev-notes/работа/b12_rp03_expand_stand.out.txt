@@ -1,0 +1,33 @@
+# Б1-2 и Р3-3 (второй отказ), проба 2026-11-30 01:46 (+05). STAND_CMD="b12_identifier_stand.py && rp03_expand_stand.py" scripts/accept-stand.sh; полный журнал — .run/b12-rp33e.log
+== POST /test/reset: 200
+== GET /units?kind=camera: 200, камер 5
+0ded32f7-40ec-50ff-ad71-946a8c153a0a  name='Камера 5 (несколько потоков)'  список=None  карточка[200]=None
+2b3589c5-42af-53cb-899e-3ffda952f31e  name='Камера 2'  список=None  карточка[200]=None
+2ef43646-90fc-5042-afb9-018acc0d6b54  name='Главный вход'  список=None  карточка[200]=None
+4012cc64-f2f9-50c5-9f16-4581cbbfa045  name='Камера 4'  список=None  карточка[200]=None
+40ff776c-6540-5b7e-9ac9-3d29b8d32b39  name='Камера 3'  список=None  карточка[200]=None
+== камер без identifier в карточке: 5
+2026/11/30 01:46:29 WARN NGP отказал в создании объекта op=81c81a00-d485-40c6-a593-42b8e4b9db09 step=1 type=ArchiveVolume reason=CONFIG_ERROR_UNKNOWN description="Operation failed"
+== POST /units: 200 за 12.4 с
+ "done": [],
+ "failed": [
+  {
+   "index": 0,
+   "code": "UPSTREAM_UNAVAILABLE",
+   "field": "/children/0",
+   "params": {
+    "description": "Operation failed",
+    "reason": "CONFIG_ERROR_UNKNOWN"
+   }
+  }
+ ]
+}
+осталось хранилищ «Р3-3e …»: 0
+файлы rp33e на диске: []
+
+# Журнал NativeBL Node1 (/opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/APP_HOST.NativeBL.log)
+~[70889]; 2026-11-30; 01:46:29.332; ERROR; /NativeBL.0: Failed to get toUuidPathName for unallocated device /mnt/diskd/rp33e-014629.afs
+~[70890]; 2026-11-30; 01:46:29.332; INFO; /NativeBL.0: Resizing file: /mnt/diskd/rp33e-014629.afs to size: 35184372088832 byte .
+~[70890]; 2026-11-30; 01:46:29.332; ERROR; /NativeBL.0: File too large
+~[13942]; 2026-11-30; 01:46:29.332; ERROR; /NativeBL.0: TValue NNativeBL::detail::SafeWaitExec(NGrpcHelpers::Future<T>&, NLogging::ILogger*) [with TValue = void]:31; std exception: Expand for /mnt/diskd/rp33e-014629.afs failed. Required size 35184372088832 > expanded size 0; 
+~[13942]; 2026-11-30; 01:46:29.332; ERROR; /NativeBL.0: Can't add unit. Parent: hosts/Node1/MultimediaStorage.archive-81c81a00-d485-40c6-a593-42b8e4b9db09-0, uid: , type: ArchiveVolume. std::exception: Operation failed

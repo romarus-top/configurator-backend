@@ -265,3 +265,18 @@ func SetCameraName(channel, device map[string]any, name string, singleChannel bo
 	}
 	channel["display_name"] = name
 }
+
+// SetCameraIdentifier раскладывает номер камеры по свойствам VideoChannel и DeviceIpint (Б1-2,
+// решение владельца 2026-11-30). У камеры с одним каналом номер — display_id устройства, а номер
+// канала очищается: декоратор NGP тогда показывает номер устройства (../ngp.axxon/BL/NativeBL/
+// FriendlyNameDecorator.cpp:35-38). Так же камеру создают шаг createUnit и сброс стенда.
+// Пустой номер NGP у устройства не хранит: читается номер объекта (../ngp.axxon/BL/NativeBL/
+// IpintConfiguratorHelper.cpp:2192-2195, :2232-2237). У многоканального устройства номер — у канала.
+func SetCameraIdentifier(channel, device map[string]any, identifier string, singleChannel bool) {
+	if singleChannel {
+		device["display_id"] = identifier
+		channel["display_id"] = ""
+		return
+	}
+	channel["display_id"] = identifier
+}

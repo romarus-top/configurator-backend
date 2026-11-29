@@ -346,8 +346,8 @@ func (s *OperationService) renderCreatedUnits(ctx context.Context, op oprec.Op, 
 func createdEntry(idx *index.Index, item oprec.Item) (index.Entry, error) {
 	entry, err := idx.Get(*item.CreatedID)
 	if err == nil {
-		// Номер созданной камеры индекс по К-20 не видит: added задаёт display_id устройству,
-		// а не видеоканалу. Ответ показывает номер строки (резерв или запрос) — открытый вопрос, П13-21.
+		// Номер созданной камеры индекс берёт из ListCameras.display_id (К-20, поправка Б1-2); пока
+		// ListCameras его не отдал, ответ показывает номер строки (резерв или запрос) — П13-21.
 		if entry.Kind == "camera" {
 			if _, exists := entry.Properties["identifier"]; !exists {
 				var undo map[string]any

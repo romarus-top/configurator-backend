@@ -111,9 +111,10 @@ func TestArchiveContextByUID(t *testing.T) {
 // стенд: docs/dev-notes/работа/stand_z2_multi.out.txt:9-17, docs/dev-notes/работа/stand_z1.out.txt:1200).
 func TestMultiChannelCameraDisplayID(t *testing.T) {
 	st := loadOneDomain(t, []byte(`{"stand":{"multiChannel":true}}`))
-	// Набор хранит у одноканальных камер сырое display_id = номер (как после PATCH identifier).
-	// У третьей камеры его стираем: так выглядит камера после сброса стенда (stand_z1.out.txt:96).
-	delete(st.Cameras[2].ChannelProps, "display_id")
+	// Набор, как стенд после сброса, не хранит у каналов сырого display_id (Б1-2, stand_z1.out.txt:96).
+	// Четвёртой камере его задаём: так выглядит канал, которому номер записали напрямую.
+	namedID, _ := st.Cameras[3].Props["identifier"].(string)
+	st.Cameras[3].ChannelProps["display_id"] = namedID
 	first, second, single, named := st.Cameras[0], st.Cameras[1], st.Cameras[2], st.Cameras[3]
 	device, _ := first.Props["identifier"].(string)
 	e := loadedEnvWithStore(t, st)
@@ -143,7 +144,6 @@ func TestMultiChannelCameraDisplayID(t *testing.T) {
 		t.Errorf("одноканальная камера без сохранённого display_id: свойство %v", prop)
 	}
 	// Одноканальная камера с непустым сохранённым display_id — <устройство>.<display_id> (stand_z1.out.txt:1200).
-	namedID, _ := named.Props["identifier"].(string)
 	if got, want := channel(named).GetDisplayId(), namedID+"."+namedID; got != want {
 		t.Errorf("одноканальная камера с сырым display_id: %q, ждали %q", got, want)
 	}

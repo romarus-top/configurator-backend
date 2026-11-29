@@ -279,10 +279,6 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 		bindingProperties[binding.CameraRef][storageID] = binding.Properties
 	}
-	deviceCameraCount := map[string]int{}
-	for _, camera := range snapshot.Cameras {
-		deviceCameraCount[camera.DeviceID]++
-	}
 	for _, camera := range snapshot.Cameras {
 		properties := map[string]any{
 			"identifier": camera.DisplayID,
@@ -293,31 +289,19 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			"enabled":    camera.Enabled,
 		}
 		cameraID := cameraIDs[camera.AccessPoint]
-		// К-20: identifier — сырое display_id видеоканала, когда группа channel прочитана; пустое
-		// NGP не отдаёт (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658), и очистка даёт отсутствие поля.
-		// Без группы channel — ListCameras.display_id с подстановкой декоратора.
-		// Б1-1 (решение владельца 2026-11-30): у камеры многоканального устройства — всегда
-		// ListCameras.display_id (<устройство>.<канал>): сырое значение канала — номер канала 0, 1 …
-		// и совпадает у разных регистраторов (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:636-658,
-		// ../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-41).
-		multiChannel := camera.DeviceID != "" &&
-			(deviceCameraCount[camera.DeviceID] > 1 || snapshot.MultiChannelDevices[camera.DeviceID])
+		// К-20, поправка Б1-2 (решение владельца 2026-11-30): identifier — всегда ListCameras.display_id.
+		// У одноканальной камеры это display_id устройства, у регистратора — <устройство>.<канал>
+		// (../ngp.axxon/BL/NativeBL/FriendlyNameDecorator.cpp:30-41). Сырое display_id видеоканала
+		// создание и сброс не пишут, на стенде оно пустое (docs/dev-notes/работа/b12_rp03_expand_stand.out.txt:2-9).
 		meta := cameraMeta{
 			listDisplayID: camera.DisplayID, channel: camera.ChannelLoaded, archive: snapshot.ArchivesComplete,
 			deviceUID: camera.DeviceID, channelUID: camera.ChannelUID, privacyMasks: camera.PrivacyMasks,
 			deviceETag: deviceETags[camera.DeviceID],
 		}
 		if camera.ChannelLoaded {
-			raw, _ := camera.ChannelProperties["display_id"].(string)
-			meta.rawDisplayID = raw
-			if !multiChannel {
-				delete(properties, "identifier")
-				if raw != "" {
-					properties["identifier"] = raw
-				}
-			}
+			meta.rawDisplayID, _ = camera.ChannelProperties["display_id"].(string)
 		}
-		if multiChannel && camera.DisplayID == "" {
+		if camera.DisplayID == "" {
 			delete(properties, "identifier")
 		}
 		if nodeUID, ok := deviceNodes[camera.DeviceID]; ok && !missingNodes[nodeUID] && deviceFull[camera.DeviceID] {

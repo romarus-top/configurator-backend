@@ -319,7 +319,6 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 		snapshot.Cameras = append(snapshot.Cameras, snapshotCamera(camera))
 		selectedAPs[camera.AccessPoint] = true
 	}
-	snapshot.MultiChannelDevices = idx.multiChannelDevices(snapshot.Cameras)
 	storageNodes := map[string]string{}
 	if len(nodeUIDs) > 0 {
 		nodeUnits, _, unreachableNodes, err := src.ListUnitsStream(ctx, nodeUIDs, 5)

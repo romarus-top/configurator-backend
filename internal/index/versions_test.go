@@ -100,7 +100,9 @@ func TestChannelTimeoutLeavesGroupEmpty(t *testing.T) {
 	}
 }
 
-func TestIdentifierFromRawChannelProperty(t *testing.T) {
+// Б1-2 (поправка к К-20, решение владельца 2026-11-30): identifier — ListCameras.display_id с группой
+// channel и без неё; пустое сырое display_id канала поле не убирает.
+func TestIdentifierFromListCameras(t *testing.T) {
 	conn, server, ctx := startLoadFake(t, nil, fakengp.Options{})
 	idx := buildFrom(t, ctx, conn)
 	camera := byKind(t, idx, "camera")[0]
@@ -121,8 +123,8 @@ func TestIdentifierFromRawChannelProperty(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := cleared.Properties["identifier"]; ok {
-		t.Fatalf("очищенный identifier = %v, ожидали отсутствие (К-20)", cleared.Properties["identifier"])
+	if id, _ := cleared.Properties["identifier"].(string); id == "" || id != camera.Properties["identifier"] {
+		t.Fatalf("identifier при пустом канале = %v, ожидали номер ListCameras %v", cleared.Properties["identifier"], camera.Properties["identifier"])
 	}
 	// Без группы channel — ListCameras.display_id с подстановкой декоратора.
 	fallback, err := buildFrom(t, ctx, timeoutChannels{conn}).Get(camera.UID)

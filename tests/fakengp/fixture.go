@@ -452,7 +452,9 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		camera := Camera{
 			Unit: u, DeviceUID: deviceUID, VideoAP: u.UID, NodeUID: nodeUID,
 			Streams: streamsByCamera[u.UID], DeviceProps: deviceProperties(u.Props), Telemetry: ptz,
-			ChannelProps: map[string]any{"display_id": u.Props["identifier"], "display_name": u.Name},
+			// Б1-2: номер одноканальной камеры — display_id устройства; сырое display_id канала после
+			// сброса стенда пустое (docs/dev-notes/работа/b12_rp03_expand_stand.out.txt:2-9).
+			ChannelProps: map[string]any{"display_name": u.Name},
 		}
 		camera.PrivacyMasks = fixturePrivacyMasks(videoChannelUID(camera), u.Props["privacyMasks"])
 		if sharedDevice {
