@@ -1,0 +1,228 @@
+# Волна Т3 (П-С-31, Н-Р3), 2026-11-29: go run ./tests/stand/probe -z1 -z1-phases volfmt (ЗАПИСЬ; код — tests/stand/probe/t3.go; план — docs/plans/С-пробы-П-С-29-36.md, раздел 2.3); паузы для sudo владельца; затем -z1-phases volfmto (повтор «д» с volume_id; в первом прогоне «д» шёл по пути каталога — NOT_FOUND, ошибка пробы); уборка volrm, затем stand_reset.sh. ngp.axxon 64aaee1c65, стенд version=5.8.0.129
+## прогон 1: volfmt
+t=   6.1s ФАКТ   файлы до: /mnt/diskd — каталог [A AxxonArchive lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diske — каталог [B lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diskf — каталог [lost+found]
+t=   6.2s W      шаг 1 [Node1] T3 SA block (а): {"added":["hosts/Node1/MultimediaStorage.T3ax265"]} err=<nil>
+t=   6.3s W      шаг 2 [Node1] T3 SE block (б, в, г): {"added":["hosts/Node1/MultimediaStorage.T3ex265"]} err=<nil>
+t=   6.4s W      шаг 3 [Node1] T3 SO object (д): {"added":["hosts/Node1/MultimediaStorage.T3ox265"]} err=<nil>
+t=   9.5s ФАКТ   а: том A uid="hosts/Node1/MultimediaStorage.T3ax265/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLBFUZDMNJOMFTHG" failed=[] err=<nil>
+t=   9.5s ФАКТ   а: до MOUNTED +0.0 с: /mnt/diskd/t3-a-265.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t=  10.7s ФАКТ   а: до MOUNTED +1.2 с: /mnt/diskd/t3-a-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  10.7s ФАКТ   а: FormatVolumes, во время +0.00 с: /mnt/diskd/t3-a-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  10.7s ФАКТ   а: FormatVolumes: 0.0 с, [/mnt/diskd/t3-a-265.afs=DONE]
+t=  10.8s ФАКТ   а: после FormatVolumes +0.0 с: /mnt/diskd/t3-a-265.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t=  11.7s ФАКТ   а: после FormatVolumes +0.9 с: /mnt/diskd/t3-a-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  70.9s ФАКТ   а: после FormatVolumes: конец опроса 1m0s, последнее /mnt/diskd/t3-a-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  71.0s ФАКТ   д: object-том O uid="hosts/Node1/MultimediaStorage.T3ox265/ArchiveVolume.0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e" failed=[] err=<nil>
+t=  71.1s ФАКТ   д: до MOUNTED +0.1 с: 0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e=MOUNTED ro=false progress=— used=0 cap=536870912
+t=  71.1s ФАКТ   д: каталог до FormatVolumes — каталог [lock trn volume.info volume.status]
+t=  71.1s ФАКТ   д: FormatVolumes, во время +0.00 с: 0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e=MOUNTED ro=false progress=— used=0 cap=536870912
+t=  71.1s ФАКТ   д: FormatVolumes: 0.0 с, [/mnt/diskf/t3-o-265=NOT_FOUND]
+t=  71.2s ФАКТ   д: после FormatVolumes +0.0 с: 0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e=MOUNTED ro=false progress=— used=0 cap=536870912
+t= 131.2s ФАКТ   д: после FormatVolumes: конец опроса 1m0s, последнее 0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e=MOUNTED ro=false progress=— used=0 cap=536870912
+t= 131.2s ФАКТ   д: каталог после FormatVolumes — каталог [lock trn volume.info volume.status]
+t= 131.2s ФАКТ   е: FormatVolumes неизвестного id: 0.0 с, [/mnt/diskd/t3-none-265.afs=NOT_FOUND]
+t= 131.3s ФАКТ   в: том /mnt/diske/t3-c-265.afs uid="hosts/Node1/MultimediaStorage.T3ex265/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLDFUZDMNJOMFTHG" failed=[] err=<nil>
+t= 131.4s ФАКТ   в2: том /mnt/diskd/t3-h-265.afs uid="hosts/Node1/MultimediaStorage.T3ex265/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLIFUZDMNJOMFTHG" failed=[] err=<nil>
+t= 131.4s ФАКТ   г: том /mnt/diskf/t3-g-265.afs uid="hosts/Node1/MultimediaStorage.T3ex265/ArchiveVolume.F5WW45BPMRUXG23GF52DGLLHFUZDMNJOMFTHG" failed=[] err=<nil>
+t= 131.4s ФАКТ   в, в2, г: после создания +0.0 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diske/t3-c-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diskf/t3-g-265.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t= 132.7s ФАКТ   в, в2, г: после создания +1.2 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diske/t3-c-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diskf/t3-g-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t= 141.5s ФАКТ   в, в2, г: после создания: конец опроса 10s, последнее /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diske/t3-c-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diskf/t3-g-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t= 141.5s ФАКТ   ПАУЗА в, в2, г: испортить тома: владелец выполняет в терминале команды ниже, затем создаётся .run/t3/continue
+t= 195.5s ФАКТ   ПАУЗА в, в2, г: испортить тома: продолжение через 54 с
+t= 195.6s W      шаг 4 [Node1] в, в2, г: переоткрыть хранилище: выключить хранилище: {} err=<nil>
+t= 198.6s ФАКТ   в, в2, г: переоткрыть хранилище: GetVolumesState выключенного: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage
+t= 198.7s W      шаг 5 [Node1] в, в2, г: переоткрыть хранилище: включить хранилище: {} err=<nil>
+t= 198.7s ФАКТ   в, в2, г: после переоткрытия: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage
+t= 199.2s ФАКТ   в, в2, г: после переоткрытия: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage
+t= 199.7s ФАКТ   в, в2, г: после переоткрытия: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage
+t= 200.2s ФАКТ   в, в2, г: после переоткрытия +1.5 с: /mnt/diskd/t3-h-265.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 201.2s ФАКТ   в, в2, г: после переоткрытия +2.5 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 239.1s ФАКТ   в, в2, г: после переоткрытия: конец опроса 40s, последнее /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 239.1s ФАКТ   в: FormatVolumes: 0.0 с, [/mnt/diske/t3-c-265.afs=DONE]
+t= 239.1s ФАКТ   в: FormatVolumes, во время +0.00 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 239.2s ФАКТ   в: после FormatVolumes +0.0 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 299.3s ФАКТ   в: после FormatVolumes: конец опроса 1m0s, последнее /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 299.3s ФАКТ   в2: FormatVolumes: 0.0 с, [/mnt/diskd/t3-h-265.afs=DONE]
+t= 299.3s ФАКТ   в2: FormatVolumes, во время +0.00 с: /mnt/diskd/t3-h-265.afs=FORMATTING ro=false progress=50 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 299.4s ФАКТ   в2: после FormatVolumes +0.0 с: /mnt/diskd/t3-h-265.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 300.3s ФАКТ   в2: после FormatVolumes +0.9 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 356.3s ФАКТ   в2: после FormatVolumes +56.9 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=OPENING ro=false progress=— used=0 cap=0
+t= 356.4s ФАКТ   в2: после FormatVolumes +57.0 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 359.4s ФАКТ   в2: после FormatVolumes: конец опроса 1m0s, последнее /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 359.4s ФАКТ   г: FormatVolumes: 0.0 с, [/mnt/diskf/t3-g-265.afs=DONE]
+t= 359.4s ФАКТ   г: FormatVolumes, во время +0.00 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 359.5s ФАКТ   г: после FormatVolumes +0.0 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 419.6s ФАКТ   г: после FormatVolumes: конец опроса 1m0s, последнее /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 419.6s ФАКТ   б: тома в UNMOUNTED: [] (всё: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0)
+t= 419.6s ФАКТ   б: UNMOUNTED не получено — случай не проведён
+t= 419.6s ФАКТ   ПАУЗА вернуть права файла в: владелец выполняет в терминале команды ниже, затем создаётся .run/t3/continue
+t= 577.7s ФАКТ   ПАУЗА вернуть права файла в: продолжение через 158 с
+t= 577.7s ФАКТ   в: после возврата прав +0.0 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 602.8s ФАКТ   в: после возврата прав +25.1 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 603.8s ФАКТ   в: после возврата прав +26.1 с: /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 648.0s ФАКТ   в: после возврата прав: конец опроса 1m10s, последнее /mnt/diskd/t3-h-265.afs=MOUNTED ro=false progress=1 used=4194304 cap=268435456; /mnt/diske/t3-c-265.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; /mnt/diskf/t3-g-265.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+    [T3ax265] sched_getaffinity return error: 22, message: Invalid argument
+    [T3ax265] ~[3268979]; 2026-11-29; 11:57:18.992; ERROR; /MultimediaStorage.T3ax265/V{/mnt/diskd/t3-a-265.afs}: File open error!
+    [T3ax265] ~[3269054]; 2026-11-29; 11:57:18.993; INFO; /MultimediaStorage.T3ax265/V{/mnt/diskd/t3-a-265.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 06:57:18
+    [T3ax265] ~[3269054]; 2026-11-29; 11:57:18.996; INFO; /MultimediaStorage.T3ax265: Volume statistics:
+    [T3ax265] ptFormatTime=20261129T065718
+    [T3ax265] ~[3268978]; 2026-11-29; 11:57:19.995; INFO; /MultimediaStorage.T3ax265: Reset 0 replication channels on volume mounted
+    [T3ax265] ~[3268821]; 2026-11-29; 11:57:20.279; INFO; /MultimediaStorage.T3ax265: Storage::Volume (handle = 1) formatted.
+    [T3ax265] ~[3269054]; 2026-11-29; 11:57:20.279; INFO; /MultimediaStorage.T3ax265/V{/mnt/diskd/t3-a-265.afs}: Format: volume size=536870912, block size=4194304, blocks count=128, wipe=0
+    [T3ax265] ~[3269054]; 2026-11-29; 11:57:20.281; INFO; /MultimediaStorage.T3ax265/V{/mnt/diskd/t3-a-265.afs}: Volume '/mnt/diskd/t3-a-265.afs' formatted successfully. Format time=0.002
+    [T3ax265] ~[3269054]; 2026-11-29; 11:57:20.281; INFO; /MultimediaStorage.T3ax265: Volume statistics:
+    [T3ax265] ptFormatTime=20261129T065720
+    [T3ax265] ~[3268978]; 2026-11-29; 11:57:21.280; INFO; /MultimediaStorage.T3ax265: Reset 0 replication channels on volume mounted
+t= 648.0s ФАКТ   журнал T3ax265: строк о форматировании и монтировании 12 (с 11:57:15)
+    [T3ex265] sched_getaffinity return error: 22, message: Invalid argument
+    [T3ex265] ~[3269008]; 2026-11-29; 11:59:20.799; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: File open error!
+    [T3ex265] ~[3270842]; 2026-11-29; 11:59:20.800; INFO; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 06:59:20
+    [T3ex265] ~[3270842]; 2026-11-29; 11:59:20.805; INFO; /MultimediaStorage.T3ex265: Volume statistics:
+    [T3ex265] ptFormatTime=20261129T065920
+    [T3ex265] ~[3269008]; 2026-11-29; 11:59:20.889; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diskd/t3-h-265.afs}: File open error!
+    [T3ex265] ~[3270844]; 2026-11-29; 11:59:20.890; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskd/t3-h-265.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 06:59:20
+    [T3ex265] ~[3269007]; 2026-11-29; 11:59:20.891; INFO; /MultimediaStorage.T3ex265: Reset 0 replication channels on volume mounted
+    [T3ex265] ~[3270844]; 2026-11-29; 11:59:20.892; INFO; /MultimediaStorage.T3ex265: Volume statistics:
+    [T3ex265] ptFormatTime=20261129T065920
+    [T3ex265] ~[3269008]; 2026-11-29; 11:59:20.955; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: File open error!
+    [T3ex265] ~[3270846]; 2026-11-29; 11:59:20.955; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 06:59:20
+    [T3ex265] ~[3269007]; 2026-11-29; 11:59:20.955; INFO; /MultimediaStorage.T3ex265: Reset 0 replication channels on volume mounted
+    [T3ex265] ~[3270846]; 2026-11-29; 11:59:20.958; INFO; /MultimediaStorage.T3ex265: Volume statistics:
+    [T3ex265] ptFormatTime=20261129T065920
+    [T3ex265] ~[3269007]; 2026-11-29; 11:59:21.957; INFO; /MultimediaStorage.T3ex265: Reset 0 replication channels on volume mounted
+    [T3ex265] ~[3272316]; 2026-11-29; 12:00:25.188; ERROR; /MultimediaStorage.T3ex265/Store.0x7d4a0625c950: Can't find cached event id by topic: hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage.StorageVolumeHealthEvent
+    [T3ex265] ~[3272316]; 2026-11-29; 12:00:25.188; WARN; /MultimediaStorage.T3ex265/Store.0x7d4a0625c950: CEventSupplierImpl: Can't find cached event to erase with tag:hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage.StorageVolumeHealthEvent uuid:00000000-0000-0000-…
+    [T3ex265] ~[3272317]; 2026-11-29; 12:00:25.188; ERROR; /MultimediaStorage.T3ex265/Store.0x7d4a0625c950: Can't find cached event id by topic: hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage.StorageVolumeHealthEvent
+    [T3ex265] ~[3272317]; 2026-11-29; 12:00:25.188; WARN; /MultimediaStorage.T3ex265/Store.0x7d4a0625c950: CEventSupplierImpl: Can't find cached event to erase with tag:hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage.StorageVolumeHealthEvent uuid:00000000-0000-0000-…
+    [T3ex265] ~[3272315]; 2026-11-29; 12:00:25.188; ERROR; /MultimediaStorage.T3ex265/Store.0x7d4a0625c950: Can't find cached event id by topic: hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage.StorageVolumeHealthEvent
+    [T3ex265] ~[3272315]; 2026-11-29; 12:00:25.188; WARN; /MultimediaStorage.T3ex265/Store.0x7d4a0625c950: CEventSupplierImpl: Can't find cached event to erase with tag:hosts/Node1/MultimediaStorage.T3ex265/MultimediaStorage.StorageVolumeHealthEvent uuid:00000000-0000-0000-…
+    [T3ex265] ~[3268839]; 2026-11-29; 12:00:25.204; ERROR; : Unable to schedule periodic service check. Reason : Operation canceled
+    [T3ex265] ~[3268834]; 2026-11-29; 12:00:25.211; INFO; /APP_HOST.MultimediaStorageT3ex265: Couldn't unbind a Naming Context (APP_HOST.MultimediaStorageT3ex265), a CORBA error has occured: TRANSIENT
+    [T3ex265] ~[3268834]; 2026-11-29; 12:00:25.211; INFO; /APP_HOST.MultimediaStorageT3ex265: Couldn't destroy a Naming Context (APP_HOST.MultimediaStorageT3ex265), a CORBA error has occured: TRANSIENT
+    [T3ex265] ~[3268834]; 2026-11-29; 12:00:25.213; ERROR; /[TAO]: custom backend 0 for TAO debug logs has been unexpectedly overwritten by someone else
+    [T3ex265] sched_getaffinity return error: 22, message: Invalid argument
+    [T3ex265] ~[3272442]; 2026-11-29; 12:00:29.318; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: File open error!
+    [T3ex265] ~[3272442]; 2026-11-29; 12:00:29.319; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diskd/t3-h-265.afs}: File open error!
+    [T3ex265] ~[3272442]; 2026-11-29; 12:00:29.319; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: File open error!
+    [T3ex265] ~[3272443]; 2026-11-29; 12:00:29.319; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3272443]; 2026-11-29; 12:00:29.319; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3272444]; 2026-11-29; 12:00:29.320; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskd/t3-h-265.afs}: Block size estimation: block size = 4194304, blocks count = 64, formatted = 2026-Nov-29 06:59:20
+    [T3ex265] ~[3272446]; 2026-11-29; 12:00:29.320; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3272446]; 2026-11-29; 12:00:29.321; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3272444]; 2026-11-29; 12:00:29.327; INFO; /MultimediaStorage.T3ex265: Volume statistics:
+    [T3ex265] ptFormatTime=20261129T065920
+    [T3ex265] ~[3272445]; 2026-11-29; 12:00:29.337; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3272450]; 2026-11-29; 12:00:30.325; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3272441]; 2026-11-29; 12:00:30.325; INFO; /MultimediaStorage.T3ex265: Reset 0 replication channels on volume mounted
+    [T3ex265] ~[3272949]; 2026-11-29; 12:01:00.338; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3272949]; 2026-11-29; 12:01:00.338; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3272950]; 2026-11-29; 12:01:01.340; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3272394]; 2026-11-29; 12:01:08.678; INFO; /MultimediaStorage.T3ex265: Storage::Volume (handle = 1) formatted.
+    [T3ex265] ~[3272949]; 2026-11-29; 12:01:08.678; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3272949]; 2026-11-29; 12:01:08.678; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3273415]; 2026-11-29; 12:01:31.348; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3273415]; 2026-11-29; 12:01:31.348; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3273492]; 2026-11-29; 12:01:32.350; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3274031]; 2026-11-29; 12:02:02.358; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3274031]; 2026-11-29; 12:02:02.358; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3274036]; 2026-11-29; 12:02:03.360; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3272392]; 2026-11-29; 12:02:08.869; INFO; /MultimediaStorage.T3ex265: Storage::Volume (handle = 2) formatted.
+    [T3ex265] ~[3272444]; 2026-11-29; 12:02:08.869; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskd/t3-h-265.afs}: Format: volume size=268435456, block size=4194304, blocks count=64, wipe=0
+    [T3ex265] ~[3272444]; 2026-11-29; 12:02:08.871; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskd/t3-h-265.afs}: Volume '/mnt/diskd/t3-h-265.afs' formatted successfully. Format time=0.001
+    [T3ex265] ~[3272444]; 2026-11-29; 12:02:08.871; INFO; /MultimediaStorage.T3ex265: Volume statistics:
+    [T3ex265] ptFormatTime=20261129T070208
+    [T3ex265] ~[3272441]; 2026-11-29; 12:02:09.870; INFO; /MultimediaStorage.T3ex265: Reset 0 replication channels on volume mounted
+    [T3ex265] ~[3274503]; 2026-11-29; 12:02:33.880; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3274503]; 2026-11-29; 12:02:33.880; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3274544]; 2026-11-29; 12:02:34.882; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3274987]; 2026-11-29; 12:03:04.891; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3274987]; 2026-11-29; 12:03:04.891; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3274989]; 2026-11-29; 12:03:05.895; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3272392]; 2026-11-29; 12:03:09.010; INFO; /MultimediaStorage.T3ex265: Storage::Volume (handle = 3) formatted.
+    [T3ex265] ~[3274989]; 2026-11-29; 12:03:09.010; WARN; /MultimediaStorage.T3ex265: Command #8 aborted: N12_GLOBAL__N_112CAsyncVolume14CFormatCommandE
+    [T3ex265] ~[3275464]; 2026-11-29; 12:03:35.021; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3275464]; 2026-11-29; 12:03:35.021; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3275466]; 2026-11-29; 12:03:36.024; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3275857]; 2026-11-29; 12:04:06.031; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3275857]; 2026-11-29; 12:04:06.032; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3275869]; 2026-11-29; 12:04:07.034; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3276341]; 2026-11-29; 12:04:37.044; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3276341]; 2026-11-29; 12:04:37.044; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3276342]; 2026-11-29; 12:04:38.046; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3276738]; 2026-11-29; 12:05:08.055; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3276738]; 2026-11-29; 12:05:08.055; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3276762]; 2026-11-29; 12:05:09.057; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3277444]; 2026-11-29; 12:05:39.068; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3277444]; 2026-11-29; 12:05:39.068; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3277447]; 2026-11-29; 12:05:40.070; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3277898]; 2026-11-29; 12:06:10.080; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3277898]; 2026-11-29; 12:06:10.080; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3277904]; 2026-11-29; 12:06:11.083; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3278320]; 2026-11-29; 12:06:41.092; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Permission denied
+    [T3ex265] ~[3278320]; 2026-11-29; 12:06:41.092; ERROR; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Failed to open file '"/mnt/diske/t3-c-265.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+    [T3ex265] ~[3278353]; 2026-11-29; 12:06:42.095; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3278852]; 2026-11-29; 12:07:12.106; INFO; /MultimediaStorage.T3ex265/V{/mnt/diske/t3-c-265.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 06:59:20
+    [T3ex265] ~[3278852]; 2026-11-29; 12:07:12.110; INFO; /MultimediaStorage.T3ex265: Volume statistics:
+    [T3ex265] ptFormatTime=20261129T065920
+    [T3ex265] ~[3272441]; 2026-11-29; 12:07:13.107; INFO; /MultimediaStorage.T3ex265: Reset 0 replication channels on volume mounted
+    [T3ex265] ~[3278855]; 2026-11-29; 12:07:13.108; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+    [T3ex265] ~[3279303]; 2026-11-29; 12:07:44.120; INFO; /MultimediaStorage.T3ex265/V{/mnt/diskf/t3-g-265.afs}: Can't estimate block size
+t= 648.1s ФАКТ   журнал T3ex265: строк о форматировании и монтировании 93 (с 11:57:15)
+    [T3ox265] sched_getaffinity return error: 22, message: Invalid argument
+    [T3ox265] ~[3268872]; 2026-11-29; 11:58:20.477; INFO; /MultimediaStorage.T3ox265/[1]: volume state changed VS_Opening -> VS_Unmounted
+    [T3ox265] ~[3269028]; 2026-11-29; 11:58:20.680; WARN; /MultimediaStorage.T3ox265/[1]/FSVol{/mnt/diskf/t3-o-265/protected}: error reading file volume.info: error getting file size: No such file or directory [system:2]
+    [T3ox265] ~[3269028]; 2026-11-29; 11:58:20.680; WARN; /MultimediaStorage.T3ox265/[1]/FSVol{/mnt/diskf/t3-o-265/protected}: error reading volume control file: volume.info: No such file or directory
+    [T3ox265] ~[3269028]; 2026-11-29; 11:58:20.680; INFO; /MultimediaStorage.T3ox265/[1]: volume state changed VS_Unmounted -> VS_Mounted
+    [T3ox265] ~[3269028]; 2026-11-29; 11:58:20.680; INFO; /MultimediaStorage.T3ox265: Reset 0 replication channels on volume mounted
+t= 648.1s ФАКТ   журнал T3ox265: строк о форматировании и монтировании 6 (с 11:57:15)
+t= 648.1s ФАКТ   файлы после volfmt: /mnt/diskd — каталог [A AxxonArchive lost+found t3-a-265.afs t3-h-265.afs]
+t= 648.1s ФАКТ   файлы после volfmt: /mnt/diske — каталог [B lost+found t3-c-265.afs]
+t= 648.1s ФАКТ   файлы после volfmt: /mnt/diskf — каталог [lost+found t3-g-265.afs t3-o-265]
+t= 648.1s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3ax265/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLBFUZDMNJOMFTHG display_id="/mnt/diskd/t3-a-265.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t3-a-265.afs} readonly=&{false}]
+t= 648.1s W      шаг 6 [Node1] уборка hosts/Node1/MultimediaStorage.T3ax265, попытка 1: {} err=<nil>
+t= 648.1s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3ax265, попытка 1: ok=true failed={}
+t= 648.1s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3ex265/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLDFUZDMNJOMFTHG display_id="/mnt/diske/t3-c-265.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-c-265.afs} readonly=&{false}]
+t= 648.1s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3ex265/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLIFUZDMNJOMFTHG display_id="/mnt/diskd/t3-h-265.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t3-h-265.afs} readonly=&{false}]
+t= 648.1s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3ex265/ArchiveVolume.F5WW45BPMRUXG23GF52DGLLHFUZDMNJOMFTHG display_id="/mnt/diskf/t3-g-265.afs" display_name="" свойства [volume_id=&{/mnt/diskf/t3-g-265.afs} readonly=&{false}]
+t= 648.2s W      шаг 7 [Node1] уборка hosts/Node1/MultimediaStorage.T3ex265, попытка 1: {} err=<nil>
+t= 648.2s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3ex265, попытка 1: ok=true failed={}
+t= 648.2s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3ox265/ArchiveVolume.0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e display_id="t3-o-265" display_name="" свойства [label=&{t3-o-265} volume_id=&{0d43e15f-c933-4e9d-8f5e-e9b8ad73a44e} readonly=&{false} connection_params=&{properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-o-265"}  properties:
+t= 649.4s W      шаг 8 [Node1] уборка hosts/Node1/MultimediaStorage.T3ox265, попытка 1: {} err=<nil>
+t= 649.4s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3ox265, попытка 1: ok=true failed={}
+t= 652.5s ФАКТ   файлы-сироты: []
+t= 655.5s ФАКТ   файлы после volrm: /mnt/diskd — каталог [A AxxonArchive lost+found]
+t= 655.5s ФАКТ   файлы после volrm: /mnt/diske — каталог [B lost+found]
+t= 655.5s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+## прогон 2: volfmto
+t=   6.1s W      шаг 1 [Node1] T3 SO object (д): {"added":["hosts/Node1/MultimediaStorage.T3o2x864"]} err=<nil>
+t=   9.2s ФАКТ   д: object-том O uid="hosts/Node1/MultimediaStorage.T3o2x864/ArchiveVolume.9c37caed-30fe-4974-98c9-0a3e60612575" failed=[] err=<nil>
+t=   9.3s ФАКТ   д: до MOUNTED +0.1 с: 9c37caed-30fe-4974-98c9-0a3e60612575=MOUNTED ro=false progress=— used=0 cap=536870912
+t=   9.3s ФАКТ   д: дерево каталога до FormatVolumes — . 4096 12:09:23.452; lock 10 12:09:23.608; trn 4096 12:09:23.434; volume.info 364 12:09:23.434; volume.status 167 12:09:23.434
+t=   9.3s ФАКТ   д: FormatVolumes, во время +0.00 с: 9c37caed-30fe-4974-98c9-0a3e60612575=MOUNTED ro=false progress=— used=0 cap=536870912
+t=   9.3s ФАКТ   д: FormatVolumes: 0.0 с, [9c37caed-30fe-4974-98c9-0a3e60612575=DONE]
+t=   9.5s ФАКТ   д: после FormatVolumes +0.1 с: 9c37caed-30fe-4974-98c9-0a3e60612575=MOUNTED ro=false progress=— used=0 cap=536870912
+t=  69.5s ФАКТ   д: после FormatVolumes: конец опроса 1m0s, последнее 9c37caed-30fe-4974-98c9-0a3e60612575=MOUNTED ro=false progress=— used=0 cap=536870912
+t=  69.5s ФАКТ   д: дерево каталога после FormatVolumes — . 4096 12:09:23.617; lock 10 12:10:13.767; trn 4096 12:09:23.613; volume.info 364 12:09:23.434; volume.status 167 12:09:23.613
+    [T3o2x864] sched_getaffinity return error: 22, message: Invalid argument
+    [T3o2x864] ~[3281188]; 2026-11-29; 12:09:23.451; INFO; /MultimediaStorage.T3o2x864/[1]: volume state changed VS_Opening -> VS_Unmounted
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.609; WARN; /MultimediaStorage.T3o2x864/[1]/FSVol{/mnt/diskf/t3-o-864/protected}: error reading file volume.info: error getting file size: No such file or directory [system:2]
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.609; WARN; /MultimediaStorage.T3o2x864/[1]/FSVol{/mnt/diskf/t3-o-864/protected}: error reading volume control file: volume.info: No such file or directory
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.609; INFO; /MultimediaStorage.T3o2x864/[1]: volume state changed VS_Unmounted -> VS_Mounted
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.609; INFO; /MultimediaStorage.T3o2x864: Reset 0 replication channels on volume mounted
+    [T3o2x864] ~[3281192]; 2026-11-29; 12:09:23.613; INFO; /MultimediaStorage.T3o2x864/[1]: volume state changed VS_Mounted -> VS_Unmounted
+    [T3o2x864] ~[3281192]; 2026-11-29; 12:09:23.617; WARN; /MultimediaStorage.T3o2x864: Format for ObjectStorage is not supported
+    [T3o2x864] ~[3281192]; 2026-11-29; 12:09:23.617; INFO; /MultimediaStorage.T3o2x864: Storage::Volume (handle = 1) formatted.
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.768; WARN; /MultimediaStorage.T3o2x864/[1]/FSVol{/mnt/diskf/t3-o-864/protected}: error reading file volume.info: error getting file size: No such file or directory [system:2]
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.768; WARN; /MultimediaStorage.T3o2x864/[1]/FSVol{/mnt/diskf/t3-o-864/protected}: error reading volume control file: volume.info: No such file or directory
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.768; INFO; /MultimediaStorage.T3o2x864/[1]: volume state changed VS_Unmounted -> VS_Mounted
+    [T3o2x864] ~[3281254]; 2026-11-29; 12:09:23.768; INFO; /MultimediaStorage.T3o2x864: Reset 0 replication channels on volume mounted
+t=  69.5s ФАКТ   журнал T3o2x864: строк о форматировании и монтировании 13 (с 12:09:20)
+t=  69.5s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3o2x864/ArchiveVolume.9c37caed-30fe-4974-98c9-0a3e60612575 display_id="t3-o-864" display_name="" свойства [label=&{t3-o-864} volume_id=&{9c37caed-30fe-4974-98c9-0a3e60612575} readonly=&{false} connection_params=&{properties:{id:"path" name:"Volume path" type:"string" readonly:true value_string:"/mnt/diskf/t3-o-864"} properties:{id:
+t=  70.7s W      шаг 2 [Node1] уборка hosts/Node1/MultimediaStorage.T3o2x864, попытка 1: {} err=<nil>
+t=  70.7s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3o2x864, попытка 1: ok=true failed={}
+t=  73.8s ФАКТ   файлы-сироты: []
+t=  76.8s ФАКТ   файлы после volrm: /mnt/diskd — каталог [A AxxonArchive lost+found]
+t=  76.8s ФАКТ   файлы после volrm: /mnt/diske — каталог [B lost+found]
+t=  76.8s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]

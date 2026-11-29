@@ -154,16 +154,19 @@ func (z *z1Probe) t2During(label, storage string, ids []string, f func()) {
 }
 
 // t2Pause печатает команды владельцу и ждёт файла-метки (В-Т2-1).
-func (z *z1Probe) t2Pause(label string, cmds ...string) {
-	_ = os.Remove(t2Marker)
-	z.say("ПАУЗА %s: владелец выполняет в терминале команды ниже, затем создаётся %s", label, t2Marker)
+func (z *z1Probe) t2Pause(label string, cmds ...string) { z.pauseFor(t2Marker, label, cmds...) }
+
+// pauseFor печатает команды владельцу и ждёт файла-метки marker (до 30 мин).
+func (z *z1Probe) pauseFor(marker, label string, cmds ...string) {
+	_ = os.Remove(marker)
+	z.say("ПАУЗА %s: владелец выполняет в терминале команды ниже, затем создаётся %s", label, marker)
 	for _, c := range cmds {
 		fmt.Printf("    %s\n", c)
 	}
 	t0 := time.Now()
 	for {
-		if _, err := os.Stat(t2Marker); err == nil {
-			_ = os.Remove(t2Marker)
+		if _, err := os.Stat(marker); err == nil {
+			_ = os.Remove(marker)
 			z.say("ПАУЗА %s: продолжение через %.0f с", label, time.Since(t0).Seconds())
 			return
 		}
