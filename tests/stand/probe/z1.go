@@ -546,7 +546,11 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("volfmto")
 		z.phaseVolFmtObject(tag, gap)
 	}
-	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volfmt") || want("volfmto") || want("volrm") {
+	if want("volfmtro") {
+		mark("volfmtro")
+		z.phaseVolFmtRO(tag, gap)
+	}
+	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volfmt") || want("volfmto") || want("volfmtro") || want("volrm") {
 		mark("volrm")
 		z.phaseVolRm(tag, gap)
 	}

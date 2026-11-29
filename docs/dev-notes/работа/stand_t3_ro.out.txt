@@ -1,0 +1,138 @@
+узел Node1, адрес 192.168.1.51:12011
+== З1 (ЗАПИСЬ): старт 2026-11-29T19:21:34+05:00, журнал .run/z1/z1-20261129-192134.jsonl, фазы "volfmtro"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-29T14:26:34Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-29T14:26:34Z
+t=   0.1s Z1     первый пакет через 5 мс, событий 86
+t=   0.1s Z1     пакет 2: событий 120
+t=   0.1s Z2     первый пакет через 5 мс, событий 86
+t=   0.1s Z2     пакет 2: событий 120
+t=   6.1s ==     фаза volfmtro
+t=   6.1s Z2     пакет 7: событий 1
+t=   6.1s Z1     пакет 8: событий 1
+t=   6.1s Z1     пакет 9: событий 2
+t=   6.1s Z2     пакет 8: событий 2
+t=   6.1s Z2     пакет 9: событий 1
+t=   6.1s Z1     пакет 10: событий 1
+t=   6.1s Z1     пакет 13: событий 2
+t=   6.1s Z2     пакет 12: событий 2
+t=   6.2s W      шаг 1 [Node1] T3 SR block readonly (П-С-40): {"added":["hosts/Node1/MultimediaStorage.T3rx520"]} err=<nil>
+t=   7.2s Z1     пакет 17: событий 2
+t=   7.2s Z2     пакет 17: событий 2
+t=   7.2s Z2     пакет 18: событий 1
+t=   7.2s Z1     пакет 18: событий 1
+t=   9.2s Z2     пакет 19: событий 1
+t=   9.2s Z1     пакет 19: событий 1
+t=   9.2s Z1     пакет 22: событий 1
+t=   9.2s Z2     пакет 22: событий 1
+t=   9.3s ФАКТ   ro: том R uid="hosts/Node1/MultimediaStorage.T3rx520/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLSFU2TEMBOMFTHG" failed=[] err=<nil>
+t=   9.3s ФАКТ   ro: до MOUNTED +0.0 с: /mnt/diskd/t3-r-520.afs=UNMOUNTED ro=true progress=100 used=4194304 cap=536870912
+t=  10.5s ФАКТ   ro: до MOUNTED +1.2 с: /mnt/diskd/t3-r-520.afs=MOUNTED ro=true progress=— used=4194304 cap=536870912
+t=  10.5s ФАКТ   ro: файлы после создания: /mnt/diskd — каталог [AxxonArchive lost+found t3-r-520.afs]
+t=  10.5s ФАКТ   ro: файлы после создания: /mnt/diske — каталог [lost+found]
+t=  10.5s ФАКТ   ro: файлы после создания: /mnt/diskf — каталог [lost+found]
+t=  10.5s ФАКТ   ro: FormatVolumes 1: 0.0 с, [/mnt/diskd/t3-r-520.afs=DONE]
+t=  10.5s ФАКТ   ro: FormatVolumes 1, во время +0.00 с: /mnt/diskd/t3-r-520.afs=ERROR_STATE ro=true progress=— used=4194304 cap=536870912
+t=  10.6s ФАКТ   ro: после FormatVolumes 1 +0.0 с: /mnt/diskd/t3-r-520.afs=ERROR_STATE ro=true progress=— used=4194304 cap=536870912
+t=  10.6s ФАКТ   ro: FormatVolumes 2 (в ERROR_STATE), во время +0.00 с: /mnt/diskd/t3-r-520.afs=ERROR_STATE ro=true progress=— used=4194304 cap=536870912
+t=  10.6s ФАКТ   ro: FormatVolumes 2 (в ERROR_STATE): 0.0 с, [/mnt/diskd/t3-r-520.afs=DONE]
+t=  10.7s ФАКТ   ro: после FormatVolumes 2 +0.0 с: /mnt/diskd/t3-r-520.afs=ERROR_STATE ro=true progress=— used=4194304 cap=536870912
+t=  11.5s ФАКТ   ro: после FormatVolumes 2 +0.8 с: /mnt/diskd/t3-r-520.afs=UNMOUNTED ro=true progress=100 used=4194304 cap=536870912
+t=  12.6s ФАКТ   ro: после FormatVolumes 2 +1.9 с: /mnt/diskd/t3-r-520.afs=MOUNTED ro=true progress=— used=4194304 cap=536870912
+t=  19.0s Z1     пакет 35: событий 2
+t=  19.0s Z2     пакет 35: событий 2
+t=  22.4s Z1     пакет 39: событий 51
+t=  22.4s Z2     пакет 39: событий 51
+t=  29.5s Z1     пакет 43: событий 3
+t=  29.5s Z2     пакет 43: событий 3
+t=  46.6s Z1     пакет 56: событий 2
+t=  46.6s Z2     пакет 56: событий 2
+t=  80.8s ФАКТ   ro: после FormatVolumes 2: конец опроса 1m10s, последнее /mnt/diskd/t3-r-520.afs=MOUNTED ro=true progress=— used=4194304 cap=536870912
+    [T3rx520] sched_getaffinity return error: 22, message: Invalid argument
+    [T3rx520] ~[3738158]; 2026-11-29; 19:21:43.292; ERROR; /MultimediaStorage.T3rx520/V{/mnt/diskd/t3-r-520.afs}: File open error!
+    [T3rx520] ~[3738189]; 2026-11-29; 19:21:43.293; INFO; /MultimediaStorage.T3rx520/V{/mnt/diskd/t3-r-520.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 14:21:43
+    [T3rx520] ~[3738189]; 2026-11-29; 19:21:43.297; INFO; /MultimediaStorage.T3rx520: Volume statistics:
+    [T3rx520] ptFormatTime=20261129T142143
+    [T3rx520] ~[3738157]; 2026-11-29; 19:21:44.295; INFO; /MultimediaStorage.T3rx520: Reset 0 replication channels on volume mounted
+    [T3rx520] ~[3738051]; 2026-11-29; 19:21:44.580; INFO; /MultimediaStorage.T3rx520: Storage::Volume (handle = 1) formatted.
+    [T3rx520] ~[3738189]; 2026-11-29; 19:21:44.580; ERROR; /MultimediaStorage.T3rx520/V{/mnt/diskd/t3-r-520.afs}: Volume is read-only!
+    [T3rx520] ~[3738051]; 2026-11-29; 19:21:44.686; INFO; /MultimediaStorage.T3rx520: Storage::Volume (handle = 1) formatted.
+    [T3rx520] ~[3738189]; 2026-11-29; 19:21:44.686; ERROR; /MultimediaStorage.T3rx520/V{/mnt/diskd/t3-r-520.afs}: Volume is read-only!
+    [T3rx520] ~[3738192]; 2026-11-29; 19:21:45.581; INFO; /MultimediaStorage.T3rx520/V{/mnt/diskd/t3-r-520.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-29 14:21:43
+    [T3rx520] ~[3738192]; 2026-11-29; 19:21:45.586; INFO; /MultimediaStorage.T3rx520: Volume statistics:
+    [T3rx520] ptFormatTime=20261129T142143
+    [T3rx520] ~[3738157]; 2026-11-29; 19:21:46.582; INFO; /MultimediaStorage.T3rx520: Reset 0 replication channels on volume mounted
+t=  80.8s ФАКТ   журнал T3rx520: строк о форматировании и монтировании 14 (с 19:21:40)
+t=  80.8s ФАКТ   ro: файлы после volfmtro: /mnt/diskd — каталог [AxxonArchive lost+found t3-r-520.afs]
+t=  80.8s ФАКТ   ro: файлы после volfmtro: /mnt/diske — каталог [lost+found]
+t=  80.8s ФАКТ   ro: файлы после volfmtro: /mnt/diskf — каталог [lost+found]
+t=  80.8s ==     фаза volrm
+t=  80.8s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3rx520/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLSFU2TEMBOMFTHG display_id="/mnt/diskd/t3-r-520.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t3-r-520.afs} readonly=&{true}]
+t=  80.8s Z1     пакет 77: событий 1
+t=  80.8s Z2     пакет 76: событий 1
+t=  80.8s Z2     пакет 77: событий 2
+t=  80.8s Z1     пакет 78: событий 2
+t=  80.8s Z2     пакет 78: событий 1
+t=  80.8s Z1     пакет 79: событий 1
+t=  80.8s Z1     пакет 82: событий 2
+t=  80.8s Z2     пакет 81: событий 2
+t=  80.8s W      шаг 2 [Node1] уборка hosts/Node1/MultimediaStorage.T3rx520, попытка 1: {} err=<nil>
+t=  80.8s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3rx520, попытка 1: ok=true failed={}
+t=  83.8s ФАКТ   файлы-сироты: []
+t=  85.1s Z2     пакет 86: событий 2
+t=  85.1s Z1     пакет 86: событий 2
+t=  86.8s ФАКТ   файлы после volrm: /mnt/diskd — каталог [AxxonArchive lost+found]
+t=  86.8s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t=  86.8s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+t=  86.8s ==     фаза cleanup
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1795962094104743520)
+  пакетов 89, пустых 70, событий 283
+  первый пакет через 5 мс после открытия, последний t=86.2s
+  промежутки между пакетами: min 0s, медиана 80ms, p95 4.477s, max 4.477s
+      2  ET_ArchiveChangedEvent ArchiveChangedEvent
+      3  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      3  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+      3  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+      2  ET_ComponentChangedEvent ComponentChangedEvent
+      4  ET_ConfigChangedEvent ConfigChangedEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent external
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     52  ET_ObjectActivatedEvent CacheableEvent
+     39  ET_ObjectActivatedEvent CacheableEvent external
+     56  ET_ObjectActivatedEvent ObjectActivatedEvent
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     51  ET_ObjectActivatedEvent RenewCachedEvent
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1795962094104743520)
+  пакетов 89, пустых 70, событий 283
+  первый пакет через 5 мс после открытия, последний t=86.2s
+  промежутки между пакетами: min 0s, медиана 64ms, p95 4.478s, max 4.478s
+      2  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      2  ET_CameraArmStateEvent CacheableEvent
+      3  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      3  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      3  ET_CameraArmStateEvent RenewCachedEvent external
+      2  ET_ComponentChangedEvent ComponentChangedEvent external
+      4  ET_ConfigChangedEvent ConfigChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     39  ET_ObjectActivatedEvent CacheableEvent
+     52  ET_ObjectActivatedEvent CacheableEvent external
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent
+     56  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     51  ET_ObjectActivatedEvent RenewCachedEvent external
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t=  89.8s -      конец, журнал .run/z1/z1-20261129-192134.jsonl, ошибок шагов 0

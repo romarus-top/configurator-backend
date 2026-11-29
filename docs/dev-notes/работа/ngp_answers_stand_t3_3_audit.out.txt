@@ -1,0 +1,297 @@
+== Опорные утверждения ==
+[ok] VFS/newFS.cpp:2139 ← VS_Error
+[ok] VFS/newFS.cpp:2149 ← VS_Error
+[ok] VFS/newFS.cpp:2261 ← VS_Error
+[ok] VFS/newFS.cpp:2271 ← VS_Error
+[ok] VFS/newFS.cpp:2301 ← VS_Error
+[ok] VFS/newFS.cpp:2310 ← VS_Error
+[ok] VFS/newFS.cpp:2294 ← stats.nVersion==0 && stats.blocksCount==0
+[ok] VFS/newFS.cpp:2295 ← VS_FileError
+[ok] VFS/newFS.cpp:2296 ← stats.hasFileErrors
+[ok] VFS/newFS.cpp:2297 ← VS_FileError
+[ok] VFS/Volume.cpp:764 ← VFS_VERSION
+[ok] VFS/Volume.cpp:786 ← nBlocksCount
+[ok] VFS/AsyncVolume.cpp:871 ← pVolume->Load
+[ok] VFS/AsyncVolume.cpp:879 ← TakeStats
+[ok] VFS/AsyncVolume.cpp:889 ← bValid = false
+[ok] VFS/AsyncVolume.cpp:910 ← ptFormatTime
+[ok] VFS/AsyncVolume.cpp:911 ← blockSize
+[ok] VFS/AsyncVolume.cpp:912 ← blocksCount = 0
+[ok] VFS/AsyncVolume.cpp:916 ← pVolume->Format
+[ok] NBL/ArchiveConfigurator.cpp:1333 ← PROP_FORMAT
+[ok] NBL/ArchiveConfigurator.cpp:1335 ← PROP_READ_ONLY
+[ok] NBL/ArchiveConfigurator.cpp:1336 ← bAutoMount = true
+[ok] NBL/ArchiveConfigurator.cpp:351 ← OpenVolume
+[ok] NBL/ArchiveConfigurator.cpp:354 ← pVolume->Format
+[ok] NBL/ArchiveConfigurator.cpp:1435 ← needFormat
+[ok] NBL/ArchiveConfigurator.cpp:1438 ← FormatVolume
+[ok] VFS/Volume.cpp:2423 ← OpenFile
+[ok] VFS/Volume.cpp:2439 ← IsWritable
+[ok] VFS/Volume.cpp:2441 ← Volume is read-only!
+[ok] MMS/StorageVolume.cpp:53 ← storage->Format
+[ok] MMS/StorageVolume.cpp:54 ← Storage::Volume (handle = 
+[ok] VFS/AsyncVolume.cpp:1576 ← WaitResult
+[ok] VFS/AsyncVolume.cpp:1577 ← return bValid
+[ok] VFS/../vfs_format/src/main.cpp:82 ← modify-corrupted-flag
+[ok] VFS/../vfs_format/src/main.cpp:408 ← ModifyCorruptedFlagOffline
+[ok] P/archive/ArchiveSupport.proto:657 ← GetVolumesState
+[ok] P/archive/ArchiveSupport.proto:663 ← FormatVolumes
+[ok] MMS/Storage.cpp:164 ← VS_Error
+[ok] MMS/Storage.cpp:168 ← seconds(30)
+[ok] MMS/Storage.cpp:171 ← ReopenVolume
+[ok] VFS/Volume.cpp:2842 ← VOLUME_CORRUPTED_FLAG_ID
+[ok] VFS/Volume.cpp:2850 ← Volume has corrupted flag.
+[ok] VFS/Volume.cpp:2942 ← Volume marked as corrupted.
+[ok] VFS/AsyncVolume.cpp:1323 ← bValid(false)
+[ok] VFS/AsyncVolume.cpp:1330 ← TakeStats(theStatistics)
+[ok] VFS/Volume.cpp:4336 ← ReadIndexDataAndValidateIndexChecksum
+[ok] VFS/Volume.cpp:4362 ← memcmp
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1005 ← NgpArchiveUseFastIndexRecovery
+[ok] VFS/Volume.cpp:4482 ← ReadIndexPart
+[ok] VFS/Volume.cpp:4484 ← fastIndexRecoveryEnabled
+[ok] VFS/Volume.cpp:4489 ← scheduling fast index recovery
+[ok] VFS/Volume.cpp:4390 ← Index CRC failed!
+[ok] VFS/Volume.cpp:2961 ← Can't find valid index
+[ok] VFS/AsyncVolume.cpp:806 ← TakeStats
+[ok] VFS/AsyncVolume.cpp:815 ← bValid = false
+[ok] VFS/Volume.cpp:753 ← !pFile || !pFile->IsValid()
+[ok] VFS/Volume.cpp:756 ← File open error!
+[ok] VFS/Volume.cpp:757 ← nVersion = 0
+[ok] VFS/Volume.cpp:758 ← blocksCount = 0
+[ok] VFS/VolumeImpl.h:143 ← nVersion
+[ok] VFS/VolumeImpl.h:144 ← nCheckSum
+[ok] VFS/VolumeImpl.h:161 ← reserved[RESERVED_SPACE]
+[ok] VFS/VolumeImpl.h:163 ← uint32_t flags
+[ok] VFS/VolumeImpl.h:169 ← VOLUME_CORRUPTED_FLAG_ID = 2
+[ok] VFS/VolumeHelper.h:67 ← result = array[0]
+[ok] VFS/VolumeHelper.h:69 ← result ^= array[i]
+[ok] VFS/VolumeHelper.h:76 ← nCheckSum = 0
+[ok] VFS/VolumeHelper.h:100 ← CalculateChecksum
+[ok] VFS/Volume.cpp:2824 ← FillChecksum
+[ok] VFS/Volume.cpp:636 ← if (!pFile)
+[ok] VFS/Volume.cpp:2927 ← OpenFile(true)
+[ok] T3:110 ← Permission denied
+[ok] VFS/Volume.cpp:4330 ← Can't estimate block size
+[ok] VFS/Volume.cpp:4331 ← nBlockSize = 0
+[ok] VFS/Volume.cpp:4332 ← nBlocksCount = 0
+[ok] VFS/AsyncVolume.cpp:569 ← hasFileErrors = true
+[ok] T3:116 ← Can't estimate block size
+[ok] VFS/Volume.cpp:4292 ← nFileSize/MB
+[ok] VFS/Volume.cpp:4319 ← nBlockSize = ph->nBlockSize
+[ok] VFS/Volume.cpp:4320 ← nFileSize/nBlockSize
+[ok] T3:111 ← blocks count = 64
+[ok] VFS/Volume.cpp:4394 ← m_descriptors.size() - 1
+[ok] T3:40 ← cap=268435456
+[ok] MMS/Storage.cpp:100 ← CheckVolumeHealths
+[ok] MMS/Storage.cpp:115 ← Mount(v)
+[ok] MMS/Storage.cpp:1035 ← VS_Unmounted
+[ok] MMS/Storage.cpp:1038 ← AcquireLeases
+[ok] MMS/Storage.cpp:1040 ← MountVolume
+[ok] VFS/newFS.cpp:2322 ← VS_Unmounted
+[ok] VFS/newFS.cpp:2325 ← VS_Mounted
+[ok] MMS/Storage.cpp:449 ← autoMount
+[ok] MMS/Storage.cpp:450 ← m_volumesToRemount.insert
+[ok] MMS/Storage.cpp:174 ← info.Automount
+[ok] MMS/Storage.cpp:177 ← m_volumesToRemount.insert
+[ok] MMS/Storage.cpp:185 ← m_volumesToRemount.erase
+[ok] NBL/ArchiveConfigurator.cpp:2825 ← PROP_READ_ONLY
+[ok] P/license/LicenseService.proto:201 ← acquired
+[ok] P/license/LicenseService.proto:202 ← total
+[ok] NBL/LicenseService.cpp:420 ← GetAcquiredLeasesInfo
+[ok] NBL/LicenseService.cpp:429 ← GetConstraints
+[ok] MMS/Storage.cpp:1075 ← blockSize/1024/1024*stats.blocksCount+512
+[ok] MMS/Storage.cpp:1084 ← MultimediaStorage_Space
+[ok] MMS/Storage.cpp:1092 ← Acquire
+[ok] MMS/Storage.cpp:1114 ← Can't acquire the lease for a storage volume.
+[ok] NBL/ArchiveSupport.cpp:1056 ← ResolveServant<MMSS::Storage>
+[ok] NBL/ArchiveSupport.cpp:1059 ← INVALID_ARGUMENT
+[ok] T3:35 ← InvalidArgument
+[ok] VFS/AsyncVolume.cpp:872 ← Volume is empty
+[ok] VFS/AsyncVolume.cpp:875 ← pVolume->Format
+[ok] VFS/Volume.cpp:633 ← RDONLY
+[ok] VFS/Volume.cpp:2446 ← IsLocked()
+[ok] NBL/ArchiveSupport.cpp:1162 ← FileName()
+[ok] NBL/ArchiveSupport.cpp:1173 ← Format(DEFAULT_BLOCK_SIZE_IN_MEGABYTES
+[ok] NBL/ArchiveSupport.cpp:1177 ← EStatusCode_FAILED
+[ok] P/archive/ArchiveSupport.proto:435 ← DONE = 0
+[ok] VFS/VFS.h:390 ← VS_Mounted == state || VS_Maintenance == state
+[ok] MMS/Storage.cpp:1194 ← bMount
+[ok] MMS/Storage.cpp:1204 ← FormatVolume
+[ok] MMS/Storage.cpp:1206 ← if (bMount)
+[ok] MMS/Storage.cpp:1209 ← m_volumesToRemount.insert
+[ok] VFS/newFS.cpp:2283 ← DoUnmount
+[ok] VFS/newFS.cpp:2284 ← BeginFormat
+[ok] VFS/AsyncVolume.cpp:677 ← if (bStop)
+[ok] VFS/AsyncVolume.cpp:678 ← return 0
+[ok] VFS/AsyncVolume.cpp:1564 ← CFormatCommand
+[ok] VFS/Volume.cpp:2472 ← Format: volume size=
+[ok] VFS/Volume.cpp:2529 ← formatted successfully
+[ok] internal/opstep/action.go:89 ← FormatVolumes
+[ok] internal/opstep/action.go:99 ← volumePollInterval
+[ok] internal/opstep/action.go:107 ← MOUNTED
+[ok] internal/opstep/action.go:109 ← ERROR_STATE
+[ok] internal/opstep/action.go:117 ← ctx.Done()
+[ok] internal/opstep/action.go:119 ← unknownResult
+[ok] internal/oprun/runner.go:347 ← r.options().Call
+[ok] internal/oprun/runner.go:351 ← context.WithDeadline
+[ok] internal/oprun/runner.go:83 ← 8 * time.Second
+[ok] internal/oprun/runner.go:89 ← 120 * time.Second
+[ok] internal/opstep/action.go:135 ← now.Before(waitUntil)
+[ok] internal/opstep/action.go:143 ← unknownOutcome
+[ok] T3:49 ← UNMOUNTED
+[ok] T3:50 ← MOUNTED
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 142, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/dev-notes/стенд-проверки-находки.md:640-650 | ## Волна Т3 — `FormatVolumes` в разных состояниях тома (2026-11-29)
+заметка:3 docs/plans/С-пробы-П-С-29-36.md:46-60 | ### 2.3. Т3 — `FormatVolumes` (П-С-31, Н-Р3)
+заметка:3 docs/dev-notes/ngp-ответы-стенд-т3.md:16-130 | ## 1. Н-Т1. Почему `CFormatCommand` не даёт физического `Format:`
+заметка:17 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2251-2310 | void WaitLoading()
+заметка:25 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2134-2140 | if(nOpenCommand!=0 && m_pAsyncVolume->GetOperationQueue(nOpenCommand)==0)
+заметка:25 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2256-2262 | if(nOpenCommand!=0)
+заметка:26 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2142-2150 | if(nFormatCommand!=0)
+заметка:26 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2264-2272 | if(nFormatCommand!=0)
+заметка:27 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2298-2312 | if (VideoFileSystem::VS_Mounted == theLastState)
+заметка:29 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2287-2297 | VideoFileSystem::EVolumeState GetState(VideoFileSystem::SVolumeStatistics& stats, std::set
+заметка:31 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:751-786 | bool CVolume::GetStatistics(SVolumeStatistics& theStatistics, std::set<VideoFileSystem::UU
+заметка:31 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:861-889 | struct SLoadCommand: public ICommand
+заметка:37 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:903-929 | virtual void Execute(CAsyncVolume& theASV, DECLARE_LOGGER_ARG)
+заметка:37 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1330-1355 | static const std::uint64_t DEFAULT_BLOCK_SIZE_IN_BYTES = 4 * 1024 * 1024;
+заметка:37 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:346-355 | void FormatVolume(DECLARE_LOGGER_ARG, const SVolumeSettings& volume, std::uint64_t blockSi
+заметка:37 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1427-1453 | auto asyncCall = NGrpcHelpers::AsyncRun(yield, *loader.GetExecutor(),
+заметка:37 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2423-2444 | if(!OpenFile())
+заметка:37 ../ngp.axxon/mmss/MMServer/StorageVolume.cpp:48-55 | void CVolume::Format(::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe) throw()
+заметка:38 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1574-1578 | virtual bool EndInitOperation(int nOperation)
+заметка:38 ../ngp.axxon/mmss/VideoFileSystem/../vfs_format/src/main.cpp:63-90 | int main(int argc, char** argv)
+заметка:38 ../ngp.axxon/mmss/VideoFileSystem/../vfs_format/src/main.cpp:376-412 | bool readonly = !expandSize && !blockSize && !vm.count("modify-corrupted-flag")
+заметка:38 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:642-685 | rpc Resize(ResizeRequest) returns (ResizeResponse) {
+заметка:38 ../ngp.axxon/mmss/MMServer/Storage.cpp:163-178 | boost::optional<MMSS::EVolumeHealth> health;
+заметка:38 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2833-2852 | bool CVolume::GetCorruptedFlag()
+заметка:38 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2939-2944 | if(GetCorruptedFlag())
+заметка:38 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1300-1331 | CAsyncVolume(
+заметка:39 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2946-2963 | CheckTimeout();
+заметка:39 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4336-4362 | static std::pair<bool, SBlockDescriptor const*> ReadIndexDataAndValidateIndexChecksum(
+заметка:39 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:998-1007 | bool CEnvar::NgpArchiveDoNotUseMetadata() { return Get(NGP_ARCHIVE_DO_NOT_USE_METADATA, fa
+заметка:39 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4470-4525 | bool CVolume::ReadIndex()
+заметка:39 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4387-4397 | auto const checksumCheckResult = ReadIndexDataAndValidateIndexChecksum(block, &m_descripto
+заметка:39 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2958-2963 | if(!ReadIndex())
+заметка:40 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:801-831 | struct SStatisticsCommand: public ICommand
+заметка:40 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:751-782 | bool CVolume::GetStatistics(SVolumeStatistics& theStatistics, std::set<VideoFileSystem::UU
+заметка:40 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2298-2312 | if (VideoFileSystem::VS_Mounted == theLastState)
+заметка:40 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:753-759 | if (!pFile || !pFile->IsValid())
+заметка:42 ../ngp.axxon/mmss/VideoFileSystem/VolumeImpl.h:141-171 | struct GCC_ATTR_PACKED SBlockHeader
+заметка:42 ../ngp.axxon/mmss/VideoFileSystem/VolumeHelper.h:62-100 | inline  checksum_t CalculateChecksum(const void* pData, size_t nDataLength)
+заметка:42 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2813-2830 | void CVolume::SetCorruptedFlag(bool value)
+заметка:46 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:588-650 | bool CVolume::OpenFile(bool reopen)
+заметка:46 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2922-2937 | bool CVolume::Load(unsigned int nLoadTimeout) // Попытаться открыть неповреждённый архив
+заметка:46 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1325-1331 | {
+заметка:46 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:751-759 | bool CVolume::GetStatistics(SVolumeStatistics& theStatistics, std::set<VideoFileSystem::UU
+заметка:46 docs/dev-notes/работа/stand_t3_format.out.txt:106-113 | [T3ex265] ~[3272442]; 2026-11-29; 12:00:29.318; ERROR; /MultimediaStorage.T3ex265/V{/mnt/d
+заметка:46 docs/dev-notes/работа/stand_t3_format.out.txt:40 | t= 200.2s ФАКТ   в, в2, г: после переоткрытия +1.5 с: /mnt/diskd/t3-h-265.afs=UNMOUNTED ro
+заметка:47 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4280-4333 | bool CVolume::EstimateBlockSize()
+заметка:47 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:451-469 | while (!bStop && thePriorityMap.empty())
+заметка:47 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:563-580 | void FileErrorNotification()
+заметка:47 docs/dev-notes/работа/stand_t3_format.out.txt:116-121 | [T3ex265] ~[3272445]; 2026-11-29; 12:00:29.337; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:47 docs/dev-notes/работа/stand_t3_format.out.txt:40 | t= 200.2s ФАКТ   в, в2, г: после переоткрытия +1.5 с: /mnt/diskd/t3-h-265.afs=UNMOUNTED ro
+заметка:48 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4292-4327 | nBlocksCount = size_t(nFileSize/MB);
+заметка:48 docs/dev-notes/работа/stand_t3_format.out.txt:111 | [T3ex265] ~[3272444]; 2026-11-29; 12:00:29.320; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:48 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4394-4398 | if((m_descriptors.size() - 1) != nBlocksCount)
+заметка:48 docs/dev-notes/работа/stand_t3_format.out.txt:40-41 | t= 200.2s ФАКТ   в, в2, г: после переоткрытия +1.5 с: /mnt/diskd/t3-h-265.afs=UNMOUNTED ro
+заметка:52 ../ngp.axxon/mmss/MMServer/Storage.cpp:163-188 | boost::optional<MMSS::EVolumeHealth> health;
+заметка:65 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1336 | volume.bAutoMount = true;
+заметка:67 ../ngp.axxon/mmss/MMServer/Storage.cpp:93-123 | void CStorage::VolumeObserver()
+заметка:67 ../ngp.axxon/mmss/MMServer/Storage.cpp:1028-1047 | bool CStorage::Mount(int nHandle)
+заметка:67 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2318-2329 | bool Mount()
+заметка:71 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1319-1336 | std::string addBlockVolume(const bl::config::Property* volumeProps, const std::string& par
+заметка:71 ../ngp.axxon/mmss/MMServer/Storage.cpp:436-451 | void CStorage::createVolume(const std::wstring& path, bool autoMount, std::function<int()>
+заметка:71 ../ngp.axxon/mmss/MMServer/Storage.cpp:93-123 | void CStorage::VolumeObserver()
+заметка:73 ../ngp.axxon/mmss/MMServer/Storage.cpp:163-178 | boost::optional<MMSS::EVolumeHealth> health;
+заметка:73 ../ngp.axxon/mmss/MMServer/Storage.cpp:180-189 | else if (info.State != VideoFileSystem::VS_Opening && info.State != VideoFileSystem::VS_Fo
+заметка:75 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2808-2826 | void ChangeBlockVolume(const std::string& volumeId, const bl::config::Unit* changed, SStor
+заметка:81 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:160-203 | // Constraint is a unit of information about licensing functionality (feature) from licens
+заметка:81 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:418-436 | auto ls = m_ls.Get();
+заметка:81 ../ngp.axxon/mmss/MMServer/Storage.cpp:1070-1093 | bool CStorage::AcquireLeases(int nHandle)
+заметка:81 ../ngp.axxon/mmss/MMServer/Storage.cpp:1110-1125 | return true;
+заметка:81 docs/dev-notes/стенд-проверки-находки.md:129-139 | ## Волна Т1 — тома (2026-11-25)
+заметка:82 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1333-1336 | bool needFormat = getPropertyBoolOrDefault(added->properties(), PROP_FORMAT, false);
+заметка:82 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2808-2826 | void ChangeBlockVolume(const std::string& volumeId, const bl::config::Unit* changed, SStor
+заметка:83 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1050-1061 | NCorbaHelpers::PContainer cont = m_container;
+заметка:83 docs/dev-notes/работа/stand_t3_format.out.txt:34-39 | t= 195.6s W      шаг 4 [Node1] в, в2, г: переоткрыть хранилище: выключить хранилище: {} er
+заметка:84 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:870-876 | shared_lock lock2(theASV.pVolume->GetMutex());
+заметка:84 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2948-2963 | if(!EstimateBlockSize())
+заметка:84 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4329-4333 | // форматирование теперь ускоренное, и если в первых блоках мусор, то и дальше искать нече
+заметка:85 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1330-1349 | static const std::uint64_t DEFAULT_BLOCK_SIZE_IN_BYTES = 4 * 1024 * 1024;
+заметка:85 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:630-634 | #endif // _WIN32
+заметка:85 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2318-2329 | bool Mount()
+заметка:86 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:588-656 | bool CVolume::OpenFile(bool reopen)
+заметка:86 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2318-2329 | bool Mount()
+заметка:86 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2439-2450 | if(pFile && !pFile->IsWritable())
+заметка:108 internal/opstep/action.go:89-111 | result, err := conn.FormatVolumes(ctx, accessPoint, []string{volumeID})
+заметка:114 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1148-1178 | MMSS::Volumes_var volumes = storage->GetVolumes();
+заметка:114 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:431-447 | message FormatVolumesResponse
+заметка:116 ../ngp.axxon/mmss/VideoFileSystem/VFS.h:388-391 | inline bool IsVolumeMounted(EVolumeState state)
+заметка:116 ../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1213 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:116 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285 | void Format(size_t nBlockSize, bool bWipe)
+заметка:118 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565 | virtual int BeginFormat(size_t nBlockSize, bool bWipe)
+заметка:118 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:675-688 | int PushCommandUnlocked(PCommand pCommand)
+заметка:118 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:903-929 | virtual void Execute(CAsyncVolume& theASV, DECLARE_LOGGER_ARG)
+заметка:124 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2439-2444 | if(pFile && !pFile->IsWritable())
+заметка:124 ../ngp.axxon/mmss/MMServer/Storage.cpp:163-188 | boost::optional<MMSS::EVolumeHealth> health;
+заметка:125 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2472 | _log_ << "Format: volume size=" << nFileSize << ", block size=" << _nBlockSize << ", block
+заметка:125 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2524-2534 | if (!WriteIndex(true))
+заметка:125 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2264-2272 | if(nFormatCommand!=0)
+заметка:125 ../ngp.axxon/mmss/MMServer/Storage.cpp:163-178 | boost::optional<MMSS::EVolumeHealth> health;
+заметка:126 ../ngp.axxon/mmss/MMServer/Storage.cpp:1028-1047 | bool CStorage::Mount(int nHandle)
+заметка:127 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1333-1336 | bool needFormat = getPropertyBoolOrDefault(added->properties(), PROP_FORMAT, false);
+заметка:128 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:675-688 | int PushCommandUnlocked(PCommand pCommand)
+заметка:132 internal/opstep/action.go:72-96 | func (s *Stepper) execFormat(ctx context.Context, conn *ngp.Conn, item oprec.Item) oprun.S
+заметка:136 internal/opstep/action.go:99-123 | const volumePollInterval = 250 * time.Millisecond
+заметка:138 internal/oprun/runner.go:338-352 | func (r *Runner) callContext(ctx context.Context, op oprec.Op) (context.Context, context.C
+заметка:138 internal/oprun/runner.go:69-90 | func (o Options) withDefaults() Options {
+заметка:140 internal/opstep/action.go:115-120 | timer := time.NewTimer(volumePollInterval)
+заметка:140 internal/opstep/action.go:125-143 | func (s *Stepper) resolveVolumeMounted(ctx context.Context, conn *ngp.Conn, item oprec.Ite
+заметка:140 internal/oprun/runner.go:82-90 | if o.Call <= 0 {
+заметка:142 docs/dev-notes/работа/stand_t3_format.out.txt:47-50 | t= 299.3s ФАКТ   в2: FormatVolumes: 0.0 с, [/mnt/diskd/t3-h-265.afs=DONE]
+
+Всего ссылок-диапазонов: 109, ошибок: 0
+
+== Обязательные элементы ==
+[ok] **Н-Т4 — частично.**
+[ok] **Н-Т5 — да.**
+[ok] **Н-Т6 — да.**
+[ok] создать block-том с `readonly=true`
+[ok] `Volume is read-only!` без `Format:`
+[ok] Неудачное форматирование после успешного открытия
+[ok] Неудачное открытие после ранее успешной статистики
+[ok] Неудачное открытие на индексе
+[ok] Невалидная статистика в `MOUNTED` или `IN_MAINTENANCE`
+[ok] Новый `CAsyncVolume` заранее вызывает `TakeStats`
+[ok] прежнее число 128
+[ok] отказ аренды лицензии
+[ok] У block-тома нельзя задать `autoMount=false` через NativeBL
+[ok] Выключенное хранилище отвечает `InvalidArgument`
+[ok] `readonly` и занятость файла не удерживают `UNMOUNTED`
+[ok] После успешной разметки без автомонтажа том остаётся `UNMOUNTED`
+[ok] Бакенд в `ERROR_STATE` завершает шаг сразу
+[ok] в устойчивом `UNMOUNTED` опрашивает том до срока вызова
+[ok] ## 5. Открытые вопросы
+
+Нет.
+Обязательных элементов: 19, расхождений: 0
+
+== Язык ==
+[ok] осуществляется
+[ok] в целях
+[ok] данный
+[ok] настоящий
+[ok] в рамках
+[ok] функционал
+[ok] оптимизация
+Запрещённых слов: 0
+
+== Количества ==
+Присваиваний VS_Error в newFS.cpp: 6, ожидалось 6
+Разделов вопросов: 3, ожидалось 3
+
+ИТОГ: опор 142, ссылок-диапазонов 109, обязательных элементов 19, запрещённых слов 0, расхождений 0
