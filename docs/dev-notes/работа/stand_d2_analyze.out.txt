@@ -1,0 +1,100 @@
+== журнал .run/d2/d2-20261129-030506.jsonl: записей 6988
+
+=== auth (П-С-30): первый успех и смены состояния входа на Node3
+ц1 до: опросов 1
+    +0.0s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц1 после AddNode: опросов 90
+    +0.0s other_nodes root=GENERAL_ERROR sys=GENERAL_ERROR
+    +4.1s other_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+    +9.4s nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц1 после DropNode: опросов 11
+    +0.0s other_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +0.0s free_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +14.2s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц2 до: опросов 1
+    +0.0s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц2 после AddNode: опросов 90
+    +0.0s other_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+    +11.2s nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц2 после DropNode: опросов 6
+    +0.0s other_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +0.2s free_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +4.3s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц3 до: опросов 1
+    +0.0s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц3 после AddNode: опросов 90
+    +0.0s other_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+    +8.9s nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц3 после DropNode: опросов 8
+    +0.0s other_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +0.2s free_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +8.3s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц4 до: опросов 1
+    +0.0s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц4 после AddNode: опросов 90
+    +0.0s other_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+    +7.5s nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц4 после DropNode: опросов 6
+    +0.0s other_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +0.2s free_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +4.3s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц5 до: опросов 1
+    +0.0s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц5 после AddNode: опросов 90
+    +0.0s other_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+    +8.7s nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+ц5 после DropNode: опросов 8
+    +0.0s other_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +0.0s free_nodes root=UNAVAILABLE(init) sys=UNAVAILABLE(init)
+    +8.1s free_nodes root=WRONG_CREDENTIALS sys=WRONG_CREDENTIALS
+
+цикл | root ok после AddNode, с | sys ok после AddNode, с | отказ входа после ok (опросов) | UNAVAILABLE после DropNode, с (от–до) | своя база после DropNode, с
+  1 | нет | нет | 0 | 0.0–12.2 | 14.193
+  2 | нет | нет | 0 | 0.0–2.2 | 4.273
+  3 | нет | нет | 0 | 0.0–6.3 | 8.299
+  4 | нет | нет | 0 | 0.0–2.2 | 4.281
+  5 | нет | нет | 0 | 0.0–6.1 | 8.107
+
+=== cycles (П-С-29): события 18 и 50, закрытия потоков по циклам
+цикл | AddNode | DropNode | N1 HostStatusChangedEvent | N1 InternalHostStatus | N2 HostStatusChangedEvent | N2 InternalHostStatus | закрытия
+  1 | OK | OK | 8 | 20 | 5 | 14 | —
+  2 | OK | OK | 8 | 20 | 5 | 10 | —
+  3 | OK | OK | 8 | 20 | 4 | 12 | —
+  4 | OK | OK | 8 | 16 | 5 | 14 | —
+  5 | OK | OK | 8 | 20 | 5 | 14 | —
+  6 | OK | OK | 8 | 20 | 5 | 14 | —
+  7 | OK | OK | 8 | 20 | 5 | 14 | —
+  8 | OK | OK | 8 | 20 | 5 | 14 | —
+  9 | OK | OK | 8 | 16 | 5 | 10 | —
+  10 | OK | OK | 8 | 20 | 5 | 14 | —
+  11 | OK | OK | 8 | 20 | 5 | 14 | —
+  12 | OK | OK | 8 | 20 | 5 | 14 | —
+  13 | OK | OK | 8 | 20 | 7 | 18 | —
+  14 | OK | OK | 8 | 20 | 5 | 14 | —
+  15 | OK | OK | 8 | 20 | 5 | 10 | —
+  16 | OK | OK | 8 | 20 | 5 | 14 | —
+  17 | OK | OK | 8 | 16 | 5 | 14 | —
+  18 | OK | OK | 8 | 20 | 5 | 14 | —
+  19 | OK | OK | 8 | 20 | 5 | 14 | —
+  20 | OK | OK | 8 | 20 | 5 | 14 | ["N2 после DropNode +50.1s Canceled 'context canceled'", "N1 после DropNode +50.1s Canceled 'context canceled'"]
+
+закрытий потоков за весь журнал: 2
+  t=2828.7s N2 Canceled 'context canceled' цикл ('cycles', 20)
+  t=2828.7s N1 Canceled 'context canceled' цикл ('cycles', 20)
+
+=== журналы узлов .run/d2/logs: число строк с маркером (Н-Р1, Н-Р2)
+Node1.InfraServer.log: строк 30636; 
+Node1.NativeBL.log: строк 4132; 
+Node2.InfraServer.log: строк 8197; 
+Node2.NativeBL.log: строк 43627; 
+Node3.InfraServer.log: строк 4647; Initializing new SharedDatabase=50; Loading SecurityManager config=75; Loading configuration with revision=10; Detected config change=16; GetSecrets failed for security/=100; Vault root key is not provisioned=263; Domain successfully activated=25; Ticket added: ADDING=23
+Node3.NativeBL.log: строк 6777; 
+
+## прогон 2 (restart): только журналы узлов
+=== журналы узлов .run/d2/logs-restart: число строк с маркером (Н-Р1, Н-Р2)
+Node1.InfraServer.log: строк 50; 
+Node1.NativeBL.log: строк 128; 
+Node2.InfraServer.log: строк 37; 
+Node2.NativeBL.log: строк 114; 
+Node3.InfraServer.log: строк 896; Domain name request=3; Initializing new SharedDatabase=2; Loading SecurityManager config=4; Loading configuration with revision=3; Detected config change=4; GetSecrets failed for security/=6; Vault root key is not provisioned=2; Domain successfully activated=2; Ticket added: ADDING=1
+Node3.NativeBL.log: строк 603; gRPC server listening=1

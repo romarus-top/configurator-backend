@@ -1,0 +1,364 @@
+# go run ./tests/stand/probe -d2 (ЗАПИСЬ; фазы auth, cycles) и go run ./tests/stand/probe -d2 -d2-phases restart (ЗАПИСЬ); 2026-11-29; журналы .run/d2/d2-20261129-030506.jsonl и .run/d2/d2-20261129-035234.jsonl, копии журналов узлов .run/d2/logs/, .run/d2/logs-restart/ (в git не кладутся); ngp.axxon 64aaee1c65; строки «пакет N: событий M» убраны
+## прогон 1: фазы auth и cycles
+узел Node1, адрес 192.168.1.51:11371
+== Д2 (ЗАПИСЬ): старт 2026-11-29T03:05:06+05:00, журнал .run/d2/d2-20261129-030506.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-28T22:10:06Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-28T22:10:06Z
+t=   0.0s H      до: Node3 по супервизору 192.168.1.51:11572 [passing passing]
+t=   0.1s N1     первый пакет через 4 мс, событий 76
+t=   0.1s N2     первый пакет через 7 мс, событий 84
+
+=== auth: П-С-30, вход root и системной учётки на Node3 после AddNode и DropNode (Н-Р2)
+t=  10.1s N3     [ц1 до] Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  10.1s W      AddNode auth ц1 за 13 мс: err=ok status=OK node_name="Node3"
+t=  10.1s N3     [ц1 после AddNode] +24ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_GENERAL_ERROR; sys error_code=AUTHENTICATE_CODE_GENERAL_ERROR
+t=  14.1s N3     [ц1 после AddNode] +4.076s (2 с) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  19.4s N3     [ц1 после AddNode] +9.365s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 190.2s N3     [ц1 после AddNode] предел 3m0s
+t= 190.2s W      DropNode auth ц1 (Node3) за 16 мс: err=ok status=OK
+t= 190.2s N3     [ц1 после DropNode] +20ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 190.2s N3     [ц1 после DropNode] +24ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 204.4s N3     [ц1 после DropNode] +14.193s (2 с) Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 208.4s N3     [ц1 после DropNode] +18.259s опрос окончен
+t= 218.4s N3     [ц2 до] Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 218.5s W      AddNode auth ц2 за 33 мс: err=ok status=OK node_name="Node3"
+t= 218.5s N3     [ц2 после AddNode] +48ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 229.7s N3     [ц2 после AddNode] +11.233s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 398.5s N3     [ц2 после AddNode] предел 3m0s
+t= 398.5s W      DropNode auth ц2 (Node3) за 21 мс: err=ok status=OK
+t= 398.5s N3     [ц2 после DropNode] +24ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 398.7s N3     [ц2 после DropNode] +227ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 402.8s N3     [ц2 после DropNode] +4.274s (2 с) Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 406.8s N3     [ц2 после DropNode] +8.324s опрос окончен
+t= 416.8s N3     [ц3 до] Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 416.8s W      AddNode auth ц3 за 13 мс: err=ok status=OK node_name="Node3"
+t= 416.8s N3     [ц3 после AddNode] +27ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 425.8s N3     [ц3 после AddNode] +8.947s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 596.9s N3     [ц3 после AddNode] предел 3m0s
+t= 597.0s W      DropNode auth ц3 (Node3) за 16 мс: err=ok status=OK
+t= 597.0s N3     [ц3 после DropNode] +18ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 597.2s N3     [ц3 после DropNode] +221ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 605.2s N3     [ц3 после DropNode] +8.3s (2 с) Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 609.3s N3     [ц3 после DropNode] +12.348s опрос окончен
+t= 619.3s N3     [ц4 до] Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 619.3s W      AddNode auth ц4 за 12 мс: err=ok status=OK node_name="Node3"
+t= 619.3s N3     [ц4 после AddNode] +27ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 626.8s N3     [ц4 после AddNode] +7.524s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 799.5s N3     [ц4 после AddNode] предел 3m0s
+t= 799.5s W      DropNode auth ц4 (Node3) за 27 мс: err=ok status=OK
+t= 799.5s N3     [ц4 после DropNode] +29ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 799.7s N3     [ц4 после DropNode] +231ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 803.7s N3     [ц4 после DropNode] +4.281s (2 с) Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 807.8s N3     [ц4 после DropNode] +8.331s опрос окончен
+t= 817.8s N3     [ц5 до] Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 817.8s W      AddNode auth ц5 за 14 мс: err=ok status=OK node_name="Node3"
+t= 817.8s N3     [ц5 после AddNode] +28ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 826.5s N3     [ц5 после AddNode] +8.744s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 997.8s N3     [ц5 после AddNode] предел 3m0s
+t= 997.8s W      DropNode auth ц5 (Node3) за 13 мс: err=ok status=OK
+t= 997.8s N3     [ц5 после DropNode] +17ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 997.9s N3     [ц5 после DropNode] +29ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t=1005.9s N3     [ц5 после DropNode] +8.107s (2 с) Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=1010.0s N3     [ц5 после DropNode] +12.16s опрос окончен
+
+=== cycles: П-С-29, 20 циклов AddNode → 45s → DropNode → 45s при PullEvents на Node1 и Node2 (Н-Р1)
+t=1020.0s W      AddNode cycles ц1 за 12 мс: err=ok status=OK node_name="Node3"
+t=1020.0s E      [ц1 после AddNode] +12ms Node3 в other_nodes
+t=1025.6s E      [ц1 после AddNode] +5.652s Node3 в nodes
+t=1065.2s W      DropNode cycles ц1 (Node3) за 30 мс: err=ok status=OK
+t=1065.2s E      [ц1 после DropNode] +40ms Node3 в free_nodes
+t=1110.2s W      AddNode cycles ц2 за 24 мс: err=ok status=OK node_name="Node3"
+t=1110.2s E      [ц2 после AddNode] +26ms Node3 в other_nodes
+t=1130.4s E      [ц2 после AddNode] +20.184s Node3 в nodes
+t=1155.4s W      DropNode cycles ц2 (Node3) за 34 мс: err=ok status=OK
+t=1155.4s E      [ц2 после DropNode] +35ms Node3 в other_nodes
+t=1155.6s E      [ц2 после DropNode] +237ms Node3 в free_nodes
+t=1200.4s W      AddNode cycles ц3 за 14 мс: err=ok status=OK node_name="Node3"
+t=1200.4s E      [ц3 после AddNode] +15ms Node3 в other_nodes
+t=1203.4s E      [ц3 после AddNode] +3.041s Node3 в nodes
+t=1245.4s W      DropNode cycles ц3 (Node3) за 35 мс: err=ok status=OK
+t=1245.4s E      [ц3 после DropNode] +38ms Node3 в other_nodes
+t=1245.6s E      [ц3 после DropNode] +241ms Node3 в free_nodes
+t=1290.5s W      AddNode cycles ц4 за 23 мс: err=ok status=OK node_name="Node3"
+t=1290.5s E      [ц4 после AddNode] +24ms Node3 в other_nodes
+t=1299.6s E      [ц4 после AddNode] +9.108s Node3 в nodes
+t=1335.5s W      DropNode cycles ц4 (Node3) за 14 мс: err=ok status=OK
+t=1335.5s E      [ц4 после DropNode] +26ms Node3 в other_nodes
+t=1335.7s E      [ц4 после DropNode] +227ms Node3 в free_nodes
+t=1380.5s W      AddNode cycles ц5 за 20 мс: err=ok status=OK node_name="Node3"
+t=1380.5s E      [ц5 после AddNode] +22ms Node3 в other_nodes
+t=1383.6s E      [ц5 после AddNode] +3.056s Node3 в nodes
+t=1425.6s W      DropNode cycles ц5 (Node3) за 38 мс: err=ok status=OK
+t=1425.6s E      [ц5 после DropNode] +54ms Node3 в free_nodes
+t=1470.7s W      AddNode cycles ц6 за 20 мс: err=ok status=OK node_name="Node3"
+t=1470.7s E      [ц6 после AddNode] +22ms Node3 в other_nodes
+t=1479.4s E      [ц6 после AddNode] +8.712s Node3 в nodes
+t=1515.8s W      DropNode cycles ц6 (Node3) за 25 мс: err=ok status=OK
+t=1515.8s E      [ц6 после DropNode] +26ms Node3 в other_nodes
+t=1516.0s E      [ц6 после DropNode] +227ms Node3 в free_nodes
+t=1560.8s W      AddNode cycles ц7 за 18 мс: err=ok status=OK node_name="Node3"
+t=1560.8s E      [ц7 после AddNode] +19ms Node3 в other_nodes
+t=1572.5s E      [ц7 после AddNode] +11.738s Node3 в nodes
+t=1605.9s W      DropNode cycles ц7 (Node3) за 25 мс: err=ok status=OK
+t=1605.9s E      [ц7 после DropNode] +26ms Node3 в other_nodes
+t=1606.1s E      [ц7 после DropNode] +228ms Node3 в free_nodes
+t=1651.0s W      AddNode cycles ц8 за 17 мс: err=ok status=OK node_name="Node3"
+t=1651.0s E      [ц8 после AddNode] +18ms Node3 в other_nodes
+t=1656.2s E      [ц8 после AddNode] +5.258s Node3 в nodes
+t=1696.0s W      DropNode cycles ц8 (Node3) за 33 мс: err=ok status=OK
+t=1696.0s E      [ц8 после DropNode] +35ms Node3 в other_nodes
+t=1696.2s E      [ц8 после DropNode] +237ms Node3 в free_nodes
+t=1741.1s W      AddNode cycles ц9 за 12 мс: err=ok status=OK node_name="Node3"
+t=1741.1s E      [ц9 после AddNode] +13ms Node3 в other_nodes
+t=1760.6s E      [ц9 после AddNode] +19.569s Node3 в nodes
+t=1786.3s W      DropNode cycles ц9 (Node3) за 23 мс: err=ok status=OK
+t=1786.3s E      [ц9 после DropNode] +25ms Node3 в other_nodes
+t=1786.5s E      [ц9 после DropNode] +226ms Node3 в free_nodes
+t=1831.5s W      AddNode cycles ц10 за 12 мс: err=ok status=OK node_name="Node3"
+t=1831.5s E      [ц10 после AddNode] +13ms Node3 в other_nodes
+t=1843.8s E      [ц10 после AddNode] +12.312s Node3 в nodes
+t=1876.7s W      DropNode cycles ц10 (Node3) за 26 мс: err=ok status=OK
+t=1876.7s E      [ц10 после DropNode] +29ms Node3 в other_nodes
+t=1876.9s E      [ц10 после DropNode] +231ms Node3 в free_nodes
+t=1921.7s W      AddNode cycles ц11 за 23 мс: err=ok status=OK node_name="Node3"
+t=1921.7s E      [ц11 после AddNode] +25ms Node3 в other_nodes
+t=1938.9s E      [ц11 после AddNode] +17.189s Node3 в nodes
+t=1966.8s W      DropNode cycles ц11 (Node3) за 28 мс: err=ok status=OK
+t=1966.8s E      [ц11 после DropNode] +29ms Node3 в other_nodes
+t=1967.0s E      [ц11 после DropNode] +231ms Node3 в free_nodes
+t=2011.8s W      AddNode cycles ц12 за 13 мс: err=ok status=OK node_name="Node3"
+t=2011.8s E      [ц12 после AddNode] +13ms Node3 в other_nodes
+t=2014.8s E      [ц12 после AddNode] +3.034s Node3 в nodes
+t=2056.8s W      DropNode cycles ц12 (Node3) за 18 мс: err=ok status=OK
+t=2056.8s E      [ц12 после DropNode] +19ms Node3 в other_nodes
+t=2057.0s E      [ц12 после DropNode] +222ms Node3 в free_nodes
+t=2101.8s W      AddNode cycles ц13 за 15 мс: err=ok status=OK node_name="Node3"
+t=2101.8s E      [ц13 после AddNode] +16ms Node3 в other_nodes
+t=2115.0s E      [ц13 после AddNode] +13.137s Node3 в nodes
+t=2146.9s W      DropNode cycles ц13 (Node3) за 28 мс: err=ok status=OK
+t=2146.9s E      [ц13 после DropNode] +29ms Node3 в other_nodes
+t=2147.1s E      [ц13 после DropNode] +232ms Node3 в free_nodes
+t=2192.0s W      AddNode cycles ц14 за 26 мс: err=ok status=OK node_name="Node3"
+t=2192.0s E      [ц14 после AddNode] +28ms Node3 в other_nodes
+t=2195.0s E      [ц14 после AddNode] +3.057s Node3 в nodes
+t=2237.0s W      DropNode cycles ц14 (Node3) за 29 мс: err=ok status=OK
+t=2237.0s E      [ц14 после DropNode] +30ms Node3 в other_nodes
+t=2237.2s E      [ц14 после DropNode] +231ms Node3 в free_nodes
+t=2282.1s W      AddNode cycles ц15 за 22 мс: err=ok status=OK node_name="Node3"
+t=2282.1s E      [ц15 после AddNode] +24ms Node3 в other_nodes
+t=2293.4s E      [ц15 после AddNode] +11.328s Node3 в nodes
+t=2327.1s W      DropNode cycles ц15 (Node3) за 26 мс: err=ok status=OK
+t=2327.1s E      [ц15 после DropNode] +31ms Node3 в other_nodes
+t=2327.3s E      [ц15 после DropNode] +232ms Node3 в free_nodes
+t=2372.2s W      AddNode cycles ц16 за 15 мс: err=ok status=OK node_name="Node3"
+t=2372.2s E      [ц16 после AddNode] +16ms Node3 в other_nodes
+t=2388.3s E      [ц16 после AddNode] +16.151s Node3 в nodes
+t=2417.4s W      DropNode cycles ц16 (Node3) за 22 мс: err=ok status=OK
+t=2417.4s E      [ц16 после DropNode] +23ms Node3 в other_nodes
+t=2417.6s E      [ц16 после DropNode] +224ms Node3 в free_nodes
+t=2462.6s W      AddNode cycles ц17 за 12 мс: err=ok status=OK node_name="Node3"
+t=2462.6s E      [ц17 после AddNode] +13ms Node3 в other_nodes
+t=2472.6s E      [ц17 после AddNode] +10.098s Node3 в nodes
+t=2507.8s W      DropNode cycles ц17 (Node3) за 20 мс: err=ok status=OK
+t=2507.8s E      [ц17 после DropNode] +22ms Node3 в other_nodes
+t=2508.0s E      [ц17 после DropNode] +224ms Node3 в free_nodes
+t=2552.9s W      AddNode cycles ц18 за 12 мс: err=ok status=OK node_name="Node3"
+t=2552.9s E      [ц18 после AddNode] +13ms Node3 в other_nodes
+t=2568.1s E      [ц18 после AddNode] +15.144s Node3 в nodes
+t=2598.2s W      DropNode cycles ц18 (Node3) за 20 мс: err=ok status=OK
+t=2598.2s E      [ц18 после DropNode] +22ms Node3 в other_nodes
+t=2598.4s E      [ц18 после DropNode] +223ms Node3 в free_nodes
+t=2643.3s W      AddNode cycles ц19 за 12 мс: err=ok status=OK node_name="Node3"
+t=2643.3s E      [ц19 после AddNode] +13ms Node3 в other_nodes
+t=2646.4s E      [ц19 после AddNode] +3.035s Node3 в nodes
+t=2688.4s W      DropNode cycles ц19 (Node3) за 19 мс: err=ok status=OK
+t=2688.4s E      [ц19 после DropNode] +23ms Node3 в other_nodes
+t=2688.6s E      [ц19 после DropNode] +225ms Node3 в free_nodes
+t=2733.4s W      AddNode cycles ц20 за 12 мс: err=ok status=OK node_name="Node3"
+t=2733.4s E      [ц20 после AddNode] +14ms Node3 в other_nodes
+t=2744.9s E      [ц20 после AddNode] +11.504s Node3 в nodes
+t=2778.5s W      DropNode cycles ц20 (Node3) за 14 мс: err=ok status=OK
+t=2778.5s E      [ц20 после DropNode] +16ms Node3 в other_nodes
+t=2778.7s E      [ц20 после DropNode] +217ms Node3 в free_nodes
+
+== итог cycles: цикл | AddNode | other_nodes мс | nodes мс | DropNode | other_nodes мс | free_nodes мс | закрытий потоков в окне AddNode / DropNode
+   1 | OK | 12 | 5651 | OK | -1 | 39 | 0 / 0
+   2 | OK | 25 | 20183 | OK | 34 | 236 | 0 / 0
+   3 | OK | 15 | 3040 | OK | 37 | 240 | 0 / 0
+   4 | OK | 23 | 9107 | OK | 26 | 227 | 0 / 0
+   5 | OK | 21 | 3054 | OK | -1 | 53 | 0 / 0
+   6 | OK | 22 | 8711 | OK | 26 | 227 | 0 / 0
+   7 | OK | 18 | 11737 | OK | 26 | 227 | 0 / 0
+   8 | OK | 17 | 5258 | OK | 34 | 237 | 0 / 0
+   9 | OK | 13 | 19568 | OK | 24 | 226 | 0 / 0
+  10 | OK | 12 | 12311 | OK | 28 | 230 | 0 / 0
+  11 | OK | 25 | 17188 | OK | 29 | 230 | 0 / 0
+  12 | OK | 13 | 3034 | OK | 19 | 221 | 0 / 0
+  13 | OK | 16 | 13137 | OK | 29 | 231 | 0 / 0
+  14 | OK | 27 | 3056 | OK | 30 | 230 | 0 / 0
+  15 | OK | 23 | 11328 | OK | 30 | 232 | 0 / 0
+  16 | OK | 15 | 16150 | OK | 22 | 224 | 0 / 0
+  17 | OK | 13 | 10097 | OK | 21 | 223 | 0 / 0
+  18 | OK | 12 | 15143 | OK | 22 | 222 | 0 / 0
+  19 | OK | 13 | 3035 | OK | 22 | 224 | 0 / 0
+  20 | OK | 13 | 11504 | OK | 15 | 217 | 0 / 0
+t=2823.7s E      после пробы: Node3 в free_nodes
+
+== итог потоков
+== поток N1 (cfg-probe-d2-N1-1795903506290677702)
+  пакетов 2993, пустых 2021, событий 8495
+  первый пакет через 4 мс после открытия, последний t=2827.6s
+  промежутки между пакетами: min 0s, медиана 513ms, p95 4.06s, max 4.085s
+     35  ET_CameraArmStateEvent CacheableEvent
+      3  ET_CameraArmStateEvent CacheableEvent external
+     35  ET_CameraArmStateEvent CameraArmStateEvent
+      3  ET_CameraArmStateEvent CameraArmStateEvent external
+    875  ET_CameraArmStateEvent RenewCachedEvent
+     75  ET_CameraArmStateEvent RenewCachedEvent external
+    200  ET_HostStatusChangedEvent HostStatus
+    116  ET_InternalHostStatus CacheableEvent
+    204  ET_InternalHostStatus InternalHostStatus
+    104  ET_InternalHostStatus RenewCachedEvent
+     88  ET_InternalHostStatus WithdrawCachedEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent external
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+    174  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     50  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    148  ET_ObjectActivatedEvent CacheableEvent
+   1434  ET_ObjectActivatedEvent CacheableEvent external
+    448  ET_ObjectActivatedEvent ObjectActivatedEvent
+   1598  ET_ObjectActivatedEvent ObjectActivatedEvent external
+   1170  ET_ObjectActivatedEvent RenewCachedEvent
+   1560  ET_ObjectActivatedEvent RenewCachedEvent external
+    100  ET_ObjectActivatedEvent WithdrawCachedEvent
+     57  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+== поток N2 (cfg-probe-d2-N2-1795903506290677702)
+  пакетов 3139, пустых 2063, событий 8573
+  первый пакет через 7 мс после открытия, последний t=2827.6s
+  промежутки между пакетами: min 0s, медиана 533ms, p95 4.088s, max 4.124s
+      3  ET_CameraArmStateEvent CacheableEvent
+     35  ET_CameraArmStateEvent CacheableEvent external
+      3  ET_CameraArmStateEvent CameraArmStateEvent
+     35  ET_CameraArmStateEvent CameraArmStateEvent external
+     75  ET_CameraArmStateEvent RenewCachedEvent
+    875  ET_CameraArmStateEvent RenewCachedEvent external
+    126  ET_HostStatusChangedEvent HostStatus
+     79  ET_InternalHostStatus CacheableEvent
+    130  ET_InternalHostStatus InternalHostStatus
+    104  ET_InternalHostStatus RenewCachedEvent
+     51  ET_InternalHostStatus WithdrawCachedEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     50  ET_IpDeviceStateChangedEvent RenewCachedEvent
+    174  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    116  ET_ObjectActivatedEvent CacheableEvent
+   1495  ET_ObjectActivatedEvent CacheableEvent external
+    269  ET_ObjectActivatedEvent ObjectActivatedEvent
+   1931  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    858  ET_ObjectActivatedEvent RenewCachedEvent
+   1926  ET_ObjectActivatedEvent RenewCachedEvent external
+     51  ET_ObjectActivatedEvent WithdrawCachedEvent
+    169  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+закрытий потоков сервером за пробу: 0
+== конец, журнал .run/d2/d2-20261129-030506.jsonl
+
+## прогон 2: фаза restart
+узел Node1, адрес 192.168.1.51:11371
+== Д2 (ЗАПИСЬ): старт 2026-11-29T03:52:34+05:00, журнал .run/d2/d2-20261129-035234.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-28T22:57:34Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-28T22:57:34Z
+t=   0.0s H      до: Node3 по супервизору 192.168.1.51:11572 [passing passing]
+t=   0.1s N1     первый пакет через 2 мс, событий 112
+t=   0.1s N2     первый пакет через 6 мс, событий 112
+
+=== restart: П-С-30, перезапуск задачи Node3 в домене и вход учёток домена
+t=  10.1s W      AddNode restart за 17 мс: err=ok status=OK node_name="Node3"
+t=  10.1s N3     [ц0 после AddNode] +36ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  24.1s N3     [ц0 после AddNode] +14.01s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  50.2s N3     [ц0 после AddNode] предел 40s
+t=  50.2s H      DELETE /tasks/ngp/Node3/jobs: 200  ok
+t=  56.2s H      +6.026s задача Node3: {Desired:stop Status:complete}
+t=  56.2s E      после остановки: Node3 в nodes
+t=  56.2s H      PUT /tasks/ngp/Node3/jobs: 201  ok
+t= 116.5s H      +1m0.231s Node3 по супервизору 192.168.1.51:11057 [passing passing] (был 192.168.1.51:11572)
+t= 116.5s N3     [ц0 после перезапуска] +1m0.261s первый успех root: ok; RenewSession2 error_code=AUTHENTICATE_CODE_OK token=true; ListUsers пользователей 3 [root root2 u1]
+t= 116.5s N3     [ц0 после перезапуска] +1m0.271s первый успех sys: ok; RenewSession2 error_code=AUTHENTICATE_CODE_OK token=true; ListUsers пользователей 3 [root root2 u1]
+t= 116.5s N3     [ц0 после перезапуска] +1m0.271s (членство nodes) Node3 в nodes; root ok; sys ok
+t= 120.6s N3     [ц0 после перезапуска] +1m4.342s опрос окончен
+t= 120.6s W      DropNode restart (Node3) за 28 мс: err=ok status=OK
+t= 120.6s N3     [ц0 после DropNode] +33ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 120.8s N3     [ц0 после DropNode] +239ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t= 132.9s N3     [ц0 после DropNode] +12.362s (2 с) Node3 в free_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t= 137.0s N3     [ц0 после DropNode] +16.408s опрос окончен
+t= 137.0s E      после пробы: Node3 в free_nodes
+
+== итог потоков
+== поток N1 (cfg-probe-d2-N1-1795906354805127878)
+  пакетов 151, пустых 91, событий 964
+  первый пакет через 2 мс после открытия, последний t=142.0s
+  промежутки между пакетами: min 0s, медиана 333ms, p95 4.059s, max 4.059s
+     70  ET_CameraArmStateEvent CacheableEvent
+      6  ET_CameraArmStateEvent CacheableEvent external
+     70  ET_CameraArmStateEvent CameraArmStateEvent
+      6  ET_CameraArmStateEvent CameraArmStateEvent external
+     35  ET_CameraArmStateEvent RenewCachedEvent
+      6  ET_CameraArmStateEvent RenewCachedEvent external
+     11  ET_HostStatusChangedEvent HostStatus
+     16  ET_InternalHostStatus CacheableEvent
+     19  ET_InternalHostStatus InternalHostStatus
+      4  ET_InternalHostStatus RenewCachedEvent
+      3  ET_InternalHostStatus WithdrawCachedEvent
+     14  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+     14  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      7  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     88  ET_ObjectActivatedEvent CacheableEvent
+    193  ET_ObjectActivatedEvent CacheableEvent external
+    103  ET_ObjectActivatedEvent ObjectActivatedEvent
+    203  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     44  ET_ObjectActivatedEvent RenewCachedEvent
+     32  ET_ObjectActivatedEvent RenewCachedEvent external
+      5  ET_ObjectActivatedEvent WithdrawCachedEvent
+      3  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+== поток N2 (cfg-probe-d2-N2-1795906354805127878)
+  пакетов 145, пустых 90, событий 910
+  первый пакет через 6 мс после открытия, последний t=142.0s
+  промежутки между пакетами: min 0s, медиана 469ms, p95 4.085s, max 4.086s
+      6  ET_CameraArmStateEvent CacheableEvent
+     70  ET_CameraArmStateEvent CacheableEvent external
+      6  ET_CameraArmStateEvent CameraArmStateEvent
+     70  ET_CameraArmStateEvent CameraArmStateEvent external
+      6  ET_CameraArmStateEvent RenewCachedEvent
+     35  ET_CameraArmStateEvent RenewCachedEvent external
+      8  ET_HostStatusChangedEvent HostStatus
+     14  ET_InternalHostStatus CacheableEvent
+     16  ET_InternalHostStatus InternalHostStatus
+      4  ET_InternalHostStatus RenewCachedEvent
+      2  ET_InternalHostStatus WithdrawCachedEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent
+     14  ET_IpDeviceStateChangedEvent CacheableEvent external
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     14  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      7  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     66  ET_ObjectActivatedEvent CacheableEvent
+    193  ET_ObjectActivatedEvent CacheableEvent external
+     75  ET_ObjectActivatedEvent ObjectActivatedEvent
+    208  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     32  ET_ObjectActivatedEvent RenewCachedEvent
+     44  ET_ObjectActivatedEvent RenewCachedEvent external
+      3  ET_ObjectActivatedEvent WithdrawCachedEvent
+      5  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+закрытий потоков сервером за пробу: 0
+== конец, журнал .run/d2/d2-20261129-035234.jsonl
+exit=0

@@ -1,0 +1,232 @@
+== Опорные утверждения ==
+[ok] IS/HostAgent.cpp:590 ← explicitly && NRuntimeConfig::CEnvar::EnableConsulConfigManager()
+[ok] IS/HostAgent.cpp:598 ← m_ticketArchive->AddNode(newDomainName, m_node, vaultRootKey)
+[ok] IS/HostAgent.cpp:601 ← InitNewSharedDatabase(newDomainName, explicitly)
+[ok] IS/HostAgent.cpp:549 ← shdbManager->Archive(newDomainName, explicitly)
+[ok] IS/SharedDatabaseManager.cpp:101 ← CArchiveGuard guard
+[ok] IS/SharedDatabaseManager.cpp:364 ← InitManagers(m_createVaultConfiguration)
+[ok] IS/SharedDatabaseManager.cpp:365 ← m_state = STATE_NORMAL
+[ok] IS/Domain.cpp:576 ← AddVaultRootKeyToAddingTickets
+[ok] IS/Domain.cpp:578 ← GetVaultRootKeyEncrypted(m_localNode.Name())
+[ok] IS/Domain.cpp:587 ← ticket.VaultRootKeyEncrypted.length() != 0
+[ok] IS/Domain.cpp:1004 ← AddVaultRootKeyToAddingTickets(dst)
+[ok] IS/Domain.cpp:1128 ← AddVaultRootKeyToAddingTickets(fitted)
+[ok] IS/TicketArchive.cpp:353 ← Joining node Proclaims first with an empty root key
+[ok] IS/TicketArchive.cpp:355 ← IsVaultRootKeyEnrichment(oldTicket, t)
+[ok] IS/TicketArchive.cpp:447 ← merged.VaultRootKeyEncrypted.empty()
+[ok] IS/ConfigRepo.cpp:199 ← std::make_unique<ConfigSnapshot>
+[ok] IS/ConfigRepo.cpp:205 ← m_snapshot->Init()
+[ok] IS/ConfigSnapshot.cpp:190 ← ApplyStorageSnapshot(m_backend->Load()
+[ok] IS/ConfigSnapshot.cpp:67 ← return "vault is not available"
+[ok] IS/ConfigSnapshot.cpp:73 ← packet.Secrets = vault->GetSecrets(key, secretsConfig)
+[ok] IS/ConfigSnapshot.cpp:95 ← auto error = HydrateSecrets
+[ok] IS/SharedDatabaseManager.cpp:275 ← CreateVaultManager
+[ok] IS/SharedDatabaseManager.cpp:276 ← m_configRepo->SetVaultManager(vm)
+[ok] IS/VaultManager.cpp:95 ← std::string getRootKeyName
+[ok] IS/VaultManager.cpp:97 ← shared ? VAULT_MANAGER_SHARED_PREFIX
+[ok] IS/VaultManager.cpp:1185 ← vm->ChangeState(false)
+[ok] IS/ConfigSnapshot.cpp:176 ← void SetVaultManager
+[ok] IS/ConfigSnapshot.cpp:180 ← Reload()
+[ok] IS/ConfigSnapshot.cpp:207 ← ApplyStorageSnapshot(m_backend->Load()
+[ok] IS/VaultManager.cpp:1043 ← tryInitVaultBackend(false
+[ok] IS/VaultManager.cpp:1049 ← throw std::runtime_error("Failed to initialize vault backend")
+[ok] IS/KeyStorage.cpp:266 ← GetVaultRootKeyEncrypted()
+[ok] IS/KeyStorage.cpp:268 ← throw std::runtime_error("Vault root key is not provisioned")
+[ok] IS/HostAgent.cpp:943 ← GetVaultRootKeyEncrypted(m_node.Name())
+[ok] IS/Domain.cpp:1105 ← ArchiveSharedDatabase()
+[ok] IS/Domain.cpp:1117 ← ReplicateSharedDatabase
+[ok] IS/SharedDatabaseManagerConsul.cpp:30 ← OnReplicationFinished()
+[ok] IS/SharedDatabaseManager.cpp:146 ← vaultManager->DeferredInit()
+[ok] IS/VaultManager.cpp:1080 ← bool DeferredInit() override
+[ok] IS/VaultManager.cpp:1087 ← m_backends.emplace_back
+[ok] IS/VaultManager.cpp:1091 ← scheduleBackendInit()
+[ok] IS/VaultManager.cpp:1135 ← tryInitVaultBackend(false
+[ok] IS/VaultManager.cpp:1142 ← scheduleBackendInit()
+[ok] IS/VaultManager.cpp:47 ← BACKEND_INIT_BASE_TIMEOUT(30)
+[ok] IS/VaultManager.cpp:48 ← BACKEND_INIT_BASE_TIMEOUT * 3
+[ok] IS/Domain.cpp:1157 ← SyncNodeStates()
+[ok] IS/Domain.cpp:1158 ← NotifyTicketChanged()
+[ok] IS/ConfigSnapshot.cpp:589 ← Skip XML/vault for unchanged objects
+[ok] IS/ConfigSnapshot.cpp:594 ← knownVersions.emplace
+[ok] IS/ConfigSnapshot.cpp:130 ← known->second == ConfigCodec::VersionIdFromStored
+[ok] IS/ConfigSnapshot.cpp:600 ← HydrateDecodedSecrets(
+[ok] IS/ConfigSnapshot.cpp:205 ← void Reload()
+[ok] IS/ConfigSnapshot.cpp:210 ← void SynchronizeFromPeers()
+[ok] IS/HostAgent.cpp:329 ← m_ticketArchive = CreateTicketArchive()
+[ok] IS/TicketArchive.cpp:107 ← Load()
+[ok] IS/TicketArchive.cpp:481 ← m_backend.Load(adapter)
+[ok] SM/PersistenceBackendDecorator.cpp:227 ← GetConfigPart(serviceName, nis::CONF_MAIN)
+[ok] SM/PersistenceBackendDecorator.cpp:246 ← GetConfigPart(serviceName, nis::CONF_SECRETS)
+[ok] SM/PersistenceBackendDecorator.cpp:346 ← Detected config change!
+[ok] SM/PersistenceBackendDecorator.cpp:347 ← m_backend.Reset()
+[ok] SM/SecurityManagerImpl.cpp:1199 ← m_config.Reset()
+[ok] SM/SecurityManagerImpl.cpp:1234 ← GetConfigPart(serviceName, NIS::CONF_MAIN)
+[ok] SM/SecurityManagerImpl.cpp:1253 ← GetConfigPart(serviceName, NIS::CONF_SECRETS)
+[ok] NBL/AuthenticateService.cpp:966 ← GetDomainName()
+[ok] NBL/AuthenticateService.cpp:970 ← grpc::UNAVAILABLE
+[ok] NBL/AuthenticateService.cpp:987 ← TryAuthenticateRemoteClient
+[ok] SMC/src/Authenticate.cpp:173 ← AuthenticateCode result = AuthenticateCode::GeneralError
+[ok] SMC/src/Authenticate.cpp:209 ← catch (const CORBA::Exception& e)
+[ok] SMC/src/Authenticate.cpp:213 ← return result
+[ok] NBL/AuthenticateService.cpp:82 ← case AuthenticateCode::GeneralError
+[ok] NBL/AuthenticateService.cpp:83 ← AUTHENTICATE_CODE_GENERAL_ERROR
+[ok] IS/SecurityManager.cpp:803 ← DoPreAuthenticate(login)
+[ok] IS/SecurityManager.cpp:805 ← catch (const std::exception& e)
+[ok] SM/ObjrefGetters.h:38 ← throw CORBA::OBJECT_NOT_EXIST()
+[ok] CH/LazyObjref.h:46 ← MIN_CHECK_INTERVAL(3)
+[ok] CH/LazyObjref.h:51 ← _non_existent()
+[ok] CH/LazyObjref.h:60 ← m_getter()
+[ok] IS/SecurityManager.cpp:949 ← if (rc == VRFail)
+[ok] IS/SecurityManager.cpp:976 ← throw InfraServer::SecurityManager::AuthFailed()
+[ok] SMC/src/Authenticate.cpp:82 ← catch (const SecurityManager::AuthFailed&)
+[ok] SMC/src/Authenticate.cpp:85 ← AuthenticateCode::WrongCredentials
+[ok] NBL/SecurityService.cpp:3143 ← USER_RIGHTS_SETUP_ACCESS_ALL
+[ok] NBL/SecurityService.cpp:3956 ← sm->SetConfig(packet)
+[ok] NBL/SecurityService.cpp:3960 ← updatePasswords
+[ok] SM/ChangeSetConverter.h:1278 ← changeset->Created
+[ok] SM/ChangeSetConverter.h:1280 ← NIS::CONF_MAIN | NIS::CONF_SECRETS
+[ok] SM/ChangeSetConverter.h:1283 ← current_security_config.Save
+[ok] SM/SecurityManagerImpl.cpp:1276 ← m_sharedRepo->Commit
+[ok] NBL/SecurityService.cpp:2374 ← sm->SetPasswordsEx(passwords)
+[ok] IS/SecurityManager.cpp:1153 ← m_authBackend->SetPasswords
+[ok] SM/PersistenceBackendDecorator.cpp:103 ← WriteConfig(copy.get())
+[ok] SM/PersistenceBackendDecorator.cpp:273 ← nis::CONF_MAIN | nis::CONF_SECRETS
+[ok] SM/PersistenceBackendDecorator.cpp:277 ← m_sharedRepo->Commit
+[ok] NBL/SecurityService.cpp:3312 ← sm->SetPasswordsEx(passwords)
+[ok] NBL/SecurityService.cpp:3331 ← ForceSyncConfigSnapshot
+[ok] IS/ConfigRepo.cpp:835 ← nis::SConfigChangedEvent configChanged
+[ok] IS/ConfigRepo.cpp:855 ← NCommonNotification::MakeEvent
+[ok] IS/ConfigRepo.cpp:737 ← m_snapshot->Reload()
+[ok] P/security/SecurityService.proto:54 ← rpc ChangePassword
+[ok] P/security/SecurityService.proto:234 ← rpc ChangeConfig
+[ok] P/security/SecurityService.proto:412 ← modified_user_passwords
+[ok] P/maintenance/ConfigurationManager.proto:119 ← rpc RestoreBackup
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 103, расхождений: 0
+
+== Ссылки заметки ==
+заметка:21 ../ngp.axxon/CIS/InfraServer/Domain.cpp:576-591 | void AddVaultRootKeyToAddingTickets(Tickets& tickets) const
+заметка:21 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:589-595 | // Skip XML/vault for unchanged objects on watch (fullReplace). Reload/Init force a full d
+заметка:27 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:577-601 | InfraServer::Domain* Proclaim(const char* newDomainName, bool explicitly) override
+заметка:27 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:535-550 | void InitNewSharedDatabase(const char* newDomainName, bool explicitly)
+заметка:27 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:89-111 | void SharedDatabaseManagerBaseImpl::Archive(const char* newDomainName, CORBA::Boolean crea
+заметка:27 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:352-370 | void SharedDatabaseManagerBaseImpl::CArchiveGuard::init()
+заметка:29 ../ngp.axxon/CIS/InfraServer/Domain.cpp:576-592 | void AddVaultRootKeyToAddingTickets(Tickets& tickets) const
+заметка:29 ../ngp.axxon/CIS/InfraServer/Domain.cpp:991-1005 | void FitTickets(const Tickets& src, Tickets& dst)
+заметка:29 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1125-1139 | virtual void DistributeTickets(const Tickets& tickets) override
+заметка:31 ../ngp.axxon/CIS/InfraServer/TicketArchive.cpp:348-356 | const TTicket &oldTicket(*it);
+заметка:31 ../ngp.axxon/CIS/InfraServer/TicketArchive.cpp:430-452 | void SaveTicket(const boost::mutex::scoped_lock &lock, const TTicket &t)
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:186-206 | ConfigRepo(
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:188-203 | void Init()
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:60-80 | // Returns empty string on success / nothing to hydrate; otherwise error text.
+заметка:35 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:598-607 | // Decode + vault resolve outside the snapshot lock (GetSecrets may re-enter ConfigRepo).
+заметка:37 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:254-277 | void SharedDatabaseManagerBaseImpl::InitManagers(bool createVaultConfiguration) noexcept
+заметка:37 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:35-41 | const std::string VAULT_MANAGER_LOCAL_PREFIX = "local";
+заметка:37 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:95-98 | std::string getRootKeyName(const std::string& vaultMode, bool shared = true)
+заметка:37 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1152-1186 | PVaultManager CreateVaultManager(DECLARE_LOGGER_ARG, PConfigRepo repo, PKeyStorage keyStor
+заметка:39 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:176-181 | void SetVaultManager(PVaultManager vault)
+заметка:39 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:205-208 | void Reload()
+заметка:39 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1032-1049 | InfraServer::New::TSecrets GetSecrets(const std::string& serviceName, const serialization:
+заметка:39 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:338-356 | void Init(bool createVaultConfiguration) override
+заметка:39 ../ngp.axxon/CIS/InfraServer/KeyStorage.cpp:254-275 | NCrypto::SecureData Load(const std::string&) const override
+заметка:39 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:940-946 | InfraServer::KeyBlob* GetVaultRootKeyEncrypted() override
+заметка:43 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1103-1118 | virtual bool DoActivate() override
+заметка:43 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManagerConsul.cpp:26-31 | void Replicate() override
+заметка:43 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:129-155 | void SharedDatabaseManagerBaseImpl::OnReplicationFinished()
+заметка:45 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1080-1100 | bool DeferredInit() override
+заметка:45 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1118-1143 | void scheduleBackendInit()
+заметка:45 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:47-48 | const std::chrono::seconds BACKEND_INIT_BASE_TIMEOUT(30);
+заметка:45 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1027-1028 | m_timeout(NUtils::CreateTimeoutGeneratorWithBackoff(BACKEND_INIT_BASE_TIMEOUT, BACKEND_INI
+заметка:47 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1155-1159 | virtual void OnTicketArchiveChanged(const TTicket& t) override
+заметка:49 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-596 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outC
+заметка:49 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:117-139 | DecodedCache DecodeSnapshot(
+заметка:51 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:188-214 | void Init()
+заметка:51 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:127-139 | if (!knownVersions.empty())
+заметка:51 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:598-607 | // Decode + vault resolve outside the snapshot lock (GetSecrets may re-enter ConfigRepo).
+заметка:57 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:188-203 | void Init()
+заметка:57 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:60-80 | // Returns empty string on success / nothing to hydrate; otherwise error text.
+заметка:58 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:176-181 | void SetVaultManager(PVaultManager vault)
+заметка:58 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:205-208 | void Reload()
+заметка:58 ../ngp.axxon/CIS/InfraServer/KeyStorage.cpp:266-275 | const InfraServer::KeyBlob_var encryptedKey = hostAgent->GetVaultRootKeyEncrypted();
+заметка:59 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1155-1159 | virtual void OnTicketArchiveChanged(const TTicket& t) override
+заметка:59 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:940-946 | InfraServer::KeyBlob* GetVaultRootKeyEncrypted() override
+заметка:60 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1080-1100 | bool DeferredInit() override
+заметка:60 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1133-1143 | void handleBackendInit()
+заметка:61 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:589-600 | // Skip XML/vault for unchanged objects on watch (fullReplace). Reload/Init force a full d
+заметка:61 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:127-131 | if (!knownVersions.empty())
+заметка:62 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:327-348 | void checkEvents() const
+заметка:62 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:214-264 | VersionedBackend* LoadAuthBackend()
+заметка:63 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1196-1200 | if (changedObjects.find(SECURITY_MANAGER_CONFIG) != changedObjects.end())
+заметка:63 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1226-1267 | IConfiguration* LoadConfiguration()
+заметка:64 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:127-139 | if (!knownVersions.empty())
+заметка:64 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:598-607 | // Decode + vault resolve outside the snapshot lock (GetSecrets may re-enter ConfigRepo).
+заметка:65 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:329-330 | m_ticketArchive = CreateTicketArchive();
+заметка:65 ../ngp.axxon/CIS/InfraServer/TicketArchive.cpp:475-483 | void Load()
+заметка:65 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:176-181 | void SetVaultManager(PVaultManager vault)
+заметка:69 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:309-330 | CHostAgentImpl(const char *globalObjectName, NCorbaHelpers::IContainerNamed* container, st
+заметка:69 ../ngp.axxon/CIS/InfraServer/TicketArchive.cpp:101-108 | CTicketArchive(DECLARE_LOGGER_ARG, NCorbaHelpers::PReactor reactor, TBackend&& backend) :
+заметка:69 ../ngp.axxon/CIS/InfraServer/TicketArchive.cpp:475-483 | void Load()
+заметка:71 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1032-1049 | InfraServer::New::TSecrets GetSecrets(const std::string& serviceName, const serialization:
+заметка:87 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:957-971 | template<typename TResp>
+заметка:87 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:973-998 | auto asyncCall = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor,
+заметка:89 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:167-174 | static const auto thisMethod = std::string{"TryAuthenticateRemoteClient"};
+заметка:89 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:45-113 | AuthenticateCode tryAuthenticateCommonPart(const std::string& methodName, DECLARE_LOGGER_A
+заметка:89 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:190-213 | result = tryAuthenticateCommonPart(thisMethod, GET_LOGGER_PTR, sm, login, password,
+заметка:89 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:402-408 | void AuthenticateExHandler(const bl::auth::AuthenticateRequest& req,
+заметка:89 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:73-121 | void processAuthError(bl::auth::AuthenticateResponseEx& resp, NSecurityManager::Authentica
+заметка:91 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:214-257 | VersionedBackend* LoadAuthBackend()
+заметка:91 ../ngp.axxon/CIS/InfraServer/SecurityManager.cpp:798-810 | virtual InfraServer::SecurityManager::OctetSeq*
+заметка:93 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:352-370 | void SharedDatabaseManagerBaseImpl::CArchiveGuard::init()
+заметка:93 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:27-41 | result_type operator()()
+заметка:93 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/LazyObjref.h:41-70 | var_type Get()
+заметка:95 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1226-1267 | IConfiguration* LoadConfiguration()
+заметка:95 ../ngp.axxon/CIS/InfraServer/SecurityManager.cpp:936-977 | rc = m_authBackend->VerifyResponse(
+заметка:95 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:82-86 | catch (const SecurityManager::AuthFailed&)
+заметка:99 ../ngp.axxon/BL/NativeBL/AuthenticateService.cpp:966-971 | const auto domain = m_nodesStateWatchdog->GetDomainName();
+заметка:100 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:173-174 | AuthenticateCode result = AuthenticateCode::GeneralError;
+заметка:100 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:205-213 | catch (const std::exception& ex)
+заметка:101 ../ngp.axxon/CIS/SecurityManager/client/src/Authenticate.cpp:82-86 | catch (const SecurityManager::AuthFailed&)
+заметка:117 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:54-59 | rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordResponse) {
+заметка:117 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:234-239 | rpc ChangeConfig (ChangeConfigRequest) returns (ChangeConfigResponse) {
+заметка:117 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395-425 | message ChangeConfigRequest
+заметка:121 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3142-3153 | void ensureHasPermissions(PSessionReader const& session,
+заметка:121 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3876-3965 | void ChangeConfigHandler(
+заметка:123 ../ngp.axxon/CIS/InfraServer/SecurityManager.cpp:607-628 | virtual void SetConfig( const InfraServer::SecurityManager::SConfigPacket& factual_config_
+заметка:123 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1225-1233 | current_security_config.GetManager().SetSystemIntegrityReactionMode(changes.systemIntegrit
+заметка:123 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1275-1285 | NIS::SChangeSet* ConvertConfigInChangeSet(const NSM::IConfiguration& current_security_conf
+заметка:123 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1270-1277 | void SaveConfiguration( const InfraServer::SecurityManager::SConfigPacket& factual_config_
+заметка:125 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2338-2374 | void updatePasswords(const PSessionReader& session, const std::string& peer, ISM::ISecurit
+заметка:125 ../ngp.axxon/CIS/InfraServer/SecurityManager.cpp:1134-1162 | ::InfraServer::SecurityManager::SUserPasswordResultSeq* SetPasswordsEx(const ::InfraServer
+заметка:125 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:98-105 | virtual passwordsResultMap_t SetPasswords(const passwordsMap_t& passwds, int previousPassw
+заметка:125 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:267-277 | void WriteConfig(const VersionedBackend* backend)
+заметка:127 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3949-3961 | ISM::SConfigPacket packet;
+заметка:127 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3265-3332 | void ChangePasswordHandler(bl::security::ChangePasswordRequest const& req,
+заметка:131 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:117-139 | DecodedCache DecodeSnapshot(
+заметка:131 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:575-607 | void ApplyStorageSnapshot(RepoStorageSnapshot snapshot, bool notify, SnapshotChanges* outC
+заметка:131 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:1032-1049 | InfraServer::New::TSecrets GetSecrets(const std::string& serviceName, const serialization:
+заметка:131 ../ngp.axxon/CIS/InfraServer/KeyStorage.cpp:254-275 | NCrypto::SecureData Load(const std::string&) const override
+заметка:133 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:807-857 | void OnSnapshotChanged(const SnapshotChanges& changes)
+заметка:133 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:327-348 | void checkEvents() const
+заметка:133 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1196-1200 | if (changedObjects.find(SECURITY_MANAGER_CONFIG) != changedObjects.end())
+заметка:139 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/maintenance/ConfigurationManager.proto:110-120 | service ConfigurationManager
+заметка:140 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:732-738 | void ApplyExternalStorageChange() override
+заметка:141 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:89-111 | void SharedDatabaseManagerBaseImpl::Archive(const char* newDomainName, CORBA::Boolean crea
+заметка:141 ../ngp.axxon/CIS/InfraServer/SharedDatabaseManager.cpp:352-370 | void SharedDatabaseManagerBaseImpl::CArchiveGuard::init()
+заметка:147 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:589-600 | // Skip XML/vault for unchanged objects on watch (fullReplace). Reload/Init force a full d
+заметка:147 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:127-131 | if (!knownVersions.empty())
+
+Всего ссылок-диапазонов: 109, ошибок: 0
+
+== Обязательные элементы ==
+[ok] **Н-Д1 — да.**
+[ok] **Н-Д2 — частично.**
+[ok] **Н-Д3 — частично.**
+[ok] Первый `ADDING` без ключа, `ConfigSnapshot.Init`
+[ok] Пришёл тикет с ключом
+[ok] `Detected config change` в PersistenceDecorator
+[ok] Перезапуск процесса узла
+[ok] `SecurityService.ChangeConfig` с одним элементом `modified_user_passwords`
+[ok] `ChangePassword` от имени выделенного пользователя
+Обязательных элементов: 9, расхождений: 0
+
+ИТОГ: опор 103, ссылок-диапазонов 109, обязательных элементов 9, расхождений 0

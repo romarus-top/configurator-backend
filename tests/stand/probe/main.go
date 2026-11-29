@@ -201,6 +201,11 @@ func main() {
 	o1Live := flag.Bool("o1-live", false, "ЗАПИСЬ: волна И2 — живой индекс бакенда через Node1, остановка Node2 через супервизор на 60 с и запуск; связь Node2 и камер в индексе; затем python3 scripts/stand-nodes.py")
 	d1Live := flag.Bool("d1-live", false, "ЗАПИСЬ: волна И1 — живой индекс бакенда через Node1, AddNode и DropNode Node3; изменения узлов в потоке и allocated Node3; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
 	d1 := flag.Bool("d1", false, "ЗАПИСЬ: волна Д1 — AddNode Node3 через Node1 (узкая учётка, неверный адрес, штатно, повтор), DropNode Node3 и повтор при открытых PullEvents на Node1, Node2, Node3; журнал .run/d1/; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
+	d2 := flag.Bool("d2", false, "ЗАПИСЬ: волна Д2 плана С-пробы-П-С-29-36 — PullEvents на Node1 и Node2 всю пробу; auth — циклы AddNode/DropNode Node3 с опросом входа root и системной учётки на Node3 раз в 2 с до 180 с (П-С-30); cycles — циклы AddNode → пауза → DropNode → пауза (П-С-29); журнал .run/d2/; Node3 после пробы свободен, иначе .run/nodeflip drop Node3")
+	d2Phases := flag.String("d2-phases", "", "фазы -d2 через запятую: auth,cycles,restart,chpass; пусто — auth и cycles (restart и chpass только явно: перезапуск задачи Node3 супервизором; ChangeConfig u1 тем же паролем, П-С-37)")
+	d2Auth := flag.Int("d2-auth-cycles", 5, "число циклов фазы auth для -d2")
+	d2Cycles := flag.Int("d2-cycles", 20, "число циклов фазы cycles для -d2")
+	d2Hold := flag.Duration("d2-hold", 45*time.Second, "пауза после AddNode и после DropNode в фазе cycles для -d2")
 	d1Ident := flag.Bool("d1-ident", false, "ЗАПИСЬ: волна Д1 — AddNode с именем Node3 и CORBA-адресами Node4, AddNode неизвестного имени; вошедший узел проба сразу исключает; журнал .run/d1/")
 	c1 := flag.String("c1", "", "волна С1 (П-С-7): before — состояние через Node1, ключи Consul, POST /v1/config/backup с копией в .run/c1/ и CollectBackup Node1, Node2; restore — ЗАПИСЬ, все узлы останавливаются: POST /v1/config/restore снимком фазы before, запуск задач, ожидание NativeBL и сравнение состояний; только после «да» владельца")
 	c1Wait := flag.Duration("c1-wait", 2*time.Minute, "сколько -c1 restore ждёт, что супервизор сам запустит задачи")
@@ -279,6 +284,10 @@ func main() {
 	}
 	if *d1Ident {
 		probeD1Ident(nodes, creds, ".run/d1")
+		return
+	}
+	if *d2 {
+		probeD2(nodes, creds, ".run/d2", *d2Phases, *d2Auth, *d2Cycles, *d2Hold)
 		return
 	}
 	if *d1 {

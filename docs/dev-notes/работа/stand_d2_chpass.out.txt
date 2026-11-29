@@ -1,0 +1,62 @@
+== П-С-37: go run ./tests/stand/probe -d2 -d2-phases chpass, 2026-11-29 11:23:29 (+05), журнал .run/d2/d2-20261129-112329.jsonl
+== строки фаз (без пакетов событий)
+узел Node1, адрес 192.168.1.51:11371
+== Д2 (ЗАПИСЬ): старт 2026-11-29T11:23:29+05:00, журнал .run/d2/d2-20261129-112329.jsonl
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-29T06:28:29Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-29T06:28:29Z
+t=   0.0s H      до: Node3 по супервизору 192.168.1.51:11057 [passing passing]
+t=   0.1s N1     первый пакет через 5 мс, событий 76
+t=   0.1s N2     первый пакет через 6 мс, событий 84
+t=  10.1s H      [chpass] u1 index=947c9c8d-d39f-43bd-8012-0b668d7d0ab6
+t=  10.1s W      AddNode chpass за 18 мс: err=ok status=OK node_name="Node3"
+t=  10.1s N3     [ц0 после AddNode] +37ms (членство other_nodes) Node3 в other_nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  13.2s N3     [ц0 после AddNode] +3.095s (членство nodes) Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  51.7s N3     [ц0 после AddNode] +41.67s опрос окончен
+t=  51.8s N3     [chpass] перед ChangeConfig: Node3 в nodes; root error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS; sys error_code=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+t=  51.8s N1     [chpass] ChangeConfig modified_user_passwords u1 (тот же пароль): ok
+t=  51.8s N3     [ц0 после ChangeConfig] +66ms первый успех root: ok; RenewSession2 error_code=AUTHENTICATE_CODE_OK token=true; ListUsers пользователей 3 [root root2 u1]
+t=  51.8s N3     [ц0 после ChangeConfig] +78ms первый успех sys: ok; RenewSession2 error_code=AUTHENTICATE_CODE_OK token=true; ListUsers пользователей 3 [root root2 u1]
+t=  51.8s N3     [ц0 после ChangeConfig] +78ms (членство nodes) Node3 в nodes; root ok; sys ok
+t=  55.9s N3     [ц0 после ChangeConfig] +4.144s опрос окончен
+t=  55.9s N1     [chpass] вход u1 на Node1 после ChangeConfig: ok
+t=  55.9s W      DropNode chpass (Node3) за 23 мс: err=ok status=OK
+t=  55.9s N3     [ц0 после DropNode] +26ms (членство other_nodes) Node3 в other_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+t=  56.1s N3     [ц0 после DropNode] +229ms (членство free_nodes) Node3 в free_nodes; root Unavailable "server is currently being initialized, try again later"; sys Unavailable "server is currently being initialized, try again later"
+
+== журнал InfraServer Node3: новые строки после пробы (tail -n +7392, всего 274), число строк с маркером
+Ticket added: ADDING=1
+Ticket merged=2
+GetSecrets failed for security/=4
+Vault root key is not provisioned=2
+Detected repository change=4
+Detected config change=3
+Loading SecurityManager config=5
+Loading configuration with revision=3
+
+== ошибки vault (строка: время) — все при приёме, до ChangeConfig в 11:24:21.2
+61:~[2814476]; 11:23:39.629
+62:~[2814476]; 11:23:39.629
+65:~[2814476]; 11:23:39.630
+66:~[2814476]; 11:23:39.630
+67:~[2814476]; 11:23:39.631
+68:~[2814476]; 11:23:39.631
+
+== смена ревизий security после ChangeConfig
+124:~[2814477]; 11:23:41.672; /SecurityManager/App/PersistenceDecorator: Detected config change!
+125:~[2814477]; 11:23:41.672; /SecurityManager/App/PersistenceDecorator: Loading configuration with revision: 1346.0.0.0.1346
+215:~[2814657]; 11:24:21.304; /SharedDatabaseManagement/App/Common20261129T035334: Detected repository change! new index: 81174 (DC: primary)
+217:~[3237719]; 11:24:21.305; /SharedDatabaseManagement/App/Common20261129T112339: Detected repository change! new index: 81174 (DC: primary)
+224:~[3238389]; 11:24:21.309; /SecurityManagerImpl: Loading SecurityManager config revision: 81174.53005.0.0.81174
+228:~[3237719]; 11:24:21.314; /SharedDatabaseManagement/App/Common20261129T112339: Detected repository change! new index: 81175 (DC: primary)
+231:~[3238389]; 11:24:21.316; /SecurityManagerImpl: Loading SecurityManager config revision: 81174.53005.0.0.81174
+234:~[2814657]; 11:24:21.316; /SharedDatabaseManagement/App/Common20261129T035334: Detected repository change! new index: 81175 (DC: primary)
+238:~[2814476]; 11:24:21.334; /SecurityManager/App/PersistenceDecorator: Detected config change!
+239:~[2814476]; 11:24:21.334; /SecurityManager/App/PersistenceDecorator: Loading configuration with revision: 81175.0.0.0.81175
+266:~[2814475]; 11:24:25.473; /SecurityManagerImpl: Loading SecurityManager config revision: 81174.53005.0.0.81174
+
+== после пробы: .run/nodestate.bin
+EnumerateNodes: uid=hosts/Node2 name=Node2 display="Node2" state=STARTED allocated=true
+EnumerateNodes: uid=hosts/Node1 name=Node1 display="Node1" state=STARTED allocated=true
+EnumerateNodes: uid=hosts/Node3 name=Node3 display="Node3" state=STARTED allocated=false
+  Node hosts/Node2 "Node2"
+  Node hosts/Node1 "Node1"
