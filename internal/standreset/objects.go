@@ -447,12 +447,12 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 	remove = nil
 	for key, storage := range current.storages {
 		desiredStorage, wanted := desiredStorages[key]
-		if !wanted {
-			continue
-		}
+		// Сброс стирает данные удаляемых томов и хранилищ: иначе следующий тест на том же каталоге
+		// получает already_formatted (Р3-2, решение владельца 2026-11-29). Тома лишнего хранилища
+		// удаляются раньше него: хранилище с двумя object-томами и erase_volume_data NGP не удаляет (Р3-4).
 		for _, volume := range storage.volumes {
-			if !hasDesiredVolume(desiredStorage.Volumes, volume) {
-				remove = append(remove, ngp.UnitRemove{UID: volume.UID, Type: "ArchiveVolume"})
+			if !wanted || !hasDesiredVolume(desiredStorage.Volumes, volume) {
+				remove = append(remove, ngp.RemoveErasingData(volume.UID, "ArchiveVolume"))
 			}
 		}
 	}
@@ -462,7 +462,7 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 	remove = nil
 	for key, storage := range current.storages {
 		if _, wanted := desiredStorages[key]; !wanted {
-			remove = append(remove, ngp.UnitRemove{UID: storage.unit.UID, Type: "MultimediaStorage"})
+			remove = append(remove, ngp.RemoveErasingData(storage.unit.UID, "MultimediaStorage"))
 		}
 	}
 	if err := o.remove(ctx, "хранилища", remove); err != nil {

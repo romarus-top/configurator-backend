@@ -286,6 +286,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	}
 
 	for _, unit := range req.GetRemoved() {
+		s.recordRemovalLocked(unit)
 		if s.removeCreationLocked(resp, unit) {
 			continue
 		}
@@ -1034,4 +1035,16 @@ func (s *Server) publishStorageChanged(storage Storage, action eventspb.ConfigCh
 	}
 	// NGP: ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-287 и ComponentModel.cpp:1667-1677 — id является точкой доступа хранилища.
 	s.PublishEvent(newArchiveChangedEvent(storage.UID+"/MultimediaStorage", archiveAction))
+}
+
+// recordRemovalLocked пишет удаляемый объект и его булевы свойства в журнал Removals.
+// Данных томов на диске подделка не держит: свойства только записываются.
+func (s *Server) recordRemovalLocked(unit *configpb.Unit) {
+	props := map[string]bool{}
+	for _, property := range unit.GetProperties() {
+		if value, ok := property.GetValue().(*configpb.Property_ValueBool); ok {
+			props[property.GetId()] = value.ValueBool
+		}
+	}
+	s.removals = append(s.removals, Removal{UID: unit.GetUid(), Type: unit.GetType(), Props: props})
 }

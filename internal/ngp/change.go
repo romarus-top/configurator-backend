@@ -37,10 +37,25 @@ type Nested struct {
 // PropGroup — группа свойств (Property.value_properties), например connection_params тома.
 type PropGroup map[string]any
 
-// UnitRemove — удаляемый объект NGP.
+// UnitRemove — удаляемый объект NGP. Props — свойства запроса удаления (Unit.properties в removed).
 type UnitRemove struct {
-	UID  string
-	Type string
+	UID   string
+	Type  string
+	Props map[string]any
+}
+
+// RemoveErasingData — удаление со стиранием данных тома. Хранилищу и тому NGP стирает данные
+// object-тома только при erase_volume_data и файл block-тома только при remove_file; без них
+// каталог или файл тома остаются, и новый том на том же месте не форматируется — already_formatted
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:76-81, :1194-1210, :2890-2911;
+// ../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:413-414; находка Р3-2).
+// Другим типам свойства не добавляются.
+func RemoveErasingData(uid, unitType string) UnitRemove {
+	remove := UnitRemove{UID: uid, Type: unitType}
+	if unitType == "MultimediaStorage" || unitType == "ArchiveVolume" {
+		remove.Props = map[string]any{"remove_file": true, "erase_volume_data": true}
+	}
+	return remove
 }
 
 // AddResult — uid, выданный NGP новому объекту.
@@ -94,7 +109,11 @@ func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []Unit
 		req.Changed = append(req.Changed, unit)
 	}
 	for _, remove := range removed {
-		req.Removed = append(req.Removed, &configpb.Unit{Uid: remove.UID, Type: remove.Type})
+		unit, err := changeUnit(remove.UID, remove.Type, remove.Props)
+		if err != nil {
+			return ChangeResult{}, err
+		}
+		req.Removed = append(req.Removed, unit)
 	}
 
 	resp, err := c.config.ChangeConfig(ctx, req)

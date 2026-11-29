@@ -820,7 +820,24 @@ func (s *Stepper) execRemoveRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 	if !found {
 		return okResult(item)
 	}
-	result, err := conn.Remove(ctx, []ngp.UnitRemove{{UID: unit.UID, Type: unit.Type}})
+	// Объект создан этой операцией: данные его томов стираются вместе с ним (Р3-2, решение владельца 2026-11-29).
+	// Тома хранилища удаляются первым вызовом: хранилище с двумя object-томами и erase_volume_data
+	// NGP не удаляет (Р3-4, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1205-1210).
+	if unit.Type == "MultimediaStorage" {
+		var volumes []ngp.UnitRemove
+		for _, child := range unit.Children {
+			if child.Type == "ArchiveVolume" {
+				volumes = append(volumes, ngp.RemoveErasingData(child.UID, child.Type))
+			}
+		}
+		if len(volumes) > 0 {
+			result, err := conn.Remove(ctx, volumes)
+			if err != nil || len(result.Failed) > 0 {
+				return unknownResult(item)
+			}
+		}
+	}
+	result, err := conn.Remove(ctx, []ngp.UnitRemove{ngp.RemoveErasingData(unit.UID, unit.Type)})
 	if err != nil || len(result.Failed) > 0 {
 		return unknownResult(item)
 	}

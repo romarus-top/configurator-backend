@@ -459,6 +459,10 @@ func (s *Server) removeCreationLocked(resp *configpb.ChangeConfigResponse, unit 
 			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		}
 	case "MultimediaStorage":
+		if s.eraseBreaksStorageRemovalLocked(unit) {
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+			break
+		}
 		if !s.removeStorageLocked(unit.GetUid()) {
 			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		}
@@ -577,6 +581,35 @@ func (s *Server) removeDeviceLocked(deviceUID string) bool {
 		s.PublishEvent(newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_REMOVED))
 	}
 	return true
+}
+
+// eraseBreaksStorageRemovalLocked — дефект NGP (Р3-4): удаление object-хранилища с
+// erase_volume_data и двумя томами и больше падает. RemoveUnit обходит objectStorageVolumes
+// циклом for-range, а RemoveObjectStorageVolume удаляет элемент того же вектора; вторая итерация
+// читает пустой volumeId и бросает «Can't remove object storage volume:  from archive»
+// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1205-1210, :2896-2906; стенд —
+// docs/dev-notes/работа/rp03_storage_path_stand.out.txt). Ничего не удаляется.
+func (s *Server) eraseBreaksStorageRemovalLocked(unit *configpb.Unit) bool {
+	erase := false
+	for _, property := range unit.GetProperties() {
+		if value, ok := property.GetValue().(*configpb.Property_ValueBool); ok && property.GetId() == "erase_volume_data" {
+			erase = value.ValueBool
+		}
+	}
+	storage, ok := s.storageByUID(unit.GetUid())
+	if !erase || !ok {
+		return false
+	}
+	if storageType, _ := storage.Props["storage_type"].(string); storageType != "object" {
+		return false
+	}
+	volumes := 0
+	for _, volume := range s.store.Volumes {
+		if volume.StorageUID == storage.UID {
+			volumes++
+		}
+	}
+	return volumes >= 2
 }
 
 func (s *Server) removeStorageLocked(uid string) bool {

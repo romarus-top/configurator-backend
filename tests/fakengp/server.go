@@ -174,6 +174,17 @@ type Server struct {
 	storageCreated map[string]time.Time
 	// nodeHiddenUntil — узлы в переходе AddNode/DropNode (Options.NodeTransition); под mu.
 	nodeHiddenUntil map[string]time.Time
+	// removals — объекты из ChangeConfig.removed со свойствами запроса, в порядке вызовов; под mu.
+	removals []Removal
+}
+
+// Removal — объект из ChangeConfigRequest.removed: uid, тип и булевы свойства запроса
+// (например remove_file и erase_volume_data хранилища и тома,
+// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:76, :81).
+type Removal struct {
+	UID   string
+	Type  string
+	Props map[string]bool
 }
 
 // New создаёт поддельный NGP. Пустой Options.Password — ошибка программиста: паника,
@@ -217,6 +228,13 @@ func (s *Server) Calls() map[string]int {
 		calls[method] = count
 	}
 	return calls
+}
+
+// Removals возвращает копию журнала удалений ChangeConfig.
+func (s *Server) Removals() []Removal {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return append([]Removal(nil), s.removals...)
 }
 
 // ResetCalls обнуляет счётчики вызовов.

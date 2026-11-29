@@ -571,3 +571,60 @@ func TestObjectsResetRestoresDeviceStreams(t *testing.T) {
 		t.Fatalf("повторный Reset сделал %d записей", calls)
 	}
 }
+
+// Р3-2: сброс удаляет лишние хранилища и тома со стиранием данных (remove_file и
+// erase_volume_data, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1194-1210, :2890-2911):
+// иначе каталог тома остаётся размеченным, и следующий тест на том же месте получает
+// already_formatted (FileStorageVolumeOps.cpp:413-414). Камеры удаляются без этих свойств.
+func TestObjectsResetErasesRemovedVolumeData(t *testing.T) {
+	e := newObjectsBaseline(t)
+	device := testDevice(t, e.desired, 0)
+	storageUID := testStorage(t, e.desired)["ngpUid"].(string)
+	extraStorageUID, _, err := e.conn.AddStorage(e.ctx, device["node"].(string), map[string]any{
+		"color": "EraseResetStorage", "display_name": "Лишнее хранилище", "storage_type": "object",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Два тома лишнего object-хранилища: удалить их вместе с хранилищем NGP не может (Р3-4).
+	var extraStorageVolumes []string
+	for _, path := range []string{"/mnt/diskd/A", "/mnt/diske/B"} {
+		uid, created, err := e.conn.AddVolume(e.ctx, extraStorageUID, ngp.VolumeProps("object", path, 1<<30))
+		if err != nil || len(created.Failed) != 0 {
+			t.Fatalf("AddVolume %s: %+v %v", path, created, err)
+		}
+		extraStorageVolumes = append(extraStorageVolumes, uid)
+	}
+	extraVolumeUID, created, err := e.conn.AddVolume(e.ctx, storageUID, ngp.VolumeProps("object", "/mnt/diskf/C", 1<<30))
+	if err != nil || len(created.Failed) != 0 {
+		t.Fatalf("AddVolume: %+v %v", created, err)
+	}
+	extraDeviceUID, _, err := e.conn.AddDevice(e.ctx, device["node"].(string), deviceProps("903", "Лишняя камера"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+
+	want := map[string]bool{extraStorageUID: true, extraVolumeUID: true, extraDeviceUID: false,
+		extraStorageVolumes[0]: true, extraStorageVolumes[1]: true}
+	assertMissing(t, e, extraStorageUID, "MultimediaStorage")
+	seen := map[string]bool{}
+	for _, removal := range e.server.Removals() {
+		erase, ok := want[removal.UID]
+		if !ok {
+			continue
+		}
+		seen[removal.UID] = true
+		if removal.Props["remove_file"] != erase || removal.Props["erase_volume_data"] != erase {
+			t.Errorf("удаление %s %s: свойства %v, стирание данных — %v", removal.Type, removal.UID, removal.Props, erase)
+		}
+	}
+	for uid := range want {
+		if !seen[uid] {
+			t.Errorf("сброс не удалил %s: %+v", uid, e.server.Removals())
+		}
+	}
+}

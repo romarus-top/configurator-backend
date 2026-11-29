@@ -1,0 +1,112 @@
+# Р-П0-3, проба 2026-11-29 14:05 (+05). Вывод пробы rp03_storage_path_stand.py (до таймаута 120 с)
+сервер 140d9fa4-b741-5ab1-8cde-c8c5438b74fb Node1 disks: [{"disk": "/", "sizeBytes": 0, "system": true}, {"disk": "/mnt/diskd", "sizeBytes": 0, "system": false}, {"disk": "/mnt/diske", "sizeBytes": 0, "system": false}, {"disk": "/mnt/diskf", "sizeBytes": 0, "system": false}]
+сервер 4341b634-78f9-5160-9773-abfde32e002e Node2 disks: [{"disk": "/", "sizeBytes": 0, "system": true}, {"disk": "/mnt/diskd", "sizeBytes": 0, "system": false}, {"disk": "/mnt/diske", "sizeBytes": 0, "system": false}, {"disk": "/mnt/diskf", "sizeBytes": 0, "system": false}]
+сервер ced8cdc7-a58d-5707-a2d1-0182e98a2377 Node3 disks: []
+локальные хранилища: [('775a8b62-efb6-5f6f-a7a0-71b8026fc99e', 'Archive AliceBlue', '140d9fa4-b741-5ab1-8cde-c8c5438b74fb'), ('c86fcd5b-494d-5bc4-9457-41a4224c6c20', 'Archive AntiqueWhite', '140d9fa4-b741-5ab1-8cde-c8c5438b74fb')]
+тома: [('b6a31129-e27c-5128-8c86-a75198434c14', '775a8b62-efb6-5f6f-a7a0-71b8026fc99e', '/', '/opt/AxxonSoft/AxxonNext/Archive'), ('eaf002f9-42fe-54a1-90df-46a3c8451364', 'c86fcd5b-494d-5bc4-9457-41a4224c6c20', '\\\\192.168.1.138\\D\\ArchiveAntiqueWhite', None)]
+свободные диски 140d9fa4-b741-5ab1-8cde-c8c5438b74fb ['/mnt/diskd', '/mnt/diske', '/mnt/diskf']
+свободные диски 4341b634-78f9-5160-9773-abfde32e002e ['/mnt/diskd', '/mnt/diske', '/mnt/diskf']
+свободные диски ced8cdc7-a58d-5707-a2d1-0182e98a2377 []
+
+# Журнал NativeBL Node1 (/opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/APP_HOST.NativeBL.log), строки 17194-17342
+~[3301924]; 2026-11-29; 14:05:31.589; INFO; /NativeBL.0: Creating topology item with key : hosts/Node1/MultimediaStorage.archive-8b13a546-68ce-4f2f-a107-cc16822ff2df-0/MultimediaStorage, for factory type : MultimediaStorage
+~[3397179]; 2026-11-29; 14:05:31.772; WARN; /NativeBL.0/FSVol{/mnt/diskd/AxxonArchive/Тест}: not enough space on target device to create a volume: has 1857 MiB, need = 500 GiB
+~[3397179]; 2026-11-29; 14:05:31.772; ERROR; /NativeBL.0/FSVol{/mnt/diskd/AxxonArchive/Тест}: format error: no space left on volume
+~[3397179]; 2026-11-29; 14:05:31.772; INFO; /NativeBL.0/FSVol{/mnt/diskd/AxxonArchive/Тест}: iostat {0s |0 ops |0.0 iops}: read{0 B |0 B/s |0 ops |0.0 iops |0.0%} write{0 B |0 B/s |0 ops |0.0 iops |0.0%}
+~[3397179]; 2026-11-29; 14:05:31.772; ERROR; /NativeBL.0: Can't format object storage volume with error(code volume-error:20): no space left on volume [volume-error:20]
+~[3300429]; 2026-11-29; 14:05:31.772; ERROR; /NativeBL.0: TValue NNativeBL::detail::SafeWaitExec(NGrpcHelpers::Future<T>&, NLogging::ILogger*) [with TValue = void]:31; std exception: no space left on volume [volume-error:20]; 
+~[3300429]; 2026-11-29; 14:05:31.772; ERROR; /NativeBL.0: Can't exec operation Volume configuration. Operation failed
+~[3300429]; 2026-11-29; 14:05:31.772; ERROR; /NativeBL.0: Can't add unit. Parent: hosts/Node1/MultimediaStorage.archive-8b13a546-68ce-4f2f-a107-cc16822ff2df-0, uid: , type: ArchiveVolume. std::exception: Operation failed
+
+# GET /operations/8b13a546-… после пробы (rp03-op.log)
+== operation
+{
+    "cancelled": 0,
+    "createdAt": "2026-11-29T14:05:31.482777143+05:00",
+    "done": 3,
+    "failed": 1,
+    "finishedAt": "2026-11-29T14:07:32.067162286+05:00",
+    "id": "8b13a546-68ce-4f2f-a107-cc16822ff2df",
+    "items": [
+        {
+            "code": null,
+            "createdId": "149bd296-48d0-5117-9e04-1b7f4e58beb4",
+            "index": 0,
+            "state": "ok",
+            "targetId": "140d9fa4-b741-5ab1-8cde-c8c5438b74fb"
+        },
+        {
+            "code": "UPSTREAM_UNAVAILABLE",
+            "index": 1,
+            "params": {
+                "reason": "unknownOutcome"
+            },
+            "state": "fail",
+            "targetId": ""
+        },
+        {
+            "code": null,
+            "index": 2,
+            "state": "ok",
+            "targetId": "149bd296-48d0-5117-9e04-1b7f4e58beb4"
+        }
+    ],
+    "ok": 2,
+    "redoOf": null,
+    "redoable": false,
+    "retryOf": null,
+    "revertOf": null,
+    "revertible": true,
+    "single": true,
+    "state": "done",
+    "total": 3
+}
+== archives
+775a8b62-efb6-5f6f-a7a0-71b8026fc99e Archive AliceBlue 140d9fa4-b741-5ab1-8cde-c8c5438b74fb b044f36cb513effd
+c86fcd5b-494d-5bc4-9457-41a4224c6c20 Archive AntiqueWhite 140d9fa4-b741-5ab1-8cde-c8c5438b74fb 66cbd370f448960a
+== volumes
+b6a31129-e27c-5128-8c86-a75198434c14 775a8b62-efb6-5f6f-a7a0-71b8026fc99e {"dir": "/opt/AxxonSoft/AxxonNext/Archive", "disk": "/", "mode": "dir", "state": "ready", "volume_id": "98423085-d64f-4159-b0e7-a70401375526"}
+eaf002f9-42fe-54a1-90df-46a3c8451364 c86fcd5b-494d-5bc4-9457-41a4224c6c20 {"disk": "\\\\192.168.1.138\\D\\ArchiveAntiqueWhite", "login": "roman", "state": "ready", "volume_id": "4ad71fca-1a26-424c-9786-1821d30f3ac3"}
+
+# Остатки томов на дисках стенда
+2026-11-29 12:07  ngp  /mnt/diskd
+2026-11-29 12:07  ngp  /mnt/diske
+2026-11-29 12:10  ngp  /mnt/diskf
+2026-11-29 14:05  ngp  /mnt/diskd/AxxonArchive
+2026-11-28 18:06  ngp  /mnt/diskd/A
+2026-11-28 18:06  ngp  /mnt/diske/B
+2026-11-28 18:06  ngp  /mnt/diskd/A/volume.info
+2026-11-28 18:06  ngp  /mnt/diskd/A/trn
+2026-11-28 18:06  ngp  /mnt/diskd/A/volume.status
+2026-11-28 18:06  ngp  /mnt/diske/B/volume.info
+2026-11-28 18:06  ngp  /mnt/diske/B/volume.status
+2026-11-28 18:06  ngp  /mnt/diske/B/trn
+
+# df
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdb1       2.0G  552K  1.9G   1% /mnt/diskd
+/dev/sdc1       2.0G  548K  1.9G   1% /mnt/diske
+/dev/sdd1       2.0G  532K  1.9G   1% /mnt/diskf
+
+# Режим reset до обхода Р3-4 (rp03-reset.log, 14:24)
+== создание: 200 failed=[]
+  после создания /mnt/diskd/A есть ['lock', 'trn', 'volume.info', 'volume.status']
+  после создания /mnt/diske/B есть ['lock', 'trn', 'volume.info', 'volume.status']
+== POST /test/reset: 503 {"code": "UPSTREAM_UNAVAILABLE", "message": "сброс стенда не удался"}
+  после сброса /mnt/diskd/A есть ['lock', 'trn', 'volume.info', 'volume.status']
+  после сброса /mnt/diske/B есть ['lock', 'trn', 'volume.info', 'volume.status']
+2026/11/29 14:24:35 WARN сброс стенда не удался error="удаление: хранилища: MultimediaStorage hosts/Node1/MultimediaStorage.archive-46b99d29-ffa9-4a15-858c-fd983d6165de-0: CONFIG_ERROR_UNKNOWN fanout request has failed"
+== POST /test/reset: 503 {"code": "UPSTREAM_UNAVAILABLE", "message": "сброс стенда не удался"}
+
+# Журнал NativeBL Node1, удаление хранилища с erase_volume_data
+~[3300435]; 2026-11-29; 14:24:35.865; INFO; /NativeBL.0/Request{IZFm46XVRfe}: ChangeConfig request. Added: 0 Changed: 0 Removed:1
+~[3300428]; 2026-11-29; 14:24:35.869; INFO; /NativeBL.0: Removing ObjectStorage volume, erase volume data: 1
+~[3300428]; 2026-11-29; 14:24:35.869; ERROR; /NativeBL.0/Request{IZFm46XVRfe}: Can't change config. std exception: Can't remove object storage volume:  from archive:hosts/Node1/MultimediaStorage.archive-46b99d29-ffa9-4a15-858c-fd983d6165de-0
+
+# Режим reset после обхода Р3-4 (rp03-reset2.log, 14:30)
+== создание: 200 failed=[{"index": 0, "code": "UPSTREAM_UNAVAILABLE", "field": "/children/0", "params": {"reason": "unknownOutcome"}}]
+  после создания /mnt/diskd/A есть ['lock', 'trn', 'volume.info', 'volume.status']
+  после создания /mnt/diske/B есть ['lock', 'trn', 'volume.info', 'volume.status']
+== POST /test/reset: 200 {"fixture": "one-domain", "frozen": false, "now": "2026-11-29T09:30:55Z"}
+  после сброса /mnt/diskd/A нет 
+  после сброса /mnt/diske/B нет 

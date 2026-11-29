@@ -20,6 +20,7 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/oprec"
 	"github.com/romarus-top/configurator-backend/internal/oprun"
 	"github.com/romarus-top/configurator-backend/internal/unitid"
+	"github.com/romarus-top/configurator-backend/tests/fakengp"
 	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
 )
 
@@ -192,6 +193,7 @@ func TestCreateCompensateOnDetectorFail(t *testing.T) {
 		t.Fatalf("ChangeConfig = %d, want create, failed detector, remove = 3", got)
 	}
 	assertDeviceDisplayIDAbsent(t, e, "79")
+	assertRemovedErasing(t, e.server.Removals(), "DeviceIpint", false)
 }
 
 func TestCreateStorageCompensateOnVolumeFail(t *testing.T) {
@@ -210,6 +212,58 @@ func TestCreateStorageCompensateOnVolumeFail(t *testing.T) {
 	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer + "/MultimediaStorage.compensate-storage"}, 0)
 	if err != nil || len(units) != 0 {
 		t.Fatalf("compensated storage still exists: units=%v err=%v", units, err)
+	}
+	// Р3-2: откат созданного хранилища стирает данные томов — иначе каталог тома остаётся
+	// размеченным и новый том на нём NGP не форматирует (FileStorageVolumeOps.cpp:413-414).
+	assertRemovedErasing(t, e.server.Removals(), "MultimediaStorage", true)
+}
+
+// Р3-4: откат object-хранилища с двумя созданными томами — сначала тома, потом хранилище.
+// Одним удалением хранилища с erase_volume_data NGP такое не удаляет (ArchiveConfigurator.cpp:1205-1210).
+func TestCreateObjectStorageWithTwoVolumesCompensates(t *testing.T) {
+	e := newStepEnv(t)
+	storage := createRootItem(t, "archive.local", map[string]any{"color": "compensate-object", "storage": "object", "retentionDays": 30})
+	items := []oprec.Item{storage}
+	for _, dir := range []string{"/mnt/diskd/A", "/mnt/diske/B", "/mnt/diskf/C"} {
+		volume := stepItem(t, "createUnit", map[string]any{"kind": "volume", "properties": map[string]any{
+			"disk": dir, "dir": dir, "sizeBytes": 1 << 30, "mode": "dir",
+		}})
+		volume.TargetID = stepServer
+		volume.ParentRef = parentRef(0)
+		items = append(items, volume)
+	}
+	postStepControl(t, e, "/control/fail-next", `{"method":"ChangeConfig","n":4}`)
+	final := runCreation(t, e, items)
+	if final.Items[0].State != "ok" || final.Items[1].State != "ok" || final.Items[2].State != "ok" || final.Items[3].State != "fail" {
+		t.Fatalf("creation = %+v", final.Items)
+	}
+	if len(final.Items) != 5 || final.Items[4].Action != "removed" || final.Items[4].State != "ok" {
+		t.Fatalf("compensation = %+v", final.Items)
+	}
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer + "/MultimediaStorage.compensate-object"}, 0)
+	if err != nil || len(units) != 0 {
+		t.Fatalf("compensated storage still exists: units=%v err=%v", units, err)
+	}
+	assertRemovedErasing(t, e.server.Removals(), "ArchiveVolume", true)
+	assertRemovedErasing(t, e.server.Removals(), "MultimediaStorage", true)
+}
+
+// assertRemovedErasing проверяет, что каждое удаление объекта типа unitType несёт remove_file и
+// erase_volume_data (want) или не несёт их (!want).
+func assertRemovedErasing(t *testing.T, removals []fakengp.Removal, unitType string, want bool) {
+	t.Helper()
+	seen := false
+	for _, removal := range removals {
+		if removal.Type != unitType {
+			continue
+		}
+		seen = true
+		if removal.Props["remove_file"] != want || removal.Props["erase_volume_data"] != want {
+			t.Errorf("удаление %s %s: свойства %v, стирание данных — %v", unitType, removal.UID, removal.Props, want)
+		}
+	}
+	if !seen {
+		t.Errorf("нет удаления %s: %+v", unitType, removals)
 	}
 }
 
