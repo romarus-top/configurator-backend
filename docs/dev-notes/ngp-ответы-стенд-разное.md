@@ -179,7 +179,7 @@ SharedKV создаёт пакет с `Mask=CONF_MAIN` и вызывает `Crea
 
 На узле писателя `ApplyLocalCommit` для нового ключа копирует пакет запроса в кэш (`IS/ConfigSnapshot.cpp:452-485`). Поэтому `CollectBackup` до перезапуска видит исходные пустые поля и отсутствие `CONF_META`.
 
-После полной загрузки `DecodeSnapshot` заново разбирает сырой объект (`IS/ConfigSnapshot.cpp:117-140`). `DecodeObject` для main вызывает `CreateMainConfig(value, "text/xml", "utf-8")` (`IS/ConfigCodec.cpp:204-228`). Для имеющейся части meta пустое значение даёт пустой `CMetaConfig`, а его `Convert` выбирает `START_DISABLED` для всего, кроме `AUTO` и `MANUAL` (`IS/ConfigCodec.cpp:229-237`, `IS/MetaConfig.h:298-310`). Этим объясняется форма после перезапуска, но не происхождение части meta.
+После полной загрузки `DecodeSnapshot` заново разбирает сырой объект (`IS/ConfigSnapshot.cpp:117-140`). `DecodeObject` для main вызывает `CreateMainConfig(value, "text/xml", "utf-8")` (`IS/ConfigCodec.cpp:204-228`). Для имеющейся части meta пустое значение даёт пустой `CMetaConfig`, а его `Convert` выбирает `START_DISABLED` для всего, кроме `AUTO` и `MANUAL` (`IS/ConfigCodec.cpp:229-237`, `IS/MetaConfig.h:298-310`). Этим объясняется форма после перезапуска, но не происхождение части meta. **Поправка 2026-11-29 (волна С2, находка С2-1):** части meta в сыром Consul нет ни до, ни после перезапуска, и её никто не записывал. У полного объекта отсутствующая часть считается пустой: `DecodeObject` вызывает `applyMeta({})` (`IS/ConfigCodec.cpp:278-290`). Поэтому нормализация срабатывает и без части meta (`docs/dev-notes/стенд-проверки-находки.md`, С2-1).
 
 Восстановление резервной копии само по себе не доказывает запись meta: сериализатор добавляет `Meta` в JSON только при `CONF_META`, а при восстановлении читает её только из существующего JSON-поля (`../ngp.axxon/CIS/Backup/BackupJson.cpp:37-52`, `:66-82`). Нужен контроль сырого Consul до перезапуска, чтобы отличить уже существующую часть от записи другим процессом.
 
@@ -369,7 +369,7 @@ TTL по умолчанию — 6 минут, его меняет `NGP_EVENTS_SU
 | Н-Р2 | Частично | `AuthenticateEx2`, общий ConfigRepo | После AddNode ждать фактический вход, а не только `nodes`; нужен стендовый срок готовности |
 | Н-Р3 | Да | `FormatVolumes`, `GetVolumesState` | Block — очередь и `DONE`; object — без форматирования; `FAILED` при исключении, `NOT_FOUND` для чужого id |
 | Н-Р4 | Да | `ServiceStatus`, `IsPossibleToLaunch` | Первый отказ Acquire → `STOPPED`; отказ продления работающего → `LICENSE_FAILED`; не обещать причину в статусе |
-| Н-Р5 | Частично | SharedKV `Commit`, `GetRecordsStream`, `CollectBackup` | Не менять ревизию при нормализации после перезапуска; источник meta проверить сырым Consul |
+| Н-Р5 | Частично | SharedKV `Commit`, `GetRecordsStream`, `CollectBackup` | Не менять ревизию при нормализации после перезапуска; части meta в Consul нет, `Meta` даёт разбор полного объекта (`IS/ConfigCodec.cpp:278-290`; С2-1, 2026-11-29) |
 | Н-Р6 | Да | `GetCamerasByComponents`, `BatchGetArchives(FULL)` | Для точки embedded archive — `not_found`; для камеры по архиву доступен `bindings[].camera` |
 | Н-Р7 | Да | SharedKV `Commit`, Consul watch | Локальный CHANGED существующего ключа — старое затем новое; ADDED/REMOVED и сосед — по одному |
 | Н-Р8 | Да | Кэш событий, renew/withdraw | Renew одним элементом каждые TTL/4+jitter; withdraw парой и только явно; TTL без refresh молчит |
