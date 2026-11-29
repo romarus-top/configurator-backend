@@ -207,6 +207,7 @@ func main() {
 	d2Cycles := flag.Int("d2-cycles", 20, "число циклов фазы cycles для -d2")
 	d2Hold := flag.Duration("d2-hold", 45*time.Second, "пауза после AddNode и после DropNode в фазе cycles для -d2")
 	d1Ident := flag.Bool("d1-ident", false, "ЗАПИСЬ: волна Д1 — AddNode с именем Node3 и CORBA-адресами Node4, AddNode неизвестного имени; вошедший узел проба сразу исключает; журнал .run/d1/")
+	c2 := flag.Bool("c2", false, "ЗАПИСЬ: волна С2 плана С-пробы-П-С-29-36 (П-С-33) — Commit ключа configurator/probe/c2/… через Node1, перезапуск задачи Node1 супервизором, то же через Node2; снимки частей Consul с ModifyIndex, GetRecordsStream и записи ключа в CollectBackup SHARED обоих узлов; ключи удаляются; после пробы — python3 scripts/stand-nodes.py")
 	c1 := flag.String("c1", "", "волна С1 (П-С-7): before — состояние через Node1, ключи Consul, POST /v1/config/backup с копией в .run/c1/ и CollectBackup Node1, Node2; restore — ЗАПИСЬ, все узлы останавливаются: POST /v1/config/restore снимком фазы before, запуск задач, ожидание NativeBL и сравнение состояний; только после «да» владельца")
 	c1Wait := flag.Duration("c1-wait", 2*time.Minute, "сколько -c1 restore ждёт, что супервизор сам запустит задачи")
 	o1Hold := flag.Duration("o1-hold", 90*time.Second, "сколько держать Node2 остановленным для -o1")
@@ -284,6 +285,10 @@ func main() {
 	}
 	if *d1Ident {
 		probeD1Ident(nodes, creds, ".run/d1")
+		return
+	}
+	if *c2 {
+		probeC2(nodes, creds)
 		return
 	}
 	if *d2 {

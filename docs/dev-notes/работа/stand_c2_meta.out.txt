@@ -1,0 +1,125 @@
+узел Node1, адрес 192.168.1.51:11371
+== С2 (П-С-33): старт 2026-11-29T12:24:23+05:00, Consul ngp/shared/46fbf83c-eb6d-4913-9fa1-653b5a277358/data/roles/configurator/
+    0.0  [до] Node1: nodes [Node2:STARTED Node1:STARTED] free_nodes [Node3]
+    0.0  [до] Node2: nodes [Node1:STARTED Node2:STARTED] free_nodes [Node3]
+    0.0  уборка: пробных ключей нет
+    0.1  === писатель Node1: Commit node1-20261129T122423: EOK updated=[node1-20261129T122423@81557.0.0.0.0] за 6ms
+    0.1  === снимок «сразу после Commit через Node1»
+    0.1  Node1 CollectBackup: записей SharedConfig 32
+    0.1  Node2 CollectBackup: записей SharedConfig 32
+    0.1  ключ node1-20261129T122423
+    0.1      Consul: main.conf create@81557 modify@81557 24B
+    0.1      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+    0.1      Node1 CollectBackup: Meta нет Charset="" ContentType="" Data=24B sha=b3f12aae9535
+    0.1      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+    0.1      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+    5.1  === снимок «через 5 с после Commit через Node1»
+    5.1  Node1 CollectBackup: записей SharedConfig 32
+    5.1  Node2 CollectBackup: записей SharedConfig 32
+    5.1  ключ node1-20261129T122423
+    5.1      Consul: main.conf create@81557 modify@81557 24B
+    5.1      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+    5.1      Node1 CollectBackup: Meta нет Charset="" ContentType="" Data=24B sha=b3f12aae9535
+    5.1      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+    5.1      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+    5.1  === перезапуск задачи Node1 (адрес 192.168.1.51:11371 [passing passing])
+    5.1  DELETE /tasks/ngp/Node1/jobs: 200  ok
+   37.2  +32.081s задача Node1: {Desired:stop Status:complete}
+   37.2  PUT /tasks/ngp/Node1/jobs: 201  ok
+   97.4  +1m0.176s Node1 по супервизору 192.168.1.51:11166 [passing passing] (был 192.168.1.51:11371)
+   97.4  +1m0.187s Node1: вход и GetRecordsStream с ключом node1-20261129T122423
+   97.4  [после перезапуска Node1] Node1: nodes [Node2:STARTED Node1:STARTED] free_nodes [Node3]
+   97.4  [после перезапуска Node1] Node2: nodes [Node1:STARTED Node2:STARTED] free_nodes [Node3]
+   97.4  === снимок «после перезапуска Node1»
+   97.4  Node1 CollectBackup: записей SharedConfig 32
+   97.4  Node2 CollectBackup: записей SharedConfig 32
+   97.4  ключ node1-20261129T122423
+   97.4      Consul: main.conf create@81557 modify@81557 24B
+   97.4      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+   97.4      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+   97.4      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+   97.4      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  127.4  === снимок «через 30 с после перезапуска Node1»
+  127.4  Node1 CollectBackup: записей SharedConfig 32
+  127.4  Node2 CollectBackup: записей SharedConfig 32
+  127.4  ключ node1-20261129T122423
+  127.4      Consul: main.conf create@81557 modify@81557 24B
+  127.4      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  127.4      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  127.4      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  127.4      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  127.4  === писатель Node2: Commit node2-20261129T122630: EOK updated=[node2-20261129T122630@81680.0.0.0.0] за 3ms
+  127.4  === снимок «сразу после Commit через Node2»
+  127.4  Node1 CollectBackup: записей SharedConfig 33
+  127.4  Node2 CollectBackup: записей SharedConfig 33
+  127.4  ключ node1-20261129T122423
+  127.4      Consul: main.conf create@81557 modify@81557 24B
+  127.4      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  127.4      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  127.4      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  127.4      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  127.4  ключ node2-20261129T122630
+  127.4      Consul: main.conf create@81680 modify@81680 24B
+  127.4      Node1 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  127.4      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=e38fc66c130d
+  127.4      Node2 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  127.4      Node2 CollectBackup: Meta нет Charset="" ContentType="" Data=24B sha=e38fc66c130d
+  132.4  === снимок «через 5 с после Commit через Node2»
+  132.4  Node1 CollectBackup: записей SharedConfig 33
+  132.4  Node2 CollectBackup: записей SharedConfig 33
+  132.4  ключ node1-20261129T122423
+  132.4      Consul: main.conf create@81557 modify@81557 24B
+  132.4      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  132.4      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  132.4      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  132.4      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  132.4  ключ node2-20261129T122630
+  132.4      Consul: main.conf create@81680 modify@81680 24B
+  132.4      Node1 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  132.4      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=e38fc66c130d
+  132.4      Node2 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  132.4      Node2 CollectBackup: Meta нет Charset="" ContentType="" Data=24B sha=e38fc66c130d
+  132.4  === перезапуск задачи Node2 (адрес 192.168.1.51:11228 [passing passing])
+  132.4  DELETE /tasks/ngp/Node2/jobs: 200  ok
+  136.4  +4.018s задача Node2: {Desired:stop Status:complete}
+  136.4  PUT /tasks/ngp/Node2/jobs: 201  ok
+  256.8  +2m0.37s Node2 по супервизору 192.168.1.51:11753 [passing passing] (был 192.168.1.51:11228)
+  256.8  +2m0.384s Node2: вход и GetRecordsStream с ключом node2-20261129T122630
+  256.8  [после перезапуска Node2] Node1: nodes [Node2:STARTED Node1:STARTED] free_nodes [Node3]
+  256.8  [после перезапуска Node2] Node2: nodes [Node1:STARTED Node2:STARTED] free_nodes [Node3]
+  256.8  === снимок «после перезапуска Node2»
+  256.8  Node1 CollectBackup: записей SharedConfig 33
+  256.8  Node2 CollectBackup: записей SharedConfig 33
+  256.8  ключ node1-20261129T122423
+  256.8      Consul: main.conf create@81557 modify@81557 24B
+  256.8      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  256.8      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  256.8      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  256.8      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  256.8  ключ node2-20261129T122630
+  256.8      Consul: main.conf create@81680 modify@81680 24B
+  256.8      Node1 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  256.8      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=e38fc66c130d
+  256.8      Node2 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  256.8      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=e38fc66c130d
+  286.9  === снимок «через 30 с после перезапуска Node2»
+  286.9  Node1 CollectBackup: записей SharedConfig 33
+  286.9  Node2 CollectBackup: записей SharedConfig 33
+  286.9  ключ node1-20261129T122423
+  286.9      Consul: main.conf create@81557 modify@81557 24B
+  286.9      Node1 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  286.9      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  286.9      Node2 GetRecordsStream: rev=81557.0.0.0.0 total=24 data=24B
+  286.9      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=b3f12aae9535
+  286.9  ключ node2-20261129T122630
+  286.9      Consul: main.conf create@81680 modify@81680 24B
+  286.9      Node1 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  286.9      Node1 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=e38fc66c130d
+  286.9      Node2 GetRecordsStream: rev=81680.0.0.0.0 total=24 data=24B
+  286.9      Node2 CollectBackup: Meta{StartupType="START_DISABLED" LauncherId=""} Charset="utf-8" ContentType="text/xml" Data=24B sha=e38fc66c130d
+  286.9  уборка [node1-20261129T122423 node2-20261129T122630]: EOK updated=[] за 2ms
+  286.9      Consul node1-20261129T122423: нет
+  286.9      Consul node2-20261129T122630: нет
+  286.9  [после] Node1: nodes [Node2:STARTED Node1:STARTED] free_nodes [Node3]
+  286.9  [после] Node2: nodes [Node1:STARTED Node2:STARTED] free_nodes [Node3]
+== конец; адреса узлов: python3 scripts/stand-nodes.py
