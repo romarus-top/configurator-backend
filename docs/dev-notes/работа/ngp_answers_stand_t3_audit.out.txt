@@ -1,0 +1,178 @@
+== Опорные утверждения ==
+[ok] NBL/ArchiveSupport.cpp:1173 ← (*it)->Format(DEFAULT_BLOCK_SIZE_IN_MEGABYTES, false)
+[ok] NBL/ArchiveSupport.cpp:1177 ← EStatusCode_FAILED
+[ok] P/archive/ArchiveSupport.proto:435 ← DONE = 0
+[ok] P/archive/ArchiveSupport.proto:442 ← string volume_id
+[ok] P/archive/ArchiveSupport.proto:443 ← EStatusCode status_code
+[ok] MMS/StorageVolume.cpp:53 ← storage->Format
+[ok] MMS/StorageVolume.cpp:54 ← Storage::Volume (handle = 
+[ok] MMS/Storage.cpp:1204 ← fs->FormatVolume
+[ok] VFS/newFS.cpp:2283 ← DoUnmount()
+[ok] VFS/newFS.cpp:2284 ← BeginFormat
+[ok] VFS/newFS.cpp:2493 ← volume->Format
+[ok] VFS/AsyncVolume.cpp:1556 ← m_isFormatPending = true
+[ok] VFS/AsyncVolume.cpp:1564 ← MakeCommand<CFormatCommand>
+[ok] VFS/AsyncVolume.cpp:677 ← if (bStop)
+[ok] VFS/AsyncVolume.cpp:678 ← return 0
+[ok] VFS/AsyncVolume.cpp:506 ← pCommand->Execute
+[ok] VFS/AsyncVolume.cpp:507 ← err = false
+[ok] VFS/AsyncVolume.cpp:540 ← theResults.insert
+[ok] VFS/AsyncVolume.cpp:916 ← pVolume->Format
+[ok] VFS/AsyncVolume.cpp:917 ← return
+[ok] VFS/Volume.cpp:2423 ← if(!OpenFile())
+[ok] VFS/Volume.cpp:2424 ← return false
+[ok] VFS/Volume.cpp:2472 ← Format: volume size=
+[ok] VFS/Volume.cpp:632 ← pFile = NGP::IO::OpenFile
+[ok] VFS/Volume.cpp:636 ← if (!pFile)
+[ok] VFS/Volume.cpp:637 ← return false
+[ok] T3:122 ← 12:01:08.678
+[ok] T3:122 ← Storage::Volume (handle = 1) formatted.
+[ok] T3:123 ← 3272949
+[ok] T3:123 ← Permission denied
+[ok] T3:124 ← 12:01:08.678
+[ok] T3:119 ← 12:01:00.338
+[ok] T3:125 ← 12:01:31.348
+[ok] T3:166 ← formatted = 2026-Nov-29 06:59:20
+[ok] VFS/AsyncVolume.cpp:628 ← aborted: " << typeid
+[ok] VFS/AsyncVolume.cpp:630 ← it->second.clear()
+[ok] VFS/AsyncVolume.cpp:632 ← thePriorityMap.clear()
+[ok] VFS/AsyncVolume.cpp:633 ← theResults.clear()
+[ok] VFS/AsyncVolume.cpp:551 ← ClearQueue()
+[ok] VFS/AsyncVolume.cpp:1536 ← ClearQueue()
+[ok] VFS/Volume.cpp:4330 ← Can't estimate block size
+[ok] VFS/Volume.cpp:4331 ← nBlockSize = 0
+[ok] VFS/Volume.cpp:4332 ← nBlocksCount = 0
+[ok] VFS/Volume.cpp:818 ← bool CVolume::IsNotDead()
+[ok] VFS/Volume.cpp:820 ← if (nBlocksCount == 0)
+[ok] VFS/Volume.cpp:821 ← return false
+[ok] VFS/AsyncVolume.cpp:451 ← while (!bStop && thePriorityMap.empty())
+[ok] VFS/AsyncVolume.cpp:461 ← !pVolume->IsNotDead()
+[ok] VFS/AsyncVolume.cpp:464 ← ptLastDeadCheck = now
+[ok] VFS/AsyncVolume.cpp:569 ← theStatistics.hasFileErrors = true
+[ok] VFS/AsyncVolume.cpp:570 ← m_hasFileErrors = true
+[ok] VFS/AsyncVolume.cpp:571 ← bStop = true
+[ok] VFS/AsyncVolume.cpp:468 ← if (bStop && (m_hasFileErrors || thePriorityMap.empty()))
+[ok] T3:142 ← 3274989
+[ok] T3:142 ← Can't estimate block size
+[ok] T3:143 ← 12:03:09.010
+[ok] T3:144 ← 3274989
+[ok] T3:144 ← Command #8 aborted
+[ok] T3:144 ← CFormatCommand
+[ok] T3:147 ← 12:03:36.024
+[ok] MMS/Storage.cpp:168 ← ReopenTime > boost::posix_time::seconds(30)
+[ok] MMS/Storage.cpp:171 ← pFS->ReopenVolume(volume)
+[ok] VFS/newFS.cpp:2246 ← BeginOpen()
+[ok] VFS/newFS.cpp:2247 ← nFormatCommand = 0
+[ok] VFS/AsyncVolume.cpp:1548 ← pThread.reset(new thread
+[ok] VFS/AsyncVolume.cpp:1550 ← MakeCommand<SLoadCommand>()
+[ok] VFS/AsyncVolume.cpp:909 ← m_isFormatPending = false
+[ok] VFS/AsyncVolume.cpp:1488 ← if (m_isFormatPending)
+[ok] VFS/AsyncVolume.cpp:1490 ← FORMAT operation is pending
+[ok] P/archive/ArchiveSupport.proto:376 ← EState state = 1
+[ok] P/archive/ArchiveSupport.proto:382 ← google.protobuf.UInt32Value progress = 6
+[ok] NBL/ArchiveSupport.cpp:124 ← out.set_state
+[ok] NBL/ArchiveSupport.cpp:131 ← set_value(statistics.nProgress)
+[ok] NBL/ArchiveSupport.cpp:1088 ← volume->GetState
+[ok] NBL/ArchiveSupport.cpp:1089 ← fillVolumeState
+[ok] VFS/VFS.h:403 ← ::uint64_t ptFormatTime
+[ok] VFS/AsyncVolume.cpp:910 ← theStatistics.ptFormatTime
+[ok] VFS/Volume.cpp:4321 ← m_formatTime = ph->tFormatTime
+[ok] VFS/Volume.cpp:4325 ← formatted = 
+[ok] proto/ngp/PIN:1 ← commit=64aaee1c65
+Всего опор: 80, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 docs/dev-notes/стенд-проверки-находки.md:640-652 | ## Волна Т3 — `FormatVolumes` в разных состояниях тома (2026-11-29)
+заметка:3 docs/plans/С-пробы-П-С-29-36.md:82 | **Т3 — сделана 2026-11-29.** П-С-31 подтверждена частично. Флаг — `-z1 -z1-phases volfmt` 
+заметка:3 internal/opstep/action.go:108-109 | return okResult(item)
+заметка:7 ../ngp.axxon/mmss/MMServer/StorageVolume.cpp:48-55 | void CVolume::Format(::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe) throw()
+заметка:20 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:893-930 | class CFormatCommand: public ICommand
+заметка:24 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1148-1178 | MMSS::Volumes_var volumes = storage->GetVolumes();
+заметка:24 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:431-447 | message FormatVolumesResponse
+заметка:25 ../ngp.axxon/mmss/MMServer/StorageVolume.cpp:48-55 | void CVolume::Format(::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe) throw()
+заметка:26 ../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1213 | void CStorage::Format(int nHandle, ::CORBA::UShort nBlockSize, ::CORBA::Boolean bWipe)
+заметка:26 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285 | void Format(size_t nBlockSize, bool bWipe)
+заметка:26 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2489-2494 | void FormatVolume(int hVolume, size_t nBlockSize, bool bWipe) override
+заметка:27 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565 | virtual int BeginFormat(size_t nBlockSize, bool bWipe)
+заметка:27 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:675-688 | int PushCommandUnlocked(PCommand pCommand)
+заметка:27 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:471-507 | CmdPriorSeq::iterator it;
+заметка:31 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:903-929 | virtual void Execute(CAsyncVolume& theASV, DECLARE_LOGGER_ARG)
+заметка:31 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:490-540 | bool err = true;
+заметка:33 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2406-2424 | bool CVolume::Format(size_t _nBlockSize, bool bWipe, volatile uint8_t* pProgress) // Разме
+заметка:33 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2472 | _log_ << "Format: volume size=" << nFileSize << ", block size=" << _nBlockSize << ", block
+заметка:33 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:588-643 | bool CVolume::OpenFile(bool reopen)
+заметка:37 docs/dev-notes/работа/stand_t3_format.out.txt:122 | [T3ex265] ~[3272394]; 2026-11-29; 12:01:08.678; INFO; /MultimediaStorage.T3ex265: Storage:
+заметка:38 docs/dev-notes/работа/stand_t3_format.out.txt:123-124 | [T3ex265] ~[3272949]; 2026-11-29; 12:01:08.678; ERROR; /MultimediaStorage.T3ex265/V{/mnt/d
+заметка:39 docs/dev-notes/работа/stand_t3_format.out.txt:119-126 | [T3ex265] ~[3272949]; 2026-11-29; 12:01:00.338; ERROR; /MultimediaStorage.T3ex265/V{/mnt/d
+заметка:41 docs/dev-notes/работа/stand_t3_format.out.txt:166-168 | [T3ex265] ~[3278852]; 2026-11-29; 12:07:12.106; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:45 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:622-634 | void ClearQueue()
+заметка:45 docs/dev-notes/работа/stand_t3_format.out.txt:144 | [T3ex265] ~[3274989]; 2026-11-29; 12:03:09.010; WARN; /MultimediaStorage.T3ex265: Command 
+заметка:49 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:440-469 | void ThreadCycle()
+заметка:49 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:549-552 | RebuildQueueByTimes();
+заметка:50 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1529-1550 | virtual int BeginOpen()
+заметка:56 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4280-4333 | bool CVolume::EstimateBlockSize()
+заметка:56 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:818-843 | bool CVolume::IsNotDead()
+заметка:58 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:451-465 | while (!bStop && thePriorityMap.empty())
+заметка:58 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1310-1324 | sFileName(fileName),
+заметка:58 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:456-465 | boost::posix_time::ptime now = boost::posix_time::second_clock::universal_time();
+заметка:60 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:563-580 | void FileErrorNotification()
+заметка:60 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:468-469 | if (bStop && (m_hasFileErrors || thePriorityMap.empty()))
+заметка:60 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:549-552 | RebuildQueueByTimes();
+заметка:60 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:622-634 | void ClearQueue()
+заметка:64 docs/dev-notes/работа/stand_t3_format.out.txt:142 | [T3ex265] ~[3274989]; 2026-11-29; 12:03:05.895; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:65 docs/dev-notes/работа/stand_t3_format.out.txt:143 | [T3ex265] ~[3272392]; 2026-11-29; 12:03:09.010; INFO; /MultimediaStorage.T3ex265: Storage:
+заметка:66 docs/dev-notes/работа/stand_t3_format.out.txt:144 | [T3ex265] ~[3274989]; 2026-11-29; 12:03:09.010; WARN; /MultimediaStorage.T3ex265: Command 
+заметка:67 docs/dev-notes/работа/stand_t3_format.out.txt:145-147 | [T3ex265] ~[3275464]; 2026-11-29; 12:03:35.021; ERROR; /MultimediaStorage.T3ex265/V{/mnt/d
+заметка:69 ../ngp.axxon/mmss/MMServer/Storage.cpp:141-172 | void CStorage::CheckVolumeHealths(boost::mutex::scoped_lock& lock)
+заметка:79 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:486-487 | auto const& opType = typeid(*pCommand);
+заметка:89 ../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2243-2249 | void Reopen()
+заметка:89 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1529-1550 | virtual int BeginOpen()
+заметка:91 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:903-930 | virtual void Execute(CAsyncVolume& theASV, DECLARE_LOGGER_ARG)
+заметка:91 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:622-634 | void ClearQueue()
+заметка:91 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:675-688 | int PushCommandUnlocked(PCommand pCommand)
+заметка:93 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:903-912 | virtual void Execute(CAsyncVolume& theASV, DECLARE_LOGGER_ARG)
+заметка:93 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1485-1492 | void ScheduleMaintenanceOperation(std::function<void (volatile uint8_t* progress, const si
+заметка:95 docs/dev-notes/работа/stand_t3_format.out.txt:166-168 | [T3ex265] ~[3278852]; 2026-11-29; 12:07:12.106; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:115 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:431-447 | message FormatVolumesResponse
+заметка:115 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1151-1178 | resp.mutable_results()->Reserve(req.volumes_size());
+заметка:117 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-393 | message VolumeState
+заметка:117 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:95-134 | void fillVolumeState(MMSS::Volume::EVolumeState const state,
+заметка:117 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1076-1095 | // Iterate through all available volumes
+заметка:119 ../ngp.axxon/mmss/VideoFileSystem/VFS.h:393-417 | struct SVolumeStatistics
+заметка:119 ../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:903-917 | virtual void Execute(CAsyncVolume& theASV, DECLARE_LOGGER_ARG)
+заметка:121 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:4312-4327 | size_t n = ph->nBlockSize/MB;
+заметка:121 docs/dev-notes/работа/stand_t3_format.out.txt:81-83 | [T3ex265] ~[3270842]; 2026-11-29; 11:59:20.800; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:121 docs/dev-notes/работа/stand_t3_format.out.txt:166-168 | [T3ex265] ~[3278852]; 2026-11-29; 12:07:12.106; INFO; /MultimediaStorage.T3ex265/V{/mnt/di
+заметка:140 docs/dev-notes/стенд-проверки-находки.md:647 | | Т3-2 | `FILE_ERROR_STATE` (в, г): `DONE` за 0 с (`T3:43`, `:54`), состояние за 60 с не м
+заметка:140 docs/dev-notes/ngp-ответы-стенд-разное.md:97-107 | **Короткий ответ.** Да. Для block-тома NativeBL вызывает `Format` независимо от текущего с
+
+Всего ссылок-диапазонов: 63, ошибок: 0
+
+== Обязательные элементы ==
+[ok] **Н-Т1 — да, с поправкой к предпосылке.**
+[ok] **Н-Т2 — нет.**
+[ok] **Н-Т3 — нет.**
+[ok] «в» — не отмена, а неудачное выполнение на `OpenFile()`
+[ok] «г» — очистка ещё не выполненной команды при выходе рабочего потока
+[ok] Строку формирует только `ClearQueue`
+[ok] при выходе рабочего `ThreadCycle`
+[ok] в `BeginOpen`, если прежний поток ещё существует
+[ok] `IsNotDead` сразу считает том неживым при `nBlocksCount==0`
+[ok] `CFsVolume::Reopen` присваивает `nOpenCommand=BeginOpen()`, обнуляет `nFormatCommand`
+[ok] `BeginOpen` после остановки прежнего потока создаёт новый и ставит только `SLoadCommand`
+[ok] `FormatVolumesResponse.Result` содержит только `volume_id` и `status_code`
+[ok] времени разметки и результата команды среди них нет
+[ok] **П-Т-1. Регистрировать ли дефект NGP.**
+Обязательных элементов: 14, расхождений: 0
+
+== Язык ==
+[ok] осуществляется
+[ok] в целях
+[ok] данный
+[ok] настоящий
+[ok] в рамках
+[ok] функционал
+[ok] оптимизация
+Запрещённых слов: 0
+
+ИТОГ: опор 80, ссылок-диапазонов 63, обязательных элементов 14, запрещённых слов 0, расхождений 0
