@@ -195,7 +195,7 @@ func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if len(call.Added) == 1 {
 		uid = call.Added[0].UID
 	}
-	return creationCallResult(ctx, conn, item, uid, call.Failed)
+	return s.creationCallResult(ctx, conn, op, item, uid, call.Failed)
 }
 
 func (s *Stepper) resolveCreate(ctx context.Context, conn *ngp.Conn, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {

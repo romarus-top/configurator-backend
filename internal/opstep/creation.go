@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strconv"
 	"strings"
 	"time"
@@ -241,7 +242,7 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		if err != nil {
 			return addCallFailure(item, err)
 		}
-		return creationCallResult(ctx, conn, item, uid, created.Failed)
+		return s.creationCallResult(ctx, conn, op, item, uid, created.Failed)
 	case "archive.local":
 		color := stringOr(body.Properties["color"], "")
 		if color == "" {
@@ -262,7 +263,7 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		if err != nil {
 			return addCallFailure(item, err)
 		}
-		return creationCallResult(ctx, conn, item, uid, created.Failed)
+		return s.creationCallResult(ctx, conn, op, item, uid, created.Failed)
 	case "volume":
 		parent, err := s.createdParent(ctx, conn, op, item)
 		if err != nil {
@@ -276,7 +277,7 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		if err != nil {
 			return addCallFailure(item, err)
 		}
-		return creationCallResult(ctx, conn, item, uid, created.Failed)
+		return s.creationCallResult(ctx, conn, op, item, uid, created.Failed)
 	case "stream":
 		parent, err := s.createdParent(ctx, conn, op, item)
 		if err != nil {
@@ -435,14 +436,39 @@ func addCallFailure(item oprec.Item, err error) oprun.StepResult {
 	return failResult(item, code, map[string]any{"reason": "notSent", "description": err.Error()})
 }
 
-func creationCallResult(ctx context.Context, conn *ngp.Conn, item oprec.Item, uid string, failed []ngp.ChangeFailure) oprun.StepResult {
+// fanoutFailure — текст отказа, которым внешний ChangeConfig подменяет любой неуспех узла: правка могла
+// примениться позже ответа (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174; Н-92).
+const fanoutFailure = "fanout request has failed"
+
+func (s *Stepper) creationCallResult(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, uid string, failed []ngp.ChangeFailure) oprun.StepResult {
 	if len(failed) == 0 && uid != "" {
 		return createdResultByUID(ctx, conn, item, uid)
 	}
 	for _, failure := range failed {
-		if failure.Reason == "CONFIG_ERROR_UNKNOWN" {
+		slog.Warn("NGP отказал в создании объекта", "op", op.ID, "step", item.Index, "type", failure.Type,
+			"reason", failure.Reason, "description", failure.Description)
+	}
+	var answered *ngp.ChangeFailure
+	for i, failure := range failed {
+		if failure.Reason != "CONFIG_ERROR_UNKNOWN" {
+			continue
+		}
+		// Отказ fanout или отказ без failed_reason — правка могла примениться позже ответа: срок Q.
+		if failure.Description == fanoutFailure || failure.Description == "" {
 			return unknownResult(item)
 		}
+		if answered == nil {
+			answered = &failed[i]
+		}
+	}
+	if answered != nil {
+		// Р3-3: отказ узла с общим кодом пришёл после фиксации пакета — исход неизвестен только
+		// из-за возможного частичного создания, его проверяет короткое окно Resolve.
+		result := unknownResult(item)
+		if first, ok := s.markAnswered(op, *answered); ok {
+			result.WaitUntil = first
+		}
+		return result
 	}
 	if len(failed) > 0 {
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": failed[0].Reason, "description": failed[0].Description})

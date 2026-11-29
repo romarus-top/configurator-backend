@@ -700,3 +700,37 @@ func TestCreateIdentifierTakenInRaceKeepsForeignDevice(t *testing.T) {
 		t.Fatalf("ChangeConfig: %d вызовов, ждали 2 (шаг и чужой клиент)", calls)
 	}
 }
+
+// Р3-3: NGP ответил на создание тома отказом CONFIG_ERROR_UNKNOWN не от fanout («Operation failed» —
+// отказ форматирования, ConfigurationService.cpp:2787-2791). Ответ приходит после фиксации пакета
+// (:2534-2568), поэтому шаг закрывается коротким окном проверки, а не сроком Q.
+func TestCreateVolumeAnsweredUnknownFailsFast(t *testing.T) {
+	e := newStepEnvOptions(t, data.OneDomain, fakengp.Options{VolumeFreeBytes: 2 << 30})
+	storage := createRootItem(t, "archive.local", map[string]any{"color": "answered-object", "storage": "object", "retentionDays": 30})
+	volume := stepItem(t, "createUnit", map[string]any{"kind": "volume", "properties": map[string]any{
+		"disk": "/mnt/diskd/Big", "dir": "/mnt/diskd/Big", "sizeBytes": 500 << 30, "mode": "dir",
+	}})
+	volume.TargetID = stepServer
+	volume.ParentRef = parentRef(0)
+	op, runner := newOperationRunner(t, e, []oprec.Item{storage, volume}, time.Minute)
+	runner.Stepper = e.stepper(time.Minute).WithAnswered(300*time.Millisecond, 50*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	started := time.Now()
+	final, err := runner.Run(ctx, op)
+	if err != nil {
+		t.Fatalf("Runner.Run: %v (через %v)", err, time.Since(started))
+	}
+	if len(final.Items) != 3 || final.Items[0].State != "ok" || final.Items[1].State != "fail" || final.Items[2].State != "ok" {
+		t.Fatalf("items = %+v", final.Items)
+	}
+	failed := final.Items[1]
+	if failed.Code == nil || *failed.Code != "UPSTREAM_UNAVAILABLE" ||
+		failed.Params["reason"] != "CONFIG_ERROR_UNKNOWN" || failed.Params["description"] != "Operation failed" {
+		t.Fatalf("fail = code %v params %v", failed.Code, failed.Params)
+	}
+	units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{stepServer + "/MultimediaStorage.answered-object"}, 0)
+	if err != nil || len(units) != 0 {
+		t.Fatalf("compensated storage still exists: units=%v err=%v", units, err)
+	}
+}

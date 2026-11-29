@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/romarus-top/configurator-backend/internal/index"
@@ -16,12 +17,46 @@ import (
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 )
 
-const defaultResolve = 120 * time.Second
+const (
+	defaultResolve = 120 * time.Second
+	// Окно и шаг проверки после ответа NGP с отказом CONFIG_ERROR_UNKNOWN не от fanout (Р3-3).
+	// NGP отвечает после фиксации пакета (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2534-2568),
+	// так что ждать нужно только отставания чтения, а не срока Q.
+	defaultAnsweredWindow  = 10 * time.Second
+	defaultAnsweredRecheck = 2 * time.Second
+)
 
 // Stepper реализует oprun.Stepper. Запись операции и аренда остаются у Runner.
 type Stepper struct {
 	idx     *index.Index
 	resolve time.Duration
+	answers *Answers
+}
+
+// Answers помнит intent, на который NGP уже ответил отказом CONFIG_ERROR_UNKNOWN не от fanout (Р3-3).
+// Только в памяти экземпляра: после перезапуска или на другом экземпляре intent разбирается сроком Q.
+// Обёртка, создающая Stepper на каждый вызов, держит один Answers на все вызовы (WithAnswers).
+type Answers struct {
+	window, recheck time.Duration
+	mu              sync.Mutex
+	byIntent        map[answerKey]answeredFailure
+}
+
+// NewAnswers создаёт реестр ответов с окном 10 с и шагом проверки 2 с.
+func NewAnswers() *Answers {
+	return &Answers{window: defaultAnsweredWindow, recheck: defaultAnsweredRecheck, byIntent: map[answerKey]answeredFailure{}}
+}
+
+type answerKey struct {
+	op    string
+	index int
+	gen   int64
+	at    time.Time
+}
+
+type answeredFailure struct {
+	reason, description string
+	deadline            time.Time // ноль — Resolve ещё не звали
 }
 
 // New создаёт исполнитель шагов над снимком индекса. resolve — срок Q ADR-010.
@@ -29,7 +64,79 @@ func New(idx *index.Index, resolve time.Duration) *Stepper {
 	if resolve <= 0 {
 		resolve = defaultResolve
 	}
-	return &Stepper{idx: idx, resolve: resolve}
+	return &Stepper{idx: idx, resolve: resolve, answers: NewAnswers()}
+}
+
+// WithAnswers подставляет общий реестр ответов NGP.
+func (s *Stepper) WithAnswers(answers *Answers) *Stepper {
+	if answers != nil {
+		s.answers = answers
+	}
+	return s
+}
+
+// WithWindow задаёт окно и шаг проверки после ответа NGP с отказом CONFIG_ERROR_UNKNOWN не от fanout.
+func (a *Answers) WithWindow(window, recheck time.Duration) *Answers {
+	a.mu.Lock()
+	a.window, a.recheck = window, recheck
+	a.mu.Unlock()
+	return a
+}
+
+// WithAnswered — WithWindow для собственного реестра Stepper.
+func (s *Stepper) WithAnswered(window, recheck time.Duration) *Stepper {
+	s.answers.WithWindow(window, recheck)
+	return s
+}
+
+func intentKey(op oprec.Op) (answerKey, bool) {
+	if op.Intent == nil {
+		return answerKey{}, false
+	}
+	return answerKey{op: op.ID, index: op.Intent.Index, gen: op.Intent.Gen, at: op.Intent.At}, true
+}
+
+// markAnswered запоминает, что NGP ответил на intent шага отказом, и возвращает момент первого Resolve.
+func (s *Stepper) markAnswered(op oprec.Op, failure ngp.ChangeFailure) (time.Time, bool) {
+	key, ok := intentKey(op)
+	if !ok {
+		return time.Time{}, false
+	}
+	s.answers.mu.Lock()
+	defer s.answers.mu.Unlock()
+	s.answers.byIntent[key] = answeredFailure{reason: failure.Reason, description: failure.Description}
+	return op.Intent.At.Add(s.answers.recheck), true
+}
+
+// answeredDeadline — срок разбора intent после ответа NGP; первый вызов отсчитывает окно от now.
+func (s *Stepper) answeredDeadline(op oprec.Op, now time.Time) (answeredFailure, time.Duration, bool) {
+	key, ok := intentKey(op)
+	if !ok {
+		return answeredFailure{}, 0, false
+	}
+	s.answers.mu.Lock()
+	defer s.answers.mu.Unlock()
+	failure, ok := s.answers.byIntent[key]
+	if !ok {
+		return answeredFailure{}, 0, false
+	}
+	if failure.deadline.IsZero() {
+		window := s.answers.window
+		if window > s.resolve {
+			window = s.resolve
+		}
+		failure.deadline = now.Add(window)
+		s.answers.byIntent[key] = failure
+	}
+	return failure, s.answers.recheck, true
+}
+
+func (s *Stepper) forgetAnswered(op oprec.Op) {
+	if key, ok := intentKey(op); ok {
+		s.answers.mu.Lock()
+		delete(s.answers.byIntent, key)
+		s.answers.mu.Unlock()
+	}
 }
 
 // Prepare проверяет состояние узла и сохраняет данные для intent.
@@ -177,6 +284,11 @@ func (s *Stepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec.Op, item
 		}
 	}()
 	waitUntil := intent.At.Add(s.resolve)
+	if op.RevertOf == nil && item.Action == "createUnit" {
+		if answered, recheck, ok := s.answeredDeadline(op, now); ok {
+			return s.resolveAnswered(ctx, conn, op, item, intent, now, answered, recheck)
+		}
+	}
 	if op.RevertOf != nil && item.Action == "createUnit" {
 		return s.resolveRemoved(ctx, conn, op, item, intent, now, waitUntil)
 	}
@@ -201,6 +313,25 @@ func (s *Stepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec.Op, item
 	default:
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "unknownOutcome"})
 	}
+}
+
+// resolveAnswered разбирает создание, на которое NGP уже ответил отказом CONFIG_ERROR_UNKNOWN не от
+// fanout (Р3-3): ищет объект каждые recheck до deadline. Нашёлся — ok; нет — fail с причиной NGP.
+func (s *Stepper) resolveAnswered(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now time.Time, answered answeredFailure, recheck time.Duration) oprun.StepResult {
+	result := s.resolveCreatedRoot(ctx, conn, op, item, intent, now, answered.deadline)
+	if result.Unknown {
+		next := now.Add(recheck)
+		if next.After(answered.deadline) {
+			next = answered.deadline
+		}
+		result.WaitUntil = next
+		return result
+	}
+	s.forgetAnswered(op)
+	if result.Item.State == "fail" && result.Item.Params["reason"] == "unknownOutcome" {
+		result.Item.Params = map[string]any{"reason": answered.reason, "description": answered.description}
+	}
+	return result
 }
 
 func okResult(item oprec.Item) oprun.StepResult {

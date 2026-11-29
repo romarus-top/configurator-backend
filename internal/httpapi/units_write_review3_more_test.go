@@ -6,7 +6,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/romarus-top/configurator-backend/internal/opstep"
 	"github.com/romarus-top/configurator-backend/internal/unitver"
 	"github.com/romarus-top/configurator-backend/tests/fakengp"
 )
@@ -190,5 +192,37 @@ func TestFormatVolumeStateOnOtherInstance(t *testing.T) {
 	current = map[string]any{}
 	if err := json.Unmarshal(got.Body.Bytes(), &current); err != nil || current["properties"].(map[string]any)["state"] != "ready" {
 		t.Fatalf("после форматирования на другом экземпляре: %s", got.Body)
+	}
+}
+
+// Р3-3: object-том больше свободного места NGP не форматирует и отвечает CONFIG_ERROR_UNKNOWN
+// «Operation failed». Stepper создаётся на каждый вызов (OperationStepper.stepper), поэтому реестр ответов
+// общий: иначе Resolve не видит ответа и ждёт срок Q (на стенде — 120 с).
+func TestCreateObjectVolumeNoSpaceFailsFast(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{VolumeFreeBytes: 2 << 30}, unitver.Options{})
+	e.operations.Stepper.answers = opstep.NewAnswers().WithWindow(300*time.Millisecond, 50*time.Millisecond)
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Нет места","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"E:\\Big","properties":{"disk":"E:","sizeBytes":536870912000,"mode":"dir","dir":"E:\\Big"}}]}]}`
+	started := time.Now()
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	if elapsed := time.Since(started); elapsed > 10*time.Second {
+		t.Fatalf("создание заняло %v", elapsed)
+	}
+	if rec.Code != http.StatusOK {
+		t.Fatalf("создание: %d %s", rec.Code, rec.Body)
+	}
+	var response struct {
+		Done   []json.RawMessage `json:"done"`
+		Failed []struct {
+			Code   string         `json:"code"`
+			Field  string         `json:"field"`
+			Params map[string]any `json:"params"`
+		} `json:"failed"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || len(response.Done) != 0 || len(response.Failed) != 1 {
+		t.Fatalf("ответ: %s", rec.Body)
+	}
+	failed := response.Failed[0]
+	if failed.Code != "UPSTREAM_UNAVAILABLE" || failed.Field != "/children/0" || failed.Params["reason"] != "CONFIG_ERROR_UNKNOWN" {
+		t.Fatalf("отказ: %+v", failed)
 	}
 }

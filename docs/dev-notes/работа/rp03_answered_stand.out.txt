@@ -1,0 +1,23 @@
+# Р3-3, проба 2026-11-29 15:54 (+05). rp03_answered_stand.py через STAND_CMD; до правки — 120,6 с (.run/rp33-stand.log, 15:43), с правкой без общего реестра — 120,5 с (15:46)
+2026/11/29 15:54:40 WARN NGP отказал в создании объекта op=4ca76936-917e-4aa5-8107-ef1bca6655f1 step=1 type=ArchiveVolume reason=CONFIG_ERROR_UNKNOWN description="Operation failed"
+== POST /units: 200 за 13.0 с
+{
+ "done": [],
+ "failed": [
+  {
+   "index": 0,
+   "code": "UPSTREAM_UNAVAILABLE",
+   "field": "/children/0",
+   "params": {
+    "description": "Operation failed",
+    "reason": "CONFIG_ERROR_UNKNOWN"
+   }
+  }
+ ]
+}
+осталось хранилищ «Р3-3 …»: 0
+
+# Журнал NativeBL Node1
+~[3524788]; 2026-11-29; 15:54:40.385; WARN; /NativeBL.0/FSVol{/mnt/diskd/AxxonArchive/Р3-3-155439}: not enough space on target device to create a volume: has 1857 MiB, need = 500 GiB
+~[3524788]; 2026-11-29; 15:54:40.385; ERROR; /NativeBL.0/FSVol{/mnt/diskd/AxxonArchive/Р3-3-155439}: format error: no space left on volume
+~[3444145]; 2026-11-29; 15:54:40.386; ERROR; /NativeBL.0: Can't add unit. Parent: hosts/Node1/MultimediaStorage.archive-4ca76936-917e-4aa5-8107-ef1bca6655f1-0, uid: , type: ArchiveVolume. std::exception: Operation failed

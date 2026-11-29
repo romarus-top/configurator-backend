@@ -95,6 +95,11 @@ type Options struct {
 	// EnumerateNodes (он в other_nodes, Д1-2), ни в корне ListUnits. Замер на стенде (Г-1, волна С2): ~3 с после AddNode, ~0,1 с после DropNode.
 	// Ноль — узел виден сразу. Отсчёт идёт по time.Now, а не по Now: часы тестов бывают заморожены.
 	NodeTransition time.Duration
+	// VolumeFreeBytes — свободное место диска под object-том. Ноль — без ограничения. Том больше
+	// него NGP не форматирует (../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:466-480),
+	// а исключение AddUnit отдаёт в failed как CONFIG_ERROR_UNKNOWN «Operation failed»
+	// (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2787-2791; стенд — Р3-3, rp03_storage_path_stand.out.txt:13-19).
+	VolumeFreeBytes uint64
 	// NodeReturnForbidden — сколько узел после /control/node-offline {"offline":false} остаётся FORBIDDEN:
 	// HOST_FORBIDDEN в начале, событие без status (HOST_STARTED) и STARTED в EnumerateNodes в конце.
 	// Стенд с лицензией — ~10 с (О1-1, stand_lic_o1_cameras.out.txt:83, :237-242). Ноль — оба события сразу.

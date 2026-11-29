@@ -20,6 +20,7 @@ import (
 // OperationStepper выбирает снимок индекса операции и подставляет секреты только из памяти запроса.
 type OperationStepper struct {
 	resolve  time.Duration
+	answers  *opstep.Answers // один на экземпляр: Stepper создаётся на каждый вызов (Р3-3)
 	Source   IndexSource
 	Sessions Sessions
 	Records  *oprec.Store
@@ -35,7 +36,7 @@ type OperationStepper struct {
 
 func NewOperationStepper(resolve time.Duration) *OperationStepper {
 	return &OperationStepper{
-		resolve: resolve, byOp: map[string]*index.Index{}, byActor: map[string]*index.Index{},
+		resolve: resolve, answers: opstep.NewAnswers(), byOp: map[string]*index.Index{}, byActor: map[string]*index.Index{},
 		secrets: map[string]map[int]json.RawMessage{}, sessions: map[string]ngp.Session{}, actors: map[string]string{},
 	}
 }
@@ -101,7 +102,7 @@ func (s *OperationStepper) stepper(ctx context.Context, op oprec.Op) (*opstep.St
 	if idx == nil {
 		return nil, errors.New("httpapi: индекс операции не зарегистрирован")
 	}
-	return opstep.New(idx, s.resolve), nil
+	return opstep.New(idx, s.resolve).WithAnswers(s.answers), nil
 }
 
 func (s *OperationStepper) item(op oprec.Op, item oprec.Item) oprec.Item {

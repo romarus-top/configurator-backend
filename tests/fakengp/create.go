@@ -354,6 +354,12 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 			return
 		}
 	}
+	if volumeType != "block" && s.opts.VolumeFreeBytes > 0 && settings.size > s.opts.VolumeFreeBytes {
+		// NGP: ../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:466-480 — no_space до форматирования;
+		// ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2787-2791 — общий catch, CONFIG_ERROR_UNKNOWN.
+		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "Operation failed")
+		return
+	}
 	volumeID := settings.volumeID
 	name := path
 	if volumeType == "block" {
