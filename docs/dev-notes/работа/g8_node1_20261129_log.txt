@@ -1,0 +1,21 @@
+# Г-8 на Node1, 2026-11-29 (местное время +0500). Источник: /opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/Archive/APP_HOST.InfraServer-202611291637.log.gz
+# Выписка ContainerCommon (ngp/local/Node1) 14:31:57.8–14:31:58.6, первый и последний конфликт, остановка задачи
+~[3433593]; 2026-11-29; 14:31:57.804; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Native BL commit
+~[3300069]; 2026-11-29; 14:31:57.810; INFO; /ConfigManagement/App/ContainerCommon/KvStore/ngp/local/Node1: #1: async: detected config change: current index: 82816 (DC: primary) new index: 82825 (DC: primary)
+~[3300069]; 2026-11-29; 14:31:57.810; INFO; /ConfigManagement/App/ContainerCommon: Detected repository change! new index: 82825 (DC: primary)
+~[3300069]; 2026-11-29; 14:31:57.814; INFO; /ConfigManagement/App/ContainerCommon: Loaded snapshot: index: 82825 (DC: primary)
+~[3300069]; 2026-11-29; 14:31:57.814; INFO; /ConfigManagement/App/ContainerCommon: Subscribe for updates index: 82825 (DC: primary)
+~[3433593]; 2026-11-29; 14:31:57.817; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.013s
+~[3433593]; 2026-11-29; 14:31:58.028; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Native BL commit
+~[3433593]; 2026-11-29; 14:31:58.030; ERROR; /ConfigManagement/App/ContainerCommon: Commit conflict: {"Results":null,"Errors":[{"OpIndex":0,"What":"failed to set key \"ngp/local/Node1/data/DeviceIpint.1/main.conf\", index is stale"},{"OpIndex":1,"What":"failed to set key \"ngp/local/Node1/data/Devic
+~[3433593]; 2026-11-29; 14:31:58.550; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Native BL commit
+~[3433593]; 2026-11-29; 14:31:58.552; ERROR; /ConfigManagement/App/ContainerCommon: Commit conflict: {"Results":null,"Errors":[{"OpIndex":0,"What":"failed to set key \"ngp/local/Node1/data/DeviceIpint.1/main.conf\", index is stale"},{"OpIndex":1,"What":"failed to set key \"ngp/local/Node1/data/Devic
+# последний конфликт:
+~[3433593]; 2026-11-29; 14:39:01.499; ERROR; /ConfigManagement/App/ContainerCommon: Commit conflict: {"Results":null,"Errors":[{"OpIndex":0,"What":"failed to set key \"ngp/local/Node1/data/DeviceIpint
+# конфликтов ngp/local/Node1: 1980; успешных записей ngp/local/Node1 с 14:31:58 до 14:39:42: 0
+~[12867]; 2026-11-29; 12:24:28.591; ERROR; : AppHost::main(): Terminate current process because of quit command received
+~[3300013]; 2026-11-29; 14:39:42.913; ERROR; : AppHost::main(): Terminate current process because of quit command received
+# первая успешная запись после перезапуска:
+~[3446206]; 2026-11-29; 14:41:54.518; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.001s
+~[3442648]; 2026-11-29; 14:41:54.521; INFO; /ConfigManagement/App/ContainerCommon: Loaded snapshot: index: 84929 (DC: primary)
+~[3449802]; 2026-11-29; 14:42:09.907; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.003s
