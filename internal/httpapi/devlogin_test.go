@@ -618,7 +618,7 @@ func TestDevLoginUsesStandActor(t *testing.T) {
 	ctl := httptest.NewServer(f.server.ControlHandler())
 	defer ctl.Close()
 	stand := standreset.HTTP{URL: ctl.URL}
-	d := NewStandDevLogin(f.conn(t), "root", devPassword, "", time.Now, stand)
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, ActAsPasswords{}, time.Now, stand)
 
 	assertLogin := func(want string) {
 		t.Helper()
@@ -657,8 +657,34 @@ func TestDevLoginActAsOwnPassword(t *testing.T) {
 	ctl := httptest.NewServer(f.server.ControlHandler())
 	defer ctl.Close()
 	stand := standreset.HTTP{URL: ctl.URL}
-	d := NewStandDevLogin(f.conn(t), "root", devPassword, actAsPassword, time.Now, stand)
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, ActAsPasswords{Default: actAsPassword}, time.Now, stand)
 	for _, actor := range []string{"admin", "root"} {
+		if err := stand.Reset(t.Context(), "one-domain", nil, actor); err != nil {
+			t.Fatal(err)
+		}
+		if err := d.Do(t.Context(), func(_ context.Context, s ngp.Session) error {
+			if s.Login != actor {
+				t.Errorf("Login = %q, ожидали %q", s.Login, actor)
+			}
+			return nil
+		}); err != nil {
+			t.Fatalf("вход %s: %v", actor, err)
+		}
+	}
+}
+
+// Б-3 (решение владельца 2026-11-30): пароль на каждый логин стенда. actAs входит с паролем своего
+// логина; логин без своего пароля — с общим паролем actAs (В-82), без него — с паролем З-1.
+func TestDevLoginActAsPasswordPerLogin(t *testing.T) {
+	f := restartableFake{passwords: map[string]string{"admin": "admin-pass-not-a-secret", "ivan": "ivan-pass-not-a-secret"}}
+	f.start(t)
+	ctl := httptest.NewServer(f.server.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	d := NewStandDevLogin(f.conn(t), "root", devPassword, ActAsPasswords{
+		ByLogin: map[string]string{"admin": "admin-pass-not-a-secret", "ivan": "ivan-pass-not-a-secret"},
+	}, time.Now, stand)
+	for _, actor := range []string{"admin", "ivan", "olga", "root"} {
 		if err := stand.Reset(t.Context(), "one-domain", nil, actor); err != nil {
 			t.Fatal(err)
 		}

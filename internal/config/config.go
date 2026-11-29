@@ -57,6 +57,10 @@ type DevLogin struct {
 	// ActAsPassword — CONFIGURATOR_TEST_ACTAS_PASSWORD: пароль учётки actAs на стенде, если он
 	// не совпадает с Password (В-82). Пусто — actAs входит с Password (К-34).
 	ActAsPassword string
+	// ActAsPasswords — свой пароль логина actAs на стенде (Б-3, решение владельца 2026-11-30):
+	// пары CONFIGURATOR_TEST_ACTAS_USER/_PASSWORD и CONFIGURATOR_STAND_NARROW_NGP_USER/_PASSWORD
+	// из deploy/stand.env. Логин без пары входит с ActAsPassword.
+	ActAsPasswords map[string]string
 	// AllowRemote — CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE=1: разрешить З-1 на адресе не loopback.
 	AllowRemote bool
 }
@@ -84,11 +88,12 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			Node: getenv("CONFIGURATOR_NGP_NODE"),
 		},
 		DevLogin: DevLogin{
-			Enabled:       getenv("CONFIGURATOR_DEV_LOGIN") == "1",
-			User:          getenv("CONFIGURATOR_DEV_NGP_USER"),
-			Password:      getenv("CONFIGURATOR_DEV_NGP_PASSWORD"),
-			ActAsPassword: getenv("CONFIGURATOR_TEST_ACTAS_PASSWORD"),
-			AllowRemote:   getenv("CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE") == "1",
+			Enabled:        getenv("CONFIGURATOR_DEV_LOGIN") == "1",
+			User:           getenv("CONFIGURATOR_DEV_NGP_USER"),
+			Password:       getenv("CONFIGURATOR_DEV_NGP_PASSWORD"),
+			ActAsPassword:  getenv("CONFIGURATOR_TEST_ACTAS_PASSWORD"),
+			AllowRemote:    getenv("CONFIGURATOR_DEV_LOGIN_ALLOW_REMOTE") == "1",
+			ActAsPasswords: actAsPasswords(getenv),
 		},
 		System: SystemAccount{
 			User:     getenv("CONFIGURATOR_SYSTEM_NGP_USER"),
@@ -196,4 +201,23 @@ func testDuration(getenv func(string) string, key string) (time.Duration, error)
 		return 0, fmt.Errorf("%s: нужен положительный срок, получено %q", key, raw)
 	}
 	return d, nil
+}
+
+// actAsPasswords собирает пароли логинов actAs стенда из пар логин/пароль окружения (Б-3).
+func actAsPasswords(getenv func(string) string) map[string]string {
+	var out map[string]string
+	for _, pair := range [][2]string{
+		{"CONFIGURATOR_TEST_ACTAS_USER", "CONFIGURATOR_TEST_ACTAS_PASSWORD"},
+		{"CONFIGURATOR_STAND_NARROW_NGP_USER", "CONFIGURATOR_STAND_NARROW_NGP_PASSWORD"},
+	} {
+		login, password := getenv(pair[0]), getenv(pair[1])
+		if login == "" || password == "" {
+			continue
+		}
+		if out == nil {
+			out = map[string]string{}
+		}
+		out[login] = password
+	}
+	return out
 }

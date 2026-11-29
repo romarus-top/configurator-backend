@@ -1,0 +1,33 @@
+# Р-П0-8, 2026-11-30: прямой замер DiscoveryService.Probe на стенде (go run ./.run/probetime, только чтение; срок вызова 10 мин)
+# Стенд: tests/stand/PIN (5.8.0.129-e10b8d3028); узел Node1
+## Вывод замера
+Probe [10.1.2.3:80 Axis Node1]: 10.0 с, 0 описаний, ошибка UPSTREAM_UNAVAILABLE: NGP ответил ошибкой: код gRPC Internal
+Probe [10.1.2.3:80 Noname Node1]: 0.0 с, 0 описаний, ошибка UPSTREAM_UNAVAILABLE: NGP ответил ошибкой: код gRPC Internal
+Probe [127.0.0.1:80 Axis Node1]: 0.0 с, 0 описаний, ошибка UPSTREAM_UNAVAILABLE: NGP ответил ошибкой: код gRPC Internal
+## APP_HOST.NativeBL.log Node1
+~[3738000]; 2026-11-30; 00:43:39.054; ERROR; /NativeBL.0: Failed to execute Probe: got CORBA exception: TIMEOUT
+~[3664898]; 2026-11-30; 00:43:39.054; ERROR; /NativeBL.0: Can't exec operation Probe. Failed to execute Probe command.
+~[3738000]; 2026-11-30; 00:43:39.057; ERROR; /NativeBL.0: Failed to execute Probe: got CORBA exception: GeneralDiscoveryException
+~[3664901]; 2026-11-30; 00:43:39.057; ERROR; /NativeBL.0: Can't exec operation Probe. Failed to execute Probe command.
+~[3664900]; 2026-11-30; 00:43:39.059; ERROR; /NativeBL.0/Request{y_Uu6o2fTqm}: Unexpected exception. Method:/axxonsoft.bl.discovery.DiscoveryService/Probe, message:stoi
+## APP_HOST.Discovery.log Node1 (адрес 10.1.2.3)
+~[4043321]; 2026-11-30; 00:43:03.893; ERROR; : /src/ipint.driverspack/Drivers/Axis/src/AutodetectTool.cpp(34): ERROR: operator() : [0x719d1168ea08][addr 10.1.2.3:80, autodetect] boost::system::error_code: Connection timed out
+~[4043322]; 2026-11-30; 00:43:03.893; ERROR; : /src/ipint.driverspack/IpUtil/include/AsyncComplexOperation.inl(138): ERROR: handleTimer : [0x719d1168eac8][addr 10.1.2.3:80, autodetect] [aco 0x719cf3427300] timeout
+~[4043321]; 2026-11-30; 00:43:03.893; ERROR; : /src/ipint.driverspack/IpUtil/include/Autodetect.h(183): ERROR: autodetectProc : [0x719d1168ea08][addr 10.1.2.3:80, autodetect] Autodetect exception: 769.
+~[4043322]; 2026-11-30; 00:43:03.893; ERROR; : /src/ipint.driverspack/IpUtil/src/AsyncHttp.cpp(484): ERROR: operator() : [0x719d1168eac8][addr 10.1.2.3:80, autodetect] HTTP request is finished with error: 110, message: Connection timed out, request: 
+~[4043322]; 2026-11-30; 00:43:03.893; ERROR; : /src/ipint.driverspack/IpUtil/include/Autodetect.h(183): ERROR: autodetectProc : [0x719d1168eac8][addr 10.1.2.3:80, autodetect] Autodetect exception: 262.Connection timed out
+~[3665016]; 2026-11-30; 00:43:03.894; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30DiscoveryModule::Probe
+~[3665016]; 2026-11-30; 00:43:03.894; ERROR; : /src/ngp/ITV/DeviceManager/DeviceManager.cpp(1022): ERROR: startAutodetect : Autodetect(10.1.2.3:80) already run.
+~[3665149]; 2026-11-30; 00:43:03.897; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30DiscoveryModule::Probe
+~[4043323]; 2026-11-30; 00:43:03.903; ERROR; : /src/ipint.driverspack/Drivers/OnvifAcfa/gSoap/SoapWrapper.h(179): ERROR: invoke : [0x719ce59fd010][addr [0x719d1168eb88][addr 10.1.2.3:80, autodetect]] gSoap invoke: 'Get device information', SOAP Fault
+~[4043323]; 2026-11-30; 00:43:03.903; ERROR; : /src/ipint.driverspack/IpUtil/include/Autodetect.h(183): ERROR: autodetectProc : [0x719d1168eb88][addr 10.1.2.3:80, autodetect] Autodetect exception: 769.
+~[3665016]; 2026-11-30; 00:43:29.054; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30DiscoveryModule::Probe
+~[4043881]; 2026-11-30; 00:43:39.055; ERROR; : /src/ipint.driverspack/IpUtil/include/AsyncComplexOperation.inl(138): ERROR: handleTimer : [0x719d1168ed08][addr 10.1.2.3:80, autodetect] [aco 0x719cf3427300] timeout
+~[4043881]; 2026-11-30; 00:43:39.055; ERROR; : /src/ipint.driverspack/IpUtil/src/AsyncHttp.cpp(484): ERROR: operator() : [0x719d1168ed08][addr 10.1.2.3:80, autodetect] HTTP request is finished with error: 110, message: Connection timed out, request: 
+~[4043881]; 2026-11-30; 00:43:39.055; ERROR; : /src/ipint.driverspack/IpUtil/include/Autodetect.h(183): ERROR: autodetectProc : [0x719d1168ed08][addr 10.1.2.3:80, autodetect] Autodetect exception: 262.Connection timed out
+~[4043880]; 2026-11-30; 00:43:39.055; ERROR; : /src/ipint.driverspack/Drivers/Axis/src/AutodetectTool.cpp(34): ERROR: operator() : [0x719d1168ec48][addr 10.1.2.3:80, autodetect] boost::system::error_code: Connection timed out
+~[4043880]; 2026-11-30; 00:43:39.055; ERROR; : /src/ipint.driverspack/IpUtil/include/Autodetect.h(183): ERROR: autodetectProc : [0x719d1168ec48][addr 10.1.2.3:80, autodetect] Autodetect exception: 769.
+~[3665149]; 2026-11-30; 00:43:39.057; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30DiscoveryModule::Probe
+~[3665149]; 2026-11-30; 00:43:39.057; ERROR; : /src/ngp/ITV/DeviceManager/DeviceManager.cpp(1022): ERROR: startAutodetect : Autodetect(10.1.2.3:80) already run.
+~[3665147]; 2026-11-30; 00:43:39.058; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30DiscoveryModule::Probe
+~[4043882]; 2026-11-30; 00:43:39.064; ERROR; : /src/ipint.driverspack/Drivers/OnvifAcfa/gSoap/SoapWrapper.h(179): ERROR: invoke : [0x719cfe3fd010][addr [0x719d1168edc8][addr 10.1.2.3:80, autodetect]] gSoap invoke: 'Get device information', SOAP Fault

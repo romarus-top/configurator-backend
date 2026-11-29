@@ -61,7 +61,7 @@ func TestStandKVResetSeenByOtherInstance(t *testing.T) {
 		t.Fatalf("после сброса в SharedKV: %+v", left)
 	}
 
-	d := NewStandDevLogin(connB, "root", devPassword, "actas-pass-not-a-secret", time.Now, b)
+	d := NewStandDevLogin(connB, "root", devPassword, ActAsPasswords{Default: "actas-pass-not-a-secret"}, time.Now, b)
 	if err := d.Do(ctx, func(_ context.Context, s ngp.Session) error {
 		if s.Login != "admin" {
 			t.Errorf("Login = %q, ожидали admin", s.Login)

@@ -113,6 +113,9 @@ type State struct {
 	SummaryOff bool
 	// Timezone — пояс /me из fixturePatch.timezone на стенде (В-85); пусто — пояс NGP.
 	Timezone string
+	// HiddenIDs — объекты из fixturePatch.stand.hiddenIds на стенде (В-81, К-33): бакенд не показывает
+	// их в перечнях /units. Поддельный NGP скрывает их сам, поэтому через /control/state не приходят.
+	HiddenIDs []string
 }
 
 // State читает поколение, логин actAs и флаги стенда одним запросом GET <URL>/control/state.

@@ -8,6 +8,8 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/romarus-top/configurator-backend/internal/standreset"
 )
 
 func TestGetUnitETagEqualsVersion(t *testing.T) {
@@ -242,5 +244,46 @@ func TestListUnitsRepeatedCursorTakesLast(t *testing.T) {
 	got := page("/units?limit=1&cursor=" + url.QueryEscape(c1) + "&cursor=" + url.QueryEscape(c2))
 	if !reflect.DeepEqual(got["items"], want["items"]) {
 		t.Fatalf("cursor=c1&cursor=c2: items = %#v, ожидали страницу по c2 %#v", got["items"], want["items"])
+	}
+}
+
+// В-81 (решение владельца 2026-11-30): на стенде под ключом служебных операций объекты из
+// stand.hiddenIds не попадают ни в один перечень /units, кроме ids=; total считается без фильтра
+// (../consolem/api/BACKEND.md:424; ../consolem/tests/api-pages.js:181-196).
+func TestListUnitsStandHiddenIDs(t *testing.T) {
+	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil)
+	stand := standreset.State{Generation: 1, HiddenIDs: []string{renderCameraUID}}
+	list := func(h http.Handler, target string) map[string]any {
+		t.Helper()
+		rr := serveHandler(h, target)
+		if rr.Code != http.StatusOK {
+			t.Fatalf("%s: status = %d, body = %s", target, rr.Code, rr.Body.String())
+		}
+		return decodeHandlerResponse(t, rr, "listUnits")
+	}
+	has := func(body map[string]any) bool {
+		for _, item := range body["items"].([]any) {
+			if item.(map[string]any)["uid"] == renderCameraUID {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(list(h, "/units?kind=camera")) {
+		t.Fatal("без состояния стенда камера должна быть в перечне")
+	}
+	hidden := WithStandState(h, fixedStand(stand), true)
+	if has(list(hidden, "/units?kind=camera")) {
+		t.Error("скрытая камера в перечне kind=camera")
+	}
+	all := list(hidden, "/units")
+	if has(all) {
+		t.Error("скрытая камера в перечне без фильтра")
+	}
+	if all["total"] != float64(8) {
+		t.Errorf("total = %#v, ожидали 8: total считается без фильтра скрытия", all["total"])
+	}
+	if !has(list(hidden, "/units?ids="+renderCameraUID)) {
+		t.Error("на ids= скрытое не отбирается")
 	}
 }

@@ -57,9 +57,15 @@ func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler 
 			writeIndexProblem(w, err, "Объект")
 			return
 		}
+		stand := standState(r.Context())
 		items := make([]map[string]any, 0, len(page.Items))
 		for _, item := range page.Items {
-			unit := renderUnitWithSummary(item.Entry, idx, time.Now(), standState(r.Context()))
+			// В-81 (К-33): на стенде объекты stand.hiddenIds не показываются ни в одном перечне, кроме ids=;
+			// страница становится короче limit, total не меняется (../consolem/api/BACKEND.md:424).
+			if filter.IDs == nil && stand.hidden[item.Entry.UID] {
+				continue
+			}
+			unit := renderUnitWithSummary(item.Entry, idx, time.Now(), stand)
 			if params.Q != "" && item.Match != "" {
 				unit["match"] = map[string]any{"field": item.Match}
 			}

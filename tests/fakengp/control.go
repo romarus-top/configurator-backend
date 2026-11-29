@@ -41,13 +41,15 @@ type controlState struct {
 	nodeStates map[string]domainpb.NodeStateEnum_NodeState
 	// nodeSeq — счётчик вызовов node-offline, nodeLast — номер последнего вызова узла:
 	// отложенный конец возврата не перетирает более поздний вызов или сброс.
-	nodeSeq        uint64
-	nodeLast       map[string]uint64
-	kvOffline      bool
-	licenseLimits  map[string]int
-	failNext       map[string]int
-	failAfter      map[string]bool
-	formatDuration time.Duration
+	nodeSeq       uint64
+	nodeLast      map[string]uint64
+	kvOffline     bool
+	licenseLimits map[string]int
+	// licenseInactive — служба лицензий не работает: IsPossibleToLaunch отвечает INACTIVE (З3-2).
+	licenseInactive bool
+	failNext        map[string]int
+	failAfter       map[string]bool
+	formatDuration  time.Duration
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -163,6 +165,7 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(state.nodeLast)
 		state.kvOffline = false
 		clear(state.licenseLimits)
+		state.licenseInactive = false
 		clear(state.failNext)
 		clear(state.failAfter)
 		state.formatDuration = 0
@@ -397,6 +400,8 @@ func (s *Server) ControlHandler() http.Handler {
 			Service string         `json:"service"`
 			Limit   *int           `json:"limit"`
 			Limits  map[string]int `json:"limits"`
+			// Inactive — служба лицензий не работает (стенд после конца демо-режима, З3-2).
+			Inactive *bool `json:"inactive"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
@@ -411,6 +416,9 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		if body.Service != "" && body.Limit != nil {
 			state.licenseLimits[body.Service] = *body.Limit
+		}
+		if body.Inactive != nil {
+			state.licenseInactive = *body.Inactive
 		}
 		state.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)

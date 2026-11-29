@@ -92,7 +92,8 @@ func main() {
 			deps.Tests.Resetter = kv
 		}
 		if standEnabled {
-			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, cfg.DevLogin.ActAsPassword, time.Now, stand)
+			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password,
+				httpapi.ActAsPasswords{Default: cfg.DevLogin.ActAsPassword, ByLogin: cfg.DevLogin.ActAsPasswords}, time.Now, stand)
 		}
 		records := oprec.New()
 		vopts := versionOptions(cfg)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -145,7 +146,7 @@ func TestKVResetPauseStopsOnCancel(t *testing.T) {
 
 func TestKVStateWithoutRecordIsGenerationZero(t *testing.T) {
 	state, err := newKV(newMemKV()).State(t.Context())
-	if err != nil || state != (State{}) {
+	if err != nil || !reflect.DeepEqual(state, State{}) {
 		t.Fatalf("%+v %v", state, err)
 	}
 }
@@ -201,17 +202,17 @@ func TestKVResetRefusesUnknownFixtureAndUnappliedPatch(t *testing.T) {
 	if err := k.Reset(t.Context(), "large", nil, ""); !errors.Is(err, ErrUnknownFixture) {
 		t.Fatalf("large: %v", err)
 	}
-	for _, patch := range []string{`{"units":[]}`, `{"stand":{"hiddenIds":["x"]}}`, `[1]`} {
+	for _, patch := range []string{`{"units":[]}`, `{"stand":{"hiddenIds":"x"}}`, `{"stand":{"hiddenIds":[1]}}`, `[1]`} {
 		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); !errors.Is(err, ErrBadPatch) {
 			t.Fatalf("%s: %v", patch, err)
 		}
 	}
-	for _, patch := range []string{`null`, `{}`, `{"devices":[]}`, `{"stand":{"sparsePages":true}}`, `{"timezone":"UTC"}`} {
+	for _, patch := range []string{`null`, `{}`, `{"devices":[]}`, `{"stand":{"sparsePages":true}}`, `{"timezone":"UTC"}`, `{"stand":{"hiddenIds":["x"]}}`} {
 		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); err != nil {
 			t.Fatalf("%s: %v", patch, err)
 		}
 	}
-	if m.commits != 5 {
+	if m.commits != 6 {
 		t.Fatalf("коммитов %d: отклонённый сброс не должен писать", m.commits)
 	}
 }
@@ -274,6 +275,23 @@ func TestKVResetTimezonePatch(t *testing.T) {
 		t.Fatal(err)
 	}
 	if state, err := kv.State(t.Context()); err != nil || state.Timezone != "" {
+		t.Fatalf("следующий сброс без патча: %+v %v", state, err)
+	}
+}
+
+// В-81: stand.hiddenIds пишется в состояние стенда только на этот сброс.
+func TestKVResetHiddenIDsPatch(t *testing.T) {
+	kv := newKV(newMemKV())
+	if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(`{"stand":{"hiddenIds":["a","b"],"sparsePages":true}}`), ""); err != nil {
+		t.Fatal(err)
+	}
+	if state, err := kv.State(t.Context()); err != nil || !slices.Equal(state.HiddenIDs, []string{"a", "b"}) {
+		t.Fatalf("после патча: %+v %v", state, err)
+	}
+	if err := kv.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if state, err := kv.State(t.Context()); err != nil || len(state.HiddenIDs) != 0 {
 		t.Fatalf("следующий сброс без патча: %+v %v", state, err)
 	}
 }

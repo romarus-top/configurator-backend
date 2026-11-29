@@ -1,0 +1,112 @@
+# Повтор П13-4 (З1-1), 2026-11-29: go run ./tests/stand/probe -z1 -z1-phases dup (ЗАПИСЬ, проба сама убирает устройство)
+# Стенд: Node1, Node2 в домене; ngp.axxon 64aaee1c65 (пин стенда — tests/stand/PIN)
+## Вывод пробы (шаги)
+t=   6.2s W      шаг 1 [Node1] старое устройство display_id=Z1DUP825: {"added":["hosts/Node1/DeviceIpint.Z1DUP825"]} err=<nil>
+t=   6.2s W      шаг 2 [Node1] старое в папку A: false err=<nil>
+t=   6.5s W      шаг 3 [Node1] старое: comment: {} err=<nil>
+t=   6.6s ФАКТ   П13-4 старое: hosts/Node1/DeviceIpint.Z1DUP825 дескриптор display_id="Z1DUP825", свойство display_id="Z1DUP825", детей 2, config_etag=91733.91733.91733.91733.91733
+t=   6.6s ФАКТ   П13-4 старое:     hosts/Node1/DeviceIpint.Z1DUP825/VideoChannel.0 [VideoChannel] display_id="Z1DUP825"
+t=   6.6s ФАКТ   П13-4 старое:     hosts/Node1/DeviceIpint.Z1DUP825/EmbeddedStorage.0 [EmbeddedStorage] display_id="Z1DUP825.0"
+t=   6.6s ФАКТ   П13-4 старое: канал hosts/Node1/DeviceIpint.Z1DUP825/VideoChannel.0 stripped=false дескриптор display_id="Z1DUP825", сырое свойство display_id есть=false значение="", дети [Streaming Microphone]
+t=   6.6s ФАКТ   П13-4 старое: BatchGetCameras hosts/Node1/DeviceIpint.Z1DUP825/SourceEndpoint.video:0:0 display_id="Z1DUP825" потоков 1 привязок 1 групп [363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+t=  22.8s W      шаг 4 [Node1] новое устройство с тем же display_id (Virtual IP server): {"failed":[{"uid":"hosts/Node1","type":"Node","units":[{"type":"DeviceIpint","properties":[{"id":"address","valueString":"127.0.0.1"},{"id":"display_id","valueString":"Z1DUP825"},{"id":"display_name","valueString":"З1 dup новый 825"},{"id":"enabled","valueBool":false},{"id":"model","valueString":"Virtual IP se
+t=  22.8s ФАКТ   П13-4: старый uid hosts/Node1/DeviceIpint.Z1DUP825, ответ на второе создание ""
+t=  25.8s ФАКТ   П13-4 после второго создания: hosts/Node1/DeviceIpint.Z1DUP825 дескриптор display_id="Z1DUP825", свойство display_id="Z1DUP825", детей 2, config_etag=91733.91733.91733.91733.91733
+t=  25.8s ФАКТ   П13-4 после второго создания:     hosts/Node1/DeviceIpint.Z1DUP825/VideoChannel.0 [VideoChannel] display_id="Z1DUP825"
+t=  25.8s ФАКТ   П13-4 после второго создания:     hosts/Node1/DeviceIpint.Z1DUP825/EmbeddedStorage.0 [EmbeddedStorage] display_id="Z1DUP825.0"
+t=  25.8s ФАКТ   П13-4 после второго создания: канал hosts/Node1/DeviceIpint.Z1DUP825/VideoChannel.0 stripped=false дескриптор display_id="Z1DUP825", сырое свойство display_id есть=false значение="", дети [Streaming Microphone]
+t=  25.8s ФАКТ   П13-4 после второго создания: BatchGetCameras hosts/Node1/DeviceIpint.Z1DUP825/SourceEndpoint.video:0:0 display_id="Z1DUP825" потоков 1 привязок 1 групп [363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+t=  25.8s ФАКТ   П13-4: под hosts/Node1/DeviceIpint.Z1DUP825 имя "З1 dup старый 825", модель "Virtual", comment "", детей 2
+t=  25.8s ФАКТ   П13-4 через Node2: hosts/Node1/DeviceIpint.Z1DUP825 дескриптор display_id="Z1DUP825", свойство display_id="Z1DUP825", детей 2, config_etag=91733.91733.91733.91733.91733
+t=  25.8s ФАКТ   П13-4 через Node2:     hosts/Node1/DeviceIpint.Z1DUP825/VideoChannel.0 [VideoChannel] display_id="Z1DUP825"
+t=  25.8s ФАКТ   П13-4 через Node2:     hosts/Node1/DeviceIpint.Z1DUP825/EmbeddedStorage.0 [EmbeddedStorage] display_id="Z1DUP825.0"
+t=  25.8s ФАКТ   П13-4 через Node2: канал hosts/Node1/DeviceIpint.Z1DUP825/VideoChannel.0 stripped=false дескриптор display_id="Z1DUP825", сырое свойство display_id есть=false значение="", дети [Streaming Microphone]
+t=  25.8s ФАКТ   П13-4 через Node2: BatchGetCameras hosts/Node1/DeviceIpint.Z1DUP825/SourceEndpoint.video:0:0 display_id="Z1DUP825" потоков 1 привязок 1 групп [363e21d7-7413-41ab-b50f-d5ac7798187e e2f20843-7ce5-d04c-8a4f-826e8b16d39c]
+t=  28.9s W      шаг 5 [Node1] уборка hosts/Node1/DeviceIpint.Z1DUP825: {} err=<nil>
+t=  31.9s -      конец, журнал .run/z1/z1-20261129-203526.jsonl, ошибок шагов 1
+## NativeBL Node1 (APP_HOST.NativeBL.log), запрос qkSiweCRQeO
+~[3664904]; 2026-11-29; 20:35:35.699; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664899]; 2026-11-29; 20:35:35.707; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664900]; 2026-11-29; 20:35:35.708; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664902]; 2026-11-29; 20:35:35.779; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664903]; 2026-11-29; 20:35:36.740; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664902]; 2026-11-29; 20:35:36.747; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664900]; 2026-11-29; 20:35:36.748; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664897]; 2026-11-29; 20:35:36.838; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664904]; 2026-11-29; 20:35:37.353; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664897]; 2026-11-29; 20:35:37.364; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664902]; 2026-11-29; 20:35:37.365; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664897]; 2026-11-29; 20:35:37.444; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664898]; 2026-11-29; 20:35:38.718; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664902]; 2026-11-29; 20:35:38.725; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664901]; 2026-11-29; 20:35:38.727; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664899]; 2026-11-29; 20:35:38.827; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664900]; 2026-11-29; 20:35:40.463; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664899]; 2026-11-29; 20:35:40.468; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664902]; 2026-11-29; 20:35:40.470; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664899]; 2026-11-29; 20:35:40.562; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664900]; 2026-11-29; 20:35:41.240; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664902]; 2026-11-29; 20:35:41.245; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664904]; 2026-11-29; 20:35:41.246; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664902]; 2026-11-29; 20:35:41.346; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664900]; 2026-11-29; 20:35:42.048; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664898]; 2026-11-29; 20:35:42.057; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664903]; 2026-11-29; 20:35:42.059; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664904]; 2026-11-29; 20:35:42.139; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664901]; 2026-11-29; 20:35:43.696; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664902]; 2026-11-29; 20:35:43.703; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664897]; 2026-11-29; 20:35:43.705; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664900]; 2026-11-29; 20:35:43.796; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664902]; 2026-11-29; 20:35:44.417; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664903]; 2026-11-29; 20:35:44.424; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664897]; 2026-11-29; 20:35:44.426; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664897]; 2026-11-29; 20:35:44.506; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664900]; 2026-11-29; 20:35:44.696; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664903]; 2026-11-29; 20:35:44.704; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664897]; 2026-11-29; 20:35:44.705; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664904]; 2026-11-29; 20:35:44.776; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664902]; 2026-11-29; 20:35:45.129; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664901]; 2026-11-29; 20:35:45.135; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664903]; 2026-11-29; 20:35:45.136; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664898]; 2026-11-29; 20:35:45.202; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664897]; 2026-11-29; 20:35:46.041; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664901]; 2026-11-29; 20:35:46.048; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664903]; 2026-11-29; 20:35:46.049; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664900]; 2026-11-29; 20:35:46.150; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664904]; 2026-11-29; 20:35:46.380; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664900]; 2026-11-29; 20:35:46.386; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664901]; 2026-11-29; 20:35:46.387; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664902]; 2026-11-29; 20:35:46.455; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664902]; 2026-11-29; 20:35:47.863; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664904]; 2026-11-29; 20:35:47.869; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664898]; 2026-11-29; 20:35:47.871; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664899]; 2026-11-29; 20:35:47.950; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664904]; 2026-11-29; 20:35:48.792; INFO; /NativeBL.0/Request{qkSiweCRQeO}: ChangeConfig request. Added: 1 Changed: 0 Removed:0
+~[3664897]; 2026-11-29; 20:35:48.801; INFO; /NativeBL.0/Request{qkSiweCRQeO}: [ChangeConfig] Offers interceptors round. created:44 modified:0 removed:0
+~[3664902]; 2026-11-29; 20:35:48.803; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Applying packet changes. A:11 M:0 R:0
+~[3664898]; 2026-11-29; 20:35:48.891; INFO; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception: XCurrentStateChanged. Attempt to write configs with out of date version!
+~[3664898]; 2026-11-29; 20:35:48.891; ERROR; /NativeBL.0/Request{qkSiweCRQeO}: Can't change config. Corba exception. All attempts were expended!
+## InfraServer Node1 (APP_HOST.InfraServer.log), коммиты
+~[3806137]; 2026-11-29; 20:35:32.214; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:3 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:32.217; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.003s
+~[3664150]; 2026-11-29; 20:35:32.295; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Groups update.
+~[3664150]; 2026-11-29; 20:35:32.298; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Groups update. successfully finished, took 0.003s
+~[3806137]; 2026-11-29; 20:35:32.313; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:1 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:32.316; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.003s
+~[3806137]; 2026-11-29; 20:35:35.709; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:36.749; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:37.365; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:38.728; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:40.471; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:41.247; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:42.060; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:43.707; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:44.427; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:44.706; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:45.137; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:46.050; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:46.388; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:47.872; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:48.804; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:11 M:0 R:0. Native BL commit
+~[3806137]; 2026-11-29; 20:35:54.932; INFO; /ConfigManagement/App/ContainerCommon: [ConfigCommit] Begin. Number of changes. A:0 M:0 R:3. Native BL commit
+~[3806137]; 2026-11-29; 20:35:54.933; INFO; /ConfigManagement/App/ContainerCommon: Commit operation with comment Native BL commit successfully finished, took 0.001s

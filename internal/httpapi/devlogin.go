@@ -35,13 +35,22 @@ type standRequest struct {
 	unread     int
 	summaryOff bool
 	timezone   string
+	// hidden — stand.hiddenIds (В-81): не показывать в перечнях /units.
+	hidden map[string]bool
 }
 
 func newStandRequest(state standreset.State) standRequest {
-	return standRequest{
+	request := standRequest{
 		generation: state.Generation, actor: state.Actor,
 		unread: state.Unread, summaryOff: state.SummaryOff, timezone: state.Timezone,
 	}
+	if len(state.HiddenIDs) > 0 {
+		request.hidden = make(map[string]bool, len(state.HiddenIDs))
+		for _, uid := range state.HiddenIDs {
+			request.hidden[uid] = true
+		}
+	}
+	return request
 }
 
 type standRequestKey struct{}
@@ -94,12 +103,19 @@ func NewDevLogin(conn *ngp.Conn, login, password string, now func() time.Time) S
 
 // NewStandDevLogin добавляет к З-1 состояние стенда З-2. Оно нужно и для прогрева
 // индекса вне HTTP-запроса; в продуктовом запросе состояние уже даёт WithStandState.
-// actAsPassword — пароль учётки actAs из состояния стенда (В-82); пустой — пароль З-1 (К-34).
-func NewStandDevLogin(conn *ngp.Conn, login, password, actAsPassword string, now func() time.Time, stand StandStateReader) Sessions {
+// actAs — пароли учёток actAs из состояния стенда (В-82, Б-3).
+func NewStandDevLogin(conn *ngp.Conn, login, password string, actAs ActAsPasswords, now func() time.Time, stand StandStateReader) Sessions {
 	d := NewDevLogin(conn, login, password, now).(*devLogin)
 	d.stand = stand
-	d.actAsPassword = actAsPassword
+	d.actAs = actAs
 	return d
+}
+
+// ActAsPasswords — пароли учёток actAs на стенде. ByLogin — свой пароль логина (Б-3, решение владельца
+// 2026-11-30); логин без своего пароля входит с Default (В-82), а при пустом Default — с паролем З-1.
+type ActAsPasswords struct {
+	Default string
+	ByLogin map[string]string
 }
 
 // NewSystemLogin — сеанс системного аккаунта NGP, который строит общий индекс и держит его подписку
@@ -126,10 +142,10 @@ type devLogin struct {
 	conn     *ngp.Conn
 	login    string
 	password string
-	// actAsPassword — пароль учётки actAs, если он не совпадает с паролем З-1 (NewStandDevLogin).
-	actAsPassword string
-	now           func() time.Time
-	stand         StandStateReader
+	// actAs — пароли учёток actAs, если они не совпадают с паролем З-1 (NewStandDevLogin).
+	actAs ActAsPasswords
+	now   func() time.Time
+	stand StandStateReader
 
 	actorsMu sync.Mutex
 	actors   map[string]*devLogin
@@ -185,8 +201,10 @@ func (d *devLogin) forLogin(login string) *devLogin {
 		return actor
 	}
 	password := d.password
-	if login != d.login && d.actAsPassword != "" {
-		password = d.actAsPassword
+	if own, ok := d.actAs.ByLogin[login]; ok && login != d.login {
+		password = own
+	} else if login != d.login && d.actAs.Default != "" {
+		password = d.actAs.Default
 	}
 	actor := &devLogin{conn: d.conn, login: login, password: password, now: d.now, sem: make(chan struct{}, 1)}
 	d.actors[login] = actor

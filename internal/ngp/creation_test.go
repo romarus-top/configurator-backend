@@ -1,6 +1,7 @@
 package ngp_test
 
 import (
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -106,6 +107,16 @@ func TestIsPossibleToLaunchLimit(t *testing.T) {
 	ok, err = conn.IsPossibleToLaunch(ctx, "DeviceIpint", 2)
 	if err != nil || ok {
 		t.Fatalf("over limit: ok=%v err=%v", ok, err)
+	}
+}
+
+// З3-2: INACTIVE службы лицензий — ошибка ErrLicenseInactive, а не «нельзя запустить»
+// (docs/dev-notes/работа/stand_z3_licread.out.txt:7-10).
+func TestIsPossibleToLaunchInactive(t *testing.T) {
+	conn, server, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	postAdapterControl(t, server, "/control/license-limit", `{"inactive":true}`)
+	if ok, err := conn.IsPossibleToLaunch(ctx, "DeviceIpint", 1); ok || !errors.Is(err, ngp.ErrLicenseInactive) {
+		t.Fatalf("служба лицензий не работает: ok=%v err=%v", ok, err)
 	}
 }
 

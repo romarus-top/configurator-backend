@@ -101,7 +101,7 @@ func (k *KV) State(ctx context.Context) (State, error) {
 		if !found {
 			return nil
 		}
-		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone}
+		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone, HiddenIDs: value.HiddenIDs}
 		return nil
 	})
 	if err != nil {
@@ -166,7 +166,7 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				}
 			}
 			value, err := json.Marshal(kvState{
-				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs, Timezone: applied.timezone,
+				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs, Timezone: applied.timezone, HiddenIDs: applied.hiddenIDs,
 				Aliases: aliases, At: now().UTC().Format(time.RFC3339Nano),
 			})
 			if err != nil {
@@ -231,11 +231,13 @@ var standIgnoredPatch = map[string]bool{"devices": true}
 type standPatch struct {
 	// timezone — подмена пояса /me (В-85): SetTimeZone меняет пояс ОС стенда (Н-84).
 	timezone string
+	// hiddenIDs — объекты, которые бакенд не показывает в перечнях /units (В-81, К-33).
+	hiddenIDs []string
 }
 
 // parseStandPatch разбирает fixturePatch стенда: timezone — в состояние, поля из
-// standIgnoredPatch и stand.sparsePages — принять без действия. Остальное (units,
-// stand.hiddenIds) стенд пока отклоняет, а не делает вид, что применил.
+// standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds — в состояние (В-81).
+// Остальное (units) стенд пока отклоняет, а не делает вид, что применил.
 func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 	var applied standPatch
 	if len(patch) == 0 || string(patch) == "null" {
@@ -261,8 +263,14 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 			if err := json.Unmarshal(raw, &stand); err != nil {
 				return applied, ErrBadPatch
 			}
-			for inner := range stand {
-				if inner != "sparsePages" {
+			for inner, value := range stand {
+				switch inner {
+				case "sparsePages":
+				case "hiddenIds":
+					if err := json.Unmarshal(value, &applied.hiddenIDs); err != nil {
+						return applied, ErrBadPatch
+					}
+				default:
 					return applied, ErrBadPatch
 				}
 			}

@@ -14,6 +14,7 @@ import (
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
 	"github.com/romarus-top/configurator-backend/internal/extid"
 	"github.com/romarus-top/configurator-backend/internal/kinds"
 	"github.com/romarus-top/configurator-backend/internal/ngp"
@@ -334,6 +335,41 @@ func TestCreateStorageUnknownOutcomeFindsByColor(t *testing.T) {
 	}
 	if calls := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; calls != 1 {
 		t.Fatalf("storage added repeated: %d calls", calls)
+	}
+}
+
+// З3-2 (решение владельца 2026-11-30): выключенную камеру NGP создаёт без лицензии — её берёт запуск
+// драйвера (../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:127-160; стенд — stand_z3_lic.out.txt:6),
+// поэтому шаг её лицензию не проверяет.
+func TestCreateDisabledCameraSkipsLicense(t *testing.T) {
+	e := newStepEnv(t)
+	postStepControl(t, e, "/control/license-limit", `{"service":"DeviceIpint","limit":0}`)
+	e.server.ResetCalls()
+	props := cameraProperties("")
+	props["enabled"] = false
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", props)})
+	if item := final.Items[0]; item.State != "ok" || item.CreatedID == nil {
+		t.Fatalf("выключенная камера при пределе 0 = %+v", item)
+	}
+	if got := e.server.Calls()[licensepb.LicenseService_IsPossibleToLaunch_FullMethodName]; got != 0 {
+		t.Fatalf("лицензия выключенной камеры проверена: %d вызовов", got)
+	}
+}
+
+// З3-2: при неработающей службе лицензий NGP отвечает is_possible=false с кодом INACTIVE
+// (docs/dev-notes/работа/stand_z3_licread.out.txt:7-10). Это не исчерпание: пользователь не исправит
+// его удалением камер, поэтому шаг отвечает UPSTREAM_UNAVAILABLE, а не LICENSE_EXCEEDED.
+func TestCreateLicenseInactiveUpstreamUnavailable(t *testing.T) {
+	e := newStepEnv(t)
+	postStepControl(t, e, "/control/license-limit", `{"inactive":true}`)
+	e.server.ResetCalls()
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", cameraProperties(""))})
+	item := final.Items[0]
+	if item.State != "fail" || item.Code == nil || *item.Code != "UPSTREAM_UNAVAILABLE" {
+		t.Fatalf("служба лицензий не работает: %+v", item)
+	}
+	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 0 {
+		t.Fatalf("камера создана при неработающей службе лицензий: %d вызовов", got)
 	}
 }
 

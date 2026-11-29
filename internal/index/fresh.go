@@ -71,6 +71,20 @@ func (i *Index) DeviceCameras(uid string) []string {
 	return slices.Clone(cameras)
 }
 
+// multiChannelDevices — устройства камер частичного снимка, у которых в индексе больше одной камеры (Б1-1).
+func (i *Index) multiChannelDevices(cameras []Camera) map[string]bool {
+	out := map[string]bool{}
+	for _, camera := range cameras {
+		if camera.DeviceID == "" {
+			continue
+		}
+		if known, ok := i.deviceCameras.get(camera.DeviceID); ok && len(known) > 1 {
+			out[camera.DeviceID] = true
+		}
+	}
+	return out
+}
+
 // LoadCameras свежо читает камеры uids из NGP мини-снимком: BatchGetCameras, дети узлов камер
 // (устройства), группы и пакет видеоканалов — и собирает их тем же Rebuild, что индекс (план 1.1,
 // раздел 3.1: не пересборка индекса). Домен и узлы берутся из idx. Хранилища не читаются: поля
@@ -117,6 +131,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 		snapshot.Cameras = append(snapshot.Cameras, snapshotCamera(camera))
 		access[camera.AccessPoint] = camera.Access
 	}
+	snapshot.MultiChannelDevices = idx.multiChannelDevices(snapshot.Cameras)
 
 	nodeUIDs := slices.Sorted(maps.Keys(nodeSet))
 	for _, uid := range nodeUIDs {

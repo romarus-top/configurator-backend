@@ -1,6 +1,7 @@
 package config
 
 import (
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -75,6 +76,21 @@ func TestDevLoginActAsPassword(t *testing.T) {
 	}
 	if cfg.DevLogin.ActAsPassword != "actas-pass" {
 		t.Errorf("ActAsPassword = %q", cfg.DevLogin.ActAsPassword)
+	}
+}
+
+// Б-3: пароль на каждый логин стенда — пары CONFIGURATOR_TEST_ACTAS_* и CONFIGURATOR_STAND_NARROW_NGP_*.
+func TestDevLoginActAsPasswordsByLogin(t *testing.T) {
+	cfg, err := Load(devEnv(map[string]string{
+		"CONFIGURATOR_TEST_ACTAS_USER": "root2", "CONFIGURATOR_TEST_ACTAS_PASSWORD": "root2-pass",
+		"CONFIGURATOR_STAND_NARROW_NGP_USER": "u1", "CONFIGURATOR_STAND_NARROW_NGP_PASSWORD": "u1-pass",
+	}), "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"root2": "root2-pass", "u1": "u1-pass"}
+	if got := cfg.DevLogin.ActAsPasswords; !reflect.DeepEqual(got, want) {
+		t.Errorf("ActAsPasswords = %v, ожидали %v", got, want)
 	}
 }
 

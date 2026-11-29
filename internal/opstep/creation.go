@@ -104,7 +104,18 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		reserved = n
 	}
 	// ADR-020, п. 6: Probe не резервирует лицензию и выполняется до added.
+	// З3-2 (решение владельца 2026-11-30): выключенной камере лицензия не нужна — её берёт запуск
+	// драйвера, а не запись конфигурации (../ngp.axxon/mmss/DeviceIpint_3/DeviceIpintApp.cpp:127-160).
+	if !boolOr(body.Properties["enabled"], true) {
+		return oprun.Prepared{Before: []string{"identifier:" + strconv.Itoa(reserved)}}, nil
+	}
 	possible, err := conn.IsPossibleToLaunch(ctx, "DeviceIpint", 1)
+	if errors.Is(err, ngp.ErrLicenseInactive) {
+		// З3-2: служба лицензий не работает — не исчерпание; удаление камер пользователю не поможет.
+		_ = unitid.Release(ctx, conn, reserved, owner)
+		result := failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "licenseServiceInactive"})
+		return oprun.Prepared{Final: &result}, nil
+	}
 	if err != nil {
 		return oprun.Prepared{}, err
 	}

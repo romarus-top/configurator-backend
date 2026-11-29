@@ -17,6 +17,10 @@ type Snapshot struct {
 	// выпавших узлов нет. Иначе группа archive хэша версии камеры — «неизвестно» (ADR-008, «Модель»).
 	// Без FEATURE_ACCESS_ARCHIVES_SETUP NGP хранилищ не отдаёт (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:817).
 	ArchivesComplete bool
+	// MultiChannelDevices — устройства, у которых в индексе больше одной камеры. Частичный снимок
+	// (LoadCameras, обновление) видит не все камеры устройства, поэтому признак берётся из индекса
+	// (Б1-1, multiChannelDevice).
+	MultiChannelDevices map[string]bool
 }
 
 type Domain struct {
