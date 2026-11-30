@@ -1,11 +1,11 @@
 # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds', 'getKind', 'getUnitSchema']; features=[]; fixture=one-domain; clock=real
-# строк PASS 41, FAIL 3, SKIP 450; 43 с
-# прокси ответил NO_ROUTE на операции (123): answerRulePrompt, applyAccess, assistTurn, cancelExport, cancelOperation, checkExport, createArchiveScan, createArchiveWatch, createDayGroup, createExport, createLicenseKey, createMaintenanceWindow, createOperation, createRule, createSchedule, createStreamAccount, createUnitBookmark, createUnitHold, createUnits, deleteArchiveScan, deleteArchiveWatch, deleteDayGroup, deleteExport, deleteHold, deleteLicenseKey, deleteMaintenanceWindow, deleteObjects, deleteSchedule, deleteStreamAccount, deleteUnit, deleteUnitPreset, deleteUnitPtz, exportJournal, fetchUnitArchive, getAccess, getCreatable, getDayGroup, getDiscovery, getExport, getExportFileLink, getExportGrant, getExportReference, getLicenseKey, getMaintenanceWindow, getModeCurrent, getModes, getOperation, getRelay, getRule, getScenarios, getScenariosStatus, getSchedule, getSettings, getUnitPlayback, getUnitRecordingDays, getUnitTimeline, listAccessCellHistory, listAccessGroups, listAccessHistory, listAccessUsers, listArchiveScans, listArchiveWatches, listDayGroups, listExports, listJournal, listJournalFacets, listJournalKinds, listLicenseKeys, listLicenses, listMaintenanceWindows, listOperations, listRelays, listRoleObjects, listRuleFires, listRulePrompts, listRuleVersions, listRules, listSchedules, listStreamAccounts, listUnitBookmarks, listUnitHolds, listUnitPosRaw, moveUnit, moveUnitLive, openUnitSetupUi, patchArchiveWatch, patchLicenseKey, patchSettings, patchStreamAccount, patchUnit, pauseOperation, putDayGroup, putMaintenanceWindow, putModes, putRule, putScenarios, putSchedule, putStreamWatch, putUnitPreset, putUnitPtz, putUnitRecordingTarget, redoOperation, reorderRules, resetStreamAccountPassword, resumeOperation, retryExport, retryFailedOperation, retryRuleFire, revertOperation, runKindAction, runRule, runUnitAction, setModeCurrent, startDiscovery, startUnitLive, startUnitTalk, stopDiscovery, syncCatalog, testRule, updateRules, uploadFile, validateUnits, verifyHold
+# строк PASS 42, FAIL 3, SKIP 547; 43 с
+# прокси ответил NO_ROUTE на операции (127): answerRulePrompt, applyAccess, assistTurn, cancelExport, cancelOperation, checkExport, createArchiveScan, createArchiveWatch, createDayGroup, createExport, createLicenseKey, createMaintenanceWindow, createOperation, createRule, createSchedule, createStreamAccount, createUnitBookmark, createUnitHold, createUnits, deleteArchiveScan, deleteArchiveWatch, deleteDayGroup, deleteExport, deleteHold, deleteLicenseKey, deleteMaintenanceWindow, deleteObjects, deleteSchedule, deleteStreamAccount, deleteUnit, deleteUnitPreset, deleteUnitPtz, exportJournal, fetchUnitArchive, getAccess, getAccessPolicy, getCreatable, getDayGroup, getDiscovery, getExport, getExportFileLink, getExportGrant, getExportReference, getLicenseKey, getMaintenanceWindow, getModeCurrent, getModes, getOperation, getRelay, getRule, getScenarios, getScenariosStatus, getSchedule, getSettings, getUnitPlayback, getUnitRecordingDays, getUnitTimeline, listAccessCellHistory, listAccessGroups, listAccessHistory, listAccessUsers, listArchiveScans, listArchiveWatches, listDayGroups, listExports, listJournal, listJournalFacets, listJournalKinds, listLicenseKeys, listLicenses, listMaintenanceWindows, listOperations, listRelays, listRoleObjects, listRuleFires, listRulePrompts, listRuleVersions, listRules, listSchedules, listStreamAccounts, listUnitBookmarks, listUnitEntries, listUnitHolds, listUnitPosRaw, moveUnit, moveUnitLive, openUnitSetupUi, patchAccessPolicy, patchArchiveWatch, patchLicenseKey, patchSettings, patchStreamAccount, patchUnit, pauseOperation, putDayGroup, putMaintenanceWindow, putModes, putRule, putScenarios, putSchedule, putStreamWatch, putUnitPreset, putUnitPtz, putUnitRecordingTarget, redoOperation, reorderRules, resetStreamAccountPassword, resumeOperation, retryExport, retryFailedOperation, retryRuleFire, revertOperation, runKindAction, runRule, runUnitAction, setModeCurrent, startDiscovery, startUnitLive, startUnitTalk, stopDiscovery, syncCatalog, testRule, unlockAccessUser, updateRules, uploadFile, validateUnits, verifyHold
 # прокси пропустил к образцу (12): getKind, getMe, getReference, getTreeChildren, getTreePaths, getUnit, listKinds, listUnits, stream, testEvent, testReset, testStreamElsewhere
-INFO  Сервер: http://127.0.0.1:46257; набор one-domain; часы идут по-настоящему
-INFO  Возможности: операций 10, видов 19, необязательных 0; не поддержаны: getExportGrant, listOperations, createOperation, getOperation, pauseOperation, resumeOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, getDiscovery, startDiscovery, stopDiscovery, listRules, createRule, getRule, putRule, listRuleFires, updateRules, reorderRules, testRule, runRule, listRuleVersions, retryRuleFire, listSchedules, createSchedule, getSchedule, putSchedule, deleteSchedule, listDayGroups, createDayGroup, getDayGroup, putDayGroup, deleteDayGroup, getModes, putModes, getModeCurrent, setModeCurrent, listMaintenanceWindows, createMaintenanceWindow, getMaintenanceWindow, putMaintenanceWindow, deleteMaintenanceWindow, getAccess, getSettings, patchSettings, listLicenses, listLicenseKeys, createLicenseKey, getLicenseKey, patchLicenseKey, deleteLicenseKey, listJournal, listJournalFacets, exportJournal, listJournalKinds, uploadFile, assistTurn, deleteObjects, applyAccess, syncCatalog, listStreamAccounts, createStreamAccount, patchStreamAccount, deleteStreamAccount, resetStreamAccountPassword, listArchiveWatches, createArchiveWatch, patchArchiveWatch, deleteArchiveWatch, listArchiveScans, createArchiveScan, deleteArchiveScan, listRulePrompts, answerRulePrompt, listAccessUsers, listAccessGroups, listAccessHistory, listAccessCellHistory, listRoleObjects, putStreamWatch, getScenarios, putScenarios, getScenariosStatus, listRelays, getRelay, deleteHold, verifyHold, runKindAction, createUnits, patchUnit, deleteUnit, moveUnit, runUnitAction, startUnitLive, moveUnitLive, startUnitTalk, getUnitTimeline, getUnitPlayback, listUnitHolds, createUnitHold, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, putUnitRecordingTarget, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getCreatable, openUnitSetupUi, validateUnits
+INFO  Сервер: http://127.0.0.1:38927; набор one-domain; часы идут по-настоящему
+INFO  Возможности: операций 10, видов 19, необязательных 0; не поддержаны: getExportGrant, listOperations, createOperation, getOperation, pauseOperation, resumeOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, getDiscovery, startDiscovery, stopDiscovery, listRules, createRule, getRule, putRule, listRuleFires, updateRules, reorderRules, testRule, runRule, listRuleVersions, retryRuleFire, listSchedules, createSchedule, getSchedule, putSchedule, deleteSchedule, listDayGroups, createDayGroup, getDayGroup, putDayGroup, deleteDayGroup, getModes, putModes, getModeCurrent, setModeCurrent, listMaintenanceWindows, createMaintenanceWindow, getMaintenanceWindow, putMaintenanceWindow, deleteMaintenanceWindow, getAccess, getSettings, patchSettings, listLicenses, listLicenseKeys, createLicenseKey, getLicenseKey, patchLicenseKey, deleteLicenseKey, listJournal, listJournalFacets, exportJournal, listJournalKinds, uploadFile, assistTurn, deleteObjects, applyAccess, syncCatalog, listStreamAccounts, createStreamAccount, patchStreamAccount, deleteStreamAccount, resetStreamAccountPassword, listArchiveWatches, createArchiveWatch, patchArchiveWatch, deleteArchiveWatch, listArchiveScans, createArchiveScan, deleteArchiveScan, listRulePrompts, answerRulePrompt, listAccessUsers, listAccessGroups, listAccessHistory, listAccessCellHistory, listRoleObjects, putStreamWatch, getScenarios, putScenarios, getScenariosStatus, listRelays, getRelay, deleteHold, verifyHold, runKindAction, createUnits, patchUnit, deleteUnit, moveUnit, runUnitAction, startUnitLive, moveUnitLive, startUnitTalk, getUnitTimeline, getUnitPlayback, listUnitHolds, createUnitHold, listUnitEntries, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, putUnitRecordingTarget, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getCreatable, openUnitSetupUi, validateUnits, getAccessPolicy, patchAccessPolicy, unlockAccessUser
 PASS  Файлы тестов загрузились — 20
-PASS  У каждого теста есть слой — 489 тестов
+PASS  У каждого теста есть слой — 587 тестов
 SKIP  [механизм] Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе — система не объявила операцию listRules; тест не назвал её в needs
 PASS  [механизм] Разделы: capabilities.sections — коды уникальны, у раздела механизма объявлены его операции — разделов 1: objects
 SKIP  [механизм] Чтение одной записи: тело как в списке, версия в ETag — система не объявила операцию listRules; тест не назвал её в needs
@@ -13,11 +13,11 @@ SKIP  [механизм] Нет записи — 404 NOT_FOUND; нет опер�
 PASS  [механизм] Текущий администратор и часы сервера: me набора, время — сейчас по стенду
 SKIP  [механизм] Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки — система не объявила операцию listJournal; тест не назвал её в needs
 PASS  [механизм] Справочники: коды, без подписей
-PASS  [механизм] Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть — ключей 10, пределов 8
+PASS  [механизм] Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть — ключей 11, пределов 8
 PASS  [механизм] Справочники в видах: модели — examples у vendor и allOf по vendor, метки сервера — examples, порт сервера — default — видов камеры 1, производителей с моделями 14
 SKIP  [vms.scenarios/1] Сценарии: kinds и maxItems у документа сценариев — виды событий и предел, в ответе PUT те же — система не умеет: getScenarios, putScenarios
 SKIP  [vms.discovery/1] Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска — профиль vms.discovery/1 не объявлен
-FAIL  [механизм] Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","listUnits","getUnit","getTreeChildren","getTreePaths","listKinds","getKind","getUnitSchema"],"features":[],"sections":[{"id":"objects"}]} вместо {"operations":["getMe","getExportGrant","getReference","listOperations","createOperation","getOperation","pauseOperation","resumeOperation","cancelOperation","retryFailedOperation","revertOperation","redoOperation","listRules","createRule","getRule","putRule","listRuleFires","updateRules","reorderRules","testRule","runRule","listRuleVersions","retryRuleFire","listSchedules","createSchedule","getSchedule","putSchedule","deleteSchedule","listDayGroups","createDayGroup","getDayGroup","putDayGroup","deleteDayGroup","getModes","putModes","getModeCurrent","setModeCurrent","listMaintenanceWindows","createMaintenanceWindow","getMaintenanceWindow","putMaintenanceWindow","deleteMaintenanceWindow","getAccess","getSettings","patchSettings","listJournal","listJournalFacets","exportJournal","listJournalKinds","uploadFile","stream","deleteObjects","applyAccess","listStreamAccounts","createStreamAccount","patchStreamAccount","deleteStreamAccount","resetStreamAccountPassword","listArchiveScans","createArchiveScan","deleteArchiveScan","listRulePrompts","answerRulePrompt","getTreeChildren","getTreePaths","listAccessUsers","listAccessGroups","listAccessHistory","listAccessCellHistory","listRoleObjects","putStreamWatch","getScenarios","putScenarios","getScenariosStatus","listRelays","getRelay","deleteHold","verifyHold","listKinds","getKind","runKindAction","listUnits","createUnits","getUnit","patchUnit","deleteUnit","moveUnit","runUnitAction","startUnitLive","moveUnitLive","startUnitTalk","getUnitTimeline","getUnitPlayback","listUnitHolds","createUnitHold","listUnitBookmarks","createUnitBookmark","fetchUnitArchive","putUnitPtz","deleteUnitPtz","putUnitPreset","deleteUnitPreset","putUnitRecordingTarget","getUnitRecordingDays","listUnitPosRaw","checkExport","listExports","createExport","getExportReference","getExport","deleteExport","cancelExport","retryExport","getExportFileLink","getCreatable","getUnitSchema","openUnitSetupUi","validateUnits"],"features":["exportVideo","exportFrame","exportLiveFrame","exportArea","exportMultiCamera","exportMultiPeriod","exportSingleFile","exportTranscode","exportTitles","exportAudio","exportPassword","journalSearch","journalAudit"],"sections":[{"id":"objects"},{"id":"automation"},{"id":"access"},{"id":"settings"},{"id":"vms.export"},{"id":"journal"}]}
+FAIL  [механизм] Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","listUnits","getUnit","getTreeChildren","getTreePaths","listKinds","getKind","getUnitSchema"],"features":[],"sections":[{"id":"objects"}]} вместо {"operations":["getMe","getExportGrant","getReference","listOperations","createOperation","getOperation","pauseOperation","resumeOperation","cancelOperation","retryFailedOperation","revertOperation","redoOperation","listRules","createRule","getRule","putRule","listRuleFires","updateRules","reorderRules","testRule","runRule","listRuleVersions","retryRuleFire","listSchedules","createSchedule","getSchedule","putSchedule","deleteSchedule","listDayGroups","createDayGroup","getDayGroup","putDayGroup","deleteDayGroup","getModes","putModes","getModeCurrent","setModeCurrent","listMaintenanceWindows","createMaintenanceWindow","getMaintenanceWindow","putMaintenanceWindow","deleteMaintenanceWindow","getAccess","getSettings","patchSettings","listJournal","listJournalFacets","exportJournal","listJournalKinds","uploadFile","stream","deleteObjects","applyAccess","listStreamAccounts","createStreamAccount","patchStreamAccount","deleteStreamAccount","resetStreamAccountPassword","listArchiveScans","createArchiveScan","deleteArchiveScan","listRulePrompts","answerRulePrompt","getTreeChildren","getTreePaths","listAccessUsers","listAccessGroups","listAccessHistory","listAccessCellHistory","listRoleObjects","putStreamWatch","getScenarios","putScenarios","getScenariosStatus","listRelays","getRelay","deleteHold","verifyHold","listKinds","getKind","runKindAction","listUnits","createUnits","getUnit","patchUnit","deleteUnit","moveUnit","runUnitAction","startUnitLive","moveUnitLive","startUnitTalk","getUnitTimeline","getUnitPlayback","listUnitHolds","createUnitHold","listUnitBookmarks","createUnitBookmark","fetchUnitArchive","putUnitPtz","deleteUnitPtz","putUnitPreset","deleteUnitPreset","putUnitRecordingTarget","getUnitRecordingDays","listUnitPosRaw","checkExport","listExports","createExport","getExportReference","getExport","deleteExport","cancelExport","retryExport","getExportFileLink","getCreatable","getUnitSchema","openUnitSetupUi","validateUnits","getAccessPolicy","patchAccessPolicy","unlockAccessUser"],"features":["exportVideo","exportFrame","exportLiveFrame","exportArea","exportMultiCamera","exportMultiPeriod","exportSingleFile","exportTranscode","exportTitles","exportAudio","exportPassword","journalSearch","journalAudit"],"sections":[{"id":"objects"},{"id":"automation"},{"id":"access"},{"id":"settings"},{"id":"vms.export"},{"id":"journal"}]}
 SKIP  [механизм] Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется — система не объявила операцию patchUnit; тест не назвал её в needs
 SKIP  [механизм] Права, опции, лицензии: снимок с версией в ETag — система не умеет: getSettings
 SKIP  [механизм] Журнал: новые первыми, фильтр по категории — система не объявила операцию listJournal; тест не назвал её в needs
@@ -69,14 +69,19 @@ SKIP  [механизм] Повтор: цепочка — отменили B, з
 SKIP  [механизм] Повтор: новая правка очищает его целиком, откат отменённого не очищает — система не умеет: patchUnit
 SKIP  [механизм] Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откатившееся не повторяется — система не умеет: patchUnit
 SKIP  [vms.camera/1] Команды камеры defaults и readConfig: по строке на поток, только чтение; без модели — 422, без связи — 409 — система не умеет: runUnitAction
+SKIP  [vms.camera/1] Команды камеры defaults и readConfig: кодек, битрейт, опорный кадр потока и параметры драйвера камеры (vms.camera/1 1.6) — система не умеет: runUnitAction, patchUnit
+SKIP  [механизм] Агент экспорта (B17): папка кадров, учётная запись, кодек, сжатие, fps, размер, титры, шрифт, водяной знак хранятся; пароли — только на запись — система не умеет: patchUnit, prop:export.zipPassword
+SKIP  [механизм] Email-оповещатель (D21): логин, путь к SSL-сертификату хранятся; пароль SMTP — только на запись, в ответе признак secrets.password — система не умеет: patchUnit, prop:email.certificatePath
 PASS  [механизм] Область системы: вид области объявляет core.domain/1; области — верх дерева в каждой раскладке — видов области 1, раскладок 4
 SKIP  [механизм] Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED — система не умеет: createUnits, cap:domain:create
+PASS  [механизм] Домен: вид называет правила имени — nameSchema.maxLength 100; имена доменов набора в него входят
 SKIP  [механизм] Домен: свойства license нет (снято в 0.32.0) — ни в схеме вида, ни у нового домена; PATCH license — 422 — система не умеет: createUnits, patchUnit, cap:domain:create
 SKIP  [механизм] Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412 — система не умеет: patchUnit
 PASS  [механизм] Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
 SKIP  [механизм] Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденное — там же — система не умеет: deleteUnit, cap:domain:delete
 SKIP  [механизм] Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN — система не умеет: createUnits, deleteUnit, cap:domain:create, cap:domain:delete
 SKIP  [vms.server/1] Серверы: принять в домен и исключить — перенос (move): версия +1 — система не умеет: moveUnit
+SKIP  [vms.server/1] Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии — система не умеет: moveUnit, revertOperation
 SKIP  [vms.server/1] Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения — система не умеет: createOperation
 SKIP  [vms.server/1] Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется — система не умеет: createOperation
 SKIP  [vms.server/1] Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422 — система не умеет: runUnitAction
@@ -87,6 +92,7 @@ SKIP  [vms.server/1] Порядок доменов и серверов по пр
 SKIP  [механизм] Папка: создать корневую и вложенную; родитель в другом домене — 422 — система не умеет: createUnits
 SKIP  [механизм] Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ — система не умеет: patchUnit, createOperation
 SKIP  [механизм] Папка: удалить вместе с подпапками, устройства остаются; без версии — 428 — система не умеет: deleteUnit
+SKIP  [механизм] Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422 — система не умеет: moveUnit, createUnits
 SKIP  [vms.server/1] Метки сервера: PATCH; детектор просит метку, сервера нет — faultText — система не умеет: patchUnit, createUnits
 SKIP  [vms.relays/1] Ретрансляторы: список домена и кто за ретранслятором — GET /units/{uid}/relays — система не умеет: listRelays, getRelay
 PASS  [механизм] Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
@@ -94,6 +100,18 @@ SKIP  [vms.scenarios/1] Пути профилей: объект без проф�
 SKIP  [vms.server/1] Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен — params.domainId — система не умеет: moveUnit, revertOperation, cap:domain:create
 SKIP  [механизм] Лицензии 0.20.0: ключи — пул, домены, лимиты, observedAt; /licenses — сумма ключей, с domainId — счётчики домена с owners — система не умеет: listLicenseKeys, getLicenseKey, listLicenses
 SKIP  [механизм] Лицензии 0.20.0: добавить ключ номером и файлом, назначить домены и лимиты одним PATCH (домен уходит с прежнего ключа), снять ключ; license.changed — система не умеет: listLicenseKeys, createLicenseKey, getLicenseKey, patchLicenseKey, deleteLicenseKey, listLicenses
+SKIP  [vms.server/1] Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править — система не умеет: patchUnit
+SKIP  [vms.server/1] Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; clearLogs — удаление с вводом числа, запись в аудите — система не умеет: patchUnit, runUnitAction
+SKIP  [vms.server/1] Сеть сервера (1.4): интерфейс, размер диапазона портов, публичный IP — правка, null снимает, пределы — система не умеет: patchUnit
+SKIP  [механизм] Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекторы этого семейства в домене — система не умеет: listLicenses
+SKIP  [vms.ptz/1] Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежением в домене — система не умеет: listLicenses
+SKIP  [vms.domain.video/1] Опции домена: маска приватности (профиль vms.domain.video/1 1.0) — privacyMask домена, по умолчанию mosaic; правка домена меняет устаревшее AccessPolicy.privacyMask, правка политики — privacyMask всех доменов; вне перечня — 422 — система не умеет: patchUnit, getAccessPolicy, patchAccessPolicy
+SKIP  [vms.domain.storage/1] Опции домена: хранение данных (B16) — сроки, сетевая папка метаданных; пароль папки только на запись — secrets.keepMetaPassword; пределы — 422 — система не умеет: patchUnit
+SKIP  [vms.domain.alarms/1] Опции домена: обработка тревог (D53) — время на реакцию и на раскладке до 96 ч или «не задано» (null); тревога на весь домен — коды UnitKind.events, иначе 422 — система не умеет: patchUnit
+SKIP  [vms.domain.ptz/1] Опции домена: PTZ (F56) и время (F352, F383) — бездействие 1 с–96 ч, кто управляет; NTP: включение, период 15–10 080 мин, IP-устройства; пределы — 422 — система не умеет: patchUnit
+SKIP  [vms.domain.maps/1] Опции домена: карты — поставщик, масштабы по порядку (иначе 422 zoomOrder), центр; ключ API только на запись — secrets.mapApiKey — система не умеет: patchUnit
+SKIP  [vms.domain.export/1] Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются — система не умеет: patchUnit
+SKIP  [vms.domain.export/1] Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area — система не умеет: patchUnit
 SKIP  [vms.archive/1] Хранилище: создать локальное с первым томом — 200, оба в списках — система не умеет: createUnits
 SKIP  [vms.archive/1] Хранилище: блочное не шифруется; бакет — всегда объектное; раздел целиком — неотформатирован — система не умеет: createUnits, kind:archive.cloud
 SKIP  [vms.archive/1] Хранилище: отказы — нет имени, домен не сервера, локальное без сервера, облако без бакета, чужой диск — система не умеет: createUnits, kind:archive.cloud
@@ -115,6 +133,13 @@ SKIP  [vms.archive/1] Откат: правка хранилища и имени 
 SKIP  [vms.archive/1] Откат: адрес и размер тома — шаг fail NOT_SUPPORTED; прочие шаги той же операции идут — система не умеет: createOperation, revertOperation
 SKIP  [vms.archive/1] Откат: созданное хранилище и том снимаются; с записью камеры или изменённое — NOT_SUPPORTED — система не умеет: createUnits, patchUnit, revertOperation, under:volume
 SKIP  [vms.archive/1] Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попадает — система не умеет: runUnitAction, deleteUnit, revertOperation
+SKIP  [vms.server/1] Диски сервера: freeBytes — не больше размера диска; новый том уменьшает его на свой объём — система не умеет: createUnits
+SKIP  [vms.volume/1] Том: удалить с keepFiles (профиль 1.6) — файлы остаются и видны в findVolumes, их подключает новое хранилище; без параметра — удалены, как раньше; последний том — 422 LAST_VOLUME; чужой параметр и не boolean — 422 — система не умеет: createUnits, deleteUnit, runKindAction, cap:volume:delete
+SKIP  [vms.archive/1] Хранилище: удалить с keepFiles (профиль 1.2) — признак действует на каждый том; хранилище с томами одной группой — без LAST_VOLUME; все тома без хранилища — отказ на последнем; options и шаг delete — как DELETE — система не умеет: createUnits, deleteUnit, runKindAction, cap:volume:delete, deleteObjects, createOperation
+SKIP  [vms.archive/1] Хранилище: последний том и хранилище одной группой, хранилище не удалено — том не удалён, 422 LAST_VOLUME; удалено — удалён и том (POST /objects/delete и шаги операции) — система не умеет: createUnits, deleteUnit, runKindAction, cap:volume:delete, deleteObjects, createOperation
+SKIP  [vms.volume/1] Том: шифрование (профиль 1.6) — generateKey, свой ключ только на запись; блочный том — 422 NOT_SUPPORTED, без ключа — 422; перенесённый диск — keyRequired, чужой ключ — 422, свой — том читается — система не умеет: createUnits, deleteUnit, runKindAction, cap:volume:delete, patchUnit
+SKIP  [vms.volume/1] Том: шифрование (профиль 1.6) — ключ, которого ждёт перенесённый том, — у этого тома: том удалён — новый том по тому же адресу свой ключ меняет без keyMismatch — система не умеет: createUnits, deleteUnit, runKindAction, cap:volume:delete, patchUnit
+SKIP  [vms.archive/1] Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed — система не умеет: runUnitAction, listJournal
 SKIP  [vms.archive/1] Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind — система не умеет: createUnits
 SKIP  [vms.archive/1] Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет — система не умеет: createUnits, patchUnit
 SKIP  [vms.archive/1] Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры — система не умеет: patchUnit, deleteUnit
@@ -124,6 +149,10 @@ SKIP  [vms.camera/1] Хранилище снято: резерв на сбой �
 SKIP  [vms.camera/1] Архив не принимает записи: новая привязка — отказ, инциденты всегда false — система не умеет: patchUnit
 SKIP  [vms.volume/1] Том: меньший объём — второе подтверждение, то же число; не хранится — система не умеет: patchUnit
 SKIP  [vms.volume/1] Том: объявленное уменьшение ждёт подтверждения; выключение — состояние off — система не умеет: patchUnit
+SKIP  [vms.volume/1] Том: с записями (профиль 1.3) — findVolumes называет тома, attachExisting подключает без форматирования; без поля — как раньше; нет тома или не тот тип — 422 — система не умеет: createUnits, runKindAction, runUnitAction
+SKIP  [vms.volume/1] Том: findVolumes с папкой (профиль 1.4) — только тома в папке и в подпапках; корень диска — все тома диска; без папки — как раньше — система не умеет: runKindAction
+SKIP  [vms.volume/1] Том: listFolders (профиль 1.5) — общие папки NAS, подпапки по алфавиту, папка с томом хранилища — с archiveId, неверный путь и нет учётной записи — 422 — система не умеет: runKindAction
+SKIP  [vms.volume/1] Том: «только чтение» (профиль 1.2) — writeStopped хранится, состояние не меняется, откат возвращает запись — система не умеет: patchUnit
 SKIP  [vms.camera/1] replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream — система не умеет: patchUnit, kind:storage
 SKIP  [vms.camera/1] replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED — система не умеет: patchUnit, kind:storage
 SKIP  [vms.camera/1] replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину — система не умеет: patchUnit, deleteUnit
@@ -135,12 +164,15 @@ SKIP  [vms.edge/1] Карта камеры w2c: запись storage, recordMode
 SKIP  [vms.camera/1] По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — система не умеет: patchUnit
 SKIP  [vms.camera/1] Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает — система не умеет: patchUnit
 SKIP  [vms.camera/1] Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры — система не умеет: patchUnit
+SKIP  [vms.camera/1] Прореживание и дни записи (профиль 1.3): decimation своё у камеры и строки; depthDays пишет сервер и переносит с архивом — система не умеет: patchUnit
 SKIP  [vms.camera/1] Микрофон записи: запись mic этой камеры, null — первый — система не умеет: patchUnit, kind:storage
 SKIP  [механизм] Настройки: сроки событий и тревог — система не умеет: getSettings, patchSettings
 SKIP  [API видео] Обход архива: завести, умолчания, правка, снять; отказы — система не умеет: createArchiveWatch, kind:storage
 SKIP  [API видео] Обход архива: снята камера — снят и он; снят архив — только ищет — система не умеет: createArchiveWatch, deleteUnit, kind:storage
 SKIP  [API видео] Скан архива: итог приходит по часам, поля задачи, отказы, отмена — система не объявила операцию createArchiveScan; тест не назвал её в needs
 SKIP  [API видео] Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind — система не умеет: putUnitRecordingTarget
+SKIP  [vms.camera/1] Архив тревог alarmArchiveId (профиль 1.9): один из архивов записи камеры, другой — 422; правка архивов, которая снимает его, проходит, и значения нет; без поля — как раньше — система не умеет: patchUnit
+SKIP  [vms.camera/1] Архив тревог alarmArchiveId (профиль 1.9): архив сняли с камеры и вернули — архивом тревог он сам не становится — система не умеет: patchUnit
 SKIP  [механизм] Добавить: камера с папкой — номер выдал сервер, пароль скрыт, в папке, дочерний детектор создан — система не умеет: createUnits
 SKIP  [механизм] Добавить: частичный успех — занятый номер, родитель другого домена, папка другого домена — система не умеет: createUnits
 SKIP  [механизм] Добавить: дочерний объект под камерой и служба сервера; повтор с тем же ключом — второй раз не создаёт — система не умеет: createUnits
@@ -150,8 +182,10 @@ SKIP  [vms.camera/1] Удалить устройство: вместе с доч
 SKIP  [механизм] Удалить камеру: строки незнакомых видов под ней уходят с ней — и DELETE, и групповым удалением — система не умеет: deleteUnit
 SKIP  [механизм] Детектор из карточки камеры: шаг createUnit, «Отменить» удаляет созданное — система не объявила операцию createOperation; тест не назвал её в needs
 SKIP  [vms.discovery/1] Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка — профиль vms.discovery/1 не объявлен
+SKIP  [vms.discovery/1] Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422 — профиль vms.discovery/1 не объявлен
 SKIP  [vms.camera/1] Находки сервера: не создаются и не удаляются, 422 NOT_SUPPORTED, field: /kind — система не умеет: kind:sensor, createUnits, patchUnit
 SKIP  [vms.camera/1] Находки сервера: правится только то, что не readOnly в схеме и есть в Unit.writable; у вида без полей — отказ — система не умеет: kind:sensor, createUnits, patchUnit
+SKIP  [vms.camera/1] Канал ввода-вывода: включение правится (enable), номер и имя — нет — система не умеет: kind:channel, createUnits, patchUnit
 SKIP  [механизм] Схемы видов: параметров pulse, debounce, gain, vol, acodec нет; у входа и выхода — norm — система не умеет: kind:sensor
 SKIP  [vms.camera/1] ipsrv: с записью устройства создаётся, правится своими полями, DELETE оставляет камеры без родителя — система не умеет: kind:ipsrv, createUnits, patchUnit
 SKIP  [vms.camera/1] ipsrv без записи: PATCH, DELETE, папки — 422 NOT_SUPPORTED — система не умеет: kind:ipsrv, createUnits, patchUnit
@@ -159,6 +193,7 @@ SKIP  [vms.camera/1] Записи появляются и пропадают с�
 SKIP  [vms.camera/1] Адрес камеры: без rtspUrl и без vendor, model — 422, rtspUrl читается и пишется, снять последний адрес нельзя — система не умеет: createUnits, patchUnit
 SKIP  [vms.camera/1] MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422 — система не умеет: createUnits, patchUnit
 SKIP  [vms.stream/1] Потоки: добавить, изменить, удалить; основной — это res и fps камеры; запись ссылается на код потока — система не умеет: createUnits, patchUnit, deleteUnit
+SKIP  [vms.stream/1] Адрес RTSP у потока (vms.stream/1 1.3): необязательный, хранится и правится; у камеры остаётся свой — система не умеет: createUnits, patchUnit
 SKIP  [vms.stream/1] Разрешение: латинская x, из resOptions; нет списка — ввод руками; codec только чтение, у потока откат — система не умеет: createUnits, patchUnit
 SKIP  [API видео] Живое видео: адрес, токен, срок; без связи — 409 DEVICE_OFFLINE; вид без vms.live/1 — 422, field /kind — система не умеет: startUnitLive
 SKIP  [API видео] Живое видео: сеть, поток, шлюз; раздача для другой сети — 409 с params.labels, переразмещение, срок раздачи — система не умеет: startUnitLive, moveUnitLive
@@ -174,10 +209,22 @@ SKIP  [vms.detector/1] extraZones: in и ex сохраняются, zone не м
 SKIP  [vms.detector/1] direction, classes, confidence, minDurationSec, crowdMin, crowdHoldSec, stillSec: вне допустимого — 422 со словом схемы; верные сохраняются — система не умеет: createUnits, patchUnit, kind:subdet
 SKIP  [vms.detector/1] recordMask, recordTracks, showMask, showTracks, showTrackLifespan (0.13.0): нет поля — нет ключа; true и false сохраняются; не boolean — 422 type; null снимает — система не умеет: createUnits, patchUnit, prop:det.recordTracks
 SKIP  [vms.detector/1] analyticsKind: только при detectorKind other — иначе 422; detectorKind: motion у трекера проходит, поле остаётся без действия — система не умеет: createUnits, patchUnit, kind:subdet
+SKIP  [vms.detector/1] analyticsKind: семейства серверных детекторов (с 0.40.0) — значение с подписью, x-events называет события камеры; детектор каждого семейства создаётся — система не умеет: createUnits, prop:det.analyticsKind
+SKIP  [vms.detector/1] analyticsKind: событие детектора семейства (с 0.40.0) — коды из x-events и other проходят, чужой код — 422 field eventId; match.detector пишет сервер — система не умеет: createUnits, prop:det.analyticsKind
 SKIP  [vms.subdetector/1] Поддетектор: под трекером и движением — создан, entity.created kind subdet; под другим видом — 422 NOT_SUPPORTED /parentId; abandoned только под трекером — профиль vms.subdetector/1 не объявлен
+SKIP  [vms.subdetector/1] Поддетектор: контроль оператора (с 0.40.0) — dwell, enter, line созданы, другой вид — 422 NOT_SUPPORTED /properties/subdetectorKind; creatable сужает subdetectorKind — профиль vms.subdetector/1 не объявлен
+SKIP  [vms.subdetector/1] Поддетектор: номера, позы, СИЗ, штрихкод и лица (с профиля 1.2) — созданы; у лиц только line, enter, dwell, другой вид — 422 NOT_SUPPORTED /properties/subdetectorKind; creatable сужает subdetectorKind — профиль vms.subdetector/1 не объявлен
+SKIP  [vms.subdetector/1] Поддетектор: трекер людей (с 1.3) — значение analyticsKind humanTracker с подписью, x-events пуст; stop создан, abandoned — 422, creatable — все виды, кроме abandoned — профиль vms.subdetector/1 не объявлен
 SKIP  [vms.subdetector/1] Поддетектор: вид родителя сменили после создания — поддетектор правится; правило родителя — только при создании и при subdetectorKind в правке — профиль vms.subdetector/1 не объявлен
 SKIP  [vms.subdetector/1] Поддетектор: геометрия по виду (line — line, a2a — rect/polygon и zoneTo, остальные — rect/polygon); speed min выше max — 422; subdetectorKind не меняется — профиль vms.subdetector/1 не объявлен
 SKIP  [vms.detector/1] Свойства детектора и поддетектора 0.15.0: без полей — как раньше; новые сохраняются; null снимает; frontEdge и шаг окна проверяются — система не умеет: createUnits, patchUnit, prop:det.scanWindow
+SKIP  [vms.detector/1] Параметры детектора по семействам (1.4): без полей — как раньше; новые сохраняются; пределы и min выше max — 422; null снимает — система не умеет: createUnits, patchUnit, prop:det.objectSpeed
+SKIP  [vms.detector/1] Списки лиц и номеров у детектора (1.5): детектор лиц — списки лиц, номеров — списки номеров; другой вид, чужой uid, другое семейство — 422; список удалён — uid уходит — система не умеет: createUnits, patchUnit, deleteUnit, kind:facelist, kind:platelist, prop:det.lists
+SKIP  [vms.detector/1] Трекер для оставленных предметов (1.6): без полей — как раньше; новые сохраняются; время покоя вне 15–1800 — 422; null снимает — система не умеет: createUnits, patchUnit, prop:det.longTimeIdleSec
+SKIP  [механизм] Записи списков лиц и номеров (0.42.0): страницы по offset и по cursor, total, q, ids, entryCount; отказы — система не умеет: listUnitEntries, kind:facelist, kind:platelist
+SKIP  [vms.detector/1] Схема объекта детектора по семейству (0.43.0): чужие поля скрыты, группы и подсказки, x-ui-manual без отказа — система не умеет: createUnits, patchUnit, prop:det.humanSize, prop:det.crowdMin, prop:det.plateWidth
+SKIP  [vms.detector/1] Счётчик посетителей (1.8): секторы zone и zoneTo, счёт людей в помещении; у другого семейства — 422 notCounter, зона линией — 422 shape; события входа и выхода — система не умеет: createUnits, patchUnit, prop:det.zoneTo
+SKIP  [vms.detector/1] Файл нейросети (1.9): neuralNet и neuralFilter; список и проверка файлов — команды сервера; отказы — нейрофильтр без файла, файл и процессор, сервер Windows — система не умеет: createUnits, patchUnit, runUnitAction, prop:det.analyticsKind
 SKIP  [vms.subdetector/1] Поддетектор 0.15.0: stripe — линия или ломаная; свой objectSize; диапазон multi; lostObjectType; свои extraZones; direction у a2a — профиль vms.subdetector/1 не объявлен
 SKIP  [vms.subdetector/1] Поддетектор: правка без If-Match — 428, чужая версия — 412 с current — профиль vms.subdetector/1 не объявлен
 SKIP  [vms.subdetector/1] Удаление детектора удаляет поддетекторы: entity.deleted от детей, и DELETE, и шагом операции; поддетектор шагом — «Отменить» возвращает его — профиль vms.subdetector/1 не объявлен
@@ -186,6 +233,11 @@ SKIP  [vms.subdetector/1] /tree/children: у трекера hasChildren, дет�
 SKIP  [vms.subdetector/1] Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой» — профиль vms.subdetector/1 не объявлен
 SKIP  [API видео] Пресеты: задать, переименовать, удалить, откат; камера без PTZ — 422 field /properties/ptz — система не умеет: putUnitPreset, deleteUnitPreset
 SKIP  [API видео] Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1 — система не умеет: putUnitPtz, deleteUnitPtz
+SKIP  [vms.ptz/1] PTZ выключен (ptzEnabled: false) — аренда и положение пресета 422 field /properties/ptzEnabled; телеметрия через порт хранится — система не умеет: patchUnit, putUnitPtz, putUnitPreset
+SKIP  [vms.ptz/1] Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения — система не умеет: putUnitPreset, deleteUnitPreset, putUnitPtz, deleteUnitPtz, остановленные часы
+SKIP  [vms.ptz/1] Туры PTZ (tours): сохранить, изменить, удалить; повтор id, второй тур с idleStartSec и пределы камеры — 422 field /properties/tours — система не умеет: patchUnit
+SKIP  [vms.ptz/1] Tag&Track Pro (tagTrack): сохранить обзорную камеру с 6 точками; меньше 6 точек, точки на одной линии, сама камера, PTZ-камера и неизвестная камера — 422 с field — система не умеет: patchUnit
+SKIP  [vms.ptz/1] Tag&Track Pro (tagTrack): новая камера (POST /units) — те же проверки, что у правки: неизвестная обзорная камера — 422, reason unknown; известная — камера создана — система не умеет: createUnits
 SKIP  [vms.pos/1] Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупреждает; второй на порт не запустится — профиль vms.pos/1 объявлен, но с его видом нельзя работать: объекта нет в наборе, завести его нельзя
 SKIP  [vms.pos/1] Правило: событие text у источника, уточнение по слову; номера нет — профиль vms.pos/1 объявлен, но с его видом нельзя работать: объекта нет в наборе, завести его нельзя
 SKIP  [vms.acs/1] Единица СКУД: шаблон из unitOptions, адрес path, правка model — 422; в папку нельзя; родитель — acfa, камера, ipsrv — профиль vms.acs/1 объявлен, но с его видом нельзя работать: объекта нет в наборе, завести его нельзя
@@ -199,6 +251,24 @@ SKIP  [vms.camera/1] Источник событий: вид титров, ра�
 SKIP  [vms.camera/1] Источник событий: приём данных — RS-232 требует порт и скорость, чужие поля в той же правке — 422, при смене протокола прежние поля снимаются — система не умеет: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits
 SKIP  [vms.camera/1] Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events — система не умеет: kind:eventsrc, implements:vms.pos/1, patchUnit, createUnits, listUnitPosRaw
 SKIP  [vms.camera/1] Метки, тревожные виды, строка записи: хранятся; состояние только чтение — система не умеет: patchUnit
+SKIP  [vms.detector/1] Рейки, декодер и процессор (1.10): levelingRods — три рейки не на одной прямой, не трекер — 422; processor — из устройств сервера, enum в схеме объекта; decoder gpu и npu — только с устройством — система не умеет: createUnits, patchUnit, prop:det.analyticsKind
+SKIP  [vms.server/1] Вычислительные устройства сервера (1.5): computeDevices — id, вид, имя; только чтение — система не умеет: patchUnit
+SKIP  [vms.detector/1] Детекторы лиц и номеров (1.10): liveness, faceAttributes, repeatFilter, countries, vehicleAttributes — по семейству; чужое семейство — 422 — система не умеет: createUnits, patchUnit, prop:det.analyticsKind
+SKIP  [vms.detector/1] Маскирование по людям (1.10): detectorKind privacy, maskParts; у камеры maskPeople; maskParts у другого вида — 422 — система не умеет: createUnits, patchUnit, prop:det.recordMask
+SKIP  [vms.detector/1] Сброс детектора (1.10): defaults — all, visual, config; отдаёт записанные поля как null, ничего не меняет; применяется правкой — система не умеет: createUnits, patchUnit, runUnitAction, prop:det.objectSize, prop:det.minDurationSec, prop:det.showTracks
+SKIP  [vms.detector/1] События детектора (1.10): det.triggered с концом; сервер пишет его в журнал с deviceId детектора; история — GET /journal с deviceMatch=exact — система не умеет: createUnits, listJournal, listJournalKinds, feature:journalSearch
+SKIP  [vms.detector/1] Каталог событий детекторов (1.10): события камеры из каталога Axxon One, парные — ends; object.attributes у нейротрекера; x-events по семействам — система не умеет: createUnits, prop:det.analyticsKind
+SKIP  [vms.subdetector/1] Поддетектор: события стандартных поддетекторов (1.4) — вид subdet объявляет 18 событий, парные с ends; subdet.triggered остаётся — профиль vms.subdetector/1 не объявлен
+SKIP  [механизм] Вход (A5): создаётся у IP-сервера, номер выдаёт сервер, alarmResetSec 0–100; у камеры — 422 NOT_SUPPORTED — система не умеет: createUnits, patchUnit, kind:sensor, prop:sensor.alarmResetSec, cap:sensor:create
+SKIP  [механизм] Плата ввода-вывода (A16): модели Tibbo и AGRG в описании вида, период опроса и допуски каналов только у платы — система не умеет: createUnits, patchUnit, runKindAction, kind:ipsrv, prop:ipsrv.pollPeriodMs
+SKIP  [механизм] IP-сервер (A9): команда replace меняет адрес, модель и номер, камеры остаются; отказы — адрес 0.0.0.0, пустой запрос, занятый номер — система не умеет: createUnits, patchUnit, runUnitAction, kind:ipsrv, action:ipsrv/replace
+SKIP  [vms.talk/1] Динамик (A14, 1.2): аудиофайлы, режим, громкость, кодек, проверка звука; динамик сервера — один и без кодека — профиль vms.talk/1 не объявлен
+SKIP  [механизм] Перенос (A15): mic, spk, sensor, relay — к другой камере через POST /units/{uid}/move; микрофон уносит запись звука — система не умеет: moveUnit, kind:mic, kind:spk, kind:sensor, kind:relay, cap:mic:move
+SKIP  [vms.input/1] Пульт (A17, F18): вид input.keyboard — модели с описанием, каталог действий и кнопки по модели в схеме; создание под сервером — профиль vms.input/1 не объявлен
+SKIP  [vms.input/1] Пульт (A17): назначения bindings — кнопки модели, общая функция, одна кнопка на действие; сброс; чувствительность джойстика — профиль vms.input/1 не объявлен
+SKIP  [vms.input/1] Пульт (A17): модель с неизменяемыми кнопками (CH VM-Desktop) — назначения по умолчанию, правка и сброс — 422 fixed — профиль vms.input/1 не объявлен
+SKIP  [vms.pos/1] Источник событий (C33, C34, 1.3): типы терминала по драйверу в схеме объекта; streamsMode и breakUnusedConnections — профиль vms.pos/1 объявлен, но с его видом нельзя работать: объекта нет в наборе, завести его нельзя
+SKIP  [vms.acs/1] СКУД (C35, 1.2): зона собирает считыватели, группа — зоны; повтор и чужой вид — 422; удалённая зона уходит из группы — профиль vms.acs/1 объявлен, но с его видом нельзя работать: объекта нет в наборе, завести его нельзя
 SKIP  [vms.edge/1] Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря — профиль vms.edge/1 не объявлен
 SKIP  [vms.edge/1] Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode — профиль vms.edge/1 не объявлен
 SKIP  [vms.edge/1] Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка — профиль vms.edge/1 не объявлен
@@ -217,6 +287,7 @@ SKIP  [vms.edge/1] Пустые значения: excludedCameras: null — пу
 SKIP  [vms.edge/1] Забор начинается сразу: пропуск, заказ, правка — остаток правдив после /test/clock; носитель и Profile G: waiting и отказ — профиль vms.edge/1 не объявлен
 SKIP  [vms.edge/1] Связь и события: связь камеры — связь её хранилища; правка режима камеры сообщает хранилищу; «за сутки» обнуляется — профиль vms.edge/1 не объявлен
 SKIP  [vms.edge/1] Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено — профиль vms.edge/1 не объявлен
+SKIP  [vms.edge/1] Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше — профиль vms.edge/1 не объявлен
 PASS  [vms.webserver/1] Веб-сервер: умолчания, сертификат и порты видео в ответе
 SKIP  [vms.webserver/1] Веб-сервер: правка — по полям, остальное остаётся; выключение; отказы портов и префикса — система не умеет: patchUnit, runUnitAction
 SKIP  [vms.webserver/1] Веб-сервер: правка шагом операции и откат возвращают прежние значения — система не умеет: patchUnit, runUnitAction, createOperation, revertOperation
@@ -225,6 +296,7 @@ SKIP  [vms.webserver/1] Сертификат: проверка без сохра
 SKIP  [vms.webserver/1] Сертификат: отказы — не PEM, ключ с паролем, срок, ключ не подходит, нет ключа — система не умеет: patchUnit, runUnitAction
 SKIP  [vms.webserver/1] Закрытый ключ: нигде не отдаётся — объект, ответ команды, журнал; не шаг операции — система не умеет: patchUnit, runUnitAction, createOperation
 SKIP  [vms.webserver/1] Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется — система не умеет: patchUnit, runUnitAction, createRule, listRules
+SKIP  [vms.webserver/1] ONVIF-сервер (1.1): onvifPort — умолчание 8081, правка, отказы портов; onvifEnabled — только чтение — система не умеет: patchUnit, runUnitAction
 SKIP  [механизм] Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено — система не умеет: deleteObjects
 SKIP  [механизм] Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного — система не умеет: deleteObjects
 SKIP  [механизм] Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё — система не умеет: createOperation, revertOperation
@@ -265,6 +337,7 @@ SKIP  [vms.camera/1] Определение модели: логин и паро
 SKIP  [vms.server/1] Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera — система не умеет: moveUnit
 SKIP  [vms.server/1] Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал — система не умеет: createOperation
 SKIP  [механизм] Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders — система не умеет: patchUnit, deleteUnit, createOperation, createUnits
+SKIP  [механизм] Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте — система не умеет: moveUnit, createOperation
 SKIP  [механизм] Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе — система не умеет: createOperation, patchUnit
 SKIP  [API видео] Разговор: адрес url, токен, срок; не spk — 422; отказ устройства, право, другой кластер — система не умеет: startUnitTalk, implements:vms.talk/1
 SKIP  [механизм] Реле: команда output с state и pulseMs; без state — 422, field=/params/state; команды нет у вида — 404 — система не умеет: runUnitAction, kind:relay
@@ -362,6 +435,7 @@ SKIP  [механизм] Шаг check: цель, вид и глубина про
 SKIP  [механизм] Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422 — система не объявила операцию createRule; тест не назвал её в needs
 SKIP  [механизм] Шаг abort: прерывает выполнение — шагов после него, в том числе вне ветки, нет; без abort шаги идут — система не умеет: остановленные часы
 SKIP  [механизм] Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале — система не умеет: остановленные часы
+SKIP  [vms.server/1] События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание — система не умеет: createRule, listRules
 SKIP  [механизм] Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго — система не объявила операцию createRule; тест не назвал её в needs
 SKIP  [механизм] Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска — система не объявила операцию createRule; тест не назвал её в needs
 SKIP  [механизм] Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска — система не умеет: listRulePrompts, answerRulePrompt, остановленные часы
@@ -377,7 +451,20 @@ SKIP  [механизм] Запись режима без off (прежний к
 SKIP  [механизм] Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима — система не умеет: остановленные часы
 SKIP  [механизм] Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId — система не умеет: listMaintenanceWindows, createMaintenanceWindow, getMaintenanceWindow, putMaintenanceWindow, deleteMaintenanceWindow
 SKIP  [механизм] Один детектор в правиле (с 0.18.0): событие детектора несёт match.detector; правило с ним ловит свой детектор, без него — любой; удалённый детектор — в target.gone — система не умеет: deleteUnit
+SKIP  [vms.detector/1] Детектор семейства в правиле (с 0.40.0): fire детектора fireSmoke запускает правило камеры; сервер пишет в событие match.detector — система не умеет: createUnits, prop:det.analyticsKind
 SKIP  [механизм] Один детектор в правиле (с 0.23.0): match.detector при сохранении — не детектор или детектор другой камеры — 422 VALIDATION_FAILED, field match.detector — система не умеет: putRule
+SKIP  [vms.detector/1] Списки лиц и номеров в правиле (с 0.41.0): listId, entryId и presence none в событии face.list; правило ловит свой список и запись, без listId — любой — система не умеет: kind:facelist
+SKIP  [vms.camera/1] Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehicleColor, vehicleType; правило ловит по ним — система не объявила операцию createRule; тест не назвал её в needs
+SKIP  [vms.detector/1] Списки номеров в правиле (с 0.41.0): plate.list ловит свой список номеров; список лиц в plate.list — 422 — система не умеет: kind:facelist, kind:platelist
+SKIP  [vms.detector/1] Списки в правиле (с 0.41.0): match.listId, match.entryId и presence none при сохранении — 422 VALIDATION_FAILED с полем; PUT проверяет так же — система не умеет: kind:facelist, putRule
+SKIP  [vms.detector/1] Список удалён (с 0.41.0): правило теряет match.listId и match.entryId, имя списка — в target.gone события; правило без списка не задето — система не умеет: kind:facelist, deleteUnit
+SKIP  [vms.camera/1] Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер или событие; без minutes и без endEvents — правило не годится — система не умеет: createRule
+SKIP  [механизм] Диапазон в match (0.45.0): {min, max} с любой границей запускает правило только на числе внутри; нечисловое поле, min больше max и границы не числа — 422 VALIDATION_FAILED — система не умеет: createRule, listRules, testRule
+SKIP  [механизм] Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия проходит, чужая — 422 RULE_INVALID action.unknownVar — система не умеет: createRule
+SKIP  [vms.camera/1] Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm со случайной камерой — система не умеет: createRule, listSchedules
+SKIP  [vms.detector/1] Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со сроком, enable — система не умеет: createRule
+SKIP  [vms.talk/1] Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше — профиль vms.talk/1 не объявлен
+SKIP  [механизм] Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и поля карты, ntf.email — оповещатель, агент экспорта, вложение, «всё в одном письме» — система не умеет: createRule
 SKIP  [механизм] Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1 — система не объявила операцию getAccess; тест не назвал её в needs
 SKIP  [механизм] Права: dryRun — проверка без записи — система не объявила операцию getAccess; тест не назвал её в needs
 SKIP  [механизм] Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422 — система не объявила операцию getAccess; тест не назвал её в needs
@@ -393,6 +480,7 @@ SKIP  [механизм] Повышение: «Администратор» по
 SKIP  [механизм] Почта: администратор и управляющий видят всех, остальные — только свою — система не объявила операцию getAccess; тест не назвал её в needs
 SKIP  [механизм] Без функции «Настройка прав пользователей» применить нельзя — 403 — система не объявила операцию getAccess; тест не назвал её в needs
 SKIP  [механизм] Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403 — система не умеет: createUnits, patchUnit, deleteUnit, createOperation
+SKIP  [механизм] Перенос папки ведёт только «Администратор» — 403, папка на месте — система не умеет: moveUnit, createOperation
 SKIP  [механизм] Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убирает доступ — система не умеет: feature:streamGrants, deleteUnit
 SKIP  [механизм] Учётки потоков: без возможности непустой список — 422 NOT_SUPPORTED — система не умеет: listStreamAccounts
 SKIP  [механизм] Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся — система не объявила операцию applyAccess; тест не назвал её в needs
@@ -405,6 +493,12 @@ SKIP  [API видео] PTZ — как в базе: путь /units/{uid}/ptz п�
 SKIP  [механизм] Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно — система не умеет: syncCatalog
 SKIP  [механизм] Учётки потоков: создать, пароль один раз, отключить, новый пароль, удалить — система не умеет: listStreamAccounts
 SKIP  [механизм] Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор — система не объявила операцию getAccess; тест не назвал её в needs
+SKIP  [механизм] Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422 — система не умеет: getAccessPolicy, patchAccessPolicy
+SKIP  [механизм] Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переписывает сложность справочника — система не умеет: getAccessPolicy, patchAccessPolicy, getSettings, patchSettings
+SKIP  [механизм] Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history — система не умеет: getAccessPolicy, patchAccessPolicy
+SKIP  [механизм] Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога — loginInvalid — система не умеет: getAccessPolicy, patchAccessPolicy
+SKIP  [механизм] Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403 — система не умеет: unlockAccessUser
+SKIP  [механизм] Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает — система не умеет: unlockAccessUser
 SKIP  [механизм] Ассистент: план на камеры — шаги {uid, version, patch}, «Применить» — POST /operations шагами patch, старый план — 412 VERSION_MISMATCH — система не умеет: assistTurn
 SKIP  [механизм] Ассистент: вопрос, ответ с context — план; разговор держит клиент — система не умеет: assistTurn
 SKIP  [механизм] Ассистент: отказ по полю и ошибка завершают поток — система не умеет: assistTurn
@@ -432,7 +526,7 @@ SKIP  [механизм] Ассистент: «покажи, как …», «к�
 SKIP  [механизм] Файлы 0.19.0: POST /files — тело как есть, 201 {id, name, type, size, expiresAt}; пределы reference.limits — 413, 415, пустое тело — 422 — система не умеет: uploadFile
 SKIP  [механизм] Файлы 0.19.0: fileIds хода — свой файл принят; неизвестный id и больше filesPerTurnMax — 422, срок вышел — 410 FILE_EXPIRED — система не умеет: uploadFile, assistTurn
 SKIP  [механизм] /kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304 — система не умеет: kind:security_controller/CONTROLLER
-PASS  [механизм] Профили 0.25.0: version и uses в GET /kinds — M.m своей старшей, зависимость не младше указанной — профилей 19, с версией 19
+PASS  [механизм] Профили 0.25.0: version и uses в GET /kinds — M.m своей старшей, зависимость не младше указанной — профилей 27, с версией 27
 SKIP  [механизм] Кэш описаний 0.16.0: Vary: Accept-Language у /kinds и /kinds/{kind}; у вида If-None-Match — 304 — система не умеет: kind:security_controller/CONTROLLER
 SKIP  [механизм] Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabilities; 404 и 403 — система не умеет: openUnitSetupUi, kind:security_controller/CONTROLLER, kind:security_controller/SENSOR
 SKIP  [механизм] Своя страница подсистемы 0.33.0: mode iframe — адрес по праву view, readOnly, относительный адрес страницы стенда; mode tab — по-прежнему edit — система не умеет: openUnitSetupUi, kind:security_controller/CONTROLLER, kind:security_controller/KEYPAD
@@ -476,6 +570,9 @@ SKIP  [механизм] строка w2c.example/rows создаётся под
 SKIP  [механизм] domain.shared: PATCH документа целиком с If-Match, наследуемое поле объекта показывает inherited.from=domain — система не умеет: patchUnit, kind:test.unknown, kind:domain.shared
 SKIP  [механизм] test.perunit: /units/{uid}/schema отдаёт схему объекта, PATCH проверяется по ней — система не умеет: patchUnit, kind:test.perunit
 SKIP  [механизм] test.perunit: части allOf решаются по свойствам объекта, ветки слиты, PATCH проверяется по ним — система не умеет: patchUnit, kind:test.perunit
+SKIP  [механизм] Камера со своей схемой: параметры драйвера по driver, зависимое поле после PATCH, пределы ветки — система не умеет: patchUnit
+SKIP  [механизм] Камера: streamsMode device — поля x-dev только для чтения, console — правятся — система не умеет: patchUnit
+SKIP  [механизм] Камера: overlayTexts — надписи на кадре хранятся, пределы и цвет по схеме — система не умеет: patchUnit
 SKIP  [механизм] запись ядром: вид без описания и вид с профилем vms.* — 422 NOT_SUPPORTED, field=/kind — система не умеет: patchUnit, deleteUnit, createUnits
 SKIP  [механизм] откат POST /units снимает созданное вместе с детьми; индексы parentId и kind чистые — система не умеет: createUnits, revertOperation, kind:test.unknown
 SKIP  [механизм] вид с обязательным секретом: правка другого поля проходит, снять секрет — 422 required — система не умеет: createUnits, patchUnit
@@ -488,6 +585,7 @@ SKIP  [механизм] hasChildren объекта: потоки дочерни
 PASS  [механизм] UnitBrief.subtype — как DeviceRow.subtype: подвид объекта в узле дерева, нет свойства — нет поля
 SKIP  [механизм] EventDescriptor.rule и alarm: по умолчанию true; abandoned, disappeared, crowd — триггеры (с 0.17.0); other и segment.lost — не тревоги — система не умеет: patchSettings
 SKIP  [механизм] Набор без VMS: виды без профилей vms.* сверх области и папки, дерево папок, команда агента — система не умеет: runUnitAction, kind:agent.agent
+SKIP  [механизм] Параметры удаления (0.44.0): вид без deleteOptions — DELETE с параметром 422, field — имя параметра; options в /objects/delete и params шага delete — VALIDATION_FAILED; без параметров — как раньше — система не умеет: deleteUnit, deleteObjects, createOperation, kind:test.unknown
 SKIP  [механизм] Агенты: правило — создать, сохранить, версии, группой, порядок, пробный запуск — система не умеет: kind:agent.agent, createRule, putRule, listRuleVersions, updateRules, reorderRules, testRule
 SKIP  [механизм] Агенты: событие failed запускает правило, повтор неудачных — нечего повторять — система не умеет: kind:agent.agent, retryRuleFire, listRuleFires, setModeCurrent
 SKIP  [механизм] Агенты: вопрос оператору — запуск ждёт, ответ «да» открывает ветку — система не умеет: kind:agent.agent, createRule, listRulePrompts, answerRulePrompt, runRule, listRuleFires
@@ -495,24 +593,33 @@ SKIP  [механизм] Агенты: окно обслуживания — с�
 SKIP  [механизм] Агенты: операция над объектами — создать, читать, пауза, продолжить, отменить, повторить неудачные, откатить, вернуть — система не умеет: kind:agent.agent, kind:agent.step, createOperation, getOperation, pauseOperation, resumeOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation
 SKIP  [механизм] Агенты: объекты — проверка без записи, перенос шага, команда вида, удаление одиночное и группой, подсказки и схема — система не умеет: kind:agent.agent, kind:agent.step, kind:agent.pipeline, validateUnits, moveUnit, runKindAction, getCreatable, openUnitSetupUi, deleteUnit, deleteObjects
 SKIP  [механизм] Агенты: удалили модель — у агента снята ссылка, tree.changed по его новому месту в раскладке по ссылке — система не умеет: kind:agent.agent, kind:agent.model, deleteUnit
-PASS  Ответы соответствуют openapi.json — 856 ответов и сообщений потока
-PASS  Неподдержанные операции отвечают 404 NO_ROUTE — 123
+PASS  Ответы соответствуют openapi.json — 863 ответов и сообщений потока
+PASS  Неподдержанные операции отвечают 404 NO_ROUTE — 127
 FAIL  Каждая объявленная операция покрыта тестами — без тестов: PUT /test/kinds/{kind}
-LAYER механизм — прошли 32, не прошли 2, пропущено 279
-LAYER vms.acs/1 1.1 — прошли 0, не прошли 0, пропущено 4
-LAYER vms.archive/1 1.0 — прошли 0, не прошли 0, пропущено 18
-LAYER vms.camera/1 1.0 — прошли 2, не прошли 0, пропущено 34
-LAYER vms.detector/1 1.1 — прошли 1, не прошли 0, пропущено 12
-LAYER vms.discovery/1 — не объявлен, пропущено 4
-LAYER vms.edge/1 — не объявлен, пропущено 19
-LAYER vms.pos/1 1.1 — прошли 0, не прошли 0, пропущено 2
+LAYER механизм — прошли 33, не прошли 2, пропущено 303
+LAYER vms.acs/1 1.2 — прошли 0, не прошли 0, пропущено 5
+LAYER vms.archive/1 1.2 — прошли 0, не прошли 0, пропущено 21
+LAYER vms.camera/1 1.10 — прошли 2, не прошли 0, пропущено 42
+LAYER vms.detector/1 1.11 — прошли 1, не прошли 0, пропущено 32
+LAYER vms.discovery/1 — не объявлен, пропущено 5
+LAYER vms.domain.alarms/1 1.0 — прошли 0, не прошли 0, пропущено 1
+LAYER vms.domain.export/1 1.0 — прошли 0, не прошли 0, пропущено 2
+LAYER vms.domain.maps/1 1.0 — прошли 0, не прошли 0, пропущено 1
+LAYER vms.domain.ptz/1 1.0 — прошли 0, не прошли 0, пропущено 1
+LAYER vms.domain.storage/1 1.0 — прошли 0, не прошли 0, пропущено 1
+LAYER vms.domain.video/1 1.0 — прошли 0, не прошли 0, пропущено 1
+LAYER vms.edge/1 — не объявлен, пропущено 20
+LAYER vms.input/1 — не объявлен, пропущено 3
+LAYER vms.pos/1 1.3 — прошли 0, не прошли 0, пропущено 3
+LAYER vms.ptz/1 1.4 — прошли 0, не прошли 0, пропущено 6
 LAYER vms.relays/1 1.0 — прошли 0, не прошли 0, пропущено 1
 LAYER vms.scenarios/1 1.0 — прошли 0, не прошли 0, пропущено 4
-LAYER vms.server/1 1.0 — прошли 0, не прошли 0, пропущено 12
-LAYER vms.stream/1 1.0 — прошли 0, не прошли 0, пропущено 2
-LAYER vms.subdetector/1 — не объявлен, пропущено 9
-LAYER vms.volume/1 1.0 — прошли 0, не прошли 0, пропущено 8
-LAYER vms.webserver/1 1.0 — прошли 1, не прошли 0, пропущено 7
+LAYER vms.server/1 1.5 — прошли 0, не прошли 0, пропущено 19
+LAYER vms.stream/1 1.3 — прошли 0, не прошли 0, пропущено 3
+LAYER vms.subdetector/1 — не объявлен, пропущено 13
+LAYER vms.talk/1 — не объявлен, пропущено 2
+LAYER vms.volume/1 1.6 — прошли 0, не прошли 0, пропущено 15
+LAYER vms.webserver/1 1.1 — прошли 1, не прошли 0, пропущено 8
 LAYER API видео — прошли 1, не прошли 0, пропущено 35
-Тесты API: 3 из 44 не прошли, пропущено 450 — система этого не умеет
+Тесты API: 3 из 45 не прошли, пропущено 547 — система этого не умеет
 RESULT fail

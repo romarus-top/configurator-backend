@@ -1,0 +1,9 @@
+== POST /test/reset: 200
+== камера 0ded32f7-40ec-50ff-ad71-946a8c153a0a: GET 200, версия f1260c5c.1
+OK   DELETE ?keepFiles=true: 422 {"code": "VALIDATION_FAILED", "message": "Параметр удаления не поддерживается", "field": "keepFiles"}
+   /objects/delete: 200 {"done": [], "failed": [{"code": "VALIDATION_FAILED", "id": "0ded32f7-40ec-50ff-ad71-946a8c153a0a"}]}
+OK   /objects/delete с items[].options — строка в failed, VALIDATION_FAILED
+   POST /operations: 202 {"cancelled": 0, "createdAt": "2026-11-30T15:53:34.382857393+05:00", "done": 0, "failed": 0, "finishedAt": null, "id": "27acd3f2-2959-49a7-b7cd-fd93d025f17c", "items": [{"code": null, "index": 0, "state": "wait", "targetId": "0ded32f7-40ec-50ff-ad71-946a8c153a0a", "version": "f1260c5c.1"}], "ok": 0,
+OK   шаг delete с params: {"code": "VALIDATION_FAILED", "index": 0, "params": {"field": "/params/keepFiles"}, "state": "fail", "targetId": "0ded32f7-40ec-50ff-ad71-946a8c153a0a", "version": "f1260c5c.1"}
+OK   камера на месте: GET 200, версия "f1260c5c.1"
+== проверок с ошибкой: 0
