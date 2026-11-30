@@ -7,7 +7,7 @@
 package domain
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -138,8 +138,8 @@ const file_axxonsoft_bl_domain_OverlayText_proto_rawDesc = "" +
 	"\trectangle\x18\x02 \x01(\v2!.axxonsoft.bl.primitive.RectangleR\trectangle\x123\n" +
 	"\x05color\x18\x03 \x01(\v2\x1d.axxonsoft.bl.primitive.ColorR\x05color\"M\n" +
 	"\x13OverlayTextSettings\x126\n" +
-	"\x05texts\x18\x01 \x03(\v2 .axxonsoft.bl.domain.OverlayTextR\x05textsB\xe2\x01\n" +
-	"\x17com.axxonsoft.bl.domainB\x10OverlayTextProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
+	"\x05texts\x18\x01 \x03(\v2 .axxonsoft.bl.domain.OverlayTextR\x05textsB\xcb\x01\n" +
+	"\x17com.axxonsoft.bl.domainB\x10OverlayTextProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
 
 var (
 	file_axxonsoft_bl_domain_OverlayText_proto_rawDescOnce sync.Once

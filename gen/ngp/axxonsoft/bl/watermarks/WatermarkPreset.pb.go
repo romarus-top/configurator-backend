@@ -181,8 +181,8 @@ const file_axxonsoft_bl_watermarks_WatermarkPreset_proto_rawDesc = "" +
 	"\x0etext_height_px\x18\x02 \x01(\rR\ftextHeightPx\x12&\n" +
 	"\x0fvertical_gap_px\x18\x03 \x01(\rR\rverticalGapPx\x12*\n" +
 	"\x11horizontal_gap_px\x18\x04 \x01(\rR\x0fhorizontalGapPx\x12(\n" +
-	"\x10rotate_angle_deg\x18\x05 \x01(\x02R\x0erotateAngleDegB\xfe\x01\n" +
-	"\x1bcom.axxonsoft.bl.watermarksB\x14WatermarkPresetProtoP\x01ZKgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/watermarks\xa2\x02\x03ABW\xaa\x02\x17Axxonsoft.Bl.Watermarks\xca\x02\x17Axxonsoft\\Bl\\Watermarks\xe2\x02#Axxonsoft\\Bl\\Watermarks\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Watermarksb\x06proto3"
+	"\x10rotate_angle_deg\x18\x05 \x01(\x02R\x0erotateAngleDegB\xe7\x01\n" +
+	"\x1bcom.axxonsoft.bl.watermarksB\x14WatermarkPresetProtoP\x01Z4configurator-backend/gen/ngp/axxonsoft/bl/watermarks\xa2\x02\x03ABW\xaa\x02\x17Axxonsoft.Bl.Watermarks\xca\x02\x17Axxonsoft\\Bl\\Watermarks\xe2\x02#Axxonsoft\\Bl\\Watermarks\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Watermarksb\x06proto3"
 
 var (
 	file_axxonsoft_bl_watermarks_WatermarkPreset_proto_rawDescOnce sync.Once

@@ -12,8 +12,8 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
 
 const rootUID = "root"

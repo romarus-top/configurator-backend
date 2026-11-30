@@ -3,7 +3,7 @@ package index
 import (
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // Disk — корень узла NGP: смонтированный раздел (DIRECTORY) или несмонтированное блочное

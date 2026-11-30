@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/index"
+	"configurator-backend/tests/fakengp"
 )
 
 // Ч3-2, В-Б2: системная учётка без FEATURE_ACCESS_ARCHIVES_SETUP. NGP скрывает хранилище по uid и

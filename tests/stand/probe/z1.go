@@ -24,9 +24,9 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 const (

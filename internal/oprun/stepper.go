@@ -5,8 +5,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
 )
 
 // Stepper — граница между исполнителем (L1, этот пакет) и шагами (X1, internal/opstep).

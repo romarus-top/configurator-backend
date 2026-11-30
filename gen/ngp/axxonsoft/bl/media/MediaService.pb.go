@@ -1641,8 +1641,8 @@ const file_axxonsoft_bl_media_MediaService_proto_rawDesc = "" +
 	"\x0fConnectEndpoint\x12*.axxonsoft.bl.media.ConnectEndpointRequest\x1a+.axxonsoft.bl.media.ConnectEndpointResponse(\x010\x01\x12V\n" +
 	"\rRequestTunnel\x12!.axxonsoft.bl.media.TunnelRequest\x1a\".axxonsoft.bl.media.TunnelResponse\x12_\n" +
 	"\n" +
-	"PushStream\x12%.axxonsoft.bl.media.PushStreamRequest\x1a&.axxonsoft.bl.media.PushStreamResponse(\x010\x01B\xdd\x01\n" +
-	"\x16com.axxonsoft.bl.mediaB\x11MediaServiceProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/media\xa2\x02\x03ABM\xaa\x02\x12Axxonsoft.Bl.Media\xca\x02\x12Axxonsoft\\Bl\\Media\xe2\x02\x1eAxxonsoft\\Bl\\Media\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Mediab\x06proto3"
+	"PushStream\x12%.axxonsoft.bl.media.PushStreamRequest\x1a&.axxonsoft.bl.media.PushStreamResponse(\x010\x01B\xc6\x01\n" +
+	"\x16com.axxonsoft.bl.mediaB\x11MediaServiceProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/media\xa2\x02\x03ABM\xaa\x02\x12Axxonsoft.Bl.Media\xca\x02\x12Axxonsoft\\Bl\\Media\xe2\x02\x1eAxxonsoft\\Bl\\Media\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Mediab\x06proto3"
 
 var (
 	file_axxonsoft_bl_media_MediaService_proto_rawDescOnce sync.Once

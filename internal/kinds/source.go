@@ -67,6 +67,7 @@ var sourceEntries = []sourceEntry{
 	{kind: "stream", prop: "codec", source: PropertySource{From: SourceStream, Name: "videoCodec"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:241
 	{kind: "volume", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1965
 	{kind: "volume", prop: "login", source: PropertySource{From: SourceIndex, Name: "user"}},                                // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1964; у object-тома — connection_params.user
+	{kind: "volume", prop: "writeStopped", source: PropertySource{From: SourceIndex, Name: "readonly"}},                     // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1970,1990
 }
 
 var sources = func() map[string]map[string]PropertySource {

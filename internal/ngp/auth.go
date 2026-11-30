@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
 )
 
 // expiresAtLayout — формат expires_at: YYYYMMDDTHHMMSS в UTC без зоны (Н-2).

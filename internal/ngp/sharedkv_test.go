@@ -14,10 +14,10 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestKVCommitConflictInBody(t *testing.T) {

@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 func TestEventBuilders(t *testing.T) {

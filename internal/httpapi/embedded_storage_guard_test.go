@@ -20,17 +20,17 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/live"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/live"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 // edgeEnv — бакенд с живым индексом (как cmd/configurator/main.go) поверх поддельного NGP.

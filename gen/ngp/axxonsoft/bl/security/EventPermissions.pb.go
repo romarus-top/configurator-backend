@@ -244,8 +244,8 @@ const file_axxonsoft_bl_security_EventPermissions_proto_rawDesc = "" +
 	"\x05value\"\xe5\x01\n" +
 	"\x10EventPermissions\x12g\n" +
 	"\x1brequired_object_permissions\x18\x01 \x03(\v2'.axxonsoft.bl.security.ObjectPermissionR\x19requiredObjectPermissions\x12h\n" +
-	"\x1brequired_global_permissions\x18\x02 \x01(\v2(.axxonsoft.bl.security.GlobalPermissionsR\x19requiredGlobalPermissionsB\xf3\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x15EventPermissionsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x1brequired_global_permissions\x18\x02 \x01(\v2(.axxonsoft.bl.security.GlobalPermissionsR\x19requiredGlobalPermissionsB\xdc\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x15EventPermissionsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_EventPermissions_proto_rawDescOnce sync.Once

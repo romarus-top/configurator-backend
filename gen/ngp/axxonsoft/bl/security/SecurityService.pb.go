@@ -4444,8 +4444,8 @@ const file_axxonsoft_bl_security_SecurityService_proto_rawDesc = "" +
 	"\fChangeConfig\x12*.axxonsoft.bl.security.ChangeConfigRequest\x1a+.axxonsoft.bl.security.ChangeConfigResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/security/config:change\x12\x9e\x01\n" +
 	"\x13GetRestrictedConfig\x121.axxonsoft.bl.security.GetRestrictedConfigRequest\x1a2.axxonsoft.bl.security.GetRestrictedConfigResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/security/config/user\x12\x83\x01\n" +
 	"\vGetPolicies\x12).axxonsoft.bl.security.GetPoliciesRequest\x1a*.axxonsoft.bl.security.GetPoliciesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/v1/security/policies\x12\x90\x01\n" +
-	"\x0eGetCloudConfig\x12,.axxonsoft.bl.security.GetCloudConfigRequest\x1a-.axxonsoft.bl.security.GetCloudConfigResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/security/cloud/configB\xf2\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x14SecurityServiceProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x0eGetCloudConfig\x12,.axxonsoft.bl.security.GetCloudConfigRequest\x1a-.axxonsoft.bl.security.GetCloudConfigResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/security/cloud/configB\xdb\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x14SecurityServiceProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_SecurityService_proto_rawDescOnce sync.Once

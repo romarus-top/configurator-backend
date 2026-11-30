@@ -7,7 +7,7 @@
 package maps
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	structpb "google.golang.org/protobuf/types/known/structpb"
@@ -254,8 +254,8 @@ const file_axxonsoft_bl_maps_MapProvider_proto_rawDesc = "" +
 	"\fdefault_zoom\x18\x06 \x01(\v2\x1b.google.protobuf.Int32ValueR\vdefaultZoom\x12D\n" +
 	"\x0edefault_center\x18\a \x01(\v2\x1d.axxonsoft.bl.primitive.PointR\rdefaultCenter\x128\n" +
 	"\vcustom_data\x18\b \x01(\v2\x17.google.protobuf.StructR\n" +
-	"customDataB\xd6\x01\n" +
-	"\x15com.axxonsoft.bl.mapsB\x10MapProviderProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maps\xa2\x02\x03ABM\xaa\x02\x11Axxonsoft.Bl.Maps\xca\x02\x11Axxonsoft\\Bl\\Maps\xe2\x02\x1dAxxonsoft\\Bl\\Maps\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Mapsb\x06proto3"
+	"customDataB\xbf\x01\n" +
+	"\x15com.axxonsoft.bl.mapsB\x10MapProviderProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/maps\xa2\x02\x03ABM\xaa\x02\x11Axxonsoft.Bl.Maps\xca\x02\x11Axxonsoft\\Bl\\Maps\xe2\x02\x1dAxxonsoft\\Bl\\Maps\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Mapsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_maps_MapProvider_proto_rawDescOnce sync.Once

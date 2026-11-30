@@ -13,11 +13,11 @@ import (
 	"strings"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
 )
 
 func probeW5(nodes, creds map[string]string, node string, repeats int, bind bool) {

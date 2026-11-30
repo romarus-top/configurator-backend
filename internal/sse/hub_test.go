@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/sse"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/sse"
 )
 
 type fakeTimer struct{}

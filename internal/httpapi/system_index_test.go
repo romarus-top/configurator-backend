@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 // testUserKey — пользователь запроса в тесте системного индекса (заголовок X-Test-User).

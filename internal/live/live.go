@@ -29,9 +29,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitver"
 )
 
 // Значения по умолчанию Options (план 0.3, раздел 3.3; В-28, В-39).

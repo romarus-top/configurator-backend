@@ -543,8 +543,8 @@ const file_axxonsoft_bl_vmda_VMDA_proto_rawDesc = "" +
 	"\x10EnumerateSchemes\x12*.axxonsoft.bl.vmda.EnumerateSchemesRequest\x1a+.axxonsoft.bl.vmda.EnumerateSchemesResponse\x12P\n" +
 	"\aCleanup\x12!.axxonsoft.bl.vmda.CleanupRequest\x1a\".axxonsoft.bl.vmda.CleanupResponse\x12f\n" +
 	"\fExecuteQuery\x12&.axxonsoft.bl.vmda.ExecuteQueryRequest\x1a'.axxonsoft.bl.vmda.ExecuteQueryResponse\"\x03\x88\x02\x010\x01\x12k\n" +
-	"\x11ExecuteQueryTyped\x12+.axxonsoft.bl.vmda.ExecuteQueryTypedRequest\x1a'.axxonsoft.bl.vmda.ExecuteQueryResponse0\x01B\xcf\x01\n" +
-	"\x15com.axxonsoft.bl.vmdaB\tVMDAProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/vmda\xa2\x02\x03ABV\xaa\x02\x11Axxonsoft.Bl.Vmda\xca\x02\x11Axxonsoft\\Bl\\Vmda\xe2\x02\x1dAxxonsoft\\Bl\\Vmda\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Vmdab\x06proto3"
+	"\x11ExecuteQueryTyped\x12+.axxonsoft.bl.vmda.ExecuteQueryTypedRequest\x1a'.axxonsoft.bl.vmda.ExecuteQueryResponse0\x01B\xb8\x01\n" +
+	"\x15com.axxonsoft.bl.vmdaB\tVMDAProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/vmda\xa2\x02\x03ABV\xaa\x02\x11Axxonsoft.Bl.Vmda\xca\x02\x11Axxonsoft\\Bl\\Vmda\xe2\x02\x1dAxxonsoft\\Bl\\Vmda\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Vmdab\x06proto3"
 
 var (
 	file_axxonsoft_bl_vmda_VMDA_proto_rawDescOnce sync.Once

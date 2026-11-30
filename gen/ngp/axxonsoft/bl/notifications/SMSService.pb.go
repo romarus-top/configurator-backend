@@ -559,8 +559,8 @@ const file_axxonsoft_bl_notifications_SMSService_proto_rawDesc = "" +
 	"\n" +
 	"GetVersion\x121.axxonsoft.bl.notifications.sms.GetVersionRequest\x1a2.axxonsoft.bl.notifications.sms.GetVersionResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x12\x18/v2/notifier/sms:version\x12\x9b\x01\n" +
 	"\vSendMessage\x122.axxonsoft.bl.notifications.sms.SendMessageRequest\x1a3.axxonsoft.bl.notifications.sms.SendMessageResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v2/notifier/sms:message\x12\xa9\x01\n" +
-	"\x10GetMessageStatus\x127.axxonsoft.bl.notifications.sms.GetMessageStatusRequest\x1a8.axxonsoft.bl.notifications.sms.GetMessageStatusResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v2/notifier/sms:statusB\xa1\x02\n" +
-	"\"com.axxonsoft.bl.notifications.smsB\x0fSMSServiceProtoP\x01ZNgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/notifications\xa2\x02\x04ABNS\xaa\x02\x1eAxxonsoft.Bl.Notifications.Sms\xca\x02\x1eAxxonsoft\\Bl\\Notifications\\Sms\xe2\x02*Axxonsoft\\Bl\\Notifications\\Sms\\GPBMetadata\xea\x02!Axxonsoft::Bl::Notifications::Smsb\x06proto3"
+	"\x10GetMessageStatus\x127.axxonsoft.bl.notifications.sms.GetMessageStatusRequest\x1a8.axxonsoft.bl.notifications.sms.GetMessageStatusResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v2/notifier/sms:statusB\x8a\x02\n" +
+	"\"com.axxonsoft.bl.notifications.smsB\x0fSMSServiceProtoP\x01Z7configurator-backend/gen/ngp/axxonsoft/bl/notifications\xa2\x02\x04ABNS\xaa\x02\x1eAxxonsoft.Bl.Notifications.Sms\xca\x02\x1eAxxonsoft\\Bl\\Notifications\\Sms\xe2\x02*Axxonsoft\\Bl\\Notifications\\Sms\\GPBMetadata\xea\x02!Axxonsoft::Bl::Notifications::Smsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_notifications_SMSService_proto_rawDescOnce sync.Once

@@ -728,8 +728,8 @@ const file_axxonsoft_bl_config_SharedKeyValueStorage_proto_rawDesc = "" +
 	"\vListRecords\x12'.axxonsoft.bl.config.ListRecordsRequest\x1a(.axxonsoft.bl.config.ListRecordsResponse\"\x03\x88\x02\x01\x12q\n" +
 	"\x0fBatchGetRecords\x12+.axxonsoft.bl.config.BatchGetRecordsRequest\x1a,.axxonsoft.bl.config.BatchGetRecordsResponse\"\x03\x88\x02\x01\x12a\n" +
 	"\x06Commit\x12*.axxonsoft.bl.config.SharedKVCommitRequest\x1a+.axxonsoft.bl.config.SharedKVCommitResponse\x12s\n" +
-	"\x10GetRecordsStream\x12,.axxonsoft.bl.config.GetRecordsStreamRequest\x1a-.axxonsoft.bl.config.GetRecordsStreamResponse\"\x000\x01B\xec\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x1aSharedKeyValueStorageProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x10GetRecordsStream\x12,.axxonsoft.bl.config.GetRecordsStreamRequest\x1a-.axxonsoft.bl.config.GetRecordsStreamResponse\"\x000\x01B\xd5\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x1aSharedKeyValueStorageProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_SharedKeyValueStorage_proto_rawDescOnce sync.Once

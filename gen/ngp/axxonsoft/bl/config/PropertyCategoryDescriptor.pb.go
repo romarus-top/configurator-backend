@@ -232,8 +232,8 @@ const file_axxonsoft_bl_config_PropertyCategoryDescriptor_proto_rawDesc = "" +
 	"categories\x1a\x8e\x01\n" +
 	"\bCategory\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12n\n" +
-	"\x1brepository_meta_information\x18\x02 \x01(\v2..axxonsoft.bl.config.RepositoryMetaInformationR\x19repositoryMetaInformationB\xf1\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x1fPropertyCategoryDescriptorProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x1brepository_meta_information\x18\x02 \x01(\v2..axxonsoft.bl.config.RepositoryMetaInformationR\x19repositoryMetaInformationB\xda\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x1fPropertyCategoryDescriptorProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_PropertyCategoryDescriptor_proto_rawDescOnce sync.Once

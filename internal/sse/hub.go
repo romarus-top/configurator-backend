@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/problem"
 )
 
 const (

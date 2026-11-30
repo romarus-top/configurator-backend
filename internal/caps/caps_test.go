@@ -3,8 +3,8 @@ package caps_test
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/caps"
+	"configurator-backend/api"
+	"configurator-backend/internal/caps"
 )
 
 func TestLoadCountsOperations(t *testing.T) {

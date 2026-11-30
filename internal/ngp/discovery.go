@@ -3,7 +3,7 @@ package ngp
 import (
 	"context"
 
-	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
+	discoverypb "configurator-backend/gen/ngp/axxonsoft/bl/discovery"
 )
 
 // DeviceDescription — результат Probe без типов protobuf.

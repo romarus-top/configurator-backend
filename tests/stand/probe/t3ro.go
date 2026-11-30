@@ -14,7 +14,7 @@ package main
 import (
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 func (z *z1Probe) phaseVolFmtRO(tag string, gap time.Duration) {

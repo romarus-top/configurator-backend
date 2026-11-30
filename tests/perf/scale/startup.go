@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/httpapi"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/live"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/httpapi"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/live"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

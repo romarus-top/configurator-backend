@@ -477,9 +477,9 @@ const file_axxonsoft_bl_audit_Audit_proto_rawDesc = "" +
 	"\x15InjectPtzControlEvent\x120.axxonsoft.bl.audit.InjectPtzControlEventRequest\x1a'.axxonsoft.bl.audit.AuditClientResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/audit/injectPtzControlEvent\x12\xb0\x01\n" +
 	"\x1aInjectClientAppOptionEvent\x125.axxonsoft.bl.audit.InjectClientAppOptionEventRequest\x1a'.axxonsoft.bl.audit.AuditClientResponse\"2\x82\xd3\xe4\x93\x02):\x01*\"$/v1/audit/injectClientAppOptionEvent\x88\x02\x01\x12\x98\x01\n" +
 	"\x13InjectMMExportEvent\x12..axxonsoft.bl.audit.InjectMMExportEventRequest\x1a'.axxonsoft.bl.audit.AuditClientResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/audit/injectMMExportEvent\x12\x9b\x01\n" +
-	"\x14InjectLdapSetupEvent\x12/.axxonsoft.bl.audit.InjectLdapSetupEventRequest\x1a'.axxonsoft.bl.audit.AuditClientResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/audit/injectLdapSetupEventB\xd6\x01\n" +
+	"\x14InjectLdapSetupEvent\x12/.axxonsoft.bl.audit.InjectLdapSetupEventRequest\x1a'.axxonsoft.bl.audit.AuditClientResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/v1/audit/injectLdapSetupEventB\xbf\x01\n" +
 	"\x16com.axxonsoft.bl.auditB\n" +
-	"AuditProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/audit\xa2\x02\x03ABA\xaa\x02\x12Axxonsoft.Bl.Audit\xca\x02\x12Axxonsoft\\Bl\\Audit\xe2\x02\x1eAxxonsoft\\Bl\\Audit\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Auditb\x06proto3"
+	"AuditProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/audit\xa2\x02\x03ABA\xaa\x02\x12Axxonsoft.Bl.Audit\xca\x02\x12Axxonsoft\\Bl\\Audit\xe2\x02\x1eAxxonsoft\\Bl\\Audit\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Auditb\x06proto3"
 
 var (
 	file_axxonsoft_bl_audit_Audit_proto_rawDescOnce sync.Once

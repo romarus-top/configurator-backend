@@ -2289,8 +2289,8 @@ const file_axxonsoft_bl_license_LicenseService_proto_rawDesc = "" +
 	"\x0eLicenseKeyInfo\x12+.axxonsoft.bl.license.LicenseKeyInfoRequest\x1a,.axxonsoft.bl.license.LicenseKeyInfoResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/license:info\x12\xa2\x01\n" +
 	"\x17GetDomainLicenseKeyInfo\x124.axxonsoft.bl.license.GetDomainLicenseKeyInfoRequest\x1a5.axxonsoft.bl.license.GetDomainLicenseKeyInfoResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/license/domain\x12\x84\x01\n" +
 	"\x15CreateLicenseDocument\x122.axxonsoft.bl.license.CreateLicenseDocumentRequest\x1a3.axxonsoft.bl.license.CreateLicenseDocumentResponse\"\x000\x01\x12d\n" +
-	"\vGetHostInfo\x12(.axxonsoft.bl.license.GetHostInfoRequest\x1a).axxonsoft.bl.license.GetHostInfoResponse\"\x00B\xeb\x01\n" +
-	"\x18com.axxonsoft.bl.licenseB\x13LicenseServiceProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license\xa2\x02\x03ABL\xaa\x02\x14Axxonsoft.Bl.License\xca\x02\x14Axxonsoft\\Bl\\License\xe2\x02 Axxonsoft\\Bl\\License\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Licenseb\x06proto3"
+	"\vGetHostInfo\x12(.axxonsoft.bl.license.GetHostInfoRequest\x1a).axxonsoft.bl.license.GetHostInfoResponse\"\x00B\xd4\x01\n" +
+	"\x18com.axxonsoft.bl.licenseB\x13LicenseServiceProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/license\xa2\x02\x03ABL\xaa\x02\x14Axxonsoft.Bl.License\xca\x02\x14Axxonsoft\\Bl\\License\xe2\x02 Axxonsoft\\Bl\\License\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Licenseb\x06proto3"
 
 var (
 	file_axxonsoft_bl_license_LicenseService_proto_rawDescOnce sync.Once

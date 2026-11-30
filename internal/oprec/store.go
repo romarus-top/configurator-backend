@@ -10,9 +10,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/unitver"
 )
 
 var (

@@ -7,8 +7,8 @@
 package realtimeRecognizer
 
 import (
-	errors "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/errors"
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	errors "configurator-backend/gen/ngp/axxonsoft/bl/errors"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -2019,8 +2019,8 @@ const file_axxonsoft_bl_realtimeRecognizer_RealtimeRecognizer_proto_rawDesc = ""
 	"\bGetLists\x120.axxonsoft.bl.realtimerecognizer.GetListsRequest\x1a1.axxonsoft.bl.realtimerecognizer.GetListsResponse\x12\x80\x01\n" +
 	"\rGetListStream\x125.axxonsoft.bl.realtimerecognizer.GetListStreamRequest\x1a6.axxonsoft.bl.realtimerecognizer.GetListStreamResponse0\x01\x12q\n" +
 	"\bGetItems\x120.axxonsoft.bl.realtimerecognizer.GetItemsRequest\x1a1.axxonsoft.bl.realtimerecognizer.GetItemsResponse0\x01\x12f\n" +
-	"\x05Clear\x12-.axxonsoft.bl.realtimerecognizer.ClearRequest\x1a..axxonsoft.bl.realtimerecognizer.ClearResponseB\xb1\x02\n" +
-	"#com.axxonsoft.bl.realtimerecognizerB\x17RealtimeRecognizerProtoP\x01ZSgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/realtimeRecognizer\xa2\x02\x03ABR\xaa\x02\x1fAxxonsoft.Bl.Realtimerecognizer\xca\x02\x1fAxxonsoft\\Bl\\Realtimerecognizer\xe2\x02+Axxonsoft\\Bl\\Realtimerecognizer\\GPBMetadata\xea\x02!Axxonsoft::Bl::Realtimerecognizerb\x06proto3"
+	"\x05Clear\x12-.axxonsoft.bl.realtimerecognizer.ClearRequest\x1a..axxonsoft.bl.realtimerecognizer.ClearResponseB\x9a\x02\n" +
+	"#com.axxonsoft.bl.realtimerecognizerB\x17RealtimeRecognizerProtoP\x01Z<configurator-backend/gen/ngp/axxonsoft/bl/realtimeRecognizer\xa2\x02\x03ABR\xaa\x02\x1fAxxonsoft.Bl.Realtimerecognizer\xca\x02\x1fAxxonsoft\\Bl\\Realtimerecognizer\xe2\x02+Axxonsoft\\Bl\\Realtimerecognizer\\GPBMetadata\xea\x02!Axxonsoft::Bl::Realtimerecognizerb\x06proto3"
 
 var (
 	file_axxonsoft_bl_realtimeRecognizer_RealtimeRecognizer_proto_rawDescOnce sync.Once

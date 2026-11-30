@@ -569,8 +569,8 @@ const file_axxonsoft_bl_security_LDAP_proto_rawDesc = "" +
 	"\x15ESynchronizationState\x12%\n" +
 	"!SYNCHRONIZATION_STATE_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vIN_PROGRESS\x10\x01\x12\v\n" +
-	"\aSTOPPED\x10\x02B\xe7\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\tLDAPProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\aSTOPPED\x10\x02B\xd0\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\tLDAPProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_LDAP_proto_rawDescOnce sync.Once

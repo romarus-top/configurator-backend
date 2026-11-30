@@ -27,8 +27,8 @@ import (
 	"strings"
 	"time"
 
-	maintpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maintenance"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	maintpb "configurator-backend/gen/ngp/axxonsoft/bl/maintenance"
+	"configurator-backend/internal/ngp"
 )
 
 const c1Consul = "http://127.0.0.1:8500/v1"

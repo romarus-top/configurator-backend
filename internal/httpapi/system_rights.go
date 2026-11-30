@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 type setupRightsReader interface {

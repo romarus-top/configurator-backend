@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 // timeoutChannels — пакет видеоканалов не дочитан: истёк срок сообщения потока.

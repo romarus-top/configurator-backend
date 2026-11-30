@@ -3,8 +3,8 @@ package fakengp_test
 import (
 	"testing"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/tests/fakengp"
 )
 
 // Права, кластер Б волны Б2 (docs/plans/С-чтение-и-права.md, раздел 3; таблица шести случаев —

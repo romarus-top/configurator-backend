@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	"configurator-backend/internal/problem"
 )
 
 // ToProblem переводит ошибку вызова NGP в Problem. Тексты ошибок gRPC наружу не отдаются:

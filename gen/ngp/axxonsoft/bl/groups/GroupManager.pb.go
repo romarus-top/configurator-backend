@@ -7,7 +7,7 @@
 package groups
 
 import (
-	security "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	security "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -609,8 +609,8 @@ const file_axxonsoft_bl_groups_GroupManager_proto_rawDesc = "" +
 	"ListGroups\x12&.axxonsoft.bl.groups.ListGroupsRequest\x1a'.axxonsoft.bl.groups.ListGroupsResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/v1/groups/list\x12\x86\x01\n" +
 	"\x0eBatchGetGroups\x12*.axxonsoft.bl.groups.BatchGetGroupsRequest\x1a+.axxonsoft.bl.groups.BatchGetGroupsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/v1/groups:batchGet\x12n\n" +
 	"\fChangeGroups\x12(.axxonsoft.bl.groups.ChangeGroupsRequest\x1a\x16.google.protobuf.Empty\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/groups:change\x12\x9d\x01\n" +
-	"\x14SetObjectsMembership\x120.axxonsoft.bl.groups.SetObjectsMembershipRequest\x1a1.axxonsoft.bl.groups.SetObjectsMembershipResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/groups/membershipB\xe3\x01\n" +
-	"\x17com.axxonsoft.bl.groupsB\x11GroupManagerProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups\xa2\x02\x03ABG\xaa\x02\x13Axxonsoft.Bl.Groups\xca\x02\x13Axxonsoft\\Bl\\Groups\xe2\x02\x1fAxxonsoft\\Bl\\Groups\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Groupsb\x06proto3"
+	"\x14SetObjectsMembership\x120.axxonsoft.bl.groups.SetObjectsMembershipRequest\x1a1.axxonsoft.bl.groups.SetObjectsMembershipResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/groups/membershipB\xcc\x01\n" +
+	"\x17com.axxonsoft.bl.groupsB\x11GroupManagerProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/groups\xa2\x02\x03ABG\xaa\x02\x13Axxonsoft.Bl.Groups\xca\x02\x13Axxonsoft\\Bl\\Groups\xe2\x02\x1fAxxonsoft\\Bl\\Groups\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Groupsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_groups_GroupManager_proto_rawDescOnce sync.Once

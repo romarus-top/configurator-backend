@@ -1029,8 +1029,8 @@ const file_axxonsoft_bl_mmexport_ExportService_proto_rawDesc = "" +
 	"\x0fGetSessionState\x12-.axxonsoft.bl.mmexport.GetSessionStateRequest\x1a..axxonsoft.bl.mmexport.GetSessionStateResponse\x12d\n" +
 	"\vStopSession\x12).axxonsoft.bl.mmexport.StopSessionRequest\x1a*.axxonsoft.bl.mmexport.StopSessionResponse\x12m\n" +
 	"\x0eDestroySession\x12,.axxonsoft.bl.mmexport.DestroySessionRequest\x1a-.axxonsoft.bl.mmexport.DestroySessionResponse\x12^\n" +
-	"\fDownloadFile\x12*.axxonsoft.bl.mmexport.DownloadFileRequest\x1a .axxonsoft.bl.mmexport.FileChunk0\x01B\xf0\x01\n" +
-	"\x19com.axxonsoft.bl.mmexportB\x12ExportServiceProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/mmexport\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Mmexport\xca\x02\x15Axxonsoft\\Bl\\Mmexport\xe2\x02!Axxonsoft\\Bl\\Mmexport\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Mmexportb\x06proto3"
+	"\fDownloadFile\x12*.axxonsoft.bl.mmexport.DownloadFileRequest\x1a .axxonsoft.bl.mmexport.FileChunk0\x01B\xd9\x01\n" +
+	"\x19com.axxonsoft.bl.mmexportB\x12ExportServiceProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/mmexport\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Mmexport\xca\x02\x15Axxonsoft\\Bl\\Mmexport\xe2\x02!Axxonsoft\\Bl\\Mmexport\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Mmexportb\x06proto3"
 
 var (
 	file_axxonsoft_bl_mmexport_ExportService_proto_rawDescOnce sync.Once

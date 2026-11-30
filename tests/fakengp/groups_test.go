@@ -3,7 +3,7 @@ package fakengp_test
 import (
 	"testing"
 
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 )
 
 func TestFakeListGroupsDefaultRoot(t *testing.T) {

@@ -3,10 +3,10 @@ package scenarios
 import (
 	"bufio"
 	"bytes"
+	"configurator-backend/internal/ngp"
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
 	"io"
 	"net/http"
 	"os"

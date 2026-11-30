@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
 )
 
 // Чистка удаления готовит CAS-записи по ревизиям, прочитанным в Exec. Если между Exec и Commit

@@ -171,8 +171,8 @@ const file_axxonsoft_bl_primitive_Font_proto_rawDesc = "" +
 	"\n" +
 	"\x06ITALIC\x10\x02\x12\r\n" +
 	"\tUNDERLINE\x10\x04\x12\r\n" +
-	"\tSTRIKEOUT\x10\bB\xed\x01\n" +
-	"\x1acom.axxonsoft.bl.primitiveB\tFontProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
+	"\tSTRIKEOUT\x10\bB\xd6\x01\n" +
+	"\x1acom.axxonsoft.bl.primitiveB\tFontProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_primitive_Font_proto_rawDescOnce sync.Once

@@ -13,8 +13,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 func postControlPath(t *testing.T, h http.Handler, path, body string) *httptest.ResponseRecorder {

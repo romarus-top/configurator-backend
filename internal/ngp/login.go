@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 // LoginExists сообщает, есть ли учётка с таким логином, без пароля и без права настройки

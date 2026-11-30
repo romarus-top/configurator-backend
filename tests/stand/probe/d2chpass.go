@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	"configurator-backend/internal/ngp"
 )
 
 func (p *d2Probe) phaseChpass() {

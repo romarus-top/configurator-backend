@@ -8,10 +8,10 @@ import (
 	"slices"
 	"strconv"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitpatch"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/unitpatch"
 )
 
 // OperationRequest — тело POST /operations.

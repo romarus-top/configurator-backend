@@ -10,9 +10,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/standreset"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/standreset"
 )
 
 // Sessions даёт обработчикам сеанс NGP. Это единственное место, где архитектура знает

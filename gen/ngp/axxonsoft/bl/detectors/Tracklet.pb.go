@@ -698,8 +698,8 @@ const file_axxonsoft_bl_detectors_Tracklet_proto_rawDesc = "" +
 	"\x0eRectangleStyle\x12@\n" +
 	"\fborder_color\x18\x01 \x01(\v2\x1d.axxonsoft.bl.detectors.ColorR\vborderColor\x12<\n" +
 	"\n" +
-	"fill_color\x18\x02 \x01(\v2\x1d.axxonsoft.bl.detectors.ColorR\tfillColorB\xf1\x01\n" +
-	"\x1acom.axxonsoft.bl.detectorsB\rTrackletProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/detectors\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Detectors\xca\x02\x16Axxonsoft\\Bl\\Detectors\xe2\x02\"Axxonsoft\\Bl\\Detectors\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Detectorsb\x06proto3"
+	"fill_color\x18\x02 \x01(\v2\x1d.axxonsoft.bl.detectors.ColorR\tfillColorB\xda\x01\n" +
+	"\x1acom.axxonsoft.bl.detectorsB\rTrackletProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/detectors\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Detectors\xca\x02\x16Axxonsoft\\Bl\\Detectors\xe2\x02\"Axxonsoft\\Bl\\Detectors\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Detectorsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_detectors_Tracklet_proto_rawDescOnce sync.Once

@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
 )
 
 // requireLogin проверяет вход так же, как остальные операции, но NGP не вызывает:

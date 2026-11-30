@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/problem"
 )
 
 // Disk — блочное устройство из FileSystemBrowser.

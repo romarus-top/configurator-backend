@@ -3,7 +3,7 @@ package fakengp_test
 import (
 	"testing"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

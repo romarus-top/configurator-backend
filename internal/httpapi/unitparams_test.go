@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/problem"
 )
 
 func requireValidationProblem(t *testing.T, p *problem.Problem, field string) {

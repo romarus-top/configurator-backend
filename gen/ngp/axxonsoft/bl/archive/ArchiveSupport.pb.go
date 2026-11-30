@@ -7,9 +7,9 @@
 package archive
 
 import (
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	media "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/media"
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	media "configurator-backend/gen/ngp/axxonsoft/bl/media"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -3419,8 +3419,8 @@ const file_axxonsoft_bl_archive_ArchiveSupport_proto_rawDesc = "" +
 	"\rFormatVolumes\x12*.axxonsoft.bl.archive.FormatVolumesRequest\x1a+.axxonsoft.bl.archive.FormatVolumesResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/archive/volumes/format\x12\x8c\x01\n" +
 	"\fGetDiskSpace\x12).axxonsoft.bl.archive.GetDiskSpaceRequest\x1a*.axxonsoft.bl.archive.GetDiskSpaceResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/v1/archive/volumes/diskSpace\x12{\n" +
 	"\aReindex\x12$.axxonsoft.bl.archive.ReindexRequest\x1a%.axxonsoft.bl.archive.ReindexResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/archive/volumes/reindex\x12\x94\x01\n" +
-	"\rCancelReindex\x12*.axxonsoft.bl.archive.CancelReindexRequest\x1a+.axxonsoft.bl.archive.CancelReindexResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/v1/archive/volumes/cancel_reindexB\xeb\x01\n" +
-	"\x18com.axxonsoft.bl.archiveB\x13ArchiveSupportProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive\xa2\x02\x03ABA\xaa\x02\x14Axxonsoft.Bl.Archive\xca\x02\x14Axxonsoft\\Bl\\Archive\xe2\x02 Axxonsoft\\Bl\\Archive\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Archiveb\x06proto3"
+	"\rCancelReindex\x12*.axxonsoft.bl.archive.CancelReindexRequest\x1a+.axxonsoft.bl.archive.CancelReindexResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/v1/archive/volumes/cancel_reindexB\xd4\x01\n" +
+	"\x18com.axxonsoft.bl.archiveB\x13ArchiveSupportProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/archive\xa2\x02\x03ABA\xaa\x02\x14Axxonsoft.Bl.Archive\xca\x02\x14Axxonsoft\\Bl\\Archive\xe2\x02 Axxonsoft\\Bl\\Archive\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Archiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_archive_ArchiveSupport_proto_rawDescOnce sync.Once

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestVolumeReadonlyRoundTrip(t *testing.T) {

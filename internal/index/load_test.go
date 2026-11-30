@@ -14,13 +14,13 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 const (
@@ -358,7 +358,7 @@ func TestLoadAddsFreeNodes(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []index.Node{
-		{UID: "node", Name: "Узел", Allocated: true, State: "STARTED"},
+		{UID: "node", ID: "node", Name: "Узел", Allocated: true, State: "STARTED"},
 		{UID: "hosts/free-node", ID: "free-node", Name: "Свободный узел", Allocated: false, State: "STOPPED"},
 		{UID: "hosts/unnamed-node", ID: "unnamed-node", Name: "unnamed-node", Allocated: false},
 	}
@@ -388,7 +388,7 @@ func TestLoadSkipsFreeNodeAlreadyInDomain(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []index.Node{{UID: "hosts/node", Name: "Узел", Allocated: true, State: "STARTED"}}
+	want := []index.Node{{UID: "hosts/node", ID: "node", Name: "Узел", Allocated: true, State: "STARTED"}}
 	if !reflect.DeepEqual(snapshot.Nodes, want) {
 		t.Errorf("Nodes = %+v, ожидали %+v без повтора", snapshot.Nodes, want)
 	}

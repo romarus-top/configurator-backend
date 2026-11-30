@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/standreset"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	"configurator-backend/internal/standreset"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 type fakeResetter struct {

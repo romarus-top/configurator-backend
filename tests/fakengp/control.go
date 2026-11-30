@@ -13,9 +13,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	"configurator-backend/tests/fakengp/data"
 )
 
 // controlBody — тело POST /control/reset.

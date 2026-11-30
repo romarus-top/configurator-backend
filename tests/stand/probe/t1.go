@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/ngp"
 )
 
 const t1GiB = uint64(1) << 30

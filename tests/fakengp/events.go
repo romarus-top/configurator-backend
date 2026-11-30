@@ -7,7 +7,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 // NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1728-1747 — событие пакета несёт имя, узел, действие и etag.

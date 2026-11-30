@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 const maxCameraPages = 10000

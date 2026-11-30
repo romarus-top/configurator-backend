@@ -82,8 +82,8 @@ const file_axxonsoft_bl_settings_generic_SettingsInfo_proto_rawDesc = "" +
 	"0axxonsoft/bl/settings/generic/SettingsInfo.proto\x12\x1daxxonsoft.bl.settings.generic\"D\n" +
 	"\fSettingsInfo\x12\x18\n" +
 	"\acontext\x18\x01 \x01(\tR\acontext\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\tR\brevisionB\xa1\x02\n" +
-	"!com.axxonsoft.bl.settings.genericB\x11SettingsInfoProtoP\x01ZQgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings/generic\xa2\x02\x04ABSG\xaa\x02\x1dAxxonsoft.Bl.Settings.Generic\xca\x02\x1dAxxonsoft\\Bl\\Settings\\Generic\xe2\x02)Axxonsoft\\Bl\\Settings\\Generic\\GPBMetadata\xea\x02 Axxonsoft::Bl::Settings::Genericb\x06proto3"
+	"\brevision\x18\x02 \x01(\tR\brevisionB\x8a\x02\n" +
+	"!com.axxonsoft.bl.settings.genericB\x11SettingsInfoProtoP\x01Z:configurator-backend/gen/ngp/axxonsoft/bl/settings/generic\xa2\x02\x04ABSG\xaa\x02\x1dAxxonsoft.Bl.Settings.Generic\xca\x02\x1dAxxonsoft\\Bl\\Settings\\Generic\xe2\x02)Axxonsoft\\Bl\\Settings\\Generic\\GPBMetadata\xea\x02 Axxonsoft::Bl::Settings::Genericb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_generic_SettingsInfo_proto_rawDescOnce sync.Once

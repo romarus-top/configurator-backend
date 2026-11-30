@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	"configurator-backend/internal/problem"
 )
 
 // ErrLoginRequired — признак того, что продление невозможно и нужен вход паролем.

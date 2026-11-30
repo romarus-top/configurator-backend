@@ -126,8 +126,8 @@ const file_axxonsoft_bl_mmexport_ExportEvent_proto_rawDesc = "" +
 	"\auser_id\x18\x05 \x01(\tR\x06userId\x12\x1b\n" +
 	"\tuser_name\x18\x06 \x01(\tR\buserName\x12\x1d\n" +
 	"\n" +
-	"user_roles\x18\a \x03(\tR\tuserRolesB\xee\x01\n" +
-	"\x19com.axxonsoft.bl.mmexportB\x10ExportEventProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/mmexport\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Mmexport\xca\x02\x15Axxonsoft\\Bl\\Mmexport\xe2\x02!Axxonsoft\\Bl\\Mmexport\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Mmexportb\x06proto3"
+	"user_roles\x18\a \x03(\tR\tuserRolesB\xd7\x01\n" +
+	"\x19com.axxonsoft.bl.mmexportB\x10ExportEventProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/mmexport\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Mmexport\xca\x02\x15Axxonsoft\\Bl\\Mmexport\xe2\x02!Axxonsoft\\Bl\\Mmexport\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Mmexportb\x06proto3"
 
 var (
 	file_axxonsoft_bl_mmexport_ExportEvent_proto_rawDescOnce sync.Once

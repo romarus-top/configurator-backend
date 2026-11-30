@@ -10,10 +10,10 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 func startAdapterFake(t *testing.T, patch []byte, opts fakengp.Options, dialOpts ...grpc.DialOption) (*ngp.Conn, *fakengp.Server, context.Context) {

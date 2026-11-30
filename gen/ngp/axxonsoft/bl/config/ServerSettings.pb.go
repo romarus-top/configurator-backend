@@ -400,8 +400,8 @@ const file_axxonsoft_bl_config_ServerSettings_proto_rawDesc = "" +
 	"\x0eServerSettings\x12}\n" +
 	"\vGetLogLevel\x12'.axxonsoft.bl.config.GetLogLevelRequest\x1a(.axxonsoft.bl.config.GetLogLevelResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/log:getLevel\x12}\n" +
 	"\vSetLogLevel\x12'.axxonsoft.bl.config.SetLogLevelRequest\x1a(.axxonsoft.bl.config.SetLogLevelResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/v1/log:setLevel\x12p\n" +
-	"\bDropLogs\x12$.axxonsoft.bl.config.DropLogsRequest\x1a%.axxonsoft.bl.config.DropLogsResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/log:dropB\xe5\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x13ServerSettingsProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\bDropLogs\x12$.axxonsoft.bl.config.DropLogsRequest\x1a%.axxonsoft.bl.config.DropLogsResponse\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/log:dropB\xce\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x13ServerSettingsProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_ServerSettings_proto_rawDescOnce sync.Once

@@ -7,7 +7,7 @@
 package logic
 
 import (
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -4195,8 +4195,8 @@ const file_axxonsoft_bl_logic_LogicService_proto_rawDesc = "" +
 	"\rCounterAction\x12(.axxonsoft.bl.logic.CounterActionRequest\x1a).axxonsoft.bl.logic.CounterActionResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/v1/logic_service/counters:action\x12\x97\x01\n" +
 	"\x0fGetCounterState\x12*.axxonsoft.bl.logic.GetCounterStateRequest\x1a+.axxonsoft.bl.logic.GetCounterStateResponse\"+\x82\xd3\xe4\x93\x02%\x12#/v1/logic_service/counters:getState\x12\xab\x01\n" +
 	"\x14GetCounterGroupState\x12/.axxonsoft.bl.logic.GetCounterGroupStateRequest\x1a0.axxonsoft.bl.logic.GetCounterGroupStateResponse\"0\x82\xd3\xe4\x93\x02*\x12(/v1/logic_service/counters:getGroupState\x12\x8f\x01\n" +
-	"\x0eGetUserScripts\x12).axxonsoft.bl.logic.GetUserScriptsRequest\x1a*.axxonsoft.bl.logic.GetUserScriptsResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/v1/logic_service/user_scriptsB\xdd\x01\n" +
-	"\x16com.axxonsoft.bl.logicB\x11LogicServiceProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
+	"\x0eGetUserScripts\x12).axxonsoft.bl.logic.GetUserScriptsRequest\x1a*.axxonsoft.bl.logic.GetUserScriptsResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/v1/logic_service/user_scriptsB\xc6\x01\n" +
+	"\x16com.axxonsoft.bl.logicB\x11LogicServiceProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
 
 var (
 	file_axxonsoft_bl_logic_LogicService_proto_rawDescOnce sync.Once

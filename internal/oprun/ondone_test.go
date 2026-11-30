@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
 )
 
 type failingSessions struct{}

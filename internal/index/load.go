@@ -9,7 +9,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // ngpRootUID — uid корня конфигурации NGP.
@@ -91,13 +91,16 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		return Snapshot{}, fmt.Errorf("загрузка свободных узлов: %w", err)
 	}
 	nodeStates := make(map[string]string, len(nodeInfos))
+	nodeNames := make(map[string]string, len(nodeInfos))
 	for _, node := range nodeInfos {
+		nodeNames[node.UID] = node.Name
 		if node.Allocated {
 			nodeStates[node.UID] = node.State
 		}
 	}
 	for n := range snapshot.Nodes {
 		snapshot.Nodes[n].State = nodeStates[snapshot.Nodes[n].UID]
+		snapshot.Nodes[n].ID = nodeNames[snapshot.Nodes[n].UID]
 	}
 	for _, node := range nodeInfos {
 		if knownNodes[node.UID] || knownNodes[node.Name] || knownNodes["hosts/"+node.Name] {
@@ -489,6 +492,9 @@ func volumeProperties(unit ngp.Unit) map[string]any {
 	// а прежнее ready по умолчанию показывало его исправным (stand_t2_volumes.out.txt:85, :115).
 	if _, ok := properties["state"]; !ok && unit.Status == "UNIT_STATUS_INACTIVE" {
 		properties["state"] = "off"
+	}
+	if readonly, ok := properties["readonly"].(bool); ok {
+		properties["writeStopped"] = readonly
 	}
 	return properties
 }

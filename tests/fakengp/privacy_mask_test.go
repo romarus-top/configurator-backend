@@ -6,10 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	"configurator-backend/tests/fakengp"
 )
 
 func privacyPolygonProperty(points ...[2]float64) *configpb.Property {

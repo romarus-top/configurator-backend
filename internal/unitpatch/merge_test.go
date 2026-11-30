@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
+	"configurator-backend/internal/index"
 )
 
 func stringPointer(value string) *string { return &value }

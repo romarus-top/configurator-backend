@@ -5,8 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/api"
+	"configurator-backend/internal/problem"
 )
 
 func TestProblemContentType(t *testing.T) {

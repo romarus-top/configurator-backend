@@ -1008,8 +1008,8 @@ const file_axxonsoft_bl_videowall_Videowall_proto_rawDesc = "" +
 	"\tListWalls\x12(.axxonsoft.bl.videowall.ListWallsRequest\x1a).axxonsoft.bl.videowall.ListWallsResponse0\x01\x12n\n" +
 	"\rBatchGetWalls\x12,.axxonsoft.bl.videowall.BatchGetWallsRequest\x1a-.axxonsoft.bl.videowall.BatchGetWallsResponse0\x01\x12o\n" +
 	"\x0eSetControlData\x12-.axxonsoft.bl.videowall.SetControlDataRequest\x1a..axxonsoft.bl.videowall.SetControlDataResponse\x12w\n" +
-	"\x10GetMyControlData\x12/.axxonsoft.bl.videowall.GetMyControlDataRequest\x1a0.axxonsoft.bl.videowall.GetMyControlDataResponse0\x01B\xf2\x01\n" +
-	"\x1acom.axxonsoft.bl.videowallB\x0eVideowallProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/videowall\xa2\x02\x03ABV\xaa\x02\x16Axxonsoft.Bl.Videowall\xca\x02\x16Axxonsoft\\Bl\\Videowall\xe2\x02\"Axxonsoft\\Bl\\Videowall\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Videowallb\x06proto3"
+	"\x10GetMyControlData\x12/.axxonsoft.bl.videowall.GetMyControlDataRequest\x1a0.axxonsoft.bl.videowall.GetMyControlDataResponse0\x01B\xdb\x01\n" +
+	"\x1acom.axxonsoft.bl.videowallB\x0eVideowallProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/videowall\xa2\x02\x03ABV\xaa\x02\x16Axxonsoft.Bl.Videowall\xca\x02\x16Axxonsoft\\Bl\\Videowall\xe2\x02\"Axxonsoft\\Bl\\Videowall\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Videowallb\x06proto3"
 
 var (
 	file_axxonsoft_bl_videowall_Videowall_proto_rawDescOnce sync.Once

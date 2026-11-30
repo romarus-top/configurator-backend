@@ -15,8 +15,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 const zeroSharedKVRevision = "0.0.0.0.0"

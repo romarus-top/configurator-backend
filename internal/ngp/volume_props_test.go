@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 // Т1-1: NGP читает путь тома только из свойств, вложенных в volume_type, или из группы

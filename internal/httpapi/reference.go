@@ -3,7 +3,7 @@ package httpapi
 import (
 	"net/http"
 
-	"github.com/romarus-top/configurator-backend/internal/caps"
+	"configurator-backend/internal/caps"
 )
 
 // getReference отдаёт справочники. JSON собирается один раз при старте;

@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 )
 
 // z4Poly — многоугольник из n точек на окружности с центром (cx, cy) и радиусом r (доли кадра).

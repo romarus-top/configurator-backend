@@ -438,8 +438,8 @@ const file_axxonsoft_bl_state_StateControl_proto_rawDesc = "" +
 	"\x13StateControlService\x12U\n" +
 	"\bSetState\x12#.axxonsoft.bl.state.SetStateRequest\x1a$.axxonsoft.bl.state.SetStateResponse\x12j\n" +
 	"\x0fGetDefaultState\x12*.axxonsoft.bl.state.GetDefaultStateRequest\x1a+.axxonsoft.bl.state.GetDefaultStateResponse\x12j\n" +
-	"\x0fGetCurrentState\x12*.axxonsoft.bl.state.GetCurrentStateRequest\x1a+.axxonsoft.bl.state.GetCurrentStateResponseB\xdd\x01\n" +
-	"\x16com.axxonsoft.bl.stateB\x11StateControlProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/state\xa2\x02\x03ABS\xaa\x02\x12Axxonsoft.Bl.State\xca\x02\x12Axxonsoft\\Bl\\State\xe2\x02\x1eAxxonsoft\\Bl\\State\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Stateb\x06proto3"
+	"\x0fGetCurrentState\x12*.axxonsoft.bl.state.GetCurrentStateRequest\x1a+.axxonsoft.bl.state.GetCurrentStateResponseB\xc6\x01\n" +
+	"\x16com.axxonsoft.bl.stateB\x11StateControlProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/state\xa2\x02\x03ABS\xaa\x02\x12Axxonsoft.Bl.State\xca\x02\x12Axxonsoft\\Bl\\State\xe2\x02\x1eAxxonsoft\\Bl\\State\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Stateb\x06proto3"
 
 var (
 	file_axxonsoft_bl_state_StateControl_proto_rawDescOnce sync.Once

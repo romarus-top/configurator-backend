@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 const (

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 // Ожидание ADR-024 на путях, которых не было в таблице 2.2 плана С-ADR-024: POST /operations,

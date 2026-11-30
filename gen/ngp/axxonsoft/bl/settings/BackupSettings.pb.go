@@ -79,8 +79,8 @@ const file_axxonsoft_bl_settings_BackupSettings_proto_rawDesc = "" +
 	"\n" +
 	"*axxonsoft/bl/settings/BackupSettings.proto\x12\x15axxonsoft.bl.settings\"P\n" +
 	"\x0eBackupSettings\x12>\n" +
-	"\x1bmandatory_backup_encryption\x18\x01 \x01(\bR\x19mandatoryBackupEncryptionB\xf1\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x13BackupSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\x1bmandatory_backup_encryption\x18\x01 \x01(\bR\x19mandatoryBackupEncryptionB\xda\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x13BackupSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_BackupSettings_proto_rawDescOnce sync.Once

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
 )
 
 func renderUnit(entry index.Entry) map[string]any {
@@ -52,8 +52,18 @@ func renderUnit(entry index.Entry) map[string]any {
 		// показывает среди корней узла (stand_t1i_volumes.out.txt:17). Предложено; системный
 		// диск Windows не распознаётся. Размер каталога NGP отдаёт нулём (там же, :60).
 		disks := []any{}
+		freeBytes, _ := entry.Properties[serverDiskFreeProperty].(map[string]uint64)
+		sizeBytes, _ := entry.Properties[serverDiskSizeProperty].(map[string]uint64)
 		for _, disk := range index.DisksOf(entry) {
-			disks = append(disks, map[string]any{"disk": disk.Path, "sizeBytes": disk.SizeBytes, "system": disk.Path == "/"})
+			size := disk.SizeBytes
+			if total, ok := sizeBytes[disk.Path]; ok {
+				size = total
+			}
+			rendered := map[string]any{"disk": disk.Path, "sizeBytes": size, "system": disk.Path == "/"}
+			if free, ok := freeBytes[disk.Path]; ok {
+				rendered["freeBytes"] = free
+			}
+			disks = append(disks, rendered)
 		}
 		out["status"] = map[string]any{"observed": map[string]any{"disks": disks}}
 	}

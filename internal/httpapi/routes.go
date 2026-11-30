@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/caps"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/sse"
+	"configurator-backend/internal/caps"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/sse"
 )
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
@@ -32,9 +32,9 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		"listKinds":       listKinds(catalog, sessions),
 		"getKind":         getKind(catalog, sessions),
 		"getUnitSchema":   getUnitSchema(source, sessions),
-		"patchUnit":       patchUnit(source, sessions, catalog, writer, hub),
+		"patchUnit":       patchUnit(source, sessions, catalog, writer, hub, operations),
 	}
-	h["getMe"] = getMe(conn, sessions)
+	h["getMe"] = getMe(conn, sessions, source)
 	for id, handler := range operationHandlers(operations, sessions) {
 		h[id] = handler
 	}

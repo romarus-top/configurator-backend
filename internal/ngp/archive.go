@@ -5,7 +5,7 @@ import (
 	"encoding/base32"
 	"strings"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
 )
 
 // ArchiveContextUID — uid привязки камеры к хранилищу (ArchiveContext): id контекста — base32 без «=» от точки

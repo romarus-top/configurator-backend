@@ -1419,8 +1419,8 @@ const file_axxonsoft_bl_auth_Authentication_proto_rawDesc = "" +
 	"\x0eGetSessionInfo\x12(.axxonsoft.bl.auth.GetSessionInfoRequest\x1a).axxonsoft.bl.auth.GetSessionInfoResponse\x12\x86\x01\n" +
 	"\fRenewSession\x12&.axxonsoft.bl.auth.RenewSessionRequest\x1a).axxonsoft.bl.auth.AuthenticateResponseEx\"#\x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/authentication/renew\x88\x02\x01\x12\x85\x01\n" +
 	"\rRenewSession2\x12&.axxonsoft.bl.auth.RenewSessionRequest\x1a).axxonsoft.bl.auth.AuthenticateResponseEx\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/authentication/renew2\x12\x81\x01\n" +
-	"\fCloseSession\x12&.axxonsoft.bl.auth.CloseSessionRequest\x1a'.axxonsoft.bl.auth.CloseSessionResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/authentication/closeB\xd9\x01\n" +
-	"\x15com.axxonsoft.bl.authB\x13AuthenticationProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth\xa2\x02\x03ABA\xaa\x02\x11Axxonsoft.Bl.Auth\xca\x02\x11Axxonsoft\\Bl\\Auth\xe2\x02\x1dAxxonsoft\\Bl\\Auth\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Authb\x06proto3"
+	"\fCloseSession\x12&.axxonsoft.bl.auth.CloseSessionRequest\x1a'.axxonsoft.bl.auth.CloseSessionResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/authentication/closeB\xc2\x01\n" +
+	"\x15com.axxonsoft.bl.authB\x13AuthenticationProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/auth\xa2\x02\x03ABA\xaa\x02\x11Axxonsoft.Bl.Auth\xca\x02\x11Axxonsoft\\Bl\\Auth\xe2\x02\x1dAxxonsoft\\Bl\\Auth\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Authb\x06proto3"
 
 var (
 	file_axxonsoft_bl_auth_Authentication_proto_rawDescOnce sync.Once

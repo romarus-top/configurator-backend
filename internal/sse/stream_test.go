@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/sse"
+	"configurator-backend/internal/sse"
 )
 
 func newServer(t *testing.T, o sse.Options) *httptest.Server {

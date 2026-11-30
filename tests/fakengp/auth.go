@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/grpc/metadata"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
 )
 
 // expiresAtLayout — базовый формат ISO 8601 без зоны и разделителей, время в UTC.

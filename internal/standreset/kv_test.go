@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // memKV — SharedKV в памяти с ревизиями и EConflict, как у NGP: пустая ревизия создаёт

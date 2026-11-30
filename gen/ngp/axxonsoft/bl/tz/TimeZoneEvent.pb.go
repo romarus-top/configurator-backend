@@ -157,8 +157,8 @@ const file_axxonsoft_bl_tz_TimeZoneEvent_proto_rawDesc = "" +
 	"\tEBoundary\x12\r\n" +
 	"\tBEGINNING\x10\x00\x12\n" +
 	"\n" +
-	"\x06ENDING\x10\x01B\xcc\x01\n" +
-	"\x13com.axxonsoft.bl.tzB\x12TimeZoneEventProtoP\x01ZCgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz\xa2\x02\x03ABT\xaa\x02\x0fAxxonsoft.Bl.Tz\xca\x02\x0fAxxonsoft\\Bl\\Tz\xe2\x02\x1bAxxonsoft\\Bl\\Tz\\GPBMetadata\xea\x02\x11Axxonsoft::Bl::Tzb\x06proto3"
+	"\x06ENDING\x10\x01B\xb5\x01\n" +
+	"\x13com.axxonsoft.bl.tzB\x12TimeZoneEventProtoP\x01Z,configurator-backend/gen/ngp/axxonsoft/bl/tz\xa2\x02\x03ABT\xaa\x02\x0fAxxonsoft.Bl.Tz\xca\x02\x0fAxxonsoft\\Bl\\Tz\xe2\x02\x1bAxxonsoft\\Bl\\Tz\\GPBMetadata\xea\x02\x11Axxonsoft::Bl::Tzb\x06proto3"
 
 var (
 	file_axxonsoft_bl_tz_TimeZoneEvent_proto_rawDescOnce sync.Once

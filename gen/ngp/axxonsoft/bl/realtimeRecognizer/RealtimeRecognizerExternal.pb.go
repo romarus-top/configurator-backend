@@ -188,8 +188,8 @@ const file_axxonsoft_bl_realtimeRecognizer_RealtimeRecognizerExternal_proto_rawD
 	"data_image\x18\f \x01(\fH\x00R\tdataImageB\x06\n" +
 	"\x04data2\x91\x01\n" +
 	"!RealtimeRecognizerExternalService\x12l\n" +
-	"\aGetData\x12/.axxonsoft.bl.realtimerecognizer.GetDataRequest\x1a0.axxonsoft.bl.realtimerecognizer.GetDataResponseB\xb9\x02\n" +
-	"#com.axxonsoft.bl.realtimerecognizerB\x1fRealtimeRecognizerExternalProtoP\x01ZSgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/realtimeRecognizer\xa2\x02\x03ABR\xaa\x02\x1fAxxonsoft.Bl.Realtimerecognizer\xca\x02\x1fAxxonsoft\\Bl\\Realtimerecognizer\xe2\x02+Axxonsoft\\Bl\\Realtimerecognizer\\GPBMetadata\xea\x02!Axxonsoft::Bl::Realtimerecognizerb\x06proto3"
+	"\aGetData\x12/.axxonsoft.bl.realtimerecognizer.GetDataRequest\x1a0.axxonsoft.bl.realtimerecognizer.GetDataResponseB\xa2\x02\n" +
+	"#com.axxonsoft.bl.realtimerecognizerB\x1fRealtimeRecognizerExternalProtoP\x01Z<configurator-backend/gen/ngp/axxonsoft/bl/realtimeRecognizer\xa2\x02\x03ABR\xaa\x02\x1fAxxonsoft.Bl.Realtimerecognizer\xca\x02\x1fAxxonsoft\\Bl\\Realtimerecognizer\xe2\x02+Axxonsoft\\Bl\\Realtimerecognizer\\GPBMetadata\xea\x02!Axxonsoft::Bl::Realtimerecognizerb\x06proto3"
 
 var (
 	file_axxonsoft_bl_realtimeRecognizer_RealtimeRecognizerExternal_proto_rawDescOnce sync.Once

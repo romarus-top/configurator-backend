@@ -252,8 +252,8 @@ const file_axxonsoft_bl_settings_BookmarkSettings_proto_rawDesc = "" +
 	"DAYS_SCALE\x10\x03\x12\x0f\n" +
 	"\vWEEKS_SCALE\x10\x04\x12\x10\n" +
 	"\fMONTHS_SCALE\x10\x05\x12\x0f\n" +
-	"\vYEARS_SCALE\x10\x06B\xf3\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x15BookmarkSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\vYEARS_SCALE\x10\x06B\xdc\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x15BookmarkSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_BookmarkSettings_proto_rawDescOnce sync.Once

@@ -889,8 +889,8 @@ const file_axxonsoft_bl_config_FileSystemBrowser_proto_rawDesc = "" +
 	"\x11FileSystemBrowser\x12{\n" +
 	"\rListDirectory\x12).axxonsoft.bl.config.ListDirectoryRequest\x1a*.axxonsoft.bl.config.ListDirectoryResponse\"\x13\x82\xd3\xe4\x93\x02\r\x12\v/v1/fs/list\x12u\n" +
 	"\vGetFileInfo\x12'.axxonsoft.bl.config.GetFileInfoRequest\x1a(.axxonsoft.bl.config.GetFileInfoResponse\"\x13\x82\xd3\xe4\x93\x02\r\x12\v/v1/fs/file\x12m\n" +
-	"\bGetSpace\x12$.axxonsoft.bl.config.GetSpaceRequest\x1a%.axxonsoft.bl.config.GetSpaceResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/fs/spaceB\xe8\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x16FileSystemBrowserProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\bGetSpace\x12$.axxonsoft.bl.config.GetSpaceRequest\x1a%.axxonsoft.bl.config.GetSpaceResponse\"\x14\x82\xd3\xe4\x93\x02\x0e\x12\f/v1/fs/spaceB\xd1\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x16FileSystemBrowserProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_FileSystemBrowser_proto_rawDescOnce sync.Once

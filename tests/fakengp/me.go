@@ -9,8 +9,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 )
 
 // Отдельные типы нужны, потому что SecurityService и ConfigurationService имеют

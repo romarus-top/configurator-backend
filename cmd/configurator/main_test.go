@@ -12,12 +12,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/caps"
-	"github.com/romarus-top/configurator-backend/internal/config"
-	"github.com/romarus-top/configurator-backend/internal/httpapi"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/api"
+	"configurator-backend/internal/caps"
+	"configurator-backend/internal/config"
+	"configurator-backend/internal/httpapi"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 // okSessions — вход «выполнен», NGP не нужен.

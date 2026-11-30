@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/problem"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

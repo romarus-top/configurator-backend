@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
 )
 
 func TestAdapterMapsLoginErrorCode(t *testing.T) {

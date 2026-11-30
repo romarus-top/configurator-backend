@@ -210,8 +210,8 @@ const file_axxonsoft_bl_watermarks_WatermarkSettingsService_proto_rawDesc = "" +
 	"\x18WatermarkSettingsService\x12\x93\x01\n" +
 	"\x18GetActiveWatermarkPreset\x12\x16.google.protobuf.Empty\x1a9.axxonsoft.bl.watermarks.GetActiveWatermarkPresetResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/v1/watermarks/active_preset\x12\xbc\x01\n" +
 	"\x18SetActiveWatermarkPreset\x128.axxonsoft.bl.watermarks.SetActiveWatermarkPresetRequest\x1a9.axxonsoft.bl.watermarks.SetActiveWatermarkPresetResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /v1/watermarks/active_preset:set\x12\x9c\x01\n" +
-	"\x1aGetDefaultWatermarkPresets\x12\x16.google.protobuf.Empty\x1a;.axxonsoft.bl.watermarks.GetDefaultWatermarkPresetsResponse\")\x82\xd3\xe4\x93\x02#\x12!/v1/watermarks/default_watermarksB\x87\x02\n" +
-	"\x1bcom.axxonsoft.bl.watermarksB\x1dWatermarkSettingsServiceProtoP\x01ZKgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/watermarks\xa2\x02\x03ABW\xaa\x02\x17Axxonsoft.Bl.Watermarks\xca\x02\x17Axxonsoft\\Bl\\Watermarks\xe2\x02#Axxonsoft\\Bl\\Watermarks\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Watermarksb\x06proto3"
+	"\x1aGetDefaultWatermarkPresets\x12\x16.google.protobuf.Empty\x1a;.axxonsoft.bl.watermarks.GetDefaultWatermarkPresetsResponse\")\x82\xd3\xe4\x93\x02#\x12!/v1/watermarks/default_watermarksB\xf0\x01\n" +
+	"\x1bcom.axxonsoft.bl.watermarksB\x1dWatermarkSettingsServiceProtoP\x01Z4configurator-backend/gen/ngp/axxonsoft/bl/watermarks\xa2\x02\x03ABW\xaa\x02\x17Axxonsoft.Bl.Watermarks\xca\x02\x17Axxonsoft\\Bl\\Watermarks\xe2\x02#Axxonsoft\\Bl\\Watermarks\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Watermarksb\x06proto3"
 
 var (
 	file_axxonsoft_bl_watermarks_WatermarkSettingsService_proto_rawDescOnce sync.Once

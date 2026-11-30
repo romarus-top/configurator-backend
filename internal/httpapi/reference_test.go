@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/caps"
+	"configurator-backend/api"
+	"configurator-backend/internal/caps"
 )
 
 func getReferenceBody(t *testing.T) map[string]json.RawMessage {

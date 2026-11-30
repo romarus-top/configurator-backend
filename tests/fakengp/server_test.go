@@ -19,11 +19,11 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"configurator-backend/tests/fakengp"
 )
 
 const testPassword = "test-pass-not-a-secret"

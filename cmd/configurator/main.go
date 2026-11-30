@@ -13,21 +13,22 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/caps"
-	"github.com/romarus-top/configurator-backend/internal/config"
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/httpapi"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/live"
-	"github.com/romarus-top/configurator-backend/internal/netutil"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/sse"
-	"github.com/romarus-top/configurator-backend/internal/standreset"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/api"
+	"configurator-backend/internal/caps"
+	"configurator-backend/internal/config"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/httpapi"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/live"
+	"configurator-backend/internal/netutil"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/serverdisks"
+	"configurator-backend/internal/sse"
+	"configurator-backend/internal/standreset"
+	"configurator-backend/internal/unitver"
 )
 
 func main() {
@@ -122,8 +123,10 @@ func main() {
 			})
 		// ADR-024: при промахе индекса путь записи ждёт события до cfg.MissWait, если недавно была запись.
 		miss := &httpapi.MissWaiter{Wait: cfg.MissWait, Records: records, KV: conn}
-		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records, Miss: miss}
+		disks := serverdisks.NewCache(conn)
+		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records, Miss: miss, Disks: disks}
 		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
+		stepper.Disks = disks
 		stepper.Source = deps.IndexSource
 		stepper.Sessions = deps.Sessions
 		stepper.Records = records

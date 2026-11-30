@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/unitver"
 )
 
 const (

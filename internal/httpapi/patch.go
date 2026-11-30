@@ -15,13 +15,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitpatch"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/serverdisks"
+	"configurator-backend/internal/unitpatch"
+	"configurator-backend/internal/unitver"
 )
 
 // maxPatchBody — предел тела UnitPatch; правка камеры — несколько полей.
@@ -33,6 +34,7 @@ type WriteNGP interface {
 	index.SnapshotSource
 	unitver.KV
 	ChangeConfig(ctx context.Context, added []ngp.UnitAdd, changed []ngp.UnitChange, removed []ngp.UnitRemove) (ngp.ChangeResult, error)
+	VolumesState(ctx context.Context, storageAccessPoint string, volumeIDs []string) (map[string]ngp.VolumeState, error)
 	KVRemove(ctx context.Context, keys []string) (ngp.KVCommitResult, error)
 	CanSetupDevices(ctx context.Context) (bool, error)
 }
@@ -63,6 +65,7 @@ type UnitWriter struct {
 	Publisher ChangePublisher
 	// Operations — история одиночных правок; nil — запись single не ведётся.
 	Operations *oprec.Store
+	Disks      *serverdisks.Cache
 	Now        func() time.Time
 	// Miss — ожидание индекса при промахе (ADR-024): правка объекта или ссылки x-ref, созданных
 	// мгновение назад на другом экземпляре. nil — не ждать.
@@ -78,7 +81,7 @@ type patchOutcome struct {
 	retry   bool // 503 с Retry-After
 }
 
-func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *UnitWriter, hub ChangePublisher) http.Handler {
+func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *UnitWriter, hub ChangePublisher, operations *OperationService) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Шаг 1: 428 → 404 → 422 (план 1.1, раздел 3.4). Без If-Match тело не читается.
 		ifMatch, ok := parseIfMatch(r.Header.Get("If-Match"))
@@ -105,7 +108,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 		err = sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
 			out = patchOutcome{}
 			p := &patchRun{
-				w: wr, src: src, catalog: catalog, publisher: publisher, session: session,
+				w: wr, src: src, catalog: catalog, publisher: publisher, session: session, operations: operations,
 				uid: uid, ifMatch: ifMatch, body: body, owner: wr.Instance + "/" + requestID(),
 			}
 			return p.run(ctx, &out)
@@ -141,6 +144,7 @@ func requestID() string {
 
 type patchRun struct {
 	w             *UnitWriter
+	operations    *OperationService
 	src           IndexSource
 	catalog       *kinds.Catalog
 	publisher     ChangePublisher
@@ -217,6 +221,10 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		return nil
 	}
 
+	if cached.Kind == "volume" {
+		p.runVolume(ctx, out, idx, cached)
+		return nil
+	}
 	if cached.Kind == "camera" {
 		if value, ok := patch.Properties["stream"]; ok && !cameraStreamExists(idx, cached.UID, value) {
 			out.problem = invalid("/properties/stream", "Поток не принадлежит камере")
@@ -317,6 +325,54 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
+}
+
+func (p *patchRun) runVolume(ctx context.Context, out *patchOutcome, idx *index.Index, cached index.Entry) error {
+	if p.operations == nil || p.operations.Records == nil || p.operations.Runner == nil {
+		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "операции не настроены")
+		return nil
+	}
+	recs, err := p.w.Versions.ReadKeys(ctx, p.w.NGP, []string{p.uid})
+	if err != nil {
+		return err
+	}
+	current := index.ApplyRecord(cached, recs[p.uid])
+	if current.Version != p.ifMatch {
+		pr := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
+		pr.Current = renderUnit(current)
+		out.problem = pr
+		return nil
+	}
+	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: p.session.Login, Single: true, CreatedAt: p.operations.now(), State: "running", Items: []oprec.Item{{
+		Index: 0, TargetID: p.uid, Action: "patch", Req: json.RawMessage(p.body), State: "wait", Version: p.ifMatch,
+	}}}
+	_, existing, err := p.operations.Records.Create(ctx, p.operations.KV, op, oprec.Idem{}, recs, p.operations.Runner.Instance)
+	if err != nil {
+		return err
+	}
+	finished, err := p.operations.runDirect(*existing, idx, nil, p.session)
+	if err != nil {
+		return err
+	}
+	if failed := firstFailed(finished.Items); failed != nil {
+		pr, _ := itemProblem(*failed).(*problem.Problem)
+		out.problem = pr
+		return nil
+	}
+	currentIndex, err := p.src.Index(ctx, p.session)
+	if err != nil {
+		return err
+	}
+	updated, err := currentIndex.Get(p.uid)
+	if err != nil {
+		return err
+	}
+	updated, err = readVolumeState(ctx, p.w.NGP, currentIndex, updated)
+	if err != nil {
+		return err
+	}
+	out.entry, out.idx = updated, currentIndex
+	return nil
 }
 
 // readFresh — шаг 2: записи SharedKV, затем камеры из NGP и сверка наблюдателя: хэш полной группы

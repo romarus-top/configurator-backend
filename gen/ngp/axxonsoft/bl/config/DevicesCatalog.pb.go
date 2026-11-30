@@ -729,8 +729,8 @@ const file_axxonsoft_bl_config_DevicesCatalog_proto_rawDesc = "" +
 	"\rListVendorsV2\x12'.axxonsoft.bl.config.ListVendorsRequest\x1a(.axxonsoft.bl.config.ListVendorsResponse0\x01\x12\x92\x01\n" +
 	"\vListDevices\x12'.axxonsoft.bl.config.ListDevicesRequest\x1a(.axxonsoft.bl.config.ListDevicesResponse\"0\x82\xd3\xe4\x93\x02*\x12(/v1/configurator/devices_catalog/devices\x12d\n" +
 	"\rListDevicesV2\x12'.axxonsoft.bl.config.ListDevicesRequest\x1a(.axxonsoft.bl.config.ListDevicesResponse0\x01\x12\x8b\x01\n" +
-	"\tGetDevice\x12%.axxonsoft.bl.config.GetDeviceRequest\x1a&.axxonsoft.bl.config.GetDeviceResponse\"/\x82\xd3\xe4\x93\x02)\x12'/v1/configurator/devices_catalog/deviceB\xe5\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x13DevicesCatalogProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\tGetDevice\x12%.axxonsoft.bl.config.GetDeviceRequest\x1a&.axxonsoft.bl.config.GetDeviceResponse\"/\x82\xd3\xe4\x93\x02)\x12'/v1/configurator/devices_catalog/deviceB\xce\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x13DevicesCatalogProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_DevicesCatalog_proto_rawDescOnce sync.Once

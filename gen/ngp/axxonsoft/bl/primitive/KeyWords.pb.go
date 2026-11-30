@@ -162,8 +162,8 @@ const file_axxonsoft_bl_primitive_KeyWords_proto_rawDesc = "" +
 	"\x18color_background_enabled\x18\x03 \x01(\bR\x16colorBackgroundEnabled\x12\x12\n" +
 	"\x04text\x18\x04 \x01(\tR\x04text\x123\n" +
 	"\x05color\x18\x05 \x01(\v2\x1d.axxonsoft.bl.primitive.ColorR\x05color\x12H\n" +
-	"\x10color_background\x18\x06 \x01(\v2\x1d.axxonsoft.bl.primitive.ColorR\x0fcolorBackgroundB\xf1\x01\n" +
-	"\x1acom.axxonsoft.bl.primitiveB\rKeyWordsProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
+	"\x10color_background\x18\x06 \x01(\v2\x1d.axxonsoft.bl.primitive.ColorR\x0fcolorBackgroundB\xda\x01\n" +
+	"\x1acom.axxonsoft.bl.primitiveB\rKeyWordsProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_primitive_KeyWords_proto_rawDescOnce sync.Once

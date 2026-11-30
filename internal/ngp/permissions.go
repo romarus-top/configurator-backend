@@ -3,7 +3,7 @@ package ngp
 import (
 	"context"
 
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 

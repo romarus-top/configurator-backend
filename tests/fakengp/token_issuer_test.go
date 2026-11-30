@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	"configurator-backend/tests/fakengp"
 )
 
 func fakeTokenIssuer(t *testing.T, value string) string {

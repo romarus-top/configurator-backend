@@ -3,8 +3,8 @@ package fakengp
 import (
 	"strings"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 // embeddedStorageModels — модели с embeddedStorageRef NVR из пакета драйверов; подделка .rep не читает.

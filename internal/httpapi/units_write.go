@@ -12,14 +12,14 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitcreate"
-	"github.com/romarus-top/configurator-backend/internal/unitpatch"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/unitcreate"
+	"configurator-backend/internal/unitpatch"
+	"configurator-backend/internal/unitver"
 )
 
 type unitsCreateRequest struct {
@@ -697,7 +697,7 @@ func itemProblem(item oprec.Item) error {
 	}
 	status := http.StatusUnprocessableEntity
 	switch code {
-	case "BUSY", "SELF_LOCKOUT":
+	case "BUSY", "SELF_LOCKOUT", "SERVER_OFFLINE":
 		status = http.StatusConflict
 	case "VERSION_MISMATCH":
 		status = http.StatusPreconditionFailed
@@ -903,6 +903,37 @@ type unitMoveRequest struct {
 	Params    map[string]any `json:"params,omitempty"`
 }
 
+func checkFolderMoveHTTP(idx *index.Index, entry index.Entry, parentID string) error {
+	parent, err := idx.Get(parentID)
+	if err != nil {
+		return problem.New(http.StatusNotFound, problem.CodeNotFound, "Родительская папка не найдена")
+	}
+	if parent.DomainID != entry.DomainID {
+		p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Папку нельзя перенести в другой домен")
+		p.Field = "/parentId"
+		return p
+	}
+	if parent.Kind != "folder" {
+		p := problem.New(http.StatusUnprocessableEntity, "PARENT_MISMATCH", "Родителем папки может быть только папка")
+		p.Field = "/parentId"
+		return p
+	}
+	for current := parent; ; {
+		if current.UID == entry.UID {
+			p := problem.New(http.StatusUnprocessableEntity, "PARENT_MISMATCH", "Папку нельзя перенести под себя или потомка")
+			p.Field = "/parentId"
+			return p
+		}
+		if current.ParentID == "" {
+			return nil
+		}
+		current, err = idx.Get(current.ParentID)
+		if err != nil {
+			return nil
+		}
+	}
+}
+
 func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, int, error) {
 	ifMatch, ok := parseIfMatch(r.Header.Get("If-Match"))
 	if !ok {
@@ -928,7 +959,13 @@ func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, 
 	if err := requireCapability(s, entry.Kind, "move"); err != nil {
 		return nil, 0, err
 	}
-	if req.ParentID != nil {
+	if entry.Kind == "folder" {
+		if req.ParentID != nil {
+			if err := checkFolderMoveHTTP(idx, entry, *req.ParentID); err != nil {
+				return nil, 0, err
+			}
+		}
+	} else if req.ParentID != nil {
 		parent, getErr := idx.Get(*req.ParentID)
 		if getErr != nil || parent.Kind != "domain" || parent.UID != entry.DomainID {
 			p := problem.New(http.StatusUnprocessableEntity, "PARENT_MISMATCH", "Сервер принимают только в домен")
@@ -936,8 +973,8 @@ func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, 
 			return nil, 0, p
 		}
 	}
-	if entry.Kind != "server" {
-		p := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Перенос поддерживается только для сервера")
+	if entry.Kind != "server" && entry.Kind != "folder" {
+		p := problem.New(http.StatusUnprocessableEntity, problem.CodeNotSupported, "Перенос поддерживается только для сервера и папки")
 		p.Field = "/kind"
 		p.Params = map[string]any{"capability": "move"}
 		return nil, 0, p

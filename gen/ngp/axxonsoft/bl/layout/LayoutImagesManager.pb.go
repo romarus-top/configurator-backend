@@ -634,8 +634,8 @@ const file_axxonsoft_bl_layout_LayoutImagesManager_proto_rawDesc = "" +
 	"\x10ListLayoutImages\x12,.axxonsoft.bl.layout.ListLayoutImagesRequest\x1a-.axxonsoft.bl.layout.ListLayoutImagesResponse\x12u\n" +
 	"\x12RemoveLayoutImages\x12..axxonsoft.bl.layout.RemoveLayoutImagesRequest\x1a/.axxonsoft.bl.layout.RemoveLayoutImagesResponse\x12t\n" +
 	"\x11UploadLayoutImage\x12-.axxonsoft.bl.layout.UploadLayoutImageRequest\x1a..axxonsoft.bl.layout.UploadLayoutImageResponse(\x01\x12z\n" +
-	"\x13DownloadLayoutImage\x12/.axxonsoft.bl.layout.DownloadLayoutImageRequest\x1a0.axxonsoft.bl.layout.DownloadLayoutImageResponse0\x01B\xea\x01\n" +
-	"\x17com.axxonsoft.bl.layoutB\x18LayoutImagesManagerProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/layout\xa2\x02\x03ABL\xaa\x02\x13Axxonsoft.Bl.Layout\xca\x02\x13Axxonsoft\\Bl\\Layout\xe2\x02\x1fAxxonsoft\\Bl\\Layout\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Layoutb\x06proto3"
+	"\x13DownloadLayoutImage\x12/.axxonsoft.bl.layout.DownloadLayoutImageRequest\x1a0.axxonsoft.bl.layout.DownloadLayoutImageResponse0\x01B\xd3\x01\n" +
+	"\x17com.axxonsoft.bl.layoutB\x18LayoutImagesManagerProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/layout\xa2\x02\x03ABL\xaa\x02\x13Axxonsoft.Bl.Layout\xca\x02\x13Axxonsoft\\Bl\\Layout\xe2\x02\x1fAxxonsoft\\Bl\\Layout\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Layoutb\x06proto3"
 
 var (
 	file_axxonsoft_bl_layout_LayoutImagesManager_proto_rawDescOnce sync.Once

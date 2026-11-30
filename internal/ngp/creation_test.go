@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
 )
 
 const adapterNode = "hosts/20000001-0000-4000-8000-000000000000"

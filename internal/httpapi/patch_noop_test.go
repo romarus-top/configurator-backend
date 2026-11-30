@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 // Пустая правка {} объекта вида без правимых полей (Unit.writable = []) ничего не меняет и не

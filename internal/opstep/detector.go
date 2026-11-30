@@ -7,11 +7,11 @@ import (
 	"math"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/opplan"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/opplan"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
 )
 
 func parseCreate(item oprec.Item) (opplan.CreateUnit, error) {
@@ -352,6 +352,13 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if _, ok := spec.Properties["password"]; ok {
 		return refused(ctx, conn, op, unsupported(item, "password"))
 	}
+	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "volume" {
+		result := s.execVolumePatch(ctx, conn, op, item, entry)
+		if result.Item.State == "ok" {
+			result.Item.Undo.Reverted = true
+		}
+		return result
+	}
 	read, err := s.readCamera(ctx, conn, item.TargetID)
 	if err != nil {
 		return unknownResult(item)
@@ -391,6 +398,13 @@ func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 	}
 	if _, ok := spec.Properties["password"]; ok {
 		return refused(ctx, conn, op, unsupported(item, "password"))
+	}
+	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "volume" {
+		result := s.execVolumePatch(ctx, conn, op, item, entry)
+		if result.Item.State == "ok" {
+			result.Item.Undo.Reverted = false
+		}
+		return result
 	}
 	read, err := s.readCamera(ctx, conn, item.TargetID)
 	if err != nil {

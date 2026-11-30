@@ -7,7 +7,7 @@
 package generic
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -490,8 +490,8 @@ const file_axxonsoft_bl_settings_generic_GenericSettings_proto_rawDesc = "" +
 	"\x16GenericSettingsService\x12\x98\x01\n" +
 	"\vGetSettings\x121.axxonsoft.bl.settings.generic.GetSettingsRequest\x1a2.axxonsoft.bl.settings.generic.GetSettingsResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/genericSettings/get\x12\x9c\x01\n" +
 	"\fSaveSettings\x122.axxonsoft.bl.settings.generic.SaveSettingsRequest\x1a3.axxonsoft.bl.settings.generic.SaveSettingsResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/genericSettings/save\x12\xa4\x01\n" +
-	"\x0eRemoveSettings\x124.axxonsoft.bl.settings.generic.RemoveSettingsRequest\x1a5.axxonsoft.bl.settings.generic.RemoveSettingsResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/genericSettings/removeB\xa4\x02\n" +
-	"!com.axxonsoft.bl.settings.genericB\x14GenericSettingsProtoP\x01ZQgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings/generic\xa2\x02\x04ABSG\xaa\x02\x1dAxxonsoft.Bl.Settings.Generic\xca\x02\x1dAxxonsoft\\Bl\\Settings\\Generic\xe2\x02)Axxonsoft\\Bl\\Settings\\Generic\\GPBMetadata\xea\x02 Axxonsoft::Bl::Settings::Genericb\x06proto3"
+	"\x0eRemoveSettings\x124.axxonsoft.bl.settings.generic.RemoveSettingsRequest\x1a5.axxonsoft.bl.settings.generic.RemoveSettingsResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/genericSettings/removeB\x8d\x02\n" +
+	"!com.axxonsoft.bl.settings.genericB\x14GenericSettingsProtoP\x01Z:configurator-backend/gen/ngp/axxonsoft/bl/settings/generic\xa2\x02\x04ABSG\xaa\x02\x1dAxxonsoft.Bl.Settings.Generic\xca\x02\x1dAxxonsoft\\Bl\\Settings\\Generic\xe2\x02)Axxonsoft\\Bl\\Settings\\Generic\\GPBMetadata\xea\x02 Axxonsoft::Bl::Settings::Genericb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_generic_GenericSettings_proto_rawDescOnce sync.Once

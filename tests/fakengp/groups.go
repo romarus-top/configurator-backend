@@ -6,7 +6,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 )
 
 // ListGroups возвращает плоский список или дерево от Default.

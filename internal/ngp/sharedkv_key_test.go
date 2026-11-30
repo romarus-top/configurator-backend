@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
 )
 
 // Реальный NGP с хранилищем конфигурации на Consul принимает ключ SharedKV, только если

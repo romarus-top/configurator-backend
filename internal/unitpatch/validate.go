@@ -14,7 +14,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/problem"
 )
 
 // Ref описывает допустимый объект ссылки из x-ref.

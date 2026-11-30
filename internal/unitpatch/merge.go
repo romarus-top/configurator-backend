@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
+	"configurator-backend/internal/index"
 )
 
 // Merge возвращает глубокую копию entry с применённой правкой.

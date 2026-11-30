@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 // RefreshFunc читает камеры и хранилища из плана пачки для точечного перечитывания

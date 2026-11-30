@@ -7,10 +7,10 @@
 package domain
 
 import (
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
-	ptz "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/ptz"
-	security "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	ptz "configurator-backend/gen/ngp/axxonsoft/bl/ptz"
+	security "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -8604,8 +8604,8 @@ const file_axxonsoft_bl_domain_Domain_proto_rawDesc = "" +
 	"\x16BatchGetAcfaComponents\x122.axxonsoft.bl.domain.BatchGetAcfaComponentsRequest\x1a3.axxonsoft.bl.domain.BatchGetAcfaComponentsResponse\x12{\n" +
 	"\x14ListPluginComponents\x120.axxonsoft.bl.domain.ListPluginComponentsRequest\x1a1.axxonsoft.bl.domain.ListPluginComponentsResponse\x12]\n" +
 	"\n" +
-	"SearchMaps\x12&.axxonsoft.bl.domain.SearchMapsRequest\x1a'.axxonsoft.bl.domain.SearchMapsResponseB\xdd\x01\n" +
-	"\x17com.axxonsoft.bl.domainB\vDomainProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
+	"SearchMaps\x12&.axxonsoft.bl.domain.SearchMapsRequest\x1a'.axxonsoft.bl.domain.SearchMapsResponseB\xc6\x01\n" +
+	"\x17com.axxonsoft.bl.domainB\vDomainProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
 
 var (
 	file_axxonsoft_bl_domain_Domain_proto_rawDescOnce sync.Once

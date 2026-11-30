@@ -17,9 +17,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/live"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/live"
+	"configurator-backend/internal/ngp"
 )
 
 func probeO1Live(nodes, creds map[string]string) {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprec"
 )
 
 func TestObserverPublishesEveryStepOnceAndPayload(t *testing.T) {

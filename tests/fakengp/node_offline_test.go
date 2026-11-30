@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	"configurator-backend/tests/fakengp"
 )
 
 // О1-1, В-А1: node-offline повторяет прогон с лицензией (stand_lic_o1_cameras.out.txt:83, :237-242):

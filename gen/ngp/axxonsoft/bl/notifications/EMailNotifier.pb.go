@@ -466,8 +466,8 @@ const file_axxonsoft_bl_notifications_EMailNotifier_proto_rawDesc = "" +
 	"\rEMailNotifier\x12\x8c\x01\n" +
 	"\tSendEMail\x12,.axxonsoft.bl.notifications.SendEMailRequest\x1a-.axxonsoft.bl.notifications.SendEMailResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/notifier/email:send\x12\x9f\x01\n" +
 	"\x0eGetActionState\x121.axxonsoft.bl.notifications.GetActionStateRequest\x1a2.axxonsoft.bl.notifications.GetActionStateResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/v1/notifier/email/actionstate\x12\x93\x01\n" +
-	"\vGetSendMode\x12..axxonsoft.bl.notifications.GetSendModeRequest\x1a/.axxonsoft.bl.notifications.GetSendModeResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/notifier/email/sendmodeB\x8e\x02\n" +
-	"\x1ecom.axxonsoft.bl.notificationsB\x12EMailNotifierProtoP\x01ZNgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/notifications\xa2\x02\x03ABN\xaa\x02\x1aAxxonsoft.Bl.Notifications\xca\x02\x1aAxxonsoft\\Bl\\Notifications\xe2\x02&Axxonsoft\\Bl\\Notifications\\GPBMetadata\xea\x02\x1cAxxonsoft::Bl::Notificationsb\x06proto3"
+	"\vGetSendMode\x12..axxonsoft.bl.notifications.GetSendModeRequest\x1a/.axxonsoft.bl.notifications.GetSendModeResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/v1/notifier/email/sendmodeB\xf7\x01\n" +
+	"\x1ecom.axxonsoft.bl.notificationsB\x12EMailNotifierProtoP\x01Z7configurator-backend/gen/ngp/axxonsoft/bl/notifications\xa2\x02\x03ABN\xaa\x02\x1aAxxonsoft.Bl.Notifications\xca\x02\x1aAxxonsoft\\Bl\\Notifications\xe2\x02&Axxonsoft\\Bl\\Notifications\\GPBMetadata\xea\x02\x1cAxxonsoft::Bl::Notificationsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_notifications_EMailNotifier_proto_rawDescOnce sync.Once

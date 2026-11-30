@@ -18,10 +18,10 @@ import (
 	"sync"
 	"time"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 const t2Marker = ".run/t2/continue"

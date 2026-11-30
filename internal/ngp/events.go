@@ -16,7 +16,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 // EventKind — вид события подписки для живого индекса (план 0.3, раздел 6.2).

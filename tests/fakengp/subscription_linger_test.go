@@ -8,9 +8,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	"configurator-backend/tests/fakengp"
 )
 
 func lingerNotifierEnv(t *testing.T, linger time.Duration) *notifierEnv {

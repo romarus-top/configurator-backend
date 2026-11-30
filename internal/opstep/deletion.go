@@ -8,14 +8,14 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/unitid"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/unitid"
+	"configurator-backend/internal/unitver"
 )
 
 type deleteIntent struct {

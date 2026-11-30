@@ -149,8 +149,8 @@ const file_axxonsoft_bl_logic_MacroConfigEvent_proto_rawDesc = "" +
 	"\vUNSPECIFIED\x10\x00\x12\t\n" +
 	"\x05ADDED\x10\x01\x12\v\n" +
 	"\aCHANGED\x10\x02\x12\v\n" +
-	"\aREMOVED\x10\x03B\xe1\x01\n" +
-	"\x16com.axxonsoft.bl.logicB\x15MacroConfigEventProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
+	"\aREMOVED\x10\x03B\xca\x01\n" +
+	"\x16com.axxonsoft.bl.logicB\x15MacroConfigEventProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
 
 var (
 	file_axxonsoft_bl_logic_MacroConfigEvent_proto_rawDescOnce sync.Once

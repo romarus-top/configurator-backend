@@ -7,8 +7,8 @@
 package metadata
 
 import (
-	media "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/media"
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	media "configurator-backend/gen/ngp/axxonsoft/bl/media"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -1284,8 +1284,8 @@ const file_axxonsoft_bl_metadata_MetadataService_proto_rawDesc = "" +
 	"\x11OBJECT_TYPE_CHILD\x10\x11\x12\x13\n" +
 	"\x0fOBJECT_TYPE_CAT\x10\x12\"\x04\b\x04\x10\x042~\n" +
 	"\x0fMetadataService\x12k\n" +
-	"\fPullMetadata\x12*.axxonsoft.bl.metadata.PullMetadataRequest\x1a+.axxonsoft.bl.metadata.PullMetadataResponse(\x010\x01B\xf2\x01\n" +
-	"\x19com.axxonsoft.bl.metadataB\x14MetadataServiceProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/metadata\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Metadata\xca\x02\x15Axxonsoft\\Bl\\Metadata\xe2\x02!Axxonsoft\\Bl\\Metadata\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Metadatab\x06proto3"
+	"\fPullMetadata\x12*.axxonsoft.bl.metadata.PullMetadataRequest\x1a+.axxonsoft.bl.metadata.PullMetadataResponse(\x010\x01B\xdb\x01\n" +
+	"\x19com.axxonsoft.bl.metadataB\x14MetadataServiceProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/metadata\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Metadata\xca\x02\x15Axxonsoft\\Bl\\Metadata\xe2\x02!Axxonsoft\\Bl\\Metadata\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Metadatab\x06proto3"
 
 var (
 	file_axxonsoft_bl_metadata_MetadataService_proto_rawDescOnce sync.Once

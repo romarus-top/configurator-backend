@@ -8,8 +8,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
 )
 
 // meBody — схема Me из api/openapi.json (getMe).
@@ -19,6 +20,7 @@ type meBody struct {
 	Name       string `json:"name"`
 	ServerTime string `json:"serverTime"`
 	Timezone   string `json:"timezone"`
+	ServerID   string `json:"serverId,omitempty"`
 }
 
 // timezoneTTL — сколько пояс NGP считается свежим (предложено). Пояс ОС узла меняют редко,
@@ -99,14 +101,48 @@ func (c *timezoneCache) refresh(ctx context.Context, conn *ngp.Conn, sessions Se
 	c.finish(generation, tz, err)
 }
 
+func meServerID(ctx context.Context, source IndexSource, session ngp.Session) string {
+	if source == nil {
+		return ""
+	}
+	issuer, err := ngp.TokenIssuer(session.Token)
+	if err != nil {
+		return ""
+	}
+	idx, err := source.Index(ctx, session)
+	if err != nil {
+		return ""
+	}
+	cursor := ""
+	for {
+		page, err := idx.List(index.Filter{Kinds: []string{"server"}}, cursor, 500)
+		if err != nil {
+			return ""
+		}
+		for _, item := range page.Items {
+			if index.NodeNameOf(item.Entry) == issuer {
+				return item.Entry.UID
+			}
+		}
+		if page.NextCursor == "" {
+			return ""
+		}
+		cursor = page.NextCursor
+	}
+}
+
 // getMe отдаёт текущего администратора. Источники полей — Н-3 (см. ngp.Conn.Me).
 // Внутри Do ошибка NGP возвращается сырой, чтобы сработал повторный вход;
 // в Problem она превращается после Do.
-func getMe(conn *ngp.Conn, sessions Sessions) http.Handler {
-	return getMeWith(conn, sessions, &timezoneCache{now: time.Now})
+func getMe(conn *ngp.Conn, sessions Sessions, source IndexSource) http.Handler {
+	return getMeWithIndex(conn, sessions, &timezoneCache{now: time.Now}, source)
 }
 
 func getMeWith(conn *ngp.Conn, sessions Sessions, zones *timezoneCache) http.Handler {
+	return getMeWithIndex(conn, sessions, zones, nil)
+}
+
+func getMeWithIndex(conn *ngp.Conn, sessions Sessions, zones *timezoneCache, source IndexSource) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if conn == nil || sessions == nil {
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
@@ -114,11 +150,13 @@ func getMeWith(conn *ngp.Conn, sessions Sessions, zones *timezoneCache) http.Han
 			return
 		}
 		var info ngp.MeInfo
+		var serverID string
 		err := sessions.Do(r.Context(), func(ctx context.Context, s ngp.Session) error {
 			var e error
 			if info, e = conn.MeUser(ctx, s); e != nil {
 				return e
 			}
+			serverID = meServerID(ctx, source, s)
 			// В-85: на стенде пояс берётся из состояния стенда (fixturePatch.timezone).
 			state := standState(ctx)
 			if state.timezone != "" {
@@ -148,6 +186,7 @@ func getMeWith(conn *ngp.Conn, sessions Sessions, zones *timezoneCache) http.Han
 			Name:       info.Name,
 			ServerTime: time.Now().UTC().Format(time.RFC3339),
 			Timezone:   info.Timezone,
+			ServerID:   serverID,
 		})
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)

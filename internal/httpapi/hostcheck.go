@@ -4,8 +4,8 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/romarus-top/configurator-backend/internal/netutil"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/netutil"
+	"configurator-backend/internal/problem"
 )
 
 // withLoopbackHost защищает от DNS rebinding: при включённых З-1 или ключе

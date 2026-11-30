@@ -3,8 +3,8 @@ package ngp_test
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
 )
 
 // Н-85: CheckLogin без пароля — TAKEN для существующего логина (регистр не важен), FREE — нет такого.

@@ -99,8 +99,8 @@ const file_axxonsoft_bl_primitive_OSDSettings_proto_rawDesc = "" +
 	"\bposition\x18\x01 \x01(\v2!.axxonsoft.bl.primitive.RectangleR\bposition\x12\x18\n" +
 	"\aopacity\x18\x02 \x01(\x01R\aopacity\x120\n" +
 	"\x04font\x18\x03 \x01(\v2\x1c.axxonsoft.bl.primitive.FontR\x04font\x12=\n" +
-	"\tkey_words\x18\x04 \x01(\v2 .axxonsoft.bl.primitive.KeyWordsR\bkeyWordsB\xf4\x01\n" +
-	"\x1acom.axxonsoft.bl.primitiveB\x10OSDSettingsProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
+	"\tkey_words\x18\x04 \x01(\v2 .axxonsoft.bl.primitive.KeyWordsR\bkeyWordsB\xdd\x01\n" +
+	"\x1acom.axxonsoft.bl.primitiveB\x10OSDSettingsProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_primitive_OSDSettings_proto_rawDescOnce sync.Once

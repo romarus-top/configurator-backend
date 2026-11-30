@@ -18,8 +18,8 @@ import (
 
 	"google.golang.org/grpc"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	"configurator-backend/internal/ngp"
 )
 
 type writeProbe struct {

@@ -3,8 +3,8 @@ package index_test
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
 )
 
 func TestCameraAndPrimaryStreamShareAccessPoint(t *testing.T) {

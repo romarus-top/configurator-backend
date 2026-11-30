@@ -5,7 +5,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/netutil"
+	"configurator-backend/internal/netutil"
 )
 
 // withCORS оборачивает весь обработчик, включая /health и ответы Problem.

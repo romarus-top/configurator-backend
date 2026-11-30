@@ -202,8 +202,8 @@ const file_axxonsoft_bl_node_Node_Ancillary_proto_rawDesc = "" +
 	"\x12scene_descriptions\x18\x01 \x03(\v2,.axxonsoft.bl.node.internal.SceneDescriptionR\x11sceneDescriptions\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken2\x9c\x01\n" +
 	"\x0eNgpNodeService\x12\x89\x01\n" +
-	"\x14ListSceneDescription\x127.axxonsoft.bl.node.internal.ListSceneDescriptionRequest\x1a8.axxonsoft.bl.node.internal.ListSceneDescriptionResponseB\x87\x02\n" +
-	"\x1ecom.axxonsoft.bl.node.internalB\x12NodeAncillaryProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/node\xa2\x02\x04ABNI\xaa\x02\x1aAxxonsoft.Bl.Node.Internal\xca\x02\x1aAxxonsoft\\Bl\\Node\\Internal\xe2\x02&Axxonsoft\\Bl\\Node\\Internal\\GPBMetadata\xea\x02\x1dAxxonsoft::Bl::Node::Internalb\x06proto3"
+	"\x14ListSceneDescription\x127.axxonsoft.bl.node.internal.ListSceneDescriptionRequest\x1a8.axxonsoft.bl.node.internal.ListSceneDescriptionResponseB\xf0\x01\n" +
+	"\x1ecom.axxonsoft.bl.node.internalB\x12NodeAncillaryProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/node\xa2\x02\x04ABNI\xaa\x02\x1aAxxonsoft.Bl.Node.Internal\xca\x02\x1aAxxonsoft\\Bl\\Node\\Internal\xe2\x02&Axxonsoft\\Bl\\Node\\Internal\\GPBMetadata\xea\x02\x1dAxxonsoft::Bl::Node::Internalb\x06proto3"
 
 var (
 	file_axxonsoft_bl_node_Node_Ancillary_proto_rawDescOnce sync.Once

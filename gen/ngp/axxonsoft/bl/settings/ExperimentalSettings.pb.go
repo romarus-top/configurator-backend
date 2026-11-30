@@ -74,8 +74,8 @@ const file_axxonsoft_bl_settings_ExperimentalSettings_proto_rawDesc = "" +
 	"\n" +
 	"0axxonsoft/bl/settings/ExperimentalSettings.proto\x12\x15axxonsoft.bl.settings\"f\n" +
 	"\x14ExperimentalSettings\x12N\n" +
-	"$enable_mass_apply_object_permissions\x18\x01 \x01(\bR enableMassApplyObjectPermissionsB\xf7\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x19ExperimentalSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"$enable_mass_apply_object_permissions\x18\x01 \x01(\bR enableMassApplyObjectPermissionsB\xe0\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x19ExperimentalSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_ExperimentalSettings_proto_rawDescOnce sync.Once

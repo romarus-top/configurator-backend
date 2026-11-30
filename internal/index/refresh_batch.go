@@ -6,9 +6,9 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitver"
 )
 
 // ComponentCameraSource находит камеры неизвестных индексу компонентов одним RPC.

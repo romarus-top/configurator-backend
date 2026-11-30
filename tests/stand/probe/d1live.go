@@ -17,10 +17,10 @@ import (
 	"sync"
 	"time"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/live"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/live"
+	"configurator-backend/internal/ngp"
 )
 
 type d1LivePub struct {

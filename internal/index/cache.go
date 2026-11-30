@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/problem"
 )
 
 // Пределы — ADR-005, раздел «Устаревание до событий 0.3».

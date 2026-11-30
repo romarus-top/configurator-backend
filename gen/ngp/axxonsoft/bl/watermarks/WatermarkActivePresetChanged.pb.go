@@ -72,8 +72,8 @@ const file_axxonsoft_bl_watermarks_WatermarkActivePresetChanged_proto_rawDesc = 
 	"\n" +
 	":axxonsoft/bl/watermarks/WatermarkActivePresetChanged.proto\x12\x17axxonsoft.bl.watermarks\"N\n" +
 	"\x1cWatermarkActivePresetChanged\x12.\n" +
-	"\x13watermark_preset_id\x18\x01 \x01(\tR\x11watermarkPresetIdB\x8b\x02\n" +
-	"\x1bcom.axxonsoft.bl.watermarksB!WatermarkActivePresetChangedProtoP\x01ZKgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/watermarks\xa2\x02\x03ABW\xaa\x02\x17Axxonsoft.Bl.Watermarks\xca\x02\x17Axxonsoft\\Bl\\Watermarks\xe2\x02#Axxonsoft\\Bl\\Watermarks\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Watermarksb\x06proto3"
+	"\x13watermark_preset_id\x18\x01 \x01(\tR\x11watermarkPresetIdB\xf4\x01\n" +
+	"\x1bcom.axxonsoft.bl.watermarksB!WatermarkActivePresetChangedProtoP\x01Z4configurator-backend/gen/ngp/axxonsoft/bl/watermarks\xa2\x02\x03ABW\xaa\x02\x17Axxonsoft.Bl.Watermarks\xca\x02\x17Axxonsoft\\Bl\\Watermarks\xe2\x02#Axxonsoft\\Bl\\Watermarks\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Watermarksb\x06proto3"
 
 var (
 	file_axxonsoft_bl_watermarks_WatermarkActivePresetChanged_proto_rawDescOnce sync.Once

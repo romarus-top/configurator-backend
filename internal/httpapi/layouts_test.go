@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
 )
 
 // GET /kinds → layouts объявляет те же раскладки, что принимают GET /tree/children и GET /tree/paths:

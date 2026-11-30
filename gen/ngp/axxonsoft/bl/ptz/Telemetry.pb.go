@@ -7,7 +7,7 @@
 package ptz
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -3426,8 +3426,8 @@ const file_axxonsoft_bl_ptz_Telemetry_proto_rawDesc = "" +
 	"\fSetTourPoint\x12%.axxonsoft.bl.ptz.SetTourPointRequest\x1a&.axxonsoft.bl.ptz.SetTourPointResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/telemetry/tours:setPoint\x12\x86\x01\n" +
 	"\fStopFillTour\x12%.axxonsoft.bl.ptz.StopFillTourRequest\x1a&.axxonsoft.bl.ptz.StopFillTourResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/telemetry/tours:stopFill\x12~\n" +
 	"\n" +
-	"RemoveTour\x12#.axxonsoft.bl.ptz.RemoveTourRequest\x1a$.axxonsoft.bl.ptz.RemoveTourResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/telemetry/tours:removeB\xce\x01\n" +
-	"\x14com.axxonsoft.bl.ptzB\x0eTelemetryProtoP\x01ZDgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/ptz\xa2\x02\x03ABP\xaa\x02\x10Axxonsoft.Bl.Ptz\xca\x02\x10Axxonsoft\\Bl\\Ptz\xe2\x02\x1cAxxonsoft\\Bl\\Ptz\\GPBMetadata\xea\x02\x12Axxonsoft::Bl::Ptzb\x06proto3"
+	"RemoveTour\x12#.axxonsoft.bl.ptz.RemoveTourRequest\x1a$.axxonsoft.bl.ptz.RemoveTourResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/telemetry/tours:removeB\xb7\x01\n" +
+	"\x14com.axxonsoft.bl.ptzB\x0eTelemetryProtoP\x01Z-configurator-backend/gen/ngp/axxonsoft/bl/ptz\xa2\x02\x03ABP\xaa\x02\x10Axxonsoft.Bl.Ptz\xca\x02\x10Axxonsoft\\Bl\\Ptz\xe2\x02\x1cAxxonsoft\\Bl\\Ptz\\GPBMetadata\xea\x02\x12Axxonsoft::Bl::Ptzb\x06proto3"
 
 var (
 	file_axxonsoft_bl_ptz_Telemetry_proto_rawDescOnce sync.Once

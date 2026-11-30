@@ -7,9 +7,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"configurator-backend/tests/fakengp"
 )
 
 const (

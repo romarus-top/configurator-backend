@@ -11,19 +11,21 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/opstep"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/opstep"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 const (
@@ -35,12 +37,14 @@ const (
 )
 
 type stepEnv struct {
-	conn       *ngp.Conn
-	server     *fakengp.Server
-	ctx        context.Context
-	idx        *index.Index
-	membership *groupspb.SetObjectsMembershipRequest
-	commits    []*configpb.SharedKVCommitRequest
+	conn         *ngp.Conn
+	server       *fakengp.Server
+	ctx          context.Context
+	idx          *index.Index
+	membership   *groupspb.SetObjectsMembershipRequest
+	groupChanges []*groupspb.ChangeGroupsRequest
+	commits      []*configpb.SharedKVCommitRequest
+	denyGroups   bool
 }
 
 func newStepEnv(t *testing.T) *stepEnv {
@@ -78,6 +82,12 @@ func newStepEnvNode(t *testing.T, fixture []byte, opts fakengp.Options, node str
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return dial(ctx, "bufnet") }),
 		grpc.WithChainUnaryInterceptor(func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+			if change, ok := req.(*groupspb.ChangeGroupsRequest); ok && len(change.GetChangedGroupsInfo()) > 0 {
+				e.groupChanges = append(e.groupChanges, proto.Clone(change).(*groupspb.ChangeGroupsRequest))
+				if e.denyGroups {
+					return status.Error(codes.PermissionDenied, "нет права администратора")
+				}
+			}
 			if membership, ok := req.(*groupspb.SetObjectsMembershipRequest); ok {
 				e.membership = proto.Clone(membership).(*groupspb.SetObjectsMembershipRequest)
 			}

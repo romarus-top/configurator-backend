@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
+	"configurator-backend/internal/index"
 )
 
 type fixtureUnit struct {

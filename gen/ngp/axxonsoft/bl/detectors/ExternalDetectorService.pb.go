@@ -419,8 +419,8 @@ const file_axxonsoft_bl_detectors_ExternalDetectorService_proto_rawDesc = "" +
 	"\bBAD_DATA\x10\x032\x91\x03\n" +
 	"\x17ExternalDetectorService\x12\xb9\x01\n" +
 	"\x14RaiseOccasionalEvent\x123.axxonsoft.bl.detectors.RaiseOccasionalEventRequest\x1a4.axxonsoft.bl.detectors.RaiseOccasionalEventResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/v1/detectors/external:raiseOccasionalEvent\x12\xb9\x01\n" +
-	"\x14RaisePeriodicalEvent\x123.axxonsoft.bl.detectors.RaisePeriodicalEventRequest\x1a4.axxonsoft.bl.detectors.RaisePeriodicalEventResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/v1/detectors/external:raisePeriodicalEventB\x80\x02\n" +
-	"\x1acom.axxonsoft.bl.detectorsB\x1cExternalDetectorServiceProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/detectors\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Detectors\xca\x02\x16Axxonsoft\\Bl\\Detectors\xe2\x02\"Axxonsoft\\Bl\\Detectors\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Detectorsb\x06proto3"
+	"\x14RaisePeriodicalEvent\x123.axxonsoft.bl.detectors.RaisePeriodicalEventRequest\x1a4.axxonsoft.bl.detectors.RaisePeriodicalEventResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/v1/detectors/external:raisePeriodicalEventB\xe9\x01\n" +
+	"\x1acom.axxonsoft.bl.detectorsB\x1cExternalDetectorServiceProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/detectors\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Detectors\xca\x02\x16Axxonsoft\\Bl\\Detectors\xe2\x02\"Axxonsoft\\Bl\\Detectors\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Detectorsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_detectors_ExternalDetectorService_proto_rawDescOnce sync.Once

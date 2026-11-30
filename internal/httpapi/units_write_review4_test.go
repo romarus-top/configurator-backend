@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestStreamResolutionUsesNGPName(t *testing.T) {

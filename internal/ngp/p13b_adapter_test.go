@@ -9,11 +9,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestChangeGroupReparentSendsParent(t *testing.T) {

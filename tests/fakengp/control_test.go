@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 func postControl(t *testing.T, h http.Handler, body string) *httptest.ResponseRecorder {

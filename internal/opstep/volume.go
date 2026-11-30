@@ -3,7 +3,7 @@ package opstep
 import (
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // volumePath собирает путь тома NGP из полей контракта (решение владельца В-mode, находка Т1-2):

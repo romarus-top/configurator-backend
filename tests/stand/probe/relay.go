@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	statepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/state"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	statepb "configurator-backend/gen/ngp/axxonsoft/bl/state"
 )
 
 // ---- Фаза relay пробы -z1 (`-z1-phases relay`, ЗАПИСЬ). Остаток строки П13-10: переключение реле

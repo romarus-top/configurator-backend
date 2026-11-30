@@ -9,12 +9,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/opplan"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/opplan"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/unitver"
 )
 
 const (

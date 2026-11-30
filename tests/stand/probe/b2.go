@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 

@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 const configuratorKVPrefix = "configurator"

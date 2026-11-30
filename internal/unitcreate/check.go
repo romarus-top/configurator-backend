@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
 )
 
 // UnitCreate — строка создания объекта вместе с дочерними строками.

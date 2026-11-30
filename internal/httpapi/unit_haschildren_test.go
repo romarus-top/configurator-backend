@@ -6,10 +6,10 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 // Unit.hasChildren — есть ли видимый ребёнок хоть в одной объявленной раскладке; потоки

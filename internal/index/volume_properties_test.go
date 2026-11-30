@@ -3,9 +3,9 @@ package index_test
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestVolumePropertiesIncludeDiskAndMode(t *testing.T) {

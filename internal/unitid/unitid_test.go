@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitid"
 )
 
 type memoryKV struct {

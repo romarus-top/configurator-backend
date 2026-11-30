@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"configurator-backend/internal/kinds"
 )
 
 // Filter — параметры listUnits в разобранном виде.

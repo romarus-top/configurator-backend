@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
 )
 
 const volrecAP = "hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"

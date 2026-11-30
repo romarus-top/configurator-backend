@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"reflect"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitpatch"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/unitpatch"
+	"configurator-backend/internal/unitver"
 )
 
 func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.Index, cached index.Entry, patch unitpatch.Patch) {

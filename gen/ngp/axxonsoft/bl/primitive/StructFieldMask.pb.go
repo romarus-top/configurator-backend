@@ -81,8 +81,8 @@ const file_axxonsoft_bl_primitive_StructFieldMask_proto_rawDesc = "" +
 	"\n" +
 	",axxonsoft/bl/primitive/StructFieldMask.proto\x12\x16axxonsoft.bl.primitive\"'\n" +
 	"\x0fStructFieldMask\x12\x14\n" +
-	"\x05paths\x18\x01 \x03(\tR\x05pathsB\xf8\x01\n" +
-	"\x1acom.axxonsoft.bl.primitiveB\x14StructFieldMaskProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
+	"\x05paths\x18\x01 \x03(\tR\x05pathsB\xe1\x01\n" +
+	"\x1acom.axxonsoft.bl.primitiveB\x14StructFieldMaskProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_primitive_StructFieldMask_proto_rawDescOnce sync.Once

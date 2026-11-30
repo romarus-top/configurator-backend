@@ -9,9 +9,9 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 // ListCameras возвращает страницу камер и, если есть продолжение, отдельный пакет с курсором.

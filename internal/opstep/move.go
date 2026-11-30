@@ -7,10 +7,11 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/problem"
 )
 
 type moveSpec struct {
@@ -49,6 +50,9 @@ func (s *Stepper) prepareMove(ctx context.Context, conn *ngp.Conn, item oprec.It
 }
 
 func (s *Stepper) execMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) oprun.StepResult {
+	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "folder" {
+		return s.execMoveFolder(ctx, conn, op, item, entry)
+	}
 	spec, err := parseMove(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
@@ -213,6 +217,9 @@ func boolField(raw json.RawMessage, name string) bool {
 }
 
 func (s *Stepper) resolveMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "folder" {
+		return s.resolveMoveFolder(ctx, conn, op, item, entry, now, waitUntil)
+	}
 	spec, err := parseMove(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
@@ -235,6 +242,165 @@ func (s *Stepper) resolveMove(ctx context.Context, conn *ngp.Conn, op oprec.Op, 
 		return waitResult(item, waitUntil)
 	}
 	return reexecResult()
+}
+
+func (s *Stepper) execMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, entry index.Entry) oprun.StepResult {
+	spec, err := parseMove(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	desired := s.moveFolderDesired(spec, op, item)
+	if op.RevertOf == nil && op.RedoOf == nil {
+		item.Undo.Before = rawJSON(map[string]any{"parentId": nullableFolderParent(entry.ParentID)})
+		item.Undo.After = rawJSON(map[string]any{"parentId": nullableFolderParent(desired)})
+	} else {
+		expected := stringField(item.Undo.After, "parentId")
+		if op.RedoOf != nil {
+			expected = stringField(item.Undo.Before, "parentId")
+		}
+		if entry.ParentID != expected {
+			return failResult(item, "VERSION_MISMATCH", nil)
+		}
+	}
+	if result, refused := s.checkFolderMoveParent(item, entry, desired); refused {
+		return result
+	}
+	if entry.ParentID == desired {
+		if op.RevertOf != nil {
+			item.Undo.Reverted = true
+		}
+		return okResult(item)
+	}
+	group, found, err := s.readFolderGroup(ctx, conn, entry.NGPUID)
+	if err != nil {
+		return unknownResult(item)
+	}
+	if !found {
+		return failResult(item, "NOT_FOUND", nil)
+	}
+	parentID := desired
+	if desired != "" {
+		parent, err := s.idx.Get(desired)
+		if err != nil {
+			return failResult(item, "NOT_FOUND", map[string]any{"field": "/parentId"})
+		}
+		parentID = parent.NGPUID
+	}
+	if err := conn.ChangeGroup(ctx, ngp.Group{UID: entry.NGPUID, Name: group.name, Description: group.description, ParentID: parentID}); err != nil {
+		var p *problem.Problem
+		if errors.As(err, &p) && p.Code == problem.CodePermissionDenied {
+			return failResult(item, problem.CodePermissionDenied, nil)
+		}
+		return unknownResult(item)
+	}
+	if op.RevertOf != nil {
+		item.Undo.Reverted = true
+	}
+	return okResult(item)
+}
+
+func (s *Stepper) moveFolderDesired(spec moveSpec, op oprec.Op, item oprec.Item) string {
+	if op.RevertOf != nil {
+		return stringField(item.Undo.Before, "parentId")
+	}
+	if op.RedoOf != nil {
+		return stringField(item.Undo.After, "parentId")
+	}
+	return spec.ParentID
+}
+
+func (s *Stepper) checkFolderMoveParent(item oprec.Item, entry index.Entry, parentID string) (oprun.StepResult, bool) {
+	if s.entryOffline(entry) {
+		return failResult(item, "SERVER_OFFLINE", nil), true
+	}
+	if parentID == "" {
+		return oprun.StepResult{}, false
+	}
+	parent, err := s.idx.Get(parentID)
+	if err != nil {
+		return failResult(item, "NOT_FOUND", map[string]any{"field": "/parentId"}), true
+	}
+	if parent.DomainID != entry.DomainID {
+		return failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/parentId"}), true
+	}
+	if parent.Kind != "folder" {
+		return failResult(item, "PARENT_MISMATCH", map[string]any{"field": "/parentId"}), true
+	}
+	for current := parent; ; {
+		if current.UID == entry.UID {
+			return failResult(item, "PARENT_MISMATCH", map[string]any{"field": "/parentId"}), true
+		}
+		if current.ParentID == "" {
+			break
+		}
+		current, err = s.idx.Get(current.ParentID)
+		if err != nil {
+			break
+		}
+	}
+	return oprun.StepResult{}, false
+}
+
+type folderGroupState struct {
+	name, description, parent string
+}
+
+func (s *Stepper) readFolderGroup(ctx context.Context, conn *ngp.Conn, ngpUID string) (folderGroupState, bool, error) {
+	groups, err := conn.ListGroups(ctx)
+	if err != nil {
+		return folderGroupState{}, false, err
+	}
+	for _, group := range groups {
+		if group.UID == ngpUID {
+			return folderGroupState{name: group.Name, description: group.Description, parent: group.ParentID}, true, nil
+		}
+	}
+	return folderGroupState{}, false, nil
+}
+
+func (s *Stepper) folderExternalParent(ngpParent string) string {
+	if ngpParent == "" {
+		return ""
+	}
+	if parent, ok := s.idx.ByNGP(ngpParent); ok && parent.Kind == "folder" {
+		return parent.UID
+	}
+	return ""
+}
+
+func (s *Stepper) resolveMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, entry index.Entry, now, waitUntil time.Time) oprun.StepResult {
+	spec, err := parseMove(item)
+	if err != nil {
+		return failResult(item, "VALIDATION_FAILED", nil)
+	}
+	desired := s.moveFolderDesired(spec, op, item)
+	group, found, err := s.readFolderGroup(ctx, conn, entry.NGPUID)
+	if err == nil && found && s.folderExternalParent(group.parent) == desired {
+		if op.RevertOf != nil {
+			item.Undo.Reverted = true
+		}
+		return okResult(item)
+	}
+	if now.Before(waitUntil) {
+		return waitResult(item, waitUntil)
+	}
+	return reexecResult()
+}
+
+func nullableFolderParent(uid string) any {
+	if uid == "" {
+		return nil
+	}
+	return uid
+}
+
+func stringField(raw json.RawMessage, name string) string {
+	var fields map[string]any
+	if json.Unmarshal(raw, &fields) != nil {
+		return ""
+	}
+	value, _ := fields[name].(string)
+	return value
 }
 
 func minTime(a, b time.Time) time.Time {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
 )
 
 // ErrLicenseInactive — служба лицензий NGP не работает: IsPossibleToLaunch отвечает is_possible=false

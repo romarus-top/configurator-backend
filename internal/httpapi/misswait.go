@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
 )
 
 // DefaultMissWait — сколько путь записи ждёт объекты запроса в индексе (ADR-024, ответ владельца на вопрос 5).

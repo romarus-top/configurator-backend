@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 const emptyFolderUID = "41000000-0000-4000-8000-000000000000"

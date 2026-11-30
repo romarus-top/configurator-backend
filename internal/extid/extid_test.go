@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
+	"configurator-backend/internal/extid"
 )
 
 // Форма format: uuid контракта: ../consolem/api/contract.js:9

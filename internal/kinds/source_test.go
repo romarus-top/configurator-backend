@@ -26,16 +26,10 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 		// ADR-018, правка Т1и: логин тома NAS читается из user, правки тома NAS на NGP нет.
 		"volume.login": true,
 	}
-	// План 1.3б (A5): поле объявлено в каталоге, источник — свойство readonly тома
-	// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1970, :1990) — добавляет задача W4.
-	pendingSource := map[string]bool{"volume.writeStopped": true}
 	for _, kind := range catalog.Items {
 		for name, raw := range kind.Schema.Properties {
 			property := decodeFixtureProperty(t, raw)
 			source, ok := Source(kind.Kind, name)
-			if !ok && pendingSource[kind.Kind+"."+name] {
-				continue
-			}
 			if !ok {
 				if !property.ReadOnly && !property.WriteOnly {
 					t.Errorf("%s.%s не имеет источника и не помечено readOnly или writeOnly", kind.Kind, name)
@@ -99,6 +93,7 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"stream.codec":                {From: "stream", Name: "videoCodec"},
 		"volume.password":             {Name: "password", SecretPresence: true},
 		"volume.login":                {From: "index", Name: "user"},
+		"volume.writeStopped":         {From: "index", Name: "readonly"},
 	}
 
 	for key, expected := range want {
@@ -160,7 +155,7 @@ func splitSourceKey(t *testing.T, key string) (string, string) {
 	return "", ""
 }
 
-// План 1.2–1.3а: камера также правит res/fps/stream/privacyMasks, поток — name/res/fps.
+// План 1.2–1.3б: камера также правит res/fps/stream/privacyMasks, поток — name/res/fps, том — writeStopped.
 func TestWritable(t *testing.T) {
 	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks"}
 	if got := Writable("camera"); !reflect.DeepEqual(got, want) {
@@ -169,11 +164,14 @@ func TestWritable(t *testing.T) {
 	if got := Writable("det"); !reflect.DeepEqual(got, []string{"name"}) {
 		t.Errorf("Writable(det) = %v; ожидалось [name]", got)
 	}
-	for _, kind := range []string{"domain", "server", "folder", "archive.local", "volume"} {
+	for _, kind := range []string{"domain", "server", "folder", "archive.local"} {
 		got := Writable(kind)
 		if got == nil || len(got) != 0 {
 			t.Errorf("Writable(%s) = %#v; ожидался пустой срез", kind, got)
 		}
+	}
+	if got := Writable("volume"); !reflect.DeepEqual(got, []string{"writeStopped"}) {
+		t.Errorf("Writable(volume) = %v", got)
 	}
 	if got := Writable("stream"); !reflect.DeepEqual(got, []string{"name", "res", "fps"}) {
 		t.Errorf("Writable(stream) = %v", got)

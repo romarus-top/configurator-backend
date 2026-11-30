@@ -7,13 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	discoverypb "configurator-backend/gen/ngp/axxonsoft/bl/discovery"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
 )
 
 // Выражения методов проверяются компилятором: если RPC исчезнет, тест не соберётся.

@@ -14,10 +14,10 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	"configurator-backend/tests/fakengp"
 )
 
 func stringChangeProperty(id, value string) *configpb.Property {

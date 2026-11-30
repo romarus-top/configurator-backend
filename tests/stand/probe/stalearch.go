@@ -15,7 +15,7 @@ package main
 import (
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 func (z *z1Probe) phaseStaleArchive(tag string, gap time.Duration, force bool) {

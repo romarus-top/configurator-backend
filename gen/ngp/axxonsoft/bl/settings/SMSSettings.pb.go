@@ -164,8 +164,8 @@ const file_axxonsoft_bl_settings_SMSSettings_proto_rawDesc = "" +
 	"\bservices\x18\x01 \x03(\v20.axxonsoft.bl.settings.SMSSettings.ServicesEntryR\bservices\x1a_\n" +
 	"\rServicesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
-	"\x05value\x18\x02 \x01(\v2\".axxonsoft.bl.settings.SMSNotifierR\x05value:\x028\x01B\xee\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x10SMSSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\x05value\x18\x02 \x01(\v2\".axxonsoft.bl.settings.SMSNotifierR\x05value:\x028\x01B\xd7\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x10SMSSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_SMSSettings_proto_rawDescOnce sync.Once

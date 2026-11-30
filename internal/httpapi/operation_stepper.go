@@ -9,12 +9,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/opstep"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/opstep"
+	"configurator-backend/internal/serverdisks"
+	"configurator-backend/internal/unitver"
 )
 
 // OperationStepper выбирает снимок индекса операции и подставляет секреты только из памяти запроса.
@@ -24,6 +25,7 @@ type OperationStepper struct {
 	Source   IndexSource
 	Sessions Sessions
 	Records  *oprec.Store
+	Disks    *serverdisks.Cache
 	// Publisher получает разницу индекса после шага (Р-П5-1); nil — не публиковать.
 	Publisher ChangePublisher
 	mu        sync.RWMutex
@@ -145,6 +147,7 @@ func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn,
 	if result.Unknown || result.Item.State != "ok" {
 		return result
 	}
+	volumeNode := s.volumeNodeForStep(op, item)
 	switch item.Action {
 	case "patch", "folders", "createUnit", "removed", "delete", "move", "action":
 		if err := s.refreshCreated(ctx, conn, op); err != nil {
@@ -160,7 +163,53 @@ func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn,
 			}
 		}
 	}
+	if volumeNode != "" && s.Disks != nil {
+		s.Disks.Invalidate(volumeNode)
+	}
 	return result
+}
+
+func (s *OperationStepper) volumeNodeForStep(op oprec.Op, item oprec.Item) string {
+	s.mu.RLock()
+	idx := s.byOp[op.ID]
+	s.mu.RUnlock()
+	if idx == nil {
+		return ""
+	}
+	entry, err := idx.Get(item.TargetID)
+	if err != nil {
+		return ""
+	}
+	if item.Action == "createUnit" {
+		var header struct {
+			Kind string `json:"kind"`
+		}
+		if json.Unmarshal(item.Req, &header) != nil {
+			return ""
+		}
+		if header.Kind == "archive.local" && entry.Kind == "server" {
+			return index.NodeNameOf(entry)
+		}
+		if header.Kind != "volume" || entry.Kind != "archive.local" {
+			return ""
+		}
+	} else if entry.Kind != "volume" && entry.Kind != "archive.local" {
+		return ""
+	}
+	if entry.Kind == "volume" {
+		entry, err = idx.Get(entry.ParentID)
+		if err != nil {
+			return ""
+		}
+	}
+	if entry.Kind != "archive.local" {
+		return ""
+	}
+	server, err := idx.Get(entry.ParentID)
+	if err != nil || server.Kind != "server" {
+		return ""
+	}
+	return index.NodeNameOf(server)
 }
 
 // versionAfterStep — версия цели шага в индексе, пересобранном после шага. Цель — внешний uid;

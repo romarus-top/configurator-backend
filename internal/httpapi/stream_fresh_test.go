@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 // Симптом 5 ADR-024: A правит поле stream камеры, B с устаревшим индексом сразу удаляет этот поток.

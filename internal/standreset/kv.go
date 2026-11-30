@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // StateKey — ключ записи состояния стенда в SharedKV под префиксом configurator/

@@ -5,8 +5,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/caps"
+	"configurator-backend/api"
+	"configurator-backend/internal/caps"
 )
 
 func corsServer(t *testing.T, allowNull bool) http.Handler {

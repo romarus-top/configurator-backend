@@ -130,8 +130,8 @@ const file_axxonsoft_bl_settings_GDPRSettings_proto_rawDesc = "" +
 	"\x1dPRIVACY_MASK_TYPE_UNSPECIFIED\x10\x00\x12\n" +
 	"\n" +
 	"\x06MOSAIC\x10\x01\x12\t\n" +
-	"\x05BLACK\x10\x02B\xef\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x11GDPRSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\x05BLACK\x10\x02B\xd8\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x11GDPRSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_GDPRSettings_proto_rawDescOnce sync.Once

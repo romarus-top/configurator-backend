@@ -3,7 +3,7 @@ package index
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // В-В2: том с autoMount=false (UNIT_STATUS_INACTIVE) — state off. Т2-1: включённому тому индекс

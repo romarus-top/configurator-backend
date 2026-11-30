@@ -593,8 +593,8 @@ const file_axxonsoft_bl_logic_EventDescription_proto_rawDesc = "" +
 	"\x1cGetEventGroupingTagsResponse\x127\n" +
 	"\x04tags\x18\x01 \x01(\v2#.axxonsoft.bl.logic.EventDescriptorR\x04tags2\x8d\x01\n" +
 	"\x10EventDescription\x12y\n" +
-	"\x14GetEventGroupingTags\x12/.axxonsoft.bl.logic.GetEventGroupingTagsRequest\x1a0.axxonsoft.bl.logic.GetEventGroupingTagsResponseB\xe1\x01\n" +
-	"\x16com.axxonsoft.bl.logicB\x15EventDescriptionProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
+	"\x14GetEventGroupingTags\x12/.axxonsoft.bl.logic.GetEventGroupingTagsRequest\x1a0.axxonsoft.bl.logic.GetEventGroupingTagsResponseB\xca\x01\n" +
+	"\x16com.axxonsoft.bl.logicB\x15EventDescriptionProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
 
 var (
 	file_axxonsoft_bl_logic_EventDescription_proto_rawDescOnce sync.Once

@@ -9,7 +9,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/wrapperspb"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
 )
 
 // blockVolumePending держит block-том UNMOUNTED progress=100 на время formatDuration после

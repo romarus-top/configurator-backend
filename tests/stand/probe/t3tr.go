@@ -19,7 +19,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 var t3trLogRe = regexp.MustCompile(`(?i)command #|format|mount|permission denied|abort|executing|can't|error|FileError|BeginOpen|ClearQueue`)

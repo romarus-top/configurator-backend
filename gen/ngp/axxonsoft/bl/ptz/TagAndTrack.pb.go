@@ -7,7 +7,7 @@
 package ptz
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -610,8 +610,8 @@ const file_axxonsoft_bl_ptz_TagAndTrack_proto_rawDesc = "" +
 	"\fListTrackers\x12(.axxonsoft.bl.ptz.ListTnTTrackersRequest\x1a).axxonsoft.bl.ptz.ListTnTTrackersResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/tag_and_track/trackers\x12x\n" +
 	"\aSetMode\x12 .axxonsoft.bl.ptz.SetModeRequest\x1a!.axxonsoft.bl.ptz.SetModeResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/tag_and_track/action:mode\x12\x8c\x01\n" +
 	"\vFollowTrack\x12'.axxonsoft.bl.ptz.TnTFollowTrackRequest\x1a(.axxonsoft.bl.ptz.TnTFollowTrackResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/tag_and_track/action:follow\x12\x8d\x01\n" +
-	"\fMoveToCoords\x12(.axxonsoft.bl.ptz.TnTMoveToCoordsRequest\x1a).axxonsoft.bl.ptz.TnTMoveToCoordsResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/tag_and_track/action:moveB\xd0\x01\n" +
-	"\x14com.axxonsoft.bl.ptzB\x10TagAndTrackProtoP\x01ZDgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/ptz\xa2\x02\x03ABP\xaa\x02\x10Axxonsoft.Bl.Ptz\xca\x02\x10Axxonsoft\\Bl\\Ptz\xe2\x02\x1cAxxonsoft\\Bl\\Ptz\\GPBMetadata\xea\x02\x12Axxonsoft::Bl::Ptzb\x06proto3"
+	"\fMoveToCoords\x12(.axxonsoft.bl.ptz.TnTMoveToCoordsRequest\x1a).axxonsoft.bl.ptz.TnTMoveToCoordsResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/tag_and_track/action:moveB\xb9\x01\n" +
+	"\x14com.axxonsoft.bl.ptzB\x10TagAndTrackProtoP\x01Z-configurator-backend/gen/ngp/axxonsoft/bl/ptz\xa2\x02\x03ABP\xaa\x02\x10Axxonsoft.Bl.Ptz\xca\x02\x10Axxonsoft\\Bl\\Ptz\xe2\x02\x1cAxxonsoft\\Bl\\Ptz\\GPBMetadata\xea\x02\x12Axxonsoft::Bl::Ptzb\x06proto3"
 
 var (
 	file_axxonsoft_bl_ptz_TagAndTrack_proto_rawDescOnce sync.Once

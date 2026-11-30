@@ -1,4 +1,4 @@
-module github.com/romarus-top/configurator-backend
+module configurator-backend
 
 go 1.27
 

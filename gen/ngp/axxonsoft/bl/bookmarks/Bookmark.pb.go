@@ -7,7 +7,7 @@
 package bookmarks
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -1168,8 +1168,8 @@ const file_axxonsoft_bl_bookmarks_Bookmark_proto_rawDesc = "" +
 	"\fCONFIDENTIAL\x10\x01*/\n" +
 	"\vEProtection\x12\x11\n" +
 	"\rNOT_PROTECTED\x10\x00\x12\r\n" +
-	"\tPROTECTED\x10\x01B\xf1\x01\n" +
-	"\x1acom.axxonsoft.bl.bookmarksB\rBookmarkProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/bookmarks\xa2\x02\x03ABB\xaa\x02\x16Axxonsoft.Bl.Bookmarks\xca\x02\x16Axxonsoft\\Bl\\Bookmarks\xe2\x02\"Axxonsoft\\Bl\\Bookmarks\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Bookmarksb\x06proto3"
+	"\tPROTECTED\x10\x01B\xda\x01\n" +
+	"\x1acom.axxonsoft.bl.bookmarksB\rBookmarkProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/bookmarks\xa2\x02\x03ABB\xaa\x02\x16Axxonsoft.Bl.Bookmarks\xca\x02\x16Axxonsoft\\Bl\\Bookmarks\xe2\x02\"Axxonsoft\\Bl\\Bookmarks\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Bookmarksb\x06proto3"
 
 var (
 	file_axxonsoft_bl_bookmarks_Bookmark_proto_rawDescOnce sync.Once

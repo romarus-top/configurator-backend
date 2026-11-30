@@ -3,8 +3,8 @@ package index_test
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/index"
+	"configurator-backend/tests/fakengp"
 )
 
 // Б1-1 (решение владельца 2026-11-30): identifier камеры многоканального устройства — ListCameras.display_id

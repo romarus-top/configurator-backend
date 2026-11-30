@@ -1208,8 +1208,8 @@ const file_axxonsoft_bl_tz_TimeZonesManager_proto_rawDesc = "" +
 	"\x06GetNTP\x12\x1f.axxonsoft.bl.tz.ListNTPRequest\x1a .axxonsoft.bl.tz.ListNTPResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/v1/time_sync/ntp_server\x12u\n" +
 	"\x06SetNTP\x12\x1e.axxonsoft.bl.tz.SetNTPRequest\x1a\x1f.axxonsoft.bl.tz.SetNTPResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/v1/time_sync/ntp_server:update\x12v\n" +
 	"\vSetTimeZone\x12#.axxonsoft.bl.tz.SetTimeZoneRequest\x1a$.axxonsoft.bl.tz.SetTimeZoneResponse\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/v1/time_zone:set\x12o\n" +
-	"\vGetTimeZone\x12#.axxonsoft.bl.tz.GetTimeZoneRequest\x1a$.axxonsoft.bl.tz.GetTimeZoneResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/time_zoneB\xcf\x01\n" +
-	"\x13com.axxonsoft.bl.tzB\x15TimeZonesManagerProtoP\x01ZCgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz\xa2\x02\x03ABT\xaa\x02\x0fAxxonsoft.Bl.Tz\xca\x02\x0fAxxonsoft\\Bl\\Tz\xe2\x02\x1bAxxonsoft\\Bl\\Tz\\GPBMetadata\xea\x02\x11Axxonsoft::Bl::Tzb\x06proto3"
+	"\vGetTimeZone\x12#.axxonsoft.bl.tz.GetTimeZoneRequest\x1a$.axxonsoft.bl.tz.GetTimeZoneResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/v1/time_zoneB\xb8\x01\n" +
+	"\x13com.axxonsoft.bl.tzB\x15TimeZonesManagerProtoP\x01Z,configurator-backend/gen/ngp/axxonsoft/bl/tz\xa2\x02\x03ABT\xaa\x02\x0fAxxonsoft.Bl.Tz\xca\x02\x0fAxxonsoft\\Bl\\Tz\xe2\x02\x1bAxxonsoft\\Bl\\Tz\\GPBMetadata\xea\x02\x11Axxonsoft::Bl::Tzb\x06proto3"
 
 var (
 	file_axxonsoft_bl_tz_TimeZonesManager_proto_rawDescOnce sync.Once

@@ -7,7 +7,7 @@
 package config
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
@@ -1400,8 +1400,8 @@ const file_axxonsoft_bl_config_PropertyDescriptor_proto_rawDesc = "" +
 	"\n" +
 	"properties\x182 \x03(\v2'.axxonsoft.bl.config.PropertyDescriptorR\n" +
 	"propertiesB\a\n" +
-	"\x05valueB\xe9\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x17PropertyDescriptorProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x05valueB\xd2\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x17PropertyDescriptorProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_PropertyDescriptor_proto_rawDescOnce sync.Once

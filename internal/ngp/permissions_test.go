@@ -3,7 +3,7 @@ package ngp
 import (
 	"testing"
 
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 // setupRightsOf повторяет HasFeatureAccess NGP: хоть одна роль с unrestricted_access=YES или с

@@ -7,9 +7,9 @@
 package logic
 
 import (
-	config "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	license "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	config "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	license "configurator-backend/gen/ngp/axxonsoft/bl/license"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	wrapperspb "google.golang.org/protobuf/types/known/wrapperspb"
@@ -7637,9 +7637,9 @@ const file_axxonsoft_bl_logic_Macro_proto_rawDesc = "" +
 	"\n" +
 	"RulesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x05R\x03key\x123\n" +
-	"\x05value\x18\x02 \x01(\v2\x1d.axxonsoft.bl.logic.MacroRuleR\x05value:\x028\x01B\xd6\x01\n" +
+	"\x05value\x18\x02 \x01(\v2\x1d.axxonsoft.bl.logic.MacroRuleR\x05value:\x028\x01B\xbf\x01\n" +
 	"\x16com.axxonsoft.bl.logicB\n" +
-	"MacroProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
+	"MacroProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/logic\xa2\x02\x03ABL\xaa\x02\x12Axxonsoft.Bl.Logic\xca\x02\x12Axxonsoft\\Bl\\Logic\xe2\x02\x1eAxxonsoft\\Bl\\Logic\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Logicb\x06proto3"
 
 var (
 	file_axxonsoft_bl_logic_Macro_proto_rawDescOnce sync.Once

@@ -3,8 +3,8 @@ package fakengp_test
 import (
 	"testing"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 // expectConfigPair проверяет пару ConfigChangedEvent CHANGED одной фиксации пакета: стенд шлёт

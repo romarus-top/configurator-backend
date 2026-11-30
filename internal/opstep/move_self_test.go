@@ -4,9 +4,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 // Бакенд жёстко связан со своим узлом NGP (решение владельца 2026-11-24, Г-10): исключить этот узел из

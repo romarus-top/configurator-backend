@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
+	"configurator-backend/internal/unitver"
 )
 
 func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler {
@@ -48,6 +48,9 @@ func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler 
 					entries[i] = item.Entry
 				}
 				for i, entry := range readVolumeStates(ctx, wr.NGP, idx, entries) {
+					page.Items[i].Entry = entry
+				}
+				for i, entry := range readServerDisks(ctx, wr.NGP, wr.Disks, idx, entries) {
 					page.Items[i].Entry = entry
 				}
 			}
@@ -131,6 +134,9 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 				if err == nil && wr.Versions != nil && wr.Operations != nil && formatRunning(ctx, wr, entry.UID) {
 					entry.Properties["state"] = "format"
 				}
+			}
+			if err == nil && entry.Kind == "server" && wr != nil && wr.NGP != nil {
+				entry = readServerDisks(ctx, wr.NGP, wr.Disks, idx, []index.Entry{entry})[0]
 			}
 			return err
 		})
@@ -248,6 +254,7 @@ func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries
 			}
 			inactive := entry.Properties["state"] == "off"
 			entry.Properties["state"] = contractVolumeState(state.State, inactive, object[v.at])
+			entry.Properties["writeStopped"] = state.Readonly
 			if state.CapacityBytes > 0 {
 				entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
 			} else {

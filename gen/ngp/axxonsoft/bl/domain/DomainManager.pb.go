@@ -7,7 +7,7 @@
 package domain
 
 import (
-	auth "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	auth "configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1060,8 +1060,8 @@ const file_axxonsoft_bl_domain_DomainManager_proto_rawDesc = "" +
 	"\x0eEnumerateNodes\x12*.axxonsoft.bl.domain.EnumerateNodesRequest\x1a+.axxonsoft.bl.domain.EnumerateNodesResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/v1/domain/nodes:enumerate\x12u\n" +
 	"\aAddNode\x12#.axxonsoft.bl.domain.AddNodeRequest\x1a$.axxonsoft.bl.domain.AddNodeResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/domain/nodes:add\x12y\n" +
 	"\bDropNode\x12$.axxonsoft.bl.domain.DropNodeRequest\x1a%.axxonsoft.bl.domain.DropNodeResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/domain/nodes:drop\x12\x89\x01\n" +
-	"\x0eProclaimDomain\x12*.axxonsoft.bl.domain.ProclaimDomainRequest\x1a+.axxonsoft.bl.domain.ProclaimDomainResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/domain:proclaimB\xe4\x01\n" +
-	"\x17com.axxonsoft.bl.domainB\x12DomainManagerProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
+	"\x0eProclaimDomain\x12*.axxonsoft.bl.domain.ProclaimDomainRequest\x1a+.axxonsoft.bl.domain.ProclaimDomainResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/v1/domain:proclaimB\xcd\x01\n" +
+	"\x17com.axxonsoft.bl.domainB\x12DomainManagerProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
 
 var (
 	file_axxonsoft_bl_domain_DomainManager_proto_rawDescOnce sync.Once

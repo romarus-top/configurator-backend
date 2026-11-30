@@ -5,9 +5,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
 )
 
 // Свежее чтение камер для записи (W1) собирает ту же запись и те же хэши групп, что индекс:

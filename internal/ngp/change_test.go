@@ -14,10 +14,10 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/proto"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
 )
 
 type changeConfigServer struct {

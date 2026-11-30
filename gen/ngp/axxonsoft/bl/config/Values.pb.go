@@ -71,8 +71,8 @@ const file_axxonsoft_bl_config_Values_proto_rawDesc = "" +
 	"\n" +
 	" axxonsoft/bl/config/Values.proto\x12\x13axxonsoft.bl.config\")\n" +
 	"\x0fStringListValue\x12\x16\n" +
-	"\x06values\x18\x01 \x03(\tR\x06valuesB\xdd\x01\n" +
-	"\x17com.axxonsoft.bl.configB\vValuesProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x06values\x18\x01 \x03(\tR\x06valuesB\xc6\x01\n" +
+	"\x17com.axxonsoft.bl.configB\vValuesProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_Values_proto_rawDescOnce sync.Once

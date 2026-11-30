@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/api"
-	"github.com/romarus-top/configurator-backend/internal/caps"
-	"github.com/romarus-top/configurator-backend/internal/sse"
+	"configurator-backend/api"
+	"configurator-backend/internal/caps"
+	"configurator-backend/internal/sse"
 )
 
 // newTestServer — обработчик с тестовой реализацией Sessions (вход «выполнен»).

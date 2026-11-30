@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/ngp"
 )
 
 const desiredStateVersion = 1

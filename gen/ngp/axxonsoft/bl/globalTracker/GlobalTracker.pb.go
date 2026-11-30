@@ -7,7 +7,7 @@
 package globalTracker
 
 import (
-	metadata "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/metadata"
+	metadata "configurator-backend/gen/ngp/axxonsoft/bl/metadata"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -1475,8 +1475,8 @@ const file_axxonsoft_bl_globalTracker_GlobalTracker_proto_rawDesc = "" +
 	"GetProfile\x12-.axxonsoft.bl.globaltracker.GetProfileRequest\x1a..axxonsoft.bl.globaltracker.GetProfileResponse0\x01\x12t\n" +
 	"\rClearProfiles\x120.axxonsoft.bl.globaltracker.ClearProfilesRequest\x1a1.axxonsoft.bl.globaltracker.ClearProfilesResponse\x12\x8f\x01\n" +
 	"\x16BindGlobalTrackProfile\x129.axxonsoft.bl.globaltracker.BindGlobalTrackProfileRequest\x1a:.axxonsoft.bl.globaltracker.BindGlobalTrackProfileResponse\x12\xbc\x01\n" +
-	"%GetGlobalTrackBestVisibilityPositions\x12H.axxonsoft.bl.globaltracker.GetGlobalTrackBestVisibilityPositionsRequest\x1aI.axxonsoft.bl.globaltracker.GetGlobalTrackBestVisibilityPositionsResponseB\x8e\x02\n" +
-	"\x1ecom.axxonsoft.bl.globaltrackerB\x12GlobalTrackerProtoP\x01ZNgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/globalTracker\xa2\x02\x03ABG\xaa\x02\x1aAxxonsoft.Bl.Globaltracker\xca\x02\x1aAxxonsoft\\Bl\\Globaltracker\xe2\x02&Axxonsoft\\Bl\\Globaltracker\\GPBMetadata\xea\x02\x1cAxxonsoft::Bl::Globaltrackerb\x06proto3"
+	"%GetGlobalTrackBestVisibilityPositions\x12H.axxonsoft.bl.globaltracker.GetGlobalTrackBestVisibilityPositionsRequest\x1aI.axxonsoft.bl.globaltracker.GetGlobalTrackBestVisibilityPositionsResponseB\xf7\x01\n" +
+	"\x1ecom.axxonsoft.bl.globaltrackerB\x12GlobalTrackerProtoP\x01Z7configurator-backend/gen/ngp/axxonsoft/bl/globalTracker\xa2\x02\x03ABG\xaa\x02\x1aAxxonsoft.Bl.Globaltracker\xca\x02\x1aAxxonsoft\\Bl\\Globaltracker\xe2\x02&Axxonsoft\\Bl\\Globaltracker\\GPBMetadata\xea\x02\x1cAxxonsoft::Bl::Globaltrackerb\x06proto3"
 
 var (
 	file_axxonsoft_bl_globalTracker_GlobalTracker_proto_rawDescOnce sync.Once

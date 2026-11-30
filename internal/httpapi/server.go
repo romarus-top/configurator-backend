@@ -5,11 +5,11 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/romarus-top/configurator-backend/internal/caps"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/sse"
+	"configurator-backend/internal/caps"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/sse"
 )
 
 // Deps — зависимости обработчика. Следующие задачи добавляют сюда поля.

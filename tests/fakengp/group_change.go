@@ -8,8 +8,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 )
 
 func groupRelationName(parent, child string) string {

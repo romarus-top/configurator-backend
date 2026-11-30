@@ -10,10 +10,10 @@ import (
 
 	"google.golang.org/grpc"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	"github.com/romarus-top/configurator-backend/internal/problem"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	"configurator-backend/internal/problem"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 func TestAdapterListCamerasFollowsPageToken(t *testing.T) {

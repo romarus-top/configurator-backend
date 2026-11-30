@@ -2638,8 +2638,8 @@ const file_axxonsoft_bl_primitive_Primitives_proto_rawDesc = "" +
 	"\x0fNormalDirection\x12\b\n" +
 	"\x04Left\x10\x00\x12\t\n" +
 	"\x05Right\x10\x01\x12\x11\n" +
-	"\rBidirectional\x10\x02B\xf3\x01\n" +
-	"\x1acom.axxonsoft.bl.primitiveB\x0fPrimitivesProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
+	"\rBidirectional\x10\x02B\xdc\x01\n" +
+	"\x1acom.axxonsoft.bl.primitiveB\x0fPrimitivesProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/primitive\xa2\x02\x03ABP\xaa\x02\x16Axxonsoft.Bl.Primitive\xca\x02\x16Axxonsoft\\Bl\\Primitive\xe2\x02\"Axxonsoft\\Bl\\Primitive\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Primitiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_primitive_Primitives_proto_rawDescOnce sync.Once

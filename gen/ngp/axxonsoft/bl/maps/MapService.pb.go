@@ -7,8 +7,8 @@
 package maps
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
-	security "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	security "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -4958,8 +4958,8 @@ const file_axxonsoft_bl_maps_MapService_proto_rawDesc = "" +
 	"\x10ListMapProviders\x12*.axxonsoft.bl.maps.ListMapProvidersRequest\x1a+.axxonsoft.bl.maps.ListMapProvidersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/v1/maps/providers\x12\x80\x01\n" +
 	"\x0eGetMapProvider\x12(.axxonsoft.bl.maps.GetMapProviderRequest\x1a).axxonsoft.bl.maps.GetMapProviderResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/v1/maps/provider\x12\xa3\x01\n" +
 	"\x17ListDefaultMapProviders\x121.axxonsoft.bl.maps.ListDefaultMapProvidersRequest\x1a2.axxonsoft.bl.maps.ListDefaultMapProvidersResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/v1/maps/defaultProviders\x12h\n" +
-	"\x0fUserDataCleanup\x12).axxonsoft.bl.maps.UserDataCleanupRequest\x1a*.axxonsoft.bl.maps.UserDataCleanupResponseB\xd5\x01\n" +
-	"\x15com.axxonsoft.bl.mapsB\x0fMapServiceProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maps\xa2\x02\x03ABM\xaa\x02\x11Axxonsoft.Bl.Maps\xca\x02\x11Axxonsoft\\Bl\\Maps\xe2\x02\x1dAxxonsoft\\Bl\\Maps\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Mapsb\x06proto3"
+	"\x0fUserDataCleanup\x12).axxonsoft.bl.maps.UserDataCleanupRequest\x1a*.axxonsoft.bl.maps.UserDataCleanupResponseB\xbe\x01\n" +
+	"\x15com.axxonsoft.bl.mapsB\x0fMapServiceProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/maps\xa2\x02\x03ABM\xaa\x02\x11Axxonsoft.Bl.Maps\xca\x02\x11Axxonsoft\\Bl\\Maps\xe2\x02\x1dAxxonsoft\\Bl\\Maps\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Mapsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_maps_MapService_proto_rawDescOnce sync.Once

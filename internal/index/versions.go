@@ -7,8 +7,8 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/unitver"
 )
 
 type storageMeta struct {

@@ -359,8 +359,8 @@ const file_axxonsoft_bl_security_GroupsPermissions_proto_rawDesc = "" +
 	"\x1bSetGroupsPermissionsRequest\x12S\n" +
 	"\vpermissions\x18\x01 \x03(\v21.axxonsoft.bl.security.RoleBasedGroupsPermissionsR\vpermissions\"H\n" +
 	"\x1cSetGroupsPermissionsResponse\x12(\n" +
-	"\x10not_found_groups\x18\x01 \x03(\tR\x0enotFoundGroupsB\xf4\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x16GroupsPermissionsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x10not_found_groups\x18\x01 \x03(\tR\x0enotFoundGroupsB\xdd\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x16GroupsPermissionsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_GroupsPermissions_proto_rawDescOnce sync.Once

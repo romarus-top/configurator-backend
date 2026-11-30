@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/opplan"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/opplan"
 )
 
 const (

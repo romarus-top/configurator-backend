@@ -18,10 +18,10 @@ import (
 	"strings"
 	"time"
 
-	archivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
+	"configurator-backend/internal/ngp"
 )
 
 const licEdgeCam4 = "hosts/Node2/DeviceIpint.4"

@@ -3,7 +3,7 @@ managed:
   enabled: true
   override:
     - file_option: go_package_prefix
-      value: github.com/romarus-top/configurator-backend/gen/ngp
+      value: configurator-backend/gen/ngp
   disable:
     - path: google
 plugins:

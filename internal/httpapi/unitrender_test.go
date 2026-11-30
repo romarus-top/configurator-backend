@@ -6,8 +6,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
 )
 
 const (
@@ -299,7 +299,7 @@ func TestRenderStatusLinkByKind(t *testing.T) {
 	}
 }
 
-// Unit.writable — поля камеры 1.1–1.3а, имя детектора и name/res/fps потока.
+// Unit.writable — поля камеры 1.1–1.3а, имя детектора, name/res/fps потока и writeStopped тома.
 func TestRenderUnitWritable(t *testing.T) {
 	for _, entry := range renderTestEntries(t) {
 		got, ok := renderUnit(entry)["writable"].([]string)
@@ -316,6 +316,9 @@ func TestRenderUnitWritable(t *testing.T) {
 		}
 		if entry.Kind == "det" {
 			want = []string{"name"}
+		}
+		if entry.Kind == "volume" {
+			want = []string{"writeStopped"}
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: writable = %v, ожидали %v", entry.Kind, got, want)

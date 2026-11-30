@@ -9,8 +9,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestEnumerateNodesOneDomain(t *testing.T) {

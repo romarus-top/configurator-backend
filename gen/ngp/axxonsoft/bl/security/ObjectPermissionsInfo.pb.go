@@ -568,8 +568,8 @@ const file_axxonsoft_bl_security_ObjectPermissionsInfo_proto_rawDesc = "" +
 	"\x14VideoWallPermissions\x12R\n" +
 	"\x10videowall_access\x18\x01 \x01(\x0e2'.axxonsoft.bl.security.EVideowallAccessR\x0fvideowallAccess\"^\n" +
 	"\x11PluginPermissions\x12I\n" +
-	"\rplugin_access\x18\x01 \x01(\x0e2$.axxonsoft.bl.security.EPluginAccessR\fpluginAccessB\xf8\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x1aObjectPermissionsInfoProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\rplugin_access\x18\x01 \x01(\x0e2$.axxonsoft.bl.security.EPluginAccessR\fpluginAccessB\xe1\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x1aObjectPermissionsInfoProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_ObjectPermissionsInfo_proto_rawDescOnce sync.Once

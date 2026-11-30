@@ -14,14 +14,14 @@ import (
 
 	"google.golang.org/grpc"
 
-	acfapb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/acfa"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
-	logicpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/logic"
-	statepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/state"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	acfapb "configurator-backend/gen/ngp/axxonsoft/bl/acfa"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	discoverypb "configurator-backend/gen/ngp/axxonsoft/bl/discovery"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
+	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
+	statepb "configurator-backend/gen/ngp/axxonsoft/bl/state"
+	"configurator-backend/internal/ngp"
 )
 
 // z3LicRead печатает выданные и общие лицензии узлов и предварительную проверку запуска.

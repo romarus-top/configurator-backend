@@ -25,11 +25,11 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	logicpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/logic"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	"configurator-backend/internal/ngp"
 )
 
 // m1Types — белый список адаптера и тип 4 (как -events adapter) плюс 19, 21, 45, 72 для М1.

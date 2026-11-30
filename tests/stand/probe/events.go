@@ -24,9 +24,9 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 // evTypesAdapter — белый список адаптера (internal/ngp/events.go, subscriptionTypes) плюс

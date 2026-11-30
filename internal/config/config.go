@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/netutil"
+	"configurator-backend/internal/netutil"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // Config — настройки процесса. Следующие задачи добавляют сюда поля.

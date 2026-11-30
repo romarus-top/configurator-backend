@@ -7,7 +7,7 @@
 package events
 
 import (
-	security "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
+	security "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1194,8 +1194,8 @@ const file_axxonsoft_bl_events_Notification_proto_rawDesc = "" +
 	"\x12UpdateSubscription\x12..axxonsoft.bl.events.UpdateSubscriptionRequest\x1a/.axxonsoft.bl.events.UpdateSubscriptionResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/v1/node-notifier/subscriptions:update\x12\xb8\x01\n" +
 	"\x16DisconnectEventChannel\x122.axxonsoft.bl.events.DisconnectEventChannelRequest\x1a3.axxonsoft.bl.events.DisconnectEventChannelResponse\"5\x82\xd3\xe4\x93\x02/:\x01*\"*/v1/node-notifier/subscriptions:disconnect\x12{\n" +
 	"\x14PushDiagnosticEvents\x120.axxonsoft.bl.events.PushDiagnosticEventsRequest\x1a1.axxonsoft.bl.events.PushDiagnosticEventsResponse\x12R\n" +
-	"\x04Ping\x12 .axxonsoft.bl.events.PingRequest\x1a!.axxonsoft.bl.events.PingResponse\"\x03\x88\x02\x010\x01B\xe3\x01\n" +
-	"\x17com.axxonsoft.bl.eventsB\x11NotificationProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Events\xca\x02\x13Axxonsoft\\Bl\\Events\xe2\x02\x1fAxxonsoft\\Bl\\Events\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Eventsb\x06proto3"
+	"\x04Ping\x12 .axxonsoft.bl.events.PingRequest\x1a!.axxonsoft.bl.events.PingResponse\"\x03\x88\x02\x010\x01B\xcc\x01\n" +
+	"\x17com.axxonsoft.bl.eventsB\x11NotificationProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/events\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Events\xca\x02\x13Axxonsoft\\Bl\\Events\xe2\x02\x1fAxxonsoft\\Bl\\Events\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Eventsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_events_Notification_proto_rawDescOnce sync.Once

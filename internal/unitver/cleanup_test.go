@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/unitver"
 )
 
 func TestDeletedDetectorRemovedFromRecordProps(t *testing.T) {

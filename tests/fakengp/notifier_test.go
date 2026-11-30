@@ -13,10 +13,10 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	"configurator-backend/tests/fakengp"
 )
 
 type notifierEnv struct {

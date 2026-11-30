@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/problem"
 )
 
 // Г-10: отказ исключить свой узел NGP — 409 SELF_LOCKOUT, как защита от самоблокировки у учёток.

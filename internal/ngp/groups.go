@@ -3,7 +3,7 @@ package ngp
 import (
 	"context"
 
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 )
 
 // Group — группа NGP без типов protobuf.

@@ -3,8 +3,8 @@ package fakengp
 import (
 	"testing"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/tests/fakengp/data"
 )
 
 func TestConfigIndexStorageAccessPoints(t *testing.T) {

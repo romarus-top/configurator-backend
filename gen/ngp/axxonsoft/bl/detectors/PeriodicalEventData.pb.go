@@ -142,8 +142,8 @@ const file_axxonsoft_bl_detectors_PeriodicalEventData_proto_rawDesc = "" +
 	"\n" +
 	"TargetList\x12>\n" +
 	"\ttracklets\x18\x01 \x03(\v2 .axxonsoft.bl.detectors.TrackletR\ttrackletsB\x06\n" +
-	"\x04typeB\xfc\x01\n" +
-	"\x1acom.axxonsoft.bl.detectorsB\x18PeriodicalEventDataProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/detectors\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Detectors\xca\x02\x16Axxonsoft\\Bl\\Detectors\xe2\x02\"Axxonsoft\\Bl\\Detectors\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Detectorsb\x06proto3"
+	"\x04typeB\xe5\x01\n" +
+	"\x1acom.axxonsoft.bl.detectorsB\x18PeriodicalEventDataProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/detectors\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Detectors\xca\x02\x16Axxonsoft\\Bl\\Detectors\xe2\x02\"Axxonsoft\\Bl\\Detectors\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Detectorsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_detectors_PeriodicalEventData_proto_rawDescOnce sync.Once

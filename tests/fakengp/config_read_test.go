@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/tests/fakengp"
 )
 
 // Чтение по uid, кластер Б волны Б1 (docs/plans/С-чтение-и-права.md, раздел 3).

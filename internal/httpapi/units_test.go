@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/standreset"
+	"configurator-backend/internal/standreset"
 )
 
 func TestGetUnitETagEqualsVersion(t *testing.T) {

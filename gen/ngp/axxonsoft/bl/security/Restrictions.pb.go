@@ -181,8 +181,8 @@ const file_axxonsoft_bl_security_Restrictions_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\x04R\x05value\";\n" +
 	"\x05EType\x12\x14\n" +
 	"\x10TYPE_UNSPECIFIED\x10\x00\x12\x1c\n" +
-	"\x18VIDEO_CHANNELS_ON_LAYOUT\x10\x01B\xef\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x11RestrictionsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x18VIDEO_CHANNELS_ON_LAYOUT\x10\x01B\xd8\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x11RestrictionsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_Restrictions_proto_rawDescOnce sync.Once

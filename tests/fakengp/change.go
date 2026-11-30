@@ -6,9 +6,9 @@ import (
 	"strconv"
 	"strings"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	primitivepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	"google.golang.org/protobuf/proto"
 )
 

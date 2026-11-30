@@ -7,7 +7,7 @@
 package domain
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -213,8 +213,8 @@ const file_axxonsoft_bl_domain_TextEventSourceSupport_proto_rawDesc = "" +
 	" \x01(\v2\x1c.axxonsoft.bl.primitive.FontR\x04font\x12E\n" +
 	"\tkey_words\x18\v \x03(\v2(.axxonsoft.bl.primitive.KeyWords.KeyWordR\bkeyWords2\xa0\x01\n" +
 	"\x17TextEventSupportService\x12\x84\x01\n" +
-	"\fGetTextEvent\x12(.axxonsoft.bl.domain.GetTextEventRequest\x1a).axxonsoft.bl.domain.GetTextEventResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/domain/textEvent\x88\x02\x01B\xed\x01\n" +
-	"\x17com.axxonsoft.bl.domainB\x1bTextEventSourceSupportProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
+	"\fGetTextEvent\x12(.axxonsoft.bl.domain.GetTextEventRequest\x1a).axxonsoft.bl.domain.GetTextEventResponse\"\x1f\x82\xd3\xe4\x93\x02\x16\x12\x14/v1/domain/textEvent\x88\x02\x01B\xd6\x01\n" +
+	"\x17com.axxonsoft.bl.domainB\x1bTextEventSourceSupportProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
 
 var (
 	file_axxonsoft_bl_domain_TextEventSourceSupport_proto_rawDescOnce sync.Once

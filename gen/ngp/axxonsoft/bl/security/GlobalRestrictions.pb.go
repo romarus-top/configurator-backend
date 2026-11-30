@@ -182,8 +182,8 @@ const file_axxonsoft_bl_security_GlobalRestrictions_proto_rawDesc = "" +
 	"\x19prohibit_face_recognition\x18\x01 \x01(\v2\x1a.google.protobuf.BoolValueR\x17prohibitFaceRecognition\x12g\n" +
 	"\"prohibit_license_plate_recognition\x18\x02 \x01(\v2\x1a.google.protobuf.BoolValueR\x1fprohibitLicensePlateRecognition\x12X\n" +
 	"\x1aprohibit_similarity_search\x18\x03 \x01(\v2\x1a.google.protobuf.BoolValueR\x18prohibitSimilaritySearch\x12\\\n" +
-	"\x1cprohibit_vehicle_recognition\x18\x04 \x01(\v2\x1a.google.protobuf.BoolValueR\x1aprohibitVehicleRecognitionB\xf5\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x17GlobalRestrictionsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x1cprohibit_vehicle_recognition\x18\x04 \x01(\v2\x1a.google.protobuf.BoolValueR\x1aprohibitVehicleRecognitionB\xde\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x17GlobalRestrictionsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_GlobalRestrictions_proto_rawDescOnce sync.Once

@@ -650,8 +650,8 @@ const file_axxonsoft_bl_security_ObjectsPermissions_proto_rawDesc = "" +
 	"\x19MACROS_ACCESS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14MACROS_ACCESS_FORBID\x10\n" +
 	"\x12\x17\n" +
-	"\x12MACROS_ACCESS_FULL\x10\xe8\aB\xf5\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x17ObjectsPermissionsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x12MACROS_ACCESS_FULL\x10\xe8\aB\xde\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x17ObjectsPermissionsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_ObjectsPermissions_proto_rawDescOnce sync.Once

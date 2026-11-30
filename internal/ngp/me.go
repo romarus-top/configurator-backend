@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 )
 
 // MeInfo — данные текущего пользователя для GET /me.

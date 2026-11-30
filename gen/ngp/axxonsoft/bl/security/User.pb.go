@@ -390,8 +390,8 @@ const file_axxonsoft_bl_security_User_proto_rawDesc = "" +
 	"\x02dn\x18\x03 \x01(\tR\x02dn\"X\n" +
 	"\x16ConnectionRestrictions\x12\x1b\n" +
 	"\tweb_count\x18\x01 \x01(\x05R\bwebCount\x12!\n" +
-	"\fmobile_count\x18\x02 \x01(\x05R\vmobileCountB\xe7\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\tUserProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\fmobile_count\x18\x02 \x01(\x05R\vmobileCountB\xd0\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\tUserProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_User_proto_rawDescOnce sync.Once

@@ -7,8 +7,8 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitver"
 )
 
 // ErrCameraUnreachable — NGP назвал камеру недоступной: узел камеры выпал (план 1.1, раздел 3.4: 502).

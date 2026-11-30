@@ -1691,8 +1691,8 @@ const file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDesc = "" +
 	"\x0eGetPtzSettings\x12,.axxonsoft.bl.settings.GetPtzSettingsRequest\x1a-.axxonsoft.bl.settings.GetPtzSettingsResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/v1/domainSettings/ptz:get\x12\xa0\x01\n" +
 	"\x11UpdatePtzSettings\x12/.axxonsoft.bl.settings.UpdatePtzSettingsRequest\x1a0.axxonsoft.bl.settings.UpdatePtzSettingsResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/domainSettings/ptz:update\x12m\n" +
 	"\x0eGetSMSSettings\x12,.axxonsoft.bl.settings.GetSMSSettingsRequest\x1a-.axxonsoft.bl.settings.GetSMSSettingsResponse\x12v\n" +
-	"\x11UpdateSMSSettings\x12/.axxonsoft.bl.settings.UpdateSMSSettingsRequest\x1a0.axxonsoft.bl.settings.UpdateSMSSettingsResponseB\xf8\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x1aDomainSettingsServiceProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\x11UpdateSMSSettings\x12/.axxonsoft.bl.settings.UpdateSMSSettingsRequest\x1a0.axxonsoft.bl.settings.UpdateSMSSettingsResponseB\xe1\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x1aDomainSettingsServiceProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_DomainSettingsService_proto_rawDescOnce sync.Once

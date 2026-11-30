@@ -972,8 +972,8 @@ const file_axxonsoft_bl_maintenance_ConfigurationManager_proto_rawDesc = "" +
 	"\x0fGetRevisionInfo\x120.axxonsoft.bl.maintenance.GetRevisionInfoRequest\x1a1.axxonsoft.bl.maintenance.GetRevisionInfoResponse\"\x03\x88\x02\x01\x12o\n" +
 	"\vSetRevision\x12,.axxonsoft.bl.maintenance.SetRevisionRequest\x1a-.axxonsoft.bl.maintenance.SetRevisionResponse\"\x03\x88\x02\x01\x12r\n" +
 	"\rCollectBackup\x12..axxonsoft.bl.maintenance.CollectBackupRequest\x1a/.axxonsoft.bl.maintenance.CollectBackupResponse0\x01\x12r\n" +
-	"\rRestoreBackup\x12..axxonsoft.bl.maintenance.RestoreBackupRequest\x1a/.axxonsoft.bl.maintenance.RestoreBackupResponse(\x01B\x89\x02\n" +
-	"\x1ccom.axxonsoft.bl.maintenanceB\x19ConfigurationManagerProtoP\x01ZLgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maintenance\xa2\x02\x03ABM\xaa\x02\x18Axxonsoft.Bl.Maintenance\xca\x02\x18Axxonsoft\\Bl\\Maintenance\xe2\x02$Axxonsoft\\Bl\\Maintenance\\GPBMetadata\xea\x02\x1aAxxonsoft::Bl::Maintenanceb\x06proto3"
+	"\rRestoreBackup\x12..axxonsoft.bl.maintenance.RestoreBackupRequest\x1a/.axxonsoft.bl.maintenance.RestoreBackupResponse(\x01B\xf2\x01\n" +
+	"\x1ccom.axxonsoft.bl.maintenanceB\x19ConfigurationManagerProtoP\x01Z5configurator-backend/gen/ngp/axxonsoft/bl/maintenance\xa2\x02\x03ABM\xaa\x02\x18Axxonsoft.Bl.Maintenance\xca\x02\x18Axxonsoft\\Bl\\Maintenance\xe2\x02$Axxonsoft\\Bl\\Maintenance\\GPBMetadata\xea\x02\x1aAxxonsoft::Bl::Maintenanceb\x06proto3"
 
 var (
 	file_axxonsoft_bl_maintenance_ConfigurationManager_proto_rawDescOnce sync.Once

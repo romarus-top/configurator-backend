@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/standreset"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/standreset"
 )
 
 func newTreeIntegration(t *testing.T, f *restartableFake) (http.Handler, IndexSource, Sessions) {

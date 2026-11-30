@@ -8,8 +8,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
 )
 
 func testCatalog(t *testing.T) *kinds.Catalog {

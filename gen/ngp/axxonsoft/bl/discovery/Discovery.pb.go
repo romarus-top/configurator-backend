@@ -593,8 +593,8 @@ const file_axxonsoft_bl_discovery_Discovery_proto_rawDesc = "" +
 	"\fDiscoverNode\x12(.axxonsoft.bl.discovery.DiscoveryRequest\x1a\x16.google.protobuf.Empty\x12f\n" +
 	"\x14GetDiscoveryProgress\x12\x16.google.protobuf.Empty\x1a4.axxonsoft.bl.discovery.GetDiscoveryProgressResponse0\x01\x12|\n" +
 	"\x18GetNodeDiscoveryProgress\x12(.axxonsoft.bl.discovery.DiscoveryRequest\x1a4.axxonsoft.bl.discovery.GetDiscoveryProgressResponse0\x01\x12T\n" +
-	"\x05Probe\x12$.axxonsoft.bl.discovery.ProbeRequest\x1a%.axxonsoft.bl.discovery.ProbeResponseB\xf2\x01\n" +
-	"\x1acom.axxonsoft.bl.discoveryB\x0eDiscoveryProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Discovery\xca\x02\x16Axxonsoft\\Bl\\Discovery\xe2\x02\"Axxonsoft\\Bl\\Discovery\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Discoveryb\x06proto3"
+	"\x05Probe\x12$.axxonsoft.bl.discovery.ProbeRequest\x1a%.axxonsoft.bl.discovery.ProbeResponseB\xdb\x01\n" +
+	"\x1acom.axxonsoft.bl.discoveryB\x0eDiscoveryProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/discovery\xa2\x02\x03ABD\xaa\x02\x16Axxonsoft.Bl.Discovery\xca\x02\x16Axxonsoft\\Bl\\Discovery\xe2\x02\"Axxonsoft\\Bl\\Discovery\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Discoveryb\x06proto3"
 
 var (
 	file_axxonsoft_bl_discovery_Discovery_proto_rawDescOnce sync.Once

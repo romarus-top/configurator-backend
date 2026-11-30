@@ -27,14 +27,14 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
-	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
-	maintpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/maintenance"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	genericpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings/generic"
-	tzpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/tz"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
+	maintpb "configurator-backend/gen/ngp/axxonsoft/bl/maintenance"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	genericpb "configurator-backend/gen/ngp/axxonsoft/bl/settings/generic"
+	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 	"google.golang.org/protobuf/types/known/structpb"
 )
 

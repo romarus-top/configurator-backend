@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 // phaseVolI — приёмка волны Т1и на стенде (ЗАПИСЬ): тома создаёт код бакенда (ngp.VolumeProps),

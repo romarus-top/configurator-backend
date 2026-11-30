@@ -3,7 +3,7 @@ package index
 import (
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // Решение владельца 2026-11-26: на блочном устройстве меньше 1 ГиБ том не создать, а системный

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/problem"
 )
 
 type testLookup struct {

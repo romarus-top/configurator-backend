@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 // Р-ПП-2 (docs/dev-notes/приёмка-С-находки.md, «Волна ПП»): клиент AxxonNext показывает имя камеры

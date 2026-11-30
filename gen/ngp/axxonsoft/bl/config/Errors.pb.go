@@ -153,8 +153,8 @@ const file_axxonsoft_bl_config_Errors_proto_rawDesc = "" +
 	"\x16CONFIG_ERROR_NOT_FOUND\x10\x01\x12\"\n" +
 	"\x1eCONFIG_ERROR_PERMISSION_DENIED\x10\x02\x12\x1e\n" +
 	"\x1aCONFIG_ERROR_UNIMPLEMENTED\x10\x03\x12!\n" +
-	"\x1dCONFIG_ERROR_INVALID_ARGUMENT\x10\x04B\xdd\x01\n" +
-	"\x17com.axxonsoft.bl.configB\vErrorsProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x1dCONFIG_ERROR_INVALID_ARGUMENT\x10\x04B\xc6\x01\n" +
+	"\x17com.axxonsoft.bl.configB\vErrorsProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_Errors_proto_rawDescOnce sync.Once

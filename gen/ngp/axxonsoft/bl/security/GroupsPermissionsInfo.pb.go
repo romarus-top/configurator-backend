@@ -237,8 +237,8 @@ const file_axxonsoft_bl_security_GroupsPermissionsInfo_proto_rawDesc = "" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\x8e\x01\n" +
 	"!ListGroupsPermissionsInfoResponse\x12A\n" +
 	"\x05items\x18\x01 \x03(\v2+.axxonsoft.bl.security.GroupPermissionsInfoR\x05items\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageTokenB\xf8\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x1aGroupsPermissionsInfoProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageTokenB\xe1\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x1aGroupsPermissionsInfoProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_GroupsPermissionsInfo_proto_rawDescOnce sync.Once

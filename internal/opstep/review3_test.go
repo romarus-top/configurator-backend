@@ -1,18 +1,18 @@
 package opstep_test
 
 import (
+	"configurator-backend/internal/opstep"
 	"encoding/json"
-	"github.com/romarus-top/configurator-backend/internal/opstep"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/unitid"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/unitid"
 )
 
 func TestDeleteReadErrorIsRetried(t *testing.T) {

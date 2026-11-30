@@ -8,7 +8,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	discoverypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/discovery"
+	discoverypb "configurator-backend/gen/ngp/axxonsoft/bl/discovery"
 )
 
 // Probe возвращает описание отвечающего устройства с известным brand.

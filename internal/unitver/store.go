@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // KV — часть ngp.Conn, которой пользуется unitver. Токен пользователя — в ctx (ngp.WithToken).

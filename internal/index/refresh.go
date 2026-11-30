@@ -6,7 +6,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/unitver"
 )
 
 // CameraRefresh — свежие камеры и записи SharedKV для точечного перечитывания по событию NGP

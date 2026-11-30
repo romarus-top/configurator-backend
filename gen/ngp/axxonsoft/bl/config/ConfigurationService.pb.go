@@ -2366,8 +2366,8 @@ const file_axxonsoft_bl_config_ConfigurationService_proto_rawDesc = "" +
 	"\x16SetTemplateAssignments\x122.axxonsoft.bl.config.SetTemplateAssignmentsRequest\x1a3.axxonsoft.bl.config.SetTemplateAssignmentsResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/configurator/assignments\x12\xa2\x01\n" +
 	"\x11BatchGetTemplates\x12-.axxonsoft.bl.config.BatchGetTemplatesRequest\x1a..axxonsoft.bl.config.BatchGetTemplatesResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/configurator/templates:batchGet\x12\xa2\x01\n" +
 	"\x11BatchGetFactories\x12-.axxonsoft.bl.config.BatchGetFactoriesRequest\x1a..axxonsoft.bl.config.BatchGetFactoriesResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/v1/configurator/factories:batchGet\x12\x9e\x01\n" +
-	"\x10ListSimilarUnits\x12,.axxonsoft.bl.config.ListSimilarUnitsRequest\x1a-.axxonsoft.bl.config.ListSimilarUnitsResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/configurator/units:listSimilarB\xeb\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x19ConfigurationServiceProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x10ListSimilarUnits\x12,.axxonsoft.bl.config.ListSimilarUnitsRequest\x1a-.axxonsoft.bl.config.ListSimilarUnitsResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/v1/configurator/units:listSimilarB\xd4\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x19ConfigurationServiceProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_ConfigurationService_proto_rawDescOnce sync.Once

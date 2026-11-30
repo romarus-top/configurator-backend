@@ -194,8 +194,8 @@ const file_axxonsoft_bl_security_Role_proto_rawDesc = "" +
 	"supervisor\x18\x06 \x01(\tR\n" +
 	"supervisor\x12+\n" +
 	"\x11export_supervisor\x18\b \x01(\tR\x10exportSupervisor\x12G\n" +
-	"\frestrictions\x18\a \x01(\v2#.axxonsoft.bl.security.RestrictionsR\frestrictionsB\xe7\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\tRoleProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\frestrictions\x18\a \x01(\v2#.axxonsoft.bl.security.RestrictionsR\frestrictionsB\xd0\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\tRoleProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_Role_proto_rawDescOnce sync.Once

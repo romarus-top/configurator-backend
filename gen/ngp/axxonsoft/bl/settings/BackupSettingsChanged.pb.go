@@ -84,8 +84,8 @@ const file_axxonsoft_bl_settings_BackupSettingsChanged_proto_rawDesc = "" +
 	"1axxonsoft/bl/settings/BackupSettingsChanged.proto\x12\x15axxonsoft.bl.settings\x1a google/protobuf/field_mask.proto\"a\n" +
 	"\x15BackupSettingsChanged\x12\x12\n" +
 	"\x04etag\x18\x01 \x01(\tR\x04etag\x124\n" +
-	"\achanges\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\achangesB\xf8\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x1aBackupSettingsChangedProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\achanges\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\achangesB\xe1\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x1aBackupSettingsChangedProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_BackupSettingsChanged_proto_rawDescOnce sync.Once

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/oprun"
+	"configurator-backend/internal/oprun"
 )
 
 // Р-ПП-2: шаг patch с именем камеры с одним каналом пишет имя в DeviceIpint и очищает имя

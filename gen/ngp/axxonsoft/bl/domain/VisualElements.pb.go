@@ -7,7 +7,7 @@
 package domain
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -375,8 +375,8 @@ const file_axxonsoft_bl_domain_VisualElements_proto_rawDesc = "" +
 	"\x05valueB\t\n" +
 	"\aelement\"]\n" +
 	"\x0eVisualElements\x12K\n" +
-	"\x0fvisual_elements\x18\x01 \x03(\v2\".axxonsoft.bl.domain.VisualElementR\x0evisualElementsB\xe5\x01\n" +
-	"\x17com.axxonsoft.bl.domainB\x13VisualElementsProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
+	"\x0fvisual_elements\x18\x01 \x03(\v2\".axxonsoft.bl.domain.VisualElementR\x0evisualElementsB\xce\x01\n" +
+	"\x17com.axxonsoft.bl.domainB\x13VisualElementsProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/domain\xa2\x02\x03ABD\xaa\x02\x13Axxonsoft.Bl.Domain\xca\x02\x13Axxonsoft\\Bl\\Domain\xe2\x02\x1fAxxonsoft\\Bl\\Domain\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Domainb\x06proto3"
 
 var (
 	file_axxonsoft_bl_domain_VisualElements_proto_rawDescOnce sync.Once

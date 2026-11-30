@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
 )
 
 func TestCameraStreamsFromListCameras(t *testing.T) {

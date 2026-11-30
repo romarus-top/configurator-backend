@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 )
 
 var reviewAt = time.Date(2026, 11, 16, 13, 0, 0, 0, time.UTC)

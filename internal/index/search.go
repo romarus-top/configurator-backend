@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"configurator-backend/internal/kinds"
 )
 
 func searchEntry(entry Entry, query string, fields []string) (string, bool) {

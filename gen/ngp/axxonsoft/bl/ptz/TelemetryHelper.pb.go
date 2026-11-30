@@ -219,8 +219,8 @@ const file_axxonsoft_bl_ptz_TelemetryHelper_proto_rawDesc = "" +
 	"\x06Limits\x12<\n" +
 	"\rrelative_step\x18\x01 \x01(\v2\x17.axxonsoft.bl.ptz.RangeR\frelativeStep\x12B\n" +
 	"\x10continuous_speed\x18\x02 \x01(\v2\x17.axxonsoft.bl.ptz.RangeR\x0fcontinuousSpeed\x12D\n" +
-	"\x11absolute_position\x18\x03 \x01(\v2\x17.axxonsoft.bl.ptz.RangeR\x10absolutePositionB\xd4\x01\n" +
-	"\x14com.axxonsoft.bl.ptzB\x14TelemetryHelperProtoP\x01ZDgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/ptz\xa2\x02\x03ABP\xaa\x02\x10Axxonsoft.Bl.Ptz\xca\x02\x10Axxonsoft\\Bl\\Ptz\xe2\x02\x1cAxxonsoft\\Bl\\Ptz\\GPBMetadata\xea\x02\x12Axxonsoft::Bl::Ptzb\x06proto3"
+	"\x11absolute_position\x18\x03 \x01(\v2\x17.axxonsoft.bl.ptz.RangeR\x10absolutePositionB\xbd\x01\n" +
+	"\x14com.axxonsoft.bl.ptzB\x14TelemetryHelperProtoP\x01Z-configurator-backend/gen/ngp/axxonsoft/bl/ptz\xa2\x02\x03ABP\xaa\x02\x10Axxonsoft.Bl.Ptz\xca\x02\x10Axxonsoft\\Bl\\Ptz\xe2\x02\x1cAxxonsoft\\Bl\\Ptz\\GPBMetadata\xea\x02\x12Axxonsoft::Bl::Ptzb\x06proto3"
 
 var (
 	file_axxonsoft_bl_ptz_TelemetryHelper_proto_rawDescOnce sync.Once

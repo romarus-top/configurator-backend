@@ -167,8 +167,8 @@ const file_axxonsoft_bl_license_Status_proto_rawDesc = "" +
 	"\rLEASE_EXPIRED\x10\x06\x12\x0f\n" +
 	"\vUNAVAILABLE\x10\a\x12\n" +
 	"\n" +
-	"\x05OTHER\x10\x8fNB\xe3\x01\n" +
-	"\x18com.axxonsoft.bl.licenseB\vStatusProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license\xa2\x02\x03ABL\xaa\x02\x14Axxonsoft.Bl.License\xca\x02\x14Axxonsoft\\Bl\\License\xe2\x02 Axxonsoft\\Bl\\License\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Licenseb\x06proto3"
+	"\x05OTHER\x10\x8fNB\xcc\x01\n" +
+	"\x18com.axxonsoft.bl.licenseB\vStatusProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/license\xa2\x02\x03ABL\xaa\x02\x14Axxonsoft.Bl.License\xca\x02\x14Axxonsoft\\Bl\\License\xe2\x02 Axxonsoft\\Bl\\License\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Licenseb\x06proto3"
 
 var (
 	file_axxonsoft_bl_license_Status_proto_rawDescOnce sync.Once

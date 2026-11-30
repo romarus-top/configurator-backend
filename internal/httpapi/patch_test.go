@@ -12,16 +12,16 @@ import (
 	"testing"
 	"time"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/sse"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
-	"github.com/romarus-top/configurator-backend/tests/fakengp/data"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/sse"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -132,6 +132,7 @@ type patchEnv struct {
 	runner     *oprun.Runner
 	records    *oprec.Store
 	operations *OperationService
+	writer     *UnitWriter
 	source     IndexSource
 	sessions   Sessions
 }
@@ -208,15 +209,16 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 	runner := &oprun.Runner{Instance: "test", Sessions: sessions, KV: conn, Conn: conn,
 		Records: records, Stepper: stepper, Publisher: pubs, OnDone: stepper.Forget}
 	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default()}
+	writer := &UnitWriter{NGP: hooked, Versions: versions, Instance: "test", Publisher: pubs, Operations: records}
 	h, _ := newTestServerWith(t, Deps{
 		Conn: conn, Sessions: sessions,
 		IndexSource: source,
-		Writer:      &UnitWriter{NGP: hooked, Versions: versions, Instance: "test", Publisher: pubs, Operations: records},
+		Writer:      writer,
 		Operations:  operations,
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,
 		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records,
-		source: source, sessions: sessions, operations: operations}
+		source: source, sessions: sessions, operations: operations, writer: writer}
 }
 
 func (e *patchEnv) get(t *testing.T, uid string) (map[string]any, string) {

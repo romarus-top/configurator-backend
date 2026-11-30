@@ -1302,3 +1302,23 @@
 - **TDD и проверка:** красные — цикл принимался, description терялся, сосед не получал события, readonly/GetSpace/JWT/API отсутствовали. `go vet ./... && go test -race ./tests/fakengp/... ./internal/ngp/... && go test ./...` зелёное; первый полный прогон выявил и помог исправить приём JWT после перезапуска и used старых томов.
 - **Следующей волне:** X3/W4 используют указанные сигнатуры; `GetSpace` возвращает `(free,total)`, `TokenIssuer` не проверяет подпись; `internal/live` уже принимает `relations/Relation.*`.
 - **Ревью (Claude, 2026-11-30):** принято с первого раунда. Diff прочитан по существу; свой прогон `go vet`, `go test -race ./tests/fakengp/... ./internal/ngp/...`, `go test ./...` — зелёный; `PROTOTYPE=1.3 make accept` — «принят»; красный `PROTOTYPE=1.3б` — те же три обязательные строки, что до волны. Открыто для A6: в режиме двух реплик (`scripts/run2.sh`) обе подделки считают текущим узлом первый выделенный сервер и выдают одинаковый `iss`; сценарий «разные `Me.serverId` на двух экземплярах» требует узла реплики в `/control/replicas` или `Options`.
+
+
+### 2026-11-30 · p13b-x3-w4 · Перенос папки, writeStopped, serverId и freeBytes
+- **Сделано:** шаг `move` папки с проверками домена/цикла, сохранением name/description, разбором через `ListGroups`, откатом и redo; HTTP `moveUnit` и шаг операции используют его. PATCH тома идёт через записи `OperationService`, пишет `readonly` и поддерживает откат.
+- **Состояние тома:** после записи шаг ждёт `MOUNTED`, а не сглаживает `UNMOUNTED` при чтении. Поэтому PATCH и следующий GET сохраняют `state=ready` после секундного перемонтирования подделки.
+- **Место и узел:** `internal/serverdisks` реализует формулу ADR-025, кэш 5 с и сброс после своих шагов с томом/хранилищем. `Me.serverId` берётся из `iss`; индекс теперь сохраняет NGP-имя и выделенных узлов. Для `GetSpace` корень `D:` преобразуется в `D:\`.
+- **Файлы:** `internal/opstep`, `internal/httpapi`, `internal/index`, `internal/kinds`, новый `internal/serverdisks`, связка `cmd/configurator/main.go`; состояние в `.kimi-code/AGENTS.md`.
+- **TDD:** красные прогоны показали серверную ветку move у папки, чтение камеры у тома, отсутствие `serverdisks`, HTTP-полей и ожиданий writable/Node.ID; после реализации все новые тесты зелёные.
+- **Проверка:** `go vet ./...` и полный `go test -race ./...` — зелёные. `PROTOTYPE=1.3 make accept` и `PROTOTYPE=1.3б make accept` не запустились: отсутствует `deploy/dev.env`; создавать или читать его brief запрещает.
+- **Подделка:** роли пользователей и отказ `ChangeGroups` не администратору не моделируются. `TestMoveFolderNotAdminDenied` подставляет `PERMISSION_DENIED` на RPC, поэтому строка `api-access.js:323` настоящей приёмкой не подтверждена.
+- **UNVERIFIED:** живой NGP не запускался; отказ не администратора, обновление `iss` после продления на другом узле и рост `used_bytes` при реальной записи не проверялись.
+
+
+### 2026-11-30 · p13b-x3-w4-r2 · Размер каталога из GetSpace
+- **Сделано:** у диска-каталога с исходным `sizeBytes=0` HTTP использует `total` из успешного `GetSpace` как верхнюю границу `freeBytes` и как `sizeBytes` в ответе сервера. Ненулевой размер блочного устройства не меняется. При ошибке `GetSpace` поле `freeBytes` отсутствует, а размер остаётся прежним.
+- **Файлы:** `internal/httpapi/{server_disks,unitrender}.go`, `server_disks_test.go`; уточнено состояние в `.kimi-code/AGENTS.md`.
+- **Решение:** сигнатура `serverdisks.Free` не изменилась — HTTP передаёт в неё уже известный `total`, поэтому отдельный тест `TestFreeBytesZeroSizeUsesTotal` не потребовался.
+- **TDD:** `TestServerDisksFreeBytesDirectoryZeroSize` сначала упал на `sizeBytes=0`; после правки проверяет `sizeBytes=1000`, `freeBytes=550` по формуле и прежний нулевой размер при ошибке.
+- **Проверка:** `go vet ./...`, `go test -race ./internal/serverdisks/... ./internal/httpapi/...` и `go test ./...` — зелёные. `make accept` по brief не запускался.
+- **Ревью (Claude, 2026-11-30):** принято после раунда 2 (`freeBytes` у каталога с размером 0 — размер из `GetSpace.total`). Diff прочитан по существу; свой `go vet` и `go test -race ./...` — зелёные. `PROTOTYPE=1.3б make accept` в worktree: три целевые строки — 412 из-за версии набора `"1"` в тестах (Р-2), до кода шага не доходят; владелец перевёл их в `known_fail` (план 1.3б, раздел 4.1, «Итог волны 2»). Отказ не администратору подделкой не моделируется — для A6.

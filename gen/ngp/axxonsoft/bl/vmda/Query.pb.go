@@ -7,7 +7,7 @@
 package vmda
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -1192,9 +1192,9 @@ const file_axxonsoft_bl_vmda_Query_proto_rawDesc = "" +
 	"\x0eCrossDirection\x12\b\n" +
 	"\x04Both\x10\x00\x12\f\n" +
 	"\bPositive\x10\x01\x12\f\n" +
-	"\bNegative\x10\x02B\xd0\x01\n" +
+	"\bNegative\x10\x02B\xb9\x01\n" +
 	"\x15com.axxonsoft.bl.vmdaB\n" +
-	"QueryProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/vmda\xa2\x02\x03ABV\xaa\x02\x11Axxonsoft.Bl.Vmda\xca\x02\x11Axxonsoft\\Bl\\Vmda\xe2\x02\x1dAxxonsoft\\Bl\\Vmda\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Vmdab\x06proto3"
+	"QueryProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/vmda\xa2\x02\x03ABV\xaa\x02\x11Axxonsoft.Bl.Vmda\xca\x02\x11Axxonsoft\\Bl\\Vmda\xe2\x02\x1dAxxonsoft\\Bl\\Vmda\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Vmdab\x06proto3"
 
 var (
 	file_axxonsoft_bl_vmda_Query_proto_rawDescOnce sync.Once

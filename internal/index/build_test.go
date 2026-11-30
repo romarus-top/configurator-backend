@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
+	"configurator-backend/internal/extid"
 )
 
 const (

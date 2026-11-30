@@ -3,7 +3,7 @@ package fakengp
 import (
 	"context"
 
-	licensepb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/license"
+	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
 )
 
 // IsPossibleToLaunch выполняет Probe без резерва лицензии.

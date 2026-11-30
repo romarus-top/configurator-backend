@@ -328,8 +328,8 @@ const file_axxonsoft_bl_package_InstallationPackageProvider_proto_rawDesc = "" +
 	"\x04data\x18\x02 \x01(\fR\x04data2\xb7\x02\n" +
 	"\x1bInstallationPackageProvider\x12\x89\x01\n" +
 	"\x18CheckPackageAvailability\x125.axxonsoft.bl.package.CheckPackageAvailabilityRequest\x1a6.axxonsoft.bl.package.CheckPackageAvailabilityResponse\x12\x8b\x01\n" +
-	"\x18DownloadInstallerPackage\x125.axxonsoft.bl.package.DownloadInstallerPackageRequest\x1a6.axxonsoft.bl.package.DownloadInstallerPackageResponse0\x01B\xf8\x01\n" +
-	"\x18com.axxonsoft.bl.packageB InstallationPackageProviderProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/package\xa2\x02\x03ABP\xaa\x02\x14Axxonsoft.Bl.Package\xca\x02\x14Axxonsoft\\Bl\\Package\xe2\x02 Axxonsoft\\Bl\\Package\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Packageb\x06proto3"
+	"\x18DownloadInstallerPackage\x125.axxonsoft.bl.package.DownloadInstallerPackageRequest\x1a6.axxonsoft.bl.package.DownloadInstallerPackageResponse0\x01B\xe1\x01\n" +
+	"\x18com.axxonsoft.bl.packageB InstallationPackageProviderProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/package\xa2\x02\x03ABP\xaa\x02\x14Axxonsoft.Bl.Package\xca\x02\x14Axxonsoft\\Bl\\Package\xe2\x02 Axxonsoft\\Bl\\Package\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Packageb\x06proto3"
 
 var (
 	file_axxonsoft_bl_package_InstallationPackageProvider_proto_rawDescOnce sync.Once

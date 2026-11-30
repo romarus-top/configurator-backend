@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/romarus-top/configurator-backend/internal/unitver"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 func createStreamForDelete(t *testing.T, e *patchEnv, name string) map[string]any {

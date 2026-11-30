@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/standreset"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/standreset"
 )
 
 // standKV — режим стенда CONFIGURATOR_TEST_STAND=ngp поверх своего соединения с NGP,

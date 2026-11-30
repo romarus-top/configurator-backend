@@ -5,7 +5,7 @@ import (
 	"maps"
 	"slices"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	"configurator-backend/internal/ngp"
 )
 
 // Cleanup — изменения SharedKV после удаления объектов. Set и Remove должны попасть

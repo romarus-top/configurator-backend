@@ -665,8 +665,8 @@ const file_axxonsoft_bl_archive_BackupSource_proto_rawDesc = "" +
 	"MakeBackup\x12'.axxonsoft.bl.archive.MakeBackupRequest\x1a(.axxonsoft.bl.archive.MakeBackupResponse\x12e\n" +
 	"\fCancelBackup\x12).axxonsoft.bl.archive.CancelBackupRequest\x1a*.axxonsoft.bl.archive.CancelBackupResponse\x12w\n" +
 	"\x12IsBackupInProgress\x12/.axxonsoft.bl.archive.IsBackupInProgressRequest\x1a0.axxonsoft.bl.archive.IsBackupInProgressResponse\x12n\n" +
-	"\x0fGetRestProgress\x12,.axxonsoft.bl.archive.GetRestProgressRequest\x1a-.axxonsoft.bl.archive.GetRestProgressResponseB\xe9\x01\n" +
-	"\x18com.axxonsoft.bl.archiveB\x11BackupSourceProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive\xa2\x02\x03ABA\xaa\x02\x14Axxonsoft.Bl.Archive\xca\x02\x14Axxonsoft\\Bl\\Archive\xe2\x02 Axxonsoft\\Bl\\Archive\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Archiveb\x06proto3"
+	"\x0fGetRestProgress\x12,.axxonsoft.bl.archive.GetRestProgressRequest\x1a-.axxonsoft.bl.archive.GetRestProgressResponseB\xd2\x01\n" +
+	"\x18com.axxonsoft.bl.archiveB\x11BackupSourceProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/archive\xa2\x02\x03ABA\xaa\x02\x14Axxonsoft.Bl.Archive\xca\x02\x14Axxonsoft\\Bl\\Archive\xe2\x02 Axxonsoft\\Bl\\Archive\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Archiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_archive_BackupSource_proto_rawDescOnce sync.Once

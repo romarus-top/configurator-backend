@@ -4,7 +4,7 @@ import (
 	"encoding/base32"
 	"strings"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
 // serverDisksProp — служебное свойство сервера набора: его диски status.observed.disks.

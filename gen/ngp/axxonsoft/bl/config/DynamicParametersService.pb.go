@@ -344,8 +344,8 @@ const file_axxonsoft_bl_config_DynamicParametersService_proto_rawDesc = "" +
 	"\x06FAILED\x10\x012\xa5\x03\n" +
 	"\x18DynamicParametersService\x12\xbc\x01\n" +
 	"\x18AcquireDynamicParameters\x124.axxonsoft.bl.config.AcquireDynamicParametersRequest\x1a5.axxonsoft.bl.config.AcquireDynamicParametersResponse\"3\x82\xd3\xe4\x93\x02-\x12+/v1/configurator/dynamic-parameters:acquire\x12\xc9\x01\n" +
-	"\x1bAcquireDeviceAdditionalData\x127.axxonsoft.bl.config.AcquireDeviceAdditionalDataRequest\x1a8.axxonsoft.bl.config.AcquireDeviceAdditionalDataResponse\"7\x82\xd3\xe4\x93\x021\x12//v1/configurator/device-additional-data:acquireB\xef\x01\n" +
-	"\x17com.axxonsoft.bl.configB\x1dDynamicParametersServiceProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
+	"\x1bAcquireDeviceAdditionalData\x127.axxonsoft.bl.config.AcquireDeviceAdditionalDataRequest\x1a8.axxonsoft.bl.config.AcquireDeviceAdditionalDataResponse\"7\x82\xd3\xe4\x93\x021\x12//v1/configurator/device-additional-data:acquireB\xd8\x01\n" +
+	"\x17com.axxonsoft.bl.configB\x1dDynamicParametersServiceProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/config\xa2\x02\x03ABC\xaa\x02\x13Axxonsoft.Bl.Config\xca\x02\x13Axxonsoft\\Bl\\Config\xe2\x02\x1fAxxonsoft\\Bl\\Config\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Configb\x06proto3"
 
 var (
 	file_axxonsoft_bl_config_DynamicParametersService_proto_rawDescOnce sync.Once

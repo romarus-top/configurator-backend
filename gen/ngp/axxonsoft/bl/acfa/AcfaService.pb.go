@@ -3266,8 +3266,8 @@ const file_axxonsoft_bl_acfa_AcfaService_proto_rawDesc = "" +
 	"\x0fListUnitsStates\x12).axxonsoft.bl.acfa.ListUnitsStatesRequest\x1a*.axxonsoft.bl.acfa.ListUnitsStatesResponse0\x01\x12b\n" +
 	"\rListUnitTypes\x12'.axxonsoft.bl.acfa.ListUnitTypesRequest\x1a(.axxonsoft.bl.acfa.ListUnitTypesResponse\x12b\n" +
 	"\rPerformAction\x12'.axxonsoft.bl.acfa.PerformActionRequest\x1a(.axxonsoft.bl.acfa.PerformActionResponse\x12a\n" +
-	"\fDownloadData\x12&.axxonsoft.bl.acfa.DownloadDataRequest\x1a'.axxonsoft.bl.acfa.DownloadDataResponse0\x01B\xd6\x01\n" +
-	"\x15com.axxonsoft.bl.acfaB\x10AcfaServiceProtoP\x01ZEgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/acfa\xa2\x02\x03ABA\xaa\x02\x11Axxonsoft.Bl.Acfa\xca\x02\x11Axxonsoft\\Bl\\Acfa\xe2\x02\x1dAxxonsoft\\Bl\\Acfa\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Acfab\x06proto3"
+	"\fDownloadData\x12&.axxonsoft.bl.acfa.DownloadDataRequest\x1a'.axxonsoft.bl.acfa.DownloadDataResponse0\x01B\xbf\x01\n" +
+	"\x15com.axxonsoft.bl.acfaB\x10AcfaServiceProtoP\x01Z.configurator-backend/gen/ngp/axxonsoft/bl/acfa\xa2\x02\x03ABA\xaa\x02\x11Axxonsoft.Bl.Acfa\xca\x02\x11Axxonsoft\\Bl\\Acfa\xe2\x02\x1dAxxonsoft\\Bl\\Acfa\\GPBMetadata\xea\x02\x13Axxonsoft::Bl::Acfab\x06proto3"
 
 var (
 	file_axxonsoft_bl_acfa_AcfaService_proto_rawDescOnce sync.Once

@@ -7,8 +7,8 @@
 package events
 
 import (
-	errors "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/errors"
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	errors "configurator-backend/gen/ngp/axxonsoft/bl/errors"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -4331,8 +4331,8 @@ const file_axxonsoft_bl_events_EventHistory_proto_rawDesc = "" +
 	"\x12FindSimilarObjects\x12..axxonsoft.bl.events.FindSimilarObjectsRequest\x1a/.axxonsoft.bl.events.FindSimilarObjectsResponse0\x01\x12x\n" +
 	"\x13FindSimilarObjects2\x12..axxonsoft.bl.events.FindSimilarObjectsRequest\x1a/.axxonsoft.bl.events.FindSimilarObjectsResponse0\x01\x12h\n" +
 	"\rFindStrangers\x12).axxonsoft.bl.events.FindStrangersRequest\x1a*.axxonsoft.bl.events.FindStrangersResponse0\x01\x12\x83\x01\n" +
-	"\x16FindStrangersByObjects\x122.axxonsoft.bl.events.FindStrangersByObjectsRequest\x1a3.axxonsoft.bl.events.FindStrangersByObjectsResponse0\x01B\xe3\x01\n" +
-	"\x17com.axxonsoft.bl.eventsB\x11EventHistoryProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Events\xca\x02\x13Axxonsoft\\Bl\\Events\xe2\x02\x1fAxxonsoft\\Bl\\Events\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Eventsb\x06proto3"
+	"\x16FindStrangersByObjects\x122.axxonsoft.bl.events.FindStrangersByObjectsRequest\x1a3.axxonsoft.bl.events.FindStrangersByObjectsResponse0\x01B\xcc\x01\n" +
+	"\x17com.axxonsoft.bl.eventsB\x11EventHistoryProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/events\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Events\xca\x02\x13Axxonsoft\\Bl\\Events\xe2\x02\x1fAxxonsoft\\Bl\\Events\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Eventsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_events_EventHistory_proto_rawDescOnce sync.Once

@@ -7,7 +7,7 @@
 package bookmarks
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -844,8 +844,8 @@ const file_axxonsoft_bl_bookmarks_BookmarkService_proto_rawDesc = "" +
 	"\x0eUpdateBookmark\x12-.axxonsoft.bl.bookmarks.UpdateBookmarkRequest\x1a..axxonsoft.bl.bookmarks.UpdateBookmarkResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/bookmarks:update\x12\x90\x01\n" +
 	"\x0eDeleteBookmark\x12-.axxonsoft.bl.bookmarks.DeleteBookmarkRequest\x1a..axxonsoft.bl.bookmarks.DeleteBookmarkResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/bookmarks:delete\x12\x9c\x01\n" +
 	"\x0fSetExportedTime\x12..axxonsoft.bl.bookmarks.SetExportedTimeRequest\x1a/.axxonsoft.bl.bookmarks.SetExportedTimeResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/v1/bookmarks:setExportedTime\x12\x8c\x01\n" +
-	"\vRenderTrack\x12*.axxonsoft.bl.bookmarks.RenderTrackRequest\x1a+.axxonsoft.bl.bookmarks.RenderTrackResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/bookmarks:renderTrackB\xf8\x01\n" +
-	"\x1acom.axxonsoft.bl.bookmarksB\x14BookmarkServiceProtoP\x01ZJgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/bookmarks\xa2\x02\x03ABB\xaa\x02\x16Axxonsoft.Bl.Bookmarks\xca\x02\x16Axxonsoft\\Bl\\Bookmarks\xe2\x02\"Axxonsoft\\Bl\\Bookmarks\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Bookmarksb\x06proto3"
+	"\vRenderTrack\x12*.axxonsoft.bl.bookmarks.RenderTrackRequest\x1a+.axxonsoft.bl.bookmarks.RenderTrackResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/bookmarks:renderTrackB\xe1\x01\n" +
+	"\x1acom.axxonsoft.bl.bookmarksB\x14BookmarkServiceProtoP\x01Z3configurator-backend/gen/ngp/axxonsoft/bl/bookmarks\xa2\x02\x03ABB\xaa\x02\x16Axxonsoft.Bl.Bookmarks\xca\x02\x16Axxonsoft\\Bl\\Bookmarks\xe2\x02\"Axxonsoft\\Bl\\Bookmarks\\GPBMetadata\xea\x02\x18Axxonsoft::Bl::Bookmarksb\x06proto3"
 
 var (
 	file_axxonsoft_bl_bookmarks_BookmarkService_proto_rawDescOnce sync.Once

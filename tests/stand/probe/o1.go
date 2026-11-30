@@ -27,12 +27,12 @@ import (
 
 	"google.golang.org/grpc/status"
 
-	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
-	securitypb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security"
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
+	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 )
 
 const o1SV = "http://127.0.0.1:4000/v1"

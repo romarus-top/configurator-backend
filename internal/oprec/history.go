@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/unitver"
 )
 
 const historyLifetime = 7 * 24 * time.Hour

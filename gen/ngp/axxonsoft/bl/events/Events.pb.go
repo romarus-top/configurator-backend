@@ -7,7 +7,7 @@
 package events
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	anypb "google.golang.org/protobuf/types/known/anypb"
@@ -14627,8 +14627,8 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\x05S_LOW\x10\x01\x12\f\n" +
 	"\bS_MEDIUM\x10\x05\x12\x0e\n" +
 	"\n" +
-	"S_CRITICAL\x10\tB\xdd\x01\n" +
-	"\x17com.axxonsoft.bl.eventsB\vEventsProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Events\xca\x02\x13Axxonsoft\\Bl\\Events\xe2\x02\x1fAxxonsoft\\Bl\\Events\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Eventsb\x06proto3"
+	"S_CRITICAL\x10\tB\xc6\x01\n" +
+	"\x17com.axxonsoft.bl.eventsB\vEventsProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/events\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Events\xca\x02\x13Axxonsoft\\Bl\\Events\xe2\x02\x1fAxxonsoft\\Bl\\Events\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Eventsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_events_Events_proto_rawDescOnce sync.Once

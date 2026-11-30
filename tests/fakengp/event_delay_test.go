@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	"github.com/romarus-top/configurator-backend/tests/fakengp"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	"configurator-backend/tests/fakengp"
 )
 
 // В1 (docs/plans/С-ADR-024.md, раздел 2.1): задержка событий подписки — средство сценариев гонки

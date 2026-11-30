@@ -299,8 +299,8 @@ const file_axxonsoft_bl_notifications_GSMNotifier_proto_rawDesc = "" +
 	"\tAS_FAILED\x10\x032\xc0\x02\n" +
 	"\vGSMNotifier\x12\x84\x01\n" +
 	"\aSendSMS\x12*.axxonsoft.bl.notifications.SendSMSRequest\x1a+.axxonsoft.bl.notifications.SendSMSResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/v1/notifier/sms:send\x12\xa9\x01\n" +
-	"\x11GetActionStateGSM\x124.axxonsoft.bl.notifications.GetActionStateGSMRequest\x1a5.axxonsoft.bl.notifications.GetActionStateGSMResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/notifier/sms/actionstateB\x8c\x02\n" +
-	"\x1ecom.axxonsoft.bl.notificationsB\x10GSMNotifierProtoP\x01ZNgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/notifications\xa2\x02\x03ABN\xaa\x02\x1aAxxonsoft.Bl.Notifications\xca\x02\x1aAxxonsoft\\Bl\\Notifications\xe2\x02&Axxonsoft\\Bl\\Notifications\\GPBMetadata\xea\x02\x1cAxxonsoft::Bl::Notificationsb\x06proto3"
+	"\x11GetActionStateGSM\x124.axxonsoft.bl.notifications.GetActionStateGSMRequest\x1a5.axxonsoft.bl.notifications.GetActionStateGSMResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/v1/notifier/sms/actionstateB\xf5\x01\n" +
+	"\x1ecom.axxonsoft.bl.notificationsB\x10GSMNotifierProtoP\x01Z7configurator-backend/gen/ngp/axxonsoft/bl/notifications\xa2\x02\x03ABN\xaa\x02\x1aAxxonsoft.Bl.Notifications\xca\x02\x1aAxxonsoft\\Bl\\Notifications\xe2\x02&Axxonsoft\\Bl\\Notifications\\GPBMetadata\xea\x02\x1cAxxonsoft::Bl::Notificationsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_notifications_GSMNotifier_proto_rawDescOnce sync.Once

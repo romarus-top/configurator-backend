@@ -279,8 +279,8 @@ const file_axxonsoft_bl_archive_ArchiveVolumeService_proto_rawDesc = "" +
 	"\tENCRYPTED\x10\x04\x12\x14\n" +
 	"\x10INVALID_ARGUMENT\x10\x052\xa1\x01\n" +
 	"\x14ArchiveVolumeService\x12\x88\x01\n" +
-	"\vProbeVolume\x12(.axxonsoft.bl.archive.ProbeVolumeRequest\x1a).axxonsoft.bl.archive.ProbeVolumeResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/archive/volumes:probeB\xf1\x01\n" +
-	"\x18com.axxonsoft.bl.archiveB\x19ArchiveVolumeServiceProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/archive\xa2\x02\x03ABA\xaa\x02\x14Axxonsoft.Bl.Archive\xca\x02\x14Axxonsoft\\Bl\\Archive\xe2\x02 Axxonsoft\\Bl\\Archive\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Archiveb\x06proto3"
+	"\vProbeVolume\x12(.axxonsoft.bl.archive.ProbeVolumeRequest\x1a).axxonsoft.bl.archive.ProbeVolumeResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/v1/archive/volumes:probeB\xda\x01\n" +
+	"\x18com.axxonsoft.bl.archiveB\x19ArchiveVolumeServiceProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/archive\xa2\x02\x03ABA\xaa\x02\x14Axxonsoft.Bl.Archive\xca\x02\x14Axxonsoft\\Bl\\Archive\xe2\x02 Axxonsoft\\Bl\\Archive\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Archiveb\x06proto3"
 
 var (
 	file_axxonsoft_bl_archive_ArchiveVolumeService_proto_rawDescOnce sync.Once

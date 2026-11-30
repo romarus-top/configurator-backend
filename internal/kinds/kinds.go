@@ -34,6 +34,7 @@ var writable = map[string][]string{
 	"camera": {"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks"},
 	"det":    {"name"},
 	"stream": {"name", "res", "fps"},
+	"volume": {"writeStopped"},
 }
 
 // Writable возвращает копию списка полей UnitPatch, которые бакенд правит у вида.

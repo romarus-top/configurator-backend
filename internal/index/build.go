@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/romarus-top/configurator-backend/internal/extid"
-	"github.com/romarus-top/configurator-backend/internal/kinds"
+	"configurator-backend/internal/extid"
+	"configurator-backend/internal/kinds"
 )
 
 // NGP: ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:22, ../ngp.axxon/BL/NativeBL/GroupManager.cpp:88-89.
@@ -1068,8 +1068,21 @@ func allDigits(text string) bool {
 	return true
 }
 
+const nodeNameProperty = "nodeName"
+
+// NodeNameOf возвращает имя узла NGP из EnumerateNodes, а не отображаемое имя сервера.
+func NodeNameOf(entry Entry) string {
+	if name, _ := entry.Properties[nodeNameProperty].(string); name != "" {
+		return name
+	}
+	return entry.Name
+}
+
 func nodeProperties(node Node) map[string]any {
 	properties := map[string]any{"allocated": node.Allocated}
+	if node.ID != "" {
+		properties[nodeNameProperty] = node.ID
+	}
 	if node.Disks != nil {
 		properties[diskProperty] = node.Disks
 	}

@@ -13,10 +13,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/sse"
-	"github.com/romarus-top/configurator-backend/internal/unitid"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/sse"
+	"configurator-backend/internal/unitid"
 )
 
 var (

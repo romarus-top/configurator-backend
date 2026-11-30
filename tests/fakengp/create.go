@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
-	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
 func (s *Server) addCreationLocked(resp *configpb.ChangeConfigResponse, parent *configpb.Unit, force bool) bool {

@@ -7,9 +7,9 @@
 package heatmap
 
 import (
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
-	vmda "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/vmda"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	vmda "configurator-backend/gen/ngp/axxonsoft/bl/vmda"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -1080,8 +1080,8 @@ const file_axxonsoft_bl_heatmap_HeatMap_proto_rawDesc = "" +
 	"\x12BuildEventsHeatmap\x12/.axxonsoft.bl.heatmap.BuildEventsHeatmapRequest\x1a0.axxonsoft.bl.heatmap.BuildEventsHeatmapResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/v1/events-heatmap:build\x12\x98\x01\n" +
 	"\x11BuildFloorHeatmap\x12..axxonsoft.bl.heatmap.BuildFloorHeatmapRequest\x1a/.axxonsoft.bl.heatmap.BuildFloorHeatmapResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/floor-heatmap:build\x12|\n" +
 	"\x13ExecuteHeatmapQuery\x120.axxonsoft.bl.heatmap.ExecuteHeatmapQueryRequest\x1a1.axxonsoft.bl.heatmap.ExecuteHeatmapQueryResponse0\x01\x12\x86\x01\n" +
-	"\x18ExecuteHeatmapQueryTyped\x125.axxonsoft.bl.heatmap.ExecuteHeatmapQueryTypedRequest\x1a1.axxonsoft.bl.heatmap.ExecuteHeatmapQueryResponse0\x01B\xe4\x01\n" +
-	"\x18com.axxonsoft.bl.heatmapB\fHeatMapProtoP\x01ZHgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/heatmap\xa2\x02\x03ABH\xaa\x02\x14Axxonsoft.Bl.Heatmap\xca\x02\x14Axxonsoft\\Bl\\Heatmap\xe2\x02 Axxonsoft\\Bl\\Heatmap\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Heatmapb\x06proto3"
+	"\x18ExecuteHeatmapQueryTyped\x125.axxonsoft.bl.heatmap.ExecuteHeatmapQueryTypedRequest\x1a1.axxonsoft.bl.heatmap.ExecuteHeatmapQueryResponse0\x01B\xcd\x01\n" +
+	"\x18com.axxonsoft.bl.heatmapB\fHeatMapProtoP\x01Z1configurator-backend/gen/ngp/axxonsoft/bl/heatmap\xa2\x02\x03ABH\xaa\x02\x14Axxonsoft.Bl.Heatmap\xca\x02\x14Axxonsoft\\Bl\\Heatmap\xe2\x02 Axxonsoft\\Bl\\Heatmap\\GPBMetadata\xea\x02\x16Axxonsoft::Bl::Heatmapb\x06proto3"
 
 var (
 	file_axxonsoft_bl_heatmap_HeatMap_proto_rawDescOnce sync.Once

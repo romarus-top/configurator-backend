@@ -1302,9 +1302,9 @@ const file_axxonsoft_bl_media_Media_proto_rawDesc = "" +
 	"\x15NETWORK_TRANSPORT_UDP\x10\x03\x12\x1f\n" +
 	"\x1bNETWORK_TRANSPORT_MULTICAST\x10\x04\x12\x1a\n" +
 	"\x16NETWORK_TRANSPORT_AUTO\x10\x05\x12 \n" +
-	"\x1cNETWORK_TRANSPORT_RPC_TUNNEL\x10\x06B\xd6\x01\n" +
+	"\x1cNETWORK_TRANSPORT_RPC_TUNNEL\x10\x06B\xbf\x01\n" +
 	"\x16com.axxonsoft.bl.mediaB\n" +
-	"MediaProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/media\xa2\x02\x03ABM\xaa\x02\x12Axxonsoft.Bl.Media\xca\x02\x12Axxonsoft\\Bl\\Media\xe2\x02\x1eAxxonsoft\\Bl\\Media\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Mediab\x06proto3"
+	"MediaProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/media\xa2\x02\x03ABM\xaa\x02\x12Axxonsoft.Bl.Media\xca\x02\x12Axxonsoft\\Bl\\Media\xe2\x02\x1eAxxonsoft\\Bl\\Media\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Mediab\x06proto3"
 
 var (
 	file_axxonsoft_bl_media_Media_proto_rawDescOnce sync.Once

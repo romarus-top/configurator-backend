@@ -559,8 +559,8 @@ const file_axxonsoft_bl_statistics_Statistics_proto_rawDesc = "" +
 	"\x14SPT_LiveMaxTimeDelta\x10\x1e\x12\x10\n" +
 	"\vSPT_Unknown\x10\xe8\a2\x91\x01\n" +
 	"\x10StatisticService\x12}\n" +
-	"\rGetStatistics\x12%.axxonsoft.bl.statistics.StatsRequest\x1a&.axxonsoft.bl.statistics.StatsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/statistics/getB\xf9\x01\n" +
-	"\x1bcom.axxonsoft.bl.statisticsB\x0fStatisticsProtoP\x01ZKgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/statistics\xa2\x02\x03ABS\xaa\x02\x17Axxonsoft.Bl.Statistics\xca\x02\x17Axxonsoft\\Bl\\Statistics\xe2\x02#Axxonsoft\\Bl\\Statistics\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Statisticsb\x06proto3"
+	"\rGetStatistics\x12%.axxonsoft.bl.statistics.StatsRequest\x1a&.axxonsoft.bl.statistics.StatsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/statistics/getB\xe2\x01\n" +
+	"\x1bcom.axxonsoft.bl.statisticsB\x0fStatisticsProtoP\x01Z4configurator-backend/gen/ngp/axxonsoft/bl/statistics\xa2\x02\x03ABS\xaa\x02\x17Axxonsoft.Bl.Statistics\xca\x02\x17Axxonsoft\\Bl\\Statistics\xe2\x02#Axxonsoft\\Bl\\Statistics\\GPBMetadata\xea\x02\x19Axxonsoft::Bl::Statisticsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_statistics_Statistics_proto_rawDescOnce sync.Once

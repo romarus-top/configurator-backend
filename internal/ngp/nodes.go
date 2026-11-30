@@ -6,9 +6,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/problem"
 
-	domainpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
 )
 
 // NodeInfo — узел из EnumerateNodes и его состояние процесса.

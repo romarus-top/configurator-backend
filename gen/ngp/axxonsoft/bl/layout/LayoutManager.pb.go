@@ -7,8 +7,8 @@
 package layout
 
 import (
-	events "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	events "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -4844,8 +4844,8 @@ const file_axxonsoft_bl_layout_LayoutManager_proto_rawDesc = "" +
 	"\x0fBatchGetLayouts\x12+.axxonsoft.bl.layout.BatchGetLayoutsRequest\x1a,.axxonsoft.bl.layout.BatchGetLayoutsResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/v1/layouts:batchGet\x12p\n" +
 	"\x06Update\x12\".axxonsoft.bl.layout.UpdateRequest\x1a#.axxonsoft.bl.layout.UpdateResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/v1/layouts:update\x12f\n" +
 	"\rLayoutsOnView\x12).axxonsoft.bl.layout.LayoutsOnViewRequest\x1a*.axxonsoft.bl.layout.LayoutsOnViewResponse\x12l\n" +
-	"\x0fUserDataCleanup\x12+.axxonsoft.bl.layout.UserDataCleanupRequest\x1a,.axxonsoft.bl.layout.UserDataCleanupResponseB\xe4\x01\n" +
-	"\x17com.axxonsoft.bl.layoutB\x12LayoutManagerProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/layout\xa2\x02\x03ABL\xaa\x02\x13Axxonsoft.Bl.Layout\xca\x02\x13Axxonsoft\\Bl\\Layout\xe2\x02\x1fAxxonsoft\\Bl\\Layout\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Layoutb\x06proto3"
+	"\x0fUserDataCleanup\x12+.axxonsoft.bl.layout.UserDataCleanupRequest\x1a,.axxonsoft.bl.layout.UserDataCleanupResponseB\xcd\x01\n" +
+	"\x17com.axxonsoft.bl.layoutB\x12LayoutManagerProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/layout\xa2\x02\x03ABL\xaa\x02\x13Axxonsoft.Bl.Layout\xca\x02\x13Axxonsoft\\Bl\\Layout\xe2\x02\x1fAxxonsoft\\Bl\\Layout\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Layoutb\x06proto3"
 
 var (
 	file_axxonsoft_bl_layout_LayoutManager_proto_rawDescOnce sync.Once

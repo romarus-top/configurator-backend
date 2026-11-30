@@ -9,11 +9,11 @@ import (
 	"sort"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/ngp"
-	"github.com/romarus-top/configurator-backend/internal/oprec"
-	"github.com/romarus-top/configurator-backend/internal/oprun"
-	"github.com/romarus-top/configurator-backend/internal/unitver"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/unitver"
 )
 
 const defaultGroupID = "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"
@@ -233,6 +233,9 @@ func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec,
 }
 
 func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, resolved bool) oprun.StepResult {
+	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "volume" {
+		return s.execVolumePatch(ctx, conn, op, item, entry)
+	}
 	spec, err := parsePatch(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
@@ -363,6 +366,9 @@ func (s *Stepper) execFolders(ctx context.Context, conn *ngp.Conn, op oprec.Op, 
 }
 
 func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "volume" {
+		return s.resolveVolumePatch(ctx, conn, op, item, entry, now, waitUntil)
+	}
 	spec, err := parsePatch(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)

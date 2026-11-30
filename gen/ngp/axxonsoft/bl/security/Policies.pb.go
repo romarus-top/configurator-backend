@@ -596,8 +596,8 @@ const file_axxonsoft_bl_security_Policies_proto_rawDesc = "" +
 	"\x1fSIRM_SHOW_WARNING_TO_ADMIN_ONLY\x10\x01\x12\"\n" +
 	"\x1eSIRM_SHOW_WARNING_TO_ALL_USERS\x10\x02\x12'\n" +
 	"#SIRM_DISABLE_UI_FOR_NON_ADMIN_USERS\x10\x03\x12 \n" +
-	"\x1cSIRM_STOP_NON_VITAL_SERVICES\x10\x04B\xeb\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\rPoliciesProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x1cSIRM_STOP_NON_VITAL_SERVICES\x10\x04B\xd4\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\rPoliciesProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_Policies_proto_rawDescOnce sync.Once

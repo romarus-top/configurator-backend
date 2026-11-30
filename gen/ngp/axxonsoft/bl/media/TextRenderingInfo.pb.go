@@ -7,7 +7,7 @@
 package media
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -146,8 +146,8 @@ const file_axxonsoft_bl_media_TextRenderingInfo_proto_rawDesc = "" +
 	"\x0eTextDataDetail\x12\x1c\n" +
 	"\ttimestamp\x18\x01 \x01(\x04R\ttimestamp\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x120\n" +
-	"\x04font\x18\x03 \x01(\v2\x1c.axxonsoft.bl.primitive.FontR\x04fontB\xe2\x01\n" +
-	"\x16com.axxonsoft.bl.mediaB\x16TextRenderingInfoProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/media\xa2\x02\x03ABM\xaa\x02\x12Axxonsoft.Bl.Media\xca\x02\x12Axxonsoft\\Bl\\Media\xe2\x02\x1eAxxonsoft\\Bl\\Media\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Mediab\x06proto3"
+	"\x04font\x18\x03 \x01(\v2\x1c.axxonsoft.bl.primitive.FontR\x04fontB\xcb\x01\n" +
+	"\x16com.axxonsoft.bl.mediaB\x16TextRenderingInfoProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/media\xa2\x02\x03ABM\xaa\x02\x12Axxonsoft.Bl.Media\xca\x02\x12Axxonsoft\\Bl\\Media\xe2\x02\x1eAxxonsoft\\Bl\\Media\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Mediab\x06proto3"
 
 var (
 	file_axxonsoft_bl_media_TextRenderingInfo_proto_rawDescOnce sync.Once

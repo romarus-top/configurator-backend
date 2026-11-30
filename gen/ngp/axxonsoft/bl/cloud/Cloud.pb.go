@@ -779,9 +779,9 @@ const file_axxonsoft_bl_cloud_Cloud_proto_rawDesc = "" +
 	"\x17GetBindingConfiguration\x122.axxonsoft.bl.cloud.GetBindingConfigurationRequest\x1a3.axxonsoft.bl.cloud.GetBindingConfigurationResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/cloud/config\x12\xaf\x01\n" +
 	"\x1aChangeBindingConfiguration\x125.axxonsoft.bl.cloud.ChangeBindingConfigurationRequest\x1a6.axxonsoft.bl.cloud.ChangeBindingConfigurationResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/v1/cloud/config:change\x12a\n" +
 	"\x04Bind\x12\x1f.axxonsoft.bl.cloud.BindRequest\x1a .axxonsoft.bl.cloud.BindResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/cloud/bind\x12i\n" +
-	"\x06Unbind\x12!.axxonsoft.bl.cloud.UnbindRequest\x1a\".axxonsoft.bl.cloud.UnbindResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/cloud/unbindB\xd6\x01\n" +
+	"\x06Unbind\x12!.axxonsoft.bl.cloud.UnbindRequest\x1a\".axxonsoft.bl.cloud.UnbindResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/v1/cloud/unbindB\xbf\x01\n" +
 	"\x16com.axxonsoft.bl.cloudB\n" +
-	"CloudProtoP\x01ZFgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/cloud\xa2\x02\x03ABC\xaa\x02\x12Axxonsoft.Bl.Cloud\xca\x02\x12Axxonsoft\\Bl\\Cloud\xe2\x02\x1eAxxonsoft\\Bl\\Cloud\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Cloudb\x06proto3"
+	"CloudProtoP\x01Z/configurator-backend/gen/ngp/axxonsoft/bl/cloud\xa2\x02\x03ABC\xaa\x02\x12Axxonsoft.Bl.Cloud\xca\x02\x12Axxonsoft\\Bl\\Cloud\xe2\x02\x1eAxxonsoft\\Bl\\Cloud\\GPBMetadata\xea\x02\x14Axxonsoft::Bl::Cloudb\x06proto3"
 
 var (
 	file_axxonsoft_bl_cloud_Cloud_proto_rawDescOnce sync.Once

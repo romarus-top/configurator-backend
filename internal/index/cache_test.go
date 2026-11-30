@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/problem"
+	"configurator-backend/internal/problem"
 )
 
 type cacheTestClock struct {

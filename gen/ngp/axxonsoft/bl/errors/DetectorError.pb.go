@@ -141,8 +141,8 @@ const file_axxonsoft_bl_errors_DetectorError_proto_rawDesc = "" +
 	"\x0eBAD_BLOB_ALLOC\x10\x03\x12\x14\n" +
 	"\x10OBJECT_NOT_FOUND\x10\x04\x12\x1e\n" +
 	"\x1aIMAGE_QUALITY_INSUFFICIENT\x10\x05\x12\f\n" +
-	"\aUNKNOWN\x10\x90NB\xe4\x01\n" +
-	"\x17com.axxonsoft.bl.errorsB\x12DetectorErrorProtoP\x01ZGgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/errors\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Errors\xca\x02\x13Axxonsoft\\Bl\\Errors\xe2\x02\x1fAxxonsoft\\Bl\\Errors\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Errorsb\x06proto3"
+	"\aUNKNOWN\x10\x90NB\xcd\x01\n" +
+	"\x17com.axxonsoft.bl.errorsB\x12DetectorErrorProtoP\x01Z0configurator-backend/gen/ngp/axxonsoft/bl/errors\xa2\x02\x03ABE\xaa\x02\x13Axxonsoft.Bl.Errors\xca\x02\x13Axxonsoft\\Bl\\Errors\xe2\x02\x1fAxxonsoft\\Bl\\Errors\\GPBMetadata\xea\x02\x15Axxonsoft::Bl::Errorsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_errors_DetectorError_proto_rawDescOnce sync.Once

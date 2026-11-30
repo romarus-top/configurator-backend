@@ -715,8 +715,8 @@ const file_axxonsoft_bl_security_GlobalPermissions_proto_rawDesc = "" +
 	"\x1bUSER_RIGHTS_SETUP_ACCESS_NO\x10\n" +
 	"\x120\n" +
 	",USER_RIGHTS_SETUP_ACCESS_DEVICES_RIGHTS_ONLY\x10\x14\x12 \n" +
-	"\x1cUSER_RIGHTS_SETUP_ACCESS_ALL\x10\x1eB\xf4\x01\n" +
-	"\x19com.axxonsoft.bl.securityB\x16GlobalPermissionsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
+	"\x1cUSER_RIGHTS_SETUP_ACCESS_ALL\x10\x1eB\xdd\x01\n" +
+	"\x19com.axxonsoft.bl.securityB\x16GlobalPermissionsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/security\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Security\xca\x02\x15Axxonsoft\\Bl\\Security\xe2\x02!Axxonsoft\\Bl\\Security\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Securityb\x06proto3"
 
 var (
 	file_axxonsoft_bl_security_GlobalPermissions_proto_rawDescOnce sync.Once

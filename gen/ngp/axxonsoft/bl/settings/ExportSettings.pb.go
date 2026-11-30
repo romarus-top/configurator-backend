@@ -7,7 +7,7 @@
 package settings
 
 import (
-	mmexport "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/mmexport"
+	mmexport "configurator-backend/gen/ngp/axxonsoft/bl/mmexport"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	reflect "reflect"
@@ -528,8 +528,8 @@ const file_axxonsoft_bl_settings_ExportSettings_proto_rawDesc = "" +
 	"\x12horizon_text_align\x18\x1f \x01(\x0e2\".axxonsoft.bl.mmexport.ETextAlignHR\x10horizonTextAlign\x12!\n" +
 	"\freject_audio\x18  \x01(\bR\vrejectAudio\"\x1e\n" +
 	"\bFileData\x12\x12\n" +
-	"\x04body\x18\x01 \x01(\fR\x04bodyB\xf1\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x13ExportSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\x04body\x18\x01 \x01(\fR\x04bodyB\xda\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x13ExportSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_ExportSettings_proto_rawDescOnce sync.Once

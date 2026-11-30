@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romarus-top/configurator-backend/internal/index"
-	"github.com/romarus-top/configurator-backend/internal/sse"
+	"configurator-backend/internal/index"
+	"configurator-backend/internal/sse"
 )
 
 // БД-6 (T-10 на двух пользователях): разница общего индекса (user "") приходит потокам всех

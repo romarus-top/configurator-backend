@@ -97,8 +97,8 @@ const file_axxonsoft_bl_settings_PtzSettings_proto_rawDesc = "" +
 	"\vPtzSettings\x12M\n" +
 	"\x15operator_idle_timeout\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x13operatorIdleTimeout\x12B\n" +
 	"\x1eshow_higher_priority_user_info\x18\x02 \x01(\bR\x1ashowHigherPriorityUserInfo\x121\n" +
-	"\x14joystick_sensitivity\x18\x03 \x01(\x05R\x13joystickSensitivityB\xee\x01\n" +
-	"\x19com.axxonsoft.bl.settingsB\x10PtzSettingsProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
+	"\x14joystick_sensitivity\x18\x03 \x01(\x05R\x13joystickSensitivityB\xd7\x01\n" +
+	"\x19com.axxonsoft.bl.settingsB\x10PtzSettingsProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/settings\xa2\x02\x03ABS\xaa\x02\x15Axxonsoft.Bl.Settings\xca\x02\x15Axxonsoft\\Bl\\Settings\xe2\x02!Axxonsoft\\Bl\\Settings\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Settingsb\x06proto3"
 
 var (
 	file_axxonsoft_bl_settings_PtzSettings_proto_rawDescOnce sync.Once

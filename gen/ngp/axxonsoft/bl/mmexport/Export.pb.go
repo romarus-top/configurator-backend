@@ -7,7 +7,7 @@
 package mmexport
 
 import (
-	primitive "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	primitive "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
@@ -3143,8 +3143,8 @@ const file_axxonsoft_bl_mmexport_Export_proto_rawDesc = "" +
 	"\vR_1920x1080\x10\b\x12\x0f\n" +
 	"\vR_2560x1440\x10\t\x12\x0f\n" +
 	"\vR_3840x2160\x10\n" +
-	"B\xe9\x01\n" +
-	"\x19com.axxonsoft.bl.mmexportB\vExportProtoP\x01ZIgithub.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/mmexport\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Mmexport\xca\x02\x15Axxonsoft\\Bl\\Mmexport\xe2\x02!Axxonsoft\\Bl\\Mmexport\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Mmexportb\x06proto3"
+	"B\xd2\x01\n" +
+	"\x19com.axxonsoft.bl.mmexportB\vExportProtoP\x01Z2configurator-backend/gen/ngp/axxonsoft/bl/mmexport\xa2\x02\x03ABM\xaa\x02\x15Axxonsoft.Bl.Mmexport\xca\x02\x15Axxonsoft\\Bl\\Mmexport\xe2\x02!Axxonsoft\\Bl\\Mmexport\\GPBMetadata\xea\x02\x17Axxonsoft::Bl::Mmexportb\x06proto3"
 
 var (
 	file_axxonsoft_bl_mmexport_Export_proto_rawDescOnce sync.Once
