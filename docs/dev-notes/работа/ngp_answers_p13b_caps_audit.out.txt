@@ -1,0 +1,371 @@
+== Опорные утверждения ==
+[ok] P/groups/GroupManager.proto:50 ← repeated Group changed_groups_info
+[ok] NBL/GroupManager.cpp:427 ← const std::string newParent
+[ok] NBL/GroupManager.cpp:439 ← PRelation relation
+[ok] NBL/GroupManager.cpp:446 ← if (!newRelationExists)
+[ok] NBL/GroupsHelper.cpp:34 ← TChildrenRange range
+[ok] IS/GlobalManager.h:81 ← CheckExistence(rel->Parent)
+[ok] IS/GlobalManager.h:84 ← m_snapshot.AreRelatives
+[ok] IS/GlobalSnapshot.h:321 ← bool AreRelatives
+[ok] NBC/SafeWaitAsyncExec.h:32 ← grpc::StatusCode::INTERNAL
+[ok] NBL/GroupManager.cpp:570 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] IS/ConfigRepo.cpp:841 ← for (const auto& packet : packets)
+[ok] NBL/EventTransform.cpp:1772 ← out.set_name
+[ok] P/events/Events.proto:82 ← ET_SharedConfigChangedEvent = 80
+[ok] NBL/DomainNotificationService.cpp:64 ← ET_SharedConfigChangedEvent
+[ok] NBL/TopologyProvider.cpp:276 ← addGroupMembershipChangedEvents
+[ok] SM/ObjrefGetters.h:40 ← GetSharedRepository
+[ok] NBL/MacrosHolder.cpp:111 ← m_sharedDb(CSharedRepoGetter
+[ok] NBL/LogicService.cpp:515 ← m_macroHolder->GetConfig
+[ok] NBL/LayoutManager.cpp:793 ← m_sharedDb(CSharedRepoGetter
+[ok] NBL/MapService.cpp:1519 ← m_sharedDb(CSharedRepoGetter
+[ok] NBL/GroupsProvider.cpp:108 ← SubscribeShared
+[ok] SM/SecurityManagerImpl.cpp:748 ← m_sharedRepo(CSharedRepoGetter
+[ok] NBL/SecurityService.cpp:3464 ← sm->GetRoles
+[ok] NBL/SecurityService.cpp:3510 ← sm->GetUsers
+[ok] NBL/DomainManager.cpp:435 ← InfraServer::E_REMOVING
+[ok] IS/Operations.cpp:40 ← m_ticketArchive->AddTickets
+[ok] SMC/include/SecurityManagerCommon/JWT.h:48 ← "iss": "Node1"
+[ok] SM/TokenManager.cpp:48 ← claims.Issuer = m_issuerId
+[ok] SM/SecurityManagerImpl.cpp:699 ← CreateTokenManager
+[ok] SM/SecurityManagerImpl.cpp:862 ← getTokenManager()->IssueToken
+[ok] NBL/DomainManager.cpp:82 ← out.set_name(status.HostName
+[ok] NBL/DomainManager.cpp:95 ← NativeBLEndpoints
+[ok] P/domain/Domain.proto:531 ← current node provides
+[ok] NBL/DomainService.cpp:460 ← set_computer_name
+[ok] IS/HostAgent.cpp:1205 ← NameValueList_var params
+[ok] P/config/FileSystemBrowser.proto:40 ← uint64 free_bytes
+[ok] NBL/FileSystemBrowser.cpp:290 ← m_fsBrowser->GetSpace
+[ok] IS/FileBrowser.cpp:2396 ← ensureDirectory
+[ok] IS/FileBrowser.cpp:2404 ← ret.free = info.free
+[ok] NBL/FileSystemBrowser.cpp:123 ← FEATURE_ACCESS_DEVICES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:1433 ← ResizeVolumeFile
+[ok] NBL/ArchiveConfigurator.cpp:341 ← CONFIG_ERROR_UNKNOWN
+[ok] OS/src/FileStorageVolumeOps.cpp:476 ← info.free < vi.MaxVolumeSizeBytes
+[ok] OS/src/FileStorageVolumeOps.cpp:480 ← VolumeErrc::no_space
+[ok] NBL/ArchiveConfigurator.cpp:1335 ← volume.bReadOnly
+[ok] NBL/ArchiveConfigurator.cpp:1599 ← objectStorageVolumeSettings.readOnly
+[ok] NBL/ArchiveConfigurator.cpp:2825 ← volume.bReadOnly =
+[ok] NBL/ArchiveConfigurator.cpp:1469 ← objectStorageVolumeSettings.readOnly =
+[ok] NBL/ArchiveConfigurator.cpp:1970 ← PROP_READ_ONLY
+[ok] NBL/ArchiveConfigurator.cpp:1990 ← PROP_READ_ONLY
+[ok] P/archive/ArchiveSupport.proto:379 ← bool readonly
+[ok] NBL/ArchiveSupport.cpp:125 ← set_readonly
+[ok] VFS/ObjectStorageVolumeAdaptor.cpp:369 ← if (m_readOnly)
+[ok] VFS/ObjectStorageVolumeAdaptor.cpp:371 ← MountReadOnly
+[ok] P/archive/ArchiveVolumeService.proto:42 ← rpc ProbeVolume
+[ok] P/config/FileSystemBrowser.proto:140 ← rpc ListDirectory
+[ok] IS/FileBrowser.cpp:2240 ← fs->ListDirectory
+[ok] NBL/ArchiveVolumeService.cpp:83 ← TODO: block volume part
+[ok] NBL/ArchiveVolumeService.cpp:163 ← set_label
+[ok] NBL/ArchiveVolumeService.cpp:183 ← MountReadOnly
+[ok] NBL/ArchiveConfigurator.cpp:1441 ← !volumeSize && !needFormat
+[ok] NBL/ArchiveConfigurator.cpp:1664 ← if (needFormat)
+[ok] NBL/ArchiveVolumeService.cpp:211 ← BoundaryLookup
+[ok] P/archive/ArchiveVolumeService.proto:34 ← create_time
+[ok] OS/src/GenericVolume.cpp:1138 ← vi.CreatedAt
+[ok] NBL/ArchiveSupport.cpp:498 ← StorageSource_var
+[ok] P/archive/ArchiveSupport.proto:199 ← string access_point
+[ok] IO/src/ParseURI.cpp:348 ← if (!share)
+[ok] IO/src/ParseURI.cpp:349 ← SMBDiscoveryConnection is not implemented
+[ok] NBL/FileSystemBrowser.cpp:152 ← PERMISSIONS_ERROR
+[ok] NBL/FileSystemBrowser.cpp:187 ← FSError::NOT_FOUND
+[ok] IS/FileBrowser.cpp:1276 ← PermissionError
+[ok] NBL/ArchiveConfigurator.cpp:1474 ← PROP_AES_KEY
+[ok] NBL/ArchiveConfigurator.cpp:2485 ← PROP_AES_KEY
+[ok] NBL/ArchiveConfigurator.cpp:2489 ← size_bytes(32)
+[ok] NBL/ArchiveConfigurator.cpp:2490 ← AES-256-GCM
+[ok] SS/StorageSettings.cpp:297 ← FillUserCipherInfoFromAES
+[ok] SS/StorageSettings.cpp:604 ← PROP_USER_CIPHER_INFO
+[ok] NBL/ArchiveConfigurator.cpp:2039 ← PROP_AES_KEY
+[ok] NBL/ArchiveVolumeService.cpp:225 ← invalid_cipher_key
+[ok] P/archive/ArchiveSupport.proto:388 ← is_encrypted
+[ok] NBL/ArchiveSupport.cpp:132 ← set_is_encrypted
+[ok] VFS/ObjectStorageVolumeAdaptor.cpp:1105 ← invalid_cipher_key
+[ok] NBL/ArchiveConfigurator.cpp:2888 ← volumes.erase
+[ok] NBL/ArchiveConfigurator.cpp:2890 ← PROP_REMOVE_VOLUME_FILE
+[ok] NBL/ArchiveConfigurator.cpp:2906 ← volumes.erase
+[ok] NBL/ArchiveConfigurator.cpp:2908 ← needEraseVolumeData
+[ok] NBL/ArchiveConfigurator.cpp:1194 ← PROP_REMOVE_VOLUME_FILE
+[ok] NBL/ArchiveConfigurator.cpp:1205 ← eraseVolumeData
+[ok] NBL/ArchiveConfigurator.cpp:1209 ← for (auto& it : volumes)
+[ok] NBL/EventTransform.cpp:1730 ← RT_LOCAL
+[ok] P/events/Events.proto:1128 ← message ArchiveChangedEvent
+[ok] docs/dev-notes/дефект-ngp-удаление-хранилища-с-томами.md:63 ← затем само хранилище
+[ok] OS/src/Volume.cpp:45 ← VI_UUID
+[ok] OS/src/Volume.cpp:60 ← Parameters.ToJson
+[ok] OS/RawVolume.h:109 ← std::string VolumeLabel
+[ok] NBL/ArchiveVolumeService.cpp:163 ← resp.set_label
+[ok] NBL/ArchiveConfigurator.cpp:1684 ← vtp.VolumeLabel
+[ok] NBL/ArchiveConfigurator.cpp:1852 ← containerNameKeys.push_back(PATH)
+[ok] VFS/ObjectStorageFS.cpp:1239 ← AddLabel("origin", m_archiveName)
+[ok] VFS/ObjectStorageVolumeAdaptor.cpp:1196 ← DeviceIpint.1/SourceEndpoint.video
+[ok] SS/StorageSettings.h:162 ← std::wstring sFileName
+[ok] NBL/ArchiveConfigurator.cpp:354 ← pVolume->Format(blockSizeBytes, false)
+[ok] VFS/VolumeImpl.h:151 ← SContextInfo theContextInfo
+[ok] VFS/VFS.h:219 ← gContextUID
+[ok] VFS/VFS.h:220 ← gSourceUIDs
+[ok] IS/FileBrowser.cpp:2151 ← fs->IsExist(path)
+[ok] IS/FileBrowser.cpp:2140 ← std::regex_constants::icase
+[ok] IO/src/ParseURI.cpp:161 ← smb_uri =
+[ok] IO/src/ParseURI.cpp:169 ← unc_extended_with_credentials =
+[ok] IO/src/ParseURI.cpp:381 ← char_type('/')
+[ok] IS/FileBrowser.cpp:2173 ← p.path.is_absolute()
+[ok] NBL/FileSystemBrowser.cpp:202 ← FSError::INVALID_PATH
+[ok] IS/FileBrowser.cpp:2210 ← isEmpty(path)
+[ok] IS/FileBrowser.cpp:2494 ← listMountedDevices
+[ok] NBL/FileSystemBrowser.cpp:187 ← FSError::NOT_FOUND
+[ok] NBL/ArchiveConfigurator.cpp:1433 ← ResizeVolumeFile
+[ok] IO/src/nix_io.cpp:246 ← ftruncate64
+[ok] IO/src/win_io.cpp:1111 ← SetEndOfFile
+[ok] IO/src/smb2_io.cpp:299 ← smb2_ftruncate
+[ok] VFS/Volume.cpp:2489 ← if (bWipe)
+[ok] OS/src/FileStorageVolumeOps.cpp:485 ← vs.AvailableSizeBytes = vi.MaxVolumeSizeBytes
+[ok] OS/src/GenericVolume.cpp:1291 ← vs.AvailableSizeBytes = vi.MaxVolumeSizeBytes - vs.UsedSizeBytes
+[ok] NBL/FileSystemBrowser.cpp:272 ← ForwardRequestToRemoteNode
+[ok] NBL/FileSystemBrowser.cpp:290 ← m_fsBrowser->GetSpace
+[ok] IS/FileBrowser.cpp:2399 ← p.fs->Space
+Всего опор: 126, расхождений: 0
+
+== Ссылки заметки ==
+заметка:31 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:17-26 | message Group
+заметка:31 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:47-54 | message ChangeGroupsRequest
+заметка:31 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:419-428 | for (const bl::groups::Group& g : req.changed_groups_info())
+заметка:32 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:430-452 | bool newRelationExists = false;
+заметка:32 ../ngp.axxon/BL/NativeBL/GroupsHelper.cpp:27-40 | bl::groups::Group convert(const NGlobal::PGroup& g, const NGlobal::TRelations& relations)
+заметка:33 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:455-473 | // Removing Groups.
+заметка:37 ../ngp.axxon/CIS/InfraServer/GlobalManager.h:76-89 | else
+заметка:37 ../ngp.axxon/CIS/InfraServer/GlobalSnapshot.h:321-332 | bool AreRelatives(const boost::mutex::scoped_lock &lock, const TGuid &ancestor, const TGuid &descend
+заметка:38 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:39 ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 | void Subscribe(PConfigSnapshot cs)
+заметка:39 ../ngp.axxon/CIS/InfraServer/GlobalManager.h:81-100 | CheckExistence(rel->Parent);
+заметка:39 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:40 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:567-572 | void ensureHasPermissions(NGrpcHelpers::RpcContext const& ctx)
+заметка:44 ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-857 | void SendChanges(const SnapshotChanges& changes)
+заметка:44 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1750-1776 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:44 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:78-82 | // Changes of the local configuration packet.
+заметка:45 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:419-452 | for (const bl::groups::Group& g : req.changed_groups_info())
+заметка:45 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-276 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:46 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-66 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:46 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:98-111 | {
+заметка:47 ../ngp.axxon/BL/NativeBL/GroupManager.cpp:427-452 | const std::string newParent = g.parent().empty() ? Config::DEFUALT_GROUP_ID : g.parent();
+заметка:51 ../consolem/api/BACKEND.md:286 | - **Папки.** Папка — объект вида `folder` (`core.folder/1`): `name`, `parentId` — подпапка или корен
+заметка:67 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:27-41 | result_type operator()()
+заметка:71 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:40-60 | message ListMacrosRequest
+заметка:71 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:108-115 | MacrosHolder::MacrosHolder(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, NGrpcNotificati
+заметка:71 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:199-210 | nis::TConfigPacketsInfo request(1);
+заметка:71 ../ngp.axxon/BL/NativeBL/LogicService.cpp:512-524 | void ListMacrosHandler(bl::logic::ListMacrosRequest const& req, TResponseType& respType, NGrpcHelper
+заметка:72 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/layout/LayoutManager.proto:639-655 | message ListLayoutsRequest
+заметка:72 ../ngp.axxon/BL/NativeBL/LayoutManager.cpp:788-800 | PConfigSnapshot cs, NGrpcNotification::PEventSupplier supplier, PAuditController auditor) :
+заметка:72 ../ngp.axxon/BL/NativeBL/LayoutManager.cpp:982-1020 | void ListLayoutsHandler(const bl::layout::ListLayoutsRequest& req,
+заметка:72 ../ngp.axxon/BL/NativeBL/LayoutManager.cpp:1418-1458 | std::pair<bl::layout::Index, nis::SPacketVersion> loadIndexRecord(PSessionReader session)
+заметка:73 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/maps/MapService.proto:332-340 | message ListMapsRequest
+заметка:73 ../ngp.axxon/BL/NativeBL/MapService.cpp:1512-1526 | MapServiceImpl(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container,
+заметка:73 ../ngp.axxon/BL/NativeBL/MapService.cpp:1566-1607 | void ListMapsHandler(
+заметка:74 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/groups/GroupManager.proto:56-64 | message ListGroupsRequest
+заметка:74 ../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123 | void Subscribe(PConfigSnapshot cs)
+заметка:75 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:327-338 | message ListRolesRequest
+заметка:75 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:742-749 | CSecurityManagerImpl(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* c, const char* globalObjectName,
+заметка:75 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3445-3479 | void ListRolesHandler(
+заметка:76 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:340-355 | message ListUsersRequest
+заметка:76 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3482-3534 | void ListUsersHandler(
+заметка:82 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:370-463 | void dropNodeHandler(bl::domain::DropNodeRequest const& req, bl::domain::DropNodeResponse& resp, NGr
+заметка:83 ../ngp.axxon/CIS/InfraServer/Operations.cpp:9-60 | class CDistributeTickets
+заметка:84 ../consolem/api/BACKEND.md:141 | - **Исключение сервера из домена** (с 0.39.0). `status.observed.ownConfig` сервера (`vms.server/1` 1
+заметка:84 ../consolem/tests/api-domains.js:165-183 | // Пробел F85: исключение удаляет то, что создали на сервере (status.observed.ownConfig, профиль 1.2
+заметка:104 ../ngp.axxon/CIS/SecurityManagerCommon/include/SecurityManagerCommon/JWT.h:41-50 | // Claims issued by NGP nodes
+заметка:104 ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:40-58 | std::string IssueToken(std::string sessionId,
+заметка:105 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:690-701 | PTokenManager getTokenManager()
+заметка:105 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:742-748 | CSecurityManagerImpl(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* c, const char* globalObjectName,
+заметка:105 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:805-811 | const IConfigQuery& query = current_config->GetQuery();
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/auth/Authentication.proto:288-302 | // Refresh user session token (auth token)
+заметка:106 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:831-863 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std::uint32_t
+заметка:107 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54 | message Node
+заметка:107 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:85-97 | message EnumerateNodesResponse
+заметка:107 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:79-101 | void fillNode(SNode const& node, bl::domain::Node& out)
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:528-558 | message GetHostPlatformInfoRequest
+заметка:108 ../ngp.axxon/BL/NativeBL/DomainService.cpp:429-479 | void GetPlatformInfoHandler(
+заметка:108 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:1184-1219 | ::InfraServer::PlatformInfo* CollectPlatformInfo(DECLARE_LOGGER_ARG, const std::string& addonPrefix)
+заметка:131 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:121-136 | message GetSpaceRequest
+заметка:131 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:264-315 | void GetSpaceHandler(
+заметка:131 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2381-2413 | ::InfraServer::Internal::SSpaceInfo GetSpace(
+заметка:132 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2390-2404 | NUtils::CAutoPtr<CFileBrowserImpl> rootBrowser = m_rootBrowser;
+заметка:132 ../consolem/api/BACKEND.md:142 | - **Свободное место дисков сервера** (`vms.server/1` 1.3, пробел F92). `status.observed.disks[].free
+заметка:133 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:120-129 | void ensureHasPermissions(const NGrpcHelpers::RpcContext& ctx)
+заметка:133 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:278-285 | ensureHasPermissions(ctx);
+заметка:134 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:43-55 | message FSError
+заметка:134 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:288-313 | try
+заметка:138 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1319-1355 | std::string addBlockVolume(const bl::config::Property* volumeProps, const std::string& parent, SStor
+заметка:138 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1427-1446 | auto asyncCall = NGrpcHelpers::AsyncRun(yield, *loader.GetExecutor(),
+заметка:138 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:299-325 | void ResizeVolumeFile(DECLARE_LOGGER_ARG, const SVolumeSettings& volume, std::int64_t newSizeBytes)
+заметка:139 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:319-341 | auto expandedSize = pFile->Expand(newSizeBytes);
+заметка:140 ../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:466-481 | if (formatParams.CheckSpace)
+заметка:140 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1675-1693 | auto asyncFormat = NGrpcHelpers::AsyncRun(yield, *loader.GetExecutor(),
+заметка:140 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:141 ../consolem/api/BACKEND.md:142 | - **Свободное место дисков сервера** (`vms.server/1` 1.3, пробел F92). `status.observed.disks[].free
+заметка:141 ../consolem/tests/api-storage.js:347-359 | // Пробел F92: свободное место дисков сервера (vms.server/1 1.3, status.disks[].freeBytes). Новый то
+заметка:146 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:25-32 | message FileInfo
+заметка:162 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:64-83 | const char* const PROP_NAME_FILE = "file_name";
+заметка:163 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1330-1349 | static const std::uint64_t DEFAULT_BLOCK_SIZE_IN_BYTES = 4 * 1024 * 1024;
+заметка:163 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1591-1600 | const auto volumeType = getPropertyString(added->properties(), PROP_NAME_VOLUME_TYPE);
+заметка:164 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1146-1155 | else if (subUnitIt->Type == UNIT_TYPE_VOLUME)
+заметка:164 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2808-2825 | void ChangeBlockVolume(const std::string& volumeId, const bl::config::Unit* changed, SStorageSetting
+заметка:164 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2835-2876 | auto it = std::find_if(volumes.begin(), volumes.end(),
+заметка:164 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1468-1476 | objectStorageVolumeSettings.autoMount = getPropertyBoolOrDefault(addedProps, OSV::PROP_AUTO_MOUNT, t
+заметка:165 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1952-1973 | void FillBlockVolume(bl::config::UnitDescriptor* v, const SVolumeSettings& volume, const RequestedUn
+заметка:165 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1976-1991 | void FillObjectStorageVolume(bl::config::UnitDescriptor* v, const SObjectStorageVolumeSettings& volu
+заметка:165 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:343-389 | message VolumeState
+заметка:165 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:95-133 | void fillVolumeState(MMSS::Volume::EVolumeState const state,
+заметка:166 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:354-410 | virtual bool Mount() noexcept override
+заметка:172 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1164-1174 | virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader
+заметка:173 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:78-98 | // Changes of the local configuration packet.
+заметка:173 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-272 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:187 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:40-47 | service ArchiveVolumeService
+заметка:187 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:138-156 | service FileSystemBrowser
+заметка:188 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:64-100 | message ListDirectoryRequest
+заметка:188 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2199-2240 | ::InfraServer::Internal::SFileInfoSeq* ListDirectory(
+заметка:188 ../consolem/api/BACKEND.md:163 | - **Тома с записями в папке** (`vms.volume/1` 1.4, пробел F92). Команда `findVolumes` вида archive.l
+заметка:189 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9-38 | message ProbeVolumeRequest
+заметка:189 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:138-185 | void setObjectVolumeParams(const bl::archive::ProbeVolumeRequest& req, bl::archive::ProbeVolumeRespo
+заметка:190 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:157-178 | auto convertParams = [&resp](const VolumeInfo& info, const VolumeStatus& status)
+заметка:190 ../ngp.axxon/mmss/ObjectStorage/src/GenericVolume.cpp:1131-1149 | VolumeInfo Format(uint64_t maxSizeBytes, VolumeTunableParameters const* params, FormatParams const*
+заметка:191 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:75-89 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_volumeIOExecutor, [&]()
+заметка:196 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1410-1424 | volumeSize -= volumeSize % VideoFileSystem::Impl::GetMemoryAlignment();
+заметка:196 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1441-1447 | if (!volumeSize && !needFormat)
+заметка:197 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1632-1664 | validateSmbVolume(GET_LOGGER_PTR, connectionParams, mainConf.objectStorageVolumes, {}, parent, yield
+заметка:197 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1694-1700 | }
+заметка:198 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:17-37 | message ProbeVolumeResponse
+заметка:198 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:104-135 | try
+заметка:198 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:230-247 | }
+заметка:202 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:187-228 | // detecting is ciphered or not
+заметка:202 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:17-38 | message ProbeVolumeResponse
+заметка:203 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:170-190 | message GetHistoryRequest
+заметка:203 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:197-250 | message GetHistory2Request
+заметка:203 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:473-508 | void GetHistoryHandler(
+заметка:203 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:536-585 | void GetHistory2Handler(
+заметка:225 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:58-90 | message Credentials
+заметка:225 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:132-175 | void ListDirectoryHandler(
+заметка:225 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:159-173 | smb_uri_endpoint = url_encoded_path_item( server_name_ref ) >> +lit('/') >> url_encoded_path_item( s
+заметка:225 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:339-351 | if (share)
+заметка:226 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:25-32 | message FileInfo
+заметка:226 ../ngp.axxon/Primitives/ngp_io/src/smb2_io.cpp:702-720 | bool ListDirectory(DECLARE_LOGGER_ARG,
+заметка:227 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:277-351 | template <typename char_type>
+заметка:228 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/FileSystemBrowser.proto:43-55 | message FSError
+заметка:228 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:177-203 | catch (const InfraServer::Internal::InvalidArgument& ex)
+заметка:228 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:1266-1286 | bool ParseURI(const std::wstring& pPath, const ::InfraServer::Internal::SCredentials& cred, NGP::IO:
+заметка:228 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:120-129 | void ensureHasPermissions(const NGrpcHelpers::RpcContext& ctx)
+заметка:229 ../consolem/api/BACKEND.md:164 | - **Папки NAS** (`vms.volume/1` 1.5, пробел F94). Команда `listFolders` вида archive.network (`POST
+заметка:229 ../consolem/tests/api-archive.js:237-268 | // Пробел F94: папки NAS по учётной записи (профиль 1.5, команда listFolders вида archive.network)
+заметка:234 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2207-2225 | NGP::IO::Path p;
+заметка:251 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:74-84 | const char* const PROP_READ_ONLY = "readonly";
+заметка:251 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1460-1476 | void changeObjectStorageVolume(const std::string& action, SObjectStorageVolumeSettings& objectStorag
+заметка:252 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2481-2491 | addBoolPropLocalized(out, PROP_FORMAT, false, trCtx, keyGetter);
+заметка:252 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:9-15 | message ProbeVolumeRequest
+заметка:252 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:40-47 | service ArchiveVolumeService
+заметка:253 ../ngp.axxon/mmss/StorageSettings/StorageSettings.cpp:297-315 | void SObjectStorageVolumeSettings::FillUserCipherInfoFromAES(std::string_view aesKeyHex) noexcept
+заметка:254 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1474-1476 | const auto aesKeyHex = getPropertyStringOrDefault(addedProps, PROP_AES_KEY);
+заметка:258 ../ngp.axxon/mmss/StorageSettings/StorageSettings.cpp:578-607 | NUtils::TSecretsVec SStorageSettings::MakeSecrets()
+заметка:258 ../ngp.axxon/mmss/StorageSettings/StorageSettings.cpp:675-704 | void SStorageSettings::RestoreSecrets(const NUtils::TSecretsVec& secrets)
+заметка:259 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2028-2049 | auto userCipherInfo = volume.GetUserCipherInfo();
+заметка:263 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:181-228 | boost::system::error_code e;
+заметка:264 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:383-390 |
+заметка:264 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:124-133 | out.set_state(convertState(state));
+заметка:265 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1065-1117 | void fillVolumeCipheredInfoLocked(VFS::SVolumeStatistics& s) noexcept
+заметка:266 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2828-2876 | void ChangeObjectStorageVolume(const std::string& volumeId, const bl::config::Unit* changed,
+заметка:288 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2879-2893 | void RemoveBlockVolume(const std::string& volumeId, const bl::config::Unit* removed, ArchiveSettings
+заметка:289 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2896-2935 | void RemoveObjectStorageVolume(const std::string& volumeId, const bl::config::Unit* removed, Archive
+заметка:290 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1230-1237 | else if (subUnitIt->Type == UNIT_TYPE_VOLUME)
+заметка:290 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2879-2908 | void RemoveBlockVolume(const std::string& volumeId, const bl::config::Unit* removed, ArchiveSettings
+заметка:290 ../consolem/api/BACKEND.md:165 | - **Удаление с файлами записей** (с 0.44.0, пробел B5; `vms.archive/1` 1.2, `vms.volume/1` 1.6). Пар
+заметка:291 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1968-1973 | if (reqUnit.WithProperties())
+заметка:291 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2051-2053 | // Add destructor arguments
+заметка:292 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:75-89 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_volumeIOExecutor, [&]()
+заметка:296 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1189-1214 | const auto subUnitIt = parsedId.UnitPath.begin();
+заметка:297 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1205-1210 | bool eraseVolumeData = needEraseVolumeData(removed->properties());
+заметка:297 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2896-2906 | void RemoveObjectStorageVolume(const std::string& volumeId, const bl::config::Unit* removed, Archive
+заметка:297 docs/dev-notes/дефект-ngp-удаление-хранилища-с-томами.md:38-63 | ## Причина в коде
+заметка:299 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1728-1747 | bool Converter::transform(const InfraServer::New::SConfigChangedEvent& in, ::axxonsoft::bl::events::
+заметка:299 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2080-2111 | message ConfigChangedEvent
+заметка:299 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1128-1140 | message ArchiveChangedEvent
+заметка:299 ../ngp.axxon/BL/NativeBL/TopologyProvider.cpp:267-272 | addComponentEvents<NComponents::CommonDevice, CommonDeviceChangedEvent>(corbaEvents, m_observer);
+заметка:314 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:138-185 | void setObjectVolumeParams(const bl::archive::ProbeVolumeRequest& req, bl::archive::ProbeVolumeRespo
+заметка:314 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2199-2240 | ::InfraServer::Internal::SFileInfoSeq* ListDirectory(
+заметка:320 ../ngp.axxon/mmss/ObjectStorage/src/Volume.cpp:42-72 | // VolumeInfo
+заметка:320 ../ngp.axxon/mmss/ObjectStorage/RawVolume.h:102-113 | // VolumeTunableParameters contains persistent parameters that can be tuned
+заметка:321 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:157-179 | auto convertParams = [&resp](const VolumeInfo& info, const VolumeStatus& status)
+заметка:321 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveVolumeService.proto:17-38 | message ProbeVolumeResponse
+заметка:322 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1675-1685 | auto asyncFormat = NGrpcHelpers::AsyncRun(yield, *loader.GetExecutor(),
+заметка:322 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1827-1861 | void fillLabelIfEmpty(std::string& label, const std::unordered_map<std::string, std::string>& connec
+заметка:323 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageFS.cpp:534-587 | class CObjectStorageFS:
+заметка:323 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageFS.cpp:1236-1241 | SA::StatPoint makeVolumeStatPoint(const char* measurement, VolumeMapEntry const& ve) const
+заметка:324 ../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1192-1204 | size_t MergeNGPSubStreams(DECLARE_LOGGER_ARG, NObjectStorage::IVolumeWriter& volumeWriter) noexcept
+заметка:324 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:205-228 | auto volumeReader = CreateVolumeReader(GET_LOGGER_PTR, roVolume, cipher);
+заметка:328 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:346-355 | void FormatVolume(DECLARE_LOGGER_ARG, const SVolumeSettings& volume, std::uint64_t blockSizeBytes)
+заметка:328 ../ngp.axxon/mmss/StorageSettings/StorageSettings.h:154-167 | struct SVolumeSettings : BaseSettings
+заметка:329 ../ngp.axxon/mmss/VideoFileSystem/VolumeImpl.h:141-164 | struct GCC_ATTR_PACKED SBlockHeader
+заметка:329 ../ngp.axxon/mmss/VideoFileSystem/VFS.h:216-220 | const size_t nMaxSourceCountInContext = 63;
+заметка:330 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:75-89 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_volumeIOExecutor, [&]()
+заметка:335 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2149-2160 | void ensureDirectory(DECLARE_LOGGER_ARG, const NGP::IO::PFileStorageConnection& fs, const boost::fil
+заметка:335 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2135-2146 | boost::optional<const std::wregex> initRegex(DECLARE_LOGGER_ARG, const std::wstring& pattern)
+заметка:336 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:159-173 | smb_uri_endpoint = url_encoded_path_item( server_name_ref ) >> +lit('/') >> url_encoded_path_item( s
+заметка:336 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:369-382 | template <typename char_type>
+заметка:336 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:173 | ngp_uri %= smb_uri >> qi::eoi | unc_extended_with_credentials >> qi::eoi | file_uri >> qi::eoi;
+заметка:336 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:384 | return { v(local_connection_key(), fsid), uri };
+заметка:337 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:159-173 | smb_uri_endpoint = url_encoded_path_item( server_name_ref ) >> +lit('/') >> url_encoded_path_item( s
+заметка:337 ../ngp.axxon/Primitives/ngp_io/src/ParseURI.cpp:380-382 | if (path)
+заметка:338 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2171-2174 | void ensureAbsolutePath(NGP::IO::Path& p)
+заметка:338 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:200-203 | catch (const InfraServer::InvalidPath&)
+заметка:339 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2207-2215 | NGP::IO::Path p;
+заметка:339 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2418-2425 | ::InfraServer::Internal::SFileInfoSeq* listRoot(
+заметка:339 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2491-2508 | if (filter.type == ::InfraServer::Internal::FT_UNSPECIFIED ||
+заметка:340 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2149-2157 | void ensureDirectory(DECLARE_LOGGER_ARG, const NGP::IO::PFileStorageConnection& fs, const boost::fil
+заметка:340 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:185-188 | catch (const InfraServer::BadName& /*ex*/)
+заметка:340 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2159-2160 | if (!fs->IsDirectory(path))
+заметка:340 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:195-203 | catch (const InfraServer::NotADirectory& /*ex*/)
+заметка:362 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1427-1439 | auto asyncCall = NGrpcHelpers::AsyncRun(yield, *loader.GetExecutor(),
+заметка:363 ../ngp.axxon/Primitives/ngp_io/src/nix_io.cpp:233-256 | virtual TPosition Expand(TPosition newSize)
+заметка:363 ../ngp.axxon/Primitives/ngp_io/src/win_io.cpp:1099-1130 | virtual TPosition Expand(TPosition newSize)
+заметка:363 ../ngp.axxon/Primitives/ngp_io/src/smb2_io.cpp:294-307 | TPosition Expand(TPosition newSize) final override
+заметка:364 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:346-355 | void FormatVolume(DECLARE_LOGGER_ARG, const SVolumeSettings& volume, std::uint64_t blockSizeBytes)
+заметка:364 ../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2472-2503 | _log_ << "Format: volume size=" << nFileSize << ", block size=" << _nBlockSize << ", blocks count="
+заметка:369 ../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:466-495 | if (formatParams.CheckSpace)
+заметка:370 ../ngp.axxon/mmss/ObjectStorage/src/Volume.cpp:44-72 | static constexpr const char* VI_FORMAT_VERSION = "FormatVersion";
+заметка:370 ../ngp.axxon/mmss/ObjectStorage/src/Volume.cpp:77-95 | static constexpr const char* VS_REINDEX_BLOCK_ID = "ReindexBlockId";
+заметка:370 ../ngp.axxon/mmss/ObjectStorage/src/GenericVolume.cpp:1274-1294 | _inf_ << "rebuilding volume status";
+заметка:371 ../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:157-178 | auto convertParams = [&resp](const VolumeInfo& info, const VolumeStatus& status)
+заметка:375 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:264-275 | void GetSpaceHandler(
+заметка:376 ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:278-292 | ensureHasPermissions(ctx);
+заметка:376 ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2381-2405 | ::InfraServer::Internal::SSpaceInfo GetSpace(
+
+Всего ссылок-диапазонов: 208, ошибок: 0
+
+== Структура и язык ==
+Вопросов: 11; разделов следствий: 11; подразделов стенда: 11
+[ok] ## 1. Н-102.
+[ok] ## 2. Н-103.
+[ok] ## 3. Н-104.
+[ok] ## 4. Н-105.
+[ok] ## 5. Н-106.
+[ok] ## 6. Н-107.
+[ok] ## 7. Н-108.
+[ok] ## 8. Н-109.
+[ok] ## 9. Н-110.
+[ok] ## 10. Н-111.
+[ok] ## 11. Н-112.
+[ok] ## 12. Итог для планировщика
+[ok] ## 14. Проверить на стенде: сводный список
+[ok] absent: "unsupported"
+[ok] SMBDiscoveryConnection is not implemented
+[ok] keyRequired = is_encrypted && !is_valid_encrypted_key
+[ok] recordsVisible
+[ok] VolumeLabel
+[ok] ftruncate64
+[ok] physicalFreeBytes
+[ok] LAST_VOLUME
+[ok] ACR-85002
+Незаполненных чисел: 0
+Запрещённых слов: 0
+[ok] строка оглавления
+Структурных расхождений: 0
+
+ИТОГ: опор 126, ссылок-диапазонов 208, расхождений 0
