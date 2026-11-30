@@ -58,7 +58,7 @@ func (s *Server) rememberStorageCreated(storage Storage) {
 }
 
 // FormatVolumes ставит block-том в очередь; DONE означает принятие команды, а не MOUNTED.
-// NGP: ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103-1181 и ../ngp.axxon/mmss/MMServer/Storage.cpp:1183-1198.
+// NGP: ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1103-1181 и ../ngp.axxon/mmss/MMServer/Storage.cpp:1218-1233.
 func (s *Server) FormatVolumes(_ context.Context, req *archivepb.FormatVolumesRequest) (*archivepb.FormatVolumesResponse, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

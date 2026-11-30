@@ -117,7 +117,7 @@ func TestSecretPresenceWithoutValue(t *testing.T) {
 }
 
 // Р1-1, В-В5: на точку несуществующего видеоканала и хранилища NGP кладёт в not_found_objects канонический
-// uid (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992, ArchiveConfigurator.cpp:862-894).
+// uid (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1980-1993, ArchiveConfigurator.cpp:862-894).
 // Адаптер сверяет его с точкой запроса и за один круг отдаёт точки в notFound, без лишних кругов.
 func TestListUnitsByAccessPointsCanonicalNotFound(t *testing.T) {
 	c, s, ctx := startAdapterFake(t, nil, fakengp.Options{})

@@ -39,7 +39,7 @@ New run at 2026-11-30 02:41:09 +0500, PID=140614
 
 Это вывод из кода, стек падения не подтверждён.
 
-1. При разборе `archiveBinding` `AddIpintUnit` берёт состояние хранилища через `loader.AcquireExistingState<ArchiveConfigState>(…)` (`../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:977-1011`).
+1. При разборе `archiveBinding` `AddIpintUnit` берёт состояние хранилища через `loader.AcquireExistingState<ArchiveConfigState>(…)` (`../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:978-1012`).
 2. `BatchLoader::AcquireExistingState` сначала пишет `auto& state = m_custom[id];`. Обращение через `operator[]` вставляет в словарь пустой `unique_ptr`. Если пакет конфигурации не загружен, функция бросает `XConfigurationError` с `CONFIG_ERROR_NOT_FOUND`, и пустой элемент остаётся в `m_custom` (`../ngp.axxon/BL/NativeBL/BatchLoader.h:185-192`).
 3. `scheduleAddUnits` ловит `XConfigurationError`, пишет «Can't add unit» и кладёт отказ в ответ. При `force_add_units` исключение дальше не идёт, и запрос продолжается (`../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2779-2785`).
 4. Затем `ChangeConfig` вызывает `loader.FlushChangedStates` (`../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2504`). Она обходит все элементы `m_custom` и вызывает `state.second->FlushChangedState(ch)` без проверки на пустой указатель (`../ngp.axxon/BL/NativeBL/BatchLoader.cpp:527-530`). Пустой элемент из шага 2 даёт разыменование нулевого указателя.

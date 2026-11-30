@@ -46,7 +46,7 @@ func renderUnit(entry index.Entry) map[string]any {
 	}
 	if entry.Kind == "server" {
 		// WebUI при запуске читает r.disks.map у каждого сервера и без массива падает
-		// (../consolem/index.html:4900; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
+		// (../consolem/index.html:5269; docs/dev-notes/контракт-0.1-дерево.md:189, Р-5).
 		// Диски — корни узла NGP (находка Т1-2); корни не прочитаны — пустой массив.
 		// Признака системного диска NGP не отдаёт; системным считается корень «/» — его NGP
 		// показывает среди корней узла (stand_t1i_volumes.out.txt:17). Предложено; системный
@@ -100,8 +100,8 @@ func renderUnitWithSummary(entry index.Entry, idx *index.Index, now time.Time, s
 }
 
 // unitHasChildren — Unit.hasChildren: видимый ребёнок хоть в одной объявленной раскладке
-// (../consolem/api/BACKEND.md:345, :379-382 на 564ba43). Область (домен) — всегда true
-// (../consolem/api/server.js:2840-2844, isArea). Правило распределённого сервера из
+// (../consolem/api/BACKEND.md:395, :429-432 на 564ba43). Область (домен) — всегда true
+// (../consolem/api/server.js:2972-2976, isArea). Правило распределённого сервера из
 // treeEntryHasChildren относится к TreeNode и сюда не переносится (docs/dev-notes/контракт-1.3а.md, раздел 4).
 // Хука камеры-кластера нет: строка api-pages.js:199 остаётся в known_fail (план 1.3а, Р-1).
 func unitHasChildren(idx *index.Index, entry index.Entry) bool {
@@ -126,7 +126,7 @@ func renderBrief(entry index.Entry) map[string]any {
 		"version": entry.Version,
 	}
 	brief := make(map[string]any)
-	// Как briefNames эталона (../consolem/api/server.js:2725): свойства поиска вида, если они есть у объекта.
+	// Как briefNames эталона (../consolem/api/server.js:2857): свойства поиска вида, если они есть у объекта.
 	for _, name := range kinds.Searchable(entry.Kind) {
 		if value, ok := entry.Properties[name]; ok && kinds.Allowed(entry.Kind, name) {
 			brief[name] = value

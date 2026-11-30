@@ -180,7 +180,7 @@ func TestNoDomainManageRefusesMembership(t *testing.T) {
 }
 
 // Д1-2: узел в переходе после смены членства NGP отдаёт в other_nodes, а не прячет: домен узла на время
-// перехода — «<домен>-TRANSIENT» (../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:494-502), и fillResponse кладёт
+// перехода — «<домен>-TRANSIENT» (../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:499-507), и fillResponse кладёт
 // такой узел в other_nodes (../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-127).
 func TestNodeInTransitionInOtherNodes(t *testing.T) {
 	e, server := newEnvWithOptions(t, fakengp.Options{Users: []fakengp.User{testUser}, Password: testPassword, NodeTransition: time.Minute})

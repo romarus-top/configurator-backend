@@ -13,8 +13,8 @@ import (
 )
 
 // Unit.hasChildren — есть ли видимый ребёнок хоть в одной объявленной раскладке; потоки
-// скрыты раскладкой и детьми не считаются (../consolem/api/BACKEND.md:345, :379-382 на 564ba43;
-// docs/dev-notes/контракт-1.3а.md, раздел 2). Строка api-units.js:1089 на срезе SKIP,
+// скрыты раскладкой и детьми не считаются (../consolem/api/BACKEND.md:395, :429-432 на 564ba43;
+// docs/dev-notes/контракт-1.3а.md, раздел 2). Строка api-units.js:1179 на срезе SKIP,
 // поэтому случаи проверяет этот тест (план 1.3а, Р-1).
 const (
 	hcFreeNodeUID     = "21000000-0000-4000-8000-000000000000"
@@ -68,7 +68,7 @@ func hasChildrenTestIndex(t *testing.T) *index.Index {
 }
 
 var hasChildrenWant = map[string]bool{
-	renderDomainUID:                  true,  // область: всегда (server.js:2840 на 564ba43, isArea)
+	renderDomainUID:                  true,  // область: всегда (server.js:2972 на 564ba43, isArea)
 	renderNodeUID:                    true,  // камеры в servers
 	hcFreeNodeUID:                    false, // свободный сервер без камер: правило TreeNode в Unit не переносится
 	renderFolderUID:                  true,  // член папки
@@ -170,7 +170,7 @@ func TestPatchResponseHasChildren(t *testing.T) {
 
 // Ответы POST /units (UnitsCreateResult.done[].units) и POST /units/{uid}/move — тоже схема Unit
 // (../consolem/api/openapi.json, UnitsCreateResult; moveUnit → 200 Unit). Эталон наполняет поле в общем
-// unitView (../consolem/api/server.js:3195), поэтому бакенд отдаёт его и здесь (план 1.3а, J1).
+// unitView (../consolem/api/server.js:3336), поэтому бакенд отдаёт его и здесь (план 1.3а, J1).
 func TestCreateUnitsResponseHasChildren(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	rec := doReq(e.h, http.MethodPost, "/units", cameraCreateBody("create-haschildren-1", ""))

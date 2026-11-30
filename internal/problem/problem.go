@@ -34,9 +34,9 @@ type Problem struct {
 	Field   string         `json:"field,omitempty"`
 	Params  map[string]any `json:"params,omitempty"`
 	Errors  []ProblemError `json:"errors,omitempty"`
-	// Current — актуальная запись при 412 VERSION_MISMATCH (../consolem/api/openapi.json:8288).
+	// Current — актуальная запись при 412 VERSION_MISMATCH (../consolem/api/openapi.json:8556).
 	Current any `json:"current,omitempty"`
-	// RetryAfter — секунды для заголовка Retry-After при 503 (../consolem/api/BACKEND.md:306); 0 — без заголовка.
+	// RetryAfter — секунды для заголовка Retry-After при 503 (../consolem/api/BACKEND.md:356); 0 — без заголовка.
 	RetryAfter int `json:"-"`
 }
 

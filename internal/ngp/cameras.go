@@ -36,7 +36,7 @@ type Camera struct {
 }
 
 // VideoStream — поток видеоканала из ListCameras.
-// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:635-644
+// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:637-646
 type VideoStream struct {
 	AccessPoint string
 	DisplayName string
@@ -190,7 +190,7 @@ func convertCamera(item *domainpb.Camera) Camera {
 }
 
 // GroupIDs читает фактический состав папок одной камеры через BatchGetCameras.
-// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:248-258 — GroupIds переносится в Camera.group_ids.
+// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:250-260 — GroupIds переносится в Camera.group_ids.
 func (c *Conn) GroupIDs(ctx context.Context, uid string) ([]string, error) {
 	cameras, notFound, unreachable, err := c.BatchGetCameras(ctx, []string{uid})
 	if err != nil {

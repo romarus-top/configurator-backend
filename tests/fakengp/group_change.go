@@ -153,6 +153,6 @@ func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsReque
 
 func (s *Server) publishGroupEvent(name string, action eventspb.SharedConfigChangedEvent_ChangeAction) {
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-857 и
-	// ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1751-1777 — отдельное локальное событие типа 80 на пакет.
+	// ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1750-1776 — отдельное локальное событие типа 80 на пакет.
 	s.PublishEvent(newSharedConfigChangedEvent(name, action, s.store.nextETag(name)))
 }

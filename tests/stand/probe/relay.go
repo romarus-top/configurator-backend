@@ -16,7 +16,7 @@ import (
 // В фазе lic реле не разрешались («Can't resolve reference … StateControl.relay0:0»): у модели
 // Virtual нет ioDeviceRef. У TestDevice он есть: io-virtual-test, rayCount=2, relayCount=5
 // (/opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:134-137, :540). NGP заводит IO.0 с
-// датчиками и реле выключенными (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1482-1546);
+// датчиками и реле выключенными (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1483-1547);
 // точка реле — StateControl.relay<IO>:<номер>, датчика — EventSupplier.ray<IO>:<номер>
 // (там же, :2033-2061). Пробное устройство одно, под Node1; уборка — z.cleanup.
 

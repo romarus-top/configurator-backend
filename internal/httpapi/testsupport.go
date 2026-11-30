@@ -48,7 +48,7 @@ var resetFixtures = map[string]bool{"demo": true, "one-domain": true, "large": t
 const linkAwait = 2 * time.Second
 
 // testHandlers — обработчики пяти служебных операций. Образец —
-// ../consolem/api/server.js:6427 и ../consolem/api/BACKEND.md:490-500.
+// ../consolem/api/server.js:6795 и ../consolem/api/BACKEND.md:540-550.
 // sessions и source нужны /test/events: ответ уходит, когда связь видна в индексе экземпляра.
 func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[string]http.Handler {
 	if !t.Enabled {
@@ -79,8 +79,8 @@ var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 // тот меняет связь камеры и шлёт ObjectActivatedEvent всем подписчикам, и запись меняет живой индекс
 // каждого экземпляра. deviceId поддельного NGP — uid набора, он же внешний uid (ADR-017), поэтому
 // передаётся как есть. fault тела не применяется, device.fault — 422: причину NGP новому подписчику
-// не повторяет (В-26 «б»). Остальные типы стенд не умеет. Образец — ../consolem/api/server.js:5918-5942.
-// Эталон меняет запись до ответа (../consolem/api/server.js:5922-5941), и тест читает её сразу.
+// не повторяет (В-26 «б»). Остальные типы стенд не умеет. Образец — ../consolem/api/server.js:6286-6310.
+// Эталон меняет запись до ответа (../consolem/api/server.js:6290-6309), и тест читает её сразу.
 // Здесь запись меняет событие подписки, поэтому ответ ждёт его в индексе своего экземпляра
 // не дольше linkAwait. Другой экземпляр получает то же событие одновременно, но не ждётся.
 func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool) http.Handler {
@@ -177,7 +177,7 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
 		problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не умеет набор "+*req.Fixture))
 		return
 	}
-	// Стенд на настоящих часах: ../consolem/api/BACKEND.md:509.
+	// Стенд на настоящих часах: ../consolem/api/BACKEND.md:559.
 	if req.FreezeClock == nil || *req.FreezeClock {
 		problem.Write(w, invalid("freezeClock", "стенд не умеет останавливать часы: нужен freezeClock: false"))
 		return

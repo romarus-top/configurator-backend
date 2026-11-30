@@ -10,7 +10,7 @@ import (
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
 )
 
-// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — событие пакета несёт имя, узел, действие и etag.
+// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1728-1747 — событие пакета несёт имя, узел, действие и etag.
 // NGP: ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:101-104,460-468 — удаление сохраняет прежнюю ревизию пакета.
 func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent_ChangeAction, etag string) *eventspb.Event {
 	packetType := ""
@@ -20,7 +20,7 @@ func newConfigChangedEvent(name, node string, action eventspb.ConfigChangedEvent
 			break
 		}
 	}
-	// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1729-1748 — тип пакета входит в ConfigChangedEvent.
+	// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1728-1747 — тип пакета входит в ConfigChangedEvent.
 	// NGP: ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:786-799 — subjects: имя пакета, тип и короткое имя узла (М1-4).
 	return packEvent(eventspb.EEventType_ET_ConfigChangedEvent, &eventspb.ConfigChangedEvent{
 		Name: name, NodeName: node, Type: packetType, Action: action, Etag: etag,
@@ -61,7 +61,7 @@ func newSharedConfigChangedEvent(name string, action eventspb.SharedConfigChange
 	}, name)
 }
 
-// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2372-2377 — событие состава содержит только group_id.
+// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2371-2376 — событие состава содержит только group_id.
 func newGroupMembershipChangedEvent(groupID string) *eventspb.Event {
 	return packEvent(eventspb.EEventType_ET_GroupMembershipChangedEvent, &eventspb.GroupMembershipChangedEvent{GroupId: groupID}, groupID)
 }

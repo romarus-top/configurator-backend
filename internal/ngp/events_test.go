@@ -224,7 +224,7 @@ func TestSubscribeSkipsNotWhitelisted(t *testing.T) {
 }
 
 // Е1-1, Е1-8: префиксы кэша CacheableEvent и WithdrawCachedEvent и повтор RenewCachedEvent
-// несут тело своего типа с event_type исходного события (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-116).
+// несут тело своего типа с event_type исходного события (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:74-117).
 // Адаптер пропускает их молча; тело после префикса применяется как обычно.
 func TestSubscribeSkipsCachePrefixesSilently(t *testing.T) {
 	var logs bytes.Buffer

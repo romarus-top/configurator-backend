@@ -196,7 +196,7 @@ func TestFormatObjectVolumeRejected(t *testing.T) {
 }
 
 // Версия в ответе PATCH потока — та, что записана в SharedKV: по ней проходит следующий
-// DELETE (../consolem/tests/api-devices.js:345 и :318 удаляют с версией ответа правки имени).
+// DELETE (../consolem/tests/api-devices.js:401 и :318 удаляют с версией ответа правки имени).
 func TestStreamPatchReturnsStoredVersion(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	rec := doReq(e.h, http.MethodPost, "/units", `{"items":[{"kind":"stream","parentId":"`+patchCamera+`","name":"Облако","properties":{"res":"640x480","fps":5}}]}`)
@@ -229,7 +229,7 @@ func TestStreamPatchReturnsStoredVersion(t *testing.T) {
 
 // Версия ответа PATCH stream камеры не сдвигается наблюдателем: хэш группы archive
 // считается по свежему чтению привязки, а не по свойствам старого индекса
-// (../consolem/tests/api-devices.js:355-357 шлют следующий PATCH с версией ответа).
+// (../consolem/tests/api-devices.js:411-413 шлют следующий PATCH с версией ответа).
 func TestCameraStreamPatchVersionStable(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	rec := doReq(e.h, http.MethodPost, "/units", `{"items":[{"kind":"stream","parentId":"`+patchCamera+`","name":"Запись","properties":{"res":"640x480","fps":5}}]}`)

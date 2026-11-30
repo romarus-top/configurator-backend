@@ -308,7 +308,7 @@ func TestCheckIdentifierFallsBackOnlyToNumericShort(t *testing.T) {
 	}
 }
 
-// Папка и поток без name — NAME_REQUIRED, как хуки beforeCreate мока (../consolem/api/profiles.js:314, :1221-1223).
+// Папка и поток без name — NAME_REQUIRED, как хуки beforeCreate мока (../consolem/api/profiles.js:412, :1673-1675).
 func TestCheckRequiresFolderAndStreamNames(t *testing.T) {
 	folder := unitcreate.UnitCreate{Kind: "folder", DomainID: "d1", Properties: map[string]any{}}
 	stream := unitcreate.UnitCreate{Kind: "stream", ParentID: str("cam1"), Properties: map[string]any{}}

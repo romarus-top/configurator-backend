@@ -67,7 +67,7 @@ type Event struct {
 	Name   string
 	Action string
 	Etag   string
-	// Type — тип пакета у ConfigChangedEvent (поле type, ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2073-2074).
+	// Type — тип пакета у ConfigChangedEvent (поле type, ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2075-2076).
 	Type string
 	// Node — узел-источник, если NGP его называет.
 	Node string
@@ -224,7 +224,7 @@ func (s *subscriber) renew(ctx context.Context) error {
 }
 
 // renewLoop продлевает токен за RenewBefore до срока, как internal/ngp/renew.go.
-// Открытый поток срок не перепроверяет (../ngp.axxon/BL/NativeBL/EventSender.cpp:156-216),
+// Открытый поток срок не перепроверяет (../ngp.axxon/BL/NativeBL/EventSender.cpp:159-219),
 // но переоткрытие и пересборка индекса требуют живого токена.
 func (s *subscriber) renewLoop(ctx context.Context) {
 	backoff := s.opts.MinBackoff
@@ -464,9 +464,9 @@ func convertEvent(item *eventspb.Event) (Event, bool) {
 }
 
 // Служебные элементы кэша состояний (Е1-1, Е1-8). NGP шлёт их с event_type исходного события,
-// а тело и event_name — своего типа (../ngp.axxon/BL/NativeBL.common/include/common/PackEvent.h:19-22):
+// а тело и event_name — своего типа (../ngp.axxon/BL/NativeBL.common/include/common/PackEvent.h:20-23):
 // префиксы CacheableEvent и WithdrawCachedEvent идут перед телом состояния, RenewCachedEvent{original} —
-// повтор кэша раз в ~100 с (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-116). Тело после префикса
+// повтор кэша раз в ~100 с (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:74-117). Тело после префикса
 // разбирается как обычно; повтор не несёт нового состояния, а отказ узла даёт тип 18 (И2).
 var cacheServiceTypes = map[protoreflect.FullName]bool{
 	(&eventspb.CacheableEvent{}).ProtoReflect().Descriptor().FullName():      true,

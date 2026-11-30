@@ -47,7 +47,7 @@
 
 ## Причина в коде
 
-Общий путь. `FormatVolumes` вызывает `volume->Format(4, false)` и ставит `FAILED` только при исключении. Иначе `status_code` остаётся значением по умолчанию `DONE` (`../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1148-1178`). `CStorage::Format` не проверяет `FILE_ERROR_STATE` (`../ngp.axxon/mmss/MMServer/Storage.cpp:1189-1213`). Block FS вызывает `BeginFormat`, а тот лишь ставит `CFormatCommand` в очередь рабочего потока тома (`../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285`, `../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565`). Итог команды до ответа RPC не доходит.
+Общий путь. `FormatVolumes` вызывает `volume->Format(4, false)` и ставит `FAILED` только при исключении. Иначе `status_code` остаётся значением по умолчанию `DONE` (`../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1148-1178`). `CStorage::Format` не проверяет `FILE_ERROR_STATE` (`../ngp.axxon/mmss/MMServer/Storage.cpp:1224-1248`). Block FS вызывает `BeginFormat`, а тот лишь ставит `CFormatCommand` в очередь рабочего потока тома (`../ngp.axxon/mmss/VideoFileSystem/newFS.cpp:2280-2285`, `../ngp.axxon/mmss/VideoFileSystem/AsyncVolume.cpp:1553-1565`). Итог команды до ответа RPC не доходит.
 
 **«в».** `CFormatCommand::Execute` вызывает `CVolume::Format`. Тот вызывает `OpenFile()` раньше, чем печатает `Format:`, и при `Permission denied` возвращает `false` (`../ngp.axxon/mmss/VideoFileSystem/Volume.cpp:2423-2424`, `:2472`). Команда выходит без исключения, и рабочий поток считает её завершённой обычно (`AsyncVolume.cpp:903-929`, `:490-540`).
 

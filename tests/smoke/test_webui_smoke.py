@@ -109,7 +109,7 @@ class WebuiSmokeTest(unittest.TestCase):
         self.assertEqual(
             allowed,
             ["INFO допуск: PUT /stream/{clientId}/watch → 404 — поток на другом экземпляре "
-             "(../consolem/api/BACKEND.md:240, ADR-019)"],
+             "(../consolem/api/BACKEND.md:288, ADR-019)"],
         )
 
     def test_console_watch_get_404_fails(self):

@@ -12,7 +12,7 @@ const (
 //
 // Для entity.*: Kind, UID, Version, StatusOnly и Near. Near — объекты, наблюдение
 // за которыми доставляет событие: сам объект, родитель, сервер, папки; домен — только
-// у объекта без родителя (../consolem/api/server.js:1111-1118). Для удалённого объекта
+// у объекта без родителя (../consolem/api/server.js:1138-1145). Для удалённого объекта
 // Near считается по старому снимку.
 //
 // Для tree.changed: Layout и ParentIDs — раскладка (folders, servers, archives,

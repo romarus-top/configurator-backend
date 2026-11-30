@@ -559,7 +559,7 @@ func (s *Stepper) defaultName(kind string) string {
 		}
 		cursor = page.NextCursor
 	}
-	// Шаблон consolem: <label вида> <число объектов вида + 1> (api/server.js:3368,3379).
+	// Шаблон consolem: <label вида> <число объектов вида + 1> (api/server.js:3509,3520).
 	return label + " " + strconv.Itoa(count+1)
 }
 

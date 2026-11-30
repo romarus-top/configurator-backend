@@ -280,7 +280,7 @@ func deviceProperties(cameraProps map[string]any) map[string]any {
 			props[key] = value
 		}
 	}
-	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:107-108, :117-118, :135.
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:112-113, :117-118, :135.
 	for _, names := range [][2]string{
 		{"mac", "mac_address"},
 		{"lat", "geoLocationLatitude"},
@@ -476,7 +476,7 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		}
 		seenGroups := map[string]bool{}
 		for _, groupID := range u.Folders {
-			// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:252-258 — несуществующие группы отбрасываются.
+			// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:254-260 — несуществующие группы отбрасываются.
 			if folders[groupID] && !seenGroups[groupID] {
 				seenGroups[groupID] = true
 				camera.GroupIDs = append(camera.GroupIDs, groupID)

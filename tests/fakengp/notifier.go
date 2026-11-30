@@ -217,7 +217,7 @@ func (n *notifier) RenewCached() {
 	n.renewLocked()
 }
 
-// WithdrawCached — ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:103-115: префикс WithdrawCachedEvent
+// WithdrawCached — ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:104-116: префикс WithdrawCachedEvent
 // с тегом и id записи, тип и subjects — полезного события; затем само событие. Получатель стирает тег
 // (../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventsCache.h:269-289).
 func (n *notifier) WithdrawCached(tag string, ev *eventspb.Event) bool {
@@ -491,7 +491,7 @@ type cachedEvent struct {
 	ev      *eventspb.Event
 }
 
-// packet — пара «префикс CacheableEvent + тело», как ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87:
+// packet — пара «префикс CacheableEvent + тело», как ../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:74-88:
 // префикс несёт тип, subjects и external тела. Повтор кэша копирует сохранённый is_retransmit
 // (EventSupplier.cpp:17-28); подделка не ставит retransmit, поэтому он всегда false.
 func (c cachedEvent) packet() *eventspb.Events {

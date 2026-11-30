@@ -127,7 +127,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 }
 
 // parseIfMatch — версия из If-Match, как parseMatch мок-сервера: без W/ и кавычек
-// (../consolem/api/server.js:1217). Пустая — false (428).
+// (../consolem/api/server.js:1244). Пустая — false (428).
 func parseIfMatch(header string) (string, bool) {
 	v := strings.TrimSpace(strings.ReplaceAll(strings.TrimPrefix(strings.TrimSpace(header), "W/"), `"`, ""))
 	return v, v != ""
@@ -197,7 +197,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	}
 	// Вид без правимых полей (Unit.writable = []): поле правки Validate уже отклонил 422 NOT_SUPPORTED,
 	// значит, правка пустая. Она ничего не пишет: ответ — объект из индекса после проверки If-Match,
-	// как у мока (../consolem/api/server.js:4683-4698). Путь камеры ниже прочитал бы объект из NGP
+	// как у мока (../consolem/api/server.js:4929-4944). Путь камеры ниже прочитал бы объект из NGP
 	// как камеру и ответил 404.
 	if len(kinds.Writable(cached.Kind)) == 0 {
 		if cached.Version != p.ifMatch {

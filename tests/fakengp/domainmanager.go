@@ -31,7 +31,7 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 		}
 		return resp, nil
 	}
-	// Д1-2: узел в переходе — домен «<домен>-TRANSIENT» (../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:494-502),
+	// Д1-2: узел в переходе — домен «<домен>-TRANSIENT» (../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:499-507),
 	// и fillResponse кладёт его в other_nodes (../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-127).
 	for _, unit := range s.store.Units {
 		if unit.Kind != "server" {

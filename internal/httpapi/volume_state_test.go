@@ -209,7 +209,7 @@ func TestReadVolumeStatesPerStorage(t *testing.T) {
 }
 
 // Т2-4, решение владельца 2026-11-27: ERROR_STATE у object-тома — любая ошибка открытия и монтирования
-// (../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1014-1022; стенд — пропавший каталог,
+// (../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1015-1023; стенд — пропавший каталог,
 // stand_t2_volumes.out.txt:113), а форматировать object-том NGP не умеет. Поэтому object → error;
 // у block-тома ERROR_STATE — повреждённая структура → broken.
 func TestErrorStateByStorageKind(t *testing.T) {
@@ -319,7 +319,7 @@ func TestItemProblemMoveRefusals(t *testing.T) {
 }
 
 // Т2и, открытое «событие тома без state». Сообщение потока объекта не несёт (sse.Hub.Publish):
-// по entity.changed консоль перечитывает GET /units/{id} (../consolem/index.html:6475), а он
+// по entity.changed консоль перечитывает GET /units/{id} (../consolem/index.html:6950), а он
 // дописывает state (readVolumeState). Остался бы ответ PATCH: консоль кладёт его в кэш
 // (hwApplyUnit, :10975) и пропускает entity.changed той же версии (:6474), поэтому том без state
 // она показала бы «Готов» (volStateText, :7863-7867). Сейчас том не правится (kinds.writable),

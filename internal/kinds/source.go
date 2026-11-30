@@ -36,11 +36,11 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "enabled", source: PropertySource{From: SourceIndex, Name: "enabled"}},                           // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:365
 	{kind: "camera", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "device_id"}},                        // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:385
 	{kind: "camera", prop: "videoChannel", source: PropertySource{From: SourceVideoChannel, Name: "channel_id"}},            // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:634
-	{kind: "camera", prop: "firmware", source: PropertySource{From: SourceDevice, Name: "firmware"}},                        // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:107
-	{kind: "camera", prop: "mac", source: PropertySource{From: SourceDevice, Name: "mac_address"}},                          // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:108
-	{kind: "camera", prop: "lat", source: PropertySource{From: SourceDevice, Name: "geoLocationLatitude"}},                  // NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3735
-	{kind: "camera", prop: "lon", source: PropertySource{From: SourceDevice, Name: "geoLocationLongitude"}},                 // NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3749
-	{kind: "camera", prop: "azimuth", source: PropertySource{From: SourceDevice, Name: "geoLocationAzimuth"}},               // NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3763
+	{kind: "camera", prop: "firmware", source: PropertySource{From: SourceDevice, Name: "firmware"}},                        // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:112
+	{kind: "camera", prop: "mac", source: PropertySource{From: SourceDevice, Name: "mac_address"}},                          // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:113
+	{kind: "camera", prop: "lat", source: PropertySource{From: SourceDevice, Name: "geoLocationLatitude"}},                  // NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3736
+	{kind: "camera", prop: "lon", source: PropertySource{From: SourceDevice, Name: "geoLocationLongitude"}},                 // NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3750
+	{kind: "camera", prop: "azimuth", source: PropertySource{From: SourceDevice, Name: "geoLocationAzimuth"}},               // NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3764
 	{kind: "camera", prop: "fps", source: PropertySource{From: SourceStream, Name: "fps"}},                                  // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:65
 	{kind: "camera", prop: "res", source: PropertySource{From: SourceStream, Name: "resolution"}},                           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:104
 	{kind: "camera", prop: "codec", source: PropertySource{From: SourceStream, Name: "videoCodec"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:241
@@ -51,13 +51,13 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "stream", source: PropertySource{From: SourceArchiveBinding, Name: "stream_index"}},              // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:621-622
 	{kind: "camera", prop: "privacyMasks", source: PropertySource{From: SourcePrivacyMask, Name: "privacy_mask"}},           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560
 	{kind: "camera", prop: "ptz", source: PropertySource{From: SourceTelemetry, Name: "Telemetry"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1853
-	{kind: "camera", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:118
-	{kind: "camera", prop: "login", source: PropertySource{From: SourceDevice, Name: "user"}},                               // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:117
+	{kind: "camera", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:123
+	{kind: "camera", prop: "login", source: PropertySource{From: SourceDevice, Name: "user"}},                               // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:122
 	{kind: "camera", prop: "short", source: PropertySource{From: SourceServiceData, Name: "short"}},                         // ADR-007: у short нет источника в NGP
 	{kind: "camera", prop: "recordDetectorIds", source: PropertySource{From: SourceServiceData, Name: "recordDetectorIds"}}, // ADR-007: служебная связь камеры с детекторами
 	{kind: "server", prop: "allocated", source: PropertySource{From: SourceIndex, Name: "free_nodes"}},                      // NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:111
 	{kind: "det", prop: "enabled", source: PropertySource{From: SourceDetector, Name: "enabled"}},                           // NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3091
-	{kind: "det", prop: "detectorKind", source: PropertySource{From: SourceDetector, Name: "groups"}},                       // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:713
+	{kind: "det", prop: "detectorKind", source: PropertySource{From: SourceDetector, Name: "groups"}},                       // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:715
 	{kind: "det", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "parent"}},                              // NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173
 	{kind: "archive.local", prop: "retentionDays", source: PropertySource{From: SourceIndex, Name: "day_depth"}},            // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:927
 	{kind: "archive.local", prop: "storage", source: PropertySource{From: SourceIndex, Name: "storage_type"}},               // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:924

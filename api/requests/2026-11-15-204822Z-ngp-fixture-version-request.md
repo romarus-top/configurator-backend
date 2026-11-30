@@ -39,7 +39,7 @@
    - `tests/api-hardware.js:293` (`If-Match` из `folder.version`) — «Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя…»;
    - `tests/api-bulk.js:19` — «Групповое удаление: устройства, папка, том…»: `items[].version` из набора;
    - `tests/api-bulk.js:35` — «Групповое удаление: хранилище…»: `version` хранилища из набора;
-   - `tests/api-domains.js:162`, `:175` — «Серверы: групповой перенос…» и «Серверы: повтор операции с тем же idempotencyKey…»: `expectedVersions` из `unalloc.version` набора.
+   - `tests/api-domains.js:190`, `:203` — «Серверы: групповой перенос…» и «Серверы: повтор операции с тем же idempotencyKey…»: `expectedVersions` из `unalloc.version` набора.
 
    Тот же приём ломает строку покрытия «Каждая объявленная операция покрыта тестами»: `cancelOperation` и `retryFailedOperation` вызывают только тесты, которые падают раньше на `412`.
 

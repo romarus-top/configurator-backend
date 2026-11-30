@@ -337,7 +337,7 @@ func convertUnit(descriptor *configpb.UnitDescriptor) Unit {
 
 // AccessPointCanonicalUID переводит точку доступа в uid объекта, как это делает NGP перед чтением по точке
 // (В-В5, Н-В1: docs/dev-notes/ngp-ответы-стенд-отказы.md:14-82): «<устройство>/SourceEndpoint.video:<k>:<n>» —
-// «<устройство>/VideoChannel.<k>» (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992), точка хранилища
+// «<устройство>/VideoChannel.<k>» (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1980-1993), точка хранилища
 // «…/MultimediaStorage.<color>/MultimediaStorage» — uid хранилища без хвоста (ArchiveConfigurator.cpp:862-883).
 // Точка другого вида — пустая строка: NGP её не переводит и возвращает как есть.
 func AccessPointCanonicalUID(accessPoint string) string {

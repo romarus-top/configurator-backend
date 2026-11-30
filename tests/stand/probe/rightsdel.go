@@ -3,7 +3,7 @@ package main
 // П-С-27 и П-С-28 (docs/dev-notes/проверки-на-стенде.md): права роли u1 к камере при удалении устройства и канала.
 // Сценарии — docs/dev-notes/ngp-ответы-стенд-права-удаление.md, раздел 7.
 // ЗАПИСЬ. Проба создаёт только пробные устройства с display_id RD<n><метка> (uid hosts/<узел>/DeviceIpint.<display_id>,
-// ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:933-941), пишет роли u1 явные права к их точкам и в конце
+// ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:934-942), пишет роли u1 явные права к их точкам и в конце
 // возвращает всем этим точкам CAMERA_ACCESS_UNSPECIFIED («наследуется»), затем удаляет устройства.
 //   1 — корень DeviceIpint: явное FORBID, удаление, чтение ACL, новое устройство с тем же uid (П-С-27);
 //   2 — SetObjectPermissions FULL и UNSPECIFIED к точке без пакета устройства (П-С-28);

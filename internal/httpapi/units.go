@@ -61,7 +61,7 @@ func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler 
 		items := make([]map[string]any, 0, len(page.Items))
 		for _, item := range page.Items {
 			// В-81 (К-36): на стенде объекты stand.hiddenIds не показываются ни в одном перечне, кроме ids=;
-			// страница становится короче limit, total не меняется (../consolem/api/BACKEND.md:424).
+			// страница становится короче limit, total не меняется (../consolem/api/BACKEND.md:474).
 			if filter.IDs == nil && stand.hidden[item.Entry.UID] {
 				continue
 			}
@@ -293,7 +293,7 @@ func readVolumeStatesSettled(ctx context.Context, source any, idx *index.Index, 
 // (UNIT_STATUS_INACTIVE в ListUnits, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1958), кроме ошибок.
 // unfmt бакенд не отдаёт: у NGP нет состояния «не отформатирован» (П-С-26).
 // objectVolume — том object-хранилища: его ERROR_STATE — любая ошибка открытия и монтирования
-// (../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1014-1022; стенд — пропавший каталог,
+// (../ngp.axxon/mmss/VideoFileSystem/ObjectStorageVolumeAdaptor.cpp:1015-1023; стенд — пропавший каталог,
 // stand_t2_volumes.out.txt:113), а форматировать object-том NGP не умеет, поэтому error, а не
 // broken «нужно форматировать» (Т2-4, решение владельца 2026-11-27).
 func contractVolumeState(ngpState string, inactive, objectVolume bool) string {

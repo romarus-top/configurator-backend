@@ -180,7 +180,7 @@ func TestSubtreeIDsRejectsTruncatedIndex(t *testing.T) {
 
 // Дочерний объект под существующей камерой: шаг создания отпускает захват камеры в unitver
 // (opstep/detector.go, unitRelease), поэтому POST /units обязан захватить цель при создании
-// операции, как POST /operations. Иначе итог шага — ErrLost и 503 (приёмка 1.1–1.3, api-devices.js:63).
+// операции, как POST /operations. Иначе итог шага — ErrLost и 503 (приёмка 1.1–1.3, api-devices.js:68).
 func TestCreateUnitsChildUnderVersionedCamera(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	_, version := e.get(t, patchCamera)

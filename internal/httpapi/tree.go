@@ -92,7 +92,7 @@ func treeEntryHasChildren(idx *index.Index, layout string, entry index.Entry) (b
 		return true, nil
 	}
 	// Эталон отдаёт распределённый сервер в servers и detectors с hasChildren: true
-	// (../consolem/api/server.js:2668 на 590e3cc, unitNode(s, parentId, true)), даже без камер.
+	// (../consolem/api/server.js:2800 на 590e3cc, unitNode(s, parentId, true)), даже без камер.
 	// Свободный сервер под unalloc — hasChildren: false (там же, :2662).
 	if allocated, _ := entry.Properties["allocated"].(bool); entry.Kind == "server" && layout != "archives" {
 		return allocated, nil

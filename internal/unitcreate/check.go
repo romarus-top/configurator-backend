@@ -392,7 +392,7 @@ func (c *checker) checkDisk(spec UnitCreate, parent *parentContext, at string) *
 	}
 	serverID := parent.parentID
 	mode, _ := spec.Properties["mode"].(string)
-	// Т1-2: disk — один из дисков сервера (../consolem/api/profiles/vms.server.json:102-121),
+	// Т1-2: disk — один из дисков сервера (../consolem/api/profiles/vms.server.json:350-373),
 	// диски — корни узла NGP. Корни не прочитаны — диск не проверяется.
 	var root *index.Disk
 	if server, err := c.get(serverID); err == nil && server.Kind == "server" {
@@ -519,7 +519,7 @@ func escape(name string) string {
 
 // nameRequired — у профиля нет имени по шаблону: без name создание отказывает NAME_REQUIRED.
 // Контракт разрешает не передавать name («нет — сервер даёт по шаблону вида», UnitCreate.name),
-// но хуки beforeCreate мока этих профилей требуют имя: домен (../consolem/api/profiles.js:55, :146),
+// но хуки beforeCreate мока этих профилей требуют имя: домен (../consolem/api/profiles.js:59, :150),
 // папка (:314), хранилище (:361), поток (:1221-1223); привязка хуков к профилям — :2304-2305.
 func nameRequired(implements []string) bool {
 	return slices.ContainsFunc(implements, func(profile string) bool {

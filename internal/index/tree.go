@@ -93,12 +93,12 @@ func validTreeLayout(layout string) bool {
 
 // treeHiddenKinds — виды, которых нет ни в одной раскладке вместе с поддеревом: hide {implements:
 // vms.stream/1} у всех раскладок internal/kinds/data/kinds.json (контракт 0.26.0, layoutVisible —
-// ../consolem/api/BACKEND.md:377-378). Поток — ребёнок камеры по parentId, поэтому без отбора он
+// ../consolem/api/BACKEND.md:427-428). Поток — ребёнок камеры по parentId, поэтому без отбора он
 // попал бы под камеру в folders, servers и archives.
 var treeHiddenKinds = map[string]bool{"stream": true}
 
 // HasVisibleChild — есть ли у объекта uid видимый ребёнок в раскладке layout. Ищет до первого
-// видимого ребёнка, как эталон (../consolem/api/server.js:2838-2839 на 564ba43, layoutHasKids):
+// видимого ребёнка, как эталон (../consolem/api/server.js:2970-2971 на 564ba43, layoutHasKids):
 // Unit.hasChildren в GET /units не обходит поддерево (план 1.3а, Р-1).
 func (i *Index) HasVisibleChild(layout, uid string) bool {
 	if !validTreeLayout(layout) {

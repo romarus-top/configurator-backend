@@ -164,7 +164,7 @@ func expectEvent(t *testing.T, stream eventStream, name string) {
 }
 
 // expectCachedEvent — Е1-1: кэшируемое состояние приходит парой «префикс CacheableEvent + тело»
-// (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:73-87).
+// (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:74-88).
 func expectCachedEvent(t *testing.T, stream eventStream, tag, name string, retransmit bool) {
 	t.Helper()
 	for {
@@ -450,7 +450,7 @@ func TestPullEventsCachedStateReplayedAndReplaced(t *testing.T) {
 }
 
 // Е1-1: NGP раз в ~100 с повторяет кэш одним элементом RenewCachedEvent{original}
-// с типом исходного события (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:89-101, EventSupplier.cpp:31-43).
+// с типом исходного события (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:90-102, EventSupplier.cpp:31-43).
 func TestRenewCachedEventsSendsOriginal(t *testing.T) {
 	n := newNotifierEnv(t, 0)
 	filters := &eventspb.EventFilters{Include: []*eventspb.EventFilter{
@@ -530,7 +530,7 @@ func TestCachedEventsRenewOnTimer(t *testing.T) {
 }
 
 // Н-Р8: явное снятие — пара «WithdrawCachedEvent{tag,id} + полезное событие»; тег уходит из кэша,
-// и новый подписчик его не получает (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:103-115,
+// и новый подписчик его не получает (../ngp.axxon/BL/NativeBL/gRpcEventsFactory.h:104-116,
 // ../ngp.axxon/Notification/CommonNotificationCpp/include/CommonNotificationCpp/GenericEventSupplier.h:220-242).
 func TestWithdrawCachedEventSendsPairAndClearsCache(t *testing.T) {
 	n := newNotifierEnv(t, 0)

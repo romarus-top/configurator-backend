@@ -115,7 +115,7 @@ func nearEntry(idx *Index, entry Entry) []string {
 
 func touchChangedLayouts(tree map[string]map[string]struct{}, old *Index, oldEntry Entry, new *Index, newEntry Entry) {
 	// Имя — подпись узла и ключ порядка в дереве: ветки объекта меняются, как у мока
-	// (unitTreeTouch, ../consolem/api/server.js:3135-3139 на 590e3cc; с 0.26.0 — :1146; тест — ../consolem/tests/api-pages.js:477-483).
+	// (unitTreeTouch, ../consolem/api/server.js:3274-3278 на 590e3cc; с 0.26.0 — :1146; тест — ../consolem/tests/api-pages.js:477-483).
 	if oldEntry.Name != newEntry.Name {
 		touchAllLayouts(tree, new, newEntry)
 	}

@@ -9,7 +9,7 @@ import (
 // Disk — корень узла NGP: смонтированный раздел (DIRECTORY) или несмонтированное блочное
 // устройство (BLOCK_DEVICE), ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2491-2507.
 // Это disks[] сервера контракта: «диски сервера: на них ставятся тома локальных хранилищ»
-// (../consolem/api/profiles/vms.server.json:102-121).
+// (../consolem/api/profiles/vms.server.json:350-373).
 type Disk struct {
 	Path      string
 	Type      string

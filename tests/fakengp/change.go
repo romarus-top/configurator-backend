@@ -145,7 +145,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124,2205-2218 — uid выдаёт сервер и возвращает в response.added.
 			uid := fmt.Sprintf("hosts/%s/AVDetector.%d", camera.NodeUID, s.store.detectorSeq)
 			props := map[string]any{"detectorKind": known.kind, "detector": factory, "display_name": name}
-			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1183-1208 — свойства factory применяются при добавлении.
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1197-1222 — свойства factory применяются при добавлении.
 			for _, property := range child.GetProperties() {
 				if property.GetId() == known.sensitivity {
 					if value, ok := property.GetValue().(*configpb.Property_ValueInt32); ok {
@@ -440,7 +440,7 @@ func applyStreamChange(st *Store, cameraIndex, streamIndex int, unit *configpb.U
 	for _, property := range unit.GetProperties() {
 		switch property.GetId() {
 		// display_name потока NGP не применяет: ChangeVideoStream его не читает
-		// (../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:851-927), имя — по номеру (А-24-1).
+		// (../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:865-941), имя — по номеру (А-24-1).
 		case "resolution":
 			stream.Res = property.GetValueString()
 			stream.Props["resolution"] = property.GetValueString()
@@ -474,7 +474,7 @@ func changePrivacyMaskIndex(st *Store, uid string) (cameraIndex, maskIndex int, 
 }
 
 func applyPrivacyMaskChange(mask *PrivacyMask, unit *configpb.Unit) {
-	// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:928-954 — новое значение; пропущенный тип становится Default.
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:942-968 — новое значение; пропущенный тип становится Default.
 	mask.Points = nil
 	for _, point := range changePolygonProperty(unit).GetPoints() {
 		mask.Points = append(mask.Points, [2]float64{point.GetX(), point.GetY()})
@@ -553,7 +553,7 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 				}
 			}
 		case microphoneUID(*camera):
-			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:425-435 — имя микрофона в общем пакете устройства.
+			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:434-444 — имя микрофона в общем пакете устройства.
 			if isString && property.GetId() == "display_name" {
 				camera.MicrophoneName = stringValue.ValueString
 			}
@@ -1054,7 +1054,7 @@ func (s *Server) recordRemovalLocked(unit *configpb.Unit) {
 }
 
 // setDeviceDisplayID меняет номер устройства у всех его камер. Пустой номер NGP не хранит:
-// читается номер объекта DeviceIpint.<N> (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2192-2195,
+// читается номер объекта DeviceIpint.<N> (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2193-2196,
 // :2232-2237).
 func (st *Store) setDeviceDisplayID(deviceUID, value string) {
 	if value == "" {

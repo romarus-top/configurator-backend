@@ -3,7 +3,7 @@ package main
 // Фаза stalearch пробы -z1 (ЗАПИСЬ, только явно: -z1-phases stalearch). Вопрос «устаревшее наличие»
 // из В3 (docs/plans/С-ADR-024.md, раздел 11): индекс экземпляра B ещё держит хранилище, удалённое на A,
 // и бакенд создаёт камеру с archiveBinding удалённого хранилища. По коду NGP AddDevice зовёт
-// AcquireExistingState для хранилища (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:977-1011),
+// AcquireExistingState для хранилища (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:978-1012),
 // и незагруженный пакет даёт CONFIG_ERROR_NOT_FOUND (../ngp.axxon/BL/NativeBL/BatchLoader.h:183-193).
 // Проба создаёт хранилище SA<метка> на Node1 без томов, удаляет его и добавляет устройство Virtual
 // с archiveBinding в двух видах: как шлёт бакенд (<uid>/MultimediaStorage, internal/opstep/creation.go,

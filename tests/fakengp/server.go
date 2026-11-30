@@ -411,18 +411,18 @@ func (s *Server) check(ctx context.Context, method string) error {
 		}
 	}
 	if value == "" {
-		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:133-137
+		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:134-138
 		return status.Error(codes.Unauthenticated, "missing auth token")
 	}
 	s.mu.Lock()
 	t, ok := s.tokens[value]
 	s.mu.Unlock()
 	if !ok {
-		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:151-155
+		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:152-156
 		return status.Error(codes.Unauthenticated, "invalid auth token")
 	}
 	if s.opts.Now().After(t.expires) {
-		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:157-161
+		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:159-170
 		return status.Error(codes.Unauthenticated, "expired auth token")
 	}
 	return nil

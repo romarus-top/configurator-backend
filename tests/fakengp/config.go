@@ -219,7 +219,7 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 		}
 		if found == nil {
 			// Р1-1, Н-В1: точку видеоканала NGP переводит в uid VideoChannel.<канал>
-			// (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992), и ненайденным идёт он
+			// (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1980-1993), и ненайденным идёт он
 			// (IpintConfigurator.cpp:261-272, :520-538); стенд — stand_r1_limits.out.txt:25.
 			// Точку не того вида NGP не переводит и отклоняет как есть (IpintConfigurator.cpp:180-192).
 			if uid := videoChannelUIDFromAP(accessPoint); uid != "" {
@@ -750,7 +750,7 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 	}
 	// UNVERIFIED: укороченное (stripped) устройство скрытой камеры остаётся обычным; на стенде не проверено.
 	if hidden && !stripped {
-		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2091-2100
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2092-2101
 		return unit
 	}
 	id, _ := camera.Props["identifier"].(string)
@@ -1265,7 +1265,7 @@ func boolProperty(id string, value bool) *configpb.PropertyDescriptor {
 const storageAPSuffix = "/MultimediaStorage"
 
 // videoChannelUIDFromAP — uid видеоканала по точке «<устройство>/SourceEndpoint.video:<канал>:<поток>»;
-// не тот вид — пустая строка. NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1979-1992.
+// не тот вид — пустая строка. NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1980-1993.
 func videoChannelUIDFromAP(accessPoint string) string {
 	device, endpoint, ok := strings.Cut(accessPoint, "/SourceEndpoint.video:")
 	if !ok || device == "" {

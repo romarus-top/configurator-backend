@@ -307,7 +307,7 @@ func TestRemovedIgnoresRevision(t *testing.T) {
 // ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:470-496, ConfigCodec.cpp:325-343), затем CHANGED с новой
 // (watch, ConfigSnapshot.cpp:575-630); создание и удаление — по одному событию. Сосед получает по одному
 // событию с новой ревизией (docs/dev-notes/работа/stand_m1_events.out.txt:44-65). REMOVED несёт прежнюю
-// ревизию (../ngp.axxon/BL/NativeBL/EventTransform.cpp:1773-1775).
+// ревизию (../ngp.axxon/BL/NativeBL/EventTransform.cpp:1772-1774).
 func TestSharedKVWriterGetsOldThenNewRevision(t *testing.T) {
 	e, writer, neighbor := newSharedKVReplicaEnv(t)
 	filters := includeEventTypes(eventspb.EEventType_ET_SharedConfigChangedEvent)

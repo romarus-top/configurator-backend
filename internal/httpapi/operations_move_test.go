@@ -14,7 +14,7 @@ import (
 // ПО-1 (стенд, 2026-11-28): шаг move в POST /operations собирается так же, как POST /units/{uid}/move.
 // Раньше Req шага был голой строкой uid домена, parseMove её не разбирал, и шаг всегда кончался
 // fail VALIDATION_FAILED (docs/dev-notes/стенд-проверки-находки.md, раздел «Разбор строки…»).
-// Тест WebUI «Серверы: групповой перенос…» (../consolem/tests/api-domains.js:157-172) ждёт ok на приёме
+// Тест WebUI «Серверы: групповой перенос…» (../consolem/tests/api-domains.js:185-200) ждёт ok на приёме
 // и fail NOT_FOUND на неизвестном домене.
 func TestOperationMoveServer(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
@@ -75,7 +75,7 @@ func TestOperationMoveServer(t *testing.T) {
 		t.Fatalf("приём: allocated = %s, ждали true", got)
 	}
 	// ПО-6: версия шага — версия объекта после шага, как у GET (тест WebUI «Серверы: повтор операции…»,
-	// ../consolem/tests/api-domains.js:174-181).
+	// ../consolem/tests/api-domains.js:202-209).
 	checkVersion := func(label string, item map[string]any) {
 		t.Helper()
 		_, after := e.get(t, server.UID)

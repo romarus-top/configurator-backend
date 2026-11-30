@@ -9,7 +9,7 @@ import (
 )
 
 // withCORS оборачивает весь обработчик, включая /health и ответы Problem.
-// Требования — ../consolem/api/BACKEND.md:513-518. Без заголовка Origin
+// Требования — ../consolem/api/BACKEND.md:563-568. Без заголовка Origin
 // заголовки Access-Control-* не ставятся. Origin: null и ровно file://
 // отражаются только при allowNull (CONFIGURATOR_TEST_SUPPORT=1). При localOnly
 // разрешены только локальные Origin; null и file:// по-прежнему зависят от allowNull.

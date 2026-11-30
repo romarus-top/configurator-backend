@@ -657,7 +657,7 @@ func TestPatchHistoryConflictReleasesCapture(t *testing.T) {
 
 // Б1-2 (решение владельца 2026-11-30): номер одноканальной камеры — display_id устройства, номер
 // канала очищается. Пустой номер NGP у устройства не хранит: после null читается номер объекта
-// DeviceIpint.<N> (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2192-2195, :2232-2237).
+// DeviceIpint.<N> (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2193-2196, :2232-2237).
 func TestPatchIdentifierWritesDevice(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	_, version := e.get(t, patchCamera)

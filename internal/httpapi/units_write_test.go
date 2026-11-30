@@ -572,7 +572,7 @@ func TestCreateUnitsRootRejectedReturnsFailedRow(t *testing.T) {
 }
 
 // Без name вид с обязательным именем отказывает NAME_REQUIRED /name, как хуки beforeCreate мока
-// (../consolem/api/profiles.js:1221-1223 — поток, :314 — папка, :361 — хранилище); камера получает имя по шаблону.
+// (../consolem/api/profiles.js:1673-1675 — поток, :314 — папка, :361 — хранилище); камера получает имя по шаблону.
 func TestCreateWithoutNameRequiredByProfile(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	for _, row := range []string{

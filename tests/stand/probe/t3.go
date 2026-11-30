@@ -11,7 +11,7 @@ package main
 //	в2 — block-том с обрезанным файлом (владелец: truncate, заголовок цел) — попытка ERROR_STATE;
 //	г — block-том с испорченным началом (владелец: dd) после переоткрытия;
 //	б — повторный FormatVolumes тех томов, что после в, в2, г стали UNMOUNTED
-//	    (CStorage::Format перемонтирует только смонтированный том, ../ngp.axxon/mmss/MMServer/Storage.cpp:1192-1213);
+//	    (CStorage::Format перемонтирует только смонтированный том, ../ngp.axxon/mmss/MMServer/Storage.cpp:1227-1248);
 //	д — object-том: задачи нет, данные каталога не меняются;
 //	е — неизвестный id: ожидание NOT_FOUND (../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1157-1167).
 //

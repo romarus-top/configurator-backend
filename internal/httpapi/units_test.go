@@ -217,7 +217,7 @@ func TestGetUnitDomainStandFlagsDisabled(t *testing.T) {
 	}
 }
 
-// Повторный параметр запроса — последнее значение, как у эталона (../consolem/api/server.js:6422).
+// Повторный параметр запроса — последнее значение, как у эталона (../consolem/api/server.js:6790).
 // Харнес consolem дописывает &cursor= к пути, где cursor уже есть (../consolem/tests/harness.js:135-136);
 // с первым значением обход страниц не кончался, и приёмка висела 900 с.
 func TestListUnitsRepeatedCursorTakesLast(t *testing.T) {
@@ -249,7 +249,7 @@ func TestListUnitsRepeatedCursorTakesLast(t *testing.T) {
 
 // В-81 (решение владельца 2026-11-30): на стенде под ключом служебных операций объекты из
 // stand.hiddenIds не попадают ни в один перечень /units, кроме ids=; total считается без фильтра
-// (../consolem/api/BACKEND.md:424; ../consolem/tests/api-pages.js:181-196).
+// (../consolem/api/BACKEND.md:474; ../consolem/tests/api-pages.js:181-196).
 func TestListUnitsStandHiddenIDs(t *testing.T) {
 	h := listUnits(staticIndexSource{idx: handlerTestIndex(t)}, stubSessions{}, nil)
 	stand := standreset.State{Generation: 1, HiddenIDs: []string{renderCameraUID}}

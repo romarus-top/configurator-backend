@@ -258,7 +258,7 @@ func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequ
 	return stream.Send(resp)
 }
 
-// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:121-139, :252-258
+// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:123-141, :252-258
 func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full, noFullAccess bool) *domainpb.Camera {
 	displayID := decoratedCameraDisplayID(camera)
 	ipAddress, _ := camera.Props["ip"].(string)
@@ -290,7 +290,7 @@ func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, fu
 	}
 	for _, stream := range camera.Streams {
 		displayID, _ := stream.Props["streamId"].(string)
-		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:635-644 — поля VideoStreaming.
+		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:637-646 — поля VideoStreaming.
 		result.VideoStreams = append(result.VideoStreams, &domainpb.VideoStreaming{
 			StreamAcessPoint: streamAccessPoint(camera, stream),
 			Enabled:          stream.Enabled,
@@ -361,7 +361,7 @@ func cameraGroupIDsFromKnown(existing map[string]bool, memberships []string) []s
 	seen := make(map[string]bool, len(memberships)+1)
 	groupIDs := make([]string, 0, len(memberships)+1)
 	for _, groupID := range memberships {
-		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:252-258 — удалённые группы скрываются, сырое членство остаётся.
+		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:254-260 — удалённые группы скрываются, сырое членство остаётся.
 		if existing[groupID] && !seen[groupID] {
 			seen[groupID] = true
 			groupIDs = append(groupIDs, groupID)

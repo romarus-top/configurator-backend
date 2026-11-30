@@ -750,7 +750,7 @@ func probeKVChars(ctx context.Context, kv configpb.SharedKVStorageServiceClient)
 }
 
 // probeFactory печатает свойства factory объекта и значения их перечислений.
-// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:680-711 — перечисление archiveBinding.
+// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:681-712 — перечисление archiveBinding.
 func probeFactory(ctx context.Context, cfg configpb.ConfigurationServiceClient, uid, unitType, prop string) {
 	stream, err := cfg.ListUnitsStream(ctx, &configpb.ListUnitsStreamRequest{
 		UnitUids: []string{uid}, DisplayMode: int32(configpb.EUnitDisplayMode_VM_WITH_FACTORY),

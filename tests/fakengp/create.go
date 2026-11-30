@@ -144,7 +144,7 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	}
 	vendor := changeStringProperty(child, "vendor")
 	model := changeStringProperty(child, "model")
-	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:925-959 и
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:926-960 и
 	// ../ngp.axxon/BL/NativeBL/IpintChangeBrandModel.cpp:13-40 — пара vendor/model выбирается в factory.
 	if !fakeDriverModels[vendor][model] {
 		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "model is not found")
@@ -157,7 +157,7 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	deviceUID := parent.GetUid() + "/DeviceIpint." + id
 	name := changeStringProperty(child, "display_name")
 	if name == "" {
-		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2178-2200 — пустое имя заменяется стандартным.
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2179-2201 — пустое имя заменяется стандартным.
 		name = "IP camera " + id
 	}
 
@@ -170,7 +170,7 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	}
 	address := changeStringProperty(child, "address")
 	if address == "" {
-		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:138-151 — адрес по умолчанию.
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:143-156 — адрес по умолчанию.
 		address = "0.0.0.0"
 	}
 	enabled, present := changeBoolProperty(child, "enabled")
@@ -210,7 +210,7 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "archive is not found")
 			return
 		}
-		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:977-1054,1176-1196 — ArchiveContext создаётся вместе с каналами.
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:978-1055,1176-1196 — ArchiveContext создаётся вместе с каналами.
 		cameraProps["archiveId"] = archiveUID
 		s.store.Bindings = append(s.store.Bindings, Binding{StorageUID: archiveUID, CameraRef: videoAP, Props: bindingProperties(cameraProps)})
 	}
