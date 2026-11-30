@@ -333,6 +333,8 @@ message AuditEvent
         AE_VISUAL_ELEMENT_ADDED = 100;
         AE_VISUAL_ELEMENT_REMOVED = 101;
         AE_VISUAL_ELEMENT_SETUP = 102;
+
+        AE_ACFA_ACTION = 103;
     }
     
     message UserInfo

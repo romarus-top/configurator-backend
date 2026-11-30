@@ -125,7 +125,7 @@ func TestProtoSnapshotMatchesPin(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimRight(string(b), "\n"), "\n")
-	if lines[0] != "commit=64aaee1c65" {
+	if lines[0] != "commit=034b26a545" {
 		t.Fatalf("первая строка PIN = %q", lines[0])
 	}
 	listed := map[string]bool{}

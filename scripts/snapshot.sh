@@ -3,7 +3,7 @@
 set -euo pipefail
 
 CONSOLEM_COMMIT=599fce7
-NGP_COMMIT=64aaee1c65
+NGP_COMMIT=034b26a545
 EXPECTED_PUBLIC=115
 
 cd "$(dirname "$0")/.."

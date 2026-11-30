@@ -627,6 +627,7 @@ const (
 	AuditEvent_AE_VISUAL_ELEMENT_ADDED                  AuditEvent_EAuditEventType = 100
 	AuditEvent_AE_VISUAL_ELEMENT_REMOVED                AuditEvent_EAuditEventType = 101
 	AuditEvent_AE_VISUAL_ELEMENT_SETUP                  AuditEvent_EAuditEventType = 102
+	AuditEvent_AE_ACFA_ACTION                           AuditEvent_EAuditEventType = 103
 )
 
 // Enum value maps for AuditEvent_EAuditEventType.
@@ -716,6 +717,7 @@ var (
 		100: "AE_VISUAL_ELEMENT_ADDED",
 		101: "AE_VISUAL_ELEMENT_REMOVED",
 		102: "AE_VISUAL_ELEMENT_SETUP",
+		103: "AE_ACFA_ACTION",
 	}
 	AuditEvent_EAuditEventType_value = map[string]int32{
 		"AE_NOT_SPECIFIED":                         0,
@@ -802,6 +804,7 @@ var (
 		"AE_VISUAL_ELEMENT_ADDED":                  100,
 		"AE_VISUAL_ELEMENT_REMOVED":                101,
 		"AE_VISUAL_ELEMENT_SETUP":                  102,
+		"AE_ACFA_ACTION":                           103,
 	}
 )
 
@@ -13215,7 +13218,7 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"TriggerRef\x12\x14\n" +
 	"\x05event\x18\x01 \x01(\tR\x05event\x129\n" +
 	"\x06source\x18\x02 \x01(\v2!.axxonsoft.bl.events.ComponentRefR\x06source\x129\n" +
-	"\x06camera\x18\x03 \x01(\v2!.axxonsoft.bl.events.ComponentRefR\x06camera\"\xd4\x15\n" +
+	"\x06camera\x18\x03 \x01(\v2!.axxonsoft.bl.events.ComponentRefR\x06camera\"\xe8\x15\n" +
 	"\n" +
 	"AuditEvent\x12\x12\n" +
 	"\x04guid\x18\x01 \x01(\tR\x04guid\x12\x1c\n" +
@@ -13237,7 +13240,7 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\tParameter\x12\x14\n" +
 	"\x05group\x18\x01 \x01(\tR\x05group\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
-	"\x05value\x18\x03 \x01(\tR\x05value\"\xbc\x10\n" +
+	"\x05value\x18\x03 \x01(\tR\x05value\"\xd0\x10\n" +
 	"\x0fEAuditEventType\x12\x14\n" +
 	"\x10AE_NOT_SPECIFIED\x10\x00\x12\x0f\n" +
 	"\vAE_USER_ADD\x10\a\x12\x12\n" +
@@ -13323,7 +13326,8 @@ const file_axxonsoft_bl_events_Events_proto_rawDesc = "" +
 	"\x19AE_WATERMARK_PRESET_SETUP\x10c\x12\x1b\n" +
 	"\x17AE_VISUAL_ELEMENT_ADDED\x10d\x12\x1d\n" +
 	"\x19AE_VISUAL_ELEMENT_REMOVED\x10e\x12\x1b\n" +
-	"\x17AE_VISUAL_ELEMENT_SETUP\x10f\"\x04\b\x01\x10\x06\"\x04\b\"\x10\"\"\x04\b.\x10.\"\x04\b4\x106\"\x04\bB\x10IJ\x04\b\x15\x10\x16\"\xc3\x01\n" +
+	"\x17AE_VISUAL_ELEMENT_SETUP\x10f\x12\x12\n" +
+	"\x0eAE_ACFA_ACTION\x10g\"\x04\b\x01\x10\x06\"\x04\b\"\x10\"\"\x04\b.\x10.\"\x04\b4\x106\"\x04\bB\x10IJ\x04\b\x15\x10\x16\"\xc3\x01\n" +
 	"\x0fUserLockedEvent\x12\x12\n" +
 	"\x04guid\x18\x01 \x01(\tR\x04guid\x12\x1c\n" +
 	"\ttimestamp\x18\x02 \x01(\tR\ttimestamp\x129\n" +

@@ -540,7 +540,7 @@ class RunAcceptanceTests(unittest.TestCase):
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
-            path.write_text("pins: {consolem: 599fce7, ngp: 64aaee1c65}\n", encoding="utf-8")
+            path.write_text("pins: {consolem: 599fce7, ngp: 034b26a545}\n", encoding="utf-8")
             with redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",

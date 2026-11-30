@@ -3360,7 +3360,8 @@ func (x *MapDocumentInfo) GetEtag() string {
 // ones not removed yet.
 //
 // The server does not validate `content` against a schema. The documents of the Axxon web
-// client (`layout.<layoutId>.view`, `objects.<layer>`, `objects.defaults`)
+// client (`layout.<layoutId>.view`, `objects.<layer>`, `objects.defaults`,
+// `view.home`)
 // are described by the JSON Schema in `maps/documents/` next to this file.
 // A client reading or writing them must:
 //   - treat a missing field as the client default for the object type, write
