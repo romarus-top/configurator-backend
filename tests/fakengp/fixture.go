@@ -21,7 +21,8 @@ type Unit struct {
 // Folder — папка набора в форме группы NGP.
 type Folder struct {
 	Unit
-	Parent string
+	Parent      string
+	Description string
 }
 
 // Membership — членство точки доступа видеоканала в группе.
@@ -138,6 +139,7 @@ type Store struct {
 	multiChannel     bool
 	revision         uint64
 	detectorSeq      uint64
+	sharedETags      map[string]string
 }
 
 type fixtureFile struct {

@@ -354,11 +354,20 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 			return
 		}
 	}
-	if volumeType != "block" && s.opts.VolumeFreeBytes > 0 && settings.size > s.opts.VolumeFreeBytes {
-		// NGP: ../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:466-480 — no_space до форматирования;
-		// ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2787-2791 — общий catch, CONFIG_ERROR_UNKNOWN.
-		addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "Operation failed")
-		return
+	if volumeType != "block" {
+		free, known := uint64(0), false
+		if s.opts.VolumeFreeBytes > 0 {
+			free, known = s.opts.VolumeFreeBytes, true
+		} else if _, space, ok := s.spaceAtLocked(storage.NodeUID, path); ok {
+			free, known = space.free, true
+		}
+		if known && settings.size > free {
+			// NGP: ../ngp.axxon/mmss/ObjectStorage/src/FileStorageVolumeOps.cpp:466-480 — no_space до форматирования;
+			// ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2787-2791 — общий catch, CONFIG_ERROR_UNKNOWN.
+			// Стенд: docs/dev-notes/работа/stand_p13b_space_volro.out.txt:153-155 — каталог не создан.
+			addChangeFailure(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "Operation failed")
+			return
+		}
 	}
 	volumeID := settings.volumeID
 	name := path
@@ -378,7 +387,9 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	props := map[string]any{
 		volumePathProp: path, volumeTypeProp: volumeType, "sizeBytes": settings.size, volumeAutoMountProp: true,
 	}
-	if volumeType != "block" {
+	if volumeType == "block" {
+		props["usedBytes"] = uint64(4_194_304)
+	} else {
 		props["volume_id"] = volumeID
 		props["label"] = name
 		if autoMount, present := changeBoolProperty(child, volumeAutoMountProp); present {
@@ -387,6 +398,7 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	}
 	unit := Unit{UID: uid, Kind: "volume", Name: name, ParentID: storage.UID, Props: props}
 	s.store.Volumes = append(s.store.Volumes, Volume{Unit: unit, StorageUID: storage.UID})
+	s.adjustVolumeSpace(storage.NodeUID, path, volumeType, true)
 	s.rememberVolumeCreated(s.store.Volumes[len(s.store.Volumes)-1])
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit
@@ -628,6 +640,9 @@ func (s *Server) removeStorageLocked(uid string) bool {
 	for _, volume := range s.store.Volumes {
 		if volume.StorageUID == uid {
 			removed[volume.UID] = true
+			path, _ := volume.Props[volumePathProp].(string)
+			volumeType, _ := volume.Props[volumeTypeProp].(string)
+			s.adjustVolumeSpace(storage.NodeUID, path, volumeType, false)
 		} else {
 			volumes = append(volumes, volume)
 		}
@@ -682,6 +697,9 @@ func (s *Server) removeVolumeLocked(uid string) bool {
 			continue
 		}
 		storage, _ := s.storageByUID(volume.StorageUID)
+		path, _ := volume.Props[volumePathProp].(string)
+		volumeType, _ := volume.Props[volumeTypeProp].(string)
+		s.adjustVolumeSpace(storage.NodeUID, path, volumeType, false)
 		s.store.Volumes = append(s.store.Volumes[:i], s.store.Volumes[i+1:]...)
 		s.store.Units = filterUnits(s.store.Units, map[string]bool{uid: true})
 		delete(s.store.byUID, uid)

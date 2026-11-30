@@ -158,9 +158,10 @@ func (s *Server) groupsLocked() (map[string]*groupspb.Group, map[string][]string
 	if s.store != nil {
 		for _, folder := range s.store.Folders {
 			groups[folder.UID] = &groupspb.Group{
-				GroupId: folder.UID,
-				Name:    folder.Name,
-				Parent:  folder.Parent,
+				GroupId:     folder.UID,
+				Name:        folder.Name,
+				Description: folder.Description,
+				Parent:      folder.Parent,
 			}
 			children[folder.Parent] = append(children[folder.Parent], folder.UID)
 		}

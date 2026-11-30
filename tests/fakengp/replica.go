@@ -17,6 +17,7 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/emptypb"
 
 	configpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/events"
@@ -103,6 +104,15 @@ func (s *Server) forwardMembership(ctx context.Context, req *groupspb.SetObjects
 	return true, resp, replicaRPC(ctx, client, peer+"/control/internal/membership", req, resp)
 }
 
+func (s *Server) forwardChangeGroups(ctx context.Context, req *groupspb.ChangeGroupsRequest) (bool, *emptypb.Empty, error) {
+	peer, client, forward := s.replicaWriteTarget()
+	if !forward {
+		return false, nil, nil
+	}
+	resp := &emptypb.Empty{}
+	return true, resp, replicaRPC(ctx, client, peer+"/control/internal/change-groups", req, resp)
+}
+
 func replicaRPC(ctx context.Context, client *http.Client, endpoint string, req, resp proto.Message) error {
 	raw, err := protojson.Marshal(req)
 	if err != nil {
@@ -170,6 +180,20 @@ func (s *Server) controlInternalMembership(w http.ResponseWriter, r *http.Reques
 	writeReplicaRPC(w, resp)
 }
 
+func (s *Server) controlInternalChangeGroups(w http.ResponseWriter, r *http.Request) {
+	req := &groupspb.ChangeGroupsRequest{}
+	if !decodeReplicaRPC(w, r, req) {
+		return
+	}
+	resp, err := s.changeGroupsLocal(req)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	s.scheduleReplicaSync()
+	writeReplicaRPC(w, resp)
+}
+
 func decodeReplicaRPC(w http.ResponseWriter, r *http.Request, message proto.Message) bool {
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 16<<20))
 	if err == nil {
@@ -225,6 +249,7 @@ type replicaStore struct {
 	MultiChannel bool              `json:"multiChannel"`
 	Revision     uint64            `json:"revision"`
 	DetectorSeq  uint64            `json:"detectorSeq"`
+	SharedETags  map[string]string `json:"sharedETags"`
 }
 
 func snapshotStore(st *Store) replicaStore {
@@ -237,6 +262,7 @@ func snapshotStore(st *Store) replicaStore {
 		Memberships: st.Memberships, Cameras: st.Cameras, Storages: st.Storages, Volumes: st.Volumes,
 		Bindings: st.Bindings, Detectors: st.Detectors, FreeNodes: st.FreeNodes, Hidden: st.Hidden,
 		Stand: st.Stand, MultiChannel: st.multiChannel, Revision: st.revision, DetectorSeq: st.detectorSeq,
+		SharedETags: st.sharedETags,
 	}
 }
 
@@ -250,6 +276,7 @@ func (snapshot replicaStore) store() *Store {
 		Memberships: snapshot.Memberships, Cameras: snapshot.Cameras, Storages: snapshot.Storages, Volumes: snapshot.Volumes,
 		Bindings: snapshot.Bindings, Detectors: snapshot.Detectors, FreeNodes: snapshot.FreeNodes, Hidden: snapshot.Hidden,
 		Stand: snapshot.Stand, multiChannel: snapshot.MultiChannel, revision: snapshot.Revision, detectorSeq: snapshot.DetectorSeq,
+		sharedETags: snapshot.SharedETags,
 	}
 }
 
@@ -311,6 +338,7 @@ func (s *Server) controlReplicaSnapshot(w http.ResponseWriter, r *http.Request) 
 	s.replica.applied = snapshot.Sequence
 	s.mu.Lock()
 	oldKV := s.kv
+	oldStore := s.store
 	s.store = snapshot.Store.store()
 	s.kv = make(map[string]sharedKVEntry, len(snapshot.KV))
 	for key, entry := range snapshot.KV {
@@ -318,6 +346,7 @@ func (s *Server) controlReplicaSnapshot(w http.ResponseWriter, r *http.Request) 
 	}
 	s.kvSeq = snapshot.KVSeq
 	events := sharedKVDiffEvents(oldKV, s.kv)
+	events = append(events, groupDiffEvents(oldStore, s.store)...)
 	s.mu.Unlock()
 	s.replica.mu.Unlock()
 	// NGP: ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 — SharedConfigChangedEvent локален для реплики.

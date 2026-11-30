@@ -79,6 +79,14 @@ type ChangeResult struct {
 	Failed []ChangeFailure
 }
 
+// SetVolumeReadonly меняет свойство readonly тома без изменения enabled.
+// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2808-2825,2835-2876.
+func (c *Conn) SetVolumeReadonly(ctx context.Context, volumeUID string, on bool) (ChangeResult, error) {
+	return c.ChangeConfig(ctx, nil, []UnitChange{{
+		UID: volumeUID, Type: "ArchiveVolume", Props: map[string]any{"readonly": on},
+	}}, nil)
+}
+
 // ChangeConfig добавляет, частично изменяет и удаляет объекты одним вызовом ConfigurationService.ChangeConfig.
 func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []UnitChange, removed []UnitRemove) (ChangeResult, error) {
 	req := &configpb.ChangeConfigRequest{

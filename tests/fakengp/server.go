@@ -4,10 +4,14 @@ package fakengp
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"net"
+	"strings"
 	"sync"
 	"time"
 
@@ -55,6 +59,9 @@ type Options struct {
 	Passwords map[string]string
 	TokenTTL  time.Duration    // по умолчанию 300 с
 	Now       func() time.Time // по умолчанию time.Now
+	// TokenKey — общий ключ подписи узлов одного поддельного домена. По умолчанию случайный на Server,
+	// поэтому новый одиночный сервер не принимает JWT прежнего запуска.
+	TokenKey []byte
 	// Домен и узлы корня ListUnits; по умолчанию Domain1 и NODE1.
 	// Набор one-domain подставляет Task 8.
 	DomainName string
@@ -157,8 +164,9 @@ type Server struct {
 	licensepb.UnimplementedLicenseServiceServer
 	configpb.UnimplementedFileSystemBrowserServer
 
-	opts Options
-	mu   sync.Mutex // защищает tokens, users, store и calls
+	opts     Options
+	tokenKey []byte
+	mu       sync.Mutex // защищает tokens, users, store и calls
 	// configIdx — индекс набора для RPC конфигурации и его отпечаток (configIndex); под mu.
 	configIdx   *configStoreIndex
 	configIdxFP uint64
@@ -175,6 +183,8 @@ type Server struct {
 	formats map[string]time.Time
 	// formatting — до какого времени block-том после FormatVolumes отдаёт FORMATTING (Options.FormattingDuration).
 	formatting map[string]time.Time
+	// volumeRemounts — срок UNMOUNTED block-тома после смены readonly; под mu.
+	volumeRemounts map[string]time.Time
 	// storageCreated — время создания хранилища для Options.StorageResolveDelay; под mu.
 	storageCreated map[string]time.Time
 	// nodeHiddenUntil — узлы в переходе AddNode/DropNode (Options.NodeTransition); под mu.
@@ -213,14 +223,23 @@ func New(opts Options) *Server {
 	if len(opts.Nodes) == 0 {
 		opts.Nodes = []string{defaultNode}
 	}
+	tokenKey := append([]byte(nil), opts.TokenKey...)
+	if len(tokenKey) == 0 {
+		tokenKey = make([]byte, 32)
+		if _, err := rand.Read(tokenKey); err != nil {
+			panic(err)
+		}
+	}
 	return &Server{
 		opts:     opts,
+		tokenKey: tokenKey,
 		tokens:   map[string]token{},
 		users:    append([]User(nil), opts.Users...),
 		calls:    map[string]int{},
 		kv:       map[string]sharedKVEntry{},
 		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
 		replica:  newReplicaState(),
+		control:  controlState{volumeRemount: time.Second},
 	}
 }
 
@@ -415,7 +434,7 @@ func (s *Server) check(ctx context.Context, method string) error {
 		return status.Error(codes.Unauthenticated, "missing auth token")
 	}
 	s.mu.Lock()
-	t, ok := s.tokens[value]
+	t, ok := s.tokenLocked(value)
 	s.mu.Unlock()
 	if !ok {
 		// NGP: ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:152-156
@@ -428,12 +447,88 @@ func (s *Server) check(ctx context.Context, method string) error {
 	return nil
 }
 
-// newTokenValue — 32 случайных байта в base64url.
-// UNVERIFIED: настоящий токен — JWT; бакенд его не разбирает, поддельному хватает случайной строки.
-func newTokenValue() string {
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
+// newTokenValue — JWT с издателем узла, владельцем, сроком и случайным jti.
+// NGP: ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:40-58 — iss приходит из TokenManager узла.
+// Стенд: docs/dev-notes/работа/stand_p13b_iss_grpmove.out.txt:386-395 — продление на другом узле меняет iss.
+// Подпись HMAC фиктивная: общий ключ домена нужен только для признания токена соседним узлом подделки.
+func newTokenValue(key []byte, issuer, userID string, expires time.Time) string {
+	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
+	random := make([]byte, 32)
+	if _, err := rand.Read(random); err != nil {
 		panic(err)
 	}
-	return base64.RawURLEncoding.EncodeToString(b)
+	payload, err := json.Marshal(struct {
+		Issuer    string `json:"iss"`
+		Subject   string `json:"sub"`
+		ExpiresAt int64  `json:"exp"`
+		ID        string `json:"jti"`
+	}{Issuer: issuer, Subject: userID, ExpiresAt: expires.Unix(), ID: base64.RawURLEncoding.EncodeToString(random)})
+	if err != nil {
+		panic(err)
+	}
+	signed := header + "." + base64.RawURLEncoding.EncodeToString(payload)
+	mac := hmac.New(sha256.New, key)
+	_, _ = mac.Write([]byte(signed))
+	return signed + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+}
+
+func parseTokenValue(key []byte, value string) (token, bool) {
+	parts := strings.Split(value, ".")
+	if len(parts) != 3 {
+		return token{}, false
+	}
+	signature, err := base64.RawURLEncoding.DecodeString(parts[2])
+	if err != nil {
+		return token{}, false
+	}
+	mac := hmac.New(sha256.New, key)
+	_, _ = mac.Write([]byte(parts[0] + "." + parts[1]))
+	if !hmac.Equal(signature, mac.Sum(nil)) {
+		return token{}, false
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return token{}, false
+	}
+	var claims struct {
+		Issuer    string `json:"iss"`
+		Subject   string `json:"sub"`
+		ExpiresAt int64  `json:"exp"`
+		ID        string `json:"jti"`
+	}
+	if err := json.Unmarshal(payload, &claims); err != nil || claims.Issuer == "" || claims.Subject == "" || claims.ExpiresAt == 0 || claims.ID == "" {
+		return token{}, false
+	}
+	return token{userID: claims.Subject, expires: time.Unix(claims.ExpiresAt, 0)}, true
+}
+
+// currentNodeLocked — имя узла, который обслуживает вызов. Вызывается под s.mu.
+// UNVERIFIED: у процесса подделки нет отдельного NgpNodeName; с загруженным набором текущим считается
+// первый выделенный сервер, без набора — явный Options.Nodes[0].
+func (s *Server) currentNodeLocked() string {
+	if s.store != nil {
+		for _, unit := range s.store.Units {
+			if unit.Kind == "server" && unit.Props["allocated"] == true {
+				return unit.UID
+			}
+		}
+	}
+	return s.opts.Nodes[0]
+}
+
+// tokenLocked принимает локально выданный токен или JWT другого узла подделки с известным владельцем.
+func (s *Server) tokenLocked(value string) (token, bool) {
+	if current, ok := s.tokens[value]; ok {
+		return current, true
+	}
+	current, ok := parseTokenValue(s.tokenKey, value)
+	if !ok {
+		return token{}, false
+	}
+	for _, user := range s.users {
+		if user.ID == current.userID {
+			return current, true
+		}
+	}
+	return token{}, false
 }

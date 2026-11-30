@@ -187,4 +187,17 @@ func TestExpiredContextNoSend(t *testing.T) {
 	if calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName] != 0 || calls[configpb.ConfigurationService_ChangeConfig_FullMethodName] != 0 {
 		t.Fatalf("AddDevice с истёкшим контекстом дошёл до NGP: %v", calls)
 	}
+	if err := conn.ChangeGroup(expired, ngp.Group{UID: "folder", ParentID: "parent"}); err == nil {
+		t.Fatal("ChangeGroup с истёкшим контекстом не вернул ошибку")
+	}
+	if _, err := conn.SetVolumeReadonly(expired, "volume", true); err == nil {
+		t.Fatal("SetVolumeReadonly с истёкшим контекстом не вернул ошибку")
+	}
+	if _, _, err := conn.GetSpace(expired, "node", "/mnt"); err == nil {
+		t.Fatal("GetSpace с истёкшим контекстом не вернул ошибку")
+	}
+	if calls[groupspb.GroupManager_ChangeGroups_FullMethodName] != 0 || calls[configpb.ConfigurationService_ChangeConfig_FullMethodName] != 0 ||
+		calls[configpb.FileSystemBrowser_GetSpace_FullMethodName] != 0 {
+		t.Fatalf("новые вызовы с истёкшим контекстом дошли до NGP: %v", calls)
+	}
 }

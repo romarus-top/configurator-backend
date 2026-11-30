@@ -50,6 +50,8 @@ type controlState struct {
 	failNext        map[string]int
 	failAfter       map[string]bool
 	formatDuration  time.Duration
+	volumeRemount   time.Duration
+	disks           map[diskSpaceKey]diskSpace
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -151,6 +153,7 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(s.kv)
 		s.kvSeq = 0
 		clear(s.formats)
+		clear(s.volumeRemounts)
 		clear(s.storageCreated)
 		s.mu.Unlock()
 		s.DisconnectEventChannels()
@@ -169,6 +172,8 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(state.failNext)
 		clear(state.failAfter)
 		state.formatDuration = 0
+		state.volumeRemount = time.Second
+		clear(state.disks)
 		state.generation++
 		state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
@@ -372,6 +377,7 @@ func (s *Server) ControlHandler() http.Handler {
 	mux.HandleFunc("POST /control/internal/change-config", s.controlInternalChangeConfig)
 	mux.HandleFunc("POST /control/internal/shared-kv-commit", s.controlInternalKVCommit)
 	mux.HandleFunc("POST /control/internal/membership", s.controlInternalMembership)
+	mux.HandleFunc("POST /control/internal/change-groups", s.controlInternalChangeGroups)
 	// UNVERIFIED: удержание ChangeConfig — интерфейс тестового стенда для сценария неизвестного исхода.
 	mux.HandleFunc("POST /control/hold-change", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
@@ -433,6 +439,41 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		state.mu.Lock()
 		state.formatDuration = time.Duration(body.MS) * time.Millisecond
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// UNVERIFIED: настраиваемые диски — интерфейс управления подделкой, не API NGP.
+	mux.HandleFunc("POST /control/disks", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Node     string `json:"node"`
+			Path     string `json:"path"`
+			Capacity uint64 `json:"capacity"`
+			Free     uint64 `json:"free"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.Node == "" || body.Path == "" || body.Free > body.Capacity {
+			http.Error(w, "нужны node, path и free <= capacity", http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		if state.disks == nil {
+			state.disks = map[diskSpaceKey]diskSpace{}
+		}
+		state.disks[diskSpaceKey{node: strings.TrimPrefix(body.Node, "hosts/"), path: body.Path}] = diskSpace{capacity: body.Capacity, free: body.Free}
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// UNVERIFIED: интерфейс управления подделкой; длительность перемонтирования подтверждена стендом
+	// (docs/dev-notes/работа/stand_p13b_space_volro.out.txt:243-246).
+	mux.HandleFunc("POST /control/volume-remount", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MS int `json:"ms"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.MS < 0 || body.MS > 60000 {
+			http.Error(w, "ms — от 0 до 60000", http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.volumeRemount = time.Duration(body.MS) * time.Millisecond
 		state.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})

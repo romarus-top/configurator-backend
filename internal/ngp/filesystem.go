@@ -2,6 +2,8 @@ package ngp
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"sync"
 	"time"
 
@@ -71,6 +73,25 @@ func (c *Conn) CachedRoots(ctx context.Context, node string) ([]Disk, error) {
 	c.roots.items[node] = rootCacheItem{disks: disks, at: now()}
 	c.roots.mu.Unlock()
 	return disks, nil
+}
+
+// ErrFSError — ошибка файловой системы внутри успешного ответа gRPC.
+var ErrFSError = errors.New("ngp: ошибка файловой системы")
+
+// GetSpace возвращает свободное и полное место каталога на указанном узле.
+// NGP: ../ngp.axxon/BL/NativeBL/FileSystemBrowser.cpp:264-315 — FSError не является ошибкой gRPC.
+func (c *Conn) GetSpace(ctx context.Context, node, path string) (free, total uint64, err error) {
+	if err := ctx.Err(); err != nil {
+		return 0, 0, ToProblem(err)
+	}
+	resp, err := configpb.NewFileSystemBrowserClient(c.cc).GetSpace(ctx, &configpb.GetSpaceRequest{NodeName: node, Path: path})
+	if err != nil {
+		return 0, 0, ToProblem(err)
+	}
+	if fsErr := resp.GetError(); fsErr != nil && fsErr.GetStatus() != configpb.FSError_OK {
+		return 0, 0, fmt.Errorf("%w: %s: %s", ErrFSError, fsErr.GetStatus().String(), fsErr.GetMessage())
+	}
+	return resp.GetSpaceInfo().GetFreeBytes(), resp.GetSpaceInfo().GetCapacityBytes(), nil
 }
 
 func (c *Conn) listRoot(ctx context.Context, node string, fileType configpb.EFileType) ([]Disk, error) {

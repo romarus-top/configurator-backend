@@ -12,9 +12,25 @@ import (
 	groupspb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/groups"
 )
 
+func groupRelationName(parent, child string) string {
+	// Стенд: docs/dev-notes/работа/stand_p13b_grpmove_events.out.txt:33-50 — пакет relations/Relation.*
+	// сохраняет имя при возврате той же пары родитель–ребёнок.
+	// UNVERIFIED: числовой алгоритм id связи не воспроизводится; подделка кодирует саму пару в суффикс.
+	return "relations/Relation." + parent + "." + child
+}
+
 // ChangeGroups атомарно проверяет набор, затем меняет пакеты групп и связей.
 // NGP: ../ngp.axxon/CIS/InfraServer/GlobalManager.h:40-118,186-208 — проверка всего набора до Commit.
-func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsRequest) (*emptypb.Empty, error) {
+func (s *Server) ChangeGroups(ctx context.Context, req *groupspb.ChangeGroupsRequest) (*emptypb.Empty, error) {
+	if forwarded, resp, err := s.forwardChangeGroups(ctx, req); forwarded {
+		return resp, err
+	}
+	resp, err := s.changeGroupsLocal(req)
+	s.scheduleReplicaSync()
+	return resp, err
+}
+
+func (s *Server) changeGroupsLocal(req *groupspb.ChangeGroupsRequest) (*emptypb.Empty, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.store == nil {
@@ -46,24 +62,45 @@ func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsReque
 			return nil, status.Error(codes.Internal, "Operation failed")
 		}
 	}
-	parentExists := func(id string) bool {
-		_, old := existing[id]
-		_, fresh := added[id]
-		return old || fresh
+
+	parents := map[string]string{defaultGroupID: ""}
+	for id, folder := range existing {
+		if id != defaultGroupID {
+			parents[id] = folder.Parent
+		}
 	}
-	for _, group := range req.GetAddedGroups() {
+	for id, group := range added {
 		parent := group.GetParent()
 		if parent == "" {
+			// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:409-413 — пустой parent означает Default.
 			parent = defaultGroupID
 		}
-		if !parentExists(parent) {
+		parents[id] = parent
+	}
+	for _, group := range req.GetChangedGroupsInfo() {
+		parent := group.GetParent()
+		if parent == "" {
+			// Стенд: docs/dev-notes/работа/stand_p13b_iss_grpmove.out.txt:140 — пустой parent возвращает в корень.
+			parent = defaultGroupID
+		}
+		parents[group.GetGroupId()] = parent
+	}
+	for _, group := range append(append([]*groupspb.Group{}, req.GetAddedGroups()...), req.GetChangedGroupsInfo()...) {
+		id := group.GetGroupId()
+		parent := parents[id]
+		if _, ok := parents[parent]; !ok && parent != defaultGroupID {
 			// NGP: ../ngp.axxon/CIS/InfraServer/GlobalManager.h:76-100 — оба конца связи обязаны существовать.
 			return nil, status.Error(codes.Internal, "Operation failed")
 		}
-	}
-	for _, group := range req.GetChangedGroupsInfo() {
-		if group.GetParent() != "" && !parentExists(group.GetParent()) {
-			return nil, status.Error(codes.Internal, "Operation failed")
+		seen := map[string]bool{id: true}
+		for parent != "" && parent != defaultGroupID {
+			if seen[parent] {
+				// NGP: ../ngp.axxon/CIS/InfraServer/GlobalManager.h:76-89 — самосвязь и перенос под потомка отклоняются.
+				// Стенд: docs/dev-notes/работа/stand_p13b_iss_grpmove.out.txt:196-201 — наружу INTERNAL Operation failed.
+				return nil, status.Error(codes.Internal, "Operation failed")
+			}
+			seen[parent] = true
+			parent = parents[parent]
 		}
 	}
 
@@ -97,29 +134,56 @@ func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsReque
 	for _, group := range req.GetAddedGroups() {
 		parent := group.GetParent()
 		if parent == "" {
-			// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:409-413 — пустой parent означает Default.
 			parent = defaultGroupID
 		}
 		unit := Unit{UID: group.GetGroupId(), Kind: "folder", Name: group.GetName(), ParentID: parent, Props: map[string]any{}}
-		folder := Folder{Unit: unit, Parent: parent}
+		folder := Folder{Unit: unit, Parent: parent, Description: group.GetDescription()}
 		s.store.Folders = append(s.store.Folders, folder)
 		s.store.Units = append(s.store.Units, unit)
 		s.store.byUID[unit.UID] = unit
 		s.publishGroupEvent("groups/Group."+group.GetGroupId(), eventspb.SharedConfigChangedEvent_ADDED)
-		s.publishGroupEvent("groups/Relation."+parent+"."+group.GetGroupId(), eventspb.SharedConfigChangedEvent_ADDED)
+		s.publishGroupEvent(groupRelationName(parent, group.GetGroupId()), eventspb.SharedConfigChangedEvent_ADDED)
 	}
 	for _, group := range req.GetChangedGroupsInfo() {
 		for i := range s.store.Folders {
-			if s.store.Folders[i].UID != group.GetGroupId() {
+			folder := &s.store.Folders[i]
+			if folder.UID != group.GetGroupId() {
 				continue
 			}
-			s.store.Folders[i].Name = group.GetName()
-			if group.GetParent() != "" {
-				s.store.Folders[i].Parent = group.GetParent()
-				s.store.Folders[i].ParentID = group.GetParent()
+			groupName := "groups/Group." + group.GetGroupId()
+			newParent := group.GetParent()
+			if newParent == "" {
+				newParent = defaultGroupID
 			}
-			s.store.byUID[group.GetGroupId()] = s.store.Folders[i].Unit
-			s.publishGroupEvent("groups/Group."+group.GetGroupId(), eventspb.SharedConfigChangedEvent_CHANGED)
+			oldParent := folder.Parent
+			if oldParent != newParent {
+				oldRelation := groupRelationName(oldParent, folder.UID)
+				newRelation := groupRelationName(newParent, folder.UID)
+				s.publishGroupEventWithETag(oldRelation, eventspb.SharedConfigChangedEvent_REMOVED, s.store.currentGroupETag(oldRelation))
+				s.publishGroupEventWithETag(groupName, eventspb.SharedConfigChangedEvent_CHANGED, s.store.currentGroupETag(groupName))
+				etag := s.store.nextETag(groupName)
+				s.store.sharedETags[groupName] = etag
+				s.store.sharedETags[newRelation] = etag
+				delete(s.store.sharedETags, oldRelation)
+				// Стенд: docs/dev-notes/работа/stand_p13b_grpmove_events.out.txt:35-38 — на узле записи
+				// REMOVED старой связи, CHANGED группы со старым etag, ADDED связи и CHANGED с новым.
+				s.publishGroupEventWithETag(newRelation, eventspb.SharedConfigChangedEvent_ADDED, etag)
+				s.publishGroupEventWithETag(groupName, eventspb.SharedConfigChangedEvent_CHANGED, etag)
+			} else {
+				s.publishGroupEvent(groupName, eventspb.SharedConfigChangedEvent_CHANGED)
+			}
+			// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:419-452 — все поля группы пишутся как переданы.
+			folder.Name = group.GetName()
+			folder.Description = group.GetDescription()
+			folder.Parent = newParent
+			folder.ParentID = newParent
+			s.store.byUID[group.GetGroupId()] = folder.Unit
+			for j := range s.store.Units {
+				if s.store.Units[j].UID == folder.UID {
+					s.store.Units[j] = folder.Unit
+					break
+				}
+			}
 		}
 	}
 	if len(removed) > 0 {
@@ -141,8 +205,12 @@ func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsReque
 			folder := existing[id]
 			// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:455-482 и
 			// ../ngp.axxon/CIS/InfraServer/GlobalManager.h:101-118 — удаляются группы и связи, не членства устройств.
-			s.publishGroupEvent("groups/Group."+id, eventspb.SharedConfigChangedEvent_REMOVED)
-			s.publishGroupEvent("groups/Relation."+folder.Parent+"."+id, eventspb.SharedConfigChangedEvent_REMOVED)
+			groupName := "groups/Group." + id
+			relationName := groupRelationName(folder.Parent, id)
+			s.publishGroupEventWithETag(groupName, eventspb.SharedConfigChangedEvent_REMOVED, s.store.currentGroupETag(groupName))
+			s.publishGroupEventWithETag(relationName, eventspb.SharedConfigChangedEvent_REMOVED, s.store.currentGroupETag(relationName))
+			delete(s.store.sharedETags, groupName)
+			delete(s.store.sharedETags, relationName)
 		}
 	}
 	if err := s.consumeFailAfter("ChangeGroups"); err != nil {
@@ -151,8 +219,81 @@ func (s *Server) ChangeGroups(_ context.Context, req *groupspb.ChangeGroupsReque
 	return &emptypb.Empty{}, nil
 }
 
+func (st *Store) currentGroupETag(name string) string {
+	if st.sharedETags == nil {
+		st.sharedETags = map[string]string{}
+	}
+	if etag := st.sharedETags[name]; etag != "" {
+		return etag
+	}
+	etag := st.nextETag(name)
+	st.sharedETags[name] = etag
+	return etag
+}
+
 func (s *Server) publishGroupEvent(name string, action eventspb.SharedConfigChangedEvent_ChangeAction) {
+	etag := s.store.nextETag(name)
+	if s.store.sharedETags == nil {
+		s.store.sharedETags = map[string]string{}
+	}
+	s.store.sharedETags[name] = etag
+	s.publishGroupEventWithETag(name, action, etag)
+}
+
+func (s *Server) publishGroupEventWithETag(name string, action eventspb.SharedConfigChangedEvent_ChangeAction, etag string) {
 	// NGP: ../ngp.axxon/CIS/InfraServer/ConfigRepo.cpp:818-857 и
 	// ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1750-1776 — отдельное локальное событие типа 80 на пакет.
-	s.PublishEvent(newSharedConfigChangedEvent(name, action, s.store.nextETag(name)))
+	s.PublishEvent(newSharedConfigChangedEvent(name, action, etag))
+}
+
+// groupDiffEvents превращает снимок соседа в события полного watch: при переносе CHANGED группы
+// приходит один раз с новым etag (docs/dev-notes/работа/stand_p13b_grpmove_events.out.txt:40-42).
+func groupDiffEvents(before, after *Store) []*eventspb.Event {
+	if before == nil || after == nil {
+		return nil
+	}
+	oldFolders := map[string]Folder{}
+	newFolders := map[string]Folder{}
+	ids := map[string]bool{}
+	for _, folder := range before.Folders {
+		oldFolders[folder.UID] = folder
+		ids[folder.UID] = true
+	}
+	for _, folder := range after.Folders {
+		newFolders[folder.UID] = folder
+		ids[folder.UID] = true
+	}
+	ordered := make([]string, 0, len(ids))
+	for id := range ids {
+		ordered = append(ordered, id)
+	}
+	sort.Strings(ordered)
+	var result []*eventspb.Event
+	for _, id := range ordered {
+		old, existed := oldFolders[id]
+		current, exists := newFolders[id]
+		groupName := "groups/Group." + id
+		switch {
+		case !existed && exists:
+			relation := groupRelationName(current.Parent, id)
+			result = append(result,
+				newSharedConfigChangedEvent(groupName, eventspb.SharedConfigChangedEvent_ADDED, after.sharedETags[groupName]),
+				newSharedConfigChangedEvent(relation, eventspb.SharedConfigChangedEvent_ADDED, after.sharedETags[relation]))
+		case existed && !exists:
+			relation := groupRelationName(old.Parent, id)
+			result = append(result,
+				newSharedConfigChangedEvent(groupName, eventspb.SharedConfigChangedEvent_REMOVED, before.sharedETags[groupName]),
+				newSharedConfigChangedEvent(relation, eventspb.SharedConfigChangedEvent_REMOVED, before.sharedETags[relation]))
+		case existed && exists && old.Parent != current.Parent:
+			oldRelation := groupRelationName(old.Parent, id)
+			newRelation := groupRelationName(current.Parent, id)
+			result = append(result,
+				newSharedConfigChangedEvent(oldRelation, eventspb.SharedConfigChangedEvent_REMOVED, before.sharedETags[oldRelation]),
+				newSharedConfigChangedEvent(groupName, eventspb.SharedConfigChangedEvent_CHANGED, after.sharedETags[groupName]),
+				newSharedConfigChangedEvent(newRelation, eventspb.SharedConfigChangedEvent_ADDED, after.sharedETags[newRelation]))
+		case existed && exists && (old.Name != current.Name || old.Description != current.Description):
+			result = append(result, newSharedConfigChangedEvent(groupName, eventspb.SharedConfigChangedEvent_CHANGED, after.sharedETags[groupName]))
+		}
+	}
+	return result
 }

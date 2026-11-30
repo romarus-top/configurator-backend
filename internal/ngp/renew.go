@@ -2,8 +2,11 @@ package ngp
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	authpb "github.com/romarus-top/configurator-backend/gen/ngp/axxonsoft/bl/auth"
@@ -43,4 +46,27 @@ func (c *Conn) Renew(ctx context.Context, s Session, now time.Time) (Session, er
 		Login:     s.Login,
 		ExpiresAt: parseExpiresAt(resp.GetExpiresAt(), resp.GetExpiresIn(), now),
 	}, nil
+}
+
+// TokenIssuer читает iss из payload JWT без проверки подписи: подпись уже проверил NGP при вызове.
+// NGP: ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:40-58 — iss содержит имя узла-издателя.
+func TokenIssuer(value string) (string, error) {
+	parts := strings.Split(value, ".")
+	if len(parts) != 3 {
+		return "", errors.New("ngp: токен не состоит из трёх частей JWT")
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return "", fmt.Errorf("ngp: payload JWT не base64url: %w", err)
+	}
+	var claims struct {
+		Issuer string `json:"iss"`
+	}
+	if err := json.Unmarshal(payload, &claims); err != nil {
+		return "", fmt.Errorf("ngp: некорректный payload JWT: %w", err)
+	}
+	if claims.Issuer == "" {
+		return "", errors.New("ngp: в JWT нет iss")
+	}
+	return claims.Issuer, nil
 }

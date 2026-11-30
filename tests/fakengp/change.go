@@ -178,7 +178,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			failedUnits[i] = !success
 			continue
 		}
-		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) || s.changeObjectVolumeLocked(unit) {
+		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) || s.changeVolumeLocked(unit) {
 			continue
 		}
 		var group *changeGroup
@@ -771,25 +771,31 @@ func (s *Server) SetDetectorParent(uid, parentUID string) bool {
 	return false
 }
 
-// changeObjectVolumeLocked меняет object-том. NGP при каждой правке берёт auto_mount из запроса
-// с умолчанием true, а readonly и label — прежние, если их нет в запросе
+// changeVolumeLocked меняет block- и object-том. NGP при каждой правке object-тома берёт auto_mount
+// из запроса с умолчанием true, а readonly и label — прежние, если их нет в запросе
 // (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1468-1472, вызов правки — :2876). Поэтому правка
 // без auto_mount возвращает выключенному тому автомонтирование (Т2-2, stand_t2_volumes.out.txt:29-33).
-// UNVERIFIED: стенд монтирует том через ~20 с после правки (там же, :33); подделка — сразу.
-// Правку block-тома подделка не поддерживает: бакенд правку тома в NGP не шлёт.
-func (s *Server) changeObjectVolumeLocked(unit *configpb.Unit) bool {
+// UNVERIFIED: стенд монтирует object-том через ~20 с после правки auto_mount (там же, :33); подделка — сразу.
+func (s *Server) changeVolumeLocked(unit *configpb.Unit) bool {
 	for i := range s.store.Volumes {
 		volume := &s.store.Volumes[i]
-		if volume.UID != unit.GetUid() || volume.Props[volumeTypeProp] == "block" {
+		if volume.UID != unit.GetUid() {
 			continue
 		}
-		autoMount, present := changeBoolProperty(unit, volumeAutoMountProp)
-		volume.Props[volumeAutoMountProp] = autoMount || !present
+		if volume.Props[volumeTypeProp] != "block" {
+			autoMount, present := changeBoolProperty(unit, volumeAutoMountProp)
+			volume.Props[volumeAutoMountProp] = autoMount || !present
+			if label := changeStringProperty(unit, "label"); label != "" {
+				volume.Props["label"] = label
+			}
+		}
 		if readonly, ok := changeBoolProperty(unit, "readonly"); ok {
 			volume.Props["readonly"] = readonly
-		}
-		if label := changeStringProperty(unit, "label"); label != "" {
-			volume.Props["label"] = label
+			if volume.Props[volumeTypeProp] == "block" {
+				// Стенд: docs/dev-notes/работа/stand_p13b_space_volro.out.txt:243-246,301-304 —
+				// block-том на ~1 с уходит в UNMOUNTED при обоих изменениях readonly.
+				s.remountBlockVolume(volume.UID)
+			}
 		}
 		s.store.byUID[volume.UID] = volume.Unit
 		for j := range s.store.Units {

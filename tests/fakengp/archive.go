@@ -45,6 +45,20 @@ func (s *Server) rememberVolumeCreated(volume Volume) {
 	}
 }
 
+func (s *Server) remountBlockVolume(uid string) {
+	s.control.mu.Lock()
+	duration := s.control.volumeRemount
+	s.control.mu.Unlock()
+	if s.volumeRemounts == nil {
+		s.volumeRemounts = map[string]time.Time{}
+	}
+	if duration <= 0 {
+		delete(s.volumeRemounts, uid)
+		return
+	}
+	s.volumeRemounts[uid] = time.Now().Add(duration)
+}
+
 func (s *Server) rememberStorageCreated(storage Storage) {
 	// Л-2: ссылка на MultimediaStorage нового хранилища некоторое время не разрешается
 	// (stand_lic_volumes.out.txt:106-110). Нулевая задержка отключает окно.
@@ -116,7 +130,23 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 		if len(wanted) > 0 && !wanted[volume.UID] && !matchesVolumeID(volume, wanted) {
 			continue
 		}
-		state := &archivepb.VolumeState{State: archivepb.VolumeState_MOUNTED, Progress: wrapperspb.UInt32(100)}
+		capacity := uint64(0)
+		switch value := volume.Props["sizeBytes"].(type) {
+		case uint64:
+			capacity = value
+		case float64:
+			capacity = uint64(value)
+		case int:
+			capacity = uint64(value)
+		}
+		state := &archivepb.VolumeState{
+			State: archivepb.VolumeState_MOUNTED, Progress: wrapperspb.UInt32(100),
+			Readonly: boolValue("readonly", volume.Props["readonly"]), CapacityBytes: capacity,
+		}
+		// Стенд: docs/dev-notes/работа/stand_p13b_space_volro.out.txt:69,84 — новый block занимает
+		// 4 МиБ, object отдаёт used_bytes=0; capacity — логическая квота. У старых томов набора
+		// служебного usedBytes нет, поэтому их прежняя нулевая статистика не меняется.
+		state.UsedBytes = diskNumber(volume.Props["usedBytes"])
 		if !volumeAutoMount(volume.Props) {
 			// Т2-2: object-том с auto_mount=false — UNMOUNTED без progress (stand_t2_volumes.out.txt:18-19).
 			state = &archivepb.VolumeState{State: archivepb.VolumeState_UNMOUNTED}
@@ -135,6 +165,14 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 				state.Progress = wrapperspb.UInt32(100)
 			} else {
 				delete(s.formats, volume.UID)
+			}
+		}
+		if until, ok := s.volumeRemounts[volume.UID]; ok {
+			if time.Now().Before(until) {
+				state.State = archivepb.VolumeState_UNMOUNTED
+				state.Progress = wrapperspb.UInt32(100)
+			} else {
+				delete(s.volumeRemounts, volume.UID)
 			}
 		}
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1078-1088 — ключ ответа — имя файла тома (volume_id),
