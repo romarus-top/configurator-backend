@@ -1,0 +1,18 @@
+REQUESTS ours=15
+  2026-11-13-220640Z-ngp-stream-elsewhere-responses-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-13-220641Z-ngp-file-origin-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-14-193101Z-ngp-partial-profile-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-14-195811Z-ngp-writable-without-patch-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-14-234408Z-ngp-stream-stop-in-finally-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-15-072855Z-ngp-discovery-without-can-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-15-204822Z-ngp-fixture-version-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-16-105437Z-ngp-idempotency-key-body-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-16-105437Z-ngp-operation-undo-scope-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-17-074420Z-ngp-delete-revert-scope-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-19-100935Z-ngp-undo-toast-race-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-19-111531Z-ngp-format-result-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-19-111532Z-ngp-rename-without-writable-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-19-134154Z-ngp-card-draft-hides-rename-request.md: перенесён, статус=новый, ответ=False, без_изменений=True
+  2026-11-21-174500Z-ngp-startup-503-retry-request.md: НЕ перенесён
+REQUESTS transferred=14 responses=0 changed_files=0 not_transferred=1
+REQUESTS readme_ngp_rows=14 new=14

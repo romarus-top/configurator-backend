@@ -1,0 +1,31 @@
+diff --git a/tests/api-read.js b/tests/api-read.js
+index 417e866..1d842cf 100644
+--- a/tests/api-read.js
++++ b/tests/api-read.js
+@@ -97,25 +97,25 @@
+     assert.eq(moved.filter((k) => k in ref), [], "справочники видов — в /kinds");
+     assert.eq(["deviceTypes", "foundDeviceTypes", "unitTypes", "writableFields"].filter((k) => k in ref.capabilities), [], "виды и правимое — не в capabilities");
+     if (ApiTest.can("kind:det")) {
+       const det = await env.ok("GET", "/kinds/det");
+       assert.ok(!JSON.stringify(det.schema.properties.detectorKind.enum).match(/[а-яё]/i), "виды детекторов — кодами");
+     }
+   }, { needs: ["kind:camera"] });
+ 
+   // Справочник механизма (с 0.32.0): ключи reference и reference.limits — только механизма (tools/mechanism.py, B3 и B4).
+   // Справочники VMS — в описаниях видов и в ответах путей профилей; ruleChecks обязательно. Те же списки — REFERENCE_KEYS и
+   // LIMIT_KEYS в tools/mechanism.py: меняя один, поменять и другой
+   const REFERENCE_KEYS = ["ruleActions", "ruleConditions", "ruleChecks", "ruleControls", "ruleFeatures", "ruleStarts", "ruleTargets",
+-    "ruleCrossDomainActions", "access", "limits", "capabilities"];
++    "ruleCrossDomainActions", "templateVars", "access", "limits", "capabilities"];
+   const LIMIT_KEYS = ["pageMax", "idsMax", "selectMax", "watchMax", "scanPartsMax", "fileMaxBytes", "filesPerTurnMax", "fileTypes"];
+   test("Справочник механизма: ключи reference и reference.limits — только механизма, ruleChecks есть", async () => {
+     const env = await makeEnv();
+     const ref = await env.ok("GET", "/reference");
+     assert.eq(Object.keys(ref).filter((k) => !REFERENCE_KEYS.includes(k)), [], "ключи reference вне механизма");
+     assert.eq(Object.keys(ref.limits || {}).filter((k) => !LIMIT_KEYS.includes(k)), [], "ключи reference.limits вне механизма");
+     assert.ok(Array.isArray(ref.ruleChecks), "reference.ruleChecks — массив");
+     return `ключей ${Object.keys(ref).length}, пределов ${Object.keys(ref.limits || {}).length}`;
+   }, { needs: ["getReference"] });
+ 
+   // Справочники VMS — в описаниях видов (с 0.30.0): производители и модели, метки серверов, порт сервера
+   test("Справочники в видах: модели — examples у vendor и allOf по vendor, метки сервера — examples, порт сервера — default", async () => {

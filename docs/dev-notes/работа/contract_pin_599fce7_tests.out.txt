@@ -1,0 +1,116 @@
+TEST_COUNTS old=507 new=605 added=98 removed=0
+MANIFEST entries=359 unique=133
+MANIFEST lost=0 not_direct_or_service_old=3
+  SERVICE Неподдержанные операции отвечают 404 NO_ROUTE
+  SERVICE Тестовый стенд доступен
+  SERVICE Файлы тестов загрузились
+MANIFEST changed_bodies=0
+REPORT compare
+REPORT baseline parsed=494 statuses={'FAIL': 1, 'PASS': 151, 'SKIP': 342}
+REPORT current parsed=592 statuses={'FAIL': 4, 'PASS': 181, 'SKIP': 407}
+REPORT added=98 removed=0 transitions=1
+REPORT added_statuses={'FAIL': 2, 'PASS': 30, 'SKIP': 66}
+  NEW	SKIP	Email-оповещатель (D21): логин, путь к SSL-сертификату хранятся; пароль SMTP — только на запись, в ответе признак secrets.password	599fce7:tests/api-hardware.js:680
+  NEW	SKIP	IP-сервер (A9): команда replace меняет адрес, модель и номер, камеры остаются; отказы — адрес 0.0.0.0, пустой запрос, занятый номер	599fce7:tests/api-devices.js:2137
+  NEW	PASS	ONVIF-сервер (1.1): onvifPort — умолчание 8081, правка, отказы портов; onvifEnabled — только чтение	599fce7:tests/api-webserver.js:199
+  NEW	SKIP	PTZ выключен (ptzEnabled: false) — аренда и положение пресета 422 field /properties/ptzEnabled; телеметрия через порт хранится	599fce7:tests/api-devices.js:1488
+  NEW	PASS	Tag&Track Pro (tagTrack): новая камера (POST /units) — те же проверки, что у правки: неизвестная обзорная камера — 422, reason unknown; известная — камера создана	599fce7:tests/api-devices.js:1592
+  NEW	PASS	Tag&Track Pro (tagTrack): сохранить обзорную камеру с 6 точками; меньше 6 точек, точки на одной линии, сама камера, PTZ-камера и неизвестная камера — 422 с field	599fce7:tests/api-devices.js:1561
+  NEW	SKIP	analyticsKind: семейства серверных детекторов (с 0.40.0) — значение с подписью, x-events называет события камеры; детектор каждого семейства создаётся	599fce7:tests/api-devices.js:754
+  NEW	SKIP	analyticsKind: событие детектора семейства (с 0.40.0) — коды из x-events и other проходят, чужой код — 422 field eventId; match.detector пишет сервер	599fce7:tests/api-devices.js:776
+  NEW	SKIP	Агент экспорта (B17): папка кадров, учётная запись, кодек, сжатие, fps, размер, титры, шрифт, водяной знак хранятся; пароли — только на запись	599fce7:tests/api-hardware.js:666
+  NEW	FAIL	Адрес RTSP у потока (vms.stream/1 1.3): необязательный, хранится и правится; у камеры остаётся свой	599fce7:tests/api-devices.js:423
+  NEW	PASS	Архив тревог alarmArchiveId (профиль 1.9): архив сняли с камеры и вернули — архивом тревог он сам не становится	599fce7:tests/api-archive.js:621
+  NEW	PASS	Архив тревог alarmArchiveId (профиль 1.9): один из архивов записи камеры, другой — 422; правка архивов, которая снимает его, проходит, и значения нет; без поля — как раньше	599fce7:tests/api-archive.js:602
+  NEW	SKIP	Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403	599fce7:tests/api-access.js:717
+  NEW	SKIP	Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает	599fce7:tests/api-access.js:754
+  NEW	PASS	Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править	599fce7:tests/api-domains.js:575
+  NEW	SKIP	Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со сроком, enable	599fce7:tests/api-automation.js:1543
+  NEW	SKIP	Вход (A5): создаётся у IP-сервера, номер выдаёт сервер, alarmResetSec 0–100; у камеры — 422 NOT_SUPPORTED	599fce7:tests/api-devices.js:2093
+  NEW	PASS	Вычислительные устройства сервера (1.5): computeDevices — id, вид, имя; только чтение	599fce7:tests/api-devices.js:1946
+  NEW	SKIP	Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и поля карты, ntf.email — оповещатель, агент экспорта, вложение, «всё в одном письме»	599fce7:tests/api-automation.js:1583
+  NEW	SKIP	Детектор семейства в правиле (с 0.40.0): fire детектора fireSmoke запускает правило камеры; сервер пишет в событие match.detector	599fce7:tests/api-automation.js:1270
+  NEW	SKIP	Детекторы лиц и номеров (1.10): liveness, faceAttributes, repeatFilter, countries, vehicleAttributes — по семейству; чужое семейство — 422	599fce7:tests/api-devices.js:1959
+  NEW	SKIP	Диапазон в match (0.45.0): {min, max} с любой границей запускает правило только на числе внутри; нечисловое поле, min больше max и границы не числа — 422 VALIDATION_FAILED	599fce7:tests/api-automation.js:1453
+  NEW	SKIP	Динамик (A14, 1.2): аудиофайлы, режим, громкость, кодек, проверка звука; динамик сервера — один и без кодека	599fce7:tests/api-devices.js:2163
+  NEW	FAIL	Диски сервера: freeBytes — не больше размера диска; новый том уменьшает его на свой объём	599fce7:tests/api-storage.js:349
+  NEW	PASS	Домен: вид называет правила имени — nameSchema.maxLength 100; имена доменов набора в него входят	599fce7:tests/api-domains.js:70
+  NEW	SKIP	Записи списков лиц и номеров (0.42.0): страницы по offset и по cursor, total, q, ids, entryCount; отказы	599fce7:tests/api-devices.js:1079
+  NEW	SKIP	Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер или событие; без minutes и без endEvents — правило не годится	599fce7:tests/api-automation.js:1425
+  NEW	SKIP	Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше	599fce7:tests/api-automation.js:1562
+  NEW	SKIP	Источник событий (C33, C34, 1.3): типы терминала по драйверу в схеме объекта; streamsMode и breakUnusedConnections	599fce7:tests/api-devices.js:2291
+  NEW	PASS	Камера со своей схемой: параметры драйвера по driver, зависимое поле после PATCH, пределы ветки	599fce7:tests/api-units.js:939
+  NEW	PASS	Камера: overlayTexts — надписи на кадре хранятся, пределы и цвет по схеме	599fce7:tests/api-units.js:1007
+  NEW	PASS	Камера: streamsMode device — поля x-dev только для чтения, console — правятся	599fce7:tests/api-units.js:971
+  NEW	SKIP	Канал ввода-вывода: включение правится (enable), номер и имя — нет	599fce7:tests/api-devices.js:301
+  NEW	SKIP	Каталог событий детекторов (1.10): события камеры из каталога Axxon One, парные — ends; object.attributes у нейротрекера; x-events по семействам	599fce7:tests/api-devices.js:2050
+  NEW	PASS	Команды камеры defaults и readConfig: кодек, битрейт, опорный кадр потока и параметры драйвера камеры (vms.camera/1 1.6)	599fce7:tests/api-hardware.js:616
+  NEW	SKIP	Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm со случайной камерой	599fce7:tests/api-automation.js:1512
+  NEW	SKIP	Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекторы этого семейства в домене	599fce7:tests/api-domains.js:656
+  NEW	SKIP	Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежением в домене	599fce7:tests/api-domains.js:675
+  NEW	SKIP	Маскирование по людям (1.10): detectorKind privacy, maskParts; у камеры maskPeople; maskParts у другого вида — 422	599fce7:tests/api-devices.js:1985
+  NEW	PASS	Опции домена: PTZ (F56) и время (F352, F383) — бездействие 1 с–96 ч, кто управляет; NTP: включение, период 15–10 080 мин, IP-устройства; пределы — 422	599fce7:tests/api-domains.js:750
+  NEW	PASS	Опции домена: карты — поставщик, масштабы по порядку (иначе 422 zoomOrder), центр; ключ API только на запись — secrets.mapApiKey	599fce7:tests/api-domains.js:763
+  NEW	SKIP	Опции домена: маска приватности (профиль vms.domain.video/1 1.0) — privacyMask домена, по умолчанию mosaic; правка домена меняет устаревшее AccessPolicy.privacyMask, правка политики — privacyMask всех доменов; вне перечня — 422	599fce7:tests/api-domains.js:703
+  NEW	PASS	Опции домена: обработка тревог (D53) — время на реакцию и на раскладке до 96 ч или «не задано» (null); тревога на весь домен — коды UnitKind.events, иначе 422	599fce7:tests/api-domains.js:733
+  NEW	PASS	Опции домена: хранение данных (B16) — сроки, сетевая папка метаданных; пароль папки только на запись — secrets.keepMetaPassword; пределы — 422	599fce7:tests/api-domains.js:721
+  NEW	PASS	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area	599fce7:tests/api-domains.js:798
+  NEW	PASS	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются	599fce7:tests/api-domains.js:775
+  NEW	PASS	Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422	599fce7:tests/api-domains.js:348
+  NEW	PASS	Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте	599fce7:tests/api-cluster.js:187
+  NEW	SKIP	Параметры детектора по семействам (1.4): без полей — как раньше; новые сохраняются; пределы и min выше max — 422; null снимает	599fce7:tests/api-devices.js:980
+  NEW	SKIP	Параметры удаления (0.44.0): вид без deleteOptions — DELETE с параметром 422, field — имя параметра; options в /objects/delete и params шага delete — VALIDATION_FAILED; без параметров — как раньше	599fce7:tests/api-units.js:1236
+  NEW	SKIP	Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия проходит, чужая — 422 RULE_INVALID action.unknownVar	599fce7:tests/api-automation.js:1493
+  NEW	SKIP	Перенос (A15): mic, spk, sensor, relay — к другой камере через POST /units/{uid}/move; микрофон уносит запись звука	599fce7:tests/api-devices.js:2195
+  NEW	PASS	Перенос папки ведёт только «Администратор» — 403, папка на месте	599fce7:tests/api-access.js:323
+  NEW	SKIP	Плата ввода-вывода (A16): модели Tibbo и AGRG в описании вида, период опроса и допуски каналов только у платы	599fce7:tests/api-devices.js:2109
+  NEW	SKIP	Поддетектор: контроль оператора (с 0.40.0) — dwell, enter, line созданы, другой вид — 422 NOT_SUPPORTED /properties/subdetectorKind; creatable сужает subdetectorKind	599fce7:tests/api-devices.js:826
+  NEW	SKIP	Поддетектор: номера, позы, СИЗ, штрихкод и лица (с профиля 1.2) — созданы; у лиц только line, enter, dwell, другой вид — 422 NOT_SUPPORTED /properties/subdetectorKind; creatable сужает subdetectorKind	599fce7:tests/api-devices.js:853
+  NEW	SKIP	Поддетектор: события стандартных поддетекторов (1.4) — вид subdet объявляет 18 событий, парные с ends; subdet.triggered остаётся	599fce7:tests/api-devices.js:2070
+  NEW	SKIP	Поддетектор: трекер людей (с 1.3) — значение analyticsKind humanTracker с подписью, x-events пуст; stop создан, abandoned — 422, creatable — все виды, кроме abandoned	599fce7:tests/api-devices.js:890
+  NEW	SKIP	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422	599fce7:tests/api-devices.js:228
+  NEW	SKIP	Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422	599fce7:tests/api-access.js:604
+  NEW	SKIP	Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переписывает сложность справочника	599fce7:tests/api-access.js:634
+  NEW	SKIP	Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history	599fce7:tests/api-access.js:656
+  NEW	SKIP	Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehicleColor, vehicleType; правило ловит по ним	599fce7:tests/api-automation.js:1343
+  NEW	SKIP	Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения	599fce7:tests/api-devices.js:1505
+  NEW	SKIP	Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше	599fce7:tests/api-edge.js:463
+  NEW	PASS	Прореживание и дни записи (профиль 1.3): decimation своё у камеры и строки; depthDays пишет сервер и переносит с архивом	599fce7:tests/api-archive.js:475
+  NEW	SKIP	Пульт (A17): модель с неизменяемыми кнопками (CH VM-Desktop) — назначения по умолчанию, правка и сброс — 422 fixed	599fce7:tests/api-devices.js:2277
+  NEW	SKIP	Пульт (A17): назначения bindings — кнопки модели, общая функция, одна кнопка на действие; сброс; чувствительность джойстика	599fce7:tests/api-devices.js:2250
+  NEW	SKIP	Пульт (A17, F18): вид input.keyboard — модели с описанием, каталог действий и кнопки по модели в схеме; создание под сервером	599fce7:tests/api-devices.js:2224
+  NEW	SKIP	Рейки, декодер и процессор (1.10): levelingRods — три рейки не на одной прямой, не трекер — 422; processor — из устройств сервера, enum в схеме объекта; decoder gpu и npu — только с устройством	599fce7:tests/api-devices.js:1899
+  NEW	SKIP	СКУД (C35, 1.2): зона собирает считыватели, группа — зоны; повтор и чужой вид — 422; удалённая зона уходит из группы	599fce7:tests/api-devices.js:2307
+  NEW	SKIP	Сброс детектора (1.10): defaults — all, visual, config; отдаёт записанные поля как null, ничего не меняет; применяется правкой	599fce7:tests/api-devices.js:2007
+  NEW	PASS	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии	599fce7:tests/api-domains.js:167
+  NEW	PASS	Сеть сервера (1.4): интерфейс, размер диапазона портов, публичный IP — правка, null снимает, пределы	599fce7:tests/api-domains.js:633
+  NEW	SKIP	События детектора (1.10): det.triggered с концом; сервер пишет его в журнал с deviceId детектора; история — GET /journal с deviceMatch=exact	599fce7:tests/api-devices.js:2029
+  NEW	SKIP	События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание	599fce7:tests/api-automation.js:909
+  NEW	SKIP	Списки в правиле (с 0.41.0): match.listId, match.entryId и presence none при сохранении — 422 VALIDATION_FAILED с полем; PUT проверяет так же	599fce7:tests/api-automation.js:1382
+  NEW	SKIP	Списки лиц и номеров в правиле (с 0.41.0): listId, entryId и presence none в событии face.list; правило ловит свой список и запись, без listId — любой	599fce7:tests/api-automation.js:1316
+  NEW	SKIP	Списки лиц и номеров у детектора (1.5): детектор лиц — списки лиц, номеров — списки номеров; другой вид, чужой uid, другое семейство — 422; список удалён — uid уходит	599fce7:tests/api-devices.js:1001
+  NEW	SKIP	Списки номеров в правиле (с 0.41.0): plate.list ловит свой список номеров; список лиц в plate.list — 422	599fce7:tests/api-automation.js:1365
+  NEW	SKIP	Список удалён (с 0.41.0): правило теряет match.listId и match.entryId, имя списка — в target.gone события; правило без списка не задето	599fce7:tests/api-automation.js:1404
+  NEW	SKIP	Схема объекта детектора по семейству (0.43.0): чужие поля скрыты, группы и подсказки, x-ui-manual без отказа	599fce7:tests/api-devices.js:1165
+  NEW	SKIP	Счётчик посетителей (1.8): секторы zone и zoneTo, счёт людей в помещении; у другого семейства — 422 notCounter, зона линией — 422 shape; события входа и выхода	599fce7:tests/api-devices.js:1184
+  NEW	PASS	Том: findVolumes с папкой (профиль 1.4) — только тома в папке и в подпапках; корень диска — все тома диска; без папки — как раньше	599fce7:tests/api-archive.js:220
+  NEW	PASS	Том: listFolders (профиль 1.5) — общие папки NAS, подпапки по алфавиту, папка с томом хранилища — с archiveId, неверный путь и нет учётной записи — 422	599fce7:tests/api-archive.js:238
+  NEW	PASS	Том: «только чтение» (профиль 1.2) — writeStopped хранится, состояние не меняется, откат возвращает запись	599fce7:tests/api-archive.js:270
+  NEW	PASS	Том: с записями (профиль 1.3) — findVolumes называет тома, attachExisting подключает без форматирования; без поля — как раньше; нет тома или не тот тип — 422	599fce7:tests/api-archive.js:179
+  NEW	SKIP	Том: удалить с keepFiles (профиль 1.6) — файлы остаются и видны в findVolumes, их подключает новое хранилище; без параметра — удалены, как раньше; последний том — 422 LAST_VOLUME; чужой параметр и не boolean — 422	599fce7:tests/api-storage.js:371
+  NEW	SKIP	Том: шифрование (профиль 1.6) — generateKey, свой ключ только на запись; блочный том — 422 NOT_SUPPORTED, без ключа — 422; перенесённый диск — keyRequired, чужой ключ — 422, свой — том читается	599fce7:tests/api-storage.js:454
+  NEW	SKIP	Том: шифрование (профиль 1.6) — ключ, которого ждёт перенесённый том, — у этого тома: том удалён — новый том по тому же адресу свой ключ меняет без keyMismatch	599fce7:tests/api-storage.js:486
+  NEW	SKIP	Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога — loginInvalid	599fce7:tests/api-access.js:678
+  NEW	SKIP	Трекер для оставленных предметов (1.6): без полей — как раньше; новые сохраняются; время покоя вне 15–1800 — 422; null снимает	599fce7:tests/api-devices.js:1063
+  NEW	PASS	Туры PTZ (tours): сохранить, изменить, удалить; повтор id, второй тур с idleStartSec и пределы камеры — 422 field /properties/tours	599fce7:tests/api-devices.js:1528
+  NEW	PASS	Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; clearLogs — удаление с вводом числа, запись в аудите	599fce7:tests/api-domains.js:597
+  NEW	SKIP	Файл нейросети (1.9): neuralNet и neuralFilter; список и проверка файлов — команды сервера; отказы — нейрофильтр без файла, файл и процессор, сервер Windows	599fce7:tests/api-devices.js:1221
+  NEW	SKIP	Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaSource, чужая камера, конец раньше начала — 422; сервер источника без связи — replication.failed	599fce7:tests/api-storage.js:502
+  NEW	SKIP	Хранилище: последний том и хранилище одной группой, хранилище не удалено — том не удалён, 422 LAST_VOLUME; удалено — удалён и том (POST /objects/delete и шаги операции)	599fce7:tests/api-storage.js:430
+  NEW	SKIP	Хранилище: удалить с keepFiles (профиль 1.2) — признак действует на каждый том; хранилище с томами одной группой — без LAST_VOLUME; все тома без хранилища — отказ на последнем; options и шаг delete — как DELETE	599fce7:tests/api-storage.js:400
+  TRANSITION	SKIP->FAIL	Чтение одной записи: тело как в списке, версия в ETag
+REPORT current failures
+  FAIL	[vms.stream/1]	Адрес RTSP у потока (vms.stream/1 1.3): необязательный, хранится и правится; у камеры остаётся свой
+  FAIL	[механизм]	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+  FAIL	[vms.server/1]	Диски сервера: freeBytes — не больше размера диска; новый том уменьшает его на свой объём
+  FAIL	[механизм]	Чтение одной записи: тело как в списке, версия в ETag

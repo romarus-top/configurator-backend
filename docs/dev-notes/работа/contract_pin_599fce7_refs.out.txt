@@ -1,0 +1,220 @@
+MOVED	api/requests/2026-11-13-220640Z-ngp-stream-elsewhere-responses-request.md:11	api/server.js:6427	api/server.js:6795
+MOVED	api/requests/2026-11-13-220640Z-ngp-stream-elsewhere-responses-request.md:27	api/server.js:6427	api/server.js:6795
+MOVED	api/requests/2026-11-13-220641Z-ngp-file-origin-request.md:11	api/BACKEND.md:513	api/BACKEND.md:563
+MOVED	api/requests/2026-11-13-220641Z-ngp-file-origin-request.md:24	BACKEND.md:513	BACKEND.md:563
+MOVED	api/requests/2026-11-13-220641Z-ngp-file-origin-request.md:28	BACKEND.md:513-515	BACKEND.md:563-565
+MOVED	api/requests/2026-11-14-193101Z-ngp-partial-profile-request.md:15	api/BACKEND.md:411	api/BACKEND.md:461
+MOVED	api/requests/2026-11-14-193101Z-ngp-partial-profile-request.md:16	tests/api-units.js:1074-1086	tests/api-units.js:1164-1176 (совпадений=4, окно=7/7)
+MOVED	api/requests/2026-11-14-193101Z-ngp-partial-profile-request.md:16	tests/api-units.js:1083-1086	tests/api-units.js:1173-1176 (совпадений=4, окно=7/7)
+MOVED	api/requests/2026-11-14-193101Z-ngp-partial-profile-request.md:16	`:1080-1081`	`:1170-1171`
+MOVED	api/requests/2026-11-14-193101Z-ngp-partial-profile-request.md:27	BACKEND.md:411	BACKEND.md:461
+MOVED	api/requests/2026-11-14-195811Z-ngp-writable-without-patch-request.md:13	index.html:4756	index.html:5109
+MOVED	api/requests/2026-11-14-195811Z-ngp-writable-without-patch-request.md:13	index.html:4419-4422	index.html:4772-4775 (совпадений=3908, окно=7/7)
+MOVED	api/requests/2026-11-14-195811Z-ngp-writable-without-patch-request.md:21	index.html:4434-4438	index.html:4787-4791
+MANUAL	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:13	index.html:15485-15486	index.html:16590-16591
+MANUAL	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:13	index.html:15036-15049	index.html:15862-15875
+MANUAL	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:13	index.html:15055-15059	index.html:15881-15893
+MANUAL	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:13	`:13647-13653`	`:14452-14461`
+MOVED	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:15	index.html:34671	index.html:37418
+MOVED	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:15	`:38566`	`:41883` (совпадений=3908, окно=5/7)
+MOVED	api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md:15	`:38571`	`:41888`
+CHECK	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:18	tests/api-hardware.js:62	tests/api-hardware.js:62 (совпадений=3, окно=7/7)
+CHECK	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:22	tests/api-hardware.js:148	tests/api-hardware.js:148 (совпадений=2, окно=7/7)
+CHECK	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:30	tests/harness.js:512-517	tests/harness.js:512-517 (совпадений=7, окно=7/7)
+CHECK	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:31	tests/api-hardware.js:32-46	tests/api-hardware.js:32-46 (совпадений=10, окно=7/7)
+CHECK	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:32	tests/api-pages.js:463-493	tests/api-pages.js:463-493 (совпадений=11, окно=7/7)
+CHECK	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:38	`:269`	`:269` (совпадений=3, окно=7/7)
+MOVED	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:42	tests/api-domains.js:162	tests/api-domains.js:190
+MOVED	api/requests/2026-11-15-204822Z-ngp-fixture-version-request.md:42	`:175`	`:203`
+MOVED	api/requests/2026-11-16-105437Z-ngp-idempotency-key-body-request.md:11	api/openapi.json:11105-11109	api/openapi.json:11563-11567 (совпадений=9, окно=7/7; совпадений=3216, окно=7/7)
+CHECK	api/requests/2026-11-16-105437Z-ngp-idempotency-key-body-request.md:19	tests/api-hardware.js:240-249	tests/api-hardware.js:240-249 (совпадений=7, окно=7/7)
+CHECK	api/requests/2026-11-16-105437Z-ngp-operation-undo-scope-request.md:13	api/openapi.json:203-223	api/openapi.json:203-223 (совпадений=102, окно=7/7; совпадений=1805, окно=7/7)
+MOVED	api/requests/2026-11-16-105437Z-ngp-operation-undo-scope-request.md:13	api/openapi.json:11204-11224	api/openapi.json:11662-11682 (совпадений=685, окно=7/7)
+MOVED	api/requests/2026-11-16-105437Z-ngp-operation-undo-scope-request.md:13	api/server.js:597-615	api/server.js:623-642 (совпадений=2, окно=6/7; длина=18->19)
+MOVED	api/requests/2026-11-16-105437Z-ngp-operation-undo-scope-request.md:13	`:600`	`:626`
+MOVED	api/requests/2026-11-16-105437Z-ngp-operation-undo-scope-request.md:13	`:2365-2376`	`:2492-2503`
+CHECK	api/requests/2026-11-16-105437Z-ngp-operation-undo-scope-request.md:19	tests/api-hardware.js:404-519	tests/api-hardware.js:404-519 (совпадений=10, окно=7/7)
+MOVED	api/requests/2026-11-17-074420Z-ngp-delete-revert-scope-request.md:13	tests/api-devices.js:823-832	tests/api-devices.js:1327-1336
+MOVED	api/requests/2026-11-17-074420Z-ngp-delete-revert-scope-request.md:13	api/server.js:3871-3888	api/server.js:4026-4043 (совпадений=28, окно=5/7)
+MOVED	api/requests/2026-11-17-074420Z-ngp-delete-revert-scope-request.md:13	`:335-345`	`:337-347` (совпадений=450, окно=7/7)
+MOVED	api/requests/2026-11-17-074420Z-ngp-delete-revert-scope-request.md:13	`:803-814`	`:830-841` (совпадений=78, окно=7/7)
+MOVED	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:21	index.html:42074	index.html:45572
+MANUAL	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:22	index.html:39551-39556	index.html:43144-43149
+MANUAL	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:23	index.html:41989-41991	index.html:45613-45615
+MOVED	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:25	index.html:33835	index.html:36581
+MOVED	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:25	`:33843`	`:36589`
+MOVED	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:36	index.html:42077	index.html:45575
+MOVED	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:36	index.html:33835-33838	index.html:36581-36584 (совпадений=3908, окно=7/7)
+MANUAL	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:37	index.html:41990	index.html:45614
+MOVED	api/requests/2026-11-19-100935Z-ngp-undo-toast-race-request.md:37	index.html:8187	index.html:8716 (совпадений=3908, окно=7/7)
+MANUAL	api/requests/2026-11-19-111531Z-ngp-format-result-request.md:21	index.html:35865-35872	index.html:38852-38860
+MANUAL	api/requests/2026-11-19-111531Z-ngp-format-result-request.md:22	index.html:6323	index.html:6853
+MANUAL	api/requests/2026-11-19-111531Z-ngp-format-result-request.md:25	index.html:5222	index.html:5601
+MANUAL	api/requests/2026-11-19-111531Z-ngp-format-result-request.md:29	index.html:39551	index.html:43144
+MANUAL	api/requests/2026-11-19-111532Z-ngp-rename-without-writable-request.md:17	index.html:13340	index.html:14143
+MANUAL	api/requests/2026-11-19-111532Z-ngp-rename-without-writable-request.md:18	index.html:10896-10903	index.html:11689-11698
+MANUAL	api/requests/2026-11-19-111532Z-ngp-rename-without-writable-request.md:18	index.html:6459	index.html:7002
+MANUAL	api/requests/2026-11-19-134154Z-ngp-card-draft-hides-rename-request.md:23	index.html:9265	index.html:9919
+MANUAL	api/requests/2026-11-19-134154Z-ngp-card-draft-hides-rename-request.md:23	index.html:10891-10892	index.html:11684-11685
+MANUAL	api/requests/2026-11-19-134154Z-ngp-card-draft-hides-rename-request.md:23	index.html:5961-5971	index.html:6489-6501
+MANUAL	api/requests/2026-11-19-134154Z-ngp-card-draft-hides-rename-request.md:24	index.html:9334	index.html:10019
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:13	BACKEND.md:306	BACKEND.md:356
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:13	openapi.json:11398	openapi.json:11858
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:13	index.html:6567	index.html:7042
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:13	index.html:40798	index.html:44288
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:13	index.html:20357	index.html:22349
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:13	`:20534`	`:22526`
+MOVED	api/requests/2026-11-21-174500Z-ngp-startup-503-retry-request.md:20	BACKEND.md:306	BACKEND.md:356
+MANUAL	api/requests/README.md:123	BACKEND.md:361	BACKEND.md:461
+MANUAL	docs/adr/002-go-stack/002-go-stack.md:53	../consolem/api/BACKEND.md:703	../consolem/api/BACKEND.md:488
+MANUAL	docs/adr/004-capabilities-manifest-and-acceptance/004-capabilities-manifest-and-acceptance.md:30	../consolem/api/BACKEND.md:721	../consolem/api/BACKEND.md:518
+MANUAL	docs/adr/004-capabilities-manifest-and-acceptance/004-capabilities-manifest-and-acceptance.md:53	BACKEND.md:735	BACKEND.md:559
+MOVED	docs/adr/005-domain-index-cache/005-domain-index-cache.md:67	../consolem/api/server.js:2658-2661	../consolem/api/server.js:2790-2793
+MOVED	docs/adr/005-domain-index-cache/005-domain-index-cache.md:69	../consolem/api/server.js:2538	../consolem/api/server.js:2670 (совпадений=450, окно=7/7)
+MOVED	docs/adr/005-domain-index-cache/005-domain-index-cache.md:97	../consolem/api/server.js:5511-5517	../consolem/api/server.js:5865-5871 (совпадений=8, окно=7/7; совпадений=3, окно=7/7)
+MOVED	docs/adr/005-domain-index-cache/005-domain-index-cache.md:116	../consolem/api/profiles/vms.server.json:102-121	../consolem/api/profiles/vms.server.json:350-373 (совпадений=5, окно=6/7; длина=19->23)
+MOVED	docs/adr/005-domain-index-cache/005-domain-index-cache.md:116	../consolem/index.html:7843-7845	../consolem/index.html:8369-8372 (длина=2->3)
+CHECK	docs/adr/005-domain-index-cache/005-domain-index-cache.md:135	../consolem/tests/api-pages.js:79-80	../consolem/tests/api-pages.js:79-80 (совпадений=3, окно=7/7)
+MOVED	docs/adr/011-operation-idempotency/011-operation-idempotency.md:109	../consolem/api/server.js:6021-6023	../consolem/api/server.js:6389-6391
+MOVED	docs/adr/015-external-unit-uid/015-external-unit-uid.md:18	../consolem/api/openapi.json:18030	../consolem/api/openapi.json:18516 (совпадений=3216, окно=7/7)
+MOVED	docs/adr/015-external-unit-uid/015-external-unit-uid.md:18	../consolem/api/openapi.json:9386	../consolem/api/openapi.json:9786 (совпадений=335, окно=7/7)
+MOVED	docs/adr/015-external-unit-uid/015-external-unit-uid.md:18	`:11537`	`:8974` (совпадений=5, окно=7/7)
+CHECK	docs/adr/015-external-unit-uid/015-external-unit-uid.md:18	`:663`	`:663` (совпадений=79, окно=7/7)
+CHECK	docs/adr/015-external-unit-uid/015-external-unit-uid.md:19	`:36-37`	`:36-37` (совпадений=2, окно=7/7)
+MOVED	docs/adr/015-external-unit-uid/015-external-unit-uid.md:20	../consolem/index.html:4644	../consolem/index.html:4997
+CHECK	docs/adr/015-external-unit-uid/015-external-unit-uid.md:96	`:36-37`	`:36-37` (совпадений=2, окно=7/7)
+MOVED	docs/adr/016-kind-mapping-p01/016-kind-mapping-p01.md:19	../consolem/index.html:5132-5148	../consolem/index.html:5504-5522 (совпадений=2, окно=7/7; длина=16->18)
+MOVED	docs/adr/016-kind-mapping-p01/016-kind-mapping-p01.md:20	../consolem/index.html:4117-4124	../consolem/index.html:4464-4471
+MOVED	docs/adr/016-kind-mapping-p01/016-kind-mapping-p01.md:21	../consolem/api/openapi.json:5462	../consolem/api/openapi.json:5476 (совпадений=1805, окно=7/7)
+MOVED	docs/adr/016-kind-mapping-p01/016-kind-mapping-p01.md:83	../consolem/index.html:4311-4321	../consolem/index.html:4664-4674
+MOVED	docs/adr/018-ngp-secret-properties/018-ngp-secret-properties.md:24	../consolem/api/openapi.json:18030	../consolem/api/openapi.json:18516 (совпадений=3216, окно=7/7)
+CHECK	docs/adr/018-ngp-secret-properties/018-ngp-secret-properties.md:84	../consolem/tests/api-hardware.js:72-80	../consolem/tests/api-hardware.js:72-80 (совпадений=30, окно=7/7)
+MOVED	docs/adr/022-system-index-and-visibility/022-system-index-and-visibility.md:5	../consolem/api/BACKEND.md:306	../consolem/api/BACKEND.md:356
+MOVED	docs/adr/022-system-index-and-visibility/022-system-index-and-visibility.md:24	../consolem/api/BACKEND.md:306	../consolem/api/BACKEND.md:356
+MOVED	docs/dev-notes/компромиссы.md:45	../consolem/api/openapi.json:2786	../consolem/api/openapi.json:818 (совпадений=181, окно=7/7)
+MOVED	docs/dev-notes/компромиссы.md:47	../consolem/index.html:4644	../consolem/index.html:4997
+MOVED	docs/dev-notes/компромиссы.md:104	../consolem/api/BACKEND.md:240	../consolem/api/BACKEND.md:288
+MOVED	docs/dev-notes/компромиссы.md:139	../consolem/index.html:5097-5099	../consolem/index.html:5469-5471 (совпадений=333, окно=7/7)
+MOVED	docs/dev-notes/компромиссы.md:144	../consolem/index.html:4311-4321	../consolem/index.html:4664-4674
+MANUAL	docs/dev-notes/компромиссы.md:151	../consolem/api/BACKEND.md:238	../consolem/api/BACKEND.md:290
+MOVED	docs/dev-notes/компромиссы.md:168	../consolem/api/server.js:2667	../consolem/api/server.js:2799
+MOVED	docs/dev-notes/компромиссы.md:168	../consolem/api/server.js:2860-2861	../consolem/api/server.js:2992-2993
+MOVED	docs/dev-notes/компромиссы.md:210	../consolem/index.html:4213	../consolem/index.html:4560 (совпадений=3908, окно=7/7)
+MOVED	docs/dev-notes/компромиссы.md:210	../consolem/index.html:4035-4038	../consolem/index.html:4382-4385
+MOVED	docs/dev-notes/компромиссы.md:244	../consolem/index.html:13273-13274	../consolem/index.html:13986-13987
+MOVED	docs/dev-notes/компромиссы.md:244	`:12824-12847`	`:13534-13557`
+MOVED	docs/dev-notes/компромиссы.md:244	`:30599`	`:33345`
+MOVED	docs/dev-notes/компромиссы.md:244	`:34143`	`:36889` (совпадений=3908, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:348	../consolem/tests/api-hardware.js:72-80	../consolem/tests/api-hardware.js:72-80 (совпадений=30, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:364	../consolem/api/openapi.json:398-399	../consolem/api/openapi.json:398-399 (совпадений=564, окно=7/7; совпадений=3216, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:364	api-hardware.js:266-285	api-hardware.js:266-285 (совпадений=30, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:364	`:444-445`	`:444-445` (совпадений=10, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:366	../consolem/tests/api-hardware.js:266	../consolem/tests/api-hardware.js:266 (совпадений=30, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:413	../consolem/tests/api-hardware.js:322-326	../consolem/tests/api-hardware.js:322-326 (совпадений=2, окно=7/7)
+CHECK	docs/dev-notes/компромиссы.md:427	../consolem/tests/api-hardware.js:249	../consolem/tests/api-hardware.js:249 (совпадений=7, окно=7/7)
+MOVED	docs/dev-notes/компромиссы.md:449	../consolem/tests/api-devices.js:146-153	../consolem/tests/api-devices.js:151-158
+MOVED	docs/dev-notes/компромиссы.md:508	../consolem/tests/api-devices.js:343	../consolem/tests/api-devices.js:399
+MOVED	internal/caps/caps.go:110	../consolem/api/server.js:6423	../consolem/api/server.js:6791
+MOVED	internal/httpapi/cors.go:12	../consolem/api/BACKEND.md:513-518	../consolem/api/BACKEND.md:563-568
+MANUAL	internal/httpapi/operations_move_test.go:17	../consolem/tests/api-domains.js:157-172	../consolem/tests/api-domains.js:185-200
+MOVED	internal/httpapi/operations_move_test.go:78	../consolem/tests/api-domains.js:174-181	../consolem/tests/api-domains.js:202-209 (совпадений=39, окно=7/7; совпадений=2, окно=7/7)
+MOVED	internal/httpapi/patch.go:130	../consolem/api/server.js:1217	../consolem/api/server.js:1244
+MOVED	internal/httpapi/patch.go:200	../consolem/api/server.js:4683-4698	../consolem/api/server.js:4929-4944 (совпадений=20, окно=7/7)
+MOVED	internal/httpapi/patch_noop_test.go:15	../consolem/api/openapi.json:18920	../consolem/api/openapi.json:19428 (совпадений=3216, окно=7/7)
+MOVED	internal/httpapi/patch_noop_test.go:16	../consolem/api/server.js:4683-4698	../consolem/api/server.js:4929-4944 (совпадений=20, окно=7/7)
+CHECK	internal/httpapi/patch_test.go:597	../consolem/tests/api-hardware.js:126-134	../consolem/tests/api-hardware.js:126-134 (совпадений=10, окно=7/7)
+MOVED	internal/httpapi/routes.go:69	../consolem/api/BACKEND.md:438	../consolem/api/BACKEND.md:488
+MOVED	internal/httpapi/routes.go:70	../consolem/api/server.js:6419-6429	../consolem/api/server.js:6787-6797
+MOVED	internal/httpapi/server.go:113	../consolem/api/server.js:6419-6422	../consolem/api/server.js:6787-6790
+MOVED	internal/httpapi/testsupport.go:51	../consolem/api/server.js:6427	../consolem/api/server.js:6795
+MOVED	internal/httpapi/testsupport.go:51	../consolem/api/BACKEND.md:490-500	../consolem/api/BACKEND.md:540-550
+MOVED	internal/httpapi/testsupport.go:82	../consolem/api/server.js:5918-5942	../consolem/api/server.js:6286-6310 (совпадений=77, окно=7/7)
+MOVED	internal/httpapi/testsupport.go:83	../consolem/api/server.js:5922-5941	../consolem/api/server.js:6290-6309 (совпадений=8, окно=7/7)
+MOVED	internal/httpapi/testsupport.go:180	../consolem/api/BACKEND.md:509	../consolem/api/BACKEND.md:559
+MOVED	internal/httpapi/tree.go:95	../consolem/api/server.js:2668	../consolem/api/server.js:2800
+MOVED	internal/httpapi/unit_haschildren_test.go:16	../consolem/api/BACKEND.md:345, :379-382	../consolem/api/BACKEND.md:395, :429-432
+MOVED	internal/httpapi/unit_haschildren_test.go:17	api-units.js:1089	api-units.js:1179
+MOVED	internal/httpapi/unit_haschildren_test.go:71	server.js:2840	server.js:2972
+MOVED	internal/httpapi/unit_haschildren_test.go:173	../consolem/api/server.js:3195	../consolem/api/server.js:3336
+MANUAL	internal/httpapi/unitrender.go:49	../consolem/index.html:4900	../consolem/index.html:5269
+MOVED	internal/httpapi/unitrender.go:103	../consolem/api/BACKEND.md:345, :379-382	../consolem/api/BACKEND.md:395, :429-432
+MOVED	internal/httpapi/unitrender.go:104	../consolem/api/server.js:2840-2844	../consolem/api/server.js:2972-2976
+MOVED	internal/httpapi/unitrender.go:129	../consolem/api/server.js:2725	../consolem/api/server.js:2857
+MOVED	internal/httpapi/units.go:64	../consolem/api/BACKEND.md:424	../consolem/api/BACKEND.md:474
+MOVED	internal/httpapi/units_test.go:220	../consolem/api/server.js:6422	../consolem/api/server.js:6790
+MOVED	internal/httpapi/units_test.go:252	../consolem/api/BACKEND.md:424	../consolem/api/BACKEND.md:474
+MOVED	internal/httpapi/units_write_review2_test.go:183	api-devices.js:63	api-devices.js:68
+MOVED	internal/httpapi/units_write_review3_test.go:193	../consolem/tests/api-devices.js:351-352	../consolem/tests/api-devices.js:407-408
+MOVED	internal/httpapi/units_write_review4_test.go:199	../consolem/tests/api-devices.js:345	../consolem/tests/api-devices.js:401
+MOVED	internal/httpapi/units_write_review4_test.go:232	../consolem/tests/api-devices.js:355-357	../consolem/tests/api-devices.js:411-413
+MOVED	internal/httpapi/units_write_test.go:575	../consolem/api/profiles.js:1221-1223	../consolem/api/profiles.js:1673-1675
+MOVED	internal/httpapi/volume_state_test.go:322	../consolem/index.html:6475	../consolem/index.html:6950
+MOVED	internal/index/change.go:15	../consolem/api/server.js:1111-1118	../consolem/api/server.js:1138-1145
+MOVED	internal/index/diff.go:118	../consolem/api/server.js:3135-3139	../consolem/api/server.js:3274-3278
+CHECK	internal/index/diff.go:118	../consolem/tests/api-pages.js:477-483	../consolem/tests/api-pages.js:477-483 (совпадений=2, окно=7/7)
+MOVED	internal/index/links.go:192	../consolem/api/server.js:2660	../consolem/api/server.js:2792
+MOVED	internal/index/tree.go:96	../consolem/api/BACKEND.md:377-378	../consolem/api/BACKEND.md:427-428
+MOVED	internal/index/tree.go:101	../consolem/api/server.js:2838-2839	../consolem/api/server.js:2970-2971
+MOVED	internal/index/volume_layout.go:12	../consolem/api/profiles/vms.server.json:102-121	../consolem/api/profiles/vms.server.json:350-373 (совпадений=5, окно=6/7; длина=19->23)
+MOVED	internal/kinds/kinds.go:32	../consolem/api/openapi.json:18916-18921	../consolem/api/openapi.json:19424-19429
+MOVED	internal/opstep/creation.go:562	api/server.js:3368,3379	api/server.js:3509,3520
+MOVED	internal/opstep/move.go:153	../consolem/tests/api-domains.js:160-163	../consolem/tests/api-domains.js:188-191
+MOVED	internal/opstep/volume.go:12	../consolem/index.html:7843-7845	../consolem/index.html:8369-8372 (длина=2->3)
+MOVED	internal/problem/problem.go:37	../consolem/api/openapi.json:8288	../consolem/api/openapi.json:8556
+MOVED	internal/problem/problem.go:39	../consolem/api/BACKEND.md:306	../consolem/api/BACKEND.md:356
+MOVED	internal/sse/hub.go:23	../consolem/api/BACKEND.md:241	../consolem/api/BACKEND.md:289
+MOVED	internal/sse/hub.go:25	../consolem/api/server.js:1165	../consolem/api/server.js:1192
+MOVED	internal/sse/hub.go:166	../consolem/api/server.js:1188-1191	../consolem/api/server.js:1215-1218
+MOVED	internal/sse/hub.go:282	../consolem/api/server.js:1163-1169	../consolem/api/server.js:1190-1196
+MOVED	internal/unitcreate/check.go:395	../consolem/api/profiles/vms.server.json:102-121	../consolem/api/profiles/vms.server.json:350-373 (совпадений=5, окно=6/7; длина=19->23)
+MOVED	internal/unitcreate/check.go:522	../consolem/api/profiles.js:55, :146	../consolem/api/profiles.js:59, :150
+MOVED	internal/unitcreate/check_test.go:311	../consolem/api/profiles.js:314, :1221-1223	../consolem/api/profiles.js:412, :1673-1675
+MOVED	tests/acceptance/manifest.yaml:68	BACKEND.md:509	BACKEND.md:559
+MOVED	tests/acceptance/manifest.yaml:462	api-cluster.js:206-207	api-cluster.js:216-217
+MOVED	tests/acceptance/manifest.yaml:490	../consolem/tests/api-devices.js:136	../consolem/tests/api-devices.js:141
+MOVED	tests/acceptance/manifest.yaml:495	api-domains.js:312	api-domains.js:340
+CHECK	tests/acceptance/manifest.yaml:496	api-storage.js:343	api-storage.js:343 (совпадений=4, окно=7/7)
+MOVED	tests/acceptance/manifest.yaml:498	api-devices.js:75	api-devices.js:80
+MOVED	tests/acceptance/manifest.yaml:499	api-devices.js:89	api-devices.js:94
+MOVED	tests/acceptance/manifest.yaml:537	api-domains.js:162	api-domains.js:190
+MOVED	tests/acceptance/manifest.yaml:538	api-domains.js:175	api-domains.js:203
+MOVED	tests/acceptance/manifest.yaml:550	api-cluster.js:206-207	api-cluster.js:216-217
+CHECK	tests/acceptance/manifest.yaml:551	api-hardware.js:269	api-hardware.js:269 (совпадений=3, окно=7/7)
+MOVED	tests/acceptance/manifest.yaml:564	api-devices.js:455	api-devices.js:526
+MOVED	tests/acceptance/manifest.yaml:577	api-devices.js:370	api-devices.js:441
+MOVED	tests/acceptance/manifest.yaml:578	../consolem/tests/api-devices.js:343	../consolem/tests/api-devices.js:399
+MOVED	tests/acceptance/manifest.yaml:586	../consolem/tests/api-devices.js:128	../consolem/tests/api-devices.js:133
+MOVED	tests/acceptance/manifest.yaml:587	../consolem/tests/api-domains.js:17, :149	../consolem/tests/api-domains.js:17, :157
+MOVED	tests/acceptance/manifest.yaml:588	../consolem/tests/api-domains.js:17, :260	../consolem/tests/api-domains.js:17, :288
+CHECK	tests/acceptance/run.py:34	../consolem/tests/api-pages.js:475-492	../consolem/tests/api-pages.js:475-492 (совпадений=2, окно=7/7; совпадений=3, окно=7/7)
+MANUAL	tests/demo/0.0.md:99	../consolem/api/BACKEND.md:703	../consolem/api/BACKEND.md:488
+MOVED	tests/demo/0.1a.md:38	../consolem/index.html:4159-4173	../consolem/index.html:4506-4520
+MOVED	tests/demo/0.1a.md:38	../consolem/index.html:14364	../consolem/index.html:15096
+MOVED	tests/demo/0.2.md:37	../consolem/index.html:5340-5348	../consolem/index.html:5721-5729
+MOVED	tests/demo/0.3.md:50	../consolem/api/BACKEND.md:236	../consolem/api/BACKEND.md:284
+MOVED	tests/demo/0.3.md:138	../consolem/api/BACKEND.md:236	../consolem/api/BACKEND.md:284
+MOVED	tests/demo/1.1.md:26	../consolem/index.html:8920	../consolem/index.html:9451
+MOVED	tests/demo/1.1.md:47	../consolem/api/BACKEND.md:236	../consolem/api/BACKEND.md:284
+MOVED	tests/demo/1.1.md:158	../consolem/index.html:7519	../consolem/index.html:7994
+MOVED	tests/demo/1.2.md:25	../consolem/index.html:7519	../consolem/index.html:7994
+MOVED	tests/demo/1.2.md:26	../consolem/index.html:37431-37439	../consolem/index.html:40485-40493
+MOVED	tests/demo/1.3.md:24	../consolem/index.html:33112	../consolem/index.html:35858 (совпадений=3908, окно=7/7)
+MOVED	tests/demo/1.3.md:25	../consolem/index.html:5453-5461	../consolem/index.html:5834-5842
+MOVED	tests/demo/README.md:14	../consolem/index.html:4013	../consolem/index.html:4360
+MOVED	tests/smoke/test_webui_smoke.py:112	../consolem/api/BACKEND.md:240	../consolem/api/BACKEND.md:288
+MANUAL	tests/smoke/webui_smoke.py:131	../consolem/index.html:11318,14474	../consolem/index.html:12028,16590
+MOVED	tests/smoke/webui_smoke.py:135	../consolem/index.html:17975-18000	../consolem/index.html:19254-19279 (совпадений=42, окно=6/7)
+MOVED	tests/smoke/webui_smoke.py:139	../consolem/index.html:22069-22077	../consolem/index.html:24213-24221
+MOVED	tests/smoke/webui_smoke.py:142	../consolem/index.html:4760,5321-5363	../consolem/index.html:5113,5697-5744 (длина=42->47)
+MANUAL	tests/smoke/webui_smoke.py:229	../consolem/index.html:15123-15146,15485-15486	../consolem/index.html:15862-15893,16590-16591
+MOVED	tests/smoke/webui_smoke.py:239	../consolem/api/BACKEND.md:240	../consolem/api/BACKEND.md:288
+MOVED	tests/smoke/webui_smoke.py:246	../consolem/api/BACKEND.md:240	../consolem/api/BACKEND.md:288
+MOVED	tests/smoke/webui_smoke.py:429	../consolem/index.html:10165-10181	../consolem/index.html:10838-10854 (совпадений=20, окно=7/7)
+MOVED	tests/smoke/webui_smoke.py:473	../consolem/api/BACKEND.md:240	../consolem/api/BACKEND.md:288
+MOVED	tests/smoke/webui_smoke.py:541	../consolem/index.html:9538	../consolem/index.html:10175
+MOVED	tests/smoke/webui_smoke.py:550	../consolem/index.html:15885-15889	../consolem/index.html:16931-16935 (совпадений=3908, окно=4/7)
+MOVED	tests/smoke/webui_smoke.py:681	../consolem/index.html:38696	../consolem/index.html:42150
+MOVED	tests/smoke/webui_smoke.py:684	../consolem/index.html:37479	../consolem/index.html:40537
+MOVED	tests/smoke/webui_smoke.py:801	../consolem/index.html:6172-6180	../consolem/index.html:6633-6641 (совпадений=3908, окно=7/7)
+SUMMARY refs=356 moved=164 same_ambiguous=26 unresolved=0 stale_already=0 manual=28 unchanged=138
+SUMMARY by_root api=96, docs/adr=40, docs/dev-notes=37, internal=73, tests=110

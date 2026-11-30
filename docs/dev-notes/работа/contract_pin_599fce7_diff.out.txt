@@ -1,0 +1,103 @@
+VERSION 5c3d80f=0.35.0 599fce7=0.47.0
+COUNTS operations 138->142 schemas 210->216
+OPERATIONS added=4 removed=0 moved=0
+  + getAccessPolicy: GET /access/policy | Политика паролей и входа
+  + listUnitEntries: GET /units/{uid}/entries | Записи списка лиц или номеров: страницы и поиск
+  + patchAccessPolicy: PATCH /access/policy | Изменить политику паролей и входа
+  + unlockAccessUser: POST /access/users/{userId}/unlock | Снять блокировку пользователя
+  ~ deleteUnit: parameters, description
+  ~ getSettings: description, deprecated
+  ~ getUnitSchema: description
+  ~ patchSettings: description, deprecated
+  ~ startDiscovery: requestBody, description
+OPERATIONS changed=5
+SCHEMAS added=6 removed=0
+  + AccessIpRange
+  + AccessPolicy
+  + AccessPolicyPatch
+  + DiscoveryStart
+  + ListEntry
+  + ListEntryPage
+  ~ AccessUser: properties +lockedUntil,loginInvalid
+  ~ AccessUserWrite: properties +lockedUntil,loginInvalid; properties ~login,password
+  ~ Creatable: properties ~items
+  ~ Discovery: properties +category,serverId
+  ~ DiscoveryCandidate: properties +category,serverId
+  ~ JsonSchema: вложенные ключи, описание или другое
+  ~ Me: properties +serverId
+  ~ ObjectsDeleteRequest: properties ~items
+  ~ OperationItemRequest: properties ~params
+  ~ ProblemCode: enum +LAST_VOLUME
+  ~ PtzMove: properties +iris
+  ~ Reference: properties +templateVars; properties ~access
+  ~ RuleAction: вложенные ключи, описание или другое
+  ~ RuleTrigger: properties ~match
+  ~ Settings: вложенные ключи, описание или другое
+  ~ SettingsPatch: вложенные ключи, описание или другое
+  ~ TestEventRequest: properties ~eventId
+  ~ UnitKind: properties +deleteOptions,nameSchema
+  ~ UnitMoveRequest: properties ~params
+SCHEMAS changed=19
+DECLARED
+  = getMe
+  = getReference
+  = stream
+  = putStreamWatch
+  = getTreeChildren
+  = getTreePaths
+  = listUnits
+  = getUnit
+  = listKinds
+  = getKind
+  ~ getUnitSchema: description
+  = patchUnit
+  = listOperations
+  = createOperation
+  = getOperation
+  = cancelOperation
+  = retryFailedOperation
+  = revertOperation
+  = redoOperation
+  = createUnits
+  ~ deleteUnit: parameters, description
+  = deleteObjects
+  = getCreatable
+  = validateUnits
+  = moveUnit
+  = runUnitAction
+  = runKindAction
+FIXTURE units 342->343 added=1 removed=0 changed=84
+FIXTURE added_kinds {'det': 1}
+FIXTURE changed_kinds {'camera': 78, 'domain': 1, 'server': 3, 'volume': 2}
+  + 30000013-0073-4000-8000-000000000002 kind=det name=Номера
+FIXTURE sections_changed access,kinds,me,profiles,reference,stand,units
+PROFILES count 19->27 added=8 removed=0
+  ~ vms.acs/1 version=1.1->1.2
+  ~ vms.archive/1 version=1.0->1.2
+  ~ vms.camera/1 version=1.0->1.10
+  ~ vms.detector/1 version=1.1->1.11
+  ~ vms.discovery/1 version=1.0->1.1
+  + vms.domain.alarms/1 version=1.0
+  + vms.domain.export/1 version=1.0
+  + vms.domain.maps/1 version=1.0
+  + vms.domain.ptz/1 version=1.0
+  + vms.domain.storage/1 version=1.0
+  + vms.domain.time/1 version=1.0
+  + vms.domain.video/1 version=1.0
+  ~ vms.edge/1 version=1.1->1.3
+  + vms.input/1 version=1.0
+  ~ vms.pos/1 version=1.1->1.3
+  ~ vms.ptz/1 version=1.0->1.4
+  ~ vms.server/1 version=1.0->1.5
+  ~ vms.stream/1 version=1.0->1.3
+  ~ vms.talk/1 version=1.0->1.3
+  ~ vms.volume/1 version=1.0->1.6
+  ~ vms.webserver/1 version=1.0->1.1
+REFERENCE capabilities
+  ~ operations
+REFERENCE top_level
+  ~ capabilities.operations
+  + templateVars
+SNAPSHOT openapi new_sha256=36b50aa96fe5aae098d681b0ad95506477aad088b4aeb75a5d40b6a63c8fd9d0 current_matches=False
+SNAPSHOT fixture new_sha256=a1ec4b1149d564ba0457582ea1a5588589e90b182dab2eb1ac693b76be4f014c current_matches=False
+SNAPSHOT reference new_sha256=08a4d87372a4dd66f9a3a1f11086934b1c79244c6d343d65026d42abc8a4cbde current_matches=False

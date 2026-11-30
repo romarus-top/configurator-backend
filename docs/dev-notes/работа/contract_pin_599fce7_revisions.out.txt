@@ -1,0 +1,5 @@
+../consolem main 599fce7 0
+../ngp.axxon task/PMD-6407_configurator_backend 034b26a545 0
+../server-vms-course main 81244832f 2034
+. kimi/contract-pins 1a4e955 21
+consolem_commits=426

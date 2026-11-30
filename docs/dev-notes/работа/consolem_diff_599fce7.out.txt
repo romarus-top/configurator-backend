@@ -1,0 +1,85 @@
+== версии: 5c3d80f 0.35.0 -> 599fce7 0.47.0
+== операций: 138 -> 142; схем: 210 -> 216
+
+== добавлено операций: 4
+  + getAccessPolicy: GET /access/policy
+  + listUnitEntries: GET /units/{uid}/entries
+  + patchAccessPolicy: PATCH /access/policy
+  + unlockAccessUser: POST /access/users/{userId}/unlock
+== снято операций: 0
+== сменили путь или метод: 0
+
+== объявленные бакендом операции: 27
+  ~ getMe: определение то же; схемы изменены: Me
+  ~ getReference: определение то же; схемы изменены: JsonSchema, Reference
+  = stream
+  = putStreamWatch
+  = getTreeChildren
+  = getTreePaths
+  = listUnits
+  = getUnit
+  ~ listKinds: определение то же; схемы изменены: JsonSchema, UnitKind
+  ~ getKind: определение то же; схемы изменены: JsonSchema, UnitKind
+  ~ getUnitSchema: description; схемы изменены: JsonSchema
+  = patchUnit
+  ~ listOperations: определение то же; схемы изменены: ProblemCode
+  ~ createOperation: определение то же; схемы изменены: OperationItemRequest, ProblemCode
+  ~ getOperation: определение то же; схемы изменены: ProblemCode
+  ~ cancelOperation: определение то же; схемы изменены: ProblemCode
+  ~ retryFailedOperation: определение то же; схемы изменены: ProblemCode
+  ~ revertOperation: определение то же; схемы изменены: ProblemCode
+  ~ redoOperation: определение то же; схемы изменены: ProblemCode
+  ~ createUnits: определение то же; схемы изменены: ProblemCode
+  ~ deleteUnit: parameters, description
+  ~ deleteObjects: определение то же; схемы изменены: ObjectsDeleteRequest, ProblemCode
+  ~ getCreatable: определение то же; схемы изменены: Creatable, JsonSchema, ProblemCode
+  ~ validateUnits: определение то же; схемы изменены: ProblemCode
+  ~ moveUnit: определение то же; схемы изменены: UnitMoveRequest
+  ~ runUnitAction: определение то же; схемы изменены: ProblemCode
+  = runKindAction
+
+== изменённые схемы, достижимые из объявленных операций: 9
+  ~ Creatable: свойства ~items
+  ~ JsonSchema: описание или другие ключи
+  ~ Me: свойства +serverId
+  ~ ObjectsDeleteRequest: свойства ~items
+  ~ OperationItemRequest: свойства ~params
+  ~ ProblemCode: enum +LAST_VOLUME
+  ~ Reference: свойства +templateVars; свойства ~access
+  ~ UnitKind: свойства +deleteOptions,nameSchema
+  ~ UnitMoveRequest: свойства ~params
+
+== служебные операции /test/*
+  testClock: POST /test/clock ['200', '401', '422', 'default']
+  testEvent: POST /test/events ['200', '401', '404', '422', 'default']
+  testPutKind: PUT /test/kinds/{kind} ['200', '401', '404', '422', 'default']
+  testReset: POST /test/reset ['200', '401', '404', 'default']
+  testStreamElsewhere: POST /test/stream-elsewhere ['204']
+
+== набор one-domain
+  старый: разделы ['$comment', 'access', 'archiveScans', 'archiveWatches', 'capturedAt', 'dayGroups', 'discovery', 'journal', 'kinds', 'layouts', 'licenseKeys', 'licenses', 'maintenanceWindows', 'me', 'modeManual', 'modes', 'network', 'profiles', 'reference', 'relays', 'ruleFires', 'ruleVersions', 'rules', 'schedules', 'settings', 'stand', 'streamAccounts', 'timezone', 'units', 'version']; объектов 342; видов 12; профилей 19
+  новый: разделы ['$comment', 'access', 'archiveScans', 'archiveWatches', 'capturedAt', 'dayGroups', 'discovery', 'journal', 'kinds', 'layouts', 'licenseKeys', 'licenses', 'maintenanceWindows', 'me', 'modeManual', 'modes', 'network', 'profiles', 'reference', 'relays', 'ruleFires', 'ruleVersions', 'rules', 'schedules', 'settings', 'stand', 'streamAccounts', 'timezone', 'units', 'version']; объектов 343; видов 12; профилей 27
+  объектов добавлено 1, снято 0, изменено 84
+  добавленные по видам: {'det': 1}
+  профиль ~ vms.acs/1 1.1 -> 1.2: +[] -[]
+  профиль ~ vms.archive/1 1.0 -> 1.2: +[] -[]
+  профиль ~ vms.camera/1 1.0 -> 1.10: +['alarmArchiveId', 'decimation', 'maskPeople', 'overlayTexts', 'streamsMode'] -[]
+  профиль ~ vms.detector/1 1.1 -> 1.11: +['countries', 'decoder', 'faceAttributes', 'levelingRods', 'liveness', 'maskParts', 'neuralFilter', 'neuralNet', 'objectCalibration', 'processor', 'repeatFilter', 'vehicleAttributes'] -[]
+  профиль ~ vms.discovery/1 1.0 -> 1.1: +[] -[]
+  профиль + vms.domain.alarms/1 1.0
+  профиль + vms.domain.export/1 1.0
+  профиль + vms.domain.maps/1 1.0
+  профиль + vms.domain.ptz/1 1.0
+  профиль + vms.domain.storage/1 1.0
+  профиль + vms.domain.time/1 1.0
+  профиль + vms.domain.video/1 1.0
+  профиль ~ vms.edge/1 1.1 -> 1.3: +[] -[]
+  профиль + vms.input/1 1.0
+  профиль ~ vms.pos/1 1.1 -> 1.3: +['breakUnusedConnections', 'streamsMode'] -[]
+  профиль ~ vms.ptz/1 1.0 -> 1.4: +['ptzAddress', 'ptzEnabled', 'ptzPort', 'ptzProtocol', 'ptzSource', 'tagTrack', 'tourMax', 'tourStepsMax', 'tours'] -[]
+  профиль ~ vms.server/1 1.0 -> 1.5: +['clientVersion', 'computeDevices', 'detectorPackVersion', 'driversPackVersion', 'hostname', 'logBytes', 'logFiles', 'logLevel', 'logLevelBase', 'logOldestAt', 'networkInterface', 'networkInterfaces', 'os', 'portRangeSize', 'publicIp', 'state', 'stateText', 'version'] -[]
+  профиль ~ vms.stream/1 1.0 -> 1.3: +['bitrateKbps', 'bitrateMode', 'codecProfile', 'deviceProfile', 'deviceProfileOptions', 'enabled', 'gopFrames', 'liveUse', 'quality', 'rtspUrl', 'smartCodec'] -[]
+  профиль ~ vms.talk/1 1.0 -> 1.3: +['audioCodec', 'audioFiles', 'bitrate', 'compression', 'playbackMode', 'volume'] -[]
+  профиль ~ vms.volume/1 1.0 -> 1.6: +['attachExisting', 'encrypted', 'encryptionKey', 'recordsFrom', 'recordsTo', 'writeStopped'] -[]
+  профиль ~ vms.webserver/1 1.0 -> 1.1: +[] -[]
+  reference изменён: ключи ['access', 'capabilities', 'limits', 'ruleActions', 'ruleChecks', 'ruleConditions', 'ruleControls', 'ruleFeatures', 'ruleStarts', 'ruleTargets', 'templateVars']
