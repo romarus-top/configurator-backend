@@ -53,14 +53,14 @@ type changeGroup struct {
 // ChangeConfig применяет added/changed/removed и возвращает отказы объектов в теле ответа.
 // NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-206,2481-2549 — fanout и фиксация по узлам.
 func (s *Server) ChangeConfig(ctx context.Context, req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
-	after := s.holdChangeAfter()
-	if !after {
+	held, after := s.holdFor(holdChangeConfig)
+	if held && !after {
 		if err := s.waitForChangeRelease(); err != nil {
 			return nil, err
 		}
 	}
 	resp, err := s.changeConfig(ctx, req)
-	if after && err == nil {
+	if held && after && err == nil {
 		err = s.waitForChangeRelease()
 	}
 	if err == nil && len(resp.GetFailed()) == 0 && s.consumeFailAfter("ChangeConfig") != nil {
@@ -701,16 +701,23 @@ func (st *Store) setCameraField(cameraIndex int, field, value string) ([]*events
 	return st.finishCameraChange(cameraIndex, topologyChanged), true
 }
 
+// RPC, которые умеет держать hold-change.
+const (
+	holdChangeConfig = "ChangeConfig"
+	holdChangeGroups = "ChangeGroups"
+)
+
 func (s *Server) setHoldChange(on bool) {
-	s.setHoldChangeMode(on, false)
+	s.setHoldMode(on, false, holdChangeConfig)
 }
 
-func (s *Server) setHoldChangeMode(on, after bool) {
+func (s *Server) setHoldMode(on, after bool, method string) {
 	state := &s.control
 	state.mu.Lock()
 	defer state.mu.Unlock()
 	if on {
 		state.holdAfter = after
+		state.holdMethod = method
 		if !state.holdArmed {
 			state.holdArmed = true
 			state.holdRelease = make(chan struct{})
@@ -719,6 +726,7 @@ func (s *Server) setHoldChangeMode(on, after bool) {
 	}
 	state.holdArmed = false
 	state.holdAfter = false
+	state.holdMethod = ""
 	state.holdWaiting = false
 	if state.holdRelease != nil {
 		close(state.holdRelease)
@@ -726,11 +734,16 @@ func (s *Server) setHoldChangeMode(on, after bool) {
 	}
 }
 
-func (s *Server) holdChangeAfter() bool {
+// holdFor сообщает, держит ли hold-change этот RPC, и держит ли после применения.
+func (s *Server) holdFor(method string) (held, after bool) {
 	state := &s.control
 	state.mu.Lock()
 	defer state.mu.Unlock()
-	return state.holdArmed && state.holdAfter
+	current := state.holdMethod
+	if current == "" {
+		current = holdChangeConfig
+	}
+	return state.holdArmed && current == method, state.holdAfter
 }
 
 func (s *Server) waitForChangeRelease() error {

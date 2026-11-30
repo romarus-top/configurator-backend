@@ -22,11 +22,20 @@ func groupRelationName(parent, child string) string {
 // ChangeGroups атомарно проверяет набор, затем меняет пакеты групп и связей.
 // NGP: ../ngp.axxon/CIS/InfraServer/GlobalManager.h:40-118,186-208 — проверка всего набора до Commit.
 func (s *Server) ChangeGroups(ctx context.Context, req *groupspb.ChangeGroupsRequest) (*emptypb.Empty, error) {
+	held, after := s.holdFor(holdChangeGroups)
+	if held && !after {
+		if err := s.waitForChangeRelease(); err != nil {
+			return nil, err
+		}
+	}
 	if forwarded, resp, err := s.forwardChangeGroups(ctx, req); forwarded {
 		return resp, err
 	}
 	resp, err := s.changeGroupsLocal(req)
 	s.scheduleReplicaSync()
+	if held && after && err == nil {
+		err = s.waitForChangeRelease()
+	}
 	return resp, err
 }
 

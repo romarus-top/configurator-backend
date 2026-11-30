@@ -29,11 +29,13 @@ type controlBody struct {
 }
 
 type controlState struct {
-	mu           sync.Mutex
-	generation   uint64
-	actor        string
-	holdArmed    bool
-	holdAfter    bool
+	mu         sync.Mutex
+	generation uint64
+	actor      string
+	holdArmed  bool
+	holdAfter  bool
+	// holdMethod — RPC, который держит hold-change: ChangeConfig (по умолчанию) или ChangeGroups.
+	holdMethod   string
 	holdWaiting  bool
 	holdRelease  chan struct{}
 	offlineNodes map[string]bool
@@ -381,14 +383,45 @@ func (s *Server) ControlHandler() http.Handler {
 	// UNVERIFIED: удержание ChangeConfig — интерфейс тестового стенда для сценария неизвестного исхода.
 	mux.HandleFunc("POST /control/hold-change", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			On    bool `json:"on"`
-			After bool `json:"after"`
+			On     bool   `json:"on"`
+			After  bool   `json:"after"`
+			Method string `json:"method"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
 			return
 		}
-		s.setHoldChangeMode(body.On, body.After)
+		if body.Method == "" {
+			body.Method = holdChangeConfig
+		}
+		if body.Method != holdChangeConfig && body.Method != holdChangeGroups {
+			http.Error(w, "method — ChangeConfig или ChangeGroups", http.StatusBadRequest)
+			return
+		}
+		s.setHoldMode(body.On, body.After, body.Method)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// UNVERIFIED: текущий узел подделки — управление стендом; у NGP это узел, к которому подключён
+	// клиент (iss токена, ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:52-53). Пустой node —
+	// узел по набору (currentNodeLocked).
+	mux.HandleFunc("POST /control/current-node", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Node string `json:"node"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		node := strings.TrimPrefix(body.Node, "hosts/")
+		if node != "" {
+			if _, known := s.serverUnit(node); !known {
+				http.Error(w, "узел не найден", http.StatusNotFound)
+				return
+			}
+		}
+		s.mu.Lock()
+		s.currentNode = node
+		s.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("GET /control/hold-change", func(w http.ResponseWriter, _ *http.Request) {

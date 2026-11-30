@@ -173,6 +173,8 @@ type Server struct {
 	tokens      map[string]token
 	users       []User
 	store       *Store // nil, пока набор не загружен
+	// currentNode — узел, заданный /control/current-node; пусто — по набору. Под mu.
+	currentNode string
 	calls       map[string]int
 	kv          map[string]sharedKVEntry
 	kvSeq       uint64
@@ -506,6 +508,9 @@ func parseTokenValue(key []byte, value string) (token, bool) {
 // UNVERIFIED: у процесса подделки нет отдельного NgpNodeName; с загруженным набором текущим считается
 // первый выделенный сервер, без набора — явный Options.Nodes[0].
 func (s *Server) currentNodeLocked() string {
+	if s.currentNode != "" {
+		return s.currentNode
+	}
 	if s.store != nil {
 		for _, unit := range s.store.Units {
 			if unit.Kind == "server" && unit.Props["allocated"] == true {
