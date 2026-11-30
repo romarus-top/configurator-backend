@@ -21,7 +21,7 @@ func renderUnit(entry index.Entry) map[string]any {
 	case "archive.local":
 		additional = []string{"encrypted"}
 	case "volume":
-		additional = []string{"disk", "mode", "dir", "file", "state", "volume_id"}
+		additional = []string{"disk", "mode", "dir", "file", "state", "sizeBytes", "volume_id"}
 	}
 	for _, name := range additional {
 		if value, ok := entry.Properties[name]; ok {

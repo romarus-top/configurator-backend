@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"configurator-backend/internal/extid"
 	"configurator-backend/internal/ngp"
@@ -571,6 +572,11 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 				storage.UID = info.NGPUID
 			}
 		}
+		if nodeUID == "" {
+			// Новое хранилище по точке доступа (событие archive): индекс его не знает, а узел
+			// записан в начале uid NGP — hosts/<узел>/… (А6-2). Без узла у тома нет корней и disk — путь.
+			nodeUID = nodeOfNGPUID(storage.AccessPoint)
+		}
 		if nodeUID != "" {
 			node, ok := refreshServer(idx, nodeUID)
 			if !ok || node.Kind != "server" {
@@ -581,6 +587,9 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 			if domain, ok := idx.entry(node.DomainID); ok {
 				snapshot.Domain = Domain{UID: domain.NGPUID, Name: domain.Name}
 			}
+			// Событие NGP называет узел именем без hosts/ (ev.Node), а узлы снимка — uid NGP:
+			// с именем Build не находил корней узла, и disk тома становился путём (А6-2).
+			nodeUID = node.NGPUID
 			if storage.UID != "" {
 				storageNodes[storage.UID] = nodeUID
 			}
@@ -614,11 +623,23 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 		}
 		units = append(units, loaded...)
 	}
+	// Живой индекс сливает события одного хранилища по uid и по точке доступа в два запроса (А6-2):
+	// одно хранилище читается дважды, и сборка отвергала совпадение внешнего uid.
+	units = uniqueUnits(units)
 	for _, unit := range units {
 		if _, ok := storageNodes[unit.UID]; !ok {
 			for _, requested := range req.Storages {
 				if requested.UID == unit.UID && requested.NodeUID != "" {
-					storageNodes[unit.UID] = requested.NodeUID
+					if node, ok := refreshServer(idx, requested.NodeUID); ok {
+						storageNodes[unit.UID] = node.NGPUID
+					}
+				}
+			}
+		}
+		if _, ok := storageNodes[unit.UID]; !ok {
+			if nodeUID := nodeOfNGPUID(unit.UID); nodeUID != "" {
+				if _, known := nodeSet[nodeUID]; known {
+					storageNodes[unit.UID] = nodeUID
 				}
 			}
 		}
@@ -642,8 +663,8 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 		}
 		fresh := FreshStorage{Entry: cloneEntry(*entry), meta: storageMeta{accessPoint: storage.AccessPoint, etag: storage.ETag}}
 		for _, requested := range req.Storages {
-			if requested.UID == storage.UID {
-				fresh.Added = requested.Added
+			if requested.UID == storage.UID || (requested.UID == "" && requested.AccessPoint != "" && requested.AccessPoint == storage.AccessPoint) {
+				fresh.Added = fresh.Added || requested.Added
 			}
 		}
 		for _, child := range built.childrenOf(uid) {
@@ -1256,6 +1277,33 @@ func mapFromSlice(values []string) map[string]bool {
 	out := make(map[string]bool, len(values))
 	for _, value := range values {
 		out[value] = true
+	}
+	return out
+}
+
+// nodeOfNGPUID — узел NGP из uid объекта узла: hosts/<узел>/… → hosts/<узел>; иначе пусто.
+func nodeOfNGPUID(ngpUID string) string {
+	rest, ok := strings.CutPrefix(ngpUID, "hosts/")
+	if !ok {
+		return ""
+	}
+	name, _, ok := strings.Cut(rest, "/")
+	if !ok || name == "" {
+		return ""
+	}
+	return "hosts/" + name
+}
+
+// uniqueUnits оставляет первое вхождение каждого uid, сохраняя порядок.
+func uniqueUnits(units []ngp.Unit) []ngp.Unit {
+	seen := make(map[string]bool, len(units))
+	out := units[:0:0]
+	for _, unit := range units {
+		if seen[unit.UID] {
+			continue
+		}
+		seen[unit.UID] = true
+		out = append(out, unit)
 	}
 	return out
 }

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"configurator-backend/internal/extid"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/unitver"
@@ -274,7 +275,7 @@ func buildRefreshBase(t *testing.T, ctx context.Context, conn *ngp.Conn, version
 	return idx
 }
 
-func checkRefreshAgainstRebuild(t *testing.T, ctx context.Context, conn *ngp.Conn, versions *unitver.Store, idx *index.Index, req index.RefreshRequest) {
+func checkRefreshAgainstRebuild(t *testing.T, ctx context.Context, conn *ngp.Conn, versions *unitver.Store, idx *index.Index, req index.RefreshRequest) *index.Index {
 	t.Helper()
 	var kv unitver.KV
 	if versions != nil {
@@ -331,6 +332,7 @@ func checkRefreshAgainstRebuild(t *testing.T, ctx context.Context, conn *ngp.Con
 	if !reflect.DeepEqual(changes, wantChanges) || len(changes) == 0 {
 		t.Fatalf("изменения:\n%+v\nDiff:\n%+v", changes, wantChanges)
 	}
+	return patched
 }
 
 // БД-4б: чтение одного хранилища обновляет его тома и привязки камер точно как полная сборка.
@@ -482,6 +484,45 @@ func TestPatchRefreshStorageMatchesRebuild(t *testing.T) {
 					Storages: []index.RefreshStorage{{UID: uid, NodeUID: server.NGPUID, Added: true}},
 				})
 			})
+
+			// А6-2: события нового хранилища приходят и по uid, и по точке доступа (живой индекс
+			// сливает их в один план). Узел хранилища по точке доступа не известен заранее, а без
+			// корней узла disk тома становился путём целиком; два запроса одного хранилища давали
+			// «совпадение внешнего uid».
+			for name, byUID := range map[string]string{"по точке доступа": "", "по uid и точке доступа": "uid", "по uid с именем узла": "name"} {
+				t.Run("создание хранилища с томом "+name, func(t *testing.T) {
+					conn, _, ctx := startLoadFake(t, nil, fakengp.Options{})
+					versions := (*unitver.Store)(nil)
+					if versioned {
+						versions = unitver.New(unitver.Options{})
+					}
+					idx := buildRefreshBase(t, ctx, conn, versions)
+					server, disk := serverWithDisk(t, idx)
+					uid, result, err := conn.AddStorage(ctx, server.NGPUID, map[string]any{
+						"color": "refresh-volume", "display_name": "Архив с томом", "storage_type": "object", "day_depth": int32(14),
+					})
+					if err != nil || len(result.Failed) != 0 {
+						t.Fatalf("AddStorage: %+v, %v", result, err)
+					}
+					path := strings.TrimRight(disk, `/\`) + `\a6-refresh`
+					if _, result, err := conn.AddVolume(ctx, uid, ngp.VolumeProps("object", path, 1<<30)); err != nil || len(result.Failed) != 0 {
+						t.Fatalf("AddVolume: %+v, %v", result, err)
+					}
+					req := index.RefreshRequest{Storages: []index.RefreshStorage{{AccessPoint: uid + "/MultimediaStorage", Added: true, ByAccessPoint: true}}}
+					switch byUID {
+					case "uid":
+						req.Storages = append(req.Storages, index.RefreshStorage{UID: uid, NodeUID: server.NGPUID, Added: true})
+					case "name":
+						// Событие NGP называет узел именем, без hosts/ (internal/ngp/events.go, ev.Node).
+						req.Storages = []index.RefreshStorage{{UID: uid, NodeUID: strings.TrimPrefix(server.NGPUID, "hosts/"), Added: true}}
+					}
+					patched := checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, req)
+					volumes := storageChildren(t, patched, extid.FromNGP(uid), "volume")
+					if len(volumes) != 1 || volumes[0].Properties["disk"] != disk || volumes[0].Properties["mode"] != "dir" {
+						t.Fatalf("том нового хранилища: %+v", volumes)
+					}
+				})
+			}
 
 			t.Run("удаление хранилища с привязками", func(t *testing.T) {
 				conn, _, ctx, versions, idx, storage := refreshStorageBase(t, versioned)
@@ -895,4 +936,16 @@ func TestPatchRefreshDetectorSubtreeMatchesRebuild(t *testing.T) {
 			checkRefreshAgainstRebuild(t, ctx, conn, versions, idx, req)
 		})
 	}
+}
+
+// serverWithDisk — сервер набора с прочитанными корнями и путь его первого диска.
+func serverWithDisk(t *testing.T, idx *index.Index) (index.Entry, string) {
+	t.Helper()
+	for _, server := range byKind(t, idx, "server") {
+		if disks := index.DisksOf(server); len(disks) > 0 {
+			return server, disks[0].Path
+		}
+	}
+	t.Fatal("в наборе нет сервера с дисками")
+	return index.Entry{}, ""
 }

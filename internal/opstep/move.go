@@ -271,10 +271,11 @@ func (s *Stepper) execMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.O
 		}
 		return okResult(item)
 	}
-	group, found, err := s.readFolderGroup(ctx, conn, entry.NGPUID)
+	groups, err := conn.ListGroups(ctx)
 	if err != nil {
 		return unknownResult(item)
 	}
+	group, found := findFolderGroup(groups, entry.NGPUID)
 	if !found {
 		return failResult(item, "NOT_FOUND", nil)
 	}
@@ -285,6 +286,12 @@ func (s *Stepper) execMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.O
 			return failResult(item, "NOT_FOUND", map[string]any{"field": "/parentId"})
 		}
 		parentID = parent.NGPUID
+	}
+	// Индекс операции закреплён при регистрации и не видит переносов других экземпляров (А6-1).
+	// Цикл проверяем ещё раз по только что прочитанным группам: NGP отвечает на цикл INTERNAL,
+	// и без этой проверки шаг считал бы отказ неизвестным исходом и повторял ChangeGroups.
+	if ngpGroupCycle(groups, entry.NGPUID, parentID) {
+		return failResult(item, "PARENT_MISMATCH", map[string]any{"field": "/parentId"})
 	}
 	if err := conn.ChangeGroup(ctx, ngp.Group{UID: entry.NGPUID, Name: group.name, Description: group.description, ParentID: parentID}); err != nil {
 		var p *problem.Problem
@@ -345,17 +352,28 @@ type folderGroupState struct {
 	name, description, parent string
 }
 
-func (s *Stepper) readFolderGroup(ctx context.Context, conn *ngp.Conn, ngpUID string) (folderGroupState, bool, error) {
-	groups, err := conn.ListGroups(ctx)
-	if err != nil {
-		return folderGroupState{}, false, err
-	}
+func findFolderGroup(groups []ngp.Group, ngpUID string) (folderGroupState, bool) {
 	for _, group := range groups {
 		if group.UID == ngpUID {
-			return folderGroupState{name: group.Name, description: group.Description, parent: group.ParentID}, true, nil
+			return folderGroupState{name: group.Name, description: group.Description, parent: group.ParentID}, true
 		}
 	}
-	return folderGroupState{}, false, nil
+	return folderGroupState{}, false
+}
+
+// ngpGroupCycle сообщает, что группа ngpParent — сама ngpUID или её потомок в наборе NGP groups.
+func ngpGroupCycle(groups []ngp.Group, ngpUID, ngpParent string) bool {
+	parents := make(map[string]string, len(groups))
+	for _, group := range groups {
+		parents[group.UID] = group.ParentID
+	}
+	for current, steps := ngpParent, 0; current != "" && steps <= len(groups); steps++ {
+		if current == ngpUID {
+			return true
+		}
+		current = parents[current]
+	}
+	return false
 }
 
 func (s *Stepper) folderExternalParent(ngpParent string) string {
@@ -374,12 +392,22 @@ func (s *Stepper) resolveMoveFolder(ctx context.Context, conn *ngp.Conn, op opre
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
 	desired := s.moveFolderDesired(spec, op, item)
-	group, found, err := s.readFolderGroup(ctx, conn, entry.NGPUID)
-	if err == nil && found && s.folderExternalParent(group.parent) == desired {
-		if op.RevertOf != nil {
-			item.Undo.Reverted = true
+	groups, err := conn.ListGroups(ctx)
+	if err == nil {
+		group, found := findFolderGroup(groups, entry.NGPUID)
+		if found && s.folderExternalParent(group.parent) == desired {
+			if op.RevertOf != nil {
+				item.Undo.Reverted = true
+			}
+			return okResult(item)
 		}
-		return okResult(item)
+		// Папка не у нужного родителя, а нужный родитель уже её потомок: NGP цикл не примет,
+		// исход окончательный — не ждём срока и не повторяем шаг (А6-1).
+		if found && desired != "" {
+			if parent, err := s.idx.Get(desired); err == nil && ngpGroupCycle(groups, entry.NGPUID, parent.NGPUID) {
+				return failResult(item, "PARENT_MISMATCH", map[string]any{"field": "/parentId"})
+			}
+		}
 	}
 	if now.Before(waitUntil) {
 		return waitResult(item, waitUntil)

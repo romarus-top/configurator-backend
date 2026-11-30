@@ -7,6 +7,7 @@ import (
 
 	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 	"configurator-backend/internal/index"
+	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 )
@@ -166,4 +167,43 @@ func TestMoveFolderNotAdminDenied(t *testing.T) {
 
 func jsonUnmarshal(raw []byte, target any) error {
 	return json.Unmarshal(raw, target)
+}
+
+// moveGroupInNGP переносит группу прямо в NGP, минуя индекс шага: так выглядит перенос другим экземпляром.
+func moveGroupInNGP(t *testing.T, e *stepEnv, uid, parentUID string) {
+	t.Helper()
+	group := folderGroup(t, e, uid)
+	parent, err := e.idx.Get(parentUID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := e.conn.ChangeGroup(e.ctx, ngp.Group{UID: group.GetGroupId(), Name: group.GetName(), Description: group.GetDescription(), ParentID: parent.NGPUID}); err != nil {
+		t.Fatal(err)
+	}
+	e.groupChanges = nil
+}
+
+// А6-1: другой экземпляр уже перенёс цель под переносимую папку, индекс операции этого не знает.
+func TestMoveFolderStaleIndexCycleParentMismatch(t *testing.T) {
+	e := newStepEnv(t)
+	moveGroupInNGP(t, e, stepFolderTarget, stepFolder)
+	item := moveFolderItem(t, stepFolder, stepFolderTarget)
+	result := e.stepper(time.Minute).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, result, "fail", "PARENT_MISMATCH")
+	if result.Unknown || len(e.groupChanges) != 0 {
+		t.Fatalf("result=%+v ChangeGroups=%d", result, len(e.groupChanges))
+	}
+}
+
+// А6-1: разбор неизвестного исхода видит цикл в свежих группах и не ждёт срока и повтора.
+func TestResolveMoveFolderCycleParentMismatch(t *testing.T) {
+	e := newStepEnv(t)
+	moveGroupInNGP(t, e, stepFolderTarget, stepFolder)
+	item := moveFolderItem(t, stepFolder, stepFolderTarget)
+	now := time.Now()
+	resolved := e.stepper(time.Minute).Resolve(e.ctx, e.conn, stepOp(item), item, oprec.Intent{Index: 0, Gen: 1, At: now}, now)
+	assertStepCode(t, resolved, "fail", "PARENT_MISMATCH")
+	if len(e.groupChanges) != 0 {
+		t.Fatalf("ChangeGroups=%d", len(e.groupChanges))
+	}
 }

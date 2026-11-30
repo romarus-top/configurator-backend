@@ -355,3 +355,20 @@ func TestPatchVolumeResponseHasState(t *testing.T) {
 		}
 	}
 }
+
+// А6-2: sizeBytes тома (обязательное поле вида volume) — capacity_bytes из GetVolumesState: NGP
+// отдаёт объём тома только там (../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:164), в ListUnits его нет.
+func TestVolumeSizeBytesFromCapacity(t *testing.T) {
+	idx, entry := volumeStateIndex(t, false)
+	source := stubVolumeStates{states: map[string]ngp.VolumeState{entry.NGPUID: {State: "MOUNTED", CapacityBytes: 100 << 30, UsedBytes: 1}}}
+	got, err := readVolumeState(t.Context(), source, idx, entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Properties["sizeBytes"] != uint64(100<<30) {
+		t.Fatalf("sizeBytes=%#v, ожидали %d", got.Properties["sizeBytes"], uint64(100<<30))
+	}
+	if _, ok := entry.Properties["sizeBytes"]; ok {
+		t.Fatal("sizeBytes попал в запись индекса")
+	}
+}

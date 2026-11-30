@@ -256,6 +256,9 @@ func readVolumeStates(ctx context.Context, source any, idx *index.Index, entries
 			entry.Properties["state"] = contractVolumeState(state.State, inactive, object[v.at])
 			entry.Properties["writeStopped"] = state.Readonly
 			if state.CapacityBytes > 0 {
+				// sizeBytes — обязательное поле вида volume; NGP отдаёт объём тома только в
+				// GetVolumesState (../ngp.axxon/BL/NativeBL/ArchiveVolumeService.cpp:164), А6-2.
+				entry.Properties["sizeBytes"] = state.CapacityBytes
 				entry.Properties["usedPercent"] = float64(state.UsedBytes) * 100 / float64(state.CapacityBytes)
 			} else {
 				entry.Properties["usedPercent"] = float64(0)

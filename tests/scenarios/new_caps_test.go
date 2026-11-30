@@ -402,7 +402,12 @@ func TestA6ServerDiskFreeBytes(t *testing.T) {
 			"properties": map[string]any{"disk": disk, "dir": `F:\a6`, "sizeBytes": quota, "mode": "dir"},
 		}},
 	}
-	storage := mustCreateRow(t, s.a, scenarioName("a6-free-key"), row).Units[0]
+	created := mustCreateRow(t, s.a, scenarioName("a6-free-key"), row)
+	storage := created.Units[0]
+	if len(created.Units) != 2 {
+		t.Fatalf("создано %d объектов, ждали хранилище и том", len(created.Units))
+	}
+	volumeUID := created.Units[1].UID
 	// Каталожный том занимает 20 КиБ метаданных (tests/fakengp/filesystem.go, adjustVolumeSpace).
 	const metadata = 20_480
 	if got := mustDiskFree(t, s.a, scenarioServerUID, disk); physical-got != quota+metadata {
@@ -413,6 +418,14 @@ func TestA6ServerDiskFreeBytes(t *testing.T) {
 		free, _, ok := serverDiskValues(t, s.b, scenarioServerUID, disk)
 		return ok && physical-free == quota+metadata
 	})
+	// А6-2: том одинаков на обоих экземплярах после точечного перечитывания по событиям,
+	// а sizeBytes (обязательное поле вида volume) — квота из GetVolumesState.
+	for base, label := range map[string]string{s.a: "A", s.b: "B"} {
+		props := s.unit(t, base, volumeUID).Properties
+		if props["disk"] != disk || props["dir"] != `F:\a6` || props["mode"] != "dir" || props["sizeBytes"] != float64(quota) {
+			t.Fatalf("%s: свойства тома %v", label, props)
+		}
+	}
 
 	current := s.unit(t, s.a, storage.UID)
 	deleteUnit(t, s.a, current)
