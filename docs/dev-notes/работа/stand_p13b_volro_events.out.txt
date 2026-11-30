@@ -1,0 +1,41 @@
+== шаг 11 [Node1] П-С-50 readonly=true block
+  Z1: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111298.111298.111298.0.111298
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111303.111303.111303.0.111303
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830/MultimediaStorage
+  Z2: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111298.111298.111298.0.111298
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111303.111303.111303.0.111303
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830/MultimediaStorage
+== шаг 12 [Node1] П-С-50 readonly=true object
+  Z1: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111299.111299.111299.0.111299
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111304.111304.111304.0.111304
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830/MultimediaStorage
+  Z2: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111299.111299.111299.0.111299
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111304.111304.111304.0.111304
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830/MultimediaStorage
+== шаг 13 [Node1] П-С-50 readonly=false block
+  Z1: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111303.111303.111303.0.111303
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111309.111309.111309.0.111309
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830/MultimediaStorage
+  Z2: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111303.111303.111303.0.111303
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830 111309.111309.111309.0.111309
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bRBx830/MultimediaStorage
+== шаг 14 [Node1] П-С-50 readonly=false object
+  Z1: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111304.111304.111304.0.111304
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111311.111311.111311.0.111311
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830/MultimediaStorage
+  Z2: 3
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111304.111304.111304.0.111304
+    ConfigChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830 111311.111311.111311.0.111311
+    ArchiveChanged CHANGED hosts/Node1/MultimediaStorage.T3bROx830/MultimediaStorage
+== итого по типам
+  Z1 ArchiveChanged: 4
+  Z1 ConfigChanged: 8
+  Z2 ArchiveChanged: 4
+  Z2 ConfigChanged: 8

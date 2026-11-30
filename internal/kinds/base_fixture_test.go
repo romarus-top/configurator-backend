@@ -32,7 +32,8 @@ func baseFixtureData(t *testing.T) []byte {
 // (tests/fakengp/data/one-domain.json — снимок scripts/snapshot.sh).
 func TestNewFieldsFromPinFixture(t *testing.T) {
 	newFields := []struct{ kind, field string }{
-		{"domain", "nameSchema"}, // ../consolem/tests/api-domains.js:69-75
+		{"domain", "nameSchema"},   // ../consolem/tests/api-domains.js:69-75
+		{"folder", "capabilities"}, // план 1.3б: move, ../consolem/tests/api-domains.js:348
 	}
 	pinData, err := os.ReadFile("../../tests/fakengp/data/one-domain.json")
 	if err != nil {
@@ -64,6 +65,22 @@ func TestNewFieldsFromPinFixture(t *testing.T) {
 		}
 		t.Fatalf("вида %q нет", kind)
 		return nil
+	}
+	// NEW_PROPERTIES: свойство схемы — как в наборе пина (план 1.3б, раздел 2.3).
+	newProperties := []struct{ kind, name string }{{"volume", "writeStopped"}}
+	for _, np := range newProperties {
+		var pinSchema, gotSchema struct {
+			Properties map[string]any `json:"properties"`
+		}
+		_ = json.Unmarshal(find(pin.Kinds, np.kind)["schema"], &pinSchema)
+		_ = json.Unmarshal(find(catalog.Items, np.kind)["schema"], &gotSchema)
+		want, ok := pinSchema.Properties[np.name]
+		if !ok {
+			t.Fatalf("в наборе пина у %s нет свойства %s", np.kind, np.name)
+		}
+		if !reflect.DeepEqual(gotSchema.Properties[np.name], want) {
+			t.Errorf("%s.schema.properties.%s = %v; ожидалось %v", np.kind, np.name, gotSchema.Properties[np.name], want)
+		}
 	}
 	for _, nf := range newFields {
 		var want, got any

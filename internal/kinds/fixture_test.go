@@ -192,6 +192,11 @@ func TestKindsMatchFixture(t *testing.T) {
 					wantProperties["recordMode"] = donor.Schema.Properties["recordMode"]
 				}
 			}
+			if code == "volume" {
+				propertiesName = "план 1.3б: writeStopped тома из набора пина (NEW_PROPERTIES)"
+				wantProperties = cloneProperties(wantProperties)
+				wantProperties["writeStopped"] = got.Schema.Properties["writeStopped"]
+			}
 			t.Run(propertiesName, func(t *testing.T) {
 				gotNames := propertyNames(got.Schema.Properties)
 				wantNames := propertyNames(wantProperties)
@@ -214,6 +219,10 @@ func TestKindsMatchFixture(t *testing.T) {
 				wantCaps := slices.DeleteFunc(slices.Clone(want.Capabilities), func(c string) bool {
 					return slices.Contains(droppedCapabilities[code], c)
 				})
+				if code == "folder" {
+					// План 1.3б: capabilities папки — из набора пина, с move (NEW_FIELDS)
+					wantCaps = []string{"create", "rename", "move", "delete"}
+				}
 				if !slices.Equal(got.Capabilities, wantCaps) {
 					t.Errorf("capabilities = %v; ожидалось %v", got.Capabilities, wantCaps)
 				}
@@ -244,12 +253,30 @@ func TestKindsMatchFixture(t *testing.T) {
 		}
 	})
 
-	t.Run("profiles: все 19 профилей набора без изменений", func(t *testing.T) {
+	t.Run("profiles: 19 профилей набора; план 1.3б — сервер 1.3 и том 1.2 (PROFILE_VERSIONS)", func(t *testing.T) {
 		if len(catalog.Profiles) != 19 {
 			t.Errorf("профилей = %d; ожидалось 19", len(catalog.Profiles))
 		}
-		if !reflect.DeepEqual(catalog.Profiles, fixture.Profiles) {
-			t.Errorf("profiles отличаются от набора")
+		raw, err := json.Marshal(fixture.Profiles)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var want []map[string]any
+		if err := json.Unmarshal(raw, &want); err != nil {
+			t.Fatal(err)
+		}
+		for _, profile := range want {
+			switch profile["id"] {
+			case "vms.server/1":
+				profile["version"] = "1.3"
+				profile["status"] = []any{"class", "disks", "fingerprint", "gpu", "ownConfig", "telemetry"}
+			case "vms.volume/1":
+				profile["version"] = "1.2"
+				profile["properties"] = append(profile["properties"].([]any), "writeStopped")
+			}
+		}
+		if !reflect.DeepEqual(catalog.Profiles, want) {
+			t.Errorf("profiles отличаются от набора с правками PROFILE_VERSIONS")
 		}
 	})
 

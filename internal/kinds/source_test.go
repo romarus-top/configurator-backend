@@ -26,10 +26,16 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 		// ADR-018, правка Т1и: логин тома NAS читается из user, правки тома NAS на NGP нет.
 		"volume.login": true,
 	}
+	// План 1.3б (A5): поле объявлено в каталоге, источник — свойство readonly тома
+	// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1970, :1990) — добавляет задача W4.
+	pendingSource := map[string]bool{"volume.writeStopped": true}
 	for _, kind := range catalog.Items {
 		for name, raw := range kind.Schema.Properties {
 			property := decodeFixtureProperty(t, raw)
 			source, ok := Source(kind.Kind, name)
+			if !ok && pendingSource[kind.Kind+"."+name] {
+				continue
+			}
 			if !ok {
 				if !property.ReadOnly && !property.WriteOnly {
 					t.Errorf("%s.%s не имеет источника и не помечено readOnly или writeOnly", kind.Kind, name)

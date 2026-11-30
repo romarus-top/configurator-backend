@@ -1,0 +1,153 @@
+== шаг 1 [Node1] создать P, T под корнем; S1, S2 под P
+  Z1: 8
+    SharedConfigChanged ADDED groups/Group.11732466479725510548 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.3617290213281321011 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.5876972320382751404 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.9165856398810735223 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.10383942990298864800 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.12174377751853737967 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.16010798616978276443 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111242.0.0.0.0
+  Z2: 8
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.12174377751853737967 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.16010798616978276443 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.10383942990298864800 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.9165856398810735223 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.5876972320382751404 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.3617290213281321011 111242.0.0.0.0
+    SharedConfigChanged ADDED groups/Group.11732466479725510548 111242.0.0.0.0
+== шаг 2 [Node1] камера 1 в P и S1
+  Z1: 5
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.109808.109806
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.111243.109806
+    ArchiveChanged CHANGED hosts/Node1/DeviceIpint.1/MultimediaStorage.0
+    GroupMembershipChanged  13444de5-b903-44cf-975a-ad975cd5a278
+    GroupMembershipChanged  e66dea62-30d0-4b40-8091-ecd2fb6b8e36
+  Z2: 5
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.109808.109806
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.111243.109806
+    ArchiveChanged CHANGED hosts/Node1/DeviceIpint.1/MultimediaStorage.0
+    GroupMembershipChanged  13444de5-b903-44cf-975a-ad975cd5a278
+    GroupMembershipChanged  e66dea62-30d0-4b40-8091-ecd2fb6b8e36
+== шаг 3 [Node1] П-С-46 перенос P в T
+  Z1: 4
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111242.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111242.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111244.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111244.0.0.0.0
+  Z2: 3
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111242.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111244.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111244.0.0.0.0
+== шаг 4 [Node1] П-С-46 перенос P в корень пустым parent
+  Z1: 4
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111244.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111244.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111245.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111245.0.0.0.0
+  Z2: 3
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111244.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111245.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111245.0.0.0.0
+== шаг 5 [Node1] П-С-46 перенос P в T повторно
+  Z1: 4
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111245.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111245.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111246.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111246.0.0.0.0
+  Z2: 3
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111245.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111246.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111246.0.0.0.0
+== шаг 6 [Node1] П-С-46 перенос P в корень явным GUID корня
+  Z1: 4
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111246.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111246.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111248.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111248.0.0.0.0
+  Z2: 3
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111246.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111248.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111248.0.0.0.0
+== шаг 10 [Node1] П-С-46 перенос P с пустым name в T
+  Z1: 4
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111248.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111248.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111250.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111250.0.0.0.0
+  Z2: 3
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111248.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111250.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111250.0.0.0.0
+== шаг 11 [Node1] П-С-46 обратный перенос (откат) в корень с прежним name
+  Z1: 4
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111250.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111250.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111252.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111252.0.0.0.0
+  Z2: 3
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111250.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111252.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111252.0.0.0.0
+== шаг 12 [Node2] П-С-46 перенос P в T через Node2
+  Z1: 3
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111252.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111253.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111253.0.0.0.0
+  Z2: 4
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111252.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111252.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.9457215027896796787 111253.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111253.0.0.0.0
+== шаг 13 [Node2] П-С-46 обратный перенос через Node2
+  Z1: 3
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111253.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111254.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111254.0.0.0.0
+  Z2: 4
+    SharedConfigChanged REMOVED relations/Relation.9457215027896796787 111253.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111253.0.0.0.0
+    SharedConfigChanged ADDED relations/Relation.4748559889667476608 111254.0.0.0.0
+    SharedConfigChanged CHANGED groups/Group.5876972320382751404 111254.0.0.0.0
+== шаг 14 [Node1] уборка: камера 1 из P и S1
+  Z1: 2
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.111243.109806
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.111255.109806
+  Z2: 2
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.111243.109806
+    ConfigChanged CHANGED hosts/Node1/DeviceIpint.1 109806.109806.109806.111255.109806
+== шаг 15 [Node1] уборка: удалить S1, S2, P, T
+  Z1: 11
+    ArchiveChanged CHANGED hosts/Node1/DeviceIpint.1/MultimediaStorage.0
+    GroupMembershipChanged  13444de5-b903-44cf-975a-ad975cd5a278
+    GroupMembershipChanged  e66dea62-30d0-4b40-8091-ecd2fb6b8e36
+    SharedConfigChanged REMOVED groups/Group.11732466479725510548 111242.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.3617290213281321011 111242.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.5876972320382751404 111254.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.9165856398810735223 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.10383942990298864800 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.12174377751853737967 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.16010798616978276443 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111254.0.0.0.0
+  Z2: 11
+    ArchiveChanged CHANGED hosts/Node1/DeviceIpint.1/MultimediaStorage.0
+    GroupMembershipChanged  13444de5-b903-44cf-975a-ad975cd5a278
+    GroupMembershipChanged  e66dea62-30d0-4b40-8091-ecd2fb6b8e36
+    SharedConfigChanged REMOVED relations/Relation.4748559889667476608 111254.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.3617290213281321011 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.10383942990298864800 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.16010798616978276443 111242.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.9165856398810735223 111242.0.0.0.0
+    SharedConfigChanged REMOVED relations/Relation.12174377751853737967 111242.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.5876972320382751404 111254.0.0.0.0
+    SharedConfigChanged REMOVED groups/Group.11732466479725510548 111242.0.0.0.0
+== итого по типам
+  Z1 ArchiveChanged: 2
+  Z1 ConfigChanged: 4
+  Z1 GroupMembershipChanged: 4
+  Z1 SharedConfigChanged: 46
+  Z2 ArchiveChanged: 2
+  Z2 ConfigChanged: 4
+  Z2 GroupMembershipChanged: 4
+  Z2 SharedConfigChanged: 42

@@ -18,7 +18,25 @@ BASE_REVISION = "5c3d80f"
 NEW_FIELDS = (
     # С 0.38.0: правила имени домена (../consolem/tests/api-domains.js:69-75)
     ("domain", "nameSchema"),
+    # План 1.3б, раздел 2.3: перенос папки — capabilities с move (../consolem/tests/api-domains.js:348)
+    ("folder", "capabilities"),
 )
+
+# Свойства схемы вида из набора пина (план 1.3б, раздел 2.3). Порядок — как в наборе пина.
+NEW_PROPERTIES = (
+    # vms.volume/1 1.2: «только чтение» тома (../consolem/api/profiles/vms.volume.md:40)
+    ("volume", "writeStopped"),
+)
+
+# Версии профилей выше базовой ревизии (план 1.3б, раздел 2.3; В-86, В-87): версия и имена полей,
+# которые эта версия добавляет. Поля старших версий (сервер 1.4–1.5, том 1.3–1.6) не объявляются.
+PROFILE_VERSIONS = {
+    # 1.2 — status.ownConfig (../consolem/api/profiles/vms.server.md:47), 1.3 — disks[].freeBytes
+    # в том же поле status.disks (:46). ownConfig бакенд не отдаёт: источника нет (В-86, :49).
+    "vms.server/1": ("1.3", {"status": ("ownConfig",)}),
+    # 1.2 — writeStopped (../consolem/api/profiles/vms.volume.md:40)
+    "vms.volume/1": ("1.2", {"properties": ("writeStopped",)}),
+}
 
 KIND_ORDER = (
     "domain",
@@ -166,6 +184,40 @@ def apply_new_fields(items, pin_fixture):
         items[index] = {key: item[key] for key in order + [k for k in item if k not in order]}
 
 
+def apply_new_properties(items, pin_fixture):
+    pin_kinds = {kind["kind"]: kind for kind in pin_fixture["kinds"]}
+    for code, name in NEW_PROPERTIES:
+        source = pin_kinds[code]["schema"]["properties"]
+        if name not in source:
+            raise ValueError(f"в наборе пина у вида {code} нет свойства {name}")
+        item = next(item for item in items if item["kind"] == code)
+        properties = item["schema"]["properties"]
+        properties[name] = deepcopy(source[name])
+        order = [key for key in source if key in properties]
+        item["schema"]["properties"] = {
+            key: properties[key] for key in order + [k for k in properties if k not in order]
+        }
+
+
+def apply_profile_versions(profiles, pin_fixture):
+    pin_profiles = {profile["id"]: profile for profile in pin_fixture["profiles"]}
+    for profile in profiles:
+        if profile["id"] not in PROFILE_VERSIONS:
+            continue
+        version, added = PROFILE_VERSIONS[profile["id"]]
+        source = pin_profiles[profile["id"]]
+        profile["version"] = version
+        for field, names in added.items():
+            missing = [name for name in names if name not in source.get(field, [])]
+            if missing:
+                raise ValueError(f"в наборе пина у профиля {profile['id']}.{field} нет {missing}")
+            current = list(profile.get(field, [])) + [n for n in names if n not in profile.get(field, [])]
+            # Порядок — как в наборе пина; имена, которых в пине нет, — в конце
+            profile[field] = [n for n in source[field] if n in current] + [
+                n for n in current if n not in source[field]
+            ]
+
+
 def extract(fixture, pin_fixture=None):
     fixture_kinds = {kind["kind"]: kind for kind in fixture["kinds"]}
     items = [deepcopy(fixture_kinds[code]) for code in KIND_ORDER]
@@ -193,6 +245,7 @@ def extract(fixture, pin_fixture=None):
     add_profile_properties(items, fixture["kinds"], fixture["profiles"])
     if pin_fixture is not None:
         apply_new_fields(items, pin_fixture)
+        apply_new_properties(items, pin_fixture)
 
     for item in items:
         properties = item.get("schema", {}).get("properties", {})
@@ -218,9 +271,12 @@ def extract(fixture, pin_fixture=None):
 
     # Раскладки дерева (обязательны с 0.32.0) — как в наборе: дерево бакенда строит те же четыре
     # раскладки (internal/index/tree.go), а их правила place описывают это поведение данными.
+    profiles = deepcopy(fixture["profiles"])
+    if pin_fixture is not None:
+        apply_profile_versions(profiles, pin_fixture)
     return {
         "items": items,
-        "profiles": deepcopy(fixture["profiles"]),
+        "profiles": profiles,
         "layouts": deepcopy(fixture["layouts"]),
     }
 

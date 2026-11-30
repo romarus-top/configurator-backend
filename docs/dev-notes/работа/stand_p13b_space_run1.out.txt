@@ -1,0 +1,135 @@
+узел Node1, адрес 192.168.1.51:11141
+== З1 (ЗАПИСЬ): старт 2026-11-30T19:35:10+05:00, журнал .run/z1/z1-20261130-193510.jsonl, фазы "space,volro"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-30T14:40:10Z
+t=   0.1s Node2  вход root2 и системной учётки; срок администратора до 2026-11-30T14:40:10Z
+t=   0.1s Z1     первый пакет через 6 мс, событий 90
+t=   0.1s Z1     пакет 2: событий 92
+t=   0.1s Z1     пакет 3: событий 86
+t=   0.1s Z1     пакет 4: событий 120
+t=   0.1s Z2     первый пакет через 5 мс, событий 90
+t=   0.1s Z2     пакет 2: событий 92
+t=   0.1s Z2     пакет 3: событий 86
+t=   0.1s Z2     пакет 4: событий 120
+t=   6.1s ==     фаза space
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2072330240 error=OK ""; statfs total=2072879104 avail=1948233728 free=2072330240
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/opt/AxxonSoft/AxxonNext/Archive") через Node1: capacity=84356640768 free=21817593856 error=OK ""; statfs total=84356640768 avail=18150490112 free=21817593856
+t=   6.1s ФАКТ   место через Node2 для Node1: GetSpace("Node1", "/mnt/diske") через Node2: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место через Node2 без node_name: GetSpace("", "/mnt/diske") через Node2: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место без node_name: GetSpace("", "/mnt/diske") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/mnt/diske/нет-такого") через Node1: capacity=0 free=0 error=NOT_FOUND ""; statfs ошибка no such file or directory
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/etc/hostname") через Node1: capacity=0 free=0 error=NOT_A_DIRECTORY ""; statfs total=84356640768 avail=18150486016 free=21817589760
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/mnt/diskd/lost+found") через Node1: capacity=2072879104 free=2072330240 error=OK ""; statfs total=2072879104 avail=1948233728 free=2072330240
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/root") через Node1: capacity=84356640768 free=21817589760 error=OK ""; statfs total=84356640768 avail=18150486016 free=21817589760
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "") через Node1: gRPC Internal "Operation failed"
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "relative/path") через Node1: gRPC Internal "Operation failed"
+t=   6.1s ФАКТ   SMB без учётки: GetSpace("Node1", "\\\\192.168.1.138\\D") через Node1: capacity=0 free=0 error=PERMISSIONS_ERROR ""
+t=   6.1s ФАКТ   узел не в домене: GetSpace("Node3", "/mnt/diske") через Node1: gRPC Unavailable "Can't get connection channel!"; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s Z1     пакет 10: событий 1
+t=   6.1s Z2     пакет 9: событий 1
+t=   6.1s Z2     пакет 10: событий 2
+t=   6.1s Z1     пакет 11: событий 2
+t=   6.1s Z1     пакет 14: событий 1
+t=   6.1s Z2     пакет 13: событий 1
+t=   6.1s Z2     пакет 14: событий 2
+t=   6.1s Z1     пакет 15: событий 2
+t=   6.2s W      шаг 1 [Node1] хранилище T3bB block: {"added":["hosts/Node1/MultimediaStorage.T3bBx8"]} err=<nil>
+t=   6.2s Z1     пакет 18: событий 1
+t=   6.2s Z2     пакет 17: событий 1
+t=   6.2s Z1     пакет 19: событий 2
+t=   6.2s Z2     пакет 18: событий 2
+t=   6.2s Z1     пакет 21: событий 1
+t=   6.2s Z2     пакет 20: событий 1
+t=   6.2s Z1     пакет 23: событий 2
+t=   6.2s Z2     пакет 22: событий 2
+t=   6.3s W      шаг 2 [Node1] хранилище T3bO object: {"added":["hosts/Node1/MultimediaStorage.T3bOx8"]} err=<nil>
+t=   7.2s Z1     пакет 26: событий 2
+t=   7.2s Z2     пакет 25: событий 2
+t=   7.2s Z2     пакет 26: событий 1
+t=   7.2s Z1     пакет 27: событий 1
+t=   7.3s Z2     пакет 27: событий 2
+t=   7.3s Z2     пакет 28: событий 1
+t=   7.3s Z1     пакет 28: событий 2
+t=   7.3s Z1     пакет 29: событий 1
+t=   9.3s ФАКТ   до block-тома: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   9.3s Z1     пакет 30: событий 1
+t=   9.3s Z2     пакет 30: событий 1
+t=   9.3s Z2     пакет 33: событий 1
+t=   9.3s Z1     пакет 33: событий 1
+t=   9.4s ФАКТ   block-том 512 МиБ uid="hosts/Node1/MultimediaStorage.T3bBx8/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCFU4C4YLGOM" failed=[] err=<nil>
+t=   9.4s ФАКТ   сразу после block-тома: /mnt/diske/t3-b-8.afs логический=536870912 физический=4194304 (объектов 1)
+t=   9.4s ФАКТ   сразу после block-тома: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=   9.4s ФАКТ   сразу после block-тома через Node2: GetSpace("Node1", "/mnt/diske") через Node2: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=   9.4s ФАКТ   block-том до MOUNTED +0.0 с: /mnt/diske/t3-b-8.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t=  10.6s ФАКТ   block-том до MOUNTED +1.2 с: /mnt/diske/t3-b-8.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  10.6s ФАКТ   block-том MOUNTED: /mnt/diske/t3-b-8.afs логический=536870912 физический=4194304 (объектов 1)
+t=  10.6s ФАКТ   block-том MOUNTED: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=  10.6s ФАКТ   до object-тома: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=  10.6s Z2     пакет 39: событий 1
+t=  10.6s Z1     пакет 39: событий 1
+t=  10.6s Z2     пакет 42: событий 1
+t=  10.6s Z1     пакет 42: событий 1
+t=  10.7s ФАКТ   object-том 1 ГиБ uid="hosts/Node1/MultimediaStorage.T3bOx8/ArchiveVolume.25c133f2-dca1-49c0-b74f-a45c518079ea" failed=[] err=<nil>
+t=  10.7s ФАКТ   сразу после object-тома: /mnt/diskf/t3-bo-8 логический=540 физический=20480 (объектов 5)
+t=  10.7s ФАКТ   сразу после object-тома: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  10.8s ФАКТ   object-том до MOUNTED +0.1 с: 25c133f2-dca1-49c0-b74f-a45c518079ea=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  10.8s ФАКТ   object-том MOUNTED: /mnt/diskf/t3-bo-8 логический=542 физический=20480 (объектов 5)
+t=  10.8s ФАКТ   object-том MOUNTED: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  10.8s ФАКТ   ProbeVolume/GetVolumesState: block /mnt/diske/t3-b-8.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; object 25c133f2-dca1-49c0-b74f-a45c518079ea=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  10.8s Z1     пакет 51: событий 2
+t=  10.8s Z2     пакет 50: событий 2
+t=  10.8s Z1     пакет 54: событий 2
+t=  10.8s Z2     пакет 53: событий 2
+t=  10.8s Z1     пакет 55: событий 5
+t=  10.8s Z2     пакет 54: событий 5
+t=  10.9s W      шаг 3 [Node1] привязка камеры 2 → T3bB: {"added":["hosts/Node1/MultimediaStorage.T3bBx8/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  10.9s Z2     пакет 59: событий 2
+t=  10.9s Z1     пакет 60: событий 2
+t=  10.9s Z1     пакет 63: событий 2
+t=  10.9s Z2     пакет 62: событий 2
+t=  10.9s Z1     пакет 64: событий 4
+t=  10.9s Z2     пакет 63: событий 4
+t=  11.0s W      шаг 4 [Node1] привязка камеры 2 → T3bO: {"added":["hosts/Node1/MultimediaStorage.T3bOx8/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  11.0s ФАКТ   привязки "hosts/Node1/MultimediaStorage.T3bBx8/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" "hosts/Node1/MultimediaStorage.T3bOx8/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=  22.6s Z2     пакет 76: событий 2
+t=  22.6s Z1     пакет 77: событий 2
+t=  34.1s Z1     пакет 84: событий 2
+t=  34.1s Z2     пакет 83: событий 2
+t=  38.4s Z2     пакет 87: событий 2
+t=  38.4s Z1     пакет 88: событий 2
+t=  39.4s Z1     пакет 89: событий 52
+t=  39.4s Z2     пакет 89: событий 52
+t=  40.4s Z2     пакет 91: событий 3
+t=  40.4s Z1     пакет 91: событий 3
+t=  41.0s ФАКТ   запись +30 с: /mnt/diske/t3-b-8.afs логический=536870912 физический=4194304 (объектов 1); /mnt/diskf/t3-bo-8 логический=542 физический=20480 (объектов 5)
+t=  41.0s ФАКТ   запись +30 с, block: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=  41.0s ФАКТ   запись +30 с, object: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  41.0s ФАКТ   запись +30 с, object через Node2: GetSpace("Node1", "/mnt/diskf") через Node2: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  41.8s Z2     пакет 93: событий 2
+t=  41.8s Z1     пакет 94: событий 2
+t=  55.4s Z1     пакет 102: событий 3
+t=  55.4s Z2     пакет 102: событий 3
+t=  71.0s ФАКТ   запись +60 с: /mnt/diske/t3-b-8.afs логический=536870912 физический=4194304 (объектов 1); /mnt/diskf/t3-bo-8 логический=542 физический=20480 (объектов 5)
+t=  71.0s ФАКТ   запись +60 с, block: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=  71.0s ФАКТ   запись +60 с, object: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  71.0s ФАКТ   запись +60 с, object через Node2: GetSpace("Node1", "/mnt/diskf") через Node2: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  80.4s Z2     пакет 118: событий 39
+t=  80.4s Z1     пакет 118: событий 39
+t= 101.0s ФАКТ   запись +90 с: /mnt/diske/t3-b-8.afs логический=536870912 физический=4194304 (объектов 1); /mnt/diskf/t3-bo-8 логический=542 физический=20480 (объектов 5)
+t= 101.0s ФАКТ   запись +90 с, block: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t= 101.0s ФАКТ   запись +90 с, object: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t= 101.0s ФАКТ   запись +90 с, object через Node2: GetSpace("Node1", "/mnt/diskf") через Node2: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t= 101.0s ФАКТ   состояние томов после записи: block /mnt/diske/t3-b-8.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; object 25c133f2-dca1-49c0-b74f-a45c518079ea=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 101.0s ФАКТ   до больших томов: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2072330240 error=OK ""; statfs total=2072879104 avail=1948233728 free=2072330240
+t= 101.0s Z1     пакет 133: событий 1
+t= 101.0s Z2     пакет 132: событий 1
+t= 101.0s Z1     пакет 136: событий 1
+t= 101.0s Z2     пакет 135: событий 1
+t= 101.0s Z1     пакет 137: событий 1
+t= 101.0s Z2     пакет 136: событий 1
+t= 101.1s ФАКТ   П-С-49 block-том 3 ГиБ больше места: uid="hosts/Node1/MultimediaStorage.T3bBx8/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLCMJUWOLJYFZQWM4Y" failed={UID:hosts/Node1/MultimediaStorage.T3bBx8/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLCMJUWOLJYFZQWM4Y Failed:[]} err=<nil>
+t= 101.1s ФАКТ   после block 3 ГиБ: /mnt/diskd/t3-bbig-8.afs логический=3221225472 физический=4194304 (объектов 1)
+t= 101.1s ФАКТ   после block 3 ГиБ: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2068135936 error=OK ""; statfs total=2072879104 avail=1944039424 free=2068135936
+z1Prop volume_size: тип uint64
+exit status 1

@@ -416,6 +416,9 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 	}
 	var desired struct {
 		Folders []struct{ GUID, Name string } `json:"folders"`
+		Domain  struct {
+			RootGroup string `json:"rootGroup"`
+		} `json:"domain"`
 	}
 	b, err := os.ReadFile("tests/stand/desired.json")
 	if err != nil || json.Unmarshal(b, &desired) != nil || len(desired.Folders) == 0 {
@@ -532,6 +535,23 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("stalearchnf")
 		z.phaseStaleArchive(tag, gap, false)
 	}
+	// Волна 0 этапа 1.3б (p13b.go): grpmove, iss, space, volro — только явно.
+	if phases != "" && want("grpmove") {
+		mark("grpmove")
+		z.phaseGroupMove(desired.Domain.RootGroup, gap)
+	}
+	if phases != "" && want("iss") {
+		mark("iss")
+		z.phaseIssuer()
+	}
+	if phases != "" && want("space") {
+		mark("space")
+		z.phaseSpace(tag, gap)
+	}
+	if phases != "" && want("volro") {
+		mark("volro")
+		z.phaseVolRO(tag, gap)
+	}
 	if want("vol") {
 		mark("vol")
 		z.phaseVol(tag, gap)
@@ -565,7 +585,7 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("volfmttr")
 		z.phaseVolFmtTrace(tag, gap)
 	}
-	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volfmt") || want("volfmto") || want("volfmtro") || (phases != "" && want("volfmttr")) || want("volrm") {
+	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volfmt") || want("volfmto") || want("volfmtro") || (phases != "" && want("volfmttr")) || (phases != "" && (want("space") || want("volro"))) || want("volrm") {
 		mark("volrm")
 		z.phaseVolRm(tag, gap)
 	}

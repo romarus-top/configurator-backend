@@ -1,0 +1,28 @@
+# Выдержки журналов узла Node1 (grep), 2026-11-30, проба stand_p13b_space_volro
+== /opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/APP_HOST.MultimediaStorageT3bBx830.log
+~[1139772]; 2026-11-30; 19:37:51.284; INFO; /MultimediaStorage.T3bBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1139796]; 2026-11-30; 19:37:54.854; INFO; /MultimediaStorage.T3bBx830: Write sink for DeviceIpint.2/SourceEndpoint.video:0:0{F837E4F0-46D2-3D4F-1961-0187E78D7370} created 0x7d2b94e7d380
+~[1139795]; 2026-11-30; 19:37:55.387; WARN; /MultimediaStorage.T3bBx830: Archive record state changed: 1
+~[1139771]; 2026-11-30; 19:38:51.285; INFO; /MultimediaStorage.T3bBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1139683]; 2026-11-30; 19:38:59.861; INFO; /MultimediaStorage.T3bBx830: Source DeviceIpint.2/SourceEndpoint.audio:0{7F2EF34B-AA27-A781-9094-2C3A82039650} is starving
+~[1139688]; 2026-11-30; 19:38:59.861; INFO; /MultimediaStorage.T3bBx830: Source DeviceIpint.2/SourceEndpoint.video:0:0{F837E4F0-46D2-3D4F-1961-0187E78D7370} is starving
+~[1139692]; 2026-11-30; 19:39:25.050; INFO; /MultimediaStorage.T3bBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1142670]; 2026-11-30; 19:42:13.651; INFO; /MultimediaStorage.T3bBx830: Write sink for DeviceIpint.2/SourceEndpoint.video:0:0{F837E4F0-46D2-3D4F-1961-0187E78D7370} deleted 0x7d2b94e7d380
+== /opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/APP_HOST.MultimediaStorageT3bRBx830.log
+~[1142767]; 2026-11-30; 19:40:27.638; INFO; /MultimediaStorage.T3bRBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1142702]; 2026-11-30; 19:40:33.797; INFO; /MultimediaStorage.T3bRBx830: Source DeviceIpint.2/SourceEndpoint.audio:0{7F2EF34B-AA27-A781-9094-2C3A82039650} is starving
+~[1142704]; 2026-11-30; 19:40:33.797; INFO; /MultimediaStorage.T3bRBx830: Source DeviceIpint.2/SourceEndpoint.video:0:0{F837E4F0-46D2-3D4F-1961-0187E78D7370} is starving
+~[1142711]; 2026-11-30; 19:41:01.205; INFO; /MultimediaStorage.T3bRBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1142711]; 2026-11-30; 19:41:21.231; INFO; /MultimediaStorage.T3bRBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1142791]; 2026-11-30; 19:41:23.269; WARN; /MultimediaStorage.T3bRBx830: Archive record state changed: 1
+~[1142711]; 2026-11-30; 19:42:13.538; INFO; /MultimediaStorage.T3bRBx830: Record info: size 0 B (0 MiB), duration 0s
+~[1142765]; 2026-11-30; 19:42:15.012; INFO; /MultimediaStorage.T3bRBx830: Write sink for DeviceIpint.2/SourceEndpoint.video:0:0{F837E4F0-46D2-3D4F-1961-0187E78D7370} deleted 0x7d0eb7e84000
+== /opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/APP_HOST.MultimediaStorageAliceBlue.log
+~[694042]; 2026-11-30; 19:04:06.042; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694046]; 2026-11-30; 19:09:06.043; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694045]; 2026-11-30; 19:14:06.043; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694049]; 2026-11-30; 19:19:06.043; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694044]; 2026-11-30; 19:24:06.044; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694048]; 2026-11-30; 19:29:06.044; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694043]; 2026-11-30; 19:34:06.044; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s
+~[694047]; 2026-11-30; 19:39:06.045; INFO; /MultimediaStorage.AliceBlue: Record info: size 146 MiB (146 MiB), duration 9min 46s

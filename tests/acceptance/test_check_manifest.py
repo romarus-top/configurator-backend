@@ -82,7 +82,7 @@ class CheckManifestTest(unittest.TestCase):
 
     def test_prototypes_and_default_acceptance_target(self):
         prototypes = load()["prototypes"]
-        self.assertEqual(["0.0", "0.1a", "0.1b", "0.2", "0.3", "1.1", "1.2", "1.3"], [p["id"] for p in prototypes])
+        self.assertEqual(["0.0", "0.1a", "0.1b", "0.2", "0.3", "1.1", "1.2", "1.3", "1.3б"], [p["id"] for p in prototypes])
         self.assertEqual("accepted-fake", prototypes[0]["state"])
         self.assertEqual("accepted-fake", prototypes[3]["state"])
         with open(os.path.join(ROOT, "scripts", "accept.sh"), encoding="utf-8") as f:
