@@ -56,6 +56,12 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	if err != nil {
 		return oprun.Prepared{}, err
 	}
+	if missing, err := s.archiveRemovedInNGP(ctx, conn, body.Properties); err != nil {
+		return oprun.Prepared{}, err
+	} else if missing {
+		result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/properties/archiveId"})
+		return oprun.Prepared{Final: &result}, nil
+	}
 	reserved := 0
 	if auto {
 		// Номер, занятый в NGP, держится резервом шага, пока NextFree не предложит свободный:
@@ -125,6 +131,30 @@ func (s *Stepper) prepareCamera(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		return oprun.Prepared{Final: &result}, nil
 	}
 	return oprun.Prepared{Before: []string{"identifier:" + strconv.Itoa(reserved)}}, nil
+}
+
+// archiveRemovedInNGP — хранилище archiveId есть в индексе шага, но NGP его не знает (вопрос В3
+// ADR-024, решение владельца 2026-11-30). Так бывает, когда хранилище удалили на другом экземпляре,
+// а событие ещё не дошло. AddDevice с archiveBinding удалённого хранилища роняет NativeBL узла:
+// AcquireExistingState оставляет пустое состояние (../ngp.axxon/BL/NativeBL/BatchLoader.h:185-192),
+// force_add_units проглатывает отказ (../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2779-2785),
+// а FlushChangedStates разыменовывает пустой указатель (../ngp.axxon/BL/NativeBL/BatchLoader.cpp:527-530;
+// стенд — docs/dev-notes/работа/stalearch_stand.out.txt:33-37). Окно между чтением и AddDevice остаётся.
+// Хранилище, которого нет в индексе, отклоняет ещё проверка запроса (unitcreate, x-ref).
+func (s *Stepper) archiveRemovedInNGP(ctx context.Context, conn *ngp.Conn, properties map[string]any) (bool, error) {
+	archiveID, _ := properties["archiveId"].(string)
+	if archiveID == "" {
+		return false, nil
+	}
+	entry, err := s.idx.Get(archiveID)
+	if err != nil || entry.Kind != "archive.local" || entry.NGPUID == "" {
+		return false, nil
+	}
+	units, notFound, _, err := conn.ListUnitsStream(ctx, []string{entry.NGPUID}, 0)
+	if err != nil {
+		return false, err
+	}
+	return len(notFound) > 0 && len(units) == 0, nil
 }
 
 // errNodeUnreachable — NGP отдал узел шага в unreachable_objects.

@@ -1,0 +1,83 @@
+узел Node1, адрес 192.168.1.51:12011
+== З1 (ЗАПИСЬ): старт 2026-11-30T02:40:47+05:00, журнал .run/z1/z1-20261130-024047.jsonl, фазы "stalearch"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-29T21:45:47Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-29T21:45:47Z
+t=   0.0s Z1     первый пакет через 4 мс, событий 86
+t=   0.0s Z1     пакет 2: событий 120
+t=   0.0s Z2     первый пакет через 4 мс, событий 86
+t=   0.0s Z2     пакет 2: событий 120
+t=   6.0s ==     фаза stalearch
+t=   6.0s Z2     пакет 6: событий 1
+t=   6.0s Z1     пакет 6: событий 1
+t=   6.1s Z1     пакет 9: событий 2
+t=   6.1s Z2     пакет 9: событий 2
+t=   6.1s Z1     пакет 10: событий 1
+t=   6.1s Z2     пакет 10: событий 1
+t=   6.1s Z2     пакет 11: событий 2
+t=   6.1s Z1     пакет 11: событий 2
+t=   6.1s W      шаг 1 [Node1] хранилище SA (удалим): {"added":["hosts/Node1/MultimediaStorage.SA48"]} err=<nil>
+t=   7.1s Z1     пакет 14: событий 2
+t=   7.1s Z2     пакет 14: событий 2
+t=   7.1s Z2     пакет 15: событий 1
+t=   7.1s Z1     пакет 15: событий 1
+t=   9.1s Z1     пакет 17: событий 1
+t=   9.1s Z2     пакет 18: событий 1
+t=   9.1s Z2     пакет 19: событий 2
+t=   9.1s Z1     пакет 18: событий 2
+t=   9.1s Z2     пакет 22: событий 1
+t=   9.1s Z1     пакет 21: событий 1
+t=   9.1s Z1     пакет 22: событий 2
+t=   9.1s Z2     пакет 23: событий 2
+t=   9.2s W      шаг 2 [Node1] удалить хранилище SA: {} err=<nil>
+t=   9.2s ФАКТ   stalearch: удаление хранилища hosts/Node1/MultimediaStorage.SA48 — {}
+t=  13.5s W      шаг 3 [Node1] SA камера (вид бакенда): <nil> err=rpc error: code = Unavailable desc = error reading from server: EOF
+t=  13.5s ФАКТ   stalearch: вид бакенда archiveBinding="hosts/Node1/MultimediaStorage.SA48/MultimediaStorage" → устройство ""
+t=  17.5s Z2     пакет 30: событий 120
+t=  18.2s W      шаг 4 [Node1] SA камера (голый uid): <nil> err=rpc error: code = Unavailable desc = error reading from server: EOF
+t=  18.2s ФАКТ   stalearch: голый uid archiveBinding="hosts/Node1/MultimediaStorage.SA48" → устройство ""
+t=  21.2s ==     фаза cleanup
+t=  23.2s Z2     пакет 34: событий 120
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1795988447880719048)
+  пакетов 27, пустых 15, событий 221
+  первый пакет через 4 мс после открытия, последний t=12.5s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 1.92s, max 3.032s
+      2  ET_ArchiveChangedEvent ArchiveChangedEvent
+      3  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      3  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_ComponentChangedEvent ComponentChangedEvent
+      2  ET_ConfigChangedEvent ConfigChangedEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent external
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     52  ET_ObjectActivatedEvent CacheableEvent
+     39  ET_ObjectActivatedEvent CacheableEvent external
+     56  ET_ObjectActivatedEvent ObjectActivatedEvent
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent
+  закрыт t=13.5s: Unavailable "error reading from server: EOF"
+== поток Z2 (cfg-probe-z1-Z2-1795988447880719048)
+  пакетов 34, пустых 20, событий 461
+  первый пакет через 4 мс после открытия, последний t=23.2s
+  промежутки между пакетами: min 0s, медиана 56ms, p95 2.972s, max 4.94s
+      2  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      2  ET_CameraArmStateEvent CacheableEvent
+      9  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      9  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_ComponentChangedEvent ComponentChangedEvent external
+      2  ET_ConfigChangedEvent ConfigChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+     21  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     21  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     39  ET_ObjectActivatedEvent CacheableEvent
+    152  ET_ObjectActivatedEvent CacheableEvent external
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent
+    156  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t=  24.2s -      конец, журнал .run/z1/z1-20261130-024047.jsonl, ошибок шагов 2

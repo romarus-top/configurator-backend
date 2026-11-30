@@ -522,6 +522,11 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("relay")
 		z.phaseRelay(ctx, tag, gap)
 	}
+	// stalearch — только по явному -z1-phases stalearch: камера с привязкой к удалённому хранилищу (В3).
+	if phases != "" && want("stalearch") {
+		mark("stalearch")
+		z.phaseStaleArchive(tag, gap)
+	}
 	if want("vol") {
 		mark("vol")
 		z.phaseVol(tag, gap)

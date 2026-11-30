@@ -770,3 +770,33 @@ func TestCreateVolumeAnsweredUnknownFailsFast(t *testing.T) {
 		t.Fatalf("compensated storage still exists: units=%v err=%v", units, err)
 	}
 }
+
+// Вопрос В3 ADR-024 (решение владельца 2026-11-30): хранилище удалено на другом экземпляре, а индекс
+// шага его ещё держит. AddDevice с archiveBinding удалённого хранилища роняет NativeBL узла
+// (docs/dev-notes/работа/stalearch_stand.out.txt:33-37; ../ngp.axxon/BL/NativeBL/BatchLoader.h:185-192,
+// ../ngp.axxon/BL/NativeBL/BatchLoader.cpp:527-530). Шаг проверяет хранилище по NGP до вызова
+// и отвечает VALIDATION_FAILED /properties/archiveId, номер не держит.
+func TestCreateCameraWithStorageRemovedInNGP(t *testing.T) {
+	e := newStepEnv(t)
+	archive, err := e.idx.Get(stepArchive)
+	if err != nil || archive.NGPUID == "" {
+		t.Fatalf("индекс: хранилище %s = %+v, %v", stepArchive, archive, err)
+	}
+	if res, err := e.conn.Remove(e.ctx, []ngp.UnitRemove{{UID: archive.NGPUID, Type: "MultimediaStorage"}}); err != nil || len(res.Failed) != 0 {
+		t.Fatalf("удаление хранилища мимо индекса: %+v, %v", res, err)
+	}
+	e.server.ResetCalls()
+	properties := cameraProperties("")
+	properties["archiveId"] = stepArchive
+	final := runCreation(t, e, []oprec.Item{createRootItem(t, "camera", properties)})
+	item := final.Items[0]
+	if item.Code == nil || *item.Code != "VALIDATION_FAILED" || item.CreatedID != nil {
+		t.Fatalf("создание с удалённым хранилищем: %+v", item)
+	}
+	if field, _ := item.Params["field"].(string); field != "/properties/archiveId" {
+		t.Fatalf("поле отказа %q, ждали /properties/archiveId: %+v", field, item.Params)
+	}
+	if calls := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; calls != 0 {
+		t.Fatalf("создание с удалённым хранилищем ушло в NGP: %d вызовов", calls)
+	}
+}
