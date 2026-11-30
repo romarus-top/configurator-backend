@@ -118,7 +118,7 @@ func TestFixtureTreeCounts(t *testing.T) {
 		"storages":    19,
 		"volumes":     19,
 		"bindings":    43,
-		"detectors":   14,
+		"detectors":   15,
 		"noFolder":    22,
 	}
 	if !reflect.DeepEqual(got, want) {
@@ -281,7 +281,7 @@ func TestFixtureDetectorGroups(t *testing.T) {
 			counts[group]++
 		}
 	}
-	want := map[string]int{"DG_MOTION_DETECTOR": 3, "DG_LPR_DETECTOR": 1}
+	want := map[string]int{"DG_MOTION_DETECTOR": 3, "DG_LPR_DETECTOR": 2}
 	if !reflect.DeepEqual(counts, want) {
 		t.Fatalf("детекторы по группам: got %v, want %v", counts, want)
 	}

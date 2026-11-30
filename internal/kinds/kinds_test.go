@@ -2,7 +2,6 @@ package kinds
 
 import (
 	"encoding/json"
-	"os"
 	"slices"
 	"testing"
 )
@@ -43,10 +42,7 @@ func TestOfUnknownType(t *testing.T) {
 }
 
 func TestImplementsMatchFixtureKinds(t *testing.T) {
-	data, err := os.ReadFile("../../tests/fakengp/data/one-domain.json")
-	if err != nil {
-		t.Fatalf("прочитать набор: %v", err)
-	}
+	data := baseFixtureData(t)
 	var fixture struct {
 		Kinds []struct {
 			Kind       string   `json:"kind"`

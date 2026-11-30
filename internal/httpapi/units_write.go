@@ -30,8 +30,9 @@ type unitsCreateRequest struct {
 type objectsDeleteRequest struct {
 	IdempotencyKey string `json:"idempotencyKey"`
 	Items          []struct {
-		ID      string `json:"id"`
-		Version string `json:"version"`
+		ID      string         `json:"id"`
+		Version string         `json:"version"`
+		Options map[string]any `json:"options"`
 	} `json:"items"`
 }
 
@@ -452,6 +453,15 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 	if err != nil {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
 	}
+	// ../consolem/api/BACKEND.md:165: без deleteOptions незнаком любой параметр, кроме moveTo.
+	for _, name := range slices.Sorted(maps.Keys(r.URL.Query())) {
+		if name == "moveTo" {
+			continue
+		}
+		p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Параметр удаления не поддерживается")
+		p.Field = name
+		return nil, 0, p
+	}
 	if err := requireCapability(s, entry.Kind, "delete"); err != nil {
 		return nil, 0, err
 	}
@@ -550,6 +560,12 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 		entry, getErr := idx.Get(row.ID)
 		if getErr != nil {
 			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "NOT_FOUND", nil))
+			continue
+		}
+		// ../consolem/api/BACKEND.md:165: без deleteOptions любой непустой options отклоняет только свою строку.
+		if len(row.Options) > 0 {
+			name := slices.Sorted(maps.Keys(row.Options))[0]
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "VALIDATION_FAILED", map[string]any{"field": name}))
 			continue
 		}
 		current := index.ApplyRecord(entry, allRecs[row.ID])

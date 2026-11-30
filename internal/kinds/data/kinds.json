@@ -18,6 +18,9 @@
       "capabilities": [
         "rename"
       ],
+      "nameSchema": {
+        "maxLength": 100
+      },
       "schema": {
         "type": "object",
         "additionalProperties": false,

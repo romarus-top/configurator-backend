@@ -2,7 +2,6 @@ package kinds
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
 	"reflect"
 	"slices"
@@ -371,13 +370,7 @@ type fixtureProperty struct {
 
 func readKindsFixture(t *testing.T) (fixtureCatalog, fixtureDocument, int) {
 	t.Helper()
-	fixtureData, err := os.ReadFile("../../../consolem/api/fixtures/one-domain.json")
-	if errors.Is(err, os.ErrNotExist) {
-		t.Skipf("набор consolem недоступен: %v", err)
-	}
-	if err != nil {
-		t.Fatalf("прочитать набор consolem: %v", err)
-	}
+	fixtureData := baseFixtureData(t)
 	var fixture fixtureDocument
 	if err := json.Unmarshal(fixtureData, &fixture); err != nil {
 		t.Fatalf("разобрать набор consolem: %v", err)

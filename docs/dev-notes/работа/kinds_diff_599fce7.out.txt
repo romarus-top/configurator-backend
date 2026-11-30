@@ -1,0 +1,2 @@
++ .items[domain].nameSchema = {"maxLength": 100}
+разниц: 1; критерий П-599-3 — выполнен

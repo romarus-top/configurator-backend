@@ -1,6 +1,6 @@
 # ссылки consolem — 564ba43
 # Манифест приёмки (ADR-004). Список operations получен скриптом из api/openapi.json.
-pins: {consolem: 5c3d80f, ngp: 64aaee1c65}
+pins: {consolem: 599fce7, ngp: 64aaee1c65}
 run: {fixture: one-domain, clock: real}
 operations:
   getMe: {prototype: "0.0", status: declared}
@@ -140,6 +140,10 @@ operations:
   getUnitSchema: {prototype: "0.2", status: declared}
   openUnitSetupUi: {status: owner-pending, reason: "пин 564ba43: операция добавлена в контракт после 0.12.0, прототип не назначен — решение владельца"}
   validateUnits: {prototype: "1.3", status: planned}
+  listUnitEntries: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
+  getAccessPolicy: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
+  patchAccessPolicy: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
+  unlockAccessUser: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
   testPutKind: {status: test-support}
 prototypes:
   - id: "0.0"

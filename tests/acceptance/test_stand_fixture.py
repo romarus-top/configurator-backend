@@ -171,7 +171,7 @@ class StandFixtureTests(unittest.TestCase):
                 redirect_stderr(stderr):
             code = stand_fixture.main(["--backend", "http://127.0.0.1:18081", "--out", ".run/unused"])
         self.assertEqual(2, code)
-        self.assertIn("5c3d80f", stderr.getvalue())
+        self.assertIn("599fce7", stderr.getvalue())
         read_backend.assert_not_called()
 
 
@@ -235,8 +235,8 @@ class StandFixtureMainTests(unittest.TestCase):
                 out = root / "out"
                 stdout = io.StringIO()
                 with mock.patch.object(stand_fixture, "CONSOLEM", consolem), \
-                        mock.patch.object(stand_fixture, "consolem_commit", return_value="5c3d80f"), \
-                        mock.patch.object(stand_fixture, "pinned_commit", return_value="5c3d80f"), \
+                        mock.patch.object(stand_fixture, "consolem_commit", return_value="599fce7"), \
+                        mock.patch.object(stand_fixture, "pinned_commit", return_value="599fce7"), \
                         redirect_stdout(stdout):
                     code = stand_fixture.main([
                         "--backend", f"http://127.0.0.1:{server.server_port}", "--out", str(out),

@@ -46,7 +46,7 @@ class RunAcceptanceTests(unittest.TestCase):
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             acceptance_dir = Path(directory)
-            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -365,7 +365,7 @@ class RunAcceptanceTests(unittest.TestCase):
         check_stand.receiver.return_value = (mock.Mock(), ["PASS  Обязательный тест"])
         check_stand.run_page.return_value = (None, "PASS  Обязательный тест")
         stderr = io.StringIO()
-        with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+        with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                 mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -394,7 +394,7 @@ class RunAcceptanceTests(unittest.TestCase):
             check_stand.run_page.side_effect = run_page
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -437,7 +437,7 @@ class RunAcceptanceTests(unittest.TestCase):
             check_stand.run_page.side_effect = run_page
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -467,7 +467,7 @@ class RunAcceptanceTests(unittest.TestCase):
             summary_path = Path(directory) / "missing-summary.json"
             report_path = Path(directory) / "report.txt"
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -501,7 +501,7 @@ class RunAcceptanceTests(unittest.TestCase):
         check_stand.run_page.return_value = (None, "")
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory, \
-                mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+                mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                 mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -524,7 +524,7 @@ class RunAcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
             path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
-            with mock.patch.object(run, "consolem_commit", return_value="5c3d80f"), \
+            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     redirect_stderr(stderr):
                 code = run.main([
@@ -540,7 +540,7 @@ class RunAcceptanceTests(unittest.TestCase):
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
-            path.write_text("pins: {consolem: 5c3d80f, ngp: 64aaee1c65}\n", encoding="utf-8")
+            path.write_text("pins: {consolem: 599fce7, ngp: 64aaee1c65}\n", encoding="utf-8")
             with redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",

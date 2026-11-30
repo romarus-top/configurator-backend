@@ -261,8 +261,8 @@ func TestListCamerasStreams(t *testing.T) {
 	if len(camera.GetPtzs()) != 1 {
 		t.Errorf("PTZ у первой камеры = %d, want 1", len(camera.GetPtzs()))
 	}
-	if len(camera.GetDetectors()) != 13 {
-		t.Fatalf("детекторов = %d, want 13", len(camera.GetDetectors()))
+	if len(camera.GetDetectors()) != 14 {
+		t.Fatalf("детекторов = %d, want 14", len(camera.GetDetectors()))
 	}
 	firstDetector := camera.GetDetectors()[0]
 	if firstDetector.GetAccessPoint() != "30000016-0000-4000-8000-000000000000/EventSupplier" {

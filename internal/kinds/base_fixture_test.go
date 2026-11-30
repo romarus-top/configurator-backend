@@ -1,0 +1,79 @@
+package kinds
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"os/exec"
+	"reflect"
+	"testing"
+)
+
+// kindsBaseRevision — ревизия consolem, с которой scripts/kinds-extract.py берёт виды, профили и
+// раскладки (BASE_REVISION там же). Решение П-599-3: при пине 599fce7 каталог — срез 5c3d80f плюс
+// поля NEW_FIELDS из набора пина (docs/plans/пины-599fce7-034b26a545.md, раздел 3).
+const kindsBaseRevision = "5c3d80f"
+
+// baseFixtureData читает набор one-domain базовой ревизии из ../consolem через git show.
+func baseFixtureData(t *testing.T) []byte {
+	t.Helper()
+	const consolem = "../../../consolem"
+	if _, err := os.Stat(consolem); errors.Is(err, os.ErrNotExist) {
+		t.Skipf("consolem недоступен: %v", err)
+	}
+	data, err := exec.Command("git", "-C", consolem, "show", kindsBaseRevision+":api/fixtures/one-domain.json").Output()
+	if err != nil {
+		t.Fatalf("git show %s набора consolem: %v", kindsBaseRevision, err)
+	}
+	return data
+}
+
+// TestNewFieldsFromPinFixture: поля NEW_FIELDS генератора совпадают с набором пина
+// (tests/fakengp/data/one-domain.json — снимок scripts/snapshot.sh).
+func TestNewFieldsFromPinFixture(t *testing.T) {
+	newFields := []struct{ kind, field string }{
+		{"domain", "nameSchema"}, // ../consolem/tests/api-domains.js:69-75
+	}
+	pinData, err := os.ReadFile("../../tests/fakengp/data/one-domain.json")
+	if err != nil {
+		t.Fatalf("прочитать набор пина: %v", err)
+	}
+	var pin struct {
+		Kinds []map[string]json.RawMessage `json:"kinds"`
+	}
+	if err := json.Unmarshal(pinData, &pin); err != nil {
+		t.Fatalf("разобрать набор пина: %v", err)
+	}
+	catalogData, err := os.ReadFile("data/kinds.json")
+	if err != nil {
+		t.Fatalf("прочитать kinds.json: %v", err)
+	}
+	var catalog struct {
+		Items []map[string]json.RawMessage `json:"items"`
+	}
+	if err := json.Unmarshal(catalogData, &catalog); err != nil {
+		t.Fatalf("разобрать kinds.json: %v", err)
+	}
+	find := func(items []map[string]json.RawMessage, kind string) map[string]json.RawMessage {
+		for _, item := range items {
+			var code string
+			_ = json.Unmarshal(item["kind"], &code)
+			if code == kind {
+				return item
+			}
+		}
+		t.Fatalf("вида %q нет", kind)
+		return nil
+	}
+	for _, nf := range newFields {
+		var want, got any
+		raw, ok := find(pin.Kinds, nf.kind)[nf.field]
+		if !ok {
+			t.Fatalf("в наборе пина у %s нет %s", nf.kind, nf.field)
+		}
+		_ = json.Unmarshal(raw, &want)
+		if err := json.Unmarshal(find(catalog.Items, nf.kind)[nf.field], &got); err != nil || !reflect.DeepEqual(got, want) {
+			t.Errorf("%s.%s = %v; ожидалось %v", nf.kind, nf.field, got, want)
+		}
+	}
+}

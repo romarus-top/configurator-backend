@@ -586,7 +586,7 @@ func TestLoadOneDomainMapsDetectorGroups(t *testing.T) {
 	for _, detector := range snapshot.Detectors {
 		got[detector.Kind]++
 	}
-	want := map[string]int{"motion": 3, "other": 11}
+	want := map[string]int{"lpr": 1, "motion": 3, "other": 11}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("коды детекторов = %v, ожидали %v", got, want)
 	}

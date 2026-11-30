@@ -28,6 +28,23 @@ func (s *Stepper) prepareDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	if op.RevertOf != nil {
 		return oprun.Prepared{}, nil
 	}
+	var params map[string]any
+	if len(item.Req) > 0 {
+		if err := json.Unmarshal(item.Req, &params); err != nil {
+			return oprun.Prepared{}, fmt.Errorf("opstep: параметры удаления: %w", err)
+		}
+	}
+	if len(params) > 0 {
+		// ../consolem/api/BACKEND.md:165: ни один поддерживаемый вид не объявляет deleteOptions.
+		name := ""
+		for candidate := range params {
+			if name == "" || candidate < name {
+				name = candidate
+			}
+		}
+		result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/params/" + name})
+		return oprun.Prepared{Final: &result}, nil
+	}
 	entry, err := s.idx.Get(item.TargetID)
 	if err != nil {
 		result := okResult(item)

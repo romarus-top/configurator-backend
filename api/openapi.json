@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.35.0",
+    "version": "0.47.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -707,7 +707,7 @@
           "discovery"
         ],
         "summary": "Запустить поиск устройств в сети домена",
-        "description": "Предметный API объекта по uid (профиль vms.discovery/1): объект области, у VMS — домен. Нет объекта — 404; вид объекта не реализует vms.discovery/1 — 422 NOT_SUPPORTED, field /kind.\n\nНайденное приходит в поток по одному (discovery.progress), конец — discovery.finished. Новый поиск заменяет итог прежнего. Уже идёт — 409 BUSY Поиск идёт на всех серверах кластера, через который вошли: устройство сети другого кластера находится входом через него. Один поиск на домен, второй — 409 BUSY. Заводских логина и пароля система не подбирает: login, password у кандидата пусты. support: ok значит «драйвер есть», а не «вошли». progress — доля времени поиска.",
+        "description": "Предметный API объекта по uid (профиль vms.discovery/1): объект области, у VMS — домен. Нет объекта — 404; вид объекта не реализует vms.discovery/1 — 422 NOT_SUPPORTED, field /kind.\n\nНайденное приходит в поток по одному (discovery.progress), конец — discovery.finished. Новый поиск заменяет итог прежнего. Уже идёт — 409 BUSY Поиск идёт на всех серверах кластера, через который вошли: устройство сети другого кластера находится входом через него. Один поиск на домен, второй — 409 BUSY. Заводских логина и пароля система не подбирает: login, password у кандидата пусты. support: ok значит «драйвер есть», а не «вошли». progress — доля времени поиска.\n\nС 0.36.0 — необязательное тело DiscoveryStart: serverId (искать только с этого сервера области) и category (категория оборудования). Без тела и без полей — как раньше: все серверы области, IP-устройства. serverId не сервер этой области — 422 VALIDATION_FAILED, field /serverId; неизвестная category — то же, field /category; чужое поле тела — 422 VALIDATION_FAILED.",
         "parameters": [
           {
             "name": "uid",
@@ -744,6 +744,16 @@
           },
           "default": {
             "$ref": "#/components/responses/Problem"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DiscoveryStart"
+              }
+            }
           }
         }
       },
@@ -2397,7 +2407,9 @@
           "default": {
             "$ref": "#/components/responses/Problem"
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Устарело в 0.46.0, работает как раньше. Опции переходят в свойства объекта domain (PATCH /units/{uid} домена; группы — x-ui-group схемы вида) и в политику паролей и входа (GET/PATCH /access/policy). Значения двух мест сервер не сводит, кроме срока пароля: с 0.47.0 sec.pwdage и AccessPolicy.pwdage — одно значение, правка одного места меняет другое. Путь снимут вместе с разделом «Опции» интерфейса, который читает его сейчас"
       },
       "patch": {
         "operationId": "patchSettings",
@@ -2457,7 +2469,9 @@
           "default": {
             "$ref": "#/components/responses/Problem"
           }
-        }
+        },
+        "deprecated": true,
+        "description": "Устарело в 0.46.0, работает как раньше. Опции переходят в свойства объекта domain (PATCH /units/{uid} домена; группы — x-ui-group схемы вида) и в политику паролей и входа (GET/PATCH /access/policy). Значения двух мест сервер не сводит, кроме срока пароля: с 0.47.0 sec.pwdage и AccessPolicy.pwdage — одно значение, правка одного места меняет другое. Путь снимут вместе с разделом «Опции» интерфейса, который читает его сейчас"
       }
     },
     "/licenses": {
@@ -6235,7 +6249,7 @@
           "units"
         ],
         "summary": "Удалить объект",
-        "description": "С дочерними по описаниям видов и смыслу профиля; откат — стопкой операций. moveTo — перенос содержимого (область системы, домен)",
+        "description": "С дочерними по описаниям видов и смыслу профиля; откат — стопкой операций. moveTo — перенос содержимого (область системы, домен). С 0.44.0 — параметры удаления по UnitKind.deleteOptions вида: в строке запроса (options), незнакомый параметр или значение не по схеме — 422 VALIDATION_FAILED, field — имя параметра",
         "parameters": [
           {
             "name": "uid",
@@ -6263,6 +6277,23 @@
               "type": "string"
             },
             "description": "Куда перенести содержимое перед удалением: uid объекта того же вида. Смысл задаёт профиль (у core.domain/1 — обязателен, если область системы (домен) не пуста: 422 DOMAIN_NOT_EMPTY)"
+          },
+          {
+            "name": "options",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              }
+            },
+            "description": "С 0.44.0: параметры удаления по UnitKind.deleteOptions вида, каждый — своим параметром строки запроса: ?keepFiles=true. boolean — true или false, string и enum — значение как есть. Сервер проверяет их по deleteOptions: незнакомый параметр (у вида без deleteOptions — любой, кроме moveTo) или значение не по схеме — 422 VALIDATION_FAILED, field — имя параметра. Не передан — default из схемы; нет default — как раньше. moveTo — отдельный параметр, в options не входит"
           }
         ],
         "responses": {
@@ -6903,6 +6934,96 @@
         }
       },
       "x-layer": "vms.timeline/1"
+    },
+    "/units/{uid}/entries": {
+      "get": {
+        "operationId": "listUnitEntries",
+        "tags": [
+          "hardware"
+        ],
+        "summary": "Записи списка лиц или номеров: страницы и поиск",
+        "description": "Необязательная операция (с 0.42.0): бэкенд может не объявить её в capabilities.operations, тогда клиент читает properties.entries объекта, как в 0.41.0. Записи списка (вид facelist или platelist) страницами, с поиском и переходом по смещению. Нет объекта — 404 NOT_FOUND; вид не facelist и не platelist — 422 NOT_SUPPORTED, field /kind. field отказа — JSON Pointer.\n\nОбщее правило страницы: limit, cursor, ответ {items, nextCursor?}; пустые items при живом nextCursor законны. Отличия: total — точное число записей, подходящих под q и ids (список — синхронный снимок, не оценка); offset — смещение первой записи страницы в отобранном наборе; страницы по номеру берут через offset (при cursor offset не задают — 422 VALIDATION_FAILED, field offset, params.reason withCursor). Смещение за концом — пустые items, не ошибка. Курсор держит версию списка: после синхронизации (новая version объекта) прежний курсор — 422 INVALID_CURSOR, читать с начала; offset версию не держит.\n\nq: запись подходит, если name содержит q без учёта регистра, или id равен q; у platelist ещё если plate содержит q после приведения обеих сторон: без пробелов и «-», в верхнем регистре, кириллические А В Е К М Н О Р С Т У Х заменены латинскими A B E K M H O P C T Y X. Пустой q или из пробелов — без отбора. ids — id записей через запятую, не больше 200 (больше — 422 VALIDATION_FAILED, field ids): только эти записи в порядке списка, неизвестные пропускаются без ошибки; пустой ids — без отбора, как пустой q. id записи без запятой.",
+        "parameters": [
+          {
+            "name": "uid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "uid списка (вид facelist или platelist)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько записей на странице, по умолчанию 200"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Смещение первой записи в отобранном наборе, по умолчанию 0. Вместе с cursor — 422 VALIDATION_FAILED, field offset, params.reason withCursor"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Поиск по записям; правила — в описании операции"
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id записей через запятую, не больше 200; пустой — без отбора"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListEntryPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     },
     "/units/{uid}/bookmarks": {
       "get": {
@@ -8043,7 +8164,7 @@
           "units"
         ],
         "summary": "Схема объекта",
-        "description": "Только у видов с schemaPerUnit: схема свойств этого объекта поверх схемы вида. Условия if/then/else — и верхнее, и части allOf — решены по свойствам объекта, ветки слиты со схемой; в ответе нет ни if, ни allOf. Пример — параметры драйвера камеры (RTSP, ONVIF, нативный): x-ui-tab — вкладка карточки, x-ui-group — блок",
+        "description": "Только у видов с schemaPerUnit: схема свойств этого объекта поверх схемы вида. Условия if/then/else — и верхнее, и части allOf — решены по свойствам объекта, ветки слиты со схемой; в ответе нет ни if, ни allOf. Пример — параметры драйвера камеры (RTSP, ONVIF, нативный): x-ui-tab — вкладка карточки, x-ui-group — блок. С 0.43.0 — и детектор (det): поля семейства по detectorKind и analyticsKind, чужие поля — x-hidden, группы и подсказки — x-ui-group, x-ui-order, description, поле, которое надо задать вручную, — x-ui-manual",
         "parameters": [
           {
             "name": "uid",
@@ -8227,6 +8348,153 @@
           }
         }
       }
+    },
+    "/access/policy": {
+      "get": {
+        "operationId": "getAccessPolicy",
+        "tags": [
+          "access"
+        ],
+        "summary": "Политика паролей и входа",
+        "description": "Одна на систему (с 0.46.0). Система без операции — политики нет: действует reference.access.passwordPolicy",
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPolicy"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "patchAccessPolicy",
+        "tags": [
+          "access"
+        ],
+        "summary": "Изменить политику паролей и входа",
+        "description": "Меняет администратор или человек с USERS_RIGHTS_SETUP, иначе 403 PERMISSION_DENIED. Изменение — запись в журнале аудита. Новые требования к паролю и логину действуют на следующие правки POST /access/apply: заданные раньше пароли и логины сервер не перепроверяет. Смена требований к логину меняет и версию снимка прав (loginInvalid у пользователей каталога)",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Версия записи из ETag как есть: \"v3k\". Нет — 428, не совпала — 412",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessPolicyPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessPolicy"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "412": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "428": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/users/{userId}/unlock": {
+      "post": {
+        "operationId": "unlockAccessUser",
+        "tags": [
+          "access"
+        ],
+        "summary": "Снять блокировку пользователя",
+        "description": "С 0.46.0. lockedUntil становится null, версия снимка прав меняется, в истории прав и в журнале аудита — запись. Пользователь не заблокирован — 200 без изменений. Пользователь не заблокирован, если lockedUntil — null или момент в прошлом. Снимает администратор или человек с USERS_RIGHTS_SETUP; блокировку «Администратора» и блокировку без срока (lockedUntil 9999-12-31T23:59:59Z, AccessPolicy.lockMinutes 0) — только администратор; иначе 403 PERMISSION_DENIED",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessUser"
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8327,6 +8595,12 @@
           "timezone": {
             "type": "string",
             "description": "Часовой пояс системы (IANA): в нём интерфейс показывает время"
+          },
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Сервер, через который вошла сессия: uid объекта вида server. Исключение этого сервера из домена (POST /units/{uid}/move, parentId null) завершает вход через него: клиент предупреждает об этом и после исключения ведёт администратора на страницу входа (index.html). Нет поля — система не называет сервер сессии. С 0.39.0",
+            "x-layer": "vms.server/1"
           }
         },
         "additionalProperties": false,
@@ -8408,7 +8682,7 @@
               }
             },
             "additionalProperties": true,
-            "description": "Уточнение события: объект «поле события → значение», поля — EventDescriptor.params; ключи не только перечисленные: {\"pass\": 3}. Сравнение строгое, по типу значения: \"1\" не равно 1. Поля нет в событии — не совпало"
+            "description": "Уточнение события: объект «поле события → значение», поля — EventDescriptor.params; ключи не только перечисленные: {\"pass\": 3}. Сравнение строгое, по типу значения: \"1\" не равно 1. Поля нет в событии — не совпало. С 0.45.0 значение числового поля — число (равенство) или диапазон {min, max}: граница включена, любая из границ необязательна, min не больше max, пустой объект {} диапазоном не считается. Диапазон сравнивается только с числом в поле события: поле события не объявлено числом (integer, number) в EventDescriptor.params события, границы не числа или min больше max — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. Поле события не число, а диапазон — не совпало"
           }
         },
         "additionalProperties": false,
@@ -8494,7 +8768,7 @@
               },
               "text": {
                 "type": "string",
-                "description": "tg: шаблон: {камера}, {устройство}, {событие}, {время}, {правило}"
+                "description": "tg: шаблон. Имена подстановок — {имя} в тексте, каталог — Reference.templateVars: {камера}, {устройство}, {событие}, {время}, {правило} и переменные Axxon One ({cameraName}, {age}, {cpuUsage}…). Имени нет в каталоге — у включённого правила 422 RULE_INVALID, action.unknownVar. Каталога нет (система его не объявила) — действуют пять переменных {камера}, {устройство}, {событие}, {время}, {правило}"
               },
               "layoutId": {
                 "type": "string",
@@ -8574,13 +8848,78 @@
                   "archive",
                   "mark",
                   "slideshow",
-                  "restore"
+                  "restore",
+                  "stopSlideshow",
+                  "search"
                 ],
-                "description": "client.view: что сделать с экраном оператора — выбрать камеру, показать карту, открыть архив, пометить камеру, начать слайд-шоу, вернуть раскладку"
+                "description": "client.view: что сделать с экраном оператора — выбрать камеру, показать карту, открыть архив, пометить камеру, начать слайд-шоу, вернуть раскладку; с 0.45.0 ещё stopSlideshow — остановить слайд-шоу, search — показать результаты поиска. Поля map: mapId, monitorNo, lat, lon, zoom"
               },
               "path": {
                 "type": "string",
                 "description": "client.program: путь к программе на компьютере оператора"
+              },
+              "mapId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "С 0.45.0. client.view, view map: карта, которую показать. Нет поля — карту выбирает оператор"
+              },
+              "monitorNo": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "С 0.45.0. client.view: номер монитора рабочего места оператора. Нет поля — монитор оператора по умолчанию"
+              },
+              "lat": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90,
+                "description": "С 0.45.0. client.view, view map: широта центра геокарты. Только вместе с lon"
+              },
+              "lon": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180,
+                "description": "С 0.45.0. client.view, view map: долгота центра геокарты. Только вместе с lat"
+              },
+              "zoom": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 24,
+                "description": "С 0.45.0. client.view, view map: масштаб геокарты"
+              },
+              "notifier": {
+                "type": "string",
+                "format": "uuid",
+                "description": "С 0.45.0. email: объект вида email (оповещатель), через который уходит письмо. Нет поля — первый объект вида email. Объекта нет или он другого вида — у включённого правила 422 RULE_INVALID, action.noNotifier"
+              },
+              "exportAgent": {
+                "type": "string",
+                "format": "uuid",
+                "description": "С 0.45.0. email: объект вида export (агент экспорта), который готовит вложение. Нет поля — вложение готовит сервер"
+              },
+              "attachCameraId": {
+                "type": "string",
+                "format": "uuid",
+                "description": "С 0.45.0. email: камера вложения. Нет поля — камера события"
+              },
+              "attachArchive": {
+                "type": "string",
+                "description": "С 0.45.0. email: архив, из которого берётся видео вложения. Нет поля — архив камеры по умолчанию"
+              },
+              "videoSec": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3600,
+                "description": "С 0.45.0. email, attach video: длина видео вложения, с"
+              },
+              "videoOffsetSec": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600,
+                "description": "С 0.45.0. email, attach video: на сколько секунд назад от события сдвинуто начало видео"
+              },
+              "oneLetter": {
+                "type": "boolean",
+                "description": "С 0.45.0. email: всё в одном письме — вложения всех камер и событий запуска идут одним письмом. Нет поля — false"
               }
             }
           }
@@ -9123,6 +9462,20 @@
           "password": {
             "type": "string",
             "description": "Заводской пароль, который подобрал поиск (упрощение стенда, см. BACKEND.md)"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ip",
+              "acfa",
+              "textEvent"
+            ],
+            "description": "С 0.36.0, необязательно. Категория устройства; нет — ip"
+          },
+          "serverId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "С 0.36.0, необязательно. Сервер области, который видит устройство в своей сети"
           }
         },
         "additionalProperties": false,
@@ -9196,6 +9549,23 @@
             "minimum": 1,
             "readOnly": true,
             "description": "С 0.30.0, обязательно с 0.32.0. Сколько адресов самое большее проверяет один поиск в сети области"
+          },
+          "serverId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "С 0.36.0, необязательно. Сервер, с которого идёт последний поиск; null — все серверы области"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ip",
+              "acfa",
+              "textEvent"
+            ],
+            "description": "С 0.36.0, необязательно. Категория оборудования последнего поиска (DiscoveryStart.category); нет — ip"
           }
         },
         "additionalProperties": false,
@@ -9208,6 +9578,36 @@
         ],
         "description": "Поиск устройств в сети домена: последний или идущий",
         "x-layer": "vms.discovery/1"
+      },
+      "DiscoveryStart": {
+        "type": "object",
+        "x-layer": "vms.discovery/1",
+        "additionalProperties": false,
+        "description": "С 0.36.0. Где и что ищет поиск в сети области. Нет поля — прежнее поведение",
+        "properties": {
+          "serverId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Сервер области, с которого идёт поиск (у Axxon One — узел). Нет или null — все серверы области"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "ip",
+              "acfa",
+              "textEvent"
+            ],
+            "description": "Категория оборудования: ip — IP-устройства (у Axxon One IpDevice), acfa — устройства СКУД (AcfaDevice), textEvent — источники текстовых событий (TextEventDevice). Нет — ip, как до 0.36.0"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "minLength": 8,
+            "description": "Ключ повтора. Мост своей страницы (0.34.0) кладёт его в тело каждой команды startDiscovery. Сервер может его не хранить: второй поиск области и так отвечает 409 BUSY"
+          }
+        }
       },
       "RoleGlobal": {
         "type": "object",
@@ -9479,6 +9879,18 @@
           "passwordByAdmin": {
             "type": "boolean",
             "description": "Последний пароль задал сам пользователь или администратор. false — задал другой человек: назначить такому пользователю «Администратора» нельзя, пока администратор не сменит пароль (409 PASSWORD_NOT_ADMIN). Нет поля — неизвестно, интерфейс не предупреждает"
+          },
+          "lockedUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "До какого момента пользователь заблокирован после неверных паролей (AccessPolicy.lockAfterFails). null, нет поля или момент в прошлом — не заблокирован. Блокировка без срока (AccessPolicy.lockMinutes 0) — 9999-12-31T23:59:59Z: её снимает только администратор. Снять — POST /access/users/{userId}/unlock"
+          },
+          "loginInvalid": {
+            "type": "boolean",
+            "description": "true — логин пользователя из каталога не отвечает требованиям AccessPolicy (loginMinLength, loginMinDigits, loginNotRoleName). Отказа нет: консоль не выбирает имя пользователя каталога. Нет поля — логин отвечает требованиям или пользователь не из каталога"
           }
         },
         "additionalProperties": false,
@@ -9911,7 +10323,8 @@
           "version",
           "values"
         ],
-        "description": "Параметры кластера (раздел «Опции»)"
+        "description": "Параметры кластера (раздел «Опции»). Устарело в 0.46.0, работает как раньше. Опции переходят в свойства объекта domain (PATCH /units/{uid} домена; группы — x-ui-group схемы вида) и в политику паролей и входа (GET/PATCH /access/policy). Значения двух мест сервер не сводит, кроме срока пароля: с 0.47.0 sec.pwdage и AccessPolicy.pwdage — одно значение, правка одного места меняет другое. Путь снимут вместе с разделом «Опции» интерфейса, который читает его сейчас",
+        "deprecated": true
       },
       "License": {
         "type": "object",
@@ -10268,7 +10681,8 @@
                   "letter",
                   "digit",
                   "notLogin"
-                ]
+                ],
+                "description": "Только показывает часть политики паролей (GET /access/policy, с 0.46.0): minLength — pwdMinLength; letter и digit — pwdComplexity не none; notLogin — pwdComplexity userAndPassword. Меняют политику, а не справочник"
               },
               "joins": {
                 "type": "array",
@@ -10510,6 +10924,50 @@
                 "depth": {
                   "type": "boolean",
                   "description": "Шагу с этой проверкой нужна глубина RuleCheck.depthSec (1…86400; у включённого правила без неё — 422 RULE_INVALID, control.depth). Нет поля — глубины у проверки нет"
+                }
+              }
+            }
+          },
+          "templateVars": {
+            "type": "array",
+            "description": "С 0.45.0. Каталог переменных шаблона — подстановок {имя} в текстах действий: RuleAction.text, subject, body, url, text вопроса и поля x-template у команд видов. Имя вне каталога у включённого правила — 422 RULE_INVALID, action.unknownVar. Нет поля — система объявила пять переменных: камера, устройство, событие, время, правило. Список открыт: незнакомую переменную клиент показывает именем",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "label"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Имя в фигурных скобках: камера → {камера}"
+                },
+                "label": {
+                  "$ref": "#/components/schemas/Text",
+                  "description": "Подпись: что подставляется"
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Коды событий (UnitKind.events), у которых переменная есть. Нет поля и нет kinds — у любого события"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Виды объектов, у которых переменная есть (UnitKind.kind). Нет поля и нет events — у любого вида"
+                },
+                "format": {
+                  "type": "boolean",
+                  "description": "Переменную можно писать с форматом: {dateTime@%Y-%m-%d %H:%M:%S@}. Нет поля — false"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Откуда имя: код продукта, у которого система взяла переменную (например, другой VMS, чьи шаблоны она повторяет). Значения задаёт система. Нет поля — переменная этой системы"
                 }
               }
             }
@@ -10956,7 +11414,7 @@
           },
           "eventId": {
             "type": "string",
-            "description": "unit.event: код события из UnitKind.events. С 0.18.0 deviceId может быть детектором (профиль vms.detector/1) под камерой: событие поднимает камера, eventId — detectorKind детектора или его нет (другое — 422 VALIDATION_FAILED, field: eventId; событие, которое объявил сам вид детектора, остаётся событием детектора); сервер пишет в match поле detector (uid детектора), у other — и template встроенного детектора. Детектор не под камерой — 422 VALIDATION_FAILED, field: deviceId",
+            "description": "unit.event: код события из UnitKind.events. С 0.18.0 deviceId может быть детектором (профиль vms.detector/1) под камерой: событие поднимает камера, eventId — detectorKind детектора или его нет (другое — 422 VALIDATION_FAILED, field: eventId; событие, которое объявил сам вид детектора, остаётся событием детектора); сервер пишет в match поле detector (uid детектора), у other — и template встроенного детектора. Детектор не под камерой — 422 VALIDATION_FAILED, field: deviceId. С 0.40.0: детектор detectorKind other с analyticsKind поднимает и события камеры из расширения x-events {analyticsKind: [коды событий]} у свойства analyticsKind вида детектора (vms.detector/1 1.3); без eventId — detectorKind детектора, как раньше",
             "x-layer": "vms"
           },
           "match": {
@@ -11067,7 +11525,7 @@
             "type": "object",
             "properties": {},
             "additionalProperties": true,
-            "description": "Параметры команды (action) или переноса (move)"
+            "description": "Параметры команды (action), переноса (move) или удаления (delete). У delete — параметры удаления по UnitKind.deleteOptions вида (с 0.44.0, {\"keepFiles\": true}): проверка — как у DELETE /units/{uid}, ошибка — field /params/<имя>"
           },
           "delete": {
             "type": "boolean",
@@ -11332,6 +11790,7 @@
           "TEST_SUPPORT_OFF",
           "ADDRESS_TAKEN",
           "DOMAIN_NOT_EMPTY",
+          "LAST_VOLUME",
           "DISK_TAKEN",
           "CONNECTION_FAILED",
           "PARENT_MISMATCH",
@@ -11388,6 +11847,7 @@
           "TEST_SUPPORT_OFF": "Служебные операции тестового стенда выключены (404)",
           "ADDRESS_TAKEN": "Сервер с таким адресом и портом уже есть (409)",
           "DOMAIN_NOT_EMPTY": "В домене есть серверы, папки или устройства, а куда их перенести, не указано (422)",
+          "LAST_VOLUME": "С 0.44.0: последний том хранилища удалить нельзя — хранилище без томов не пишет; удаляют хранилище целиком (422), field: /uid. Удаление хранилища вместе с томами запрет не задевает (профиль vms.volume/1)",
           "DISK_TAKEN": "Диск уже занят: раздел другого хранилища или том этого хранилища (409)",
           "CONNECTION_FAILED": "Не удалось подключиться к NAS или бакету: адрес, учётная запись, бакет",
           "PARENT_MISMATCH": "Родитель — в другом домене или такого вида дочерних у него не бывает (422)",
@@ -11424,7 +11884,7 @@
           "idempotencyKey",
           "items"
         ],
-        "description": "Удалить выбранное одним запросом: объекты склада по uid (с потомками, как DELETE /units/{uid}) и правила по id. Интерфейс удаляет объекты через DELETE /units/{uid}, этот путь — для правил и выбора смешанных. items — до selectMax, сверх предела 422 VALIDATION_FAILED",
+        "description": "Удалить выбранное одним запросом: объекты склада по uid (с потомками, как DELETE /units/{uid}) и правила по id. Интерфейс удаляет объекты через DELETE /units/{uid}, этот путь — для правил и выбора смешанных. items — до selectMax, сверх предела 422 VALIDATION_FAILED. С 0.44.0 у строки — необязательные options (параметры удаления вида)",
         "properties": {
           "idempotencyKey": {
             "type": "string",
@@ -11449,6 +11909,12 @@
                   "type": "string",
                   "pattern": "^[!#-~]+$",
                   "description": "Версия как есть: Unit.version объекта, Rule.version правила"
+                },
+                "options": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {},
+                  "description": "С 0.44.0, необязательно: параметры удаления объекта склада по UnitKind.deleteOptions его вида ({\"keepFiles\": true}), проверка — как у DELETE /units/{uid}: незнакомый параметр или значение не по схеме — строка в failed с кодом VALIDATION_FAILED. У правила параметров удаления нет: options у правила — VALIDATION_FAILED"
                 }
               }
             }
@@ -11721,7 +12187,7 @@
         "required": [
           "values"
         ],
-        "description": "Изменить часть параметров: переданные значения заменяются, остальные остаются",
+        "description": "Изменить часть параметров: переданные значения заменяются, остальные остаются. Устарело в 0.46.0, работает как раньше. Опции переходят в свойства объекта domain (PATCH /units/{uid} домена; группы — x-ui-group схемы вида) и в политику паролей и входа (GET/PATCH /access/policy). Значения двух мест сервер не сводит, кроме срока пароля: с 0.47.0 sec.pwdage и AccessPolicy.pwdage — одно значение, правка одного места меняет другое. Путь снимут вместе с разделом «Опции» интерфейса, который читает его сейчас",
         "properties": {
           "values": {
             "type": "object",
@@ -11769,7 +12235,8 @@
               }
             }
           }
-        }
+        },
+        "deprecated": true
       },
       "AccessCellEntry": {
         "type": "object",
@@ -14452,6 +14919,12 @@
             "minimum": -1,
             "maximum": 1
           },
+          "iris": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1,
+            "description": "Диафрагма: больше 0 — открыть, меньше 0 — закрыть. Поля нет — диафрагма стоит. Профиль vms.ptz/1 1.2"
+          },
           "ttlSec": {
             "type": "integer",
             "minimum": 1,
@@ -15068,7 +15541,8 @@
             "format": "uuid"
           },
           "login": {
-            "type": "string"
+            "type": "string",
+            "description": "У нового пользователя не из каталога — по требованиям AccessPolicy (loginMinLength, loginMinDigits, loginNotRoleName): нарушение — 422 VALIDATION_FAILED, field: login, params.id — пользователь, params.reason: length, digits или roleName. По умолчанию требований нет. Прежнего пользователя и пользователя из каталога сервер по ним не проверяет"
           },
           "name": {
             "type": "string"
@@ -15148,7 +15622,19 @@
             "type": "string",
             "minLength": 1,
             "writeOnly": true,
-            "description": "Новый пароль: у нового пользователя и при смене. Только на запись, в ответах его нет. Проверяется по reference.access.passwordPolicy, отказ — 422 PASSWORD_POLICY, field: password, params.id — пользователь. У пользователя из каталога — 422 VALIDATION_FAILED"
+            "description": "Новый пароль: у нового пользователя и при смене. Только на запись, в ответах его нет. Проверяется по reference.access.passwordPolicy, отказ — 422 PASSWORD_POLICY, field: password, params.id — пользователь. У пользователя из каталога — 422 VALIDATION_FAILED. С 0.46.0 политика — GET /access/policy (reference.access.passwordPolicy её показывает); повтор одного из pwdHistory последних паролей — 422 PASSWORD_POLICY, params.reason: history"
+          },
+          "lockedUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "До какого момента пользователь заблокирован после неверных паролей (AccessPolicy.lockAfterFails). null, нет поля или момент в прошлом — не заблокирован. Блокировка без срока (AccessPolicy.lockMinutes 0) — 9999-12-31T23:59:59Z: её снимает только администратор. Снять — POST /access/users/{userId}/unlock"
+          },
+          "loginInvalid": {
+            "type": "boolean",
+            "description": "true — логин пользователя из каталога не отвечает требованиям AccessPolicy (loginMinLength, loginMinDigits, loginNotRoleName). Отказа нет: консоль не выбирает имя пользователя каталога. Нет поля — логин отвечает требованиям или пользователь не из каталога"
           }
         },
         "additionalProperties": false,
@@ -15166,7 +15652,7 @@
           "mobileSessions",
           "catalogId"
         ],
-        "description": "Пользователь в черновике. hasPassword и passwordByAdmin ведёт сервер, присланное не берётся"
+        "description": "Пользователь в черновике. hasPassword, passwordByAdmin, lockedUntil и loginInvalid ведёт сервер, присланное не берётся"
       },
       "StreamGrant": {
         "type": "object",
@@ -18148,7 +18634,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": true,
-        "description": "JSON Schema 2020-12 (подмножество): type, enum, const, minimum/maximum, exclusiveMinimum, minLength/maxLength, pattern, items, minItems/maxItems, required, default, readOnly, writeOnly (секрет), if/then/else, allOf (независимые условия: каждая часть — своё if/then/else), dependentSchemas, description, title, examples (с 0.30.0: подсказки значений — форма предлагает их и принимает ввод руками; сервер по ним не проверяет), deprecated (аннотация: поле устарело, в описании — чем заменить; сервер принимает его как раньше). Расширения: x-hidden (форма поле не рисует; сервер отдаёт поле в properties, PATCH без поля его не меняет), x-search (поле участвует в поиске q), x-immutable (нельзя менять после создания), x-inherit {merge} (значение наследуется: объект → домен → умолчание), x-unique (уникально среди объектов; судит только сервер), x-ref {kinds, implements, scope, onDelete: clear | keep} (ссылка на объект: uid или массив uid; onDelete — что с ней, когда цель удалили: clear, по умолчанию, — ссылка снимается, keep — остаётся висеть, её состояние считает профиль), x-bound-to (смена этого поля требует заново задать указанный секрет), x-rights {scope: group | cluster} (правка требует прав шире объекта), x-enum-labels {значение: Text}, x-label (Text), x-ui-group, x-ui-tab, x-ui-order, x-ui-unit, x-ui-widget (text, textarea, number, switch, select, multiselect, ref, password, file, polygon, line, mask, point, schedule), x-ui-filter, x-ui-advanced. Ещё у поля: x-transient (только проверка и разовый выбор: значение идёт в запросе, сервер его судит, но не хранит и не отдаёт — confirmShrinkBytes тома, configMode и templateId камеры при добавлении; без него поле хранилось бы как обычное), x-template (строка — шаблон с подстановками {…} события правила: интерфейс предлагает подстановки; без него — простая строка), x-dev (параметр самого устройства, например драйвера камеры: бэкенд записывает его в устройство, только когда объект передаёт свои настройки устройству; иначе значение сообщает устройство, и интерфейс показывает поле только для чтения; без него — поле консоли, правится всегда). Незнакомое ключевое слово или x-* клиент пропускает; поле незнакомого типа показывает только для чтения"
+        "description": "JSON Schema 2020-12 (подмножество): type, enum, const, minimum/maximum, exclusiveMinimum, minLength/maxLength, pattern, items, minItems/maxItems, required, default, readOnly, writeOnly (секрет), if/then/else, allOf (независимые условия: каждая часть — своё if/then/else), dependentSchemas, description, title, examples (с 0.30.0: подсказки значений — форма предлагает их и принимает ввод руками; сервер по ним не проверяет), deprecated (аннотация: поле устарело, в описании — чем заменить; сервер принимает его как раньше). Расширения: x-hidden (форма поле не рисует; сервер отдаёт поле в properties, PATCH без поля его не меняет), x-search (поле участвует в поиске q), x-immutable (нельзя менять после создания), x-inherit {merge} (значение наследуется: объект → домен → умолчание), x-unique (уникально среди объектов; судит только сервер), x-ref {kinds, implements, scope, onDelete: clear | keep} (ссылка на объект: uid или массив uid; onDelete — что с ней, когда цель удалили: clear, по умолчанию, — ссылка снимается, keep — остаётся висеть, её состояние считает профиль), x-bound-to (смена этого поля требует заново задать указанный секрет), x-rights {scope: group | cluster} (правка требует прав шире объекта), x-enum-labels {значение: Text}, x-label (Text), x-ui-group, x-ui-tab, x-ui-order, x-ui-unit, x-ui-widget (text, textarea, number, switch, select, multiselect, ref, password, file, polygon, line, mask, point, schedule), x-ui-filter, x-ui-advanced. Ещё у поля: x-transient (только проверка и разовый выбор: значение идёт в запросе, сервер его судит, но не хранит и не отдаёт — confirmShrinkBytes тома, configMode и templateId камеры при добавлении; без него поле хранилось бы как обычное), x-template (строка — шаблон с подстановками {…} события правила: интерфейс предлагает подстановки; без него — простая строка), x-dev (параметр самого устройства, например драйвера камеры: бэкенд записывает его в устройство, только когда объект передаёт свои настройки устройству; иначе значение сообщает устройство, и интерфейс показывает поле только для чтения; без него — поле консоли, правится всегда), x-ui-manual (с 0.43.0, boolean: поле надо задать вручную — пока значения нет, интерфейс отмечает поле «Не задано» и называет его над формой; сервер по нему не проверяет и правку без поля не отклоняет, в отличие от required; обычно стоит в ветке схемы объекта, GET /units/{uid}/schema). Незнакомое ключевое слово или x-* клиент пропускает; поле незнакомого типа показывает только для чтения"
       },
       "AccessClass": {
         "type": "object",
@@ -18518,6 +19004,24 @@
             "type": "boolean",
             "description": "Схема зависит от объекта: GET /units/{uid}/schema. Например, у камеры набор параметров задаёт её драйвер"
           },
+          "nameSchema": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "minLength": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "maxLength": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "pattern": {
+                "type": "string"
+              }
+            },
+            "description": "Необязательно (с 0.38.0): правила Unit.name у объектов вида — подмножество JSON Schema для строки: minLength, maxLength (в знаках Unicode, после обрезки пробелов по краям), pattern. Клиент может проверить имя до запроса; index.html сейчас проверяет только maxLength у вида области системы (домена): при переименовании в дереве и в плане карточки. Нет поля — правил нет, как раньше. Незнакомое ключевое слово клиент пропускает. Сервер правила пока не судит: отказ на прежнем запросе — ломающая правка, её просит уведомление mockup-domain-name-limit-done-request.md (2026-11-25), п. 2. Пример: у домена {\"maxLength\": 100}, как у отображаемого имени домена в веб-конфигураторе Axxon One (MAX_NAME_LENGTH = 100)"
+          },
           "shape": {
             "type": "string",
             "enum": [
@@ -18537,6 +19041,10 @@
             "items": {
               "$ref": "#/components/schemas/EventDescriptor"
             }
+          },
+          "deleteOptions": {
+            "$ref": "#/components/schemas/JsonSchema",
+            "description": "Необязательно (с 0.44.0): параметры удаления объекта вида — JSON Schema объекта с плоскими свойствами (boolean, string, enum), у свойства — x-label и default. Клиент шлёт их в DELETE /units/{uid} (строка запроса: ?keepFiles=true), в POST /objects/delete (items[].options) и в шаге delete POST /operations (params). Сервер проверяет значения по этой схеме: незнакомый параметр или значение не по схеме — 422 VALIDATION_FAILED, field — имя параметра (в шаге операции — /params/<имя>). Параметр не передан — действует default; нет default — сервер ведёт себя как раньше. Нет поля — у вида нет параметров удаления: любой параметр, кроме moveTo, — 422 VALIDATION_FAILED. Смысл параметров задаёт профиль вида"
           },
           "setupUi": {
             "type": "object",
@@ -19134,7 +19642,8 @@
                   "description": "Подстановки к причине: лимит, лицензия"
                 },
                 "schema": {
-                  "$ref": "#/components/schemas/JsonSchema"
+                  "$ref": "#/components/schemas/JsonSchema",
+                  "description": "С 0.40.0. Схема вида, суженная под этого родителя: хук профиля вида может сузить перечни значений. Нет поля — схема вида из GET /kinds"
                 }
               }
             }
@@ -19192,7 +19701,7 @@
             "type": "object",
             "properties": {},
             "additionalProperties": true,
-            "description": "Параметры переноса по профилю вида. vms.server/1: parentId — домен приёма, null — исключить: в свой домен или в домен params.domainId (только при null; домена нет — 404 NOT_FOUND); fingerprint — отпечаток, который видел администратор (не тот — 409 FINGERPRINT_MISMATCH). Перенос сервера — в стопке отката: откат возвращает его в прежний домен в прежнем состоянии (распределён или нет). Приём камеры w2c (сервер становится объектом camera) назад не вернуть",
+            "description": "Параметры переноса по профилю вида. vms.server/1: parentId — домен приёма, null — исключить: в свой домен или в домен params.domainId (только при null; домена нет — 404 NOT_FOUND); fingerprint — отпечаток, который видел администратор (не тот — 409 FINGERPRINT_MISMATCH). Перенос сервера — в стопке отката: откат возвращает его в прежний домен в прежнем состоянии (распределён или нет). Приём камеры w2c (сервер становится объектом camera) назад не вернуть. С 0.39.0: исключение и перенос в другой домен удаляют то, что создали на этом сервере (макросы, раскладки, карты, группы объектов, роли, пользователи), — их число в status.observed.ownConfig, после этого все числа 0; откат переноса их не возвращает. Исключение сервера сессии (Me.serverId) завершает вход через него",
             "x-layer": "vms.server/1"
           }
         }
@@ -20318,6 +20827,286 @@
             "description": "Сколько камер круг не прочитал: больше 0 — интерфейс пишет «данные неполные». Нет поля — круг прочитал все"
           }
         }
+      },
+      "ListEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "description": "С 0.42.0. Запись списка лиц или номеров",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Код записи в облаке"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plate": {
+            "type": "string",
+            "description": "Номер; только в списке номеров"
+          }
+        }
+      },
+      "ListEntryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "total",
+          "offset"
+        ],
+        "description": "С 0.42.0. Страница записей списка",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListEntry"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Точное число записей, подходящих под q и ids (список — синхронный снимок)"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Смещение items[0] в отобранном наборе"
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Есть — читать дальше. Нет — конец"
+          }
+        }
+      },
+      "AccessIpRange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "address",
+          "prefix"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "pattern": "^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$",
+            "description": "Адрес IPv4"
+          },
+          "prefix": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 32,
+            "description": "Длина префикса: 32 — один адрес"
+          }
+        },
+        "description": "Диапазон адресов клиентов: адрес и префикс (CIDR)"
+      },
+      "AccessPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "pwdMinLength",
+          "pwdComplexity",
+          "pwdHistory",
+          "pwdage",
+          "lockAfterFails",
+          "lockMinutes",
+          "singleLogon",
+          "rememberMe",
+          "clientIpAllow",
+          "privacyMask",
+          "loginMinLength",
+          "loginMinDigits",
+          "loginNotRoleName"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[!#-~]+$",
+            "description": "Версия записи — непрозрачная метка: клиент сравнивает её только на равенство и возвращает в If-Match, не разбирая и не упорядочивая. Уходит в ETag (в кавычках). Сервер обязан: менять её при любом изменении того, что видно в записи (в том числе любой из частей, из которых запись собрана); никогда не возвращать прежнее значение той же записи; не менять её без изменений (чтение, связь, нагрузка). Символы — печатные ASCII без пробела и кавычек"
+          },
+          "pwdMinLength": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 20,
+            "description": "Наименьшая длина пароля. Её показывает reference.access.passwordPolicy.minLength",
+            "default": 8
+          },
+          "pwdComplexity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "userAndPassword"
+            ],
+            "description": "Сложность пароля: none — только длина; password — в пароле есть буква и цифра; userAndPassword — ещё и пароль не содержит логина. Её показывает reference.access.passwordPolicy (letter, digit, notLogin)",
+            "default": "userAndPassword"
+          },
+          "pwdHistory": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24,
+            "description": "Сколько последних паролей пользователя нельзя задать снова; 0 — не проверять. Повтор — 422 PASSWORD_POLICY, field: password, params.reason: history",
+            "default": 0
+          },
+          "pwdage": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Срок действия пароля, дней; 0 — без срока. Перенесено из /settings (sec.pwdage). С 0.47.0 значение одно: пока /settings работает, правка одного места меняет другое",
+            "default": 0
+          },
+          "lockAfterFails": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999,
+            "description": "После скольких неверных паролей подряд сервер блокирует пользователя; 0 — не блокировать (в Axxon One по умолчанию 5)",
+            "default": 0
+          },
+          "lockMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Срок блокировки, минут; 0 — блокировку снимает только администратор (POST /access/users/{userId}/unlock). Срок пишется в AccessUser.lockedUntil",
+            "default": 30
+          },
+          "singleLogon": {
+            "type": "boolean",
+            "description": "Один вход пользователя одновременно: новый вход закрывает прежний сеанс",
+            "default": false
+          },
+          "rememberMe": {
+            "type": "boolean",
+            "description": "Клиент может запомнить вход («Запомнить меня»)",
+            "default": true
+          },
+          "clientIpAllow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessIpRange"
+            },
+            "description": "С каких адресов клиенты входят в систему. Пустой список — без ограничения. Повтор диапазона — 422 VALIDATION_FAILED, field: clientIpAllow/<i>, params.reason: duplicate",
+            "default": []
+          },
+          "privacyMask": {
+            "type": "string",
+            "enum": [
+              "mosaic",
+              "black"
+            ],
+            "description": "Вид маски приватности: мозаика или чёрная заливка. Устарело в 0.47.0: вид маски — свойство домена privacyMask (профиль vms.domain.video/1). Поле работает как раньше: правка поля меняет privacyMask всех доменов, правка домена меняет поле",
+            "deprecated": true,
+            "default": "mosaic"
+          },
+          "loginMinLength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Наименьшая длина логина нового пользователя; 0 — не проверять",
+            "default": 0
+          },
+          "loginMinDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Сколько цифр должно быть в логине нового пользователя; 0 — не проверять",
+            "default": 0
+          },
+          "loginNotRoleName": {
+            "type": "boolean",
+            "description": "Логин нового пользователя не совпадает с именем роли (без учёта регистра)",
+            "default": false
+          }
+        },
+        "description": "Политика паролей и входа (с 0.46.0): одна на систему, как пользователи в Access. Пароли, блокировка, вход, адреса клиентов, маска приватности и требования к логину. reference.access.passwordPolicy только показывает её часть (длину и сложность пароля). Умолчания (default) сохраняют прежнее поведение: требований к логину нет, повтор пароля не проверяется. Проверку при входе (блокировку, адреса, один вход) ведёт бэкенд; встроенный сервер входа не моделирует и значения только хранит"
+      },
+      "AccessPolicyPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pwdMinLength": {
+            "type": "integer",
+            "minimum": 8,
+            "maximum": 20,
+            "description": "Наименьшая длина пароля. Её показывает reference.access.passwordPolicy.minLength"
+          },
+          "pwdComplexity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "userAndPassword"
+            ],
+            "description": "Сложность пароля: none — только длина; password — в пароле есть буква и цифра; userAndPassword — ещё и пароль не содержит логина. Её показывает reference.access.passwordPolicy (letter, digit, notLogin)"
+          },
+          "pwdHistory": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24,
+            "description": "Сколько последних паролей пользователя нельзя задать снова; 0 — не проверять. Повтор — 422 PASSWORD_POLICY, field: password, params.reason: history"
+          },
+          "pwdage": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Срок действия пароля, дней; 0 — без срока. Перенесено из /settings (sec.pwdage). С 0.47.0 значение одно: пока /settings работает, правка одного места меняет другое"
+          },
+          "lockAfterFails": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999,
+            "description": "После скольких неверных паролей подряд сервер блокирует пользователя; 0 — не блокировать (в Axxon One по умолчанию 5)"
+          },
+          "lockMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999,
+            "description": "Срок блокировки, минут; 0 — блокировку снимает только администратор (POST /access/users/{userId}/unlock). Срок пишется в AccessUser.lockedUntil"
+          },
+          "singleLogon": {
+            "type": "boolean",
+            "description": "Один вход пользователя одновременно: новый вход закрывает прежний сеанс"
+          },
+          "rememberMe": {
+            "type": "boolean",
+            "description": "Клиент может запомнить вход («Запомнить меня»)"
+          },
+          "clientIpAllow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccessIpRange"
+            },
+            "description": "С каких адресов клиенты входят в систему. Пустой список — без ограничения. Повтор диапазона — 422 VALIDATION_FAILED, field: clientIpAllow/<i>, params.reason: duplicate"
+          },
+          "privacyMask": {
+            "type": "string",
+            "enum": [
+              "mosaic",
+              "black"
+            ],
+            "description": "Вид маски приватности: мозаика или чёрная заливка. Устарело в 0.47.0: вид маски — свойство домена privacyMask (профиль vms.domain.video/1). Поле работает как раньше: правка поля меняет privacyMask всех доменов, правка домена меняет поле",
+            "deprecated": true
+          },
+          "loginMinLength": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Наименьшая длина логина нового пользователя; 0 — не проверять"
+          },
+          "loginMinDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Сколько цифр должно быть в логине нового пользователя; 0 — не проверять"
+          },
+          "loginNotRoleName": {
+            "type": "boolean",
+            "description": "Логин нового пользователя не совпадает с именем роли (без учёта регистра)"
+          }
+        },
+        "description": "Изменить часть политики: переданные поля заменяются, остальные остаются. Список clientIpAllow заменяется целиком"
       }
     }
   }

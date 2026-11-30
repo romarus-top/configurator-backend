@@ -110,7 +110,7 @@ func Validate(req OperationRequest, source Source, selectMax int) (Plan, *proble
 		if actionCount(request) != 1 {
 			return Plan{}, validationProblem(base, nil)
 		}
-		if request.Params != nil && request.Action == nil && len(request.Move) == 0 {
+		if request.Params != nil && request.Action == nil && len(request.Move) == 0 && request.Delete == nil {
 			return Plan{}, validationProblem(base+"/params", map[string]any{"keyword": "additionalProperties"})
 		}
 		if request.Delete != nil && !*request.Delete {

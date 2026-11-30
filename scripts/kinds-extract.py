@@ -5,6 +5,20 @@ import argparse
 from copy import deepcopy
 import json
 from pathlib import Path
+import subprocess
+
+# Ревизия consolem, с которой берутся описания видов, профилей и раскладок. Решение П-599-3
+# (docs/plans/пины-599fce7-034b26a545.md, раздел 3): при смене пина на 599fce7 бакенд объявляет
+# прежний срез — без новых профилей, версий, folder.move, deleteOptions и новых команд
+# (../consolem/api/BACKEND.md:181, ../consolem/api/profiles/README.md:39-46).
+BASE_REVISION = "5c3d80f"
+
+# Поля вида, которые берутся из набора пина, а не из базовой ревизии (П-599-3).
+# Каждое расширение среза — новая строка здесь или смена BASE_REVISION.
+NEW_FIELDS = (
+    # С 0.38.0: правила имени домена (../consolem/tests/api-domains.js:69-75)
+    ("domain", "nameSchema"),
+)
 
 KIND_ORDER = (
     "domain",
@@ -25,7 +39,6 @@ UNSOURCED = {
         "detectorOptions",
         "labels",
         "minDepthDays",
-        "privacyMasks",
         "presetMax",
         "presets",
         "recordMode",
@@ -139,7 +152,21 @@ def add_profile_properties(items, fixture_kinds, profiles):
                 )
 
 
-def extract(fixture):
+def apply_new_fields(items, pin_fixture):
+    pin_kinds = {kind["kind"]: kind for kind in pin_fixture["kinds"]}
+    for code, field in NEW_FIELDS:
+        source = pin_kinds[code]
+        if field not in source:
+            raise ValueError(f"в наборе пина у вида {code} нет поля {field}")
+        index = next(i for i, item in enumerate(items) if item["kind"] == code)
+        item = dict(items[index])
+        item[field] = deepcopy(source[field])
+        # Порядок ключей — как у вида в наборе пина: так разница kinds.json сводится к новому полю
+        order = [key for key in source if key in item]
+        items[index] = {key: item[key] for key in order + [k for k in item if k not in order]}
+
+
+def extract(fixture, pin_fixture=None):
     fixture_kinds = {kind["kind"]: kind for kind in fixture["kinds"]}
     items = [deepcopy(fixture_kinds[code]) for code in KIND_ORDER]
 
@@ -164,6 +191,8 @@ def extract(fixture):
     )
 
     add_profile_properties(items, fixture["kinds"], fixture["profiles"])
+    if pin_fixture is not None:
+        apply_new_fields(items, pin_fixture)
 
     for item in items:
         properties = item.get("schema", {}).get("properties", {})
@@ -202,7 +231,18 @@ def main():
     parser.add_argument(
         "--fixture",
         type=Path,
-        default=root.parent / "consolem/api/fixtures/one-domain.json",
+        default=root / "tests/fakengp/data/one-domain.json",
+        help="набор пина (снимок scripts/snapshot.sh); из него берутся только NEW_FIELDS",
+    )
+    parser.add_argument(
+        "--base",
+        default=BASE_REVISION,
+        help="ревизия ../consolem, с которой берутся виды, профили и раскладки",
+    )
+    parser.add_argument(
+        "--consolem",
+        type=Path,
+        default=root.parent / "consolem",
     )
     parser.add_argument(
         "--output",
@@ -212,8 +252,15 @@ def main():
     args = parser.parse_args()
 
     with args.fixture.open(encoding="utf-8") as source:
-        fixture = json.load(source)
-    result = extract(fixture)
+        pin_fixture = json.load(source)
+    base_fixture = json.loads(
+        subprocess.run(
+            ["git", "-C", str(args.consolem), "show", f"{args.base}:api/fixtures/one-domain.json"],
+            check=True,
+            capture_output=True,
+        ).stdout
+    )
+    result = extract(base_fixture, pin_fixture)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as target:

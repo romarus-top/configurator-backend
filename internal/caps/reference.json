@@ -521,7 +521,10 @@
       "getCreatable",
       "getUnitSchema",
       "openUnitSetupUi",
-      "validateUnits"
+      "validateUnits",
+      "getAccessPolicy",
+      "patchAccessPolicy",
+      "unlockAccessUser"
     ],
     "features": [
       "exportVideo",
@@ -579,5 +582,439 @@
       "folder": "folders",
       "server": "servers"
     }
-  }
+  },
+  "templateVars": [
+    {
+      "name": "камера",
+      "label": {
+        "key": "templateVar.камера",
+        "text": "Имя камеры события",
+        "lang": "ru"
+      }
+    },
+    {
+      "name": "устройство",
+      "label": {
+        "key": "templateVar.устройство",
+        "text": "Идентификатор объекта события",
+        "lang": "ru"
+      }
+    },
+    {
+      "name": "событие",
+      "label": {
+        "key": "templateVar.событие",
+        "text": "Код события",
+        "lang": "ru"
+      }
+    },
+    {
+      "name": "время",
+      "label": {
+        "key": "templateVar.время",
+        "text": "Время запуска правила",
+        "lang": "ru"
+      }
+    },
+    {
+      "name": "правило",
+      "label": {
+        "key": "templateVar.правило",
+        "text": "Название правила",
+        "lang": "ru"
+      }
+    },
+    {
+      "name": "cameraNode",
+      "label": {
+        "key": "templateVar.cameraNode",
+        "text": "Сервер камеры события",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "eventNode",
+      "label": {
+        "key": "templateVar.eventNode",
+        "text": "Сервер источника события, если у источника нет камеры",
+        "lang": "ru"
+      },
+      "kinds": [
+        "sensor",
+        "relay",
+        "server"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "cameraName",
+      "label": {
+        "key": "templateVar.cameraName",
+        "text": "Имя и короткое имя камеры",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "cameraLabel",
+      "label": {
+        "key": "templateVar.cameraLabel",
+        "text": "Имя камеры без короткого имени",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "cameraIpAddress",
+      "label": {
+        "key": "templateVar.cameraIpAddress",
+        "text": "IP-адрес камеры",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "cameraId",
+      "label": {
+        "key": "templateVar.cameraId",
+        "text": "Идентификатор камеры",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "cameraRef",
+      "label": {
+        "key": "templateVar.cameraRef",
+        "text": "Идентификатор VIDEOSOURCEID камеры",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "dateTime",
+      "label": {
+        "key": "templateVar.dateTime",
+        "text": "Время запуска правила, ISO, UTC",
+        "lang": "ru"
+      },
+      "format": true,
+      "source": "axxonone"
+    },
+    {
+      "name": "serverDateTime",
+      "label": {
+        "key": "templateVar.serverDateTime",
+        "text": "Время запуска правила, ISO, пояс сервера",
+        "lang": "ru"
+      },
+      "format": true,
+      "source": "axxonone"
+    },
+    {
+      "name": "plate",
+      "label": {
+        "key": "templateVar.plate",
+        "text": "Распознанный номер автомобиля",
+        "lang": "ru"
+      },
+      "events": [
+        "plate.list",
+        "plate.recognized"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "plateDirection",
+      "label": {
+        "key": "templateVar.plateDirection",
+        "text": "Направление движения автомобиля: 1 — сверху вниз, 2 — снизу вверх",
+        "lang": "ru"
+      },
+      "events": [
+        "plate.list",
+        "plate.recognized"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "name",
+      "label": {
+        "key": "templateVar.name",
+        "text": "Имя распознанного человека из списка лиц",
+        "lang": "ru"
+      },
+      "events": [
+        "face.list",
+        "face.detected",
+        "face.mask"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "list",
+      "label": {
+        "key": "templateVar.list",
+        "text": "Название списка лиц или номеров",
+        "lang": "ru"
+      },
+      "events": [
+        "face.list",
+        "face.detected",
+        "face.mask",
+        "plate.list",
+        "plate.recognized"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "age",
+      "label": {
+        "key": "templateVar.age",
+        "text": "Возраст распознанного человека",
+        "lang": "ru"
+      },
+      "events": [
+        "face.list",
+        "face.detected",
+        "face.mask"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "gender",
+      "label": {
+        "key": "templateVar.gender",
+        "text": "Пол распознанного человека",
+        "lang": "ru"
+      },
+      "events": [
+        "face.list",
+        "face.detected",
+        "face.mask"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "appearedTime",
+      "label": {
+        "key": "templateVar.appearedTime",
+        "text": "Время обнаружения объекта, UTC",
+        "lang": "ru"
+      },
+      "events": [
+        "face.list",
+        "face.detected",
+        "face.mask",
+        "plate.list",
+        "plate.recognized",
+        "motion",
+        "linecross",
+        "abandoned",
+        "disappeared",
+        "crowd"
+      ],
+      "format": true,
+      "source": "axxonone"
+    },
+    {
+      "name": "serverAppearedTime",
+      "label": {
+        "key": "templateVar.serverAppearedTime",
+        "text": "Время обнаружения объекта, пояс сервера",
+        "lang": "ru"
+      },
+      "events": [
+        "face.list",
+        "face.detected",
+        "face.mask",
+        "plate.list",
+        "plate.recognized",
+        "motion",
+        "linecross",
+        "abandoned",
+        "disappeared",
+        "crowd"
+      ],
+      "format": true,
+      "source": "axxonone"
+    },
+    {
+      "name": "rectangles",
+      "label": {
+        "key": "templateVar.rectangles",
+        "text": "Координаты и размер объекта, который вызвал событие детектора",
+        "lang": "ru"
+      },
+      "events": [
+        "motion",
+        "linecross",
+        "abandoned",
+        "disappeared",
+        "crowd",
+        "lpr",
+        "face.detected"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "comment",
+      "label": {
+        "key": "templateVar.comment",
+        "text": "Комментарий пользователя",
+        "lang": "ru"
+      },
+      "events": [
+        "alarm.closed",
+        "alarm.confirmed",
+        "alarm.suspicious",
+        "alarm.false"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "startTime",
+      "label": {
+        "key": "templateVar.startTime",
+        "text": "Начало интервала экспорта",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "format": true,
+      "source": "axxonone"
+    },
+    {
+      "name": "finishTime",
+      "label": {
+        "key": "templateVar.finishTime",
+        "text": "Конец интервала экспорта",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "format": true,
+      "source": "axxonone"
+    },
+    {
+      "name": "startEvent",
+      "label": {
+        "key": "templateVar.startEvent",
+        "text": "Событие, с которого начался экспорт",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "finishEvent",
+      "label": {
+        "key": "templateVar.finishEvent",
+        "text": "Событие, которое остановило экспорт",
+        "lang": "ru"
+      },
+      "kinds": [
+        "camera"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "cpuUsage",
+      "label": {
+        "key": "templateVar.cpuUsage",
+        "text": "Загрузка процессора сервера",
+        "lang": "ru"
+      },
+      "events": [
+        "load.high"
+      ],
+      "kinds": [
+        "server"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "netUsage",
+      "label": {
+        "key": "templateVar.netUsage",
+        "text": "Загрузка сети сервера",
+        "lang": "ru"
+      },
+      "events": [
+        "load.high"
+      ],
+      "kinds": [
+        "server"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "memoryUsage",
+      "label": {
+        "key": "templateVar.memoryUsage",
+        "text": "Загрузка памяти сервера",
+        "lang": "ru"
+      },
+      "events": [
+        "load.high"
+      ],
+      "kinds": [
+        "server"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "diskUsage",
+      "label": {
+        "key": "templateVar.diskUsage",
+        "text": "Загрузка диска",
+        "lang": "ru"
+      },
+      "events": [
+        "load.high"
+      ],
+      "kinds": [
+        "server"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "archiveUsage",
+      "label": {
+        "key": "templateVar.archiveUsage",
+        "text": "Заполнение архива",
+        "lang": "ru"
+      },
+      "events": [
+        "load.high"
+      ],
+      "kinds": [
+        "server"
+      ],
+      "source": "axxonone"
+    }
+  ]
 }

@@ -231,7 +231,12 @@ func operationAction(item opplan.OperationItemRequest) (string, json.RawMessage)
 		// Та же форма шага, что у runUnitAction (actionOperation): её читают opstep.execAction и formatRunning.
 		return "action", rawJSONValue(map[string]any{"id": *item.Action, "params": item.Params})
 	case item.Delete != nil:
-		return "delete", nil
+		// ../consolem/api/BACKEND.md:165: параметры delete проверяет шаг по deleteOptions вида.
+		// Без параметров Req пустой, как до 0.47.0: записи операций не меняют форму.
+		if len(item.Params) == 0 {
+			return "delete", nil
+		}
+		return "delete", rawJSONValue(item.Params)
 	default:
 		// Та же форма шага, что у moveUnit (unitMoveRequest): её читает opstep.parseMove (ПО-1).
 		// move запроса — uid домена или null; params (fingerprint) едут в шаг.
