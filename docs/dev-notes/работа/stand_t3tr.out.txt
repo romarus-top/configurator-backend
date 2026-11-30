@@ -1,0 +1,334 @@
+# П-С-39: go run ./tests/stand/probe -z1 -z1-phases volfmttr, Node1 logLevel=TRACE (супервизор), 2026-11-30 12:48–12:57.
+# Выдержки из полных журналов хранилищ (.run/t3tr/logs, не в git) — в конце файла.
+
+узел Node1, адрес 192.168.1.51:12138
+== З1 (ЗАПИСЬ): старт 2026-11-30T12:48:42+05:00, журнал .run/z1/z1-20261130-124842.jsonl, фазы "volfmttr"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-30T07:53:42Z
+t=   0.1s Node2  вход root2 и системной учётки; срок администратора до 2026-11-30T07:53:42Z
+t=   0.1s Z1     первый пакет через 5 мс, событий 102
+t=   0.1s Z1     пакет 2: событий 86
+t=   0.1s Z2     первый пакет через 8 мс, событий 86
+t=   0.1s Z2     пакет 2: событий 102
+t=   1.4s Z2     пакет 6: событий 41
+t=   1.4s Z1     пакет 6: событий 41
+t=   2.0s Z1     пакет 7: событий 3
+t=   2.0s Z2     пакет 7: событий 3
+t=   6.1s ==     фаза volfmttr
+t=   6.1s ФАКТ   файлы до: /mnt/diskd — каталог [AxxonArchive lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diske — каталог [lost+found]
+t=   6.1s ФАКТ   файлы до: /mnt/diskf — каталог [lost+found]
+t=   6.1s Z1     пакет 11: событий 1
+t=   6.1s Z2     пакет 11: событий 1
+t=   6.1s Z1     пакет 12: событий 2
+t=   6.1s Z2     пакет 12: событий 2
+t=   6.1s Z1     пакет 13: событий 1
+t=   6.1s Z2     пакет 13: событий 1
+t=   6.1s Z1     пакет 16: событий 2
+t=   6.1s Z2     пакет 16: событий 2
+t=   6.2s W      шаг 1 [Node1] T3 SC block (в): {"added":["hosts/Node1/MultimediaStorage.T3cx130"]} err=<nil>
+t=   6.2s Z1     пакет 19: событий 1
+t=   6.2s Z2     пакет 19: событий 1
+t=   6.2s Z2     пакет 20: событий 2
+t=   6.2s Z1     пакет 20: событий 2
+t=   6.2s Z1     пакет 23: событий 1
+t=   6.2s Z2     пакет 23: событий 1
+t=   6.2s Z1     пакет 24: событий 2
+t=   6.2s Z2     пакет 24: событий 2
+t=   6.2s W      шаг 2 [Node1] T3 SG block (г): {"added":["hosts/Node1/MultimediaStorage.T3gx130"]} err=<nil>
+t=   7.2s Z2     пакет 27: событий 2
+t=   7.2s Z1     пакет 27: событий 2
+t=   7.2s Z1     пакет 28: событий 1
+t=   7.2s Z2     пакет 28: событий 1
+t=   7.3s Z1     пакет 29: событий 2
+t=   7.3s Z2     пакет 29: событий 2
+t=   7.3s Z1     пакет 30: событий 1
+t=   7.3s Z2     пакет 30: событий 1
+t=   9.3s Z1     пакет 31: событий 1
+t=   9.3s Z2     пакет 31: событий 1
+t=   9.3s Z1     пакет 34: событий 1
+t=   9.3s Z2     пакет 34: событий 1
+t=   9.3s ФАКТ   в: том /mnt/diske/t3-c-130.afs uid="hosts/Node1/MultimediaStorage.T3cx130/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLDFUYTGMBOMFTHG" failed=[] err=<nil>
+t=   9.3s Z2     пакет 39: событий 1
+t=   9.3s Z1     пакет 39: событий 1
+t=   9.4s Z1     пакет 42: событий 1
+t=   9.4s Z2     пакет 42: событий 1
+t=   9.4s ФАКТ   г: том /mnt/diskf/t3-g-130.afs uid="hosts/Node1/MultimediaStorage.T3gx130/ArchiveVolume.F5WW45BPMRUXG23GF52DGLLHFUYTGMBOMFTHG" failed=[] err=<nil>
+t=   9.5s ФАКТ   в: до MOUNTED +0.0 с: /mnt/diske/t3-c-130.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t=  10.4s ФАКТ   в: до MOUNTED +0.9 с: /mnt/diske/t3-c-130.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  10.4s ФАКТ   г: до MOUNTED +0.0 с: /mnt/diskf/t3-g-130.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  10.4s ФАКТ   ПАУЗА в, г: испортить тома: владелец выполняет в терминале команды ниже, затем создаётся .run/t3/continue
+    sudo chmod 000 /mnt/diske/t3-c-130.afs
+    sudo dd if=/dev/urandom of=/mnt/diskf/t3-g-130.afs bs=1M count=16 conv=notrunc
+    touch /home/roman/Work/configurator-backend/.run/t3/continue
+t=  32.7s Z2     пакет 64: событий 2
+t=  32.7s Z1     пакет 64: событий 2
+t=  44.0s Z2     пакет 71: событий 2
+t=  44.0s Z1     пакет 71: событий 2
+t=  45.9s Z1     пакет 74: событий 39
+t=  45.9s Z2     пакет 74: событий 39
+t=  53.6s Z1     пакет 79: событий 3
+t=  53.6s Z2     пакет 79: событий 3
+t=  79.6s Z1     пакет 95: событий 2
+t=  79.6s Z2     пакет 95: событий 2
+t=  90.6s Z2     пакет 104: событий 2
+t=  90.6s Z1     пакет 104: событий 2
+t=  97.0s Z2     пакет 109: событий 3
+t=  97.0s Z1     пакет 109: событий 3
+t= 106.4s Z2     пакет 116: событий 43
+t= 106.4s Z1     пакет 116: событий 43
+t= 131.5s ФАКТ   ПАУЗА в, г: испортить тома: продолжение через 121 с
+t= 131.5s Z1     пакет 132: событий 1
+t= 131.5s Z2     пакет 132: событий 1
+t= 131.5s Z1     пакет 135: событий 1
+t= 131.5s Z2     пакет 135: событий 1
+t= 131.5s Z2     пакет 136: событий 1
+t= 131.5s Z1     пакет 136: событий 1
+t= 131.6s W      шаг 3 [Node1] в: переоткрыть хранилище: выключить хранилище: {} err=<nil>
+t= 131.6s Z1     пакет 141: событий 2
+t= 131.6s Z2     пакет 141: событий 2
+t= 131.6s Z1     пакет 142: событий 1
+t= 131.6s Z2     пакет 142: событий 1
+t= 134.6s ФАКТ   в: переоткрыть хранилище: GetVolumesState выключенного: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3cx130/MultimediaStorage
+t= 134.6s Z1     пакет 143: событий 1
+t= 134.6s Z2     пакет 143: событий 1
+t= 134.6s Z2     пакет 146: событий 2
+t= 134.6s Z1     пакет 146: событий 2
+t= 134.6s Z1     пакет 147: событий 1
+t= 134.6s Z2     пакет 147: событий 1
+t= 134.6s Z2     пакет 148: событий 1
+t= 134.6s Z1     пакет 148: событий 1
+t= 134.6s Z2     пакет 151: событий 2
+t= 134.6s Z1     пакет 151: событий 2
+t= 134.7s W      шаг 4 [Node1] в: переоткрыть хранилище: включить хранилище: {} err=<nil>
+t= 134.7s Z1     пакет 156: событий 1
+t= 134.7s Z2     пакет 156: событий 1
+t= 134.7s Z1     пакет 159: событий 1
+t= 134.7s Z2     пакет 159: событий 1
+t= 134.7s Z1     пакет 160: событий 1
+t= 134.7s Z2     пакет 160: событий 1
+t= 134.7s W      шаг 5 [Node1] г: переоткрыть хранилище: выключить хранилище: {} err=<nil>
+t= 134.8s Z2     пакет 165: событий 2
+t= 134.8s Z1     пакет 165: событий 2
+t= 134.8s Z2     пакет 166: событий 1
+t= 134.8s Z1     пакет 166: событий 1
+t= 135.7s Z1     пакет 169: событий 2
+t= 135.7s Z1     пакет 170: событий 1
+t= 135.7s Z2     пакет 169: событий 2
+t= 135.7s Z2     пакет 170: событий 1
+t= 137.8s ФАКТ   г: переоткрыть хранилище: GetVolumesState выключенного: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3gx130/MultimediaStorage
+t= 137.8s Z2     пакет 172: событий 1
+t= 137.8s Z1     пакет 172: событий 1
+t= 137.8s Z1     пакет 173: событий 2
+t= 137.8s Z2     пакет 173: событий 2
+t= 137.8s Z1     пакет 176: событий 1
+t= 137.8s Z1     пакет 177: событий 1
+t= 137.8s Z2     пакет 176: событий 1
+t= 137.8s Z2     пакет 177: событий 1
+t= 137.8s Z2     пакет 180: событий 2
+t= 137.8s Z1     пакет 180: событий 2
+t= 137.9s W      шаг 6 [Node1] г: переоткрыть хранилище: включить хранилище: {} err=<nil>
+t= 137.9s ФАКТ   в: после переоткрытия +0.0 с: /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 138.9s Z1     пакет 185: событий 2
+t= 138.9s Z2     пакет 185: событий 2
+t= 138.9s Z2     пакет 186: событий 1
+t= 138.9s Z1     пакет 186: событий 1
+t= 145.6s Z1     пакет 192: событий 3
+t= 145.6s Z2     пакет 192: событий 3
+t= 153.7s Z2     пакет 197: событий 2
+t= 153.7s Z1     пакет 197: событий 2
+t= 161.9s Z2     пакет 204: событий 39
+t= 161.9s Z1     пакет 204: событий 39
+t= 165.0s Z2     пакет 205: событий 2
+t= 165.0s Z1     пакет 205: событий 2
+t= 178.2s ФАКТ   в: после переоткрытия: конец опроса 40s, последнее /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 178.2s ФАКТ   г: после переоткрытия +0.0 с: /mnt/diskf/t3-g-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 183.2s ФАКТ   г: после переоткрытия: конец опроса 5s, последнее /mnt/diskf/t3-g-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 183.2s ФАКТ   в: FormatVolumes, во время +0.00 с: /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 183.2s ФАКТ   в: FormatVolumes: 0.0 с, [/mnt/diske/t3-c-130.afs=DONE]
+t= 183.3s ФАКТ   в: после FormatVolumes +0.0 с: /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 196.6s Z1     пакет 227: событий 2
+t= 196.6s Z2     пакет 227: событий 2
+t= 204.6s Z2     пакет 231: событий 2
+t= 204.6s Z1     пакет 231: событий 2
+t= 224.0s Z2     пакет 244: событий 3
+t= 224.0s Z1     пакет 244: событий 3
+t= 239.4s Z1     пакет 254: событий 43
+t= 239.4s Z2     пакет 254: событий 43
+t= 243.3s ФАКТ   в: после FormatVolumes: конец опроса 1m0s, последнее /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 243.3s ФАКТ   г: FormatVolumes, во время +0.00 с: /mnt/diskf/t3-g-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 243.3s ФАКТ   г: FormatVolumes: 0.0 с, [/mnt/diskf/t3-g-130.afs=DONE]
+t= 243.4s ФАКТ   г: после FormatVolumes +0.0 с: /mnt/diskf/t3-g-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 273.6s Z1     пакет 276: событий 3
+t= 273.6s Z2     пакет 276: событий 3
+t= 277.0s Z1     пакет 280: событий 2
+t= 277.0s Z2     пакет 280: событий 2
+t= 286.7s Z1     пакет 287: событий 2
+t= 286.7s Z2     пакет 287: событий 2
+t= 286.9s Z2     пакет 288: событий 39
+t= 286.9s Z1     пакет 288: событий 39
+t= 303.5s ФАКТ   г: после FormatVolumes: конец опроса 1m0s, последнее /mnt/diskf/t3-g-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 303.5s ФАКТ   в: ещё до возврата прав +0.0 с: /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 306.6s Z1     пакет 301: событий 2
+t= 306.6s Z2     пакет 301: событий 2
+t= 323.0s Z1     пакет 311: событий 3
+t= 323.0s Z2     пакет 311: событий 3
+t= 331.4s Z1     пакет 318: событий 43
+t= 331.4s Z2     пакет 318: событий 43
+t= 334.6s Z1     пакет 319: событий 2
+t= 334.6s Z2     пакет 319: событий 2
+t= 373.8s ФАКТ   в: ещё до возврата прав: конец опроса 1m10s, последнее /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 373.8s ФАКТ   ПАУЗА вернуть права файла в: владелец выполняет в терминале команды ниже, затем создаётся .run/t3/continue
+    sudo chmod 600 /mnt/diske/t3-c-130.afs
+    touch /home/roman/Work/configurator-backend/.run/t3/continue
+t= 388.7s Z2     пакет 353: событий 2
+t= 388.7s Z1     пакет 353: событий 2
+t= 395.6s Z1     пакет 359: событий 3
+t= 395.6s Z2     пакет 359: событий 3
+t= 396.9s Z2     пакет 361: событий 39
+t= 396.9s Z1     пакет 361: событий 39
+t= 408.0s Z2     пакет 368: событий 2
+t= 408.0s Z1     пакет 368: событий 2
+t= 416.6s Z2     пакет 375: событий 2
+t= 416.6s Z1     пакет 375: событий 2
+t= 421.0s Z1     пакет 378: событий 3
+t= 421.0s Z2     пакет 378: событий 3
+t= 428.8s ФАКТ   ПАУЗА вернуть права файла в: продолжение через 55 с
+t= 428.8s ФАКТ   в: после возврата прав +0.0 с: /mnt/diske/t3-c-130.afs=FILE_ERROR_STATE ro=false progress=— used=0 cap=0
+t= 446.9s ФАКТ   в: после возврата прав +18.1 с: /mnt/diske/t3-c-130.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t= 447.9s ФАКТ   в: после возврата прав +19.1 с: /mnt/diske/t3-c-130.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t= 463.6s Z2     пакет 404: событий 2
+t= 463.6s Z1     пакет 404: событий 2
+t= 466.4s Z1     пакет 408: событий 43
+t= 466.4s Z2     пакет 408: событий 43
+t= 493.7s Z2     пакет 424: событий 2
+t= 493.7s Z1     пакет 424: событий 2
+t= 499.1s ФАКТ   в: после возврата прав: конец опроса 1m10s, последнее /mnt/diske/t3-c-130.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t= 499.1s ФАКТ   журнал T3cx130: строк всего 2401, показано 784 (с 12:48:48), копия — .run/t3tr/logs
+t= 499.2s ФАКТ   журнал T3gx130: строк всего 7496, показано 800 (с 12:48:48), копия — .run/t3tr/logs
+t= 499.2s ФАКТ   файлы после volfmttr: /mnt/diskd — каталог [AxxonArchive lost+found]
+t= 499.2s ФАКТ   файлы после volfmttr: /mnt/diske — каталог [lost+found t3-c-130.afs]
+t= 499.2s ФАКТ   файлы после volfmttr: /mnt/diskf — каталог [lost+found t3-g-130.afs]
+t= 499.2s ==     фаза volrm
+t= 499.2s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3cx130/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLDFUYTGMBOMFTHG display_id="/mnt/diske/t3-c-130.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-c-130.afs} readonly=&{false}]
+t= 499.2s Z1     пакет 428: событий 1
+t= 499.2s Z2     пакет 428: событий 1
+t= 499.2s Z1     пакет 429: событий 2
+t= 499.2s Z2     пакет 429: событий 2
+t= 499.2s Z2     пакет 430: событий 1
+t= 499.2s Z1     пакет 430: событий 1
+t= 499.2s Z1     пакет 433: событий 2
+t= 499.2s Z2     пакет 433: событий 2
+t= 499.3s W      шаг 7 [Node1] уборка hosts/Node1/MultimediaStorage.T3cx130, попытка 1: {} err=<nil>
+t= 499.3s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3cx130, попытка 1: ok=true failed={}
+t= 499.3s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3gx130/ArchiveVolume.F5WW45BPMRUXG23GF52DGLLHFUYTGMBOMFTHG display_id="/mnt/diskf/t3-g-130.afs" display_name="" свойства [volume_id=&{/mnt/diskf/t3-g-130.afs} readonly=&{false}]
+t= 499.3s Z2     пакет 436: событий 1
+t= 499.3s Z1     пакет 436: событий 1
+t= 499.3s Z1     пакет 437: событий 2
+t= 499.3s Z2     пакет 437: событий 2
+t= 499.3s Z2     пакет 440: событий 1
+t= 499.3s Z1     пакет 440: событий 1
+t= 499.3s Z1     пакет 441: событий 2
+t= 499.3s Z2     пакет 441: событий 2
+t= 499.4s W      шаг 8 [Node1] уборка hosts/Node1/MultimediaStorage.T3gx130, попытка 1: {} err=<nil>
+t= 499.4s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3gx130, попытка 1: ok=true failed={}
+t= 502.4s ФАКТ   файлы-сироты: []
+t= 505.4s ФАКТ   файлы после volrm: /mnt/diskd — каталог [AxxonArchive lost+found]
+t= 505.4s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t= 505.4s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+t= 505.4s ==     фаза cleanup
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1796024922086235130)
+  пакетов 449, пустых 364, событий 684
+  первый пакет через 5 мс после открытия, последний t=506.1s
+  промежутки между пакетами: min 0s, медиана 598ms, p95 4.357s, max 4.36s
+      6  ET_ArchiveChangedEvent ArchiveChangedEvent
+      3  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      3  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+     15  ET_CameraArmStateEvent RenewCachedEvent
+     10  ET_CameraArmStateEvent RenewCachedEvent external
+      8  ET_ComponentChangedEvent ComponentChangedEvent
+     16  ET_ConfigChangedEvent ConfigChangedEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent external
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     28  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      8  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     49  ET_ObjectActivatedEvent CacheableEvent
+     39  ET_ObjectActivatedEvent CacheableEvent external
+     65  ET_ObjectActivatedEvent ObjectActivatedEvent
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    213  ET_ObjectActivatedEvent RenewCachedEvent
+    156  ET_ObjectActivatedEvent RenewCachedEvent external
+      4  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1796024922086235130)
+  пакетов 449, пустых 364, событий 684
+  первый пакет через 8 мс после открытия, последний t=506.1s
+  промежутки между пакетами: min 0s, медиана 491ms, p95 4.357s, max 4.36s
+      6  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      2  ET_CameraArmStateEvent CacheableEvent
+      3  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      3  ET_CameraArmStateEvent CameraArmStateEvent external
+     10  ET_CameraArmStateEvent RenewCachedEvent
+     15  ET_CameraArmStateEvent RenewCachedEvent external
+      8  ET_ComponentChangedEvent ComponentChangedEvent external
+     16  ET_ConfigChangedEvent ConfigChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      8  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     28  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     39  ET_ObjectActivatedEvent CacheableEvent
+     49  ET_ObjectActivatedEvent CacheableEvent external
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent
+     65  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    156  ET_ObjectActivatedEvent RenewCachedEvent
+    213  ET_ObjectActivatedEvent RenewCachedEvent external
+      4  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t= 508.4s -      конец, журнал .run/z1/z1-20261130-124842.jsonl, ошибок шагов 0
+
+== выдержка T3cx130 (в): APP_HOST.MultimediaStorageT3cx130.log:1197-1203
+~[686166]; 2026-11-30; 12:51:45.292; TRACE; /MultimediaStorage.T3cx130: - ENTER(0x0x7ffc365ed510) - void CStorage::Format(int, CORBA::UShort, CORBA::Boolean)
+~[686166]; 2026-11-30; 12:51:45.292; TRACE; /MultimediaStorage.T3cx130: - LEAVE(0x0x7ffc365ed510) - void CStorage::Format(int, CORBA::UShort, CORBA::Boolean)
+~[686166]; 2026-11-30; 12:51:45.292; INFO; /MultimediaStorage.T3cx130: Storage::Volume (handle = 1) formatted.
+~[686780]; 2026-11-30; 12:51:45.292; TRACE; /MultimediaStorage.T3cx130: Command #4 executing: N12_GLOBAL__N_112CAsyncVolume14CFormatCommandE
+~[686780]; 2026-11-30; 12:51:45.292; INFO; /MultimediaStorage.T3cx130/V{/mnt/diske/t3-c-130.afs}: Open file '/mnt/diske/t3-c-130.afs'
+~[686780]; 2026-11-30; 12:51:45.292; ERROR; /MultimediaStorage.T3cx130/V{/mnt/diske/t3-c-130.afs}: Permission denied
+~[686780]; 2026-11-30; 12:51:45.292; ERROR; /MultimediaStorage.T3cx130/V{/mnt/diske/t3-c-130.afs}: Failed to open file '"/mnt/diske/t3-c-130.afs"', readonly: 0, buffering: 0, create missing: 0: Permission denied
+== T3cx130: команды после формата и после возврата прав
+~[686780]; 2026-11-30; 12:51:45.292; TRACE; /MultimediaStorage.T3cx130: Command #4 executing: N12_GLOBAL__N_112CAsyncVolume14CFormatCommandE
+~[687278]; 2026-11-30; 12:52:00.801; TRACE; /MultimediaStorage.T3cx130: Command #5 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[687752]; 2026-11-30; 12:52:31.813; TRACE; /MultimediaStorage.T3cx130: Command #6 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[688154]; 2026-11-30; 12:53:02.826; TRACE; /MultimediaStorage.T3cx130: Command #7 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[688667]; 2026-11-30; 12:53:33.839; TRACE; /MultimediaStorage.T3cx130: Command #8 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[689071]; 2026-11-30; 12:54:04.852; TRACE; /MultimediaStorage.T3cx130: Command #9 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[689539]; 2026-11-30; 12:54:35.865; TRACE; /MultimediaStorage.T3cx130: Command #10 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[689956]; 2026-11-30; 12:55:06.878; TRACE; /MultimediaStorage.T3cx130: Command #11 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[690385]; 2026-11-30; 12:55:37.890; TRACE; /MultimediaStorage.T3cx130: Command #12 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[690912]; 2026-11-30; 12:56:08.904; TRACE; /MultimediaStorage.T3cx130: Command #13 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+~[690912]; 2026-11-30; 12:56:08.904; INFO; /MultimediaStorage.T3cx130/V{/mnt/diske/t3-c-130.afs}: Block size estimation: block size = 4194304, blocks count = 128, formatted = 2026-Nov-30 07:48:51
+~[690912]; 2026-11-30; 12:56:08.907; TRACE; /MultimediaStorage.T3cx130: Command #14 executing: N12_GLOBAL__N_112CAsyncVolume13CAnyOperationE
+== выдержка T3gx130 (г): заголовок и снятие команды
+2943:~[687754]; 2026-11-30; 12:52:34.010; WARN; /MultimediaStorage.T3gx130/V{/mnt/diskf/t3-g-130.afs}: Header block is not valid:
+3373:~[686313]; 2026-11-30; 12:52:45.407; TRACE; /MultimediaStorage.T3gx130: - ENTER(0x0x7ffe3ea3c370) - void CStorage::Format(int, CORBA::UShort, CORBA::Boolean)
+3374:~[686313]; 2026-11-30; 12:52:45.407; TRACE; /MultimediaStorage.T3gx130: - LEAVE(0x0x7ffe3ea3c370) - void CStorage::Format(int, CORBA::UShort, CORBA::Boolean)
+3375:~[686313]; 2026-11-30; 12:52:45.407; INFO; /MultimediaStorage.T3gx130: Storage::Volume (handle = 1) formatted.
+3376:~[687754]; 2026-11-30; 12:52:45.407; WARN; /MultimediaStorage.T3gx130: Volume state has changed: /mnt/diskf/t3-g-130.afs
+3377:~[687754]; 2026-11-30; 12:52:45.407; WARN; /MultimediaStorage.T3gx130: Command #6 aborted: N12_GLOBAL__N_112CAsyncVolume14CFormatCommandE
+3378:~[687754]; 2026-11-30; 12:52:45.407; TRACE; /MultimediaStorage.T3gx130: - LEAVE(0x0x7157bd3fd180) - void {anonymous}::CAsyncVolume::ThreadCycle() (time=11397 ms)
+== T3gx130: команды с 12:52
+2937:~[687754]; 2026-11-30; 12:52:34.010; TRACE; /MultimediaStorage.T3gx130: Command #5 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+3377:~[687754]; 2026-11-30; 12:52:45.407; WARN; /MultimediaStorage.T3gx130: Command #6 aborted: N12_GLOBAL__N_112CAsyncVolume14CFormatCommandE
+3459:~[688159]; 2026-11-30; 12:53:05.414; TRACE; /MultimediaStorage.T3gx130: Command #7 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+3970:~[688672]; 2026-11-30; 12:53:36.429; TRACE; /MultimediaStorage.T3gx130: Command #8 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+4476:~[689076]; 2026-11-30; 12:54:07.440; TRACE; /MultimediaStorage.T3gx130: Command #9 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+4980:~[689542]; 2026-11-30; 12:54:38.454; TRACE; /MultimediaStorage.T3gx130: Command #10 executing: N12_GLOBAL__N_112CAsyncVolume12SLoadCommandE
+== строк Format: в обоих журналах
+.run/t3tr/logs/APP_HOST.MultimediaStorageT3cx130.log:0
+.run/t3tr/logs/APP_HOST.MultimediaStorageT3gx130.log:0

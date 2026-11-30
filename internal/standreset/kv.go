@@ -231,7 +231,7 @@ var standIgnoredPatch = map[string]bool{"devices": true}
 type standPatch struct {
 	// timezone — подмена пояса /me (В-85): SetTimeZone меняет пояс ОС стенда (Н-84).
 	timezone string
-	// hiddenIDs — объекты, которые бакенд не показывает в перечнях /units (В-81, К-33).
+	// hiddenIDs — объекты, которые бакенд не показывает в перечнях /units (В-81, К-36).
 	hiddenIDs []string
 }
 

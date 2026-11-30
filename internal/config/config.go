@@ -55,7 +55,7 @@ type DevLogin struct {
 	// User и Password — учётка NGP из CONFIGURATOR_DEV_NGP_USER и CONFIGURATOR_DEV_NGP_PASSWORD.
 	User, Password string
 	// ActAsPassword — CONFIGURATOR_TEST_ACTAS_PASSWORD: пароль учётки actAs на стенде, если он
-	// не совпадает с Password (В-82). Пусто — actAs входит с Password (К-34).
+	// не совпадает с Password (В-82). Пусто — actAs входит с Password (В-82).
 	ActAsPassword string
 	// ActAsPasswords — свой пароль логина actAs на стенде (Б-3, решение владельца 2026-11-30):
 	// пары CONFIGURATOR_TEST_ACTAS_USER/_PASSWORD и CONFIGURATOR_STAND_NARROW_NGP_USER/_PASSWORD

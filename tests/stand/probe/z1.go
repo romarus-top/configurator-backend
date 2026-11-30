@@ -525,7 +525,12 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 	// stalearch — только по явному -z1-phases stalearch: камера с привязкой к удалённому хранилищу (В3).
 	if phases != "" && want("stalearch") {
 		mark("stalearch")
-		z.phaseStaleArchive(tag, gap)
+		z.phaseStaleArchive(tag, gap, true)
+	}
+	// stalearchnf — то же без force_add_units (открытый вопрос ACR-89595), только явно.
+	if phases != "" && want("stalearchnf") {
+		mark("stalearchnf")
+		z.phaseStaleArchive(tag, gap, false)
 	}
 	if want("vol") {
 		mark("vol")
@@ -555,7 +560,12 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("volfmtro")
 		z.phaseVolFmtRO(tag, gap)
 	}
-	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volfmt") || want("volfmto") || want("volfmtro") || want("volrm") {
+	// volfmttr — П-С-39: «в» и «г» Т3 при TRACE на Node1, только явно.
+	if phases != "" && want("volfmttr") {
+		mark("volfmttr")
+		z.phaseVolFmtTrace(tag, gap)
+	}
+	if want("vol") || want("voli") || want("volrec") || want("volst") || want("volfmt") || want("volfmto") || want("volfmtro") || (phases != "" && want("volfmttr")) || want("volrm") {
 		mark("volrm")
 		z.phaseVolRm(tag, gap)
 	}

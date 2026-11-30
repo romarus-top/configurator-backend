@@ -1,0 +1,91 @@
+узел Node1, адрес 192.168.1.51:12011
+== З1 (ЗАПИСЬ): старт 2026-11-30T11:36:55+05:00, журнал .run/z1/z1-20261130-113655.jsonl, фазы "stalearchnf"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-11-30T06:41:55Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-11-30T06:41:55Z
+t=   0.0s Z1     первый пакет через 4 мс, событий 86
+t=   0.0s Z1     пакет 2: событий 120
+t=   0.1s Z2     первый пакет через 6 мс, событий 86
+t=   0.1s Z2     пакет 2: событий 120
+t=   6.1s ==     фаза stalearchnf
+t=   6.1s Z1     пакет 6: событий 1
+t=   6.1s Z2     пакет 6: событий 1
+t=   6.1s Z1     пакет 7: событий 2
+t=   6.1s Z2     пакет 7: событий 2
+t=   6.1s Z1     пакет 10: событий 1
+t=   6.1s Z2     пакет 10: событий 1
+t=   6.1s Z2     пакет 11: событий 2
+t=   6.1s Z1     пакет 11: событий 2
+t=   6.1s W      шаг 1 [Node1] хранилище SA (удалим): {"added":["hosts/Node1/MultimediaStorage.SA613"]} err=<nil>
+t=   7.2s Z1     пакет 14: событий 2
+t=   7.2s Z2     пакет 14: событий 2
+t=   7.2s Z1     пакет 15: событий 1
+t=   7.2s Z2     пакет 15: событий 1
+t=   9.2s Z1     пакет 19: событий 1
+t=   9.2s Z2     пакет 19: событий 1
+t=   9.2s Z1     пакет 20: событий 2
+t=   9.2s Z2     пакет 20: событий 2
+t=   9.2s Z2     пакет 23: событий 1
+t=   9.2s Z1     пакет 23: событий 1
+t=   9.2s Z1     пакет 24: событий 2
+t=   9.2s Z2     пакет 24: событий 2
+t=   9.2s W      шаг 2 [Node1] удалить хранилище SA: {} err=<nil>
+t=   9.2s ФАКТ   stalearch: удаление хранилища hosts/Node1/MultimediaStorage.SA613 — {}
+t=  10.8s Z2     пакет 27: событий 2
+t=  10.8s Z1     пакет 27: событий 2
+t=  12.2s W      шаг 3 [Node1] SA камера без force_add_units (вид бакенда): {"failed":[{"uid":"hosts/Node1","type":"Node","units":[{"type":"DeviceIpint","properties":[{"id":"address","valueString":"127.0.0.1"},{"id":"archiveBinding","valueString":"hosts/Node1/MultimediaStorage.SA613/MultimediaStorage"},{"id":"display_name","valueString":"SA вид бакенда 613"},{"id":"enabled","valueBool":false},{"id":"model","valueString":"Virtual"},{"id":"port","valueInt32":80},{"id":"recordingMode","valueString":"always"},{"id":"user","valueString":"root"},{"id":"vendor","valueString":"Virtual"}]}]}],"failedReason":[{"description":"fanout request has failed"}]} err=failed 1
+t=  12.2s ФАКТ   stalearch: без force_add_units ответ {"failed":[{"uid":"hosts/Node1","type":"Node","units":[{"type":"DeviceIpint","properties":[{"id":"address","valueString":"127.0.0.1"},{"id":"archiveBinding","valueString":"hosts/Node1/MultimediaStorage.SA613/MultimediaStorage"},{"id":"display_name","valueString":"SA вид бакенда 613"},{"id":"enabled","valueBool":false},{"id":"model","valueString":"Virtual"},{"id":"port","valueInt32":80},{"id":"recordingMode","valueString":"always"},{"id":"user","valueString":"root"},{"id":"vendor","valueString":"Virtual"}]}]}],"failedReason":[{"description":"fanout request has failed"}]}
+t=  12.2s ФАКТ   stalearch: вид бакенда archiveBinding="hosts/Node1/MultimediaStorage.SA613/MultimediaStorage" force_add_units=false → устройство ""
+t=  15.2s W      шаг 4 [Node1] SA камера без force_add_units (голый uid): {"failed":[{"uid":"hosts/Node1","type":"Node","units":[{"type":"DeviceIpint","properties":[{"id":"address","valueString":"127.0.0.1"},{"id":"archiveBinding","valueString":"hosts/Node1/MultimediaStorage.SA613"},{"id":"display_name","valueString":"SA голый uid 613"},{"id":"enabled","valueBool":false},{"id":"model","valueString":"Virtual"},{"id":"port","valueInt32":80},{"id":"recordingMode","valueString":"always"},{"id":"user","valueString":"root"},{"id":"vendor","valueString":"Virtual"}]}]}],"failedReason":[{"description":"fanout request has failed"}]} err=failed 1
+t=  15.2s ФАКТ   stalearch: без force_add_units ответ {"failed":[{"uid":"hosts/Node1","type":"Node","units":[{"type":"DeviceIpint","properties":[{"id":"address","valueString":"127.0.0.1"},{"id":"archiveBinding","valueString":"hosts/Node1/MultimediaStorage.SA613"},{"id":"display_name","valueString":"SA голый uid 613"},{"id":"enabled","valueBool":false},{"id":"model","valueString":"Virtual"},{"id":"port","valueInt32":80},{"id":"recordingMode","valueString":"always"},{"id":"user","valueString":"root"},{"id":"vendor","valueString":"Virtual"}]}]}],"failedReason":[{"description":"fanout request has failed"}]}
+t=  15.2s ФАКТ   stalearch: голый uid archiveBinding="hosts/Node1/MultimediaStorage.SA613" force_add_units=false → устройство ""
+t=  18.3s ==     фаза cleanup
+t=  21.0s Z1     пакет 34: событий 50
+t=  21.0s Z2     пакет 34: событий 50
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1796020615059356613)
+  пакетов 34, пустых 20, событий 273
+  первый пакет через 4 мс после открытия, последний t=21.0s
+  промежутки между пакетами: min 0s, медиана 199ms, p95 2.873s, max 4.532s
+      2  ET_ArchiveChangedEvent ArchiveChangedEvent
+      3  ET_CameraArmStateEvent CacheableEvent
+      2  ET_CameraArmStateEvent CacheableEvent external
+      3  ET_CameraArmStateEvent CameraArmStateEvent
+      2  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+      2  ET_ComponentChangedEvent ComponentChangedEvent
+      2  ET_ConfigChangedEvent ConfigChangedEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent
+      2  ET_IpDeviceStateChangedEvent CacheableEvent external
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     52  ET_ObjectActivatedEvent CacheableEvent
+     39  ET_ObjectActivatedEvent CacheableEvent external
+     56  ET_ObjectActivatedEvent ObjectActivatedEvent
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     50  ET_ObjectActivatedEvent RenewCachedEvent
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1796020615059356613)
+  пакетов 34, пустых 20, событий 273
+  первый пакет через 6 мс после открытия, последний t=21.0s
+  промежутки между пакетами: min 0s, медиана 101ms, p95 2.874s, max 4.113s
+      2  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      2  ET_CameraArmStateEvent CacheableEvent
+      3  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      3  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_ComponentChangedEvent ComponentChangedEvent external
+      2  ET_ConfigChangedEvent ConfigChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      7  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      7  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     39  ET_ObjectActivatedEvent CacheableEvent
+     52  ET_ObjectActivatedEvent CacheableEvent external
+     39  ET_ObjectActivatedEvent ObjectActivatedEvent
+     56  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     50  ET_ObjectActivatedEvent RenewCachedEvent external
+      1  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t=  21.3s -      конец, журнал .run/z1/z1-20261130-113655.jsonl, ошибок шагов 2

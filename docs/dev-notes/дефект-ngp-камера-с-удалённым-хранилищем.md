@@ -44,7 +44,17 @@ New run at 2026-11-30 02:41:09 +0500, PID=140614
 3. `scheduleAddUnits` ловит `XConfigurationError`, пишет «Can't add unit» и кладёт отказ в ответ. При `force_add_units` исключение дальше не идёт, и запрос продолжается (`../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2779-2785`).
 4. Затем `ChangeConfig` вызывает `loader.FlushChangedStates` (`../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2504`). Она обходит все элементы `m_custom` и вызывает `state.second->FlushChangedState(ch)` без проверки на пустой указатель (`../ngp.axxon/BL/NativeBL/BatchLoader.cpp:527-530`). Пустой элемент из шага 2 даёт разыменование нулевого указателя.
 
-Без `force_add_units` исключение уходит из `scheduleAddUnits` (`ConfigurationService.cpp:2784-2785`). Падает ли процесс в этом случае, мы не проверяли.
+## Без `force_add_units` падения нет
+
+Проверено на стенде 2026-11-30 пробой `go run ./tests/stand/probe -z1 -z1-phases stalearchnf` (тот же сценарий, вызов `ChangeConfig` без `force_add_units`). Вывод — `docs/dev-notes/работа/stalearchnf_stand.out.txt`.
+
+- Оба вида `archiveBinding` дают обычный ответ: устройство в `failed`, `failed_reason` с текстом «fanout request has failed» и кодом `CONFIG_ERROR_UNKNOWN` (код 0, в JSON не выводится; `stalearchnf_stand.out.txt:35-40`).
+- NativeBL Node1 не перезапускался: в журнале нет строки «New run» после 11:37, нового дампа нет. Обе подписки на события пробы остались открытыми до конца (`stalearchnf_stand.out.txt:67`, `:90`).
+- Журнал NativeBL на каждый вызов пишет две строки: «Can't add unit … configuration packet is not found or has not been loaded: MultimediaStorage.SA613» и «Can't change config. std exception: …».
+
+Путь по коду совпадает с ответом. Без `force_add_units` обработчик снова бросает исключение (`../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2783-2785`). Оно выходит из `continuation()` раньше `FlushChangedStates` (`:2486-2494`, `:2504`), поэтому пустой элемент `m_custom` никто не разыменовывает. Общий `catch (std::exception)` превращает отказ в `INTERNAL` (`:2044-2047`). Fanout-запрос к узлу получает ошибку и подставляет ответ `on_changeconfig_error` (`:2074-2081`, `:146-155`). Исходный код `CONFIG_ERROR_NOT_FOUND` клиенту не доходит.
+
+Значит, NativeBL падает только при `force_add_units=true`. Этот факт добавлен в ACR-89595 комментарием 6582856 (2026-11-30). Бакенд конфигуратора шлёт этот флаг при каждом добавлении (`internal/ngp/change.go:88`). Какие ещё клиенты его шлют, мы не проверяли.
 
 ## Ожидаемое поведение
 
@@ -55,16 +65,16 @@ New run at 2026-11-30 02:41:09 +0500, PID=140614
 
 ## Что значит для бакенда конфигуратора
 
-- Бакенд всегда шлёт `ForceAddUnits` при добавлении (`internal/ngp/change.go:88`). Хранилище, удалённое на другом экземпляре бакенда, может ещё лежать в индексе этого экземпляра до прихода события (ADR-024, вопрос В3). Тогда создание камеры с таким `archiveId` уронило бы NativeBL узла.
+- Бакенд всегда шлёт `ForceAddUnits` при добавлении (`internal/ngp/change.go:88`). Хранилище, удалённое на другом экземпляре бакенда, может ещё лежать в индексе этого экземпляра до прихода события (ADR-024, вопрос В3). Тогда создание камеры с таким `archiveId` уронило бы NativeBL узла. Без флага NGP не упал бы, но бакенд получил бы `CONFIG_ERROR_UNKNOWN` вместо «не найдено».
 - Обход с 2026-11-30: шаг создания камеры перед `AddDevice` читает хранилище из NGP через `ListUnitsStream`. Если хранилища нет, шаг отказывает `VALIDATION_FAILED /properties/archiveId` (`internal/opstep/creation.go`, `archiveRemovedInNGP`; тест `TestCreateCameraWithStorageRemovedInNGP`). Узкое окно между чтением и `AddDevice` остаётся (К-35, `docs/dev-notes/компромиссы.md`).
 - Поддельный NGP в этом случае отвечает `CONFIG_ERROR_NOT_FOUND` «archive is not found» и не падает.
 
 ## Открытое
 
 - Стек падения по дампу — за командой NGP: у нас нет прав на чтение `.dmp`.
-- Поведение без `force_add_units` не проверено.
+- Без `force_add_units` NGP отвечает «fanout request has failed» с кодом `CONFIG_ERROR_UNKNOWN`: исходный `CONFIG_ERROR_NOT_FOUND` теряется. Это не падение, но клиент не узнаёт причину отказа.
 
 ## Источники и ревизии
 
 - `../ngp.axxon`: ветка `task/PMD-6407_configurator_backend`, коммит `64aaee1c65`.
-- Стенд: сборка `5.8.0.129-e10b8d3028` (`tests/stand/PIN`), прогон 2026-11-30 02:40 (`docs/dev-notes/работа/stalearch_stand.out.txt`, журнал пробы `.run/z1/z1-20261130-024047.jsonl`, не в git).
+- Стенд: сборка `5.8.0.129-e10b8d3028` (`tests/stand/PIN`), прогон 2026-11-30 02:40 (`docs/dev-notes/работа/stalearch_stand.out.txt`, журнал пробы `.run/z1/z1-20261130-024047.jsonl`, не в git); прогон без `force_add_units` 2026-11-30 11:36 (`docs/dev-notes/работа/stalearchnf_stand.out.txt`, журнал `.run/z1/z1-20261130-113655.jsonl`, не в git).
