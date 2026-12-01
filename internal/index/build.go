@@ -341,6 +341,10 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 		if camera.Telemetry {
 			addSourcedValue(properties, "camera", "ptz", kinds.SourceTelemetry, true)
+			addSourcedValue(properties, "camera", "ptzEnabled", kinds.SourceTelemetry, camera.TelemetryEnabled)
+			if camera.PresetMax > 0 {
+				addSourcedValue(properties, "camera", "presetMax", kinds.SourceTelemetry, camera.PresetMax)
+			}
 		}
 
 		folders := make([]string, 0, len(camera.GroupIDs))
@@ -360,15 +364,16 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 		sort.Strings(folders)
 		if err := b.add("domain.Camera", Entry{
-			UID:        cameraID,
-			NGPUID:     camera.AccessPoint,
-			Name:       camera.Name,
-			DomainID:   domainID,
-			Folders:    folders,
-			Archives:   append([]string(nil), archives...),
-			Properties: properties,
-			Secrets:    secretPresence("camera", deviceSecrets[camera.DeviceID]),
-			Status:     Status{Link: cameraLink(camera.Activated)},
+			UID:                  cameraID,
+			NGPUID:               camera.AccessPoint,
+			Name:                 camera.Name,
+			DomainID:             domainID,
+			Folders:              folders,
+			Archives:             append([]string(nil), archives...),
+			Properties:           properties,
+			Secrets:              secretPresence("camera", deviceSecrets[camera.DeviceID]),
+			Status:               Status{Link: cameraLink(camera.Activated)},
+			TelemetryAccessPoint: camera.TelemetryAccessPoint,
 		}); err != nil {
 			return nil, err
 		}

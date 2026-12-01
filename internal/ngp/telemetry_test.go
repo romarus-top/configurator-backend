@@ -60,11 +60,53 @@ func TestTelemetryMoveZoomIris(t *testing.T) {
 	}
 }
 
+func TestListCamerasTelemetryAccessPoint(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	cameras, err := conn.ListCameras(ctx, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, camera := range cameras {
+		if camera.Telemetry {
+			if camera.TelemetryAccessPoint == "" || !camera.TelemetryEnabled || camera.PresetMax < 1 {
+				t.Fatalf("PTZ камеры: access_point=%q enabled=%v presetMax=%d", camera.TelemetryAccessPoint, camera.TelemetryEnabled, camera.PresetMax)
+			}
+			return
+		}
+	}
+	t.Fatal("в наборе нет PTZ камеры")
+}
+
+func TestTelemetryFocusWrapper(t *testing.T) {
+	var focus *ptz.CommonRequest
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{}, grpc.WithChainUnaryInterceptor(
+		func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+			if request, ok := req.(*ptz.CommonRequest); ok && method == ptz.TelemetryService_Focus_FullMethodName {
+				focus = request
+			}
+			return invoker(ctx, method, req, reply, cc, opts...)
+		}))
+	session, err := conn.TelemetryAcquire(ctx, telemetryAPForAdapter, "Node1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := conn.TelemetryFocus(ctx, telemetryAPForAdapter, session.ID, -0.25, true); err != nil {
+		t.Fatal(err)
+	}
+	if focus.GetSessionId() != session.ID || focus.GetValue() != -0.25 || !focus.GetMode().GetIsContinuous() {
+		t.Fatalf("Focus = %v", focus)
+	}
+}
+
 func TestTelemetryPresetWrappers(t *testing.T) {
 	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
 	code, err := conn.TelemetrySetPreset(ctx, telemetryAPForAdapter, 0, 90, "Исходный")
 	if err != nil || code != "NotError" {
 		t.Fatalf("TelemetrySetPreset = %q, %v", code, err)
+	}
+	infos, err := conn.TelemetryPresets(ctx, telemetryAPForAdapter)
+	if err != nil || len(infos) != 1 || infos[0].Position != 90 || infos[0].Preset.Label != "Исходный" || !infos[0].Preset.SavedOnDevice {
+		t.Fatalf("TelemetryPresets = %+v, %v", infos, err)
 	}
 	preset := ngp.TelemetryPreset{Label: "Новый", SavedOnDevice: true, AbsolutePan: 1, AbsoluteTilt: 2, AbsoluteZoom: 3}
 	if err := conn.TelemetryConfigurePreset(ctx, telemetryAPForAdapter, 90, preset); err != nil {

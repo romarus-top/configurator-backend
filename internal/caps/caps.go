@@ -19,6 +19,7 @@ var Declared = []string{
 	"retryFailedOperation", "revertOperation", "redoOperation",
 	"createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits",
 	"moveUnit", "runUnitAction", "runKindAction",
+	"putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw",
 }
 
 // Operation — одна операция контракта.

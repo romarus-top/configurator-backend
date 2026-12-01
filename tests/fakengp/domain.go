@@ -302,7 +302,13 @@ func (s *Server) makeDomainCamera(camera Camera, groupIDs []string, detectors []
 		})
 	}
 	if camera.Telemetry {
-		result.Ptzs = append(result.Ptzs, &domainpb.Telemetry{Enabled: enabled(camera.Props)})
+		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:520-530;
+		// точка — IpintConfiguratorHelper.cpp:1811-1814.
+		presetMax, _ := camera.Props["presetMax"].(float64)
+		result.Ptzs = append(result.Ptzs, &domainpb.Telemetry{
+			AccessPoint: camera.DeviceUID + "/TelemetryControl.0", Enabled: enabled(camera.Props),
+			Capabilities: &domainpb.TelemetryCapabilities{MaximumPresetCount: int32(presetMax)},
+		})
 	}
 	for _, detector := range detectors {
 		kind, _ := detector.Props["detectorKind"].(string)

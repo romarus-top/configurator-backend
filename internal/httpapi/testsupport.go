@@ -26,6 +26,11 @@ type Signaler interface {
 	Signal(ctx context.Context, deviceID string, online bool) error
 }
 
+// RawPoster подкладывает строку кассы в журнал поддельного NGP; standreset.HTTP подходит.
+type RawPoster interface {
+	PosRaw(ctx context.Context, source string, at time.Time, text string, clear bool) error
+}
+
 // TestSupport — служебные операции /test/* (CONFIGURATOR_TEST_SUPPORT=1).
 type TestSupport struct {
 	Enabled  bool
@@ -68,7 +73,7 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 			w.WriteHeader(http.StatusNoContent)
 		}),
 		"testClock":   notFound,
-		"testEvent":   t.event(notFound, linkSeen(sessions, source)),
+		"testEvent":   t.event(notFound, linkSeen(sessions, source), sessions, source),
 		"testPutKind": notFound,
 	}
 }
@@ -79,11 +84,13 @@ var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 // тот меняет связь камеры и шлёт ObjectActivatedEvent всем подписчикам, и запись меняет живой индекс
 // каждого экземпляра. deviceId поддельного NGP — uid набора, он же внешний uid (ADR-017), поэтому
 // передаётся как есть. fault тела не применяется, device.fault — 422: причину NGP новому подписчику
-// не повторяет (В-26 «б»). Остальные типы стенд не умеет. Образец — ../consolem/api/server.js:6286-6310.
+// не повторяет (В-26 «б»). pos.raw переводит внешний uid источника в его точку NGP и пишет
+// строку через управление поддельным NGP (В-98). Остальные типы стенд не умеет.
+// Образец — ../consolem/api/server.js:6286-6310.
 // Эталон меняет запись до ответа (../consolem/api/server.js:6290-6309), и тест читает её сразу.
 // Здесь запись меняет событие подписки, поэтому ответ ждёт его в индексе своего экземпляра
 // не дольше linkAwait. Другой экземпляр получает то же событие одновременно, но не ждётся.
-func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool) http.Handler {
+func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool, sessions Sessions, source IndexSource) http.Handler {
 	if t.Events == nil {
 		return fallback
 	}
@@ -92,13 +99,20 @@ func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context,
 			Type     string `json:"type"`
 			DeviceID string `json:"deviceId"`
 			Online   any    `json:"online"`
+			At       string `json:"at"`
+			Text     string `json:"text"`
+			Clear    bool   `json:"clear"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&req); err != nil {
 			problem.Write(w, invalid("", "тело не подходит под TestEventRequest: "+err.Error()))
 			return
 		}
+		if req.Type == "pos.raw" {
+			t.posRaw(w, r, req.DeviceID, req.At, req.Text, req.Clear, sessions, source)
+			return
+		}
 		if req.Type != "device.signal" {
-			problem.Write(w, invalid("type", "стенд поддельного NGP умеет только device.signal"))
+			problem.Write(w, invalid("type", "стенд поддельного NGP умеет только device.signal и pos.raw"))
 			return
 		}
 		if !uuidPattern.MatchString(req.DeviceID) {
@@ -133,6 +147,64 @@ func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context,
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"applied":true}` + "\n"))
 	})
+}
+
+func (t TestSupport) posRaw(w http.ResponseWriter, r *http.Request, uid, at, text string, clear bool, sessions Sessions, source IndexSource) {
+	if !uuidPattern.MatchString(uid) {
+		problem.Write(w, invalid("deviceId", "нужен uuid источника событий"))
+		return
+	}
+	if !clear && text == "" {
+		problem.Write(w, invalid("text", "строка кассы не должна быть пустой"))
+		return
+	}
+	var occurred time.Time
+	if at != "" {
+		parsed, err := time.Parse(time.RFC3339, at)
+		if err != nil {
+			problem.Write(w, invalid("at", "at должен быть датой и временем"))
+			return
+		}
+		occurred = parsed
+	}
+	poster, ok := t.Events.(RawPoster)
+	if !ok || sessions == nil || source == nil {
+		problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не умеет строки кассы"))
+		return
+	}
+	var ngpSource string
+	err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+		idx, err := source.Index(ctx, session)
+		if err != nil {
+			return err
+		}
+		entry, err := idx.Get(uid)
+		if err != nil {
+			return problem.New(http.StatusNotFound, problem.CodeNotFound, "источник событий не найден")
+		}
+		if entry.Kind != "eventsrc" {
+			return notSupported("/kind", "объект не является источником событий")
+		}
+		ngpSource = entry.NGPUID
+		return nil
+	})
+	if err == nil {
+		err = poster.PosRaw(r.Context(), ngpSource, occurred, text, clear)
+	}
+	if err != nil {
+		var p *problem.Problem
+		switch {
+		case errors.As(err, &p):
+			problem.Write(w, p)
+		case errors.Is(err, standreset.ErrUnknownDevice):
+			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "источник событий не найден"))
+		default:
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "строка кассы не передана"))
+		}
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(`{"applied":true}` + "\n"))
 }
 
 func invalid(field, msg string) *problem.Problem {

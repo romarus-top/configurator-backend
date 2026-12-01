@@ -313,18 +313,21 @@ func loadFullBindings(ctx context.Context, src deviceSource, bindings []Binding)
 // snapshotCamera переводит камеру ListCameras или BatchGetCameras в камеру снимка.
 func snapshotCamera(camera ngp.Camera) Camera {
 	converted := Camera{
-		AccessPoint: camera.AccessPoint,
-		DeviceID:    camera.DeviceID,
-		Name:        camera.DisplayName,
-		DisplayID:   camera.DisplayID,
-		IPAddress:   camera.IPAddress,
-		Port:        camera.Port,
-		Vendor:      camera.Vendor,
-		Model:       camera.Model,
-		GroupIDs:    append([]string(nil), camera.GroupIDs...),
-		Enabled:     camera.Enabled,
-		Activated:   camera.Activated,
-		Telemetry:   camera.Telemetry,
+		AccessPoint:          camera.AccessPoint,
+		DeviceID:             camera.DeviceID,
+		Name:                 camera.DisplayName,
+		DisplayID:            camera.DisplayID,
+		IPAddress:            camera.IPAddress,
+		Port:                 camera.Port,
+		Vendor:               camera.Vendor,
+		Model:                camera.Model,
+		GroupIDs:             append([]string(nil), camera.GroupIDs...),
+		Enabled:              camera.Enabled,
+		Activated:            camera.Activated,
+		Telemetry:            camera.Telemetry,
+		TelemetryAccessPoint: camera.TelemetryAccessPoint,
+		TelemetryEnabled:     camera.TelemetryEnabled,
+		PresetMax:            camera.PresetMax,
 	}
 	for i, stream := range camera.Streams {
 		converted.Streams = append(converted.Streams, Stream{

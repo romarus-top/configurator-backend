@@ -149,6 +149,15 @@ func (s *Server) Iris(_ context.Context, req *ptz.CommonRequest) (*emptypb.Empty
 	return &emptypb.Empty{}, nil
 }
 
+// Focus разделяет проверку сессии с остальными непрерывными командами
+// (proto/ngp/axxonsoft/bl/ptz/Telemetry.proto:437-449).
+func (s *Server) Focus(_ context.Context, req *ptz.CommonRequest) (*emptypb.Empty, error) {
+	if err := s.telemetryCommand(req.GetAccessPoint(), req.GetSessionId(), "Focus"); err != nil {
+		return nil, err
+	}
+	return &emptypb.Empty{}, nil
+}
+
 // SetPreset2 сохраняет подпись и положение пресета в состоянии камеры.
 // NGP: ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1071-1113;
 // стенд: stand_p21_ptz.out.txt:169-175.

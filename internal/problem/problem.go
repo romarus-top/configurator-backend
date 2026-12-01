@@ -24,6 +24,8 @@ const (
 	CodeVersionMismatch      = "VERSION_MISMATCH"
 	CodeBusy                 = "BUSY"
 	CodeNotRevertible        = "NOT_REVERTIBLE"
+	CodeDeviceOffline        = "DEVICE_OFFLINE"
+	CodeDeviceRefused        = "DEVICE_REFUSED"
 )
 
 // Problem — ошибка в форме контракта. Status в тело не попадает.

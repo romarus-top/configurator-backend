@@ -51,6 +51,9 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "stream", source: PropertySource{From: SourceArchiveBinding, Name: "stream_index"}},              // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:621-622
 	{kind: "camera", prop: "privacyMasks", source: PropertySource{From: SourcePrivacyMask, Name: "privacy_mask"}},           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560
 	{kind: "camera", prop: "ptz", source: PropertySource{From: SourceTelemetry, Name: "Telemetry"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1853
+	{kind: "camera", prop: "ptzEnabled", source: PropertySource{From: SourceTelemetry, Name: "enabled"}},                    // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:111-117
+	{kind: "camera", prop: "presetMax", source: PropertySource{From: SourceTelemetry, Name: "maximum_preset_count"}},        // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:526-530
+	{kind: "camera", prop: "presets", source: PropertySource{From: SourceTelemetry, Name: "GetPresetsInfo"}},                // NGP: ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1162-1218
 	{kind: "camera", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:123
 	{kind: "camera", prop: "login", source: PropertySource{From: SourceDevice, Name: "user"}},                               // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:122
 	{kind: "camera", prop: "short", source: PropertySource{From: SourceServiceData, Name: "short"}},                         // ADR-007: у short нет источника в NGP
