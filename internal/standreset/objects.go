@@ -85,13 +85,16 @@ type desiredDevice struct {
 	Channel     string `json:"channel"`
 	AccessPoint string `json:"accessPoint"`
 	// Streams — потоки канала по порядку (А-24-2): лишние сброс удаляет, у оставшихся возвращает
-	// resolution и fps. Пусто — потоки устройства сброс не трогает.
+	// resolution, fps и folder. Пусто — потоки устройства сброс не трогает.
 	Streams []desiredStream `json:"streams,omitempty"`
 }
 
 type desiredStream struct {
-	Res string `json:"res"`
-	FPS int32  `json:"fps"`
+	Res string `json:"res,omitempty"`
+	FPS int32  `json:"fps,omitempty"`
+	// Folder — путь к видеоролику камеры Virtual: свойство folder потока vstream-virtual
+	// (/opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:316-317). Пусто — не трогать.
+	Folder string `json:"folder,omitempty"`
 }
 
 // connectionProps — свойства подключения из желаемого состояния, которые надо записать в устройство.
@@ -696,6 +699,9 @@ func (o *Objects) restoreStreams(ctx context.Context, device desiredDevice) ([]n
 		}
 		if fps, _ := stream.Properties["fps"].(int32); want.FPS != 0 && fps != want.FPS {
 			props["fps"] = want.FPS
+		}
+		if want.Folder != "" && stringProperty(stream.Properties, "folder") != want.Folder {
+			props["folder"] = want.Folder
 		}
 		if len(props) > 0 {
 			changes = append(changes, ngp.UnitChange{UID: stream.UID, Type: "Streaming", Props: props})

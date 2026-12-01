@@ -1,0 +1,477 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p21dev 2026-12-01T19:19:38+05:00; фазы [export exportnodes exportrights]
+
+=== export: П-С-65; общий предел 15 мин
+
+проверка точки архива AliceBlue
+  запрос: {"accessPoints":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage.0"],"displayMode":4}
+  ответ (8ms): {"units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue","displayId":"AliceBlue","type":"MultimediaStorage","displayName":"Archive AliceBlue","accessPoint":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage","units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526","displayId":"/opt/AxxonSoft/AxxonNext/Archive","type":"ArchiveVolume","status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}],"status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}]}
+заданная точка архива не подтверждена: hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage.0; поиск под hosts/Node1/MultimediaStorage.AliceBlue
+
+ListUnits хранилища AliceBlue для поиска точки архива
+  запрос: {"unitUids":["hosts/Node1/MultimediaStorage.AliceBlue"],"displayMode":4}
+  ответ (4ms): {"units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue","displayId":"AliceBlue","type":"MultimediaStorage","displayName":"Archive AliceBlue","accessPoint":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage","units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526","displayId":"/opt/AxxonSoft/AxxonNext/Archive","type":"ArchiveVolume","status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}],"status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}]}
+  найдена точка архива: hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage
+
+ListSessions до пробы admin
+  запрос: {"pageSize":100}
+  страница: sessions=0 next_page_token="" (2ms)
+
+--- архивное видео MKV
+
+архивное видео MKV: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447","endTimestamp":"20261201T141838.447"},"stream":{"format":"MKV"}}}
+  ответ (7ms): {"startedSessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced"}
+
+архивное видео MKV: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+архивное видео MKV: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео MKV: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео MKV: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file.mkv","size":"14274625","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/x-matroska","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file.mkv","size":"14274625","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/x-matroska","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.mkv","size":"14274625","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/x-matroska","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced","filePath":"file.mkv","chunkSizeKb":"32"}
+  скачано байт=14274625 chunks=436 первые_16_hex=1a45dfa3a34286810142f7810142f281 (72ms); файл не сохранён
+
+DestroySession admin hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced
+  запрос: {"sessionId":"hosts/Node1/8a6f1ef7-3568-4eea-a7d5-f6b788f40ced"}
+  ответ (3ms): {}
+
+--- архивное видео AVI
+
+архивное видео AVI: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447","endTimestamp":"20261201T141838.447"},"stream":{"format":"AVI"}}}
+  ответ (935ms): {"startedSessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5"}
+
+архивное видео AVI: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+архивное видео AVI: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео AVI: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео AVI: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file [1.DeviceIpint].srt","size":"7267","minTimestamp":"14000101T000000","maxTimestamp":"14000101T000000.125000","mimeType":"application/x-srt","timezone":300},{"path":"file.avi","size":"16037022","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/x-msvideo","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file [1.DeviceIpint].srt","size":"7267","minTimestamp":"14000101T000000","maxTimestamp":"14000101T000000.125000","mimeType":"application/x-srt","timezone":300},{"path":"file.avi","size":"16037022","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/x-msvideo","timezone":300}],"succeeded":true}}
+  файлов в результате: 2
+  файл: {"path":"file [1.DeviceIpint].srt","size":"7267","minTimestamp":"14000101T000000","maxTimestamp":"14000101T000000.125000","mimeType":"application/x-srt","timezone":300}
+  файл: {"path":"file.avi","size":"16037022","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/x-msvideo","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5","filePath":"file [1.DeviceIpint].srt","chunkSizeKb":"32"}
+  скачано байт=7267 chunks=1 первые_16_hex=300a30303a30303a30302c303030202d (1ms); файл не сохранён
+
+DestroySession admin hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5
+  запрос: {"sessionId":"hosts/Node1/79352dac-fdb2-4a13-9673-73a08bb62ff5"}
+  ответ (1ms): {}
+
+--- архивное видео EXE
+
+архивное видео EXE: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447","endTimestamp":"20261201T141838.447"},"stream":{"format":"EXE"}}}
+  ответ (7ms): {"startedSessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f"}
+
+архивное видео EXE: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+архивное видео EXE: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео EXE: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео EXE: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file.exe","size":"37511030","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"application/exe","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file.exe","size":"37511030","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"application/exe","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.exe","size":"37511030","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"application/exe","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f","filePath":"file.exe","chunkSizeKb":"32"}
+  скачано байт=37511030 chunks=1145 первые_16_hex=4d5a90000300000004000000ffff0000 (189ms); файл не сохранён
+
+DestroySession admin hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f
+  запрос: {"sessionId":"hosts/Node1/a6d7ab63-1244-4cae-bd5d-36d13985617f"}
+  ответ (10ms): {}
+
+--- архивное видео MP4
+
+архивное видео MP4: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447","endTimestamp":"20261201T141838.447"},"stream":{"format":"MP4"}}}
+  ответ (811ms): {"startedSessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f"}
+
+архивное видео MP4: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+архивное видео MP4: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео MP4: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+архивное видео MP4: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file.mp4","size":"14268420","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.423000","result":{"files":[{"path":"file.mp4","size":"14268420","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.mp4","size":"14268420","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.673000","mimeType":"video/mp4","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f","filePath":"file.mp4","chunkSizeKb":"32"}
+  скачано байт=14268420 chunks=436 первые_16_hex=0000001c6674797069736f6d00000200 (70ms); файл не сохранён
+
+DestroySession admin hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f
+  запрос: {"sessionId":"hosts/Node1/e934c2cc-14ee-4052-8818-172937be2d5f"}
+  ответ (2ms): {}
+
+--- кадр архива JPEG
+
+кадр архива JPEG: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447"},"snapshot":{"format":"JPEG"}}}
+  ответ (937ms): {"startedSessionId":"hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b"}
+
+кадр архива JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+кадр архива JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр архива JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр архива JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","result":{}}}
+  ход изменился: {"state":"S_COMPLETED","result":{}}
+  файлов в результате: 0
+  DownloadFile пропущен: файлов нет
+
+DestroySession admin hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b
+  запрос: {"sessionId":"hosts/Node1/147ad505-36df-4ac2-9d18-5809f6e1e86b"}
+  ответ (1ms): {}
+
+--- кадр живого источника JPEG
+
+кадр живого источника JPEG: StartSession admin
+  запрос: {"sessionOptions":{"live":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"}]},"snapshot":{"format":"JPEG"}}}
+  ответ (3ms): {"startedSessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded"}
+
+кадр живого источника JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+кадр живого источника JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр живого источника JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр живого источника JPEG: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141958.300000","result":{"files":[{"path":"file.jpg","size":"354997","minTimestamp":"20261201T141958.300000","maxTimestamp":"20261201T141958.425000","mimeType":"image/jpeg","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141958.300000","result":{"files":[{"path":"file.jpg","size":"354997","minTimestamp":"20261201T141958.300000","maxTimestamp":"20261201T141958.425000","mimeType":"image/jpeg","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.jpg","size":"354997","minTimestamp":"20261201T141958.300000","maxTimestamp":"20261201T141958.425000","mimeType":"image/jpeg","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded","filePath":"file.jpg","chunkSizeKb":"32"}
+  скачано байт=354997 chunks=11 первые_16_hex=ffd8fffe00104c61766335382e35342e (3ms); файл не сохранён
+
+DestroySession admin hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded
+  запрос: {"sessionId":"hosts/Node1/a78811bd-a3b9-47a1-b1b4-7b4f5e7bfded"}
+  ответ (3ms): {}
+
+--- кадр архива PDF
+
+кадр архива PDF: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447"},"snapshot":{"format":"PDF"}}}
+  ответ (1.005s): {"startedSessionId":"hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd"}
+
+кадр архива PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+кадр архива PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр архива PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd"}
+  ответ (2ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр архива PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","result":{}}}
+  ход изменился: {"state":"S_COMPLETED","result":{}}
+  файлов в результате: 0
+  DownloadFile пропущен: файлов нет
+
+DestroySession admin hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd
+  запрос: {"sessionId":"hosts/Node1/2733ff1f-49cf-4ac0-82c0-ad0ae384e9bd"}
+  ответ (3ms): {}
+
+--- кадр живого источника PDF
+
+кадр живого источника PDF: StartSession admin
+  запрос: {"sessionOptions":{"live":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"}]},"snapshot":{"format":"PDF"}}}
+  ответ (6ms): {"startedSessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143"}
+
+кадр живого источника PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+кадр живого источника PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр живого источника PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+кадр живого источника PDF: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T142004.298000","result":{"files":[{"path":"file.pdf","size":"383627","minTimestamp":"20261201T142004.298000","maxTimestamp":"20261201T142004.423000","mimeType":"application/pdf","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T142004.298000","result":{"files":[{"path":"file.pdf","size":"383627","minTimestamp":"20261201T142004.298000","maxTimestamp":"20261201T142004.423000","mimeType":"application/pdf","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.pdf","size":"383627","minTimestamp":"20261201T142004.298000","maxTimestamp":"20261201T142004.423000","mimeType":"application/pdf","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143","filePath":"file.pdf","chunkSizeKb":"32"}
+  скачано байт=383627 chunks=12 первые_16_hex=255044462d312e330a25b7beadaa0a31 (3ms); файл не сохранён
+
+DestroySession admin hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143
+  запрос: {"sessionId":"hosts/Node1/f1b84cb9-6fd8-4321-9c5e-57f4903d3143"}
+  ответ (4ms): {}
+
+--- две камеры в одной сессии
+
+две камеры в одной сессии: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]},{"origin":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447","endTimestamp":"20261201T141838.447"},"stream":{"format":"MP4"}}}
+  ответ (1.007s): {"startedSessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc"}
+
+две камеры в одной сессии: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+две камеры в одной сессии: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+две камеры в одной сессии: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+две камеры в одной сессии: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.430000","result":{"files":[{"path":"file.mp4","size":"32285548","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.680000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141838.430000","result":{"files":[{"path":"file.mp4","size":"32285548","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.680000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.mp4","size":"32285548","minTimestamp":"20261201T141746.372000","maxTimestamp":"20261201T141838.680000","mimeType":"video/mp4","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc","filePath":"file.mp4","chunkSizeKb":"32"}
+  скачано байт=32285548 chunks=986 первые_16_hex=000000206674797069736f6d00000200 (152ms); файл не сохранён
+
+DestroySession admin hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc
+  запрос: {"sessionId":"hosts/Node1/242742b0-618e-4f94-b65d-7d30f5f5a1cc"}
+  ответ (4ms): {}
+
+--- интервал без записи: сутки год назад
+
+интервал без записи: сутки год назад: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20251201T142010.747","endTimestamp":"20251202T142010.747"},"stream":{"format":"MP4"}}}
+  ответ (857ms): {"startedSessionId":"hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d"}
+
+интервал без записи: сутки год назад: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+интервал без записи: сутки год назад: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+интервал без записи: сутки год назад: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+интервал без записи: сутки год назад: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d"}
+  ответ (1ms): {"sessionState":{"state":"S_COMPLETED","result":{}}}
+  ход изменился: {"state":"S_COMPLETED","result":{}}
+  файлов в результате: 0
+  DownloadFile пропущен: файлов нет
+
+DestroySession admin hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d
+  запрос: {"sessionId":"hosts/Node1/f4fd5ae4-4804-4055-9c57-f8556a3f653d"}
+  ответ (1ms): {}
+
+сессия для StopSession посреди хода: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141738.447","endTimestamp":"20261201T141838.447"},"stream":{"format":"MP4"}}}
+  ответ (5ms): {"startedSessionId":"hosts/Node1/65b4af2c-ea00-4c2d-b8c6-2b08735a38e9"}
+
+StopSession сразу после StartSession
+  запрос: {"sessionId":"hosts/Node1/65b4af2c-ea00-4c2d-b8c6-2b08735a38e9"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+GetSessionState после StopSession
+  запрос: {"sessionId":"hosts/Node1/65b4af2c-ea00-4c2d-b8c6-2b08735a38e9"}
+  ответ (0s): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+DestroySession admin hosts/Node1/65b4af2c-ea00-4c2d-b8c6-2b08735a38e9
+  запрос: {"sessionId":"hosts/Node1/65b4af2c-ea00-4c2d-b8c6-2b08735a38e9"}
+  ответ (1ms): {}
+
+GetSessionState после DestroySession
+  запрос: {"sessionId":"hosts/Node1/65b4af2c-ea00-4c2d-b8c6-2b08735a38e9"}
+  ошибка NotFound "There is no session with provided ID" (1ms)
+
+ListSessions после пробы admin
+  запрос: {"pageSize":100}
+  страница: sessions=0 next_page_token="" (2ms)
+
+=== exportnodes: П-С-66
+
+проверка точки архива AliceBlue
+  запрос: {"accessPoints":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage.0"],"displayMode":4}
+  ответ (4ms): {"units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue","displayId":"AliceBlue","type":"MultimediaStorage","displayName":"Archive AliceBlue","accessPoint":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage","units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526","displayId":"/opt/AxxonSoft/AxxonNext/Archive","type":"ArchiveVolume","status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}],"status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}]}
+заданная точка архива не подтверждена: hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage.0; поиск под hosts/Node1/MultimediaStorage.AliceBlue
+
+ListUnits хранилища AliceBlue для поиска точки архива
+  запрос: {"unitUids":["hosts/Node1/MultimediaStorage.AliceBlue"],"displayMode":4}
+  ответ (3ms): {"units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue","displayId":"AliceBlue","type":"MultimediaStorage","displayName":"Archive AliceBlue","accessPoint":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage","units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526","displayId":"/opt/AxxonSoft/AxxonNext/Archive","type":"ArchiveVolume","status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}],"status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}]}
+  найдена точка архива: hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage
+
+сессия через Node1 для чтения через Node2: StartSession admin
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141814.641","endTimestamp":"20261201T141914.641"},"stream":{"format":"MP4"}}}
+  ответ (5ms): {"startedSessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615"}
+узел-владелец файлов из session_id: Node1 (полный id hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615)
+
+ListSessions через Node2 admin
+  запрос: {"pageSize":100}
+  session_id=hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615 state=S_RUNNING last_frame="14000101T000000" succeeded=false files=0
+  страница: sessions=1 next_page_token="" (5ms)
+
+GetSessionState через Node2: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+GetSessionState через Node2: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615"}
+  ответ (4ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+GetSessionState через Node2: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+GetSessionState через Node2: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615"}
+  ответ (2ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141914.605000","result":{"files":[{"path":"file.mp4","size":"16326492","minTimestamp":"20261201T141814.347000","maxTimestamp":"20261201T141914.855000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141914.605000","result":{"files":[{"path":"file.mp4","size":"16326492","minTimestamp":"20261201T141814.347000","maxTimestamp":"20261201T141914.855000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.mp4","size":"16326492","minTimestamp":"20261201T141814.347000","maxTimestamp":"20261201T141914.855000","mimeType":"video/mp4","timezone":300}
+
+DownloadFile admin
+  запрос: {"sessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615","filePath":"file.mp4","chunkSizeKb":"32"}
+  скачано байт=16326492 chunks=499 первые_16_hex=0000001c6674797069736f6d00000200 (297ms); файл не сохранён
+перезапуск узла и часовой срок жизни сессии — не проверяется пробой
+
+DestroySession admin hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615
+  запрос: {"sessionId":"hosts/Node1/37dbcc02-70c3-4068-aca6-039b4b1e6615"}
+  ответ (3ms): {}
+
+=== exportrights: П-С-67; права u1 не меняются
+
+ListUserGlobalPermissions u1
+  запрос: {}
+  ответ (1ms): {"permissions":{"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2":{"unrestrictedAccess":"UNRESTRICTED_ACCESS_NO","mapsAccess":"MAP_ACCESS_FORBID","featureAccess":["FEATURE_ACCESS_LAYOUTS_TAB","FEATURE_ACCESS_SEARCH","FEATURE_ACCESS_WEB_UI_LOGIN","FEATURE_ACCESS_ALLOW_UNPROTECTED_EXPORT","FEATURE_ACCESS_EXPORT"],"restrictions":{"forceUsernameWatermarking":false,"personalData":{"prohibitFaceRecognition":false,"prohibitLicensePlateRecognition":false,"prohibitSimilaritySearch":false,"prohibitVehicleRecognition":false},"prohibitPasswordChange":false},"alertAccess":"ALERT_ACCESS_FORBID","bookmarkAccess":"BOOKMARK_ACCESS_NO","userRightsSetupAccess":"USER_RIGHTS_SETUP_ACCESS_NO","defaultCameraAccess":"CAMERA_ACCESS_ARCHIVE","defaultMicrophoneAccess":"MICROPHONE_ACCESS_FORBID","defaultTelemetryPriority":"TELEMETRY_PRIORITY_NO_ACCESS","defaultArchiveAccess":"ARCHIVE_ACCESS_FULL","defaultAcfaAccess":"ACFA_ACCESS_FORBID","defaultVideowallAccess":"VIDEOWALL_ACCESS_FORBID","defaultPluginAccess":"PLUGIN_ACCESS_FORBID","archiveViewRestrictions":{"depthHours":"0"},"defaultMacrosAccess":"MACROS_ACCESS_FORBID"}}}
+
+GetRestrictedConfig u1
+  запрос: {}
+  ответ (2ms): {"currentUser":{"index":"947c9c8d-d39f-43bd-8012-0b668d7d0ab6","login":"u1","name":"u1","dateCreated":"20261123T221444","enabled":true,"restrictions":{"webCount":2147483647,"mobileCount":2147483647},"extraFields":{"CompanyId":"","IpAddress":"","SocialId":""}},"currentRoles":[{"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2","name":"operator","timezoneId":"00000000-0000-0000-0000-000000000000"}],"allRoles":[{"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2","name":"operator"},{"index":"9745b902-2a36-4035-bdd6-012e0dae66c0","name":"admin"}],"pwdPolicy":[{"guid":"7aec9386-6c15-40e2-8027-1171ad277cf2","minimumPasswordLength":"1","complexityRequirements":"NONE","allowRememberMeFeature":true}],"systemIntegrityReactionModes":["SIRM_SHOW_WARNING_TO_ADMIN_ONLY"]}
+  роль u1: {"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2","name":"operator","timezoneId":"00000000-0000-0000-0000-000000000000"}
+
+проверка точки архива AliceBlue
+  запрос: {"accessPoints":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage.0"],"displayMode":4}
+  ответ (5ms): {"units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue","displayId":"AliceBlue","type":"MultimediaStorage","displayName":"Archive AliceBlue","accessPoint":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage","units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526","displayId":"/opt/AxxonSoft/AxxonNext/Archive","type":"ArchiveVolume","status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}],"status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}]}
+заданная точка архива не подтверждена: hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage.0; поиск под hosts/Node1/MultimediaStorage.AliceBlue
+
+ListUnits хранилища AliceBlue для поиска точки архива
+  запрос: {"unitUids":["hosts/Node1/MultimediaStorage.AliceBlue"],"displayMode":4}
+  ответ (3ms): {"units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue","displayId":"AliceBlue","type":"MultimediaStorage","displayName":"Archive AliceBlue","accessPoint":"hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage","units":[{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveVolume.98423085-d64f-4159-b0e7-a70401375526","displayId":"/opt/AxxonSoft/AxxonNext/Archive","type":"ArchiveVolume","status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"},{"uid":"hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA","displayId":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","type":"ArchiveContext","stripped":true,"configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}],"status":"UNIT_STATUS_ACTIVE","configName":"hosts/Node1/MultimediaStorage.AliceBlue","configEtag":"117270.117270.117270.0.117270"}]}
+  найдена точка архива: hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage
+
+--- StartSession и DownloadFile от u1
+
+StartSession и DownloadFile от u1: StartSession u1
+  запрос: {"sessionOptions":{"archive":{"sources":[{"origin":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","storages":["hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage"]}],"startTimestamp":"20261201T141817.973","endTimestamp":"20261201T141917.973"},"stream":{"format":"MP4"}}}
+  ответ (688ms): {"startedSessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d"}
+
+StartSession и DownloadFile от u1: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+  ход изменился: {"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}
+
+StartSession и DownloadFile от u1: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d"}
+  ответ (2ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+StartSession и DownloadFile от u1: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d"}
+  ответ (1ms): {"sessionState":{"state":"S_RUNNING","lastFrameTimestamp":"14000101T000000","result":{}}}
+
+StartSession и DownloadFile от u1: опрос GetSessionState
+  запрос: {"sessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d"}
+  ответ (2ms): {"sessionState":{"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141917.961000","result":{"files":[{"path":"file.mp4","size":"16375960","minTimestamp":"20261201T141816.347000","maxTimestamp":"20261201T141918.211000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}}
+  ход изменился: {"state":"S_COMPLETED","lastFrameTimestamp":"20261201T141917.961000","result":{"files":[{"path":"file.mp4","size":"16375960","minTimestamp":"20261201T141816.347000","maxTimestamp":"20261201T141918.211000","mimeType":"video/mp4","timezone":300}],"succeeded":true}}
+  файлов в результате: 1
+  файл: {"path":"file.mp4","size":"16375960","minTimestamp":"20261201T141816.347000","maxTimestamp":"20261201T141918.211000","mimeType":"video/mp4","timezone":300}
+
+DownloadFile u1
+  запрос: {"sessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d","filePath":"file.mp4","chunkSizeKb":"32"}
+  скачано байт=16375960 chunks=500 первые_16_hex=0000001c6674797069736f6d00000200 (87ms); файл не сохранён
+
+DestroySession u1 hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d
+  запрос: {"sessionId":"hosts/Node1/cd742df9-d78c-4e42-ab5d-bab92ce1b10d"}
+  ответ (3ms): {}

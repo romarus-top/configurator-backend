@@ -10,6 +10,7 @@ import (
 	"bufio"
 	"context"
 	"crypto/rand"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -45,9 +46,10 @@ func fail(format string, a ...any) {
 }
 
 func main() {
-	camera := flag.String("camera", "", "имя новой виртуальной камеры (Virtual/Virtual)")
+	camera := flag.String("camera", "", "имя новой виртуальной камеры вендора Virtual (модель — -model)")
 	node := flag.String("node", "Node1", "узел NGP для камеры")
 	id := flag.String("id", "", "номер устройства display_id")
+	model := flag.String("model", "Virtual", "модель вендора Virtual для -camera (например, TestDevice: Ipint.Virtual.rep:505-541)")
 	enabled := flag.Bool("enabled", true, "камера включена")
 	detector := flag.String("detector", "", "значение detector нового AVDetector (перечисление factory видеоканала, probe -factory)")
 	channel := flag.String("channel", "", "uid видеоканала для -detector")
@@ -58,8 +60,9 @@ func main() {
 	uidCheck := flag.Bool("uid-check", false, "ЗАПИСЬ (П-С-5): создать, удалить и снова создать пробные устройство, хранилище, папку и детектор; сверить uid; пробные объекты удаляются")
 	dump := flag.Bool("dump", false, "только чтение: дерево узлов домена с uid, типом, номером и ключевыми свойствами")
 	disks := flag.String("disks", "", "только чтение: блочные устройства узла, как их видит бакенд (ListDisks)")
+	streams := flag.Bool("streams", false, "только чтение: потоки каналов камер из tests/stand/desired.json — folder (путь к видеоролику Virtual), resolution, fps; печатает streams для desired.json")
 	flag.Parse()
-	if *removeFolder != "" || *uidCheck || *dump || *disks != "" {
+	if *removeFolder != "" || *uidCheck || *dump || *disks != "" || *streams {
 		// проверка ниже не нужна
 	} else if *folder != "" {
 		if *members == "" {
@@ -111,6 +114,10 @@ func main() {
 		}
 		return
 	}
+	if *streams {
+		dumpStreams(ctx, conn)
+		return
+	}
 	if *disks != "" {
 		list, err := conn.ListDisks(ctx, *disks)
 		if err != nil {
@@ -141,7 +148,7 @@ func main() {
 	// Свойства — как у шага создания камеры бакенда (internal/opstep/creation.go:337-350).
 	// Учётка камеры — значения по умолчанию модели Virtual из каталога NGP (DevicesCatalog).
 	props := map[string]any{
-		"vendor": "Virtual", "model": "Virtual", "display_id": *id, "display_name": *camera,
+		"vendor": "Virtual", "model": *model, "display_id": *id, "display_name": *camera,
 		"address": "127.0.0.1", "port": int32(80), "user": "root", "password": "root", "enabled": *enabled,
 	}
 	uid, result, err := conn.AddDevice(ctx, *node, props)
@@ -321,5 +328,38 @@ func checkUIDs(ctx context.Context, conn *ngp.Conn) {
 	fmt.Printf("папка GUID %s: после пересоздания найдена=%v, членов %d (до удаления было 1)\n", guid, found, len(members))
 	if err := conn.ChangeGroups(ctx, nil, []ngp.Group{group}); err != nil {
 		fail("удаление пробной папки: %v", err)
+	}
+}
+
+// dumpStreams печатает потоки каналов камер желаемого состояния: folder — путь к видеоролику камеры
+// Virtual (/opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:316-317), и строку streams для desired.json.
+func dumpStreams(ctx context.Context, conn *ngp.Conn) {
+	var desired struct {
+		Devices []struct {
+			DisplayID string `json:"displayId"`
+			Channel   string `json:"channel"`
+		} `json:"devices"`
+	}
+	b, err := os.ReadFile("tests/stand/desired.json")
+	if err != nil || json.Unmarshal(b, &desired) != nil {
+		fail("tests/stand/desired.json: %v", err)
+	}
+	for _, d := range desired.Devices {
+		units, _, _, err := conn.ListUnitsStream(ctx, []string{d.Channel}, 5)
+		if err != nil || len(units) != 1 {
+			fmt.Printf("камера %s: канал %s не прочитан: %v\n", d.DisplayID, d.Channel, err)
+			continue
+		}
+		var out []map[string]any
+		for _, child := range units[0].Children {
+			if child.Type != "Streaming" {
+				continue
+			}
+			fmt.Printf("камера %s %s: folder=%q resolution=%v fps=%v\n", d.DisplayID, child.UID,
+				child.Properties["folder"], child.Properties["resolution"], child.Properties["fps"])
+			out = append(out, map[string]any{"res": child.Properties["resolution"], "fps": child.Properties["fps"], "folder": child.Properties["folder"]})
+		}
+		js, _ := json.Marshal(out)
+		fmt.Printf("камера %s streams: %s\n", d.DisplayID, js)
 	}
 }

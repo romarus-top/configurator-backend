@@ -450,6 +450,11 @@ func applyStreamChange(st *Store, cameraIndex, streamIndex int, unit *configpb.U
 				stream.FPS = value.ValueInt32
 				stream.Props["fps"] = float64(value.ValueInt32)
 			}
+		case "folder":
+			// Путь к видеоролику камеры Virtual — свойство потока vstream-virtual
+			// (/opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:316-317). UNVERIFIED: форма
+			// значения в ListUnits не сверена со стендом.
+			stream.Props["folder"] = property.GetValueString()
 		}
 	}
 	stream.Unit = Unit{UID: stream.UID, Kind: "stream", Name: stream.Name, ParentID: stream.ParentID, Folders: stream.Folders, Props: stream.Props, Link: stream.Link}

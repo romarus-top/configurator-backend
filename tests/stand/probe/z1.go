@@ -56,6 +56,8 @@ func z1Prop(name string, v any) *configpb.Property {
 		p.Value = &configpb.Property_ValueBool{ValueBool: v}
 	case int32:
 		p.Value = &configpb.Property_ValueInt32{ValueInt32: v}
+	case float64:
+		p.Value = &configpb.Property_ValueDouble{ValueDouble: v}
 	default:
 		fail("z1Prop %s: тип %T", name, v)
 	}
@@ -448,7 +450,7 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 	stamp := start.UnixNano()
 	streams := map[string]*evStream{}
 	for _, n := range []*m1Node{n1, n2} {
-		ev := &evProbe{j: j, ev: eventspb.NewDomainNotifierClient(n.cc), filter: m1Filter(m1Types, false)}
+		ev := &evProbe{j: j, ev: eventspb.NewDomainNotifierClient(n.cc), filter: m1Filter(z1EventTypes(phases), false)}
 		name := "Z" + n.name[4:]
 		if s, err := ev.open(ctx, name, fmt.Sprintf("cfg-probe-z1-%s-%d", name, stamp), n.sys.Token, 10*time.Second); err != nil {
 			j.note(name, "открыть не удалось: %v", err)
@@ -551,6 +553,13 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 	if phases != "" && want("volro") {
 		mark("volro")
 		z.phaseVolRO(tag, gap)
+	}
+	// Этап 2.1, S1 (tests/stand/probe/p21arch.go): только по явному списку фаз.
+	for _, ph := range []string{"hist21", "bm21", "bind21", "edge21", "rec21", "rec21off"} {
+		if phases != "" && want(ph) {
+			mark(ph)
+			z.phase21(ph, tag)
+		}
 	}
 	if want("vol") {
 		mark("vol")

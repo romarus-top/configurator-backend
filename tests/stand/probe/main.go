@@ -162,6 +162,8 @@ func main() {
 	catalog := flag.String("catalog", "", "каталог устройств: производители и модели, где встречается подстрока")
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
 	b2 := flag.Bool("b2", false, "ЗАПИСЬ: волна Б2с — добавление и удаление хранилища и тома под u1 без права архивов (Б2-2); пробные T2b2x* и t2-b2-* на Node1 удаляются, остатки — -z1 -z1-phases volrm")
+	p21dev := flag.Bool("p21dev", false, "ЗАПИСЬ: проба 2.1 — PTZ, POS и выгрузки (П-С-63…67); сессии и пробный пресет удаляются, права не меняются")
+	p21devPhases := flag.String("p21dev-phases", "", "фазы -p21dev через запятую: ptz,pos,export,exportnodes,exportrights; пусто — все")
 	e2 := flag.Bool("e2", false, "ЗАПИСЬ: волна Е2 плана С-пробы-П-С-29-36 — PullEvents на Node1 и Node2; arch — устройство «Е2 …» Virtual IP server и BatchGetArchives(FULL) встроенного архива (П-С-34, право u1 к каналу 3 возвращается); kv — по 30 созданий, перезаписей и удалений SharedKV через каждый узел (П-С-35); cache — RenewCachedEvent и WithdrawCachedEvent при удалении устройства (П-С-36); журнал .run/e2/")
 	e2Phases := flag.String("e2-phases", "", "фазы -e2 через запятую: arch,kv,cache; пусто — все")
 	e2CacheWait := flag.Duration("e2-cache-wait", 6*time.Minute+30*time.Second, "сколько -e2 cache держит подписки от открытия до разбора продлений")
@@ -237,6 +239,10 @@ func main() {
 	}
 	if *b2 {
 		probeB2(nodes, creds)
+		return
+	}
+	if *p21dev {
+		probeP21Dev(nodes, creds, *p21devPhases)
 		return
 	}
 	if *w5 {

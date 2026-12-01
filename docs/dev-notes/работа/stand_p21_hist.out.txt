@@ -1,0 +1,314 @@
+узел Node1, адрес 192.168.1.51:11141
+== З1 (ЗАПИСЬ): старт 2026-12-01T19:11:39+05:00, журнал .run/z1/z1-20261201-191139.jsonl, фазы "hist21"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-12-01T14:16:39Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-12-01T14:16:39Z
+t=   0.0s Z1     первый пакет через 5 мс, событий 100
+t=   0.1s Z1     пакет 2: событий 100
+t=   0.1s Z1     пакет 3: событий 42
+t=   0.1s Z1     пакет 4: событий 78
+t=   0.1s Z1     пакет 5: событий 44
+t=   0.1s Z1     пакет 6: событий 60
+t=   0.1s Z2     первый пакет через 4 мс, событий 100
+t=   0.1s Z2     пакет 2: событий 100
+t=   0.1s Z2     пакет 3: событий 86
+t=   0.1s Z2     пакет 4: событий 68
+t=   0.1s Z2     пакет 5: событий 70
+t=   6.1s ==     фаза hist21
+t=   6.1s ФАКТ   П-С-58 тома AliceBlue: 98423085-d64f-4159-b0e7-a70401375526=MOUNTED ro=false progress=14 used=153767109 cap=1073741824
+t=   6.1s ФАКТ   П-С-58 тома AntiqueWhite: 4ad71fca-1a26-424c-9786-1821d30f3ac3=MOUNTED ro=false progress=— used=2371791 cap=1073741824
+t=   6.1s ФАКТ   П-С-58 каналы камер 1 и 2: hosts/Node1/DeviceIpint.1/VideoChannel.0 [VideoChannel] [channel_id={"readonly":true} comment={} enabled={} overlayTextSettings={"attributes":[{"jsonProtoMessage":{"messageName":"axxonsoft.bl.domain.OverlayTextSettings"}}]} isVideoBufferOn={} videoBufferSize={} fisheyeCircleCalibration={} alternativeCameraName={} panomorphFitToFrame={} panomorphViewType={} cameraType={} secondAlternativeCameraName={} panomorphCameraLens={} panomorphCameraPosition={} isPanomorphOn={} timeOffset={"attributes":[{"deviceProperty":{}}]}]
+t=   6.1s ФАКТ   П-С-58 каналы камер 1 и 2: hosts/Node1/DeviceIpint.2/VideoChannel.0 [VideoChannel] [channel_id={"readonly":true} comment={} enabled={} overlayTextSettings={"attributes":[{"jsonProtoMessage":{"messageName":"axxonsoft.bl.domain.OverlayTextSettings"}}]} isVideoBufferOn={} videoBufferSize={} fisheyeCircleCalibration={} alternativeCameraName={} panomorphFitToFrame={} panomorphViewType={} cameraType={} secondAlternativeCameraName={} panomorphCameraLens={} panomorphCameraPosition={} isPanomorphOn={} timeOffset={"attributes":[{"deviceProperty":{}}]}]
+t=   6.1s Z1     пакет 11: событий 2
+t=   6.1s Z2     пакет 11: событий 2
+t=   6.1s Z2     пакет 14: событий 2
+t=   6.1s Z1     пакет 14: событий 2
+t=   6.1s Z1     пакет 15: событий 6
+t=   6.1s Z2     пакет 15: событий 6
+t=   6.1s W      шаг 1 [Node1] П-С-58 подготовка: камера 1 → AliceBlue, constant_recording: {"added":["hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=   6.2s Z2     пакет 22: событий 2
+t=   6.2s Z1     пакет 22: событий 2
+t=   6.2s Z2     пакет 25: событий 2
+t=   6.2s Z1     пакет 25: событий 2
+t=   6.2s Z2     пакет 28: событий 5
+t=   6.2s Z1     пакет 28: событий 5
+t=   6.2s W      шаг 2 [Node1] П-С-58 подготовка: камера 1 → AntiqueWhite (SMB), constant_recording: {"added":["hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=   6.2s Z2     пакет 31: событий 2
+t=   6.2s Z1     пакет 31: событий 2
+t=   6.3s Z1     пакет 34: событий 2
+t=   6.3s Z2     пакет 34: событий 2
+t=   6.3s Z1     пакет 37: событий 5
+t=   6.3s Z2     пакет 37: событий 5
+t=   6.3s W      шаг 3 [Node1] П-С-58 подготовка: камера 2 → AliceBlue, constant_recording: {"added":["hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  53.1s Z2     пакет 67: событий 1
+t=  53.1s Z1     пакет 67: событий 1
+t=  53.1s Z1     пакет 70: событий 1
+t=  53.1s Z2     пакет 70: событий 1
+t=  53.1s Z1     пакет 71: событий 2
+t=  53.1s Z2     пакет 71: событий 2
+t=  53.1s Z1     пакет 74: событий 4
+t=  53.1s Z2     пакет 74: событий 4
+t=  53.2s Z1     пакет 77: событий 2
+t=  53.2s Z2     пакет 77: событий 2
+t=  53.2s Z1     пакет 78: событий 1
+t=  53.2s Z2     пакет 78: событий 1
+t=  54.6s Z2     пакет 80: событий 2
+t=  54.6s Z1     пакет 81: событий 2
+t=  55.9s Z1     пакет 82: событий 3
+t=  55.9s Z2     пакет 82: событий 3
+t=  59.0s Z2     пакет 84: событий 39
+t=  59.0s Z1     пакет 84: событий 39
+t=  65.9s Z1     пакет 90: событий 3
+t=  65.9s Z2     пакет 90: событий 3
+t=  66.3s Z2     пакет 92: событий 1
+t=  66.3s Z1     пакет 92: событий 1
+t=  66.4s Z2     пакет 95: событий 1
+t=  66.4s Z1     пакет 95: событий 1
+t=  66.4s Z1     пакет 96: событий 2
+t=  66.4s Z2     пакет 96: событий 2
+t=  66.4s W      шаг 4 [Node1] П-С-58 разрыв: камера 2 constant_recording=false: {} err=<nil>
+t=  79.6s Z2     пакет 110: событий 1
+t=  79.6s Z1     пакет 111: событий 1
+t=  79.6s Z2     пакет 111: событий 1
+t=  79.6s Z1     пакет 112: событий 1
+t=  79.6s Z2     пакет 114: событий 1
+t=  79.6s Z1     пакет 115: событий 1
+t=  79.7s Z1     пакет 122: событий 2
+t=  79.7s Z2     пакет 121: событий 2
+t=  79.8s Z1     пакет 123: событий 1
+t=  79.8s Z2     пакет 122: событий 1
+t=  87.5s Z2     пакет 128: событий 2
+t=  87.5s Z1     пакет 128: событий 2
+t=  88.1s Z1     пакет 129: событий 2
+t=  88.1s Z2     пакет 129: событий 2
+t=  96.3s Z1     пакет 136: событий 1
+t=  96.3s Z2     пакет 136: событий 1
+t=  96.3s Z1     пакет 139: событий 1
+t=  96.3s Z2     пакет 139: событий 1
+t=  96.3s Z2     пакет 140: событий 1
+t=  96.3s Z1     пакет 140: событий 1
+t=  96.4s Z1     пакет 147: событий 1
+t=  96.5s Z2     пакет 147: событий 1
+t=  96.5s Z1     пакет 148: событий 1
+t=  96.5s Z2     пакет 148: событий 1
+t=  96.5s Z1     пакет 151: событий 2
+t=  96.5s Z2     пакет 151: событий 2
+t=  96.5s Z2     пакет 152: событий 2
+t=  96.5s Z1     пакет 152: событий 2
+t=  96.5s Z1     пакет 154: событий 1
+t=  96.5s Z2     пакет 153: событий 1
+t=  96.5s W      шаг 5 [Node1] П-С-58 разрыв окончен: камера 2 constant_recording=true: {} err=<nil>
+t= 100.7s Z2     пакет 161: событий 55
+t= 100.7s Z1     пакет 162: событий 55
+t= 104.9s Z2     пакет 165: событий 2
+t= 104.9s Z1     пакет 166: событий 2
+t= 116.3s Z1     пакет 174: событий 1
+t= 116.3s Z2     пакет 174: событий 1
+t= 116.3s Z1     пакет 177: событий 1
+t= 116.3s Z2     пакет 177: событий 1
+t= 116.3s Z2     пакет 178: событий 2
+t= 116.3s Z1     пакет 178: событий 2
+t= 116.4s Z1     пакет 183: событий 2
+t= 116.4s Z2     пакет 183: событий 2
+t= 116.4s Z1     пакет 184: событий 1
+t= 116.4s Z2     пакет 184: событий 1
+t= 141.5s ФАКТ   П-С-58 запись начата 135 с назад
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=true live=true replicaSrc=false origin=""
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8 media="hosts/Node1/DeviceIpint.1/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.1/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31 media="hosts/Node1/AVDetector.114/SourceEndpoint.vmda" origin="hosts/Node1/AVDetector.114/SourceEndpoint.vmda" mime="application/vmda" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50 media="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.1/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.1/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/DeviceIpint.1/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.1/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.1/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/DeviceIpint.1/Sources/src.0 media="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31 media="hosts/Node1/AVDetector.114/SourceEndpoint.vmda" origin="hosts/Node1/AVDetector.114/SourceEndpoint.vmda" mime="application/vmda" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50 media="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8 media="hosts/Node1/DeviceIpint.1/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.1/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0 привязок нет
+t= 141.5s ФАКТ   П-С-58 привязки Node1: hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.6/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.6/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/DeviceIpint.6/Sources/src.0 media="hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 141.5s ФАКТ   П-С-58 привязки Node1:     источник hosts/Node1/DeviceIpint.6/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.6/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.6/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.video:0:0 1 ч: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.0] max=50 mode=SM_EXACT (2 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.video:0:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.0] max=50 mode=SM_APPROXIMATE (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.video:0:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.0] max=1 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.video:0:0 40 сут: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.0] max=1000 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.video:0:0: GetCalendar 31 сут: Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.0" дней 0 []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.audio:0 1 ч: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.audio:0] max=50 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.audio:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.audio:0] max=50 mode=SM_APPROXIMATE (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.audio:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.audio:0] max=1 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.audio:0 40 сут: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/Sources/src.audio:0] max=1000 mode=SM_EXACT (0 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.1 SourceEndpoint.audio:0: GetCalendar 31 сут: Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.1/Sources/src.audio:0" дней 0 []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.video:0:0 1 ч: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.0] max=50 mode=SM_EXACT (2 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.video:0:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.0] max=50 mode=SM_APPROXIMATE (2 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.video:0:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.0] max=1 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.video:0:0 40 сут: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.0] max=1000 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.video:0:0: GetCalendar 31 сут: Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.0" дней 0 []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.audio:0 1 ч: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.audio:0] max=50 mode=SM_EXACT (3 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.audio:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.audio:0] max=50 mode=SM_APPROXIMATE (2 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.audio:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.audio:0] max=1 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.audio:0 40 сут: GetHistory2 Node1 [hosts/Node1/DeviceIpint.2/Sources/src.audio:0] max=1000 mode=SM_EXACT (0 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.2 SourceEndpoint.audio:0: GetCalendar 31 сут: Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.2/Sources/src.audio:0" дней 0 []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.video:0:0 1 ч: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.0] max=50 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.video:0:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.0] max=50 mode=SM_APPROXIMATE (2 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.5s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.video:0:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.0] max=1 mode=SM_EXACT (3 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.video:0:0 40 сут: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.0] max=1000 mode=SM_EXACT (2 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.video:0:0: GetCalendar 31 сут: Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.0" дней 0 []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.audio:0 1 ч: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.audio:0] max=50 mode=SM_EXACT (0 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.audio:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.audio:0] max=50 mode=SM_APPROXIMATE (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.audio:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.audio:0] max=1 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.audio:0 40 сут: GetHistory2 Node1 [hosts/Node1/DeviceIpint.6/Sources/src.audio:0] max=1000 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.audio:0" result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 встроенный DeviceIpint.6 SourceEndpoint.audio:0: GetCalendar 31 сут: Unavailable "Can't resolve reference to hosts/Node1/DeviceIpint.6/Sources/src.audio:0" дней 0 []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.vmda 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=50 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.vmda 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=50 mode=SM_APPROXIMATE (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.vmda 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=1 mode=SM_EXACT (2 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.vmda 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=1000 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.vmda: GetCalendar 31 сут: ok дней 0 []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=50 mode=SM_EXACT (2 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=50 mode=SM_APPROXIMATE (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=1 mode=SM_EXACT (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=1000 mode=SM_EXACT (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0: GetCalendar 31 сут: ok дней 0 []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=50 mode=SM_EXACT (2 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.4 с назад … 0.0 с назад, 88.4 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=50 mode=SM_APPROXIMATE (1 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.4 с назад … 0.0 с назад, 88.4 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=1 mode=SM_EXACT (2 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.4 с назад … 0.0 с назад, 88.4 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=1000 mode=SM_EXACT (2 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.4 с назад … 0.0 с назад, 88.4 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0: GetCalendar 31 сут: ok дней 1 [4005072000000=2026-12-01T00:00:00Z(остаток суток 0 мс)]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=50 mode=SM_EXACT (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=50 mode=SM_APPROXIMATE (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=1 mode=SM_EXACT (2 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=1000 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.audio:0: GetCalendar 31 сут: ok дней 0 []
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (3 мс): ok result=FULL интервалов 3 (по возрастанию) [[304.8 с назад … 160.2 с назад, 144.6 с] [126.9 с назад … 75.3 с назад, 51.6 с] [55.7 с назад … 0.0 с назад, 55.7 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_APPROXIMATE (2 мс): ok result=FULL интервалов 2 (по возрастанию) [[304.8 с назад … 75.3 с назад, 229.5 с] [55.7 с назад … 0.0 с назад, 55.7 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=1 mode=SM_EXACT (1 мс): ok result=PARTIAL интервалов 1 (по возрастанию) [[304.8 с назад … 160.2 с назад, 144.6 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=1000 mode=SM_EXACT (2 мс): ok result=FULL интервалов 3 (по возрастанию) [[304.8 с назад … 160.2 с назад, 144.6 с] [126.9 с назад … 75.3 с назад, 51.6 с] [55.7 с назад … 0.0 с назад, 55.7 с]]
+t= 141.6s ФАКТ   П-С-58 AliceBlue SourceEndpoint.video:0:0: GetCalendar 31 сут: ok дней 1 [4005072000000=2026-12-01T00:00:00Z(остаток суток 0 мс)]
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.vmda 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=50 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.vmda 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=50 mode=SM_APPROXIMATE (2 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.vmda 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=1 mode=SM_EXACT (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.vmda 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.16B939DB-1207-C585-B94A-3C96BE69DE31] max=1000 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.vmda: GetCalendar 31 сут: ok дней 0 []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.audio:0 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=50 mode=SM_EXACT (3 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.audio:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=50 mode=SM_APPROXIMATE (2 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.audio:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=1 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.6s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.audio:0 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.2262F3A0-9D59-CD41-FC31-A03FE86722D8] max=1000 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.7s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.audio:0: GetCalendar 31 сут: ok дней 0 []
+t= 141.7s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.video:0:0 1 ч: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=50 mode=SM_EXACT (1 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.5 с назад … 0.0 с назад, 88.5 с]]
+t= 141.7s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.video:0:0 1 ч APPROX: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=50 mode=SM_APPROXIMATE (1 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.5 с назад … 0.0 с назад, 88.5 с]]
+t= 141.7s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.video:0:0 1 ч max=1: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=1 mode=SM_EXACT (1 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.5 с назад … 0.0 с назад, 88.5 с]]
+t= 141.7s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.video:0:0 40 сут: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.77BB25F7-E487-BC12-1138-7E673F1DCE50] max=1000 mode=SM_EXACT (2 мс): ok result=FULL интервалов 1 (по возрастанию) [[88.5 с назад … 0.0 с назад, 88.5 с]]
+t= 141.7s ФАКТ   П-С-58 AntiqueWhite SourceEndpoint.video:0:0: GetCalendar 31 сут: ok дней 1 [4005072000000=2026-12-01T00:00:00Z(остаток суток 0 мс)]
+t= 141.7s ФАКТ   П-С-58 опорный источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370
+t= 141.7s ФАКТ   П-С-58 min_gap_ms=0: ok result=FULL [[304.7 с назад … 160.0 с назад] [126.8 с назад … 75.2 с назад] [55.6 с назад … -0.1 с назад]]
+t= 141.7s ФАКТ   П-С-58 min_gap_ms=1000: ok result=FULL [[304.7 с назад … 160.0 с назад] [126.8 с назад … 75.2 с назад] [55.6 с назад … -0.1 с назад]]
+t= 141.7s ФАКТ   П-С-58 min_gap_ms=60000: ok result=FULL [[304.7 с назад … -0.1 с назад]]
+t= 141.7s ФАКТ   П-С-58 через Node2: GetHistory2 Node2 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (4 мс): ok result=FULL интервалов 3 (по возрастанию) [[304.9 с назад … 160.2 с назад, 144.6 с] [126.9 с назад … 75.3 с назад, 51.6 с] [55.8 с назад … 0.0 с назад, 55.8 с]]
+t= 141.7s ФАКТ   П-С-58 через Node2: GetCalendar 31 сут: ok дней 1 [4005072000000=2026-12-01T00:00:00Z(остаток суток 0 мс)]
+t= 141.7s ФАКТ   П-С-58 обратные границы: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (1 мс): ok result=FULL интервалов 3 (по возрастанию) [[304.9 с назад … 160.2 с назад, 144.6 с] [126.9 с назад … 75.4 с назад, 51.6 с] [55.8 с назад … 0.0 с назад, 55.8 с]]
+t= 141.7s ФАКТ   П-С-58 begin=end: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (1 мс): ok result=FULL интервалов 1 (по возрастанию) [[9.0 с назад … 0.0 с назад, 9.0 с]]
+t= 141.7s ФАКТ   П-С-58 окно внутри записи (−20…−10 с): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (2 мс): ok result=FULL интервалов 1 (по возрастанию) [[20.7 с назад … 9.1 с назад, 11.6 с]]
+t= 141.7s ФАКТ   П-С-58 будущее: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 141.7s ФАКТ   П-С-58 max=0: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=0 mode=SM_EXACT (1 мс): ok result=FULL интервалов 3 (по возрастанию) [[304.9 с назад … 160.2 с назад, 144.6 с] [127.0 с назад … 75.4 с назад, 51.6 с] [55.8 с назад … 0.0 с назад, 55.8 с]]
+t= 141.7s ФАКТ   П-С-58 нет точки: GetHistory2 Node1 [hosts/Node1/MultimediaStorage.NoSuchColor/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=50 mode=SM_EXACT (1 мс): Unavailable "Can't resolve reference to hosts/Node1/MultimediaStorage.NoSuchColor/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370" result=FULL интервалов 0 (по возрастанию) []
+t= 141.7s ФАКТ   П-С-58 точка камеры вместо источника: GetHistory2 Node1 [hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] max=50 mode=SM_EXACT (1 мс): Internal "system exception, ID 'IDL:omg.org/CORBA/BAD_OPERATION:1.0'\nUnknown vendor minor code id (0), minor code = 0, completed = NO\n" result=FULL интервалов 0 (по возрастанию) []
+t= 141.7s ФАКТ   П-С-58 GetCalendar окно 2026-12-01T13:14:00.724430122Z…2026-12-01T14:14:00.724430122Z: ok [2026-12-01T00:00:00Z]
+t= 141.7s ФАКТ   П-С-58 GetCalendar окно 2026-12-01T00:00:00Z…2026-12-01T14:14:00.724430122Z: ok [2026-12-01T00:00:00Z]
+t= 141.7s ФАКТ   П-С-58 GetCalendar окно 2026-12-01T00:00:00.001Z…2026-12-01T14:14:00.724430122Z: ok [2026-12-01T00:00:00Z]
+t= 141.7s ФАКТ   П-С-58 GetCalendar окно 2026-11-30T14:14:00.724430122Z…2026-12-02T14:14:00.724430122Z: ok [2026-12-01T00:00:00Z]
+t= 141.7s ФАКТ   П-С-58 10 запросов подряд за 10 мин (код/результат/интервалов): map[ok/FULL/3:10]
+t= 141.7s ФАКТ   П-С-58 GetHistoryStream hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 1 ч (3 мс): ok порций 1 интервалов 3
+t= 153.9s Z1     пакет 206: событий 3
+t= 153.9s Z2     пакет 206: событий 3
+t= 154.1s Z2     пакет 207: событий 4
+t= 154.1s Z1     пакет 207: событий 4
+t= 161.7s ФАКТ   П-С-58 GetHistoryStream hosts/Node1/DeviceIpint.1/Sources/src.0 1 ч (20000 мс): DeadlineExceeded "context deadline exceeded" порций 0 интервалов 0
+t= 161.7s Z1     пакет 214: событий 2
+t= 161.7s Z2     пакет 214: событий 2
+t= 161.8s Z2     пакет 217: событий 2
+t= 161.8s Z1     пакет 217: событий 2
+t= 161.8s Z1     пакет 218: событий 78
+t= 161.8s Z1     пакет 219: событий 60
+t= 161.8s Z1     пакет 220: событий 5
+t= 161.8s Z1     пакет 221: событий 42
+t= 161.8s Z1     пакет 222: событий 44
+t= 161.8s Z2     пакет 218: событий 5
+t= 161.8s Z2     пакет 223: событий 68
+t= 161.8s Z2     пакет 224: событий 70
+t= 161.8s Z2     пакет 225: событий 86
+t= 161.8s W      шаг 6 [Node1] уборка привязки камеры 2: {} err=<nil>
+t= 161.9s Z2     пакет 228: событий 2
+t= 161.9s Z1     пакет 229: событий 2
+t= 161.9s Z1     пакет 232: событий 2
+t= 161.9s Z2     пакет 231: событий 2
+t= 161.9s Z2     пакет 232: событий 7
+t= 161.9s Z1     пакет 233: событий 7
+t= 161.9s W      шаг 7 [Node1] уборка привязки hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA: {} err=<nil>
+t= 161.9s Z1     пакет 240: событий 2
+t= 161.9s Z2     пакет 239: событий 2
+t= 161.9s Z2     пакет 242: событий 2
+t= 161.9s Z2     пакет 243: событий 6
+t= 161.9s Z1     пакет 243: событий 2
+t= 161.9s Z1     пакет 244: событий 6
+t= 162.0s W      шаг 8 [Node1] уборка привязки hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXDCL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA: {} err=<nil>
+t= 162.0s ==     фаза cleanup
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1796134299217974773)
+  пакетов 250, пустых 185, событий 859
+  первый пакет через 5 мс после открытия, последний t=164.4s
+  промежутки между пакетами: min 0s, медиана 4ms, p95 3.442s, max 3.449s
+     16  ET_ArchiveChangedEvent ArchiveChangedEvent
+     12  ET_CameraArmStateEvent CacheableEvent
+      6  ET_CameraArmStateEvent CacheableEvent external
+     12  ET_CameraArmStateEvent CameraArmStateEvent
+      6  ET_CameraArmStateEvent CameraArmStateEvent external
+      8  ET_CameraArmStateEvent RenewCachedEvent
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+     12  ET_CameraChangedEvent CameraChangedEvent
+     36  ET_ConfigChangedEvent ConfigChangedEvent
+     16  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent
+     34  ET_IpDeviceStateChangedEvent CacheableEvent
+      6  ET_IpDeviceStateChangedEvent CacheableEvent external
+     38  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      6  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     13  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    165  ET_ObjectActivatedEvent CacheableEvent
+    105  ET_ObjectActivatedEvent CacheableEvent external
+    165  ET_ObjectActivatedEvent ObjectActivatedEvent
+    105  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     55  ET_ObjectActivatedEvent RenewCachedEvent
+     39  ET_ObjectActivatedEvent RenewCachedEvent external
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1796134299217974773)
+  пакетов 248, пустых 185, событий 859
+  первый пакет через 4 мс после открытия, последний t=164.4s
+  промежутки между пакетами: min 0s, медиана 38ms, p95 3.444s, max 3.45s
+     16  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      6  ET_CameraArmStateEvent CacheableEvent
+     12  ET_CameraArmStateEvent CacheableEvent external
+      6  ET_CameraArmStateEvent CameraArmStateEvent
+     12  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+      8  ET_CameraArmStateEvent RenewCachedEvent external
+     12  ET_CameraChangedEvent CameraChangedEvent external
+     36  ET_ConfigChangedEvent ConfigChangedEvent external
+     16  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent external
+      6  ET_IpDeviceStateChangedEvent CacheableEvent
+     34  ET_IpDeviceStateChangedEvent CacheableEvent external
+      6  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     38  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     13  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    105  ET_ObjectActivatedEvent CacheableEvent
+    165  ET_ObjectActivatedEvent CacheableEvent external
+    105  ET_ObjectActivatedEvent ObjectActivatedEvent
+    165  ET_ObjectActivatedEvent ObjectActivatedEvent external
+     39  ET_ObjectActivatedEvent RenewCachedEvent
+     55  ET_ObjectActivatedEvent RenewCachedEvent external
+  открыт
+t= 165.0s -      конец, журнал .run/z1/z1-20261201-191139.jsonl, ошибок шагов 0

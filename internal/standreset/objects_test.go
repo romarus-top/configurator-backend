@@ -572,6 +572,55 @@ func TestObjectsResetRestoresDeviceStreams(t *testing.T) {
 	}
 }
 
+// Путь к видеоролику камеры Virtual — свойство folder потока (vstream-virtual,
+// /opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:316-317). Владелец задаёт его вручную,
+// и он терялся при пересоздании камер; сброс возвращает его из desired.streams[].folder.
+func TestObjectsResetRestoresStreamFolder(t *testing.T) {
+	e := newObjectsBaseline(t)
+	device := testDevice(t, e.desired, 0)
+	device["streams"] = []any{map[string]any{"folder": "/opt/video/cam"}}
+	writeDesired(t, e.desiredPath, e.desired)
+	channel := device["channel"].(string)
+	streamOf := func() ngp.Unit {
+		t.Helper()
+		units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{channel}, 5)
+		if err != nil || len(units) != 1 {
+			t.Fatalf("канал: %d %v", len(units), err)
+		}
+		for _, child := range units[0].Children {
+			if child.Type == "Streaming" {
+				return child
+			}
+		}
+		t.Fatal("у канала нет потока")
+		return ngp.Unit{}
+	}
+	before := streamOf()
+	changed, err := e.conn.ChangeConfig(e.ctx, nil, []ngp.UnitChange{{UID: before.UID, Type: "Streaming",
+		Props: map[string]any{"folder": ""}}}, nil)
+	if err != nil || len(changed.Failed) != 0 {
+		t.Fatalf("сброс folder: %+v %v", changed, err)
+	}
+
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+	after := streamOf()
+	if after.Properties["folder"] != "/opt/video/cam" {
+		t.Fatalf("folder после Reset: %v", after.Properties["folder"])
+	}
+	if after.Properties["resolution"] != before.Properties["resolution"] || after.Properties["fps"] != before.Properties["fps"] {
+		t.Fatalf("Reset тронул resolution или fps без желаемых значений: %v → %v", before.Properties, after.Properties)
+	}
+	e.server.ResetCalls()
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatal(err)
+	}
+	if calls := objectWriteCalls(e.server.Calls()); calls != 0 {
+		t.Fatalf("повторный Reset сделал %d записей", calls)
+	}
+}
+
 // Р3-2: сброс удаляет лишние хранилища и тома со стиранием данных (remove_file и
 // erase_volume_data, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1194-1210, :2890-2911):
 // иначе каталог тома остаётся размеченным, и следующий тест на том же месте получает

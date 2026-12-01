@@ -908,6 +908,9 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 				stringProperty("resolution", stream.Res),
 				stringProperty("videoCodec", stream.Codec),
 			}
+			if folder, ok := stream.Props["folder"].(string); ok {
+				child.Properties = append(child.Properties, stringProperty("folder", folder))
+			}
 		}
 		unit.Units = append(unit.Units, child)
 	}

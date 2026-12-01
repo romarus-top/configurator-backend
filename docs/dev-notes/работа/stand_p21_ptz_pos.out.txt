@@ -1,0 +1,45 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p21dev 2026-12-01T19:17:53+05:00; фазы [pos ptz]
+
+=== ptz: П-С-63
+
+ListUserGlobalPermissions admin
+  запрос: {}
+  ответ (3ms): {"permissions":{"9745b902-2a36-4035-bdd6-012e0dae66c0":{"unrestrictedAccess":"UNRESTRICTED_ACCESS_YES", "mapsAccess":"MAP_ACCESS_FORBID", "featureAccess":["FEATURE_ACCESS_FORBID_ALL"], "restrictions":{"forceUsernameWatermarking":false, "personalData":{"prohibitFaceRecognition":false, "prohibitLicensePlateRecognition":false, "prohibitSimilaritySearch":false, "prohibitVehicleRecognition":false}, "prohibitPasswordChange":false}, "alertAccess":"ALERT_ACCESS_FORBID", "bookmarkAccess":"BOOKMARK_ACCESS_NO", "userRightsSetupAccess":"USER_RIGHTS_SETUP_ACCESS_NO", "defaultCameraAccess":"CAMERA_ACCESS_FORBID", "defaultMicrophoneAccess":"MICROPHONE_ACCESS_FORBID", "defaultTelemetryPriority":"TELEMETRY_PRIORITY_NO_ACCESS", "defaultArchiveAccess":"ARCHIVE_ACCESS_FORBID", "defaultAcfaAccess":"ACFA_ACCESS_FORBID", "defaultVideowallAccess":"VIDEOWALL_ACCESS_FORBID", "defaultPluginAccess":"PLUGIN_ACCESS_FORBID", "archiveViewRestrictions":{"depthHours":"0"}, "defaultMacrosAccess":"MACROS_ACCESS_FORBID"}}}
+
+GetRestrictedConfig admin
+  запрос: {}
+  ответ (3ms): {"currentUser":{"index":"328e3874-4a33-9dd1-29eb-44c37a44121c", "login":"root", "name":"root", "dateCreated":"20261123T184939", "enabled":true, "restrictions":{"webCount":2147483647, "mobileCount":2147483647}, "extraFields":{"CompanyId":"", "IpAddress":"", "SocialId":""}}, "currentRoles":[{"index":"9745b902-2a36-4035-bdd6-012e0dae66c0", "name":"admin", "timezoneId":"00000000-0000-0000-0000-000000000000"}], "allRoles":[{"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2", "name":"operator"}, {"index":"9745b902-2a36-4035-bdd6-012e0dae66c0", "name":"admin"}], "allUsers":[{"index":"328e3874-4a33-9dd1-29eb-44c37a44121c", "login":"root"}, {"index":"947c9c8d-d39f-43bd-8012-0b668d7d0ab6", "login":"u1"}, {"index":"b21f05ac-971c-4137-9188-a2cb8b47d3da", "login":"root2"}], "pwdPolicy":[{"guid":"7aec9386-6c15-40e2-8027-1171ad277cf2", "minimumPasswordLength":"1", "complexityRequirements":"NONE", "allowRememberMeFeature":true}], "systemIntegrityReactionModes":["SIRM_SHOW_WARNING_TO_ADMIN_ONLY"]}
+  роль admin: {"index":"9745b902-2a36-4035-bdd6-012e0dae66c0", "name":"admin", "timezoneId":"00000000-0000-0000-0000-000000000000"}
+
+ListUserGlobalPermissions u1
+  запрос: {}
+  ответ (0s): {"permissions":{"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2":{"unrestrictedAccess":"UNRESTRICTED_ACCESS_NO", "mapsAccess":"MAP_ACCESS_FORBID", "featureAccess":["FEATURE_ACCESS_LAYOUTS_TAB", "FEATURE_ACCESS_SEARCH", "FEATURE_ACCESS_WEB_UI_LOGIN", "FEATURE_ACCESS_ALLOW_UNPROTECTED_EXPORT", "FEATURE_ACCESS_EXPORT"], "restrictions":{"forceUsernameWatermarking":false, "personalData":{"prohibitFaceRecognition":false, "prohibitLicensePlateRecognition":false, "prohibitSimilaritySearch":false, "prohibitVehicleRecognition":false}, "prohibitPasswordChange":false}, "alertAccess":"ALERT_ACCESS_FORBID", "bookmarkAccess":"BOOKMARK_ACCESS_NO", "userRightsSetupAccess":"USER_RIGHTS_SETUP_ACCESS_NO", "defaultCameraAccess":"CAMERA_ACCESS_ARCHIVE", "defaultMicrophoneAccess":"MICROPHONE_ACCESS_FORBID", "defaultTelemetryPriority":"TELEMETRY_PRIORITY_NO_ACCESS", "defaultArchiveAccess":"ARCHIVE_ACCESS_FULL", "defaultAcfaAccess":"ACFA_ACCESS_FORBID", "defaultVideowallAccess":"VIDEOWALL_ACCESS_FORBID", "defaultPluginAccess":"PLUGIN_ACCESS_FORBID", "archiveViewRestrictions":{"depthHours":"0"}, "defaultMacrosAccess":"MACROS_ACCESS_FORBID"}}}
+
+GetRestrictedConfig u1
+  запрос: {}
+  ответ (5ms): {"currentUser":{"index":"947c9c8d-d39f-43bd-8012-0b668d7d0ab6", "login":"u1", "name":"u1", "dateCreated":"20261123T221444", "enabled":true, "restrictions":{"webCount":2147483647, "mobileCount":2147483647}, "extraFields":{"CompanyId":"", "IpAddress":"", "SocialId":""}}, "currentRoles":[{"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2", "name":"operator", "timezoneId":"00000000-0000-0000-0000-000000000000"}], "allRoles":[{"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2", "name":"operator"}, {"index":"9745b902-2a36-4035-bdd6-012e0dae66c0", "name":"admin"}], "pwdPolicy":[{"guid":"7aec9386-6c15-40e2-8027-1171ad277cf2", "minimumPasswordLength":"1", "complexityRequirements":"NONE", "allowRememberMeFeature":true}], "systemIntegrityReactionModes":["SIRM_SHOW_WARNING_TO_ADMIN_ONLY"]}
+  роль u1: {"index":"3500f7dc-7fd9-481b-89b9-2d5eb7efbda2", "name":"operator", "timezoneId":"00000000-0000-0000-0000-000000000000"}
+
+ListUnits дерева PTZ-устройства
+  запрос: {"unitUids":["hosts/Node1/DeviceIpint.6"], "displayMode":4}
+  ответ (5ms): {"units":[{"uid":"hosts/Node1/DeviceIpint.6", "displayId":"6", "type":"DeviceIpint", "displayName":"Камера 6 (TestDevice)", "accessPoint":"hosts/Node1/DeviceIpint.6", "resetOperations":[{"id":"reset_config_to_default", "displayName":"Reset parameters to default"}], "units":[{"uid":"hosts/Node1/DeviceIpint.6/VideoChannel.0", "displayId":"6", "type":"VideoChannel", "accessPoint":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0", "status":"UNIT_STATUS_ACTIVE", "stripped":true, "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117166.117166.117166.117166.117166"}, {"uid":"hosts/Node1/DeviceIpint.6/EmbeddedStorage.0", "displayId":"6.0", "type":"EmbeddedStorage", "accessPoint":"hosts/Node1/DeviceIpint.6/MultimediaStorage.0", "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117166.117166.117166.117166.117166"}], "status":"UNIT_STATUS_ACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117166.117166.117166.117166.117166"}]}
+точка Telemetry не найдена, команды PTZ не выполняются
+
+=== pos: П-С-64
+
+ReadTextEvents весь домен
+  запрос: {"range":{"beginTime":"20261124T141753.533", "endTime":"20261201T141753.533"}, "limit":"200"}
+  страница 1 (9ms): events=0 unreachable=[] next_offset=<nil>
+  пустой ответ: {}
+  страница 2 (9ms): events=0 unreachable=[] next_offset=<nil>
+  пустой ответ: {}
+ИТОГ POS весь домен: events=0 tuples=0 pages=2 inversions=0 bad_timestamps=0
+  строк кассы нет (пустой ответ — результат пробы)
+
+ReadTextEvents устройство hosts/Node1/DeviceIpint.6
+  запрос: {"range":{"beginTime":"20261124T141753.542", "endTime":"20261201T141753.542"}, "filters":{"filters":[{"subjects":["hosts/Node1/DeviceIpint.6"]}]}, "limit":"200", "nodeDescriptions":[{"nodeName":"Node1"}]}
+  страница 1 (5ms): events=0 unreachable=[] next_offset=<nil>
+  пустой ответ: {}
+ИТОГ POS устройство hosts/Node1/DeviceIpint.6: events=0 tuples=0 pages=1 inversions=0 bad_timestamps=0
+  строк кассы нет (пустой ответ — результат пробы)

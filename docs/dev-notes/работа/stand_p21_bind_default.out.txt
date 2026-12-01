@@ -1,0 +1,365 @@
+узел Node1, адрес 192.168.1.51:11141
+== З1 (ЗАПИСЬ): старт 2026-12-01T19:16:22+05:00, журнал .run/z1/z1-20261201-191622.jsonl, фазы "bind21"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-12-01T14:21:22Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-12-01T14:21:22Z
+t=   0.0s Z1     первый пакет через 4 мс, событий 106
+t=   0.1s Z1     пакет 2: событий 106
+t=   0.1s Z1     пакет 3: событий 42
+t=   0.1s Z1     пакет 4: событий 44
+t=   0.1s Z1     пакет 5: событий 56
+t=   0.1s Z1     пакет 6: событий 44
+t=   0.1s Z1     пакет 7: событий 50
+t=   0.1s Z2     первый пакет через 7 мс, событий 106
+t=   0.1s Z2     пакет 2: событий 106
+t=   0.1s Z2     пакет 3: событий 86
+t=   0.1s Z2     пакет 4: событий 74
+t=   0.1s Z2     пакет 5: событий 76
+t=   2.0s Z2     пакет 7: событий 2
+t=   2.0s Z1     пакет 10: событий 2
+t=   6.1s ==     фаза bind21
+t=   6.1s Z2     пакет 10: событий 3
+t=   6.1s Z1     пакет 12: событий 3
+t=   6.1s Z1     пакет 13: событий 2
+t=   6.1s Z2     пакет 11: событий 2
+t=   6.1s Z1     пакет 16: событий 1
+t=   6.1s Z2     пакет 14: событий 1
+t=   6.1s Z2     пакет 15: событий 2
+t=   6.1s Z1     пакет 17: событий 2
+t=   6.1s Z1     пакет 18: событий 1
+t=   6.1s Z2     пакет 16: событий 1
+t=   6.1s Z2     пакет 17: событий 2
+t=   6.1s Z1     пакет 19: событий 2
+t=   6.1s Z2     пакет 18: событий 1
+t=   6.1s Z1     пакет 20: событий 1
+t=   6.1s Z1     пакет 21: событий 10
+t=   6.1s Z2     пакет 19: событий 10
+t=   6.1s Z1     пакет 22: событий 2
+t=   6.1s Z2     пакет 20: событий 2
+t=   6.1s W      шаг 1 [Node1] П-С-62 пробное устройство Virtual (enabled): {"added":["hosts/Node1/DeviceIpint.P21B925"]} err=<nil>
+t=   6.1s Z2     пакет 23: событий 2
+t=   6.1s Z2     пакет 24: событий 1
+t=   6.1s Z1     пакет 25: событий 2
+t=   6.1s Z1     пакет 26: событий 1
+t=   6.1s Z1     пакет 27: событий 2
+t=   6.1s Z2     пакет 25: событий 2
+t=   6.1s Z1     пакет 28: событий 1
+t=   6.1s Z2     пакет 26: событий 1
+t=   6.1s Z1     пакет 29: событий 2
+t=   6.1s Z2     пакет 27: событий 2
+t=   6.1s Z1     пакет 30: событий 1
+t=   6.1s Z2     пакет 28: событий 1
+t=   6.1s Z1     пакет 31: событий 2
+t=   6.1s Z2     пакет 29: событий 2
+t=   6.1s Z2     пакет 30: событий 2
+t=   6.1s Z1     пакет 32: событий 2
+t=   6.1s Z1     пакет 33: событий 2
+t=   6.1s Z2     пакет 31: событий 2
+t=   6.1s Z1     пакет 34: событий 1
+t=   6.1s Z2     пакет 32: событий 1
+t=  11.1s ФАКТ   П-С-62 до привязки: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  11.1s ФАКТ   П-С-62 до привязки:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  11.1s ФАКТ   П-С-62 до привязки:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  11.1s ФАКТ   П-С-62 канал до привязки: hosts/Node1/DeviceIpint.P21B925/VideoChannel.0 [VideoChannel] [channel_id=0 comment= enabled=true overlayTextSettings={} isVideoBufferOn=false videoBufferSize=50 fisheyeCircleCalibration=&{circle:{center:{}}} alternativeCameraName= panomorphFitToFrame=false panomorphViewType=0 cameraType= secondAlternativeCameraName= panomorphCameraLens=FISH_EYE_LENS panomorphCameraPosition=0 isPanomorphOn=false timeOffset=]
+t=  11.2s Z2     пакет 36: событий 2
+t=  11.2s Z1     пакет 38: событий 2
+t=  11.2s Z1     пакет 41: событий 2
+t=  11.2s Z2     пакет 39: событий 2
+t=  11.2s Z1     пакет 42: событий 5
+t=  11.2s Z2     пакет 42: событий 5
+t=  11.2s W      шаг 2 [Node1] П-С-62 ArchiveContext AliceBlue (constant_recording, prerecord 5, day_depth 3): {"added":["hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA"]} err=<nil>
+t=  14.2s ФАКТ   П-С-62 после AliceBlue: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  14.2s ФАКТ   П-С-62 после AliceBlue:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  14.2s ФАКТ   П-С-62 после AliceBlue:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  14.2s ФАКТ   П-С-62 после AliceBlue: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  14.2s ФАКТ   П-С-62 после AliceBlue:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=5000
+t=  14.2s ФАКТ   П-С-62 после AliceBlue:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=5000
+t=  14.2s ФАКТ   П-С-62 контекст A и канал: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=true prerecord_sec=5 day_depth=3 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  14.2s ФАКТ   П-С-62 контекст A и канал: hosts/Node1/DeviceIpint.P21B925/VideoChannel.0 [VideoChannel] [channel_id=0 comment= enabled=true overlayTextSettings={} isVideoBufferOn=false videoBufferSize=50 fisheyeCircleCalibration=&{circle:{center:{}}} alternativeCameraName= panomorphFitToFrame=false panomorphViewType=0 cameraType= secondAlternativeCameraName= panomorphCameraLens=FISH_EYE_LENS panomorphCameraPosition=0 isPanomorphOn=false timeOffset= default_archive=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage]
+t=  14.3s Z1     пакет 52: событий 2
+t=  14.3s Z2     пакет 50: событий 2
+t=  14.3s Z1     пакет 55: событий 2
+t=  14.3s Z2     пакет 53: событий 2
+t=  14.3s Z1     пакет 56: событий 4
+t=  14.3s Z2     пакет 54: событий 4
+t=  14.3s W      шаг 3 [Node1] П-С-62 второй ArchiveContext AntiqueWhite (без постоянной записи): {"added":["hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA"]} err=<nil>
+t=  17.3s ФАКТ   П-С-62 после второго: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  17.3s ФАКТ   П-С-62 после второго:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=5000
+t=  17.3s ФАКТ   П-С-62 после второго:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=5000
+t=  17.3s ФАКТ   П-С-62 после второго: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  17.3s ФАКТ   П-С-62 после второго:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  17.3s ФАКТ   П-С-62 после второго:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  17.3s ФАКТ   П-С-62 после второго: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  17.3s ФАКТ   П-С-62 после второго:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  17.3s ФАКТ   П-С-62 после второго:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  17.3s ФАКТ   П-С-62 контекст B и канал: hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=false prerecord_sec=3 day_depth=0 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage archive_name=Archive AntiqueWhite camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  17.3s ФАКТ   П-С-62 контекст B и канал: hosts/Node1/DeviceIpint.P21B925/VideoChannel.0 [VideoChannel] [channel_id=0 comment= enabled=true overlayTextSettings={} isVideoBufferOn=false videoBufferSize=50 fisheyeCircleCalibration=&{circle:{center:{}}} alternativeCameraName= panomorphFitToFrame=false panomorphViewType=0 cameraType= secondAlternativeCameraName= panomorphCameraLens=FISH_EYE_LENS panomorphCameraPosition=0 isPanomorphOn=false timeOffset= default_archive=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage]
+t=  17.3s Z1     пакет 65: событий 1
+t=  17.3s Z2     пакет 62: событий 1
+t=  17.3s Z1     пакет 68: событий 1
+t=  17.3s Z2     пакет 65: событий 1
+t=  17.3s Z1     пакет 69: событий 1
+t=  17.3s Z2     пакет 66: событий 1
+t=  17.4s W      шаг 4 [Node1] П-С-62 повторная привязка к AliceBlue (ожидается отказ): {"failed":[{"type":"ArchiveContext", "properties":[{"id":"camera_ref", "valueString":"hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0"}, {"id":"constant_recording", "valueBool":true}]}], "failedReason":[{"code":"CONFIG_ERROR_INVALID_ARGUMENT", "description":"can't bind camera hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 to archive hosts/Node1/MultimediaStorage.AliceBlue: context already exists"}]} err=failed 1
+t=  17.4s Z2     пакет 73: событий 1
+t=  17.4s Z1     пакет 76: событий 1
+t=  17.4s Z1     пакет 79: событий 1
+t=  17.4s Z2     пакет 76: событий 1
+t=  17.4s Z1     пакет 82: событий 3
+t=  17.4s Z2     пакет 79: событий 3
+t=  17.5s W      шаг 5 [Node1] П-С-62 default_archive=неверная точка (…/MultimediaStorage.0): {} err=<nil>
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=true live=true replicaSrc=false origin=""
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=5000
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=5000
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  20.5s ФАКТ   П-С-62 после неверного default_archive:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  20.5s Z1     пакет 86: событий 1
+t=  20.5s Z2     пакет 84: событий 1
+t=  20.6s Z2     пакет 87: событий 1
+t=  20.6s Z1     пакет 89: событий 1
+t=  20.6s Z2     пакет 88: событий 3
+t=  20.6s Z1     пакет 90: событий 3
+t=  20.6s W      шаг 6 [Node1] П-С-62 default_archive=AntiqueWhite (точка архива): {} err=<nil>
+t=  23.5s Z2     пакет 98: событий 2
+t=  23.5s Z1     пакет 100: событий 2
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=false live=true replicaSrc=false origin=""
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=true live=true replicaSrc=false origin=""
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=5000
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=5000
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  23.7s ФАКТ   П-С-62 после default_archive=AntiqueWhite:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  23.7s ФАКТ   П-С-62 канал после default_archive: hosts/Node1/DeviceIpint.P21B925/VideoChannel.0 [VideoChannel] [channel_id=0 comment= enabled=true overlayTextSettings={} isVideoBufferOn=false videoBufferSize=50 fisheyeCircleCalibration=&{circle:{center:{}}} alternativeCameraName= panomorphFitToFrame=false panomorphViewType=0 cameraType= secondAlternativeCameraName= panomorphCameraLens=FISH_EYE_LENS panomorphCameraPosition=0 isPanomorphOn=false timeOffset= default_archive=hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage]
+t=  23.7s Z1     пакет 101: событий 1
+t=  23.7s Z2     пакет 99: событий 1
+t=  23.7s Z1     пакет 104: событий 1
+t=  23.7s Z2     пакет 102: событий 1
+t=  23.7s Z1     пакет 105: событий 4
+t=  23.7s Z2     пакет 105: событий 4
+t=  23.7s W      шаг 7 [Node1] П-С-62 default_archive=AliceBlue: {} err=<nil>
+t=  24.8s Z1     пакет 112: событий 3
+t=  24.8s Z2     пакет 110: событий 3
+t=  25.8s Z2     пакет 111: событий 2
+t=  25.8s Z1     пакет 113: событий 2
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=5000
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=5000
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  26.7s ФАКТ   П-С-62 после default_archive=AliceBlue:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  26.7s Z2     пакет 113: событий 1
+t=  26.7s Z1     пакет 116: событий 1
+t=  26.7s Z2     пакет 116: событий 1
+t=  26.7s Z1     пакет 119: событий 1
+t=  26.8s Z2     пакет 117: событий 2
+t=  26.8s Z1     пакет 120: событий 2
+t=  26.8s W      шаг 8 [Node1] П-С-69 контекст A: prerecord 7, day_depth 2: {} err=<nil>
+t=  26.9s Z2     пакет 124: событий 1
+t=  26.9s Z1     пакет 127: событий 1
+t=  26.9s Z1     пакет 130: событий 1
+t=  26.9s Z2     пакет 127: событий 1
+t=  26.9s Z2     пакет 128: событий 1
+t=  26.9s Z1     пакет 131: событий 1
+t=  26.9s W      шаг 9 [Node1] П-С-69 контекст A: specific_fps=-1: {} err=<nil>
+t=  27.0s ФАКТ   П-С-69 после specific_fps=-1: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=true prerecord_sec=7 day_depth=2 specific_fps=&{-1} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  27.0s Z2     пакет 135: событий 1
+t=  27.0s Z1     пакет 138: событий 1
+t=  27.0s Z1     пакет 141: событий 1
+t=  27.0s Z2     пакет 138: событий 1
+t=  27.0s Z1     пакет 144: событий 1
+t=  27.0s Z2     пакет 141: событий 1
+t=  27.1s W      шаг 10 [Node1] П-С-69 контекст A: specific_fps=0.05: {} err=<nil>
+t=  27.1s ФАКТ   П-С-69 после specific_fps=0.05: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=true prerecord_sec=7 day_depth=2 specific_fps=&{0.05} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  27.1s Z1     пакет 147: событий 1
+t=  27.1s Z2     пакет 144: событий 1
+t=  27.1s Z1     пакет 150: событий 1
+t=  27.1s Z2     пакет 147: событий 1
+t=  27.1s Z2     пакет 150: событий 1
+t=  27.1s Z1     пакет 153: событий 1
+t=  27.1s W      шаг 11 [Node1] П-С-69 контекст A: specific_fps=5: {} err=<nil>
+t=  27.1s ФАКТ   П-С-69 после specific_fps=5: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=true prerecord_sec=7 day_depth=2 specific_fps=&{5} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  27.2s Z1     пакет 156: событий 1
+t=  27.2s Z2     пакет 153: событий 1
+t=  27.2s Z1     пакет 159: событий 1
+t=  27.2s Z2     пакет 156: событий 1
+t=  27.2s Z1     пакет 162: событий 1
+t=  27.2s Z2     пакет 159: событий 1
+t=  27.2s W      шаг 12 [Node1] П-С-69 контекст A: specific_fps=0.3: {} err=<nil>
+t=  27.2s ФАКТ   П-С-69 после specific_fps=0.3: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=true prerecord_sec=7 day_depth=2 specific_fps=&{0.3} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  27.2s Z2     пакет 162: событий 1
+t=  27.2s Z1     пакет 165: событий 1
+t=  27.2s Z1     пакет 168: событий 1
+t=  27.2s Z2     пакет 165: событий 1
+t=  27.2s Z2     пакет 168: событий 1
+t=  27.2s Z1     пакет 171: событий 1
+t=  27.3s W      шаг 13 [Node1] П-С-69 контекст A: specific_fps=0: {} err=<nil>
+t=  27.3s ФАКТ   П-С-69 после specific_fps=0: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=true prerecord_sec=7 day_depth=2 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  27.3s Z1     пакет 174: событий 1
+t=  27.3s Z2     пакет 171: событий 1
+t=  27.3s Z2     пакет 174: событий 1
+t=  27.3s Z1     пакет 177: событий 1
+t=  27.3s Z2     пакет 175: событий 2
+t=  27.3s Z1     пакет 178: событий 2
+t=  27.4s W      шаг 14 [Node1] П-С-69 границы prerecord_sec=-1: {} err=<nil>
+t=  27.4s Z1     пакет 185: событий 1
+t=  27.4s Z2     пакет 182: событий 1
+t=  27.4s Z1     пакет 188: событий 1
+t=  27.4s Z2     пакет 185: событий 1
+t=  27.4s Z2     пакет 188: событий 2
+t=  27.4s Z1     пакет 191: событий 2
+t=  27.5s W      шаг 15 [Node1] П-С-69 границы prerecord_sec=0: {} err=<nil>
+t=  27.5s Z1     пакет 194: событий 1
+t=  27.5s Z2     пакет 191: событий 1
+t=  27.5s Z1     пакет 197: событий 1
+t=  27.5s Z2     пакет 194: событий 1
+t=  27.5s Z1     пакет 198: событий 2
+t=  27.5s Z2     пакет 195: событий 2
+t=  27.5s W      шаг 16 [Node1] П-С-69 границы prerecord_sec=100000: {} err=<nil>
+t=  27.6s ФАКТ   П-С-69 хранилище AliceBlue (корневой day_depth): hosts/Node1/MultimediaStorage.AliceBlue [MultimediaStorage] [display_name=Archive AliceBlue enabled=true storage_type=object day_depth=0]
+t=  27.6s Z1     пакет 205: событий 1
+t=  27.6s Z2     пакет 202: событий 1
+t=  27.6s Z2     пакет 205: событий 1
+t=  27.6s Z1     пакет 208: событий 1
+t=  27.6s Z1     пакет 211: событий 2
+t=  27.6s Z2     пакет 208: событий 2
+t=  27.6s W      шаг 17 [Node1] П-С-62 контекст A: constant_recording=false (режим none?): {} err=<nil>
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=false live=true replicaSrc=false origin=""
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=100000000
+t=  30.6s ФАКТ   П-С-62 после constant_recording=false:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=100000000
+t=  30.6s ФАКТ   П-С-62 контекст A после false: hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA [ArchiveContext] [constant_recording=false prerecord_sec=100000 day_depth=2 specific_fps=&{0} archive_ref=hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage archive_name=Archive AliceBlue camera_ref=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 bind_detector_storyboards=false streaming_id=hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 stream_index=0]
+t=  30.7s Z1     пакет 215: событий 2
+t=  30.7s Z2     пакет 213: событий 2
+t=  30.7s Z1     пакет 218: событий 2
+t=  30.7s Z2     пакет 216: событий 2
+t=  30.7s Z1     пакет 219: событий 4
+t=  30.7s Z2     пакет 217: событий 4
+t=  30.7s W      шаг 18 [Node1] П-С-62 удалить контекст B: {} err=<nil>
+t=  33.7s ФАКТ   П-С-62 после удаления B: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=false live=true replicaSrc=false origin=""
+t=  33.7s ФАКТ   П-С-62 после удаления B:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=100000000
+t=  33.7s ФАКТ   П-С-62 после удаления B:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=100000000
+t=  33.7s ФАКТ   П-С-62 после удаления B: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  33.7s ФАКТ   П-С-62 после удаления B:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  33.7s ФАКТ   П-С-62 после удаления B:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  33.8s Z2     пакет 227: событий 2
+t=  33.8s Z1     пакет 229: событий 2
+t=  33.8s Z2     пакет 230: событий 2
+t=  33.8s Z1     пакет 232: событий 2
+t=  33.8s Z1     пакет 235: событий 4
+t=  33.8s Z2     пакет 233: событий 4
+t=  33.9s W      шаг 19 [Node1] П-С-62 откат: снова контекст AntiqueWhite: {"added":["hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA"]} err=<nil>
+t=  33.9s ФАКТ   П-С-62 uid контекста B до и после отката: "hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA" → "hosts/Node1/MultimediaStorage.AntiqueWhite/ArchiveContext.IRSXM2LDMVEXA2LOOQXFAMRRII4TENJPKNXXK4TDMVCW4ZDQN5UW45BOOZUWIZLPHIYDUMA" (совпадают: true)
+t=  33.9s ФАКТ   П-С-62 после отката: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=false live=true replicaSrc=false origin=""
+t=  33.9s ФАКТ   П-С-62 после отката:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=100000000
+t=  33.9s ФАКТ   П-С-62 после отката:     источник hosts/Node1/MultimediaStorage.AliceBlue/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=100000000
+t=  33.9s ФАКТ   П-С-62 после отката: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  33.9s ФАКТ   П-С-62 после отката:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  33.9s ФАКТ   П-С-62 после отката:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  33.9s ФАКТ   П-С-62 после отката: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.AntiqueWhite/MultimediaStorage" embedded=false type=ST_OBJECT default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  33.9s ФАКТ   П-С-62 после отката:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.FA0E198B-EF82-7DF9-0AB2-D360D61C93E6 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  33.9s ФАКТ   П-С-62 после отката:     источник hosts/Node1/MultimediaStorage.AntiqueWhite/Sources/src.1A448500-EF62-AB03-7D5C-E5ABE4CEB140 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  33.9s Z1     пакет 238: событий 3
+t=  33.9s Z2     пакет 236: событий 3
+t=  33.9s Z1     пакет 241: событий 3
+t=  33.9s Z2     пакет 239: событий 3
+t=  33.9s Z2     пакет 241: событий 4
+t=  33.9s Z1     пакет 243: событий 4
+t=  34.0s W      шаг 20 [Node1] П-С-62 уборка контекстов: {} err=<nil>
+t=  36.0s ФАКТ   П-С-62 после удаления всех контекстов: hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.P21B925/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  36.0s ФАКТ   П-С-62 после удаления всех контекстов:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  36.0s ФАКТ   П-С-62 после удаления всех контекстов:     источник hosts/Node1/DeviceIpint.P21B925/Sources/src.0 media="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.P21B925/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  36.0s Z1     пакет 249: событий 3
+t=  36.0s Z2     пакет 247: событий 3
+t=  36.0s Z2     пакет 250: событий 2
+t=  36.0s Z2     пакет 251: событий 1
+t=  36.0s Z1     пакет 250: событий 2
+t=  36.0s Z2     пакет 252: событий 2
+t=  36.0s Z2     пакет 253: событий 1
+t=  36.0s Z1     пакет 253: событий 1
+t=  36.0s Z2     пакет 254: событий 2
+t=  36.0s Z1     пакет 254: событий 2
+t=  36.0s Z2     пакет 255: событий 1
+t=  36.0s Z2     пакет 256: событий 9
+t=  36.0s Z1     пакет 255: событий 1
+t=  36.0s Z1     пакет 256: событий 2
+t=  36.0s Z1     пакет 257: событий 1
+t=  36.0s Z2     пакет 257: событий 2
+t=  36.0s Z1     пакет 258: событий 9
+t=  36.0s Z1     пакет 259: событий 2
+t=  36.0s Z2     пакет 258: событий 1
+t=  36.0s Z1     пакет 260: событий 1
+t=  36.1s W      шаг 21 [Node1] П-С-62 уборка устройства: {} err=<nil>
+t=  36.1s ==     фаза cleanup
+t=  36.1s Z2     пакет 261: событий 2
+t=  36.1s Z1     пакет 263: событий 2
+t=  36.1s Z2     пакет 262: событий 2
+t=  36.1s Z1     пакет 264: событий 2
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1796134582337901925)
+  пакетов 267, пустых 168, событий 622
+  первый пакет через 4 мс после открытия, последний t=37.9s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 1.021s, max 3.282s
+     26  ET_ArchiveChangedEvent ArchiveChangedEvent
+     13  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+     13  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent external
+     16  ET_CameraChangedEvent CameraChangedEvent
+     10  ET_ComponentChangedEvent ComponentChangedEvent
+     56  ET_ConfigChangedEvent ConfigChangedEvent
+     12  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent
+      2  ET_GroupMembershipChangedEvent GroupMembershipChangedEvent
+     32  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+     32  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      5  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    117  ET_ObjectActivatedEvent CacheableEvent
+     66  ET_ObjectActivatedEvent CacheableEvent external
+    132  ET_ObjectActivatedEvent ObjectActivatedEvent
+     66  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      4  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1796134582337901925)
+  пакетов 265, пустых 168, событий 622
+  первый пакет через 7 мс после открытия, последний t=37.9s
+  промежутки между пакетами: min 0s, медиана 2ms, p95 1.021s, max 3.282s
+     26  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      4  ET_CameraArmStateEvent CacheableEvent
+     13  ET_CameraArmStateEvent CacheableEvent external
+      4  ET_CameraArmStateEvent CameraArmStateEvent
+     13  ET_CameraArmStateEvent CameraArmStateEvent external
+      2  ET_CameraArmStateEvent RenewCachedEvent
+     16  ET_CameraChangedEvent CameraChangedEvent external
+     10  ET_ComponentChangedEvent ComponentChangedEvent external
+     56  ET_ConfigChangedEvent ConfigChangedEvent external
+     12  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent external
+      2  ET_GroupMembershipChangedEvent GroupMembershipChangedEvent external
+      4  ET_IpDeviceStateChangedEvent CacheableEvent
+     32  ET_IpDeviceStateChangedEvent CacheableEvent external
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     32  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      2  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      5  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     66  ET_ObjectActivatedEvent CacheableEvent
+    117  ET_ObjectActivatedEvent CacheableEvent external
+     66  ET_ObjectActivatedEvent ObjectActivatedEvent
+    132  ET_ObjectActivatedEvent ObjectActivatedEvent external
+      4  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t=  39.1s -      конец, журнал .run/z1/z1-20261201-191622.jsonl, ошибок шагов 1
