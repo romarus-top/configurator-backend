@@ -628,6 +628,9 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 	if unit, ok := st.byUID[uid]; ok && unit.Kind == "server" {
 		return nodeFromStore(st, idx, unit, mode)
 	}
+	if device := st.posDevice(uid); device != nil {
+		return posDeviceUnit(*device, false, withProperties(mode), withSubunits(mode))
+	}
 	if nodeName, ok := strings.CutPrefix(uid, "hosts/"); ok && !strings.Contains(nodeName, "/") {
 		if unit, exists := st.byUID[nodeName]; exists && unit.Kind == "server" {
 			return nodeFromStore(st, idx, unit, mode)
@@ -755,6 +758,11 @@ func nodeFromStore(st *Store, idx *configStoreIndex, unit Unit, mode int32) *con
 	for _, detector := range idx.detectorsByNode[unit.UID] {
 		if detector.NodeUID != "" {
 			node.Units = append(node.Units, detectorUnit(*detector, withProperties(mode)))
+		}
+	}
+	for _, device := range st.PosDevices {
+		if device.NodeUID == unit.UID {
+			node.Units = append(node.Units, posDeviceUnit(device, true, withProperties(mode), false))
 		}
 	}
 	return node

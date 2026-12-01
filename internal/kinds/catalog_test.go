@@ -76,8 +76,8 @@ func TestCatalogListCompact(t *testing.T) {
 	if err := json.Unmarshal(list, &form); err != nil {
 		t.Fatalf("разобрать List: %v", err)
 	}
-	if len(form.Items) != 8 || len(form.Profiles) != 19 {
-		t.Errorf("List содержит %d видов и %d профилей; ожидалось 8 и 19", len(form.Items), len(form.Profiles))
+	if len(form.Items) != 9 || len(form.Profiles) != 19 {
+		t.Errorf("List содержит %d видов и %d профилей; ожидалось 9 и 19", len(form.Items), len(form.Profiles))
 	}
 	if got, want := catalog.Layouts(), []string{"folders", "servers", "archives", "detectors"}; len(form.Layouts) != 4 || !slices.Equal(got, want) {
 		t.Errorf("layouts: %d в List, Layouts() = %v; ожидалось 4 и %v", len(form.Layouts), got, want)

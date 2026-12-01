@@ -220,6 +220,8 @@ type Server struct {
 	telemetryPresets map[string]map[int32]*ptz.Preset
 	// textEvents — журнал текстовых событий POS; под mu.
 	textEvents []*eventspb.TextEvent
+	// textSamples — источники, у которых в журнале пока только пример чека; под mu.
+	textSamples map[string]bool
 }
 
 // Removal — объект из ChangeConfigRequest.removed: uid, тип и булевы свойства запроса
@@ -310,6 +312,7 @@ func (s *Server) Load(st *Store) error {
 	defer s.mu.Unlock()
 	s.store = st
 	s.users = append([]User(nil), st.Users...)
+	s.seedPosSamplesLocked()
 	st.seedConfigETags()
 	return nil
 }

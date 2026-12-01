@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -53,12 +54,13 @@ func TestIndexBuildRPCCount(t *testing.T) {
 		total += count
 	}
 	// Семь шагов ADR-005, дочитывание устройств по uid (план 1.1, W1: login и secrets.password)
-	// и дочитывание привязок ArchiveContext по uid (СП-1: ребёнок хранилища у NGP укорочен).
-	if total != 9 {
-		t.Errorf("всего RPC = %d, ожидали 9; вызовы: %v", total, calls)
+	// и дочитывание привязок ArchiveContext по uid (СП-1: ребёнок хранилища у NGP укорочен);
+	// дочитывание устройств без камер с детьми — источники кассы (план 2.1, X9; касса подделки — одна).
+	if total != 10 {
+		t.Errorf("всего RPC = %d, ожидали 10; вызовы: %v", total, calls)
 	}
-	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 5 {
-		t.Errorf("ListUnitsStream = %d, ожидали 5", got)
+	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 6 {
+		t.Errorf("ListUnitsStream = %d, ожидали 6", got)
 	}
 	if got := calls[domainpb.DomainManager_EnumerateNodes_FullMethodName]; got != 1 {
 		t.Errorf("EnumerateNodes = %d, ожидали 1", got)
@@ -85,8 +87,12 @@ func TestLoadSkipsHiddenCameras(t *testing.T) {
 	if len(snapshot.Cameras) != 76 {
 		t.Errorf("видимых камер = %d, ожидали 76", len(snapshot.Cameras))
 	}
-	if len(snapshot.Devices) != 78 {
-		t.Errorf("устройств = %d, ожидали 78: скрытие камеры не удаляет устройство", len(snapshot.Devices))
+	// 78 устройств камер и касса подделки (tests/fakengp/pos_source.go).
+	if len(snapshot.Devices) != 79 {
+		t.Errorf("устройств = %d, ожидали 79: скрытие камеры не удаляет устройство", len(snapshot.Devices))
+	}
+	if len(snapshot.TextSources) != 1 {
+		t.Errorf("источников кассы = %d, ожидали 1", len(snapshot.TextSources))
 	}
 	for _, camera := range snapshot.Cameras {
 		if camera.AccessPoint == loadHiddenCamera || camera.AccessPoint == loadHiddenCamera2 {
@@ -452,6 +458,11 @@ func newFakeLoadSource() *fakeLoadSource {
 }
 
 func (s *fakeLoadSource) ListUnitsStream(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
+	if mask == 5 && slices.Contains(s.calls, "cameras") {
+		// Дочитывание устройств без камер с детьми (loadTextSources): касс в этих тестах нет.
+		s.calls = append(s.calls, "textSources")
+		return nil, nil, nil, nil
+	}
 	if mask == 1 {
 		// Дочитывание устройств по uid (VM_WITH_PROPERTIES): полное устройство с логином.
 		s.calls = append(s.calls, "devices")

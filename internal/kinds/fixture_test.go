@@ -18,6 +18,7 @@ var fixtureKindOrder = []string{
 	"det",
 	"archive.local",
 	"volume",
+	"eventsrc",
 }
 
 // План 1.3, раздел 2.3 (scripts/kinds-extract.py): вид объявляет только реализованное.
@@ -29,6 +30,8 @@ var droppedActions = map[string][]string{
 
 var droppedCapabilities = map[string][]string{
 	"server": {"create"},
+	// План 2.1, X9: источник кассы бакенд только читает
+	"eventsrc": {"rename", "enable", "delete", "folders", "bulkSet"},
 }
 
 var fixtureUnsourcedProperties = map[string][]string{

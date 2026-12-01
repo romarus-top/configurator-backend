@@ -3,15 +3,17 @@ package index
 
 // Snapshot — данные домена, полученные из NGP, без типов protobuf.
 type Snapshot struct {
-	Domain       Domain
-	Nodes        []Node
-	Devices      []Device
-	Cameras      []Camera
-	Groups       []Group
-	Storages     []Storage
-	Volumes      []Volume
-	Bindings     []Binding
-	Detectors    []Detector
+	Domain    Domain
+	Nodes     []Node
+	Devices   []Device
+	Cameras   []Camera
+	Groups    []Group
+	Storages  []Storage
+	Volumes   []Volume
+	Bindings  []Binding
+	Detectors []Detector
+	// TextSources — источники кассы: TextEventSource устройств без камер (план 2.1, X9).
+	TextSources  []TextSource
 	MissingNodes []string
 	// ArchivesComplete — хранилища прочитаны полностью: видно хотя бы одно, ни одно не выпало,
 	// выпавших узлов нет. Иначе группа archive хэша версии камеры — «неизвестно» (ADR-008, «Модель»).
@@ -159,4 +161,14 @@ type Entry struct {
 	Order       int             `json:"-"`
 	// TelemetryAccessPoint — точка TelemetryControl камеры из ListCameras; внешний uid из неё не строится.
 	TelemetryAccessPoint string `json:"-"`
+}
+
+// TextSource — TextEventSource устройства NGP: источник строк кассы, вид eventsrc.
+// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1662-1686, :1797-1812.
+type TextSource struct {
+	UID       string
+	DeviceUID string
+	NodeUID   string
+	Name      string
+	Enabled   bool
 }

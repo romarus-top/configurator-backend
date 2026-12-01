@@ -453,6 +453,31 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 	}
 
+	for _, source := range snapshot.TextSources {
+		accessPoint := textSourceAccessPoint(source.UID)
+		if accessPoint == "" {
+			continue
+		}
+		properties := map[string]any{"enabled": source.Enabled}
+		if serverID := nodeIDs[source.NodeUID]; serverID != "" {
+			properties["serverId"] = serverID
+		}
+		link := "online"
+		if missingNodes[source.NodeUID] {
+			link = "unknown"
+		}
+		if err := b.add("TextEventSource", Entry{
+			UID:        extid.FromNGP(source.UID),
+			NGPUID:     accessPoint,
+			Name:       source.Name,
+			DomainID:   domainID,
+			Properties: properties,
+			Status:     Status{Link: link},
+		}); err != nil {
+			return nil, err
+		}
+	}
+
 	for uid, entry := range b.byUID {
 		if prev != nil && entry.Status.Link == "unknown" {
 			if old, ok := prev.entry(uid); ok && old.Status.Link != "" && old.Status.Link != "unknown" {
@@ -1116,4 +1141,16 @@ func nodeProperties(node Node) map[string]any {
 		properties[diskProperty] = node.Disks
 	}
 	return properties
+}
+
+// textSourceAccessPoint — точка журнала TextEvent источника кассы: последний шаг uid
+// TextEventSource.<id> NGP заменяет на SourceEndpoint.textEvent:<id>
+// (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1670, IpintConfiguratorHelper.cpp:1836-1838, :1856-1861).
+// Её ждут ReadTextEvents и TextEvent.text_source. "" — uid не источника.
+func textSourceAccessPoint(uid string) string {
+	cut := strings.LastIndex(uid, "/TextEventSource.")
+	if cut < 0 {
+		return ""
+	}
+	return uid[:cut] + "/SourceEndpoint.textEvent:" + uid[cut+len("/TextEventSource."):]
 }

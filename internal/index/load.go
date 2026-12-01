@@ -207,6 +207,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	}
 	loadChannelBatch(ctx, src, &snapshot)
 	applyDetectorGroups(&snapshot, cameras)
+	loadTextSources(ctx, src, &snapshot, missingNodes)
 	for uid := range missingNodes {
 		snapshot.MissingNodes = append(snapshot.MissingNodes, uid)
 	}
@@ -500,4 +501,50 @@ func volumeProperties(unit ngp.Unit) map[string]any {
 		properties["writeStopped"] = readonly
 	}
 	return properties
+}
+
+// vmWithSubunits — EUnitDisplayMode.VM_WITH_SUB_UNITS: устройство с детьми, среди них TextEventSource
+// (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1797-1812).
+const vmWithSubunits = 4
+
+// loadTextSources дочитывает устройства без камер (кассы, план 2.1, X9) вместе с детьми и берёт
+// их TextEventSource. Устройства камер не дочитываются: у них детей много, а источников кассы нет.
+// Ошибка RPC не срывает снимок: источников просто нет.
+func loadTextSources(ctx context.Context, src deviceSource, snapshot *Snapshot, missingNodes map[string]bool) {
+	withCamera := make(map[string]bool, len(snapshot.Cameras))
+	for _, camera := range snapshot.Cameras {
+		withCamera[camera.DeviceID] = true
+	}
+	nodes := map[string]string{}
+	var uids []string
+	for _, device := range snapshot.Devices {
+		if withCamera[device.UID] || missingNodes[device.NodeUID] {
+			continue
+		}
+		nodes[device.UID] = device.NodeUID
+		uids = append(uids, device.UID)
+	}
+	for start := 0; start < len(uids); start += listRequestBatchSize {
+		end := min(start+listRequestBatchSize, len(uids))
+		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], vmWithProperties|vmWithSubunits)
+		if err != nil {
+			slog.Warn("чтение источников кассы NGP не выполнено", "devices", len(uids), "error", err)
+			return
+		}
+		for _, unit := range batch {
+			for _, child := range unit.Children {
+				if child.Type != "TextEventSource" {
+					continue
+				}
+				name := child.DisplayName
+				if name == "" {
+					name = unit.DisplayName
+				}
+				snapshot.TextSources = append(snapshot.TextSources, TextSource{
+					UID: child.UID, DeviceUID: unit.UID, NodeUID: nodes[unit.UID], Name: name,
+					Enabled: child.Status == "UNIT_STATUS_ACTIVE",
+				})
+			}
+		}
+	}
 }

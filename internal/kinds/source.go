@@ -62,6 +62,8 @@ var sourceEntries = []sourceEntry{
 	{kind: "det", prop: "enabled", source: PropertySource{From: SourceDetector, Name: "enabled"}},                           // NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3091
 	{kind: "det", prop: "detectorKind", source: PropertySource{From: SourceDetector, Name: "groups"}},                       // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:715
 	{kind: "det", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "parent"}},                              // NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173
+	{kind: "eventsrc", prop: "enabled", source: PropertySource{From: SourceIndex, Name: "enabled"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1793 — enabled у TextEventSource
+	{kind: "eventsrc", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "parent"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1810 — источник внутри DeviceIpint узла
 	{kind: "archive.local", prop: "retentionDays", source: PropertySource{From: SourceIndex, Name: "day_depth"}},            // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:927
 	{kind: "archive.local", prop: "storage", source: PropertySource{From: SourceIndex, Name: "storage_type"}},               // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:924
 	{kind: "stream", prop: "streamId", source: PropertySource{From: SourceStream, Name: "stream_index"}},                    // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:201-202 — строка, как stream_index привязки (СП-2); streaming_id — целое
@@ -97,6 +99,7 @@ var ngpTypes = map[string]string{
 	"AVDetector":        "det",
 	"MultimediaStorage": "archive.local",
 	"ArchiveVolume":     "volume",
+	"TextEventSource":   "eventsrc", // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:94
 }
 
 func Source(kind, prop string) (PropertySource, bool) {

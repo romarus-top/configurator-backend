@@ -39,6 +39,7 @@ func (s *Server) controlTextEvent(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.Clear {
 		s.mu.Lock()
+		delete(s.textSamples, body.Source)
 		kept := s.textEvents[:0]
 		for _, event := range s.textEvents {
 			if event.GetTextSource().GetAccessPoint() != body.Source {
@@ -78,6 +79,7 @@ func (s *Server) controlTextEvent(w http.ResponseWriter, r *http.Request) {
 	}
 	event.Data = []*eventspb.TextEvent_TextTuple{{Timestamp: body.Timestamp, Text: body.Text, Json: body.JSON}}
 	s.mu.Lock()
+	s.dropPosSamplesLocked(body.Source)
 	s.textEvents = append(s.textEvents, proto.Clone(event).(*eventspb.TextEvent))
 	// UNVERIFIED: для сценария стенда журнал источника хранит последние 200 строк;
 	// глубина журнала живого NGP зависит от его событийной базы (В-98).

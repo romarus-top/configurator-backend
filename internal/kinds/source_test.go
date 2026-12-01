@@ -102,6 +102,8 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"volume.writeStopped":         {From: "index", Name: "readonly"},
 		"volume.encrypted":            {From: "index", Name: "aes_key_hex"},
 		"volume.encryptionKey":        {Name: "aes_key_hex", SecretPresence: true},
+		"eventsrc.enabled":            {From: "index", Name: "enabled"},
+		"eventsrc.serverId":           {From: "index", Name: "parent"},
 	}
 
 	for key, expected := range want {

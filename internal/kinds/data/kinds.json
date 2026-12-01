@@ -4465,6 +4465,526 @@
           }
         }
       }
+    },
+    {
+      "kind": "eventsrc",
+      "label": {
+        "key": "kind.eventsrc",
+        "text": "Источник событий",
+        "lang": "ru"
+      },
+      "icon": "eventsrc",
+      "parents": [
+        null
+      ],
+      "createParents": [],
+      "implements": [
+        "vms.pos/1"
+      ],
+      "capabilities": [],
+      "access": {
+        "class": "pos",
+        "label": {
+          "key": "access.pos",
+          "text": "POS и источники событий",
+          "lang": "ru"
+        },
+        "levels": [
+          "FORBID",
+          "TITLES",
+          "SEARCH"
+        ]
+      },
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "baudRate": {
+            "type": "integer",
+            "enum": [
+              300,
+              600,
+              1200,
+              2400,
+              4800,
+              9600,
+              14400,
+              19200,
+              38400,
+              56000,
+              57600,
+              115200,
+              128000
+            ],
+            "default": 9600,
+            "description": "RS-232: скорость, бит/с. Только при protocol = rs232",
+            "readOnly": true
+          },
+          "billsOnly": {
+            "type": "boolean",
+            "default": false,
+            "description": "Показывать в титрах только строки между словами начала и конца чека",
+            "readOnly": true
+          },
+          "cameraId": {
+            "x-label": {
+              "key": "field.cameraId",
+              "text": "Камера титров",
+              "lang": "ru"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Устарело, вместо него overlays. Первая камера титров: сервер держит её равной overlays[0].cameraId. Правка cameraId без overlays ставит камеру первой с зоной прежней первой камеры (камера не из vms.camera/1 — 422, field /properties/cameraId), null очищает overlays. Правка с обоими полями — действует overlays. Здесь только настройка: титры рисует клиент просмотра поверх живого видео и архива",
+            "x-ref": {
+              "implements": [
+                "vms.camera/1"
+              ]
+            },
+            "x-ui-widget": "ref",
+            "deprecated": true,
+            "readOnly": true
+          },
+          "comPort": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "RS-232: COM-порт (COM1, /dev/ttyS0). Только при protocol = rs232",
+            "readOnly": true
+          },
+          "enabled": {
+            "x-label": {
+              "key": "field.enabled",
+              "text": "Включено",
+              "lang": "ru"
+            },
+            "type": "boolean"
+          },
+          "encoding": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "utf8",
+              "dos2win"
+            ],
+            "default": "auto",
+            "description": "Кодировка данных кассы: auto — Windows-1251, utf8, dos2win — DOS (CP866)",
+            "readOnly": true
+          },
+          "eraseOnEnd": {
+            "type": "boolean",
+            "default": false,
+            "description": "Убирать строки с экрана после конца чека",
+            "readOnly": true
+          },
+          "identifier": {
+            "x-label": {
+              "key": "field.identifier",
+              "text": "Номер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Номер устройства в системе («16», «3/1» у канала регистратора)",
+            "x-search": true,
+            "readOnly": true
+          },
+          "ignoreCase": {
+            "type": "boolean",
+            "default": true,
+            "description": "Не учитывать регистр слов начала и конца чека",
+            "readOnly": true
+          },
+          "ip": {
+            "x-label": {
+              "key": "field.ip",
+              "text": "IP",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Адрес. У eventsrc — адрес сервера или имя кассы, у драйвера, что подключается сам, — адрес кассы; 0.0.0.0 и :: — 422 VALIDATION_FAILED, field: ip",
+            "x-search": true,
+            "readOnly": true
+          },
+          "login": {
+            "x-label": {
+              "key": "field.login",
+              "text": "Имя пользователя",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true
+          },
+          "model": {
+            "x-label": {
+              "key": "field.model",
+              "text": "Модель",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Модель. У единицы СКУД — шаблон из unitOptions: задаётся при создании, правка — 422 NOT_SUPPORTED, field: model",
+            "x-search": true,
+            "readOnly": true
+          },
+          "overlayBg": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "default": "#000000",
+            "description": "Вид титров: цвет фона, #rrggbb",
+            "readOnly": true
+          },
+          "overlayBgTransparency": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 40,
+            "x-ui-unit": "%",
+            "description": "Вид титров: прозрачность фона, % (0 — сплошной фон, 100 — без фона)",
+            "readOnly": true
+          },
+          "overlayColor": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "default": "#ffffff",
+            "description": "Вид титров: цвет текста, #rrggbb",
+            "readOnly": true
+          },
+          "overlayDelayMs": {
+            "type": "integer",
+            "description": "Титры источника событий: задержка показа, мс",
+            "minimum": 0,
+            "readOnly": true
+          },
+          "overlayDurationSec": {
+            "type": "integer",
+            "description": "Титры источника событий: сколько держать чек на экране после последней строки, с. 0 (и поле без значения) — держать до следующей строки; если касса молчала больше 10 секунд, новая строка начинает экран заново (как Display duration = 0 в Axxon One)",
+            "minimum": 0,
+            "readOnly": true
+          },
+          "overlayFont": {
+            "type": "string",
+            "maxLength": 64,
+            "default": "Courier New",
+            "description": "Вид титров: имя шрифта",
+            "readOnly": true
+          },
+          "overlayFontSize": {
+            "type": "integer",
+            "minimum": 6,
+            "maximum": 72,
+            "default": 12,
+            "x-ui-unit": "pt",
+            "description": "Вид титров: размер шрифта, пункты",
+            "readOnly": true
+          },
+          "overlays": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "cameraId",
+                "area"
+              ],
+              "properties": {
+                "cameraId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "x-ref": {
+                    "implements": [
+                      "vms.camera/1"
+                    ]
+                  },
+                  "description": "Камера, на которой клиент просмотра рисует титры"
+                },
+                "area": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "w",
+                    "h"
+                  ],
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Слева, доля ширины кадра"
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "Сверху, доля высоты кадра"
+                    },
+                    "w": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1,
+                      "description": "Ширина, доля ширины кадра"
+                    },
+                    "h": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 1,
+                      "description": "Высота, доля высоты кадра"
+                    }
+                  },
+                  "description": "Зона титров на кадре камеры: x + w ≤ 1 и y + h ≤ 1, иначе 422 VALIDATION_FAILED, field /properties/overlays"
+                }
+              }
+            },
+            "description": "Камеры титров и зона на каждой (не больше 16). Камера в списке один раз: повтор — 422 VALIDATION_FAILED, field /properties/overlays; камера — объект с vms.camera/1. Список заменяется целиком (JSON Merge Patch). Первая камера списка — cameraId (устарело). Удаление камеры снимает её из списка. Здесь только настройка: титры рисует клиент просмотра поверх живого видео и архива",
+            "readOnly": true
+          },
+          "parity": {
+            "type": "string",
+            "enum": [
+              "none",
+              "even",
+              "odd"
+            ],
+            "default": "none",
+            "description": "RS-232: чётность. Только при protocol = rs232",
+            "readOnly": true
+          },
+          "parserFile": {
+            "type": "string",
+            "maxLength": 260,
+            "pattern": "^.+\\.(txt|prl)$",
+            "description": "Файл шаблона разбора данных на сервере: .txt — парсер XML, .prl — парсер POS. На стенде — заглушка: имя хранится, файл не читается и данные им не разбираются",
+            "readOnly": true
+          },
+          "password": {
+            "x-label": {
+              "key": "field.password",
+              "text": "Пароль",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Новый пароль; в ответах его нет",
+            "writeOnly": true,
+            "x-ui-widget": "password"
+          },
+          "port": {
+            "x-label": {
+              "key": "field.port",
+              "text": "Порт",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "readOnly": true
+          },
+          "processing": {
+            "type": "string",
+            "enum": [
+              "line",
+              "event",
+              "json"
+            ],
+            "default": "line",
+            "description": "Разбор данных: построчно, по событию или JSON. На стенде — заглушка: значение хранится, данные не разбираются",
+            "readOnly": true
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "udp",
+              "rs232"
+            ],
+            "default": "tcp",
+            "description": "Приём данных: протокол. rs232 требует comPort и baudRate; comPort, baudRate, parity и udpMaxPacket в одной правке с другим протоколом — 422 VALIDATION_FAILED. Когда правка меняет протокол и не называет эти поля, сервер сам снимает поля прежнего протокола (RS-232 или UDP). ip и port нужны tcp и udp",
+            "readOnly": true
+          },
+          "receiptEndWords": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Слова конца чека: строка со словом заканчивает чек. При receiptSplit = none сервер их не проверяет",
+            "readOnly": true
+          },
+          "receiptSplit": {
+            "type": "string",
+            "enum": [
+              "skip",
+              "none"
+            ],
+            "default": "skip",
+            "description": "Как делить строки на чеки (Repeats processing в Axxon One): skip — по словам начала и конца; none — только по словам начала, слова конца сервер не проверяет",
+            "readOnly": true
+          },
+          "receiptStartWords": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Слова начала чека: строка со словом начинает чек. Сравнение посимвольно, регистр — по ignoreCase. Без слов начала и конца сервер не делит строки на чеки и поиск по чекам в архиве не работает",
+            "readOnly": true
+          },
+          "retalix": {
+            "type": "boolean",
+            "default": false,
+            "description": "Касса Retalix (драйвер POSLegacy)",
+            "readOnly": true
+          },
+          "serverId": {
+            "x-label": {
+              "key": "field.serverId",
+              "text": "Сервер",
+              "lang": "ru"
+            },
+            "type": "string",
+            "format": "uuid",
+            "description": "Сервер: к которому подключены камера и регистратор (выводится из хранилища записи), сервер расчёта детектора, сервер службы. У eventsrc — запись: без него сервер выбирает система и предупреждает в faultText, переноса при падении нет",
+            "x-ref": {
+              "kinds": [
+                "server"
+              ]
+            },
+            "x-ui-widget": "ref"
+          },
+          "short": {
+            "x-label": {
+              "key": "field.short",
+              "text": "Короткое имя",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Номер для показа в дереве («3.3.1»)",
+            "x-search": true,
+            "readOnly": true
+          },
+          "terminalType": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Тип терминала из списка драйвера (POSLegacy): XML PROTOCOL, SUPERMAG UKM, ALOHA… Список зависит от vendor; на стенде значение хранится без проверки по списку драйвера",
+            "readOnly": true
+          },
+          "timeOffsetMs": {
+            "type": "integer",
+            "minimum": -5000,
+            "maximum": 5000,
+            "default": 0,
+            "description": "Разбор данных: сдвиг времени титров, мс (отрицательный — раньше)",
+            "readOnly": true
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 3000,
+            "default": 100,
+            "description": "Разбор данных: таймаут, мс",
+            "readOnly": true
+          },
+          "udpMaxPacket": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 4096,
+            "x-ui-unit": "байт",
+            "description": "UDP: наибольший пакет, байт. Только при protocol = udp",
+            "readOnly": true
+          },
+          "vendor": {
+            "x-label": {
+              "key": "field.vendor",
+              "text": "Производитель",
+              "lang": "ru"
+            },
+            "type": "string",
+            "x-search": true,
+            "readOnly": true
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "msg"
+              ],
+              "properties": {
+                "msg": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "bg": {
+                  "type": "string"
+                },
+                "caseSensitive": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Различать заглавные и строчные буквы при поиске слова в строке"
+                },
+                "wholeLine": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Выделить цветом всю строку чека, в которой есть слово, а не только слово"
+                },
+                "bgEnabled": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Менять фон слова на bg; false — фон строки не меняется"
+                }
+              },
+              "additionalProperties": false
+            },
+            "description": "Слова источника событий (POS) и их цвета",
+            "readOnly": true
+          }
+        },
+        "if": {
+          "required": [
+            "protocol"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "rs232"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "comPort",
+            "baudRate"
+          ]
+        }
+      },
+      "events": [
+        {
+          "id": "text",
+          "label": {
+            "key": "event.text",
+            "text": "Текст источника",
+            "lang": "ru"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "string"
+              }
+            }
+          },
+          "right": {
+            "class": "cam",
+            "level": "FULL"
+          }
+        }
+      ]
     }
   ],
   "profiles": [

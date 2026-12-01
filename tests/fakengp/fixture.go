@@ -148,6 +148,7 @@ type Store struct {
 	Stand            StandState
 	DeviceModels     map[string][]string
 	Files            []FoundFile // файлы и папки томов вне конфигурации (findVolumes)
+	PosDevices       []PosDevice // кассы: DeviceIpint с TextEventSource (X9)
 	multiChannel     bool
 	revision         uint64
 	detectorSeq      uint64
@@ -283,6 +284,7 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		return nil, err
 	}
 	st.seedFoundFiles()
+	st.seedPosDevices()
 	return st, nil
 }
 

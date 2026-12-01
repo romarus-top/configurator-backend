@@ -129,7 +129,7 @@ func TestTextEventPublished(t *testing.T) {
 	}
 }
 
-// TestTextEventsClearedByReset: /control/reset очищает журнал кассы, а не оставляет пустые элементы.
+// TestTextEventsClearedByReset: /control/reset очищает журнал кассы от прежних строк.
 func TestTextEventsClearedByReset(t *testing.T) {
 	e, server := newEnvServer(t)
 	postTextEvent(t, server, textSourceA, "20261113T145901.000", "чек 1")
@@ -137,7 +137,10 @@ func TestTextEventsClearedByReset(t *testing.T) {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
 	}
 	got := readTextEvents(t, e, &eventspb.ReadTextEventsRequest{Range: textRange("20261113T145900.000", "20261113T145910.000")})
-	if len(got.GetItems()) != 0 {
-		t.Fatalf("после сброса журнал = %v", got.GetItems())
+	// После сброса остаётся только пример чека касс набора (pos_source.go), строки прежнего источника — нет.
+	for _, item := range got.GetItems() {
+		if item.GetTextSource().GetAccessPoint() == textSourceA {
+			t.Fatalf("после сброса журнал = %v", got.GetItems())
+		}
 	}
 }

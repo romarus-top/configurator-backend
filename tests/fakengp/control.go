@@ -169,6 +169,7 @@ func (s *Server) ControlHandler() http.Handler {
 		s.telemetrySeq = 0
 		// clear у среза обнуляет элементы, но не длину: журнал сбрасываем присваиванием.
 		s.textEvents = nil
+		s.seedPosSamplesLocked()
 		clear(s.historyIntervals)
 		clear(s.historyTryLater)
 		clear(s.historyReadyAt)

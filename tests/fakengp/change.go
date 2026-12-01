@@ -1021,6 +1021,9 @@ func hostsNode(uid string) string {
 // UNVERIFIED: отказ узла целиком на объект известного типа, которого нет в конфигурации, стенд не проверял.
 // По коду NGP это тоже исключение до фиксации (AcquireExistingState, ../ngp.axxon/BL/NativeBL/BatchLoader.h:183-193).
 func (s *Server) knownUnitLocked(uid string) bool {
+	if s.store.posDevice(uid) != nil {
+		return true
+	}
 	if _, ok := s.store.embeddedStorageIndex(uid); ok {
 		return true
 	}

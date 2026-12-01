@@ -64,6 +64,9 @@ KIND_ORDER = (
     "det",
     "archive.local",
     "volume",
+    # План 2.1, X9: источник кассы — TextEventSource устройства NGP (vms.pos/1 1.0, listUnitPosRaw);
+    # настройки кассы бакенд не правит (В-98), свойства — только чтение
+    "eventsrc",
 )
 
 UNSOURCED = {
@@ -127,6 +130,14 @@ UNSOURCED = {
         "style",
     ),
     "stream": ("width", "height", "resOptions"),
+    "eventsrc": (
+        "baudRate", "billsOnly", "cameraId", "comPort", "encoding", "eraseOnEnd", "identifier",
+        "ignoreCase", "ip", "login", "model", "overlayBg", "overlayBgTransparency", "overlayColor",
+        "overlayDelayMs", "overlayDurationSec", "overlayFont", "overlayFontSize", "overlays", "parity",
+        "parserFile", "password", "port", "processing", "protocol", "receiptEndWords", "receiptSplit",
+        "receiptStartWords", "retalix", "short", "terminalType", "timeOffsetMs", "timeoutMs",
+        "udpMaxPacket", "vendor", "words",
+    ),
 }
 
 # План 1.3, раздел 2.3: вид объявляет только реализованные capabilities и команды
@@ -135,6 +146,8 @@ UNSOURCED = {
 # (POST /units/{uid}/actions/{id} — 404, ActionDescriptor.ruleOnly в openapi.json): они остаются.
 CAPABILITIES_DROP = {
     "server": ("create",),
+    # План 2.1, X9: источник кассы бакенд только читает (строки — listUnitPosRaw)
+    "eventsrc": ("rename", "enable", "delete", "folders", "bulkSet"),
 }
 # План 2.1, X4: том удаляет шаг delete (ArchiveVolume, LAST_VOLUME — проверка бакенда), а набор контракта
 # возможность delete тому не объявляет — объявляет система (../consolem/tests/harness.js:272-276).

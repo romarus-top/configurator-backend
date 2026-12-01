@@ -656,7 +656,10 @@ func (s *Server) removeDeviceLocked(deviceUID string) bool {
 			removed = append(removed, camera)
 		}
 	}
-	if len(removed) == 0 || s.nodeUnavailable(removed[0].NodeUID) {
+	if len(removed) == 0 {
+		return s.removePosDeviceLocked(deviceUID)
+	}
+	if s.nodeUnavailable(removed[0].NodeUID) {
 		return false
 	}
 	var detectors []Detector
