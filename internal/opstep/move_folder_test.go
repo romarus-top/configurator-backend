@@ -16,6 +16,7 @@ const (
 	stepFolder       = "40000002-0000-4000-8000-000000000000"
 	stepFolderParent = "40000001-0000-4000-8000-000000000000"
 	stepFolderTarget = "40000006-0000-4000-8000-000000000000"
+	stepFolderGate   = "40000007-0000-4000-8000-000000000000"
 )
 
 func moveFolderItem(t *testing.T, target, parent string) oprec.Item {
@@ -205,5 +206,67 @@ func TestResolveMoveFolderCycleParentMismatch(t *testing.T) {
 	assertStepCode(t, resolved, "fail", "PARENT_MISMATCH")
 	if len(e.groupChanges) != 0 {
 		t.Fatalf("ChangeGroups=%d", len(e.groupChanges))
+	}
+}
+
+// А6-4: откат на экземпляре, чей индекс ещё не видел перенос, сверяет родителя по группам NGP,
+// а не по индексу: папка возвращается, отказа VERSION_MISMATCH нет.
+func TestRevertMoveFolderStaleIndex(t *testing.T) {
+	e := newStepEnv(t)
+	item := moveFolderItem(t, stepFolder, stepFolderTarget)
+	stepper := e.stepper(time.Minute)
+	moved := stepper.Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, moved, "ok", "")
+	e.groupChanges = nil
+	original := "original"
+	op := stepOp(moved.Item)
+	op.RevertOf = &original
+	reverted := stepper.Exec(e.ctx, e.conn, op, moved.Item, oprun.Prepared{})
+	assertStepCode(t, reverted, "ok", "")
+	if !reverted.Item.Undo.Reverted || len(e.groupChanges) != 1 {
+		t.Fatalf("откат: %+v, ChangeGroups=%d", reverted.Item.Undo, len(e.groupChanges))
+	}
+	entry, err := e.idx.Get(stepFolderParent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := folderGroup(t, e, stepFolder).Parent; got != entry.NGPUID {
+		t.Fatalf("родитель после отката %q, ожидали %q", got, entry.NGPUID)
+	}
+}
+
+// А6-4: откат после того, как папку перенёс кто-то ещё, — VERSION_MISMATCH по группам NGP.
+func TestRevertMoveFolderMovedElsewhere(t *testing.T) {
+	e := newStepEnv(t)
+	item := moveFolderItem(t, stepFolder, stepFolderTarget)
+	stepper := e.stepper(time.Minute)
+	moved := stepper.Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, moved, "ok", "")
+	moveGroupInNGP(t, e, stepFolder, stepFolderGate)
+	original := "original"
+	op := stepOp(moved.Item)
+	op.RevertOf = &original
+	reverted := stepper.Exec(e.ctx, e.conn, op, moved.Item, oprun.Prepared{})
+	assertStepCode(t, reverted, "fail", "VERSION_MISMATCH")
+	if len(e.groupChanges) != 0 {
+		t.Fatalf("ChangeGroups=%d", len(e.groupChanges))
+	}
+}
+
+// А6-4: прежний родитель для отката берётся из групп NGP, а не из устаревшего индекса.
+func TestMoveFolderStaleIndexRecordsNGPParent(t *testing.T) {
+	e := newStepEnv(t)
+	moveGroupInNGP(t, e, stepFolder, stepFolderTarget)
+	item := moveFolderItem(t, stepFolder, stepFolderGate)
+	result := e.stepper(time.Minute).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, result, "ok", "")
+	var before struct {
+		ParentID *string `json:"parentId"`
+	}
+	if err := jsonUnmarshal(result.Item.Undo.Before, &before); err != nil {
+		t.Fatal(err)
+	}
+	if before.ParentID == nil || *before.ParentID != stepFolderTarget {
+		t.Fatalf("Undo.Before=%s, ожидали родителя %s", result.Item.Undo.Before, stepFolderTarget)
 	}
 }

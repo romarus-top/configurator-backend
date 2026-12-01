@@ -250,26 +250,8 @@ func (s *Stepper) execMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.O
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
 	desired := s.moveFolderDesired(spec, op, item)
-	if op.RevertOf == nil && op.RedoOf == nil {
-		item.Undo.Before = rawJSON(map[string]any{"parentId": nullableFolderParent(entry.ParentID)})
-		item.Undo.After = rawJSON(map[string]any{"parentId": nullableFolderParent(desired)})
-	} else {
-		expected := stringField(item.Undo.After, "parentId")
-		if op.RedoOf != nil {
-			expected = stringField(item.Undo.Before, "parentId")
-		}
-		if entry.ParentID != expected {
-			return failResult(item, "VERSION_MISMATCH", nil)
-		}
-	}
 	if result, refused := s.checkFolderMoveParent(item, entry, desired); refused {
 		return result
-	}
-	if entry.ParentID == desired {
-		if op.RevertOf != nil {
-			item.Undo.Reverted = true
-		}
-		return okResult(item)
 	}
 	groups, err := conn.ListGroups(ctx)
 	if err != nil {
@@ -278,6 +260,31 @@ func (s *Stepper) execMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.O
 	group, found := findFolderGroup(groups, entry.NGPUID)
 	if !found {
 		return failResult(item, "NOT_FOUND", nil)
+	}
+	// Текущего родителя судим по группам NGP, а не по индексу экземпляра: индекс ещё может не знать
+	// перенос, сделанный другим экземпляром долю секунды назад (А6-4). Родитель, которого нет в
+	// индексе (новая папка другого экземпляра), — запасной вариант: родитель из индекса.
+	current, known := s.folderParentFromNGP(group.parent)
+	if !known {
+		current = entry.ParentID
+	}
+	if op.RevertOf == nil && op.RedoOf == nil {
+		item.Undo.Before = rawJSON(map[string]any{"parentId": nullableFolderParent(current)})
+		item.Undo.After = rawJSON(map[string]any{"parentId": nullableFolderParent(desired)})
+	} else {
+		expected := stringField(item.Undo.After, "parentId")
+		if op.RedoOf != nil {
+			expected = stringField(item.Undo.Before, "parentId")
+		}
+		if current != expected {
+			return failResult(item, "VERSION_MISMATCH", nil)
+		}
+	}
+	if current == desired {
+		if op.RevertOf != nil {
+			item.Undo.Reverted = true
+		}
+		return okResult(item)
 	}
 	parentID := desired
 	if desired != "" {
@@ -377,13 +384,20 @@ func ngpGroupCycle(groups []ngp.Group, ngpUID, ngpParent string) bool {
 }
 
 func (s *Stepper) folderExternalParent(ngpParent string) string {
+	parent, _ := s.folderParentFromNGP(ngpParent)
+	return parent
+}
+
+// folderParentFromNGP переводит родителя группы NGP во внешний uid папки; known=false — родитель
+// есть в NGP, но не папка индекса.
+func (s *Stepper) folderParentFromNGP(ngpParent string) (uid string, known bool) {
 	if ngpParent == "" {
-		return ""
+		return "", true
 	}
 	if parent, ok := s.idx.ByNGP(ngpParent); ok && parent.Kind == "folder" {
-		return parent.UID
+		return parent.UID, true
 	}
-	return ""
+	return "", false
 }
 
 func (s *Stepper) resolveMoveFolder(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, entry index.Entry, now, waitUntil time.Time) oprun.StepResult {

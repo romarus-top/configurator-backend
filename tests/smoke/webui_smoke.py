@@ -675,6 +675,77 @@ def wait_response(cdp, first_event, method, path_suffix, timeout=10):
     return request_id, None
 
 
+# «Главное здание» набора one-domain (tests/fakengp/data/one-domain.json): папка с тремя подпапками.
+MOVE_FOLDER_UID = "40000002-0000-4000-8000-000000000000"
+
+
+def check_folder_move(cdp, session_id):
+    """План 1.3б, раздел 2.1, пп. 1 и 3: перенос папки с подпапками и «Отменить» в тосте.
+
+    Меню «Переместить папку…» вызывает folderMove (../consolem/index.html:18577): POST /operations
+    с шагом move, отмена — обратный шаг move из тоста foldmove. Цель — первая папка из foldTargets
+    (не сама папка, не подпапка, тот же домен), кроме нынешнего родителя: проверка не зависит от
+    того, где папка стоит после показа. Ждём 200/202 на оба POST /operations и родителя в WebUI.
+    """
+    uid = json.dumps(MOVE_FOLDER_UID)
+    picked = evaluate(
+        cdp,
+        session_id,
+        """(() => {
+            const id = """ + uid + """;
+            const f = folderById(id);
+            if (!f) return {ok: false, why: 'папки нет в WebUI'};
+            const was = folderParent(id)?.id || null;
+            const to = foldTargets(id).find(x => x.id !== was);
+            if (!to) return {ok: false, why: 'некуда переносить'};
+            return {ok: true, was, to: to.id, name: locName(f), toName: locName(to),
+                    subs: (f.folders || []).length};
+        })()""",
+    )
+    if not picked or not picked.get("ok"):
+        return ["Перенос папки: " + (picked.get("why") if picked else "WebUI не ответил")]
+    parent_is = lambda want: "(folderParent(" + uid + ")?.id || null) === " + json.dumps(want)
+
+    def step(label, action, want):
+        first_event = len(cdp.events)
+        started = time.monotonic()
+        evaluate(cdp, session_id, action)
+        request_id, response = wait_response(cdp, first_event, "POST", "/operations")
+        if response is None:
+            return None, [f"Перенос папки, {label}: нет ответа на POST /operations за 10 с."]
+        status = response.get("status")
+        if status not in (200, 202):
+            body = cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
+            return None, [f"Перенос папки, {label}: POST /operations → {status}: " + " ".join(body.split())[:300]]
+        deadline = time.monotonic() + LIVE_DEADLINE
+        while time.monotonic() < deadline:
+            if evaluate(cdp, session_id, parent_is(want)) is True:
+                return (status, time.monotonic() - started), []
+            time.sleep(0.1)
+        return None, [f"Перенос папки, {label}: POST /operations → {status}, но родитель в WebUI не стал {want} за {LIVE_DEADLINE} с."]
+
+    moved, problems = step("перенос", "folderMove(" + uid + ", " + json.dumps(picked["to"]) + ")", picked["to"])
+    if problems:
+        return problems
+    # Тост «Папка перемещена в …» с кнопкой «Отменить» (toastAction, ../consolem/index.html:45930).
+    deadline = time.monotonic() + 5
+    while evaluate(cdp, session_id, "document.querySelector('#ttu-foldmove .ttu-act') !== null") is not True:
+        if time.monotonic() >= deadline:
+            toasts = evaluate(cdp, session_id, "[...document.querySelectorAll('[id^=ttu-]')].map(e => e.id + ': ' + e.textContent)")
+            return [f"Перенос папки: нет тоста «Отменить» за 5 с; тосты: {toasts}"]
+        time.sleep(0.1)
+    undo = "document.querySelector('#ttu-foldmove .ttu-act').click()"
+    reverted, problems = step("отмена", undo, picked["was"])
+    if problems:
+        return problems
+    print(
+        f"MOVE pass: «{picked['name']}» ({picked['subs']} подпапки) → «{picked['toName']}»: "
+        f"POST /operations → {moved[0]}, родитель в WebUI через {moved[1]:.2f} с; "
+        f"«Отменить» → {reverted[0]}, прежний родитель через {reverted[1]:.2f} с"
+    )
+    return []
+
+
 def check_add_device(cdp, session_id):
     """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить».
 
@@ -823,6 +894,10 @@ def run_smoke(page, stand, control):
                     problems.extend(live_problems)
                     if not live_problems:
                         print(f"LIVE pass: camera uid={camera_uid} новое имя в дереве через {elapsed:.2f} с")
+                cdp.drain()
+                checked_event_count = len(cdp.events)
+            if not problems:
+                problems.extend(check_folder_move(cdp, session_id))
                 cdp.drain()
                 checked_event_count = len(cdp.events)
             if not problems:
