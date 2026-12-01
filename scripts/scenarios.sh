@@ -7,12 +7,14 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-export SCENARIO_A=http://127.0.0.1:18081
-export SCENARIO_B=http://127.0.0.1:18082
-export SCENARIO_NGP_CONTROL=http://127.0.0.1:21110
-export SCENARIO_ALTERNATOR=http://127.0.0.1:18080
+# shellcheck source=scripts/stand-ports.sh
+source scripts/stand-ports.sh
+export SCENARIO_A=http://127.0.0.1:$A_PORT
+export SCENARIO_B=http://127.0.0.1:$B_PORT
+export SCENARIO_NGP_CONTROL=http://127.0.0.1:$NGP_CONTROL_PORT
+export SCENARIO_ALTERNATOR=http://127.0.0.1:$ALT_PORT
 if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
-  export SCENARIO_REPLICA_CONTROL=http://127.0.0.1:21112
+  export SCENARIO_REPLICA_CONTROL=http://127.0.0.1:$REPLICA_CONTROL_PORT
 fi
 
 run_scenarios() {
@@ -54,7 +56,7 @@ trap 'exit 143' TERM
 WEBUI=0 ./scripts/run2.sh &
 stand_pid=$!
 for ((i=0; i<300; i++)); do
-  if curl --silent --fail --output /dev/null http://127.0.0.1:18080/reference; then
+  if curl --silent --fail --output /dev/null "$SCENARIO_ALTERNATOR/reference"; then
     break
   fi
   if ! kill -0 "$stand_pid" 2>/dev/null; then

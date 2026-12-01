@@ -140,6 +140,34 @@ if [[ ! -d "$WT" ]]; then
 fi
 [[ $new_session == 1 ]] && rm -f "$SID_FILE"
 
+# Стенд приёмки в worktree (решение владельца 2026-12-02): Kimi сам гоняет make accept.
+# deploy/dev.env — одноразовый, со случайным паролем: это пароль только поддельного NGP этого
+# worktree, файл владельца не копируется. deploy/stand-ports.env — свой сдвиг портов стенда
+# (scripts/stand-ports.sh): приёмки разных worktree и основной копии не мешают друг другу.
+if [[ ! -f "$WT/deploy/dev.env" ]]; then
+  dev_password=$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')
+  (umask 077 && printf 'FAKENGP_PASSWORD=%s\nCONFIGURATOR_DEV_NGP_USER=root\nCONFIGURATOR_DEV_NGP_PASSWORD=%s\n' \
+    "$dev_password" "$dev_password" >"$WT/deploy/dev.env")
+  unset dev_password
+fi
+if [[ ! -f "$WT/deploy/stand-ports.env" ]]; then
+  taken=" 0 "
+  for other in "$PARENT/$NAME".kimi-*/deploy/stand-ports.env; do
+    [[ -f "$other" && "$other" != "$WT/deploy/stand-ports.env" ]] || continue
+    taken+="$(sed -n 's/^STAND_PORT_OFFSET=//p' "$other") "
+  done
+  # Сдвиг кратен 100, от 100 до 3000: порты 18180…21082 и 21209…24112 не пересекаются между worktree.
+  start=$(( $(printf '%s' "$slug" | cksum | cut -d' ' -f1) % 30 ))
+  offset=""
+  for ((k = 0; k < 30; k++)); do
+    candidate=$(( (start + k) % 30 * 100 + 100 ))
+    if [[ "$taken" != *" $candidate "* ]]; then offset=$candidate; break; fi
+  done
+  [[ -n "$offset" ]] || { echo "свободного сдвига портов стенда нет" >&2; exit 2; }
+  printf 'STAND_PORT_OFFSET=%s\n' "$offset" >"$WT/deploy/stand-ports.env"
+fi
+echo "== стенд приёмки: $(cat "$WT/deploy/stand-ports.env"), одноразовый deploy/dev.env" >&2
+
 # Память Kimi — из рабочей копии основного репозитория, а не из base-ref:
 # в worktree лежит закоммиченная, то есть устаревшая или отсутствующая версия.
 # Копию переносим, только если Kimi не правил файл в worktree с прошлого переноса;

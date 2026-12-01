@@ -45,14 +45,17 @@ if [[ "$FAKENGP_PASSWORD" != "$CONFIGURATOR_DEV_NGP_PASSWORD" ]]; then
   exit 2
 fi
 
-export CONFIGURATOR_NGP_ADDR=127.0.0.1:21109
+# shellcheck source=scripts/stand-ports.sh
+source scripts/stand-ports.sh
+
+export CONFIGURATOR_NGP_ADDR=127.0.0.1:$NGP_PORT
 export CONFIGURATOR_NGP_CA_FILE=.run/ca.pem
 export CONFIGURATOR_NGP_SERVER_NAME=localhost
 export CONFIGURATOR_DEV_LOGIN=1
 # К-32: заглушка видимости «все видят всё» (план «Большой домен», 3.5).
 export CONFIGURATOR_VISIBILITY_ALL=1
 export CONFIGURATOR_TEST_SUPPORT=1
-export CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:21110
+export CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:$NGP_CONTROL_PORT
 # Сценарий падения писателя ждёт фактический deadline записи, а не фиксированную паузу.
 export CONFIGURATOR_TEST_LEASE="${CONFIGURATOR_TEST_LEASE:-5s}"
 export CONFIGURATOR_TEST_SKEW="${CONFIGURATOR_TEST_SKEW:-100ms}"
@@ -66,9 +69,9 @@ port_is_open() {
 }
 # Порты стенда общие: занятый порт значит, что работает другой стенд или чужой
 # процесс. Проверяем до установки обработчика выхода, чтобы не тронуть чужое.
-ports=(18080 18081 18082 21109 21110)
+ports=("$ALT_PORT" "$A_PORT" "$B_PORT" "$NGP_PORT" "$NGP_CONTROL_PORT")
 if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
-  ports+=(21111 21112)
+  ports+=("$REPLICA_PORT" "$REPLICA_CONTROL_PORT")
 fi
 for port in "${ports[@]}"; do
   if port_is_open "$port"; then
@@ -98,9 +101,9 @@ stop_orphan_b() {
     if [[ "$line" =~ pid=([0-9]+) ]]; then
       orphan_pids+=("${BASH_REMATCH[1]}")
     fi
-  done < <(ss -H -ltnp 'sport = :18082' 2>/dev/null)
+  done < <(ss -H -ltnp "sport = :$B_PORT" 2>/dev/null)
   if [[ ${#orphan_pids[@]} -eq 0 ]]; then
-    echo "Порты заняты после остановки, но процесс на 18082 не найден." >&2
+    echo "Порты заняты после остановки, но процесс на $B_PORT не найден." >&2
     return
   fi
   local own_pids=()
@@ -110,14 +113,14 @@ stop_orphan_b() {
     if [[ "$exe" == "$PWD/bin/configurator" ]]; then
       own_pids+=("$pid")
     else
-      echo "Порт 18082 занят чужим процессом (PID $pid, ${exe:-исполняемый файл неизвестен}); не останавливаю." >&2
+      echo "Порт $B_PORT занят чужим процессом (PID $pid, ${exe:-исполняемый файл неизвестен}); не останавливаю." >&2
     fi
   done
   if [[ ${#own_pids[@]} -eq 0 ]]; then
     return
   fi
   for pid in "${own_pids[@]}"; do
-    echo "Останавливаю сироту Б (PID $pid) на порту 18082." >&2
+    echo "Останавливаю сироту Б (PID $pid) на порту $B_PORT." >&2
     kill -TERM "$pid" 2>/dev/null || true
   done
   sleep 0.2
@@ -196,31 +199,31 @@ wait_http() {
   return 1
 }
 
-bin/fakengp --listen 127.0.0.1:21109 --control 127.0.0.1:21110 --ca-out .run/ca.pem &
+bin/fakengp --listen "127.0.0.1:$NGP_PORT" --control "127.0.0.1:$NGP_CONTROL_PORT" --ca-out .run/ca.pem &
 pids+=("$!")
 names+=("fakengp")
-wait_port 21109 "${pids[0]}"
+wait_port "$NGP_PORT" "${pids[0]}"
 
-b_cmd="bin/configurator --listen 127.0.0.1:18082"
+b_cmd="bin/configurator --listen 127.0.0.1:$B_PORT"
 if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
-  bin/fakengp --listen 127.0.0.1:21111 --control 127.0.0.1:21112 --ca-out .run/replica-ca.pem &
+  bin/fakengp --listen "127.0.0.1:$REPLICA_PORT" --control "127.0.0.1:$REPLICA_CONTROL_PORT" --ca-out .run/replica-ca.pem &
   pids+=("$!")
   names+=("fakengp replica")
-  wait_port 21111 "${pids[1]}"
+  wait_port "$REPLICA_PORT" "${pids[1]}"
   curl --silent --fail --request POST --header 'Content-Type: application/json' \
-    --data '{"peer":"http://127.0.0.1:21112","delayMs":6000,"primary":true}' \
-    http://127.0.0.1:21110/control/replicas >/dev/null
+    --data "{\"peer\":\"http://127.0.0.1:$REPLICA_CONTROL_PORT\",\"delayMs\":6000,\"primary\":true}" \
+    "http://127.0.0.1:$NGP_CONTROL_PORT/control/replicas" >/dev/null
   curl --silent --fail --request POST --header 'Content-Type: application/json' \
-    --data '{"peer":"http://127.0.0.1:21110"}' \
-    http://127.0.0.1:21112/control/replicas >/dev/null
-  b_cmd="env CONFIGURATOR_NGP_ADDR=127.0.0.1:21111 CONFIGURATOR_NGP_CA_FILE=.run/replica-ca.pem CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:21112 bin/configurator --listen 127.0.0.1:18082"
+    --data "{\"peer\":\"http://127.0.0.1:$NGP_CONTROL_PORT\"}" \
+    "http://127.0.0.1:$REPLICA_CONTROL_PORT/control/replicas" >/dev/null
+  b_cmd="env CONFIGURATOR_NGP_ADDR=127.0.0.1:$REPLICA_PORT CONFIGURATOR_NGP_CA_FILE=.run/replica-ca.pem CONFIGURATOR_TEST_RESET_URL=http://127.0.0.1:$REPLICA_CONTROL_PORT bin/configurator --listen 127.0.0.1:$B_PORT"
 fi
 
-bin/configurator --listen 127.0.0.1:18081 &
+bin/configurator --listen "127.0.0.1:$A_PORT" &
 a_pid=$!
 pids+=("$a_pid")
 names+=("configurator A")
-wait_http http://127.0.0.1:18081/ready "$a_pid"
+wait_http "http://127.0.0.1:$A_PORT/ready" "$a_pid"
 
 # Показ WebUI: подписка потока событий попадает на чужой экземпляр (404), WebUI перечитывает кэш и затирает
 # открытую карточку. Чередователь повторяет такую подписку на другом экземпляре. Приёмка (WEBUI=0) идёт без этого.
@@ -230,9 +233,9 @@ if [[ "$WEBUI" == 1 ]]; then
 fi
 
 bin/alternator \
-  --listen 127.0.0.1:18080 \
-  --a http://127.0.0.1:18081 \
-  --b http://127.0.0.1:18082 \
+  --listen "127.0.0.1:$ALT_PORT" \
+  --a "http://127.0.0.1:$A_PORT" \
+  --b "http://127.0.0.1:$B_PORT" \
   --b-cmd "$b_cmd" \
   --restart-after "${RESTART_AFTER:-100}" \
   --switch reset \
@@ -242,11 +245,11 @@ bin/alternator \
 alternator_pid=$!
 pids+=("$alternator_pid")
 names+=("alternator")
-wait_http http://127.0.0.1:18080/reference "$alternator_pid"
+wait_http "http://127.0.0.1:$ALT_PORT/reference" "$alternator_pid"
 
-echo "Стенд готов: чередователь 18080, A 18081, B 18082, NGP 21109/21110."
+echo "Стенд готов: чередователь $ALT_PORT, A $A_PORT, B $B_PORT, NGP $NGP_PORT/$NGP_CONTROL_PORT."
 if [[ "$WEBUI" == 1 ]]; then
-  python3 scripts/webui-proxy.py --port "$WEBUI_PORT" --backend 127.0.0.1:18080 &
+  python3 scripts/webui-proxy.py --port "$WEBUI_PORT" --backend "127.0.0.1:$ALT_PORT" &
   webui_pid=$!
   pids+=("$webui_pid")
   names+=("webui")

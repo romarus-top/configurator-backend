@@ -3,6 +3,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 ./scripts/build.sh
+# shellcheck source=scripts/stand-ports.sh
+source scripts/stand-ports.sh
 
 stand_pid=""
 cleanup() {
@@ -24,7 +26,7 @@ stand_pid=$!
 
 ready=0
 for ((i=0; i<300; i++)); do
-  if curl --silent --fail --output /dev/null http://127.0.0.1:18080/reference; then
+  if curl --silent --fail --output /dev/null "http://127.0.0.1:$ALT_PORT/reference"; then
     ready=1
     break
   fi
@@ -57,7 +59,7 @@ fi
 
 set +e
 python3 tests/acceptance/run.py \
-  --stand http://127.0.0.1:18080 \
+  --stand "http://127.0.0.1:$ALT_PORT" \
   --manifest tests/acceptance/manifest.yaml \
   --prototype "${PROTOTYPE:-0.1a}" \
   --alternator-summary .run/summary.json \

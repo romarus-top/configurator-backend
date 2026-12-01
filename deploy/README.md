@@ -1,6 +1,6 @@
 # Развёртывание бакенда конфигуратора
 
-Файлы окружения: `dev.env.example` — поддельный NGP, `stand.env.example` — стенд с реальным NGP. Копии без `.example` git не отслеживает.
+Файлы окружения: `dev.env.example` — поддельный NGP, `stand.env.example` — стенд с реальным NGP. Копии без `.example` git не отслеживает. `stand-ports.env` (строка `STAND_PORT_OFFSET=N`, тоже вне git) сдвигает все порты стенда поддельного NGP на `N` — так стенды worktree Kimi не мешают друг другу (`scripts/stand-ports.sh`); без файла и переменной порты прежние.
 
 ## Системная учётка NGP
 
