@@ -11,8 +11,8 @@ import (
 	"configurator-backend/internal/problem"
 )
 
-// ErrNotSent — вызов не дошёл до ChangeConfig: NGP ничего не создал, и исход шага известен.
-// Ошибку самого ChangeConfig так не помечаем: запрос мог дойти до NGP.
+// ErrNotSent — запись не отправлена в NGP, поэтому её исход известен: ничего не изменилось.
+// Ошибку уже начатого RPC так не помечаем: запрос мог дойти до NGP.
 var ErrNotSent = errors.New("ngp: ChangeConfig не отправлен")
 
 type notSentError struct{ err error }

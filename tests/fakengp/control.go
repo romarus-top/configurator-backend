@@ -54,6 +54,10 @@ type controlState struct {
 	formatDuration  time.Duration
 	volumeRemount   time.Duration
 	disks           map[diskSpaceKey]diskSpace
+	exportDelay     time.Duration
+	exportFail      bool
+	// exportNoRecording — принудительный пустой архивный интервал; подделка истории F7 не имеет.
+	exportNoRecording bool
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -157,6 +161,11 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(s.formats)
 		clear(s.volumeRemounts)
 		clear(s.storageCreated)
+		clear(s.exports)
+		clear(s.telemetry)
+		clear(s.telemetryPresets)
+		s.telemetrySeq = 0
+		clear(s.textEvents)
 		s.mu.Unlock()
 		s.DisconnectEventChannels()
 		s.SetEventDelay(0)
@@ -176,6 +185,9 @@ func (s *Server) ControlHandler() http.Handler {
 		state.formatDuration = 0
 		state.volumeRemount = time.Second
 		clear(state.disks)
+		state.exportDelay = defaultExportDelay
+		state.exportFail = false
+		state.exportNoRecording = false
 		state.generation++
 		state.mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
@@ -380,6 +392,47 @@ func (s *Server) ControlHandler() http.Handler {
 	mux.HandleFunc("POST /control/internal/shared-kv-commit", s.controlInternalKVCommit)
 	mux.HandleFunc("POST /control/internal/membership", s.controlInternalMembership)
 	mux.HandleFunc("POST /control/internal/change-groups", s.controlInternalChangeGroups)
+	mux.HandleFunc("POST /control/internal/export-state", s.controlInternalExportState)
+	mux.HandleFunc("POST /control/internal/export-stop", s.controlInternalExportStop)
+	mux.HandleFunc("POST /control/internal/export-destroy", s.controlInternalExportDestroy)
+	mux.HandleFunc("POST /control/internal/export-list", s.controlInternalExportList)
+	mux.HandleFunc("POST /control/internal/export-download", s.controlInternalExportDownload)
+	mux.HandleFunc("POST /control/text-event", s.controlTextEvent)
+	// UNVERIFIED: задержка, отказ и отсутствие записи — управление поддельным ExportService.
+	// Само завершение за 3–4 с подтверждено docs/dev-notes/работа/stand_p21_export.out.txt:26-42;
+	// отсутствие записи — :319-342; ручка нужна, потому что история F7 в этом наборе не моделируется.
+	mux.HandleFunc("POST /control/export-delay", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MS int `json:"ms"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.MS < 0 || body.MS > 600000 {
+			http.Error(w, "ms — от 0 до 600000", http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.exportDelay = time.Duration(body.MS) * time.Millisecond
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/export-fail", func(w http.ResponseWriter, r *http.Request) {
+		state.mu.Lock()
+		state.exportFail = true
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/export-no-recording", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			On bool `json:"on"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.exportNoRecording = body.On
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
 	// UNVERIFIED: удержание ChangeConfig — интерфейс тестового стенда для сценария неизвестного исхода.
 	mux.HandleFunc("POST /control/hold-change", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
