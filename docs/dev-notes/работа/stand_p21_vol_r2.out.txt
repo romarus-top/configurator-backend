@@ -1,0 +1,544 @@
+узел Node1, адрес 192.168.1.51:11141
+== З1 (ЗАПИСЬ): старт 2026-12-01T20:19:31+05:00, журнал .run/z1/z1-20261201-201931.jsonl, фазы "vol21attach,vol21aes"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-12-01T15:24:31Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-12-01T15:24:31Z
+t=   0.1s Z1     первый пакет через 6 мс, событий 104
+t=   0.1s Z1     пакет 2: событий 104
+t=   0.1s Z1     пакет 3: событий 42
+t=   0.1s Z1     пакет 4: событий 44
+t=   0.1s Z1     пакет 5: событий 60
+t=   0.1s Z1     пакет 6: событий 36
+t=   0.1s Z1     пакет 7: событий 50
+t=   0.1s Z2     первый пакет через 5 мс, событий 82
+t=   0.1s Z2     пакет 2: событий 86
+t=   0.1s Z2     пакет 3: событий 72
+t=   0.1s Z2     пакет 4: событий 74
+t=   4.0s Z1     пакет 10: событий 7
+t=   4.0s Z2     пакет 7: событий 7
+t=   6.1s ==     фаза vol21attach
+t=   6.1s Z1     пакет 12: событий 1
+t=   6.1s Z2     пакет 9: событий 1
+t=   6.1s Z1     пакет 13: событий 2
+t=   6.1s Z2     пакет 10: событий 2
+t=   6.1s Z1     пакет 16: событий 1
+t=   6.1s Z2     пакет 13: событий 1
+t=   6.1s Z1     пакет 17: событий 2
+t=   6.1s Z2     пакет 14: событий 2
+t=   6.1s W      шаг 1 [Node1] vol21: создать T21vA563 object: {"added":["hosts/Node1/MultimediaStorage.T21vA563"]} err=<nil>
+t=   6.2s Z1     пакет 20: событий 1
+t=   6.2s Z2     пакет 17: событий 1
+t=   6.2s Z2     пакет 20: событий 2
+t=   6.2s Z1     пакет 23: событий 2
+t=   6.2s Z1     пакет 24: событий 1
+t=   6.2s Z2     пакет 21: событий 1
+t=   6.2s Z2     пакет 22: событий 2
+t=   6.2s Z1     пакет 25: событий 2
+t=   6.2s W      шаг 2 [Node1] vol21: создать T21vB563 block: {"added":["hosts/Node1/MultimediaStorage.T21vB563"]} err=<nil>
+t=   6.3s Z1     пакет 28: событий 1
+t=   6.3s Z2     пакет 25: событий 1
+t=   6.3s Z2     пакет 26: событий 1
+t=   6.3s Z1     пакет 29: событий 1
+t=   6.3s ФАКТ   vol21attach A: AddVolume storage="hosts/Node1/MultimediaStorage.T21vA563" type="object" path="/mnt/diskf/t21v-a-563" size=1073741824 format=true: uid="hosts/Node1/MultimediaStorage.T21vA563/ArchiveVolume.a4c2e830-7b32-4dea-be74-8a69b4936b70" failed=[] gRPC OK
+t=   6.4s Z2     пакет 35: событий 1
+t=   6.4s Z1     пакет 38: событий 1
+t=   6.4s Z2     пакет 38: событий 1
+t=   6.4s Z1     пакет 41: событий 1
+t=   6.4s ФАКТ   vol21attach B: AddVolume storage="hosts/Node1/MultimediaStorage.T21vB563" type="block" path="/mnt/diske/t21v-b-563.afs" size=1073741824 format=true: uid="hosts/Node1/MultimediaStorage.T21vB563/ArchiveVolume.F5WW45BPMRUXG23FF52DEMLWFVRC2NJWGMXGCZTT" failed=[] gRPC OK
+t=   6.5s ФАКТ   vol21attach: том до MOUNTED hosts/Node1/MultimediaStorage.T21vA563: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vA563/MultimediaStorage
+t=   6.8s ФАКТ   vol21attach: том до MOUNTED hosts/Node1/MultimediaStorage.T21vA563: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vA563/MultimediaStorage
+t=   7.1s ФАКТ   vol21attach: том до MOUNTED hosts/Node1/MultimediaStorage.T21vA563: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vA563/MultimediaStorage
+t=   7.2s Z1     пакет 46: событий 2
+t=   7.2s Z2     пакет 43: событий 2
+t=   7.2s Z1     пакет 47: событий 1
+t=   7.2s Z2     пакет 44: событий 1
+t=   7.3s Z1     пакет 48: событий 2
+t=   7.3s Z2     пакет 45: событий 2
+t=   7.3s Z2     пакет 46: событий 1
+t=   7.3s Z1     пакет 49: событий 1
+t=   7.4s ФАКТ   vol21attach: том до MOUNTED hosts/Node1/MultimediaStorage.T21vA563 +0.9 с: a4c2e830-7b32-4dea-be74-8a69b4936b70=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=   7.4s ФАКТ   vol21attach: том до MOUNTED hosts/Node1/MultimediaStorage.T21vB563 +0.0 с: /mnt/diske/t21v-b-563.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=1073741824
+t=   8.3s ФАКТ   vol21attach: том до MOUNTED hosts/Node1/MultimediaStorage.T21vB563 +0.9 с: /mnt/diske/t21v-b-563.afs=MOUNTED ro=false progress=— used=4194304 cap=1073741824
+t=   8.3s Z1     пакет 52: событий 2
+t=   8.3s Z2     пакет 48: событий 2
+t=   8.3s Z1     пакет 55: событий 2
+t=   8.3s Z2     пакет 51: событий 2
+t=   8.3s Z1     пакет 58: событий 5
+t=   8.3s Z2     пакет 54: событий 5
+t=   8.3s W      шаг 3 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vA563: {"added":["hosts/Node1/MultimediaStorage.T21vA563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=   8.3s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vA563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vA563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=   8.4s Z1     пакет 61: событий 2
+t=   8.4s Z2     пакет 57: событий 2
+t=   8.4s Z1     пакет 64: событий 2
+t=   8.4s Z2     пакет 60: событий 2
+t=   8.4s Z1     пакет 65: событий 4
+t=   8.4s Z2     пакет 61: событий 4
+t=   8.4s W      шаг 4 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vB563: {"added":["hosts/Node1/MultimediaStorage.T21vB563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=   8.4s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vB563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vB563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=   8.4s ФАКТ   vol21: постоянная запись камеры 2, ожидание 40 с
+t=  12.0s Z1     пакет 71: событий 39
+t=  12.0s Z2     пакет 68: событий 39
+t=  12.8s Z2     пакет 70: событий 3
+t=  12.8s Z1     пакет 74: событий 3
+t=  18.0s Z2     пакет 74: событий 2
+t=  18.0s Z1     пакет 78: событий 2
+t=  42.6s Z1     пакет 92: событий 2
+t=  42.6s Z2     пакет 89: событий 2
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vA563: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vA563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vA563/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T21vA563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 hosts/Node1/MultimediaStorage.T21vA563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370]
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vA563: GetRecordingInfo hosts/Node1/MultimediaStorage.T21vA563/MultimediaStorage: ok {"recordingInfo":{"capacity":"1024", "lastUpdate":"1796138419"}}
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vA563: GetHistory2 hosts/Node1/MultimediaStorage.T21vA563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vA563: GetHistory2 hosts/Node1/MultimediaStorage.T21vA563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [37.8…0.0 с назад]
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vA563: GetVolumesState: a4c2e830-7b32-4dea-be74-8a69b4936b70=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vB563: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vB563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vB563/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T21vB563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T21vB563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vB563: GetRecordingInfo hosts/Node1/MultimediaStorage.T21vB563/MultimediaStorage: ok {"recordingInfo":{"systemSize":"4", "recordingSize":"8", "recordingRate":"381300", "capacity":"1024", "lastUpdate":"1796138419"}}
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vB563: GetHistory2 hosts/Node1/MultimediaStorage.T21vB563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [37.8…0.0 с назад]
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vB563: GetHistory2 hosts/Node1/MultimediaStorage.T21vB563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t=  48.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vB563: GetVolumesState: /mnt/diske/t21v-b-563.afs=MOUNTED ro=false progress=1 used=12582912 cap=1073741824
+t=  48.4s Z1     пакет 98: событий 2
+t=  48.4s Z2     пакет 94: событий 2
+t=  48.4s Z1     пакет 101: событий 2
+t=  48.4s Z2     пакет 97: событий 2
+t=  48.4s Z2     пакет 98: событий 6
+t=  48.4s Z1     пакет 102: событий 6
+t=  48.5s W      шаг 5 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vA563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vA563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t=  48.5s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vA563: uid="hosts/Node1/MultimediaStorage.T21vA563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t=  48.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vA563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vB563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vB563/MultimediaStorage" embedded=false type=ST_BLOCK default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  48.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vA563:     источник hosts/Node1/MultimediaStorage.T21vB563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  48.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vA563:     источник hosts/Node1/MultimediaStorage.T21vB563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  48.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vA563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  48.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vA563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  48.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vA563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  48.5s Z1     пакет 109: событий 2
+t=  48.5s Z2     пакет 105: событий 2
+t=  48.5s Z1     пакет 112: событий 2
+t=  48.5s Z2     пакет 108: событий 2
+t=  48.5s Z1     пакет 115: событий 4
+t=  48.5s Z2     пакет 111: событий 4
+t=  48.6s W      шаг 6 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vB563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vB563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t=  48.6s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vB563: uid="hosts/Node1/MultimediaStorage.T21vB563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t=  48.6s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vB563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  48.6s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vB563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  48.6s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vB563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  48.6s Z2     пакет 114: событий 1
+t=  48.6s Z1     пакет 118: событий 1
+t=  48.6s Z2     пакет 117: событий 2
+t=  48.6s Z2     пакет 118: событий 1
+t=  48.6s Z1     пакет 121: событий 2
+t=  48.6s Z1     пакет 122: событий 1
+t=  48.6s Z1     пакет 123: событий 2
+t=  48.6s Z2     пакет 119: событий 2
+t=  48.7s W      шаг 7 [Node1] vol21attach: удалить с сохранением файлов: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vA563" type="MultimediaStorage" keepFiles=true: gRPC OK response={} err=<nil>
+t=  48.7s ФАКТ   vol21attach: удалить с сохранением файлов: uid="hosts/Node1/MultimediaStorage.T21vA563" keepFiles=true итог ok=true gRPC OK failed={}
+t=  48.7s ФАКТ   vol21attach: после keepFiles=true: os.Stat "/mnt/diskf/t21v-a-563": каталог [lock trn volume.info volume.status]
+t=  48.7s ФАКТ   vol21attach: после keepFiles=true: os.Stat "/mnt/diske/t21v-b-563.afs": файл 1073741824 байт
+t=  48.7s Z1     пакет 126: событий 1
+t=  48.7s Z2     пакет 122: событий 1
+t=  48.7s Z2     пакет 125: событий 2
+t=  48.7s Z1     пакет 128: событий 2
+t=  48.7s Z2     пакет 126: событий 1
+t=  48.7s Z1     пакет 130: событий 1
+t=  48.7s Z1     пакет 131: событий 2
+t=  48.7s Z2     пакет 127: событий 2
+t=  48.8s W      шаг 8 [Node1] vol21attach: удалить с сохранением файлов: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vB563" type="MultimediaStorage" keepFiles=true: gRPC OK response={} err=<nil>
+t=  48.8s ФАКТ   vol21attach: удалить с сохранением файлов: uid="hosts/Node1/MultimediaStorage.T21vB563" keepFiles=true итог ok=true gRPC OK failed={}
+t=  48.8s ФАКТ   vol21attach: после keepFiles=true: os.Stat "/mnt/diskf/t21v-a-563": каталог [00 trn volume.info volume.status]
+t=  48.8s ФАКТ   vol21attach: после keepFiles=true: os.Stat "/mnt/diske/t21v-b-563.afs": файл 1073741824 байт
+t=  48.8s ФАКТ   vol21attach: object-каталог после удаления: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-a-563" key=нет (2 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-a-563" create=seconds:1796138377 capacity=1073741824 used=14293591 details=map[AvailableSizeBytes:1059448233 FormatVersion:1 TotalBytesWritten:14293591 max_block_size_mb:64 optimal_read_size_mb:4]
+t=  48.8s ФАКТ   vol21attach: .afs после удаления: ProbeVolume node="Node1" type="block" path="/mnt/diske/t21v-b-563.afs" key=нет (0 мс): gRPC OK status=NOT_A_VOLUME error="ProbeVolume for block storage not implemented" label="" create=<nil> capacity=0 used=0 details=map[]
+t=  48.8s Z2     пакет 130: событий 1
+t=  48.8s Z1     пакет 134: событий 1
+t=  48.8s Z2     пакет 133: событий 2
+t=  48.8s Z1     пакет 137: событий 2
+t=  48.8s Z1     пакет 138: событий 1
+t=  48.8s Z2     пакет 134: событий 1
+t=  48.8s Z1     пакет 139: событий 2
+t=  48.8s Z2     пакет 135: событий 2
+t=  48.9s W      шаг 9 [Node1] vol21: создать T21vC563 object: {"added":["hosts/Node1/MultimediaStorage.T21vC563"]} err=<nil>
+t=  48.9s Z2     пакет 138: событий 1
+t=  48.9s Z1     пакет 142: событий 1
+t=  48.9s Z1     пакет 143: событий 2
+t=  48.9s Z2     пакет 139: событий 2
+t=  48.9s Z1     пакет 146: событий 1
+t=  48.9s Z2     пакет 142: событий 1
+t=  48.9s Z1     пакет 147: событий 2
+t=  48.9s Z2     пакет 143: событий 2
+t=  49.0s W      шаг 10 [Node1] vol21: создать T21vD563 block: {"added":["hosts/Node1/MultimediaStorage.T21vD563"]} err=<nil>
+t=  49.0s Z1     пакет 150: событий 1
+t=  49.0s Z2     пакет 147: событий 1
+t=  49.0s Z1     пакет 153: событий 1
+t=  49.0s Z2     пакет 150: событий 1
+t=  49.1s ФАКТ   vol21attach A2: тот же object-путь: AddVolume storage="hosts/Node1/MultimediaStorage.T21vC563" type="object" path="/mnt/diskf/t21v-a-563" size=0 format=false: uid="hosts/Node1/MultimediaStorage.T21vC563/ArchiveVolume.6e762f2d-e15e-45ac-b886-f1577b76c4b8" failed=[] gRPC OK
+t=  49.1s Z2     пакет 157: событий 1
+t=  49.1s Z1     пакет 160: событий 1
+t=  49.1s Z2     пакет 160: событий 1
+t=  49.1s Z1     пакет 163: событий 1
+t=  49.1s ФАКТ   vol21attach B2: тот же block-путь: AddVolume storage="hosts/Node1/MultimediaStorage.T21vD563" type="block" path="/mnt/diske/t21v-b-563.afs" size=0 format=false: uid="hosts/Node1/MultimediaStorage.T21vD563/ArchiveVolume.F5WW45BPMRUXG23FF52DEMLWFVRC2NJWGMXGCZTT" failed=[] gRPC OK
+t=  49.1s ФАКТ   vol21attach: подключённый том до MOUNTED hosts/Node1/MultimediaStorage.T21vC563: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage
+t=  49.4s ФАКТ   vol21attach: подключённый том до MOUNTED hosts/Node1/MultimediaStorage.T21vC563: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage
+t=  49.7s ФАКТ   vol21attach: подключённый том до MOUNTED hosts/Node1/MultimediaStorage.T21vC563: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage
+t=  49.9s Z1     пакет 169: событий 2
+t=  49.9s Z2     пакет 166: событий 2
+t=  49.9s Z2     пакет 167: событий 1
+t=  49.9s Z1     пакет 170: событий 1
+t=  50.0s Z1     пакет 171: событий 2
+t=  50.0s Z2     пакет 168: событий 2
+t=  50.0s Z1     пакет 172: событий 1
+t=  50.0s Z2     пакет 169: событий 1
+t=  50.0s ФАКТ   vol21attach: подключённый том до MOUNTED hosts/Node1/MultimediaStorage.T21vC563 +0.9 с: 6e762f2d-e15e-45ac-b886-f1577b76c4b8=MOUNTED ro=false progress=1 used=14293591 cap=1073741824
+t=  50.1s Z2     пакет 170: событий 2
+t=  50.1s Z1     пакет 173: событий 2
+t=  50.1s Z1     пакет 176: событий 2
+t=  50.1s Z2     пакет 173: событий 2
+t=  50.1s Z1     пакет 179: событий 5
+t=  50.1s Z2     пакет 176: событий 5
+t=  50.1s W      шаг 11 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vC563: {"added":["hosts/Node1/MultimediaStorage.T21vC563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  50.1s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vC563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vC563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=  50.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  50.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  50.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  50.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  50.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/MultimediaStorage.T21vC563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  50.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/MultimediaStorage.T21vC563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  50.1s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vC563 (+0s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vC563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=100 mode=SM_EXACT (1 мс): ok result=TRY_LATER интервалов 0 (по возрастанию) []
+t=  50.1s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vC563 (+0s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vC563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t=  60.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  60.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  60.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  60.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vC563/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  60.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/MultimediaStorage.T21vC563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  60.1s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/MultimediaStorage.T21vC563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  60.1s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vC563 (+10s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vC563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=100 mode=SM_EXACT (2 мс): ok result=FULL интервалов 2 (по возрастанию) [[49.5 с назад … 11.7 с назад, 37.8 с] [3.1 с назад … -0.0 с назад, 3.1 с]]
+t=  60.1s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vC563 (+10s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vC563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t=  60.1s Z2     пакет 185: событий 2
+t=  60.1s Z1     пакет 188: событий 2
+t=  60.1s Z2     пакет 188: событий 2
+t=  60.1s Z1     пакет 191: событий 2
+t=  60.1s Z1     пакет 192: событий 5
+t=  60.1s Z2     пакет 189: событий 5
+t=  60.2s W      шаг 12 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vC563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vC563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t=  60.2s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vC563: uid="hosts/Node1/MultimediaStorage.T21vC563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t=  60.2s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vC563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  60.2s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  60.2s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vC563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  60.2s ФАКТ   vol21attach: подключённый том до MOUNTED hosts/Node1/MultimediaStorage.T21vD563 +0.0 с: /mnt/diske/t21v-b-563.afs=MOUNTED ro=false progress=2 used=25165824 cap=1073741824
+t=  60.2s Z1     пакет 197: событий 2
+t=  60.2s Z2     пакет 194: событий 2
+t=  60.2s Z1     пакет 200: событий 2
+t=  60.2s Z2     пакет 197: событий 2
+t=  60.2s Z1     пакет 203: событий 5
+t=  60.2s Z2     пакет 200: событий 5
+t=  60.3s W      шаг 13 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vD563: {"added":["hosts/Node1/MultimediaStorage.T21vD563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  60.3s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vD563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vD563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=  60.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  60.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  60.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  60.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vD563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vD563/MultimediaStorage" embedded=false type=ST_BLOCK default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  60.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/MultimediaStorage.T21vD563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  60.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/MultimediaStorage.T21vD563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  60.3s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vD563 (+0s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vD563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=100 mode=SM_EXACT (2 мс): ok result=FULL интервалов 1 (по возрастанию) [[49.7 с назад … 11.8 с назад, 37.9 с]]
+t=  60.3s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vD563 (+0s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vD563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t=  62.6s Z2     пакет 205: событий 57
+t=  62.6s Z1     пакет 208: событий 57
+t=  70.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  70.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  70.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  70.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vD563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vD563/MultimediaStorage" embedded=false type=ST_BLOCK default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t=  70.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/MultimediaStorage.T21vD563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t=  70.3s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/MultimediaStorage.T21vD563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t=  70.3s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vD563 (+10s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vD563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 2 (по возрастанию) [[59.7 с назад … 21.8 с назад, 37.9 с] [1.4 с назад … 0.0 с назад, 1.4 с]]
+t=  70.3s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vD563 (+10s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vD563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t=  70.3s Z1     пакет 215: событий 2
+t=  70.3s Z2     пакет 212: событий 2
+t=  70.3s Z2     пакет 215: событий 2
+t=  70.3s Z1     пакет 218: событий 2
+t=  70.3s Z1     пакет 221: событий 5
+t=  70.3s Z2     пакет 218: событий 5
+t=  70.4s W      шаг 14 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vD563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vD563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t=  70.4s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vD563: uid="hosts/Node1/MultimediaStorage.T21vD563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t=  70.4s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vD563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t=  70.4s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t=  70.4s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vD563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t=  70.4s ФАКТ   vol21attach: MkdirAll "/mnt/diskf/t21v-empty-563": mkdir /mnt/diskf/t21v-empty-563: permission denied
+t=  70.4s ФАКТ   vol21attach: RemoveAll несуществующего пути "/mnt/diskf/t21v-absent-563": <nil>
+t=  70.4s ФАКТ   vol21attach: WriteFile "/mnt/diske/t21v-file-563": open /mnt/diske/t21v-file-563: permission denied
+t=  70.4s ФАКТ   vol21attach: пустой каталог: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-empty-563" key=нет (1 мс): gRPC OK status=NOT_A_VOLUME error="not a volume" label="" create=<nil> capacity=0 used=0 details=map[]
+t=  70.4s ФАКТ   vol21attach: несуществующий путь: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-absent-563" key=нет (0 мс): gRPC OK status=NOT_A_VOLUME error="not a volume" label="" create=<nil> capacity=0 used=0 details=map[]
+t=  70.4s ФАКТ   vol21attach: обычный файл: ProbeVolume node="Node1" type="object" path="/mnt/diske/t21v-file-563" key=нет (0 мс): gRPC OK status=NOT_A_VOLUME error="not a volume" label="" create=<nil> capacity=0 used=0 details=map[]
+t=  70.4s ==     фаза vol21aes
+t=  70.4s Z1     пакет 224: событий 1
+t=  70.4s Z2     пакет 221: событий 1
+t=  70.4s Z2     пакет 222: событий 2
+t=  70.4s Z1     пакет 225: событий 2
+t=  70.4s Z1     пакет 228: событий 1
+t=  70.4s Z2     пакет 225: событий 1
+t=  70.4s Z2     пакет 226: событий 2
+t=  70.4s Z1     пакет 229: событий 2
+t=  70.5s W      шаг 15 [Node1] vol21: создать T21vE563 object: {"added":["hosts/Node1/MultimediaStorage.T21vE563"]} err=<nil>
+t=  70.5s Z2     пакет 229: событий 1
+t=  70.5s Z1     пакет 232: событий 1
+t=  70.5s Z1     пакет 235: событий 1
+t=  70.5s Z2     пакет 232: событий 1
+t=  70.6s ФАКТ   vol21aes: зашифрованный object-том: AddVolume storage="hosts/Node1/MultimediaStorage.T21vE563" type="object" path="/mnt/diskf/t21v-e-563" size=1073741824 format=true: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e" failed=[] gRPC OK
+t=  70.6s ФАКТ   vol21aes: том до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage
+t=  70.9s ФАКТ   vol21aes: том до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage
+t=  71.2s ФАКТ   vol21aes: том до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage
+t=  71.5s ФАКТ   vol21aes: том до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage
+t=  71.5s Z1     пакет 242: событий 2
+t=  71.5s Z2     пакет 239: событий 2
+t=  71.5s Z2     пакет 240: событий 1
+t=  71.5s Z1     пакет 243: событий 1
+t=  71.8s ФАКТ   vol21aes: том до MOUNTED +1.2 с: 1f5028c6-3f5d-4182-9720-5e8edec6ab3e=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  71.8s ФАКТ   vol21aes: пустой том: ключ ключ 1: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 1 (1 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t=  71.8s ФАКТ   vol21aes: пустой том: ключ ключ 2: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 2 (1 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t=  71.8s ФАКТ   vol21aes: пустой том: ключ неверный: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=неверный (0 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t=  71.8s ФАКТ   vol21aes: пустой том: ключ пустой: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=пустой (1 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t=  71.8s ФАКТ   vol21aes: конфигурация = ключ 1?: ListUnitsStream uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e" aes_key_hex присутствует, длина=64, совпадает с ожидаемым=false
+t=  71.8s ФАКТ   vol21aes: до записи: GetVolumesState id="1f5028c6-3f5d-4182-9720-5e8edec6ab3e" state=MOUNTED encrypted=true validKey=false used=0 capacity=1073741824
+t=  71.8s Z1     пакет 244: событий 2
+t=  71.8s Z2     пакет 241: событий 2
+t=  71.8s Z1     пакет 247: событий 2
+t=  71.8s Z2     пакет 244: событий 2
+t=  71.8s Z2     пакет 247: событий 4
+t=  71.8s Z1     пакет 250: событий 4
+t=  71.9s W      шаг 16 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vE563: {"added":["hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  71.9s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vE563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=  71.9s ФАКТ   vol21: постоянная запись камеры 2, ожидание 40 с
+t=  78.4s Z1     пакет 258: событий 2
+t=  78.4s Z2     пакет 254: событий 2
+t=  93.8s Z2     пакет 264: событий 2
+t=  93.8s Z1     пакет 268: событий 2
+t= 103.8s Z1     пакет 275: событий 4
+t= 103.8s Z2     пакет 271: событий 4
+t= 106.0s Z2     пакет 274: событий 7
+t= 106.0s Z1     пакет 277: событий 7
+t= 108.8s Z1     пакет 280: событий 3
+t= 108.8s Z2     пакет 276: событий 3
+t= 111.9s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 111.9s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetRecordingInfo hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage: ok {"recordingInfo":{"capacity":"1024", "lastUpdate":"1796138483"}}
+t= 111.9s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetHistory2 hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [30.1…0.0 с назад]
+t= 111.9s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetHistory2 hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 111.9s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetVolumesState: 1f5028c6-3f5d-4182-9720-5e8edec6ab3e=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 111.9s Z1     пакет 282: событий 2
+t= 111.9s Z2     пакет 279: событий 2
+t= 111.9s Z1     пакет 285: событий 2
+t= 111.9s Z2     пакет 282: событий 2
+t= 111.9s Z1     пакет 288: событий 5
+t= 111.9s Z2     пакет 285: событий 5
+t= 112.0s W      шаг 17 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vE563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t= 112.0s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vE563: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t= 112.0s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 112.0s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 112.0s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 121.0s Z2     пакет 294: событий 39
+t= 121.0s Z1     пакет 297: событий 39
+t= 145.0s Z1     пакет 313: событий 2
+t= 145.0s Z2     пакет 310: событий 2
+t= 159.6s Z2     пакет 320: событий 2
+t= 159.6s Z1     пакет 323: событий 2
+t= 171.4s Z2     пакет 327: событий 2
+t= 171.4s Z1     пакет 330: событий 2
+t= 192.8s Z1     пакет 345: событий 2
+t= 192.8s Z2     пакет 341: событий 2
+t= 194.6s Z1     пакет 347: событий 58
+t= 194.6s Z2     пакет 344: событий 58
+t= 202.0s ФАКТ   vol21aes: сброс записи 1: used=0 (порог 0)
+t= 202.0s ФАКТ   vol21aes: после записи 1: ключ ключ 1: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 1 (1 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.0s ФАКТ   vol21aes: после записи 1: ключ ключ 2: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 2 (0 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.1s ФАКТ   vol21aes: после записи 1: ключ неверный: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=неверный (1 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.1s ФАКТ   vol21aes: после записи 1: ключ пустой: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=пустой (1 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=0 details=map[AvailableSizeBytes:1073741824 FormatVersion:1 TotalBytesWritten:0 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.1s ФАКТ   vol21aes: после записи 1: GetVolumesState id="1f5028c6-3f5d-4182-9720-5e8edec6ab3e" state=MOUNTED encrypted=true validKey=false used=0 capacity=1073741824
+t= 202.1s Z1     пакет 351: событий 1
+t= 202.1s Z2     пакет 348: событий 1
+t= 202.1s Z2     пакет 351: событий 1
+t= 202.1s Z1     пакет 354: событий 1
+t= 202.2s W      шаг 18 [Node1] vol21aes: смена aes_key_hex на ключ 2: {} err=<nil>
+t= 202.2s ФАКТ   vol21aes: ChangeConfig смена ключа uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e": response={}
+t= 202.2s ФАКТ   vol21aes: конфигурация после смены = ключ 1?: ListUnitsStream uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e" aes_key_hex присутствует, длина=64, совпадает с ожидаемым=false
+t= 202.2s ФАКТ   vol21aes: конфигурация после смены = ключ 2?: ListUnitsStream uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e" aes_key_hex присутствует, длина=64, совпадает с ожидаемым=false
+t= 202.2s ФАКТ   vol21aes: сразу после смены: GetVolumesState id="1f5028c6-3f5d-4182-9720-5e8edec6ab3e" state=MOUNTED encrypted=true validKey=false used=11314270 capacity=1073741824
+t= 202.3s ФАКТ   vol21aes: сразу после смены: ключ ключ 1: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 1 (4 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.3s ФАКТ   vol21aes: сразу после смены: ключ ключ 2: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 2 (4 мс): gRPC OK status=ENCRYPTED error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.3s ФАКТ   vol21aes: сразу после смены: ключ неверный: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=неверный (2 мс): gRPC OK status=ENCRYPTED error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.3s ФАКТ   vol21aes: сразу после смены: ключ пустой: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=пустой (1 мс): gRPC OK status=ENCRYPTED error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 202.3s Z2     пакет 356: событий 2
+t= 202.3s Z1     пакет 359: событий 2
+t= 202.3s Z2     пакет 359: событий 2
+t= 202.3s Z1     пакет 362: событий 2
+t= 202.3s Z2     пакет 362: событий 4
+t= 202.3s Z1     пакет 365: событий 4
+t= 202.4s W      шаг 19 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vE563: {"added":["hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t= 202.4s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vE563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t= 202.4s ФАКТ   vol21: постоянная запись камеры 2, ожидание 40 с
+t= 212.0s Z2     пакет 371: событий 39
+t= 212.0s Z1     пакет 374: событий 39
+t= 220.8s Z2     пакет 378: событий 3
+t= 220.8s Z1     пакет 381: событий 3
+t= 233.8s Z2     пакет 386: событий 4
+t= 233.8s Z1     пакет 390: событий 4
+t= 240.0s Z1     пакет 395: событий 7
+t= 240.0s Z2     пакет 392: событий 7
+t= 242.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 242.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetRecordingInfo hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage: ok {"recordingInfo":{"recordingSize":"10", "recordingRate":"188571", "capacity":"1024", "lastUpdate":"1796138613"}}
+t= 242.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetHistory2 hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=TRY_LATER интервалы []
+t= 242.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetHistory2 hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 242.4s ФАКТ   vol21: запись 40 с hosts/Node1/MultimediaStorage.T21vE563: GetVolumesState: 1f5028c6-3f5d-4182-9720-5e8edec6ab3e=MOUNTED ro=false progress=1 used=11314270 cap=1073741824
+t= 242.4s Z1     пакет 396: событий 2
+t= 242.4s Z2     пакет 393: событий 2
+t= 242.4s Z1     пакет 399: событий 2
+t= 242.4s Z2     пакет 396: событий 2
+t= 242.4s Z1     пакет 400: событий 5
+t= 242.4s Z2     пакет 397: событий 5
+t= 242.5s W      шаг 20 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vE563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t= 242.5s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vE563: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t= 242.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 242.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 242.5s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 242.5s ФАКТ   vol21aes: сброс записи 2: used=11314270 (порог 0)
+t= 242.5s ФАКТ   vol21aes: после записи 2: ключ ключ 1: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 1 (3 мс): gRPC OK status=OK error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 242.5s ФАКТ   vol21aes: после записи 2: ключ ключ 2: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=ключ 2 (3 мс): gRPC OK status=ENCRYPTED error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 242.5s ФАКТ   vol21aes: после записи 2: ключ неверный: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=неверный (1 мс): gRPC OK status=ENCRYPTED error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 242.5s ФАКТ   vol21aes: после записи 2: ключ пустой: ProbeVolume node="Node1" type="object" path="/mnt/diskf/t21v-e-563" key=пустой (1 мс): gRPC OK status=ENCRYPTED error="" label="/mnt/diskf/t21v-e-563" create=seconds:1796138441 capacity=1073741824 used=11314270 details=map[AvailableSizeBytes:1062427554 FormatVersion:1 TotalBytesWritten:11314270 max_block_size_mb:64 optimal_read_size_mb:4]
+t= 242.5s ФАКТ   vol21aes: после записи 2: GetVolumesState id="1f5028c6-3f5d-4182-9720-5e8edec6ab3e" state=MOUNTED encrypted=true validKey=false used=11314270 capacity=1073741824
+t= 242.5s Z1     пакет 405: событий 2
+t= 242.5s Z2     пакет 402: событий 2
+t= 242.5s Z2     пакет 405: событий 2
+t= 242.5s Z1     пакет 408: событий 2
+t= 242.5s Z2     пакет 408: событий 4
+t= 242.5s Z1     пакет 411: событий 4
+t= 242.6s W      шаг 21 [Node1] vol21: привязка камеры 2 → hosts/Node1/MultimediaStorage.T21vE563: {"added":["hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t= 242.6s ФАКТ   vol21: ArchiveContext storage="hosts/Node1/MultimediaStorage.T21vE563" camera="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" constant_recording=true: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t= 242.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 242.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 242.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 242.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t= 242.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t= 242.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t= 242.6s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vE563 (+0s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 1 (по возрастанию) [[160.8 с назад … 130.7 с назад, 30.1 с]]
+t= 242.6s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vE563 (+0s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 252.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 252.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 252.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 252.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T21vE563/MultimediaStorage" embedded=false type=ST_OBJECT default=true replica=false permanent=true live=true replicaSrc=false origin=""
+t= 252.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/vc-raw" originStorage="" originSource="" prerec=3000
+t= 252.6s ФАКТ   vol21: источники новой привязки hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=3000
+t= 252.6s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vE563 (+10s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vE563/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 2 (по возрастанию) [[170.8 с назад … 140.7 с назад, 30.1 с] [4.8 с назад … 0.0 с назад, 4.8 с]]
+t= 252.6s ФАКТ   vol21: старые интервалы после format=false hosts/Node1/MultimediaStorage.T21vE563 (+10s): GetHistory2 Node1 [hosts/Node1/MultimediaStorage.T21vE563/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650] max=100 mode=SM_EXACT (1 мс): ok result=FULL интервалов 0 (по возрастанию) []
+t= 252.6s Z2     пакет 417: событий 2
+t= 252.6s Z1     пакет 420: событий 2
+t= 252.6s Z1     пакет 423: событий 2
+t= 252.6s Z2     пакет 420: событий 2
+t= 252.6s Z1     пакет 426: событий 5
+t= 252.6s Z2     пакет 423: событий 5
+t= 252.7s W      шаг 22 [Node1] vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vE563: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" type="ArchiveContext" keepFiles=true: gRPC OK response={} err=<nil>
+t= 252.7s ФАКТ   vol21: отвязка камеры 2 от hosts/Node1/MultimediaStorage.T21vE563: uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" keepFiles=true итог ok=true gRPC OK failed={}
+t= 252.7s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563: hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" archive="hosts/Node1/DeviceIpint.2/MultimediaStorage.0" embedded=true type=ST_EMBEDDED default=false replica=false permanent=false live=true replicaSrc=false origin=""
+t= 252.7s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.audio:0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.audio:0" mime="application/audio" originStorage="" originSource="" prerec=0
+t= 252.7s ФАКТ   vol21: камера 2 после отвязки от hosts/Node1/MultimediaStorage.T21vE563:     источник hosts/Node1/DeviceIpint.2/Sources/src.0 media="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" origin="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" mime="video/h264" originStorage="" originSource="" prerec=0
+t= 252.7s Z1     пакет 430: событий 1
+t= 252.7s Z2     пакет 426: событий 1
+t= 252.7s Z1     пакет 433: событий 1
+t= 252.7s Z2     пакет 429: событий 1
+t= 252.7s W      шаг 23 [Node1] vol21aes: попытка снять шифрование пустым aes_key_hex: {} err=<nil>
+t= 252.7s ФАКТ   vol21aes: ChangeConfig пустой ключ uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e": response={}
+t= 252.7s ФАКТ   vol21aes: после попытки снятия = ключ 2?: ListUnitsStream uid="hosts/Node1/MultimediaStorage.T21vE563/ArchiveVolume.1f5028c6-3f5d-4182-9720-5e8edec6ab3e" aes_key_hex присутствует, длина=64, совпадает с ожидаемым=false
+t= 252.7s ФАКТ   vol21aes: после попытки снятия: GetVolumesState id="1f5028c6-3f5d-4182-9720-5e8edec6ab3e" state=MOUNTED encrypted=true validKey=false used=11314270 capacity=1073741824
+t= 252.7s ==     фаза vol21rm
+t= 252.7s ФАКТ   vol21rm: найдены хранилища=[hosts/Node1/MultimediaStorage.T21vC563 hosts/Node1/MultimediaStorage.T21vD563 hosts/Node1/MultimediaStorage.T21vE563] not_found=[]
+t= 252.7s Z1     пакет 441: событий 1
+t= 252.7s Z2     пакет 437: событий 1
+t= 252.7s Z1     пакет 444: событий 2
+t= 252.7s Z2     пакет 440: событий 2
+t= 252.7s Z2     пакет 441: событий 1
+t= 252.7s Z1     пакет 445: событий 1
+t= 252.7s Z1     пакет 446: событий 2
+t= 252.7s Z2     пакет 442: событий 2
+t= 254.0s W      шаг 24 [Node1] vol21rm: хранилище со стиранием: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vC563" type="MultimediaStorage" keepFiles=false: gRPC OK response={} err=<nil>
+t= 254.0s ФАКТ   vol21rm: хранилище со стиранием: uid="hosts/Node1/MultimediaStorage.T21vC563" keepFiles=false итог ok=true gRPC OK failed={}
+t= 254.0s ФАКТ   vol21rm: хранилище "hosts/Node1/MultimediaStorage.T21vC563" отсутствует, not_found=[hosts/Node1/MultimediaStorage.T21vC563]
+t= 254.0s Z2     пакет 446: событий 1
+t= 254.0s Z1     пакет 449: событий 1
+t= 254.0s Z2     пакет 449: событий 2
+t= 254.0s Z1     пакет 452: событий 2
+t= 254.0s Z1     пакет 453: событий 1
+t= 254.0s Z2     пакет 450: событий 1
+t= 254.0s Z1     пакет 454: событий 2
+t= 254.0s Z2     пакет 451: событий 2
+t= 254.1s W      шаг 25 [Node1] vol21rm: хранилище со стиранием: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vD563" type="MultimediaStorage" keepFiles=false: gRPC OK response={} err=<nil>
+t= 254.1s ФАКТ   vol21rm: хранилище со стиранием: uid="hosts/Node1/MultimediaStorage.T21vD563" keepFiles=false итог ok=true gRPC OK failed={}
+t= 254.1s ФАКТ   vol21rm: хранилище "hosts/Node1/MultimediaStorage.T21vD563" отсутствует, not_found=[hosts/Node1/MultimediaStorage.T21vD563]
+t= 254.1s Z1     пакет 457: событий 1
+t= 254.1s Z2     пакет 454: событий 1
+t= 254.1s Z1     пакет 460: событий 2
+t= 254.1s Z2     пакет 457: событий 2
+t= 254.1s Z1     пакет 461: событий 1
+t= 254.1s Z2     пакет 458: событий 1
+t= 254.1s Z1     пакет 462: событий 2
+t= 254.1s Z2     пакет 459: событий 2
+t= 255.3s W      шаг 26 [Node1] vol21rm: хранилище со стиранием: ChangeConfig removed uid="hosts/Node1/MultimediaStorage.T21vE563" type="MultimediaStorage" keepFiles=false: gRPC OK response={} err=<nil>
+t= 255.3s ФАКТ   vol21rm: хранилище со стиранием: uid="hosts/Node1/MultimediaStorage.T21vE563" keepFiles=false итог ok=true gRPC OK failed={}
+t= 255.3s ФАКТ   vol21rm: хранилище "hosts/Node1/MultimediaStorage.T21vE563" отсутствует, not_found=[hosts/Node1/MultimediaStorage.T21vE563]
+t= 255.6s Z1     пакет 466: событий 2
+t= 255.6s Z2     пакет 463: событий 2
+t= 258.3s ФАКТ   vol21rm: Glob "/mnt/diske/t21v-*": matches=[] err=<nil>
+t= 258.3s ФАКТ   vol21rm: Glob "/mnt/diskf/t21v-*": matches=[] err=<nil>
+t= 258.3s ФАКТ   vol21rm: остались T21v=[] not_found=[]
+t= 258.3s ==     фаза cleanup
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1796138371310151563)
+  пакетов 469, пустых 334, событий 939
+  первый пакет через 6 мс после открытия, последний t=259.2s
+  промежутки между пакетами: min 0s, медиана 14ms, p95 3.421s, max 3.422s
+     34  ET_ArchiveChangedEvent ArchiveChangedEvent
+     14  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+     14  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+     21  ET_CameraArmStateEvent RenewCachedEvent
+      4  ET_CameraArmStateEvent RenewCachedEvent external
+     14  ET_CameraChangedEvent CameraChangedEvent
+     10  ET_ComponentChangedEvent ComponentChangedEvent
+     80  ET_ConfigChangedEvent ConfigChangedEvent
+     28  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent
+     22  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+     22  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     27  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+    120  ET_ObjectActivatedEvent CacheableEvent
+     66  ET_ObjectActivatedEvent CacheableEvent external
+    140  ET_ObjectActivatedEvent ObjectActivatedEvent
+     66  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    115  ET_ObjectActivatedEvent RenewCachedEvent
+    117  ET_ObjectActivatedEvent RenewCachedEvent external
+      5  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1796138371310151563)
+  пакетов 466, пустых 334, событий 813
+  первый пакет через 5 мс после открытия, последний t=259.2s
+  промежутки между пакетами: min 0s, медиана 16ms, p95 3.459s, max 3.461s
+     34  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      4  ET_CameraArmStateEvent CacheableEvent
+     14  ET_CameraArmStateEvent CacheableEvent external
+      4  ET_CameraArmStateEvent CameraArmStateEvent
+     14  ET_CameraArmStateEvent CameraArmStateEvent external
+      4  ET_CameraArmStateEvent RenewCachedEvent
+     21  ET_CameraArmStateEvent RenewCachedEvent external
+     14  ET_CameraChangedEvent CameraChangedEvent external
+     10  ET_ComponentChangedEvent ComponentChangedEvent external
+     80  ET_ConfigChangedEvent ConfigChangedEvent external
+     28  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+     16  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     16  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      4  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     27  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     66  ET_ObjectActivatedEvent CacheableEvent
+     65  ET_ObjectActivatedEvent CacheableEvent external
+     66  ET_ObjectActivatedEvent ObjectActivatedEvent
+     85  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    117  ET_ObjectActivatedEvent RenewCachedEvent
+    115  ET_ObjectActivatedEvent RenewCachedEvent external
+      5  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t= 261.3s -      конец, журнал .run/z1/z1-20261201-201931.jsonl, ошибок шагов 0

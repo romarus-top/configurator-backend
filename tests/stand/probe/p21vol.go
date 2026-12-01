@@ -154,14 +154,18 @@ func (z *z1Probe) vol21Record40(storages ...string) {
 func (z *z1Probe) vol21History(storage string) {
 	ctx := z.vol21Bind(storage)
 	found := false
-	now := time.Now()
-	for src, desc := range z.bindings21(z.n1, "vol21: источники новой привязки "+storage, volrecAP) {
-		if !strings.HasPrefix(desc, storage+"|") {
-			continue
+	// bindings21 кладёт в описание точку хранилища «<uid>/MultimediaStorage|…», а не uid.
+	for _, wait := range []time.Duration{0, 10 * time.Second} {
+		time.Sleep(wait)
+		now := time.Now()
+		for src, desc := range z.bindings21(z.n1, "vol21: источники новой привязки "+storage, volrecAP) {
+			if !strings.HasPrefix(desc, storage+"/") {
+				continue
+			}
+			found = true
+			z.hist21(z.n1, fmt.Sprintf("vol21: старые интервалы после format=false %s (+%s)", storage, wait), src,
+				ntpMs(now.Add(-time.Hour)), ntpMs(now.Add(time.Minute)), 100, archivepb.GetHistory2Request_SM_EXACT)
 		}
-		found = true
-		z.hist21(z.n1, "vol21: старые интервалы после format=false "+storage, src,
-			ntpMs(now.Add(-time.Hour)), ntpMs(now.Add(time.Minute)), 100, archivepb.GetHistory2Request_SM_EXACT)
 	}
 	if !found {
 		z.say("vol21: источник камеры 2 для нового хранилища %s не найден", storage)
@@ -378,46 +382,74 @@ func (z *z1Probe) vol21AESStates(label, storage string) {
 	}
 }
 
-// phaseVol21AES — П-С-53. Ключи задаёт проба, NGP их не генерирует.
+// vol21WaitUsed ждёт, пока object-том сбросит записанное на диск: до этого used=0 и ProbeVolume
+// ключ не проверяет (первый прогон, stand_p21_vol.out.txt:305, :317-319).
+func (z *z1Probe) vol21WaitUsed(label, storage string, above uint64) uint64 {
+	deadline := time.Now().Add(90 * time.Second)
+	for {
+		var used uint64
+		for _, s := range z.states(z.n1, label+": GetVolumesState", storage) {
+			used += s.GetUsedBytes()
+		}
+		if used > above || time.Now().After(deadline) {
+			z.say("%s: used=%d (порог %d)", label, used, above)
+			return used
+		}
+		time.Sleep(5 * time.Second)
+	}
+}
+
+// vol21AESProbe проверяет ключи 1 и 2, неверный и пустой.
+func (z *z1Probe) vol21AESProbe(label, dir string, keys [][2]string) {
+	for _, k := range keys {
+		z.vol21ProbeVolume(label+": ключ "+k[1], "Node1", "object", dir, k[0], k[1])
+	}
+}
+
+// phaseVol21AES — П-С-53, второй прогон: проверка ключей только после сброса данных на диск,
+// запись до и после смены ключа.
 func (z *z1Probe) phaseVol21AES(tag string) {
 	const key1 = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
 	const key2 = "ffeeddccbbaa99887766554433221100ffeeddccbbaa99887766554433221100"
 	wrong := strings.Repeat("ab", 32)
+	keys := [][2]string{{key1, "ключ 1"}, {key2, "ключ 2"}, {wrong, "неверный"}, {"", "пустой"}}
 	dir := "/mnt/diskf/t21v-e-" + tag
 	storage := z.vol21Storage("E", tag, "object")
-	uid := ""
-	if storage != "" {
-		uid = z.vol21Volume("vol21aes: зашифрованный object-том", storage, "object", dir, t1GiB, true, "", key1)
-		z.watch(z.n1, "vol21aes: том до MOUNTED", storage, 40*time.Second)
-		z.vol21AESRead("vol21aes: ключ при чтении конфигурации", storage, key1)
-		z.vol21AESStates("vol21aes: до записи", storage)
-		z.vol21Record40(storage)
+	if storage == "" {
+		return
 	}
-	z.vol21ProbeVolume("vol21aes: верный ключ", "Node1", "object", dir, key1, "верный")
-	z.vol21ProbeVolume("vol21aes: неверный ключ", "Node1", "object", dir, wrong, "неверный")
-	z.vol21ProbeVolume("vol21aes: пустой ключ", "Node1", "object", dir, "", "пустой")
-	if storage != "" {
-		z.vol21AESStates("vol21aes: после ProbeVolume", storage)
-	}
+	uid := z.vol21Volume("vol21aes: зашифрованный object-том", storage, "object", dir, t1GiB, true, "", key1)
+	z.watch(z.n1, "vol21aes: том до MOUNTED", storage, 40*time.Second)
+	z.vol21AESProbe("vol21aes: пустой том", dir, keys)
+	z.vol21AESRead("vol21aes: конфигурация = ключ 1?", storage, key1)
+	z.vol21AESStates("vol21aes: до записи", storage)
+
+	z.vol21Record40(storage)
+	used := z.vol21WaitUsed("vol21aes: сброс записи 1", storage, 0)
+	z.vol21AESProbe("vol21aes: после записи 1", dir, keys)
+	z.vol21AESStates("vol21aes: после записи 1", storage)
 	if uid == "" {
 		z.say("vol21aes: uid тома пуст, ChangeConfig пропущен")
 		return
 	}
 
-	resp := z.change(z.n1, "vol21aes: смена aes_key_hex", uid, "ArchiveVolume", map[string]any{"aes_key_hex": key2})
+	resp := z.change(z.n1, "vol21aes: смена aes_key_hex на ключ 2", uid, "ArchiveVolume", map[string]any{"aes_key_hex": key2})
 	z.say("vol21aes: ChangeConfig смена ключа uid=%q: response=%s", uid, z1JSON(resp))
-	z.vol21ProbeVolume("vol21aes: новый ключ после ChangeConfig", "Node1", "object", dir, key2, "новый верный")
-	z.vol21ProbeVolume("vol21aes: прежний ключ после ChangeConfig", "Node1", "object", dir, key1, "прежний")
-	z.vol21AESRead("vol21aes: после смены ключа", storage, key2)
-	z.vol21AESStates("vol21aes: после смены ключа", storage)
+	z.vol21AESRead("vol21aes: конфигурация после смены = ключ 1?", storage, key1)
+	z.vol21AESRead("vol21aes: конфигурация после смены = ключ 2?", storage, key2)
+	z.vol21AESStates("vol21aes: сразу после смены", storage)
+	z.vol21AESProbe("vol21aes: сразу после смены", dir, keys)
+
+	z.vol21Record40(storage)
+	z.vol21WaitUsed("vol21aes: сброс записи 2", storage, used)
+	z.vol21AESProbe("vol21aes: после записи 2", dir, keys)
+	z.vol21AESStates("vol21aes: после записи 2", storage)
+	z.vol21History(storage)
 
 	resp = z.change(z.n1, "vol21aes: попытка снять шифрование пустым aes_key_hex", uid, "ArchiveVolume", map[string]any{"aes_key_hex": ""})
 	z.say("vol21aes: ChangeConfig пустой ключ uid=%q: response=%s", uid, z1JSON(resp))
-	z.vol21ProbeVolume("vol21aes: ключ после попытки снятия", "Node1", "object", dir, key2, "прежний новый")
-	z.vol21ProbeVolume("vol21aes: пустой ключ после попытки снятия", "Node1", "object", dir, "", "пустой")
-	z.vol21AESRead("vol21aes: после попытки снятия", storage, key2)
+	z.vol21AESRead("vol21aes: после попытки снятия = ключ 2?", storage, key2)
 	z.vol21AESStates("vol21aes: после попытки снятия", storage)
-	z.vol21History(storage)
 }
 
 func (z *z1Probe) vol21AfterRemove(label, storage string, paths ...string) {
