@@ -1,0 +1,251 @@
+ANCHORS 115
+REF W/contract_p21_inventory.out.txt:1 :: TESTS all=581 marked=146 direct_ops=30 stage_ops=22
+REF C/tests/harness.js:107-110 ::   // Окружение теста: стенд сброшен, часы стоят (или идут с ?clock=real). fixturePatch — изменения набора на этот тест
+REF C/tests/harness.js:226-236 ::   function test(name, fn, opts) {
+REF C/tests/layers.js:34-65 ::   // Профили, которые объявила система: id → { version, usable }.
+REF C/tests/api-archive.js:23-49 ::   const of = (kind) => FX.archives.find((a) => a.kind === kind);
+REF C/tests/api-archive.js:281-287 ::   // replica: источник — встроенное хранилище или другой архив этой камеры
+REF C/tests/api-edge.js:19-24 ::   // Хранилища набора: камера без репликации, камера с репликацией, камера без связи, регистратор
+REF C/tests/api-export.js:10-21 ::   const cams = FX.devices.filter((d) => d.type === "camera" && d.archiveId && d.online && d.serverId);
+REF C/tests/api-devices.js:1430-1433 ::   const ptzCam = async (env) => (await env.pages("/units?kind=camera&limit=1000")).find((u) => u.properties.ptz && u.status.link === "online" && (u.properties.presetMax == null || 
+REF C/tests/api-storage.js:400 ::   test("Хранилище: удалить с keepFiles (профиль 1.2) — признак действует на каждый том; хранилище с томами одной группой — без LAST_VOLUME; все тома без хранилища — отказ на послед
+REF W/simulate_caps.p21.599fce7.out.txt:138 :: SKIP  [vms.archive/1] Хранилище: удалить с keepFiles (профиль 1.2) — признак действует на каждый том; хранилище с томами одной группой — без LAST_VOLUME; все тома без хранилища — о
+REF C/tests/api-storage.js:430 ::   test("Хранилище: последний том и хранилище одной группой, хранилище не удалено — том не удалён, 422 LAST_VOLUME; удалено — удалён и том (POST /objects/delete и шаги операции)", a
+REF W/simulate_caps.p21.599fce7.out.txt:139 :: SKIP  [vms.archive/1] Хранилище: последний том и хранилище одной группой, хранилище не удалено — том не удалён, 422 LAST_VOLUME; удалено — удалён и том (POST /objects/delete и шаги
+REF C/tests/api-storage.js:502 ::   test("Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaS
+REF W/simulate_caps.p21.599fce7.out.txt:142 :: SKIP  [vms.archive/1] Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, ви
+REF C/tests/api-archive.js:51 ::   test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:143 :: PASS  [vms.archive/1] Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind
+REF C/tests/api-archive.js:66 ::   test("Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:144 :: PASS  [vms.archive/1] Карта сервера: сервер обязателен, одна на сервер, режим из archiveModes, шифрования нет
+REF C/tests/api-archive.js:93 ::   test("Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:145 :: PASS  [vms.archive/1] Карта сервера: строка у всех камер сервера только для чтения, запись — отказ, правка и удаление меняют камеры
+REF C/tests/api-archive.js:109 ::   test("Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:146 :: PASS  [vms.camera/1] Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются
+REF C/tests/api-archive.js:121 ::   test("Создание камеры: те же правила записи", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:147 :: PASS  [vms.camera/1] Создание камеры: те же правила записи
+REF C/tests/api-archive.js:128 ::   test("Хранилище снято: резерв на сбой основным не становится", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:148 :: PASS  [vms.camera/1] Хранилище снято: резерв на сбой основным не становится
+REF C/tests/api-archive.js:138 ::   test("Архив не принимает записи: новая привязка — отказ, инциденты всегда false", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:149 :: PASS  [vms.camera/1] Архив не принимает записи: новая привязка — отказ, инциденты всегда false
+REF C/tests/api-archive.js:289 ::   test("replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:156 :: SKIP  [vms.camera/1] replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream — система не умеет: kind:storage
+REF C/tests/api-archive.js:301 ::   test("replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:157 :: SKIP  [vms.camera/1] replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED — система не умеет: kind:storage
+REF C/tests/api-archive.js:317 ::   test("replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:158 :: PASS  [vms.camera/1] replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину
+REF C/tests/api-archive.js:334 ::   test("replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:159 :: SKIP  [vms.camera/1] replica в наборе: источник из архива, отставание, слово о потере и журнал; план по шагам проверяется целиком — система не умеет: kind:storage
+REF C/tests/api-archive.js:359 ::   test("Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:160 :: SKIP  [vms.camera/1] Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает — система не умеет: kind:storage
+REF C/tests/api-archive.js:429 ::   test("По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:164 :: SKIP  [vms.camera/1] По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — система не объявила операцию getSchedule; тест не назвал её в
+REF C/tests/api-archive.js:445 ::   test("Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:165 :: PASS  [vms.camera/1] Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает
+REF C/tests/api-archive.js:460 ::   test("Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:166 :: PASS  [vms.camera/1] Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры
+REF C/tests/api-archive.js:475 ::   test("Прореживание и дни записи (профиль 1.3): decimation своё у камеры и строки; depthDays пишет сервер и переносит с архивом", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:167 :: PASS  [vms.camera/1] Прореживание и дни записи (профиль 1.3): decimation своё у камеры и строки; depthDays пишет сервер и переносит с архивом
+REF C/tests/api-archive.js:503 ::   test("Микрофон записи: запись mic этой камеры, null — первый", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:168 :: SKIP  [vms.camera/1] Микрофон записи: запись mic этой камеры, null — первый — система не умеет: kind:storage
+REF C/tests/api-archive.js:583 ::   test("Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:173 :: PASS  [API видео] Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind
+REF C/tests/api-archive.js:602 ::   test("Архив тревог alarmArchiveId (профиль 1.9): один из архивов записи камеры, другой — 422; правка архивов, которая снимает его, проходит, и значения нет; без поля — как раньше
+REF W/simulate_caps.p21.599fce7.out.txt:174 :: PASS  [vms.camera/1] Архив тревог alarmArchiveId (профиль 1.9): один из архивов записи камеры, другой — 422; правка архивов, которая снимает его, проходит, и значения нет; без поля
+REF C/tests/api-archive.js:621 ::   test("Архив тревог alarmArchiveId (профиль 1.9): архив сняли с камеры и вернули — архивом тревог он сам не становится", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:175 :: PASS  [vms.camera/1] Архив тревог alarmArchiveId (профиль 1.9): архив сняли с камеры и вернули — архивом тревог он сам не становится
+REF C/tests/api-archive.js:395 ::   test("Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:162 :: SKIP  [vms.edge/1] Карта камеры w2c: уменьшение только с подтверждением; поле не хранится; откат объёма не возвращает, как у тома — профиль vms.edge/1 не объявлен
+REF C/tests/api-archive.js:410 ::   test("Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:163 :: SKIP  [vms.edge/1] Карта камеры w2c: запись storage, recordMode и sizeBytes правятся, остальное — нет; обычная только чтение — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:41 ::   test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:272 :: SKIP  [vms.edge/1] Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:73 ::   test("Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:273 :: SKIP  [vms.edge/1] Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:105 ::   test("Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:274 :: SKIP  [vms.edge/1] Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка — профиль vms.edge/1 не
+REF C/tests/api-edge.js:124 ::   test("Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:275 :: SKIP  [vms.edge/1] Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:349 ::   test("Правка скорости не трогает камеры; mode all — только если все камеры (кроме исключённых) забирают с хранилища; смешанное — off", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:284 :: SKIP  [vms.edge/1] Правка скорости не трогает камеры; mode all — только если все камеры (кроме исключённых) забирают с хранилища; смешанное — off — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:368 ::   test("Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:285 :: SKIP  [vms.edge/1] Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:383 ::   test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:286 :: SKIP  [vms.edge/1] Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту — профиль vms.edge/1 
+REF C/tests/api-edge.js:444 ::   test("Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:289 :: SKIP  [vms.edge/1] Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено — профиль vms.edge/1 не объявлен
+REF C/tests/api-edge.js:463 ::   test("Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как рань
+REF W/simulate_caps.p21.599fce7.out.txt:290 :: SKIP  [vms.edge/1] Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его не
+REF C/tests/api-edge.js:311 ::   test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:282 :: SKIP  [API видео] Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает — система не умеет: i
+REF C/tests/api-export.js:57 ::   test("Сутки с записью: /units/{uid}/recording-days — 31 сутки, окно дат; не камера — /kind; нет объекта — 404; конец раньше начала — /to", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:353 :: PASS  [API видео] Сутки с записью: /units/{uid}/recording-days — 31 сутки, окно дат; не камера — /kind; нет объекта — 404; конец раньше начала — /to
+REF C/tests/api-export.js:205 ::   test("Закладка — момент или отрезок: type, to; у отрезка to позже occurred, иначе 422 /to; to у момента — 422; отрезок в окне по пересечению", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:359 :: PASS  [API видео] Закладка — момент или отрезок: type, to; у отрезка to позже occurred, иначе 422 /to; to у момента — 422; отрезок в окне по пересечению
+REF C/tests/api-view.js:64 ::   test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:345 :: PASS  [API видео] Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо
+REF C/tests/api-view.js:83 ::   test("Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:346 :: PASS  [API видео] Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404
+REF C/tests/api-view.js:125 ::   test("Отметка: создать и смотреть, occurred на прошлом моменте, пустая — 422, окно", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:348 :: PASS  [API видео] Отметка: создать и смотреть, occurred на прошлом моменте, пустая — 422, окно
+REF C/tests/api-view.js:139 ::   test("Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:349 :: PASS  [API видео] Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409
+REF C/tests/api-domains.js:775 ::   test("Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", async (
+REF W/simulate_caps.p21.599fce7.out.txt:113 :: PASS  [vms.domain.export/1] Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие п
+REF C/tests/api-domains.js:798 ::   test("Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area", async
+REF W/simulate_caps.p21.599fce7.out.txt:114 :: PASS  [vms.domain.export/1] Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше право
+REF C/tests/api-export.js:32 ::   test("Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:351 :: PASS  [API видео] Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422
+REF C/tests/api-export.js:49 ::   test("Справочник выгрузки: GET /exports/reference — форматы и пределы; в reference его нет", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:352 :: PASS  [API видео] Справочник выгрузки: GET /exports/reference — форматы и пределы; в reference его нет — форматов 5
+REF C/tests/api-export.js:71 ::   test("Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:354 :: PASS  [API видео] Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль
+REF C/tests/api-export.js:100 ::   test("Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:355 :: PASS  [API видео] Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410
+REF C/tests/api-export.js:139 ::   test("Отмена и повтор неудачных: частичный успех, retry-failed — новое задание с retryOf по неудачным камерам; cancel — cancelled, повтор — 409", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:356 :: PASS  [API видео] Отмена и повтор неудачных: частичный успех, retry-failed — новое задание с retryOf по неудачным камерам; cancel — cancelled, повтор — 409
+REF C/tests/api-export.js:164 ::   test("Удаление, пределы и права: DELETE — 204, потом 404; камер сверх maxCameras — LIMIT_EXCEEDED; активных сверх предела — 409 BUSY; запрет — 403 с указателем; без записи — NO_R
+REF W/simulate_caps.p21.599fce7.out.txt:357 :: PASS  [API видео] Удаление, пределы и права: DELETE — 204, потом 404; камер сверх maxCameras — LIMIT_EXCEEDED; активных сверх предела — 409 BUSY; запрет — 403 с указателем; без зап
+REF C/tests/api-export.js:188 ::   test("Кадр: из архива в момент at — jpg; живой — с камеры на связи, без связи — 409 DEVICE_OFFLINE; кадр — одной камеры; отрезок с дырой — partial", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:358 :: PASS  [API видео] Кадр: из архива в момент at — jpg; живой — с камеры на связи, без связи — 409 DEVICE_OFFLINE; кадр — одной камеры; отрезок с дырой — partial
+REF C/tests/api-export.js:235 ::   test("Чужое задание: удаление, отмена, повтор неудачных и ссылка на файл — только автору, иначе 403 PERMISSION_DENIED; читать можно", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:360 :: PASS  [API видео] Чужое задание: удаление, отмена, повтор неудачных и ссылка на файл — только автору, иначе 403 PERMISSION_DENIED; читать можно
+REF C/tests/api-export.js:247 ::   test("«В один файл»: несколько камер — один файл без uid; одна камера — файл с uid", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:361 :: PASS  [API видео] «В один файл»: несколько камер — один файл без uid; одна камера — файл с uid
+REF C/tests/api-export.js:259 ::   test("Повтор неудачных с паролем: пароль по политике в задании не хранится — без него 422 /password, с ним 202; отказ политики — 403 с текстом", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:362 :: PASS  [API видео] Повтор неудачных с паролем: пароль по политике в задании не хранится — без него 422 /password, с ним 202; отказ политики — 403 с текстом
+REF C/tests/api-export.js:272 ::   test("Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision н
+REF W/simulate_caps.p21.599fce7.out.txt:363 :: PASS  [API видео] Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSup
+REF C/tests/api-export.js:299 ::   test("Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:364 :: PASS  [API видео] Надзор при повторе: прежний супервизор не действует; без него 403 SUPERVISOR_REQUIRED, чужой — SUPERVISOR_REJECTED, верный — 202
+REF C/tests/api-export.js:312 ::   test("Маска, которую система не делает: refusal при privacyForced — 403 с params.reason: privacy; обычный refusal — без причины", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:365 :: PASS  [API видео] Маска, которую система не делает: refusal при privacyForced — 403 с params.reason: privacy; обычный refusal — без причины
+REF C/tests/api-export.js:322 ::   test("Отказ политики: exportGrant.refusal — 403 с его текстом, в проверке заказа и при создании; камеры и поля не названы", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:366 :: PASS  [API видео] Отказ политики: exportGrant.refusal — 403 с его текстом, в проверке заказа и при создании; камеры и поля не названы
+REF W/contract_p21_inventory.out.txt:200-215 :: {"group": "выгрузки", "title": "Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422", "at": "api-export.j
+REF C/tests/api-access.js:513 ::   test("PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:492 :: SKIP  [API видео] PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу — система не умеет: class:tel
+REF C/tests/api-cluster.js:74 ::   test("Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:334 :: PASS  [vms.camera/1] Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно
+REF C/tests/api-devices.js:1435 ::   test("Пресеты: задать, переименовать, удалить, откат; камера без PTZ — 422 field /properties/ptz", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:234 :: PASS  [API видео] Пресеты: задать, переименовать, удалить, откат; камера без PTZ — 422 field /properties/ptz
+REF C/tests/api-devices.js:1475 ::   test("Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:235 :: PASS  [API видео] Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1
+REF C/tests/api-devices.js:1488 ::   test("PTZ выключен (ptzEnabled: false) — аренда и положение пресета 422 field /properties/ptzEnabled; телеметрия через порт хранится", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:236 :: PASS  [vms.ptz/1] PTZ выключен (ptzEnabled: false) — аренда и положение пресета 422 field /properties/ptzEnabled; телеметрия через порт хранится
+REF C/tests/api-devices.js:1505 ::   test("Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:237 :: SKIP  [vms.ptz/1] Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения — система не умеет: остановленные часы
+REF tests/acceptance/manifest.yaml:123-126 ::   putUnitPtz: {prototype: "2.1", status: planned}
+REF prompts/разработка-бакенда-конфигуратора.md:143 :: | **2.1 Архивы и edge** | Привязка к архиву, режим записи, предзапись, отметки, выгрузки | Проекции существующих RPC | `api-archive` (без Hold), `api-edge` (настройки), `api-export
+REF C/tests/api-devices.js:1528 ::   test("Туры PTZ (tours): сохранить, изменить, удалить; повтор id, второй тур с idleStartSec и пределы камеры — 422 field /properties/tours", async () => {
+REF C/tests/api-domains.js:675 ::   test("Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежением в домене", async () => {
+REF C/tests/api-devices.js:1857 ::   posTest("Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", async () => {
+REF W/simulate_caps.p21.599fce7.out.txt:252 :: SKIP  [vms.camera/1] Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events — система не умеет: kind:eventsrc, implements:vms.pos/1
+REF tests/acceptance/manifest.yaml:129 ::   listUnitPosRaw: {prototype: "2.1", status: planned}
+REF C/tests/api-devices.js:1608 ::   test("Источник: 0.0.0.0 и :: — 422 field: /properties/ip; без сервера выбирает система и предупреждает; второй на порт не запустится", async () => {
+REF C/tests/api-view.js:99-123 ::   test("Удержание: ключ — id, то же окно объединяет записи, заметка цела, снять, проверить", async () => {
+REF C/tests/api-view.js:150-158 ::   test("Том: heldBy; события hold и bookmark идут в поток", async () => {
+REF C/tests/api-archive.js:51-63 ::   test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", async () => {
+REF C/tests/api-pages.js:67-98 ::   test("Страницы: отбор только по implements — по индексу вида, страницы полные, порядок прежний; kind — проход, как type у /devices", async () => {
+REF C/tests/api-archive.js:370 ::   test("Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () => {
+REF C/tests/api-assist.js:407-448 ::   test("План выгрузки: «выгрузи», «кадр», «живой кадр» — plan с export, камеры по uid; маска — refused; без камер — вопрос; без createExport плана нет", async () => {
+REF C/tests/api-units.js:58 ::   test("/kinds отдаёт все виды набора и ETag; повтор с If-None-Match — 304", async () => {
+REF C/tests/api-export.js:98 ::   }, { needs: ["checkExport", "feature:exportVideo", "feature:exportArea", "feature:exportTranscode"] });
+REF W/simulate_caps.p13b-caps.599fce7.out.txt:2 :: # строк PASS 181, FAIL 3, SKIP 408; 133 с
+REF W/simulate_caps.p21.599fce7.out.txt:2 :: # строк PASS 207, FAIL 3, SKIP 382; 202 с
+REF W/contract_p21_inventory.out.txt:226-237 :: SLICES
+REF W/simulate_caps.p21.599fce7.out.txt:20 :: FAIL  [механизм] Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream","listUnits","
+REF W/simulate_caps.py:122-140 ::         if self.command == "GET" and path == "/reference" and res.status == 200:
+REF W/contract_p21_inventory.out.txt:239 :: FIXTURE {"topKeys": ["$comment", "access", "archiveScans", "archiveWatches", "capturedAt", "dayGroups", "discovery", "journal", "kinds", "layouts", "licenseKeys", "licenses", "main
+REF C/api/BACKEND.md:239-244 :: - **Шкала и записи (часть 3, `vms.timeline/1`).** Дверь дорогая, около 1 + R × (1 + 2P) вызовов на чтение: форма читает при открытии закладки, по «Всё» и выбору суток в календаре, 
+REF C/api/BACKEND.md:215 :: - **`recordMode` хранилища.** Нет поля — режим «Авто»: при сбое, а у камеры без основной записи в кластере из одного — постоянно (V/02.6 Н1.7). Значения — `x-archive.archiveModes` 
+REF C/api/profiles/vms.camera.md:16 :: | `archiveId` | string \| null — uid (`vms.archive/1`) | «Архив»: Основное хранилище записи | 1.0 |
+REF C/tests/api-archive.js:109-118 ::   test("Запись камеры по виду: backup — только дополнительный на виде backup, инциденты не привязываются", async () => {
+REF C/api/BACKEND.md:219 :: - **`replica` и `backup`.** `replica` забирает записи без постоянного потока. `replicaFrom` у камеры и строки `extraArchives`: `null` — встроенное хранилище, иначе `uid` другого хр
+REF C/tests/api-archive.js:289-332 ::   test("replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", async () => {
+REF C/tests/api-archive.js:429-443 ::   test("По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", async () => {
+REF C/api/BACKEND.md:220 :: - **Настройки записи.** `recordScheduleId` камеры — расписание режима `sched`, одно на камеру: нет — `422 VALIDATION_FAILED`, `field: /properties/recordScheduleId`; расписание снял
+REF C/tests/api-archive.js:445-473 ::   test("Срок и глубина: у записи свои, глубина больше срока — отказ; срок архива их не трогает", async () => {
+REF C/tests/api-archive.js:475-501 ::   test("Прореживание и дни записи (профиль 1.3): decimation своё у камеры и строки; depthDays пишет сервер и переносит с архивом", async () => {
+REF C/tests/api-archive.js:51-107 ::   test("Виды: описания archive.<вид> с x-archive; вид вне списка — 422 NOT_SUPPORTED, field: /kind", async () => {
+REF C/api/BACKEND.md:218 :: - **Виды хранилищ.** Вид хранилища — вид объекта `archive.<код>` с профилем `vms.archive/1`, что он умеет — `x-archive` описания вида (схема — `UnitKind.x-archive` в контракте): фо
+REF docs/dev-notes/контракт-с-встроенные-хранилища.md:27-60 :: ### 1.1. Два вида не взаимозаменяемы
+REF C/api/openapi.json:7463-7518 ::     "/units/{uid}/recording-target": {
+REF C/tests/api-cluster.js:45-72 ::   test("Копии записи: список серверов, порядок значим; копия — кластер: повтор, чужой, кластер основного и два сервера кластера — 422", async () => {
+REF C/tests/api-archive.js:583-599 ::   test("Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервера нет — 422; вид без vms.camera/1 — /kind", async () => {
+REF C/tests/api-edge.js:41-103 ::   test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+REF C/tests/api-edge.js:105-122 ::   test("Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка", async () => {
+REF C/tests/api-edge.js:124-147 ::   test("Репликация: ошибки правки — поле /properties/replication; режим вне off и all, предел скорости, чужие камеры, архив без replica", async () => {
+REF C/tests/api-edge.js:41-70 ::   test("Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", async () => {
+REF C/api/profiles/vms.edge.md:19-25 :: ## Состояние (`status.observed`)
+REF C/tests/api-edge.js:463-481 ::   test("Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как рань
+REF C/api/BACKEND.md:168 :: - **Прореживание при репликации** (`vms.edge/1` 1.3, пробел B12). `frameSkip` в `replication` встроенного хранилища: `none` (все кадры, по умолчанию), `keyframes` (только опорные),
+REF C/api/BACKEND.md:222 :: - **Карта камеры w2c.** Объект вида `storage` под камерой: правятся только `recordMode` и `sizeBytes` (остальное — `readOnly` в схеме, `Unit.writable`), заводится сам, в перечне хр
+REF C/api/BACKEND.md:239-241 :: - **Шкала и записи (часть 3, `vms.timeline/1`).** Дверь дорогая, около 1 + R × (1 + 2P) вызовов на чтение: форма читает при открытии закладки, по «Всё» и выбору суток в календаре, 
+REF C/tests/api-view.js:64-81 ::   test("Шкала: спаны с spanId и записью, окно, пустое окно, не камера, недоступное названо", async () => {
+REF C/api/openapi.json:6741-6748 ::     "/units/{uid}/playback": {
+REF C/tests/api-view.js:83-97 ::   test("Кусок: по spanId и по моменту; 60 с; неотсечённый над моментом; нет записи — 404", async () => {
+REF C/api/BACKEND.md:241-244 ::   - **`GET /units/{uid}/playback?spanId&at`** → `{url, from, to, expiresAt, spanId}`. Без `spanId` выбирает сервер: неотсечённый над моментом, нет такого — отсечённый. Токен внутри
+REF C/api/openapi.json:7522-7529 ::     "/units/{uid}/recording-days": {
+REF C/tests/api-export.js:57-69 ::   test("Сутки с записью: /units/{uid}/recording-days — 31 сутки, окно дат; не камера — /kind; нет объекта — 404; конец раньше начала — /to", async () => {
+REF C/api/BACKEND.md:249 ::   - **Отметка.** `GET`, `POST /units/{uid}/bookmarks {note, type?, occurred?, to?}`, только создать и смотреть. Тип — `moment` или `span` (ADR-0117 доп. (1)): у отрезка `to` позже 
+REF C/tests/api-view.js:125-137 ::   test("Отметка: создать и смотреть, occurred на прошлом моменте, пустая — 422, окно", async () => {
+REF C/tests/api-export.js:205-219 ::   test("Закладка — момент или отрезок: type, to; у отрезка to позже occurred, иначе 422 /to; to у момента — 422; отрезок в окне по пересечению", async () => {
+REF C/api/openapi.json:7176-7184 ::     "/units/{uid}/archive-fetch": {
+REF C/tests/api-view.js:139-148 ::   test("Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409", async () => {
+REF C/tests/api-edge.js:311-325 ::   test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", async () => {
+REF C/tests/api-export.js:49-55 ::   test("Справочник выгрузки: GET /exports/reference — форматы и пределы; в reference его нет", async () => {
+REF C/api/openapi.json:18472-18530 ::           "limits": {
+REF C/api/BACKEND.md:251-254 :: - **Выгрузка (ADR-0117).** Предметный API, как шкала: `GET /me/export?ids=<uid,…>`, `GET /units/{uid}/recording-days` (профиль `vms.camera/1`), `POST /exports/check`, `POST /export
+REF C/tests/api-export.js:71-98 ::   test("Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль", async () => {
+REF C/tests/api-export.js:100-113 ::   test("Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410", async () => {
+REF C/api/openapi.json:7756-7790 ::       "post": {
+REF C/api/openapi.json:18017-18096 ::       "Export": {
+REF C/tests/api-export.js:139-162 ::   test("Отмена и повтор неудачных: частичный успех, retry-failed — новое задание с retryOf по неудачным камерам; cancel — cancelled, повтор — 409", async () => {
+REF C/api/BACKEND.md:253 ::   - **Заказ и части.** Тело одно у проверки и создания (`ExportCreate`). Часть — камера × запись, ход и итог у каждой; частичный успех — норма. Ход — `export.progress`, итог — `exp
+REF C/tests/api-export.js:120-127 ::     await ApiTest.settle();
+REF C/api/openapi.json:7924-7932 ::     "/exports/{exportId}/cancel": {
+REF C/tests/api-export.js:155-161 ::     const run = await env.ok("POST", "/exports", video(env));
+REF C/api/openapi.json:7973-7980 ::     "/exports/{exportId}/retry-failed": {
+REF C/tests/api-export.js:146-161 ::     const again = await env.call("POST", `/exports/${x.id}/retry-failed`, {});
+REF C/api/openapi.json:7886-7893 ::       "delete": {
+REF C/tests/api-export.js:164-169 ::   test("Удаление, пределы и права: DELETE — 204, потом 404; камер сверх maxCameras — LIMIT_EXCEEDED; активных сверх предела — 409 BUSY; запрет — 403 с указателем; без записи — NO_R
+REF C/tests/api-export.js:131-136 ::     // Срок файлов — сутки: дождаться его можно только на остановленных часах
+REF C/api/openapi.json:8060-8067 ::     "/exports/{exportId}/files/{fileId}/link": {
+REF C/api/BACKEND.md:259 ::   - **Файл** — по ссылке с токеном, сроком `limits.linkTtlSec`; дверь отдаёт `attachment` и `Range`. Стенд отдаёт `stub://`. Права стенда — `stand.exportGrant`, `stand.exportDenied
+REF C/api/openapi.json:18178-18245 ::       "ExportGrant": {
+REF C/tests/api-export.js:32-46 ::   test("Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422", async () => {
+REF C/api/BACKEND.md:254-259 ::   - **Ошибки с путём.** `field` — JSON Pointer по телу: `/cameras/0/area`, `/periods/1/to`, `/password`; ошибки схемы тела — тоже указатель, как на путях ядра. Новые коды: `PASSWOR
+REF C/tests/api-export.js:164-186 ::   test("Удаление, пределы и права: DELETE — 204, потом 404; камер сверх maxCameras — LIMIT_EXCEEDED; активных сверх предела — 409 BUSY; запрет — 403 с указателем; без записи — NO_R
+REF C/api/BACKEND.md:255 ::   - **Надзор над выгрузкой.** Признак один — `ExportGrant.supervisorRequired`, от `accessSupervision` не зависит: та отвечает только за правку `Role.supervision`. Нет `supervisor` 
+REF C/tests/api-export.js:272-310 ::   test("Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision н
+REF C/tests/api-export.js:221-245 ::   // Чужое задание: в наборе его нет, поэтому кладём в стенд готовое, от другого администратора
+REF C/api/BACKEND.md:181 :: - **Опции домена** (с 0.46.0; профили `vms.domain.storage/1`, `vms.domain.alarms/1`, `vms.domain.ptz/1`, `vms.domain.time/1`, `vms.domain.maps/1`, `vms.domain.export/1` 1.0; пробел
+REF C/tests/api-domains.js:775-808 ::   test("Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", async (
+REF C/api/BACKEND.md:205 :: - **PTZ** (`vms.ptz/1`). Свойства камеры `ptz`, `presets`, `presetMax`, своей записи нет. `presets` — все сохранённые номера: без подписи имя пустое, форма показывает номер. `PUT /
+REF C/tests/api-devices.js:1475-1486 ::   test("Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1", async () => {
+REF C/tests/api-devices.js:1435-1473 ::   test("Пресеты: задать, переименовать, удалить, откат; камера без PTZ — 422 field /properties/ptz", async () => {
+REF C/tests/api-devices.js:1505-1526 ::   test("Пресет: savedOnDevice и записанное положение (pan, tilt, zoom); диафрагма в аренде движения", async () => {
+REF C/tests/api-cluster.js:74-90 ::   test("Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно", async () => {
+REF C/api/openapi.json:7586-7594 ::     "/units/{uid}/pos/raw": {
+REF C/tests/api-devices.js:1857-1882 ::   posTest("Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", async () => {
+REF C/api/BACKEND.md:167 :: - **Репликация «архив → архив» по запросу** (`vms.archive/1` 1.2, пробелы B13, BX2). Команда `replicateFrom` хранилища-цели (`archive.local`, `archive.network`, `archive.cloud`; пр
+REF C/tests/api-storage.js:502-534 ::   test("Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaS
+REF /home/roman/Work/configurator-backend/.kimi/briefs/ngp-p21.md:5-26 :: *Шкала, воспроизведение, сутки записи (`getUnitTimeline` `GET /units/{uid}/timeline`, `getUnitPlayback` `GET /units/{uid}/playback`, `getUnitRecordingDays` `GET /units/{uid}/record
+REF W/contract_p21_inventory.out.txt:226-234 :: SLICES
+REF C/tests/harness.js:252-289 ::   // Профили системы (GET /kinds) — строятся после чтения видов
+REF C/tests/api-archive.js:503-513 ::   test("Микрофон записи: запись mic этой камеры, null — первый", async () => {
+REF C/tests/api-archive.js:429-443 ::   test("По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт", async () => {
+REF C/tests/api-edge.js:311-325 ::   test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры пропуски периода; другой период их не трогает", async () => {
+REF C/tests/api-domains.js:775-796 ::   test("Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются", async (
+REF C/tests/api-devices.js:7 ::   ApiTest.fileLayer("profile:vms.camera/1");
+REF W/contract_p21_inventory.out.txt:1 :: TESTS all=581 marked=146 direct_ops=30 stage_ops=22
+REF W/contract_p21_tables.out.txt:93 :: ROWS 64; linked volume rows 6; total 70
+REF W/simulate_caps.p21.599fce7.out.txt:1-4 :: # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', 'getUnit', 'getTreeChildren', 'getTreePaths', 'listKinds', 'getKind', '
+REF W/simulate_caps.p21.599fce7.stdout.txt:3 :: PASS 207 FAIL 3 SKIP 382 -> docs/dev-notes/работа/simulate_caps.p21.599fce7.out.txt
+REF W/contract_p21_tables.out.txt:94 :: CANDIDATES {"да": 7, "после стенда": 43, "решает владелец": 20}
+REF tests/acceptance/manifest.yaml:1-3 :: # ссылки consolem — 599fce7
+REFS 246 unique=243
+REQUIRED 148
+FORBIDDEN 0
+MISMATCH 0

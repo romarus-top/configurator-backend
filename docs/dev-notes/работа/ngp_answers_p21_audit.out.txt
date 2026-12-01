@@ -1,0 +1,567 @@
+== Опорные утверждения ==
+[ok] P/archive/ArchiveSupport.proto:197 ← message GetHistory2Request
+[ok] P/archive/ArchiveSupport.proto:231 ← FULL = 0
+[ok] P/archive/ArchiveSupport.proto:256 ← message GetCalendarRequest
+[ok] P/archive/ArchiveSupport.proto:267 ← Requested days list
+[ok] NBL/ArchiveSupport.cpp:572 ← ResolveServant<MMSS::StorageSource>
+[ok] NBL/ArchiveSupport.cpp:574 ← grpc::UNAVAILABLE
+[ok] NBL/ArchiveSupport.cpp:600 ← RESOURCE_EXHAUSTED
+[ok] NBL/ArchiveSupport.cpp:615 ← grpc::StatusCode::INTERNAL
+[ok] NBL/ArchiveSupport.cpp:655 ← 10s
+[ok] NBL/ArchiveSupport.cpp:657 ← std::min(1024u
+[ok] NBL/ArchiveSupport.cpp:681 ← storage->GetHistory2
+[ok] NBL/ArchiveSupport.cpp:697 ← HR_FULL
+[ok] NBL/ArchiveSupport.cpp:742 ← storage->GetCalendar
+[ok] NBC/ForwardRequestToRemoteNode.h:39 ← grpc::UNAVAILABLE
+[ok] P/domain/Domain.proto:154 ← bool is_default
+[ok] NBL/NodeService.cpp:354 ← DEFAULT_ARCHIVE_OFFER_TYPE
+[ok] NBL/NodeService.cpp:373 ← ConvertBinding
+[ok] HP/CommonUtility.cpp:446 ← hasArchiveName || ab.is_default()
+[ok] NBL/ArchiveSupport.cpp:398 ← HasArchiveAccess
+[ok] NBL/ArchiveSupport.cpp:427 ← HasCameraAccess
+[ok] NBL/ArchiveSupport.cpp:446 ← GetSourceReaderEndpoint2
+[ok] NBL/ArchiveSupport.cpp:457 ← Get null endpoint
+[ok] P/media/Media.proto:137 ← object reference
+[ok] P/media/MediaService.proto:23 ← proposed_channel_idle_ms
+[ok] P/media/MediaService.proto:29 ← max_channel_idle_ms
+[ok] HP/Service.cpp:449 ← Install("/archive"
+[ok] HP/ArchivePlugin.cpp:280 ← media / ep / begin
+[ok] HP/ArchivePlugin.cpp:314 ← PARAM_ENABLE_TOKEN_AUTH
+[ok] HP/ArchivePlugin.cpp:315 ← PARAM_TOKEN_VALID_HOURS
+[ok] HP/ArchivePlugin.cpp:689 ← 24 * 7
+[ok] HP/ArchivePlugin.cpp:698 ← m_enableTokenAuth
+[ok] HP/ArchivePlugin.cpp:713 ← handleHttpToken
+[ok] HP/ArchivePlugin.cpp:730 ← EMP4
+[ok] HP/UrlBuilder.cpp:67 ← "&nonce="
+[ok] HP/UrlBuilder.cpp:70 ← HMAC_PARAM
+[ok] HP/UrlBuilder.cpp:119 ← EXPIRATION_FIELD
+[ok] HP/UrlBuilder.cpp:233 ← m_helper->verify
+[ok] NBL/ArchiveSupport.cpp:307 ← ChangeBookmarks deprecated
+[ok] P/bookmarks/BookmarkService.proto:65 ← maximum number
+[ok] P/bookmarks/BookmarkService.proto:67 ← maximum value is 100
+[ok] NBL/BookmarkService.cpp:2000 ← Range must be provided
+[ok] NBL/BookmarkService.cpp:2026 ← GetIdsByRange
+[ok] NBL/BookmarkService.cpp:2058 ← CONFIDENTIAL
+[ok] NBL/BookmarkService.cpp:2088 ← set_next_page_token
+[ok] NBL/BookmarkService.cpp:2158 ← At least one camera
+[ok] NBL/BookmarkService.cpp:2161 ← Incorrect time range
+[ok] NBL/BookmarkService.cpp:2166 ← BOOKMARK_ACCESS_CREATE_PROTECT
+[ok] NBL/BookmarkService.cpp:2177 ← set_user_id
+[ok] NBL/BookmarkService.cpp:2183 ← GenerateUUIDString
+[ok] NBL/BookmarkService.cpp:2189 ← NOT_PROTECTED
+[ok] NBL/BookmarkService.cpp:2193 ← GetRetentionPeriod
+[ok] NBL/BookmarkService.cpp:1064 ← //scheduleProtection()
+[ok] NBL/BookmarkService.cpp:1193 ← ProtectInterval
+[ok] NBL/BookmarkService.cpp:758 ← std::set<std::string> ids
+[ok] NBL/BookmarkService.cpp:575 ← BookmarkChangedEvent changed
+[ok] NBL/EventTypeTraits.h:403 ← ET_BookmarkChangedEvent
+[ok] NBL/EventTypeTraits.h:408 ← t.id()
+[ok] P/archive/BackupSource.proto:46 ← message MakeBackupRequest
+[ok] P/archive/BackupSource.proto:82 ← rpc BundleBackup
+[ok] NBL/BackupSourceService.cpp:79 ← ARCHIVE_ACCESS_FULL
+[ok] NBL/BackupSourceService.cpp:94 ← PERMISSION_DENIED
+[ok] NBL/BackupSourceService.cpp:135 ← MakeBackup(intervals)
+[ok] NBL/BackupSourceService.cpp:157 ← totalRest / bundle.size()
+[ok] NBL/BackupSourceService.cpp:164 ← CancelBackup
+[ok] NBL/BackupSourceService.cpp:194 ← remainder > 0
+[ok] NBL/BackupSourceService.cpp:215 ← //ensureHasPrivileges
+[ok] NBL/BackupSourceService.cpp:226 ← ResolveServant<MMSS::BackupSource>
+[ok] NBL/BackupSourceService.cpp:241 ← bs->MakeBackup
+[ok] NBL/BackupSourceService.cpp:242 ← set_task_id
+[ok] NBL/ArchiveConfigurator.cpp:1879 ← replication archive not found
+[ok] NBL/ArchiveConfigurator.cpp:1908 ← replicationAlreadyExists
+[ok] NBL/ArchiveConfigurator.cpp:1915 ← PROP_CONSTANT_REPLICATION
+[ok] NBL/ArchiveConfigurator.cpp:1926 ← StorageAccessPoint
+[ok] NBL/ArchiveConfigurator.cpp:3317 ← IsEmbedded
+[ok] NBL/ArchiveConfigurator.cpp:3318 ← !replication.ConstantRecording
+[ok] NBL/ArchiveConfigurator.cpp:3343 ← AddBackupSource
+[ok] NBL/ArchiveConfigurator.cpp:3379 ← AddReplicationSource
+[ok] MMSS/StorageBackupSource.cpp:292 ← EJEI_ReplicationProgress
+[ok] MMSS/StorageBackupSource.cpp:296 ← "state"
+[ok] MMSS/StorageBackupSource.cpp:303 ← SendCachedEvent
+[ok] P/events/Events.proto:1793 ← BSP_IN_PROGRESS
+[ok] P/events/Events.proto:1797 ← BSP_NO_DATA
+[ok] NBL/ArchiveConfigurator.cpp:1727 ← PROP_CAMERA_REF
+[ok] NBL/ArchiveConfigurator.cpp:1739 ← CONFIG_ERROR_NOT_FOUND
+[ok] NBL/ArchiveConfigurator.cpp:1792 ← CONFIG_ERROR_INVALID_ARGUMENT
+[ok] NBL/ArchiveConfigurator.cpp:1810 ← PROP_PRERECORD_SEC
+[ok] NBL/ArchiveConfigurator.cpp:1811 ← PROP_CONSTANT_REC
+[ok] NBL/ArchiveConfigurator.cpp:1218 ← removeLiveContext
+[ok] NBL/ArchiveConfigurator.cpp:1026 ← FEATURE_ACCESS_ARCHIVES_SETUP
+[ok] NBL/ArchiveConfigurator.cpp:2667 ← ConstantRecording
+[ok] NBL/ArchiveConfigurator.cpp:2669 ← PreRecording
+[ok] NBL/IpintConfiguratorHelper.cpp:990 ← RECORDING_MODE_ALWAYS
+[ok] NBL/IpintConfiguratorHelper.cpp:994 ← RECORDING_MODE_ON_MOTION
+[ok] NBL/IpintConfiguratorHelper.cpp:1004 ← INVALID_ARGUMENT
+[ok] NBL/IpintConfiguratorHelper.cpp:1127 ← GetMacroses()
+[ok] NBL/IpintConfiguratorHelper.cpp:1184 ← ConstantRecording
+[ok] NBL/IpintConfiguratorHelper.cpp:1186 ← DEFAULT_PRERECORD_MSEC
+[ok] DIP/CTelemetry.cpp:195 ← ALIVE_TIME(10)
+[ok] DIP/CTelemetry.cpp:203 ← m_releaseHandler
+[ok] DIP/CTelemetry.cpp:250 ← GetPriority() > priority
+[ok] DIP/CTelemetry.cpp:686 ← isSessionAvailable(keeper, priority)
+[ok] DIP/CTelemetry.cpp:706 ← isSessionAvailableWithMultipleControl
+[ok] DIP/CTelemetry.cpp:710 ← keeper->Release()
+[ok] DIP/CTelemetry.cpp:754 ← ESessionUnavailable
+[ok] DIP/CTelemetry.cpp:763 ← ScheduleExpiration()
+[ok] DIP/CTelemetry.cpp:823 ← MoveContinuous(0, 0)
+[ok] DIP/CTelemetry.cpp:886 ← MoveContinuous(panSpeedOrStep
+[ok] NBL/TelemetryService.cpp:93 ← OUT_OF_RANGE
+[ok] NBL/TelemetryService.cpp:318 ← HasPTZAccess
+[ok] NBL/TelemetryService.cpp:320 ← AcquireSessionId2
+[ok] NBL/TelemetryService.cpp:321 ← expiration_time
+[ok] NBL/TelemetryService.cpp:448 ← KeepAlive2
+[ok] NBL/TelemetryService.cpp:490 ← ReleaseSessionId
+[ok] NBL/TelemetryService.cpp:557 ← etp->Move
+[ok] NBL/TelemetryService.cpp:560 ← Move operation returned error
+[ok] NBL/TelemetryService.cpp:1092 ← RemovePreset
+[ok] NBL/TelemetryService.cpp:1096 ← SetPreset
+[ok] NBL/TelemetryService.cpp:1103 ← saveConfiguration
+[ok] NBL/TelemetryService.cpp:1260 ← ConfigurePreset
+[ok] NBL/TelemetryService.cpp:1353 ← RemovePreset
+[ok] NBL/TelemetryService.cpp:1359 ← saveConfiguration
+[ok] DIP/CTextEventSource.cpp:379 ← anyValues["text"
+[ok] DIP/CTextEventSource.cpp:388 ← SendOneShotEvent
+[ok] DIP/CTextEventSource.cpp:696 ← parseFromStream
+[ok] DIP/CTextEventSource.cpp:728 ← emitTextEvent
+[ok] DIP/CTextEventSource.cpp:754 ← text_message.asString
+[ok] DIP/CTextEventSource.cpp:641 ← m_data.erase
+[ok] P/events/Events.proto:1898 ← raw text from driver
+[ok] P/events/EventHistory.proto:240 ← primitive.TimeRange range
+[ok] P/events/EventHistory.proto:245 ← bool descending
+[ok] NBL/EventHistoryService.cpp:842 ← PerformEventsNeedleSearch
+[ok] NBL/EventTypeTraits.h:584 ← ET_TextEvent
+[ok] P/mmexport/ExportService.proto:128 ← rpc StartSession
+[ok] P/mmexport/ExportService.proto:133 ← rpc DownloadFile
+[ok] P/mmexport/Export.proto:346 ← message StreamType
+[ok] P/mmexport/Export.proto:351 ← MKV
+[ok] P/mmexport/Export.proto:354 ← MP4
+[ok] NBL/ExportService.cpp:92 ← SESSION_TTL{ 1 }
+[ok] NBL/ExportService.cpp:99 ← DEFAULT_FILE_CHUNK_SIZE
+[ok] NBL/ExportService.cpp:786 ← ACCESS_POINT_PREFIX
+[ok] NBL/ExportService.cpp:807 ← exportDirectory / id
+[ok] NBL/ExportService.cpp:899 ← RESOURCE_EXHAUSTED
+[ok] NBL/ExportService.cpp:1087 ← remove_all
+[ok] NBL/ExportService.cpp:1162 ← SESSION_TTL
+[ok] NBL/ExportService.cpp:1438 ← HasUnrestrictedAccess
+[ok] NBL/ExportService.cpp:1477 ← HasUnrestrictedAccess
+[ok] NBL/ExportService.cpp:1553 ← IsExpired()
+[ok] NBL/ExportService.cpp:1556 ← sendExportEvent
+[ok] NBL/ExportService.cpp:1639 ← WebExportContentDir
+[ok] NBL/ExportService.cpp:1655 ← removeExportDirectory
+[ok] NBL/ExportService.cpp:1670 ← removeExportDirectory
+[ok] NBL/ExportService.cpp:1755 ← GetAvailableNodes
+[ok] NBL/ExportService.cpp:1809 ← ForwardRequestToRemoteNode
+[ok] NBL/ExportService.cpp:1837 ← Export agent must be local
+[ok] NBL/ExportService.cpp:1845 ← Export agent is unavailable
+[ok] NBL/ExportService.cpp:1898 ← GenerateUUIDString
+[ok] NBL/ExportService.cpp:1914 ← set_started_session_id
+[ok] NBL/ExportService.cpp:1966 ← Touch()
+[ok] NBL/ExportService.cpp:1993 ← session->Stop()
+[ok] NBL/ExportService.cpp:2020 ← session->Stop()
+[ok] NBL/ExportService.cpp:2021 ← session->CleanUp()
+[ok] NBL/ExportService.cpp:2048 ← FindFile
+[ok] NBL/ExportService.cpp:2098 ← FEATURE_ACCESS_EXPORT
+[ok] NBL/ExportService.cpp:2162 ← HasArchiveViewDepthAccess
+[ok] NBL/ExportService.cpp:2363 ← FAILED_PRECONDITION
+[ok] NBL/ExportService.cpp:2439 ← is_default()
+[ok] NBL/ExportService.cpp:2461 ← CAMERA_ACCESS_MONITORING
+[ok] NBL/ExportService.cpp:2748 ← Passcode
+[ok] NBL/ExportService.cpp:1464 ← sendExportEvent
+[ok] NBL/ExportService.cpp:1569 ← ExportEvent ev
+[ok] NBL/EventTypeTraits.h:873 ← ET_ExportEvent
+[ok] NBL/EventTypeTraits.h:880 ← t.session().id()
+[ok] NBL/SecurityService.cpp:4021 ← GetActiveRoles
+[ok] NBL/SecurityService.cpp:4028 ← mutable_permissions
+[ok] NBL/SecurityService.cpp:3213 ← currentUserId != req.user_id()
+[ok] NBL/SecurityService.cpp:3215 ← ensureHasPermissions
+[ok] NBL/SecurityService.cpp:3855 ← activeRoles.find
+[ok] NBL/SecurityService.cpp:3856 ← add_current_roles
+[ok] P/security/Role.proto:23 ← export_supervisor
+[ok] NBL/PermissionsChecker.cpp:1483 ← ALLOW_SHOW_PRIVACY_VIDEO_IN_ARCHIVE
+[ok] MME/MetadataHelper.cpp:319 ← MD5
+[ok] internal/index/versions.go:109 ← UNVERIFIED
+[ok] internal/index/versions.go:110 ← properties["archiveId"] = archives[0]
+[ok] NBL/ArchiveConfigurator.cpp:960 ← DISPLAY_NAME
+[ok] NBL/ArchiveConfigurator.cpp:961 ← ENABLED_PROP
+[ok] NBL/ArchiveConfigurator.cpp:962 ← STORAGE_TYPE
+[ok] NBL/ArchiveConfigurator.cpp:965 ← nDepthRestriction
+[ok] NBL/ArchiveConfigurator.cpp:979 ← listLiveContexts
+[ok] NBL/ArchiveConfigurator.cpp:980 ← listReplications
+[ok] NBL/ArchiveSupport.cpp:1097 ← set_is_failover_mode
+[ok] NBL/ArchiveSupport.cpp:1098 ← set_is_temporary_storage
+[ok] NBL/IpintConfigurator.cpp:1943 ← defaultArchives.find
+[ok] NBL/IpintConfigurator.cpp:1944 ← defaultArchives[objectTypeId]
+[ok] NBL/IpintConfigurator.cpp:1958 ← getVideoStreamingByStorage
+[ok] NBL/IpintConfigurator.cpp:2003 ← settings.defaultArchives = result
+[ok] NBL/ArchiveConfigurator.cpp:205 ← Grooming_NO
+[ok] NBL/ArchiveConfigurator.cpp:210 ← Grooming_ByKeyFrames
+[ok] NBL/ArchiveConfigurator.cpp:211 ← set_value_double(-1)
+[ok] NBL/ArchiveConfigurator.cpp:214 ← perseconds
+[ok] NBL/ArchiveConfigurator.cpp:219 ← set_value_double(ps.second)
+[ok] ../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:32 ← Seconds == 0
+[ok] ../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:76 ← std::max
+[ok] MMSS/Storage.cpp:632 ← SetDepth(depth
+[ok] MMSS/Storage.cpp:649 ← UpdateDepth(depth
+[ok] NBL/ArchiveConfigurator.cpp:517 ← Microphone
+[ok] NBL/ArchiveConfigurator.cpp:519 ← addSource(mic->Id())
+[ok] NBL/IpintChangeUnit.cpp:337 ← DEFAULT_ARCHIVE_PROP
+[ok] NBL/IpintChangeUnit.cpp:338 ← if (!arc.empty())
+[ok] NBL/IpintChangeUnit.cpp:339 ← defaultArchives[key] = arc
+[ok] MMSS/StorageReplicationSource.cpp:190 ← EJEI_ReplicationProgress
+[ok] MMSS/StorageReplicationSource.cpp:201 ← SendCachedEvent
+[ok] MMSS/StorageReplicationSource.cpp:428 ← GetRestProgressReply
+[ok] NBL/BackupSourceService.cpp:372 ← ResolveServant<MMSS::BackupSource>
+[ok] P/events/Events.proto:1038 ← ESRSwitch state
+[ok] NBL/EventTransform.cpp:2166 ← out.set_state
+[ok] P/settings/ExportSettings.proto:15 ← pdf_background
+[ok] P/settings/ExportSettings.proto:18 ← watermark_image
+[ok] P/settings/ExportSettings.proto:55 ← pdf_layout
+[ok] P/settings/ExportSettings.proto:57 ← pdf_snapshot_place
+[ok] P/settings/ExportSettings.proto:59 ← pdf_comment_place
+[ok] P/settings/ExportSettings.proto:61 ← pdf_timestamp_place
+[ok] P/settings/ExportSettings.proto:98 ← 1MB
+[ok] P/settings/DomainSettingsService.proto:29 ← rpc GetExportSettings
+[ok] P/settings/DomainSettingsService.proto:33 ← rpc UpdateExportSettings
+[ok] NBL/settings/src/DomainSettingsProvider.cpp:41 ← Settings/ExportSettings.0
+[ok] NBL/settings/src/DomainSettingsProvider.cpp:274 ← GetConfig
+[ok] NBL/settings/src/DomainSettingsProvider.cpp:322 ← changed.set_etag
+[ok] NBL/settings/src/DomainSettingsProvider.cpp:329 ← SendEvents
+[ok] NBL/settings/src/DomainSettingsService.cpp:383 ← req.etag()
+[ok] NBL/settings/src/DomainSettingsService.cpp:386 ← ABORTED
+[ok] NBL/settings/src/DomainSettingsService.cpp:396 ← FromPublicInterface
+[ok] NBL/settings/src/DomainSettingsService.cpp:400 ← UpdateSnapshot
+[ok] NBL/settings/src/DomainSettingsService.cpp:406 ← resp.set_etag
+[ok] NBL/settings/src/ExportSettings.cpp:28 ← PDF_BACKGROUND_PREFIX
+[ok] NBL/settings/src/ExportSettings.cpp:121 ← pdf_snapshot_place
+[ok] MME/MMExportAgent.cpp:82 ← export_assets
+[ok] MME/MMExportAgent.cpp:113 ← PNG_MAGIC
+[ok] MME/MMExportAgent.cpp:143 ← BMP_MAGIC
+[ok] MME/MMExportAgent.cpp:145 ← JPEG_MAGIC
+[ok] MME/MMExportAgent.cpp:147 ← PNG_MAGIC
+[ok] MME/MMExportAgent.cpp:312 ← pdf_background
+[ok] MME/MMExportAgent.cpp:399 ← ET_ExportSettingsChanged
+[ok] MME/MMExportAgent.cpp:443 ← exportMask
+[ok] P/layout/LayoutImagesManager.proto:108 ← rpc UploadLayoutImage
+[ok] P/layout/LayoutImagesManager.proto:109 ← rpc DownloadLayoutImage
+[ok] NBL/ArchiveConfigurator.cpp:1920 ← constantReplication
+[ok] NBL/ArchiveConfigurator.cpp:1921 ← removeLiveContext
+[ok] NBL/ArchiveConfigurator.cpp:1801 ← constantRecording
+[ok] NBL/ArchiveConfigurator.cpp:1802 ← removeReplication
+[ok] NBL/ArchiveConfigurator.cpp:2804 ← replications.erase
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:576 ← NGP_REPLICATION_TRAFFIC_LIMIT_FOR_
+[ok] ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:580 ← NGP_REPLICATION_TRAFFIC_TUNE_PERIOD_FOR_
+[ok] MMSS/StorageBackupSource.cpp:76 ← GenerateUUID
+[ok] MMSS/StorageBackupSource.cpp:86 ← bTime > eTime
+[ok] MMSS/StorageBackupSource.cpp:89 ← bTime == eTime
+[ok] MMSS/StorageBackupSource.cpp:93 ← m_tasks[id].add
+[ok] MMSS/StorageBackupSource.cpp:101 ← MakeBackupReply reply
+[ok] MMSS/StorageBackupSource.cpp:644 ← Success
+[ok] MMSS/StorageBackupSource.cpp:645 ← TimeoutError
+[ok] MMSS/StorageBackupSource.cpp:649 ← m_currentInterval.end()
+[ok] MMSS/StorageBackupSource.cpp:699 ← Interrupted
+[ok] MMSS/StorageBackupSource.cpp:700 ← BSP_Finished
+Всего опор: 262, расхождений: 0
+
+== Ссылки заметки ==
+заметка:25 internal/index/versions.go:99-116 | func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any) []string {
+заметка:31 ../consolem/api/openapi.json:16872-16934 | "TimelineSpan": {
+заметка:35 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:197-250 | message GetHistory2Request
+заметка:35 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:225-240 | message GetHistory2Response
+заметка:37 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:536-617 | void GetHistory2Handler(
+заметка:37 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:35-64 | auto cm = client->GetConnectionManager();
+заметка:39 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:619-708 | void GetHistoryStreamHandler(
+заметка:41 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:256-269 | message GetCalendarRequest
+заметка:41 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:710-778 | void GetCalendarHandler(
+заметка:41 ../consolem/api/openapi.json:18249-18286 | "RecordingDays": {
+заметка:45 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:132-160 | // Single archive track
+заметка:45 ../ngp.axxon/BL/NativeBL/NodeService.cpp:339-377 | virtual void operator()(const NComponents::StorageSource& s)
+заметка:49 ../ngp.axxon/mmss/HttpPlugin/CommonUtility.cpp:371-449 | void GetEndpointStorageSource(
+заметка:51 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:243-250 | EResult result = 1;
+заметка:51 ../consolem/api/openapi.json:16885-16932 | "properties": {
+заметка:55 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:71-122 | enum EStartPosition
+заметка:55 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/media/Media.proto:131-139 | message EndpointRef
+заметка:55 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:87-93 | // TODO: commonize
+заметка:57 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:379-460 | void CreateReaderEndpointHandler(
+заметка:59 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/media/MediaService.proto:8-30 | message MediaRequest
+заметка:59 ../ngp.axxon/mmss/HttpPlugin/Service.cpp:444-455 | m_server->Install("/live/media", CreateVideoServlet(cont, m_grpcManager, m_rightsChecker, m_hlsConte
+заметка:61 ../ngp.axxon/mmss/HttpPlugin/ArchivePlugin.cpp:272-330 | bool CArchiveContentImpl::ParseMedia(const PRequest req, PArchiveRequestContext arc)
+заметка:61 ../ngp.axxon/mmss/HttpPlugin/ArchivePlugin.cpp:684-715 | void CArchiveContentImpl::ProcessLiveRequest(PRequest req, PArchiveRequestContext arc, PResponse res
+заметка:63 ../ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:63-93 | std::string TokenAuthenticator::signUrl(const std::string& url)
+заметка:63 ../ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:114-120 | std::string signUrl(const std::string& url, boost::posix_time::ptime expiresAt, TokenAuthenticatorSP
+заметка:63 ../ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:222-254 | virtual PResponse Process(const PRequest req, PResponse resp)
+заметка:63 ../ngp.axxon/mmss/HttpPlugin/UrlBuilder.cpp:25-56 | std::vector<char> generateSecret()
+заметка:65 ../ngp.axxon/mmss/HttpPlugin/ArchivePlugin.cpp:272-305 | bool CArchiveContentImpl::ParseMedia(const PRequest req, PArchiveRequestContext arc)
+заметка:65 ../ngp.axxon/mmss/HttpPlugin/ArchivePlugin.cpp:730-742 | if (EMP4 == arc->m_videoFormat)
+заметка:65 ../ngp.axxon/mmss/HttpPlugin/ArchivePlugin.cpp:819-865 | const std::string startTime(bpt::to_iso_string(arc->m_posixStartTime));
+заметка:65 ../consolem/api/openapi.json:16995-17027 | "PlaybackResult": {
+заметка:82 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/ArchiveSupport.proto:559-573 | // Though ChangeBookmarks capable to send requests to remote nodes
+заметка:82 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:302-308 | void ChangeBookmarksHandler(
+заметка:86 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/BookmarkService.proto:49-84 | message Filter
+заметка:86 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:1993-2088 | void ListBookmarksHandlerAsync(
+заметка:88 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:741-769 | std::set<std::string> GetIdsByRange(const bl::bookmarks::ListBookmarksRequest& req)
+заметка:88 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:741-745 | std::set<std::string> GetIdsByRange(const bl::bookmarks::ListBookmarksRequest& req)
+заметка:90 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:2150-2169 | void CreateBookmarkHandler(
+заметка:90 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:2171-2206 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor,
+заметка:92 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:160-166 | bool isRangeCorrect(const bl::primitive::TimeRangeTS& range)
+заметка:92 ../consolem/api/openapi.json:17204-17290 | "Bookmark": {
+заметка:96 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/Bookmark.proto:70-98 | enum EProtectionStatus
+заметка:96 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/bookmarks/Bookmark.proto:127-175 | message Bookmark
+заметка:98 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:2187-2194 | // TODO: remove the section to support protection logic.
+заметка:98 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:1057-1065 | FillCategories();
+заметка:98 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:1187-1205 | ::CORBA::LongLong beginTime = fromGrpcTimestamp(bm->range().begin_time());
+заметка:104 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:565-590 | class Notifier
+заметка:104 ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:1818-1839 | for (const auto& update : configUpdates)
+заметка:104 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:398-410 | template<>
+заметка:104 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1142-1154 | message BookmarkChangedEvent
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1399-1428 | message Bookmark
+заметка:122 ../consolem/api/openapi.json:7178 | "operationId": "fetchUnitArchive",
+заметка:122 ../consolem/api/openapi.json:18537-18609 | "ArchiveFetchRequest": {
+заметка:126 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:6-56 | message BundleBackupRequest
+заметка:126 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:68-87 | message GetRestProgressRequest
+заметка:128 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:201-256 | void MakeBackupHandler(
+заметка:128 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:206-228 | if (NRuntimeConfig::CEnvar::NgpNodeName() != NNativeBL::GetNodeName(req.access_point()))
+заметка:128 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:70-110 | void ensureHasPrivileges(const google::protobuf::RepeatedPtrField<std::string>& accessPoints, NGrpcH
+заметка:130 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:112-198 | std::map<std::string, std::pair<MMSS::BackupSource_var, Notification::Guid>> bundle;
+заметка:130 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:129-139 | for (auto& ap : req.access_points())
+заметка:134 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:791-825 | void fillBackupContextUnit(DECLARE_LOGGER_ARG,
+заметка:134 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1864-1934 | void prepareAddReplication(bl::config::Unit const* added, BatchLoader& loader) const
+заметка:136 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3308-3380 | for (auto const& item : m_replications)
+заметка:138 ../consolem/tests/api-edge.js:311-325 | test("Ручной забор периода: POST /units/{uid}/archive-fetch забирает со встроенного хранилища камеры
+заметка:138 ../consolem/tests/api-edge.js:383-399 | test("Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежним
+заметка:142 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:282-304 | void CBackupSource::SendProgressEvent(boost::posix_time::ptime progressTime, MMSS::EBackupProgressSt
+заметка:142 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1784-1805 | message ReplicationProgressEvent
+заметка:142 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2337-2368 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::ReplicationProgressEven
+заметка:165 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1720-1824 | bl::config::Unit const* const added,
+заметка:165 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1733-1793 | if (cameraAP && !cameraAP->empty())
+заметка:167 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:976-1017 | auto const deviceIpintServiceName = settings.GetServiceName().Qualify();
+заметка:167 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1177-1197 | // Create an archive context
+заметка:167 internal/opstep/creation.go:527 | "archiveBinding": properties["archiveId"], "recordingMode": properties["recordMode"],
+заметка:169 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1216-1224 | else if (subUnitIt->Type == UNIT_TYPE_ARCHIVE_CONTEXT)
+заметка:169 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1018-1035 | bool PrepareAddUnit(const std::string& parent, const bl::config::Unit* added, BatchLoader& loader, P
+заметка:169 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1088-1109 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader
+заметка:169 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1164-1174 | virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSessionReader
+заметка:175 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:606-685 | void fillLiveContextUnit(DECLARE_LOGGER_ARG,
+заметка:175 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2651-2672 | void changeLiveContext(const std::string& contextId,
+заметка:175 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1805-1817 | const int DEFAULT_PRERECORD_SEC = 3;
+заметка:177 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:984-1006 | if (auto const* const recordingModeProp = findStringProperty(added->properties(), PROP_NAME_RECORDIN
+заметка:177 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1113-1133 | else if (onMotionRecording)
+заметка:183 ../consolem/api/openapi.json:16708-16733 | "RecordingTargetRequest": {
+заметка:183 ../consolem/tests/api-archive.js:583-599 | test("Запись камеры w2c: приёмник — PUT /units/{uid}/recording-target, ответ — объект; снять; сервер
+заметка:185 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:541-577 | bool DeviceIpintConfigurator::PrepareAddUnit(const std::string& parentUnit, const bl::config::Unit*
+заметка:185 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1095-1111 | bool DeviceIpintConfigurator::PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader
+заметка:191 internal/kinds/source.go:47-51 | {kind: "camera", prop: "archiveId", source: PropertySource{From: SourceArchiveBinding, Name: "archiv
+заметка:191 internal/index/load.go:277-300 | // loadFullBindings дочитывает привязки ArchiveContext по uid (СП-1). Ребёнок хранилища у NGP укороч
+заметка:191 internal/httpapi/patch.go:462-477 | if len(target.binding) > 0 {
+заметка:191 internal/opstep/creation.go:527 | "archiveBinding": properties["archiveId"], "recordingMode": properties["recordMode"],
+заметка:193 internal/index/versions.go:99-126 | func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any) []string {
+заметка:210 ../consolem/tests/api-storage.js:502-534 | test("Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и rep
+заметка:214 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1875-1913 | auto const& replicationArchiveAP = getPropertyString(added->properties(), PROP_REPLICATION_ARCHIVE);
+заметка:214 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:6-28 | message BundleBackupRequest
+заметка:214 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:80-87 | service BackupSourceService
+заметка:216 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1018-1035 | bool PrepareAddUnit(const std::string& parent, const bl::config::Unit* added, BatchLoader& loader, P
+заметка:216 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:70-95 | void ensureHasPrivileges(const google::protobuf::RepeatedPtrField<std::string>& accessPoints, NGrpcH
+заметка:218 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:142-198 | auto surveyFunc = [&]()
+заметка:218 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:46-78 | message MakeBackupRequest
+заметка:222 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1784-1805 | message ReplicationProgressEvent
+заметка:241 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/TelemetryHelper.proto:7-25 | message Capabilities
+заметка:245 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:37-80 | message AcquireSessionRequest
+заметка:245 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:404-465 | service TelemetryService
+заметка:245 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:274-364 | void AcquireSessionIdHandler(
+заметка:247 ../ngp.axxon/mmss/DeviceIpint_3/CTelemetry.cpp:190-209 | time_t ScheduleExpiration()
+заметка:247 ../ngp.axxon/mmss/DeviceIpint_3/CTelemetry.cpp:757-766 | bool CTelemetry::KeepAlive(long sessionId)
+заметка:247 ../ngp.axxon/mmss/DeviceIpint_3/CTelemetry.cpp:722-754 | long CTelemetry::ReleaseSessionId(long sessionId)
+заметка:247 ../ngp.axxon/mmss/DeviceIpint_3/CTelemetry.cpp:802-855 | void CTelemetry::sessionReleaseHandler()
+заметка:249 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1377-1409 | boost::shared_lock<boost::shared_mutex> lock(m_mutex);
+заметка:249 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:55-63 | TELEMETRY_PRIORITY_UNSPECIFIED = 0;
+заметка:249 ../ngp.axxon/mmss/DeviceIpint_3/CTelemetry.cpp:248-255 | bool isSessionAvailable(IPINT30::TelemetryConnectionKeeperSP keeper, long priority)
+заметка:249 ../ngp.axxon/mmss/DeviceIpint_3/CTelemetry.cpp:677-719 | long CTelemetry::AcquireSessionId(const NMMSS::SessionInformation& session,
+заметка:251 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:47-110 | Equipment::Telemetry::EValueFlag getFlag(const bl::ptz::Capabilities& mode)
+заметка:251 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:523-570 | void MoveHandler(
+заметка:251 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:437-465 | rpc Zoom(CommonRequest) returns (google.protobuf.Empty) {
+заметка:251 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:506-518 | NNativeBL::NComponents::Telemetry getTelemetry(const std::string& accessPoint)
+заметка:251 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:35-40 | auto cm = client->GetConnectionManager();
+заметка:255 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:155-166 | message SetPresetRequest
+заметка:255 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1135-1160 | void SetPresetHandler(const bl::ptz::SetPresetRequest& req, google::protobuf::Empty& resp, NGrpcHelp
+заметка:255 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1071-1113 | CORBA::Long DoSetPreset(DECLARE_LOGGER_ARG, const NGrpcHelpers::RpcContext& ctx, const axxonsoft::bl
+заметка:255 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1047-1068 | if (!presetInfo)
+заметка:257 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:194-213 | message Preset
+заметка:257 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1221-1275 | void ConfigurePresetHandler(
+заметка:259 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1324-1368 | void RemovePresetHandler(
+заметка:259 ../consolem/api/openapi.json:7401-7407 | "delete": {
+заметка:261 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/ptz/Telemetry.proto:182-191 | message PresetCollectionResponse
+заметка:261 ../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1162-1218 | void GetPresetsInfoHandler(
+заметка:278 ../consolem/api/openapi.json:7586-7594 | "/units/{uid}/pos/raw": {
+заметка:278 ../consolem/tests/api-devices.js:1857-1882 | posTest("Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events",
+заметка:282 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:371-389 | bool CTextEventSource::emitTextEvent(ORM::JsonEvent& je, const char* payload, size_t size, Json::Val
+заметка:282 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:662-690 | void CTextEventSource::EventData(ITV8::timestamp_t timestamp, const char* data)
+заметка:282 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:721-732 | static const auto s_titles = "titles"s;
+заметка:282 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1870-1903 | message TextEvent
+заметка:284 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:692-766 | Json::Value json;
+заметка:286 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:579-597 | template<>
+заметка:286 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:381-389 | je.Type = ORM::JE_TextEvent;
+заметка:290 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:178-193 | message SearchTextFilter
+заметка:290 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:238-253 | message ReadTextEventsRequest
+заметка:290 ../ngp.axxon/BL/NativeBL/EventHistoryService.cpp:817-850 | void ReadTextEventsHandler(
+заметка:294 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.h:224-234 | PSampleData m_data;
+заметка:294 ../ngp.axxon/mmss/DeviceIpint_3/CTextEventSource.cpp:623-645 | // accumulate up to MAX_TEXT_SAMPLE_STRING_COUNT lines of receipt.
+заметка:294 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/TextEventSourceSupport.proto:11-40 | message GetTextEventRequest
+заметка:315 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportService.proto:69-133 | message StartSessionRequest
+заметка:317 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:288-331 | message LiveMode
+заметка:319 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:76-119 | enum EQuality
+заметка:319 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:148-162 | // video resolution
+заметка:319 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:333-359 | message SnapshotType
+заметка:319 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:361-389 | message Options
+заметка:321 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2130-2184 | // Create independent context for each video channel (= camera)
+заметка:321 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2321-2378 | void fillSources(MMSS::ExportService::MMContextSeq& out,
+заметка:321 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2458-2465 | else
+заметка:321 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2435-2455 | else
+заметка:323 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/Export.proto:200-213 | message StreamSetting
+заметка:323 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2738-2749 | void convertStreamSettings(
+заметка:323 ../ngp.axxon/mmss/MMExport/MetadataHelper.cpp:272-286 | NGP::IO::TPosition player_size = player->GetLength() - sizeof(m_passcode.value); // last 16 bytes fo
+заметка:323 ../ngp.axxon/mmss/MMExport/MetadataHelper.cpp:313-321 | void CMultimediaCopier::SetPasscode(const std::string& passcode)
+заметка:327 ../ngp.axxon/mmss/MMExport/SessionManager.cpp:379-439 | void ISessionManager::RetrieveIntervals()
+заметка:327 ../ngp.axxon/mmss/MMExport/SessionManager.cpp:1172-1192 | void CStreamSessionManager::CFileSessionManager::CreateCombinedIntervals()
+заметка:329 ../consolem/api/openapi.json:17818-17900 | "ExportCheck": {
+заметка:333 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportService.proto:14-50 | enum EState
+заметка:335 ../ngp.axxon/BL/NativeBL/ExportService.cpp:577-632 | bool checkLocalExport()
+заметка:337 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1750-1762 | void ListSessionsHandler(
+заметка:337 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1426-1488 | PExportSession FindSession(const std::string& sessionId, NNativeBL::PSessionReader authSession)
+заметка:337 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1709-1746 | void ListSessionsInternalHandler(
+заметка:337 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportService.proto:52-67 | message ListSessionsRequest
+заметка:339 ../ngp.axxon/BL/NativeBL/ExportService.cpp:772-790 | CExportSession(
+заметка:343 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1972-1997 | void StopSessionHandler(
+заметка:343 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1999-2023 | void DestroySessionHandler(
+заметка:343 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1077-1092 | void CleanUp()
+заметка:347 ../ngp.axxon/BL/NativeBL/ExportService.cpp:384-419 | class QueueScope : public NLogging::WithLogger
+заметка:347 ../ngp.axxon/BL/NativeBL/ExportService.cpp:467-468 | const uint32_t QueueScope::MAX_COUNT = std::max(200U, NRuntimeConfig::CEnvar::NgpHardwareConcurrency
+заметка:347 ../ngp.axxon/BL/NativeBL/ExportService.cpp:894-912 | void Start(MMSS::ExportService::ExportDescriptor descriptor)
+заметка:351 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1770-1813 | std::string findAccessPoint(const bl::mmexport::Options& options)
+заметка:351 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1829-1849 | const auto agentAccessPoint = req.session_options().export_agent_access_point().empty() ?
+заметка:351 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1639-1654 | m_exportDirectory = NRuntimeConfig::CEnvar::WebExportContentDir();
+заметка:351 ../ngp.axxon/BL/NativeBL/ExportService.cpp:798-811 | m_outputDirectory = [&]() -> boost::filesystem::path
+заметка:353 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportService.proto:108-121 | message DownloadFileRequest
+заметка:353 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2026-2093 | void DownloadFileHandler(
+заметка:355 ../ngp.axxon/BL/NativeBL/ExportService.cpp:90-97 | const boost::posix_time::milliseconds UPDATE_STATE_TIMEOUT{ 3 * 1000 };
+заметка:355 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1154-1163 | void Touch()
+заметка:355 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1546-1564 | NUtils::CTimerState cleanup()
+заметка:355 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1945-1968 | void GetSessionStateHandler(
+заметка:357 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1348-1364 | using session_cache_t = boost::multi_index_container<
+заметка:357 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1639-1671 | m_exportDirectory = NRuntimeConfig::CEnvar::WebExportContentDir();
+заметка:359 ../ngp.axxon/mmss/HttpPlugin/ExportPlugin.cpp:969-1023 | bool ParseFileCommand(PRequest req, PResponse resp)
+заметка:359 ../ngp.axxon/mmss/HttpPlugin/ExportPlugin.cpp:1569-1624 | void RemoveExport(const std::string& exportId)
+заметка:363 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2096-2103 | void ensureExportAllowed(NNativeBL::PSessionReader authSession)
+заметка:363 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2161-2169 | startPTime = parseTimestamp(archive.start_timestamp(), "Invalid start timestamp");
+заметка:363 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2396-2455 | if (origParams.Storages)
+заметка:363 ../ngp.axxon/BL/NativeBL/NodeService.cpp:65-94 | bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionRea
+заметка:365 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4008-4031 | void ListUserGlobalPermissionsHandler(
+заметка:365 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalPermissions.proto:53-94 | enum EFeatureAccess
+заметка:365 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalPermissions.proto:131-134 | message ArchiveViewRestrictions
+заметка:365 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GlobalRestrictions.proto:7-12 |
+заметка:365 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1456-1459 | bool HasForceUsernameWatermarkingRestriction(NSecurityManager::ISessionReader const& session) const
+заметка:365 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2289-2291 | NCorbaHelpers::AppendBack(params.SessionSetting).Author(session->GetLogin().empty() ? "system" : ses
+заметка:365 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2242-2282 | const auto& applyMask = std::find_if(options.settings().begin(), options.settings().end(),
+заметка:365 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2738-2749 | void convertStreamSettings(
+заметка:367 ../ngp.axxon/BL/NativeBL/NodeService.cpp:65-94 | bool hasAccessToSourceByBinding(DECLARE_LOGGER_ARG, NComponents::StorageSource const& s, PSessionRea
+заметка:367 ../ngp.axxon/BL/NativeBL/ExportService.cpp:2460-2465 | // Check rights for live export
+заметка:369 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/Role.proto:15-25 | message Role
+заметка:369 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:627-643 | message GetRestrictedConfigRequest
+заметка:369 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3815-3865 | void GetRestrictedConfigHandler(
+заметка:369 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3203-3216 | void CheckPasswordHandler(
+заметка:373 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/mmexport/ExportEvent.proto:8-19 | message ExportEvent
+заметка:373 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:868-882 | template<>
+заметка:375 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1446-1468 | PExportSession RemoveSession(const std::string& sessionId, NNativeBL::PSessionReader authSession)
+заметка:375 ../ngp.axxon/BL/NativeBL/ExportService.cpp:1546-1582 | NUtils::CTimerState cleanup()
+заметка:375 ../ngp.axxon/BL/NativeBL/ExportService.cpp:577-632 | bool checkLocalExport()
+заметка:397 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:947-980 | // Parse packet
+заметка:397 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:606-685 | void fillLiveContextUnit(DECLARE_LOGGER_ARG,
+заметка:399 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1720-1824 | bl::config::Unit const* const added,
+заметка:399 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1864-1934 | void prepareAddReplication(bl::config::Unit const* added, BatchLoader& loader) const
+заметка:401 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:791-810 | void fillBackupContextUnit(DECLARE_LOGGER_ARG,
+заметка:401 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:3308-3380 | for (auto const& item : m_replications)
+заметка:403 ../ngp.axxon/BL/NativeBL/ArchiveSupport.cpp:1097-1098 | resp.set_is_failover_mode(NRuntimeConfig::CEnvar::NgpIsRunningOnFailoverServer());
+заметка:407 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1865-1945 | class RemoveDefaultArchiveTagOnStorageSource : public IOffersChangeInterceptor, public NLogging::Wit
+заметка:407 ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1948-2005 | class RemoveDefaultArchiveTagOnMultimediaStorage : public IOffersChangeInterceptor, public NLogging:
+заметка:409 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1088-1160 | virtual bool PrepareChangeUnit(const bl::config::Unit* changed, BatchLoader& loader, PSessionReader
+заметка:435 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:631-636 | auto propDayDepth = addIntPropLocalized(ctxUnit, PROP_DAY_DEPTH, static_cast<int>(context.DayDepth /
+заметка:435 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2664-2672 | auto& ctx = it->second;
+заметка:436 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:957-970 | // Set properties
+заметка:436 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1124-1135 | const auto subUnitIt = parsedId.UnitPath.begin();
+заметка:437 ../ngp.axxon/mmss/MMServer/Storage.cpp:584-649 | void CStorage::CreateSource(
+заметка:437 ../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:17-33 | class CDepthRestriction : public IDepthRestriction
+заметка:437 ../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:67-95 | uint32_t GetDepth(const UUID& uuid = VideoFileSystem::NULL_UUID) const override
+заметка:438 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:199-228 | void fillSpecificFpsEnumConstraints(google::protobuf::Map<std::string, bl::config::EnumerationConstr
+заметка:438 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:231-255 | void addPropertySpecificFPS(double value,
+заметка:439 ../ngp.axxon/mmss/HttpPlugin/ArchivePlugin.cpp:1117-1145 | void CArchiveContentImpl::ProcessDepthRequest(PArchiveRequestContext arc)
+заметка:440 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:480-541 | static void RefreshSources(ArchiveSettings::Context& ctx,
+заметка:441 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3305-3313 | std::string getDefaultArchiveValue(const std::string& ap, const TopologyProvider::ScoppedAccess& top
+заметка:441 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:3351-3392 | void fillDefaultArchiveProp(bl::config::UnitDescriptor* videoChannelUnit, const std::string& ap,
+заметка:441 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:322-340 | std::string DeviceIpintConfigurator::ChangeVideoChannel(const ::axxonsoft::bl::config::Unit* changed
+заметка:442 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1784-1805 | message ReplicationProgressEvent
+заметка:442 ../ngp.axxon/mmss/MMServer/StorageReplicationSource.cpp:133-143 | void ReportProgress(uint64_t timestamp)
+заметка:442 ../ngp.axxon/mmss/MMServer/StorageReplicationSource.cpp:179-206 | using namespace boost::posix_time;
+заметка:442 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:346-389 | void GetRestProgressHandler(
+заметка:442 ../ngp.axxon/mmss/MMServer/StorageReplicationSource.cpp:428-438 | MMSS::GetRestProgressReply CReplicationSource::GetRestProgress(CORBA::LongLong time)
+заметка:443 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1024-1039 | message StorageRecordState
+заметка:443 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2145-2169 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::StorageRecordState& out
+заметка:447 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:337-340 | auto const& arc = getPropertyStringOrEmpty(props, OffersConsts::DEFAULT_ARCHIVE_PROP);
+заметка:447 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2651-2711 | void changeLiveContext(const std::string& contextId,
+заметка:449 ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:337-340 | auto const& arc = getPropertyStringOrEmpty(props, OffersConsts::DEFAULT_ARCHIVE_PROP);
+заметка:474 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/DomainSettingsService.proto:18-33 | // Service for configuring domain-wide settings.
+заметка:474 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/DomainSettingsService.proto:138-153 | // The request to get export settings.
+заметка:474 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/DomainSettingsService.proto:204-222 | // The request to update export settings.
+заметка:474 ../ngp.axxon/BL/NativeBL/settings/src/DomainSettingsProvider.cpp:37-43 | constexpr char BACKUP_CONFIG_NAME[] = "Settings/BackupSettings.0";
+заметка:474 ../ngp.axxon/BL/NativeBL/settings/src/DomainSettingsProvider.cpp:270-288 |
+заметка:479 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettings.proto:72-81 | // PDF font face
+заметка:482 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettings.proto:48-53 | // set this flag if you want to burn subtitles on AVI video frames or JPEG snapshot
+заметка:484 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettings.proto:54-61 | // pdf page orientation
+заметка:486 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettings.proto:8-25 | // Describes the settings of the export.
+заметка:486 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettings.proto:27-94 | // pre-configured export options
+заметка:488 ../ngp.axxon/BL/NativeBL/settings/src/ExportSettings.cpp:94-136 | namespace
+заметка:492 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettings.proto:96-100 | message FileData
+заметка:492 ../ngp.axxon/BL/NativeBL/settings/src/DomainSettingsService.cpp:372-407 | void updateExportSettingsHandler(
+заметка:492 ../ngp.axxon/BL/NativeBL/settings/src/ExportSettings.cpp:7-36 | template<typename TSource, typename TTarget>
+заметка:494 ../ngp.axxon/mmss/MMExport/MMExportAgent.cpp:107-152 | static std::wstring MakeBackgroundFile(DECLARE_LOGGER_ARG, const std::string& body, bool flush = tru
+заметка:496 ../ngp.axxon/mmss/MMExport/MMExportAgent.cpp:75-105 | static std::wstring WriteFile(DECLARE_LOGGER_ARG, const std::string& name, const std::string& data,
+заметка:496 ../ngp.axxon/mmss/MMExport/MMExportAgent.cpp:285-315 | virtual void refreshExportSettings(const axxonsoft::bl::settings::ExportSettings& settings, const go
+заметка:496 ../ngp.axxon/mmss/MMExport/MMExportAgent.cpp:398-446 | NNativeBL::NGrpcNotification::FilterBuilder filter;
+заметка:500 ../ngp.axxon/BL/NativeBL/settings/src/DomainSettingsService.cpp:379-406 | // Acquire editor.
+заметка:500 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/settings/ExportSettingsChanged.proto:8-16 | // Notification about changes in the export settings.
+заметка:500 ../ngp.axxon/BL/NativeBL/settings/src/EventTypeTraits.h:77-89 | template<>
+заметка:502 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/layout/LayoutImagesManager.proto:39-59 | message UploadLayoutImageRequest
+заметка:502 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/layout/LayoutImagesManager.proto:76-109 | message DownloadLayoutImageRequest
+заметка:528 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1864-1934 | void prepareAddReplication(bl::config::Unit const* added, BatchLoader& loader) const
+заметка:529 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2786-2806 | void removeReplication(const std::string& contextId, ArchiveSettings& current, const std::string& se
+заметка:530 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:791-825 | void fillBackupContextUnit(DECLARE_LOGGER_ARG,
+заметка:532 ../ngp.axxon/mmss/MMServer/Storage.cpp:912-931 | CStorage::CStorage(
+заметка:532 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:574-580 | size_t CEnvar::NgpReplicationTrafficLimit(const std::string& archive)
+заметка:533 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:199-228 | void fillSpecificFpsEnumConstraints(google::protobuf::Map<std::string, bl::config::EnumerationConstr
+заметка:533 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2747-2761 | const auto& props = changed->properties();
+заметка:534 ../ngp.axxon/mmss/MMServer/StorageReplicationSource.cpp:179-206 | using namespace boost::posix_time;
+заметка:535 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:74-105 | MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+заметка:535 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:145-172 | MMSS::GetRestProgressReply CBackupSource::GetRestProgress(CORBA::LongLong time)
+заметка:540 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1908-1934 | if (replicationAlreadyExists(settings, cameraAP))
+заметка:540 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2786-2806 | void removeReplication(const std::string& contextId, ArchiveSettings& current, const std::string& se
+заметка:542 ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1789-1824 | if (contextAlreadyExists(settings, cameraAP.get()))
+заметка:548 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:637-691 | void CBackupSource::UpdateTasks(NMMSS::NExport::EMakeExportResult backupResult)
+заметка:548 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:694-705 | MMSS::EBackupProgressState CBackupSource::convertMakeExportResult(NMMSS::NExport::EMakeExportResult
+заметка:572 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:46-56 | message MakeBackupRequest
+заметка:572 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/archive/BackupSource.proto:6-28 | message BundleBackupRequest
+заметка:574 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:74-105 | MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+заметка:576 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:70-110 | void ensureHasPrivileges(const google::protobuf::RepeatedPtrField<std::string>& accessPoints, NGrpcH
+заметка:576 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:201-256 | void MakeBackupHandler(
+заметка:576 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1784-1805 | message ReplicationProgressEvent
+заметка:580 ../ngp.axxon/BL/NativeBL/BackupSourceService.cpp:112-171 | std::map<std::string, std::pair<MMSS::BackupSource_var, Notification::Guid>> bundle;
+заметка:590 ../ngp.axxon/mmss/MMServer/StorageBackupSource.cpp:74-105 | MMSS::MakeBackupReply CBackupSource::MakeBackup(const MMSS::StorageSource::IntervalSeq& intervals)
+
+Всего ссылок-диапазонов: 289, уникальных: 266, ошибок: 0
+
+== Структура и язык ==
+[ok] вопросы: ['113', '114', '115', '116', '117', '118', '119', '120', '121', '122', '123', '124', '125']
+[ok] разделов следствий: 13
+[ok] операций в таблице/тексте: 23/23; отсутствуют: []
+[ok] новых обязательных терминов: 16/16; отсутствуют: []
+[ok] запрещённые слова: []
+Структурных расхождений: 0
+
+ИТОГ: опор 262, операций 23, расхождений 0
