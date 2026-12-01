@@ -16,6 +16,7 @@ var fixtureKindOrder = []string{
 	"camera",
 	"stream",
 	"det",
+	"storage",
 	"archive.local",
 	"volume",
 }
@@ -42,9 +43,7 @@ var fixtureUnsourcedProperties = map[string][]string{
 		"presetMax",
 		"presets",
 		"recordDetectorIds",
-		"recordMode",
 		"recordScheduleId",
-		"replicaFrom",
 		"rtspUrl",
 		"templateId",
 		"unitOptions",
@@ -68,6 +67,9 @@ var fixtureUnsourcedProperties = map[string][]string{
 		"stream",
 		"template",
 		"zone",
+	},
+	"storage": {
+		"recordMode", "sizeBytes", "confirmShrinkBytes",
 	},
 	"archive.local": {
 		"admits",
@@ -148,6 +150,20 @@ func TestKindsMatchFixture(t *testing.T) {
 	for _, kind := range fixture.Kinds {
 		fixtureByCode[kind.Kind] = kind
 	}
+	// storage отсутствует в one-domain: X5/X6 берут его описание из demo.json.
+	demoData, err := os.ReadFile("../../../consolem/api/fixtures/demo.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var demo fixtureDocument
+	if err := json.Unmarshal(demoData, &demo); err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range demo.Kinds {
+		if kind.Kind == "storage" {
+			fixtureByCode[kind.Kind] = kind
+		}
+	}
 	gotByCode := make(map[string]fixtureKind, len(catalog.Items))
 	for _, kind := range catalog.Items {
 		gotByCode[kind.Kind] = kind
@@ -196,6 +212,12 @@ func TestKindsMatchFixture(t *testing.T) {
 				propertiesName = "план 1.3б: writeStopped тома из набора пина (NEW_PROPERTIES)"
 				wantProperties = cloneProperties(wantProperties)
 				wantProperties["writeStopped"] = got.Schema.Properties["writeStopped"]
+			}
+			if code == "camera" {
+				propertiesName = "план 2.1: decimation и строки записи 1.3 из набора пина"
+				wantProperties = cloneProperties(wantProperties)
+				wantProperties["decimation"] = got.Schema.Properties["decimation"]
+				wantProperties["extraArchives"] = got.Schema.Properties["extraArchives"]
 			}
 			t.Run(propertiesName, func(t *testing.T) {
 				gotNames := propertyNames(got.Schema.Properties)
@@ -253,7 +275,7 @@ func TestKindsMatchFixture(t *testing.T) {
 		}
 	})
 
-	t.Run("profiles: 19 профилей набора; план 1.3б — сервер 1.3 и том 1.2 (PROFILE_VERSIONS)", func(t *testing.T) {
+	t.Run("profiles: 19 профилей набора; план 2.1 — камера 1.3 и edge 1.3 (PROFILE_VERSIONS)", func(t *testing.T) {
 		if len(catalog.Profiles) != 19 {
 			t.Errorf("профилей = %d; ожидалось 19", len(catalog.Profiles))
 		}
@@ -273,6 +295,12 @@ func TestKindsMatchFixture(t *testing.T) {
 			case "vms.volume/1":
 				profile["version"] = "1.2"
 				profile["properties"] = append(profile["properties"].([]any), "writeStopped")
+			case "vms.camera/1":
+				profile["version"] = "1.3"
+				profile["properties"] = slices.Insert(profile["properties"].([]any), 6, "decimation")
+				profile["status"] = slices.Insert(profile["status"].([]any), 2, "depthDays")
+			case "vms.edge/1":
+				profile["version"] = "1.3"
 			}
 		}
 		if !reflect.DeepEqual(catalog.Profiles, want) {

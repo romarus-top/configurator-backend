@@ -450,8 +450,8 @@ func newFakeLoadSource() *fakeLoadSource {
 }
 
 func (s *fakeLoadSource) ListUnitsStream(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
-	if mask == 1 {
-		// Дочитывание устройств по uid (VM_WITH_PROPERTIES): полное устройство с логином.
+	if mask == 1 || mask == 5 && len(uids) > 0 && strings.HasPrefix(uids[0], "device") {
+		// Дочитывание полного устройства: свойства, каналы и EmbeddedStorage (X6).
 		s.calls = append(s.calls, "devices")
 		s.deviceUIDs = append(s.deviceUIDs, append([]string(nil), uids...))
 		units := make([]ngp.Unit, 0, len(uids))

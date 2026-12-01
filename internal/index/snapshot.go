@@ -46,6 +46,16 @@ type Device struct {
 	// ETag — ревизия пакета DeviceIpint (ngp.Unit.ConfigETag): совпавший etag события пакета
 	// пропускает точечное перечитывание (план «Большой домен», 3.3, п. 1 образца AxxonNext).
 	ETag string
+	// Embedded — встроенные хранилища из детей полного устройства (вид storage, X6).
+	Embedded []EmbeddedStorage
+}
+
+// EmbeddedStorage — хранилище устройства, которое не является серверным MultimediaStorage.
+type EmbeddedStorage struct {
+	UID         string
+	AccessPoint string
+	Name        string
+	Properties  map[string]any
 }
 
 type Camera struct {
@@ -68,6 +78,16 @@ type Camera struct {
 	// ChannelUID — uid видеоканала NGP из пакета каналов; по нему пишутся name и identifier (план 1.1, раздел 3.2).
 	ChannelUID string
 	Telemetry  bool
+	// DefaultArchive — хранилище привязки с is_default из ListCameras/BatchGetCameras.
+	DefaultArchive  string
+	ArchiveBindings []ArchiveBindingState
+}
+
+// ArchiveBindingState — is_default и источник реплики из доменной топологии.
+type ArchiveBindingState struct {
+	StorageUID string
+	Replica    bool
+	Origin     string
 }
 
 // PrivacyMask — дочерний объект видеоканала; порядок сохраняется для сопоставления по позиции (В-72).
@@ -138,6 +158,19 @@ type Status struct {
 
 // Entry — объект консоли и его связи внутри домена. Пустой ParentID означает null.
 // Version считается от JSON записи индекса, а не от Unit контракта; это допустимо в 0.1 и подлежит пересмотру в 0.2.
+// ExtraArchive — компактная строка дополнительного архива. Server хранит поля состояния,
+// которые при PATCH сохраняются от прежней строки; обычная запись не выделяет эту карту.
+type ExtraArchive struct {
+	ArchiveID     string
+	RecordMode    string
+	Stream        string
+	RetentionDays any
+	PreRecordSec  any
+	Decimation    string
+	ReplicaFrom   any
+	Server        map[string]any
+}
+
 type Entry struct {
 	UID         string          `json:"uid"`
 	NGPUID      string          `json:"ngpUid"`
@@ -154,4 +187,44 @@ type Entry struct {
 	Status      Status          `json:"-"`
 	Version     string          `json:"-"`
 	Order       int             `json:"-"`
+}
+
+// ExtraArchivesOf читает компактные строки из записи индекса.
+func ExtraArchivesOf(entry Entry) []ExtraArchive {
+	rows, _ := entry.Properties["extraArchives"].([]ExtraArchive)
+	return rows
+}
+
+// ExtraArchivesProperty превращает компактные строки в объекты контракта на границе HTTP.
+func ExtraArchivesProperty(rows []ExtraArchive) []any {
+	if len(rows) == 0 {
+		return nil
+	}
+	result := make([]any, len(rows))
+	for i, row := range rows {
+		values := map[string]any{"archiveId": row.ArchiveID}
+		if row.RecordMode != "" {
+			values["recordMode"] = row.RecordMode
+		}
+		if row.Stream != "" {
+			values["stream"] = row.Stream
+		}
+		if row.RetentionDays != nil {
+			values["retentionDays"] = row.RetentionDays
+		}
+		if row.PreRecordSec != nil {
+			values["preRecordSec"] = row.PreRecordSec
+		}
+		if row.Decimation != "" {
+			values["decimation"] = row.Decimation
+		}
+		if row.ReplicaFrom != nil || row.RecordMode == "replica" {
+			values["replicaFrom"] = row.ReplicaFrom
+		}
+		for name, value := range row.Server {
+			values[name] = value
+		}
+		result[i] = values
+	}
+	return result
 }

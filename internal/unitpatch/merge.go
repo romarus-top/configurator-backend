@@ -25,12 +25,22 @@ func Merge(entry index.Entry, p Patch) (index.Entry, bool) {
 		if result.Properties == nil {
 			result.Properties = make(map[string]any)
 		}
+		if name == "extraArchives" {
+			delete(result.Properties, name)
+			if rows, ok := value.([]any); ok {
+				result.Properties[name] = normalizeExtraArchives(index.ExtraArchivesProperty(index.ExtraArchivesOf(before)), rows)
+			}
+			continue
+		}
 		if patchObject, ok := value.(map[string]any); ok {
 			current, _ := result.Properties[name].(map[string]any)
 			result.Properties[name] = mergeObject(current, patchObject)
 			continue
 		}
 		result.Properties[name] = cloneValue(value)
+	}
+	if mode, ok := p.Properties["recordMode"].(string); ok && mode != "replica" {
+		delete(result.Properties, "replicaFrom")
 	}
 	if p.PasswordSet {
 		if p.Password == nil {

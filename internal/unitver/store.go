@@ -318,7 +318,7 @@ func (s *Store) PrepareAcquire(ctx context.Context, kv KV, recs map[string]Recor
 				}
 			}
 		}
-		if !have {
+		if !have || r.Epoch == "" {
 			epoch, err := newEpoch()
 			if err != nil {
 				return nil, nil, "", err

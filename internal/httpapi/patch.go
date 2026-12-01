@@ -225,9 +225,17 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		p.runVolume(ctx, out, idx, cached)
 		return nil
 	}
+	if cached.Kind == "storage" {
+		p.runSingle(ctx, out, idx, cached, patch)
+		return nil
+	}
 	if cached.Kind == "camera" {
 		if value, ok := patch.Properties["stream"]; ok && !cameraStreamExists(idx, cached.UID, value) {
 			out.problem = invalid("/properties/stream", "Поток не принадлежит камере")
+			return nil
+		}
+		if unitpatch.HasRecording(patch) {
+			p.runSingle(ctx, out, idx, cached, patch)
 			return nil
 		}
 	}
@@ -371,6 +379,69 @@ func (p *patchRun) runVolume(ctx context.Context, out *patchOutcome, idx *index.
 	if err != nil {
 		return err
 	}
+	out.entry, out.idx = updated, currentIndex
+	return nil
+}
+
+func (p *patchRun) runSingle(ctx context.Context, out *patchOutcome, idx *index.Index, cached index.Entry, patch unitpatch.Patch) error {
+	if p.operations == nil || p.operations.Records == nil || p.operations.Runner == nil {
+		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "операции не настроены")
+		return nil
+	}
+	merged, _ := unitpatch.Merge(cached, patch)
+	if validation := unitpatch.ValidateRecording(merged, operationPlanSource{idx: idx, catalog: p.catalog}); validation != nil {
+		out.problem = validation
+		return nil
+	}
+	recs, err := p.w.Versions.ReadKeys(ctx, p.w.NGP, []string{p.uid})
+	if err != nil {
+		return err
+	}
+	if _, ok := recs[p.uid]; !ok {
+		recs[p.uid] = unitver.Record{}
+	}
+	current := index.ApplyRecord(cached, recs[p.uid])
+	if current.Version != p.ifMatch {
+		pr := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
+		pr.Current = renderUnit(current)
+		out.problem = pr
+		return nil
+	}
+	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: p.session.Login, Single: true, CreatedAt: p.operations.now(), State: "running", Items: []oprec.Item{{
+		Index: 0, TargetID: p.uid, Action: "patch", Req: json.RawMessage(p.body), State: "wait", Version: p.ifMatch,
+	}}}
+	_, existing, err := p.operations.Records.Create(ctx, p.operations.KV, op, oprec.Idem{}, recs, p.operations.Runner.Instance)
+	if err != nil {
+		return err
+	}
+	finished, err := p.operations.runDirect(*existing, idx, nil, p.session)
+	if err != nil {
+		return err
+	}
+	if failed := firstFailed(finished.Items); failed != nil {
+		pr, _ := itemProblem(*failed).(*problem.Problem)
+		out.problem = pr
+		return nil
+	}
+	currentIndex, err := index.BuildVersioned(ctx, p.w.NGP, p.w.NGP, p.w.Versions, idx)
+	if err != nil {
+		return err
+	}
+	if updater, ok := p.src.(IndexUpdater); ok {
+		currentIndex, _, err = updater.Update(ctx, p.session, func(*index.Index) *index.Index { return currentIndex })
+		if err != nil {
+			return err
+		}
+	}
+	updated, err := currentIndex.Get(p.uid)
+	if err != nil {
+		return err
+	}
+	finalRecords, err := p.w.Versions.ReadKeys(ctx, p.w.NGP, []string{p.uid})
+	if err != nil {
+		return err
+	}
+	updated = index.ApplyRecord(updated, finalRecords[p.uid])
 	out.entry, out.idx = updated, currentIndex
 	return nil
 }

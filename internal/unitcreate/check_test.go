@@ -209,10 +209,6 @@ func TestCheckRejectsUnknownAndUnsupportedFields(t *testing.T) {
 		{name: "rtspUrl", field: "/properties/rtspUrl", mutate: func(row *unitcreate.UnitCreate) { row.Properties["rtspUrl"] = "rtsp://camera" }},
 		{name: "candidateId", field: "/candidateId", mutate: func(row *unitcreate.UnitCreate) { row.CandidateID = str("candidate") }},
 		{name: "labels", field: "/properties/labels", mutate: func(row *unitcreate.UnitCreate) { row.Properties["labels"] = []any{"edge"} }},
-		{name: "recordMode", field: "/properties/recordMode", mutate: func(row *unitcreate.UnitCreate) { row.Properties["recordMode"] = "motion" }},
-		{name: "replicaFrom", field: "/properties/replicaFrom", mutate: func(row *unitcreate.UnitCreate) {
-			row.Properties["replicaFrom"] = "50000001-0000-4000-8000-000000000000"
-		}},
 		{name: "configMode template", field: "/properties/configMode", mutate: func(row *unitcreate.UnitCreate) { row.Properties["configMode"] = "template" }},
 	}
 	for _, test := range tests {
@@ -330,5 +326,14 @@ func TestCheckReturnsIndexError(t *testing.T) {
 	_, err := unitcreate.Check([]unitcreate.UnitCreate{camera("d1")}, failingIndex{baseIndex()}, kinds.Default())
 	if err == nil || err.Error() != "индекс недоступен" {
 		t.Fatalf("Check error = %v, ожидали ошибку List", err)
+	}
+}
+
+func TestCreateCameraRejectsBackupPrimary(t *testing.T) {
+	row := camera("d1")
+	row.Properties["recordMode"] = "backup"
+	got := checkRows(t, []unitcreate.UnitCreate{row}, baseIndex())
+	if got[0].Failed == nil || got[0].Failed.Code != "NOT_SUPPORTED" || got[0].Failed.Field != "/properties/recordMode" {
+		t.Fatalf("создание backup основной записи: %+v", got[0].Failed)
 	}
 }

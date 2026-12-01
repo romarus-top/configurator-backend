@@ -38,21 +38,7 @@ func parsePatch(item oprec.Item) (patchSpec, error) {
 }
 
 func (s *Stepper) readCamera(ctx context.Context, conn *ngp.Conn, uid string) (cameraRead, error) {
-	records, err := unitver.New(unitver.Options{}).ReadKeys(ctx, conn, []string{uid})
-	if err != nil {
-		return cameraRead{}, err
-	}
-	fresh, err := index.LoadCameras(ctx, conn, s.idx, []string{uid})
-	if err != nil {
-		return cameraRead{}, err
-	}
-	current := fresh[uid]
-	record, ok := records[uid]
-	entry := current.Entry
-	if ok {
-		entry = index.ApplyRecord(entry, record)
-	}
-	return cameraRead{fresh: current, entry: entry, record: record, hasRecord: ok}, nil
+	return s.readCameraFrom(ctx, conn, s.idx, uid)
 }
 
 func currentValues(entry index.Entry, spec patchSpec) map[string]any {
@@ -104,7 +90,7 @@ func decodeFields(raw json.RawMessage) map[string]any {
 }
 
 func valuesMatch(entry index.Entry, spec patchSpec, wanted map[string]any) bool {
-	current := currentValues(entry, spec)
+	current := comparisonValues(entry, spec)
 	for name, expected := range wanted {
 		actual := current[name]
 		if name == "folders" {
@@ -116,7 +102,7 @@ func valuesMatch(entry index.Entry, spec patchSpec, wanted map[string]any) bool 
 		if expected == nil && actual == nil {
 			continue
 		}
-		if !reflect.DeepEqual(actual, expected) {
+		if !samePropertyValue(actual, expected) {
 			return false
 		}
 	}
@@ -135,11 +121,26 @@ func valuesEqual(current, wanted map[string]any, spec patchSpec) bool {
 		if expected == nil && actual == nil {
 			continue
 		}
-		if !reflect.DeepEqual(actual, expected) {
+		if !samePropertyValue(actual, expected) {
 			return false
 		}
 	}
 	return true
+}
+
+func samePropertyValue(actual, expected any) bool {
+	canonical := func(value any) any {
+		raw, err := json.Marshal(value)
+		if err != nil {
+			return value
+		}
+		var decoded any
+		if json.Unmarshal(raw, &decoded) != nil {
+			return value
+		}
+		return decoded
+	}
+	return reflect.DeepEqual(canonical(actual), canonical(expected))
 }
 
 func asStrings(value any) []string {
@@ -233,14 +234,25 @@ func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec,
 }
 
 func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, resolved bool) oprun.StepResult {
-	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "volume" {
-		return s.execVolumePatch(ctx, conn, op, item, entry)
+	if entry, err := s.idx.Get(item.TargetID); err == nil {
+		if entry.Kind == "volume" {
+			return s.execVolumePatch(ctx, conn, op, item, entry)
+		}
+		if entry.Kind == "storage" {
+			return s.execEdgePatch(ctx, conn, op, item, entry)
+		}
 	}
 	spec, err := parsePatch(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
-	beforeRead, err := s.readCamera(ctx, conn, item.TargetID)
+	record := hasRecordSpec(spec)
+	var beforeRead cameraRead
+	if record {
+		beforeRead, err = s.readCameraFull(ctx, conn, item.TargetID)
+	} else {
+		beforeRead, err = s.readCamera(ctx, conn, item.TargetID)
+	}
 	if err != nil {
 		return unknownResult(item)
 	}
@@ -253,6 +265,11 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		after = decodeFields(item.Undo.After)
 	default:
 		after = desiredValues(before, spec)
+		if record {
+			desired := mergeRecordValues(beforeRead.entry, after)
+			before = completeRecordValues(beforeRead.entry, before)
+			after = completeRecordValues(desired, after)
+		}
 		item.Undo.Before = rawJSON(before)
 		item.Undo.After = rawJSON(after)
 		if !hasPassword(spec) && valuesMatch(beforeRead.entry, spec, after) {
@@ -315,14 +332,33 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		failed, err := s.applyFolders(ctx, conn, beforeRead, *writeSpec.Folders)
 		writeFailed = writeFailed || err != nil || failed
 	}
-	afterRead, readErr := s.readCamera(ctx, conn, item.TargetID)
+	if record {
+		desired := mergeRecordValues(beforeRead.entry, after)
+		recordModeFromPlan(op, item, desired)
+		failed, recordErr := s.applyRecordPlan(ctx, conn, beforeRead, desired, deferReplicaSource(op, item))
+		if result, ok := recordPlanFailure(item, recordErr); ok {
+			return result
+		}
+		writeFailed = writeFailed || failed || recordErr != nil
+	}
+	var afterRead cameraRead
+	var readErr error
+	if record {
+		afterRead, readErr = s.readCameraFull(ctx, conn, item.TargetID)
+	} else {
+		afterRead, readErr = s.readCamera(ctx, conn, item.TargetID)
+	}
 	if readErr != nil {
 		return unknownResult(item)
 	}
 	if writeFailed && !valuesMatch(afterRead.entry, spec, after) {
 		return unknownResult(item)
 	}
-	return s.finishCamera(item, afterRead, writeSpec, true, true)
+	result := s.finishCamera(item, afterRead, writeSpec, true, true)
+	if record && result.Item.State == "ok" {
+		result.Item.Undo.After = rawJSON(completeRecordValues(afterRead.entry, after))
+	}
+	return result
 }
 
 func (s *Stepper) applyFolders(ctx context.Context, conn *ngp.Conn, read cameraRead, desired []string) (bool, error) {
@@ -366,14 +402,23 @@ func (s *Stepper) execFolders(ctx context.Context, conn *ngp.Conn, op oprec.Op, 
 }
 
 func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
-	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "volume" {
-		return s.resolveVolumePatch(ctx, conn, op, item, entry, now, waitUntil)
+	if entry, err := s.idx.Get(item.TargetID); err == nil {
+		if entry.Kind == "volume" {
+			return s.resolveVolumePatch(ctx, conn, op, item, entry, now, waitUntil)
+		}
+		if entry.Kind == "storage" {
+			return s.resolveEdgePatch(ctx, conn, item, entry, now, waitUntil)
+		}
 	}
 	spec, err := parsePatch(item)
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
+	record := hasRecordSpec(spec)
 	read, err := s.readCamera(ctx, conn, item.TargetID)
+	if record {
+		read, err = s.readCameraFull(ctx, conn, item.TargetID)
+	}
 	if err != nil {
 		if now.Before(waitUntil) {
 			return waitResult(item, waitUntil)
@@ -389,7 +434,7 @@ func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op,
 		}
 		return reexecResult()
 	}
-	current := currentValues(read.entry, spec)
+	current := comparisonValues(read.entry, spec)
 	after := decodeFields(item.Undo.After)
 	before := decodeFields(item.Undo.Before)
 	if len(after) == 0 || len(before) == 0 {
@@ -399,7 +444,11 @@ func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op,
 		return reexecResult()
 	}
 	if valuesEqual(current, after, spec) {
-		return s.finishCamera(item, read, spec, true, true)
+		result := s.finishCamera(item, read, spec, true, true)
+		if record {
+			result.Item.Undo.After = rawJSON(completeRecordValues(read.entry, after))
+		}
+		return result
 	}
 	if !valuesEqual(current, before, spec) {
 		result := s.finishCamera(item, read, spec, false, true)

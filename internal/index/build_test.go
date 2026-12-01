@@ -31,16 +31,17 @@ func testSnapshot() Snapshot {
 			NodeUID: testNodeUID,
 		}},
 		Cameras: []Camera{{
-			AccessPoint: testCameraUID,
-			DeviceID:    testDeviceUID,
-			Name:        "Камера 1",
-			DisplayID:   "1",
-			IPAddress:   "192.168.1.10",
-			Port:        554,
-			Vendor:      "Hikvision",
-			Model:       "DS-2CD",
-			GroupIDs:    []string{testDefaultGroupID, testFolderUID},
-			Enabled:     true,
+			AccessPoint:    testCameraUID,
+			DeviceID:       testDeviceUID,
+			Name:           "Камера 1",
+			DisplayID:      "1",
+			IPAddress:      "192.168.1.10",
+			Port:           554,
+			Vendor:         "Hikvision",
+			Model:          "DS-2CD",
+			GroupIDs:       []string{testDefaultGroupID, testFolderUID},
+			Enabled:        true,
+			DefaultArchive: testStorageUID,
 		}},
 		Groups: []Group{
 			{UID: testDefaultGroupID, Name: "Default"},
@@ -54,7 +55,7 @@ func testSnapshot() Snapshot {
 			Storage:       "local",
 		}},
 		Volumes:  []Volume{{UID: testVolumeUID, StorageUID: testStorageUID, Name: "Том"}},
-		Bindings: []Binding{{StorageUID: testStorageUID, CameraRef: testCameraUID}},
+		Bindings: []Binding{{StorageUID: testStorageUID, CameraRef: testCameraUID, Properties: map[string]any{"is_default": true}}},
 		Detectors: []Detector{{
 			UID:      testDetectorUID,
 			Name:     "Движение",
@@ -253,22 +254,22 @@ func TestBuildSkipsDetectorWithMissingCamera(t *testing.T) {
 	}
 }
 
-func TestMainArchiveIsLowestExternalUID(t *testing.T) {
+func TestPrimaryArchiveByIsDefault(t *testing.T) {
 	const lowerStorageUID = "45000000-0000-4000-8000-000000000000"
 	snapshot := testSnapshot()
 	snapshot.Storages = append(snapshot.Storages, Storage{UID: lowerStorageUID, NodeUID: testNodeUID, Name: "Архив 2"})
 	snapshot.Bindings = []Binding{
-		{StorageUID: testStorageUID, CameraRef: testCameraUID},
+		{StorageUID: testStorageUID, CameraRef: testCameraUID, Properties: map[string]any{"is_default": true}},
 		{StorageUID: lowerStorageUID, CameraRef: testCameraUID},
 	}
 
 	camera := getTestEntry(t, buildTestIndex(t, snapshot), testCameraUID)
-	if got := camera.Properties["archiveId"]; got != lowerStorageUID {
-		t.Errorf("archiveId = %v, want lowest external uid %s", got, lowerStorageUID)
+	if got := camera.Properties["archiveId"]; got != testStorageUID {
+		t.Errorf("archiveId = %v, want is_default %s", got, testStorageUID)
 	}
-	wantExtra := []any{map[string]any{"archiveId": testStorageUID}}
-	if !reflect.DeepEqual(camera.Properties["extraArchives"], wantExtra) {
-		t.Errorf("extraArchives = %#v, want %#v", camera.Properties["extraArchives"], wantExtra)
+	wantExtra := []any{map[string]any{"archiveId": lowerStorageUID}}
+	if got := ExtraArchivesProperty(ExtraArchivesOf(camera)); !reflect.DeepEqual(got, wantExtra) {
+		t.Errorf("extraArchives = %#v, want %#v", got, wantExtra)
 	}
 }
 
@@ -395,5 +396,71 @@ func TestCameraLoginFromDeviceUser(t *testing.T) {
 	camera := getTestEntry(t, buildTestIndex(t, snapshot), testCameraUID)
 	if got := camera.Properties["login"]; got != "admin" {
 		t.Errorf("login = %#v, ожидали \"admin\"", got)
+	}
+}
+
+func TestArchiveBindingRecordFields(t *testing.T) {
+	snapshot := testSnapshot()
+	snapshot.Bindings[0].Properties = map[string]any{
+		"is_default": true, "constant_recording": true, "day_depth": int32(10),
+		"prerecord_sec": int32(5), "stream_index": "0", "specific_fps": float64(-1),
+	}
+	snapshot.Storages = append(snapshot.Storages, Storage{UID: "archive-second", NodeUID: testNodeUID, Name: "Второй"})
+	snapshot.Bindings = append(snapshot.Bindings, Binding{
+		StorageUID: "archive-second", CameraRef: testCameraUID,
+		Properties: map[string]any{
+			"constant_recording": false, "replicaSrc": true, "origin": testStorageUID,
+			"day_depth": int32(20), "prerecord_sec": int32(5), "stream_index": "0", "specific_fps": 0.016,
+		},
+	})
+
+	camera := getTestEntry(t, buildTestIndex(t, snapshot), testCameraUID)
+	if camera.Properties["decimation"] != "keyframes" || camera.Properties["retentionDays"] != int32(10) {
+		t.Fatalf("основная запись: %#v", camera.Properties)
+	}
+	rows := ExtraArchivesProperty(ExtraArchivesOf(camera))
+	if len(rows) != 1 {
+		t.Fatalf("extraArchives = %#v", camera.Properties["extraArchives"])
+	}
+	row, _ := rows[0].(map[string]any)
+	if row["recordMode"] != "replica" || row["replicaFrom"] != testStorageUID || row["decimation"] != "60s" || row["retentionDays"] != int32(20) {
+		t.Fatalf("дополнительная запись: %#v", row)
+	}
+	if _, exists := row["preRecordSec"]; exists {
+		t.Fatalf("наследуемая предзапись показана как собственная: %#v", row)
+	}
+}
+
+func TestEmbeddedStorageEdgeProjection(t *testing.T) {
+	snapshot := testSnapshot()
+	snapshot.Devices[0].Embedded = []EmbeddedStorage{{
+		UID: testDeviceUID + "/EmbeddedStorage.0", AccessPoint: testDeviceUID + "/MultimediaStorage.0",
+		Properties: map[string]any{"enabled": true},
+	}}
+	snapshot.Cameras[0].ArchiveBindings = []ArchiveBindingState{{StorageUID: testStorageUID, Replica: true}}
+	idx := buildTestIndex(t, snapshot)
+	storage, err := idx.Get(extid.FromNGP(testDeviceUID + "/EmbeddedStorage.0"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if storage.Kind != "storage" || storage.ParentID != testCameraUID {
+		t.Fatalf("storage: %+v", storage)
+	}
+	replication, _ := storage.Properties["replication"].(map[string]any)
+	if replication["mode"] != "all" || replication["archiveId"] != testStorageUID {
+		t.Fatalf("replication: %#v", replication)
+	}
+	if storage.Properties["enabled"] != true {
+		t.Fatalf("enabled: %#v", storage.Properties["enabled"])
+	}
+
+	snapshot.Cameras[0].ArchiveBindings = nil
+	storage, err = buildTestIndex(t, snapshot).Get(storage.UID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replication, _ = storage.Properties["replication"].(map[string]any)
+	if replication["mode"] != "off" {
+		t.Fatalf("без Replication mode = %#v", replication["mode"])
 	}
 }

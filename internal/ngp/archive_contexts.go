@@ -30,6 +30,7 @@ type ArchiveContext struct {
 	PrerecordSec      int32
 	DayDepth          int32
 	SpecificFPS       float64
+	StreamIndex       string
 	ConstantRecording bool
 	ReplicaSrc        bool
 	Origin            string
@@ -163,6 +164,7 @@ func (c *Conn) ArchiveContexts(ctx context.Context, cameraUID string) ([]Archive
 		item.PrerecordSec, _ = unit.Properties["prerecord_sec"].(int32)
 		item.DayDepth, _ = unit.Properties["day_depth"].(int32)
 		item.SpecificFPS, _ = unit.Properties["specific_fps"].(float64)
+		item.StreamIndex, _ = unit.Properties["stream_index"].(string)
 		item.ConstantRecording, _ = unit.Properties["constant_recording"].(bool)
 		result = append(result, item)
 	}

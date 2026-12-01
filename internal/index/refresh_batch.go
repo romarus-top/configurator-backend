@@ -184,6 +184,8 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 	}
 	for uid := range storageCameras {
 		recordUIDs = append(recordUIDs, uid)
+		// is_default живёт только в доменной камере: после смены или удаления привязки её надо перечитать.
+		existing[uid] = true
 	}
 	for ap := range addedAPs {
 		recordUIDs = append(recordUIDs, extid.FromNGP(ap))
@@ -404,13 +406,14 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			oldMeta, _ := idx.cameraMeta.get(uid)
 			meta.archive = oldMeta.archive
 		}
+		defaultArchive := extid.FromNGP(camera.DefaultArchive)
 		fresh := FreshCamera{
 			Entry: entry, Access: cameraByAP[camera.AccessPoint].Access, DeviceUID: meta.deviceUID,
 			ChannelUID: meta.channelUID, PrivacyMasks: slices.Clone(meta.privacyMasks), Children: true, Added: added, meta: meta,
-			detectorAP: map[string]string{},
+			defaultArchive: defaultArchive, detectorAP: map[string]string{},
 		}
 		if added {
-			fresh.archiveBindings = built.archiveBindingsFor(entry)
+			fresh.archiveBindings = built.archiveBindingsFor(*stored)
 		}
 		for _, child := range built.childrenOf(uid) {
 			switch child.Kind {
@@ -421,6 +424,7 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 				fresh.detectorAP[child.UID], _ = built.detectorAP.get(child.UID)
 			}
 		}
+		fresh.Storages = embeddedStoragesOf(built, uid)
 		out.Fresh[uid] = fresh
 	}
 	read, err = readStorageRefresh(ctx, src, kv, versions, idx, req, &out, read)
@@ -715,7 +719,8 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 				return nil, fmt.Errorf("%w: камера привязки %s", ErrNotFound, uid)
 			}
 			meta, _ := idx.cameraMeta.get(uid)
-			fresh = FreshCamera{Entry: cloneEntry(*old), meta: meta}
+			defaultArchive, _ := old.Properties["archiveId"].(string)
+			fresh = FreshCamera{Entry: cloneEntry(*old), defaultArchive: defaultArchive, meta: meta}
 		}
 		bindings := cloneArchiveBindings(fresh.archiveBindings)
 		if bindings == nil {
@@ -732,8 +737,24 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 				}
 			}
 		}
+		for _, properties := range bindings {
+			delete(properties, "is_default")
+		}
+		if fresh.defaultArchive != "" {
+			if properties, ok := bindings[fresh.defaultArchive]; ok {
+				if properties == nil {
+					properties = map[string]any{}
+					bindings[fresh.defaultArchive] = properties
+				}
+				properties["is_default"] = true
+			}
+		}
 		fresh.Entry.Properties = cloneProperties(fresh.Entry.Properties)
-		fresh.Entry.Archives = applyArchiveBindings(fresh.Entry.Properties, bindings)
+		var extraArchives []ExtraArchive
+		fresh.Entry.Archives, extraArchives = applyArchiveBindings(fresh.Entry.Properties, bindings, fresh.defaultArchive, nil)
+		if len(extraArchives) > 0 {
+			fresh.Entry.Properties["extraArchives"] = extraArchives
+		}
 		fresh.archiveBindings = bindings
 		out.Fresh[uid] = fresh
 	}
@@ -1056,7 +1077,7 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 			continue
 		}
 		children := map[string]bool{}
-		for _, child := range append(slices.Clone(fresh.Streams), fresh.Detectors...) {
+		for _, child := range append(slices.Clone(fresh.Streams), append(slices.Clone(fresh.Detectors), fresh.Storages...)...) {
 			child = cloneEntry(child)
 			if prior, ok := i.entry(child.UID); ok && child.Status.Link == "unknown" {
 				child.Status = prior.Status
@@ -1073,7 +1094,7 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 		}
 		if exists {
 			for _, child := range i.childrenOf(uid) {
-				if (child.Kind == "stream" || child.Kind == "det") && !children[child.UID] {
+				if (child.Kind == "stream" || child.Kind == "det" || child.Kind == "storage") && !children[child.UID] {
 					delta.Delete = append(delta.Delete, child.UID)
 					affected[child.UID] = true
 				}

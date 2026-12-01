@@ -65,8 +65,8 @@ func cameraGroup(prop string) string {
 	}
 }
 
-func isServiceData(prop string) bool {
-	source, ok := kinds.Source("camera", prop)
+func isServiceData(kind, prop string) bool {
+	source, ok := kinds.Source(kind, prop)
 	return ok && source.From == kinds.SourceServiceData
 }
 
@@ -96,7 +96,7 @@ func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.
 	return out, nil
 }
 
-func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any) []string {
+func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any, defaultArchive string, states map[string]ArchiveBindingState) ([]string, []ExtraArchive) {
 	for name := range properties {
 		if cameraGroup(name) == groupArchive {
 			delete(properties, name)
@@ -104,28 +104,114 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 	}
 	archives := slices.Sorted(maps.Keys(bindings))
 	if len(archives) == 0 {
-		return nil
+		return nil, nil
 	}
-	// UNVERIFIED: Н-16: основной архив — с наименьшим внешним uid, остальные — extraArchives.
-	properties["archiveId"] = archives[0]
-	for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
-		addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindings[archives[0]])
+	primary := defaultArchive
+	if _, ok := bindings[primary]; primary != "" && !ok {
+		primary = ""
 	}
-	if mode, ok := bindingRecordMode(bindings[archives[0]]); ok {
-		properties["recordMode"] = mode
+	if primary == "" {
+		for _, archiveID := range archives {
+			if isDefault, _ := bindings[archiveID]["is_default"].(bool); isDefault {
+				primary = archiveID
+				break
+			}
+		}
 	}
-	if len(archives) > 1 {
-		extra := make([]any, 0, len(archives)-1)
-		for _, archiveID := range archives[1:] {
+	ordered := archives
+	if primary != "" {
+		properties["archiveId"] = primary
+		for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
+			addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindings[primary])
+		}
+		if mode, ok := bindingRecordMode(bindings[primary], states[primary]); ok {
+			properties["recordMode"] = mode
+		}
+		addBindingDecimation(properties, bindings[primary])
+		addBindingReplicaFrom(properties, bindings[primary], states[primary])
+		ordered = append([]string{primary}, slices.DeleteFunc(archives, func(uid string) bool { return uid == primary })...)
+	} else {
+		properties["recordMode"] = "none"
+	}
+	extra := make([]any, 0, len(ordered))
+	if len(ordered) > 0 {
+		for _, archiveID := range ordered {
+			if archiveID == primary {
+				continue
+			}
 			values := map[string]any{"archiveId": archiveID}
-			if mode, ok := bindingRecordMode(bindings[archiveID]); ok {
+			if mode, ok := bindingRecordMode(bindings[archiveID], states[archiveID]); ok {
 				values["recordMode"] = mode
+			}
+			for _, prop := range []string{"retentionDays", "stream"} {
+				if source, ok := kinds.Source("camera", prop); ok {
+					if value, exists := bindings[archiveID][source.Name]; exists {
+						values[prop] = value
+					}
+				}
+			}
+			addBindingDecimation(values, bindings[archiveID])
+			addBindingReplicaFrom(values, bindings[archiveID], states[archiveID])
+			if primary != "" {
+				mainPreRecord := bindings[primary]["prerecord_sec"]
+				if value, exists := bindings[archiveID]["prerecord_sec"]; exists && value != mainPreRecord {
+					values["preRecordSec"] = value
+				}
 			}
 			extra = append(extra, values)
 		}
-		properties["extraArchives"] = extra
 	}
-	return archives
+	return ordered, compactExtraArchives(extra)
+}
+
+func extraString(value any) string {
+	text, _ := value.(string)
+	return text
+}
+
+func compactExtraArchives(rows []any) []ExtraArchive {
+	if len(rows) == 0 {
+		return nil
+	}
+	result := make([]ExtraArchive, len(rows))
+	for i, raw := range rows {
+		values, _ := raw.(map[string]any)
+		result[i] = ExtraArchive{
+			ArchiveID: extraString(values["archiveId"]), RecordMode: extraString(values["recordMode"]),
+			Stream: extraString(values["stream"]), RetentionDays: values["retentionDays"],
+			PreRecordSec: values["preRecordSec"], Decimation: extraString(values["decimation"]),
+		}
+		if source, ok := values["replicaFrom"]; ok {
+			result[i].ReplicaFrom = source
+		}
+	}
+	return result
+}
+
+func addBindingDecimation(properties, binding map[string]any) {
+	fps, ok := binding["specific_fps"].(float64)
+	if !ok || fps == 0 {
+		return
+	}
+	values := map[float64]string{-1: "keyframes", 0.050: "20s", 0.032: "30s", 0.016: "60s", 0.008: "120s", 0.004: "240s"}
+	if value, ok := values[fps]; ok {
+		properties["decimation"] = value
+	}
+}
+
+func addBindingReplicaFrom(properties, binding map[string]any, state ArchiveBindingState) {
+	if mode, _ := bindingRecordMode(binding, state); mode != "replica" {
+		return
+	}
+	origin := state.Origin
+	if origin == "" {
+		origin, _ = binding["origin"].(string)
+	}
+	if origin != "" {
+		properties["replicaFrom"] = origin
+	} else {
+		properties["replicaFrom"] = nil
+	}
 }
 
 func archiveBindingKey(cameraUID, archiveUID string) string {
@@ -156,7 +242,7 @@ func cloneArchiveBindings(source map[string]map[string]any) map[string]map[strin
 func hashCamera(entry Entry, meta cameraMeta, props map[string]any) (unitver.Hashes, error) {
 	service := map[string]any{}
 	for name, value := range props {
-		if isServiceData(name) {
+		if isServiceData(entry.Kind, name) {
 			service[name] = value
 		}
 	}
@@ -231,7 +317,7 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 		stored, ok := i.entry(uid)
 		_, camera := i.cameraMeta.get(uid)
 		version := unitver.Version(rec)
-		if !ok || (!camera && stored.Kind != "det") || version == "" {
+		if !ok || (!camera && stored.Kind != "det" && stored.Kind != "storage") || version == "" {
 			continue
 		}
 		entry := *stored
@@ -274,18 +360,60 @@ func applyRecord(entry Entry, rec unitver.Record, version string) Entry {
 		properties = map[string]any{}
 	}
 	for name := range properties {
-		if isServiceData(name) {
+		if isServiceData(entry.Kind, name) {
 			delete(properties, name)
 		}
 	}
 	for name, value := range rec.Props {
-		if isServiceData(name) && value != nil {
+		if isServiceData(entry.Kind, name) && value != nil {
 			properties[name] = cloneProperty(value)
+		}
+	}
+	if entry.Kind == "storage" {
+		dynamic, _ := entry.Properties["replication"].(map[string]any)
+		stored, _ := properties["replication"].(map[string]any)
+		if stored != nil && dynamic != nil {
+			merged := cloneProperties(stored)
+			merged["mode"] = dynamic["mode"]
+			if dynamic["mode"] == "off" && stored["mode"] == "all" && edgeAllIncluded(entry, stored) {
+				merged["mode"] = "all"
+			}
+			if archiveID, ok := dynamic["archiveId"]; ok {
+				merged["archiveId"] = archiveID
+			}
+			properties["replication"] = merged
 		}
 	}
 	entry.Properties = properties
 	entry.Version = version
 	return entry
+}
+
+func edgeAllIncluded(entry Entry, stored map[string]any) bool {
+	cameras, _ := entry.Properties["edgeCameraUIDs"].([]string)
+	active, _ := entry.Properties["edgeActiveArchives"].(map[string]string)
+	archiveID, _ := entry.Properties["replication"].(map[string]any)["archiveId"].(string)
+	if len(cameras) == 0 || archiveID == "" {
+		return false
+	}
+	excluded := map[string]bool{}
+	switch values := stored["excludedCameras"].(type) {
+	case []string:
+		for _, uid := range values {
+			excluded[uid] = true
+		}
+	case []any:
+		for _, value := range values {
+			uid, _ := value.(string)
+			excluded[uid] = true
+		}
+	}
+	for _, uid := range cameras {
+		if !excluded[uid] && active[uid] != archiveID {
+			return false
+		}
+	}
+	return true
 }
 
 // withoutLostDetectors убирает из props камер детекторы, которых больше нет в снимке (В-48).

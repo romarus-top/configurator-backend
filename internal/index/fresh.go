@@ -44,9 +44,11 @@ type FreshCamera struct {
 	// Detectors и Children использует пакетный точечный путь БД-4б: Children=true означает,
 	// что потоки и детекторы прочитаны и отсутствующие дети удаляются.
 	Detectors       []Entry
+	Storages        []Entry
 	Children        bool
 	Added           bool
 	archiveBindings map[string]map[string]any
+	defaultArchive  string
 	detectorAP      map[string]string
 	meta            cameraMeta
 }
@@ -139,10 +141,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 			delete(missing, node.UID)
 			for _, child := range node.Children {
 				if child.Type == "DeviceIpint" && devices[child.UID] {
-					snapshot.Devices = append(snapshot.Devices, Device{
-						UID: child.UID, NodeUID: node.UID, Properties: child.Properties, SecretsSet: child.SecretsSet,
-						ETag: child.ConfigETag,
-					})
+					snapshot.Devices = append(snapshot.Devices, snapshotDevice(node.UID, child))
 				}
 			}
 		}
@@ -182,6 +181,7 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 		}
 		out[uid] = FreshCamera{
 			Streams:       streams,
+			Storages:      embeddedStoragesOf(built, uid),
 			Entry:         cloneEntry(entry),
 			Access:        access[entry.NGPUID],
 			DeviceUID:     meta.deviceUID,
@@ -192,6 +192,17 @@ func LoadCameras(ctx context.Context, src CameraSource, idx *Index, uids []strin
 		}
 	}
 	return out, nil
+}
+
+func embeddedStoragesOf(idx *Index, cameraUID string) []Entry {
+	var result []Entry
+	for entry := range idx.kindAll("storage") {
+		ids, _ := entry.Properties["edgeCameraUIDs"].([]string)
+		if slices.Contains(ids, cameraUID) {
+			result = append(result, cloneEntry(*entry))
+		}
+	}
+	return result
 }
 
 // withArchiveFields переносит в свежую камеру поля архива из индекса: свежее чтение хранилищ не читает.
@@ -230,6 +241,9 @@ func (i *Index) WithCameras(fresh map[string]FreshCamera) *Index {
 		entry.Order = old.Order
 		entry.Version = old.Version
 		delta.Entries = append(delta.Entries, entry)
+		for _, storage := range f.Storages {
+			delta.Entries = append(delta.Entries, cloneEntry(storage))
+		}
 		meta := f.meta
 		oldMeta, _ := i.cameraMeta.get(uid)
 		meta.archive = oldMeta.archive

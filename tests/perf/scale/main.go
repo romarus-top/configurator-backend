@@ -7,6 +7,7 @@ import (
 	"math/rand"
 	"os"
 	"runtime"
+	"runtime/pprof"
 	"sort"
 	"time"
 
@@ -27,8 +28,9 @@ type measurement struct {
 }
 
 type scaleOptions struct {
-	load  bool
-	users int
+	load       bool
+	users      int
+	memprofile string
 }
 
 type limitedResult struct {
@@ -43,12 +45,13 @@ func main() {
 	nodes := flag.Int("nodes", 2500, "число узлов")
 	load := flag.Bool("load", false, "загружать снимок через поддельный NGP")
 	users := flag.Int("users", 2, "число пользователей в замере кэша")
+	memprofile := flag.String("memprofile", "", "файл heap-профиля после замера")
 	flag.Parse()
 	if *cameras <= 0 || *nodes <= 0 || *nodes > *cameras || *users <= 0 {
 		fmt.Fprintln(os.Stderr, "нужны положительные числа камер, узлов и пользователей, узлов не больше камер")
 		os.Exit(2)
 	}
-	if err := runScale(*cameras, *nodes, scaleOptions{load: *load, users: *users}); err != nil {
+	if err := runScale(*cameras, *nodes, scaleOptions{load: *load, users: *users, memprofile: *memprofile}); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -180,6 +183,28 @@ func runScale(cameras, nodes int, options scaleOptions) error {
 	}
 
 	printMeasurements(results)
+	if options.memprofile != "" {
+		runtime.GC()
+		if err := writeHeapProfile(options.memprofile); err != nil {
+			return err
+		}
+	}
+	runtime.KeepAlive(base)
+	return nil
+}
+
+func writeHeapProfile(path string) error {
+	file, err := os.Create(path)
+	if err != nil {
+		return fmt.Errorf("создать heap-профиль: %w", err)
+	}
+	if err := pprof.WriteHeapProfile(file); err != nil {
+		file.Close()
+		return fmt.Errorf("записать heap-профиль: %w", err)
+	}
+	if err := file.Close(); err != nil {
+		return fmt.Errorf("закрыть heap-профиль: %w", err)
+	}
 	return nil
 }
 

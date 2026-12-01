@@ -227,11 +227,8 @@ func entryReferences(entry Entry) []string {
 	add(serverID)
 	archiveID, _ := entry.Properties["archiveId"].(string)
 	add(archiveID)
-	extra, _ := entry.Properties["extraArchives"].([]any)
-	for _, value := range extra {
-		binding, _ := value.(map[string]any)
-		archiveID, _ := binding["archiveId"].(string)
-		add(archiveID)
+	for _, extra := range ExtraArchivesOf(entry) {
+		add(extra.ArchiveID)
 	}
 	return refs
 }

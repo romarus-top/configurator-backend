@@ -677,3 +677,47 @@ func TestObjectsResetErasesRemovedVolumeData(t *testing.T) {
 		}
 	}
 }
+
+func TestObjectsResetRestoresArchiveBinding(t *testing.T) {
+	e := newObjectsBaseline(t)
+	storage := testStorage(t, e.desired)
+	devices := []map[string]any{testDevice(t, e.desired, 0), testDevice(t, e.desired, 1)}
+	for _, device := range devices {
+		device["archiveId"] = storage["ngpUid"]
+		device["recordMode"] = "always"
+	}
+	writeDesired(t, e.desiredPath, e.desired)
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatal(err)
+	}
+	assertArchiveBinding := func(device map[string]any) {
+		t.Helper()
+		contexts, err := e.conn.ArchiveContexts(e.ctx, device["accessPoint"].(string))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(contexts) != 1 || contexts[0].StorageUID != storage["ngpUid"] || !contexts[0].ConstantRecording || !contexts[0].IsDefault {
+			t.Fatalf("привязка %s: %+v", device["displayId"], contexts)
+		}
+	}
+	for _, device := range devices {
+		assertArchiveBinding(device)
+	}
+
+	first, err := e.conn.ArchiveContexts(e.ctx, devices[0]["accessPoint"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	changeUnits(t, e, ngp.UnitChange{UID: first[0].UID, Type: "ArchiveContext", Props: map[string]any{"constant_recording": false}})
+	second, err := e.conn.ArchiveContexts(e.ctx, devices[1]["accessPoint"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	removeUnits(t, e, ngp.UnitRemove{UID: second[0].UID, Type: "ArchiveContext"})
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatal(err)
+	}
+	for _, device := range devices {
+		assertArchiveBinding(device)
+	}
+}

@@ -105,6 +105,8 @@ func Validate(req OperationRequest, source Source, selectMax int) (Plan, *proble
 	}
 
 	plan := Plan{Request: req, Items: make([]Item, 0, len(req.Items))}
+	mergedByUID := map[string]index.Entry{}
+	recordStep := map[string]int{}
 	for i, request := range req.Items {
 		base := fmt.Sprintf("/items/%d", i)
 		if actionCount(request) != 1 {
@@ -150,13 +152,27 @@ func Validate(req OperationRequest, source Source, selectMax int) (Plan, *proble
 			if len(writable) > 0 && hasFolders {
 				writable = append(writable, "folders")
 			}
-			patch, validation := unitpatch.Validate(kindJSON, writable, nil, entry.Properties, request.Patch, refLookup{source: source})
+			current := entry
+			if previous, ok := mergedByUID[request.UID]; ok {
+				current = previous
+			}
+			patch, validation := unitpatch.Validate(kindJSON, writable, nil, current.Properties, request.Patch, refLookup{source: source})
 			if validation != nil {
 				return Plan{}, requestProblem(validation, base+"/patch", request.UID)
 			}
 			item.Patch = patch
+			merged, _ := unitpatch.Merge(current, patch)
+			mergedByUID[request.UID] = merged
+			if unitpatch.HasRecording(patch) {
+				recordStep[request.UID] = i
+			}
 		}
 		plan.Items = append(plan.Items, item)
+	}
+	for uid, step := range recordStep {
+		if validation := unitpatch.ValidateRecording(mergedByUID[uid], source); validation != nil {
+			return Plan{}, requestProblem(validation, fmt.Sprintf("/items/%d/patch", step), uid)
+		}
 	}
 	return plan, nil
 }

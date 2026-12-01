@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"maps"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -34,6 +35,8 @@ type ObjectStore interface {
 	ChangeGroups(ctx context.Context, add, remove []ngp.Group) error
 	ChangeGroup(ctx context.Context, group ngp.Group) error
 	SetMembership(ctx context.Context, uid string, add, remove []string) (bool, error)
+	ArchiveContexts(ctx context.Context, cameraUID string) ([]ngp.ArchiveContext, error)
+	ChangeArchiveContexts(ctx context.Context, plan ngp.ArchiveContextPlan) (ngp.ChangeResult, error)
 }
 
 // ObjectResetter — шаги 1–3 сброса стенда перед очисткой SharedKV. Reset возвращает
@@ -87,6 +90,9 @@ type desiredDevice struct {
 	// Streams — потоки канала по порядку (А-24-2): лишние сброс удаляет, у оставшихся возвращает
 	// resolution, fps и folder. Пусто — потоки устройства сброс не трогает.
 	Streams []desiredStream `json:"streams,omitempty"`
+	// ArchiveID и RecordMode — желаемая основная привязка камеры (решение A7 этапа 2.1).
+	ArchiveID  string `json:"archiveId,omitempty"`
+	RecordMode string `json:"recordMode,omitempty"`
 }
 
 type desiredStream struct {
@@ -268,6 +274,17 @@ func (d desiredState) validate() error {
 				return fmt.Errorf("хранилище %s: том повторяется", storage.Color)
 			}
 			volumes[key] = true
+		}
+	}
+	for _, device := range d.Devices {
+		if device.ArchiveID == "" {
+			continue
+		}
+		if !slices.ContainsFunc(d.Storages, func(storage desiredStorage) bool { return storage.NGPUID == device.ArchiveID }) {
+			return fmt.Errorf("устройство %s: archiveId не принадлежит желаемым хранилищам", device.DisplayID)
+		}
+		if device.RecordMode != "" && device.RecordMode != "always" && device.RecordMode != "none" {
+			return fmt.Errorf("устройство %s: неизвестный recordMode", device.DisplayID)
 		}
 	}
 	detectors := map[string]bool{}
@@ -661,10 +678,63 @@ func (o *Objects) restorePropertiesAndMembership(ctx context.Context, desired de
 			}
 		}
 	}
+	if err := o.restoreArchiveBindings(ctx, desired); err != nil {
+		return nil, err
+	}
 	if err := o.restoreMembership(ctx, desired); err != nil {
 		return nil, err
 	}
 	return aliases, nil
+}
+
+func (o *Objects) restoreArchiveBindings(ctx context.Context, desired desiredState) error {
+	for _, device := range desired.Devices {
+		contexts, err := o.Store.ArchiveContexts(ctx, device.AccessPoint)
+		if err != nil {
+			return fmt.Errorf("чтение привязок устройства %s: %w", device.DisplayID, err)
+		}
+		plan := ngp.ArchiveContextPlan{}
+		var current *ngp.ArchiveContext
+		defaultOK := false
+		for i := range contexts {
+			item := contexts[i]
+			if device.ArchiveID == "" || item.StorageUID != device.ArchiveID {
+				plan.Removed = append(plan.Removed, ngp.UnitRemove{UID: item.UID, Type: "ArchiveContext"})
+				continue
+			}
+			current = &item
+			defaultOK = item.IsDefault
+			constant := device.RecordMode == "" || device.RecordMode == "always"
+			if item.ConstantRecording != constant {
+				plan.Changed = append(plan.Changed, ngp.UnitChange{UID: item.UID, Type: "ArchiveContext", Props: map[string]any{"constant_recording": constant}})
+			}
+		}
+		if device.ArchiveID != "" {
+			if current == nil {
+				plan.Added = append(plan.Added, ngp.UnitAdd{
+					ParentUID: device.ArchiveID, ParentType: "MultimediaStorage", Type: "ArchiveContext",
+					UID: ngp.ArchiveContextUID(device.ArchiveID, device.AccessPoint),
+					Props: map[string]any{
+						"camera_ref": device.AccessPoint, "constant_recording": device.RecordMode == "" || device.RecordMode == "always",
+					},
+				})
+			}
+			if !defaultOK {
+				plan.DefaultArchive = &ngp.DefaultArchive{CameraAccessPoint: device.AccessPoint, ArchiveAccessPoint: device.ArchiveID + "/MultimediaStorage"}
+			}
+		}
+		if len(plan.Added)+len(plan.Changed)+len(plan.Removed) == 0 && plan.DefaultArchive == nil {
+			continue
+		}
+		result, err := o.Store.ChangeArchiveContexts(ctx, plan)
+		if err != nil {
+			return fmt.Errorf("возврат привязки устройства %s: %w", device.DisplayID, err)
+		}
+		if len(result.Failed) > 0 {
+			return changeFailures("возврат привязки", result.Failed)
+		}
+	}
+	return nil
 }
 
 // restoreStreams удаляет потоки канала сверх desired.streams (с конца) и возвращает правки

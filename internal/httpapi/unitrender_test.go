@@ -309,7 +309,7 @@ func TestRenderUnitWritable(t *testing.T) {
 		}
 		want := []string{}
 		if entry.Kind == "camera" {
-			want = []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks"}
+			want = []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks", "archiveId", "recordMode", "replicaFrom", "extraArchives", "preRecordSec", "retentionDays", "decimation"}
 		}
 		if entry.Kind == "stream" {
 			want = []string{"name", "res", "fps"}

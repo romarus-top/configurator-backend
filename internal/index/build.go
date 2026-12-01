@@ -266,6 +266,25 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		cameraIDs[camera.AccessPoint] = extid.FromNGP(camera.AccessPoint)
 	}
 	bindingProperties := make(map[string]map[string]map[string]any)
+	defaultArchives := map[string]string{}
+	archiveStates := map[string]map[string]ArchiveBindingState{}
+	for _, camera := range snapshot.Cameras {
+		if camera.DefaultArchive != "" {
+			defaultArchives[camera.AccessPoint] = camera.DefaultArchive
+		}
+		if len(camera.ArchiveBindings) > 0 {
+			archiveStates[camera.AccessPoint] = map[string]ArchiveBindingState{}
+			for _, state := range camera.ArchiveBindings {
+				origin := strings.TrimSuffix(state.Origin, "/MultimediaStorage")
+				if originID, exists := storageIDs[origin]; exists {
+					state.Origin = originID
+				} else if origin != "" {
+					state.Origin = ""
+				}
+				archiveStates[camera.AccessPoint][state.StorageUID] = state
+			}
+		}
+	}
 	var brokenBindings []Binding
 	for _, binding := range snapshot.Bindings {
 		_, cameraOK := cameraIDs[binding.CameraRef]
@@ -320,7 +339,16 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			danglingTarget = nodeUID
 			serverMissing = true
 		}
-		archives := applyArchiveBindings(properties, bindingProperties[camera.AccessPoint])
+		defaultArchive := defaultArchives[camera.AccessPoint]
+		if storageID, ok := storageIDs[defaultArchive]; ok {
+			defaultArchive = storageID
+		} else if defaultArchive != "" {
+			defaultArchive = extid.FromNGP(defaultArchive)
+		}
+		archives, extraArchives := applyArchiveBindings(properties, bindingProperties[camera.AccessPoint], defaultArchive, archiveStates[camera.AccessPoint])
+		if len(extraArchives) > 0 {
+			properties["extraArchives"] = extraArchives
+		}
 		for _, prop := range []string{"firmware", "mac", "lat", "lon", "azimuth", "login"} {
 			addSourcedProperty(properties, "camera", prop, kinds.SourceDevice, deviceProperties[camera.DeviceID])
 		}
@@ -396,6 +424,41 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 				DomainID:   domainID,
 				Properties: streamProperties,
 				Order:      stream.Number,
+			}); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	camerasByDevice := make(map[string][]Camera, len(snapshot.Devices))
+	for _, camera := range snapshot.Cameras {
+		camerasByDevice[camera.DeviceID] = append(camerasByDevice[camera.DeviceID], camera)
+	}
+	for _, device := range snapshot.Devices {
+		cameras := camerasByDevice[device.UID]
+		sort.Slice(cameras, func(i, j int) bool { return cameras[i].AccessPoint < cameras[j].AccessPoint })
+		if len(cameras) == 0 {
+			continue
+		}
+		cameraIDs := make([]string, len(cameras))
+		for i := range cameras {
+			cameraIDs[i] = extid.FromNGP(cameras[i].AccessPoint)
+		}
+		for _, embedded := range device.Embedded {
+			properties := map[string]any{
+				"replication":  edgeProjection(cameras, archiveStates, storageIDs),
+				"ngpDeviceUID": device.UID, "edgeCameraUIDs": cameraIDs,
+				"edgeActiveArchives": edgeActiveArchives(cameras, archiveStates, storageIDs),
+			}
+			addSourcedProperty(properties, "storage", "enabled", kinds.SourceIndex, embedded.Properties)
+			name := embedded.Name
+			if name == "" {
+				name = "Встроенное хранилище"
+			}
+			if err := b.add("EmbeddedStorage", Entry{
+				UID: extid.FromNGP(embedded.UID), NGPUID: embedded.UID, WriteUID: embedded.UID,
+				Name: name, ParentID: cameraIDs[0], DomainID: domainID, Properties: properties,
+				Status: Status{Link: cameraLink(cameras[0].Activated)},
 			}); err != nil {
 				return nil, err
 			}
@@ -635,7 +698,53 @@ func cameraLink(activated bool) string {
 	return "unknown"
 }
 
-func bindingRecordMode(properties map[string]any) (string, bool) {
+func edgeActiveArchives(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string) map[string]string {
+	result := map[string]string{}
+	for _, camera := range cameras {
+		for storageUID, state := range states[camera.AccessPoint] {
+			if state.Replica {
+				result[extid.FromNGP(camera.AccessPoint)] = storageIDs[storageUID]
+			}
+		}
+	}
+	return result
+}
+
+func edgeProjection(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string) map[string]any {
+	mode := "off"
+	archiveID := ""
+	all := len(cameras) > 0
+	for _, camera := range cameras {
+		cameraArchive := ""
+		for storageUID, state := range states[camera.AccessPoint] {
+			if state.Replica {
+				cameraArchive = storageUID
+				if archiveID == "" {
+					archiveID = storageIDs[storageUID]
+				}
+			}
+		}
+		if cameraArchive == "" || archiveID == "" || storageIDs[cameraArchive] != archiveID {
+			all = false
+		}
+	}
+	if all {
+		mode = "all"
+	}
+	result := map[string]any{"mode": mode, "excludedCameras": []string{}}
+	if archiveID != "" {
+		result["archiveId"] = archiveID
+	}
+	return result
+}
+
+func bindingRecordMode(properties map[string]any, state ArchiveBindingState) (string, bool) {
+	if state.Replica {
+		return "replica", true
+	}
+	if replica, _ := properties["replicaSrc"].(bool); replica {
+		return "replica", true
+	}
 	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586 — constant_recording различает постоянную запись и её отсутствие.
 	constant, ok := properties["constant_recording"].(bool)
 	if !ok {

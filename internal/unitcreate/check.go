@@ -10,6 +10,7 @@ import (
 
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
+	"configurator-backend/internal/unitpatch"
 )
 
 // UnitCreate — строка создания объекта вместе с дочерними строками.
@@ -155,6 +156,13 @@ func (c *checker) get(uid string) (index.Entry, error) {
 	return c.idx.Get(uid)
 }
 
+type checkerSource struct{ c *checker }
+
+func (s checkerSource) Unit(uid string) (index.Entry, bool) {
+	entry, err := s.c.get(uid)
+	return entry, err == nil
+}
+
 func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (UnitCreate, *Failure) {
 	spec := cloneRow(input)
 	doc, ok := c.kind(spec.Kind)
@@ -231,6 +239,10 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 	if spec.Kind == "camera" && spec.ParentID == nil {
 		if failed := c.checkCameraArchive(&spec, domainID, at); failed != nil {
 			return UnitCreate{}, failed
+		}
+		entry := index.Entry{Kind: spec.Kind, DomainID: domainID, Properties: spec.Properties}
+		if validation := unitpatch.ValidateRecording(entry, checkerSource{c}); validation != nil {
+			return UnitCreate{}, failure(validation.Code, at+validation.Field, validation.Params)
 		}
 	}
 	if spec.Kind == "camera" {
@@ -322,8 +334,7 @@ func (c *checker) checkProperties(spec UnitCreate, doc *kindDocument, at string)
 }
 
 var unsupportedProperties = map[string]bool{
-	"alarmKinds": true, "labels": true, "mac": true, "recordMode": true,
-	"replicaFrom": true, "rtspUrl": true,
+	"alarmKinds": true, "labels": true, "mac": true, "rtspUrl": true,
 }
 
 func unsupportedProperty(name string) bool { return unsupportedProperties[name] }

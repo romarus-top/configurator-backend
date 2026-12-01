@@ -1,8 +1,7 @@
 package httpapi
 
-// Стражи волны Е3 плана docs/plans/С-встроенные-хранилища.md (раздел 3, «Стражи бакенда»):
-// встроенное хранилище EmbeddedStorage.0 устройства не должно попадать в GET /units, менять
-// archiveId и extraArchives камеры и поднимать её version. Подделка воспроизводит хранилище по
+// Стражи волны Е3 после X6: EmbeddedStorage.0 попадает в GET /units как storage,
+// но не меняет archiveId и extraArchives камеры и не поднимает её version. Подделка воспроизводит хранилище по
 // стенду (Е1-1…Е1-7, docs/dev-notes/стенд-проверки-находки.md:403-419).
 
 import (
@@ -41,6 +40,7 @@ type edgeEnv struct {
 	ctx     context.Context // с токеном root
 	control string
 	live    *live.Manager
+	pubs    *recordingPublisher
 }
 
 // edgeFixturePatch задаёт всем камерам набора one-domain модель Virtual/Virtual: у неё есть
@@ -108,6 +108,7 @@ func newEdgeEnv(t *testing.T, fixturePatch []byte) *edgeEnv {
 	source := NewLiveIndexSource(cache, conn, versions, manager)
 	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
 	stepper := NewOperationStepper(120 * time.Second)
+	stepper.Publisher = pubs
 	stepper.Source = source
 	stepper.Sessions = sessions
 	stepper.Records = records
@@ -120,7 +121,7 @@ func newEdgeEnv(t *testing.T, fixturePatch []byte) *edgeEnv {
 			Catalog: kinds.Default()},
 	})
 	e := &edgeEnv{h: h, st: st, conn: conn, ctx: ngp.WithToken(t.Context(), session.Token),
-		control: control.URL, live: manager}
+		control: control.URL, live: manager, pubs: pubs}
 	// Первое чтение строит индекс и открывает подписку.
 	e.units(t)
 	return e
@@ -133,6 +134,8 @@ type edgeUnit struct {
 	ParentID   string         `json:"parentId"`
 	Version    string         `json:"version"`
 	Properties map[string]any `json:"properties"`
+	Writable   []string       `json:"writable"`
+	Status     map[string]any `json:"status"`
 }
 
 func (e *edgeEnv) units(t *testing.T) []edgeUnit {
@@ -173,13 +176,13 @@ func layout(units []edgeUnit) []string {
 	return out
 }
 
-// assertNoEdgeObjects — в GET /units нет вида storage и archive.edge, а архивов столько же, сколько без хранилищ.
-func assertNoEdgeObjects(t *testing.T, units []edgeUnit, wantArchives int) {
+// assertArchiveLayout — archive.edge по-прежнему нет, а серверных архивов столько же, сколько без хранилищ.
+func assertArchiveLayout(t *testing.T, units []edgeUnit, wantArchives int) {
 	t.Helper()
 	archives := 0
 	for _, unit := range units {
-		if unit.Kind == "storage" || unit.Kind == "archive.edge" {
-			t.Errorf("встроенное хранилище в GET /units: %+v", unit)
+		if unit.Kind == "archive.edge" {
+			t.Errorf("server-wide хранилище в GET /units: %+v", unit)
 		}
 		if strings.HasPrefix(unit.Kind, "archive.") {
 			archives++
@@ -188,6 +191,26 @@ func assertNoEdgeObjects(t *testing.T, units []edgeUnit, wantArchives int) {
 	if archives != wantArchives {
 		t.Errorf("архивов в GET /units %d, ожидали %d", archives, wantArchives)
 	}
+}
+
+func layoutWithoutStorage(units []edgeUnit) []string {
+	var out []edgeUnit
+	for _, unit := range units {
+		if unit.Kind != "storage" {
+			out = append(out, unit)
+		}
+	}
+	return layout(out)
+}
+
+func countStorage(units []edgeUnit) int {
+	n := 0
+	for _, unit := range units {
+		if unit.Kind == "storage" {
+			n++
+		}
+	}
+	return n
 }
 
 func countArchives(units []edgeUnit) int {
@@ -274,19 +297,22 @@ func edgeCameras(t *testing.T, st *fakengp.Store) (target, marker fakengp.Camera
 	return
 }
 
-// Путь «снимок»: набор с хранилищами даёт тот же состав GET /units, что и без них.
-func TestEdgeStorageSnapshotHasNoStorageObjects(t *testing.T) {
+// Путь «снимок»: storage виден как объект X6, а остальной состав и архивы камеры не меняются.
+func TestEdgeStorageSnapshotHasStorageObjects(t *testing.T) {
 	plain := newEdgeEnv(t, nil)
 	edge := newEdgeEnv(t, edgeFixturePatch(t))
 	if len(edge.st.EmbeddedStorages) == 0 {
 		t.Fatal("подделка не завела встроенных хранилищ")
 	}
 	want, got := plain.units(t), edge.units(t)
-	if !slices.Equal(layout(got), layout(want)) {
-		t.Fatalf("состав GET /units с хранилищами:\n%s\nбез хранилищ:\n%s",
-			strings.Join(layout(got), "\n"), strings.Join(layout(want), "\n"))
+	if !slices.Equal(layoutWithoutStorage(got), layout(want)) {
+		t.Fatalf("состав GET /units без storage с хранилищами:\n%s\nбез хранилищ:\n%s",
+			strings.Join(layoutWithoutStorage(got), "\n"), strings.Join(layout(want), "\n"))
 	}
-	assertNoEdgeObjects(t, got, countArchives(want))
+	if countStorage(got) != len(edge.st.EmbeddedStorages) {
+		t.Fatalf("storage в GET /units = %d, ожидали %d", countStorage(got), len(edge.st.EmbeddedStorages))
+	}
+	assertArchiveLayout(t, got, countArchives(want))
 	for _, unit := range want {
 		if unit.Kind != "camera" {
 			continue
@@ -302,7 +328,7 @@ func TestEdgeStorageSnapshotHasNoStorageObjects(t *testing.T) {
 
 // Пути «события хранилища» и «точечное обновление устройства»: правки EmbeddedStorage.0 шлют
 // ConfigChangedEvent пакета DeviceIpint, CameraChangedEvent камеры, ArchiveChangedEvent и
-// ComponentChangedEvent по …/MultimediaStorage.0 (Е1-7). Объект не появляется, камера не меняется.
+// ComponentChangedEvent по …/MultimediaStorage.0 (Е1-7). Storage удаляется и появляется, камера не меняется.
 func TestEdgeStorageEventsKeepCamera(t *testing.T) {
 	e := newEdgeEnv(t, edgeFixturePatch(t))
 	target, marker := edgeCameras(t, e.st)
@@ -329,10 +355,14 @@ func TestEdgeStorageEventsKeepCamera(t *testing.T) {
 		e.change(t, step.req)
 		e.settle(t, marker.VideoAP)
 		units := e.units(t)
-		if got := layout(units); !slices.Equal(got, wantLayout) {
+		if step.name == "removed" {
+			if countStorage(units) != countStorage(baseline)-1 {
+				t.Errorf("storage после removed: %d, ожидали %d", countStorage(units), countStorage(baseline)-1)
+			}
+		} else if got := layout(units); !slices.Equal(got, wantLayout) {
 			t.Errorf("%s: состав GET /units изменился:\n%s", step.name, strings.Join(got, "\n"))
 		}
-		assertNoEdgeObjects(t, units, wantArchives)
+		assertArchiveLayout(t, units, wantArchives)
 		if after := cameraArchives(e.unit(t, patchCamera)); after != before {
 			t.Errorf("%s: камера до %s, после %s", step.name, before, after)
 		}
@@ -363,7 +393,7 @@ func TestEdgeStoragePatchCamera(t *testing.T) {
 	if got := layout(units); !slices.Equal(got, layout(baseline)) {
 		t.Errorf("состав GET /units после PATCH изменился:\n%s", strings.Join(got, "\n"))
 	}
-	assertNoEdgeObjects(t, units, countArchives(baseline))
+	assertArchiveLayout(t, units, countArchives(baseline))
 	after := e.unit(t, patchCamera)
 	if after.Name != "Камера с хранилищем" {
 		t.Errorf("имя после PATCH %q", after.Name)
@@ -399,10 +429,10 @@ func TestEdgeStorageDeleteCameraAndDevice(t *testing.T) {
 	plain.settle(t, plainMarker.VideoAP)
 	edge.settle(t, marker.VideoAP)
 	want, got := plain.units(t), edge.units(t)
-	if !slices.Equal(layout(got), layout(want)) {
-		t.Fatalf("после DELETE камеры с хранилищами:\n%s\nбез:\n%s", strings.Join(layout(got), "\n"), strings.Join(layout(want), "\n"))
+	if !slices.Equal(layoutWithoutStorage(got), layout(want)) {
+		t.Fatalf("после DELETE камеры с хранилищами:\n%s\nбез:\n%s", strings.Join(layoutWithoutStorage(got), "\n"), strings.Join(layout(want), "\n"))
 	}
-	assertNoEdgeObjects(t, got, countArchives(want))
+	assertArchiveLayout(t, got, countArchives(want))
 
 	// Устройство метки удаляем в NGP: события REMOVED пакета, архива и компонентов (Е1-7).
 	var other fakengp.Camera
@@ -427,8 +457,8 @@ func TestEdgeStorageDeleteCameraAndDevice(t *testing.T) {
 		t.Errorf("пересборок с хранилищами %d, без %d (Е3-1)", a, b)
 	}
 	want, got = plain.units(t), edge.units(t)
-	if !slices.Equal(layout(got), layout(want)) {
-		t.Fatalf("после удаления устройства с хранилищами:\n%s\nбез:\n%s", strings.Join(layout(got), "\n"), strings.Join(layout(want), "\n"))
+	if !slices.Equal(layoutWithoutStorage(got), layout(want)) {
+		t.Fatalf("после удаления устройства с хранилищами:\n%s\nбез:\n%s", strings.Join(layoutWithoutStorage(got), "\n"), strings.Join(layout(want), "\n"))
 	}
-	assertNoEdgeObjects(t, got, countArchives(want))
+	assertArchiveLayout(t, got, countArchives(want))
 }

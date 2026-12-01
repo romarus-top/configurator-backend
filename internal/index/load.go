@@ -141,10 +141,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		for _, child := range node.Children {
 			switch child.Type {
 			case "DeviceIpint":
-				snapshot.Devices = append(snapshot.Devices, Device{
-					UID: child.UID, NodeUID: node.UID, Properties: child.Properties, SecretsSet: child.SecretsSet,
-					ETag: child.ConfigETag,
-				})
+				snapshot.Devices = append(snapshot.Devices, snapshotDevice(node.UID, child))
 			case "MultimediaStorage":
 				storageNodes[child.UID] = node.UID
 			case "AVDetector":
@@ -234,6 +231,25 @@ const (
 	listRequestBatchSize = 2000
 )
 
+func snapshotDevice(nodeUID string, unit ngp.Unit) Device {
+	device := Device{
+		UID: unit.UID, NodeUID: nodeUID, Properties: unit.Properties, SecretsSet: unit.SecretsSet, ETag: unit.ConfigETag,
+	}
+	setDeviceChildren(&device, unit.Children)
+	return device
+}
+
+func setDeviceChildren(device *Device, children []ngp.Unit) {
+	device.Embedded = nil
+	for _, child := range children {
+		if child.Type == "EmbeddedStorage" {
+			device.Embedded = append(device.Embedded, EmbeddedStorage{
+				UID: child.UID, AccessPoint: child.AccessPoint, Name: child.DisplayName, Properties: child.Properties,
+			})
+		}
+	}
+}
+
 // loadFullDevices дочитывает устройства по uid: укороченное устройство из детей узла не несёт
 // user и password (план 1.1, раздел 3.2: login ← DeviceIpint.user). Без права настройки устройств
 // NGP скрывает устройство по uid (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-162): такое
@@ -249,7 +265,8 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 	var units []ngp.Unit
 	for start := 0; start < len(uids); start += listRequestBatchSize {
 		end := min(start+listRequestBatchSize, len(uids))
-		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], vmWithProperties)
+		// Полное устройство несёт EmbeddedStorage; свойства каналов читаются отдельным потоковым RPC.
+		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], 5)
 		if err != nil {
 			slog.Warn("чтение устройств NGP по uid не выполнено", "devices", len(uids), "error", err)
 			return
@@ -267,6 +284,7 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 			devices[i].Properties = unit.Properties
 			devices[i].SecretsSet = unit.SecretsSet
 			devices[i].Full = true
+			setDeviceChildren(&devices[i], unit.Children)
 			if unit.ConfigETag != "" {
 				devices[i].ETag = unit.ConfigETag
 			}
@@ -313,18 +331,24 @@ func loadFullBindings(ctx context.Context, src deviceSource, bindings []Binding)
 // snapshotCamera переводит камеру ListCameras или BatchGetCameras в камеру снимка.
 func snapshotCamera(camera ngp.Camera) Camera {
 	converted := Camera{
-		AccessPoint: camera.AccessPoint,
-		DeviceID:    camera.DeviceID,
-		Name:        camera.DisplayName,
-		DisplayID:   camera.DisplayID,
-		IPAddress:   camera.IPAddress,
-		Port:        camera.Port,
-		Vendor:      camera.Vendor,
-		Model:       camera.Model,
-		GroupIDs:    append([]string(nil), camera.GroupIDs...),
-		Enabled:     camera.Enabled,
-		Activated:   camera.Activated,
-		Telemetry:   camera.Telemetry,
+		AccessPoint:    camera.AccessPoint,
+		DeviceID:       camera.DeviceID,
+		Name:           camera.DisplayName,
+		DisplayID:      camera.DisplayID,
+		IPAddress:      camera.IPAddress,
+		Port:           camera.Port,
+		Vendor:         camera.Vendor,
+		Model:          camera.Model,
+		GroupIDs:       append([]string(nil), camera.GroupIDs...),
+		Enabled:        camera.Enabled,
+		Activated:      camera.Activated,
+		Telemetry:      camera.Telemetry,
+		DefaultArchive: camera.DefaultArchive,
+	}
+	for _, binding := range camera.ArchiveBindings {
+		converted.ArchiveBindings = append(converted.ArchiveBindings, ArchiveBindingState{
+			StorageUID: binding.StorageUID, Replica: binding.Replica, Origin: binding.Origin,
+		})
 	}
 	for i, stream := range camera.Streams {
 		converted.Streams = append(converted.Streams, Stream{
