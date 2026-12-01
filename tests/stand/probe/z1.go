@@ -554,6 +554,20 @@ func probeZ1(nodes, creds map[string]string, out, phases string) {
 		mark("volro")
 		z.phaseVolRO(tag, gap)
 	}
+	// Этап 2.1, пробы томов (p21vol.go): только явно, после любой выбранной фазы — vol21rm.
+	vol21 := p21VolPhaseSet(phases)
+	if phases != "" {
+		for _, ph := range p21VolPhaseOrder {
+			if ph != "vol21rm" && vol21[ph] {
+				mark(ph)
+				z.phaseVol21(ph, tag)
+			}
+		}
+		if len(vol21) > 0 {
+			mark("vol21rm")
+			z.phaseVol21Rm()
+		}
+	}
 	// Этап 2.1, S1 (tests/stand/probe/p21arch.go): только по явному списку фаз.
 	for _, ph := range []string{"hist21", "bm21", "bind21", "edge21", "rec21", "rec21off"} {
 		if phases != "" && want(ph) {
