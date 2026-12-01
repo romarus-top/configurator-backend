@@ -785,10 +785,10 @@ prototypes:
       - "Маска, которую система не делает: refusal при privacyForced — 403 с params.reason: privacy; обычный refusal — без причины"
       - "Отказ политики: exportGrant.refusal — 403 с его текстом, в проверке заказа и при создании; камеры и поля не названы"
       - "Аренда PTZ: срок от ttlSec, продление, стоп, скорости от -1 до 1"
-      - "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events"
       - "Том: findVolumes с папкой (профиль 1.4) — только тома в папке и в подпапках; корень диска — все тома диска; без папки — как раньше"
       - "Хранилище: последний том и хранилище одной группой, хранилище не удалено — том не удалён, 422 LAST_VOLUME; удалено — удалён и том (POST /objects/delete и шаги операции)"
     allowed_skip:
+      - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", reason: "SKIP на любой системе: у eventsrc нет create, а в one-domain нет объекта eventsrc (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture; поведение — TestEventsrcFromNGP, TestPosRawOrderLimitNGP"}
       - {test: "Том: heldBy; события hold и bookmark идут в поток", reason: "нужен вид archive.incidents; хранилища инцидентов в NGP нет — Н-15, К-6"}
       - {test: "Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль", reason: "нужны features exportArea и exportTranscode — не объявляем: область и перекодирование П-С-65 не проверяла (план 2.1, раздел 2.2)"}
     known_fail:
