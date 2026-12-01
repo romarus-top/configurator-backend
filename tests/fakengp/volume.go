@@ -72,6 +72,13 @@ func fixtureVolumeProps(props, storageProps map[string]any) map[string]any {
 	return out
 }
 
+func normalizeVolumePath(path string) string {
+	if path == "/" || strings.HasSuffix(path, `:\`) {
+		return path
+	}
+	return strings.TrimRight(path, `/\`)
+}
+
 func joinVolumePath(dir, file string) string {
 	sep := "/"
 	if strings.Contains(dir, `\`) || (len(dir) == 2 && dir[1] == ':') {
@@ -97,11 +104,15 @@ type volumeSettings struct {
 	label      string
 	volumeID   string
 	size       uint64
+	format     bool
+	aesKey     string
 }
 
 func readVolumeSettings(child *configpb.Unit) volumeSettings {
 	var result volumeSettings
 	result.size = changeUint64Property(child, "volume_size")
+	result.format, _ = changeBoolProperty(child, "format")
+	result.aesKey = changeStringProperty(child, "aes_key_hex")
 	for _, property := range child.GetProperties() {
 		if property.GetId() != volumeTypeProp {
 			continue

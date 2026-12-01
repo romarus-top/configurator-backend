@@ -116,7 +116,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 		if groupIDs == nil {
 			groupIDs = cameraGroupIDsFromKnown(knownGroups, memberships[entry.camera.VideoAP])
 		}
-		items = append(items, makeDomainCamera(
+		items = append(items, s.makeDomainCamera(
 			*entry.camera, groupIDs, detectorsByCamera[entry.camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
 			s.opts.NoCameraFullAccess,
 		))
@@ -175,7 +175,7 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 				} else if s.nodeUnavailable(camera.NodeUID) {
 					resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 				} else {
-					resp.Items = append(resp.Items, makeDomainCamera(
+					resp.Items = append(resp.Items, s.makeDomainCamera(
 						camera, cameraGroupIDs(s.store, memberships[accessPoint]), detectorsByCamera[accessPoint], locator.GetView() != domainpb.ResourceLocator_BASIC,
 						s.opts.NoCameraFullAccess,
 					))
@@ -246,7 +246,7 @@ func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequ
 			} else if s.nodeUnavailable(found.NodeUID) {
 				resp.UnreachableObjects = append(resp.UnreachableObjects, ap)
 			} else {
-				resp.Items = append(resp.Items, makeDomainCamera(*found, cameraGroupIDs(s.store, memberships[found.VideoAP]),
+				resp.Items = append(resp.Items, s.makeDomainCamera(*found, cameraGroupIDs(s.store, memberships[found.VideoAP]),
 					detectorsByCamera[found.VideoAP], true, s.opts.NoCameraFullAccess))
 			}
 		}
@@ -259,7 +259,7 @@ func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequ
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:123-141, :252-258
-func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full, noFullAccess bool) *domainpb.Camera {
+func (s *Server) makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full, noFullAccess bool) *domainpb.Camera {
 	displayID := decoratedCameraDisplayID(camera)
 	ipAddress, _ := camera.Props["ip"].(string)
 	vendor, _ := camera.Props["vendor"].(string)
@@ -288,6 +288,8 @@ func makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, fu
 		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:2145-2151 — дети добавляются только в VIEW_MODE_FULL.
 		return result
 	}
+	// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:123-141 — FULL содержит архивные привязки и дорожки.
+	result.ArchiveBindings = s.makeDomainArchiveBindings(camera)
 	for _, stream := range camera.Streams {
 		displayID, _ := stream.Props["streamId"].(string)
 		// NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:637-646 — поля VideoStreaming.

@@ -98,6 +98,16 @@ type Binding struct {
 	Props      map[string]any
 }
 
+// Replication — репликация одной камеры в хранилище-приёмник.
+type Replication struct {
+	UID          string
+	StorageUID   string
+	CameraRef    string
+	Origin       string
+	BackupSource string
+	Props        map[string]any
+}
+
 // Detector — серверный детектор камеры на узле.
 type Detector struct {
 	Unit
@@ -131,6 +141,7 @@ type Store struct {
 	EmbeddedStorages []EmbeddedStorage
 	Volumes          []Volume
 	Bindings         []Binding
+	Replications     []Replication
 	Detectors        []Detector
 	FreeNodes        []Unit
 	Hidden           map[string]bool

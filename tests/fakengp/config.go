@@ -2,6 +2,7 @@ package fakengp
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base32"
 	"fmt"
 	"hash/maphash"
@@ -315,25 +316,27 @@ func (s *Server) nodeUnavailable(nodeUID string) bool {
 
 // configStoreIndex строится на один RPC: большой набор нельзя обходить заново для каждого uid.
 type configStoreIndex struct {
-	byDevice          map[string]*Camera
-	channelsByDevice  map[string][]*Camera
-	byVideoAP         map[string]*Camera
-	byChannel         map[string]*Camera
-	byMicrophone      map[string]*Camera
-	camerasByNode     map[string][]*Camera
-	byStorage         map[string]*Storage
-	storageByAP       map[string]*Storage
-	storagesByNode    map[string][]*Storage
-	embeddedByUID     map[string]*EmbeddedStorage
-	embeddedByAP      map[string]*EmbeddedStorage
-	embeddedByDevice  map[string]*EmbeddedStorage
-	byVolume          map[string]*Volume
-	volumesByStorage  map[string][]*Volume
-	byBinding         map[string]*Binding
-	bindingsByStorage map[string][]*Binding
-	cameraHasNode     map[string]bool
-	byDetector        map[string]*Detector
-	detectorsByNode   map[string][]*Detector
+	byDevice              map[string]*Camera
+	channelsByDevice      map[string][]*Camera
+	byVideoAP             map[string]*Camera
+	byChannel             map[string]*Camera
+	byMicrophone          map[string]*Camera
+	camerasByNode         map[string][]*Camera
+	byStorage             map[string]*Storage
+	storageByAP           map[string]*Storage
+	storagesByNode        map[string][]*Storage
+	embeddedByUID         map[string]*EmbeddedStorage
+	embeddedByAP          map[string]*EmbeddedStorage
+	embeddedByDevice      map[string]*EmbeddedStorage
+	byVolume              map[string]*Volume
+	volumesByStorage      map[string][]*Volume
+	byBinding             map[string]*Binding
+	bindingsByStorage     map[string][]*Binding
+	byReplication         map[string]*Replication
+	replicationsByStorage map[string][]*Replication
+	cameraHasNode         map[string]bool
+	byDetector            map[string]*Detector
+	detectorsByNode       map[string][]*Detector
 }
 
 // configIndex — индекс набора для RPC, построенный заново, только если набор изменился. Вызывается под s.mu.
@@ -387,6 +390,10 @@ func configFingerprint(st *Store) uint64 {
 	for i := range st.Bindings {
 		sep(st.Bindings[i].StorageUID, st.Bindings[i].CameraRef)
 	}
+	slice(len(st.Replications), unsafe.Pointer(unsafe.SliceData(st.Replications)))
+	for i := range st.Replications {
+		sep(st.Replications[i].UID, st.Replications[i].StorageUID, st.Replications[i].CameraRef)
+	}
 	slice(len(st.Detectors), unsafe.Pointer(unsafe.SliceData(st.Detectors)))
 	for i := range st.Detectors {
 		sep(st.Detectors[i].UID, st.Detectors[i].NodeUID)
@@ -404,7 +411,8 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 		storagesByNode: map[string][]*Storage{}, embeddedByUID: map[string]*EmbeddedStorage{},
 		embeddedByAP: map[string]*EmbeddedStorage{}, embeddedByDevice: map[string]*EmbeddedStorage{}, byVolume: map[string]*Volume{},
 		volumesByStorage: map[string][]*Volume{}, byBinding: map[string]*Binding{},
-		bindingsByStorage: map[string][]*Binding{}, cameraHasNode: map[string]bool{},
+		bindingsByStorage: map[string][]*Binding{}, byReplication: map[string]*Replication{},
+		replicationsByStorage: map[string][]*Replication{}, cameraHasNode: map[string]bool{},
 		byDetector: map[string]*Detector{}, detectorsByNode: map[string][]*Detector{},
 	}
 	if st == nil {
@@ -446,6 +454,11 @@ func newConfigStoreIndex(st *Store) *configStoreIndex {
 		idx.byBinding[archiveContextUID(binding.StorageUID, binding.CameraRef)] = binding
 		idx.bindingsByStorage[binding.StorageUID] = append(idx.bindingsByStorage[binding.StorageUID], binding)
 	}
+	for i := range st.Replications {
+		replication := &st.Replications[i]
+		idx.byReplication[replication.UID] = replication
+		idx.replicationsByStorage[replication.StorageUID] = append(idx.replicationsByStorage[replication.StorageUID], replication)
+	}
 	for i := range st.Detectors {
 		detector := &st.Detectors[i]
 		idx.byDetector[detector.UID] = detector
@@ -486,7 +499,7 @@ func (idx *configStoreIndex) deviceUID(uid string) bool {
 
 // archiveUID — uid пути MultimediaStorage: хранилище, том, привязка.
 func (idx *configStoreIndex) archiveUID(uid string) bool {
-	return idx.byStorage[uid] != nil || idx.byVolume[uid] != nil || idx.byBinding[uid] != nil
+	return idx.byStorage[uid] != nil || idx.byVolume[uid] != nil || idx.byBinding[uid] != nil || idx.byReplication[uid] != nil
 }
 
 func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
@@ -515,6 +528,12 @@ func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
 	}
 	if binding := idx.byBinding[uid]; binding != nil {
 		if storage := idx.byStorage[binding.StorageUID]; storage != nil {
+			return storage.NodeUID, true
+		}
+		return "", false
+	}
+	if replication := idx.byReplication[uid]; replication != nil {
+		if storage := idx.byStorage[replication.StorageUID]; storage != nil {
 			return storage.NodeUID, true
 		}
 		return "", false
@@ -672,6 +691,9 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 			unit.Stripped = false
 			return unit
 		}
+	}
+	if replication := idx.byReplication[uid]; replication != nil {
+		return replicationUnit(*replication, withProperties(mode))
 	}
 	if volume := idx.byVolume[uid]; volume != nil {
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:880-891, :2018-2042 — ArchiveConfigurator обслуживает uid тома.
@@ -874,6 +896,10 @@ func videoChannelUnit(camera Camera, stripped bool, mode int32) *configpb.UnitDe
 			boolProperty("enabled", enabled(camera.Props)),
 			stringProperty("display_name", channelDisplayName(camera)),
 		)
+		if value, ok := camera.ChannelProps["default_archive"].(string); ok {
+			// Стенд: docs/dev-notes/работа/stand_p21_bind_default.out.txt:77 — точка основного архива читается каналом.
+			unit.Properties = append(unit.Properties, stringProperty("default_archive", value))
+		}
 		// NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:644-658 — пустой сохранённый display_id не добавляется.
 		if value := rawChannelDisplayID(camera); value != "" {
 			unit.Properties = append(unit.Properties, stringProperty("display_id", value))
@@ -980,6 +1006,9 @@ func storageFromStore(idx *configStoreIndex, storage Storage, mode int32) *confi
 		// стенд — docs/dev-notes/работа/stand_streambind.out.txt:11-13), полная — только по uid привязки.
 		unit.Units = append(unit.Units, archiveContextUnit(unit, *binding, withProperties(mode), false))
 	}
+	for _, replication := range idx.replicationsByStorage[storage.UID] {
+		unit.Units = append(unit.Units, replicationUnit(*replication, withProperties(mode)))
+	}
 	return unit
 }
 
@@ -1040,6 +1069,10 @@ func volumeUnit(volume Volume, properties bool) *configpb.UnitDescriptor {
 	if hasPassword {
 		unit.Properties = append(unit.Properties, secretStringProperty("password", password))
 	}
+	if key, _ := volume.Props["aes_key_hex"].(string); key != "" {
+		// Стенд: docs/dev-notes/стенд-2.1-пробы.md:150 — чтение отдаёт другое значение, не заданный ключ.
+		unit.Properties = append(unit.Properties, stringProperty("aes_key_hex", fmt.Sprintf("%x", sha256.Sum256([]byte(key)))))
+	}
 	return unit
 }
 
@@ -1077,6 +1110,10 @@ func archiveContextUnit(storage *configpb.UnitDescriptor, binding Binding, prope
 			case int32:
 				unit.Properties = append(unit.Properties, intProperty(name, value))
 			}
+		}
+		if value, ok := binding.Props["specific_fps"].(float64); ok {
+			// Стенд: docs/dev-notes/стенд-2.1-пробы.md:74-75 — specific_fps хранится без проверки диапазона.
+			unit.Properties = append(unit.Properties, doubleProperty("specific_fps", value))
 		}
 		if value, ok := binding.Props["streaming_id"].(string); ok {
 			unit.Properties = append(unit.Properties, stringProperty("streaming_id", value))
@@ -1261,6 +1298,14 @@ func boolProperty(id string, value bool) *configpb.PropertyDescriptor {
 		Id:    id,
 		Type:  "bool",
 		Value: &configpb.PropertyDescriptor_ValueBool{ValueBool: value},
+	}
+}
+
+func doubleProperty(id string, value float64) *configpb.PropertyDescriptor {
+	return &configpb.PropertyDescriptor{
+		Id:    id,
+		Type:  "double",
+		Value: &configpb.PropertyDescriptor_ValueDouble{ValueDouble: value},
 	}
 }
 

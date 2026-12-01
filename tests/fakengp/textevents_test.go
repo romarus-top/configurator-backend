@@ -128,3 +128,16 @@ func TestTextEventPublished(t *testing.T) {
 		t.Fatalf("subjects = %v, не хватает %v", event.GetSubjects(), wantSubjects)
 	}
 }
+
+// TestTextEventsClearedByReset: /control/reset очищает журнал кассы, а не оставляет пустые элементы.
+func TestTextEventsClearedByReset(t *testing.T) {
+	e, server := newEnvServer(t)
+	postTextEvent(t, server, textSourceA, "20261113T145901.000", "чек 1")
+	if rec := postControlPath(t, server.ControlHandler(), "/control/reset", `{"fixture":"one-domain"}`); rec.Code != 200 {
+		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
+	}
+	got := readTextEvents(t, e, &eventspb.ReadTextEventsRequest{Range: textRange("20261113T145900.000", "20261113T145910.000")})
+	if len(got.GetItems()) != 0 {
+		t.Fatalf("после сброса журнал = %v", got.GetItems())
+	}
+}

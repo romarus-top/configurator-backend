@@ -142,6 +142,8 @@ func (s *Server) GetVolumesState(_ context.Context, req *archivepb.GetVolumesSta
 		state := &archivepb.VolumeState{
 			State: archivepb.VolumeState_MOUNTED, Progress: wrapperspb.UInt32(100),
 			Readonly: boolValue("readonly", volume.Props["readonly"]), CapacityBytes: capacity,
+			// Стенд: docs/dev-notes/стенд-2.1-пробы.md:150 — validKey всегда false, encrypted зависит от наличия ключа.
+			IsEncrypted: volume.Props["aes_key_hex"] != "", IsValidEncryptedKey: false,
 		}
 		// Стенд: docs/dev-notes/работа/stand_p13b_space_volro.out.txt:69,84 — новый block занимает
 		// 4 МиБ, object отдаёт used_bytes=0; capacity — логическая квота. У старых томов набора

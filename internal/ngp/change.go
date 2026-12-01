@@ -89,6 +89,10 @@ func (c *Conn) SetVolumeReadonly(ctx context.Context, volumeUID string, on bool)
 
 // ChangeConfig добавляет, частично изменяет и удаляет объекты одним вызовом ConfigurationService.ChangeConfig.
 func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []UnitChange, removed []UnitRemove) (ChangeResult, error) {
+	return c.changeConfig(ctx, added, changed, removed, false)
+}
+
+func (c *Conn) changeConfig(ctx context.Context, added []UnitAdd, changed []UnitChange, removed []UnitRemove, rawError bool) (ChangeResult, error) {
 	req := &configpb.ChangeConfigRequest{
 		Added:         make([]*configpb.Unit, 0, len(added)),
 		Changed:       make([]*configpb.Unit, 0, len(changed)),
@@ -126,6 +130,9 @@ func (c *Conn) ChangeConfig(ctx context.Context, added []UnitAdd, changed []Unit
 
 	resp, err := c.config.ChangeConfig(ctx, req)
 	if err != nil {
+		if rawError {
+			return ChangeResult{}, err
+		}
 		// Таймаут — неизвестный исход записи, а не ChangeResult.Failed (Н-60).
 		return ChangeResult{}, ToProblem(err)
 	}

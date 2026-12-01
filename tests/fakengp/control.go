@@ -53,6 +53,8 @@ type controlState struct {
 	failAfter       map[string]bool
 	formatDuration  time.Duration
 	volumeRemount   time.Duration
+	bookmarkDelay   time.Duration
+	backupLostReply bool
 	disks           map[diskSpaceKey]diskSpace
 	exportDelay     time.Duration
 	exportFail      bool
@@ -165,7 +167,14 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(s.telemetry)
 		clear(s.telemetryPresets)
 		s.telemetrySeq = 0
-		clear(s.textEvents)
+		// clear у среза обнуляет элементы, но не длину: журнал сбрасываем присваиванием.
+		s.textEvents = nil
+		clear(s.historyIntervals)
+		clear(s.historyTryLater)
+		clear(s.historyReadyAt)
+		clear(s.bookmarks)
+		clear(s.backups)
+		clear(s.volumeData)
 		s.mu.Unlock()
 		s.DisconnectEventChannels()
 		s.SetEventDelay(0)
@@ -184,6 +193,8 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(state.failAfter)
 		state.formatDuration = 0
 		state.volumeRemount = time.Second
+		state.bookmarkDelay = time.Second
+		state.backupLostReply = false
 		clear(state.disks)
 		state.exportDelay = defaultExportDelay
 		state.exportFail = false
@@ -560,6 +571,71 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		state.mu.Lock()
 		state.volumeRemount = time.Duration(body.MS) * time.Millisecond
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// UNVERIFIED: /control/bookmark-delay — задержка видимости новых отметок; тело {"ms":100}.
+	mux.HandleFunc("POST /control/bookmark-delay", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			MS int `json:"ms"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.MS < 0 || body.MS > 60000 {
+			http.Error(w, "ms — от 0 до 60000", http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.bookmarkDelay = time.Duration(body.MS) * time.Millisecond
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// UNVERIFIED: /control/history — управление интервалами и TRY_LATER источника, у NGP такой ручки нет.
+	// Тело: {"source":"<StorageSource>","intervals":[[begin,end],...],"tryLater":false};
+	// intervals заменяет список, если поле передано; tryLater=false снимает режим ожидания.
+	mux.HandleFunc("POST /control/history", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Source    string      `json:"source"`
+			Intervals *[][2]int64 `json:"intervals"`
+			TryLater  bool        `json:"tryLater"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || body.Source == "" {
+			http.Error(w, "нужен непустой source и корректные intervals", http.StatusBadRequest)
+			return
+		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.historyIntervals == nil {
+			s.historyIntervals = map[string][]archiveHistoryInterval{}
+		}
+		if s.historyTryLater == nil {
+			s.historyTryLater = map[string]bool{}
+		}
+		if body.Intervals != nil {
+			intervals := make([]archiveHistoryInterval, 0, len(*body.Intervals))
+			for _, interval := range *body.Intervals {
+				intervals = append(intervals, archiveHistoryInterval{begin: interval[0], end: interval[1]})
+			}
+			s.historyIntervals[body.Source] = intervals
+		}
+		if body.TryLater {
+			s.historyTryLater[body.Source] = true
+		} else {
+			delete(s.historyTryLater, body.Source)
+		}
+		delete(s.historyReadyAt, body.Source)
+		w.WriteHeader(http.StatusNoContent)
+	})
+	// UNVERIFIED: /control/backup-lost-reply {"on":true} — следующий MakeBackup применяется,
+	// но отвечает DEADLINE_EXCEEDED; on=false только выключает режим.
+	mux.HandleFunc("POST /control/backup-lost-reply", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			On bool `json:"on"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.backupLostReply = body.On
 		state.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	})

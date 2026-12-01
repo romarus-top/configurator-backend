@@ -11,11 +11,31 @@ import (
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 )
 
-// ListDirectory перечисляет корневые каталоги и неразмеченные устройства узла.
-// NGP: ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:200-224,2408-2499.
+// ListDirectory перечисляет корни или один известный каталог без рекурсии и нормализации регистра.
+// NGP: ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2149-2174,2199-2240,2408-2499.
 func (s *Server) ListDirectory(_ context.Context, req *configpb.ListDirectoryRequest) (*configpb.ListDirectoryResponse, error) {
 	s.mu.Lock()
-	entries := s.store.fakeRoots(req.GetNodeName())
+	path := req.GetPath()
+	if smbServerOnly(path) {
+		s.mu.Unlock()
+		// Стенд: docs/dev-notes/стенд-2.1-пробы.md:148 — gRPC OK, PERMISSIONS_ERROR в теле.
+		return &configpb.ListDirectoryResponse{Error: &configpb.FSError{Status: configpb.FSError_PERMISSIONS_ERROR}}, nil
+	}
+	var entries []*configpb.FileInfo
+	if path == "" {
+		entries = s.store.fakeRoots(req.GetNodeName())
+	} else {
+		path = normalizeVolumePath(path)
+		if !absoluteSpacePath(path) {
+			s.mu.Unlock()
+			return &configpb.ListDirectoryResponse{Error: &configpb.FSError{Status: configpb.FSError_INVALID_PATH}}, nil
+		}
+		if !s.directoryKnownLocked(req.GetNodeName(), path) {
+			s.mu.Unlock()
+			// Стенд: docs/dev-notes/стенд-2.1-пробы.md:149 — регистр различается, несуществующий путь даёт NOT_FOUND.
+			return &configpb.ListDirectoryResponse{Error: &configpb.FSError{Status: configpb.FSError_NOT_FOUND}}, nil
+		}
+	}
 	s.mu.Unlock()
 	filtered := entries[:0]
 	for _, entry := range entries {
@@ -40,6 +60,41 @@ func (s *Server) ListDirectory(_ context.Context, req *configpb.ListDirectoryReq
 		resp.NextPageToken = strconv.Itoa(end)
 	}
 	return resp, nil
+}
+
+func smbServerOnly(path string) bool {
+	if strings.HasPrefix(path, `\\`) {
+		_, share, _ := splitUNC(path)
+		return share == ""
+	}
+	if rest, ok := strings.CutPrefix(strings.ToLower(path), "smb://"); ok {
+		return rest != "" && !strings.Contains(rest, "/")
+	}
+	return false
+}
+
+func (s *Server) directoryKnownLocked(node, path string) bool {
+	node = strings.TrimPrefix(node, "hosts/")
+	for _, root := range s.store.fakeRoots(node) {
+		if root.GetType() == configpb.EFileType_DIRECTORY && normalizeVolumePath(root.GetPath()) == path {
+			return true
+		}
+	}
+	for _, volume := range s.store.Volumes {
+		storage, ok := s.storageByUID(volume.StorageUID)
+		volumePath, _ := volume.Props[volumePathProp].(string)
+		if ok && storage.NodeUID == node && normalizeVolumePath(volumePath) == path {
+			return true
+		}
+	}
+	s.control.mu.Lock()
+	defer s.control.mu.Unlock()
+	for key := range s.control.disks {
+		if key.node == node && normalizeVolumePath(key.path) == path {
+			return true
+		}
+	}
+	return false
 }
 
 type diskSpaceKey struct {
