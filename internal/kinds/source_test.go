@@ -18,11 +18,14 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 	}
 
 	sourcedReadOnly := map[string]bool{
-		"server.allocated": true,
-		"camera.codec":     true,
-		"camera.ptz":       true,
-		"stream.codec":     true,
-		"stream.streamId":  true,
+		"server.allocated":  true,
+		"camera.codec":      true,
+		"camera.ptz":        true,
+		"camera.ptzEnabled": true,
+		"camera.presetMax":  true,
+		"camera.presets":    true,
+		"stream.codec":      true,
+		"stream.streamId":   true,
 		// ADR-018, правка Т1и: логин тома NAS читается из user, правки тома NAS на NGP нет.
 		"volume.login": true,
 	}
@@ -77,6 +80,9 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"camera.stream":               {From: "archiveBinding", Name: "stream_index"},
 		"camera.privacyMasks":         {From: "privacyMask", Name: "privacy_mask"},
 		"camera.ptz":                  {From: "Telemetry", Name: "Telemetry"},
+		"camera.ptzEnabled":           {From: "Telemetry", Name: "enabled"},
+		"camera.presetMax":            {From: "Telemetry", Name: "maximum_preset_count"},
+		"camera.presets":              {From: "Telemetry", Name: "GetPresetsInfo"},
 		"camera.password":             {Name: "password", SecretPresence: true},
 		"camera.login":                {From: "device", Name: "user"},
 		"camera.short":                {From: "serviceData", Name: "short"},

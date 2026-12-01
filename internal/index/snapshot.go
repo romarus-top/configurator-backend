@@ -66,8 +66,11 @@ type Camera struct {
 	// ChannelLoaded — пакет видеоканалов прочитан и канал камеры в нём есть: группа channel полная.
 	ChannelLoaded bool
 	// ChannelUID — uid видеоканала NGP из пакета каналов; по нему пишутся name и identifier (план 1.1, раздел 3.2).
-	ChannelUID string
-	Telemetry  bool
+	ChannelUID           string
+	Telemetry            bool
+	TelemetryAccessPoint string
+	TelemetryEnabled     bool
+	PresetMax            int32
 }
 
 // PrivacyMask — дочерний объект видеоканала; порядок сохраняется для сопоставления по позиции (В-72).
@@ -154,4 +157,6 @@ type Entry struct {
 	Status      Status          `json:"-"`
 	Version     string          `json:"-"`
 	Order       int             `json:"-"`
+	// TelemetryAccessPoint — точка TelemetryControl камеры из ListCameras; внешний uid из неё не строится.
+	TelemetryAccessPoint string `json:"-"`
 }

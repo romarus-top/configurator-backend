@@ -179,6 +179,8 @@ func TestCameraCardProperties(t *testing.T) {
 		"res":        "1920x1080",
 		"codec":      "H.264",
 		"ptz":        true,
+		"ptzEnabled": true,
+		"presetMax":  int32(16),
 		"archiveId":  "50000001-0000-4000-8000-000000000000",
 		// ArchiveContext.constant_recording=true привязки (recordMode=always набора, задача F2).
 		"recordMode": "always",

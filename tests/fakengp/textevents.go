@@ -31,9 +31,24 @@ func (s *Server) controlTextEvent(w http.ResponseWriter, r *http.Request) {
 		GroupID       string   `json:"groupId"`
 		LinkedCameras []string `json:"linkedCameras"`
 		Node          string   `json:"node"`
+		Clear         bool     `json:"clear"`
 	}
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil || body.Source == "" {
 		http.Error(w, "нужен непустой source и корректный JSON", http.StatusBadRequest)
+		return
+	}
+	if body.Clear {
+		s.mu.Lock()
+		kept := s.textEvents[:0]
+		for _, event := range s.textEvents {
+			if event.GetTextSource().GetAccessPoint() != body.Source {
+				kept = append(kept, event)
+			}
+		}
+		s.textEvents = kept
+		s.mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte("{}\n"))
 		return
 	}
 	s.mu.Lock()
@@ -64,6 +79,25 @@ func (s *Server) controlTextEvent(w http.ResponseWriter, r *http.Request) {
 	event.Data = []*eventspb.TextEvent_TextTuple{{Timestamp: body.Timestamp, Text: body.Text, Json: body.JSON}}
 	s.mu.Lock()
 	s.textEvents = append(s.textEvents, proto.Clone(event).(*eventspb.TextEvent))
+	// UNVERIFIED: для сценария стенда журнал источника хранит последние 200 строк;
+	// глубина журнала живого NGP зависит от его событийной базы (В-98).
+	count := 0
+	for _, item := range s.textEvents {
+		if item.GetTextSource().GetAccessPoint() == body.Source {
+			count++
+		}
+	}
+	if count > 200 {
+		kept := s.textEvents[:0]
+		for _, item := range s.textEvents {
+			if item.GetTextSource().GetAccessPoint() == body.Source && count > 200 {
+				count--
+				continue
+			}
+			kept = append(kept, item)
+		}
+		s.textEvents = kept
+	}
 	s.mu.Unlock()
 	subjects := []string{event.GetEntirety().String(), body.Source}
 	subjects = append(subjects, body.LinkedCameras...)

@@ -1408,3 +1408,25 @@
 - **Проверка:** `go vet ./...`, `go test -race ./tests/fakengp/... ./internal/ngp/...`, `go test ./...` — зелёные; живой NGP и приёмка WebUI не запускались по brief.
 - **Следующим волнам:** планы записи используют существующие `UnitAdd`/`UnitChange`/`UnitRemove`; `DefaultArchive` переводит точку камеры в uid канала; пароли и `aes_key_hex` адаптер не журналирует.
 - **Ревью (Claude, 2026-12-01):** принято без правок. Сверено: типы `specific_fps` (double) и `prerecord_sec` (int) — `../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:244`, `:625`; `ListBookmarks` — унарный с токеном-uid (`BookmarkService.cpp:2028-2088`), широковещательной разбивки нет. `ArchiveContexts` читает привязки через `BatchGetCameras`: `is_default` есть только в доменной камере, В-41 касается `ListUnits*`.
+
+
+### 2026-12-01 · p21-x9 · PTZ, пресеты и касса
+- **PTZ:** `internal/ptz` держит аренду 1–5 с в SharedKV `ptz/<uid>`, продлевает сессию NGP через KeepAlive, по TTL и DELETE останавливает оси и освобождает её. Скорости пяти осей проверяются до RPC; занятость другим пользователем — 409 BUSY (К-47).
+- **HTTP и пресеты:** объявлены пять операций X9 (всего 32). Камера получает TelemetryAccessPoint, `ptzEnabled` и `presetMax` из ListCameras; пресеты читаются и меняются только через TelemetryService (В-99), без отдельного хранилища бакенда.
+- **POS:** `listUnitPosRaw` читает последние строки ReadTextEvents и отдаёт их от старых к новым с limit 1…200. `/test/events pos.raw` переводит внешний uid источника в NGP-точку; подделка поддерживает clear и журнал 200 строк (её глубина — UNVERIFIED для живого NGP, В-98).
+- **Файлы:** новые `internal/ptz`, `internal/httpapi/{ptz,preset,pos}.go`, `internal/standreset/pos.go`; изменены адаптер Telemetry/ListCameras, индекс камеры, capabilities, test-support и поддельные Telemetry/TextEvent.
+- **TDD:** оборванный раунд оставил красные пресеты и счётчики capabilities; затем RED показал отсутствие HTTP presets/POS и pos.raw. Сквозной тест POS идёт через HTTP → управление поддельным NGP → gRPC ReadTextEvents; PTZ и пресеты проверены на bufconn.
+- **Проверка:** `go vet ./...`, `go test ./...`, полный `go test -race ./...`, gofmt и `git diff --check` — зелёные. `make accept PROTOTYPE=2.1` не запустилась: нет `deploy/dev.env`; файл не создавался и не читался.
+- **UNVERIFIED:** живой NGP не запускался; права ролей кроме поддельных, last-lease-wins при равном приоритете и глубина POS остаются по П-С-63/64. Строки пресетов с офлайн-именами и PTZ через COM остаются known_fail по В-99 и решению A7.
+
+
+### 2026-12-01 · p21-x9-r2 · Аренда двух экземпляров и независимые камеры
+- **Исправлено:** цикл PTZ перед KeepAlive и остановкой перечитывает `ptz/<uid>`. Продление той же пары пользователь+сессия переносит новый expiresAt в локальный цикл; чужая, снятая или нечитаемая запись завершает цикл без команд устройству.
+- **Финализация:** `stopped:true` пишется через CAS только при совпавших пользователе, сессии и expiresAt, поэтому продление между чтением и CAS отменяет остановку. При одновременном сроке двух экземпляров только победитель CAS вызывает stopMovement и TelemetryRelease; повторный DELETE и гонка не дают второй остановки.
+- **Блокировки:** Lease/Stop/секция run сериализуются mutex на uid камеры. Глобальный mutex защищает только running/closed/locks и не удерживается на RPC или SharedKV, поэтому зависший KeepAlive одной камеры не блокирует остальные.
+- **TDD:** RED `TestPtzLeaseRenewedByOtherInstance` — KeepAlive после продления B не выполнен, A завершил аренду; RED `TestPtzCamerasIndependent` — Lease камеры 2 ждал KeepAlive камеры 1; RED `TestPtzLeaseRenewedBetweenStopReadAndCAS` — A завершил аренду после продления перед CAS. Все тесты на ручных часах зелёные, `go test -race ./internal/ptz/` и полный `go test -race ./...` зелёные.
+- **К-47:** второй пользователь действующей аренды получает 409 BUSY. Это допустимо до стендовой проверки равных приоритетов П-С-63 (план 2.1:405), last-lease-wins не выдумываем.
+- **POS:** чтение и test-events принимают только kind `eventsrc`, NGP-источник — `Entry.NGPUID` TextEventSource; своего буфера бакенда нет. В unit/сквозном тесте eventsrc вставляется в индекс напрямую; каталог и боевой набор источника X9 не менял.
+- **Подделка и UNVERIFIED:** `/control/text-event` получил clear и хранение последних 200 строк источника. Глубина журнала живого NGP не подтверждена (В-98), приоритеты ролей и равный приоритет PTZ — П-С-63.
+- **Проверка:** `go vet ./...`, полный race, gofmt и `git diff --check` зелёные. `make accept` по brief не запускался, его выполняет Claude.
+- **Ревью (Claude, 2026-12-01):** принято после раунда r2 — аренда сверяется с SharedKV, CAS-остановка, замки по камере проверены, `go test -race ./internal/ptz/` зелёный. Открыто: вида `eventsrc` нет в каталоге и индексе — строка кассы `api-devices.js:1857` на приёмке не пройдёт; `make accept` — после слияния.

@@ -92,6 +92,41 @@ func (c *Conn) TelemetryIris(ctx context.Context, accessPoint string, sessionID 
 	return err
 }
 
+func (c *Conn) TelemetryFocus(ctx context.Context, accessPoint string, sessionID int32, value float64, continuous bool) error {
+	if err := ctx.Err(); err != nil {
+		return notSentError{err}
+	}
+	_, err := ptz.NewTelemetryServiceClient(c.cc).Focus(ctx, &ptz.CommonRequest{
+		AccessPoint: accessPoint, SessionId: sessionID, Mode: &ptz.Capabilities{IsContinuous: continuous}, Value: value,
+	})
+	return err
+}
+
+// TelemetryPresetInfo — номер и сохранённое положение из GetPresetsInfo.
+type TelemetryPresetInfo struct {
+	Position int32
+	Preset   TelemetryPreset
+}
+
+// TelemetryPresets читает фактические записи пресетов с устройства и конфигурации NGP.
+func (c *Conn) TelemetryPresets(ctx context.Context, accessPoint string) ([]TelemetryPresetInfo, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, notSentError{err}
+	}
+	resp, err := ptz.NewTelemetryServiceClient(c.cc).GetPresetsInfo(ctx, &ptz.GetPresetsInfoRequest{AccessPoint: accessPoint})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]TelemetryPresetInfo, 0, len(resp.GetPresetInfo()))
+	for _, item := range resp.GetPresetInfo() {
+		out = append(out, TelemetryPresetInfo{Position: item.GetPosition(), Preset: TelemetryPreset{
+			Label: item.GetLabel(), SavedOnDevice: item.GetSavedOnDevice(),
+			AbsolutePan: item.GetAbsolutePan(), AbsoluteTilt: item.GetAbsoluteTilt(), AbsoluteZoom: item.GetAbsoluteZoom(),
+		}})
+	}
+	return out, nil
+}
+
 // TelemetrySetPreset вызывает SetPreset2 и возвращает его EErrorCode без превращения в gRPC-ошибку.
 func (c *Conn) TelemetrySetPreset(ctx context.Context, accessPoint string, sessionID, position int32, label string) (string, error) {
 	if err := ctx.Err(); err != nil {

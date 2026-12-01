@@ -30,6 +30,10 @@ type Camera struct {
 	Streams     []VideoStream
 	Detectors   []Detector
 	Telemetry   bool
+	// TelemetryAccessPoint — точка TelemetryControl для TelemetryService; Enabled — выключатель PTZ.
+	TelemetryAccessPoint string
+	TelemetryEnabled     bool
+	PresetMax            int32
 	// Access — Camera.camera_access текущей сессии (ECameraAccess); запись требует CameraAccessFull.
 	// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910, :2131-2143
 	Access int32
@@ -163,6 +167,11 @@ func convertCamera(item *domainpb.Camera) Camera {
 		Activated:   item.GetIsActivated(),
 		Telemetry:   len(item.GetPtzs()) > 0,
 		Access:      int32(item.GetCameraAccess()),
+	}
+	if len(item.GetPtzs()) > 0 {
+		camera.TelemetryAccessPoint = item.GetPtzs()[0].GetAccessPoint()
+		camera.TelemetryEnabled = item.GetPtzs()[0].GetEnabled()
+		camera.PresetMax = item.GetPtzs()[0].GetCapabilities().GetMaximumPresetCount()
 	}
 	for _, stream := range item.GetVideoStreams() {
 		camera.Streams = append(camera.Streams, VideoStream{

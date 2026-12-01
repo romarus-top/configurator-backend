@@ -25,6 +25,7 @@ import (
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/ptz"
 	"configurator-backend/internal/serverdisks"
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/standreset"
@@ -83,6 +84,8 @@ func main() {
 		}
 		defer conn.Close()
 		deps.Conn = conn
+		deps.PTZ = ptz.New(conn, conn, nil)
+		defer deps.PTZ.Close()
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		if cfg.TestStand == "ngp" {
