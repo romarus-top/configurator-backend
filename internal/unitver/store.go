@@ -318,7 +318,7 @@ func (s *Store) PrepareAcquire(ctx context.Context, kv KV, recs map[string]Recor
 				}
 			}
 		}
-		if !have || r.Epoch == "" {
+		if !have {
 			epoch, err := newEpoch()
 			if err != nil {
 				return nil, nil, "", err
@@ -399,6 +399,18 @@ func (s *Store) PrepareFinish(recs map[string]Record, owner string, upd map[stri
 			}
 			if u.Bump {
 				n.N = r.N + 1
+			}
+			if (u.SetProps || u.Bump) && n.Epoch == "" {
+				// Запись без эпохи (props без версии) получает эпоху, только когда операция правда что-то
+				// записала: иначе ApplyRecord не применит props (вид storage, X6). Захват без изменений эпоху
+				// не выдаёт — неудачная операция не меняет видимую версию (api-storage.js:430).
+				epoch, err := newEpoch()
+				if err != nil {
+					return nil, nil, err
+				}
+				n.Epoch = epoch
+				n.N = max(n.N, 1)
+				n.V = FormatV
 			}
 		}
 		value, err := encode(n)
