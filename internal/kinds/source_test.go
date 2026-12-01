@@ -94,6 +94,8 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"volume.password":             {Name: "password", SecretPresence: true},
 		"volume.login":                {From: "index", Name: "user"},
 		"volume.writeStopped":         {From: "index", Name: "readonly"},
+		"volume.encrypted":            {From: "index", Name: "aes_key_hex"},
+		"volume.encryptionKey":        {Name: "aes_key_hex", SecretPresence: true},
 	}
 
 	for key, expected := range want {

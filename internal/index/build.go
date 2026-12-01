@@ -239,13 +239,18 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		if properties == nil {
 			properties = map[string]any{}
 		}
+		// План 2.1, X4: ключ AES object-тома NGP не отдаёт (адаптер отсеивает aes_key_hex), есть только
+		// признак непустого значения — том зашифрован (стенд-2.1-пробы.md:150).
+		if volume.SecretsSet[aesKeyProperty] {
+			properties["encrypted"] = true
+		}
 		entry := Entry{
 			UID:        extid.FromNGP(volume.UID),
 			NGPUID:     volume.UID,
 			Name:       volume.Name,
 			DomainID:   domainID,
 			Properties: properties,
-			Secrets:    secretPresence("volume", volume.SecretsSet),
+			Secrets:    secretPresence("volume", volumeSecretNames(volume.SecretsSet)),
 		}
 		parentID, ok := storageIDs[volume.StorageUID]
 		if ok {
@@ -743,6 +748,25 @@ func addSourcedValue(properties map[string]any, kind, prop, from string, value a
 		return
 	}
 	properties[prop] = value
+}
+
+// aesKeyProperty — ключ шифрования object-тома в NGP (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:83).
+const aesKeyProperty = "aes_key_hex"
+
+// volumeSecretNames переводит имена секретов NGP тома в имена свойств контракта: aes_key_hex —
+// encryptionKey (vms.volume/1 1.6).
+func volumeSecretNames(set map[string]bool) map[string]bool {
+	if !set[aesKeyProperty] {
+		return set
+	}
+	result := make(map[string]bool, len(set))
+	for name, present := range set {
+		if name != aesKeyProperty {
+			result[name] = present
+		}
+	}
+	result["encryptionKey"] = true
+	return result
 }
 
 func secretPresence(kind string, values map[string]bool) map[string]bool {

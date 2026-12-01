@@ -68,6 +68,8 @@ var sourceEntries = []sourceEntry{
 	{kind: "volume", prop: "password", source: PropertySource{Name: "password", SecretPresence: true}},                      // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1965
 	{kind: "volume", prop: "login", source: PropertySource{From: SourceIndex, Name: "user"}},                                // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1964; у object-тома — connection_params.user
 	{kind: "volume", prop: "writeStopped", source: PropertySource{From: SourceIndex, Name: "readonly"}},                     // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1970,1990
+	{kind: "volume", prop: "encrypted", source: PropertySource{From: SourceIndex, Name: "aes_key_hex"}},                     // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:83, :1474; непустой ключ — том зашифрован (стенд-2.1-пробы.md:150)
+	{kind: "volume", prop: "encryptionKey", source: PropertySource{Name: "aes_key_hex", SecretPresence: true}},              // NGP: там же; значение NGP хранит не то, что задано (стенд-2.1-пробы.md:150), поэтому только признак
 }
 
 var sources = func() map[string]map[string]PropertySource {

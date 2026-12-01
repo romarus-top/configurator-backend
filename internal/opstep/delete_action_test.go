@@ -4,6 +4,7 @@ import (
 	"configurator-backend/tests/fakengp"
 	"configurator-backend/tests/fakengp/data"
 	"context"
+	"encoding/json"
 
 	"strings"
 	"testing"
@@ -345,7 +346,10 @@ func TestDeleteFailedButGoneIsOK(t *testing.T) {
 	}
 	postStepControl(t, e, "/control/fail-next", `{"method":"ChangeConfig","n":1,"after":true}`)
 	e.server.ResetCalls()
-	final := runCreation(t, e, []oprec.Item{deleteItem(t, stepBlockStorage)})
+	// keepFiles: одно удаление хранилища без стирания томов по одному (план 2.1, X4)
+	item := deleteItem(t, stepBlockStorage)
+	item.Req = json.RawMessage(`{"keepFiles":true}`)
+	final := runCreation(t, e, []oprec.Item{item})
 	if got := e.server.Calls()[configpb.ConfigurationService_ChangeConfig_FullMethodName]; got != 1 {
 		t.Fatalf("ChangeConfig = %d, ожидали одно удаление", got)
 	}

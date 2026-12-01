@@ -193,9 +193,11 @@ func TestKindsMatchFixture(t *testing.T) {
 				}
 			}
 			if code == "volume" {
-				propertiesName = "план 1.3б: writeStopped тома из набора пина (NEW_PROPERTIES)"
+				propertiesName = "план 1.3б и 2.1: writeStopped, attachExisting и шифрование тома из набора пина (NEW_PROPERTIES)"
 				wantProperties = cloneProperties(wantProperties)
-				wantProperties["writeStopped"] = got.Schema.Properties["writeStopped"]
+				for _, name := range []string{"writeStopped", "attachExisting", "encrypted", "encryptionKey"} {
+					wantProperties[name] = got.Schema.Properties[name]
+				}
 			}
 			t.Run(propertiesName, func(t *testing.T) {
 				gotNames := propertyNames(got.Schema.Properties)
@@ -210,6 +212,13 @@ func TestKindsMatchFixture(t *testing.T) {
 			}
 			t.Run("план 1.3, раздел 2.3: только реализованные команды и capabilities", func(t *testing.T) {
 				wantActions := fixtureIDs(want.Actions)
+				// План 2.1, X4: команды тома 1.6 и findVolumes хранилища — из набора пина (NEW_FIELDS)
+				switch code {
+				case "volume":
+					wantActions = []string{"format", "generateKey"}
+				case "archive.local":
+					wantActions = []string{"findVolumes"}
+				}
 				wantActions = slices.DeleteFunc(wantActions, func(id string) bool {
 					return slices.Contains(droppedActions[code], id)
 				})
@@ -222,6 +231,10 @@ func TestKindsMatchFixture(t *testing.T) {
 				if code == "folder" {
 					// План 1.3б: capabilities папки — из набора пина, с move (NEW_FIELDS)
 					wantCaps = []string{"create", "rename", "move", "delete"}
+				}
+				if code == "volume" {
+					// План 2.1, X4: удаление тома объявляет система (CAPABILITIES_ADD)
+					wantCaps = append(wantCaps, "delete")
 				}
 				if !slices.Equal(got.Capabilities, wantCaps) {
 					t.Errorf("capabilities = %v; ожидалось %v", got.Capabilities, wantCaps)
@@ -253,7 +266,7 @@ func TestKindsMatchFixture(t *testing.T) {
 		}
 	})
 
-	t.Run("profiles: 19 профилей набора; план 1.3б — сервер 1.3 и том 1.2 (PROFILE_VERSIONS)", func(t *testing.T) {
+	t.Run("profiles: 19 профилей набора; план 1.3б и 2.1 — сервер 1.3, том 1.6, архив 1.2 (PROFILE_VERSIONS)", func(t *testing.T) {
 		if len(catalog.Profiles) != 19 {
 			t.Errorf("профилей = %d; ожидалось 19", len(catalog.Profiles))
 		}
@@ -271,8 +284,14 @@ func TestKindsMatchFixture(t *testing.T) {
 				profile["version"] = "1.3"
 				profile["status"] = []any{"class", "disks", "fingerprint", "gpu", "ownConfig", "telemetry"}
 			case "vms.volume/1":
+				// План 2.1, X4: том 1.6 без recordsFrom и recordsTo (В-104)
+				profile["version"] = "1.6"
+				profile["properties"] = []any{"account", "attachExisting", "bucket", "confirmShrinkBytes", "dir", "disk", "enabled",
+					"encrypted", "encryptionKey", "endpoint", "file", "host", "keyId", "login", "mode", "password", "path", "port",
+					"proto", "region", "secret", "sizeBytes", "state", "style", "writeStopped"}
+				profile["status"] = []any{"incidentsAtRisk", "incidentsLost", "keyRequired", "shrinkPendingBytes", "usedPercent"}
+			case "vms.archive/1":
 				profile["version"] = "1.2"
-				profile["properties"] = append(profile["properties"].([]any), "writeStopped")
 			}
 		}
 		if !reflect.DeepEqual(catalog.Profiles, want) {

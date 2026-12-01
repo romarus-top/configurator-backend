@@ -20,12 +20,25 @@ NEW_FIELDS = (
     ("domain", "nameSchema"),
     # План 1.3б, раздел 2.3: перенос папки — capabilities с move (../consolem/tests/api-domains.js:348)
     ("folder", "capabilities"),
+    # План 2.1, раздел 2.3, X4: vms.volume/1 1.6 и vms.archive/1 1.2 — keepFiles, keyRequired, команды
+    # findVolumes и generateKey (../consolem/api/profiles/vms.volume.md:56-59, vms.archive.md:29).
+    # Команды отбирает ACTIONS_KEEP: replicateFrom не объявляем (В-91).
+    ("volume", "deleteOptions"),
+    ("volume", "statusSchema"),
+    ("volume", "actions"),
+    ("archive.local", "deleteOptions"),
+    ("archive.local", "actions"),
 )
 
 # Свойства схемы вида из набора пина (план 1.3б, раздел 2.3). Порядок — как в наборе пина.
 NEW_PROPERTIES = (
     # vms.volume/1 1.2: «только чтение» тома (../consolem/api/profiles/vms.volume.md:40)
     ("volume", "writeStopped"),
+    # vms.volume/1 1.3 и 1.6 (../consolem/api/profiles/vms.volume.md:56, :59); recordsFrom и recordsTo
+    # не объявляем: источника в NGP нет (В-104)
+    ("volume", "attachExisting"),
+    ("volume", "encrypted"),
+    ("volume", "encryptionKey"),
 )
 
 # Версии профилей выше базовой ревизии (план 1.3б, раздел 2.3; В-86, В-87): версия и имена полей,
@@ -35,7 +48,11 @@ PROFILE_VERSIONS = {
     # в том же поле status.disks (:46). ownConfig бакенд не отдаёт: источника нет (В-86, :49).
     "vms.server/1": ("1.3", {"status": ("ownConfig",)}),
     # 1.2 — writeStopped (../consolem/api/profiles/vms.volume.md:40)
-    "vms.volume/1": ("1.2", {"properties": ("writeStopped",)}),
+    # 1.3–1.6 — attachExisting, шифрование, keyRequired (vms.volume.md:56-59); recordsFrom и recordsTo — В-104
+    "vms.volume/1": ("1.6", {"properties": ("writeStopped", "attachExisting", "encrypted", "encryptionKey"),
+                             "status": ("keyRequired",)}),
+    # 1.2 — keepFiles хранилища (../consolem/api/profiles/vms.archive.md:29); replicateFrom — В-91
+    "vms.archive/1": ("1.2", {}),
 }
 
 KIND_ORDER = (
@@ -89,6 +106,7 @@ UNSOURCED = {
     "archive.local": ("admits", "encrypted", "provider", "recordMode"),
     "volume": (
         "account",
+        "attachExisting",
         "bucket",
         "confirmShrinkBytes",
         "dir",
@@ -118,10 +136,16 @@ UNSOURCED = {
 CAPABILITIES_DROP = {
     "server": ("create",),
 }
+# План 2.1, X4: том удаляет шаг delete (ArchiveVolume, LAST_VOLUME — проверка бакенда), а набор контракта
+# возможность delete тому не объявляет — объявляет система (../consolem/tests/harness.js:272-276).
+CAPABILITIES_ADD = {
+    "volume": ("delete",),
+}
 ACTIONS_KEEP = {
     "server": (),
     "camera": ("probe",),
-    "volume": ("format",),
+    "volume": ("format", "generateKey"),
+    "archive.local": ("findVolumes",),
 }
 
 RANGES = {
@@ -257,6 +281,9 @@ def extract(fixture, pin_fixture=None):
         drop = CAPABILITIES_DROP.get(item["kind"], ())
         if "capabilities" in item:
             item["capabilities"] = [c for c in item["capabilities"] if c not in drop]
+        for capability in CAPABILITIES_ADD.get(item["kind"], ()):
+            if capability not in item.setdefault("capabilities", []):
+                item["capabilities"].append(capability)
         keep = ACTIONS_KEEP.get(item["kind"])
         if keep is not None and "actions" in item:
             item["actions"] = [

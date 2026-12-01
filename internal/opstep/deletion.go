@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strconv"
 	"time"
 
@@ -22,6 +24,32 @@ type deleteIntent struct {
 	UID     string   `json:"uid"`
 	Type    string   `json:"type"`
 	Deleted []string `json:"deleted"`
+	// Erase — стереть файлы томов (контракт: без keepFiles файлы удаляются, vms.volume/1 1.6,
+	// vms.archive/1 1.2). Volumes — тома хранилища в NGP: со стиранием NGP удаляет хранилище только
+	// без томов (ACR-85002, стенд-2.1-пробы.md:151), поэтому шаг снимает их по одному до хранилища.
+	Erase   bool     `json:"erase,omitempty"`
+	Volumes []string `json:"volumes,omitempty"`
+}
+
+// keepFilesKinds — виды, которые объявляют deleteOptions.keepFiles
+// (../consolem/api/profiles/vms.volume.md:56, vms.archive.md:29).
+var keepFilesKinds = map[string]bool{"volume": true, "archive.local": true, "archive.network": true, "archive.cloud": true}
+
+// DeleteParams проверяет параметры удаления вида. field — имя первого незнакомого параметра или
+// keepFiles не boolean; пусто — параметры верны. Без deleteOptions незнаком любой параметр
+// (../consolem/api/BACKEND.md:165).
+func DeleteParams(kind string, params map[string]any) (keepFiles bool, field string) {
+	for _, name := range slices.Sorted(maps.Keys(params)) {
+		if name != "keepFiles" || !keepFilesKinds[kind] {
+			return false, name
+		}
+		value, ok := params[name].(bool)
+		if !ok {
+			return false, name
+		}
+		keepFiles = value
+	}
+	return keepFiles, ""
 }
 
 func (s *Stepper) prepareDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item) (oprun.Prepared, error) {
@@ -34,20 +62,18 @@ func (s *Stepper) prepareDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op
 			return oprun.Prepared{}, fmt.Errorf("opstep: параметры удаления: %w", err)
 		}
 	}
-	if len(params) > 0 {
-		// ../consolem/api/BACKEND.md:165: ни один поддерживаемый вид не объявляет deleteOptions.
-		name := ""
-		for candidate := range params {
-			if name == "" || candidate < name {
-				name = candidate
-			}
-		}
-		result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/params/" + name})
+	entry, err := s.idx.Get(item.TargetID)
+	keepFiles, field := DeleteParams(entry.Kind, params)
+	if field != "" {
+		result := failResult(item, "VALIDATION_FAILED", map[string]any{"field": "/params/" + field})
 		return oprun.Prepared{Final: &result}, nil
 	}
-	entry, err := s.idx.Get(item.TargetID)
 	if err != nil {
 		result := okResult(item)
+		return oprun.Prepared{Final: &result}, nil
+	}
+	if entry.Kind == "volume" && s.lastVolume(op, item, entry) {
+		result := failResult(item, "LAST_VOLUME", map[string]any{"field": "/uid"})
 		return oprun.Prepared{Final: &result}, nil
 	}
 	if entry.Kind == "stream" {
@@ -142,6 +168,16 @@ func (s *Stepper) prepareDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		}
 	}
 	intent := deleteIntent{UID: rootUID, Type: rootType, Deleted: deleted}
+	if rootType == "ArchiveVolume" || rootType == "MultimediaStorage" {
+		intent.Erase = !keepFiles
+	}
+	if rootType == "MultimediaStorage" && intent.Erase {
+		for _, uid := range deleted {
+			if child, getErr := s.idx.Get(uid); getErr == nil && child.Kind == "volume" && child.NGPUID != "" {
+				intent.Volumes = append(intent.Volumes, child.NGPUID)
+			}
+		}
+	}
 	exists, err := s.deleteExists(ctx, conn, item, intent)
 	if err != nil {
 		return oprun.Prepared{}, err
@@ -320,12 +356,7 @@ func (s *Stepper) execDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 		err = conn.ChangeGroups(ctx, nil, []ngp.Group{{UID: intent.UID}})
 		removeErr = err
 	} else {
-		var result ngp.ChangeResult
-		result, err = conn.Remove(ctx, []ngp.UnitRemove{{UID: intent.UID, Type: intent.Type}})
-		if err == nil && len(result.Failed) > 0 {
-			err = errDeleteFailed
-		}
-		removeErr = err
+		removeErr = s.removeRoot(ctx, conn, intent)
 	}
 	exists, err = s.deleteExists(ctx, conn, item, intent)
 	if err != nil {
@@ -342,6 +373,87 @@ func (s *Stepper) execDelete(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 		return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "removeFailed"})
 	}
 	return unknownResult(item)
+}
+
+// removeRoot удаляет корень шага. Со стиранием тома хранилища снимаются по одному до хранилища
+// (ACR-85002); том, которого уже нет (повтор после неизвестного исхода), пропускается.
+func (s *Stepper) removeRoot(ctx context.Context, conn *ngp.Conn, intent deleteIntent) error {
+	remove := ngp.UnitRemove{UID: intent.UID, Type: intent.Type}
+	if intent.Erase {
+		remove = ngp.RemoveErasingData(intent.UID, intent.Type)
+	}
+	for _, volume := range intent.Volumes {
+		exists, err := deleteRootExists(ctx, conn, "volume", deleteIntent{UID: volume})
+		if err != nil {
+			return err
+		}
+		if !exists {
+			continue
+		}
+		result, err := conn.Remove(ctx, []ngp.UnitRemove{ngp.RemoveErasingData(volume, "ArchiveVolume")})
+		if err == nil && len(result.Failed) > 0 {
+			err = errDeleteFailed
+		}
+		if err != nil {
+			// Т1-4: NGP мог удалить том и ответить ошибкой — решает перечитывание.
+			if exists, readErr := deleteRootExists(ctx, conn, "volume", deleteIntent{UID: volume}); readErr != nil || exists {
+				return err
+			}
+		}
+	}
+	result, err := conn.Remove(ctx, []ngp.UnitRemove{remove})
+	if err == nil && len(result.Failed) > 0 {
+		err = errDeleteFailed
+	}
+	return err
+}
+
+// lastVolume — LAST_VOLUME (vms.volume/1 1.6): после шага у хранилища не осталось бы томов, а само
+// хранилище эта операция не удаляет. NGP последний том удаляет без отказа (стенд-2.1-пробы.md:151),
+// поэтому правило — бакенда. Тома, которые удалили прежние шаги этой операции, уже не считаются;
+// шаг хранилища дальше в операции снимает запрет, только если он ещё ждёт и его параметры верны
+// (../consolem/tests/api-storage.js:430-452).
+func (s *Stepper) lastVolume(op oprec.Op, item oprec.Item, entry index.Entry) bool {
+	removed := map[string]bool{}
+	storageStep := false
+	for _, other := range op.Items {
+		if other.Index == item.Index {
+			continue
+		}
+		if other.Action == "delete" && other.State == "ok" {
+			removed[other.TargetID] = true
+		}
+		if other.TargetID == entry.ParentID && other.Action == "delete" && other.State == "wait" && other.Index > item.Index {
+			var params map[string]any
+			if len(other.Req) > 0 && json.Unmarshal(other.Req, &params) != nil {
+				continue
+			}
+			if _, field := DeleteParams(itemKindOf(s, entry.ParentID), params); field == "" {
+				storageStep = true
+			}
+		}
+	}
+	if storageStep {
+		return false
+	}
+	page, err := s.idx.List(index.Filter{Kinds: []string{"volume"}}, "", 10000)
+	if err != nil {
+		return false
+	}
+	for _, candidate := range page.Items {
+		if candidate.Entry.ParentID == entry.ParentID && candidate.Entry.UID != entry.UID && !removed[candidate.Entry.UID] {
+			return false
+		}
+	}
+	return true
+}
+
+func itemKindOf(s *Stepper, uid string) string {
+	entry, err := s.idx.Get(uid)
+	if err != nil {
+		return ""
+	}
+	return entry.Kind
 }
 
 var (

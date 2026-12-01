@@ -380,14 +380,14 @@ func TestRunFormatAndDeleteCapability(t *testing.T) {
 		t.Fatalf("операция format: %+v", done)
 	}
 	_, version := e.get(t, volume.UID)
+	// План 2.1, X4: том объявляет delete (vms.volume/1 1.6); единственный том хранилища — LAST_VOLUME
 	rec = deleteWithVersion(e.h, volume.UID, version)
-	wantProblem(t, rec, http.StatusUnprocessableEntity, "NOT_SUPPORTED")
+	wantProblem(t, rec, http.StatusUnprocessableEntity, "LAST_VOLUME")
 	var p struct {
-		Field  string         `json:"field"`
-		Params map[string]any `json:"params"`
+		Field string `json:"field"`
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || p.Field != "/kind" || p.Params["capability"] != "delete" {
-		t.Fatalf("NOT_SUPPORTED capability: %s", rec.Body)
+	if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || p.Field != "/uid" {
+		t.Fatalf("LAST_VOLUME: %s", rec.Body)
 	}
 }
 

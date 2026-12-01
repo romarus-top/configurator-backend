@@ -3890,6 +3890,149 @@
         "archiveModes": [],
         "admits": true,
         "address": "disk"
+      },
+      "actions": [
+        {
+          "id": "findVolumes",
+          "label": {
+            "key": "action.archive.findVolumes",
+            "text": "Найти тома с записями",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "kind"
+          ],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "serverId": {
+                "type": "string",
+                "description": "uid сервера. archive.local — обязателен: на его дисках сервер ищет тома. archive.network — необязателен: по нему сервер судит recordsVisible"
+              },
+              "path": {
+                "type": "string",
+                "description": "archive.local, с профиля vms.volume/1 1.4: папка на диске сервера, которую назвал человек. Сервер ищет тома только в ней и в её подпапках: файл .afs — по его папке, папку объектного хранилища — по ней самой, раздел SolidStore — по корню диска (D:\\). Нет поля — ищет на всех дисках сервера, как раньше"
+              },
+              "disk": {
+                "type": "string",
+                "description": "archive.network: путь к папке NAS, где лежат тома"
+              },
+              "login": {
+                "type": "string",
+                "description": "archive.network: учётная запись NAS"
+              },
+              "password": {
+                "type": "string",
+                "writeOnly": true,
+                "description": "archive.network: пароль учётной записи NAS"
+              }
+            }
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "disk",
+                    "mode",
+                    "sizeBytes",
+                    "storage",
+                    "recordsFrom",
+                    "recordsTo",
+                    "archiveName",
+                    "serverName"
+                  ],
+                  "properties": {
+                    "disk": {
+                      "type": "string",
+                      "description": "Диск сервера (archive.local) или путь к папке NAS (archive.network) — поле disk тома"
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "part",
+                        "file",
+                        "dir"
+                      ],
+                      "description": "part — раздел SolidStore целиком, file — файл тома .afs, dir — папка объектного хранилища"
+                    },
+                    "dir": {
+                      "type": "string",
+                      "description": "Папка файла или папка объектного хранилища"
+                    },
+                    "file": {
+                      "type": "string",
+                      "description": "Имя файла тома .afs"
+                    },
+                    "sizeBytes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "storage": {
+                      "type": "string",
+                      "enum": [
+                        "block",
+                        "object"
+                      ],
+                      "description": "Тип хранения тома: подключить его может только хранилище того же типа"
+                    },
+                    "recordsFrom": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "recordsTo": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "archiveName": {
+                      "type": "string",
+                      "description": "Имя хранилища, в котором был том"
+                    },
+                    "serverName": {
+                      "type": "string",
+                      "description": "Имя сервера, который писал том"
+                    },
+                    "recordsVisible": {
+                      "type": "boolean",
+                      "description": "Записи будут видны: имя сервера записи — то же, что у сервера serverId. Поля нет — сервер не знает (serverId не задан)"
+                    },
+                    "encrypted": {
+                      "type": "boolean",
+                      "description": "Профиль vms.volume/1 1.6: том зашифрован. Подключить его можно и без ключа: записи не читаются, пока человек не введёт ключ (status.observed.keyRequired). Нет поля — том не зашифрован"
+                    }
+                  }
+                },
+                "description": "Тома с записями, которые можно подключить с attachExisting. Тома, которые уже подключили хранилища, в список не входят"
+              }
+            }
+          }
+        }
+      ],
+      "deleteOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "keepFiles": {
+            "type": "boolean",
+            "default": false,
+            "x-label": {
+              "key": "field.keepFiles",
+              "text": "Оставить файлы записей",
+              "lang": "ru"
+            },
+            "description": "true — сервер снимает хранилище из конфигурации, а файлы записей его томов (раздел SolidStore, файл .afs, папку NAS, объекты бакета) оставляет: новое хранилище подключает их (findVolumes, attachExisting). Признак действует на каждый том хранилища. false — файлы удалены вместе с хранилищем, как раньше"
+          }
+        }
       }
     },
     {
@@ -3909,7 +4052,8 @@
       ],
       "capabilities": [
         "rename",
-        "enable"
+        "enable",
+        "delete"
       ],
       "schema": {
         "type": "object",
@@ -4184,6 +4328,48 @@
             "description": "Второе подтверждение уменьшения: равно новому sizeBytes. Меньшая квота без него — 422 VALIDATION_FAILED, field: sizeBytes. Не хранится",
             "x-transient": true,
             "readOnly": true
+          },
+          "attachExisting": {
+            "type": "boolean",
+            "x-transient": true,
+            "description": "Только в POST /units: true — на томе уже есть записи (раздел SolidStore, файл .afs, папка объектного хранилища), сервер подключает его как есть, без форматирования; том получает state ready, а не unfmt, и recordsFrom, recordsTo. Адрес тома — из ответа команды findVolumes вида хранилища. По адресу нет тома с записями — 422 VALIDATION_FAILED, field: attachExisting, params.reason notFound; тип хранения тома не тот, что у хранилища, — reason storageMismatch. Поля нет или false — прежнее поведение. Не хранится",
+            "readOnly": true
+          },
+          "encrypted": {
+            "x-label": {
+              "key": "field.volume.encrypted",
+              "text": "Шифрование тома",
+              "lang": "ru"
+            },
+            "type": "boolean",
+            "default": false,
+            "description": "Профиль vms.volume/1 1.6: true — сервер шифрует записи тома (AES-256-GCM) ключом encryptionKey; шифруются записи после ключа, старые остаются как были. Только том объектного хранения у вида хранилища с шифрованием (x-archive.encryption), иначе 422 NOT_SUPPORTED, field: encrypted. Включить без ключа — 422 VALIDATION_FAILED, field: encryptionKey, params.reason keyRequired. Интерфейс называет такой том «Зашифрован»"
+          },
+          "encryptionKey": {
+            "x-label": {
+              "key": "field.volume.encryptionKey",
+              "text": "Ключ шифрования",
+              "lang": "ru"
+            },
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{64}$",
+            "writeOnly": true,
+            "x-ui-widget": "password",
+            "description": "Профиль vms.volume/1 1.6: свой ключ шифрования тома — 32 байта, 64 знака hex; сгенерировать — команда вида generateKey. Только запись: в ответе — secrets.encryptionKey. Том с перенесённого диска (status.observed.keyRequired) ждёт прежний ключ: другой — 422 VALIDATION_FAILED, field: encryptionKey, params.reason keyMismatch. Ключ теряется вместе с конфигурацией: интерфейс просит сохранить его отдельно"
+          }
+        }
+      },
+      "statusSchema": {
+        "type": "object",
+        "properties": {
+          "keyRequired": {
+            "type": "boolean",
+            "x-label": {
+              "key": "field.volume.keyRequired",
+              "text": "Нужен ключ",
+              "lang": "ru"
+            },
+            "description": "Профиль vms.volume/1 1.6: том зашифрован, а ключа у сервера нет (диск перенесли с другого сервера): записи тома не читаются, пока человек не введёт ключ (PATCH encryptionKey). Нет поля — ключ есть или том не зашифрован"
           }
         }
       },
@@ -4203,6 +4389,40 @@
               "lang": "ru"
             }
           }
+        },
+        {
+          "id": "generateKey",
+          "label": {
+            "key": "action.volume.generateKey",
+            "text": "Сгенерировать ключ",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "kind"
+          ],
+          "direct": true,
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "key"
+            ],
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "writeOnly": true,
+                "description": "Новый ключ шифрования: 32 байта, 64 знака hex. Сервер его не хранит: ключ уходит в encryptionKey тома"
+              }
+            }
+          },
+          "description": "Профиль vms.volume/1 1.6: новый ключ шифрования тома. Ключ — секрет, поэтому команда только прямым вызовом (direct)"
         }
       ],
       "events": [
@@ -4228,7 +4448,23 @@
             "level": "view"
           }
         }
-      ]
+      ],
+      "deleteOptions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "keepFiles": {
+            "type": "boolean",
+            "default": false,
+            "x-label": {
+              "key": "field.keepFiles",
+              "text": "Оставить файлы записей",
+              "lang": "ru"
+            },
+            "description": "true — сервер снимает том из конфигурации, а файлы записей (раздел SolidStore, файл .afs, папку NAS, объекты бакета) оставляет: новое хранилище подключает их (findVolumes, attachExisting). false — файлы удалены вместе с томом, как раньше. Последний том хранилища удалить нельзя: 422 LAST_VOLUME"
+          }
+        }
+      }
     }
   ],
   "profiles": [
@@ -4283,7 +4519,7 @@
         "text": "Хранилище",
         "lang": "ru"
       },
-      "version": "1.0",
+      "version": "1.2",
       "uses": [
         {
           "id": "vms.camera/1",
@@ -4716,7 +4952,7 @@
         "text": "Том",
         "lang": "ru"
       },
-      "version": "1.2",
+      "version": "1.6",
       "uses": [
         {
           "id": "vms.archive/1",
@@ -4729,11 +4965,14 @@
       ],
       "properties": [
         "account",
+        "attachExisting",
         "bucket",
         "confirmShrinkBytes",
         "dir",
         "disk",
         "enabled",
+        "encrypted",
+        "encryptionKey",
         "endpoint",
         "file",
         "host",
@@ -4754,6 +4993,7 @@
       "status": [
         "incidentsAtRisk",
         "incidentsLost",
+        "keyRequired",
         "shrinkPendingBytes",
         "usedPercent"
       ]

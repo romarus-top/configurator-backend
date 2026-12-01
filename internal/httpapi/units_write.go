@@ -16,6 +16,7 @@ import (
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/oprec"
+	"configurator-backend/internal/opstep"
 	"configurator-backend/internal/problem"
 	"configurator-backend/internal/unitcreate"
 	"configurator-backend/internal/unitpatch"
@@ -453,14 +454,27 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 	if err != nil {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
 	}
-	// ../consolem/api/BACKEND.md:165: без deleteOptions незнаком любой параметр, кроме moveTo.
-	for _, name := range slices.Sorted(maps.Keys(r.URL.Query())) {
+	// ../consolem/api/BACKEND.md:165: без deleteOptions незнаком любой параметр, кроме moveTo;
+	// keepFiles — у тома и хранилищ (vms.volume/1 1.6, vms.archive/1 1.2), только true или false.
+	params := map[string]any{}
+	for name, values := range r.URL.Query() {
 		if name == "moveTo" {
 			continue
 		}
+		value := any(strings.Join(values, ","))
+		if parsed, err := strconv.ParseBool(values[0]); err == nil && len(values) == 1 && (values[0] == "true" || values[0] == "false") {
+			value = parsed
+		}
+		params[name] = value
+	}
+	if _, field := opstep.DeleteParams(entry.Kind, params); field != "" {
 		p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Параметр удаления не поддерживается")
-		p.Field = name
+		p.Field = field
 		return nil, 0, p
+	}
+	deleteReq, err := json.Marshal(params)
+	if err != nil {
+		return nil, 0, err
 	}
 	if err := requireCapability(s, entry.Kind, "delete"); err != nil {
 		return nil, 0, err
@@ -487,7 +501,7 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 		return nil, 0, pr
 	}
 	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, CreatedAt: s.now(), State: "running", Items: []oprec.Item{{
-		Index: 0, TargetID: uid, Action: "delete", Req: json.RawMessage(`{}`), State: "wait", Version: ifMatch,
+		Index: 0, TargetID: uid, Action: "delete", Req: json.RawMessage(deleteReq), State: "wait", Version: ifMatch,
 	}}}
 	_, existing, err := s.Records.Create(r.Context(), s.KV, op, oprec.Idem{}, recs, s.Runner.Instance)
 	if err != nil {
@@ -562,11 +576,17 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "NOT_FOUND", nil))
 			continue
 		}
-		// ../consolem/api/BACKEND.md:165: без deleteOptions любой непустой options отклоняет только свою строку.
-		if len(row.Options) > 0 {
-			name := slices.Sorted(maps.Keys(row.Options))[0]
-			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "VALIDATION_FAILED", map[string]any{"field": name}))
+		// ../consolem/api/BACKEND.md:165: без deleteOptions любой непустой options отклоняет только свою строку;
+		// keepFiles — у тома и хранилищ (opstep.DeleteParams).
+		if _, field := opstep.DeleteParams(entry.Kind, row.Options); field != "" {
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "VALIDATION_FAILED", map[string]any{"field": field}))
 			continue
+		}
+		rowReq := json.RawMessage(`{}`)
+		if len(row.Options) > 0 {
+			if rowReq, err = json.Marshal(row.Options); err != nil {
+				return nil, 0, err
+			}
 		}
 		current := index.ApplyRecord(entry, allRecs[row.ID])
 		if current.Version != row.Version {
@@ -598,7 +618,7 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 			covered[uid] = true
 			unitRecs[uid] = recs[uid]
 		}
-		op.Items = append(op.Items, oprec.Item{Index: len(op.Items), Row: &rowNumber, TargetID: row.ID, Action: "delete", Req: json.RawMessage(`{}`), State: "wait", Version: row.Version})
+		op.Items = append(op.Items, oprec.Item{Index: len(op.Items), Row: &rowNumber, TargetID: row.ID, Action: "delete", Req: rowReq, State: "wait", Version: row.Version})
 	}
 	idem := oprec.Idem{Key: oprec.IdemKey(session.Login, req.IdempotencyKey), BodyHash: hash, At: now, Wait: true}
 	created, existing, err := s.Records.Create(r.Context(), s.KV, op, idem, unitRecs, s.Runner.Instance)
