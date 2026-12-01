@@ -372,3 +372,42 @@ func TestVolumeSizeBytesFromCapacity(t *testing.T) {
 		t.Fatal("sizeBytes попал в запись индекса")
 	}
 }
+
+// А6-3: список отдаёт тому то же состояние, что карточка (../consolem/tests/api-read.js:47-56).
+// Волна 2 затирала state, sizeBytes и usedPercent тома в списке результатом readServerDisks.
+func TestListVolumeMatchesGetUnit(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	body := `{"items":[{"kind":"archive.local","parentId":"` + writeServer + `","name":"Список","properties":{"storage":"object","encrypted":false,"retentionDays":14,"provider":null},"children":[{"kind":"volume","name":"O:\\L","properties":{"disk":"O:","dir":"O:\\L","sizeBytes":1024,"mode":"dir"}}]}]}`
+	if rec := doReq(e.h, http.MethodPost, "/units", body); rec.Code != http.StatusOK {
+		t.Fatalf("хранилище: %d %s", rec.Code, rec.Body)
+	}
+	rec := doReq(e.h, http.MethodGet, "/units?implements=vms.volume/1", "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("список: %d %s", rec.Code, rec.Body)
+	}
+	var list struct {
+		Items []map[string]any `json:"items"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil || len(list.Items) == 0 {
+		t.Fatalf("список томов: %v %s", err, rec.Body)
+	}
+	for _, item := range list.Items {
+		uid := item["uid"].(string)
+		one := doReq(e.h, http.MethodGet, "/units/"+uid, "")
+		if one.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", uid, one.Code, one.Body)
+		}
+		var card map[string]any
+		if err := json.Unmarshal(one.Body.Bytes(), &card); err != nil {
+			t.Fatal(err)
+		}
+		want, _ := json.Marshal(card)
+		got, _ := json.Marshal(item)
+		if string(got) != string(want) {
+			t.Errorf("%s: в списке\n%s\nв карточке\n%s", uid, got, want)
+		}
+		if _, ok := item["properties"].(map[string]any)["state"]; !ok {
+			t.Errorf("%s: в списке нет state", uid)
+		}
+	}
+}

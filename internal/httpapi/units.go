@@ -47,9 +47,9 @@ func listUnits(src IndexSource, sessions Sessions, wr *UnitWriter) http.Handler 
 				for i, item := range page.Items {
 					entries[i] = item.Entry
 				}
-				for i, entry := range readVolumeStates(ctx, wr.NGP, idx, entries) {
-					page.Items[i].Entry = entry
-				}
+				// А6-3: диски серверов дописываются к записям уже с состоянием томов, иначе
+				// результат readServerDisks затирает state, sizeBytes и usedPercent тома.
+				entries = readVolumeStates(ctx, wr.NGP, idx, entries)
 				for i, entry := range readServerDisks(ctx, wr.NGP, wr.Disks, idx, entries) {
 					page.Items[i].Entry = entry
 				}

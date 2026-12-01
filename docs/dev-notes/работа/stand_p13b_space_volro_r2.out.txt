@@ -1,0 +1,485 @@
+узел Node1, адрес 192.168.1.51:11141
+== З1 (ЗАПИСЬ): старт 2026-12-01T12:11:13+05:00, журнал .run/z1/z1-20261201-121113.jsonl, фазы "space,volro"
+t=   0.0s Node1  вход root и системной учётки; срок администратора до 2026-12-01T07:16:13Z
+t=   0.0s Node2  вход root2 и системной учётки; срок администратора до 2026-12-01T07:16:13Z
+t=   0.0s Z1     первый пакет через 3 мс, событий 88
+t=   0.0s Z1     пакет 2: событий 88
+t=   0.0s Z1     пакет 3: событий 60
+t=   0.0s Z1     пакет 4: событий 38
+t=   0.0s Z1     пакет 5: событий 42
+t=   0.0s Z1     пакет 6: событий 56
+t=   0.0s Z2     первый пакет через 5 мс, событий 80
+t=   0.0s Z2     пакет 2: событий 116
+t=   6.0s ==     фаза space
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2072330240 error=OK ""; statfs total=2072879104 avail=1948233728 free=2072330240
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место: GetSpace("Node1", "/opt/AxxonSoft/AxxonNext/Archive") через Node1: capacity=84356640768 free=20966137856 error=OK ""; statfs total=84356640768 avail=17299034112 free=20966137856
+t=   6.1s ФАКТ   место через Node2 для Node1: GetSpace("Node1", "/mnt/diske") через Node2: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место через Node2 без node_name: GetSpace("", "/mnt/diske") через Node2: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   место без node_name: GetSpace("", "/mnt/diske") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/mnt/diske/нет-такого") через Node1: capacity=0 free=0 error=NOT_FOUND ""; statfs ошибка no such file or directory
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/etc/hostname") через Node1: capacity=0 free=0 error=NOT_A_DIRECTORY ""; statfs total=84356640768 avail=17299030016 free=20966133760
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/mnt/diskd/lost+found") через Node1: capacity=2072879104 free=2072330240 error=OK ""; statfs total=2072879104 avail=1948233728 free=2072330240
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "/root") через Node1: capacity=84356640768 free=20966133760 error=OK ""; statfs total=84356640768 avail=17299030016 free=20966133760
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "") через Node1: gRPC Internal "Operation failed"
+t=   6.1s ФАКТ   ошибка пути: GetSpace("Node1", "relative/path") через Node1: gRPC Internal "Operation failed"
+t=   6.1s ФАКТ   SMB без учётки: GetSpace("Node1", "\\\\192.168.1.138\\D") через Node1: capacity=0 free=0 error=PERMISSIONS_ERROR ""
+t=   6.1s ФАКТ   узел не в домене: GetSpace("Node3", "/mnt/diske") через Node1: gRPC Unavailable "Can't get connection channel!"; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   6.1s Z1     пакет 10: событий 1
+t=   6.1s Z2     пакет 6: событий 1
+t=   6.1s Z2     пакет 9: событий 2
+t=   6.1s Z1     пакет 13: событий 2
+t=   6.1s Z2     пакет 10: событий 1
+t=   6.1s Z1     пакет 14: событий 1
+t=   6.1s Z1     пакет 15: событий 2
+t=   6.1s Z2     пакет 11: событий 2
+t=   6.2s W      шаг 1 [Node1] хранилище T3bB block: {"added":["hosts/Node1/MultimediaStorage.T3bBx671"]} err=<nil>
+t=   6.2s Z1     пакет 18: событий 1
+t=   6.2s Z2     пакет 14: событий 1
+t=   6.2s Z1     пакет 19: событий 2
+t=   6.2s Z1     пакет 22: событий 1
+t=   6.2s Z2     пакет 17: событий 2
+t=   6.2s Z2     пакет 18: событий 1
+t=   6.2s Z2     пакет 19: событий 2
+t=   6.2s Z1     пакет 23: событий 2
+t=   6.3s W      шаг 2 [Node1] хранилище T3bO object: {"added":["hosts/Node1/MultimediaStorage.T3bOx671"]} err=<nil>
+t=   7.2s Z2     пакет 22: событий 2
+t=   7.2s Z1     пакет 26: событий 2
+t=   7.2s Z1     пакет 27: событий 1
+t=   7.2s Z2     пакет 23: событий 1
+t=   7.3s Z2     пакет 24: событий 50
+t=   7.3s Z1     пакет 28: событий 50
+t=   7.3s Z1     пакет 29: событий 2
+t=   7.3s Z2     пакет 25: событий 2
+t=   7.3s Z2     пакет 26: событий 1
+t=   7.3s Z1     пакет 30: событий 1
+t=   9.3s ФАКТ   до block-тома: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=   9.3s Z2     пакет 28: событий 1
+t=   9.3s Z1     пакет 33: событий 1
+t=   9.3s Z2     пакет 31: событий 1
+t=   9.3s Z1     пакет 36: событий 1
+t=   9.4s ФАКТ   block-том 512 МиБ uid="hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCFU3DOMJOMFTHG" failed=[] err=<nil>
+t=   9.4s ФАКТ   сразу после block-тома: /mnt/diske/t3-b-671.afs логический=536870912 физический=4194304 (объектов 1)
+t=   9.4s ФАКТ   сразу после block-тома: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=   9.4s ФАКТ   сразу после block-тома через Node2: GetSpace("Node1", "/mnt/diske") через Node2: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=   9.4s ФАКТ   block-том до MOUNTED +0.0 с: /mnt/diske/t3-b-671.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t=  10.3s ФАКТ   block-том до MOUNTED +0.9 с: /mnt/diske/t3-b-671.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t=  10.3s ФАКТ   block-том MOUNTED: /mnt/diske/t3-b-671.afs логический=536870912 физический=4194304 (объектов 1)
+t=  10.3s ФАКТ   block-том MOUNTED: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2068140032 error=OK ""; statfs total=2072879104 avail=1944043520 free=2068140032
+t=  10.3s ФАКТ   до object-тома: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072334336 error=OK ""; statfs total=2072879104 avail=1948237824 free=2072334336
+t=  10.3s Z2     пакет 40: событий 1
+t=  10.3s Z1     пакет 44: событий 1
+t=  10.3s Z1     пакет 47: событий 1
+t=  10.3s Z2     пакет 43: событий 1
+t=  10.4s ФАКТ   object-том 1 ГиБ uid="hosts/Node1/MultimediaStorage.T3bOx671/ArchiveVolume.bec2e126-428a-464a-887c-6f61927557ca" failed=[] err=<nil>
+t=  10.4s ФАКТ   сразу после object-тома: /mnt/diskf/t3-bo-671 логический=542 физический=20480 (объектов 5)
+t=  10.4s ФАКТ   сразу после object-тома: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  10.5s ФАКТ   object-том до MOUNTED +0.1 с: bec2e126-428a-464a-887c-6f61927557ca=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  10.5s ФАКТ   object-том MOUNTED: /mnt/diskf/t3-bo-671 логический=544 физический=20480 (объектов 5)
+t=  10.5s ФАКТ   object-том MOUNTED: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  10.5s ФАКТ   ProbeVolume/GetVolumesState: block /mnt/diske/t3-b-671.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912; object bec2e126-428a-464a-887c-6f61927557ca=MOUNTED ro=false progress=— used=0 cap=1073741824
+t=  10.5s Z2     пакет 50: событий 2
+t=  10.5s Z1     пакет 54: событий 2
+t=  10.5s Z1     пакет 57: событий 2
+t=  10.5s Z2     пакет 53: событий 2
+t=  10.5s Z1     пакет 60: событий 5
+t=  10.6s Z2     пакет 56: событий 5
+t=  10.6s W      шаг 3 [Node1] привязка камеры 2 → T3bB: {"added":["hosts/Node1/MultimediaStorage.T3bBx671/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  10.6s Z1     пакет 65: событий 2
+t=  10.6s Z2     пакет 61: событий 2
+t=  10.6s Z2     пакет 64: событий 2
+t=  10.6s Z1     пакет 68: событий 2
+t=  10.6s Z1     пакет 69: событий 4
+t=  10.6s Z2     пакет 65: событий 4
+t=  10.7s W      шаг 4 [Node1] привязка камеры 2 → T3bO: {"added":["hosts/Node1/MultimediaStorage.T3bOx671/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t=  10.7s ФАКТ   привязки "hosts/Node1/MultimediaStorage.T3bBx671/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA" "hosts/Node1/MultimediaStorage.T3bOx671/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"
+t=  17.8s Z2     пакет 75: событий 1
+t=  17.8s Z1     пакет 79: событий 1
+t=  17.8s Z1     пакет 82: событий 1
+t=  17.8s Z2     пакет 78: событий 1
+t=  17.8s Z1     пакет 83: событий 1
+t=  17.8s Z2     пакет 79: событий 1
+t=  17.9s Z1     пакет 90: событий 2
+t=  17.9s Z2     пакет 86: событий 2
+t=  17.9s Z1     пакет 91: событий 1
+t=  17.9s Z2     пакет 87: событий 1
+t=  18.2s Z1     пакет 92: событий 3
+t=  18.2s Z2     пакет 88: событий 3
+t=  24.2s Z2     пакет 93: событий 2
+t=  24.2s Z1     пакет 98: событий 2
+t=  26.5s Z2     пакет 96: событий 2
+t=  26.5s Z1     пакет 100: событий 2
+t=  39.6s Z2     пакет 104: событий 1
+t=  39.6s Z1     пакет 109: событий 1
+t=  39.6s Z1     пакет 112: событий 1
+t=  39.7s Z2     пакет 107: событий 1
+t=  39.7s Z2     пакет 108: событий 1
+t=  39.7s Z1     пакет 113: событий 1
+t=  39.8s Z1     пакет 121: событий 2
+t=  39.8s Z2     пакет 117: событий 2
+t=  39.8s Z2     пакет 118: событий 1
+t=  39.8s Z1     пакет 122: событий 1
+t=  40.7s ФАКТ   запись +30 с: /mnt/diske/t3-b-671.afs логический=536870912 физический=12566528 (объектов 1); /mnt/diskf/t3-bo-671 логический=544 физический=20480 (объектов 5)
+t=  40.7s ФАКТ   запись +30 с, block: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2059767808 error=OK ""; statfs total=2072879104 avail=1935671296 free=2059767808
+t=  40.7s ФАКТ   запись +30 с, object: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  40.7s ФАКТ   запись +30 с, object через Node2: GetSpace("Node1", "/mnt/diskf") через Node2: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  48.7s Z2     пакет 123: событий 2
+t=  48.7s Z1     пакет 128: событий 2
+t=  64.7s Z2     пакет 133: событий 3
+t=  64.7s Z1     пакет 138: событий 3
+t=  69.6s Z2     пакет 137: событий 36
+t=  69.6s Z1     пакет 142: событий 36
+t=  70.7s ФАКТ   запись +60 с: /mnt/diske/t3-b-671.afs логический=536870912 физический=24240128 (объектов 1); /mnt/diskf/t3-bo-671 логический=544 физический=20480 (объектов 5)
+t=  70.7s ФАКТ   запись +60 с, block: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2048094208 error=OK ""; statfs total=2072879104 avail=1923997696 free=2048094208
+t=  70.7s ФАКТ   запись +60 с, object: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  70.7s ФАКТ   запись +60 с, object через Node2: GetSpace("Node1", "/mnt/diskf") через Node2: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t=  71.2s Z1     пакет 144: событий 2
+t=  71.2s Z2     пакет 140: событий 2
+t= 100.7s ФАКТ   запись +90 с: /mnt/diske/t3-b-671.afs логический=536870912 физический=33521664 (объектов 1); /mnt/diskf/t3-bo-671 логический=544 физический=20480 (объектов 5)
+t= 100.7s ФАКТ   запись +90 с, block: GetSpace("Node1", "/mnt/diske") через Node1: capacity=2072879104 free=2038812672 error=OK ""; statfs total=2072879104 avail=1914716160 free=2038812672
+t= 100.7s ФАКТ   запись +90 с, object: GetSpace("Node1", "/mnt/diskf") через Node1: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t= 100.7s ФАКТ   запись +90 с, object через Node2: GetSpace("Node1", "/mnt/diskf") через Node2: capacity=2072879104 free=2072313856 error=OK ""; statfs total=2072879104 avail=1948217344 free=2072313856
+t= 100.7s ФАКТ   запись +90 с, block: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bBx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bBx671/MultimediaStorage" default=true permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 hosts/Node1/MultimediaStorage.T3bBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370]
+t= 100.7s ФАКТ   запись +90 с, block: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bBx671/MultimediaStorage: ok {"recordingInfo":{"systemSize":"4", "recordingSize":"24", "recordingRate":"387166", "capacity":"512", "lastUpdate":"1796109174"}}
+t= 100.7s ФАКТ   запись +90 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 100.7s ФАКТ   запись +90 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [86.4…0.0 с назад]
+t= 100.7s ФАКТ   запись +90 с, block: GetVolumesState: /mnt/diske/t3-b-671.afs=MOUNTED ro=false progress=5 used=29360128 cap=536870912
+t= 100.7s ФАКТ   запись +90 с, object: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bOx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bOx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bOx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bOx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 100.7s ФАКТ   запись +90 с, object: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bOx671/MultimediaStorage: ok {"recordingInfo":{"capacity":"1024", "lastUpdate":"1796109174"}}
+t= 100.7s ФАКТ   запись +90 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bOx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [86.4…-0.0 с назад]
+t= 100.7s ФАКТ   запись +90 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bOx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 100.7s ФАКТ   запись +90 с, object: GetVolumesState: bec2e126-428a-464a-887c-6f61927557ca=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 100.7s ФАКТ   состояние томов после записи: block /mnt/diske/t3-b-671.afs=MOUNTED ro=false progress=5 used=29360128 cap=536870912; object bec2e126-428a-464a-887c-6f61927557ca=MOUNTED ro=false progress=— used=0 cap=1073741824
+t= 100.7s ФАКТ   до больших томов: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2072330240 error=OK ""; statfs total=2072879104 avail=1948233728 free=2072330240
+t= 100.7s Z2     пакет 159: событий 1
+t= 100.7s Z1     пакет 163: событий 1
+t= 100.7s Z2     пакет 162: событий 1
+t= 100.7s Z1     пакет 166: событий 1
+t= 100.7s Z1     пакет 167: событий 1
+t= 100.7s Z2     пакет 163: событий 1
+t= 100.8s W      шаг 5 [Node1] П-С-49 block-том 3 ГиБ больше места: {"added":["hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLCMJUWOLJWG4YS4YLGOM"]} err=<nil>
+t= 100.8s ФАКТ   П-С-49 block-том 3 ГиБ больше места: 0.1 с, uid="hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLCMJUWOLJWG4YS4YLGOM", failed=
+t= 100.8s ФАКТ   после block 3 ГиБ: /mnt/diskd/t3-bbig-671.afs логический=3221225472 физический=4194304 (объектов 1)
+t= 100.8s ФАКТ   после block 3 ГиБ: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2068135936 error=OK ""; statfs total=2072879104 avail=1944039424 free=2068135936
+t= 100.8s ФАКТ   block 3 ГиБ до MOUNTED +0.0 с: /mnt/diskd/t3-bbig-671.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=3221225472; /mnt/diske/t3-b-671.afs=MOUNTED ro=false progress=5 used=29360128 cap=536870912
+t= 102.0s ФАКТ   block 3 ГиБ до MOUNTED +1.2 с: /mnt/diskd/t3-bbig-671.afs=MOUNTED ro=false progress=— used=4194304 cap=3221225472; /mnt/diske/t3-b-671.afs=MOUNTED ro=false progress=5 used=29360128 cap=536870912
+t= 102.1s Z1     пакет 174: событий 1
+t= 102.1s Z2     пакет 170: событий 1
+t= 102.1s Z1     пакет 177: событий 1
+t= 102.1s Z2     пакет 173: событий 1
+t= 102.1s Z1     пакет 178: событий 1
+t= 102.1s Z2     пакет 174: событий 1
+t= 102.1s W      шаг 6 [Node1] П-С-49 object-том 3 ГиБ больше места: {"failed":[{"type":"ArchiveVolume", "properties":[{"id":"volume_type", "valueString":"object", "properties":[{"id":"label", "valueString":"t3-bobig-671"}, {"id":"connection_params", "valueProperties":{"properties":[{"id":"schema", "valueString":"file"}, {"id":"path", "valueString":"/mnt/diskd/t3-bobig-671"}]}}]}, {"id":"volume_size", "valueUint64":"3221225472"}, {"id":"format", "valueBool":true}]}], "failedReason":[{"description":"Operation failed"}]} err=failed 1
+t= 102.1s ФАКТ   П-С-49 object-том 3 ГиБ больше места: 0.1 с, uid="", failed=[ CONFIG_ERROR_UNKNOWN [] "Operation failed"] 
+t= 102.1s ФАКТ   после object 3 ГиБ: /mnt/diskd/t3-bobig-671 нет
+t= 102.1s ФАКТ   после больших томов: GetSpace("Node1", "/mnt/diskd") через Node1: capacity=2072879104 free=2068135936 error=OK ""; statfs total=2072879104 avail=1944039424 free=2068135936
+t= 102.1s ФАКТ   тома T3bB: том hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCFU3DOMJOMFTHG display_id="/mnt/diske/t3-b-671.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-b-671.afs} readonly=&{false}]
+t= 102.1s ФАКТ   тома T3bB: том hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLCMJUWOLJWG4YS4YLGOM display_id="/mnt/diskd/t3-bbig-671.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t3-bbig-671.afs} readonly=&{false}]
+t= 102.1s ФАКТ   тома T3bO: том hosts/Node1/MultimediaStorage.T3bOx671/ArchiveVolume.bec2e126-428a-464a-887c-6f61927557ca display_id="t3-bo-671" display_name="" свойства [label=&{t3-bo-671} volume_id=&{bec2e126-428a-464a-887c-6f61927557ca} readonly=&{false} connection_params=&{properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-bo-671"}  properties:{id:"schema"  name:"ArchiveVolumeEditor_ParamSchema"  type:"string"  value_string:"file"}} connection_params/path=&{/mnt/diskf/t3-bo-671} connection_params/schema=&{file} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t= 102.1s ==     фаза volro
+t= 102.2s Z2     пакет 181: событий 1
+t= 102.2s Z1     пакет 185: событий 1
+t= 102.2s Z1     пакет 188: событий 2
+t= 102.2s Z2     пакет 184: событий 2
+t= 102.2s Z2     пакет 185: событий 1
+t= 102.2s Z1     пакет 189: событий 1
+t= 102.2s Z1     пакет 190: событий 2
+t= 102.2s Z2     пакет 186: событий 2
+t= 102.2s W      шаг 7 [Node1] хранилище T3bRB block: {"added":["hosts/Node1/MultimediaStorage.T3bRBx671"]} err=<nil>
+t= 102.3s Z1     пакет 193: событий 1
+t= 102.3s Z2     пакет 189: событий 1
+t= 102.3s Z2     пакет 190: событий 2
+t= 102.3s Z1     пакет 194: событий 2
+t= 102.3s Z2     пакет 191: событий 1
+t= 102.3s Z1     пакет 195: событий 1
+t= 102.3s Z1     пакет 198: событий 2
+t= 102.3s Z2     пакет 194: событий 2
+t= 102.3s W      шаг 8 [Node1] хранилище T3bRO object: {"added":["hosts/Node1/MultimediaStorage.T3bROx671"]} err=<nil>
+t= 102.4s Z1     пакет 201: событий 1
+t= 102.4s Z2     пакет 197: событий 1
+t= 102.4s Z1     пакет 202: событий 1
+t= 102.4s Z2     пакет 198: событий 1
+t= 102.4s ФАКТ   block-том uid="hosts/Node1/MultimediaStorage.T3bRBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCOJRC2NRXGEXGCZTT" failed=[] err=<nil>
+t= 102.5s Z1     пакет 211: событий 1
+t= 102.5s Z2     пакет 207: событий 1
+t= 102.5s Z1     пакет 214: событий 1
+t= 102.5s Z2     пакет 210: событий 1
+t= 102.5s ФАКТ   object-том uid="hosts/Node1/MultimediaStorage.T3bROx671/ArchiveVolume.0dfe4642-9783-439e-9b7f-8238c4d802da" failed=[] err=<nil>
+t= 102.5s ФАКТ   block до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage
+t= 102.8s ФАКТ   block до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage
+t= 103.1s ФАКТ   block до MOUNTED: ошибка rpc error: code = InvalidArgument desc = Can't resolve reference to hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage
+t= 103.3s Z1     пакет 221: событий 52
+t= 103.3s Z2     пакет 217: событий 52
+t= 103.3s Z2     пакет 218: событий 2
+t= 103.3s Z2     пакет 219: событий 1
+t= 103.3s Z1     пакет 222: событий 2
+t= 103.3s Z1     пакет 223: событий 1
+t= 103.4s Z1     пакет 224: событий 2
+t= 103.4s Z2     пакет 220: событий 2
+t= 103.4s Z2     пакет 221: событий 1
+t= 103.4s Z1     пакет 225: событий 1
+t= 103.4s ФАКТ   block до MOUNTED +0.9 с: /mnt/diske/t3-brb-671.afs=UNMOUNTED ro=false progress=100 used=4194304 cap=536870912
+t= 104.3s ФАКТ   block до MOUNTED +1.8 с: /mnt/diske/t3-brb-671.afs=MOUNTED ro=false progress=— used=4194304 cap=536870912
+t= 104.3s ФАКТ   object до MOUNTED +0.0 с: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=false progress=— used=0 cap=536870912
+t= 104.3s Z1     пакет 228: событий 2
+t= 104.3s Z2     пакет 223: событий 2
+t= 104.4s Z2     пакет 226: событий 2
+t= 104.4s Z1     пакет 231: событий 2
+t= 104.4s Z2     пакет 227: событий 4
+t= 104.4s Z1     пакет 232: событий 4
+t= 104.4s W      шаг 9 [Node1] привязка камеры 2 → hosts/Node1/MultimediaStorage.T3bRBx671: {"added":["hosts/Node1/MultimediaStorage.T3bRBx671/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t= 104.4s Z2     пакет 234: событий 2
+t= 104.4s Z1     пакет 239: событий 2
+t= 104.4s Z1     пакет 242: событий 2
+t= 104.4s Z2     пакет 237: событий 2
+t= 104.4s Z1     пакет 243: событий 4
+t= 104.4s Z2     пакет 238: событий 4
+t= 104.5s W      шаг 10 [Node1] привязка камеры 2 → hosts/Node1/MultimediaStorage.T3bROx671: {"added":["hosts/Node1/MultimediaStorage.T3bROx671/ArchiveContext.IRSXM2LDMVEXA2LOOQXDEL2TN52XEY3FIVXGI4DPNFXHILTWNFSGK3Z2GA5DA"]} err=<nil>
+t= 142.5s Z2     пакет 266: событий 2
+t= 142.5s Z1     пакет 270: событий 2
+t= 144.5s ФАКТ   запись 40 с, block: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370]
+t= 144.5s ФАКТ   запись 40 с, block: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage: ok {"recordingInfo":{"systemSize":"4", "recordingSize":"8", "recordingRate":"381300", "capacity":"512", "lastUpdate":"1796109218"}}
+t= 144.5s ФАКТ   запись 40 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 144.5s ФАКТ   запись 40 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [35.6…0.0 с назад]
+t= 144.5s ФАКТ   запись 40 с, block: GetVolumesState: /mnt/diske/t3-brb-671.afs=MOUNTED ro=false progress=3 used=16777216 cap=536870912
+t= 144.5s ФАКТ   запись 40 с, block: /mnt/diske/t3-brb-671.afs логический=536870912 физический=16756736 (объектов 1)
+t= 144.5s ФАКТ   запись 40 с, object: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 144.5s ФАКТ   запись 40 с, object: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage: ok {"recordingInfo":{"capacity":"512", "lastUpdate":"1796109218"}}
+t= 144.5s ФАКТ   запись 40 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [35.6…0.0 с назад]
+t= 144.5s ФАКТ   запись 40 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 144.5s ФАКТ   запись 40 с, object: GetVolumesState: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=false progress=— used=0 cap=536870912
+t= 144.5s ФАКТ   запись 40 с, object: /mnt/diskf/t3-bro-671 логический=543 физический=20480 (объектов 5)
+t= 144.5s Z2     пакет 268: событий 1
+t= 144.5s Z1     пакет 273: событий 1
+t= 144.5s Z1     пакет 276: событий 1
+t= 144.5s Z2     пакет 271: событий 1
+t= 144.5s Z1     пакет 277: событий 1
+t= 144.5s Z2     пакет 272: событий 1
+t= 144.6s W      шаг 11 [Node1] П-С-50 readonly=true block: {} err=<nil>
+t= 144.6s ФАКТ   readonly=true block +0s: /mnt/diske/t3-brb-671.afs=UNMOUNTED ro=true progress=100 used=25165824 cap=536870912
+t= 145.6s ФАКТ   readonly=true block +1s: /mnt/diske/t3-brb-671.afs=MOUNTED ro=true progress=4 used=25165824 cap=536870912
+t= 150.2s Z1     пакет 286: событий 3
+t= 150.2s Z2     пакет 282: событий 3
+t= 150.6s ФАКТ   readonly=true block +5s: /mnt/diske/t3-brb-671.afs=MOUNTED ro=true progress=4 used=25165824 cap=536870912
+t= 150.6s ФАКТ   readonly=true block: том hosts/Node1/MultimediaStorage.T3bRBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCOJRC2NRXGEXGCZTT display_id="/mnt/diske/t3-brb-671.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-brb-671.afs} readonly=&{true}]
+t= 150.6s ФАКТ   readonly=true block через Node2: том hosts/Node1/MultimediaStorage.T3bRBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCOJRC2NRXGEXGCZTT display_id="/mnt/diske/t3-brb-671.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-brb-671.afs} readonly=&{true}]
+t= 150.6s Z2     пакет 283: событий 1
+t= 150.6s Z1     пакет 287: событий 1
+t= 150.7s Z1     пакет 290: событий 1
+t= 150.7s Z2     пакет 286: событий 1
+t= 150.7s Z1     пакет 291: событий 1
+t= 150.7s Z2     пакет 287: событий 1
+t= 150.7s W      шаг 12 [Node1] П-С-50 readonly=true object: {} err=<nil>
+t= 150.7s ФАКТ   readonly=true object +0s: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=true progress=2 used=13157719 cap=536870912
+t= 151.7s ФАКТ   readonly=true object +1s: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=true progress=2 used=13157719 cap=536870912
+t= 156.7s ФАКТ   readonly=true object +5s: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=true progress=2 used=13157719 cap=536870912
+t= 156.7s ФАКТ   readonly=true object: том hosts/Node1/MultimediaStorage.T3bROx671/ArchiveVolume.0dfe4642-9783-439e-9b7f-8238c4d802da display_id="t3-bro-671" display_name="" свойства [label=&{t3-bro-671} volume_id=&{0dfe4642-9783-439e-9b7f-8238c4d802da} readonly=&{true} connection_params=&{properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-bro-671"}  properties:{id:"schema"  name:"ArchiveVolumeEditor_ParamSchema"  type:"string"  value_string:"file"}} connection_params/path=&{/mnt/diskf/t3-bro-671} connection_params/schema=&{file} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t= 156.8s ФАКТ   readonly=true object через Node2: том hosts/Node1/MultimediaStorage.T3bROx671/ArchiveVolume.0dfe4642-9783-439e-9b7f-8238c4d802da display_id="t3-bro-671" display_name="" свойства [label=&{t3-bro-671} volume_id=&{0dfe4642-9783-439e-9b7f-8238c4d802da} readonly=&{true} connection_params=&{properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-bro-671"}  properties:{id:"schema"  name:"ArchiveVolumeEditor_ParamSchema"  type:"string"  value_string:"file"}} connection_params/path=&{/mnt/diskf/t3-bro-671} connection_params/schema=&{file} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t= 159.2s Z1     пакет 303: событий 2
+t= 159.2s Z2     пакет 298: событий 2
+t= 166.2s Z1     пакет 308: событий 2
+t= 166.2s Z2     пакет 304: событий 2
+t= 168.6s Z1     пакет 311: событий 36
+t= 168.6s Z2     пакет 306: событий 36
+t= 177.7s Z1     пакет 316: событий 3
+t= 177.7s Z2     пакет 312: событий 3
+t= 182.7s Z2     пакет 316: событий 2
+t= 182.7s Z1     пакет 320: событий 2
+t= 196.8s ФАКТ   readonly +40 с, block: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 196.8s ФАКТ   readonly +40 с, block: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage: ok {"recordingInfo":{"systemSize":"8", "recordingSize":"16", "recordingRate":"381300", "capacity":"512", "lastUpdate":"1796109270"}}
+t= 196.8s ФАКТ   readonly +40 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [87.8…52.3 с назад]
+t= 196.8s ФАКТ   readonly +40 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 196.8s ФАКТ   readonly +40 с, block: GetVolumesState: /mnt/diske/t3-brb-671.afs=MOUNTED ro=true progress=4 used=25165824 cap=536870912
+t= 196.8s ФАКТ   readonly +40 с, block: /mnt/diske/t3-brb-671.afs логический=536870912 физический=25145344 (объектов 1)
+t= 196.8s ФАКТ   readonly +40 с, object: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 196.8s ФАКТ   readonly +40 с, object: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage: ok {"recordingInfo":{"recordingSize":"12", "recordingRate":"386991", "capacity":"512", "lastUpdate":"1796109270"}}
+t= 196.8s ФАКТ   readonly +40 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=TRY_LATER интервалы []
+t= 196.8s ФАКТ   readonly +40 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 196.8s ФАКТ   readonly +40 с, object: GetVolumesState: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=true progress=2 used=13157719 cap=536870912
+t= 196.8s ФАКТ   readonly +40 с, object: /mnt/diskf/t3-bro-671 логический=13158266 физический=13189120 (объектов 8)
+t= 216.8s ФАКТ   readonly +60 с, block: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 216.8s ФАКТ   readonly +60 с, block: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage: ok {"recordingInfo":{"systemSize":"8", "recordingSize":"16", "recordingRate":"381300", "capacity":"512", "lastUpdate":"1796109290"}}
+t= 216.8s ФАКТ   readonly +60 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [107.8…72.3 с назад]
+t= 216.8s ФАКТ   readonly +60 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 216.8s ФАКТ   readonly +60 с, block: GetVolumesState: /mnt/diske/t3-brb-671.afs=MOUNTED ro=true progress=4 used=25165824 cap=536870912
+t= 216.8s ФАКТ   readonly +60 с, block: /mnt/diske/t3-brb-671.afs логический=536870912 физический=25145344 (объектов 1)
+t= 216.8s ФАКТ   readonly +60 с, object: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 216.8s ФАКТ   readonly +60 с, object: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage: ok {"recordingInfo":{"recordingSize":"12", "recordingRate":"386991", "capacity":"512", "lastUpdate":"1796109290"}}
+t= 216.8s ФАКТ   readonly +60 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [107.8…72.9 с назад]
+t= 216.8s ФАКТ   readonly +60 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 216.8s ФАКТ   readonly +60 с, object: GetVolumesState: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=true progress=2 used=13157719 cap=536870912
+t= 216.8s ФАКТ   readonly +60 с, object: /mnt/diskf/t3-bro-671 логический=13158266 физический=13189120 (объектов 8)
+t= 216.8s Z2     пакет 338: событий 1
+t= 216.8s Z1     пакет 342: событий 1
+t= 216.8s Z2     пакет 341: событий 1
+t= 216.8s Z1     пакет 345: событий 1
+t= 216.8s Z1     пакет 346: событий 1
+t= 216.8s Z2     пакет 342: событий 1
+t= 216.9s W      шаг 13 [Node1] П-С-50 readonly=false block: {} err=<nil>
+t= 216.9s ФАКТ   readonly=false block +0s: /mnt/diske/t3-brb-671.afs=UNMOUNTED ro=false progress=100 used=25165824 cap=536870912
+t= 217.9s ФАКТ   readonly=false block +1s: /mnt/diske/t3-brb-671.afs=MOUNTED ro=false progress=4 used=25165824 cap=536870912
+t= 218.3s Z2     пакет 349: событий 52
+t= 218.3s Z1     пакет 353: событий 52
+t= 222.9s ФАКТ   readonly=false block +5s: /mnt/diske/t3-brb-671.afs=MOUNTED ro=false progress=4 used=25165824 cap=536870912
+t= 222.9s ФАКТ   readonly=false block: том hosts/Node1/MultimediaStorage.T3bRBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCOJRC2NRXGEXGCZTT display_id="/mnt/diske/t3-brb-671.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-brb-671.afs} readonly=&{false}]
+t= 222.9s Z1     пакет 357: событий 1
+t= 222.9s Z2     пакет 353: событий 1
+t= 222.9s Z2     пакет 356: событий 1
+t= 222.9s Z1     пакет 360: событий 1
+t= 222.9s Z1     пакет 361: событий 1
+t= 222.9s Z2     пакет 357: событий 1
+t= 222.9s W      шаг 14 [Node1] П-С-50 readonly=false object: {} err=<nil>
+t= 223.1s ФАКТ   readonly=false object +0s: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=false progress=2 used=13157719 cap=536870912
+t= 224.1s ФАКТ   readonly=false object +1s: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=false progress=2 used=13157719 cap=536870912
+t= 229.1s ФАКТ   readonly=false object +5s: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=false progress=2 used=13157719 cap=536870912
+t= 229.1s ФАКТ   readonly=false object: том hosts/Node1/MultimediaStorage.T3bROx671/ArchiveVolume.0dfe4642-9783-439e-9b7f-8238c4d802da display_id="t3-bro-671" display_name="" свойства [label=&{t3-bro-671} volume_id=&{0dfe4642-9783-439e-9b7f-8238c4d802da} readonly=&{false} connection_params=&{properties:{id:"schema"  name:"ArchiveVolumeEditor_ParamSchema"  type:"string"  value_string:"file"}  properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-bro-671"}} connection_params/schema=&{file} connection_params/path=&{/mnt/diskf/t3-bro-671} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t= 260.2s Z1     пакет 392: событий 5
+t= 260.2s Z2     пакет 388: событий 5
+t= 263.6s Z2     пакет 390: событий 36
+t= 263.6s Z1     пакет 395: событий 36
+t= 268.5s Z1     пакет 399: событий 2
+t= 268.5s Z2     пакет 394: событий 2
+t= 269.1s ФАКТ   после снятия +40 с, block: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 269.1s ФАКТ   после снятия +40 с, block: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bRBx671/MultimediaStorage: ok {"recordingInfo":{"systemSize":"8", "recordingSize":"32", "recordingRate":"381300", "capacity":"512", "lastUpdate":"1796109342"}}
+t= 269.1s ФАКТ   после снятия +40 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=FULL интервалы [160.1…124.6 с назад 51.2…0.0 с назад]
+t= 269.1s ФАКТ   после снятия +40 с, block: GetHistory2 hosts/Node1/MultimediaStorage.T3bRBx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 269.1s ФАКТ   после снятия +40 с, block: GetVolumesState: /mnt/diske/t3-brb-671.afs=MOUNTED ro=false progress=7 used=37748736 cap=536870912
+t= 269.1s ФАКТ   после снятия +40 с, block: /mnt/diske/t3-brb-671.afs логический=536870912 физический=41897984 (объектов 1)
+t= 269.1s ФАКТ   после снятия +40 с, object: привязка name="hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0" storage="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" archive="hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage" default=false permanent=true live=true источники [hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650]
+t= 269.1s ФАКТ   после снятия +40 с, object: GetRecordingInfo hosts/Node1/MultimediaStorage.T3bROx671/MultimediaStorage: ok {"recordingInfo":{"recordingSize":"12", "recordingRate":"149519", "capacity":"512", "lastUpdate":"1796109342"}}
+t= 269.1s ФАКТ   после снятия +40 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.F837E4F0-46D2-3D4F-1961-0187E78D7370: ok result=TRY_LATER интервалы []
+t= 269.1s ФАКТ   после снятия +40 с, object: GetHistory2 hosts/Node1/MultimediaStorage.T3bROx671/Sources/src.7F2EF34B-AA27-A781-9094-2C3A82039650: ok result=FULL интервалы []
+t= 269.1s ФАКТ   после снятия +40 с, object: GetVolumesState: 0dfe4642-9783-439e-9b7f-8238c4d802da=MOUNTED ro=false progress=2 used=13157719 cap=536870912
+t= 269.1s ФАКТ   после снятия +40 с, object: /mnt/diskf/t3-bro-671 логический=13158276 физический=13193216 (объектов 9)
+t= 269.1s ==     фаза volrm
+t= 269.1s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCFU3DOMJOMFTHG display_id="/mnt/diske/t3-b-671.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-b-671.afs} readonly=&{false}]
+t= 269.1s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3bBx671/ArchiveVolume.F5WW45BPMRUXG23EF52DGLLCMJUWOLJWG4YS4YLGOM display_id="/mnt/diskd/t3-bbig-671.afs" display_name="" свойства [volume_id=&{/mnt/diskd/t3-bbig-671.afs} readonly=&{false}]
+t= 269.1s Z1     пакет 400: событий 1
+t= 269.1s Z2     пакет 395: событий 1
+t= 269.1s Z1     пакет 401: событий 1
+t= 269.1s Z2     пакет 396: событий 1
+t= 269.1s Z1     пакет 402: событий 2
+t= 269.1s Z2     пакет 397: событий 2
+t= 269.1s Z1     пакет 405: событий 1
+t= 269.1s Z2     пакет 400: событий 1
+t= 269.1s Z1     пакет 406: событий 4
+t= 269.1s Z2     пакет 401: событий 4
+t= 269.1s Z1     пакет 407: событий 1
+t= 269.1s Z2     пакет 402: событий 1
+t= 269.1s Z1     пакет 410: событий 3
+t= 269.1s Z2     пакет 405: событий 3
+t= 269.2s W      шаг 15 [Node1] уборка hosts/Node1/MultimediaStorage.T3bBx671, попытка 1: {} err=<nil>
+t= 269.2s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3bBx671, попытка 1: ok=true failed={}
+t= 269.2s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3bOx671/ArchiveVolume.bec2e126-428a-464a-887c-6f61927557ca display_id="t3-bo-671" display_name="" свойства [label=&{t3-bo-671} volume_id=&{bec2e126-428a-464a-887c-6f61927557ca} readonly=&{false} connection_params=&{properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-bo-671"}  properties:{id:"schema"  name:"ArchiveVolumeEditor_ParamSchema"  type:"string"  value_string:"file"}} connection_params/path=&{/mnt/diskf/t3-bo-671} connection_params/schema=&{file} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t= 269.2s Z2     пакет 414: событий 1
+t= 269.2s Z1     пакет 419: событий 1
+t= 269.2s Z2     пакет 417: событий 1
+t= 269.2s Z2     пакет 418: событий 2
+t= 269.2s Z1     пакет 422: событий 1
+t= 269.2s Z1     пакет 423: событий 2
+t= 269.2s Z1     пакет 424: событий 1
+t= 269.2s Z2     пакет 419: событий 1
+t= 269.2s Z1     пакет 425: событий 1
+t= 269.2s Z2     пакет 420: событий 1
+t= 269.2s Z2     пакет 421: событий 6
+t= 269.2s Z1     пакет 426: событий 6
+t= 270.4s W      шаг 16 [Node1] уборка hosts/Node1/MultimediaStorage.T3bOx671, попытка 1: {} err=<nil>
+t= 270.4s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3bOx671, попытка 1: ok=true failed={}
+t= 270.4s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3bRBx671/ArchiveVolume.F5WW45BPMRUXG23FF52DGLLCOJRC2NRXGEXGCZTT display_id="/mnt/diske/t3-brb-671.afs" display_name="" свойства [volume_id=&{/mnt/diske/t3-brb-671.afs} readonly=&{false}]
+t= 270.4s Z2     пакет 430: событий 1
+t= 270.4s Z1     пакет 434: событий 1
+t= 270.4s Z2     пакет 433: событий 1
+t= 270.4s Z1     пакет 437: событий 1
+t= 270.4s Z2     пакет 434: событий 2
+t= 270.4s Z1     пакет 438: событий 2
+t= 270.4s Z2     пакет 435: событий 1
+t= 270.4s Z1     пакет 439: событий 1
+t= 270.4s Z1     пакет 440: событий 1
+t= 270.4s Z2     пакет 436: событий 1
+t= 270.4s Z1     пакет 441: событий 6
+t= 270.4s Z2     пакет 438: событий 6
+t= 270.5s W      шаг 17 [Node1] уборка hosts/Node1/MultimediaStorage.T3bRBx671, попытка 1: {} err=<nil>
+t= 270.5s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3bRBx671, попытка 1: ok=true failed={}
+t= 270.5s ФАКТ   перед уборкой: том hosts/Node1/MultimediaStorage.T3bROx671/ArchiveVolume.0dfe4642-9783-439e-9b7f-8238c4d802da display_id="t3-bro-671" display_name="" свойства [label=&{t3-bro-671} volume_id=&{0dfe4642-9783-439e-9b7f-8238c4d802da} readonly=&{false} connection_params=&{properties:{id:"schema"  name:"ArchiveVolumeEditor_ParamSchema"  type:"string"  value_string:"file"}  properties:{id:"path"  name:"Volume path"  type:"string"  readonly:true  value_string:"/mnt/diskf/t3-bro-671"}} connection_params/schema=&{file} connection_params/path=&{/mnt/diskf/t3-bro-671} max_block_size_mb=&{64} optimal_read_size_mb=&{4} incoming_buffer_size_mb=&{2048} block_flush_period_seconds=&{60} index_snapshot_max_block_distance=&{256} sequence_flush_period_seconds=&{60} min_reclaim_blocks_count=&{0} max_sequence_index_memory_mb=&{1024} aes_key_hex=&{}]
+t= 270.5s Z2     пакет 444: событий 1
+t= 270.5s Z1     пакет 448: событий 1
+t= 270.5s Z2     пакет 445: событий 1
+t= 270.5s Z1     пакет 449: событий 1
+t= 270.5s Z1     пакет 450: событий 2
+t= 270.5s Z2     пакет 446: событий 2
+t= 270.5s Z2     пакет 447: событий 1
+t= 270.5s Z2     пакет 448: событий 1
+t= 270.5s Z1     пакет 451: событий 1
+t= 270.5s Z1     пакет 452: событий 1
+t= 270.5s Z2     пакет 451: событий 5
+t= 270.5s Z1     пакет 455: событий 5
+t= 271.7s W      шаг 18 [Node1] уборка hosts/Node1/MultimediaStorage.T3bROx671, попытка 1: {} err=<nil>
+t= 271.7s ФАКТ   уборка hosts/Node1/MultimediaStorage.T3bROx671, попытка 1: ok=true failed={}
+t= 274.7s ФАКТ   файлы-сироты: []
+t= 276.7s Z1     пакет 465: событий 3
+t= 276.7s Z2     пакет 461: событий 3
+t= 277.7s ФАКТ   файлы после volrm: /mnt/diskd — каталог [AxxonArchive lost+found]
+t= 277.7s ФАКТ   файлы после volrm: /mnt/diske — каталог [lost+found]
+t= 277.7s ФАКТ   файлы после volrm: /mnt/diskf — каталог [lost+found]
+t= 277.7s ==     фаза cleanup
+== итог
+== поток Z1 (cfg-probe-z1-Z1-1796109073559146671)
+  пакетов 468, пустых 344, событий 827
+  первый пакет через 3 мс после открытия, последний t=279.8s
+  промежутки между пакетами: min 0s, медиана 17ms, p95 3.632s, max 3.636s
+     26  ET_ArchiveChangedEvent ArchiveChangedEvent
+      6  ET_CameraArmStateEvent CacheableEvent
+      4  ET_CameraArmStateEvent CacheableEvent external
+      6  ET_CameraArmStateEvent CameraArmStateEvent
+      4  ET_CameraArmStateEvent CameraArmStateEvent external
+      9  ET_CameraArmStateEvent RenewCachedEvent
+      4  ET_CameraArmStateEvent RenewCachedEvent external
+     11  ET_CameraChangedEvent CameraChangedEvent
+      8  ET_ComponentChangedEvent ComponentChangedEvent
+     56  ET_ConfigChangedEvent ConfigChangedEvent
+     12  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent
+     16  ET_IpDeviceStateChangedEvent CacheableEvent
+      4  ET_IpDeviceStateChangedEvent CacheableEvent external
+     18  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+      4  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+     19  ET_IpDeviceStateChangedEvent RenewCachedEvent
+      6  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     95  ET_ObjectActivatedEvent CacheableEvent
+     71  ET_ObjectActivatedEvent CacheableEvent external
+    111  ET_ObjectActivatedEvent ObjectActivatedEvent
+     71  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    154  ET_ObjectActivatedEvent RenewCachedEvent
+    108  ET_ObjectActivatedEvent RenewCachedEvent external
+      4  ET_ObjectActivatedEvent WithdrawCachedEvent
+  открыт
+== поток Z2 (cfg-probe-z1-Z2-1796109073559146671)
+  пакетов 464, пустых 344, событий 651
+  первый пакет через 5 мс после открытия, последний t=279.8s
+  промежутки между пакетами: min 0s, медиана 3ms, p95 3.632s, max 3.636s
+     26  ET_ArchiveChangedEvent ArchiveChangedEvent external
+      2  ET_CameraArmStateEvent CacheableEvent
+      3  ET_CameraArmStateEvent CacheableEvent external
+      2  ET_CameraArmStateEvent CameraArmStateEvent
+      3  ET_CameraArmStateEvent CameraArmStateEvent external
+      4  ET_CameraArmStateEvent RenewCachedEvent
+      9  ET_CameraArmStateEvent RenewCachedEvent external
+     11  ET_CameraChangedEvent CameraChangedEvent external
+      8  ET_ComponentChangedEvent ComponentChangedEvent external
+     56  ET_ConfigChangedEvent ConfigChangedEvent external
+     12  ET_ConfigLinkageChangedEvent ConfigLinkageChangedEvent external
+      2  ET_IpDeviceStateChangedEvent CacheableEvent
+      9  ET_IpDeviceStateChangedEvent CacheableEvent external
+      2  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent
+     11  ET_IpDeviceStateChangedEvent IpDeviceStateChangedEvent external
+      6  ET_IpDeviceStateChangedEvent RenewCachedEvent
+     19  ET_IpDeviceStateChangedEvent RenewCachedEvent external
+     36  ET_ObjectActivatedEvent CacheableEvent
+     56  ET_ObjectActivatedEvent CacheableEvent external
+     36  ET_ObjectActivatedEvent ObjectActivatedEvent
+     72  ET_ObjectActivatedEvent ObjectActivatedEvent external
+    108  ET_ObjectActivatedEvent RenewCachedEvent
+    154  ET_ObjectActivatedEvent RenewCachedEvent external
+      4  ET_ObjectActivatedEvent WithdrawCachedEvent external
+  открыт
+t= 280.7s -      конец, журнал .run/z1/z1-20261201-121113.jsonl, ошибок шагов 1
