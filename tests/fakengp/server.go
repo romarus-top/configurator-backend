@@ -29,6 +29,8 @@ import (
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
+	mmexport "configurator-backend/gen/ngp/axxonsoft/bl/mmexport"
+	ptz "configurator-backend/gen/ngp/axxonsoft/bl/ptz"
 	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	tzpb "configurator-backend/gen/ngp/axxonsoft/bl/tz"
 )
@@ -163,6 +165,9 @@ type Server struct {
 	discoverypb.UnimplementedDiscoveryServiceServer
 	licensepb.UnimplementedLicenseServiceServer
 	configpb.UnimplementedFileSystemBrowserServer
+	mmexport.UnimplementedExportServiceServer
+	ptz.UnimplementedTelemetryServiceServer
+	eventspb.UnimplementedEventHistoryServiceServer
 
 	opts     Options
 	tokenKey []byte
@@ -193,6 +198,14 @@ type Server struct {
 	nodeHiddenUntil map[string]time.Time
 	// removals — объекты из ChangeConfig.removed со свойствами запроса, в порядке вызовов; под mu.
 	removals []Removal
+	// exports — сессии выгрузки и байты их файлов только в памяти узла; под mu.
+	exports map[string]*exportSession
+	// telemetry — текущая PTZ-сессия каждой точки; telemetryPresets — состояние пресетов камер; под mu.
+	telemetry        map[string]*telemetrySession
+	telemetrySeq     int32
+	telemetryPresets map[string]map[int32]*ptz.Preset
+	// textEvents — журнал текстовых событий POS; под mu.
+	textEvents []*eventspb.TextEvent
 }
 
 // Removal — объект из ChangeConfigRequest.removed: uid, тип и булевы свойства запроса
@@ -233,15 +246,18 @@ func New(opts Options) *Server {
 		}
 	}
 	return &Server{
-		opts:     opts,
-		tokenKey: tokenKey,
-		tokens:   map[string]token{},
-		users:    append([]User(nil), opts.Users...),
-		calls:    map[string]int{},
-		kv:       map[string]sharedKVEntry{},
-		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
-		replica:  newReplicaState(),
-		control:  controlState{volumeRemount: time.Second},
+		opts:             opts,
+		tokenKey:         tokenKey,
+		tokens:           map[string]token{},
+		users:            append([]User(nil), opts.Users...),
+		calls:            map[string]int{},
+		kv:               map[string]sharedKVEntry{},
+		notifier:         newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
+		replica:          newReplicaState(),
+		control:          controlState{volumeRemount: time.Second, exportDelay: defaultExportDelay},
+		exports:          map[string]*exportSession{},
+		telemetry:        map[string]*telemetrySession{},
+		telemetryPresets: map[string]map[int32]*ptz.Preset{},
 	}
 }
 
@@ -341,6 +357,9 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	discoverypb.RegisterDiscoveryServiceServer(gs, s)
 	licensepb.RegisterLicenseServiceServer(gs, s)
 	configpb.RegisterFileSystemBrowserServer(gs, s)
+	mmexport.RegisterExportServiceServer(gs, s)
+	ptz.RegisterTelemetryServiceServer(gs, s)
+	eventspb.RegisterEventHistoryServiceServer(gs, s)
 	eventspb.RegisterDomainNotifierServer(gs, s.notifier)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
 	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
