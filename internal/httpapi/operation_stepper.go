@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/opstep"
 	"configurator-backend/internal/serverdisks"
+	"configurator-backend/internal/sse"
 	"configurator-backend/internal/unitver"
 )
 
@@ -166,7 +168,57 @@ func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn,
 	if volumeNode != "" && s.Disks != nil {
 		s.Disks.Invalidate(volumeNode)
 	}
+	s.publishReplicationChanged(op, item)
 	return result
+}
+
+func (s *OperationStepper) publishReplicationChanged(op oprec.Op, item oprec.Item) {
+	if s.Publisher == nil || item.Action != "patch" {
+		return
+	}
+	publisher, ok := s.Publisher.(interface{ PublishAll(sse.Message) })
+	if !ok {
+		return
+	}
+	var body struct {
+		Properties map[string]any `json:"properties"`
+	}
+	if json.Unmarshal(item.Req, &body) != nil {
+		return
+	}
+	s.mu.RLock()
+	idx := s.byOp[op.ID]
+	s.mu.RUnlock()
+	if idx == nil {
+		return
+	}
+	target, err := idx.Get(item.TargetID)
+	if err != nil {
+		return
+	}
+	targets := map[string]bool{}
+	if target.Kind == "storage" {
+		if _, ok := body.Properties["replication"]; ok {
+			targets[target.UID] = true
+		}
+	} else if target.Kind == "camera" {
+		if _, ok := body.Properties["recordMode"]; !ok {
+			return
+		}
+		page, err := idx.List(index.Filter{Kinds: []string{"storage"}}, "", 10000)
+		if err != nil {
+			return
+		}
+		for _, row := range page.Items {
+			ids, _ := row.Entry.Properties["edgeCameraUIDs"].([]string)
+			if slices.Contains(ids, target.UID) {
+				targets[row.Entry.UID] = true
+			}
+		}
+	}
+	for uid := range targets {
+		publisher.PublishAll(sse.Message{"type": "replication.changed", "entityId": uid})
+	}
 }
 
 func (s *OperationStepper) volumeNodeForStep(op oprec.Op, item oprec.Item) string {

@@ -49,6 +49,9 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "retentionDays", source: PropertySource{From: SourceArchiveBinding, Name: "day_depth"}},          // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:593
 	{kind: "camera", prop: "preRecordSec", source: PropertySource{From: SourceArchiveBinding, Name: "prerecord_sec"}},       // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:587
 	{kind: "camera", prop: "stream", source: PropertySource{From: SourceArchiveBinding, Name: "stream_index"}},              // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:621-622
+	{kind: "camera", prop: "recordMode", source: PropertySource{From: SourceArchiveBinding, Name: "constant_recording"}},    // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:625
+	{kind: "camera", prop: "replicaFrom", source: PropertySource{From: SourceArchiveBinding, Name: "origin"}},               // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1908-1934
+	{kind: "camera", prop: "decimation", source: PropertySource{From: SourceArchiveBinding, Name: "specific_fps"}},          // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:199-255
 	{kind: "camera", prop: "privacyMasks", source: PropertySource{From: SourcePrivacyMask, Name: "privacy_mask"}},           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:533-560
 	{kind: "camera", prop: "ptz", source: PropertySource{From: SourceTelemetry, Name: "Telemetry"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:1853
 	{kind: "camera", prop: "ptzEnabled", source: PropertySource{From: SourceTelemetry, Name: "enabled"}},                    // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:111-117
@@ -66,6 +69,8 @@ var sourceEntries = []sourceEntry{
 	{kind: "eventsrc", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "parent"}},                         // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1810 — источник внутри DeviceIpint узла
 	{kind: "archive.local", prop: "retentionDays", source: PropertySource{From: SourceIndex, Name: "day_depth"}},            // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:927
 	{kind: "archive.local", prop: "storage", source: PropertySource{From: SourceIndex, Name: "storage_type"}},               // NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:924
+	{kind: "storage", prop: "enabled", source: PropertySource{From: SourceIndex, Name: "enabled"}},                          // NGP: EmbeddedStorage.enabled
+	{kind: "storage", prop: "replication", source: PropertySource{From: SourceServiceData, Name: "replication"}},            // ADR-007: агрегат и память настроек edge
 	{kind: "stream", prop: "streamId", source: PropertySource{From: SourceStream, Name: "stream_index"}},                    // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:201-202 — строка, как stream_index привязки (СП-2); streaming_id — целое
 	{kind: "stream", prop: "fps", source: PropertySource{From: SourceStream, Name: "fps"}},                                  // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:65
 	{kind: "stream", prop: "res", source: PropertySource{From: SourceStream, Name: "resolution"}},                           // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:104
@@ -97,6 +102,7 @@ var ngpTypes = map[string]string{
 	"domain.Camera":     "camera",
 	"Streaming":         "stream", // NGP: ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:187
 	"AVDetector":        "det",
+	"EmbeddedStorage":   "storage",
 	"MultimediaStorage": "archive.local",
 	"ArchiveVolume":     "volume",
 	"TextEventSource":   "eventsrc", // NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:94

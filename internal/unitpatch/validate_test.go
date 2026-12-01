@@ -73,7 +73,7 @@ func TestValidateReferenceCases(t *testing.T) {
 		{name: "дробь вместо integer", kind: "camera", body: `{"properties":{"port":80.5}}`, code: problem.CodeValidationFailed, field: "/properties/port", keyword: "type"},
 		{name: "минимум раньше writable", kind: "camera", body: `{"properties":{"port":-1}}`, code: problem.CodeValidationFailed, field: "/properties/port", keyword: "minimum"},
 		{name: "максимум раньше writable", kind: "camera", body: `{"properties":{"port":65536}}`, code: problem.CodeValidationFailed, field: "/properties/port", keyword: "maximum"},
-		{name: "enum readOnly камеры", kind: "camera", body: `{"properties":{"recordMode":"forever"}}`, code: problem.CodeValidationFailed, field: "/properties/recordMode", keyword: "readOnly"},
+		{name: "enum записи камеры", kind: "camera", body: `{"properties":{"recordMode":"forever"}}`, code: problem.CodeValidationFailed, field: "/properties/recordMode", keyword: "enum"},
 		{name: "readOnly камеры null", kind: "camera", body: `{"properties":{"codec":null}}`, code: problem.CodeValidationFailed, field: "/properties/codec", keyword: "readOnly"},
 		{name: "readOnly сервера null раньше NOT_SUPPORTED", kind: "server", body: `{"properties":{"allocated":null}}`, code: problem.CodeValidationFailed, field: "/properties/allocated", keyword: "readOnly"},
 		{name: "readOnly тома null", kind: "volume", body: `{"properties":{"state":null}}`, code: problem.CodeValidationFailed, field: "/properties/state", keyword: "readOnly"},

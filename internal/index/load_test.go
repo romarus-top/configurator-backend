@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"net"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 
@@ -54,13 +53,13 @@ func TestIndexBuildRPCCount(t *testing.T) {
 		total += count
 	}
 	// Семь шагов ADR-005, дочитывание устройств по uid (план 1.1, W1: login и secrets.password)
-	// и дочитывание привязок ArchiveContext по uid (СП-1: ребёнок хранилища у NGP укорочен);
-	// дочитывание устройств без камер с детьми — источники кассы (план 2.1, X9; касса подделки — одна).
-	if total != 10 {
-		t.Errorf("всего RPC = %d, ожидали 10; вызовы: %v", total, calls)
+	// и дочитывание привязок ArchiveContext по uid (СП-1: ребёнок хранилища у NGP укорочен). Источники
+	// кассы (X9) и EmbeddedStorage (X6) приходят детьми в том же чтении устройств — отдельного RPC нет.
+	if total != 9 {
+		t.Errorf("всего RPC = %d, ожидали 9; вызовы: %v", total, calls)
 	}
-	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 6 {
-		t.Errorf("ListUnitsStream = %d, ожидали 6", got)
+	if got := calls[configpb.ConfigurationService_ListUnitsStream_FullMethodName]; got != 5 {
+		t.Errorf("ListUnitsStream = %d, ожидали 5", got)
 	}
 	if got := calls[domainpb.DomainManager_EnumerateNodes_FullMethodName]; got != 1 {
 		t.Errorf("EnumerateNodes = %d, ожидали 1", got)
@@ -458,13 +457,8 @@ func newFakeLoadSource() *fakeLoadSource {
 }
 
 func (s *fakeLoadSource) ListUnitsStream(_ context.Context, uids []string, mask int32) ([]ngp.Unit, []string, []string, error) {
-	if mask == 5 && slices.Contains(s.calls, "cameras") {
-		// Дочитывание устройств без камер с детьми (loadTextSources): касс в этих тестах нет.
-		s.calls = append(s.calls, "textSources")
-		return nil, nil, nil, nil
-	}
-	if mask == 1 {
-		// Дочитывание устройств по uid (VM_WITH_PROPERTIES): полное устройство с логином.
+	if mask == 1 || mask == 5 && len(uids) > 0 && strings.HasPrefix(uids[0], "device") {
+		// Дочитывание полного устройства: свойства, каналы, EmbeddedStorage (X6) и TextEventSource (X9).
 		s.calls = append(s.calls, "devices")
 		s.deviceUIDs = append(s.deviceUIDs, append([]string(nil), uids...))
 		units := make([]ngp.Unit, 0, len(uids))

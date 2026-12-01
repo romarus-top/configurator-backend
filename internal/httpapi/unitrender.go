@@ -28,6 +28,9 @@ func renderUnit(entry index.Entry) map[string]any {
 			properties[name] = value
 		}
 	}
+	if len(index.ExtraArchivesOf(entry)) > 0 && kinds.Allowed(entry.Kind, "extraArchives") {
+		properties["extraArchives"] = index.ExtraArchivesProperty(index.ExtraArchivesOf(entry))
+	}
 	out := map[string]any{
 		"uid": entry.UID, "kind": entry.Kind, "name": entry.Name,
 		"parentId": nullableID(entry.ParentID), "domainId": nullableID(entry.DomainID),
@@ -89,6 +92,15 @@ func renderUnit(entry index.Entry) map[string]any {
 		if entry.Properties[keyRequiredProperty] == true {
 			observed["keyRequired"] = true
 		}
+		out["status"] = map[string]any{"observed": observed}
+	}
+	if entry.Kind == "storage" {
+		replication, _ := entry.Properties["replication"].(map[string]any)
+		state := "off"
+		if replication["mode"] == "all" {
+			state = "ok"
+		}
+		observed := map[string]any{"replicationStatus": map[string]any{"state": state}}
 		out["status"] = map[string]any{"observed": observed}
 	}
 	addStatusLink(out, entry)

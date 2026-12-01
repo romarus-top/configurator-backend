@@ -50,8 +50,8 @@ func TestKindsETag304(t *testing.T) {
 		t.Error("тело /kinds не совпадает с байтами каталога")
 	}
 	body := decodeHandlerResponse(t, first, "listKinds")
-	if items, _ := body["items"].([]any); len(items) != 9 {
-		t.Errorf("видов %d, ожидали 9", len(items))
+	if items, _ := body["items"].([]any); len(items) != 10 {
+		t.Errorf("видов %d, ожидали 10", len(items))
 	}
 
 	for _, tt := range []struct {

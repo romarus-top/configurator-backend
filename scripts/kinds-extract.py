@@ -39,6 +39,11 @@ NEW_PROPERTIES = (
     ("volume", "attachExisting"),
     ("volume", "encrypted"),
     ("volume", "encryptionKey"),
+    # План 2.1, X5: запись камеры 1.3, включая decimation и depthDays строк extraArchives.
+    ("camera", "extraArchives"),
+    ("camera", "decimation"),
+    # X6: frameSkip и null-правила replication из текущего пина.
+    ("storage", "replication"),
 )
 
 # Версии профилей выше базовой ревизии (план 1.3б, раздел 2.3; В-86, В-87): версия и имена полей,
@@ -53,7 +58,14 @@ PROFILE_VERSIONS = {
                              "status": ("keyRequired",)}),
     # 1.2 — keepFiles хранилища (../consolem/api/profiles/vms.archive.md:29); replicateFrom — В-91
     "vms.archive/1": ("1.2", {}),
+    # 1.3 — decimation у камеры и строки, depthDays у записи (vms.camera.md:92)
+    "vms.camera/1": ("1.3", {"properties": ("decimation",), "status": ("depthDays",)}),
+    # 1.3 — frameSkip внутри replication; имя профиля уже есть в базовой ревизии.
+    "vms.edge/1": ("1.3", {}),
 }
+
+# Виды, которых нет в базовой ревизии; описание берётся из набора пина целиком.
+NEW_KINDS = ("storage",)
 
 KIND_ORDER = (
     "domain",
@@ -62,6 +74,7 @@ KIND_ORDER = (
     "camera",
     "stream",
     "det",
+    "storage",
     "archive.local",
     "volume",
     # План 2.1, X9: источник кассы — TextEventSource устройства NGP (vms.pos/1 1.0, listUnitPosRaw);
@@ -79,9 +92,7 @@ UNSOURCED = {
         "minDepthDays",
         "presetMax",
         "presets",
-        "recordMode",
         "recordScheduleId",
-        "replicaFrom",
         "rtspUrl",
         "templateId",
         "unitOptions",
@@ -107,6 +118,8 @@ UNSOURCED = {
         "zone",
     ),
     "archive.local": ("admits", "encrypted", "provider", "recordMode"),
+    # storage — вид из demo.json; W2C-поля карты и её режим в NGP не пишутся.
+    "storage": ("recordMode", "sizeBytes", "confirmShrinkBytes"),
     "volume": (
         "account",
         "attachExisting",
@@ -257,6 +270,10 @@ def apply_profile_versions(profiles, pin_fixture):
 
 def extract(fixture, pin_fixture=None):
     fixture_kinds = {kind["kind"]: kind for kind in fixture["kinds"]}
+    if pin_fixture is not None:
+        pin_kinds = {kind["kind"]: kind for kind in pin_fixture["kinds"]}
+        for code in NEW_KINDS:
+            fixture_kinds[code] = pin_kinds[code]
     items = [deepcopy(fixture_kinds[code]) for code in KIND_ORDER]
 
     for item in items:
@@ -285,6 +302,10 @@ def extract(fixture, pin_fixture=None):
         apply_new_properties(items, pin_fixture)
 
     for item in items:
+        if item["kind"] == "storage":
+            # В-101: у NGP нет ChangeConfig для скорости; не принимаем её как настройку SharedKV.
+            replication = item.get("schema", {}).get("properties", {}).get("replication", {})
+            replication.get("properties", {}).pop("speedLimitMbps", None)
         properties = item.get("schema", {}).get("properties", {})
         for name in UNSOURCED.get(item["kind"], ()):
             if not properties[name].get("writeOnly", False):
@@ -349,6 +370,14 @@ def main():
 
     with args.fixture.open(encoding="utf-8") as source:
         pin_fixture = json.load(source)
+    # Вид storage отсутствует в one-domain: его описание и vms.edge/1 1.3 живут в demo.json.
+    with (args.consolem / "api/fixtures/demo.json").open(encoding="utf-8") as source:
+        demo_fixture = json.load(source)
+    demo_kinds = {kind["kind"]: kind for kind in demo_fixture["kinds"]}
+    pin_kinds = {kind["kind"]: kind for kind in pin_fixture["kinds"]}
+    for code in NEW_KINDS:
+        if code not in pin_kinds:
+            pin_fixture["kinds"].append(deepcopy(demo_kinds[code]))
     base_fixture = json.loads(
         subprocess.run(
             ["git", "-C", str(args.consolem), "show", f"{args.base}:api/fixtures/one-domain.json"],

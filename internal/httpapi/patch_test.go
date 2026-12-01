@@ -138,8 +138,9 @@ type patchEnv struct {
 }
 
 type recordingPublisher struct {
-	mu      sync.Mutex
-	changes []index.Change
+	mu       sync.Mutex
+	changes  []index.Change
+	messages []sse.Message
 }
 
 func (p *recordingPublisher) Publish(_ string, changes []index.Change) {
@@ -148,7 +149,23 @@ func (p *recordingPublisher) Publish(_ string, changes []index.Change) {
 	p.mu.Unlock()
 }
 
-func (p *recordingPublisher) PublishAll(sse.Message) {}
+func (p *recordingPublisher) PublishAll(message sse.Message) {
+	p.mu.Lock()
+	p.messages = append(p.messages, message)
+	p.mu.Unlock()
+}
+
+func (p *recordingPublisher) hasMessage(t *testing.T, kind, uid string) bool {
+	t.Helper()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	for _, message := range p.messages {
+		if message["type"] == kind && message["entityId"] == uid {
+			return true
+		}
+	}
+	return false
+}
 
 func (p *recordingPublisher) changed(uid string) bool {
 	p.mu.Lock()

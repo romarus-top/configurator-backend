@@ -141,10 +141,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		for _, child := range node.Children {
 			switch child.Type {
 			case "DeviceIpint":
-				snapshot.Devices = append(snapshot.Devices, Device{
-					UID: child.UID, NodeUID: node.UID, Properties: child.Properties, SecretsSet: child.SecretsSet,
-					ETag: child.ConfigETag,
-				})
+				snapshot.Devices = append(snapshot.Devices, snapshotDevice(node.UID, child))
 			case "MultimediaStorage":
 				storageNodes[child.UID] = node.UID
 			case "AVDetector":
@@ -207,7 +204,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 	}
 	loadChannelBatch(ctx, src, &snapshot)
 	applyDetectorGroups(&snapshot, cameras)
-	loadTextSources(ctx, src, &snapshot, missingNodes)
+	loadTextSources(&snapshot, missingNodes)
 	for uid := range missingNodes {
 		snapshot.MissingNodes = append(snapshot.MissingNodes, uid)
 	}
@@ -235,6 +232,38 @@ const (
 	listRequestBatchSize = 2000
 )
 
+func snapshotDevice(nodeUID string, unit ngp.Unit) Device {
+	device := Device{
+		UID: unit.UID, NodeUID: nodeUID, Properties: unit.Properties, SecretsSet: unit.SecretsSet, ETag: unit.ConfigETag,
+	}
+	setDeviceChildren(&device, unit.DisplayName, unit.Children)
+	return device
+}
+
+func setDeviceChildren(device *Device, name string, children []ngp.Unit) {
+	device.Embedded = nil
+	device.TextSources = nil
+	for _, child := range children {
+		if child.Type == "TextEventSource" {
+			// Источник кассы (план 2.1, X9): ../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1662-1686, :1797-1812.
+			sourceName := child.DisplayName
+			if sourceName == "" {
+				sourceName = name
+			}
+			device.TextSources = append(device.TextSources, TextSource{
+				UID: child.UID, DeviceUID: device.UID, NodeUID: device.NodeUID, Name: sourceName,
+				Enabled: child.Status == "UNIT_STATUS_ACTIVE",
+			})
+			continue
+		}
+		if child.Type == "EmbeddedStorage" {
+			device.Embedded = append(device.Embedded, EmbeddedStorage{
+				UID: child.UID, AccessPoint: child.AccessPoint, Name: child.DisplayName, Properties: child.Properties,
+			})
+		}
+	}
+}
+
 // loadFullDevices дочитывает устройства по uid: укороченное устройство из детей узла не несёт
 // user и password (план 1.1, раздел 3.2: login ← DeviceIpint.user). Без права настройки устройств
 // NGP скрывает устройство по uid (../ngp.axxon/BL/NativeBL/IpintConfigurator.cpp:155-162): такое
@@ -250,7 +279,8 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 	var units []ngp.Unit
 	for start := 0; start < len(uids); start += listRequestBatchSize {
 		end := min(start+listRequestBatchSize, len(uids))
-		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], vmWithProperties)
+		// Полное устройство несёт EmbeddedStorage; свойства каналов читаются отдельным потоковым RPC.
+		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], 5)
 		if err != nil {
 			slog.Warn("чтение устройств NGP по uid не выполнено", "devices", len(uids), "error", err)
 			return
@@ -268,6 +298,7 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 			devices[i].Properties = unit.Properties
 			devices[i].SecretsSet = unit.SecretsSet
 			devices[i].Full = true
+			setDeviceChildren(&devices[i], unit.DisplayName, unit.Children)
 			if unit.ConfigETag != "" {
 				devices[i].ETag = unit.ConfigETag
 			}
@@ -329,6 +360,12 @@ func snapshotCamera(camera ngp.Camera) Camera {
 		TelemetryAccessPoint: camera.TelemetryAccessPoint,
 		TelemetryEnabled:     camera.TelemetryEnabled,
 		PresetMax:            camera.PresetMax,
+		DefaultArchive:       camera.DefaultArchive,
+	}
+	for _, binding := range camera.ArchiveBindings {
+		converted.ArchiveBindings = append(converted.ArchiveBindings, ArchiveBindingState{
+			StorageUID: binding.StorageUID, Replica: binding.Replica, Origin: binding.Origin,
+		})
 	}
 	for i, stream := range camera.Streams {
 		converted.Streams = append(converted.Streams, Stream{
@@ -503,48 +540,17 @@ func volumeProperties(unit ngp.Unit) map[string]any {
 	return properties
 }
 
-// vmWithSubunits — EUnitDisplayMode.VM_WITH_SUB_UNITS: устройство с детьми, среди них TextEventSource
-// (../ngp.axxon/BL/NativeBL/IpintListUnit.cpp:1797-1812).
-const vmWithSubunits = 4
-
-// loadTextSources дочитывает устройства без камер (кассы, план 2.1, X9) вместе с детьми и берёт
-// их TextEventSource. Устройства камер не дочитываются: у них детей много, а источников кассы нет.
-// Ошибка RPC не срывает снимок: источников просто нет.
-func loadTextSources(ctx context.Context, src deviceSource, snapshot *Snapshot, missingNodes map[string]bool) {
+// loadTextSources берёт источники кассы (план 2.1, X9) у устройств без камер: дети TextEventSource
+// пришли в том же чтении полного устройства, что и EmbeddedStorage (loadFullDevices), — отдельного RPC нет.
+func loadTextSources(snapshot *Snapshot, missingNodes map[string]bool) {
 	withCamera := make(map[string]bool, len(snapshot.Cameras))
 	for _, camera := range snapshot.Cameras {
 		withCamera[camera.DeviceID] = true
 	}
-	nodes := map[string]string{}
-	var uids []string
 	for _, device := range snapshot.Devices {
 		if withCamera[device.UID] || missingNodes[device.NodeUID] {
 			continue
 		}
-		nodes[device.UID] = device.NodeUID
-		uids = append(uids, device.UID)
-	}
-	for start := 0; start < len(uids); start += listRequestBatchSize {
-		end := min(start+listRequestBatchSize, len(uids))
-		batch, _, _, err := src.ListUnitsStream(ctx, uids[start:end], vmWithProperties|vmWithSubunits)
-		if err != nil {
-			slog.Warn("чтение источников кассы NGP не выполнено", "devices", len(uids), "error", err)
-			return
-		}
-		for _, unit := range batch {
-			for _, child := range unit.Children {
-				if child.Type != "TextEventSource" {
-					continue
-				}
-				name := child.DisplayName
-				if name == "" {
-					name = unit.DisplayName
-				}
-				snapshot.TextSources = append(snapshot.TextSources, TextSource{
-					UID: child.UID, DeviceUID: unit.UID, NodeUID: nodes[unit.UID], Name: name,
-					Enabled: child.Status == "UNIT_STATUS_ACTIVE",
-				})
-			}
-		}
+		snapshot.TextSources = append(snapshot.TextSources, device.TextSources...)
 	}
 }

@@ -121,7 +121,9 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 					}
 				}
 			}
-			if err == nil && entry.Kind == "stream" && wr != nil && wr.NGP != nil && wr.Versions != nil {
+			// Версия потока и тома — из записи SharedKV, как её сверяют PATCH и DELETE (index.ApplyRecord): после
+			// операции (format тома) запись получает эпоху (unitver.PrepareAcquire), и версия индекса уже не та.
+			if err == nil && (entry.Kind == "stream" || entry.Kind == "volume") && wr != nil && wr.NGP != nil && wr.Versions != nil {
 				records, readErr := wr.Versions.ReadKeys(ctx, wr.NGP, []string{entry.UID})
 				if readErr == nil {
 					if version := unitver.Version(records[entry.UID]); version != "" {

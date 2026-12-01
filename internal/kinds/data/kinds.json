@@ -873,6 +873,27 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "Предзапись этой записи, с: сколько секунд до начала записи по событию она добавляет. Поля нет — preRecordSec камеры, как до 0.7.0"
+                },
+                "decimation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "keyframes",
+                    "20s",
+                    "30s",
+                    "60s",
+                    "120s",
+                    "240s",
+                    null
+                  ],
+                  "description": "Прореживание записи этой строки, своё: значение камеры строка не берёт (профиль vms.camera/1 1.3)"
+                },
+                "depthDays": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Только чтение: сколько дней записи камеры есть в этом архиве сейчас; поле сервера, консоль его не пишет (профиль vms.camera/1 1.3)"
                 }
               },
               "additionalProperties": false
@@ -1027,6 +1048,27 @@
             "minimum": 0,
             "maximum": 30
           },
+          "decimation": {
+            "x-label": {
+              "key": "field.decimation",
+              "text": "Прореживание",
+              "lang": "ru"
+            },
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "keyframes",
+              "20s",
+              "30s",
+              "60s",
+              "120s",
+              "240s",
+              null
+            ],
+            "description": "Прореживание записи основного архива: keyframes — только опорные кадры, 20s … 240s — 1 кадр за столько секунд; нет поля или null — все кадры (профиль vms.camera/1 1.3)"
+          },
           "presetMax": {
             "type": "integer",
             "description": "Только чтение: предел номера пресета",
@@ -1127,8 +1169,7 @@
                 "text": "Резерв при сбое",
                 "lang": "ru"
               }
-            },
-            "readOnly": true
+            }
           },
           "recordScheduleId": {
             "x-label": {
@@ -1162,8 +1203,7 @@
               ],
               "onDelete": "keep"
             },
-            "x-ui-widget": "ref",
-            "readOnly": true
+            "x-ui-widget": "ref"
           },
           "res": {
             "x-label": {
@@ -3748,6 +3788,335 @@
       }
     },
     {
+      "kind": "storage",
+      "label": {
+        "key": "kind.storage",
+        "text": "Встроенное хранилище",
+        "lang": "ru"
+      },
+      "icon": "storage",
+      "parents": [
+        "camera"
+      ],
+      "implements": [
+        "vms.edge/1"
+      ],
+      "capabilities": [
+        "bulkSet"
+      ],
+      "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "x-label": {
+              "key": "field.channel",
+              "text": "Канал",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Номер входа, выхода, канала: внутри своего вида, с 1. Сквозной по устройству, поэтому у камеры бывает не с 1 и с пропусками (3, 7)",
+            "readOnly": true
+          },
+          "enabled": {
+            "x-label": {
+              "key": "field.enabled",
+              "text": "Включено",
+              "lang": "ru"
+            },
+            "type": "boolean",
+            "readOnly": true
+          },
+          "recordMode": {
+            "x-label": {
+              "key": "field.recordMode",
+              "text": "Когда писать",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "none",
+              "always",
+              "motion",
+              "sched",
+              "replica",
+              "backup"
+            ],
+            "description": "Режим записи. replica — забирать записи без постоянного потока. backup — живой поток только на время сбоя основной записи: только в extraArchives, на архиве, где это значение есть в recordModes его вида",
+            "x-enum-labels": {
+              "none": {
+                "key": "enum.recordMode.none",
+                "text": "Нет",
+                "lang": "ru"
+              },
+              "always": {
+                "key": "enum.recordMode.always",
+                "text": "Всегда",
+                "lang": "ru"
+              },
+              "motion": {
+                "key": "enum.recordMode.motion",
+                "text": "По детектору",
+                "lang": "ru"
+              },
+              "sched": {
+                "key": "enum.recordMode.sched",
+                "text": "По расписанию",
+                "lang": "ru"
+              },
+              "replica": {
+                "key": "enum.recordMode.replica",
+                "text": "Репликация",
+                "lang": "ru"
+              },
+              "backup": {
+                "key": "enum.recordMode.backup",
+                "text": "Резерв при сбое",
+                "lang": "ru"
+              }
+            },
+            "readOnly": true
+          },
+          "short": {
+            "x-label": {
+              "key": "field.short",
+              "text": "Короткое имя",
+              "lang": "ru"
+            },
+            "type": "string",
+            "description": "Номер для показа в дереве («3.3.1»)",
+            "readOnly": true,
+            "x-search": true
+          },
+          "sizeBytes": {
+            "x-label": {
+              "key": "field.sizeBytes",
+              "text": "Объём",
+              "lang": "ru"
+            },
+            "type": "integer",
+            "description": "Объём встроенного хранилища. Устройство может его не сообщать: тогда поля нет. У карты камеры w2c правится",
+            "readOnly": true
+          },
+          "confirmShrinkBytes": {
+            "type": "integer",
+            "description": "Второе подтверждение уменьшения карты камеры w2c: равно новому sizeBytes. Меньший sizeBytes без него — 422 VALIDATION_FAILED, field: sizeBytes; другое число — field: confirmShrinkBytes. Не хранится",
+            "minimum": 0,
+            "x-transient": true,
+            "readOnly": true
+          },
+          "replication": {
+            "x-label": {
+              "key": "field.replication",
+              "text": "Репликация",
+              "lang": "ru"
+            },
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Репликация со встроенного хранилища: сервер забирает записи с карты камеры или диска регистратора в своё хранилище. mode: off — сервер сам записи не забирает (правила с командой replicate и ручной забор archive-fetch работают); all — сервер забирает все записи и не держит живой поток. mode all и recordMode replica камеры без replicaFrom — одно и то же: сервер держит их согласованными в обе стороны (правка хранилища ставит режим replica камере или всем камерам регистратора, кроме excludedCameras; правка камеры меняет mode при чтении). Выключение возвращает камере recordMode always. Правка частичная (JSON Merge Patch). Нет значения — mode off, archiveId — хранилище записи камеры",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "all"
+                ],
+                "default": "off",
+                "x-label": {
+                  "key": "field.replication.mode",
+                  "text": "Постоянная репликация",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "off": {
+                    "key": "enum.replication.mode.off",
+                    "text": "Выключена",
+                    "lang": "ru"
+                  },
+                  "all": {
+                    "key": "enum.replication.mode.all",
+                    "text": "Забирать всё",
+                    "lang": "ru"
+                  }
+                }
+              },
+              "archiveId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "x-label": {
+                  "key": "field.replication.archiveId",
+                  "text": "Куда забирать",
+                  "lang": "ru"
+                },
+                "description": "Хранилище сервера, куда сервер кладёт забранные записи; вид с режимом replica в recordModes (x-archive). Для mode all обязательно: нет значения и у камеры нет записи в архив — 422 VALIDATION_FAILED, field /properties/replication. Удаление хранилища снимает значение",
+                "x-ref": {
+                  "implements": [
+                    "vms.archive/1"
+                  ]
+                }
+              },
+              "frameSkip": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "keyframes",
+                  "20",
+                  "30",
+                  "60",
+                  "120",
+                  "240"
+                ],
+                "default": "none",
+                "x-label": {
+                  "key": "field.replication.frameSkip",
+                  "text": "Прореживание кадров",
+                  "lang": "ru"
+                },
+                "x-enum-labels": {
+                  "none": {
+                    "key": "enum.replication.frameSkip.none",
+                    "text": "Все кадры",
+                    "lang": "ru"
+                  },
+                  "keyframes": {
+                    "key": "enum.replication.frameSkip.keyframes",
+                    "text": "Только опорные кадры",
+                    "lang": "ru"
+                  },
+                  "20": {
+                    "key": "enum.replication.frameSkip.20",
+                    "text": "1 кадр в 20 с",
+                    "lang": "ru"
+                  },
+                  "30": {
+                    "key": "enum.replication.frameSkip.30",
+                    "text": "1 кадр в 30 с",
+                    "lang": "ru"
+                  },
+                  "60": {
+                    "key": "enum.replication.frameSkip.60",
+                    "text": "1 кадр в 60 с",
+                    "lang": "ru"
+                  },
+                  "120": {
+                    "key": "enum.replication.frameSkip.120",
+                    "text": "1 кадр в 120 с",
+                    "lang": "ru"
+                  },
+                  "240": {
+                    "key": "enum.replication.frameSkip.240",
+                    "text": "1 кадр в 240 с",
+                    "lang": "ru"
+                  }
+                },
+                "description": "Профиль vms.edge/1 1.3 (пункт B12): какие кадры сервер забирает с хранилища. none — все кадры; keyframes — только опорные; 20, 30, 60, 120, 240 — 1 опорный кадр в N секунд. Действует на все способы забора с этого хранилища: постоянную репликацию (mode all), правила с командой replicate и ручной забор archive-fetch с edgeOnly: true. Живой поток в архив сервер не прореживает. Записи, которые сервер уже забрал, смена значения не меняет. Смена приходит в replication.changed. Нет значения — none"
+              },
+              "excludedCameras": {
+                "type": "array",
+                "maxItems": 64,
+                "default": [],
+                "x-label": {
+                  "key": "field.replication.excludedCameras",
+                  "text": "Камеры без постоянной репликации",
+                  "lang": "ru"
+                },
+                "items": {
+                  "type": "string",
+                  "format": "uuid",
+                  "x-ref": {
+                    "implements": [
+                      "vms.camera/1"
+                    ]
+                  }
+                },
+                "description": "Только у хранилища регистратора: камеры регистратора, записи которых сервер постоянно не забирает; такой камере сервер ставит recordMode always. Камера другого устройства или хранилище камеры — 422 VALIDATION_FAILED, field /properties/replication. Правила с командой replicate на эти камеры не влияют"
+              }
+            }
+          }
+        }
+      },
+      "events": [
+        {
+          "id": "replication.done",
+          "label": {
+            "key": "event.replication.done",
+            "text": "Репликация: сервер забрал записи",
+            "lang": "ru"
+          },
+          "severity": "info",
+          "alarm": false,
+          "right": {
+            "class": "cam",
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "replication.failed",
+          "label": {
+            "key": "event.replication.failed",
+            "text": "Репликация: сервер не смог забрать записи",
+            "lang": "ru"
+          },
+          "severity": "error",
+          "alarm": false,
+          "params": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "no_link",
+                  "media",
+                  "archive",
+                  "space",
+                  "profile"
+                ],
+                "x-enum-labels": {
+                  "no_link": {
+                    "key": "field.storage.replication.reason.no_link",
+                    "text": "нет связи с устройством",
+                    "lang": "ru"
+                  },
+                  "media": {
+                    "key": "field.storage.replication.reason.media",
+                    "text": "ошибка карты или диска",
+                    "lang": "ru"
+                  },
+                  "archive": {
+                    "key": "field.storage.replication.reason.archive",
+                    "text": "нет хранилища для записей",
+                    "lang": "ru"
+                  },
+                  "space": {
+                    "key": "field.storage.replication.reason.space",
+                    "text": "в хранилище сервера нет места",
+                    "lang": "ru"
+                  },
+                  "profile": {
+                    "key": "field.storage.replication.reason.profile",
+                    "text": "устройство не отдаёт записи по ONVIF Profile G",
+                    "lang": "ru"
+                  }
+                },
+                "x-label": {
+                  "key": "field.storage.replication.reason",
+                  "text": "Причина",
+                  "lang": "ru"
+                }
+              }
+            }
+          },
+          "right": {
+            "class": "cam",
+            "level": "FULL"
+          }
+        }
+      ]
+    },
+    {
       "kind": "archive.local",
       "label": {
         "key": "kind.archive.local",
@@ -5074,7 +5443,7 @@
         "text": "Камера",
         "lang": "ru"
       },
-      "version": "1.0",
+      "version": "1.3",
       "uses": [
         {
           "id": "vms.archive/1",
@@ -5116,6 +5485,7 @@
         "azimuth",
         "codec",
         "configMode",
+        "decimation",
         "detectorOptions",
         "enabled",
         "extraArchives",
@@ -5156,6 +5526,7 @@
       "status": [
         "archiveJobs",
         "armed",
+        "depthDays",
         "detectorKinds",
         "direct",
         "disabledByRuleAt",
@@ -5225,7 +5596,7 @@
         "text": "Встроенное хранилище устройства",
         "lang": "ru"
       },
-      "version": "1.1",
+      "version": "1.3",
       "uses": [
         {
           "id": "vms.archive/1",

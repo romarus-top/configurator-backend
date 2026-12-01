@@ -100,8 +100,18 @@ func (i *Index) PatchCameras(r CameraRefresh) (*Index, []Change, error) {
 			fresh[stream.UID] = true
 			affected[stream.UID] = true
 		}
+		for _, storage := range f.Storages {
+			storage = cloneEntry(storage)
+			if version, err = hashVersion(storage); err != nil {
+				return nil, nil, fmt.Errorf("версия storage %q: %w", storage.UID, err)
+			}
+			storage.Version = version
+			delta.Entries = append(delta.Entries, storage)
+			fresh[storage.UID] = true
+			affected[storage.UID] = true
+		}
 		for _, child := range i.childrenOf(uid) {
-			if child.Kind == "stream" && !fresh[child.UID] {
+			if (child.Kind == "stream" || child.Kind == "storage") && !fresh[child.UID] {
 				delta.Delete = append(delta.Delete, child.UID)
 				affected[child.UID] = true
 			}

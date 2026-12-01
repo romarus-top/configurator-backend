@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"configurator-backend/internal/index"
+	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/opplan"
 )
 
@@ -38,10 +39,7 @@ func (s fakeSource) Unit(uid string) (index.Entry, bool) {
 }
 
 func (s fakeSource) Kind(code string) ([]byte, bool) {
-	if code != "camera" {
-		return nil, false
-	}
-	return []byte(testCameraKind), true
+	return kinds.Default().Kind(code)
 }
 
 func planSource() fakeSource {
@@ -271,5 +269,36 @@ func TestValidateMixedPatchDoesNotCountAsFolderOnly(t *testing.T) {
 	), planSource(), 2)
 	if problem != nil {
 		t.Fatalf("смешанный patch ошибочно посчитан шагом только папок: %+v", problem)
+	}
+}
+
+func TestPatchRecordPlanValidatedWhole(t *testing.T) {
+	const (
+		primary = "50000001-0000-4000-8000-000000000001"
+		extra   = "50000001-0000-4000-8000-000000000002"
+	)
+	source := planSource()
+	camera := source.units[cameraUID]
+	camera.Properties = map[string]any{"archiveId": primary, "recordMode": "always", "stream": "main"}
+	source.units[cameraUID] = camera
+	source.units[primary] = index.Entry{UID: primary, Kind: "archive.local"}
+	source.units[extra] = index.Entry{UID: extra, Kind: "archive.local"}
+	step := func(properties map[string]any) opplan.OperationItemRequest {
+		return opplan.OperationItemRequest{UID: cameraUID, Patch: raw(t, map[string]any{"properties": properties})}
+	}
+	_, validation := opplan.Validate(request(
+		step(map[string]any{"extraArchives": []any{map[string]any{"archiveId": extra, "recordMode": "always", "stream": "main"}}}),
+		step(map[string]any{"recordMode": "replica"}),
+		step(map[string]any{"replicaFrom": extra}),
+	), source, 10)
+	if validation != nil {
+		t.Fatalf("итоговый план с поздним replicaFrom отклонён: %+v", validation)
+	}
+
+	_, validation = opplan.Validate(request(step(map[string]any{
+		"recordMode": "replica", "replicaFrom": primary,
+	})), source, 10)
+	if validation == nil || validation.Field != "/items/0/patch/properties/replicaFrom" {
+		t.Fatalf("самоссылка итоговой записи: %+v", validation)
 	}
 }

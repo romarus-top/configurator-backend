@@ -27,7 +27,8 @@ func TestUnsourcedPropertiesReadOnly(t *testing.T) {
 		"stream.codec":      true,
 		"stream.streamId":   true,
 		// ADR-018, правка Т1и: логин тома NAS читается из user, правки тома NAS на NGP нет.
-		"volume.login": true,
+		"volume.login":    true,
+		"storage.enabled": true,
 	}
 	for _, kind := range catalog.Items {
 		for name, raw := range kind.Schema.Properties {
@@ -78,6 +79,9 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"camera.retentionDays":        {From: "archiveBinding", Name: "day_depth"},
 		"camera.preRecordSec":         {From: "archiveBinding", Name: "prerecord_sec"},
 		"camera.stream":               {From: "archiveBinding", Name: "stream_index"},
+		"camera.recordMode":           {From: "archiveBinding", Name: "constant_recording"},
+		"camera.replicaFrom":          {From: "archiveBinding", Name: "origin"},
+		"camera.decimation":           {From: "archiveBinding", Name: "specific_fps"},
 		"camera.privacyMasks":         {From: "privacyMask", Name: "privacy_mask"},
 		"camera.ptz":                  {From: "Telemetry", Name: "Telemetry"},
 		"camera.ptzEnabled":           {From: "Telemetry", Name: "enabled"},
@@ -93,6 +97,8 @@ func TestSourcesMatchNGP(t *testing.T) {
 		"det.serverId":                {From: "index", Name: "parent"},
 		"archive.local.retentionDays": {From: "index", Name: "day_depth"},
 		"archive.local.storage":       {From: "index", Name: "storage_type"},
+		"storage.enabled":             {From: "index", Name: "enabled"},
+		"storage.replication":         {From: "serviceData", Name: "replication"},
 		"stream.streamId":             {From: "stream", Name: "stream_index"},
 		"stream.fps":                  {From: "stream", Name: "fps"},
 		"stream.res":                  {From: "stream", Name: "resolution"},
@@ -165,9 +171,9 @@ func splitSourceKey(t *testing.T, key string) (string, string) {
 	return "", ""
 }
 
-// План 1.2–1.3б: камера также правит res/fps/stream/privacyMasks, поток — name/res/fps, том — writeStopped.
+// План 2.1: камера также правит привязки и поля записи, поток — name/res/fps, том — writeStopped.
 func TestWritable(t *testing.T) {
-	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks"}
+	want := []string{"name", "short", "identifier", "login", "password", "recordDetectorIds", "res", "fps", "stream", "privacyMasks", "archiveId", "recordMode", "replicaFrom", "extraArchives", "preRecordSec", "retentionDays", "decimation"}
 	if got := Writable("camera"); !reflect.DeepEqual(got, want) {
 		t.Errorf("Writable(camera) = %v; ожидалось %v", got, want)
 	}
@@ -182,6 +188,9 @@ func TestWritable(t *testing.T) {
 	}
 	if got := Writable("volume"); !reflect.DeepEqual(got, []string{"writeStopped", "encrypted", "encryptionKey"}) {
 		t.Errorf("Writable(volume) = %v", got)
+	}
+	if got := Writable("storage"); !reflect.DeepEqual(got, []string{"replication"}) {
+		t.Errorf("Writable(storage) = %v", got)
 	}
 	if got := Writable("stream"); !reflect.DeepEqual(got, []string{"name", "res", "fps"}) {
 		t.Errorf("Writable(stream) = %v", got)

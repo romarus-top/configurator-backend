@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"strings"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -13,6 +14,14 @@ import (
 )
 
 const maxCameraPages = 10000
+
+// CameraArchiveBinding — признаки привязки, которые есть только в доменной камере.
+type CameraArchiveBinding struct {
+	StorageUID string
+	IsDefault  bool
+	Replica    bool
+	Origin     string
+}
 
 // Camera — видеоканал NGP без типов protobuf.
 type Camera struct {
@@ -34,6 +43,9 @@ type Camera struct {
 	TelemetryAccessPoint string
 	TelemetryEnabled     bool
 	PresetMax            int32
+	// DefaultArchive — StorageUID привязки с is_default; NGP отдаёт признак только в доменной камере.
+	DefaultArchive  string
+	ArchiveBindings []CameraArchiveBinding
 	// Access — Camera.camera_access текущей сессии (ECameraAccess); запись требует CameraAccessFull.
 	// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910, :2131-2143
 	Access int32
@@ -172,6 +184,16 @@ func convertCamera(item *domainpb.Camera) Camera {
 		camera.TelemetryAccessPoint = item.GetPtzs()[0].GetAccessPoint()
 		camera.TelemetryEnabled = item.GetPtzs()[0].GetEnabled()
 		camera.PresetMax = item.GetPtzs()[0].GetCapabilities().GetMaximumPresetCount()
+	}
+	for _, binding := range item.GetArchiveBindings() {
+		storageUID := strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage")
+		camera.ArchiveBindings = append(camera.ArchiveBindings, CameraArchiveBinding{
+			StorageUID: storageUID, IsDefault: binding.GetIsDefault(), Replica: binding.GetHasReplicaSources(),
+			Origin: binding.GetOriginStorage().GetValue(),
+		})
+		if binding.GetIsDefault() {
+			camera.DefaultArchive = storageUID
+		}
 	}
 	for _, stream := range item.GetVideoStreams() {
 		camera.Streams = append(camera.Streams, VideoStream{

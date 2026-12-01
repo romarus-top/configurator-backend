@@ -58,8 +58,10 @@ func TestCatalogListCompact(t *testing.T) {
 		t.Fatal(err)
 	}
 	list := catalog.List()
-	if len(list) > 100*1024 {
-		t.Errorf("сжатый перечень занимает %d байт, больше 102400", len(list))
+	// Предел 0.2 (100 КиБ) поднят до 128 КиБ на этапе 2.1: десять видов, из них storage (X6) и eventsrc (X9).
+	// /kinds отдаётся с ETag и 304 (TestKindsETag304), повторно клиент перечень не тянет.
+	if len(list) > 128*1024 {
+		t.Errorf("сжатый перечень занимает %d байт, больше 131072", len(list))
 	}
 	var compact bytes.Buffer
 	if err := json.Compact(&compact, list); err != nil {
@@ -76,8 +78,8 @@ func TestCatalogListCompact(t *testing.T) {
 	if err := json.Unmarshal(list, &form); err != nil {
 		t.Fatalf("разобрать List: %v", err)
 	}
-	if len(form.Items) != 9 || len(form.Profiles) != 19 {
-		t.Errorf("List содержит %d видов и %d профилей; ожидалось 9 и 19", len(form.Items), len(form.Profiles))
+	if len(form.Items) != 10 || len(form.Profiles) != 19 {
+		t.Errorf("List содержит %d видов и %d профилей; ожидалось 10 и 19", len(form.Items), len(form.Profiles))
 	}
 	if got, want := catalog.Layouts(), []string{"folders", "servers", "archives", "detectors"}; len(form.Layouts) != 4 || !slices.Equal(got, want) {
 		t.Errorf("layouts: %d в List, Layouts() = %v; ожидалось 4 и %v", len(form.Layouts), got, want)
@@ -175,6 +177,7 @@ func TestImplementsFromJSONMatchADR016(t *testing.T) {
 		"camera":        {"vms.camera/1", "vms.live/1", "vms.ptz/1", "vms.timeline/1"},
 		"stream":        {"vms.stream/1"},
 		"det":           {"vms.detector/1"},
+		"storage":       {"vms.edge/1"},
 		"archive.local": {"vms.archive/1"},
 		"volume":        {"vms.volume/1"},
 	}

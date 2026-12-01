@@ -158,3 +158,14 @@ func TestGeneratedDatasetLoadsAndBuilds(t *testing.T) {
 		t.Fatalf("прямой снимок: камер %d, узлов %d", len(snapshot.Cameras), len(snapshot.Nodes))
 	}
 }
+
+func TestWriteHeapProfile(t *testing.T) {
+	path := t.TempDir() + "/heap.pprof"
+	if err := writeHeapProfile(path); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(path)
+	if err != nil || info.Size() == 0 {
+		t.Fatalf("heap-профиль: info=%v err=%v", info, err)
+	}
+}

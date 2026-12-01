@@ -354,11 +354,8 @@ func hasRecording(entry Entry) bool {
 	if archiveID != "" && activeRecordMode(mode) {
 		return true
 	}
-	extra, _ := entry.Properties["extraArchives"].([]any)
-	for _, value := range extra {
-		binding, _ := value.(map[string]any)
-		mode, _ := binding["recordMode"].(string)
-		if activeRecordMode(mode) {
+	for _, extra := range ExtraArchivesOf(entry) {
+		if activeRecordMode(extra.RecordMode) {
 			return true
 		}
 	}
