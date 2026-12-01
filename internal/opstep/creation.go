@@ -314,6 +314,15 @@ func (s *Stepper) execCreateRoot(ctx context.Context, conn *ngp.Conn, op oprec.O
 		props := ngp.VolumeProps(storageType,
 			volumePath(body.Properties, storageType, parent.root.UID),
 			uint64Or(body.Properties["sizeBytes"], 1<<30))
+		if key, _ := body.Properties["encryptionKey"].(string); key != "" && storageType == "object" &&
+			(body.Properties["encrypted"] == true || body.Properties["attachExisting"] == true) {
+			// Ключ задаётся только при создании object-тома (стенд-2.1-пробы.md:150); NGP его не отдаёт обратно.
+			props["aes_key_hex"] = key
+		}
+		if body.Properties["attachExisting"] == true {
+			// Том с записями подключается без форматирования: format=false (стенд-2.1-пробы.md:147).
+			delete(props, "format")
+		}
 		uid, created, err := conn.AddVolume(ctx, parent.root.UID, props)
 		if err != nil {
 			return addCallFailure(item, err)

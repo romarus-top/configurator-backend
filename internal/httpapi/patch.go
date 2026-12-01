@@ -37,6 +37,8 @@ type WriteNGP interface {
 	VolumesState(ctx context.Context, storageAccessPoint string, volumeIDs []string) (map[string]ngp.VolumeState, error)
 	KVRemove(ctx context.Context, keys []string) (ngp.KVCommitResult, error)
 	CanSetupDevices(ctx context.Context) (bool, error)
+	// ProbeVolume — keyRequired тома в карточке (vms.volume/1 1.6, units.go markKeyRequired).
+	ProbeVolume(ctx context.Context, node, path, key string) (ngp.VolumeProbe, error)
 }
 
 // ChangePublisher отдаёт разницу индекса потокам пользователя; *sse.Hub подходит.

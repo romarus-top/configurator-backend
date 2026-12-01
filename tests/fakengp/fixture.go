@@ -147,6 +147,7 @@ type Store struct {
 	Hidden           map[string]bool
 	Stand            StandState
 	DeviceModels     map[string][]string
+	Files            []FoundFile // файлы и папки томов вне конфигурации (findVolumes)
 	multiChannel     bool
 	revision         uint64
 	detectorSeq      uint64
@@ -281,6 +282,7 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 	if err := st.buildTree(f.Stand.HiddenIDs); err != nil {
 		return nil, err
 	}
+	st.seedFoundFiles()
 	return st, nil
 }
 

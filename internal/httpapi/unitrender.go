@@ -85,7 +85,11 @@ func renderUnit(entry index.Entry) map[string]any {
 		if value, ok := entry.Properties["usedPercent"]; ok {
 			usedPercent = value
 		}
-		out["status"] = map[string]any{"observed": map[string]any{"usedPercent": usedPercent}}
+		observed := map[string]any{"usedPercent": usedPercent}
+		if entry.Properties[keyRequiredProperty] == true {
+			observed["keyRequired"] = true
+		}
+		out["status"] = map[string]any{"observed": observed}
 	}
 	addStatusLink(out, entry)
 	return out

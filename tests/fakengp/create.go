@@ -412,6 +412,10 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	unit := Unit{UID: uid, Kind: "volume", Name: name, ParentID: storage.UID, Props: props}
 	s.store.Volumes = append(s.store.Volumes, Volume{Unit: unit, StorageUID: storage.UID})
 	s.rememberVolumeData(storage, s.store.Volumes[len(s.store.Volumes)-1], settings)
+	if volumeType == "block" && settings.format {
+		// Новый файл тома заменяет прежний; с format=false файл остаётся прежним.
+		s.rememberBlockFile(storage.NodeUID, path, settings.size)
+	}
 	s.adjustVolumeSpace(storage.NodeUID, path, volumeType, true)
 	s.rememberVolumeCreated(s.store.Volumes[len(s.store.Volumes)-1])
 	s.store.Units = append(s.store.Units, unit)
@@ -745,6 +749,7 @@ func (s *Server) removeStorageLocked(uid string, eraseData bool) bool {
 			if eraseData {
 				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1189-1214 — данные стираются только по флагам.
 				delete(s.volumeData, volumeKey(storage.NodeUID, path))
+				s.forgetFile(storage.NodeUID, path)
 			}
 			s.adjustVolumeSpace(storage.NodeUID, path, volumeType, false)
 		} else {
@@ -812,6 +817,7 @@ func (s *Server) removeVolumeLocked(uid string, eraseData bool) bool {
 		volumeType, _ := volume.Props[volumeTypeProp].(string)
 		if eraseData {
 			delete(s.volumeData, volumeKey(storage.NodeUID, path))
+			s.forgetFile(storage.NodeUID, path)
 		}
 		s.adjustVolumeSpace(storage.NodeUID, path, volumeType, false)
 		s.store.Volumes = append(s.store.Volumes[:i], s.store.Volumes[i+1:]...)

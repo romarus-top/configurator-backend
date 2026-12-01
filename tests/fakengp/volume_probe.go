@@ -73,6 +73,10 @@ func (s *Server) ProbeVolume(_ context.Context, req *archivepb.ProbeVolumeReques
 		node = s.currentNodeLocked()
 	}
 	data, ok := s.volumeData[volumeKey(node, path)]
+	if found, seeded := s.foundObjectLocked(node, path); !ok && seeded {
+		// Сеяный том с записями: метка по умолчанию — путь (docs/dev-notes/стенд-2.1-пробы.md:147).
+		data, ok = volumeData{label: found.Path, created: time.Date(2025, 9, 1, 0, 0, 0, 0, time.UTC), capacity: found.Size, used: found.Size / 2}, true
+	}
 	if !ok {
 		return &archivepb.ProbeVolumeResponse{StatusCode: archivepb.ProbeVolumeResponse_NOT_A_VOLUME, ErrorDetails: "not a volume"}, nil
 	}

@@ -210,6 +210,9 @@ func (s *OperationService) checkCreate(ctx context.Context, session ngp.Session,
 			return nil, nil, err
 		}
 	}
+	if err := s.checkAttachExisting(ctx, idx, items, checked); err != nil {
+		return nil, nil, err
+	}
 	return idx, checked, nil
 }
 
@@ -639,9 +642,16 @@ func failedDeleteItem(index, row int, uid, code string, params map[string]any) o
 	return oprec.Item{Index: index, Row: &row, TargetID: uid, Action: "delete", State: "fail", Code: &code, Params: params}
 }
 
+// deletedFailed — строка отказа POST /objects/delete. Порядок полей — как в контракте ({id, code}):
+// тесты consolem сравнивают строки JSON целиком (api-storage.js:436), а map[string]any сортирует ключи.
+type deletedFailed struct {
+	ID   string `json:"id"`
+	Code string `json:"code"`
+}
+
 func renderDeletedObjects(op oprec.Op) map[string]any {
 	done := []string{}
-	failed := []map[string]any{}
+	failed := []deletedFailed{}
 	for _, item := range append(slices.Clone(op.Pre), op.Items...) {
 		if item.Row == nil {
 			continue
@@ -655,7 +665,7 @@ func renderDeletedObjects(op oprec.Op) map[string]any {
 			if item.Code != nil {
 				code = *item.Code
 			}
-			failed = append(failed, map[string]any{"id": item.TargetID, "code": code})
+			failed = append(failed, deletedFailed{ID: item.TargetID, Code: code})
 		}
 	}
 	return map[string]any{"done": done, "failed": failed}
@@ -1160,6 +1170,12 @@ func (s *OperationService) runKindAction(r *http.Request, session ngp.Session) (
 	idx, err := s.indexWith(r.Context(), session, serverRef)
 	if err != nil {
 		return nil, 0, err
+	}
+	if body, direct, err := s.directKindAction(r.Context(), idx, kind, action, req.Params); direct {
+		if err != nil {
+			return nil, 0, err
+		}
+		return body, http.StatusOK, nil
 	}
 	target, params, err := s.kindActionTarget(r.Context(), idx, kind, req.Params)
 	if err != nil {

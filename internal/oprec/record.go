@@ -123,7 +123,7 @@ func IdemKey(actor, key string) string {
 	return hex.EncodeToString(sum[:])[:32]
 }
 
-// BodyHash — SHA-256 каноничного JSON без wait; значения password заменяются их хэшами.
+// BodyHash — SHA-256 каноничного JSON без wait; значения password и encryptionKey заменяются их хэшами.
 // Для значения вне JSON возвращается пустая строка: такое тело не проходит проверку OperationRequest.
 func BodyHash(req any) string {
 	if raw, ok := req.(json.RawMessage); ok {
@@ -149,7 +149,7 @@ func hashSecrets(value any, root bool) any {
 			if root && key == "wait" {
 				continue
 			}
-			if key == "password" {
+			if key == "password" || key == "encryptionKey" {
 				data, _ := json.Marshal(item)
 				sum := sha256.Sum256(data)
 				out[key] = hex.EncodeToString(sum[:])

@@ -239,6 +239,10 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 		}
 	}
 	if spec.Kind == "volume" {
+		// Шифрование — раньше адреса: блочному тому отказ по encrypted, а не по mode (api-storage.js:463).
+		if failed := checkVolumeEncryption(spec, par, at); failed != nil {
+			return UnitCreate{}, failed
+		}
 		if failed := c.checkDisk(spec, par, at); failed != nil {
 			return UnitCreate{}, failed
 		}
@@ -409,6 +413,11 @@ func (c *checker) checkDisk(spec UnitCreate, parent *parentContext, at string) *
 	if failed := c.checkDiskTaken(spec, parent, serverID, disk, mode, field); failed != nil {
 		return failed
 	}
+	if spec.Properties["attachExisting"] == true {
+		// Тип хранения тома с записями сверяет бакенд по NGP: отказ — storageMismatch у attachExisting
+		// (../consolem/api/BACKEND.md:223), а не enum у mode.
+		return nil
+	}
 	return checkVolumeMode(parent, root, mode, at+"/properties/mode")
 }
 
@@ -529,4 +538,21 @@ func nameRequired(implements []string) bool {
 		}
 		return false
 	})
+}
+
+// checkVolumeEncryption — шифрование тома (vms.volume/1 1.6, ../consolem/api/BACKEND.md:166): только
+// object-том (NGP читает aes_key_hex только у object-тома, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1474-1476),
+// иначе NOT_SUPPORTED у encrypted; ключ обязателен — keyRequired у encryptionKey. Том с записями
+// подключают и без ключа: он ждёт ключа в status.observed.keyRequired.
+func checkVolumeEncryption(spec UnitCreate, parent *parentContext, at string) *Failure {
+	if encrypted, _ := spec.Properties["encrypted"].(bool); !encrypted || parent == nil {
+		return nil
+	}
+	if storage, _ := parent.properties["storage"].(string); storage != "object" {
+		return failure("NOT_SUPPORTED", at+"/properties/encrypted", nil)
+	}
+	if key, _ := spec.Properties["encryptionKey"].(string); key == "" && spec.Properties["attachExisting"] != true {
+		return failure("VALIDATION_FAILED", at+"/properties/encryptionKey", map[string]any{"reason": "keyRequired"})
+	}
+	return nil
 }

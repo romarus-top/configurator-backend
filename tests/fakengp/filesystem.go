@@ -35,6 +35,7 @@ func (s *Server) ListDirectory(_ context.Context, req *configpb.ListDirectoryReq
 			// Стенд: docs/dev-notes/стенд-2.1-пробы.md:149 — регистр различается, несуществующий путь даёт NOT_FOUND.
 			return &configpb.ListDirectoryResponse{Error: &configpb.FSError{Status: configpb.FSError_NOT_FOUND}}, nil
 		}
+		entries = s.childrenLocked(req.GetNodeName(), path)
 	}
 	s.mu.Unlock()
 	filtered := entries[:0]
@@ -76,7 +77,7 @@ func smbServerOnly(path string) bool {
 func (s *Server) directoryKnownLocked(node, path string) bool {
 	node = strings.TrimPrefix(node, "hosts/")
 	for _, root := range s.store.fakeRoots(node) {
-		if root.GetType() == configpb.EFileType_DIRECTORY && normalizeVolumePath(root.GetPath()) == path {
+		if root.GetType() == configpb.EFileType_DIRECTORY && strings.TrimRight(root.GetPath(), `/\`) == strings.TrimRight(path, `/\`) {
 			return true
 		}
 	}
@@ -86,6 +87,9 @@ func (s *Server) directoryKnownLocked(node, path string) bool {
 		if ok && storage.NodeUID == node && normalizeVolumePath(volumePath) == path {
 			return true
 		}
+	}
+	if s.knownAncestorLocked(node, path) {
+		return true
 	}
 	s.control.mu.Lock()
 	defer s.control.mu.Unlock()

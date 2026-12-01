@@ -15,6 +15,11 @@ func (s *Stepper) execVolumePatch(ctx context.Context, conn *ngp.Conn, op oprec.
 	if err != nil {
 		return failResult(item, "VALIDATION_FAILED", nil)
 	}
+	_, keyPatch := spec.Properties["encryptionKey"]
+	_, encryptedPatch := spec.Properties["encrypted"]
+	if keyPatch || encryptedPatch {
+		return s.execVolumeKey(ctx, conn, op, item, entry, spec.Properties)
+	}
 	if spec.Name != nil || spec.Folders != nil || len(spec.Properties) != 1 {
 		return unsupported(item, "volumePatch")
 	}
@@ -100,6 +105,11 @@ func (s *Stepper) volumeStateTarget(entry index.Entry) (accessPoint, volumeID st
 }
 
 func (s *Stepper) resolveVolumePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, entry index.Entry, now, waitUntil time.Time) oprun.StepResult {
+	if spec, err := parsePatch(item); err == nil {
+		if _, keyPatch := spec.Properties["encryptionKey"]; keyPatch {
+			return s.resolveVolumeKey(ctx, conn, item, entry, now, waitUntil)
+		}
+	}
 	current, err := readVolumeReadonly(ctx, conn, entry.NGPUID)
 	if err != nil {
 		if now.Before(waitUntil) {

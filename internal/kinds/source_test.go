@@ -172,7 +172,7 @@ func TestWritable(t *testing.T) {
 			t.Errorf("Writable(%s) = %#v; ожидался пустой срез", kind, got)
 		}
 	}
-	if got := Writable("volume"); !reflect.DeepEqual(got, []string{"writeStopped"}) {
+	if got := Writable("volume"); !reflect.DeepEqual(got, []string{"writeStopped", "encrypted", "encryptionKey"}) {
 		t.Errorf("Writable(volume) = %v", got)
 	}
 	if got := Writable("stream"); !reflect.DeepEqual(got, []string{"name", "res", "fps"}) {

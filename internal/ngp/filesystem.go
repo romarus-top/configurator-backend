@@ -95,6 +95,17 @@ func (c *Conn) GetSpace(ctx context.Context, node, path string) (free, total uin
 }
 
 func (c *Conn) listRoot(ctx context.Context, node string, fileType configpb.EFileType) ([]Disk, error) {
+	return c.listDirectory(ctx, node, "", fileType)
+}
+
+// ListDir перечисляет содержимое каталога узла по всем страницам ListDirectory. Ошибка файловой
+// системы (нет каталога, нет прав) приходит при gRPC OK в теле ответа и возвращается как ErrFSError:
+// стенд — docs/dev-notes/стенд-2.1-пробы.md:148-149; NGP — ../ngp.axxon/CIS/InfraServer/FileBrowser.cpp:2149-2174.
+func (c *Conn) ListDir(ctx context.Context, node, path string) ([]Disk, error) {
+	return c.listDirectory(ctx, node, path, configpb.EFileType_FILE_TYPE_UNSPECIFIED)
+}
+
+func (c *Conn) listDirectory(ctx context.Context, node, path string, fileType configpb.EFileType) ([]Disk, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, ToProblem(err)
 	}
@@ -103,10 +114,13 @@ func (c *Conn) listRoot(ctx context.Context, node string, fileType configpb.EFil
 	token := ""
 	for range 10000 {
 		resp, err := client.ListDirectory(ctx, &configpb.ListDirectoryRequest{
-			NodeName: node, Type: fileType, PageToken: token,
+			NodeName: node, Path: path, Type: fileType, PageToken: token,
 		})
 		if err != nil {
 			return nil, ToProblem(err)
+		}
+		if fsErr := resp.GetError(); fsErr != nil && fsErr.GetStatus() != configpb.FSError_OK {
+			return nil, fmt.Errorf("%w: %s: %s", ErrFSError, fsErr.GetStatus().String(), fsErr.GetMessage())
 		}
 		for _, entry := range resp.GetEntries() {
 			result = append(result, Disk{

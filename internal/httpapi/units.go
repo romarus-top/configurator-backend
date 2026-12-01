@@ -182,7 +182,46 @@ func readVolumeState(ctx context.Context, source any, idx *index.Index, entry in
 	if _, err := idx.Get(entry.ParentID); err != nil {
 		return entry, err
 	}
-	return readVolumeStates(ctx, source, idx, []index.Entry{entry})[0], nil
+	return markKeyRequired(ctx, source, idx, readVolumeStates(ctx, source, idx, []index.Entry{entry})[0]), nil
+}
+
+// keyRequiredProperty — служебное свойство тома в ответе: status.observed.keyRequired (vms.volume/1 1.6).
+const keyRequiredProperty = "keyRequired"
+
+type volumeKeyProber interface {
+	ProbeVolume(ctx context.Context, node, path, key string) (ngp.VolumeProbe, error)
+}
+
+// markKeyRequired отмечает object-том без ключа в конфигурации, чьи записи зашифрованы (перенесённый
+// диск): ProbeVolume без ключа отвечает ENCRYPTED (стенд-2.1-пробы.md:150). Такой том зашифрован, но
+// записи не читаются, пока человек не введёт ключ (../consolem/api/BACKEND.md:166). Только карточка тома:
+// список томов ProbeVolume на каждый том не делает. Сбой пробы — том без отметки.
+func markKeyRequired(ctx context.Context, source any, idx *index.Index, entry index.Entry) index.Entry {
+	prober, ok := source.(volumeKeyProber)
+	if !ok || entry.Kind != "volume" || entry.Properties["encrypted"] == true {
+		return entry
+	}
+	storage, err := idx.Get(entry.ParentID)
+	if err != nil || storage.Properties["storage"] != "object" {
+		return entry
+	}
+	dir, _ := entry.Properties["dir"].(string)
+	server, err := idx.Get(storage.ParentID)
+	if err != nil || dir == "" {
+		return entry
+	}
+	node := server.NGPUID
+	if node == "" {
+		node = server.UID
+	}
+	probe, err := prober.ProbeVolume(ctx, strings.TrimPrefix(node, "hosts/"), dir, "")
+	if err != nil || probe.Status != "ENCRYPTED" {
+		return entry
+	}
+	entry.Properties = maps.Clone(entry.Properties)
+	entry.Properties["encrypted"] = true
+	entry.Properties[keyRequiredProperty] = true
+	return entry
 }
 
 // readVolumeStates дописывает томам state и usedPercent из GetVolumesState — один вызов на

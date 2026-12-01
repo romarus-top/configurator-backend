@@ -318,7 +318,7 @@ func TestRenderUnitWritable(t *testing.T) {
 			want = []string{"name"}
 		}
 		if entry.Kind == "volume" {
-			want = []string{"writeStopped"}
+			want = []string{"writeStopped", "encrypted", "encryptionKey"}
 		}
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s: writable = %v, ожидали %v", entry.Kind, got, want)
