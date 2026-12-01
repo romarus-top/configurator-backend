@@ -178,7 +178,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 			failedUnits[i] = !success
 			continue
 		}
-		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) || s.changeVolumeLocked(unit) {
+		if s.changeStorageLocked(unit) || s.changeArchiveContextLocked(unit) || s.changeReplicationLocked(unit) || s.changeVolumeLocked(unit) {
 			continue
 		}
 		var group *changeGroup
@@ -556,6 +556,12 @@ func applyUnitChange(st *Store, cameraIndex int, unit *configpb.Unit) bool {
 					camera.Props["enabled"] = boolValue.ValueBool
 					topologyChanged = true
 				}
+			case "default_archive":
+				if isString {
+					// Стенд: docs/dev-notes/стенд-2.1-пробы.md:71 — неверная точка тоже сохраняется и снимает is_default.
+					camera.ChannelProps["default_archive"] = stringValue.ValueString
+					topologyChanged = true
+				}
 			}
 		case microphoneUID(*camera):
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:434-444 — имя микрофона в общем пакете устройства.
@@ -806,6 +812,38 @@ func (s *Server) changeVolumeLocked(unit *configpb.Unit) bool {
 			if label := changeStringProperty(unit, "label"); label != "" {
 				volume.Props["label"] = label
 			}
+			storage, storageOK := s.storageByUID(volume.StorageUID)
+			if storageOK {
+				key := volumeKey(storage.NodeUID, volume.Props[volumePathProp].(string))
+				data, hasData := s.volumeData[key]
+				if hasData {
+					// Стенд: docs/dev-notes/стенд-2.1-пробы.md:150 — правка тома сбрасывает данные, после неё проверяется ключ.
+					data.flushed = true
+					if data.used == 0 && s.storageHasHistoryLocked(storage.UID) {
+						data.used = 11_800_000
+					}
+				}
+				if label := changeStringProperty(unit, "label"); label != "" && hasData {
+					data.label = label
+				}
+				previousKey, _ := volume.Props["aes_key_hex"].(string)
+				newKey := changeStringProperty(unit, "aes_key_hex")
+				if newKey != "" && newKey != previousKey {
+					// Пустая строка шифрование не снимает; смена не перешифровывает старые данные и ломает новую запись.
+					volume.Props["aes_key_hex"] = newKey
+					for _, binding := range s.store.Bindings {
+						if binding.StorageUID == storage.UID {
+							if s.historyTryLater == nil {
+								s.historyTryLater = map[string]bool{}
+							}
+							s.historyTryLater[bindingSourceAccessPoint(binding)] = true
+						}
+					}
+				}
+				if hasData {
+					s.volumeData[key] = data
+				}
+			}
 		}
 		if readonly, ok := changeBoolProperty(unit, "readonly"); ok {
 			volume.Props["readonly"] = readonly
@@ -887,6 +925,10 @@ func (s *Server) archiveNodeLocked(uid string) (string, bool) {
 			storage, ok := s.storageByUID(binding.StorageUID)
 			return storage.NodeUID, ok
 		}
+	}
+	if replication, ok := s.replicationByUID(uid); ok {
+		storage, found := s.storageByUID(replication.StorageUID)
+		return storage.NodeUID, found
 	}
 	return "", false
 }

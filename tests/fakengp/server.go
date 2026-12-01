@@ -23,6 +23,7 @@ import (
 
 	archivepb "configurator-backend/gen/ngp/axxonsoft/bl/archive"
 	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
+	bookmarkspb "configurator-backend/gen/ngp/axxonsoft/bl/bookmarks"
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	discoverypb "configurator-backend/gen/ngp/axxonsoft/bl/discovery"
 	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
@@ -160,6 +161,9 @@ type Server struct {
 	domainpb.UnimplementedDomainServiceServer
 	domainpb.UnimplementedDomainManagerServer
 	archivepb.UnimplementedArchiveServiceServer
+	archivepb.UnimplementedBackupSourceServiceServer
+	archivepb.UnimplementedArchiveVolumeServiceServer
+	bookmarkspb.UnimplementedBookmarkServiceServer
 	discoverypb.UnimplementedDiscoveryServiceServer
 	licensepb.UnimplementedLicenseServiceServer
 	configpb.UnimplementedFileSystemBrowserServer
@@ -189,6 +193,16 @@ type Server struct {
 	volumeRemounts map[string]time.Time
 	// storageCreated — время создания хранилища для Options.StorageResolveDelay; под mu.
 	storageCreated map[string]time.Time
+	// historyIntervals и historyTryLater — настраиваемая история StorageSource; под mu.
+	historyIntervals map[string][]archiveHistoryInterval
+	historyTryLater  map[string]bool
+	historyReadyAt   map[string]time.Time
+	// bookmarks — созданные отметки и момент их появления в ListBookmarks; под mu.
+	bookmarks map[string]bookmarkRecord
+	// backups — задачи MakeBackup по task_id; под mu.
+	backups map[string]*backupTask
+	// volumeData — сохранённые данные томов по узлу и пути, включая отсоединённые тома; под mu.
+	volumeData map[volumeDataKey]volumeData
 	// nodeHiddenUntil — узлы в переходе AddNode/DropNode (Options.NodeTransition); под mu.
 	nodeHiddenUntil map[string]time.Time
 	// removals — объекты из ChangeConfig.removed со свойствами запроса, в порядке вызовов; под mu.
@@ -241,7 +255,7 @@ func New(opts Options) *Server {
 		kv:       map[string]sharedKVEntry{},
 		notifier: newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
 		replica:  newReplicaState(),
-		control:  controlState{volumeRemount: time.Second},
+		control:  controlState{volumeRemount: time.Second, bookmarkDelay: time.Second},
 	}
 }
 
@@ -338,6 +352,9 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	domainpb.RegisterDomainServiceServer(gs, s)
 	domainpb.RegisterDomainManagerServer(gs, s)
 	archivepb.RegisterArchiveServiceServer(gs, s)
+	archivepb.RegisterBackupSourceServiceServer(gs, s)
+	archivepb.RegisterArchiveVolumeServiceServer(gs, s)
+	bookmarkspb.RegisterBookmarkServiceServer(gs, s)
 	discoverypb.RegisterDiscoveryServiceServer(gs, s)
 	licensepb.RegisterLicenseServiceServer(gs, s)
 	configpb.RegisterFileSystemBrowserServer(gs, s)

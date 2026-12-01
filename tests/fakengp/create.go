@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
@@ -15,7 +16,7 @@ func (s *Server) addCreationLocked(resp *configpb.ChangeConfigResponse, parent *
 		return false
 	}
 	switch children[0].GetType() {
-	case "MultimediaStorage", "ArchiveVolume":
+	case "MultimediaStorage", "ArchiveVolume", "ArchiveContext", "Replication":
 		// Б2-2: без FEATURE_ACCESS_ARCHIVES_SETUP PrepareAddUnit ArchiveConfigurator отвечает false
 		// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1026-1027), другого конфигуратора нет, и
 		// при force_add_units ребёнок уходит в failed, без флага — молча пропускается
@@ -50,6 +51,14 @@ func (s *Server) addCreationLocked(resp *configpb.ChangeConfigResponse, parent *
 	case "EmbeddedStorage":
 		for _, child := range children {
 			s.addEmbeddedStorageLocked(resp, parent, child)
+		}
+	case "ArchiveContext":
+		for _, child := range children {
+			s.addArchiveContextLocked(resp, parent, child)
+		}
+	case "Replication":
+		for _, child := range children {
+			s.addReplicationLocked(resp, parent, child)
 		}
 	default:
 		return false
@@ -392,18 +401,88 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	} else {
 		props["volume_id"] = volumeID
 		props["label"] = name
+		if settings.aesKey != "" {
+			// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1460-1476 — ключ задаётся при создании object-тома.
+			props["aes_key_hex"] = settings.aesKey
+		}
 		if autoMount, present := changeBoolProperty(child, volumeAutoMountProp); present {
 			props[volumeAutoMountProp] = autoMount
 		}
 	}
 	unit := Unit{UID: uid, Kind: "volume", Name: name, ParentID: storage.UID, Props: props}
 	s.store.Volumes = append(s.store.Volumes, Volume{Unit: unit, StorageUID: storage.UID})
+	s.rememberVolumeData(storage, s.store.Volumes[len(s.store.Volumes)-1], settings)
 	s.adjustVolumeSpace(storage.NodeUID, path, volumeType, true)
 	s.rememberVolumeCreated(s.store.Volumes[len(s.store.Volumes)-1])
 	s.store.Units = append(s.store.Units, unit)
 	s.store.byUID[uid] = unit
 	resp.Added = append(resp.Added, uid)
 	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1415-1419 — созданный том возвращается в response.added.
+	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
+}
+
+// addArchiveContextLocked привязывает камеру к хранилищу. Повтор пары камера–хранилище отклоняется,
+// а uid вычисляется из точки камеры, поэтому откат удаления возвращает тот же uid.
+// Стенд: docs/dev-notes/стенд-2.1-пробы.md:71-75; NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1720-1824.
+func (s *Server) addArchiveContextLocked(resp *configpb.ChangeConfigResponse, parent, child *configpb.Unit) {
+	storage, ok := s.storageByUID(parent.GetUid())
+	if !ok {
+		addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "archive is not found")
+		return
+	}
+	cameraRef := changeStringProperty(child, "camera_ref")
+	cameraIndex := -1
+	for i := range s.store.Cameras {
+		if s.store.Cameras[i].VideoAP == cameraRef {
+			cameraIndex = i
+			break
+		}
+	}
+	if cameraIndex < 0 {
+		addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "camera is not found")
+		return
+	}
+	for _, binding := range s.store.Bindings {
+		if binding.StorageUID == storage.UID && binding.CameraRef == cameraRef {
+			addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "context already exists")
+			return
+		}
+	}
+	props := creationProps(child)
+	// Стенд: docs/dev-notes/работа/stand_p21_bind_default.out.txt:94 — значения нового контекста по умолчанию.
+	if _, exists := props["prerecord_sec"]; !exists {
+		props["prerecord_sec"] = int32(3)
+	}
+	if _, exists := props["day_depth"]; !exists {
+		props["day_depth"] = int32(0)
+	}
+	if _, exists := props["specific_fps"]; !exists {
+		props["specific_fps"] = float64(0)
+	}
+	if _, exists := props["constant_recording"]; !exists {
+		props["constant_recording"] = false
+	}
+	uid := archiveContextUID(storage.UID, cameraRef)
+	binding := Binding{StorageUID: storage.UID, CameraRef: cameraRef, Props: props}
+	s.store.Bindings = append(s.store.Bindings, binding)
+	for _, volume := range s.store.Volumes {
+		if volume.StorageUID != storage.UID {
+			continue
+		}
+		if attachedAt, ok := volume.Props["attachedAt"].(time.Time); ok {
+			// Стенд: docs/dev-notes/стенд-2.1-пробы.md:147 — object-том после format=false сначала отвечает TRY_LATER.
+			// UNVERIFIED: подделка сокращает ожидание до 100 мс вместо примерно 10 с на стенде.
+			if s.historyReadyAt == nil {
+				s.historyReadyAt = map[string]time.Time{}
+			}
+			s.historyReadyAt[bindingSourceAccessPoint(binding)] = attachedAt.Add(100 * time.Millisecond)
+		}
+	}
+	camera := &s.store.Cameras[cameraIndex]
+	if s.defaultArchiveAP(*camera) == "" {
+		s.setDefaultArchive(camera, storage.UID+"/MultimediaStorage")
+	}
+	resp.Added = append(resp.Added, uid)
 	s.publishStorageChanged(storage, eventspb.ConfigChangedEvent_CHANGED)
 }
 
@@ -481,11 +560,19 @@ func (s *Server) removeCreationLocked(resp *configpb.ChangeConfigResponse, unit 
 			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 			break
 		}
-		if !s.removeStorageLocked(unit.GetUid()) {
+		if !s.removeStorageLocked(unit.GetUid(), removalErasesData(unit)) {
 			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		}
 	case "ArchiveVolume":
-		if !s.removeVolumeLocked(unit.GetUid()) {
+		if !s.removeVolumeLocked(unit.GetUid(), removalErasesData(unit)) {
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		}
+	case "ArchiveContext":
+		if !s.removeArchiveContextLocked(unit.GetUid()) {
+			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
+		}
+	case "Replication":
+		if !s.removeReplicationLocked(unit.GetUid()) {
 			addChangeFailure(resp, unit, configpb.EConfigurationError_CONFIG_ERROR_UNKNOWN, "fanout request has failed")
 		}
 	case "Streaming":
@@ -546,6 +633,13 @@ func (s *Server) removeCameraRefs(refs map[string]bool) {
 		}
 	}
 	s.store.Bindings = bindings
+	replications := s.store.Replications[:0]
+	for _, replication := range s.store.Replications {
+		if !refs[replication.CameraRef] {
+			replications = append(replications, replication)
+		}
+	}
+	s.store.Replications = replications
 	for uid := range refs {
 		delete(s.store.Hidden, uid)
 	}
@@ -630,7 +724,13 @@ func (s *Server) eraseBreaksStorageRemovalLocked(unit *configpb.Unit) bool {
 	return volumes >= 2
 }
 
-func (s *Server) removeStorageLocked(uid string) bool {
+func removalErasesData(unit *configpb.Unit) bool {
+	erase, _ := changeBoolProperty(unit, "erase_volume_data")
+	remove, _ := changeBoolProperty(unit, "remove_file")
+	return erase || remove
+}
+
+func (s *Server) removeStorageLocked(uid string, eraseData bool) bool {
 	storage, ok := s.storageByUID(uid)
 	if !ok || s.nodeUnavailable(storage.NodeUID) {
 		return false
@@ -642,6 +742,10 @@ func (s *Server) removeStorageLocked(uid string) bool {
 			removed[volume.UID] = true
 			path, _ := volume.Props[volumePathProp].(string)
 			volumeType, _ := volume.Props[volumeTypeProp].(string)
+			if eraseData {
+				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1189-1214 — данные стираются только по флагам.
+				delete(s.volumeData, volumeKey(storage.NodeUID, path))
+			}
 			s.adjustVolumeSpace(storage.NodeUID, path, volumeType, false)
 		} else {
 			volumes = append(volumes, volume)
@@ -662,6 +766,13 @@ func (s *Server) removeStorageLocked(uid string) bool {
 		}
 	}
 	s.store.Bindings = bindings
+	replications := s.store.Replications[:0]
+	for _, replication := range s.store.Replications {
+		if replication.StorageUID != uid {
+			replications = append(replications, replication)
+		}
+	}
+	s.store.Replications = replications
 	s.store.Units = filterUnits(s.store.Units, removed)
 	for removedUID := range removed {
 		delete(s.store.byUID, removedUID)
@@ -691,7 +802,7 @@ func (s *Server) removeStorageLocked(uid string) bool {
 	return true
 }
 
-func (s *Server) removeVolumeLocked(uid string) bool {
+func (s *Server) removeVolumeLocked(uid string, eraseData bool) bool {
 	for i, volume := range s.store.Volumes {
 		if volume.UID != uid {
 			continue
@@ -699,6 +810,9 @@ func (s *Server) removeVolumeLocked(uid string) bool {
 		storage, _ := s.storageByUID(volume.StorageUID)
 		path, _ := volume.Props[volumePathProp].(string)
 		volumeType, _ := volume.Props[volumeTypeProp].(string)
+		if eraseData {
+			delete(s.volumeData, volumeKey(storage.NodeUID, path))
+		}
 		s.adjustVolumeSpace(storage.NodeUID, path, volumeType, false)
 		s.store.Volumes = append(s.store.Volumes[:i], s.store.Volumes[i+1:]...)
 		s.store.Units = filterUnits(s.store.Units, map[string]bool{uid: true})

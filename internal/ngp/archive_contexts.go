@@ -1,0 +1,243 @@
+package ngp
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"strings"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+)
+
+// ArchiveSource — дорожка привязки без типов protobuf.
+type ArchiveSource struct {
+	AccessPoint         string
+	Binding             string
+	OriginStorageSource string
+}
+
+// ArchiveContext — привязка камеры к архиву и её настройки записи.
+type ArchiveContext struct {
+	UID               string
+	StorageUID        string
+	CameraRef         string
+	IsDefault         bool
+	PrerecordSec      int32
+	DayDepth          int32
+	SpecificFPS       float64
+	ConstantRecording bool
+	ReplicaSrc        bool
+	Origin            string
+	Sources           []ArchiveSource
+}
+
+// Replication — on-demand репликация камеры и точка её BackupSource.
+type Replication struct {
+	UID                 string
+	StorageUID          string
+	CameraRef           string
+	Origin              string
+	SpecificFPS         float64
+	ConstantReplication bool
+	BackupSource        string
+}
+
+// DefaultArchive — явный выбор основного архива камеры.
+type DefaultArchive struct {
+	CameraAccessPoint  string
+	ArchiveAccessPoint string
+}
+
+// ArchiveContextPlan — добавления, правки, удаления и выбор основного архива одним ChangeConfig.
+type ArchiveContextPlan struct {
+	Added          []UnitAdd
+	Changed        []UnitChange
+	Removed        []UnitRemove
+	DefaultArchive *DefaultArchive
+}
+
+// ReplicationPlan — добавления, правки и удаления репликаций одним ChangeConfig.
+type ReplicationPlan struct {
+	Added   []UnitAdd
+	Changed []UnitChange
+	Removed []UnitRemove
+}
+
+func (c *Conn) archiveCamera(ctx context.Context, cameraUID string) (*domainpb.Camera, error) {
+	callCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	stream, err := domainpb.NewDomainServiceClient(c.cc).BatchGetCameras(callCtx, &domainpb.BatchGetCamerasRequest{
+		Items: []*domainpb.ResourceLocator{{AccessPoint: cameraUID}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	for {
+		resp, recvErr := stream.Recv()
+		if errors.Is(recvErr, io.EOF) {
+			return nil, status.Error(codes.NotFound, "camera not found")
+		}
+		if recvErr != nil {
+			return nil, recvErr
+		}
+		if len(resp.GetUnreachableObjects()) > 0 {
+			return nil, status.Error(codes.Unavailable, "camera node unavailable")
+		}
+		for _, camera := range resp.GetItems() {
+			if camera.GetAccessPoint() == cameraUID {
+				return camera, nil
+			}
+		}
+	}
+}
+
+func (c *Conn) archiveUnits(ctx context.Context, uids []string) (map[string]Unit, error) {
+	result := make(map[string]Unit, len(uids))
+	if len(uids) == 0 {
+		return result, nil
+	}
+	callCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	stream, err := configpb.NewConfigurationServiceClient(c.cc).ListUnitsStream(callCtx, &configpb.ListUnitsStreamRequest{UnitUids: uids})
+	if err != nil {
+		return nil, err
+	}
+	for {
+		resp, recvErr := stream.Recv()
+		if errors.Is(recvErr, io.EOF) {
+			return result, nil
+		}
+		if recvErr != nil {
+			return nil, recvErr
+		}
+		for _, descriptor := range resp.GetUnits() {
+			unit := convertUnit(descriptor)
+			result[unit.UID] = unit
+		}
+	}
+}
+
+// ArchiveContexts читает привязки камеры из FULL-топологии и их свойства потоковым ListUnitsStream.
+func (c *Conn) ArchiveContexts(ctx context.Context, cameraUID string) ([]ArchiveContext, error) {
+	camera, err := c.archiveCamera(ctx, cameraUID)
+	if err != nil {
+		return nil, err
+	}
+	bindings := map[string]*domainpb.ArchiveBinding{}
+	sources := map[string][]ArchiveSource{}
+	var uids []string
+	for _, binding := range camera.GetArchiveBindings() {
+		for _, source := range binding.GetSources() {
+			if source.GetOriginStorageSource() != "" || source.GetBinding() == "" {
+				continue
+			}
+			uid := source.GetBinding()
+			if _, exists := bindings[uid]; !exists {
+				bindings[uid] = binding
+				uids = append(uids, uid)
+			}
+			sources[uid] = append(sources[uid], ArchiveSource{AccessPoint: source.GetAccessPoint(), Binding: uid})
+		}
+	}
+	units, err := c.archiveUnits(ctx, uids)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]ArchiveContext, 0, len(uids))
+	for _, uid := range uids {
+		unit, ok := units[uid]
+		if !ok {
+			return nil, fmt.Errorf("ngp: ArchiveContext %s не прочитан", uid)
+		}
+		binding := bindings[uid]
+		item := ArchiveContext{
+			UID: uid, StorageUID: strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage"),
+			CameraRef: cameraUID, IsDefault: binding.GetIsDefault(), ReplicaSrc: binding.GetHasReplicaSources(),
+			Origin: binding.GetOriginStorage().GetValue(), Sources: sources[uid],
+		}
+		item.PrerecordSec, _ = unit.Properties["prerecord_sec"].(int32)
+		item.DayDepth, _ = unit.Properties["day_depth"].(int32)
+		item.SpecificFPS, _ = unit.Properties["specific_fps"].(float64)
+		item.ConstantRecording, _ = unit.Properties["constant_recording"].(bool)
+		result = append(result, item)
+	}
+	return result, nil
+}
+
+// Replications читает репликации камеры и фактические точки BackupSource из топологии.
+func (c *Conn) Replications(ctx context.Context, cameraUID string) ([]Replication, error) {
+	camera, err := c.archiveCamera(ctx, cameraUID)
+	if err != nil {
+		return nil, err
+	}
+	type replicaLocation struct {
+		storageUID   string
+		backupSource string
+	}
+	locations := map[string]replicaLocation{}
+	var uids []string
+	for _, binding := range camera.GetArchiveBindings() {
+		for _, source := range binding.GetSources() {
+			if source.GetOriginStorageSource() == "" || source.GetBinding() == "" {
+				continue
+			}
+			uid := source.GetBinding()
+			if _, exists := locations[uid]; !exists {
+				uids = append(uids, uid)
+			}
+			locations[uid] = replicaLocation{
+				storageUID: strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage"), backupSource: source.GetAccessPoint(),
+			}
+		}
+	}
+	units, err := c.archiveUnits(ctx, uids)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]Replication, 0, len(uids))
+	for _, uid := range uids {
+		unit, ok := units[uid]
+		if !ok {
+			return nil, fmt.Errorf("ngp: Replication %s не прочитана", uid)
+		}
+		location := locations[uid]
+		item := Replication{UID: uid, StorageUID: location.storageUID, BackupSource: location.backupSource}
+		item.CameraRef, _ = unit.Properties["camera_ref"].(string)
+		item.Origin, _ = unit.Properties["replication_archive"].(string)
+		item.SpecificFPS, _ = unit.Properties["specific_fps"].(float64)
+		item.ConstantReplication, _ = unit.Properties["constant_replication"].(bool)
+		result = append(result, item)
+	}
+	return result, nil
+}
+
+// ChangeArchiveContexts применяет весь план одним ChangeConfig; failed сохраняется без перевода.
+func (c *Conn) ChangeArchiveContexts(ctx context.Context, plan ArchiveContextPlan) (ChangeResult, error) {
+	if err := ctx.Err(); err != nil {
+		return ChangeResult{}, notSentError{err}
+	}
+	changed := append([]UnitChange(nil), plan.Changed...)
+	if plan.DefaultArchive != nil {
+		channel := AccessPointCanonicalUID(plan.DefaultArchive.CameraAccessPoint)
+		if channel == "" {
+			return ChangeResult{}, notSentError{fmt.Errorf("ngp: неизвестная точка камеры")}
+		}
+		changed = append(changed, UnitChange{UID: channel, Type: "VideoChannel", Props: map[string]any{
+			"default_archive": plan.DefaultArchive.ArchiveAccessPoint,
+		}})
+	}
+	return c.changeConfig(ctx, plan.Added, changed, plan.Removed, true)
+}
+
+// ChangeReplications применяет план репликаций одним ChangeConfig.
+func (c *Conn) ChangeReplications(ctx context.Context, plan ReplicationPlan) (ChangeResult, error) {
+	if err := ctx.Err(); err != nil {
+		return ChangeResult{}, notSentError{err}
+	}
+	return c.changeConfig(ctx, plan.Added, plan.Changed, plan.Removed, true)
+}

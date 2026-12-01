@@ -66,6 +66,12 @@ func newGroupMembershipChangedEvent(groupID string) *eventspb.Event {
 	return packEvent(eventspb.EEventType_ET_GroupMembershipChangedEvent, &eventspb.GroupMembershipChangedEvent{GroupId: groupID}, groupID)
 }
 
+// NGP: ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:565-590,1818-1839 и EventTypeTraits.h:398-410 —
+// создание отметки публикует тип 74 с id отметки в теле и subject.
+func newBookmarkChangedEvent(id string, action eventspb.BookmarkChangedEvent_ChangeAction) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_BookmarkChangedEvent, &eventspb.BookmarkChangedEvent{Id: id, Action: action}, id)
+}
+
 // NGP: ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:501-547 — локальный watchdog сообщает состояние любого узла домена.
 func newHostStatusChangedEvent(node, displayName, domain string, state eventspb.HostStatus_EHostState) *eventspb.Event {
 	return packEvent(eventspb.EEventType_ET_HostStatusChangedEvent, &eventspb.HostStatus{
