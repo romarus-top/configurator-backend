@@ -46,8 +46,9 @@ def read_corpus(directory, only=None):
 
 
 def defined_as_test(name, directory):
-    # вызов test("<имя>" в начале строки: имя в комментарии не считается
-    pattern = re.compile(r'^\s*test\(\s*"' + re.escape(name) + '"', re.M)
+    # вызов test("<имя>" или обёртки posTest("<имя>" (../consolem/tests/api-devices.js:1768) в начале
+    # строки: имя в комментарии не считается
+    pattern = re.compile(r'^\s*(?:test|posTest)\(\s*"' + re.escape(name) + '"', re.M)
     return bool(pattern.search(read_corpus(directory)))
 
 
@@ -82,7 +83,7 @@ class CheckManifestTest(unittest.TestCase):
 
     def test_prototypes_and_default_acceptance_target(self):
         prototypes = load()["prototypes"]
-        self.assertEqual(["0.0", "0.1a", "0.1b", "0.2", "0.3", "1.1", "1.2", "1.3", "1.3б"], [p["id"] for p in prototypes])
+        self.assertEqual(["0.0", "0.1a", "0.1b", "0.2", "0.3", "1.1", "1.2", "1.3", "1.3б", "2.1"], [p["id"] for p in prototypes])
         self.assertEqual("accepted-fake", prototypes[0]["state"])
         self.assertEqual("accepted-fake", prototypes[3]["state"])
         with open(os.path.join(ROOT, "scripts", "accept.sh"), encoding="utf-8") as f:
