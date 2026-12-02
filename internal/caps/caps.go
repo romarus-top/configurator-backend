@@ -19,6 +19,7 @@ var Declared = []string{
 	"retryFailedOperation", "revertOperation", "redoOperation",
 	"createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits",
 	"moveUnit", "runUnitAction", "runKindAction",
+	"getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive",
 	"putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw",
 }
 

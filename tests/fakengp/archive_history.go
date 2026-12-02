@@ -84,8 +84,9 @@ func (s *Server) historyLocked(req *archivepb.GetHistory2Request) (*archivepb.Ge
 	if !exists {
 		for _, binding := range s.store.Bindings {
 			if bindingSourceAccessPoint(binding) == req.GetAccessPoint() && boolValue("constant_recording", binding.Props["constant_recording"]) {
+				// UNVERIFIED: время начала записи набора не сохранено; для календаря принимаем последние сутки.
 				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.
-				configured = []archiveHistoryInterval{{begin: 0, end: math.MaxInt64}}
+				configured = []archiveHistoryInterval{{begin: historyMilliseconds(s.opts.Now().Add(-24 * time.Hour)), end: math.MaxInt64}}
 				break
 			}
 		}

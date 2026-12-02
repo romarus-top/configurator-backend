@@ -151,6 +151,25 @@ func TestHistoryStreamHangsOnUnresolved(t *testing.T) {
 	}
 }
 
+func TestConstantRecordingCalendarIsRecent(t *testing.T) {
+	fixture := newArchiveBindingEnv(t)
+	_, resp := addTestArchiveContext(t, fixture, fixture.storages[0], boolChangeProperty("constant_recording", true))
+	if len(resp.GetFailed()) != 0 {
+		t.Fatalf("привязка: %v", resp.GetFailedReason())
+	}
+	source := historySource(t, fixture)
+	now := *fixture.env.now
+	calendar, err := archivepb.NewArchiveServiceClient(fixture.env.conn).GetCalendar(withToken(fixture.token), &archivepb.GetCalendarRequest{
+		AccessPoint: source, BeginTime: historyMS(now.AddDate(0, 0, -31)), EndTime: historyMS(now.AddDate(0, 0, 1)),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(calendar.GetDays()) == 0 || len(calendar.GetDays()) > 3 {
+		t.Fatalf("постоянная запись покрывает %d суток вместо свежих: %v", len(calendar.GetDays()), calendar.GetDays())
+	}
+}
+
 func TestCalendarDays(t *testing.T) {
 	fixture, source := newHistoryEnv(t)
 	base := time.Date(2026, 11, 29, 23, 59, 0, 0, time.UTC)

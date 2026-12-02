@@ -14,6 +14,8 @@ import (
 	"time"
 
 	"configurator-backend/api"
+	"configurator-backend/internal/archfetch"
+	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/config"
 	"configurator-backend/internal/extid"
@@ -86,6 +88,8 @@ func main() {
 		deps.Conn = conn
 		deps.PTZ = ptz.New(conn, conn, nil)
 		defer deps.PTZ.Close()
+		deps.ArchiveView = archview.New(conn)
+		deps.ArchiveFetch = archfetch.New(conn, conn)
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		if cfg.TestStand == "ngp" {
