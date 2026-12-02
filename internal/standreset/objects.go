@@ -130,10 +130,15 @@ type desiredStorage struct {
 	Volumes     []desiredVolume `json:"volumes"`
 }
 
+// defaultStorageType — вид хранилища и тома стенда, когда желаемое состояние его не называет.
+const defaultStorageType = "object"
+
 type desiredVolume struct {
 	VolumeID   string `json:"volumeId"`
 	Path       string `json:"path"`
 	VolumeType string `json:"volumeType,omitempty"`
+	// SizeBytes — форматировать том при создании: данные удалённого тома стёрты (ПС-2). Нет — том подключается.
+	SizeBytes uint64 `json:"sizeBytes,omitempty"`
 }
 
 type desiredDetector struct {
@@ -521,10 +526,12 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 		if _, exists := current.storages[storageKey(storage.Node, storage.Color)]; exists {
 			continue
 		}
-		props := map[string]any{"color": storage.Color, "display_name": storage.Name}
-		if storage.StorageType != "" {
-			props["storage_type"] = storage.StorageType
+		// Без storage_type NGP создаёт block-хранилище и не принимает в него object-том (ПС-2).
+		storageType := storage.StorageType
+		if storageType == "" {
+			storageType = defaultStorageType
 		}
+		props := map[string]any{"color": storage.Color, "display_name": storage.Name, "storage_type": storageType}
 		uid, result, err := o.Store.AddStorage(ctx, storage.Node, props)
 		if err != nil {
 			return fmt.Errorf("создание хранилища %s: %w", storage.Color, err)
@@ -547,9 +554,9 @@ func (o *Objects) removeAndCreate(ctx context.Context, desired desiredState) err
 				volumeType = storage.StorageType
 			}
 			if volumeType == "" {
-				volumeType = "object"
+				volumeType = defaultStorageType
 			}
-			props := ngp.VolumeProps(volumeType, volume.Path, 0)
+			props := ngp.VolumeProps(volumeType, volume.Path, volume.SizeBytes)
 			if volume.VolumeID != "" && volumeType == "object" {
 				props["volume_type"].(ngp.Nested).Props["volume_id"] = volume.VolumeID
 			}

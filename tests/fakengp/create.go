@@ -347,6 +347,16 @@ func (s *Server) addVolumeLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1322-1324 — старая схема block-тома.
 		volumeType = "block"
 	}
+	if object := storage.Props["storage_type"] == "object"; object != (volumeType == "object") {
+		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1323-1328 (block-хранилище), :1591-1594 (object);
+		// стенд 2026-12-02: object-том в block-хранилище — docs/dev-notes/приёмка-2.1-находки.md, ПС-2.
+		text := "undefined volume_type!"
+		if object {
+			text = "undefined volume_type"
+		}
+		addChangeFailureProps(resp, parent, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, text, "volume_type")
+		return
+	}
 	path := settings.path
 	if path == "" {
 		// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1363-1367; на стенде —

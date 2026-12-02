@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -284,5 +285,54 @@ func TestArchiveWritesExpiredContextNoSend(t *testing.T) {
 		if count != 0 {
 			t.Fatalf("истёкший контекст вызвал %s: %d", method, count)
 		}
+	}
+}
+
+// ПС-1: NGP отдаёт в StorageSource.binding точку камеры, привязку встроенного архива без юнита ArchiveContext и
+// звуковые источники. Привязки и реплики читаются по хранилищу и камере, источник — видеодорожка камеры.
+func TestAdapterArchiveContextsSkipEmbeddedAndAudio(t *testing.T) {
+	conn, _, ctx, camera, replication := newAdapterReplication(t)
+	contexts, err := conn.ArchiveContexts(ctx, camera)
+	if err != nil || len(contexts) != 1 {
+		t.Fatalf("ArchiveContexts: %+v err=%v", contexts, err)
+	}
+	got := contexts[0]
+	if got.UID != ngp.ArchiveContextUID(adapterArchiveStorage, camera) || got.StorageUID != adapterArchiveStorage ||
+		len(got.Sources) != 1 || !got.ReplicaSrc {
+		t.Fatalf("ArchiveContext = %+v", got)
+	}
+	if replication.BackupSource == "" || strings.HasSuffix(replication.BackupSource, ".audio") ||
+		strings.HasSuffix(replication.OriginStorageSource, "audio:0") || replication.CameraRef != camera {
+		t.Fatalf("Replication = %+v", replication)
+	}
+}
+
+// ПС-1: постоянная реплика из серверного архива — источник с origin_storage, а не живая привязка.
+func TestAdapterConstantReplicaIsNotLiveContext(t *testing.T) {
+	conn, _, ctx, camera := newAdapterArchiveCamera(t)
+	const other = "50000004-0000-4000-8000-000000000000"
+	addAdapterContext(t, conn, ctx, camera, adapterArchiveStorage, true)
+	addAdapterContext(t, conn, ctx, camera, other, false)
+	result, err := conn.ChangeReplications(ctx, ngp.ReplicationPlan{Added: []ngp.UnitAdd{{
+		ParentUID: other, ParentType: "MultimediaStorage", Type: "Replication",
+		Props: map[string]any{
+			"camera_ref": camera, "replication_archive": adapterArchiveStorage + "/MultimediaStorage", "constant_replication": true,
+		},
+	}}})
+	if err != nil || len(result.Failed) != 0 {
+		t.Fatalf("ChangeReplications: %+v err=%v", result, err)
+	}
+	contexts, err := conn.ArchiveContexts(ctx, camera)
+	if err != nil || len(contexts) != 2 {
+		t.Fatalf("ArchiveContexts: %+v err=%v", contexts, err)
+	}
+	for _, item := range contexts {
+		if len(item.Sources) != 1 {
+			t.Errorf("источники %s: %+v", item.StorageUID, item.Sources)
+		}
+	}
+	replications, err := conn.Replications(ctx, camera)
+	if err != nil || len(replications) != 1 || !replications[0].ConstantReplication || replications[0].BackupSource != "" {
+		t.Fatalf("Replications: %+v err=%v", replications, err)
 	}
 }

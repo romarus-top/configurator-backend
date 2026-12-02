@@ -296,3 +296,72 @@ func TestRefreshRemovalUpdatesEmbeddedStorage(t *testing.T) {
 		}
 	}
 }
+
+// П1-2: пачка с новой камерой читает хранилища только своих серверов; архив реплики на другом сервере,
+// известный индексу, не считается пропавшим.
+func TestRefreshAddedCameraKeepsRemoteReplicaArchive(t *testing.T) {
+	conn, _, ctx := edgeRecorder(t)
+	base := buildFrom(t, ctx, conn)
+	storage, cameras := edgeOfRecorder(t, base)
+	recorder, err := base.Get(cameras[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	serverID, _ := recorder.Properties["serverId"].(string)
+	server, err := base.Get(serverID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var remote index.Entry
+	for _, archive := range byKind(t, base, "archive.local") {
+		if archive.ParentID != serverID {
+			remote = archive
+			break
+		}
+	}
+	if remote.UID == "" {
+		t.Fatal("нет архива на другом сервере")
+	}
+	plan, contexts := ngp.ReplicationPlan{}, ngp.ArchiveContextPlan{}
+	for _, uid := range cameras {
+		camera, err := base.Get(uid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		contexts.Added = append(contexts.Added, ngp.UnitAdd{ParentUID: remote.NGPUID, ParentType: "MultimediaStorage", Type: "ArchiveContext", Props: map[string]any{
+			"camera_ref": camera.NGPUID, "constant_recording": false,
+		}})
+		plan.Added = append(plan.Added, ngp.UnitAdd{ParentUID: remote.NGPUID, ParentType: "MultimediaStorage", Type: "Replication", Props: map[string]any{
+			"camera_ref": camera.NGPUID, "replication_archive": storage.ArchiveAccessPoint, "constant_replication": false,
+		}})
+	}
+	if result, err := conn.ChangeArchiveContexts(ctx, contexts); err != nil || len(result.Failed) != 0 {
+		t.Fatalf("ChangeArchiveContexts: %+v, %v", result, err)
+	}
+	if result, err := conn.ChangeReplications(ctx, plan); err != nil || len(result.Failed) != 0 {
+		t.Fatalf("ChangeReplications: %+v, %v", result, err)
+	}
+	idx := buildFrom(t, ctx, conn)
+	before, _ := idx.Get(storage.UID)
+	if replication, _ := before.Properties["replication"].(map[string]any); replication["mode"] != "all" || replication["archiveId"] != remote.UID {
+		t.Fatalf("исходный режим: %+v", replication)
+	}
+	deviceUID, result, err := conn.AddDevice(ctx, server.NGPUID, map[string]any{
+		"vendor": "ACME", "model": "Camera1", "display_id": "99101", "display_name": "Новая камера", "address": "192.0.2.101",
+	})
+	if err != nil || len(result.Failed) != 0 {
+		t.Fatalf("AddDevice: %+v, %v", result, err)
+	}
+	req := index.RefreshRequest{
+		Cameras: cameras, AddedDevices: []index.RefreshDevice{{UID: deviceUID, NodeUID: server.NGPUID}},
+	}
+	read, err := index.ReadRefresh(ctx, conn, nil, nil, idx, req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	patched, _, err := idx.PatchRefresh(read)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertEdgeEqual(t, patched, buildFrom(t, ctx, conn), storage.UID)
+}

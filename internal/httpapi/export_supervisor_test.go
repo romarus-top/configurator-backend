@@ -134,3 +134,24 @@ func TestExportSupervisorRequiresLoginAndPassword(t *testing.T) {
 		}
 	}
 }
+
+// Тело retryExport по контракту необязательно (requestBody.required: false).
+func TestExportRetryWithoutBody(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	to := time.Now().Add(-time.Hour).UTC().Truncate(time.Second)
+	created := doReq(e.h, http.MethodPost, "/exports", exportHTTPBody(to.Add(-time.Hour), to))
+	if created.Code != http.StatusAccepted {
+		t.Fatalf("POST /exports: %d %s", created.Code, created.Body)
+	}
+	job := exportJobBody(t, created.Body.Bytes())
+	if cancelled := doReq(e.h, http.MethodPost, "/exports/"+job.ID+"/cancel", ""); cancelled.Code != http.StatusOK {
+		t.Fatalf("cancel: %d %s", cancelled.Code, cancelled.Body)
+	}
+	retried := doReq(e.h, http.MethodPost, "/exports/"+job.ID+"/retry-failed", "")
+	if retried.Code != http.StatusAccepted {
+		t.Fatalf("retry-failed: %d %s", retried.Code, retried.Body)
+	}
+	if again := exportJobBody(t, retried.Body.Bytes()); again.RetryOf != job.ID {
+		t.Errorf("retryOf = %q, нужен %q", again.RetryOf, job.ID)
+	}
+}

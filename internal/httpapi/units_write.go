@@ -1,6 +1,7 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -51,11 +52,24 @@ func unitsWriteHandlers(service *OperationService, sessions Sessions) map[string
 }
 
 func decodeWriteBody(r *http.Request, target any) error {
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20+1))
-	if err != nil || len(body) > 1<<20 {
-		return problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "тело запроса не прочитано")
+	body, err := rawRequestBody(r)
+	if err != nil {
+		return err
 	}
-	decoder := json.NewDecoder(strings.NewReader(string(body)))
+	return decodeWriteBytes(body, target)
+}
+
+// decodeOptionalWriteBody — тело, необязательное по контракту: без него target не меняется.
+func decodeOptionalWriteBody(r *http.Request, target any) error {
+	body, err := rawRequestBody(r)
+	if err != nil || len(bytes.TrimSpace(body)) == 0 {
+		return err
+	}
+	return decodeWriteBytes(body, target)
+}
+
+func decodeWriteBytes(body []byte, target any) error {
+	decoder := json.NewDecoder(bytes.NewReader(body))
 	decoder.DisallowUnknownFields()
 	if err := decoder.Decode(target); err != nil {
 		return problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, err.Error())

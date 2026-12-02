@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "comment": "Желаемое состояние стенда этапа С (С-ПОДГ, 2026-11-24). Читают С-СБРОС и С-НАБОР. Без секретов: учётка камер — значение по умолчанию модели Virtual. Схема — docs/dev-notes/работа/стенд-подготовка.md, раздел 7; С-СБРОС дополнительно принимает необязательные storageType у хранилища, volumeType у тома и streams у устройства (потоки канала по порядку: res, fps; А-24-2). Камера 6 — модель TestDevice (PTZ, встроенное хранилище NVR, датчики и реле; Ipint.Virtual.rep:505-541), добавлена в волне 0 этапа 2.1 (S1). streams[].folder — путь к видеоролику камеры Virtual (свойство folder потока, Ipint.Virtual.rep:316-317); задал владелец 2026-12-01, снято go run ./tests/stand/prep -streams; у выключенной камеры 4 пути нет. Привязки камер 1 и 2 к AliceBlue с постоянной записью — решение A7 этапа 2.1; сброс восстанавливает их через ArchiveContext и default_archive.",
+  "comment": "Желаемое состояние стенда этапа С (С-ПОДГ, 2026-11-24). Читают С-СБРОС и С-НАБОР. Без секретов: учётка камер — значение по умолчанию модели Virtual. Схема — docs/dev-notes/работа/стенд-подготовка.md, раздел 7; С-СБРОС дополнительно принимает необязательные storageType у хранилища, volumeType и sizeBytes у тома (sizeBytes — форматировать при создании, ПС-2) и streams у устройства (потоки канала по порядку: res, fps; А-24-2). Камера 6 — модель TestDevice (PTZ, встроенное хранилище NVR, датчики и реле; Ipint.Virtual.rep:505-541), добавлена в волне 0 этапа 2.1 (S1). streams[].folder — путь к видеоролику камеры Virtual (свойство folder потока, Ipint.Virtual.rep:316-317); задал владелец 2026-12-01, снято go run ./tests/stand/prep -streams; у выключенной камеры 4 пути нет. Привязки камер 1 и 2 к AliceBlue с постоянной записью — решение A7 этапа 2.1; сброс восстанавливает их через ArchiveContext и default_archive.",
   "domain": {"guid": "46fbf83c-eb6d-4913-9fa1-653b5a277358", "name": "Ubuntu", "rootGroup": "e2f20843-7ce5-d04c-8a4f-826e8b16d39c"},
   "nodes": [
     {"name": "Node1", "inDomain": true},
@@ -18,7 +18,7 @@
   ],
   "storages": [
     {"ngpUid": "hosts/Node1/MultimediaStorage.AliceBlue", "node": "Node1", "color": "AliceBlue", "name": "Archive AliceBlue",
-     "volumes": [{"volumeId": "98423085-d64f-4159-b0e7-a70401375526", "path": "/opt/AxxonSoft/AxxonNext/Archive"}]},
+     "volumes": [{"volumeId": "98423085-d64f-4159-b0e7-a70401375526", "path": "/opt/AxxonSoft/AxxonNext/Archive", "sizeBytes": 1073741824}]},
     {"ngpUid": "hosts/Node1/MultimediaStorage.AntiqueWhite", "node": "Node1", "color": "AntiqueWhite", "name": "Archive AntiqueWhite",
      "volumes": [{"volumeId": "4ad71fca-1a26-424c-9786-1821d30f3ac3", "path": "192.168.1.138\\D\\ArchiveAntiqueWhite"}]}
   ],

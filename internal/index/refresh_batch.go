@@ -381,6 +381,11 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			return Refresh{}, err
 		}
 		snapshot.ArchivesComplete = indexArchivesComplete(idx)
+		for archive := range idx.kindAll("archive.local") {
+			if server, ok := idx.entry(archive.ParentID); ok && !slices.Contains(nodeUIDs, server.NGPUID) {
+				snapshot.KnownArchives = append(snapshot.KnownArchives, archive.UID)
+			}
+		}
 	}
 	applyDetectorGroups(&snapshot, cameras)
 	built, err := Rebuild(snapshot, idx)

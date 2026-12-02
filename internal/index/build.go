@@ -301,6 +301,9 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 	for _, uid := range storageIDs {
 		knownStorages[uid] = true
 	}
+	for _, uid := range snapshot.KnownArchives {
+		knownStorages[uid] = true
+	}
 	// Неполный снимок хранилищ не доказывает, что источника реплики нет.
 	sourceExists := func(uid string) bool { return knownStorages[uid] || !snapshot.ArchivesComplete }
 	for _, camera := range snapshot.Cameras {

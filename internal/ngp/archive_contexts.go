@@ -144,6 +144,18 @@ func (c *Conn) ArchiveSources(ctx context.Context, cameraUID string) (map[string
 	return out, nil
 }
 
+// bindingStorage — uid серверного хранилища привязки. Точка встроенного архива — <устройство>/MultimediaStorage.N:
+// юнитов ArchiveContext и Replication у неё нет (docs/dev-notes/работа/stand_p21_edge.out.txt:22).
+func bindingStorage(binding *domainpb.ArchiveBinding) (string, bool) {
+	return strings.CutSuffix(binding.GetStorage(), "/MultimediaStorage")
+}
+
+// replicaSource — источник реплики (../ngp.axxon/BL/NativeBL/ComponentModel.h:744-747). Видеодорожку камеры
+// среди источников отличает origin (NodeService.cpp:218-230): binding у всех — точка камеры.
+func replicaSource(source *domainpb.StorageSource) bool {
+	return source.GetOriginStorage() != "" || source.GetOriginStorageSource() != ""
+}
+
 // ArchiveContexts читает привязки камеры из FULL-топологии и их свойства потоковым ListUnitsStream.
 func (c *Conn) ArchiveContexts(ctx context.Context, cameraUID string) ([]ArchiveContext, error) {
 	camera, err := c.archiveCamera(ctx, cameraUID)
@@ -154,11 +166,15 @@ func (c *Conn) ArchiveContexts(ctx context.Context, cameraUID string) ([]Archive
 	sources := map[string][]ArchiveSource{}
 	var uids []string
 	for _, binding := range camera.GetArchiveBindings() {
+		storageUID, ok := bindingStorage(binding)
+		if !ok {
+			continue
+		}
+		uid := ArchiveContextUID(storageUID, cameraUID)
 		for _, source := range binding.GetSources() {
-			if source.GetOriginStorageSource() != "" || source.GetBinding() == "" {
+			if source.GetOrigin() != cameraUID || replicaSource(source) {
 				continue
 			}
-			uid := source.GetBinding()
 			if _, exists := bindings[uid]; !exists {
 				bindings[uid] = binding
 				uids = append(uids, uid)
@@ -177,8 +193,9 @@ func (c *Conn) ArchiveContexts(ctx context.Context, cameraUID string) ([]Archive
 			return nil, fmt.Errorf("ngp: ArchiveContext %s не прочитан", uid)
 		}
 		binding := bindings[uid]
+		storageUID, _ := bindingStorage(binding)
 		item := ArchiveContext{
-			UID: uid, StorageUID: strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage"),
+			UID: uid, StorageUID: storageUID,
 			CameraRef: cameraUID, IsDefault: binding.GetIsDefault(), ReplicaSrc: binding.GetHasReplicaSources(),
 			Origin: binding.GetOriginStorage().GetValue(), Sources: sources[uid],
 		}
@@ -206,18 +223,24 @@ func (c *Conn) Replications(ctx context.Context, cameraUID string) ([]Replicatio
 	locations := map[string]replicaLocation{}
 	var uids []string
 	for _, binding := range camera.GetArchiveBindings() {
+		storageUID, ok := bindingStorage(binding)
+		if !ok {
+			continue
+		}
+		uid := replicationUID(storageUID, cameraUID)
 		for _, source := range binding.GetSources() {
-			if source.GetOriginStorageSource() == "" || source.GetBinding() == "" {
+			if source.GetOrigin() != cameraUID || !replicaSource(source) {
 				continue
 			}
-			uid := source.GetBinding()
 			if _, exists := locations[uid]; !exists {
 				uids = append(uids, uid)
 			}
-			locations[uid] = replicaLocation{
-				storageUID: strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage"), backupSource: source.GetAccessPoint(),
-				originSource: source.GetOriginStorageSource(),
+			location := replicaLocation{storageUID: storageUID, originSource: source.GetOriginStorageSource()}
+			// Постоянная реплика из серверного архива — StorageSource, а не BackupSource: дозаписи у неё нет.
+			if location.originSource != "" {
+				location.backupSource = source.GetAccessPoint()
 			}
+			locations[uid] = location
 		}
 	}
 	units, err := c.archiveUnits(ctx, uids)

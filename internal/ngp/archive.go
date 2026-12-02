@@ -13,13 +13,22 @@ import (
 // Правку по uid с сырой точкой NGP отклоняет: декодирует id как base32 и не находит привязку (:2651-2660;
 // стенд — docs/dev-notes/работа/stand_actx_uid.out.txt).
 func ArchiveContextUID(storageUID, cameraAccessPoint string) string {
+	return storageUID + "/ArchiveContext." + archiveUnitID(cameraAccessPoint)
+}
+
+// replicationUID — uid репликации камеры в хранилище; id тот же, что у контекста (docs/dev-notes/работа/stand_p21_edge.out.txt:59).
+func replicationUID(storageUID, cameraAccessPoint string) string {
+	return storageUID + "/Replication." + archiveUnitID(cameraAccessPoint)
+}
+
+func archiveUnitID(cameraAccessPoint string) string {
 	short := cameraAccessPoint
 	if rest, ok := strings.CutPrefix(cameraAccessPoint, "hosts/"); ok {
 		if _, tail, found := strings.Cut(rest, "/"); found {
 			short = tail
 		}
 	}
-	return storageUID + "/ArchiveContext." + base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString([]byte(short))
+	return base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString([]byte(short))
 }
 
 // VolumeState — состояние тома без типов protobuf.

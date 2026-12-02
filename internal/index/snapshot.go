@@ -20,6 +20,9 @@ type Snapshot struct {
 	// выпавших узлов нет. Иначе группа archive хэша версии камеры — «неизвестно» (ADR-008, «Модель»).
 	// Без FEATURE_ACCESS_ARCHIVES_SETUP NGP хранилищ не отдаёт (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:817).
 	ArchivesComplete bool
+	// KnownArchives — uid архивов, которых снимок не читал, но которые есть в индексе: чтение пачки событий
+	// видит хранилища только своих серверов (П1-2).
+	KnownArchives []string
 }
 
 type Domain struct {

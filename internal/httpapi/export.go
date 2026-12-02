@@ -339,7 +339,7 @@ func retryExport(service *exports.Service, sessions Sessions) http.Handler {
 			Password   string                `json:"password"`
 			Supervisor *exportSupervisorBody `json:"supervisor"`
 		}
-		if err := decodeWriteBody(r, &body); err != nil {
+		if err := decodeOptionalWriteBody(r, &body); err != nil {
 			writeExportError(w, err)
 			return
 		}

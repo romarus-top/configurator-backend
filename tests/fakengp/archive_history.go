@@ -31,7 +31,7 @@ func (s *Server) resolveHistorySourceLocked(accessPoint string) (bool, error) {
 		}
 	}
 	for _, embedded := range s.store.EmbeddedStorages {
-		if embedded.AccessPoint+"/Sources/src.0" == accessPoint {
+		if originSourceAccessPoint(embedded.AccessPoint) == accessPoint {
 			if !enabled(embedded.Props) {
 				return false, status.Error(codes.Unavailable, "Can't resolve reference")
 			}

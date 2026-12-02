@@ -625,6 +625,52 @@ func TestObjectsResetRestoresStreamFolder(t *testing.T) {
 // erase_volume_data, ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1194-1210, :2890-2911):
 // иначе каталог тома остаётся размеченным, и следующий тест на том же месте получает
 // already_formatted (FileStorageVolumeOps.cpp:413-414). Камеры удаляются без этих свойств.
+// volumeSpy запоминает свойства создаваемых томов.
+type volumeSpy struct {
+	*ngp.Conn
+	added []map[string]any
+}
+
+func (s *volumeSpy) AddVolume(ctx context.Context, storageUID string, props map[string]any) (string, ngp.AddResult, error) {
+	s.added = append(s.added, props)
+	return s.Conn.AddVolume(ctx, storageUID, props)
+}
+
+// ПС-2: удалённое хранилище сброс создаёт object, как и его том по умолчанию; том с sizeBytes форматируется, потому
+// что данные стёрты вместе с хранилищем, без sizeBytes — подключается как есть.
+func TestObjectsResetRecreatesDeletedObjectStorage(t *testing.T) {
+	for _, sizeBytes := range []uint64{0, 1 << 30} {
+		e := newObjectsBaseline(t)
+		storage := testStorage(t, e.desired)
+		volume := storage["volumes"].([]any)[0].(map[string]any)
+		if sizeBytes > 0 {
+			volume["sizeBytes"] = sizeBytes
+			writeDesired(t, e.desiredPath, e.desired)
+		}
+		removeUnits(t, e, ngp.UnitRemove{UID: storage["ngpUid"].(string), Type: "MultimediaStorage"})
+		store := &volumeSpy{Conn: e.conn}
+		objects := e.objects()
+		objects.Store = store
+		if _, err := objects.Reset(e.ctx); err != nil {
+			t.Fatalf("Reset: %v", err)
+		}
+		units, _, _, err := e.conn.ListUnitsStream(e.ctx, []string{storage["ngpUid"].(string)}, 5)
+		if err != nil || len(units) != 1 {
+			t.Fatalf("хранилище: %+v %v", units, err)
+		}
+		if got := units[0].Properties["storage_type"]; got != "object" {
+			t.Errorf("storage_type = %v, нужен object", got)
+		}
+		assertStorageRestored(t, e)
+		if len(store.added) != 1 {
+			t.Fatalf("создано томов %d", len(store.added))
+		}
+		if got, _ := store.added[0]["volume_size"].(uint64); got != sizeBytes || (store.added[0]["format"] == true) != (sizeBytes > 0) {
+			t.Errorf("том создан с %v, нужен размер %d", store.added[0], sizeBytes)
+		}
+	}
+}
+
 func TestObjectsResetErasesRemovedVolumeData(t *testing.T) {
 	e := newObjectsBaseline(t)
 	device := testDevice(t, e.desired, 0)
