@@ -11,6 +11,7 @@ type Snapshot struct {
 	Storages  []Storage
 	Volumes   []Volume
 	Bindings  []Binding
+	Replicas  []Replica
 	Detectors []Detector
 	// TextSources — источники кассы: TextEventSource устройств без камер (план 2.1, X9).
 	TextSources  []TextSource
@@ -90,7 +91,7 @@ type Camera struct {
 	ArchiveBindings []ArchiveBindingState
 }
 
-// ArchiveBindingState — is_default и источник реплики из доменной топологии.
+// ArchiveBindingState — признак и точка источника реплики из доменной топологии (edgeProjection).
 type ArchiveBindingState struct {
 	StorageUID string
 	Replica    bool
@@ -137,6 +138,33 @@ type Volume struct {
 	Name       string
 	Properties map[string]any
 	SecretsSet map[string]bool
+}
+
+// Replica — Replication хранилища: камера и точка архива, из которого забирается запись.
+type Replica struct {
+	StorageUID string
+	CameraRef  string
+	Origin     string
+}
+
+// mergeReplicas переносит реплики в свойства привязок той же камеры и того же хранилища: так режим replica
+// виден и полной сборке, и точечному перечитыванию хранилища.
+func (s *Snapshot) mergeReplicas() {
+	for _, replica := range s.Replicas {
+		for i := range s.Bindings {
+			binding := &s.Bindings[i]
+			if binding.StorageUID != replica.StorageUID || binding.CameraRef != replica.CameraRef {
+				continue
+			}
+			binding.Properties = cloneProperties(binding.Properties)
+			if binding.Properties == nil {
+				binding.Properties = map[string]any{}
+			}
+			binding.Properties["replicaSrc"] = true
+			binding.Properties["origin"] = replica.Origin
+			break
+		}
+	}
 }
 
 type Binding struct {

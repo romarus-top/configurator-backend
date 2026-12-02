@@ -55,6 +55,7 @@ func (s *Stepper) execEdgePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op
 	if props == nil {
 		props = map[string]any{}
 	}
+	named := edgeModeNamed(spec.Properties["replication"])
 	writeFailed := false
 	for _, cameraUID := range edgeCameraUIDs(current) {
 		read, err := s.readCameraFull(ctx, conn, cameraUID)
@@ -76,6 +77,9 @@ func (s *Stepper) execEdgePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op
 				desiredCamera.Properties["decimation"] = frameSkip
 			}
 		} else {
+			if !edgeReplicated(read.entry) || (!named && !desired.excluded[cameraUID]) {
+				continue
+			}
 			previous, ok := memory[cameraUID]
 			if !ok || previous.Mode == "" || previous.Mode == "replica" {
 				previous.Mode = "always"
@@ -102,6 +106,22 @@ func (s *Stepper) execEdgePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op
 		return unknownResult(item)
 	}
 	return finishEdge(item, rec, props, true, true)
+}
+
+// edgeReplicated — камера забирает запись со встроенного хранилища, а не из другого архива.
+func edgeReplicated(camera index.Entry) bool {
+	return camera.Properties["recordMode"] == "replica" && stringOr(camera.Properties["replicaFrom"], "") == ""
+}
+
+// edgeModeNamed — правка назвала режим (replication: null — выключить). Без него смешанное состояние «off»
+// ещё не просьба выключить (../consolem/api/profiles.js:2912).
+func edgeModeNamed(value any) bool {
+	if value == nil {
+		return true
+	}
+	patch, _ := value.(map[string]any)
+	_, named := patch["mode"]
+	return named
 }
 
 type edgeDesiredState struct {

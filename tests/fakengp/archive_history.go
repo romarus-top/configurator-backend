@@ -83,12 +83,23 @@ func (s *Server) historyLocked(req *archivepb.GetHistory2Request) (*archivepb.Ge
 	configured, exists := s.historyIntervals[req.GetAccessPoint()]
 	if !exists {
 		for _, binding := range s.store.Bindings {
-			if bindingSourceAccessPoint(binding) == req.GetAccessPoint() && boolValue("constant_recording", binding.Props["constant_recording"]) {
-				// UNVERIFIED: время начала записи набора не сохранено; для календаря принимаем последние сутки.
-				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.
-				configured = []archiveHistoryInterval{{begin: historyMilliseconds(s.opts.Now().Add(-24 * time.Hour)), end: math.MaxInt64}}
-				break
+			if bindingSourceAccessPoint(binding) != req.GetAccessPoint() {
+				continue
 			}
+			historyBegin, seeded := s.store.HistoryBegin[req.GetAccessPoint()]
+			if !seeded {
+				// UNVERIFIED: время начала записи набора не сохранено; запись начинается вчера в полночь UTC —
+				// начало постоянно в течение суток, поэтому spanId не меняется между запросами.
+				historyBegin = historyMilliseconds(s.opts.Now().UTC().Truncate(24 * time.Hour).Add(-24 * time.Hour))
+			}
+			switch {
+			case boolValue("constant_recording", binding.Props["constant_recording"]):
+				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.
+				configured = []archiveHistoryInterval{{begin: historyBegin, end: math.MaxInt64}}
+			case seeded:
+				configured = []archiveHistoryInterval{{begin: historyBegin, end: historyMilliseconds(time.Now())}}
+			}
+			break
 		}
 	}
 	intervals := append([]archiveHistoryInterval(nil), configured...)

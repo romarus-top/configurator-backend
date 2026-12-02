@@ -188,3 +188,45 @@ func TestReplicationChangedPublished(t *testing.T) {
 		t.Fatal("смена режима не опубликовала replication.changed")
 	}
 }
+
+// Правка хранилища не трогает камеру, которая забирает запись из другого архива: возвращать прежний режим
+// нужно только камере, забирающей со встроенного (../consolem/api/profiles.js:2850-2884).
+func TestEdgePatchKeepsArchiveReplica(t *testing.T) {
+	for _, body := range []string{
+		`{"properties":{"replication":{"frameSkip":"60"}}}`,
+		`{"properties":{"replication":{"mode":"off","frameSkip":"60"}}}`,
+	} {
+		e := newEdgeEnv(t, edgeFixturePatch(t))
+		storage := firstEdgeStorage(t, e)
+		camera := e.unit(t, storage.ParentID)
+		main, _ := camera.Properties["archiveId"].(string)
+		other := "50000009-0000-4000-8000-000000000000"
+		if main == other {
+			other = "50000012-0000-4000-8000-000000000000"
+		}
+		patchEdge(t, e, camera, `{"properties":{"archiveId":"`+other+`","recordMode":"replica","replicaFrom":"`+main+`","extraArchives":[{"archiveId":"`+main+`","recordMode":"always","stream":"main"}]}}`)
+		patchEdge(t, e, e.unit(t, storage.UID), body)
+		camera = e.unit(t, camera.UID)
+		if camera.Properties["recordMode"] != "replica" || camera.Properties["replicaFrom"] != main {
+			t.Fatalf("%s: recordMode=%v replicaFrom=%v", body, camera.Properties["recordMode"], camera.Properties["replicaFrom"])
+		}
+	}
+}
+
+// Смешанное состояние — off; правка без mode и исключений камеры не трогает.
+func TestEdgeFrameSkipKeepsMixedCameras(t *testing.T) {
+	e := newMultiEdgeEnv(t)
+	storage := edgeStorageAt(t, e, patchCamera)
+	patchEdge(t, e, e.unit(t, multiChannelSecond), `{"properties":{"recordMode":"replica","replicaFrom":null}}`)
+	storage = e.unit(t, storage.UID)
+	if got := replicationOf(storage)["mode"]; got != "off" {
+		t.Fatalf("смешанное состояние: mode = %#v", got)
+	}
+	patchEdge(t, e, storage, `{"properties":{"replication":{"frameSkip":"60"}}}`)
+	if got := e.unit(t, multiChannelSecond).Properties["recordMode"]; got != "replica" {
+		t.Fatalf("после frameSkip recordMode = %#v", got)
+	}
+	if got := e.unit(t, patchCamera).Properties["recordMode"]; got != "always" {
+		t.Fatalf("вторая камера: recordMode = %#v", got)
+	}
+}

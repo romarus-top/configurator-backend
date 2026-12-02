@@ -749,31 +749,19 @@ prototypes:
     forbidden_fail:
       - "Тестовый стенд доступен"
       - "Система объявляет возможности"
-    # Обязательны сразу (В-93): api-archive.js:121, :128, :460; api-export.js:49. После проб S1 (2026-12-01,
+    # Обязательны сразу (В-93): api-archive.js:121, :460; api-export.js:49 (:128 — known_fail, В-106). После проб S1 (2026-12-01,
     # docs/dev-notes/стенд-2.1-пробы.md) — строки раздела 4.1 плана, кроме частичных (known_fail) и api-export.js:71.
     # Тома 1.3–1.6 и хранилище 1.2 — после проб П-С-51…55 (2026-12-01, стенд-2.1-пробы.md, раздел 12): обязательны две
     # строки из восьми; шесть — known_fail по В-103 и В-104 (поля и папки без источника в NGP, волна 2).
     required:
       - "Создание камеры: те же правила записи"
-      - "Хранилище снято: резерв на сбой основным не становится"
       - "Предзапись (0.7.0): у строки extraArchives своя; строка без поля берёт preRecordSec камеры"
       - "Справочник выгрузки: GET /exports/reference — форматы и пределы; в reference его нет"
-      - "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream"
-      - "replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED"
       - "replica: без встроенного хранилища — только из другого архива; источник сняли — запись ждёт и говорит причину"
-      - "Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает"
       - "Прореживание и дни записи (профиль 1.3): decimation своё у камеры и строки; depthDays пишет сервер и переносит с архивом"
-      - "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря"
-      - "Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode"
-      - "Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка"
-      - "Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always"
-      - "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту"
-      - "Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено"
-      - "Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше"
       - "Сутки с записью: /units/{uid}/recording-days — 31 сутки, окно дат; не камера — /kind; нет объекта — 404; конец раньше начала — /to"
       - "Закладка — момент или отрезок: type, to; у отрезка to позже occurred, иначе 422 /to; to у момента — 422; отрезок в окне по пересечению"
       - "Отметка: создать и смотреть, occurred на прошлом моменте, пустая — 422, окно"
-      - "Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409"
       - "Права на выгрузку: GET /me/export по uid — камера, детектор, камера без связи; запрет — allowed: false; ids сверх idsMax — 422"
       - "Выгрузка: 202 и задание по uid, ход export.progress, итог export.finished, файл, ссылка; повтор ключа — то же задание; срок — expired и 410"
       - "Отмена и повтор неудачных: частичный успех, retry-failed — новое задание с retryOf по неудачным камерам; cancel — cancelled, повтор — 409"
@@ -788,10 +776,22 @@ prototypes:
       - "Том: findVolumes с папкой (профиль 1.4) — только тома в папке и в подпапках; корень диска — все тома диска; без папки — как раньше"
       - "Хранилище: последний том и хранилище одной группой, хранилище не удалено — том не удалён, 422 LAST_VOLUME; удалено — удалён и том (POST /objects/delete и шаги операции)"
     allowed_skip:
+      - {test: "replica: со встроенного — основной поток, поток sub — 422 NOT_SUPPORTED, field: /properties/stream", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
+      - {test: "replica: другой архив камеры, тот же поток; чужой архив, сам у себя, цикл, резерв — 422 VALIDATION_FAILED", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
+      - {test: "Режим не replica: источника и отставания в записи нет; поля сервера правка строки не стирает", reason: "SKIP на любой системе: needs kind:storage, а объекта storage в one-domain нет и create у вида нет (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение replica — тесты opstep и httpapi (В-105)"}
+      - {test: "Встроенное хранилище: настройка и состояние репликации в ответе — камера, регистратор, нет связи, потеря", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
+      - {test: "Репликация: mode all ставит камере recordMode replica, off возвращает always; правка камеры меняет mode", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
+      - {test: "Репликация регистратора: excludedCameras — камере always, остальным replica; mode off — всем always; удаление камеры снимает её из списка", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
+      - {test: "Память о камере: сервер возвращает прежние режим и архив при выключении и исключении; ничего не помнил — always", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
+      - {test: "Пустые значения: excludedCameras: null — пустой список, replication: null — mode off с прежними исключениями; archive-fetch не тратит квоту", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
+      - {test: "Память о режиме не устаревает: правка камеры забывает её; невозможный прежний режим — always; mode: null — выключено", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
+      - {test: "Прореживание frameSkip (профиль 1.3): значение хранится, смена приходит в replication.changed; null — none; значение вне списка — 422; без поля — в ответе его нет, как раньше", reason: "SKIP на любой системе: у вида storage нет create, а в one-domain нет объекта storage (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture, п. 2; поведение — тесты opstep и httpapi edge (В-105)"}
       - {test: "Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", reason: "SKIP на любой системе: у eventsrc нет create, а в one-domain нет объекта eventsrc (../consolem/tests/harness.js:257); запрос 2026-12-01-192007Z-ngp-pos-source-fixture; поведение — TestEventsrcFromNGP, TestPosRawOrderLimitNGP"}
       - {test: "Том: heldBy; события hold и bookmark идут в поток", reason: "нужен вид archive.incidents; хранилища инцидентов в NGP нет — Н-15, К-6"}
       - {test: "Проверка заказа: ok, имена файлов по uid; ошибки у полей указателем — отрезок, область, формат, кодек, не камера, нет объекта, без записи, пароль", reason: "нужны features exportArea и exportTranscode — не объявляем: область и перекодирование П-С-65 не проверяла (план 2.1, раздел 2.2)"}
     known_fail:
+      - {test: "Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409", until: owner, reason: "тест ждёт accepted 7 у камеры набора без Replication; бакенд отвечает refused no_source и квоту не тратит (В-108), забирать неоткуда; деление и квоту проверяют TestFetchQuotaSevenDays и A8"}
+      - {test: "Хранилище снято: резерв на сбой основным не становится", until: owner, reason: "recordMode backup и вид archive.backup без источника в NGP (Н-121): режим не объявляем и не синтезируем (В-106)"}
       # Перешли из 1.3б; строки, которые 2.1 делает целевыми, убраны, у исключённых — причина раздела 4.2 плана.
       - {test: "Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422", until: owner, reason: "тест шлёт If-Match из версии набора (api-domains.js:34, v(rootFolder)), а версия непрозрачна — <epoch>.<n> (ADR-008): 412 до шага; запрос 2026-11-15-204822Z-ngp-fixture-version, п. 1; поведение — тесты opstep и httpapi волны 2 и сценарии A6 (план 1.3б, раздел 4.1; решение владельца 2026-11-30)"}
       - {test: "Перенос папки ведёт только «Администратор» — 403, папка на месте", until: owner, reason: "тест шлёт If-Match из версии набора (api-access.js:328, f.version): 412 до проверки прав; запрос 2026-11-15-204822Z-ngp-fixture-version, п. 1; поддельный NGP ролей не различает; поведение — тесты opstep и httpapi волны 2 и сценарии A6 (решение владельца 2026-11-30)"}

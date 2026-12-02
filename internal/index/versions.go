@@ -6,7 +6,9 @@ import (
 	"log/slog"
 	"maps"
 	"slices"
+	"strings"
 
+	"configurator-backend/internal/extid"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/unitver"
 )
@@ -44,7 +46,7 @@ func cameraGroup(prop string) string {
 		return ""
 	case "serverId":
 		return groupDevice
-	case "archiveId", "recordMode", "extraArchives":
+	case "archiveId", "recordMode", "replicaFrom", "extraArchives", "recordState", "recordReason":
 		return groupArchive
 	}
 	source, ok := kinds.Source("camera", prop)
@@ -96,7 +98,7 @@ func (i *Index) HashGroups(props map[string]map[string]any) (map[string]unitver.
 	return out, nil
 }
 
-func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any, defaultArchive string, states map[string]ArchiveBindingState) ([]string, []ExtraArchive) {
+func applyArchiveBindings(properties map[string]any, bindings map[string]map[string]any, defaultArchive string, sourceExists func(string) bool) ([]string, []ExtraArchive) {
 	for name := range properties {
 		if cameraGroup(name) == groupArchive {
 			delete(properties, name)
@@ -124,11 +126,13 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 		for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
 			addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindings[primary])
 		}
-		if mode, ok := bindingRecordMode(bindings[primary], states[primary]); ok {
+		if mode, ok := bindingRecordMode(bindings[primary]); ok {
 			properties["recordMode"] = mode
 		}
 		addBindingDecimation(properties, bindings[primary])
-		addBindingReplicaFrom(properties, bindings[primary], states[primary])
+		if addBindingReplicaFrom(properties, bindings[primary], sourceExists) {
+			properties["recordState"], properties["recordReason"] = "waiting", sourceGoneReason
+		}
 		ordered = append([]string{primary}, slices.DeleteFunc(archives, func(uid string) bool { return uid == primary })...)
 	} else {
 		properties["recordMode"] = "none"
@@ -140,7 +144,7 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 				continue
 			}
 			values := map[string]any{"archiveId": archiveID}
-			if mode, ok := bindingRecordMode(bindings[archiveID], states[archiveID]); ok {
+			if mode, ok := bindingRecordMode(bindings[archiveID]); ok {
 				values["recordMode"] = mode
 			}
 			for _, prop := range []string{"retentionDays", "stream"} {
@@ -151,7 +155,9 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 				}
 			}
 			addBindingDecimation(values, bindings[archiveID])
-			addBindingReplicaFrom(values, bindings[archiveID], states[archiveID])
+			if addBindingReplicaFrom(values, bindings[archiveID], sourceExists) {
+				values["state"], values["reason"] = "waiting", sourceGoneReason
+			}
 			if primary != "" {
 				mainPreRecord := bindings[primary]["prerecord_sec"]
 				if value, exists := bindings[archiveID]["prerecord_sec"]; exists && value != mainPreRecord {
@@ -184,6 +190,9 @@ func compactExtraArchives(rows []any) []ExtraArchive {
 		if source, ok := values["replicaFrom"]; ok {
 			result[i].ReplicaFrom = source
 		}
+		if state, ok := values["state"]; ok {
+			result[i].Server = map[string]any{"state": state, "reason": values["reason"]}
+		}
 	}
 	return result
 }
@@ -199,19 +208,27 @@ func addBindingDecimation(properties, binding map[string]any) {
 	}
 }
 
-func addBindingReplicaFrom(properties, binding map[string]any, state ArchiveBindingState) {
-	if mode, _ := bindingRecordMode(binding, state); mode != "replica" {
-		return
+// sourceGoneReason — причина ожидания, когда хранилища-источника реплики больше нет
+// (../consolem/api/profiles.js:1253). Replication после удаления источника остаётся со старой точкой:
+// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1170-1240 правит только пакет удалённого хранилища.
+const sourceGoneReason = "Источник снят: запись ждёт"
+
+// addBindingReplicaFrom пишет источник реплики: null — встроенное хранилище устройства, иначе uid хранилища.
+// true — хранилища-источника нет.
+func addBindingReplicaFrom(properties, binding map[string]any, sourceExists func(string) bool) bool {
+	if mode, _ := bindingRecordMode(binding); mode != "replica" {
+		return false
 	}
-	origin := state.Origin
-	if origin == "" {
-		origin, _ = binding["origin"].(string)
-	}
-	if origin != "" {
-		properties["replicaFrom"] = origin
-	} else {
+	origin, _ := binding["origin"].(string)
+	storage, isArchive := strings.CutSuffix(origin, "/MultimediaStorage")
+	if !isArchive {
+		// Встроенный архив: <устройство>/MultimediaStorage.N (docs/dev-notes/стенд-2.1-пробы.md:83).
 		properties["replicaFrom"] = nil
+		return false
 	}
+	uid := extid.FromNGP(storage)
+	properties["replicaFrom"] = uid
+	return sourceExists != nil && !sourceExists(uid)
 }
 
 func archiveBindingKey(cameraUID, archiveUID string) string {

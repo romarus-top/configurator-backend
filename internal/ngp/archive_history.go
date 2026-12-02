@@ -47,6 +47,24 @@ func (c *Conn) History(ctx context.Context, source string, from, to time.Time) (
 	return result, nil
 }
 
+// recordGapMs склеивает историю источника в один интервал: для начала записи пропуски не важны.
+const recordGapMs = uint64(1) << 40
+
+// RecordStart — начало самой старой записи источника; false — записей нет или история ещё не готова.
+func (c *Conn) RecordStart(ctx context.Context, source string, now time.Time) (time.Time, bool, error) {
+	resp, err := archivepb.NewArchiveServiceClient(c.cc).GetHistory2(ctx, &archivepb.GetHistory2Request{
+		AccessPoint: source, BeginTime: 0, EndTime: ngpMilliseconds(now), MinGapMs: recordGapMs,
+	})
+	if err != nil || resp.GetResult() == archivepb.GetHistory2Response_TRY_LATER || len(resp.GetIntervals()) == 0 {
+		return time.Time{}, false, err
+	}
+	begin := resp.GetIntervals()[0].GetBeginTime()
+	for _, interval := range resp.GetIntervals() {
+		begin = min(begin, interval.GetBeginTime())
+	}
+	return ngpTime(begin), true, nil
+}
+
 // Calendar читает дни записи и переводит миллисекунды эпохи 1900 года в полночи UTC.
 func (c *Conn) Calendar(ctx context.Context, source string, from, to time.Time) ([]time.Time, error) {
 	resp, err := archivepb.NewArchiveServiceClient(c.cc).GetCalendar(ctx, &archivepb.GetCalendarRequest{
