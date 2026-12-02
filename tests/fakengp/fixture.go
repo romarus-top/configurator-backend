@@ -122,6 +122,7 @@ type Detector struct {
 type StandState struct {
 	Unread     int  `json:"unread"`
 	SummaryOff bool `json:"summaryOff"`
+	KeepDenied bool `json:"keepDenied"`
 }
 
 // Store — данные поддельного NGP, разобранные из набора.
@@ -192,6 +193,7 @@ type fixtureFile struct {
 		Unread       int      `json:"unread"`
 		SummaryOff   bool     `json:"summaryOff"`
 		MultiChannel bool     `json:"multiChannel"`
+		KeepDenied   bool     `json:"keepDenied"`
 	} `json:"stand"`
 	// Kinds — описания видов набора. Модели производителя с 0.30.0 лежат в схеме вида камеры:
 	// allOf [{if: {properties: {vendor: {const}}}, then: {properties: {model: {examples}}}}].
@@ -246,7 +248,7 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		MeUserID:     f.Me.UserID,
 		byUID:        map[string]Unit{},
 		byServer:     map[string][]Unit{},
-		Stand:        StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff},
+		Stand:        StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff, KeepDenied: f.Stand.KeepDenied},
 		DeviceModels: map[string][]string{},
 		multiChannel: f.Stand.MultiChannel,
 	}

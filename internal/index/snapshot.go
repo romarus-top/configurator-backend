@@ -224,6 +224,8 @@ type Entry struct {
 	Order       int             `json:"-"`
 	// TelemetryAccessPoint — точка TelemetryControl камеры из ListCameras; внешний uid из неё не строится.
 	TelemetryAccessPoint string `json:"-"`
+	// ArchiveAccessPoint — точка MultimediaStorage.N встроенного хранилища; у остальных объектов пусто.
+	ArchiveAccessPoint string `json:"-"`
 }
 
 // TextSource — TextEventSource устройства NGP: источник строк кассы, вид eventsrc.

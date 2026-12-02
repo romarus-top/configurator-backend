@@ -87,6 +87,11 @@ func (s *Server) historyLocked(req *archivepb.GetHistory2Request) (*archivepb.Ge
 				continue
 			}
 			historyBegin, seeded := s.store.HistoryBegin[req.GetAccessPoint()]
+			if !seeded {
+				// UNVERIFIED: время начала записи набора не сохранено; запись начинается вчера в полночь UTC —
+				// начало постоянно в течение суток, поэтому spanId не меняется между запросами.
+				historyBegin = historyMilliseconds(s.opts.Now().UTC().Truncate(24 * time.Hour).Add(-24 * time.Hour))
+			}
 			switch {
 			case boolValue("constant_recording", binding.Props["constant_recording"]):
 				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.

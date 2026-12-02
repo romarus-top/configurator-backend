@@ -13,6 +13,8 @@ import (
 	"time"
 
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/internal/archfetch"
+	"configurator-backend/internal/archview"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
@@ -232,6 +234,7 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 		IndexSource: source,
 		Writer:      writer,
 		Operations:  operations,
+		ArchiveView: archview.New(conn), ArchiveFetch: archfetch.New(conn, conn),
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,
 		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records,

@@ -40,6 +40,10 @@ func (s *Server) bookmarkUserIDLocked(ctx context.Context) string {
 // CreateBookmark сохраняет отметку, но не защищает интервал архива.
 // Стенд: docs/dev-notes/стенд-2.1-пробы.md:62-67; NGP: ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:2150-2206.
 func (s *Server) CreateBookmark(ctx context.Context, req *bookmarkspb.CreateBookmarkRequest) (*bookmarkspb.CreateBookmarkResponse, error) {
+	if s.store.Stand.KeepDenied {
+		// UNVERIFIED: fixturePatch stand.keepDenied моделирует отсутствие глобального права bm.
+		return nil, status.Error(codes.PermissionDenied, "Insufficient privileges to access bookmarks")
+	}
 	input := req.GetBookmark()
 	if input.GetRange().GetBeginTime() == nil || input.GetRange().GetEndTime() == nil ||
 		!input.GetRange().GetBeginTime().AsTime().Before(input.GetRange().GetEndTime().AsTime()) {
@@ -71,6 +75,10 @@ func (s *Server) CreateBookmark(ctx context.Context, req *bookmarkspb.CreateBook
 // ListBookmarks отдаёт пересекающиеся отметки в порядке UUID и страницами до 100 записей.
 // NGP: ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:741-769,1993-2088.
 func (s *Server) ListBookmarks(_ context.Context, req *bookmarkspb.ListBookmarksRequest) (*bookmarkspb.ListBookmarksResponse, error) {
+	if s.store.Stand.KeepDenied {
+		// UNVERIFIED: fixturePatch stand.keepDenied моделирует отсутствие глобального права bm.
+		return nil, status.Error(codes.PermissionDenied, "Insufficient privileges to access bookmarks")
+	}
 	if req.GetRange().GetBeginTime() == nil || req.GetRange().GetEndTime() == nil {
 		return nil, status.Error(codes.InvalidArgument, "Incorrect time range provided.")
 	}
