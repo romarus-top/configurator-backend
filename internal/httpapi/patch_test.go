@@ -21,6 +21,7 @@ import (
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/ptz"
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/unitver"
 	"configurator-backend/tests/fakengp"
@@ -239,11 +240,14 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 		Records: records, Stepper: stepper, Publisher: pubs, OnDone: stepper.Forget}
 	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default()}
 	writer := &UnitWriter{NGP: hooked, Versions: versions, Instance: "test", Publisher: pubs, Operations: records}
+	ptzService := ptz.New(conn, conn, nil)
+	t.Cleanup(ptzService.Close)
 	h, _ := newTestServerWith(t, Deps{
 		Conn: conn, Sessions: sessions,
 		IndexSource: source,
 		Writer:      writer,
 		Operations:  operations,
+		PTZ:         ptzService,
 		ArchiveView: archview.New(conn), ArchiveFetch: archfetch.New(conn, conn), Exports: exportService,
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,

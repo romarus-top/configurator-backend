@@ -139,6 +139,7 @@ func getUnit(src IndexSource, sessions Sessions, wr *UnitWriter, hub ChangePubli
 			}
 			if err == nil && entry.Kind == "camera" && wr != nil && wr.NGP != nil {
 				entry = readRecordDepth(ctx, wr.NGP, idx, entry, time.Now())
+				entry = readPresets(ctx, wr.NGP, entry)
 			}
 			if err == nil && entry.Kind == "server" && wr != nil && wr.NGP != nil {
 				entry = readServerDisks(ctx, wr.NGP, wr.Disks, idx, []index.Entry{entry})[0]

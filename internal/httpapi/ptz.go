@@ -16,12 +16,12 @@ import (
 	"configurator-backend/internal/ptz"
 )
 
-func ptzHandlers(service *ptz.Service, sessions Sessions, source IndexSource) map[string]http.Handler {
+func ptzHandlers(service *ptz.Service, sessions Sessions, source IndexSource, wr *UnitWriter, hub ChangePublisher) map[string]http.Handler {
 	return map[string]http.Handler{
 		"putUnitPtz":       putUnitPtz(service, sessions, source),
 		"deleteUnitPtz":    deleteUnitPtz(service, sessions, source),
-		"putUnitPreset":    putUnitPreset(service, sessions, source),
-		"deleteUnitPreset": deleteUnitPreset(service, sessions, source),
+		"putUnitPreset":    putUnitPreset(service, sessions, source, wr, hub),
+		"deleteUnitPreset": deleteUnitPreset(service, sessions, source, wr, hub),
 	}
 }
 

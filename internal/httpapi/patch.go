@@ -41,6 +41,8 @@ type WriteNGP interface {
 	ProbeVolume(ctx context.Context, node, path, key string) (ngp.VolumeProbe, error)
 	// recordDepthReader — depthDays камеры в карточке (vms.camera/1 1.3, record_depth.go).
 	recordDepthReader
+	// TelemetryPresets — presets камеры в карточке (vms.ptz/1 1.1, preset.go).
+	TelemetryPresets(ctx context.Context, accessPoint string) ([]ngp.TelemetryPresetInfo, error)
 }
 
 // ChangePublisher отдаёт разницу индекса потокам пользователя; *sse.Hub подходит.
@@ -119,6 +121,7 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 				return err
 			}
 			out.entry = readRecordDepth(ctx, wr.NGP, out.idx, out.entry, time.Now())
+			out.entry = readPresets(ctx, wr.NGP, out.entry)
 			return nil
 		})
 		if err != nil {
@@ -652,17 +655,25 @@ func (p *patchRun) finishRecords(ctx context.Context, held map[string]unitver.Re
 	if p.w.Operations == nil || !success {
 		return p.w.Versions.Finish(ctx, p.w.NGP, held, p.owner, updates)
 	}
+	return p.finishItem(ctx, held, updates, oprec.Item{
+		Index: 0, TargetID: p.uid, Action: "patch", Req: redactJSON(p.body), State: "ok",
+		Undo: oprec.Undo{Before: rawJSONValue(patchFields(before, p.body)), After: rawJSONValue(patchFields(after, p.body))},
+	})
+}
+
+// finishItem записывает итог и одиночную операцию из одного шага.
+func (p *patchRun) finishItem(ctx context.Context, held map[string]unitver.Record, updates map[string]unitver.Update,
+	item oprec.Item) (map[string]unitver.Record, error) {
+	if p.w.Operations == nil {
+		return p.w.Versions.Finish(ctx, p.w.NGP, held, p.owner, updates)
+	}
 	now := time.Now()
 	if p.w.Now != nil {
 		now = p.w.Now()
 	}
 	op := oprec.Op{
 		V: oprec.FormatV, ID: operationID(), Actor: p.session.Login, Single: true,
-		CreatedAt: now, State: "done", FinishedAt: &now,
-		Items: []oprec.Item{{
-			Index: 0, TargetID: p.uid, Action: "patch", Req: redactJSON(p.body), State: "ok",
-			Undo: oprec.Undo{Before: rawJSONValue(patchFields(before, p.body)), After: rawJSONValue(patchFields(after, p.body))},
-		}},
+		CreatedAt: now, State: "done", FinishedAt: &now, Items: []oprec.Item{item},
 	}
 	history, err := p.w.Operations.ReadHistory(ctx, p.w.NGP)
 	if err != nil {

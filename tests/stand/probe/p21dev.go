@@ -61,6 +61,7 @@ func probeP21Dev(nodes, creds map[string]string, phases string) {
 	for _, ph := range p21Phases {
 		known[ph] = true
 	}
+	known["presetpos"] = true // П-С-78: только по имени, в «все фазы» не входит
 	for ph := range want {
 		if !known[ph] {
 			fmt.Printf("неизвестная фаза %q пропущена\n", ph)
@@ -71,6 +72,9 @@ func probeP21Dev(nodes, creds map[string]string, phases string) {
 	fmt.Printf("== -p21dev %s; фазы %v\n", time.Now().Format(time.RFC3339), keys(want))
 	if want["ptz"] {
 		p.ptz()
+	}
+	if want["presetpos"] {
+		p.presetPosition()
 	}
 	if want["pos"] {
 		p.pos()

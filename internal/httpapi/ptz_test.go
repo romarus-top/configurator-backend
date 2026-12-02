@@ -98,16 +98,6 @@ func (f *httpTelemetry) TelemetrySetPreset(_ context.Context, _ string, _, posit
 	return "NotError", nil
 }
 
-func (f *httpTelemetry) TelemetryConfigurePreset(_ context.Context, _ string, position int32, preset ngp.TelemetryPreset) error {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.presets == nil {
-		f.presets = map[int32]ngp.TelemetryPreset{}
-	}
-	f.presets[position] = preset
-	return nil
-}
-
 func (f *httpTelemetry) TelemetryRemovePreset(_ context.Context, _ string, _, position int32) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()

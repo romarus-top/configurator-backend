@@ -342,6 +342,9 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 	if item.Action != "patch" {
 		return refused(ctx, conn, op, unsupported(item, item.Action))
 	}
+	if change, before, after, ok := parsePresetItem(item); ok {
+		return s.execPreset(ctx, conn, op, item, change, after, before)
+	}
 	spec, err := parsePatch(item)
 	if err != nil {
 		return refused(ctx, conn, op, failResult(item, "VALIDATION_FAILED", nil))
@@ -398,6 +401,9 @@ func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 	}
 	if item.Action != "patch" {
 		return refused(ctx, conn, op, unsupported(item, item.Action))
+	}
+	if change, before, after, ok := parsePresetItem(item); ok {
+		return s.execPreset(ctx, conn, op, item, change, before, after)
 	}
 	spec, err := parsePatch(item)
 	if err != nil {

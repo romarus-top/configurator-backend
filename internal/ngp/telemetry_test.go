@@ -116,3 +116,17 @@ func TestTelemetryPresetWrappers(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTelemetryPresetsBusyIsError(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{}, grpc.WithChainUnaryInterceptor(
+		func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+			err := invoker(ctx, method, req, reply, cc, opts...)
+			if presets, ok := reply.(*ptz.PresetCollectionResponse); ok {
+				presets.ErrorCode = ptz.PresetCollectionResponse_XDeviceBusyError
+			}
+			return err
+		}))
+	if presets, err := conn.TelemetryPresets(ctx, telemetryAPForAdapter); err == nil {
+		t.Fatalf("занятое устройство — пустой список: %+v", presets)
+	}
+}

@@ -1,0 +1,234 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p21dev 2026-12-02T20:21:52+05:00; фазы [presetpos]
+
+=== presetpos: П-С-78
+
+ListUnits дерева PTZ-устройства
+  запрос: {"unitUids":["hosts/Node1/DeviceIpint.6/VideoChannel.0"], "displayMode":5}
+  ответ (5ms): {"units":[{"uid":"hosts/Node1/DeviceIpint.6/VideoChannel.0", "displayId":"6", "type":"VideoChannel", "accessPoint":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0", "properties":[{"id":"channel_id", "name":"Video channel No.", "description":"Video channel ID for source video signals", "type":"int32", "readonly":true, "valueInt32":0}, {"id":"comment", "name":"Comment", "description":"User comment", "type":"string", "valueString":""}, {"id":"enabled", "name":"Enable", "description":"Use video stream from the indicated video channel", "type":"bool", "valueBool":true}, {"id":"overlayTextSettings", "name":"JSON representation of camera's overlay text settings", "category":"Advanced settings", "type":"string", "attributes":[{"jsonProtoMessage":{"messageName":"axxonsoft.bl.domain.OverlayTextSettings"}}], "valueString":"{ }"}, {"id":"isVideoBufferOn", "name":"Activate", "category":"&4. Video buffering", "type":"bool", "valueBool":false}, {"id":"videoBufferSize", "name":"Buffer size", "category":"&4. Video buffering", "type":"int32", "valueInt32":50, "rangeConstraint":{"minInt":50, "maxInt":3000, "defaultInt":50}}, {"id":"fisheyeCircleCalibration", "name":"HostableTypeDescriptor_Fisheye_Circle_Calibration", "category":"&5. Panomorph", "type":"Circles", "valueCircles":{"circle":[{"center":{}}]}}, {"id":"alternativeCameraName", "name":"Alternative camera 1", "category":"&7. Alternative view", "type":"string", "valueString":""}, {"id":"panomorphFitToFrame", "name":"Fit to frame", "category":"&5. Panomorph", "type":"bool", "valueBool":false}, {"id":"panomorphViewType", "name":"View type", "category":"&5. Panomorph", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"PTZ", "valueInt32":0}, {"name":"Perimeter", "valueInt32":2}], "defaultInt32":0}}, {"id":"cameraType", "name":"Camera type", "category":"&2. Object features", "type":"string", "valueString":"", "enumConstraint":{"items":[{"name":"Unspecified", "valueString":""}, {"name":"Bullet", "valueString":"bullet"}, {"name":"PTZ/SpeedDome", "valueString":"speed_dome"}, {"name":"FixDome", "valueString":"fix_dome"}], "defaultString":""}}, {"id":"secondAlternativeCameraName", "name":"Alternative camera 2", "category":"&7. Alternative view", "type":"string", "valueString":""}, {"id":"panomorphCameraLens", "name":"Lens type", "category":"&5. Panomorph", "type":"string", "valueString":"FISH_EYE_LENS", "enumConstraint":{"items":[{"name":"Common fisheye lens", "valueString":"FISH_EYE_LENS"}, {"name":"Bispherical fisheye lens", "valueString":"DoubleSphere"}, {"name":"A0**V", "valueString":"A0**V"}, {"name":"A1UST", "valueString":"A1UST"}, {"name":"A8TRT", "valueString":"A8TRT"}, {"name":"B0QQV", "valueString":"B0QQV"}, {"name":"B4QQV", "valueString":"B4QQV"}, {"name":"B5SST", "valueString":"B5SST"}, {"name":"B6SST", "valueString":"B6SST"}, {"name":"B72YV", "valueString":"B72YV"}, {"name":"B8QQT", "valueString":"B8QQT"}, {"name":"B9VVT", "valueString":"B9VVT"}, {"name":"C1ZZV", "valueString":"C1ZZV"}, {"name":"C2TTV", "valueString":"C2TTV"}, {"name":"C322V", "valueString":"C322V"}, {"name":"C4VVV", "valueString":"C4VVV"}, {"name":"C7SST", "valueString":"C7SST"}, {"name":"C8WWT", "valueString":"C8WWT"}, {"name":"C9VVT", "valueString":"C9VVT"}, {"name":"D1SST", "valueString":"D1SST"}, {"name":"D2WWV", "valueString":"D2WWV"}, {"name":"D4SST", "valueString":"D4SST"}, {"name":"D9SSV", "valueString":"D9SSV"}, {"name":"E3VVV", "valueString":"E3VVV"}], "defaultString":"FISH_EYE_LENS"}}, {"id":"panomorphCameraPosition", "name":"Camera position", "category":"&5. Panomorph", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Wall", "valueInt32":0}, {"name":"Ceiling", "valueInt32":1}, {"name":"Ground", "valueInt32":2}], "defaultInt32":0}}, {"id":"isPanomorphOn", "name":"Activate", "description":"Activate panomorph", "category":"&5. Panomorph", "type":"bool", "valueBool":false}, {"id":"timeOffset", "name":"Time offset", "description":"Specify the time offset in seconds (time the video will play from).", "type":"EditableString", "attributes":[{"deviceProperty":{}}], "valueString":""}], "propertyCategory":{"categories":[{"name":"&2. Object features"}, {"name":"&4. Video buffering"}, {"name":"&5. Panomorph"}, {"name":"&7. Alternative view"}]}, "units":[{"uid":"hosts/Node1/DeviceIpint.6/VideoChannel.0/Streaming.0", "displayId":"0", "type":"Streaming", "displayName":"Main stream", "accessPoint":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0", "properties":[{"id":"stream_index", "name":"stream_index", "type":"string", "readonly":true, "internal":true, "displayValue":"Main stream", "valueString":"0"}, {"id":"streaming_id", "name":"Video stream", "type":"int32", "displayValue":"0. Main stream", "valueInt32":0}, {"id":"useForGreenStream", "name":"Use for GreenStream", "description":"Display this stream on layout", "type":"bool", "valueBool":true}, {"id":"folder", "name":"Folder", "description":"Specify absolute path to video files folder.", "type":"DirectoryPathType", "attributes":[{"directoryPath":{}}, {"deviceProperty":{}}], "valueString":"/mnt/hgfs/AN/1"}, {"id":"parseFolderTimeout", "name":"Timeout of file processing in the folder", "type":"int32", "attributes":[{"deviceProperty":{}}], "valueInt32":60}, {"id":"compression", "name":"Compression Rate", "description":"Compression rate of the video flow. Video image quality decreases with the rate rising. ", "type":"int32", "attributes":[{"deviceProperty":{}}], "valueInt32":1}, {"id":"videoCodec", "name":"Video codec", "description":"Video codec used.", "type":"string", "valueString":"vc-raw"}, {"id":"fps", "name":"Frames per second (FPS)", "description":"Frame rate that a camera renders, in frames per second (FPS)", "type":"int32", "valueInt32":25}, {"id":"resolution", "name":"Resolution", "description":"Resolution that a camera renders", "type":"string", "valueString":"100x100"}], "status":"UNIT_STATUS_ACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/Microphone.0", "displayId":"6.0", "type":"Microphone", "accessPoint":"hosts/Node1/DeviceIpint.6/SourceEndpoint.audio:0", "properties":[{"id":"display_name", "name":"Name", "description":"Microphone object name.", "type":"string", "valueString":""}, {"id":"enabled", "name":"Enable", "description":"Enable the microphone", "type":"bool", "valueBool":false}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"audioCodec", "name":"Audio codec", "description":"Audio codec used.", "type":"string", "valueString":"ac-raw"}, {"id":"micGain", "name":"Volume", "description":"Mic volume level.", "type":"string", "attributes":[{"deviceProperty":{}}], "valueString":"high"}], "traits":[{"id":"algorithm", "name":"Playback format", "description":"Codec used to compress audio data before sending it to an IP device for playback.", "type":"string", "readonly":true, "internal":true, "valueString":"RAW"}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/Speaker.0", "displayId":"6.0", "type":"Speaker", "accessPoint":"hosts/Node1/DeviceIpint.6/SinkEndpoint.0", "properties":[{"id":"display_name", "name":"Name", "description":"Speaker object name", "type":"string", "valueString":""}, {"id":"enabled", "name":"Enable", "description":"Enable speaker", "type":"bool", "valueBool":false}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"audio_files", "name":"Audio files", "type":"string", "valueString":""}, {"id":"encoding", "name":"Compression algorithm", "type":"string", "attributes":[{"deviceProperty":{}}], "valueString":"a-law"}, {"id":"samplerate", "name":"Sample rate", "type":"int32", "attributes":[{"deviceProperty":{}}], "valueInt32":8000}, {"id":"bitRate", "name":"Bitrate", "type":"int32", "attributes":[{"deviceProperty":{}}], "valueInt32":16000}, {"id":"audioCodec", "name":"Audio codec", "description":"Audio codec used.", "type":"string", "valueString":"G.711"}, {"id":"outputFilePath", "name":"Output file path", "type":"EditableString", "attributes":[{"deviceProperty":{}}], "valueString":""}], "traits":[{"id":"algorithm", "name":"Playback format", "description":"Codec used to compress audio data before sending it to an IP device for playback.", "type":"string", "readonly":true, "internal":true, "valueString":"G.711"}, {"id":"value", "name":"Playback format", "description":"Audio codec used to compress audio data before it is sent to an IP device for playback.", "type":"string", "readonly":true, "internal":true, "valueString":"G.711"}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/Telemetry.0", "displayId":"6.0", "type":"Telemetry", "accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "properties":[{"id":"mode", "name":"Priority", "category":"&3. Tag&Track", "type":"int32", "displayValue":"None", "valueInt32":0, "enumConstraint":{"items":[{"name":"None", "valueInt32":0}, {"name":"Manual mode", "valueInt32":1}, {"name":"Automatic", "valueInt32":2}, {"name":"User priority", "valueInt32":3}, {"name":"Manual PTZ control", "valueInt32":4}]}}, {"id":"frequency", "name":"Switch frequency", "category":"&3. Tag&Track", "type":"int32", "valueInt32":3}, {"id":"display_name", "name":"Name", "description":"PTZ object name", "category":"&1. Object identification", "type":"string", "valueString":""}, {"id":"enabled", "name":"Enable", "description":"Enable PTZ", "category":"&1. Object identification", "type":"bool", "valueBool":true}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"autoIris", "name":"autoIris", "type":"bool", "attributes":[{"deviceProperty":{}}], "valueBool":true}, {"id":"autoFocus", "name":"autoFocus", "type":"bool", "attributes":[{"deviceProperty":{}}], "valueBool":true}, {"id":"returnToHomePresetWhenInactive", "name":"Return to Home preset when closing", "type":"bool", "valueBool":true}, {"id":"homePresetTimeout", "name":"Home preset timeout", "description":"Specify the time period in milliseconds, after which the home preset will be called.", "type":"int32", "valueInt32":0, "rangeConstraint":{"minInt":0, "maxInt":999999999, "defaultInt":0}}, {"id":"partolSpeed", "name":"Patrol speed", "description":"PTZ property setting the patrol speed", "type":"int32", "valueInt32":100, "rangeConstraint":{"minInt":0, "maxInt":100, "defaultInt":100}}, {"id":"useDevicePresets", "name":"Use device presets", "description":"Use existing device presets", "type":"bool", "valueBool":false}, {"id":"enableTelemetry2", "name":"New PTZ interface", "description":"The setting allows the driver to use the new PTZ interface.", "type":"bool", "valueBool":false}, {"id":"enableMultipleControl", "name":"Multiple control", "description":"Allows acquiring session when session is already acquired by another user with same priority.", "type":"bool", "valueBool":true}, {"id":"homePreset", "name":"Home preset", "description":"Set the specific preset as a home preset to return to after the specified timeout.", "type":"int32", "valueInt32":0, "rangeConstraint":{"minInt":0, "maxInt":999999999, "defaultInt":0}}, {"id":"discreteOverContinous", "name":"Discrete control via continuous control", "description":"Force the PTZ controller to imitate discrete operations via continuous operations.", "type":"bool", "valueBool":false}, {"id":"defaultEnablePatrol", "name":"Patrol", "description":"Enable the patrol mode", "category":"&1. Object identification", "type":"bool", "valueBool":false}, {"id":"savePresetsOnDevice", "name":"Save presets", "description":"This setting allows the user to save presets on the device.", "category":"&1. Object identification", "type":"bool", "valueBool":false}, {"id":"patrolTimeout", "name":"Switch interval", "description":"Period of time in seconds needed for the PTZ device before it switches to the next preset in the patrol mode", "category":"&1. Object identification", "type":"int32", "valueInt32":1, "rangeConstraint":{"minInt":1, "maxInt":600000}}], "status":"UNIT_STATUS_ACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0", "displayId":"6.0", "type":"IO", "accessPoint":"hosts/Node1/DeviceIpint.6/EventSupplier.ioDevice:0", "properties":[{"id":"enabled", "name":"Enable", "description":"Enable the input/output device.", "type":"bool", "valueBool":false}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"rayTimeout", "name":"Timeout for ray timer in milliseconds", "description":"Specify the timeout for ray timer in milliseconds.", "type":"int32", "attributes":[{"deviceProperty":{}}], "valueInt32":30000}], "units":[{"uid":"hosts/Node1/DeviceIpint.6/IO.0/Ray.0", "displayId":"6.0.0", "type":"Ray", "displayName":"Input", "accessPoint":"hosts/Node1/DeviceIpint.6/EventSupplier.ray0:0", "properties":[{"id":"display_name", "name":"Name", "description":"Input object name", "type":"string", "valueString":"Input"}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"ray_id", "name":"Input/output ID", "description":"I/O ID for the input on the controller.", "type":"int32", "readonly":true, "valueInt32":0}, {"id":"enabled", "name":"Enable", "description":"Enable the input", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Input status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0/Ray.1", "displayId":"6.0.1", "type":"Ray", "displayName":"Input", "accessPoint":"hosts/Node1/DeviceIpint.6/EventSupplier.ray0:1", "properties":[{"id":"display_name", "name":"Name", "description":"Input object name", "type":"string", "valueString":"Input"}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"ray_id", "name":"Input/output ID", "description":"I/O ID for the input on the controller.", "type":"int32", "readonly":true, "valueInt32":1}, {"id":"enabled", "name":"Enable", "description":"Enable the input", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Input status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0/Relay.0", "displayId":"6.0.0", "type":"Relay", "accessPoint":"hosts/Node1/DeviceIpint.6/StateControl.relay0:0", "properties":[{"id":"display_name", "name":"Name", "description":"Output object name", "type":"string", "valueString":""}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"relay_id", "name":"Input/output ID", "description":"Input/output ID for output on the controller.", "type":"int32", "readonly":true, "valueInt32":0}, {"id":"enabled", "name":"Enable", "description":"Enable/disable output", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Output status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0/Relay.1", "displayId":"6.0.1", "type":"Relay", "accessPoint":"hosts/Node1/DeviceIpint.6/StateControl.relay0:1", "properties":[{"id":"display_name", "name":"Name", "description":"Output object name", "type":"string", "valueString":""}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"relay_id", "name":"Input/output ID", "description":"Input/output ID for output on the controller.", "type":"int32", "readonly":true, "valueInt32":1}, {"id":"enabled", "name":"Enable", "description":"Enable/disable output", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Output status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0/Relay.2", "displayId":"6.0.2", "type":"Relay", "accessPoint":"hosts/Node1/DeviceIpint.6/StateControl.relay0:2", "properties":[{"id":"display_name", "name":"Name", "description":"Output object name", "type":"string", "valueString":""}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"relay_id", "name":"Input/output ID", "description":"Input/output ID for output on the controller.", "type":"int32", "readonly":true, "valueInt32":2}, {"id":"enabled", "name":"Enable", "description":"Enable/disable output", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Output status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0/Relay.3", "displayId":"6.0.3", "type":"Relay", "accessPoint":"hosts/Node1/DeviceIpint.6/StateControl.relay0:3", "properties":[{"id":"display_name", "name":"Name", "description":"Output object name", "type":"string", "valueString":""}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"relay_id", "name":"Input/output ID", "description":"Input/output ID for output on the controller.", "type":"int32", "readonly":true, "valueInt32":3}, {"id":"enabled", "name":"Enable", "description":"Enable/disable output", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Output status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}, {"uid":"hosts/Node1/DeviceIpint.6/IO.0/Relay.4", "displayId":"6.0.4", "type":"Relay", "accessPoint":"hosts/Node1/DeviceIpint.6/StateControl.relay0:4", "properties":[{"id":"display_name", "name":"Name", "description":"Output object name", "type":"string", "valueString":""}, {"id":"IpServerComponent", "name":"Camera", "description":"Select a camera the device must be linked to", "category":"Camera", "type":"string", "valueString":"hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0"}, {"id":"relay_id", "name":"Input/output ID", "description":"Input/output ID for output on the controller.", "type":"int32", "readonly":true, "valueInt32":4}, {"id":"enabled", "name":"Enable", "description":"Enable/disable output", "type":"bool", "valueBool":false}, {"id":"normalState", "name":"Normal status", "description":"Output status without alarm", "type":"int32", "valueInt32":0, "enumConstraint":{"items":[{"name":"Open", "valueInt32":0}, {"name":"Closed", "valueInt32":1}]}}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}], "status":"UNIT_STATUS_INACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}], "status":"UNIT_STATUS_ACTIVE", "configName":"hosts/Node1/DeviceIpint.6", "configEtag":"117328.117328.117328.117328.117328"}]}
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/VideoChannel.0/Streaming.0 type=Streaming access_point=hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0 enabled=
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/Microphone.0 type=Microphone access_point=hosts/Node1/DeviceIpint.6/SourceEndpoint.audio:0 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/Speaker.0 type=Speaker access_point=hosts/Node1/DeviceIpint.6/SinkEndpoint.0 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/Telemetry.0 type=Telemetry access_point=hosts/Node1/DeviceIpint.6/TelemetryControl.0 enabled=true
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0 type=IO access_point=hosts/Node1/DeviceIpint.6/EventSupplier.ioDevice:0 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Ray.0 type=Ray access_point=hosts/Node1/DeviceIpint.6/EventSupplier.ray0:0 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Ray.1 type=Ray access_point=hosts/Node1/DeviceIpint.6/EventSupplier.ray0:1 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Relay.0 type=Relay access_point=hosts/Node1/DeviceIpint.6/StateControl.relay0:0 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Relay.1 type=Relay access_point=hosts/Node1/DeviceIpint.6/StateControl.relay0:1 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Relay.2 type=Relay access_point=hosts/Node1/DeviceIpint.6/StateControl.relay0:2 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Relay.3 type=Relay access_point=hosts/Node1/DeviceIpint.6/StateControl.relay0:3 enabled=false
+  ребёнок канала: uid=hosts/Node1/DeviceIpint.6/IO.0/Relay.4 type=Relay access_point=hosts/Node1/DeviceIpint.6/StateControl.relay0:4 enabled=false
+
+--- П3-2: пустая точка доступа
+
+GetPresetsInfo с пустой точкой
+  запрос: {}
+  ошибка Internal "Can't resolve reference to " (1ms)
+
+ConfigurePreset с пустой точкой
+  запрос: {"position":90, "preset":{"label":"P78"}}
+  ошибка Internal "Can't resolve reference to " (1ms)
+
+savePresetsOnDevice исходно: false
+
+GetPresetsInfo до изменений
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {}
+
+--- savePresetsOnDevice=false
+
+AcquireSessionId
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "hostName":"Node1"}
+  ответ (2ms): {"sessionId":1, "expirationTime":"2026-12-02T15:22:02Z"}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1}
+  ответ (1ms): {"result":true, "expirationTime":"2026-12-02T15:22:02Z"}
+
+AbsoluteMove
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "absolutePosition":{"pan":40, "tilt":30, "zoom":5}}
+  ответ (1ms): {}
+
+положение перед SetPreset2
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+SetPreset2 P78 исходный
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "position":90, "label":"P78 исходный"}
+  ответ (7ms): {}
+
+GetPresetsInfo после SetPreset2
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (7ms): {"presetInfo":[{"label":"P78 исходный", "position":90}]}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1}
+  ответ (3ms): {"result":true, "expirationTime":"2026-12-02T15:22:03Z"}
+
+AbsoluteMove
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "absolutePosition":{"pan":10, "tilt":5, "zoom":2}}
+  ответ (3ms): {}
+
+положение после ухода
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+GoPreset до переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "position":90, "speed":0.5}
+  ответ (1ms): {}
+
+положение после GoPreset до переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1}
+  ответ (1ms): {"result":true, "expirationTime":"2026-12-02T15:22:05Z"}
+
+ConfigurePreset как RenamePreset
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "position":90, "preset":{"label":"P78 новый"}}
+  ответ (5ms): {}
+
+GetPresetsInfo после переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"presetInfo":[{"label":"P78 новый", "position":90}]}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1}
+  ответ (2ms): {"result":true, "expirationTime":"2026-12-02T15:22:05Z"}
+
+AbsoluteMove
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "absolutePosition":{"pan":10, "tilt":5, "zoom":2}}
+  ответ (2ms): {}
+
+положение перед вторым GoPreset
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+GoPreset после переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "position":90, "speed":0.5}
+  ответ (2ms): {}
+
+положение после GoPreset после переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+ИТОГ: записано {pan 0, tilt 0, zoom 1, mask 1}; ушли в {pan 0, tilt 0, zoom 1, mask 1}; GoPreset до переименования {pan 0, tilt 0, zoom 1, mask 1}; после переименования {pan 0, tilt 0, zoom 1, mask 1}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1}
+  ответ (2ms): {"result":true, "expirationTime":"2026-12-02T15:22:07Z"}
+
+RemovePreset при уборке
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1, "position":90}
+  ответ (6ms): {}
+
+ReleaseSessionId admin
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":1}
+  ответ (4ms): {}
+
+savePresetsOnDevice=true
+  запрос: {"changed":[{"uid":"hosts/Node1/DeviceIpint.6/Telemetry.0", "type":"Telemetry", "properties":[{"id":"savePresetsOnDevice", "valueBool":true}]}]}
+  ответ (94ms): {}
+
+--- savePresetsOnDevice=true
+
+AcquireSessionId
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "hostName":"Node1"}
+  ответ (2ms): {"sessionId":2, "expirationTime":"2026-12-02T15:22:12Z"}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2}
+  ответ (2ms): {"result":true, "expirationTime":"2026-12-02T15:22:12Z"}
+
+AbsoluteMove
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "absolutePosition":{"pan":40, "tilt":30, "zoom":5}}
+  ответ (2ms): {}
+
+положение перед SetPreset2
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (3ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+SetPreset2 P78 исходный
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "position":90, "label":"P78 исходный"}
+  ответ (11ms): {}
+
+GetPresetsInfo после SetPreset2
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (3ms): {"presetInfo":[{"label":"P78 исходный", "position":90}]}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2}
+  ответ (3ms): {"result":true, "expirationTime":"2026-12-02T15:22:13Z"}
+
+AbsoluteMove
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "absolutePosition":{"pan":10, "tilt":5, "zoom":2}}
+  ответ (2ms): {}
+
+положение после ухода
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+GoPreset до переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "position":90, "speed":0.5}
+  ответ (3ms): {}
+
+положение после GoPreset до переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (4ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2}
+  ответ (2ms): {"result":true, "expirationTime":"2026-12-02T15:22:15Z"}
+
+ConfigurePreset как RenamePreset
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "position":90, "preset":{"label":"P78 новый"}}
+  ответ (8ms): {}
+
+GetPresetsInfo после переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"presetInfo":[{"label":"P78 новый", "position":90}]}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2}
+  ответ (4ms): {"result":true, "expirationTime":"2026-12-02T15:22:15Z"}
+
+AbsoluteMove
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "absolutePosition":{"pan":10, "tilt":5, "zoom":2}}
+  ответ (2ms): {}
+
+положение перед вторым GoPreset
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+GoPreset после переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "position":90, "speed":0.5}
+  ответ (1ms): {}
+
+положение после GoPreset после переименования
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (2ms): {"absolutePosition":{"zoom":1, "mask":1}}
+
+ИТОГ: записано {pan 0, tilt 0, zoom 1, mask 1}; ушли в {pan 0, tilt 0, zoom 1, mask 1}; GoPreset до переименования {pan 0, tilt 0, zoom 1, mask 1}; после переименования {pan 0, tilt 0, zoom 1, mask 1}
+
+KeepAlive
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2}
+  ответ (2ms): {"result":true, "expirationTime":"2026-12-02T15:22:17Z"}
+
+RemovePreset при уборке
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2, "position":90}
+  ответ (6ms): {}
+
+ReleaseSessionId admin
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0", "sessionId":2}
+  ответ (4ms): {}
+
+savePresetsOnDevice=false
+  запрос: {"changed":[{"uid":"hosts/Node1/DeviceIpint.6/Telemetry.0", "type":"Telemetry", "properties":[{"id":"savePresetsOnDevice", "valueBool":false}]}]}
+  ответ (104ms): {}
+
+savePresetsOnDevice после пробы: false (прочитан true)
+
+GetPresetsInfo после пробы
+  запрос: {"accessPoint":"hosts/Node1/DeviceIpint.6/TelemetryControl.0"}
+  ответ (1ms): {}

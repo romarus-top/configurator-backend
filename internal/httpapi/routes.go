@@ -45,7 +45,7 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 	for id, handler := range unitsWriteHandlers(operations, sessions) {
 		h[id] = handler
 	}
-	for id, handler := range ptzHandlers(ptzService, sessions, source) {
+	for id, handler := range ptzHandlers(ptzService, sessions, source, writer, hub) {
 		h[id] = handler
 	}
 	for id, handler := range archiveHandlers(archiveView, archiveFetch, conn, sessions, source) {

@@ -4,6 +4,9 @@ import (
 	"context"
 	"time"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	ptz "configurator-backend/gen/ngp/axxonsoft/bl/ptz"
 )
 
@@ -116,6 +119,11 @@ func (c *Conn) TelemetryPresets(ctx context.Context, accessPoint string) ([]Tele
 	resp, err := ptz.NewTelemetryServiceClient(c.cc).GetPresetsInfo(ctx, &ptz.GetPresetsInfoRequest{AccessPoint: accessPoint})
 	if err != nil {
 		return nil, err
+	}
+	if resp.GetErrorCode() != ptz.PresetCollectionResponse_NotError {
+		// Занятое устройство NGP отдаёт полем успешного ответа с пустым списком
+		// (../ngp.axxon/BL/NativeBL/TelemetryService.cpp:1195-1199): это не «пресетов нет».
+		return nil, status.Error(codes.Unavailable, "GetPresetsInfo: "+resp.GetErrorCode().String())
 	}
 	out := make([]TelemetryPresetInfo, 0, len(resp.GetPresetInfo()))
 	for _, item := range resp.GetPresetInfo() {

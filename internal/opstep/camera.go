@@ -412,6 +412,12 @@ func (s *Stepper) execFolders(ctx context.Context, conn *ngp.Conn, op oprec.Op, 
 }
 
 func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {
+	if _, before, after, ok := parsePresetItem(item); ok {
+		if op.RevertOf != nil {
+			before, after = after, before
+		}
+		return s.resolvePreset(ctx, conn, op, item, before, after, now, waitUntil)
+	}
 	if entry, err := s.idx.Get(item.TargetID); err == nil {
 		if entry.Kind == "volume" {
 			return s.resolveVolumePatch(ctx, conn, op, item, entry, now, waitUntil)
