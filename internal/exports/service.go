@@ -122,9 +122,6 @@ func (s *Service) create(ctx context.Context, session ngp.Session, cameras []Cam
 	}
 	record.Request.Password = ""
 	record.Request.IdempotencyKey = ""
-	if record.Request.Supervisor != nil {
-		record.Request.Supervisor.Password = ""
-	}
 	key := ""
 	idem := idemRecord{}
 	if req.IdempotencyKey != "" {

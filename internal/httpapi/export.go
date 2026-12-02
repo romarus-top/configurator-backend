@@ -147,17 +147,47 @@ func exportResolveCameras(ctx context.Context, source IndexSource, session ngp.S
 	return result, nil
 }
 
-type exportCreateBody struct {
-	exports.CreateRequest
-	IdempotencyKey string `json:"idempotencyKey"`
-	Password       string `json:"password"`
+// exportSupervisorBody — подтверждение второго человека. Надзор не объявлен (В-96), поэтому пароль
+// разбирается, чтобы принять тело контракта, и дальше обработчика не уходит.
+type exportSupervisorBody struct {
+	Login    *string `json:"login"`
+	Password *string `json:"password"`
 }
 
-func (b exportCreateBody) request() exports.CreateRequest {
-	req := b.CreateRequest
-	req.IdempotencyKey = b.IdempotencyKey
-	req.Password = b.Password
-	return req
+func (b *exportSupervisorBody) supervisor() (*exports.Supervisor, error) {
+	if b == nil {
+		return nil, nil
+	}
+	if b.Login == nil {
+		return nil, invalid("/supervisor/login", "login супервизора обязателен")
+	}
+	if b.Password == nil {
+		return nil, invalid("/supervisor/password", "password супервизора обязателен")
+	}
+	return &exports.Supervisor{Login: *b.Login}, nil
+}
+
+type exportCreateBody struct {
+	exports.CreateRequest
+	IdempotencyKey string                `json:"idempotencyKey"`
+	Password       string                `json:"password"`
+	Supervisor     *exportSupervisorBody `json:"supervisor"`
+}
+
+func decodeExportCreate(r *http.Request) (exports.CreateRequest, error) {
+	var body exportCreateBody
+	if err := decodeWriteBody(r, &body); err != nil {
+		return exports.CreateRequest{}, err
+	}
+	supervisor, err := body.Supervisor.supervisor()
+	if err != nil {
+		return exports.CreateRequest{}, err
+	}
+	req := body.CreateRequest
+	req.IdempotencyKey = body.IdempotencyKey
+	req.Password = body.Password
+	req.Supervisor = supervisor
+	return req, nil
 }
 
 func checkExport(service *exports.Service, sessions Sessions, source IndexSource) http.Handler {
@@ -166,18 +196,18 @@ func checkExport(service *exports.Service, sessions Sessions, source IndexSource
 			problem.Write(w, err)
 			return
 		}
-		var body exportCreateBody
-		if err := decodeWriteBody(r, &body); err != nil {
+		req, err := decodeExportCreate(r)
+		if err != nil {
 			writeExportError(w, err)
 			return
 		}
 		var result exports.CheckResult
-		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			cameras, err := exportResolveCameras(ctx, source, session, body.CreateRequest.Cameras)
+		err = sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+			cameras, err := exportResolveCameras(ctx, source, session, req.Cameras)
 			if err != nil {
 				return err
 			}
-			result, err = service.Check(ctx, session, cameras, body.request(), exportPolicyOverride(ctx))
+			result, err = service.Check(ctx, session, cameras, req, exportPolicyOverride(ctx))
 			return err
 		})
 		if err != nil {
@@ -194,18 +224,18 @@ func createExport(service *exports.Service, sessions Sessions, source IndexSourc
 			problem.Write(w, err)
 			return
 		}
-		var body exportCreateBody
-		if err := decodeWriteBody(r, &body); err != nil {
+		req, err := decodeExportCreate(r)
+		if err != nil {
 			writeExportError(w, err)
 			return
 		}
 		var job exports.Job
-		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
-			cameras, err := exportResolveCameras(ctx, source, session, body.CreateRequest.Cameras)
+		err = sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+			cameras, err := exportResolveCameras(ctx, source, session, req.Cameras)
 			if err != nil {
 				return err
 			}
-			job, err = service.Create(ctx, session, cameras, body.request(), exportPolicyOverride(ctx))
+			job, err = service.Create(ctx, session, cameras, req, exportPolicyOverride(ctx))
 			return err
 		})
 		if err != nil {
@@ -306,17 +336,22 @@ func retryExport(service *exports.Service, sessions Sessions) http.Handler {
 			return
 		}
 		var body struct {
-			Password   string              `json:"password"`
-			Supervisor *exports.Supervisor `json:"supervisor"`
+			Password   string                `json:"password"`
+			Supervisor *exportSupervisorBody `json:"supervisor"`
 		}
 		if err := decodeWriteBody(r, &body); err != nil {
 			writeExportError(w, err)
 			return
 		}
+		supervisor, err := body.Supervisor.supervisor()
+		if err != nil {
+			writeExportError(w, err)
+			return
+		}
 		var job exports.Job
-		err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+		err = sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
 			var err error
-			job, err = service.Retry(ctx, session, r.PathValue("exportId"), exports.RetryRequest{Password: body.Password, Supervisor: body.Supervisor}, exportPolicyOverride(ctx))
+			job, err = service.Retry(ctx, session, r.PathValue("exportId"), exports.RetryRequest{Password: body.Password, Supervisor: supervisor}, exportPolicyOverride(ctx))
 			return err
 		})
 		if err != nil {

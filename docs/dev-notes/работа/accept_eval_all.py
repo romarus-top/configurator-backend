@@ -20,10 +20,12 @@ import run  # noqa: E402
 
 
 def declared():
-    """capabilities бакенда: операции Declared (internal/caps/caps.go), необязательных возможностей нет."""
+    """capabilities бакенда: операции Declared и необязательные возможности Features (internal/caps/caps.go)."""
     src = Path("internal/caps/caps.go").read_text(encoding="utf-8")
-    block = re.search(r"var Declared = \[\]string\{(.*?)\n\}", src, re.S).group(1)
-    return {"operations": re.findall(r'"([A-Za-z]+)"', block), "features": []}
+    operations = re.search(r"var Declared = \[\]string\{(.*?)\n\}", src, re.S).group(1)
+    features = re.search(r"var Features = \[\]string\{(.*?)\}", src, re.S).group(1)
+    return {"operations": re.findall(r'"([A-Za-z]+)"', operations),
+            "features": re.findall(r'"([A-Za-z]+)"', features)}
 
 
 def main():

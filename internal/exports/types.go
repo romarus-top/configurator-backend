@@ -166,9 +166,9 @@ type ExportSpecial struct {
 	MaxFileMb int  `json:"maxFileMb,omitempty"`
 }
 
+// Supervisor — логин из заказа; пароля супервизора пакет не получает.
 type Supervisor struct {
-	Login    string `json:"login"`
-	Password string `json:"-"`
+	Login string `json:"login"`
 }
 
 // CreateRequest — ExportCreate. Секреты и ключ идемпотентности не сериализуются в запись задания.
