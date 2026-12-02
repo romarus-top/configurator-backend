@@ -66,18 +66,3 @@ func (c *Conn) RecordStart(ctx context.Context, source string, now time.Time) (t
 	}
 	return ngpTime(begin), true, nil
 }
-
-// Calendar читает дни записи и переводит миллисекунды эпохи 1900 года в полночи UTC.
-func (c *Conn) Calendar(ctx context.Context, source string, from, to time.Time) ([]time.Time, error) {
-	resp, err := archivepb.NewArchiveServiceClient(c.cc).GetCalendar(ctx, &archivepb.GetCalendarRequest{
-		AccessPoint: source, BeginTime: ngpMilliseconds(from), EndTime: ngpMilliseconds(to),
-	})
-	if err != nil {
-		return nil, err
-	}
-	result := make([]time.Time, 0, len(resp.GetDays()))
-	for _, day := range resp.GetDays() {
-		result = append(result, ngpTime(day))
-	}
-	return result, nil
-}

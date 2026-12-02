@@ -157,6 +157,9 @@ func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 		if err != nil {
 			return unknownResult(item)
 		}
+		if made, ok := ngpMotionDetector(op, item, spec, parent.channel); ok {
+			return s.adoptDetector(ctx, conn, op, item, spec, made)
+		}
 		channelUID = parent.channel.UID
 	} else {
 		read, err := s.readCamera(ctx, conn, item.TargetID)
@@ -196,6 +199,21 @@ func (s *Stepper) execCreate(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 		uid = call.Added[0].UID
 	}
 	return s.creationCallResult(ctx, conn, op, item, uid, call.Failed)
+}
+
+// adoptDetector отдаёт строке детектор, заведённый NGP, с её именем и чувствительностью. Неизвестный исход
+// правки ищет resolveCreatedDetector по имени строки.
+func (s *Stepper) adoptDetector(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, spec opplan.CreateUnit, made ngp.Unit) oprun.StepResult {
+	props := createProperties(spec)
+	delete(props, "detector")
+	call, err := conn.ChangeConfig(ctx, nil, []ngp.UnitChange{{UID: made.UID, Type: "AVDetector", Props: props}}, nil)
+	if err != nil {
+		return addCallFailure(item, err)
+	}
+	if len(call.Failed) > 0 {
+		return s.creationCallResult(ctx, conn, op, item, "", call.Failed)
+	}
+	return createdResultByUID(ctx, conn, item, made.UID)
 }
 
 func (s *Stepper) resolveCreate(ctx context.Context, conn *ngp.Conn, item oprec.Item, intent oprec.Intent, now, waitUntil time.Time) oprun.StepResult {

@@ -1,0 +1,28 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p21dev 2026-12-03T01:00:40+05:00; фазы [motion]
+
+=== motion: П-С-79
+макросы до: 0
+
+AddDevice recordingMode="none" → uid="" failed=[{UID: Type:DeviceIpint Reason:CONFIG_ERROR_INVALID_ARGUMENT Description:Unknown recording mode provided: none Properties:[]}] err=<nil>
+
+AddDevice recordingMode="" → uid="hosts/Node1/DeviceIpint.9811" failed=[] err=<nil>
+канал: нет=[] недоступны=[] err=<nil>
+  привязка hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDSOBRGEXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA default=true constant_recording=false prerecord=3
+макросы с камерой 9811: 0
+удаление hosts/Node1/DeviceIpint.9811: failed=[] err=<nil>
+
+AddDevice recordingMode="always" → uid="hosts/Node1/DeviceIpint.9812" failed=[] err=<nil>
+канал: нет=[] недоступны=[] err=<nil>
+  привязка hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDSOBRGIXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA default=true constant_recording=true prerecord=3
+макросы с камерой 9812: 0
+удаление hosts/Node1/DeviceIpint.9812: failed=[] err=<nil>
+
+AddDevice recordingMode="on_motion" → uid="hosts/Node1/DeviceIpint.9813" failed=[] err=<nil>
+канал: нет=[] недоступны=[] err=<nil>
+  детектор uid=hosts/Node1/AVDetector.135 имя="Motion detector" detector=MotionDetection enabled=<nil> статус=UNIT_STATUS_ACTIVE
+  привязка hosts/Node1/MultimediaStorage.AliceBlue/ArchiveContext.IRSXM2LDMVEXA2LOOQXDSOBRGMXVG33VOJRWKRLOMRYG62LOOQXHM2LEMVXTUMB2GA default=true constant_recording=false prerecord=3
+макросы с камерой 9813: 1
+  {"guid":"3f646fdb-da90-c845-a8da-7d25bd995ce7", "name":"9813.П-С-79 9813: Motion detector", "mode":{"enabled":true, "autorule":{"zoneAp":"hosts/Node1/DeviceIpint.9813/SourceEndpoint.video:0:0", "timezoneId":"00000000-0000-0000-0000-000000000000"}}}
+удаление hosts/Node1/DeviceIpint.9813: failed=[] err=<nil>
+макросы после: 0

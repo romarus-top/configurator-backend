@@ -144,7 +144,7 @@ func TestAdapterReplicationsAndChanges(t *testing.T) {
 	}
 }
 
-func TestAdapterHistoryAndCalendar(t *testing.T) {
+func TestAdapterHistory(t *testing.T) {
 	conn, server, ctx, camera := newAdapterArchiveCamera(t)
 	addAdapterContext(t, conn, ctx, camera, adapterArchiveStorage, false)
 	contexts, err := conn.ArchiveContexts(ctx, camera)
@@ -159,11 +159,6 @@ func TestAdapterHistoryAndCalendar(t *testing.T) {
 	if err != nil || history.Result != archivepb.GetHistory2Response_FULL.String() || len(history.Intervals) != 1 ||
 		!history.Intervals[0].Begin.Equal(base) || !history.Intervals[0].End.Equal(base.Add(3*time.Minute)) {
 		t.Fatalf("History = %+v err=%v", history, err)
-	}
-	days, err := conn.Calendar(ctx, source, from, to)
-	if err != nil || len(days) != 2 || !days[0].Equal(time.Date(2026, 11, 30, 0, 0, 0, 0, time.UTC)) ||
-		!days[1].Equal(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)) {
-		t.Fatalf("Calendar = %v err=%v", days, err)
 	}
 	_, err = conn.History(ctx, "hosts/Node1/MultimediaStorage.missing/Sources/src.none", from, to)
 	if status.Code(err) != codes.Unavailable {

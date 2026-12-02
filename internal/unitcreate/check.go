@@ -241,6 +241,12 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 			return UnitCreate{}, failed
 		}
 		entry := index.Entry{Kind: spec.Kind, DomainID: domainID, Properties: spec.Properties}
+		if spec.Properties["recordMode"] == "motion" {
+			// ПП-2: при создании NGP сам заводит детектор и макрос записи (opstep.recordingMode). У существующей
+			// камеры такой операции нет, и правка остаётся NOT_SUPPORTED (К-43); остальное проверяется как always.
+			entry.Properties = maps.Clone(spec.Properties)
+			entry.Properties["recordMode"] = "always"
+		}
 		if validation := unitpatch.ValidateRecording(entry, checkerSource{c}); validation != nil {
 			return UnitCreate{}, failure(validation.Code, at+validation.Field, validation.Params)
 		}

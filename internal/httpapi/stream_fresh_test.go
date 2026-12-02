@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"configurator-backend/internal/index"
 	"configurator-backend/internal/unitver"
 	"configurator-backend/tests/fakengp"
 )
@@ -39,11 +40,13 @@ func TestDeleteRecordedStreamOnOtherInstanceReadsFreshBinding(t *testing.T) {
 	if rec := e.patch(patchCamera, cameraVersion, `{"properties":{"stream":"`+code+`"}}`); rec.Code != http.StatusOK {
 		t.Fatalf("A: запись по новому потоку: %d %s", rec.Code, rec.Body)
 	}
-	if got := getOn(t, b.h, patchCamera)["properties"].(map[string]any)["stream"]; got == code {
-		t.Fatalf("индекс B уже знает правку A: тест не воспроизводит устаревшее поле")
+	// GET на B сверил бы камеру с записью и подтянул правку (catchUp): индекс смотрим напрямую, версию берём с A.
+	stale, err := b.cache.Current(index.Key{}).Get(patchCamera)
+	if err != nil || stale.Properties["stream"] == code {
+		t.Fatalf("индекс B уже знает правку A: тест не воспроизводит устаревшее поле (%v)", err)
 	}
 
-	version := getOn(t, b.h, uid)["version"].(string)
+	version := getOn(t, e.h, uid)["version"].(string)
 	rec = deleteWithVersion(b.h, uid, version)
 	wantProblem(t, rec, http.StatusUnprocessableEntity, "VALIDATION_FAILED")
 	var p struct{ Field string }

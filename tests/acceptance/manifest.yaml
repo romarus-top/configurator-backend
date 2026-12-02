@@ -744,7 +744,8 @@ prototypes:
     # План docs/plans/2.1-архивы-и-выгрузки.md, разделы 2.2–2.4 и 4. Строки 1.1–1.3б обязательны через accepted_before.
     # Срез — 20 операций из 22 (getUnitPlayback — В-94, putUnitRecordingTarget — В-92) и шесть features выгрузки.
     # Эталон — образец с этим срезом и полным каталогом пина (docs/dev-notes/работа/a7_p21_rows.out.txt).
-    state: draft
+    # accepted-fake — владелец, 2026-12-03 (волна ПП); храповик passed-2.1.txt без двух строк потока по чётности чередователя (В-34) и без «Пресеты…» (П3-2: PASS подделки не доказательство).
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p21-caps.599fce7.out.txt
     scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}

@@ -746,6 +746,119 @@ def check_folder_move(cdp, session_id):
     return []
 
 
+# Камера «Запасной вход» (always) и «Главный вход» набора one-domain, те же uid, что в tests/scenarios/archive_test.go.
+EXPORT_CAMERAS = ("30000041-0000-4000-8000-000000000000", "30000013-0000-4000-8000-000000000000")
+
+
+def check_timeline(cdp, session_id):
+    """План 2.1, раздел 2.1, п. 3: шкала и календарь дней с записью.
+
+    Вкладку «Просмотр» со шкалой WebUI показывает только при startUnitLive (../consolem/index.html:15212) —
+    это этап 2.2. Поэтому шкалу читает клиент страницы (API.get, ../consolem/index.html:22613), а календарь
+    открывает сама форма выгрузки (expCal, ../consolem/index.html:22983): дни без записи в нём выключены.
+    """
+    uid = json.dumps(EXPORT_CAMERAS[0])
+    evaluate(
+        cdp,
+        session_id,
+        "window.smokeTl = null; API.get('/units/' + " + uid + " + '/timeline', "
+        "{from: new Date(Date.now() - 864e5).toISOString(), to: new Date().toISOString(), limit: 500})"
+        ".then(r => { smokeTl = {spans: r.items.length, gone: r.unavailable.length}; })"
+        ".catch(e => { smokeTl = {error: problemText(e)}; })",
+    )
+    deadline = time.monotonic() + 10
+    while (page := evaluate(cdp, session_id, "smokeTl")) is None:
+        if time.monotonic() >= deadline:
+            return ["Шкала: нет ответа GET /units/{uid}/timeline за 10 с."]
+        time.sleep(0.1)
+    if page.get("error") or not page.get("spans") or page.get("gone"):
+        return ["Шкала: " + json.dumps(page, ensure_ascii=False)]
+    evaluate(cdp, session_id, "expFromCam(" + uid + ", 'video')")
+    deadline = time.monotonic() + 10
+    while evaluate(cdp, session_id, "!!expD && expD.cams.length === 1 && expRefDone && app === 'exp'") is not True:
+        if time.monotonic() >= deadline:
+            return ["Календарь: форма выгрузки не открылась за 10 с."]
+        time.sleep(0.1)
+    evaluate(cdp, session_id, "expCal(0, 'from')")
+    # Дни, которые сервер назвал пустыми, должны быть выключены; будущие выключены всегда.
+    expression = """(() => {
+        const month = Object.entries(expDays).find(([k, x]) => k.startsWith(""" + uid + """ + '|') && x && !x.busy);
+        const days = [...document.querySelectorAll('[data-exp-cal] .exp-cal-d')];
+        if (!month || !days.length) return null;
+        const off = Object.entries(month[1].days).filter(([, rec]) => !rec).map(([d]) => +d.slice(-2));
+        return {answered: Object.keys(month[1].days).length, on: days.filter(d => !d.disabled).length, days: days.length,
+                open: off.filter(n => !days[n - 1].disabled)};
+    })()"""
+    deadline = time.monotonic() + 10
+    while (days := evaluate(cdp, session_id, expression)) is None:
+        if time.monotonic() >= deadline:
+            return ["Календарь: дни с записью не показаны за 10 с."]
+        time.sleep(0.1)
+    if not days["answered"] or days["open"]:
+        return ["Календарь: " + json.dumps(days, ensure_ascii=False)]
+    evaluate(cdp, session_id, "expCal(0, 'from')")
+    print(f"TIMELINE pass: спанов за сутки {page['spans']}; календарь формы выгрузки: доступны {days['on']} дней из {days['days']}")
+    return []
+
+
+def check_export(cdp, session_id):
+    """План 2.1, раздел 2.1, п. 5: форма «Новая выгрузка» — две камеры с паролем, ход, итог, файлы.
+
+    Кнопка «Экспорт» формы — POST /exports (expGo, ../consolem/index.html:23258); итог консоль узнаёт из
+    export.finished (expOnEvent) без перезагрузки. Отрезок — час внутри сетки истории подделки
+    (3 часа записи, час дыры: tests/scenarios/export_test.go, exportBody).
+    """
+    first_event = len(cdp.events)
+    started = time.monotonic()
+    secret = "smoke-not-a-secret"
+    evaluate(
+        cdp,
+        session_id,
+        """(() => {
+            const from = Math.floor(Date.now() / 144e5) * 144e5 - 144e5 + 18e5;
+            expOpen({cams: """ + json.dumps(EXPORT_CAMERAS) + """, periods: [{from, to: from + 36e5}]});
+            expD.password = """ + json.dumps(secret) + """;
+            expTouched();
+        })()""",
+    )
+    deadline = time.monotonic() + 10
+    clicked = False
+    while not clicked:
+        clicked = evaluate(
+            cdp, session_id,
+            "(() => { const b = document.querySelector('[data-exp-go]'); "
+            "if (!b || b.disabled || !expChk || !expChk.ok) return false; b.click(); return true; })()",
+        ) is True
+        if not clicked and time.monotonic() >= deadline:
+            why = evaluate(cdp, session_id, "JSON.stringify({chk: expChk, sum: document.querySelector('[data-exp-sum]')?.textContent})")
+            return ["Выгрузка: нет включённой кнопки «Экспорт» за 10 с: " + str(why)[:400]]
+        time.sleep(0.1)
+    request_id, response = wait_response(cdp, first_event, "POST", "/exports")
+    if response is None or response.get("status") != 202:
+        return [f"Выгрузка: POST /exports → {response.get('status') if response else 'нет ответа'}, ждали 202."]
+    body = cdp.call("Network.getResponseBody", {"requestId": request_id}, session_id=session_id).get("body", "")
+    if secret in body:
+        return ["Выгрузка: пароль вернулся в ответе POST /exports."]
+    state = "document.querySelector('#main [data-exp-state]')?.dataset.expState || null"
+    deadline = time.monotonic() + 20
+    while (now := evaluate(cdp, session_id, state)) != "done":
+        if now in ("failed", "cancelled", "expired") or time.monotonic() >= deadline:
+            return [f"Выгрузка: состояние в консоли {now}, ждали done за 20 с."]
+        time.sleep(0.1)
+    seen = evaluate(
+        cdp, session_id,
+        "({files: [...document.querySelectorAll('[data-exp-file] td:first-child')].map(e => e.textContent), "
+        "parts: document.querySelectorAll('[data-exp-part] .pf-st.ok').length})",
+    )
+    if seen["parts"] != 2 or not seen["files"] or not all(name.endswith(".zip") for name in seen["files"]):
+        return ["Выгрузка: " + json.dumps(seen, ensure_ascii=False)]
+    print(
+        f"EXPORT pass: форма → POST /exports → 202; состояние done в консоли через {time.monotonic() - started:.2f} с, "
+        f"частей «ok» {seen['parts']}, файлов ZIP {len(seen['files'])}"
+    )
+    return []
+
+
 def check_add_device(cdp, session_id):
     """D3 (план 1.3): мастер «Добавить устройства» → «По адресу» → «В план» → «Далее» → «Добавить».
 
@@ -898,6 +1011,15 @@ def run_smoke(page, stand, control):
                 checked_event_count = len(cdp.events)
             if not problems:
                 problems.extend(check_folder_move(cdp, session_id))
+                cdp.drain()
+                checked_event_count = len(cdp.events)
+            if not problems:
+                problems.extend(check_timeline(cdp, session_id))
+                cdp.drain()
+                checked_event_count = len(cdp.events)
+            if not problems:
+                problems.extend(check_export(cdp, session_id))
+                evaluate(cdp, session_id, "setApp('hw')")
                 cdp.drain()
                 checked_event_count = len(cdp.events)
             if not problems:

@@ -815,8 +815,50 @@ func (wr *UnitWriter) catchUp(ctx context.Context, src IndexSource, publisher Ch
 		// NGP изменился после записи: версию поднимет наблюдатель при пересборке.
 		return entry, idx
 	}
+	// LoadCameras берёт поля архива из индекса; их хэш разошёлся с записью — правка сменила архив камеры,
+	// и новая версия со старым архивом попала бы в индекс (ПП-1, docs/dev-notes/приёмка-2.1-находки.md).
+	if hashes, err = idx.FreshHashes(entry.UID, fresh[entry.UID], rec.Props); err != nil {
+		return entry, idx
+	}
+	if rec.Hashes.Differs(hashes) {
+		return wr.catchUpArchive(ctx, src, publisher, session, idx, entry, rec)
+	}
 	updated := applyToIndex(ctx, src, publisher, session, idx, fresh, map[string]unitver.Record{entry.UID: rec})
 	return index.ApplyRecord(fresh[entry.UID].Entry, rec), updated
+}
+
+// catchUpArchive — catchUp камеры, у которой чужая правка сменила архив: привязки читаются из NGP, и камера
+// подставляется в индекс, только если группа archive сошлась с записью.
+func (wr *UnitWriter) catchUpArchive(ctx context.Context, src IndexSource, publisher ChangePublisher, session ngp.Session,
+	idx *index.Index, entry index.Entry, rec unitver.Record) (index.Entry, *index.Index) {
+	read, err := index.LoadCameraArchive(ctx, wr.NGP, idx, entry.UID)
+	if err != nil {
+		slog.Warn("свежее чтение архива камеры не выполнено", "uid", entry.UID, "error", err)
+		return entry, idx
+	}
+	hashes, err := idx.FreshHashes(entry.UID, read.Fresh[entry.UID], rec.Props)
+	if err != nil || rec.Hashes.Differs(hashes) {
+		return entry, idx
+	}
+	read.Records = map[string]unitver.Record{entry.UID: rec}
+	fresh := index.ApplyRecord(read.Fresh[entry.UID].Entry, rec)
+	editor, ok := src.(IndexEditor)
+	if !ok {
+		return fresh, idx
+	}
+	old, next, err := editor.Edit(ctx, func(cur *index.Index) (*index.Index, []index.Change, error) {
+		return cur.PatchRefresh(read)
+	})
+	if err != nil {
+		if !errors.Is(err, index.ErrGone) {
+			slog.Warn("чтение архива камеры не подставлено в индекс", "uid", entry.UID, "error", err)
+		}
+		return fresh, idx
+	}
+	if publisher != nil {
+		publisher.Publish(sharedStream, index.Diff(old, next))
+	}
+	return fresh, next
 }
 
 // writeTargets раскладывает изменённые поля по объектам NGP (план 1.1, раздел 3.2).

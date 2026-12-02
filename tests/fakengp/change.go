@@ -141,10 +141,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 				// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2287-2291 — пустое имя берётся из каталога.
 				name = known.name
 			}
-			s.store.detectorSeq++
-			// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124,2205-2218 — uid выдаёт сервер и возвращает в response.added.
-			uid := fmt.Sprintf("hosts/%s/AVDetector.%d", camera.NodeUID, s.store.detectorSeq)
-			props := map[string]any{"detectorKind": known.kind, "detector": factory, "display_name": name}
+			props := map[string]any{"detectorKind": known.kind}
 			// NGP: ../ngp.axxon/BL/NativeBL/IpintChangeUnit.cpp:1197-1222 — свойства factory применяются при добавлении.
 			for _, property := range child.GetProperties() {
 				if property.GetId() == known.sensitivity {
@@ -153,18 +150,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 					}
 				}
 			}
-			detector := Detector{
-				Unit:      Unit{UID: uid, Kind: "det", Name: name, ParentID: camera.VideoAP, Props: props},
-				NodeUID:   camera.NodeUID,
-				CameraRef: camera.VideoAP,
-			}
-			detector.ConfigETag = s.store.nextETag(uid)
-			s.store.Detectors = append(s.store.Detectors, detector)
-			s.store.Units = append(s.store.Units, detector.Unit)
-			s.store.byUID[uid] = detector.Unit
-			resp.Added = append(resp.Added, uid)
-			s.PublishEvent(newConfigChangedEvent(uid, detector.NodeUID, eventspb.ConfigChangedEvent_ADDED, detector.ConfigETag))
-			s.PublishEvent(newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_ADDED))
+			resp.Added = append(resp.Added, s.addDetectorLocked(camera, factory, name, props))
 		}
 	}
 
@@ -315,6 +301,26 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 		}
 	}
 	return resp, nil
+}
+
+// addDetectorLocked заводит детектор камеры и события и возвращает его uid.
+func (s *Server) addDetectorLocked(camera Camera, factory, name string, props map[string]any) string {
+	s.store.detectorSeq++
+	// NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:2117-2124,2205-2218 — uid выдаёт сервер и возвращает в response.added.
+	uid := fmt.Sprintf("hosts/%s/AVDetector.%d", camera.NodeUID, s.store.detectorSeq)
+	props["detector"], props["display_name"] = factory, name
+	detector := Detector{
+		Unit:      Unit{UID: uid, Kind: "det", Name: name, ParentID: camera.VideoAP, Props: props},
+		NodeUID:   camera.NodeUID,
+		CameraRef: camera.VideoAP,
+	}
+	detector.ConfigETag = s.store.nextETag(uid)
+	s.store.Detectors = append(s.store.Detectors, detector)
+	s.store.Units = append(s.store.Units, detector.Unit)
+	s.store.byUID[uid] = detector.Unit
+	s.PublishEvent(newConfigChangedEvent(uid, detector.NodeUID, eventspb.ConfigChangedEvent_ADDED, detector.ConfigETag))
+	s.PublishEvent(newComponentChangedEvent(detectorAccessPoint(detector), eventspb.ComponentChangedEvent_ADDED))
+	return uid
 }
 
 func addChangeFailure(resp *configpb.ChangeConfigResponse, unit *configpb.Unit, code configpb.EConfigurationError, description string) {

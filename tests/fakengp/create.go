@@ -196,8 +196,20 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 		"enabled":    enabled,
 		"serverId":   nodeUID,
 	}
-	if recording := changeStringProperty(child, "recordingMode"); recording != "" {
-		cameraProps["recordMode"] = recording
+	// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:617-620,978-1008 — режим читается, только если задан
+	// archiveBinding; пустая строка — без записи, неизвестный — INVALID_ARGUMENT (стенд:
+	// docs/dev-notes/работа/stand_p21_motion.out.txt). Встроенный детектор (on_motion/embedded) не моделируется.
+	recording := changeStringProperty(child, "recordingMode")
+	if archiveUID == "" {
+		recording = ""
+	}
+	switch recording {
+	case "", "on_motion":
+	case "always":
+		cameraProps["recordMode"] = "always"
+	default:
+		addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "Unknown recording mode provided: "+recording)
+		return
 	}
 	channelUID := deviceUID + "/VideoChannel.0"
 	videoAP := deviceUID + "/SourceEndpoint.video:0:0"
@@ -256,6 +268,11 @@ func (s *Server) addDeviceLocked(resp *configpb.ChangeConfigResponse, parent, ch
 	s.PublishEvent(newComponentChangedEvent(streamAccessPoint(camera, camera.Streams[0]), eventspb.ComponentChangedEvent_ADDED))
 	if hasEmbedded {
 		s.PublishEvent(newComponentChangedEvent(embedded.AccessPoint, eventspb.ComponentChangedEvent_ADDED))
+	}
+	if recording == "on_motion" {
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1113-1133 — детектор движения и макрос записи
+		// создаются вместе с устройством; макросов у подделки нет. Имя — как на стенде (stand_p21_motion.out.txt).
+		s.addDetectorLocked(camera, "MotionDetection", "Motion detector", map[string]any{"detectorKind": "motion"})
 	}
 }
 

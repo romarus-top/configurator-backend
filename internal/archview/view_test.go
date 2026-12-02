@@ -3,6 +3,7 @@ package archview_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -20,31 +21,26 @@ type viewFake struct {
 	contexts     []ngp.ArchiveContext
 	histories    map[string]ngp.History
 	historyErr   map[string]error
-	calendars    map[string][]time.Time
 	replications []ngp.Replication
 	bookmarks    []ngp.Bookmark
 	userLogins   map[string]string
 	visibleAfter int
 	listCalls    int
 	creationTime time.Time
+	historyFrom  time.Time
+	historyTo    time.Time
 }
 
 func (f *viewFake) ArchiveContexts(context.Context, string) ([]ngp.ArchiveContext, error) {
 	return f.contexts, nil
 }
 
-func (f *viewFake) History(_ context.Context, source string, _, _ time.Time) (ngp.History, error) {
+func (f *viewFake) History(_ context.Context, source string, from, to time.Time) (ngp.History, error) {
+	f.historyFrom, f.historyTo = from, to
 	if err := f.historyErr[source]; err != nil {
 		return ngp.History{}, err
 	}
 	return f.histories[source], nil
-}
-
-func (f *viewFake) Calendar(_ context.Context, source string, _, _ time.Time) ([]time.Time, error) {
-	if err := f.historyErr[source]; err != nil {
-		return nil, err
-	}
-	return f.calendars[source], nil
 }
 
 func (f *viewFake) Replications(context.Context, string) ([]ngp.Replication, error) {
@@ -212,18 +208,61 @@ func TestDaysUsesSystemTimezone(t *testing.T) {
 	location := time.FixedZone("UTC+5", 5*60*60)
 	camera := testCamera()
 	camera.Location = location
+	// Запись 20:00–20:30 UTC 30 сентября — 01:00–01:30 1 октября в поясе системы.
+	// GetCalendar NGP отнёс бы её к 30 сентября: он отдаёт полночь UTC (docs/dev-notes/стенд-2.1-пробы.md, раздел 5).
+	begin := time.Date(2026, 9, 30, 20, 0, 0, 0, time.UTC)
 	fake := &viewFake{
 		contexts:  []ngp.ArchiveContext{testContext("storage-a", "source-a", true)},
-		calendars: map[string][]time.Time{"source-a": {time.Date(2026, 9, 30, 20, 0, 0, 0, time.UTC)}},
+		histories: map[string]ngp.History{"source-a": {Result: "FULL", Intervals: []ngp.HistoryInterval{{Begin: begin, End: begin.Add(30 * time.Minute)}}}},
 	}
 	service := archview.New(fake)
-	service.Now = func() time.Time { return time.Date(2026, 10, 1, 12, 0, 0, 0, time.UTC) }
+	service.Now = func() time.Time { return begin.Add(time.Hour) }
 	days, err := service.Days(t.Context(), camera, time.Time{}, time.Time{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(days.Days) != 31 || days.Days[len(days.Days)-1].Date != "2026-10-01" || !days.Days[len(days.Days)-1].Recorded {
+	if len(days.Days) != 31 {
 		t.Fatalf("days = %+v", days.Days)
+	}
+	if last, previous := days.Days[30], days.Days[29]; last.Date != "2026-10-01" || !last.Recorded || previous.Recorded {
+		t.Fatalf("last = %+v previous = %+v", last, previous)
+	}
+}
+
+func TestDaysExplicitWindowIsLocal(t *testing.T) {
+	location := time.FixedZone("UTC+5", 5*60*60)
+	camera := testCamera()
+	camera.Location = location
+	// Запись за 1 и 2 октября в поясе системы: конец в полночь 3 октября сутки 3 октября не открывает.
+	fake := &viewFake{
+		contexts: []ngp.ArchiveContext{testContext("storage-a", "source-a", true)},
+		histories: map[string]ngp.History{"source-a": {Result: "FULL", Intervals: []ngp.HistoryInterval{{
+			Begin: time.Date(2026, 10, 1, 23, 0, 0, 0, location), End: time.Date(2026, 10, 3, 0, 0, 0, 0, location),
+		}}}},
+	}
+	service := archview.New(fake)
+	// HTTP разбирает даты запроса как полночи UTC.
+	days, err := service.Days(t.Context(), camera, time.Date(2026, 9, 30, 0, 0, 0, 0, time.UTC), time.Date(2026, 10, 3, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []archview.Day{{Date: "2026-09-30"}, {Date: "2026-10-01", Recorded: true}, {Date: "2026-10-02", Recorded: true}, {Date: "2026-10-03"}}
+	if !slices.Equal(days.Days, want) {
+		t.Fatalf("days = %+v", days.Days)
+	}
+	if !fake.historyFrom.Equal(time.Date(2026, 9, 30, 0, 0, 0, 0, location)) || !fake.historyTo.Equal(time.Date(2026, 10, 4, 0, 0, 0, 0, location)) {
+		t.Fatalf("окно истории %v … %v", fake.historyFrom, fake.historyTo)
+	}
+}
+
+func TestDaysTryLaterIsUnavailable(t *testing.T) {
+	fake := &viewFake{
+		contexts:  []ngp.ArchiveContext{testContext("storage-a", "source-a", true)},
+		histories: map[string]ngp.History{"source-a": {Result: "TRY_LATER"}},
+	}
+	days, err := archview.New(fake).Days(t.Context(), testCamera(), time.Time{}, time.Time{})
+	if err != nil || len(days.Unavailable) != 1 {
+		t.Fatalf("days = %+v err = %v", days, err)
 	}
 }
 

@@ -34,10 +34,6 @@ func (f *archiveNGPFake) History(_ context.Context, source string, from, to time
 	return ngp.History{Result: "FULL", Intervals: []ngp.HistoryInterval{{Begin: from.Add(-time.Minute), End: to.Add(time.Minute)}}}, nil
 }
 
-func (f *archiveNGPFake) Calendar(_ context.Context, _ string, _, to time.Time) ([]time.Time, error) {
-	return []time.Time{to.AddDate(0, 0, -1)}, nil
-}
-
 func (f *archiveNGPFake) ListBookmarks(context.Context, time.Time, time.Time, string) ([]ngp.Bookmark, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

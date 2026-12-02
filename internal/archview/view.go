@@ -32,7 +32,6 @@ type NGP interface {
 	ArchiveContexts(context.Context, string) ([]ngp.ArchiveContext, error)
 	Replications(context.Context, string) ([]ngp.Replication, error)
 	History(context.Context, string, time.Time, time.Time) (ngp.History, error)
-	Calendar(context.Context, string, time.Time, time.Time) ([]time.Time, error)
 	ListBookmarks(context.Context, time.Time, time.Time, string) ([]ngp.Bookmark, error)
 	CreateBookmark(context.Context, ngp.Bookmark) (ngp.Bookmark, error)
 	UserLogins(context.Context) (map[string]string, error)
@@ -332,12 +331,13 @@ type Day struct {
 func (s *Service) Days(ctx context.Context, camera Camera, from, to time.Time) (RecordingDays, error) {
 	location := s.location(camera)
 	if to.IsZero() {
-		now := s.Now().In(location)
-		to = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, location)
+		to = s.Now().In(location)
 	}
+	to = localMidnight(to, location)
 	if from.IsZero() {
 		from = to.AddDate(0, 0, -30)
 	}
+	from = localMidnight(from, location)
 	if from.After(to) {
 		return RecordingDays{}, ErrTo
 	}
@@ -348,30 +348,35 @@ func (s *Service) Days(ctx context.Context, camera Camera, from, to time.Time) (
 	if err != nil {
 		return RecordingDays{}, err
 	}
-	recorded := map[string]bool{}
+	var recorded []ngp.HistoryInterval
 	unavailable := map[string]Unavailable{}
 	for _, track := range tracks {
+		// GetCalendar NGP делит запись по суткам UTC, контракту нужны сутки пояса системы, поэтому сутки считаем по истории.
 		callCtx, cancel := context.WithTimeout(ctx, 3*time.Second)
-		days, callErr := s.ngp.Calendar(callCtx, track.source, from, to.AddDate(0, 0, 1))
+		history, callErr := s.ngp.History(callCtx, track.source, from, to.AddDate(0, 0, 1))
 		cancel()
+		if historyUnavailable(track, history, callErr) {
+			unavailable[unavailableKey(track)] = unavailableForTrack(track, history, callErr)
+			continue
+		}
 		if callErr != nil {
-			code := status.Code(callErr)
-			if code == codes.Unavailable || code == codes.DeadlineExceeded {
-				unavailable[unavailableKey(track)] = unavailableForTrack(track, ngp.History{}, callErr)
-				continue
-			}
 			return RecordingDays{}, callErr
 		}
-		for _, day := range days {
-			recorded[day.In(location).Format("2006-01-02")] = true
-		}
+		recorded = append(recorded, history.Intervals...)
 	}
 	result := RecordingDays{Unavailable: unavailableValues(unavailable)}
 	for day := from; !day.After(to); day = day.AddDate(0, 0, 1) {
-		date := day.Format("2006-01-02")
-		result.Days = append(result.Days, Day{Date: date, Recorded: recorded[date]})
+		result.Days = append(result.Days, Day{
+			Date: day.Format("2006-01-02"), Recorded: overlapsAny(recorded, day, day.AddDate(0, 0, 1)),
+		})
 	}
 	return result, nil
+}
+
+// localMidnight — начало календарной даты значения в поясе location.
+func localMidnight(value time.Time, location *time.Location) time.Time {
+	year, month, day := value.Date()
+	return time.Date(year, month, day, 0, 0, 0, 0, location)
 }
 
 // Bookmark — отметка контракта.

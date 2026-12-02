@@ -62,6 +62,7 @@ func probeP21Dev(nodes, creds map[string]string, phases string) {
 		known[ph] = true
 	}
 	known["presetpos"] = true // П-С-78: только по имени, в «все фазы» не входит
+	known["motion"] = true    // П-С-79: только по имени, создаёт и удаляет камеры
 	for ph := range want {
 		if !known[ph] {
 			fmt.Printf("неизвестная фаза %q пропущена\n", ph)
@@ -75,6 +76,9 @@ func probeP21Dev(nodes, creds map[string]string, phases string) {
 	}
 	if want["presetpos"] {
 		p.presetPosition()
+	}
+	if want["motion"] {
+		p.motion()
 	}
 	if want["pos"] {
 		p.pos()

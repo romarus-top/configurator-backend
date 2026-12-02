@@ -16,6 +16,7 @@ import (
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/opplan"
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/problem"
@@ -533,7 +534,7 @@ func cameraCreateProperties(properties map[string]any, name string) map[string]a
 		"address": properties["ip"], "port": int32Or(properties["port"], 80),
 		"user": properties["login"], "password": properties["password"],
 		"enabled":        boolOr(properties["enabled"], true),
-		"archiveBinding": properties["archiveId"], "recordingMode": properties["recordMode"],
+		"archiveBinding": properties["archiveId"], "recordingMode": recordingMode(properties["recordMode"]),
 	}
 	for key, value := range props {
 		if value == nil {
@@ -542,6 +543,52 @@ func cameraCreateProperties(properties map[string]any, name string) map[string]a
 	}
 	return props
 }
+
+// recordingMode переводит recordMode в значение NGP: «без записи» — пустая строка, запись по движению —
+// on_motion, NGP сам заводит детектор и макрос (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:617-620,
+// :984-1008, :1113-1133; стенд — docs/dev-notes/работа/stand_p21_motion.out.txt).
+func recordingMode(mode any) any {
+	switch mode {
+	case "none":
+		return ""
+	case "motion":
+		return "on_motion"
+	}
+	return mode
+}
+
+// ngpMotionDetector — детектор движения, который NGP завёл вместе с камерой recordMode: motion. Дочерняя строка
+// det этого вида берёт его, а не создаёт второй. Берёт одна строка: занятые строками операции детекторы не
+// подходят.
+func ngpMotionDetector(op oprec.Op, item oprec.Item, spec opplan.CreateUnit, channel ngp.Unit) (ngp.Unit, bool) {
+	if item.ParentRef == nil || spec.Detector != ngpMotionFactory {
+		return ngp.Unit{}, false
+	}
+	taken := map[string]bool{}
+	motion := false
+	for _, other := range op.Items {
+		if other.CreatedID != nil {
+			taken[*other.CreatedID] = true
+		}
+		if other.Index == *item.ParentRef {
+			body, err := parseCreateHeader(other)
+			motion = err == nil && body.Properties["recordMode"] == "motion"
+		}
+	}
+	if !motion {
+		return ngp.Unit{}, false
+	}
+	for _, child := range detectorChildren(channel) {
+		if child.Properties["detector"] == ngpMotionFactory && !taken[extid.FromNGP(child.UID)] {
+			return child, true
+		}
+	}
+	return ngp.Unit{}, false
+}
+
+// ngpMotionFactory — детектор, который NGP заводит при recordingMode on_motion
+// (../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:1116).
+const ngpMotionFactory = "MotionDetection"
 
 func (s *Stepper) defaultName(kind string) string {
 	label := kind

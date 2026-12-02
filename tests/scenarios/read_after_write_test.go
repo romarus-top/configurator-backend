@@ -128,7 +128,12 @@ func TestReadAfterWriteRecordedStreamOnOtherInstance(t *testing.T) {
 	s.eventDelay(t, 2*time.Second)
 	camera := s.unit(t, s.a, cameraUID)
 	patchUnit(t, s.a, cameraUID, camera.Version, map[string]any{"properties": map[string]any{"stream": code}}, http.StatusOK)
-	if got := s.unit(t, s.b, cameraUID).Properties["stream"]; got == code {
+	// GET камеры на B подтянул бы правку (catchUp, ПП-1), список отдаёт индекс как есть.
+	stale := false
+	for _, unit := range listScenarioUnits(t, s.b, "camera") {
+		stale = stale || unit.UID == cameraUID && unit.Properties["stream"] != nil && unit.Properties["stream"] != code
+	}
+	if !stale {
 		t.Fatalf("индекс B уже знает правку A: сценарий не воспроизводит устаревшее поле")
 	}
 
