@@ -69,7 +69,11 @@ func (ss securityServer) ListUserGlobalPermissions(_ context.Context, _ *emptypb
 	noDeviceSetup := ss.s.opts.NoDeviceSetup
 	noArchiveSetup := ss.s.opts.NoArchiveSetup
 	ss.s.mu.Unlock()
-	permissions := &securitypb.GlobalPermissions{}
+	permissions := &securitypb.GlobalPermissions{FeatureAccess: []securitypb.EFeatureAccess{
+		securitypb.EFeatureAccess_FEATURE_ACCESS_EXPORT,
+		securitypb.EFeatureAccess_FEATURE_ACCESS_ALLOW_UNPROTECTED_EXPORT,
+		securitypb.EFeatureAccess_FEATURE_ACCESS_ALLOW_SHOW_PRIVACY_VIDEO_IN_ARCHIVE,
+	}}
 	if !noDeviceSetup {
 		permissions.FeatureAccess = append(permissions.FeatureAccess, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
 	}

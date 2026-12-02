@@ -105,6 +105,14 @@ func (h HTTP) Signal(ctx context.Context, deviceID string, online bool) error {
 	return fmt.Errorf("управление стендом: статус %d", resp.StatusCode)
 }
 
+// ExportGrantState — переопределения прав выгрузки из fixturePatch.stand.exportGrant.
+type ExportGrantState struct {
+	Allowed          *bool   `json:"allowed,omitempty"`
+	PasswordRequired *bool   `json:"passwordRequired,omitempty"`
+	PrivacyForced    *bool   `json:"privacyForced,omitempty"`
+	Refusal          *string `json:"refusal,omitempty"`
+}
+
 // State — состояние поддельного NGP и приёмы его стенда.
 type State struct {
 	Generation uint64
@@ -115,7 +123,10 @@ type State struct {
 	Timezone string
 	// HiddenIDs — объекты из fixturePatch.stand.hiddenIds на стенде (В-81, К-36): бакенд не показывает
 	// их в перечнях /units. Поддельный NGP скрывает их сам, поэтому через /control/state не приходят.
-	HiddenIDs []string
+	HiddenIDs    []string
+	ExportGrant  *ExportGrantState
+	ExportDenied []string
+	OtherCluster map[string]string
 }
 
 // State читает поколение, логин actAs и флаги стенда одним запросом GET <URL>/control/state.
@@ -141,8 +152,11 @@ func (h HTTP) State(ctx context.Context) (State, error) {
 		Generation uint64 `json:"generation"`
 		Actor      string `json:"actor"`
 		Stand      *struct {
-			Unread     int  `json:"unread"`
-			SummaryOff bool `json:"summaryOff"`
+			Unread       int               `json:"unread"`
+			SummaryOff   bool              `json:"summaryOff"`
+			ExportGrant  *ExportGrantState `json:"exportGrant"`
+			ExportDenied []string          `json:"exportDenied"`
+			OtherCluster map[string]string `json:"otherCluster"`
 		} `json:"stand"`
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&body); err != nil {
@@ -152,6 +166,9 @@ func (h HTTP) State(ctx context.Context) (State, error) {
 	if body.Stand != nil {
 		state.Unread = body.Stand.Unread
 		state.SummaryOff = body.Stand.SummaryOff
+		state.ExportGrant = body.Stand.ExportGrant
+		state.ExportDenied = body.Stand.ExportDenied
+		state.OtherCluster = body.Stand.OtherCluster
 	}
 	return state, nil
 }

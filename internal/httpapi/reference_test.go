@@ -32,7 +32,7 @@ func getReferenceBody(t *testing.T) map[string]json.RawMessage {
 	return m
 }
 
-func TestReferenceDeclares37(t *testing.T) {
+func TestReferenceDeclares47(t *testing.T) {
 	m := getReferenceBody(t)
 	var c struct {
 		Operations []string        `json:"operations"`
@@ -41,12 +41,12 @@ func TestReferenceDeclares37(t *testing.T) {
 	if err := json.Unmarshal(m["capabilities"], &c); err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"getMe", "getReference", "stream", "putStreamWatch", "getTreeChildren", "getTreePaths", "listUnits", "getUnit", "listKinds", "getKind", "getUnitSchema", "patchUnit", "listOperations", "createOperation", "getOperation", "cancelOperation", "retryFailedOperation", "revertOperation", "redoOperation", "createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits", "moveUnit", "runUnitAction", "runKindAction", "getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive", "putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw"}
+	want := []string{"getMe", "getReference", "stream", "putStreamWatch", "getTreeChildren", "getTreePaths", "listUnits", "getUnit", "listKinds", "getKind", "getUnitSchema", "patchUnit", "listOperations", "createOperation", "getOperation", "cancelOperation", "retryFailedOperation", "revertOperation", "redoOperation", "createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits", "moveUnit", "runUnitAction", "runKindAction", "getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive", "putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw", "getExportGrant", "getExportReference", "checkExport", "listExports", "createExport", "getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink"}
 	if !reflect.DeepEqual(c.Operations, want) {
 		t.Errorf("operations = %v, ожидали %v", c.Operations, want)
 	}
-	if string(c.Features) != "[]" {
-		t.Errorf("features = %s, ожидали []", c.Features)
+	if string(c.Features) != `["exportVideo","exportFrame","exportLiveFrame","exportMultiCamera","exportSingleFile","exportPassword"]` {
+		t.Errorf("features = %s, ожидали шесть возможностей выгрузки", c.Features)
 	}
 }
 
@@ -84,7 +84,7 @@ func TestReferenceHasRequiredFields(t *testing.T) {
 	}
 }
 
-func TestReferenceSectionsOnlyObjects(t *testing.T) {
+func TestReferenceSectionsObjectsAndExport(t *testing.T) {
 	m := getReferenceBody(t)
 	var c struct {
 		Sections []struct {
@@ -98,8 +98,8 @@ func TestReferenceSectionsOnlyObjects(t *testing.T) {
 	for _, s := range c.Sections {
 		got = append(got, s.ID)
 	}
-	// Объявлены операции раздела «Объекты»; правил, прав, настроек, журнала и выгрузки нет
-	if want := []string{"objects"}; !reflect.DeepEqual(got, want) {
+	// Объявлены операции разделов «Объекты» и «Выгрузка»; правил, прав, настроек и журнала нет.
+	if want := []string{"objects", "vms.export"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("sections = %v, ожидали %v", got, want)
 	}
 }

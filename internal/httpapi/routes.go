@@ -10,6 +10,7 @@ import (
 	"configurator-backend/internal/archfetch"
 	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
+	"configurator-backend/internal/exports"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
@@ -19,7 +20,7 @@ import (
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service) map[string]http.Handler {
 	source = indexSourceOrUnavailable(source)
 	if catalog == nil {
 		catalog = kinds.Default()
@@ -48,6 +49,9 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		h[id] = handler
 	}
 	for id, handler := range archiveHandlers(archiveView, archiveFetch, conn, sessions, source) {
+		h[id] = handler
+	}
+	for id, handler := range exportHandlers(exportService, sessions, source) {
 		h[id] = handler
 	}
 	h["listUnitPosRaw"] = listUnitPosRaw(conn, sessions, source)
@@ -86,8 +90,8 @@ type router struct {
 	ready    http.Handler
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations, ptzService, archiveView, archiveFetch), declared: map[string]bool{}, sessions: sessions, ready: ready(source)}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations, ptzService, archiveView, archiveFetch, exportService), declared: map[string]bool{}, sessions: sessions, ready: ready(source)}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}
@@ -119,6 +123,14 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			rt.ready.ServeHTTP(w, r)
 		}
+		return
+	}
+	if _, _, content := exportContentPath(path); content {
+		if rt.sessions == nil {
+			problem.Write(w, problem.New(http.StatusUnauthorized, problem.CodeUnauthorized, "нужен вход"))
+			return
+		}
+		rt.handlers["exportDownload"].ServeHTTP(w, r)
 		return
 	}
 	op, params, ok := rt.caps.Match(r.Method, path)

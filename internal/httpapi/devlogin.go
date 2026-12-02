@@ -10,6 +10,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"google.golang.org/grpc/metadata"
+
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
 	"configurator-backend/internal/standreset"
@@ -29,6 +31,13 @@ type StandStateReader interface {
 	State(ctx context.Context) (standreset.State, error)
 }
 
+type standExportGrantRequest struct {
+	Allowed          *bool
+	PasswordRequired *bool
+	PrivacyForced    *bool
+	Refusal          *string
+}
+
 type standRequest struct {
 	generation uint64
 	actor      string
@@ -36,7 +45,10 @@ type standRequest struct {
 	summaryOff bool
 	timezone   string
 	// hidden — stand.hiddenIds (В-81): не показывать в перечнях /units.
-	hidden map[string]bool
+	hidden       map[string]bool
+	exportGrant  *standExportGrantRequest
+	exportDenied map[string]bool
+	otherCluster map[string]string
 }
 
 func newStandRequest(state standreset.State) standRequest {
@@ -50,6 +62,19 @@ func newStandRequest(state standreset.State) standRequest {
 			request.hidden[uid] = true
 		}
 	}
+	if state.ExportGrant != nil {
+		request.exportGrant = &standExportGrantRequest{
+			Allowed: state.ExportGrant.Allowed, PasswordRequired: state.ExportGrant.PasswordRequired,
+			PrivacyForced: state.ExportGrant.PrivacyForced, Refusal: state.ExportGrant.Refusal,
+		}
+	}
+	if len(state.ExportDenied) > 0 {
+		request.exportDenied = make(map[string]bool, len(state.ExportDenied))
+		for _, uid := range state.ExportDenied {
+			request.exportDenied[uid] = true
+		}
+	}
+	request.otherCluster = state.OtherCluster
 	return request
 }
 
@@ -164,6 +189,12 @@ type devLogin struct {
 	// иначе при молчащем NGP N параллельных запросов выстроились бы в очередь по 3 с.
 	failures atomic.Int64
 	lastErr  error // под mu
+}
+
+// DoAs вызывает fn от имени автора фонового задания, сохраняя его права NGP.
+func (d *devLogin) DoAs(ctx context.Context, login string, fn func(context.Context, ngp.Session) error) error {
+	ctx = metadata.NewOutgoingContext(ctx, metadata.MD{})
+	return d.forLogin(login).do(ctx, fn)
 }
 
 func (d *devLogin) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {

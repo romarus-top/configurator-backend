@@ -412,7 +412,7 @@ func blockVolume(t *testing.T, idx *index.Index) index.Entry {
 	return index.Entry{}
 }
 
-func TestCapabilitiesDeclareThirtySevenOperations(t *testing.T) {
+func TestCapabilitiesDeclareFortySevenOperations(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	rec := doReq(e.h, http.MethodGet, "/reference", "")
 	var body struct {
@@ -421,7 +421,7 @@ func TestCapabilitiesDeclareThirtySevenOperations(t *testing.T) {
 			Features   []string `json:"features"`
 		} `json:"capabilities"`
 	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || len(body.Capabilities.Operations) != 37 || len(body.Capabilities.Features) != 0 {
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || len(body.Capabilities.Operations) != 47 || len(body.Capabilities.Features) != 6 {
 		t.Fatalf("capabilities: %s", rec.Body)
 	}
 }

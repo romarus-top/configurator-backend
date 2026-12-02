@@ -31,6 +31,11 @@ type RawPoster interface {
 	PosRaw(ctx context.Context, source string, at time.Time, text string, clear bool) error
 }
 
+// ExportFixtureImporter подкладывает готовые выгрузки из fixturePatch.exports.
+type ExportFixtureImporter interface {
+	ImportFixture(context.Context, []byte) error
+}
+
 // TestSupport — служебные операции /test/* (CONFIGURATOR_TEST_SUPPORT=1).
 type TestSupport struct {
 	Enabled  bool
@@ -42,6 +47,8 @@ type TestSupport struct {
 	AfterReset func(context.Context)
 	// Elsewhere помечает открытые потоки экземпляра ушедшими (sse.Hub.MarkElsewhere).
 	Elsewhere func()
+	// Exports импортирует готовые выгрузки стенда после сброса.
+	Exports ExportFixtureImporter
 	// Now — часы для ответа testReset; по умолчанию time.Now.
 	Now func() time.Time
 }
@@ -64,7 +71,7 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 			"служебная операция в 0.0 не поддержана"))
 	})
 	return map[string]http.Handler{
-		"testReset": http.HandlerFunc(t.reset),
+		"testReset": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.reset(w, r, sessions) }),
 		// Уже открытые потоки уходят «на другой экземпляр»: их PUT watch — 404 (план 0.3, раздел 3.5).
 		"testStreamElsewhere": http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			if t.Elsewhere != nil {
@@ -213,7 +220,7 @@ func invalid(field, msg string) *problem.Problem {
 	return p
 }
 
-func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
+func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sessions) {
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 	if err != nil {
 		problem.Write(w, invalid("", "тело запроса не прочитано"))
@@ -270,6 +277,15 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request) {
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "сброс стенда не удался"))
 		}
 		return
+	}
+	if t.Exports != nil {
+		err := sessions.Do(r.Context(), func(ctx context.Context, _ ngp.Session) error {
+			return t.Exports.ImportFixture(ctx, req.FixturePatch)
+		})
+		if err != nil {
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "выгрузки стенда не загружены"))
+			return
+		}
 	}
 	if t.AfterReset != nil {
 		t.AfterReset(r.Context())

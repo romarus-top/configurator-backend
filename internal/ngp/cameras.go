@@ -240,6 +240,11 @@ func (c *Conn) GroupIDs(ctx context.Context, uid string) ([]string, error) {
 // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:37-42
 const CameraAccessFull = int32(securitypb.ECameraAccess_CAMERA_ACCESS_FULL)
 
+const (
+	CameraAccessOnlyArchive = int32(securitypb.ECameraAccess_CAMERA_ACCESS_ONLY_ARCHIVE)
+	CameraAccessMonitoring  = int32(securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING)
+)
+
 // BatchGetCameras читает камеры по точкам доступа в виде FULL — свежее чтение одной камеры для записи
 // (ADR-008, шаги 2 и 8) без обхода всех страниц ListCameras. Скрытая или неизвестная камера —
 // в notFound, камера выпавшего узла — в unreachable; это не ошибка RPC.

@@ -303,18 +303,32 @@ func exportStateFromProto(state *mmexport.State) (ExportState, error) {
 // ExportDownload проксирует поток DownloadFile кусками по 32 КиБ. Читатель хранит только текущий кусок,
 // Close отменяет RPC. Полный id с узлом-владельцем передаётся без разбора и подмены.
 func (c *Conn) ExportDownload(ctx context.Context, id, file string) (io.ReadCloser, error) {
+	return c.exportDownload(ctx, id, file, 0, 0)
+}
+
+// ExportDownloadRange начинает с ближайшего куска перед offset и пропускает только остаток куска.
+// Индекс куска соответствует DownloadFile.start_from_chunk_index (ExportService.cpp:2026-2093).
+func (c *Conn) ExportDownloadRange(ctx context.Context, id, file string, offset int64) (io.ReadCloser, error) {
+	if offset < 0 {
+		return nil, errors.New("ngp: отрицательное смещение выгрузки")
+	}
+	const chunk = int64(32 * 1024)
+	return c.exportDownload(ctx, id, file, offset/chunk, offset%chunk)
+}
+
+func (c *Conn) exportDownload(ctx context.Context, id, file string, chunkIndex int64, skip int64) (io.ReadCloser, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	stream, err := mmexport.NewExportServiceClient(c.cc).DownloadFile(ctx, &mmexport.DownloadFileRequest{
-		SessionId: id, FilePath: file, ChunkSizeKb: 32,
+		SessionId: id, FilePath: file, ChunkSizeKb: 32, StartFromChunkIndex: uint64(chunkIndex),
 	})
 	if err != nil {
 		cancel()
 		return nil, err
 	}
-	return &exportDownloadReader{stream: stream, cancel: cancel}, nil
+	return &exportDownloadReader{stream: stream, cancel: cancel, skip: skip}, nil
 }
 
 type exportDownloadReader struct {
@@ -322,6 +336,7 @@ type exportDownloadReader struct {
 	cancel context.CancelFunc
 	once   sync.Once
 	chunk  []byte
+	skip   int64
 }
 
 type grpcServerStream[T any] interface {
@@ -338,6 +353,12 @@ func (r *exportDownloadReader) Read(p []byte) (int, error) {
 			return 0, err
 		}
 		r.chunk = chunk.GetData()
+	}
+	if r.skip > 0 {
+		n := min(r.skip, int64(len(r.chunk)))
+		r.chunk = r.chunk[n:]
+		r.skip -= n
+		return r.Read(p)
 	}
 	n := copy(p, r.chunk)
 	r.chunk = r.chunk[n:]

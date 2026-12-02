@@ -118,11 +118,23 @@ type Detector struct {
 	ConfigETag string
 }
 
+// ExportGrantState — права выгрузки из fixturePatch.stand.exportGrant.
+type ExportGrantState struct {
+	Allowed          *bool   `json:"allowed,omitempty"`
+	PasswordRequired *bool   `json:"passwordRequired,omitempty"`
+	PrivacyForced    *bool   `json:"privacyForced,omitempty"`
+	Refusal          *string `json:"refusal,omitempty"`
+}
+
 // StandState — служебные счётчики стенда из набора.
 type StandState struct {
-	Unread     int  `json:"unread"`
-	SummaryOff bool `json:"summaryOff"`
-	KeepDenied bool `json:"keepDenied"`
+	Unread       int               `json:"unread"`
+	SummaryOff   bool              `json:"summaryOff"`
+	KeepDenied   bool              `json:"keepDenied"`
+	ExportGrant  *ExportGrantState `json:"exportGrant,omitempty"`
+	ExportDenied []string          `json:"exportDenied,omitempty"`
+	OtherCluster map[string]string `json:"otherCluster,omitempty"`
+	ExportFail   map[string]string `json:"exportFail,omitempty"`
 }
 
 // Store — данные поддельного NGP, разобранные из набора.
@@ -189,11 +201,15 @@ type fixtureFile struct {
 		UserID string `json:"userId"`
 	} `json:"me"`
 	Stand struct {
-		HiddenIDs    []string `json:"hiddenIds"`
-		Unread       int      `json:"unread"`
-		SummaryOff   bool     `json:"summaryOff"`
-		MultiChannel bool     `json:"multiChannel"`
-		KeepDenied   bool     `json:"keepDenied"`
+		HiddenIDs    []string          `json:"hiddenIds"`
+		Unread       int               `json:"unread"`
+		SummaryOff   bool              `json:"summaryOff"`
+		MultiChannel bool              `json:"multiChannel"`
+		KeepDenied   bool              `json:"keepDenied"`
+		ExportGrant  *ExportGrantState `json:"exportGrant"`
+		ExportDenied []string          `json:"exportDenied"`
+		OtherCluster map[string]string `json:"otherCluster"`
+		ExportFail   map[string]string `json:"exportFail"`
 	} `json:"stand"`
 	// Kinds — описания видов набора. Модели производителя с 0.30.0 лежат в схеме вида камеры:
 	// allOf [{if: {properties: {vendor: {const}}}, then: {properties: {model: {examples}}}}].
@@ -243,12 +259,16 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		return nil, fmt.Errorf("набор после патча: %w", err)
 	}
 	st := &Store{
-		depthDays:    map[string]float64{},
-		Timezone:     f.Timezone,
-		MeUserID:     f.Me.UserID,
-		byUID:        map[string]Unit{},
-		byServer:     map[string][]Unit{},
-		Stand:        StandState{Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff, KeepDenied: f.Stand.KeepDenied},
+		depthDays: map[string]float64{},
+		Timezone:  f.Timezone,
+		MeUserID:  f.Me.UserID,
+		byUID:     map[string]Unit{},
+		byServer:  map[string][]Unit{},
+		Stand: StandState{
+			Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff, KeepDenied: f.Stand.KeepDenied,
+			ExportGrant: f.Stand.ExportGrant, ExportDenied: f.Stand.ExportDenied,
+			OtherCluster: f.Stand.OtherCluster, ExportFail: f.Stand.ExportFail,
+		},
 		DeviceModels: map[string][]string{},
 		multiChannel: f.Stand.MultiChannel,
 	}
