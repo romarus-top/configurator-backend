@@ -56,6 +56,35 @@ func historyMilliseconds(value time.Time) int64 {
 	return value.UnixMilli() + 2208988800000
 }
 
+func exportHistoryGrid(now time.Time, oldest int64) []archiveHistoryInterval {
+	base := now.UTC().Truncate(4 * time.Hour)
+	intervals := make([]archiveHistoryInterval, 0, 42)
+	for i := 0; i < 1000; i++ {
+		start := base.Add(-time.Duration(i) * 4 * time.Hour)
+		end := start.Add(3 * time.Hour)
+		if i == 0 {
+			end = now.UTC().Truncate(time.Minute)
+			if end.Before(start.Add(time.Minute)) {
+				end = start.Add(time.Minute)
+			}
+		}
+		beginMS, endMS := historyMilliseconds(start), historyMilliseconds(end)
+		if beginMS < oldest {
+			if endMS <= oldest {
+				break
+			}
+			beginMS = oldest
+		}
+		if endMS > beginMS {
+			intervals = append(intervals, archiveHistoryInterval{begin: beginMS, end: endMS})
+		}
+		if beginMS == oldest {
+			break
+		}
+	}
+	return intervals
+}
+
 func historyOverlaps(interval archiveHistoryInterval, begin, end int64) bool {
 	return interval.end >= begin && interval.begin <= end
 }
@@ -94,8 +123,13 @@ func (s *Server) historyLocked(req *archivepb.GetHistory2Request) (*archivepb.Ge
 			}
 			switch {
 			case boolValue("constant_recording", binding.Props["constant_recording"]):
-				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.
-				configured = []archiveHistoryInterval{{begin: historyBegin, end: math.MaxInt64}}
+				if seeded {
+					// UNVERIFIED: набор повторяет сетку consolem camSpans: 3 часа записи и часовая дыра.
+					configured = exportHistoryGrid(s.opts.Now(), historyBegin)
+				} else {
+					// Новая привязка без сохранённого начала пишется только со вчерашних суток.
+					configured = []archiveHistoryInterval{{begin: historyBegin, end: math.MaxInt64}}
+				}
 			case seeded:
 				configured = []archiveHistoryInterval{{begin: historyBegin, end: historyMilliseconds(time.Now())}}
 			}

@@ -21,7 +21,12 @@ var Declared = []string{
 	"moveUnit", "runUnitAction", "runKindAction",
 	"getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive",
 	"putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw",
+	"getExportGrant", "getExportReference", "checkExport", "listExports", "createExport",
+	"getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink",
 }
+
+// Features — необязательные возможности выгрузки из среза 2.1 (В-95…В-96).
+var Features = []string{"exportVideo", "exportFrame", "exportLiveFrame", "exportMultiCamera", "exportSingleFile", "exportPassword"}
 
 // Operation — одна операция контракта.
 type Operation struct {

@@ -15,6 +15,7 @@ import (
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	"configurator-backend/internal/archfetch"
 	"configurator-backend/internal/archview"
+	"configurator-backend/internal/exports"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
@@ -137,6 +138,7 @@ type patchEnv struct {
 	writer     *UnitWriter
 	source     IndexSource
 	sessions   Sessions
+	exports    *exports.Service
 }
 
 type recordingPublisher struct {
@@ -155,6 +157,10 @@ func (p *recordingPublisher) PublishAll(message sse.Message) {
 	p.mu.Lock()
 	p.messages = append(p.messages, message)
 	p.mu.Unlock()
+}
+
+func (p *recordingPublisher) PublishUser(_ string, message sse.Message) {
+	p.PublishAll(message)
 }
 
 func (p *recordingPublisher) hasMessage(t *testing.T, kind, uid string) bool {
@@ -221,6 +227,10 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 	pubs := &recordingPublisher{}
 	source := NewLiveIndexSource(cache, conn, versions, nil)
 	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
+	exportService := exports.New(conn, conn)
+	exportService.Do = ExportSessionDo(sessions)
+	exportService.Publisher = pubs
+	exportService.LinkKey = []byte("patch-export-link")
 	stepper := NewOperationStepper(120 * time.Second)
 	stepper.Source = source
 	stepper.Sessions = sessions
@@ -234,11 +244,11 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 		IndexSource: source,
 		Writer:      writer,
 		Operations:  operations,
-		ArchiveView: archview.New(conn), ArchiveFetch: archfetch.New(conn, conn),
+		ArchiveView: archview.New(conn), ArchiveFetch: archfetch.New(conn, conn), Exports: exportService,
 	})
 	return &patchEnv{h: h, server: server, conn: conn, ngp: hooked, versions: versions,
 		ctx: ngp.WithToken(t.Context(), session.Token), pubs: pubs, runner: runner, records: records,
-		source: source, sessions: sessions, operations: operations, writer: writer}
+		source: source, sessions: sessions, operations: operations, writer: writer, exports: exportService}
 }
 
 func (e *patchEnv) get(t *testing.T, uid string) (map[string]any, string) {

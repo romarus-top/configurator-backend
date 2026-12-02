@@ -77,6 +77,9 @@ def make_handler(root: Path, backend: tuple[str, int]):
             length = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(length) if length else None
             headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
+            headers["X-Forwarded-Proto"] = self.headers.get("X-Forwarded-Proto") or "http"
+            headers["X-Forwarded-Host"] = self.headers.get("Host", "")
+            headers["X-Forwarded-Prefix"] = self.headers.get("X-Forwarded-Prefix") or "/backend"
             conn = http.client.HTTPConnection(*backend, timeout=None)
             try:
                 conn.request(self.command, upstream_path, body=body, headers=headers)

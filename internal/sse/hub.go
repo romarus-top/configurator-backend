@@ -140,6 +140,13 @@ func (h *Hub) Publish(user string, changes []index.Change) {
 	}
 }
 
+// PublishUser отправляет предметное сообщение только потокам одного пользователя и сохраняет его для их досылки.
+func (h *Hub) PublishUser(user string, msg Message) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.sendUserLocked(user, msg, nil, false)
+}
+
 // PublishAll отправляет сообщение всем потокам и сохраняет его для досылки любому пользователю.
 func (h *Hub) PublishAll(msg Message) {
 	h.mu.Lock()
@@ -194,8 +201,8 @@ func (h *Hub) sendUserLocked(user string, msg Message, near []string, all bool) 
 // visibleMessage сужает сообщение до видимого потоку: объект, которого пользователь не видит,
 // не приходит вовсе, а из parentIds сообщения tree.changed убираются невидимые узлы.
 func visibleMessage(client *streamClient, msg Message) (Message, bool) {
-	// Операции — не объекты индекса: их поток адресует пользователю сам Publisher операций.
-	if client.visible == nil || msg["kind"] == "operation" {
+	// Операции и задания выгрузки — не объекты индекса: их поток адресует пользователю сам Publisher.
+	if client.visible == nil || msg["kind"] == "operation" || msg["kind"] == "exportJob" {
 		return msg, true
 	}
 	if uid, ok := msg["entityId"].(string); ok && uid != "" && !client.visible(uid) {

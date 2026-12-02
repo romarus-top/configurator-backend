@@ -53,6 +53,13 @@ func (s *Server) StartSession(ctx context.Context, req *mmexport.StartSessionReq
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// UNVERIFIED: stand.exportFail задаёт камеру и код; ветка unreachable воспроизводится отказом StartSession.
+	if code := s.exportFailureLocked(req.GetSessionOptions()); code != "" {
+		if code == "unreachable" {
+			return nil, status.Error(codes.Unavailable, "export source unavailable")
+		}
+		return nil, status.Error(codes.Internal, "export source failed")
+	}
 	if s.exports == nil {
 		s.exports = map[string]*exportSession{}
 	}
@@ -73,6 +80,23 @@ func exportFormat(options *mmexport.Options) string {
 	default:
 		return ""
 	}
+}
+
+func (s *Server) exportFailureLocked(options *mmexport.Options) string {
+	if s.store == nil {
+		return ""
+	}
+	for _, source := range options.GetArchive().GetSources() {
+		if code := s.store.Stand.ExportFail[source.GetOrigin()]; code != "" {
+			return code
+		}
+	}
+	for _, source := range options.GetLive().GetSources() {
+		if code := s.store.Stand.ExportFail[source.GetOrigin()]; code != "" {
+			return code
+		}
+	}
+	return ""
 }
 
 // GetSessionState отдаёт текущий снимок; обращение продлевает жизнь сессии у NGP, срок TTL здесь не моделируется.

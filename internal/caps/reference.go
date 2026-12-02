@@ -73,7 +73,7 @@ func Reference() ([]byte, error) {
 		Operations []string          `json:"operations"`
 		Features   []string          `json:"features"`
 		Sections   []json.RawMessage `json:"sections"`
-	}{Operations: Declared, Features: []string{}, Sections: sections})
+	}{Operations: Declared, Features: Features, Sections: sections})
 	if err != nil {
 		return nil, err
 	}

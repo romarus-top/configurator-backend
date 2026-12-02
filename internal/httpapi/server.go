@@ -8,6 +8,7 @@ import (
 	"configurator-backend/internal/archfetch"
 	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
+	"configurator-backend/internal/exports"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
@@ -51,6 +52,8 @@ type Deps struct {
 	ArchiveView *archview.Service
 	// ArchiveFetch — дозапись и общая квота; nil — 503.
 	ArchiveFetch *archfetch.Service
+	// Exports — задания выгрузки и их файлы; nil — 503.
+	Exports *exports.Service
 }
 
 // New собирает корневой обработчик. /health — не операция контракта,
@@ -59,7 +62,7 @@ func New(d Deps) http.Handler {
 	if d.Hub == nil {
 		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch)))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports)))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

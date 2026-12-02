@@ -18,6 +18,7 @@ import (
 	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/config"
+	"configurator-backend/internal/exports"
 	"configurator-backend/internal/extid"
 	"configurator-backend/internal/httpapi"
 	"configurator-backend/internal/index"
@@ -76,6 +77,7 @@ func main() {
 	var afterStandReset func(generation uint64)
 	var runner *oprun.Runner
 	var observer *oprun.Observer
+	var exportService *exports.Service
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
@@ -88,6 +90,8 @@ func main() {
 		deps.Conn = conn
 		deps.PTZ = ptz.New(conn, conn, nil)
 		defer deps.PTZ.Close()
+		exportService = exports.New(conn, conn)
+		deps.Exports = exportService
 		deps.ArchiveView = archview.New(conn)
 		deps.ArchiveFetch = archfetch.New(conn, conn)
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
@@ -116,6 +120,10 @@ func main() {
 		visibility := httpapi.AllVisible{}
 		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, visibility)
 		instance := sse.RandomClientID()[:8]
+		exportService.Instance = instance
+		exportService.Log = log
+		exportService.Publisher = deps.Hub
+		exportService.Do = httpapi.ExportSessionDo(deps.Sessions)
 		liveIndex := live.New(live.Options{
 			Instance: instance, Source: conn, Store: cache, Publisher: deps.Hub,
 			Build: httpapi.BuildIndex(conn, versions), Log: log, Versions: versions, KV: conn,
@@ -169,8 +177,14 @@ func main() {
 	if runner != nil && observer != nil {
 		go pollOperations(ctx, runner, observer)
 	}
+	if exportService != nil {
+		go pollExports(ctx, exportService)
+	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere
+	if exportService != nil {
+		deps.Tests.Exports = exportService
+	}
 	if standEnabled {
 		watch := standWatch(log, stand, deps.Hub, afterStandReset)
 		deps.Tests.Events = signaler

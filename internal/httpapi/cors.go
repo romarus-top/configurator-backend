@@ -25,8 +25,8 @@ func withCORS(allowNull, localOnly bool, next http.Handler) http.Handler {
 		}
 		h.Set("Access-Control-Allow-Origin", origin)
 		h.Set("Access-Control-Allow-Credentials", "true")
-		// ETag, Vary — BACKEND.md 0.35.0, CORS: клиенту нужны версия записи и язык кэша
-		h.Set("Access-Control-Expose-Headers", "ETag, Vary")
+		// ETag, Vary — BACKEND.md 0.35.0; Location — адрес созданной выгрузки.
+		h.Set("Access-Control-Expose-Headers", "ETag, Vary, Location")
 		// Предварительный запрос: OPTIONS с Access-Control-Request-Method.
 		// Обычный OPTIONS идёт дальше и получает 404 NO_ROUTE.
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
