@@ -114,12 +114,13 @@ func (s *Stepper) applyRecordPlan(ctx context.Context, conn *ngp.Conn, read came
 		result, err := conn.ChangeArchiveContexts(ctx, archivePlan)
 		writeFailed = err != nil || len(result.Failed) > 0
 		if err != nil {
-			return true, err
+			// Не отправленная первая запись ничего не изменила: исход известен (ADR-010).
+			return !errors.Is(err, ngp.ErrNotSent), err
 		}
 	}
 	if clearDefault != "" {
 		result, err := conn.ChangeArchiveContexts(ctx, ngp.ArchiveContextPlan{DefaultArchive: &ngp.DefaultArchive{
-			CameraAccessPoint: read.entry.NGPUID, ArchiveAccessPoint: clearDefault,
+			ChannelUID: read.fresh.ChannelUID, CameraAccessPoint: read.entry.NGPUID, ArchiveAccessPoint: clearDefault,
 		}})
 		writeFailed = writeFailed || err != nil || len(result.Failed) > 0
 		if err != nil {
@@ -264,7 +265,7 @@ func (s *Stepper) recordPlans(ctx context.Context, conn *ngp.Conn, read cameraRe
 		}
 		accessPoint := archive.NGPUID + "/MultimediaStorage"
 		if currentDefault != accessPoint {
-			archivePlan.DefaultArchive = &ngp.DefaultArchive{CameraAccessPoint: read.entry.NGPUID, ArchiveAccessPoint: accessPoint}
+			archivePlan.DefaultArchive = &ngp.DefaultArchive{ChannelUID: read.fresh.ChannelUID, CameraAccessPoint: read.entry.NGPUID, ArchiveAccessPoint: accessPoint}
 		}
 	}
 	return archivePlan, replicationPlan, clearDefaultAfterRemoval(desired, currentDefault), nil
@@ -351,7 +352,8 @@ func (s *Stepper) replicationOrigin(ctx context.Context, conn *ngp.Conn, read ca
 		if err != nil {
 			return "", &recordPlanError{code: "VALIDATION_FAILED", field: row.field + "/replicaFrom", reason: "sourceArchive"}
 		}
-		return archive.NGPUID, nil
+		// replication_archive — точка доступа архива: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1875-1905.
+		return archive.NGPUID + "/MultimediaStorage", nil
 	}
 	if read.fresh.DeviceUID == "" {
 		return "", &recordPlanError{code: "VALIDATION_FAILED", field: row.field + "/replicaFrom", reason: "deviceUID"}
@@ -360,18 +362,19 @@ func (s *Stepper) replicationOrigin(ctx context.Context, conn *ngp.Conn, read ca
 	if err != nil {
 		return "", err
 	}
-	embedded := false
+	embedded := ""
 	for _, unit := range units {
 		for _, child := range unit.Children {
 			if child.Type == "EmbeddedStorage" {
-				embedded = true
+				embedded = child.AccessPoint
 			}
 		}
 	}
-	if !embedded {
+	if embedded == "" {
 		return "", &recordPlanError{code: "VALIDATION_FAILED", field: row.field + "/replicaFrom", reason: "embeddedStorage"}
 	}
-	return read.fresh.DeviceUID + "/EmbeddedStorage.0", nil
+	// Стенд: docs/dev-notes/стенд-2.1-пробы.md:83 — точка встроенного архива <устройство>/MultimediaStorage.0.
+	return embedded, nil
 }
 
 func recordModeFromPlan(op oprec.Op, item oprec.Item, desired index.Entry) {

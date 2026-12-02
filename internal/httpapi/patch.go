@@ -39,6 +39,8 @@ type WriteNGP interface {
 	CanSetupDevices(ctx context.Context) (bool, error)
 	// ProbeVolume — keyRequired тома в карточке (vms.volume/1 1.6, units.go markKeyRequired).
 	ProbeVolume(ctx context.Context, node, path, key string) (ngp.VolumeProbe, error)
+	// recordDepthReader — depthDays камеры в карточке (vms.camera/1 1.3, record_depth.go).
+	recordDepthReader
 }
 
 // ChangePublisher отдаёт разницу индекса потокам пользователя; *sse.Hub подходит.
@@ -113,7 +115,11 @@ func patchUnit(src IndexSource, sessions Sessions, catalog *kinds.Catalog, wr *U
 				w: wr, src: src, catalog: catalog, publisher: publisher, session: session, operations: operations,
 				uid: uid, ifMatch: ifMatch, body: body, owner: wr.Instance + "/" + requestID(),
 			}
-			return p.run(ctx, &out)
+			if err := p.run(ctx, &out); err != nil || out.problem != nil {
+				return err
+			}
+			out.entry = readRecordDepth(ctx, wr.NGP, out.idx, out.entry, time.Now())
+			return nil
 		})
 		if err != nil {
 			writeIndexProblem(w, err, "Объект")

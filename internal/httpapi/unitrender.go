@@ -94,6 +94,17 @@ func renderUnit(entry index.Entry) map[string]any {
 		}
 		out["status"] = map[string]any{"observed": observed}
 	}
+	if entry.Kind == "camera" {
+		observed := map[string]any{}
+		for _, name := range []string{"recordState", "recordReason", depthDaysProperty} {
+			if value, ok := entry.Properties[name]; ok {
+				observed[name] = value
+			}
+		}
+		if len(observed) > 0 {
+			out["status"] = map[string]any{"observed": observed}
+		}
+	}
 	if entry.Kind == "storage" {
 		replication, _ := entry.Properties["replication"].(map[string]any)
 		state := "off"

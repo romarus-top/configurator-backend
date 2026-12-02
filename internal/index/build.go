@@ -280,12 +280,6 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		if len(camera.ArchiveBindings) > 0 {
 			archiveStates[camera.AccessPoint] = map[string]ArchiveBindingState{}
 			for _, state := range camera.ArchiveBindings {
-				origin := strings.TrimSuffix(state.Origin, "/MultimediaStorage")
-				if originID, exists := storageIDs[origin]; exists {
-					state.Origin = originID
-				} else if origin != "" {
-					state.Origin = ""
-				}
 				archiveStates[camera.AccessPoint][state.StorageUID] = state
 			}
 		}
@@ -303,6 +297,12 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 		bindingProperties[binding.CameraRef][storageID] = binding.Properties
 	}
+	knownStorages := make(map[string]bool, len(storageIDs))
+	for _, uid := range storageIDs {
+		knownStorages[uid] = true
+	}
+	// Неполный снимок хранилищ не доказывает, что источника реплики нет.
+	sourceExists := func(uid string) bool { return knownStorages[uid] || !snapshot.ArchivesComplete }
 	for _, camera := range snapshot.Cameras {
 		properties := map[string]any{
 			"identifier": camera.DisplayID,
@@ -350,7 +350,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		} else if defaultArchive != "" {
 			defaultArchive = extid.FromNGP(defaultArchive)
 		}
-		archives, extraArchives := applyArchiveBindings(properties, bindingProperties[camera.AccessPoint], defaultArchive, archiveStates[camera.AccessPoint])
+		archives, extraArchives := applyArchiveBindings(properties, bindingProperties[camera.AccessPoint], defaultArchive, sourceExists)
 		if len(extraArchives) > 0 {
 			properties["extraArchives"] = extraArchives
 		}
@@ -456,9 +456,9 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 		}
 		for _, embedded := range device.Embedded {
 			properties := map[string]any{
-				"replication":  edgeProjection(cameras, archiveStates, storageIDs),
+				"replication":  edgeProjection(cameras, archiveStates, storageIDs, embedded.AccessPoint),
 				"ngpDeviceUID": device.UID, "edgeCameraUIDs": cameraIDs,
-				"edgeActiveArchives": edgeActiveArchives(cameras, archiveStates, storageIDs),
+				"edgeActiveArchives": edgeActiveArchives(cameras, archiveStates, storageIDs, embedded.AccessPoint),
 			}
 			addSourcedProperty(properties, "storage", "enabled", kinds.SourceIndex, embedded.Properties)
 			name := embedded.Name
@@ -733,11 +733,17 @@ func cameraLink(activated bool) string {
 	return "unknown"
 }
 
-func edgeActiveArchives(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string) map[string]string {
+// edgeReplica — реплика именно из этого встроенного хранилища: у реплики из другого архива источник другой
+// (стенд: docs/dev-notes/стенд-2.1-пробы.md:83).
+func edgeReplica(state ArchiveBindingState, embeddedAP string) bool {
+	return state.Replica && state.Origin == embeddedAP
+}
+
+func edgeActiveArchives(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string, embeddedAP string) map[string]string {
 	result := map[string]string{}
 	for _, camera := range cameras {
 		for storageUID, state := range states[camera.AccessPoint] {
-			if state.Replica {
+			if edgeReplica(state, embeddedAP) {
 				result[extid.FromNGP(camera.AccessPoint)] = storageIDs[storageUID]
 			}
 		}
@@ -745,14 +751,14 @@ func edgeActiveArchives(cameras []Camera, states map[string]map[string]ArchiveBi
 	return result
 }
 
-func edgeProjection(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string) map[string]any {
+func edgeProjection(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string, embeddedAP string) map[string]any {
 	mode := "off"
 	archiveID := ""
 	all := len(cameras) > 0
 	for _, camera := range cameras {
 		cameraArchive := ""
 		for storageUID, state := range states[camera.AccessPoint] {
-			if state.Replica {
+			if edgeReplica(state, embeddedAP) {
 				cameraArchive = storageUID
 				if archiveID == "" {
 					archiveID = storageIDs[storageUID]
@@ -773,10 +779,7 @@ func edgeProjection(cameras []Camera, states map[string]map[string]ArchiveBindin
 	return result
 }
 
-func bindingRecordMode(properties map[string]any, state ArchiveBindingState) (string, bool) {
-	if state.Replica {
-		return "replica", true
-	}
+func bindingRecordMode(properties map[string]any) (string, bool) {
 	if replica, _ := properties["replicaSrc"].(bool); replica {
 		return "replica", true
 	}

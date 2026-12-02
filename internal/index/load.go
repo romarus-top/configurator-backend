@@ -176,7 +176,7 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		}
 	}
 	storagesSeen := appendStorageSnapshot(&snapshot, storageUnits, storageNodes)
-	if err := loadFullBindings(ctx, src, snapshot.Bindings); err != nil {
+	if err := loadFullBindings(ctx, src, &snapshot); err != nil {
 		// Привязки остаются укороченными: у камер нет stream, preRecordSec и recordMode из NGP.
 		slog.Warn("чтение привязок архива NGP по uid не выполнено", "bindings", len(snapshot.Bindings), "error", err)
 	}
@@ -311,7 +311,9 @@ func loadFullDevices(ctx context.Context, src deviceSource, devices []Device) {
 // stream_index, streaming_id, prerecord_sec, day_depth и constant_recording NGP отдаёт только по uid привязки
 // (там же, :606-660, :837-858; стенд — docs/dev-notes/работа/stand_streambind.out.txt:11-15).
 // Привязка, которой нет в ответе, остаётся укороченной.
-func loadFullBindings(ctx context.Context, src deviceSource, bindings []Binding) error {
+func loadFullBindings(ctx context.Context, src deviceSource, snapshot *Snapshot) error {
+	bindings := snapshot.Bindings
+	defer snapshot.mergeReplicas()
 	uids := make([]string, 0, len(bindings))
 	for _, binding := range bindings {
 		if binding.UID != "" {

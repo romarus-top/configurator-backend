@@ -377,7 +377,7 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			return Refresh{}, fmt.Errorf("%w: хранилища %v %v", ErrNotFound, notFound, unreachable)
 		}
 		appendStorageSnapshot(&snapshot, units, storageNodes)
-		if err := loadFullBindings(ctx, src, snapshot.Bindings); err != nil {
+		if err := loadFullBindings(ctx, src, &snapshot); err != nil {
 			return Refresh{}, err
 		}
 		snapshot.ArchivesComplete = indexArchivesComplete(idx)
@@ -652,7 +652,7 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 		snapshot.Nodes = append(snapshot.Nodes, nodeSet[uid])
 	}
 	appendStorageSnapshot(&snapshot, units, storageNodes)
-	if err := loadFullBindings(ctx, src, snapshot.Bindings); err != nil {
+	if err := loadFullBindings(ctx, src, &snapshot); err != nil {
 		return nil, err
 	}
 	built, err := Rebuild(snapshot, idx)
@@ -711,6 +711,22 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 			}
 		}
 	}
+	removedStorages := map[string]bool{}
+	for _, storageUID := range req.RemovedStorages {
+		removedStorages[extid.FromNGP(storageUID)] = true
+	}
+	sourceExists := func(uid string) bool {
+		if removedStorages[uid] {
+			return false
+		}
+		if _, ok := out.Storages[uid]; ok {
+			return true
+		}
+		if _, ok := idx.entry(uid); ok {
+			return true
+		}
+		return !indexArchivesComplete(idx)
+	}
 	for uid := range affected {
 		fresh, ok := out.Fresh[uid]
 		if !ok {
@@ -751,7 +767,7 @@ func readStorageRefresh(ctx context.Context, src CameraSource, kv unitver.KV, ve
 		}
 		fresh.Entry.Properties = cloneProperties(fresh.Entry.Properties)
 		var extraArchives []ExtraArchive
-		fresh.Entry.Archives, extraArchives = applyArchiveBindings(fresh.Entry.Properties, bindings, fresh.defaultArchive, nil)
+		fresh.Entry.Archives, extraArchives = applyArchiveBindings(fresh.Entry.Properties, bindings, fresh.defaultArchive, sourceExists)
 		if len(extraArchives) > 0 {
 			fresh.Entry.Properties["extraArchives"] = extraArchives
 		}
@@ -1243,6 +1259,12 @@ func appendStorageSnapshot(snapshot *Snapshot, units []ngp.Unit, nodes map[strin
 				snapshot.Bindings = append(snapshot.Bindings, Binding{
 					UID: child.UID, StorageUID: storage.UID, CameraRef: cameraRef, Properties: child.Properties,
 				})
+			case "Replication":
+				// Реплика отдаётся ребёнком хранилища со свойствами: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:2619-2643, :791-812.
+				replica := Replica{StorageUID: storage.UID}
+				replica.CameraRef, _ = child.Properties["camera_ref"].(string)
+				replica.Origin, _ = child.Properties["replication_archive"].(string)
+				snapshot.Replicas = append(snapshot.Replicas, replica)
 			}
 		}
 	}

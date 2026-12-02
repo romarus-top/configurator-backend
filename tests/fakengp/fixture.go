@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // Unit — объект набора. uid хранится как есть (ADR-015).
@@ -149,10 +150,13 @@ type Store struct {
 	DeviceModels     map[string][]string
 	Files            []FoundFile // файлы и папки томов вне конфигурации (findVolumes)
 	PosDevices       []PosDevice // кассы: DeviceIpint с TextEventSource (X9)
-	multiChannel     bool
-	revision         uint64
-	detectorSeq      uint64
-	sharedETags      map[string]string
+	// HistoryBegin — начало записи StorageSource привязки по depthDays набора, мс NGP.
+	HistoryBegin map[string]int64
+	depthDays    map[string]float64 // status.observed.depthDays камер набора
+	multiChannel bool
+	revision     uint64
+	detectorSeq  uint64
+	sharedETags  map[string]string
 }
 
 type fixtureFile struct {
@@ -167,7 +171,8 @@ type fixtureFile struct {
 		Status     struct {
 			Link     string `json:"link"`
 			Observed struct {
-				Disks []any `json:"disks"`
+				Disks     []any    `json:"disks"`
+				DepthDays *float64 `json:"depthDays"`
 			} `json:"observed"`
 		} `json:"status"`
 	} `json:"units"`
@@ -236,6 +241,7 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 		return nil, fmt.Errorf("набор после патча: %w", err)
 	}
 	st := &Store{
+		depthDays:    map[string]float64{},
 		Timezone:     f.Timezone,
 		MeUserID:     f.Me.UserID,
 		byUID:        map[string]Unit{},
@@ -260,6 +266,9 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 	}
 	for _, u := range f.Units {
 		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, ParentID: u.ParentID, Folders: u.Folders, Props: u.Properties, Link: u.Status.Link}
+		if u.Kind == "camera" && u.Status.Observed.DepthDays != nil {
+			st.depthDays[u.UID] = *u.Status.Observed.DepthDays
+		}
 		if u.Kind == "server" && len(u.Status.Observed.Disks) > 0 {
 			// Диски сервера из набора — корни ListDirectory этого узла (fakeRoots).
 			if unit.Props == nil {
@@ -571,6 +580,9 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 				st.Bindings = append(st.Bindings, Binding{
 					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: bindingProperties(camera.Props),
 				})
+				if days, ok := st.depthDays[camera.UID]; ok {
+					st.seedHistoryBegin(st.Bindings[len(st.Bindings)-1], days)
+				}
 			}
 		}
 		extra, _ := camera.Props["extraArchives"].([]any)
@@ -581,6 +593,9 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 				st.Bindings = append(st.Bindings, Binding{
 					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: bindingProperties(entry),
 				})
+				if days, ok := entry["depthDays"].(float64); ok {
+					st.seedHistoryBegin(st.Bindings[len(st.Bindings)-1], days)
+				}
 			}
 		}
 	}
@@ -643,4 +658,16 @@ func mergePatch(target, patch any) any {
 		t[k] = mergePatch(t[k], v)
 	}
 	return t
+}
+
+// historyBase — одна база времени на процесс: две загрузки одного набора дают одинаковые данные.
+var historyBase = time.Now()
+
+// seedHistoryBegin запоминает начало записи источника привязки: «depthDays суток назад» от historyBase.
+func (st *Store) seedHistoryBegin(binding Binding, days float64) {
+	if st.HistoryBegin == nil {
+		st.HistoryBegin = map[string]int64{}
+	}
+	begin := historyBase.Add(-time.Duration(days * float64(24*time.Hour)))
+	st.HistoryBegin[bindingSourceAccessPoint(binding)] = historyMilliseconds(begin)
 }

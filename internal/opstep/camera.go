@@ -339,6 +339,9 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		if result, ok := recordPlanFailure(item, recordErr); ok {
 			return result
 		}
+		if recordErr != nil && !failed && !writeFailed && len(changes) == 0 && writeSpec.Folders == nil {
+			return addCallFailure(item, recordErr)
+		}
 		writeFailed = writeFailed || failed || recordErr != nil
 	}
 	var afterRead cameraRead

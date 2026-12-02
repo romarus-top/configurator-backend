@@ -48,8 +48,10 @@ type Replication struct {
 	BackupSource        string
 }
 
-// DefaultArchive — явный выбор основного архива камеры.
+// DefaultArchive — явный выбор основного архива камеры. ChannelUID — видеоканал из чтения камеры;
+// пустой выводится из точки доступа.
 type DefaultArchive struct {
+	ChannelUID         string
 	CameraAccessPoint  string
 	ArchiveAccessPoint string
 }
@@ -121,6 +123,24 @@ func (c *Conn) archiveUnits(ctx context.Context, uids []string) (map[string]Unit
 			result[unit.UID] = unit
 		}
 	}
+}
+
+// ArchiveSources читает источники записи камеры по хранилищам одним чтением топологии: живые дорожки и реплики.
+func (c *Conn) ArchiveSources(ctx context.Context, cameraUID string) (map[string][]string, error) {
+	camera, err := c.archiveCamera(ctx, cameraUID)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string][]string{}
+	for _, binding := range camera.GetArchiveBindings() {
+		storage := strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage")
+		for _, source := range binding.GetSources() {
+			if source.GetMediaSource() == cameraUID {
+				out[storage] = append(out[storage], source.GetAccessPoint())
+			}
+		}
+	}
+	return out, nil
 }
 
 // ArchiveContexts читает привязки камеры из FULL-топологии и их свойства потоковым ListUnitsStream.
@@ -225,7 +245,10 @@ func (c *Conn) ChangeArchiveContexts(ctx context.Context, plan ArchiveContextPla
 	}
 	changed := append([]UnitChange(nil), plan.Changed...)
 	if plan.DefaultArchive != nil {
-		channel := AccessPointCanonicalUID(plan.DefaultArchive.CameraAccessPoint)
+		channel := plan.DefaultArchive.ChannelUID
+		if channel == "" {
+			channel = AccessPointCanonicalUID(plan.DefaultArchive.CameraAccessPoint)
+		}
 		if channel == "" {
 			return ChangeResult{}, notSentError{fmt.Errorf("ngp: неизвестная точка камеры")}
 		}

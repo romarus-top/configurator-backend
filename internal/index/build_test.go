@@ -409,7 +409,7 @@ func TestArchiveBindingRecordFields(t *testing.T) {
 	snapshot.Bindings = append(snapshot.Bindings, Binding{
 		StorageUID: "archive-second", CameraRef: testCameraUID,
 		Properties: map[string]any{
-			"constant_recording": false, "replicaSrc": true, "origin": testStorageUID,
+			"constant_recording": false, "replicaSrc": true, "origin": testStorageUID + "/MultimediaStorage",
 			"day_depth": int32(20), "prerecord_sec": int32(5), "stream_index": "0", "specific_fps": 0.016,
 		},
 	})
@@ -437,7 +437,9 @@ func TestEmbeddedStorageEdgeProjection(t *testing.T) {
 		UID: testDeviceUID + "/EmbeddedStorage.0", AccessPoint: testDeviceUID + "/MultimediaStorage.0",
 		Properties: map[string]any{"enabled": true},
 	}}
-	snapshot.Cameras[0].ArchiveBindings = []ArchiveBindingState{{StorageUID: testStorageUID, Replica: true}}
+	snapshot.Cameras[0].ArchiveBindings = []ArchiveBindingState{{
+		StorageUID: testStorageUID, Replica: true, Origin: testDeviceUID + "/MultimediaStorage.0",
+	}}
 	idx := buildTestIndex(t, snapshot)
 	storage, err := idx.Get(extid.FromNGP(testDeviceUID + "/EmbeddedStorage.0"))
 	if err != nil {
@@ -452,6 +454,20 @@ func TestEmbeddedStorageEdgeProjection(t *testing.T) {
 	}
 	if storage.Properties["enabled"] != true {
 		t.Fatalf("enabled: %#v", storage.Properties["enabled"])
+	}
+
+	// Реплика из другого архива забирает не со встроенного хранилища.
+	snapshot.Cameras[0].ArchiveBindings[0].Origin = "archive-second/MultimediaStorage"
+	storage, err = buildTestIndex(t, snapshot).Get(storage.UID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replication, _ = storage.Properties["replication"].(map[string]any)
+	if replication["mode"] != "off" || replication["archiveId"] != nil {
+		t.Fatalf("реплика из архива: replication = %#v", replication)
+	}
+	if active, _ := storage.Properties["edgeActiveArchives"].(map[string]string); len(active) != 0 {
+		t.Fatalf("реплика из архива: edgeActiveArchives = %v", active)
 	}
 
 	snapshot.Cameras[0].ArchiveBindings = nil

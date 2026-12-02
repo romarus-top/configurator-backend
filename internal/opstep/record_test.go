@@ -130,7 +130,7 @@ func TestRecordPlanExecutesWhole(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(replications) != 1 || replications[0].Origin != extra.NGPUID {
+	if len(replications) != 1 || replications[0].Origin != extra.NGPUID+"/MultimediaStorage" {
 		t.Fatalf("итоговые репликации: %+v", replications)
 	}
 	full, err := index.BuildVersioned(e.ctx, e.conn, nil, nil, e.idx)
@@ -143,5 +143,19 @@ func TestRecordPlanExecutesWhole(t *testing.T) {
 	}
 	if camera.Properties["recordMode"] != "replica" || camera.Properties["replicaFrom"] != extra.UID {
 		t.Fatalf("чтение после перестроения: %#v", camera.Properties)
+	}
+}
+
+// Смена основного архива камеры: канал для default_archive берётся из чтения камеры, а не выводится из точки.
+func TestPatchSwitchesPrimaryArchive(t *testing.T) {
+	e := newStepEnv(t)
+	other := otherStepArchive(t, e)
+	item := stepItem(t, "patch", map[string]any{"properties": map[string]any{
+		"archiveId": other.UID, "recordMode": "always",
+	}})
+	result := e.stepper(time.Minute).Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+	assertStepCode(t, result, "ok", "")
+	if got := archiveContextFor(t, e, other); !got.IsDefault || !got.ConstantRecording {
+		t.Fatalf("новый основной ArchiveContext: %+v", got)
 	}
 }

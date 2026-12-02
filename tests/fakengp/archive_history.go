@@ -83,11 +83,18 @@ func (s *Server) historyLocked(req *archivepb.GetHistory2Request) (*archivepb.Ge
 	configured, exists := s.historyIntervals[req.GetAccessPoint()]
 	if !exists {
 		for _, binding := range s.store.Bindings {
-			if bindingSourceAccessPoint(binding) == req.GetAccessPoint() && boolValue("constant_recording", binding.Props["constant_recording"]) {
-				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.
-				configured = []archiveHistoryInterval{{begin: 0, end: math.MaxInt64}}
-				break
+			if bindingSourceAccessPoint(binding) != req.GetAccessPoint() {
+				continue
 			}
+			historyBegin, seeded := s.store.HistoryBegin[req.GetAccessPoint()]
+			switch {
+			case boolValue("constant_recording", binding.Props["constant_recording"]):
+				// Открытый интервал постоянной записи; MaxInt64 не раскрывается в time.Time при календаре.
+				configured = []archiveHistoryInterval{{begin: historyBegin, end: math.MaxInt64}}
+			case seeded:
+				configured = []archiveHistoryInterval{{begin: historyBegin, end: historyMilliseconds(time.Now())}}
+			}
+			break
 		}
 	}
 	intervals := append([]archiveHistoryInterval(nil), configured...)

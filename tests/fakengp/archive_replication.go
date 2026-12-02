@@ -37,6 +37,12 @@ func (s *Server) addReplicationLocked(resp *configpb.ChangeConfigResponse, paren
 		addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "camera or replication archive is not found")
 		return
 	}
+	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:1875-1905 — источник ищется по точке архива и должен
+	// иметь привязку этой камеры; встроенный архив — точка <устройство>/MultimediaStorage.N.
+	if !s.replicationOriginKnown(origin, cameraRef) {
+		addChangeFailure(resp, child, configpb.EConfigurationError_CONFIG_ERROR_NOT_FOUND, "replication archive not found: "+origin)
+		return
+	}
 	for _, replication := range s.store.Replications {
 		if replication.StorageUID == storage.UID && replication.CameraRef == cameraRef {
 			addChangeFailureProps(resp, child, configpb.EConfigurationError_CONFIG_ERROR_INVALID_ARGUMENT, "context already exists", "camera_ref")
@@ -136,4 +142,23 @@ func (s *Server) replicationByUID(uid string) (Replication, bool) {
 		}
 	}
 	return Replication{}, false
+}
+
+func (s *Server) replicationOriginKnown(origin, cameraRef string) bool {
+	for _, binding := range s.store.Bindings {
+		if binding.CameraRef == cameraRef && binding.StorageUID+"/MultimediaStorage" == origin {
+			return true
+		}
+	}
+	for _, embedded := range s.store.EmbeddedStorages {
+		if embedded.AccessPoint != origin {
+			continue
+		}
+		for _, camera := range s.store.Cameras {
+			if camera.VideoAP == cameraRef && camera.DeviceUID == embedded.DeviceUID {
+				return true
+			}
+		}
+	}
+	return false
 }
