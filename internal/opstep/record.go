@@ -59,7 +59,22 @@ func mergeRecordValues(entry index.Entry, values map[string]any) index.Entry {
 		properties[name] = value
 	}
 	merged, _ := unitpatch.Merge(entry, unitpatch.Patch{Properties: properties})
-	return merged
+	return withoutZeroRetention(merged)
+}
+
+// withoutZeroRetention — нулевой срок записи в NGP означает «своего срока нет», индекс его не показывает
+// (index.ownRetention): план записи сравнивается с прочитанным в том же виде.
+func withoutZeroRetention(entry index.Entry) index.Entry {
+	if value := entry.Properties["retentionDays"]; value != nil && int32Or(value, 1) == 0 {
+		delete(entry.Properties, "retentionDays")
+	}
+	rows := index.ExtraArchivesOf(entry)
+	for i, row := range rows {
+		if row.RetentionDays != nil && int32Or(row.RetentionDays, 1) == 0 {
+			rows[i].RetentionDays = nil
+		}
+	}
+	return entry
 }
 
 func comparisonValues(entry index.Entry, spec patchSpec) map[string]any {
@@ -196,7 +211,7 @@ func (s *Stepper) recordPlans(ctx context.Context, conn *ngp.Conn, read cameraRe
 			return archivePlan, replicationPlan, "", &recordPlanError{code: "VALIDATION_FAILED", field: row.field + "/archiveId"}
 		}
 		wanted[archive.NGPUID] = true
-		props := recordContextProps(row, mainPreRecord, archive)
+		props := recordContextProps(row, mainPreRecord)
 		props["camera_ref"] = read.entry.NGPUID
 		if row.values["stream"] != nil {
 			props["stream_index"] = s.recordStream(read, row.values["stream"])
@@ -278,7 +293,7 @@ func clearDefaultAfterRemoval(desired index.Entry, currentDefault string) string
 	return currentDefault
 }
 
-func recordContextProps(row desiredRecord, mainPreRecord any, archive index.Entry) map[string]any {
+func recordContextProps(row desiredRecord, mainPreRecord any) map[string]any {
 	props := map[string]any{
 		"constant_recording": row.mode == "always",
 		"specific_fps":       recordFPS(row.values["decimation"]),
@@ -288,11 +303,8 @@ func recordContextProps(row desiredRecord, mainPreRecord any, archive index.Entr
 	} else if row.field != "/properties" && mainPreRecord != nil {
 		props["prerecord_sec"] = int32Or(mainPreRecord, 0)
 	}
-	if value := row.values["retentionDays"]; value != nil {
-		props["day_depth"] = int32Or(value, 0)
-	} else if value := archive.Properties["retentionDays"]; value != nil {
-		props["day_depth"] = int32Or(value, 0)
-	}
+	// Нет своего срока — 0: срок хранилища действует и без подстановки (../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:73-77).
+	props["day_depth"] = int32Or(row.values["retentionDays"], 0)
 	return props
 }
 

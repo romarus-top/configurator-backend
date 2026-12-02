@@ -221,8 +221,7 @@ func TestA8EdgeMemorySurvivesRestart(t *testing.T) {
 	for _, unit := range fixture["units"].([]map[string]any) {
 		if unit["uid"] == edgeSecond {
 			properties := unit["properties"].(map[string]any)
-			// Свой срок: закрепление унаследованного срока проверяет TestA8RecordPatch…/inherited.
-			properties["recordMode"], properties["retentionDays"] = "none", 25
+			properties["recordMode"] = "none"
 		}
 	}
 	s.resetFixture(t, fixture)

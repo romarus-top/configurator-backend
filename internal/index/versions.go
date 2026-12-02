@@ -126,6 +126,9 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 		for _, prop := range []string{"retentionDays", "preRecordSec", "stream"} {
 			addSourcedProperty(properties, "camera", prop, kinds.SourceArchiveBinding, bindings[primary])
 		}
+		if !ownRetention(properties["retentionDays"]) {
+			delete(properties, "retentionDays")
+		}
 		if mode, ok := bindingRecordMode(bindings[primary]); ok {
 			properties["recordMode"] = mode
 		}
@@ -149,7 +152,7 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 			}
 			for _, prop := range []string{"retentionDays", "stream"} {
 				if source, ok := kinds.Source("camera", prop); ok {
-					if value, exists := bindings[archiveID][source.Name]; exists {
+					if value, exists := bindings[archiveID][source.Name]; exists && (prop != "retentionDays" || ownRetention(value)) {
 						values[prop] = value
 					}
 				}
@@ -168,6 +171,21 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 		}
 	}
 	return ordered, compactExtraArchives(extra)
+}
+
+// ownRetention — у записи свой срок. day_depth=0 значит, что его нет: NGP берёт более строгий из сроков источника и
+// хранилища, нулевой не ограничивает (../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:28-33, :73-77).
+func ownRetention(value any) bool {
+	switch value := value.(type) {
+	case int32:
+		return value != 0
+	case int:
+		return value != 0
+	case float64:
+		return value != 0
+	default:
+		return value != nil
+	}
 }
 
 func extraString(value any) string {

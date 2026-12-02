@@ -191,6 +191,9 @@ func TestCameraCardProperties(t *testing.T) {
 		"recordMode": "always",
 		// ArchiveContext.day_depth привязки к основному хранилищу (retentionDays камеры набора).
 		"retentionDays": int32(45),
+		// Набор предзапись и поток не задаёт, NGP отдаёт их всегда: 0 и основной поток.
+		"stream":       "main",
+		"preRecordSec": int32(0),
 		// DeviceIpint.user полного устройства (план 1.1, раздел 3.2); подделка по умолчанию — fake-camera-login.
 		"login": "fake-camera-login",
 	}

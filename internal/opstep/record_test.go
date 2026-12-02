@@ -1,6 +1,8 @@
 package opstep_test
 
 import (
+	"encoding/json"
+	"reflect"
 	"testing"
 	"time"
 
@@ -157,5 +159,95 @@ func TestPatchSwitchesPrimaryArchive(t *testing.T) {
 	assertStepCode(t, result, "ok", "")
 	if got := archiveContextFor(t, e, other); !got.IsDefault || !got.ConstantRecording {
 		t.Fatalf("новый основной ArchiveContext: %+v", got)
+	}
+}
+
+const inheritedCamera = "30000041-0000-4000-8000-000000000000" // без своего срока: действует срок хранилища
+
+func stepCameraProps(t *testing.T, e *stepEnv, uid string) map[string]any {
+	t.Helper()
+	full, err := index.BuildVersioned(e.ctx, e.conn, nil, nil, e.idx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry, err := full.Get(uid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return entry.Properties
+}
+
+// А8-2: срок хранилища — умолчание (../consolem/api/BACKEND.md:220), правка записи его за камерой не закрепляет.
+func TestRecordPatchKeepsInheritedRetention(t *testing.T) {
+	for _, name := range []string{"same archive", "other archive"} {
+		t.Run(name, func(t *testing.T) {
+			e := newStepEnv(t)
+			properties := map[string]any{"preRecordSec": 9}
+			if name == "other archive" {
+				properties["archiveId"] = otherStepArchive(t, e).UID
+				properties["extraArchives"] = []any{map[string]any{"archiveId": stepArchive, "recordMode": "always", "stream": "main"}}
+			}
+			before := stepCameraProps(t, e, inheritedCamera)
+			if _, exists := before["retentionDays"]; exists {
+				t.Fatalf("у камеры набора свой срок: %v", before["retentionDays"])
+			}
+			item := stepItem(t, "patch", map[string]any{"properties": properties})
+			item.TargetID = inheritedCamera
+			stepper := e.stepper(time.Minute)
+			changed := stepper.Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+			assertStepCode(t, changed, "ok", "")
+			assertNoDayDepth := func(label string) {
+				t.Helper()
+				contexts, err := e.conn.ArchiveContexts(e.ctx, inheritedCamera)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, item := range contexts {
+					if item.DayDepth != 0 {
+						t.Errorf("%s: day_depth %s = %d, ожидали 0", label, item.StorageUID, item.DayDepth)
+					}
+				}
+			}
+			assertNoDayDepth("после правки")
+
+			original := "op-original"
+			op := stepOp(changed.Item)
+			op.RevertOf = &original
+			reverted := stepper.Exec(e.ctx, e.conn, op, changed.Item, oprun.Prepared{})
+			assertStepCode(t, reverted, "ok", "")
+			assertNoDayDepth("после отката")
+			after := stepCameraProps(t, e, inheritedCamera)
+			for _, prop := range []string{"archiveId", "recordMode", "preRecordSec", "retentionDays"} {
+				if !reflect.DeepEqual(after[prop], before[prop]) {
+					t.Errorf("после отката %s = %#v, ожидали %#v", prop, after[prop], before[prop])
+				}
+			}
+		})
+	}
+}
+
+// retentionDays: 0 в NGP — своего срока нет: запись плана сравнима с прочитанной (нет поля), иначе исход unknown.
+func TestRecordPatchZeroRetentionIsInherited(t *testing.T) {
+	e := newStepEnv(t)
+	stepper := e.stepper(time.Minute)
+	for i, days := range []int{20, 0} {
+		item := stepItem(t, "patch", map[string]any{"properties": map[string]any{"retentionDays": days}})
+		item.TargetID = inheritedCamera
+		result := stepper.Exec(e.ctx, e.conn, stepOp(item), item, oprun.Prepared{})
+		assertStepCode(t, result, "ok", "")
+		var want, wantPlan any
+		if days != 0 {
+			want, wantPlan = int32(days), float64(days)
+		}
+		var plan map[string]any
+		if err := json.Unmarshal(result.Item.Undo.After, &plan); err != nil {
+			t.Fatal(err)
+		}
+		if plan["retentionDays"] != wantPlan {
+			t.Errorf("шаг %d: план retentionDays = %#v, ожидали %#v", i, plan["retentionDays"], wantPlan)
+		}
+		if got := stepCameraProps(t, e, inheritedCamera)["retentionDays"]; got != want {
+			t.Errorf("шаг %d: retentionDays = %#v, ожидали %#v", i, got, want)
+		}
 	}
 }

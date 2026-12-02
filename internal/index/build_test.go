@@ -431,6 +431,26 @@ func TestArchiveBindingRecordFields(t *testing.T) {
 	}
 }
 
+// day_depth=0 — своего срока нет, действует срок хранилища: ../ngp.axxon/mmss/VideoFileSystem/VFS.cpp:28-33, :76.
+func TestArchiveBindingZeroDayDepthIsInherited(t *testing.T) {
+	snapshot := testSnapshot()
+	snapshot.Bindings[0].Properties = map[string]any{"is_default": true, "constant_recording": true, "day_depth": int32(0)}
+	snapshot.Storages = append(snapshot.Storages, Storage{UID: "archive-second", NodeUID: testNodeUID, Name: "Второй"})
+	snapshot.Bindings = append(snapshot.Bindings, Binding{
+		StorageUID: "archive-second", CameraRef: testCameraUID,
+		Properties: map[string]any{"constant_recording": true, "day_depth": int32(0)},
+	})
+
+	camera := getTestEntry(t, buildTestIndex(t, snapshot), testCameraUID)
+	if value, exists := camera.Properties["retentionDays"]; exists {
+		t.Errorf("retentionDays камеры = %#v, ожидали отсутствие", value)
+	}
+	rows := ExtraArchivesOf(camera)
+	if len(rows) != 1 || rows[0].RetentionDays != nil {
+		t.Errorf("дополнительная запись: %#v", rows)
+	}
+}
+
 func TestEmbeddedStorageEdgeProjection(t *testing.T) {
 	snapshot := testSnapshot()
 	snapshot.Devices[0].Embedded = []EmbeddedStorage{{

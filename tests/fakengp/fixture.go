@@ -347,6 +347,20 @@ func deviceProperties(cameraProps map[string]any) map[string]any {
 	return props
 }
 
+// fixtureBindingProperties — привязка набора. NGP отдаёт stream_index всегда, без выбора — основной поток:
+// ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:650-660.
+func fixtureBindingProperties(camera Camera, record map[string]any) map[string]any {
+	props := bindingProperties(record)
+	stream, _ := record["stream"].(string)
+	if stream == "" && len(camera.Streams) > 0 {
+		stream, _ = camera.Streams[0].Props["streamId"].(string)
+	}
+	if stream != "" {
+		props["stream_index"] = stream
+	}
+	return props
+}
+
 func bindingProperties(cameraProps map[string]any) map[string]any {
 	props := map[string]any{}
 	// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:586-621 — свойства ArchiveContext.
@@ -606,7 +620,7 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 			if _, ok := storageByUID[storageUID]; ok {
 				// NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:694-723 — camera_ref хранит точку доступа камеры.
 				st.Bindings = append(st.Bindings, Binding{
-					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: bindingProperties(camera.Props),
+					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: fixtureBindingProperties(camera, camera.Props),
 				})
 				if days, ok := st.depthDays[camera.UID]; ok {
 					st.seedHistoryBegin(st.Bindings[len(st.Bindings)-1], days)
@@ -619,7 +633,7 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 			storageUID, _ := entry["archiveId"].(string)
 			if _, ok := storageByUID[storageUID]; ok && storageUID != "" {
 				st.Bindings = append(st.Bindings, Binding{
-					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: bindingProperties(entry),
+					StorageUID: storageUID, CameraRef: camera.VideoAP, Props: fixtureBindingProperties(camera, entry),
 				})
 				if days, ok := entry["depthDays"].(float64); ok {
 					st.seedHistoryBegin(st.Bindings[len(st.Bindings)-1], days)

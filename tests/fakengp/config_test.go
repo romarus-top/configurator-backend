@@ -414,11 +414,19 @@ func TestFakeStorageHasVolumesAndBindings(t *testing.T) {
 		t.Error("у ребёнка хранилища ArchiveContext полные свойства")
 	}
 	binding = listFakeUnits(t, e, tok, 0, binding.GetUid()).GetUnits()[0]
-	// retentionDays: 45 у камеры набора → day_depth привязки; prerecord_sec и streaming_id набор не задаёт.
+	// retentionDays: 45 у камеры набора → day_depth привязки; streaming_id набор не задаёт. prerecord_sec NGP
+	// отдаёт всегда, без значения — 0, stream_index — основной поток
+	// (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:625, :631, :650-660).
 	if prop := fakeProperty(binding, "day_depth"); prop == nil || prop.GetValueInt32() != 45 {
 		t.Error("у ArchiveContext day_depth != 45")
 	}
-	if fakeProperty(binding, "prerecord_sec") != nil || fakeProperty(binding, "streaming_id") != nil {
+	if prop := fakeProperty(binding, "prerecord_sec"); prop == nil || prop.GetValueInt32() != 0 {
+		t.Errorf("prerecord_sec = %v, ожидали 0", prop)
+	}
+	if prop := fakeProperty(binding, "stream_index"); prop == nil || prop.GetValueString() != "main" {
+		t.Errorf("stream_index = %v, ожидали основной поток", prop)
+	}
+	if fakeProperty(binding, "streaming_id") != nil {
 		t.Error("у ArchiveContext свойство, которого нет в наборе")
 	}
 
