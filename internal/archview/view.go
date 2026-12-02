@@ -35,16 +35,16 @@ type NGP interface {
 	Calendar(context.Context, string, time.Time, time.Time) ([]time.Time, error)
 	ListBookmarks(context.Context, time.Time, time.Time, string) ([]ngp.Bookmark, error)
 	CreateBookmark(context.Context, ngp.Bookmark) (ngp.Bookmark, error)
+	UserLogins(context.Context) (map[string]string, error)
 }
 
 // Camera — камера консоли и сведения о её хранилищах, которые нельзя вывести из истории NGP.
 type Camera struct {
-	UID              string
-	AccessPoint      string
-	Location         *time.Location
-	DeviceArchives   map[string]bool
-	BackfillArchives map[string]bool
-	ArchiveServers   map[string]string
+	UID            string
+	AccessPoint    string
+	Location       *time.Location
+	DeviceArchives map[string]bool
+	ArchiveServers map[string]string
 }
 
 // Service не хранит состояние шкалы: идентификаторы вычисляются одинаково на всех экземплярах.
@@ -118,8 +118,6 @@ func (s *Service) tracks(ctx context.Context, camera Camera) ([]track, error) {
 		kind := "live"
 		if camera.DeviceArchives[archive.StorageUID] {
 			kind = "device"
-		} else if camera.BackfillArchives[archive.StorageUID] {
-			kind = "backfill"
 		}
 		for _, source := range archive.Sources {
 			if source.AccessPoint == "" {
@@ -190,7 +188,7 @@ func (s *Service) TimelinePage(ctx context.Context, camera Camera, from, to time
 		history, callErr := s.ngp.History(callCtx, track.source, from, to)
 		cancel()
 		if historyUnavailable(track, history, callErr) {
-			unavailable[track.archive] = Unavailable{What: "volume", ID: extid.FromNGP(track.archive), Reason: unavailableReason(history, callErr)}
+			unavailable[unavailableKey(track)] = unavailableForTrack(track, history, callErr)
 			continue
 		}
 		if callErr != nil {
@@ -240,9 +238,6 @@ func (s *Service) TimelinePage(ctx context.Context, camera Camera, from, to time
 		start = sort.Search(len(items), func(i int) bool {
 			return items[i].Start.After(mark.Start) || items[i].Start.Equal(mark.Start) && items[i].SpanID > mark.ID
 		})
-		if start == len(items) {
-			return Page{}, ErrInvalidCursor
-		}
 	}
 	end := min(len(items), start+limit)
 	page := Page{Items: items[start:end], Unavailable: unavailableValues(unavailable)}
@@ -264,6 +259,20 @@ func historyUnavailable(track track, history ngp.History, err error) bool {
 	}
 	code := status.Code(err)
 	return code == codes.Unavailable || code == codes.DeadlineExceeded
+}
+
+func unavailableKey(track track) string {
+	if track.server != "" {
+		return "server:" + track.server
+	}
+	return track.archive
+}
+
+func unavailableForTrack(track track, history ngp.History, err error) Unavailable {
+	if track.server != "" {
+		return Unavailable{What: "server", ID: track.server, Reason: unavailableReason(history, err)}
+	}
+	return Unavailable{What: "volume", ID: extid.FromNGP(track.archive), Reason: unavailableReason(history, err)}
 }
 
 func unavailableReason(history ngp.History, err error) string {
@@ -348,7 +357,7 @@ func (s *Service) Days(ctx context.Context, camera Camera, from, to time.Time) (
 		if callErr != nil {
 			code := status.Code(callErr)
 			if code == codes.Unavailable || code == codes.DeadlineExceeded {
-				unavailable[track.archive] = Unavailable{What: "volume", ID: extid.FromNGP(track.archive), Reason: callErr.Error()}
+				unavailable[unavailableKey(track)] = unavailableForTrack(track, ngp.History{}, callErr)
 				continue
 			}
 			return RecordingDays{}, callErr
@@ -391,13 +400,20 @@ type BookmarkPage struct {
 	NextCursor string     `json:"nextCursor,omitempty"`
 }
 
-func convertBookmark(value ngp.Bookmark, cameraUID, login string) Bookmark {
+func convertBookmark(value ngp.Bookmark, cameraUID, login, userID string, logins map[string]string) Bookmark {
+	by := value.UserID
+	if value.UserID == userID {
+		by = login
+	} else if known := logins[value.UserID]; known != "" {
+		by = known
+	}
 	result := Bookmark{
 		ID: value.ID, DeviceID: cameraUID, Note: value.Message, Occurred: value.Begin,
-		At: value.CreationTime, By: login, Type: "moment",
+		At: value.CreationTime, By: by, Type: "moment",
 	}
 	if value.End.Sub(value.Begin) <= time.Millisecond && !value.CreationTime.Before(value.Begin) && value.CreationTime.Sub(value.Begin) < time.Second {
-		// NGP не хранит признак «occurred не задан»: у текущего момента at и occurred совпадают.
+		// NGP хранит только границы. Контракт требует occurred == at у момента «сейчас»,
+		// поэтому момент, созданный меньше секунды назад, считается текущим и при повторном чтении.
 		result.At = result.Occurred
 	}
 	if value.End.Sub(value.Begin) > time.Millisecond {
@@ -423,12 +439,20 @@ func (s *Service) BookmarksPage(ctx context.Context, user ngp.Session, camera Ca
 	if err != nil {
 		return BookmarkPage{}, err
 	}
+	// Список пользователей нужен только чужим отметкам; без прав на него автор — UserID.
+	var logins map[string]string
+	for _, value := range values {
+		if value.UserID != user.UserID {
+			logins, _ = s.ngp.UserLogins(ctx)
+			break
+		}
+	}
 	items := make([]Bookmark, 0, len(values))
 	for _, value := range values {
 		if !value.End.After(from) || !value.Begin.Before(to) {
 			continue
 		}
-		items = append(items, convertBookmark(value, camera.UID, user.Login))
+		items = append(items, convertBookmark(value, camera.UID, user.Login, user.UserID, logins))
 	}
 	sort.Slice(items, func(i, j int) bool {
 		if items[i].At.Equal(items[j].At) {
@@ -500,7 +524,7 @@ func (s *Service) CreateBookmark(ctx context.Context, user ngp.Session, camera C
 		}
 		for _, value := range values {
 			if value.ID == created.ID {
-				return convertBookmark(value, camera.UID, user.Login), nil
+				return convertBookmark(value, camera.UID, user.Login, user.UserID, nil), nil
 			}
 		}
 		if !s.Now().Before(deadline) {

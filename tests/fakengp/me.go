@@ -82,6 +82,18 @@ func (ss securityServer) ListUserGlobalPermissions(_ context.Context, _ *emptypb
 	}}, nil
 }
 
+// ListUsers отдаёт учётки набора одной страницей.
+// UNVERIFIED: права USER_RIGHTS_SETUP_ACCESS_ALL и разбивка на страницы в подделке не моделируются.
+func (ss securityServer) ListUsers(_ context.Context, _ *securitypb.ListUsersRequest) (*securitypb.ListUsersResponse, error) {
+	ss.s.mu.Lock()
+	defer ss.s.mu.Unlock()
+	resp := &securitypb.ListUsersResponse{}
+	for _, user := range ss.s.users {
+		resp.Users = append(resp.Users, &securitypb.User{Index: user.ID, Login: user.Login, Name: user.Name, Enabled: user.Enabled})
+	}
+	return resp, nil
+}
+
 // GetTimeZone отдаёт пояс из набора (Store.Timezone, с учётом патча набора).
 // NGP: ../ngp.axxon/BL/NativeBL/TimeZonesManager.cpp:215-237 (Linux: timezone_id — IANA,
 // timezone_name — «UTC+03:00»). UNVERIFIED: timezone_name не вычисляется из пояса, не заполняется.

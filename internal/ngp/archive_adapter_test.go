@@ -116,7 +116,7 @@ func TestAdapterArchiveContextsAndChanges(t *testing.T) {
 func TestAdapterReplicationsAndChanges(t *testing.T) {
 	conn, _, ctx, camera, replication := newAdapterReplication(t)
 	if replication.UID == "" || replication.CameraRef != camera || replication.StorageUID != adapterArchiveStorage ||
-		replication.Origin == "" || replication.BackupSource == "" || replication.ConstantReplication {
+		replication.Origin == "" || replication.OriginStorageSource == "" || replication.BackupSource == "" || replication.ConstantReplication {
 		t.Fatalf("Replication = %+v", replication)
 	}
 	result, err := conn.ChangeReplications(ctx, ngp.ReplicationPlan{Changed: []ngp.UnitChange{{
@@ -152,7 +152,7 @@ func TestAdapterHistoryAndCalendar(t *testing.T) {
 	}
 	source := contexts[0].Sources[0].AccessPoint
 	base := time.Date(2026, 11, 30, 23, 59, 0, 0, time.UTC)
-	postAdapterControl(t, server, "/control/history", `{"source":`+strconvQuote(source)+`,"intervals":[[`+historyNumber(base)+`,`+historyNumber(base.Add(3*time.Minute))+`]]}`)
+	postAdapterControl(t, server, "/control/history", `{"source":`+strconvQuote(source)+`,"intervals":[[`+historyNumber(base)+`,`+historyNumber(base.Add(time.Minute))+`],[`+historyNumber(base.Add(60500*time.Millisecond))+`,`+historyNumber(base.Add(3*time.Minute))+`]]}`)
 	from, to := base.Add(-time.Hour), base.Add(time.Hour)
 	history, err := conn.History(ctx, source, from, to)
 	if err != nil || history.Result != archivepb.GetHistory2Response_FULL.String() || len(history.Intervals) != 1 ||
@@ -177,6 +177,21 @@ func historyNumber(value time.Time) string {
 func strconvQuote(value string) string {
 	encoded, _ := json.Marshal(value)
 	return string(encoded)
+}
+
+func TestAdapterUserLogins(t *testing.T) {
+	conn, _, ctx := startAdapterFake(t, nil, fakengp.Options{})
+	logins, err := conn.UserLogins(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, login := range logins {
+		found = found || login == "root"
+	}
+	if !found {
+		t.Fatalf("UserLogins = %+v", logins)
+	}
 }
 
 func TestAdapterProbeVolume(t *testing.T) {

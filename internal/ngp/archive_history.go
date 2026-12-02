@@ -9,6 +9,8 @@ import (
 
 const ngpEpochUnixMilliseconds = int64(-2208988800000)
 
+const historyMinGapMs = uint64(1000)
+
 func ngpMilliseconds(value time.Time) int64 {
 	return value.UnixMilli() - ngpEpochUnixMilliseconds
 }
@@ -35,7 +37,7 @@ type History struct {
 // Стенд: docs/dev-notes/стенд-2.1-пробы.md:48-55.
 func (c *Conn) History(ctx context.Context, source string, from, to time.Time) (History, error) {
 	resp, err := archivepb.NewArchiveServiceClient(c.cc).GetHistory2(ctx, &archivepb.GetHistory2Request{
-		AccessPoint: source, BeginTime: ngpMilliseconds(from), EndTime: ngpMilliseconds(to),
+		AccessPoint: source, BeginTime: ngpMilliseconds(from), EndTime: ngpMilliseconds(to), MinGapMs: historyMinGapMs,
 	})
 	if err != nil {
 		return History{}, err

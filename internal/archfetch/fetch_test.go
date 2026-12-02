@@ -16,9 +16,10 @@ import (
 )
 
 type kvFake struct {
-	mu      sync.Mutex
-	records map[string]ngp.KVRecord
-	seq     int
+	mu          sync.Mutex
+	records     map[string]ngp.KVRecord
+	seq         int
+	commitCalls int
 }
 
 func newKVFake() *kvFake { return &kvFake{records: map[string]ngp.KVRecord{}} }
@@ -39,6 +40,7 @@ func (f *kvFake) KVGet(_ context.Context, items []ngp.KVRecord, _ bool) ([]ngp.K
 func (f *kvFake) KVCommit(_ context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.commitCalls++
 	for _, record := range set {
 		current, exists := f.records[record.Key]
 		if exists && current.Revision != record.Revision || !exists && record.Revision != "" {
@@ -148,6 +150,83 @@ func TestFetchQuotaSevenDays(t *testing.T) {
 	}
 }
 
+func TestFetchNoSourceRefused(t *testing.T) {
+	client := &fetchNGP{contexts: []ngp.ArchiveContext{primaryContext()}}
+	kv := newKVFake()
+	from := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	result, err := fetchService(client, kv).Fetch(t.Context(), ngp.Session{UserID: "user-1"}, fetchCamera(), from, from.AddDate(0, 0, 2), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Accepted != 0 || len(result.Refused) != 2 {
+		t.Fatalf("result = %+v", result)
+	}
+	for _, refusal := range result.Refused {
+		if refusal.Reason != "no_source" {
+			t.Fatalf("refusal = %+v", refusal)
+		}
+	}
+	if result.EdgeOrdered == nil || *result.EdgeOrdered != 0 {
+		t.Fatalf("edgeOrdered = %+v", result.EdgeOrdered)
+	}
+	client.mu.Lock()
+	calls := client.backupCalls
+	client.mu.Unlock()
+	kv.mu.Lock()
+	commits := kv.commitCalls
+	kv.mu.Unlock()
+	if calls != 0 || commits != 0 {
+		t.Fatalf("MakeBackup = %d, KVCommit = %d", calls, commits)
+	}
+}
+
+func TestFetchBackupOutcomeCodes(t *testing.T) {
+	tests := []struct {
+		name      string
+		err       error
+		wantState string
+	}{
+		{name: "canceled is unknown", err: status.Error(codes.Canceled, "connection closed"), wantState: "unknown"},
+		{name: "unavailable is unknown", err: status.Error(codes.Unavailable, "connection closed"), wantState: "unknown"},
+		{name: "resolve is refused", err: status.Error(codes.Unavailable, "Can't resolve reference"), wantState: "refused"},
+		{name: "permission is refused", err: status.Error(codes.PermissionDenied, "denied"), wantState: "refused"},
+		{name: "internal is refused", err: status.Error(codes.Internal, "wrong source"), wantState: "refused"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			client := &fetchNGP{
+				contexts: []ngp.ArchiveContext{primaryContext()}, replications: []ngp.Replication{primaryReplication()}, backupErr: tc.err,
+			}
+			from := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+			service := fetchService(client, newKVFake())
+			result, err := service.Fetch(t.Context(), ngp.Session{UserID: "user-1"}, fetchCamera(), from, from.AddDate(0, 0, 1), false)
+			if err != nil {
+				t.Fatal(err)
+			}
+			switch tc.wantState {
+			case "unknown":
+				if result.Accepted != 0 || len(result.Refused) != 0 {
+					t.Fatalf("first result = %+v", result)
+				}
+				result, err = service.Fetch(t.Context(), ngp.Session{UserID: "user-1"}, fetchCamera(), from, from.AddDate(0, 0, 1), false)
+				if err != nil || result.Accepted != 1 || len(result.Refused) != 0 {
+					t.Fatalf("repeat result = %+v err = %v", result, err)
+				}
+			case "refused":
+				if result.Accepted != 0 || len(result.Refused) != 1 {
+					t.Fatalf("result = %+v", result)
+				}
+			}
+			client.mu.Lock()
+			calls := client.backupCalls
+			client.mu.Unlock()
+			if calls != 1 {
+				t.Fatalf("MakeBackup calls = %d", calls)
+			}
+		})
+	}
+}
+
 func TestFetchUnknownIntentHoldsQuota(t *testing.T) {
 	client := &fetchNGP{
 		contexts: []ngp.ArchiveContext{primaryContext()}, replications: []ngp.Replication{primaryReplication()},
@@ -222,7 +301,7 @@ func TestFetchEdgeOnlyOrdersGapsWithoutQuota(t *testing.T) {
 			primaryContext(),
 			{StorageUID: "embedded", Sources: []ngp.ArchiveSource{{AccessPoint: "embedded-source"}}},
 		},
-		replications: []ngp.Replication{{StorageUID: "primary", Origin: "embedded", BackupSource: "backup-source"}},
+		replications: []ngp.Replication{{StorageUID: "primary", Origin: "device/MultimediaStorage.0", OriginStorageSource: "embedded-source", BackupSource: "backup-source"}},
 		histories: map[string]ngp.History{
 			"primary-source": {Result: "FULL"},
 			"embedded-source": {Result: "FULL", Intervals: []ngp.HistoryInterval{
@@ -254,6 +333,52 @@ func TestFetchEdgeOnlyOrdersGapsWithoutQuota(t *testing.T) {
 	kv.mu.Unlock()
 	if records != 0 {
 		t.Fatalf("edgeOnly wrote %d quota records", records)
+	}
+}
+
+func TestFetchEdgeIgnoresServerArchiveOrigin(t *testing.T) {
+	day := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	client := &fetchNGP{
+		contexts: []ngp.ArchiveContext{primaryContext()},
+		replications: []ngp.Replication{{
+			StorageUID: "primary", Origin: "hosts/Node1/MultimediaStorage.AliceBlue/MultimediaStorage", OriginStorageSource: "archive-source", BackupSource: "backup-source",
+		}},
+		histories: map[string]ngp.History{"primary-source": {Result: "FULL"}},
+	}
+	result, err := fetchService(client, newKVFake()).Fetch(t.Context(), ngp.Session{UserID: "user-1"}, fetchCamera(), day, day.AddDate(0, 0, 1), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.EdgeOrdered == nil || *result.EdgeOrdered != 0 {
+		t.Fatalf("result = %+v", result)
+	}
+	client.mu.Lock()
+	calls := client.backupCalls
+	client.mu.Unlock()
+	if calls != 0 {
+		t.Fatalf("MakeBackup calls = %d", calls)
+	}
+}
+
+func TestFetchEdgeUnknownOutcomeDoesNotFailResponse(t *testing.T) {
+	day := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+	client := &fetchNGP{
+		contexts: []ngp.ArchiveContext{primaryContext()},
+		replications: []ngp.Replication{{
+			StorageUID: "primary", Origin: "device/MultimediaStorage.0", OriginStorageSource: "embedded-source", BackupSource: "backup-source",
+		}},
+		backupErr: status.Error(codes.DeadlineExceeded, "reply lost"),
+		histories: map[string]ngp.History{
+			"primary-source":  {Result: "FULL"},
+			"embedded-source": {Result: "FULL", Intervals: []ngp.HistoryInterval{{Begin: day.Add(time.Hour), End: day.Add(2 * time.Hour)}}},
+		},
+	}
+	result, err := fetchService(client, newKVFake()).Fetch(t.Context(), ngp.Session{UserID: "user-1"}, fetchCamera(), day, day.AddDate(0, 0, 1), true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Accepted != 0 || len(result.Refused) != 0 || result.EdgeOrdered == nil || *result.EdgeOrdered != 0 {
+		t.Fatalf("result = %+v", result)
 	}
 }
 

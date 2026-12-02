@@ -22,8 +22,13 @@ func TestArchiveFetchOneDomain(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	if result.Accepted != 7 || len(result.Refused) != 2 {
+	if result.Accepted != 0 || len(result.Refused) != 9 {
 		t.Fatalf("result = %+v", result)
+	}
+	for _, refusal := range result.Refused {
+		if refusal.Reason != "no_source" {
+			t.Fatalf("refusal = %+v", refusal)
+		}
 	}
 }
 

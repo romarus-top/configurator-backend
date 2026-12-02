@@ -58,6 +58,10 @@ func (f *archiveNGPFake) CreateBookmark(_ context.Context, input ngp.Bookmark) (
 	return input, nil
 }
 
+func (f *archiveNGPFake) UserLogins(context.Context) (map[string]string, error) {
+	return map[string]string{"user-1": "root"}, nil
+}
+
 func (f *archiveNGPFake) Replications(context.Context, string) ([]ngp.Replication, error) {
 	return []ngp.Replication{{StorageUID: "primary", BackupSource: "backup-source"}}, nil
 }
@@ -106,8 +110,11 @@ func (f *archiveKVFake) KVCommit(_ context.Context, set []ngp.KVRecord) (ngp.KVC
 func archiveTestIndex(t *testing.T) *index.Index {
 	t.Helper()
 	idx, err := index.Build(index.Snapshot{
-		Domain:    index.Domain{UID: "domain", Name: "Домен"},
-		Storages:  []index.Storage{{UID: "primary", Name: "Основной", AccessPoint: "primary/MultimediaStorage"}},
+		Domain:   index.Domain{UID: "domain", Name: "Домен"},
+		Storages: []index.Storage{{UID: "primary", Name: "Основной", AccessPoint: "primary/MultimediaStorage"}},
+		Devices: []index.Device{{UID: "device", Embedded: []index.EmbeddedStorage{{
+			UID: "device/EmbeddedStorage.0", AccessPoint: "device/MultimediaStorage.0",
+		}}}},
 		Cameras:   []index.Camera{{AccessPoint: "camera-ap", DeviceID: "device", Name: "Камера", DefaultArchive: "primary", Enabled: true}},
 		Detectors: []index.Detector{{UID: "detector", Name: "Детектор", CameraAP: "camera-ap"}},
 	})
@@ -134,6 +141,20 @@ func archiveTestHandler(t *testing.T) (http.Handler, *archiveNGPFake) {
 }
 
 func archiveUID() string { return extid.FromNGP("camera-ap") }
+
+func TestArchiveViewCameraUsesEmbeddedAccessPoint(t *testing.T) {
+	camera, err := archiveViewCamera(t.Context(), staticIndexSource{idx: archiveTestIndex(t)}, nil,
+		ngp.Session{UserID: "user-1"}, archiveUID())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !camera.DeviceArchives["device/MultimediaStorage.0"] {
+		t.Fatalf("DeviceArchives = %+v", camera.DeviceArchives)
+	}
+	if camera.DeviceArchives["device/EmbeddedStorage.0"] {
+		t.Fatalf("в карте uid вместо точки доступа: %+v", camera.DeviceArchives)
+	}
+}
 
 func TestHTTPRecordingDays(t *testing.T) {
 	h, _ := archiveTestHandler(t)

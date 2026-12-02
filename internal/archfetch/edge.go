@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"sort"
+	"strings"
 	"time"
 
 	"configurator-backend/internal/ngp"
@@ -12,53 +13,50 @@ import (
 var ErrHistoryUnavailable = errors.New("история архива временно недоступна")
 
 func (s *Service) orderEdge(ctx context.Context, primary ngp.ArchiveContext, from, to time.Time) (*int, error) {
+	zero := 0
 	if len(primary.Sources) == 0 {
-		return nil, nil
-	}
-	contexts, err := s.ngp.ArchiveContexts(ctx, primary.CameraRef)
-	if err != nil {
-		return nil, err
+		return &zero, nil
 	}
 	replications, err := s.ngp.Replications(ctx, primary.CameraRef)
 	if err != nil {
 		return nil, err
 	}
 	for _, replication := range replications {
-		if replication.StorageUID != primary.StorageUID || replication.BackupSource == "" {
+		// Точка обычного архива — …/MultimediaStorage.<цвет>/MultimediaStorage, встроенного — <устройство>/MultimediaStorage.N
+		// (docs/dev-notes/стенд-2.1-пробы.md:71, :83).
+		if replication.StorageUID != primary.StorageUID || replication.BackupSource == "" ||
+			strings.HasSuffix(replication.Origin, "/MultimediaStorage") || replication.OriginStorageSource == "" {
 			continue
 		}
-		for _, origin := range contexts {
-			if origin.StorageUID != replication.Origin || len(origin.Sources) == 0 {
-				continue
-			}
-			originHistory, err := s.fullHistory(ctx, origin.Sources[0].AccessPoint, from, to)
-			if err != nil {
-				return nil, err
-			}
-			primaryHistory, err := s.fullHistory(ctx, primary.Sources[0].AccessPoint, from, to)
-			if err != nil {
-				return nil, err
-			}
-			gaps := missingIntervals(originHistory.Intervals, primaryHistory.Intervals, from, to)
-			if len(gaps) == 0 {
-				zero := 0
-				return &zero, nil
-			}
-			intervals := make([]ngp.BackupInterval, 0, len(gaps))
-			for _, gap := range gaps {
-				intervals = append(intervals, ngp.BackupInterval{Begin: gap.Begin, End: gap.End})
-			}
-			callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-			_, err = s.ngp.MakeBackup(callCtx, replication.BackupSource, intervals)
-			cancel()
-			if err != nil {
-				return nil, err
-			}
-			ordered := len(gaps)
-			return &ordered, nil
+		originHistory, err := s.fullHistory(ctx, replication.OriginStorageSource, from, to)
+		if err != nil {
+			return nil, err
 		}
+		primaryHistory, err := s.fullHistory(ctx, primary.Sources[0].AccessPoint, from, to)
+		if err != nil {
+			return nil, err
+		}
+		gaps := missingIntervals(originHistory.Intervals, primaryHistory.Intervals, from, to)
+		if len(gaps) == 0 {
+			return &zero, nil
+		}
+		intervals := make([]ngp.BackupInterval, 0, len(gaps))
+		for _, gap := range gaps {
+			intervals = append(intervals, ngp.BackupInterval{Begin: gap.Begin, End: gap.End})
+		}
+		callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		_, err = s.ngp.MakeBackup(callCtx, replication.BackupSource, intervals)
+		cancel()
+		if isUnknownBackupOutcome(err) {
+			return &zero, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		ordered := len(gaps)
+		return &ordered, nil
 	}
-	return nil, nil
+	return &zero, nil
 }
 
 func (s *Service) fullHistory(ctx context.Context, source string, from, to time.Time) (ngp.History, error) {

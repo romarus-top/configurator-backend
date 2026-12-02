@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -144,6 +145,14 @@ func (s *Service) Fetch(ctx context.Context, user ngp.Session, camera Camera, fr
 	source, err := s.backupSource(ctx, camera.AccessPoint, primary.StorageUID)
 	if err != nil {
 		return Result{}, err
+	}
+	if source == "" {
+		zero := 0
+		result := Result{Refused: make([]Refusal, 0, len(periods)), EdgeOrdered: &zero}
+		for _, part := range periods {
+			result.Refused = append(result.Refused, Refusal{From: part.from, To: part.to, Reason: "no_source"})
+		}
+		return result, nil
 	}
 	reserved, err := s.reserve(ctx, user, camera, primary, periods)
 	if err != nil {
@@ -353,9 +362,7 @@ func (s *Service) historyCovers(ctx context.Context, source string, from, to tim
 
 func (s *Service) submit(ctx context.Context, source string, item intent) (state, reason, taskID string) {
 	if source == "" {
-		// UNVERIFIED: у основной записи без резервного источника нет работы для MakeBackup;
-		// намерение считается принятым без RPC. Подтвердить на стенде, нужен ли отказ no_source.
-		return stateSubmitted, "", ""
+		return stateRefused, "no_source", ""
 	}
 	callCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -363,10 +370,24 @@ func (s *Service) submit(ctx context.Context, source string, item intent) (state
 	if err == nil {
 		return stateSubmitted, "", task.TaskID
 	}
-	if errors.Is(err, ngp.ErrUnknownOutcome) || status.Code(err) == codes.DeadlineExceeded {
+	if isUnknownBackupOutcome(err) {
 		return stateUnknown, "", ""
 	}
 	return stateRefused, status.Code(err).String(), ""
+}
+
+func isUnknownBackupOutcome(err error) bool {
+	if errors.Is(err, ngp.ErrUnknownOutcome) {
+		return true
+	}
+	switch status.Code(err) {
+	case codes.DeadlineExceeded, codes.Canceled:
+		return true
+	case codes.Unavailable:
+		return !strings.Contains(err.Error(), "Can't resolve reference")
+	default:
+		return false
+	}
 }
 
 func (s *Service) finish(ctx context.Context, user ngp.Session, id, state, taskID string) error {

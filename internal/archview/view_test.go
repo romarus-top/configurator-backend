@@ -23,6 +23,7 @@ type viewFake struct {
 	calendars    map[string][]time.Time
 	replications []ngp.Replication
 	bookmarks    []ngp.Bookmark
+	userLogins   map[string]string
 	visibleAfter int
 	listCalls    int
 }
@@ -47,6 +48,10 @@ func (f *viewFake) Calendar(_ context.Context, source string, _, _ time.Time) ([
 
 func (f *viewFake) Replications(context.Context, string) ([]ngp.Replication, error) {
 	return f.replications, nil
+}
+
+func (f *viewFake) UserLogins(context.Context) (map[string]string, error) {
+	return f.userLogins, nil
 }
 
 func (f *viewFake) ListBookmarks(context.Context, time.Time, time.Time, string) ([]ngp.Bookmark, error) {
@@ -132,6 +137,20 @@ func TestTimelineBackfillSource(t *testing.T) {
 	}
 }
 
+func TestTimelineDeviceSource(t *testing.T) {
+	start := time.Date(2026, 10, 1, 10, 0, 0, 0, time.UTC)
+	fake := &viewFake{
+		contexts:  []ngp.ArchiveContext{testContext("device/MultimediaStorage.0", "embedded-source", true)},
+		histories: map[string]ngp.History{"embedded-source": {Result: "FULL", Intervals: []ngp.HistoryInterval{{Begin: start, End: start.Add(time.Hour)}}}},
+	}
+	camera := testCamera()
+	camera.DeviceArchives = map[string]bool{"device/MultimediaStorage.0": true}
+	page, err := archview.New(fake).Timeline(t.Context(), camera, start, start.Add(time.Hour), "")
+	if err != nil || len(page.Items) != 1 || page.Items[0].Source != "device" {
+		t.Fatalf("page = %+v err = %v", page, err)
+	}
+}
+
 func TestTimelineUnavailableNamed(t *testing.T) {
 	start := time.Date(2026, 10, 1, 10, 0, 0, 0, time.UTC)
 	fake := &viewFake{
@@ -149,6 +168,27 @@ func TestTimelineUnavailableNamed(t *testing.T) {
 	unavailable := page.Unavailable[0]
 	if unavailable.What != "volume" || unavailable.ID != extid.FromNGP("storage-b") || unavailable.Reason == "" {
 		t.Fatalf("unavailable = %+v", unavailable)
+	}
+}
+
+func TestTimelineUnavailableServerNamed(t *testing.T) {
+	start := time.Date(2026, 10, 1, 10, 0, 0, 0, time.UTC)
+	fake := &viewFake{
+		contexts:   []ngp.ArchiveContext{testContext("storage-a", "source-a", true), testContext("storage-b", "source-b", false)},
+		histories:  map[string]ngp.History{"source-a": {Result: "FULL", Intervals: []ngp.HistoryInterval{{Begin: start, End: start.Add(time.Hour)}}}},
+		historyErr: map[string]error{"source-b": status.Error(codes.Unavailable, "node offline")},
+	}
+	camera := testCamera()
+	camera.ArchiveServers = map[string]string{"storage-b": "server-b"}
+	page, err := archview.New(fake).Timeline(t.Context(), camera, start, start.Add(time.Hour), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Items) != 1 || len(page.Unavailable) != 1 {
+		t.Fatalf("page = %+v", page)
+	}
+	if got := page.Unavailable[0]; got.What != "server" || got.ID != "server-b" || got.Reason == "" {
+		t.Fatalf("unavailable = %+v", got)
 	}
 }
 
@@ -180,6 +220,72 @@ func TestDaysUsesSystemTimezone(t *testing.T) {
 	}
 	if len(days.Days) != 31 || days.Days[len(days.Days)-1].Date != "2026-10-01" || !days.Days[len(days.Days)-1].Recorded {
 		t.Fatalf("days = %+v", days.Days)
+	}
+}
+
+func TestTimelineCursorAfterDeletedData(t *testing.T) {
+	start := time.Date(2026, 10, 1, 10, 0, 0, 0, time.UTC)
+	fake := &viewFake{
+		contexts: []ngp.ArchiveContext{testContext("storage-a", "source-a", true)},
+		histories: map[string]ngp.History{"source-a": {Result: "FULL", Intervals: []ngp.HistoryInterval{
+			{Begin: start, End: start.Add(time.Hour)},
+			{Begin: start.Add(2 * time.Hour), End: start.Add(3 * time.Hour)},
+		}}},
+	}
+	service := archview.New(fake)
+	first, err := service.TimelinePage(t.Context(), testCamera(), start, start.Add(4*time.Hour), "", 1)
+	if err != nil || first.NextCursor == "" {
+		t.Fatalf("first = %+v err = %v", first, err)
+	}
+	fake.histories["source-a"] = ngp.History{Result: "FULL"}
+	second, err := service.TimelinePage(t.Context(), testCamera(), start, start.Add(4*time.Hour), first.NextCursor, 1)
+	if err != nil || len(second.Items) != 0 || second.NextCursor != "" {
+		t.Fatalf("second = %+v err = %v", second, err)
+	}
+}
+
+func TestBookmarkForeignAuthor(t *testing.T) {
+	at := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	fake := &viewFake{
+		userLogins: map[string]string{"user-2": "alice"},
+		bookmarks: []ngp.Bookmark{
+			{ID: "own", Begin: at, End: at.Add(time.Millisecond), CreationTime: at, UserID: "user-1"},
+			{ID: "known", Begin: at, End: at.Add(time.Millisecond), CreationTime: at, UserID: "user-2"},
+			{ID: "unknown", Begin: at, End: at.Add(time.Millisecond), CreationTime: at, UserID: "user-3"},
+		},
+	}
+	page, err := archview.New(fake).Bookmarks(t.Context(), ngp.Session{UserID: "user-1", Login: "root"}, testCamera(), time.Time{}, time.Time{}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	by := map[string]string{}
+	for _, item := range page.Items {
+		by[item.ID] = item.By
+	}
+	if by["own"] != "root" || by["known"] != "alice" || by["unknown"] != "user-3" {
+		t.Fatalf("authors = %+v", by)
+	}
+}
+
+func TestBookmarkCurrentMomentRule(t *testing.T) {
+	creation := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	fake := &viewFake{bookmarks: []ngp.Bookmark{
+		{ID: "now", Begin: creation.Add(-time.Millisecond), End: creation, CreationTime: creation, UserID: "user-1"},
+		{ID: "past", Begin: creation.Add(-time.Hour), End: creation.Add(-time.Hour + time.Millisecond), CreationTime: creation, UserID: "user-1"},
+	}}
+	page, err := archview.New(fake).Bookmarks(t.Context(), ngp.Session{UserID: "user-1", Login: "root"}, testCamera(), time.Time{}, time.Time{}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byID := map[string]archview.Bookmark{}
+	for _, item := range page.Items {
+		byID[item.ID] = item
+	}
+	if !byID["now"].At.Equal(byID["now"].Occurred) {
+		t.Fatalf("current moment = %+v", byID["now"])
+	}
+	if byID["past"].At.Equal(byID["past"].Occurred) || !byID["past"].At.Equal(creation) {
+		t.Fatalf("past moment = %+v", byID["past"])
 	}
 }
 

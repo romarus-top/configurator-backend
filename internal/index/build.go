@@ -466,7 +466,7 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 				name = "Встроенное хранилище"
 			}
 			if err := b.add("EmbeddedStorage", Entry{
-				UID: extid.FromNGP(embedded.UID), NGPUID: embedded.UID, WriteUID: embedded.UID,
+				UID: extid.FromNGP(embedded.UID), NGPUID: embedded.UID, WriteUID: embedded.UID, ArchiveAccessPoint: embedded.AccessPoint,
 				Name: name, ParentID: cameraIDs[0], DomainID: domainID, Properties: properties,
 				Status: Status{Link: cameraLink(cameras[0].Activated)},
 			}); err != nil {

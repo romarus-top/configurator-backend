@@ -69,7 +69,7 @@ func archiveViewCamera(ctx context.Context, source IndexSource, conn *ngp.Conn, 
 	}
 	camera := archview.Camera{
 		UID: entry.UID, AccessPoint: entry.NGPUID, Location: location,
-		DeviceArchives: map[string]bool{}, BackfillArchives: map[string]bool{}, ArchiveServers: map[string]string{},
+		DeviceArchives: map[string]bool{}, ArchiveServers: map[string]string{},
 	}
 	idx, err := source.Index(ctx, session)
 	if err != nil {
@@ -79,9 +79,27 @@ func archiveViewCamera(ctx context.Context, source IndexSource, conn *ngp.Conn, 
 	if err == nil {
 		for _, child := range children.Items {
 			if child.Kind == "storage" {
-				camera.DeviceArchives[child.NGPUID] = true
+				camera.DeviceArchives[child.ArchiveAccessPoint] = true
 			}
 		}
+	}
+	cursor := ""
+	for {
+		page, listErr := idx.List(index.Filter{Kinds: []string{"archive.local"}}, cursor, 1000)
+		if listErr != nil {
+			return archview.Camera{}, listErr
+		}
+		for _, item := range page.Items {
+			archive := item.Entry
+			server, getErr := idx.Get(archive.ParentID)
+			if getErr == nil && server.Status.Link == "offline" {
+				camera.ArchiveServers[archive.NGPUID] = server.UID
+			}
+		}
+		if page.NextCursor == "" {
+			break
+		}
+		cursor = page.NextCursor
 	}
 	return camera, nil
 }

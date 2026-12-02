@@ -46,6 +46,7 @@ type Replication struct {
 	SpecificFPS         float64
 	ConstantReplication bool
 	BackupSource        string
+	OriginStorageSource string
 }
 
 // DefaultArchive — явный выбор основного архива камеры. ChannelUID — видеоканал из чтения камеры;
@@ -200,6 +201,7 @@ func (c *Conn) Replications(ctx context.Context, cameraUID string) ([]Replicatio
 	type replicaLocation struct {
 		storageUID   string
 		backupSource string
+		originSource string
 	}
 	locations := map[string]replicaLocation{}
 	var uids []string
@@ -214,6 +216,7 @@ func (c *Conn) Replications(ctx context.Context, cameraUID string) ([]Replicatio
 			}
 			locations[uid] = replicaLocation{
 				storageUID: strings.TrimSuffix(binding.GetStorage(), "/MultimediaStorage"), backupSource: source.GetAccessPoint(),
+				originSource: source.GetOriginStorageSource(),
 			}
 		}
 	}
@@ -228,7 +231,7 @@ func (c *Conn) Replications(ctx context.Context, cameraUID string) ([]Replicatio
 			return nil, fmt.Errorf("ngp: Replication %s не прочитана", uid)
 		}
 		location := locations[uid]
-		item := Replication{UID: uid, StorageUID: location.storageUID, BackupSource: location.backupSource}
+		item := Replication{UID: uid, StorageUID: location.storageUID, BackupSource: location.backupSource, OriginStorageSource: location.originSource}
 		item.CameraRef, _ = unit.Properties["camera_ref"].(string)
 		item.Origin, _ = unit.Properties["replication_archive"].(string)
 		item.SpecificFPS, _ = unit.Properties["specific_fps"].(float64)
