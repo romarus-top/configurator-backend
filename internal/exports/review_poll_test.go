@@ -52,17 +52,23 @@ func TestExportStateTimeoutDoesNotStopOthers(t *testing.T) {
 	cameras := fixture.cameras()
 	service := fixture.service("A", nil)
 	service.CallTimeout = 10 * time.Millisecond
-	if _, err := service.Create(t.Context(), ngp.Session{UserID: "id-slow", Login: "slow"}, cameras, fixture.request(), PolicyOverride{}); err != nil {
+	slow, err := service.Create(t.Context(), ngp.Session{UserID: "id-slow", Login: "slow"}, cameras, fixture.request(), PolicyOverride{})
+	if err != nil {
 		t.Fatal(err)
 	}
 	job, err := service.Create(t.Context(), exportTestSession(), cameras, fixture.request(), PolicyOverride{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	fixture.client.stateDelays["hosts/test/session-1ns"] = time.Second
 	if err := service.Poll(t.Context()); err != nil {
 		t.Fatal(err)
 	}
+	// Порядок записей в SharedKV случаен: номер сессии медленного задания берём из его записи.
+	record, _, err := service.readJob(t.Context(), slow.ID)
+	if err != nil || record.Parts[0].Session == "" {
+		t.Fatalf("сессия медленного задания: %+v err=%v", record.Parts, err)
+	}
+	fixture.client.stateDelays[record.Parts[0].Session] = time.Second
 	fixture.client.completeAll()
 	started := time.Now()
 	if err := service.Poll(t.Context()); err != nil {
