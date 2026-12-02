@@ -296,6 +296,45 @@ func TestKVResetHiddenIDsPatch(t *testing.T) {
 	}
 }
 
+// В-114: stand.exportGrant пишется в состояние стенда только на этот сброс.
+func TestKVResetExportGrantPatch(t *testing.T) {
+	kv := newKV(newMemKV())
+	patch := `{"stand":{"exportGrant":{"allowed":false,"passwordRequired":true,"privacyForced":true,"refusal":"нет"}}}`
+	if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); err != nil {
+		t.Fatal(err)
+	}
+	state, err := kv.State(t.Context())
+	if err != nil || state.ExportGrant == nil {
+		t.Fatalf("после патча: %+v %v", state, err)
+	}
+	grant := state.ExportGrant
+	if *grant.Allowed || !*grant.PasswordRequired || !*grant.PrivacyForced || *grant.Refusal != "нет" {
+		t.Fatalf("exportGrant = %+v", grant)
+	}
+	if err := kv.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if state, err := kv.State(t.Context()); err != nil || state.ExportGrant != nil {
+		t.Fatalf("следующий сброс без патча: %+v %v", state, err)
+	}
+}
+
+// Поля exportGrant, которые стенд не исполняет (надзор), — отказ, а не молчаливый пропуск.
+func TestKVResetExportPatchRefusals(t *testing.T) {
+	kv := newKV(newMemKV())
+	for _, patch := range []string{
+		`{"stand":{"exportGrant":{"supervisorRequired":true}}}`, `{"stand":{"exportGrant":3}}`, `{"stand":{"exportGrant":null}}`,
+		`{"stand":{"exportFail":{"a":"unreachable"}}}`, `{"exports":{}}`, `{"exports":null}`,
+	} {
+		if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); !errors.Is(err, ErrBadPatch) {
+			t.Fatalf("%s: %v", patch, err)
+		}
+	}
+	if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(`{"exports":[{"id":"x"}]}`), ""); err != nil {
+		t.Fatalf("exports: %v", err)
+	}
+}
+
 func TestKVResetBadTimezoneIsBadPatch(t *testing.T) {
 	for _, patch := range []string{`{"timezone":"Mars/Base"}`, `{"timezone":3}`, `{"timezone":""}`} {
 		if err := newKV(newMemKV()).Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); !errors.Is(err, ErrBadPatch) {

@@ -671,6 +671,40 @@ func TestObjectsResetRecreatesDeletedObjectStorage(t *testing.T) {
 	}
 }
 
+// ПС-5: отметки камер набора прошлых прогонов сброс удаляет; отметку, где есть чужая камера, — нет.
+func TestObjectsResetRemovesBookmarks(t *testing.T) {
+	e := newObjectsBaseline(t)
+	ap := testDevice(t, e.desired, 0)["accessPoint"].(string)
+	begin := time.Date(2026, 10, 1, 10, 0, 0, 0, time.UTC)
+	for _, cameras := range [][]string{{ap}, {ap, "hosts/Other/DeviceIpint.9/SourceEndpoint.video:0:0"}} {
+		if _, err := e.conn.CreateBookmark(e.ctx, ngp.Bookmark{
+			Message: "тут", Begin: begin, End: begin.Add(time.Millisecond), CameraAccessPoints: cameras,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Список показывает созданную отметку с задержкой.
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		seen, err := e.conn.ListBookmarks(e.ctx, begin.Add(-time.Hour), begin.Add(time.Hour), "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(seen) == 2 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("отметки не видны: %+v", seen)
+		}
+	}
+	if _, err := e.objects().Reset(e.ctx); err != nil {
+		t.Fatalf("Reset: %v", err)
+	}
+	left, err := e.conn.ListBookmarks(e.ctx, begin.Add(-time.Hour), begin.Add(time.Hour), "")
+	if err != nil || len(left) != 1 || len(left[0].CameraAccessPoints) != 2 {
+		t.Fatalf("осталось %+v, %v", left, err)
+	}
+}
+
 func TestObjectsResetErasesRemovedVolumeData(t *testing.T) {
 	e := newObjectsBaseline(t)
 	device := testDevice(t, e.desired, 0)

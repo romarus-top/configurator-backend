@@ -1,6 +1,7 @@
 package standreset
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -75,13 +76,15 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 	}
 }
 
-// kvState — значение записи StateKey: {v, generation, actor, timezone, hiddenIds, at}.
+// kvState — значение записи StateKey: {v, generation, actor, timezone, hiddenIds, exportGrant, at}.
 type kvState struct {
 	V          int      `json:"v"`
 	Generation uint64   `json:"generation"`
 	Actor      string   `json:"actor,omitempty"`
 	Timezone   string   `json:"timezone,omitempty"`
 	HiddenIDs  []string `json:"hiddenIds,omitempty"`
+	// ExportGrant — переопределения прав выгрузки (В-114).
+	ExportGrant *ExportGrantState `json:"exportGrant,omitempty"`
 	// Aliases — «uid NGP → внешний uid» пересозданных детекторов (В-84, риск Р-1).
 	Aliases map[string]string `json:"aliases,omitempty"`
 	At      string            `json:"at"`
@@ -101,7 +104,7 @@ func (k *KV) State(ctx context.Context) (State, error) {
 		if !found {
 			return nil
 		}
-		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone, HiddenIDs: value.HiddenIDs}
+		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone, HiddenIDs: value.HiddenIDs, ExportGrant: value.ExportGrant}
 		return nil
 	})
 	if err != nil {
@@ -166,7 +169,7 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				}
 			}
 			value, err := json.Marshal(kvState{
-				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs, Timezone: applied.timezone, HiddenIDs: applied.hiddenIDs,
+				V: stateVersion, Generation: prev.Generation + 1, Actor: actAs, Timezone: applied.timezone, HiddenIDs: applied.hiddenIDs, ExportGrant: applied.exportGrant,
 				Aliases: aliases, At: now().UTC().Format(time.RFC3339Nano),
 			})
 			if err != nil {
@@ -233,11 +236,14 @@ type standPatch struct {
 	timezone string
 	// hiddenIDs — объекты, которые бакенд не показывает в перечнях /units (В-81, К-36).
 	hiddenIDs []string
+	// exportGrant — переопределения прав выгрузки (В-114).
+	exportGrant *ExportGrantState
 }
 
 // parseStandPatch разбирает fixturePatch стенда: timezone — в состояние, поля из
-// standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds — в состояние (В-81).
-// Остальное (units) стенд пока отклоняет, а не делает вид, что применил.
+// standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds (В-81) и stand.exportGrant (В-114) — в состояние.
+// exports загружает после сброса httpapi (ExportFixtureImporter), здесь проверяется только форма.
+// Остальное (units, stand.exportFail) стенд пока отклоняет, а не делает вид, что применил.
 func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 	var applied standPatch
 	if len(patch) == 0 || string(patch) == "null" {
@@ -258,6 +264,11 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 			if _, err := time.LoadLocation(applied.timezone); err != nil {
 				return applied, ErrBadPatch
 			}
+		case name == "exports":
+			var items []json.RawMessage
+			if err := json.Unmarshal(raw, &items); err != nil || items == nil {
+				return applied, ErrBadPatch
+			}
 		case name == "stand":
 			var stand map[string]json.RawMessage
 			if err := json.Unmarshal(raw, &stand); err != nil {
@@ -268,6 +279,12 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 				case "sparsePages":
 				case "hiddenIds":
 					if err := json.Unmarshal(value, &applied.hiddenIDs); err != nil {
+						return applied, ErrBadPatch
+					}
+				case "exportGrant":
+					dec := json.NewDecoder(bytes.NewReader(value))
+					dec.DisallowUnknownFields()
+					if err := dec.Decode(&applied.exportGrant); err != nil || applied.exportGrant == nil {
 						return applied, ErrBadPatch
 					}
 				default:

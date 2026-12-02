@@ -111,7 +111,9 @@ func renderUnit(entry index.Entry) map[string]any {
 		if replication["mode"] == "all" {
 			state = "ok"
 		}
-		observed := map[string]any{"replicationStatus": map[string]any{"state": state}}
+		// gaps обязателен в контракте (ПС-3). Истории пропусков бакенд не ведёт, поэтому список пуст:
+		// это не доказывает, что пропусков нет (вопрос П-Е3 владельцу контракта).
+		observed := map[string]any{"replicationStatus": map[string]any{"state": state, "gaps": []any{}}}
 		out["status"] = map[string]any{"observed": observed}
 	}
 	addStatusLink(out, entry)

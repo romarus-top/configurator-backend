@@ -56,7 +56,8 @@ func (s *Server) CreateBookmark(ctx context.Context, req *bookmarkspb.CreateBook
 
 	s.mu.Lock()
 	bookmark.UserId = s.bookmarkUserIDLocked(ctx)
-	now := s.opts.Now().UTC()
+	// ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:128-147 — миллисекунды.
+	now := s.opts.Now().UTC().Truncate(time.Millisecond)
 	bookmark.Timestamp = timestamppb.New(now)
 	bookmark.CreationTime = timestamppb.New(now)
 	s.control.mu.Lock()
@@ -70,6 +71,18 @@ func (s *Server) CreateBookmark(ctx context.Context, req *bookmarkspb.CreateBook
 
 	s.PublishEvent(newBookmarkChangedEvent(bookmark.GetId(), eventspb.BookmarkChangedEvent_ADDED))
 	return &bookmarkspb.CreateBookmarkResponse{Bookmark: proto.Clone(bookmark).(*bookmarkspb.Bookmark)}, nil
+}
+
+// DeleteBookmark удаляет отметку; неизвестная — NOT_FOUND.
+// NGP: ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:2323-2374.
+func (s *Server) DeleteBookmark(_ context.Context, req *bookmarkspb.DeleteBookmarkRequest) (*bookmarkspb.DeleteBookmarkResponse, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.bookmarks[req.GetId()]; !ok {
+		return nil, status.Error(codes.NotFound, "Bookmark was not found.")
+	}
+	delete(s.bookmarks, req.GetId())
+	return &bookmarkspb.DeleteBookmarkResponse{}, nil
 }
 
 // ListBookmarks отдаёт пересекающиеся отметки в порядке UUID и страницами до 100 записей.

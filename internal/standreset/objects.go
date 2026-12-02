@@ -37,6 +37,8 @@ type ObjectStore interface {
 	SetMembership(ctx context.Context, uid string, add, remove []string) (bool, error)
 	ArchiveContexts(ctx context.Context, cameraUID string) ([]ngp.ArchiveContext, error)
 	ChangeArchiveContexts(ctx context.Context, plan ngp.ArchiveContextPlan) (ngp.ChangeResult, error)
+	ListBookmarks(ctx context.Context, from, to time.Time, cameraAccessPoint string) ([]ngp.Bookmark, error)
+	DeleteBookmark(ctx context.Context, id string) error
 }
 
 // ObjectResetter — шаги 1–3 сброса стенда перед очисткой SharedKV. Reset возвращает
@@ -206,7 +208,67 @@ func (o *Objects) Reset(ctx context.Context) (map[string]string, error) {
 	if err := o.removeAndCreate(ctx, desired); err != nil {
 		return nil, err
 	}
+	if err := o.removeBookmarks(ctx, desired); err != nil {
+		return nil, err
+	}
 	return o.restorePropertiesAndMembership(ctx, desired)
+}
+
+const (
+	// bookmarkPoll и bookmarkMax — опрос списка отметок после удаления: NGP обновляет его с задержкой.
+	bookmarkPoll = 100 * time.Millisecond
+	bookmarkMax  = 5 * time.Second
+)
+
+// removeBookmarks удаляет отметки, все камеры которых есть в желаемом состоянии, и ждёт, пока они
+// исчезнут из списка: отметки прошлых прогонов ломают перечни тестов (ПС-5, В-116).
+func (o *Objects) removeBookmarks(ctx context.Context, desired desiredState) error {
+	ours := make(map[string]bool, len(desired.Devices))
+	for _, device := range desired.Devices {
+		ours[device.AccessPoint] = true
+	}
+	// Границы окна NGP требует ненулевыми (../ngp.axxon/BL/NativeBL/BookmarkService.cpp:1998).
+	from, to := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC), time.Date(2100, 1, 1, 0, 0, 0, 0, time.UTC)
+	deleted := map[string]bool{}
+	deadline := time.Now().Add(bookmarkMax)
+	for {
+		bookmarks, err := o.Store.ListBookmarks(ctx, from, to, "")
+		if err != nil {
+			return fmt.Errorf("сброс отметок: %w", err)
+		}
+		left := 0
+		for _, bookmark := range bookmarks {
+			if len(bookmark.CameraAccessPoints) == 0 || !allIn(bookmark.CameraAccessPoints, ours) {
+				continue
+			}
+			left++
+			if deleted[bookmark.ID] {
+				continue
+			}
+			if err := o.Store.DeleteBookmark(ctx, bookmark.ID); err != nil {
+				return fmt.Errorf("сброс отметок: %s: %w", bookmark.ID, err)
+			}
+			deleted[bookmark.ID] = true
+		}
+		if left == 0 {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("сброс отметок: %d не исчезли за %v", left, bookmarkMax)
+		}
+		if err := sleepCtx(ctx, bookmarkPoll); err != nil {
+			return err
+		}
+	}
+}
+
+func allIn(values []string, set map[string]bool) bool {
+	for _, value := range values {
+		if !set[value] {
+			return false
+		}
+	}
+	return true
 }
 
 func readDesired(path string) (desiredState, error) {

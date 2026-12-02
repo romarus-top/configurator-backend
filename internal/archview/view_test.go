@@ -26,6 +26,7 @@ type viewFake struct {
 	userLogins   map[string]string
 	visibleAfter int
 	listCalls    int
+	creationTime time.Time
 }
 
 func (f *viewFake) ArchiveContexts(context.Context, string) ([]ngp.ArchiveContext, error) {
@@ -69,7 +70,10 @@ func (f *viewFake) CreateBookmark(_ context.Context, input ngp.Bookmark) (ngp.Bo
 	defer f.mu.Unlock()
 	input.ID = "bookmark-1"
 	input.UserID = "user-1"
-	input.CreationTime = time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	input.CreationTime = f.creationTime
+	if input.CreationTime.IsZero() {
+		input.CreationTime = time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	}
 	f.bookmarks = append(f.bookmarks, input)
 	return input, nil
 }
@@ -316,6 +320,21 @@ func TestBookmarkPageLimit(t *testing.T) {
 	page, err = archview.New(fake).BookmarksPage(t.Context(), ngp.Session{}, testCamera(), time.Time{}, time.Time{}, page.NextCursor, 1)
 	if err != nil || len(page.Items) != 1 || page.Items[0].ID != "b" || page.NextCursor != "" {
 		t.Fatalf("second page = %+v, err = %v", page, err)
+	}
+}
+
+// ПС-4: NGP ставит creation_time в миллисекундах (../ngp.axxon/BL/NativeBL/BookmarkService.cpp:128-147).
+func TestBookmarkNowHasMillisecondOccurred(t *testing.T) {
+	now := time.Date(2026, 12, 2, 17, 34, 21, 174479261, time.UTC)
+	fake := &viewFake{creationTime: now.Truncate(time.Millisecond)}
+	service := archview.New(fake)
+	service.Now = func() time.Time { return now }
+	created, err := service.CreateBookmark(t.Context(), ngp.Session{Login: "root"}, testCamera(), archview.BookmarkInput{Note: "сейчас"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !created.Occurred.Equal(created.At) {
+		t.Fatalf("occurred = %s, at = %s", created.Occurred, created.At)
 	}
 }
 

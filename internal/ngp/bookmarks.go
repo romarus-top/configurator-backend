@@ -7,6 +7,8 @@ import (
 
 	bookmarkspb "configurator-backend/gen/ngp/axxonsoft/bl/bookmarks"
 	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -102,4 +104,14 @@ func (c *Conn) CreateBookmark(ctx context.Context, input Bookmark) (Bookmark, er
 		return Bookmark{}, err
 	}
 	return convertBookmark(resp.GetBookmark()), nil
+}
+
+// DeleteBookmark удаляет отметку; уже удалённая — не ошибка.
+// NGP: ../ngp.axxon/BL/NativeBL/BookmarkService.cpp:2323-2374.
+func (c *Conn) DeleteBookmark(ctx context.Context, id string) error {
+	_, err := bookmarkspb.NewBookmarkServiceClient(c.cc).DeleteBookmark(ctx, &bookmarkspb.DeleteBookmarkRequest{Id: id})
+	if status.Code(err) == codes.NotFound {
+		return nil
+	}
+	return err
 }

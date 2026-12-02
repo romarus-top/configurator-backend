@@ -493,7 +493,9 @@ func (s *Service) CreateBookmark(ctx context.Context, user ngp.Session, camera C
 		input.Type = "moment"
 	}
 	if input.Occurred.IsZero() {
-		input.Occurred = s.Now().UTC()
+		// NGP хранит creation_time в миллисекундах (../ngp.axxon/BL/NativeBL/BookmarkService.cpp:128-147):
+		// с наносекундами момент «сейчас» оказался бы позже creation_time, и occurred != at (ПС-4).
+		input.Occurred = s.Now().UTC().Truncate(time.Millisecond)
 	}
 	var end time.Time
 	switch input.Type {
