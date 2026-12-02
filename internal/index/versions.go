@@ -389,21 +389,33 @@ func applyRecord(entry Entry, rec unitver.Record, version string) Entry {
 	if entry.Kind == "storage" {
 		dynamic, _ := entry.Properties["replication"].(map[string]any)
 		stored, _ := properties["replication"].(map[string]any)
+		delete(properties, edgeStoredProperty)
 		if stored != nil && dynamic != nil {
-			merged := cloneProperties(stored)
-			merged["mode"] = dynamic["mode"]
-			if dynamic["mode"] == "off" && stored["mode"] == "all" && edgeAllIncluded(entry, stored) {
-				merged["mode"] = "all"
-			}
-			if archiveID, ok := dynamic["archiveId"]; ok {
-				merged["archiveId"] = archiveID
-			}
-			properties["replication"] = merged
+			properties["replication"] = edgeReplicationView(entry, stored)
+			properties[edgeStoredProperty] = stored
 		}
 	}
 	entry.Properties = properties
 	entry.Version = version
 	return entry
+}
+
+// edgeStoredProperty — replication из записи SharedKV как есть: частичному чтению он нужен, чтобы пересчитать
+// вид replication без повторного чтения записи. Наружу не выходит (видов с таким свойством нет).
+const edgeStoredProperty = "edgeStored"
+
+// edgeReplicationView — replication для клиента: поля бакенда из stored, режим и архив — из NGP (entry).
+func edgeReplicationView(entry Entry, stored map[string]any) map[string]any {
+	dynamic, _ := entry.Properties["replication"].(map[string]any)
+	merged := cloneProperties(stored)
+	merged["mode"] = dynamic["mode"]
+	if dynamic["mode"] == "off" && stored["mode"] == "all" && edgeAllIncluded(entry, stored) {
+		merged["mode"] = "all"
+	}
+	if archiveID, ok := dynamic["archiveId"]; ok {
+		merged["archiveId"] = archiveID
+	}
+	return merged
 }
 
 func edgeAllIncluded(entry Entry, stored map[string]any) bool {

@@ -1053,6 +1053,7 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 		delta.Dangling = slices.Clone(r.Dangling)
 	}
 	affected := map[string]bool{}
+	storages := map[string]Entry{}
 	for _, uid := range r.Delete {
 		if _, ok := i.entry(uid); !ok {
 			return nil, nil, fmt.Errorf("%w: удаляемая запись %s", ErrNotFound, uid)
@@ -1093,7 +1094,14 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 			continue
 		}
 		children := map[string]bool{}
-		for _, child := range append(slices.Clone(fresh.Streams), append(slices.Clone(fresh.Detectors), fresh.Storages...)...) {
+		for _, storage := range fresh.Storages {
+			if err := i.mergeEmbeddedStorage(storages, storage, r.Fresh, r.Delete); err != nil {
+				return nil, nil, err
+			}
+			children[storage.UID] = true
+			affected[storage.UID] = true
+		}
+		for _, child := range append(slices.Clone(fresh.Streams), fresh.Detectors...) {
 			child = cloneEntry(child)
 			if prior, ok := i.entry(child.UID); ok && child.Status.Link == "unknown" {
 				child.Status = prior.Status
@@ -1117,6 +1125,28 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 			}
 		}
 	}
+	if len(r.Delete) > 0 {
+		for storage := range i.kindAll("storage") {
+			cameras, _ := storage.Properties["edgeCameraUIDs"].([]string)
+			if _, read := storages[storage.UID]; read || slices.Contains(delta.Delete, storage.UID) ||
+				!slices.ContainsFunc(cameras, func(uid string) bool { return slices.Contains(r.Delete, uid) }) {
+				continue
+			}
+			affected[storage.UID] = true
+			if !slices.ContainsFunc(cameras, func(uid string) bool { return !slices.Contains(r.Delete, uid) && i.Has(uid) }) {
+				delta.Delete = append(delta.Delete, storage.UID)
+				continue
+			}
+			// Ни один канал не прочитан: остаётся запись индекса без удалённых каналов.
+			unread := cloneEntry(*storage)
+			unread.Properties["edgeCameraUIDs"] = []string{}
+			unread.Properties["edgeActiveArchives"] = map[string]string{}
+			if err := i.mergeEmbeddedStorage(storages, unread, r.Fresh, r.Delete); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+	delta.Entries = slices.AppendSeq(delta.Entries, maps.Values(storages))
 	for _, group := range r.Groups {
 		group = cloneEntry(group)
 		version, err := hashVersion(group)

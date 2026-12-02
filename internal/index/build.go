@@ -455,10 +455,11 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			cameraIDs[i] = extid.FromNGP(cameras[i].AccessPoint)
 		}
 		for _, embedded := range device.Embedded {
+			active := edgeActiveArchives(cameras, archiveStates, sourceExists, embedded.AccessPoint)
 			properties := map[string]any{
-				"replication":  edgeProjection(cameras, archiveStates, storageIDs, embedded.AccessPoint),
+				"replication":  edgeProjection(cameraIDs, active),
 				"ngpDeviceUID": device.UID, "edgeCameraUIDs": cameraIDs,
-				"edgeActiveArchives": edgeActiveArchives(cameras, archiveStates, storageIDs, embedded.AccessPoint),
+				"edgeActiveArchives": active,
 			}
 			addSourcedProperty(properties, "storage", "enabled", kinds.SourceIndex, embedded.Properties)
 			name := embedded.Name
@@ -739,37 +740,34 @@ func edgeReplica(state ArchiveBindingState, embeddedAP string) bool {
 	return state.Replica && state.Origin == embeddedAP
 }
 
-func edgeActiveArchives(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string, embeddedAP string) map[string]string {
+// edgeActiveArchives — архивы, куда камеры забирают запись встроенного хранилища. Архив, которого нет в полном
+// снимке хранилищ, — пустая строка; частичное чтение хранилищ не читает и архив не проверяет.
+func edgeActiveArchives(cameras []Camera, states map[string]map[string]ArchiveBindingState, archiveExists func(string) bool, embeddedAP string) map[string]string {
 	result := map[string]string{}
 	for _, camera := range cameras {
 		for storageUID, state := range states[camera.AccessPoint] {
-			if edgeReplica(state, embeddedAP) {
-				result[extid.FromNGP(camera.AccessPoint)] = storageIDs[storageUID]
+			if !edgeReplica(state, embeddedAP) {
+				continue
 			}
+			archiveID := extid.FromNGP(storageUID)
+			if !archiveExists(archiveID) {
+				archiveID = ""
+			}
+			result[extid.FromNGP(camera.AccessPoint)] = archiveID
 		}
 	}
 	return result
 }
 
-func edgeProjection(cameras []Camera, states map[string]map[string]ArchiveBindingState, storageIDs map[string]string, embeddedAP string) map[string]any {
-	mode := "off"
+func edgeProjection(cameraUIDs []string, active map[string]string) map[string]any {
 	archiveID := ""
-	all := len(cameras) > 0
-	for _, camera := range cameras {
-		cameraArchive := ""
-		for storageUID, state := range states[camera.AccessPoint] {
-			if edgeReplica(state, embeddedAP) {
-				cameraArchive = storageUID
-				if archiveID == "" {
-					archiveID = storageIDs[storageUID]
-				}
-			}
-		}
-		if cameraArchive == "" || archiveID == "" || storageIDs[cameraArchive] != archiveID {
-			all = false
+	for _, uid := range cameraUIDs {
+		if archiveID = active[uid]; archiveID != "" {
+			break
 		}
 	}
-	if all {
+	mode := "off"
+	if archiveID != "" && !slices.ContainsFunc(cameraUIDs, func(uid string) bool { return active[uid] != archiveID }) {
 		mode = "all"
 	}
 	result := map[string]any{"mode": mode, "excludedCameras": []string{}}

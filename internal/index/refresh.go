@@ -62,6 +62,7 @@ func (i *Index) PatchCameras(r CameraRefresh) (*Index, []Change, error) {
 	}
 	delta := Delta{cameraMeta: make(map[string]cameraMeta, len(r.Fresh))}
 	affected := make(map[string]bool, len(r.Fresh)*3)
+	storages := map[string]Entry{}
 	for _, uid := range slices.Sorted(maps.Keys(r.Fresh)) {
 		f := r.Fresh[uid]
 		old, ok := i.entry(uid)
@@ -101,12 +102,9 @@ func (i *Index) PatchCameras(r CameraRefresh) (*Index, []Change, error) {
 			affected[stream.UID] = true
 		}
 		for _, storage := range f.Storages {
-			storage = cloneEntry(storage)
-			if version, err = hashVersion(storage); err != nil {
-				return nil, nil, fmt.Errorf("версия storage %q: %w", storage.UID, err)
+			if err := i.mergeEmbeddedStorage(storages, storage, r.Fresh, nil); err != nil {
+				return nil, nil, err
 			}
-			storage.Version = version
-			delta.Entries = append(delta.Entries, storage)
 			fresh[storage.UID] = true
 			affected[storage.UID] = true
 		}
@@ -120,6 +118,7 @@ func (i *Index) PatchCameras(r CameraRefresh) (*Index, []Change, error) {
 	if len(delta.Entries) == 0 {
 		return i, nil, nil
 	}
+	delta.Entries = slices.AppendSeq(delta.Entries, maps.Values(storages))
 	next, _, err := Patch(i, delta)
 	if err != nil {
 		return nil, nil, err

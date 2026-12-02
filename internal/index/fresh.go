@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/unitver"
@@ -205,6 +206,67 @@ func embeddedStoragesOf(idx *Index, cameraUID string) []Entry {
 	return result
 }
 
+// mergeEmbeddedStorage вливает в pending встроенное хранилище из чтения части камер устройства (А8-1). Чтение
+// знает только свои камеры, поэтому остальные каналы и их забор берутся из записи индекса, а версия и поля
+// бакенда — из неё же. fresh — камеры правки, deleted — uid, которые правка удаляет.
+func (i *Index) mergeEmbeddedStorage(pending map[string]Entry, storage Entry, fresh map[string]FreshCamera, deleted []string) error {
+	base, ok := pending[storage.UID]
+	if !ok {
+		if stored, exists := i.entry(storage.UID); exists {
+			base, ok = cloneEntry(*stored), true
+		}
+	}
+	merged := cloneEntry(storage)
+	if ok {
+		accessPoint := func(uid string) string {
+			if camera, ok := fresh[uid]; ok {
+				return camera.Entry.NGPUID
+			}
+			if camera, ok := i.entry(uid); ok {
+				return camera.NGPUID
+			}
+			return ""
+		}
+		cameras, _ := storage.Properties["edgeCameraUIDs"].([]string)
+		active, _ := storage.Properties["edgeActiveArchives"].(map[string]string)
+		baseCameras, _ := base.Properties["edgeCameraUIDs"].([]string)
+		baseActive, _ := base.Properties["edgeActiveArchives"].(map[string]string)
+		read := slices.Clone(cameras)
+		cameras, active = slices.Clone(cameras), maps.Clone(active)
+		for _, uid := range baseCameras {
+			if slices.Contains(read, uid) || slices.Contains(deleted, uid) || accessPoint(uid) == "" {
+				continue
+			}
+			cameras = append(cameras, uid)
+			if archiveID, ok := baseActive[uid]; ok {
+				active[uid] = archiveID
+			}
+		}
+		slices.SortFunc(cameras, func(a, b string) int { return strings.Compare(accessPoint(a), accessPoint(b)) })
+		merged.ParentID = cameras[0]
+		if !slices.Contains(read, cameras[0]) || merged.Status.Link == "unknown" {
+			merged.Status = base.Status
+		}
+		merged.Properties["edgeCameraUIDs"] = cameras
+		merged.Properties["edgeActiveArchives"] = active
+		merged.Properties["replication"] = edgeProjection(cameras, active)
+		if stored, ok := base.Properties[edgeStoredProperty].(map[string]any); ok {
+			merged.Properties["replication"] = edgeReplicationView(merged, stored)
+			merged.Properties[edgeStoredProperty] = stored
+		}
+		merged.Version = base.Version
+	}
+	if _, _, recorded := unitver.ParseVersion(merged.Version); !recorded {
+		version, err := hashVersion(merged)
+		if err != nil {
+			return fmt.Errorf("версия storage %q: %w", storage.UID, err)
+		}
+		merged.Version = version
+	}
+	pending[storage.UID] = merged
+	return nil
+}
+
 // withArchiveFields переносит в свежую камеру поля архива из индекса: свежее чтение хранилищ не читает.
 func withArchiveFields(fresh, indexed Entry) Entry {
 	properties := cloneProperties(fresh.Properties)
@@ -231,6 +293,7 @@ func (i *Index) WithCameras(fresh map[string]FreshCamera) *Index {
 		return i
 	}
 	delta := Delta{cameraMeta: make(map[string]cameraMeta, len(fresh))}
+	storages := map[string]Entry{}
 	for uid, f := range fresh {
 		old, ok := i.entry(uid)
 		if !ok {
@@ -242,13 +305,16 @@ func (i *Index) WithCameras(fresh map[string]FreshCamera) *Index {
 		entry.Version = old.Version
 		delta.Entries = append(delta.Entries, entry)
 		for _, storage := range f.Storages {
-			delta.Entries = append(delta.Entries, cloneEntry(storage))
+			if err := i.mergeEmbeddedStorage(storages, storage, fresh, nil); err != nil {
+				panic(fmt.Errorf("точечная правка свежих камер: %w", err))
+			}
 		}
 		meta := f.meta
 		oldMeta, _ := i.cameraMeta.get(uid)
 		meta.archive = oldMeta.archive
 		delta.cameraMeta[uid] = meta
 	}
+	delta.Entries = slices.AppendSeq(delta.Entries, maps.Values(storages))
 	idx, _, err := Patch(i, delta)
 	if err != nil {
 		panic(fmt.Errorf("точечная правка свежих камер: %w", err))
