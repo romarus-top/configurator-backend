@@ -105,6 +105,13 @@ func (s *Service) linkKey(ctx context.Context) ([]byte, error) {
 	return nil, exportError(http.StatusConflict, problem.CodeBusy, "Ключ ссылок выгрузки меняется параллельно", "", nil)
 }
 
+// ForgetLinkKey забывает ключ ссылок: сброс тестового стенда очищает SharedKV, где он лежит.
+func (s *Service) ForgetLinkKey() {
+	s.linkMu.Lock()
+	defer s.linkMu.Unlock()
+	s.LinkKey = nil
+}
+
 func (s *Service) Stat(ctx context.Context, _ ngp.Session, id, fileID string, expires int64, token string) (File, error) {
 	_, file, err := s.authorizedFile(ctx, id, fileID, expires, token)
 	return publicFile(file), err

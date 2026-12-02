@@ -53,7 +53,10 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-WEBUI=0 ./scripts/run2.sh &
+# Журнал экземпляров A и B — файл: сценарий A8 ищет в нём пароль выгрузки.
+mkdir -p .run
+export SCENARIO_LOG=$PWD/.run/stand.log
+WEBUI=0 ./scripts/run2.sh > >(tee "$SCENARIO_LOG") 2>&1 &
 stand_pid=$!
 for ((i=0; i<300; i++)); do
   if curl --silent --fail --output /dev/null "$SCENARIO_ALTERNATOR/reference"; then

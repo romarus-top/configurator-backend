@@ -166,6 +166,7 @@ func (s *Server) ControlHandler() http.Handler {
 		clear(s.exports)
 		clear(s.telemetry)
 		clear(s.telemetryPresets)
+		clear(s.telemetryMoves)
 		s.telemetrySeq = 0
 		// clear у среза обнуляет элементы, но не длину: журнал сбрасываем присваиванием.
 		s.textEvents = nil
@@ -227,6 +228,9 @@ func (s *Server) ControlHandler() http.Handler {
 		}
 		http.Error(w, "камера не найдена", http.StatusNotFound)
 	})
+	// UNVERIFIED: привязки камеры и состояние PTZ — чтение состояния подделки для сценариев A8, у NGP такой ручки нет.
+	mux.HandleFunc("GET /control/archive-contexts", s.controlArchiveContexts)
+	mux.HandleFunc("GET /control/telemetry", s.controlTelemetry)
 	mux.HandleFunc("POST /control/edit", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Op     string `json:"op"`

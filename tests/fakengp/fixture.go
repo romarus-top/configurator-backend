@@ -166,10 +166,11 @@ type Store struct {
 	// HistoryBegin — начало записи StorageSource привязки по depthDays набора, мс NGP.
 	HistoryBegin map[string]int64
 	depthDays    map[string]float64 // status.observed.depthDays камер набора
-	multiChannel bool
-	revision     uint64
-	detectorSeq  uint64
-	sharedETags  map[string]string
+	// channels — сколько первых камер набора стоят на одном устройстве; 0 и 1 — у каждой своё.
+	channels    int
+	revision    uint64
+	detectorSeq uint64
+	sharedETags map[string]string
 }
 
 type fixtureFile struct {
@@ -205,6 +206,7 @@ type fixtureFile struct {
 		Unread       int               `json:"unread"`
 		SummaryOff   bool              `json:"summaryOff"`
 		MultiChannel bool              `json:"multiChannel"`
+		Channels     int               `json:"channels"`
 		KeepDenied   bool              `json:"keepDenied"`
 		ExportGrant  *ExportGrantState `json:"exportGrant"`
 		ExportDenied []string          `json:"exportDenied"`
@@ -270,7 +272,10 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 			OtherCluster: f.Stand.OtherCluster, ExportFail: f.Stand.ExportFail,
 		},
 		DeviceModels: map[string][]string{},
-		multiChannel: f.Stand.MultiChannel,
+		channels:     f.Stand.Channels,
+	}
+	if f.Stand.MultiChannel && st.channels < 2 {
+		st.channels = 2
 	}
 	for _, kind := range f.Kinds {
 		if kind.Kind != "camera" {
@@ -490,9 +495,10 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		deviceNumbers[nodeUID]++
 		// UNVERIFIED: номер DeviceIpint — порядковый номер камеры на сервере в порядке набора (ADR-017).
 		deviceUID := fmt.Sprintf("hosts/%s/DeviceIpint.%d", nodeUID, deviceNumbers[nodeUID])
-		sharedDevice := st.multiChannel && len(st.Cameras) == 1
+		sharedDevice := len(st.Cameras) >= 1 && len(st.Cameras) < st.channels
 		if sharedDevice {
-			// UNVERIFIED: fixturePatch stand.multiChannel связывает первые две камеры для T-01б.
+			// UNVERIFIED: fixturePatch stand.multiChannel связывает первые две камеры для T-01б,
+			// stand.channels — первые N камер для замера edge (план 2.1, раздел 5).
 			deviceUID = st.Cameras[0].DeviceUID
 		}
 		// UNVERIFIED: VideoAP камеры — uid набора (ADR-017).
@@ -506,7 +512,7 @@ func (st *Store) buildTree(hiddenIDs []string) error {
 		}
 		camera.PrivacyMasks = fixturePrivacyMasks(videoChannelUID(camera), u.Props["privacyMasks"])
 		if sharedDevice {
-			camera.ChannelNumber = 1
+			camera.ChannelNumber = len(st.Cameras)
 			camera.DeviceProps = st.Cameras[0].DeviceProps
 			// З2-1: на стенде сохранённое display_id каналов регистратора пустое, NGP подставляет номер канала
 			// (docs/dev-notes/работа/stand_z2_multi.out.txt:14-17).

@@ -163,6 +163,7 @@ func main() {
 		go httpapi.CheckSystemRights(context.Background(), log, system, conn)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
+			exportService.ForgetLinkKey()
 			// Подписка нового поколения открывается с индексом: без прогрева экземпляр, к которому
 			// не идут запросы (только поток SSE), не получал бы событий до первого чтения.
 			go warmIndex(log, deps.IndexSource, deps.Sessions)

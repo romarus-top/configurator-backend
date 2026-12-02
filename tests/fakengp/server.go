@@ -217,6 +217,7 @@ type Server struct {
 	// telemetry — текущая PTZ-сессия каждой точки; telemetryPresets — состояние пресетов камер; под mu.
 	telemetry        map[string]*telemetrySession
 	telemetrySeq     int32
+	telemetryMoves   map[string]telemetryMove
 	telemetryPresets map[string]map[int32]*ptz.Preset
 	// textEvents — журнал текстовых событий POS; под mu.
 	textEvents []*eventspb.TextEvent

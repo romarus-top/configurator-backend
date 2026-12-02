@@ -16,6 +16,12 @@ import (
 
 const telemetrySessionTTL = 10 * time.Second
 
+// telemetryMove — последняя принятая команда Move: сценарий A8 проверяет, что аренда остановила движение.
+type telemetryMove struct {
+	Pan  float64 `json:"pan"`
+	Tilt float64 `json:"tilt"`
+}
+
 type telemetrySession struct {
 	id       int32
 	userID   string
@@ -132,6 +138,12 @@ func (s *Server) Move(_ context.Context, req *ptz.MoveRequest) (*emptypb.Empty, 
 	if err := s.telemetryCommand(req.GetAccessPoint(), req.GetSessionId(), "Move"); err != nil {
 		return nil, err
 	}
+	s.mu.Lock()
+	if s.telemetryMoves == nil {
+		s.telemetryMoves = map[string]telemetryMove{}
+	}
+	s.telemetryMoves[req.GetAccessPoint()] = telemetryMove{Pan: req.GetValPan(), Tilt: req.GetValTilt()}
+	s.mu.Unlock()
 	return &emptypb.Empty{}, nil
 }
 
