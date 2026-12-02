@@ -18,6 +18,26 @@ import (
 type edgeMemory struct {
 	Mode      string `json:"mode"`
 	ArchiveID string `json:"archiveId"`
+	// Forget — отметка камеры edgeForgetProp на момент запоминания: другая отметка — память устарела.
+	Forget string `json:"forget,omitempty"`
+}
+
+// edgeForgetProp — служебное поле записи камеры: сменилось — пользователь сам поменял режим или архив
+// записи, и прежний режим, который помнит встроенное хранилище, больше не действует
+// (../consolem/api/profiles.js:1559). В хэш и в ответ не входит.
+const edgeForgetProp = "edgeForget"
+
+func forgetsEdgeMemory(item oprec.Item) bool {
+	if item.Action != "patch" {
+		return false
+	}
+	spec, err := parsePatch(item)
+	if err != nil {
+		return false
+	}
+	_, mode := spec.Properties["recordMode"]
+	_, archive := spec.Properties["archiveId"]
+	return mode || archive
 }
 
 func (s *Stepper) execEdgePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, entry index.Entry) oprun.StepResult {
@@ -63,11 +83,13 @@ func (s *Stepper) execEdgePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op
 			return unknownResult(item)
 		}
 		desiredCamera, _ := unitpatch.Merge(read.entry, unitpatch.Patch{Properties: map[string]any{}})
+		forget := stringOr(read.record.Props[edgeForgetProp], "")
 		replica := desired.mode == "all" && !desired.excluded[cameraUID]
 		if replica {
-			if _, exists := memory[cameraUID]; !exists || read.entry.Properties["recordMode"] != "replica" {
+			if known, exists := memory[cameraUID]; !exists || known.Forget != forget || read.entry.Properties["recordMode"] != "replica" {
 				memory[cameraUID] = edgeMemory{
-					Mode: stringOr(read.entry.Properties["recordMode"], "always"), ArchiveID: stringOr(read.entry.Properties["archiveId"], ""),
+					Forget: forget,
+					Mode:   stringOr(read.entry.Properties["recordMode"], "always"), ArchiveID: stringOr(read.entry.Properties["archiveId"], ""),
 				}
 			}
 			desiredCamera.Properties["archiveId"] = desired.archiveID
@@ -81,10 +103,14 @@ func (s *Stepper) execEdgePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op
 				continue
 			}
 			previous, ok := memory[cameraUID]
-			if !ok || previous.Mode == "" || previous.Mode == "replica" {
+			if !ok || previous.Forget != forget {
+				previous = edgeMemory{}
+			}
+			if previous.Mode == "" || previous.Mode == "replica" {
 				previous.Mode = "always"
 			}
-			if previous.ArchiveID == "" {
+			if _, err := s.idx.Get(previous.ArchiveID); err != nil {
+				// Прежнее хранилище сняли или его не помнили: остаётся нынешнее.
 				previous.ArchiveID = stringOr(read.entry.Properties["archiveId"], "")
 			}
 			desiredCamera.Properties["recordMode"] = previous.Mode
@@ -256,7 +282,7 @@ func edgeMemoryMap(value any) map[string]edgeMemory {
 	itemsJSON, _ := value.(map[string]any)
 	for uid, raw := range itemsJSON {
 		item, _ := raw.(map[string]any)
-		result[uid] = edgeMemory{Mode: stringOr(item["mode"], ""), ArchiveID: stringOr(item["archiveId"], "")}
+		result[uid] = edgeMemory{Mode: stringOr(item["mode"], ""), ArchiveID: stringOr(item["archiveId"], ""), Forget: stringOr(item["forget"], "")}
 	}
 	return result
 }

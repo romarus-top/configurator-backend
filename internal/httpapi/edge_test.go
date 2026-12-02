@@ -230,3 +230,33 @@ func TestEdgeFrameSkipKeepsMixedCameras(t *testing.T) {
 		t.Fatalf("вторая камера: recordMode = %#v", got)
 	}
 }
+
+// Пользователь сам поменял режим или архив камеры: хранилище забывает прежний режим
+// (../consolem/tests/api-edge.js:444-462, ../consolem/api/profiles.js:1559).
+func TestEdgeMemoryForgottenByCameraPatch(t *testing.T) {
+	e := newEdgeEnv(t, edgeFixturePatch(t))
+	storage := firstEdgeStorage(t, e)
+	cameraUID := storage.ParentID
+	mode := func() any { return e.unit(t, cameraUID).Properties["recordMode"] }
+	patchCam := func(body string) { patchEdge(t, e, e.unit(t, cameraUID), body) }
+	set := func(body string) { patchEdge(t, e, e.unit(t, storage.UID), body) }
+
+	patchCam(`{"properties":{"recordMode":"none"}}`)
+	set(`{"properties":{"replication":{"mode":"all"}}}`)
+	patchCam(`{"properties":{"recordMode":"always"}}`)
+	patchCam(`{"properties":{"recordMode":"replica"}}`)
+	set(`{"properties":{"replication":{"mode":"off"}}}`)
+	if got := mode(); got != "always" {
+		t.Fatalf("устаревший режим вернулся: %v", got)
+	}
+
+	// Правка, не касающаяся режима и архива, память не трогает.
+	patchCam(`{"properties":{"recordMode":"none"}}`)
+	set(`{"properties":{"replication":{"mode":"all"}}}`)
+	patchCam(`{"name":"Переименована"}`)
+	patchCam(`{"properties":{"preRecordSec":7}}`)
+	set(`{"properties":{"replication":{"mode":"off"}}}`)
+	if got := mode(); got != "none" {
+		t.Fatalf("память потеряна без правки режима: %v", got)
+	}
+}

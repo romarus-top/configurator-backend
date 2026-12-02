@@ -217,6 +217,13 @@ func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec,
 			}
 		}
 	}
+	if bump && forgetsEdgeMemory(item) {
+		if props == nil {
+			props = map[string]any{}
+		}
+		// Номер записи растёт с каждой правкой, поэтому отметка не повторяется.
+		props[edgeForgetProp], setProps = versionNext(read.record), true
+	}
 	hashes, err := read.fresh.Hashes(props)
 	if err != nil {
 		return unknownResult(item)
