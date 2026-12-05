@@ -83,11 +83,9 @@ func (s *Server) controlInternalDiscovery(w http.ResponseWriter, r *http.Request
 		}
 		s.discovery.open(req.Node)
 	case "read":
-		resp.Packet = s.discovery.snapshot(req.Node, true)
-		s.discovery.mu.Lock()
-		state := s.discovery.nodeLocked(req.Node).state
-		s.discovery.mu.Unlock()
-		resp.Terminal = state == discoveryCompleted || state == discoveryInterrupted
+		packet, state, _ := s.discovery.streamSnapshot(req.Node, true)
+		s.discovery.afterSnapshotHook(req.Node)
+		resp.Packet, resp.Terminal = packet, discoveryTerminal(state)
 	case "close":
 		s.discovery.close(req.Node)
 	case "state":

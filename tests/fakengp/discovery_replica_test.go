@@ -2,8 +2,10 @@ package fakengp_test
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"sync"
 	"testing"
 	"time"
 
@@ -80,5 +82,39 @@ func postAdapterLikeControl(t *testing.T, server *fakengp.Server, path, body str
 	server.ControlHandler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, httpBody(body)))
 	if rec.Code != http.StatusNoContent {
 		t.Fatalf("POST %s: %d %s", path, rec.Code, rec.Body)
+	}
+}
+
+// П2: поток через реплику — та же гонка снимка и конца хода, что в TestDiscoveryStreamEndsWithTerminalPacket.
+func TestDiscoveryReplicaStreamEndsWithTerminalPacket(t *testing.T) {
+	_, primary, _, _ := newDiscoveryEnv(t, discoveryNetworkPatch(), `{"toolMs":60000,"watchdogMs":60000}`)
+	_, secondary, client2, token2 := newDiscoveryEnv(t, discoveryNetworkPatch(), "")
+	control1 := httptest.NewServer(primary.ControlHandler())
+	control2 := httptest.NewServer(secondary.ControlHandler())
+	t.Cleanup(control1.Close)
+	t.Cleanup(control2.Close)
+	postAdapterLikeControl(t, primary, "/control/replicas", fmt.Sprintf(`{"peer":%q,"primary":true}`, control2.URL))
+	postAdapterLikeControl(t, secondary, "/control/replicas", fmt.Sprintf(`{"peer":%q}`, control1.URL))
+
+	startDiscovery(t, client2, token2, discoveryNode1)
+	var once sync.Once
+	fakengp.SetDiscoveryAfterSnapshot(primary, func(node string) {
+		once.Do(func() { fakengp.FinishDiscoveryNow(primary, node) })
+	})
+	stream, cancel := progressStream(t, client2, token2, discoveryNode1)
+	defer cancel()
+	var last *discoverypb.GetDiscoveryProgressResponse
+	for {
+		packet, err := stream.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("progress Recv: %v", err)
+		}
+		last = packet
+	}
+	if last == nil || last.GetState() != discoverypb.EProgressState_PROGRESS_STATE_COMPLETED {
+		t.Fatalf("последний пакет реплики = %v, want COMPLETED", last)
 	}
 }

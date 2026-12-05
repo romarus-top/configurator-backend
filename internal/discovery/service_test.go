@@ -391,3 +391,43 @@ func TestStopControlDoesNotFeedWatchdog(t *testing.T) {
 		t.Fatalf("контрольные чтения не дали сторожу сработать: %+v, %v", doc, err)
 	}
 }
+
+// truncatedProgress обрывает поток хода узла после первого пакета, как поток без конечного пакета.
+type truncatedProgress struct{ *ngp.Conn }
+
+func (c truncatedProgress) DiscoveryProgress(ctx context.Context, node string) (<-chan ngp.Progress, error) {
+	upstream, err := c.Conn.DiscoveryProgress(ctx, node)
+	if err != nil {
+		return nil, err
+	}
+	result := make(chan ngp.Progress, 1)
+	go func() {
+		defer close(result)
+		if packet, ok := <-upstream; ok {
+			result <- packet
+		}
+	}()
+	return result, nil
+}
+
+// П2 (приёмка 3.1, П0-2): поток узла закрылся без COMPLETED/INTERRUPTED. Узел получает error: closed и,
+// как узел с ошибкой (ADR-029, решение п. 3), в итог не попадает; документ закрывается сразу, а не
+// по собственному пределу поиска.
+func TestClosedStreamFinishesDone(t *testing.T) {
+	f := newDiscoveryFixture(t, "", `{"toolMs":60000,"watchdogMs":60000}`)
+	service := discovery.New(truncatedProgress{f.conn}, f.conn, discovery.Options{
+		Instance: "closed", StartWait: 50 * time.Millisecond, ControlInterval: 5 * time.Millisecond,
+		WriteInterval: time.Millisecond, SearchTimeout: time.Minute,
+		Lease: 200 * time.Millisecond, RenewInterval: 20 * time.Millisecond,
+	})
+	defer service.Close()
+	if _, err := service.Start(f.ctx, "root", f.domain(testNode1), discovery.StartRequest{ServerID: ptr(testNode1)}); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "итог после закрытого потока", func() bool {
+		doc, err := service.Get(f.ctx, f.domain(testNode1), discovery.Page{})
+		return err == nil && doc.State == "done"
+	})
+}
+
+func ptr(value string) *string { return &value }

@@ -62,6 +62,8 @@ type discoveryManager struct {
 	mu       sync.Mutex
 	settings discoverySettings
 	nodes    map[string]*discoveryNodeState
+	// afterSnapshot — крючок тестов гонки (hooks_internal_test.go); в работе nil.
+	afterSnapshot func(node string)
 }
 
 func newDiscoveryManager(opts Options) *discoveryManager {
@@ -237,6 +239,14 @@ func (m *discoveryManager) close(node string) {
 }
 
 func (m *discoveryManager) snapshot(node string, touch bool) *discoverypb.GetDiscoveryProgressResponse {
+	packet, _, _ := m.streamSnapshot(node, touch)
+	return packet
+}
+
+// streamSnapshot отдаёт снимок вместе с внутренним состоянием и каналом изменений, взятыми под той же
+// блокировкой. NGP решает о конце потока по отправленному снимку (DiscoveryService.cpp:304-326),
+// поэтому последний пакет потока — всегда COMPLETED или INTERRUPTED (П0-2 приёмки 3.1).
+func (m *discoveryManager) streamSnapshot(node string, touch bool) (*discoverypb.GetDiscoveryProgressResponse, discoveryRunState, chan struct{}) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	state := m.nodeLocked(node)
@@ -257,7 +267,11 @@ func (m *discoveryManager) snapshot(node string, touch bool) *discoverypb.GetDis
 	return &discoverypb.GetDiscoveryProgressResponse{
 		State: externalState, Promille: state.promille, FinishedTime: state.finishedAt,
 		DeviceDescription: append([]*discoverypb.DeviceDescription(nil), state.devices...),
-	}
+	}, state.state, state.changed
+}
+
+func discoveryTerminal(state discoveryRunState) bool {
+	return state == discoveryCompleted || state == discoveryInterrupted
 }
 
 func (m *discoveryManager) reset(node string) {
@@ -334,16 +348,12 @@ func (s *Server) GetNodeDiscoveryProgress(req *discoverypb.DiscoveryRequest, str
 	}
 	defer closeReader()
 	for {
-		packet := s.discovery.snapshot(node, true)
+		packet, internalState, changed := s.discovery.streamSnapshot(node, true)
+		s.discovery.afterSnapshotHook(node)
 		if err := stream.Send(packet); err != nil {
 			return err
 		}
-		s.discovery.mu.Lock()
-		state := s.discovery.nodeLocked(node)
-		internalState := state.state
-		changed := state.changed
-		s.discovery.mu.Unlock()
-		if internalState == discoveryCompleted || internalState == discoveryInterrupted {
+		if discoveryTerminal(internalState) {
 			return nil
 		}
 		wait := discoveryIdlePacket
@@ -363,6 +373,15 @@ func (s *Server) GetNodeDiscoveryProgress(req *discoverypb.DiscoveryRequest, str
 		case <-stream.Context().Done():
 			return stream.Context().Err()
 		}
+	}
+}
+
+func (m *discoveryManager) afterSnapshotHook(node string) {
+	m.mu.Lock()
+	hook := m.afterSnapshot
+	m.mu.Unlock()
+	if hook != nil {
+		hook(node)
 	}
 }
 

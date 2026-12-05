@@ -3,6 +3,7 @@ package discovery
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
@@ -36,6 +37,7 @@ func (s *Service) runOwner(ctx context.Context, domain Domain, doc document, tak
 	for {
 		err := s.readStreams(ctx, domain, state, discover, ready)
 		if errors.Is(err, errResumeReaders) {
+			s.opts.Log.Info("ход поиска: читатели открываются заново", "domain", domain.UID, "gen", state.gen())
 			discover = false
 			continue
 		}
@@ -70,6 +72,7 @@ func (s *Service) readStreams(ctx context.Context, domain Domain, state *ownerSt
 		select {
 		case <-ctx.Done():
 			readers.Wait()
+			s.opts.Log.Info("ход поиска: чтение остановлено отменой", "domain", domain.UID, "gen", state.gen(), "candidates", len(state.doc.Candidates))
 			return nil
 		case packet := <-packets:
 			readyNow := false
@@ -85,8 +88,15 @@ func (s *Service) readStreams(ctx context.Context, domain Domain, state *ownerSt
 					}
 					continue
 				}
+				// Поток кончился без COMPLETED/INTERRUPTED: узел — с ошибкой и в итог не попадает (ADR-029).
+				// Если это был последний читаемый узел, документ закрывается сейчас, а не по SearchTimeout (П0-2).
 				s.setNodeError(state, packet.node, "closed")
 				dirty = true
+				if allNodesFinished(state.doc.Nodes) {
+					cancel()
+					readers.Wait()
+					return s.finishOwner(ctx, domain, state, "done")
+				}
 				if readyNow {
 					markReady()
 				}
@@ -125,6 +135,7 @@ func (s *Service) readStreams(ctx context.Context, domain Domain, state *ownerSt
 			if !found || !sameOwner(current, state.doc, s.opts.Instance) {
 				cancel()
 				readers.Wait()
+				s.opts.Log.Info("ход поиска: аренда потеряна", "domain", domain.UID, "gen", state.gen(), "found", found, "lease", leaseString(current.Lease))
 				return errLeaseLost
 			}
 			if current.StopRequested != nil {
@@ -167,14 +178,25 @@ func (s *Service) readStreams(ctx context.Context, domain Domain, state *ownerSt
 func (s *Service) readNode(ctx context.Context, node string, discover bool, output chan<- nodePacket) {
 	if discover {
 		// Ошибка DiscoverNode ещё не итог: первый пакет RUNNING подтверждает запуск (ADR-029).
-		_ = s.ngp.DiscoverNode(ctx, node)
+		if err := s.ngp.DiscoverNode(ctx, node); err != nil {
+			s.opts.Log.Info("ход поиска: DiscoverNode с ошибкой", "node", node, "error", err)
+		}
 	}
 	progress, err := s.ngp.DiscoveryProgress(ctx, node)
 	if err != nil {
+		s.opts.Log.Info("ход поиска: поток узла не открыт", "node", node, "error", err)
 		output <- nodePacket{node: node, progress: ngp.Progress{Err: err}}
 		return
 	}
+	s.opts.Log.Info("ход поиска: чтение узла начато", "node", node, "discover", discover)
+	packets, last := 0, ngp.Progress{}
+	defer func() {
+		s.opts.Log.Info("ход поиска: чтение узла закончено", "node", node, "packets", packets,
+			"lastState", last.State, "lastPromille", last.Promille, "lastDevices", len(last.Devices), "lastErr", last.Err, "canceled", ctx.Err() != nil)
+	}()
 	for packet := range progress {
+		packets++
+		last = packet
 		select {
 		case output <- nodePacket{node: node, progress: packet}:
 		case <-ctx.Done():
@@ -188,6 +210,20 @@ func (s *Service) readNode(ctx context.Context, node string, discover bool, outp
 }
 
 func (state *ownerState) tookOver() bool { return state.takeover }
+
+func (state *ownerState) gen() int64 {
+	if state.doc.Lease == nil {
+		return 0
+	}
+	return state.doc.Lease.Gen
+}
+
+func leaseString(lease *leaseRecord) string {
+	if lease == nil {
+		return ""
+	}
+	return fmt.Sprintf("%s/%d до %s", lease.Instance, lease.Gen, lease.Until.Format(time.RFC3339Nano))
+}
 
 func (s *Service) applyPacket(ctx context.Context, state *ownerState, node string, packet ngp.Progress) bool {
 	changed := false
@@ -368,10 +404,14 @@ func (s *Service) saveOwned(ctx context.Context, domain Domain, state *ownerStat
 		return nil
 	})
 	if err != nil {
+		s.opts.Log.Info("ход поиска: запись не удалась", "domain", domain.UID, "gen", state.gen(), "final", final, "error", err, "canceled", ctx.Err() != nil)
 		if ctx.Err() != nil {
 			return nil
 		}
 		return err
+	}
+	if final != "" {
+		s.opts.Log.Info("ход поиска: итог записан", "domain", domain.UID, "gen", state.gen(), "state", final, "candidates", len(updated.Candidates))
 	}
 	state.doc = updated
 	s.publishDocument(domain, updated, false)

@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -316,5 +317,33 @@ func TestDiscoveryActiveReaderFeedsWatchdog(t *testing.T) {
 		if packet.GetState() == discoverypb.EProgressState_PROGRESS_STATE_COMPLETED {
 			return
 		}
+	}
+}
+
+// П2 (приёмка 3.1, П0-2): узел кончился между снимком и проверкой состояния. Настоящий NGP
+// решает о конце потока по отправленному снимку (DiscoveryService.cpp:304-326), поэтому
+// последний пакет потока всегда конечный; подделка не должна закрывать поток после RUNNING.
+func TestDiscoveryStreamEndsWithTerminalPacket(t *testing.T) {
+	_, server, client, token := newDiscoveryEnv(t, discoveryNetworkPatch(), `{"toolMs":60000,"watchdogMs":60000}`)
+	startDiscovery(t, client, token, discoveryNode1)
+	var once sync.Once
+	fakengp.SetDiscoveryAfterSnapshot(server, func(node string) {
+		once.Do(func() { fakengp.FinishDiscoveryNow(server, node) })
+	})
+	stream, cancel := progressStream(t, client, token, discoveryNode1)
+	defer cancel()
+	var last *discoverypb.GetDiscoveryProgressResponse
+	for {
+		packet, err := stream.Recv()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatalf("progress Recv: %v", err)
+		}
+		last = packet
+	}
+	if last == nil || last.GetState() != discoverypb.EProgressState_PROGRESS_STATE_COMPLETED {
+		t.Fatalf("последний пакет перед концом потока = %v, want COMPLETED", last)
 	}
 }

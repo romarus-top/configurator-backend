@@ -150,12 +150,14 @@ func (s *Service) startOwner(ctx context.Context, domain Domain, doc document, t
 			s.mu.Unlock()
 			return nil
 		}
+		s.opts.Log.Info("ход поиска: прежний владелец снят", "domain", domain.UID, "gen", current.gen, "newGen", doc.Lease.Gen, "takeover", takeover)
 		current.cancel()
 	}
 	runCtx, cancel := context.WithCancel(context.WithoutCancel(ctx))
 	run := &ownerRun{cancel: cancel, done: make(chan struct{}), gen: doc.Lease.Gen}
 	s.runs[key] = run
 	s.mu.Unlock()
+	s.opts.Log.Info("ход поиска: владелец запущен", "domain", domain.UID, "instance", s.opts.Instance, "gen", doc.Lease.Gen, "takeover", takeover, "nodes", len(doc.Nodes), "candidates", len(doc.Candidates))
 	ready := make(chan struct{})
 	go func() {
 		defer close(run.done)
@@ -166,8 +168,12 @@ func (s *Service) startOwner(ctx context.Context, domain Domain, doc document, t
 			}
 			s.mu.Unlock()
 		}()
-		if err := s.runOwner(runCtx, domain, doc, takeover, ready); err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, errLeaseLost) {
-			s.opts.Log.Warn("владелец хода поиска завершился с ошибкой", "domain", domain.UID, "error", err)
+		err := s.runOwner(runCtx, domain, doc, takeover, ready)
+		switch {
+		case err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, errLeaseLost):
+			s.opts.Log.Warn("владелец хода поиска завершился с ошибкой", "domain", domain.UID, "gen", doc.Lease.Gen, "error", err)
+		default:
+			s.opts.Log.Info("ход поиска: владелец вышел", "domain", domain.UID, "gen", doc.Lease.Gen, "error", err, "canceled", runCtx.Err() != nil)
 		}
 	}()
 	return ready
@@ -282,11 +288,13 @@ func (s *Service) poll(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
+		s.opts.Log.Info("ход поиска: аренда перехвачена", "domain", domain.UID, "instance", s.opts.Instance, "gen", acquired.Lease.Gen)
 		s.startOwner(ctx, domain, acquired, true)
 	}
 	s.mu.Lock()
 	for key, run := range s.runs {
 		if !current[key] {
+			s.opts.Log.Info("ход поиска: записи нет, владелец снят", "key", key, "gen", run.gen)
 			run.cancel()
 			delete(s.runs, key)
 		}
