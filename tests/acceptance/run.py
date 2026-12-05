@@ -219,6 +219,71 @@ def evaluate(manifest, prototype, report, baseline, passed_before, summary, targ
     return errors
 
 
+def merge_patch(target, patch):
+    """JSON Merge Patch (RFC 7396), как LoadFixture поддельного NGP; исходник не меняется."""
+    if not isinstance(patch, dict):
+        return copy.deepcopy(patch)
+    result = copy.deepcopy(target) if isinstance(target, dict) else {}
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        else:
+            result[key] = merge_patch(result.get(key), value)
+    return result
+
+
+# Дополнительный прогон (план 3.1, раздел 4.4, В-121): те же тесты consolem на своём наборе.
+# Копия: api — с набором one-domain после наложения, tests — побайтово
+# (docs/dev-notes/контракт-с-стенд.md, раздел 5). Харнесс берёт набор по имени из
+# window.CONSOLEM_FIXTURES (../consolem/tests/harness.js:19-25), поэтому собранный fixture.js
+# не правится, а получает в конце строку с заменой one-domain.
+EXTRA_FIXTURE = "one-domain"
+
+
+def build_extra_copy(api, tests, patch_path, out_dir):
+    """Собирает out_dir/api и out_dir/tests; возвращает (api, tests) копии."""
+    api, tests, out_dir = Path(api), Path(tests), Path(out_dir)
+    patch = json.loads(Path(patch_path).read_text(encoding="utf-8"))
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_api, out_tests = out_dir / "api", out_dir / "tests"
+    shutil.copytree(tests, out_tests)
+    shutil.copytree(api, out_api)
+    source = api / "fixtures" / f"{EXTRA_FIXTURE}.json"
+    fixture = merge_patch(json.loads(source.read_text(encoding="utf-8")), patch)
+    text = json.dumps(fixture, ensure_ascii=False)
+    (out_api / "fixtures" / f"{EXTRA_FIXTURE}.json").write_text(text + "\n", encoding="utf-8")
+    script = (api / "fixture.js").read_text(encoding="utf-8")
+    if not script.endswith("\n"):
+        script += "\n"
+    script += f'window.CONSOLEM_FIXTURES["{EXTRA_FIXTURE}"]={text};\n'
+    (out_api / "fixture.js").write_text(script, encoding="utf-8")
+    return out_api, out_tests
+
+
+def extra_runs(manifest, prototype):
+    current = manifest["prototypes"][_prototype_index(manifest, prototype)]
+    return list(current.get("extra_runs", []))
+
+
+def extra_run(manifest, prototype, name):
+    for item in extra_runs(manifest, prototype):
+        if item.get("name") == name:
+            return item
+    raise Refusal(f"у прототипа {prototype} нет дополнительного прогона {name!r}")
+
+
+def extra_errors(extra, report):
+    """Дополнительный прогон проверяет только свои required: набор другой, эталон и храповик к нему не применимы."""
+    errors = []
+    for value in extra.get("required", []):
+        name = _test_name(value)
+        status = status_of(report, name)
+        if status != "PASS":
+            errors.append(f"{extra['name']}: обязательный тест {name!r}: {status or 'нет строки'}")
+    return errors
+
+
 def required_scenarios(manifest, prototype):
     """Пакеты сценариев (make scenarios) текущего прототипа и принятых раньше, без повторов."""
     current = manifest["prototypes"][_prototype_index(manifest, prototype)]
@@ -390,14 +455,15 @@ def _fetch_capabilities(stand):
     return capabilities
 
 
-def _report_path(prototype, explicit, target="fake"):
+def _report_path(prototype, explicit, target="fake", extra=None):
     if explicit:
         return Path(explicit)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     folder = ACCEPTANCE_DIR / "reports"
     if target == "stand":
         folder = folder / "stand"
-    return folder / f"{prototype}-{stamp}.txt"
+    name = f"{prototype}-{extra}" if extra else prototype
+    return folder / f"{name}-{stamp}.txt"
 
 
 def _read_stable_summary(path):
@@ -442,6 +508,10 @@ def _parser():
                         help="итог make scenarios, прогнанных accept.sh на этом стенде")
     parser.add_argument("--print-scenarios", action="store_true",
                         help="напечатать пакеты сценариев прототипа и выйти")
+    parser.add_argument("--print-extra-runs", action="store_true",
+                        help="напечатать дополнительные прогоны прототипа (имя и наложение через TAB) и выйти")
+    parser.add_argument("--extra-run",
+                        help="дополнительный прогон прототипа на своём наборе (extra_runs манифеста)")
     return parser
 
 
@@ -463,6 +533,20 @@ def main(argv=None):
             print(f"Отказ запуска: {error}", file=sys.stderr)
             return 2
         return 0
+    if args.print_extra_runs:
+        try:
+            manifest = _load_manifest(Path(args.manifest))
+            for item in extra_runs(manifest, args.prototype):
+                print(f"{item['name']}\t{item['patch']}")
+        except (OSError, ValueError, KeyError) as error:
+            print(f"Отказ запуска: {error}", file=sys.stderr)
+            return 2
+        return 0
+    if args.extra_run and (args.target == "stand" or args.write_passed or args.scenarios):
+        # В-121: свой набор — только на поддельном NGP; храповик и сценарии — у основного прогона.
+        print("Отказ запуска: --extra-run только с --target fake, без --write-passed и --scenarios",
+              file=sys.stderr)
+        return 2
     if not args.stand:
         parser.error("нужен --stand")
     tests = Path(args.tests).resolve()
@@ -488,9 +572,14 @@ def main(argv=None):
         if not (shutil.which("google-chrome") or shutil.which("chromium")):
             raise Refusal("не найден google-chrome или chromium")
 
+        extra = None
+        if args.extra_run:
+            extra = extra_run(manifest, args.prototype, args.extra_run)
+            api, tests = build_extra_copy(
+                api, tests, ROOT / extra["patch"], ROOT / ".run" / "extra" / extra["name"])
         baseline_path = _baseline_path(manifest, current, args.manifest)
         baseline = parse_report(baseline_path.read_text(encoding="utf-8"))
-        accepted_before = _accepted_before(manifest, args.prototype)
+        accepted_before = [] if extra else _accepted_before(manifest, args.prototype)
         passed_before = []
         for item in accepted_before:
             passed_path = ACCEPTANCE_DIR / f"passed-{item['id']}.txt"
@@ -521,7 +610,7 @@ def main(argv=None):
         page_server.shutdown()
         page_server.server_close()
 
-    report_path = _report_path(args.prototype, args.report_out, args.target)
+    report_path = _report_path(args.prototype, args.report_out, args.target, args.extra_run)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(full_report + "\n", encoding="utf-8")
     print(full_report)
@@ -539,6 +628,15 @@ def main(argv=None):
         return 1
 
     report = parse_report(full_report)
+    if extra is not None:
+        errors = [] if receiver[1] else ["страница не прислала полный отчёт"]
+        errors.extend(extra_errors(extra, report))
+        for error in errors:
+            print(f"FAIL приёмки: {error}")
+        if errors:
+            return 1
+        print(f"Прототип {args.prototype}, прогон {extra['name']}: принят")
+        return 0
     evaluation_manifest = copy.deepcopy(manifest)
     errors = []
     if not receiver[1]:

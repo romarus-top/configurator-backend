@@ -199,14 +199,20 @@ wait_http() {
   return 1
 }
 
-bin/fakengp --listen "127.0.0.1:$NGP_PORT" --control "127.0.0.1:$NGP_CONTROL_PORT" --ca-out .run/ca.pem &
+# Свой набор (план 3.1, раздел 4.4): FAKENGP_FIXTURE_EXTRA — наложение на one-domain для обеих подделок.
+fake_extra=()
+if [[ -n "${FAKENGP_FIXTURE_EXTRA:-}" ]]; then
+  fake_extra=(-fixture-extra "$FAKENGP_FIXTURE_EXTRA")
+fi
+
+bin/fakengp --listen "127.0.0.1:$NGP_PORT" --control "127.0.0.1:$NGP_CONTROL_PORT" --ca-out .run/ca.pem "${fake_extra[@]}" &
 pids+=("$!")
 names+=("fakengp")
 wait_port "$NGP_PORT" "${pids[0]}"
 
 b_cmd="bin/configurator --listen 127.0.0.1:$B_PORT"
 if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
-  bin/fakengp --listen "127.0.0.1:$REPLICA_PORT" --control "127.0.0.1:$REPLICA_CONTROL_PORT" --ca-out .run/replica-ca.pem &
+  bin/fakengp --listen "127.0.0.1:$REPLICA_PORT" --control "127.0.0.1:$REPLICA_CONTROL_PORT" --ca-out .run/replica-ca.pem "${fake_extra[@]}" &
   pids+=("$!")
   names+=("fakengp replica")
   wait_port "$REPLICA_PORT" "${pids[1]}"

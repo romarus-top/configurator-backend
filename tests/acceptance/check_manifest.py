@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import sys
 
 import yaml
@@ -62,6 +63,36 @@ def stand_known_fail_errors(manifest):
     return errors
 
 
+EXTRA_RUN_NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+
+
+def extra_runs_errors(manifest):
+    """Дополнительные прогоны на своём наборе (run.py --extra-run, план 3.1, раздел 4.4)."""
+    errors = []
+    for prototype in manifest.get("prototypes", []):
+        prototype_id = prototype.get("id")
+        seen = set()
+        for entry in prototype.get("extra_runs", []):
+            if not isinstance(entry, dict):
+                errors.append("прототип %s: extra_runs должен содержать объекты" % prototype_id)
+                continue
+            name = entry.get("name")
+            if not isinstance(name, str) or not EXTRA_RUN_NAME.match(name):
+                errors.append("прототип %s: extra_runs.name %r — нужны строчные латинские буквы, цифры и дефис"
+                              % (prototype_id, name))
+            elif name in seen:
+                errors.append("прототип %s: extra_runs.name %r — повтор" % (prototype_id, name))
+            seen.add(name)
+            patch = entry.get("patch")
+            if not isinstance(patch, str) or not os.path.isfile(os.path.join(ROOT, patch)):
+                errors.append("прототип %s: extra_runs %r: нет файла наложения %r" % (prototype_id, name, patch))
+            required = entry.get("required")
+            if (not isinstance(required, list) or not required
+                    or not all(isinstance(v, str) and v.strip() for v in required)):
+                errors.append("прототип %s: extra_runs %r: required — непустой список строк" % (prototype_id, name))
+    return errors
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=os.path.join(HERE, "manifest.yaml"))
@@ -77,7 +108,7 @@ def main(argv=None):
         print("не учтена в манифесте: " + name)
     for name in extra:
         print("лишняя в манифесте: " + name)
-    stand_errors = stand_known_fail_errors(manifest)
+    stand_errors = stand_known_fail_errors(manifest) + extra_runs_errors(manifest)
     for error in stand_errors:
         print(error)
     if missing or extra or stand_errors:
