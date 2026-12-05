@@ -81,8 +81,8 @@ func TestEveryUndeclaredOperationReturnsNoRoute(t *testing.T) {
 			t.Errorf("%s %s (%s): code %q", op.Method, path, op.ID, p.Code)
 		}
 	}
-	if n != 90 {
-		t.Errorf("продуктовых операций вне Declared: %d, ожидали 90 (137 продуктовых операций контракта минус 47 объявленных)", n)
+	if n != 89 {
+		t.Errorf("продуктовых операций вне Declared: %d, ожидали 89 (137 продуктовых операций контракта минус 48 объявленных)", n)
 	}
 }
 

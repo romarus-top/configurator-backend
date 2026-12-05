@@ -21,6 +21,7 @@ var Declared = []string{
 	"moveUnit", "runUnitAction", "runKindAction",
 	"getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive",
 	"putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw",
+	"listLicenses",
 	"getExportGrant", "getExportReference", "checkExport", "listExports", "createExport",
 	"getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink",
 }

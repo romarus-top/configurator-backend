@@ -55,6 +55,7 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		h[id] = handler
 	}
 	h["listUnitPosRaw"] = listUnitPosRaw(conn, sessions, source)
+	h["listLicenses"] = listLicenses(conn, sessions, source)
 	for id, th := range testHandlers(tests, sessions, source) {
 		h[id] = th
 	}
