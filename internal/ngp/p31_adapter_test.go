@@ -231,8 +231,18 @@ func TestAdapterSelfInfoAndNodeDialerCache(t *testing.T) {
 			t.Fatalf("SelfInfo = %+v", info)
 		}
 	}
-	if dialer.Calls() != 1 {
-		t.Fatalf("соединений узла = %d, ожидали кэш с одним", dialer.Calls())
+	// Адрес для SelfInfoAt вводит пользователь: каждое обращение — своё соединение, без кэша.
+	if dialer.Calls() != 2 {
+		t.Fatalf("соединений SelfInfoAt = %d, ожидали 2 без кэша", dialer.Calls())
+	}
+	// Прямые вызовы узла домена идут через кэш: два DiscoverNode — одно соединение.
+	for i := 0; i < 2; i++ {
+		if err := conn.DiscoverNode(ctx, p31Node2); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if dialer.Calls() != 3 {
+		t.Fatalf("соединений после двух DiscoverNode = %d, ожидали 3 (кэш узла)", dialer.Calls())
 	}
 }
 

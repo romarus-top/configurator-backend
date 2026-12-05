@@ -56,6 +56,8 @@ type Conn struct {
 	node    string
 	roots   rootCache
 	dialer  NodeDialer
+	// probe — набор номера без кэша для разовых проверок адресов (SelfInfoAt).
+	probe NodeDialer
 }
 
 // Node — имя узла NGP, к которому подключён бакенд (Config.Node); пусто, если не задано.
@@ -108,6 +110,7 @@ func Dial(cfg Config, extra ...grpc.DialOption) (*Conn, error) {
 		timeout: timeout,
 		node:    cfg.Node,
 		dialer:  newCachingNodeDialer(baseDialer),
+		probe:   baseDialer,
 	}, nil
 }
 

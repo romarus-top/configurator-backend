@@ -88,16 +88,22 @@ type SelfInfo struct {
 	NativeBLEndpoints string
 }
 
-// SelfInfoAt опрашивает адрес напрямую с пределом 1,5 с. nil dialer означает набор номера основного соединения.
+// SelfInfoAt опрашивает адрес напрямую с пределом 1,5 с. nil dialer — набор номера основной
+// конфигурации без кэша: адрес вводит пользователь, и соединение закрывается после ответа,
+// чтобы проверки чужих и мёртвых адресов не копили соединения.
 func (c *Conn) SelfInfoAt(ctx context.Context, dialer NodeDialer, addr string) (SelfInfo, error) {
-	if dialer == nil {
-		dialer = c.dialer
+	owned := dialer == nil
+	if owned {
+		dialer = c.probe
 	}
 	ctx, cancel := context.WithTimeout(ctx, 1500*time.Millisecond)
 	defer cancel()
 	conn, err := dialer.DialNode(ctx, addr)
 	if err != nil {
 		return SelfInfo{}, ToProblem(err)
+	}
+	if owned {
+		defer conn.Close()
 	}
 	resp, err := domainpb.NewNgpNodeServiceClient(conn.cc).GetSelfInfo(ctx, &domainpb.GetSelfInfoRequest{})
 	if err != nil {
