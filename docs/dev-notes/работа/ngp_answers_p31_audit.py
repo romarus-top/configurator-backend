@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Самопроверка docs/dev-notes/ngp-ответы-3.1.md (Н-126…Н-131).
+"""Самопроверка docs/dev-notes/ngp-ответы-3.1.md (Н-126…Н-134).
 
 Проверяет опорные строки, все ссылки путь:строка и обязательные части ответа.
 Запуск из корня worktree:
@@ -21,6 +21,9 @@ ABBR = {
     "SM": "../ngp.axxon/CIS/SecurityManager",
     "RC": "../ngp.axxon/Vendor/RuntimeConfig",
     "HP": "../ngp.axxon/mmss/HttpPlugin",
+    "FWD": "../ngp.axxon/BL/NativeBL.common/include/common",
+    "DM": "../ngp.axxon/ITV/DeviceManager",
+    "DIL": "../ngp.axxon/CIS/Discovery_IDL",
     "C": "../consolem",
 }
 
@@ -184,6 +187,117 @@ ANCHORS = [
     ("P/domain/Domain.proto", 419, "repeated Relay relay"),
     ("NBL/ComponentModel.cpp", 1047, "StateControl.relay"),
     ("NBL/ComponentModel.cpp", 1062, "IoDeviceChannel"),
+    ("P/discovery/Discovery.proto", 16, "enum EDeviceCategory"),
+    ("P/discovery/Discovery.proto", 32, "message DeviceDescription"),
+    ("P/discovery/Discovery.proto", 44, "repeated EDeviceCategory categories"),
+    ("P/discovery/Discovery.proto", 45, "ESupportMode support_mode"),
+    ("P/discovery/Discovery.proto", 48, "message DiscoveryRequest"),
+    ("P/discovery/Discovery.proto", 50, "string node"),
+    ("P/discovery/Discovery.proto", 53, "message GetDiscoveryProgressResponse"),
+    ("P/discovery/Discovery.proto", 57, "int32 promille"),
+    ("NBL/DiscoveryService.cpp", 111, "getDeviceModelInfoRange"),
+    ("NBL/DiscoveryService.cpp", 117, "range.empty()"),
+    ("NBL/DiscoveryService.cpp", 119, "UNSUPPORTED"),
+    ("NBL/DiscoveryService.cpp", 123, "std::find_if"),
+    ("NBL/DiscoveryService.cpp", 131, "fillMatchingCategoriesForDiscovery"),
+    ("NBL/DiscoveryService.cpp", 132, "PARTIAL_SUPPORT"),
+    ("NBL/DiscoveryService.cpp", 136, "fillMatchingCategoriesForDiscovery"),
+    ("NBL/DiscoveryService.cpp", 137, "FULL_SUPPORT"),
+    ("NBL/DiscoveryService.cpp", 152, "set_promille"),
+    ("NBL/DiscoveryService.cpp", 257, "req.node().empty()"),
+    ("NBL/DiscoveryService.cpp", 259, "AsyncDiscoverNode"),
+    ("NBL/DiscoveryService.cpp", 306, "GetDiscoveryProgress()"),
+    ("NBL/DiscoveryService.cpp", 307, "GetDiscoveryResult()"),
+    ("NBL/DiscoveryService.cpp", 339, "req.node().empty()"),
+    ("NBL/DiscoveryService.cpp", 341, "AsyncGetNodeDiscoveryProgress"),
+    ("NBL/DeviceCategoryHelper.cpp", 19, "hasTextEventSources"),
+    ("NBL/DeviceCategoryHelper.cpp", 24, "isAcfaDevice"),
+    ("NBL/DeviceCategoryHelper.cpp", 28, "UNIT_TYPE_ACFA"),
+    ("NBL/DeviceCategoryHelper.cpp", 52, "IP_DEVICE"),
+    ("NBL/DeviceCategoryHelper.cpp", 53, "return true"),
+    ("NBL/DeviceCategoryHelper.cpp", 56, "TEXT_EVENT_DEVICE"),
+    ("NBL/DeviceCategoryHelper.cpp", 58, "ACFA_DEVICE"),
+    ("NBL/DeviceCategoryHelper.cpp", 65, "getDeviceModelInfoRange"),
+    ("NBL/DeviceCategoryHelper.cpp", 72, "deviceIndex.equal_range"),
+    ("NBL/DeviceCategoryHelper.cpp", 74, "std::distance"),
+    ("NBL/DeviceCategoryHelper.cpp", 75, "acfaDeviceIndex.equal_range"),
+    ("NBL/DeviceCategoryHelper.cpp", 139, "fillMatchingCategoriesForDiscovery"),
+    ("NBL/DeviceCategoryHelper.cpp", 146, "matchesCategoryDiscovery"),
+    ("NBL/DeviceCategoryHelper.cpp", 148, "add_categories"),
+    ("NBL/DeviceInfoLoader.cpp", 252, "UNIT_TYPE_ACFA"),
+    ("NBL/DeviceInfoLoader.cpp", 278, "out.type = \"ACFA\""),
+    ("DM/DeviceManager.cpp", 365, "DeviceManager::StartSearch"),
+    ("DM/DeviceManager.cpp", 394, "drivers.begin()"),
+    ("DM/DeviceManager.cpp", 398, "CreateSearchTool"),
+    ("DM/DeviceManager.cpp", 424, "Start()"),
+    ("DM/DeviceManager.cpp", 443, "DeviceManager::StopSearch"),
+    ("DM/DeviceManager.cpp", 466, "ReportProgress"),
+    ("DM/DeviceManager.cpp", 783, "beginStopSearchTool"),
+    ("DM/DeviceManager.cpp", 806, "++m_devsearchStopped"),
+    ("DM/DeviceManager.cpp", 807, "ReportProgress"),
+    ("DM/DeviceManager.cpp", 954, "DeviceManager::DeviceFound"),
+    ("DM/DeviceManager.cpp", 956, "IIpDeviceSearchResult"),
+    ("DM/DeviceManager.cpp", 958, "if (!ipdata)"),
+    ("DM/DeviceManager.cpp", 967, "checkNewDevice"),
+    ("DM/DeviceManager.cpp", 969, "DeviceFound(this, data)"),
+    ("DI3/CDiscovery.cpp", 181, "fillDiscoveryOffer"),
+    ("DI3/CDiscovery.cpp", 190, "deviceDescriptionProvider"),
+    ("DI3/CDiscovery.cpp", 192, "std::string description"),
+    ("DI3/CDiscovery.cpp", 234, "result.Driver"),
+    ("DI3/CDiscovery.cpp", 243, "deviceDescriptionProvider"),
+    ("DI3/CDiscovery.cpp", 244, "ToBase64Padded"),
+    ("DI3/CDiscovery.cpp", 402, "ReportProgress"),
+    ("DI3/CDiscovery.cpp", 405, "(1000 * num) / den"),
+    ("DI3/CDiscovery.cpp", 607, "ProgressUpdated"),
+    ("DI3/CDiscovery.cpp", 611, "m_discoveryProgress.Promille"),
+    ("DI3/CDiscovery.cpp", 688, "EP_RUNNING"),
+    ("DI3/CDiscovery.cpp", 689, "Promille = 0"),
+    ("DI3/CDiscovery.cpp", 705, "GetDiscoveryProgress"),
+    ("DI3/CDiscovery.cpp", 709, "scheduleConfirmationCheck"),
+    ("DI3/CDiscovery.cpp", 768, "scheduleConfirmationCheck"),
+    ("DI3/CDiscovery.cpp", 775, "m_confirmationCheckTimer.expires_after"),
+    ("DI3/CDiscovery.cpp", 785, "StopDiscovery(nullptr)"),
+    ("FWD/ForwardRequestToRemoteNode.h", 36, "RequestConnection"),
+    ("FWD/ForwardRequestToRemoteNode.h", 37, "if (!channel)"),
+    ("FWD/ForwardRequestToRemoteNode.h", 39, "grpc::UNAVAILABLE"),
+    ("FWD/ForwardRequestToRemoteNode.h", 62, "if (!status.ok())"),
+    ("FWD/ForwardRequestToRemoteNode.h", 63, "XGrpcServiceException(status)"),
+    ("FWD/ForwardRequestToRemoteNode.h", 78, "RequestConnection"),
+    ("FWD/ForwardRequestToRemoteNode.h", 79, "if (!channel)"),
+    ("FWD/ForwardRequestToRemoteNode.h", 80, "grpc::UNAVAILABLE"),
+    ("FWD/ForwardRequestToRemoteNode.h", 100, "Connection failed!"),
+    ("FWD/ForwardRequestToRemoteNode.h", 106, "AsyncRead"),
+    ("FWD/ForwardRequestToRemoteNode.h", 108, "AsyncWrite"),
+    ("FWD/ForwardRequestToRemoteNode.h", 123, "if (!status.ok())"),
+    ("FWD/ForwardRequestToRemoteNode.h", 124, "XGrpcServiceException(status)"),
+    ("FWD/ForwardRequestToRemoteNode.h", 217, "InheritNGPAuthToken"),
+    ("FWD/ForwardRequestToRemoteNode.h", 218, "MakeDerivedRpcNgpMetadata"),
+    ("FWD/ForwardRequestToRemoteNode.h", 239, "InheritNGPAuthToken"),
+    ("FWD/ForwardRequestToRemoteNode.h", 240, "MakeDerivedRpcNgpMetadata"),
+    ("P/config/DevicesCatalog.proto", 24, "message ModelTraits"),
+    ("P/config/DevicesCatalog.proto", 35, "int32 video_channels_count"),
+    ("P/config/DevicesCatalog.proto", 88, "message GetDeviceRequest"),
+    ("P/config/DevicesCatalog.proto", 116, "rpc GetDevice"),
+    ("NBL/DevicesCatalog.cpp", 71, "fillModelTraits"),
+    ("NBL/DevicesCatalog.cpp", 78, "set_video_channels_count"),
+    ("NBL/IpintConfiguratorHelper.cpp", 2210, "videoChannelsCount"),
+    ("NBL/IpintConfiguratorHelper.cpp", 2213, "videoChannelsCount == 1"),
+    ("NBL/IpintConfiguratorHelper.cpp", 2216, "IP_SERVER"),
+    ("NBL/IpintConfiguratorHelper.cpp", 2219, "textEventSources.size() > 0"),
+    ("../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp", 751, "RequestConnection"),
+    ("../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp", 792, "IsBanned"),
+    ("../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp", 802, "m_nodeInfoMap.end()"),
+    ("../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp", 805, "reportFailure"),
+    ("C/api/openapi.json", 9427, "\"type\""),
+    ("C/api/openapi.json", 9430, "\"name\""),
+    ("C/api/openapi.json", 9449, "\"support\""),
+    ("C/api/openapi.json", 9453, "\"ok\""),
+    ("C/api/openapi.json", 9454, "\"manual\""),
+    ("C/api/openapi.json", 9455, "\"bad\""),
+    ("C/api/openapi.json", 9513, "\"progress\""),
+    ("C/tests/api-devices.js", 228, "сервер и категория"),
+    ("internal/ngp/discovery.go", 10, "type DeviceDescription struct"),
+    ("internal/ngp/discovery.go", 25, "func (c *Conn) Probe"),
 ]
 
 REQUIRED = [
@@ -195,6 +309,11 @@ REQUIRED = [
     "### 3.2. Пример ответов для поддельного NGP",
     "## 7. Проверить на стенде", "## 8. Итог для планировщика",
     "## 9. Открытые вопросы", "## 11. Источники и ревизии",
+    "## 14. Дополнение (Kimi, 2026-12-05): категории, поля находки и пересылка хода (Н-132…Н-134)",
+    "### 14.1. Н-132.", "### 14.2. Н-133.", "### 14.3. Н-134.",
+    "Таблица соответствия для X10", "Однозначный вывод для ADR-029",
+    "### 14.4. Проверить на стенде", "### 14.5. Итог для планировщика",
+    "### 14.6. Открытые вопросы", "### 14.8. Источники и ревизии дополнения",
 ]
 FORBIDDEN = ["осуществляется", "в целях", "данный", "настоящий", "в рамках", "функционал", "оптимизация"]
 
@@ -248,7 +367,7 @@ def links(text):
                 bad += 1
                 print(f"[вне файла] заметка:{no} {last}:{start}-{end} (строк {len(lines)})")
                 continue
-            print(f"заметка:{no} {last}:{start}{'-' + str(end) if end != start else ''} | {lines[start - 1].strip()[:90]}")
+            print(f"заметка:{no} {last}:{start}{'-' + str(end) if end != start else ''} | {lines[start - 1].strip()[:90]}".rstrip())
     print(f"\nВсего ссылок-диапазонов: {total} (уникальных {len(seen)}), ошибок: {bad}\n")
     return bad, total, len(seen)
 
@@ -261,7 +380,7 @@ def structure(text):
         ok = item in whole
         bad += not ok
         print(f"[{'ok' if ok else 'НЕТ'}] {item}")
-    for number in range(1, 9):
+    for number in range(1, 12):
         item = f"П31-{number}"
         ok = item in whole
         bad += not ok

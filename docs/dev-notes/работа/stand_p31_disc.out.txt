@@ -1,0 +1,12 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:24:48+05:00; фазы [disc]; узел поиска Node2
+
+=== disc
+[   0.00s] до запуска:
+[   0.01s] до запуска: пакет 1 +5ms state=PROGRESS_STATE_INTERRUPTED promille=0 has_new_data=true finished_time=0 находок=0
+[   5.01s] до запуска: пакет 2 +5.013s state=PROGRESS_STATE_INTERRUPTED promille=0 has_new_data=false finished_time=0 находок=0
+[  10.02s] до запуска: пакет 3 +10.02s state=PROGRESS_STATE_INTERRUPTED promille=0 has_new_data=false finished_time=0 находок=0
+[  15.00s] до запуска: конец потока — DeadlineExceeded "Deadline Exceeded" после 3 пакетов (15.001s)
+
+--- 1. полный поиск (предел 30 с)
+[  30.00s] DiscoverNode Node2 (полный): Canceled "Cancelled on the server side" за 15.002s

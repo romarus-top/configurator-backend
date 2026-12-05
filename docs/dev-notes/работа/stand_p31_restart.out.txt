@@ -1,0 +1,70 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:30:22+05:00; фазы [srvset state]; узел поиска Node2
+
+=== state
+[   0.01s] состояние: пакет 1 +6ms state=PROGRESS_STATE_INTERRUPTED promille=0 has_new_data=true finished_time=0 находок=0
+
+=== srvset
+[   0.01s] узлы для лицензий (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    },
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11180",
+        "192.168.1.51:11180",
+        "UB.loopback:11180"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:11894",
+        "iiop:1.2@192.168.1.51:11894",
+        "iiop:1.2@UB.loopback:11894"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[   0.01s] GetHostPlatformInfo "Node1": {"osSysName":"Linux","osRelease":"7.0.0-44-generic","osVersion":"#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026","osMachine":"x86_64","computerName":"UB","serverVersion":"5.8.0.129-e10b8d3028","hostSystemIntegrityState":"SI_TRUSTED","vendorInfo":{"vendorName":"AxxonSoft","productName":"AxxonNext"},"additionalInfo":{"addon__DetectorPack":"3.17.2.2","addon__IPDriverPack":"3.94.571"}}
+[   0.01s] GetHostPlatformInfo "Node2": {"osSysName":"Linux","osRelease":"7.0.0-44-generic","osVersion":"#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026","osMachine":"x86_64","computerName":"UB","serverVersion":"5.8.0.129-e10b8d3028","hostSystemIntegrityState":"SI_TRUSTED","vendorInfo":{"vendorName":"AxxonSoft","productName":"AxxonNext"},"additionalInfo":{"addon__DetectorPack":"3.17.2.2","addon__IPDriverPack":"3.94.571"}}
+[   0.02s] GetHostPlatformInfo "": {"osSysName":"Linux","osRelease":"7.0.0-44-generic","osVersion":"#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026","osMachine":"x86_64","computerName":"UB","serverVersion":"5.8.0.129-e10b8d3028","hostSystemIntegrityState":"SI_TRUSTED","vendorInfo":{"vendorName":"AxxonSoft","productName":"AxxonNext"},"additionalInfo":{"addon__DetectorPack":"3.17.2.2","addon__IPDriverPack":"3.94.571"}}
+[   0.02s] GetLogLevel (исходно): {"nodeLogLevel":{"Node1":"LOG_LEVEL_INFO","Node2":"LOG_LEVEL_INFO"},"failedNodes":["NoSuchNode"]}

@@ -158,7 +158,118 @@
 [ok] P/domain/Domain.proto:419 ← repeated Relay relay
 [ok] NBL/ComponentModel.cpp:1047 ← StateControl.relay
 [ok] NBL/ComponentModel.cpp:1062 ← IoDeviceChannel
-Всего опор: 159, расхождений: 0
+[ok] P/discovery/Discovery.proto:16 ← enum EDeviceCategory
+[ok] P/discovery/Discovery.proto:32 ← message DeviceDescription
+[ok] P/discovery/Discovery.proto:44 ← repeated EDeviceCategory categories
+[ok] P/discovery/Discovery.proto:45 ← ESupportMode support_mode
+[ok] P/discovery/Discovery.proto:48 ← message DiscoveryRequest
+[ok] P/discovery/Discovery.proto:50 ← string node
+[ok] P/discovery/Discovery.proto:53 ← message GetDiscoveryProgressResponse
+[ok] P/discovery/Discovery.proto:57 ← int32 promille
+[ok] NBL/DiscoveryService.cpp:111 ← getDeviceModelInfoRange
+[ok] NBL/DiscoveryService.cpp:117 ← range.empty()
+[ok] NBL/DiscoveryService.cpp:119 ← UNSUPPORTED
+[ok] NBL/DiscoveryService.cpp:123 ← std::find_if
+[ok] NBL/DiscoveryService.cpp:131 ← fillMatchingCategoriesForDiscovery
+[ok] NBL/DiscoveryService.cpp:132 ← PARTIAL_SUPPORT
+[ok] NBL/DiscoveryService.cpp:136 ← fillMatchingCategoriesForDiscovery
+[ok] NBL/DiscoveryService.cpp:137 ← FULL_SUPPORT
+[ok] NBL/DiscoveryService.cpp:152 ← set_promille
+[ok] NBL/DiscoveryService.cpp:257 ← req.node().empty()
+[ok] NBL/DiscoveryService.cpp:259 ← AsyncDiscoverNode
+[ok] NBL/DiscoveryService.cpp:306 ← GetDiscoveryProgress()
+[ok] NBL/DiscoveryService.cpp:307 ← GetDiscoveryResult()
+[ok] NBL/DiscoveryService.cpp:339 ← req.node().empty()
+[ok] NBL/DiscoveryService.cpp:341 ← AsyncGetNodeDiscoveryProgress
+[ok] NBL/DeviceCategoryHelper.cpp:19 ← hasTextEventSources
+[ok] NBL/DeviceCategoryHelper.cpp:24 ← isAcfaDevice
+[ok] NBL/DeviceCategoryHelper.cpp:28 ← UNIT_TYPE_ACFA
+[ok] NBL/DeviceCategoryHelper.cpp:52 ← IP_DEVICE
+[ok] NBL/DeviceCategoryHelper.cpp:53 ← return true
+[ok] NBL/DeviceCategoryHelper.cpp:56 ← TEXT_EVENT_DEVICE
+[ok] NBL/DeviceCategoryHelper.cpp:58 ← ACFA_DEVICE
+[ok] NBL/DeviceCategoryHelper.cpp:65 ← getDeviceModelInfoRange
+[ok] NBL/DeviceCategoryHelper.cpp:72 ← deviceIndex.equal_range
+[ok] NBL/DeviceCategoryHelper.cpp:74 ← std::distance
+[ok] NBL/DeviceCategoryHelper.cpp:75 ← acfaDeviceIndex.equal_range
+[ok] NBL/DeviceCategoryHelper.cpp:139 ← fillMatchingCategoriesForDiscovery
+[ok] NBL/DeviceCategoryHelper.cpp:146 ← matchesCategoryDiscovery
+[ok] NBL/DeviceCategoryHelper.cpp:148 ← add_categories
+[ok] NBL/DeviceInfoLoader.cpp:252 ← UNIT_TYPE_ACFA
+[ok] NBL/DeviceInfoLoader.cpp:278 ← out.type = "ACFA"
+[ok] DM/DeviceManager.cpp:365 ← DeviceManager::StartSearch
+[ok] DM/DeviceManager.cpp:394 ← drivers.begin()
+[ok] DM/DeviceManager.cpp:398 ← CreateSearchTool
+[ok] DM/DeviceManager.cpp:424 ← Start()
+[ok] DM/DeviceManager.cpp:443 ← DeviceManager::StopSearch
+[ok] DM/DeviceManager.cpp:466 ← ReportProgress
+[ok] DM/DeviceManager.cpp:783 ← beginStopSearchTool
+[ok] DM/DeviceManager.cpp:806 ← ++m_devsearchStopped
+[ok] DM/DeviceManager.cpp:807 ← ReportProgress
+[ok] DM/DeviceManager.cpp:954 ← DeviceManager::DeviceFound
+[ok] DM/DeviceManager.cpp:956 ← IIpDeviceSearchResult
+[ok] DM/DeviceManager.cpp:958 ← if (!ipdata)
+[ok] DM/DeviceManager.cpp:967 ← checkNewDevice
+[ok] DM/DeviceManager.cpp:969 ← DeviceFound(this, data)
+[ok] DI3/CDiscovery.cpp:181 ← fillDiscoveryOffer
+[ok] DI3/CDiscovery.cpp:190 ← deviceDescriptionProvider
+[ok] DI3/CDiscovery.cpp:192 ← std::string description
+[ok] DI3/CDiscovery.cpp:234 ← result.Driver
+[ok] DI3/CDiscovery.cpp:243 ← deviceDescriptionProvider
+[ok] DI3/CDiscovery.cpp:244 ← ToBase64Padded
+[ok] DI3/CDiscovery.cpp:402 ← ReportProgress
+[ok] DI3/CDiscovery.cpp:405 ← (1000 * num) / den
+[ok] DI3/CDiscovery.cpp:607 ← ProgressUpdated
+[ok] DI3/CDiscovery.cpp:611 ← m_discoveryProgress.Promille
+[ok] DI3/CDiscovery.cpp:688 ← EP_RUNNING
+[ok] DI3/CDiscovery.cpp:689 ← Promille = 0
+[ok] DI3/CDiscovery.cpp:705 ← GetDiscoveryProgress
+[ok] DI3/CDiscovery.cpp:709 ← scheduleConfirmationCheck
+[ok] DI3/CDiscovery.cpp:768 ← scheduleConfirmationCheck
+[ok] DI3/CDiscovery.cpp:775 ← m_confirmationCheckTimer.expires_after
+[ok] DI3/CDiscovery.cpp:785 ← StopDiscovery(nullptr)
+[ok] FWD/ForwardRequestToRemoteNode.h:36 ← RequestConnection
+[ok] FWD/ForwardRequestToRemoteNode.h:37 ← if (!channel)
+[ok] FWD/ForwardRequestToRemoteNode.h:39 ← grpc::UNAVAILABLE
+[ok] FWD/ForwardRequestToRemoteNode.h:62 ← if (!status.ok())
+[ok] FWD/ForwardRequestToRemoteNode.h:63 ← XGrpcServiceException(status)
+[ok] FWD/ForwardRequestToRemoteNode.h:78 ← RequestConnection
+[ok] FWD/ForwardRequestToRemoteNode.h:79 ← if (!channel)
+[ok] FWD/ForwardRequestToRemoteNode.h:80 ← grpc::UNAVAILABLE
+[ok] FWD/ForwardRequestToRemoteNode.h:100 ← Connection failed!
+[ok] FWD/ForwardRequestToRemoteNode.h:106 ← AsyncRead
+[ok] FWD/ForwardRequestToRemoteNode.h:108 ← AsyncWrite
+[ok] FWD/ForwardRequestToRemoteNode.h:123 ← if (!status.ok())
+[ok] FWD/ForwardRequestToRemoteNode.h:124 ← XGrpcServiceException(status)
+[ok] FWD/ForwardRequestToRemoteNode.h:217 ← InheritNGPAuthToken
+[ok] FWD/ForwardRequestToRemoteNode.h:218 ← MakeDerivedRpcNgpMetadata
+[ok] FWD/ForwardRequestToRemoteNode.h:239 ← InheritNGPAuthToken
+[ok] FWD/ForwardRequestToRemoteNode.h:240 ← MakeDerivedRpcNgpMetadata
+[ok] P/config/DevicesCatalog.proto:24 ← message ModelTraits
+[ok] P/config/DevicesCatalog.proto:35 ← int32 video_channels_count
+[ok] P/config/DevicesCatalog.proto:88 ← message GetDeviceRequest
+[ok] P/config/DevicesCatalog.proto:116 ← rpc GetDevice
+[ok] NBL/DevicesCatalog.cpp:71 ← fillModelTraits
+[ok] NBL/DevicesCatalog.cpp:78 ← set_video_channels_count
+[ok] NBL/IpintConfiguratorHelper.cpp:2210 ← videoChannelsCount
+[ok] NBL/IpintConfiguratorHelper.cpp:2213 ← videoChannelsCount == 1
+[ok] NBL/IpintConfiguratorHelper.cpp:2216 ← IP_SERVER
+[ok] NBL/IpintConfiguratorHelper.cpp:2219 ← textEventSources.size() > 0
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:751 ← RequestConnection
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:792 ← IsBanned
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:802 ← m_nodeInfoMap.end()
+[ok] ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:805 ← reportFailure
+[ok] C/api/openapi.json:9427 ← "type"
+[ok] C/api/openapi.json:9430 ← "name"
+[ok] C/api/openapi.json:9449 ← "support"
+[ok] C/api/openapi.json:9453 ← "ok"
+[ok] C/api/openapi.json:9454 ← "manual"
+[ok] C/api/openapi.json:9455 ← "bad"
+[ok] C/api/openapi.json:9513 ← "progress"
+[ok] C/tests/api-devices.js:228 ← сервер и категория
+[ok] internal/ngp/discovery.go:10 ← type DeviceDescription struct
+[ok] internal/ngp/discovery.go:25 ← func (c *Conn) Probe
+Всего опор: 270, расхождений: 0
 
 == Ссылки заметки ==
 заметка:28 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:533-626 | void proclaimDomainHandler(
@@ -303,7 +414,7 @@
 заметка:278 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:573-603 | // Send events
 заметка:280 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1384-1387 | std::chrono::milliseconds CEnvar::DomainVerificationPeriodMs() noexcept
 заметка:282 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1693-1718 | message HostStatus
-заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:135-144 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsRequest 
+заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:135-144 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsRequest
 заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:487-507 | struct MergingOutputIteratorListUnits
 заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
 заметка:289 ../ngp.axxon/BL/NativeBL/DomainService.cpp:167-198 | void ListCamerasHandler(
@@ -314,8 +425,80 @@
 заметка:314 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-355 | message Camera
 заметка:314 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:392-424 | message CommonDevice
 заметка:314 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1042-1064 | ComponentNamePair createRelayComponent(DECLARE_LOGGER_ARG, const Facility& f, const Offers
+заметка:359 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:440 | return cameraAP.substr(0, pos) + "VideoChannel:" + videoChannelId;
+заметка:359 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:390 | }
+заметка:388 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:515-523 |
+заметка:388 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:924-925 | return std::make_pair(f.AccessPoint(), telemetry);
+заметка:388 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:768-787 | void scheduleConfirmationCheck(const std::lock_guard<std::mutex>&)
+заметка:408 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:342-343 | }
+заметка:414 docs/plans/3.1-домены-и-поиск.md:336-341 | ## 9. Вопросы исследователю NGP
+заметка:430 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:48-51 | message DiscoveryRequest
+заметка:430 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:207-227 | void DiscoverHandler(
+заметка:430 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:790-827 | void startDiscovery(NDiscovery::IDiscoverHandler* handler)
+заметка:430 ../ngp.axxon/ITV/DeviceManager/DeviceManager.cpp:365-425 | void DeviceManager::StartSearch(MMD::IDeviceSearchHandler* handler, bool_t continuous)
+заметка:432 ../ngp.axxon/ITV/DeviceManager/DeviceManager.cpp:954-970 | void DeviceManager::DeviceFound(GDRV::IDeviceSearch* source, const GDRV::IDeviceSearchResu
+заметка:436 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:65-78 | modelInfoRange_t getDeviceModelInfoRange(
+заметка:436 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:111-115 | const auto range = NNativeBL::getDeviceModelInfoRange(
+заметка:436 ../ngp.axxon/BL/NativeBL/DeviceInfoLoader.cpp:208-240 | void CAcfaDeviceInfoRepository::loadRepositories(std::vector<std::string> const& paths)
+заметка:436 ../ngp.axxon/BL/NativeBL/DeviceInfoLoader.cpp:248-280 | Config::DriverInfoList CAcfaDeviceInfoRepository::fetchDriversInfo(
+заметка:438 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:123-137 | const auto found = std::find_if(range.begin(), range.end(),
+заметка:438 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:139-151 | void fillMatchingCategoriesForDiscovery(Config::ModelInfoRef const& m, axxonsoft::bl::disc
+заметка:442 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:24-29 | bool isAcfaDevice(Config::ModelInfoRef const& m)
+заметка:442 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:48-60 | bool matchesCategoryDiscovery(Config::ModelInfoRef const& m, const ::axxonsoft::bl::discov
+заметка:443 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:19-22 | bool hasTextEventSources(Config::ModelInfoRef const& m)
+заметка:443 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:48-60 | bool matchesCategoryDiscovery(Config::ModelInfoRef const& m, const ::axxonsoft::bl::discov
+заметка:444 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:48-60 | bool matchesCategoryDiscovery(Config::ModelInfoRef const& m, const ::axxonsoft::bl::discov
+заметка:445 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:14-17 | bool hasStorage(Config::ModelInfoRef const& m)
+заметка:445 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:48-60 | bool matchesCategoryDiscovery(Config::ModelInfoRef const& m, const ::axxonsoft::bl::discov
+заметка:447 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:71-76 | auto const& tuple = boost::make_tuple(vendor, model);
+заметка:449 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:117-121 | if (range.empty())
+заметка:451 ../ngp.axxon/BL/NativeBL/DeviceCategoryHelper.cpp:19-22 | bool hasTextEventSources(Config::ModelInfoRef const& m)
+заметка:451 ../ngp.axxon/mmss/DeviceInfo/include/DeviceInfo/PropertyContainers.h:748-770 | struct DeviceInfo
+заметка:455 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74-83 | service DiscoveryService
+заметка:455 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:67-85 | message ListDevicesRequest
+заметка:455 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:100-120 | service DevicesCatalog
+заметка:455 ../ngp.axxon/BL/NativeBL/DevicesCatalog.cpp:371-420 | bool shouldSkip(TIterator const& it, TIterator const& nextIt, TRequest const& req) const o
+заметка:462 internal/ngp/discovery.go:9-44 | // DeviceDescription — результат Probe без типов protobuf.
+заметка:466 ../consolem/api/openapi.json:9420-9494 | "DiscoveryCandidate": {
+заметка:474 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:24-46 | message ModelTraits
+заметка:474 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/DevicesCatalog.proto:88-98 | message GetDeviceRequest
+заметка:474 ../ngp.axxon/BL/NativeBL/DevicesCatalog.cpp:71-79 | void fillModelTraits(const Config::ModelInfoRef& m, bl::config::ModelTraits* traits)
+заметка:474 ../ngp.axxon/BL/NativeBL/IpintConfiguratorHelper.cpp:2208-2225 | auto const& deviceCategory = [&]()
+заметка:475 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:117-138 | if (range.empty())
+заметка:476 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:181-204 | bool fillDiscoveryOffer(DECLARE_LOGGER_ARG, const ITV8::GDRV::IDeviceSearchResult& data, D
+заметка:476 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:234-245 | result.Driver = driverName.c_str();
+заметка:476 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:100-109 | dd->set_ip_address(result.second.m_lanAddress);
+заметка:476 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:165-178 | std::string getFakeGenericDescription(const std::string& brand, const std::string& firmwar
+заметка:476 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:208-214 | //creating description for offline generic device (ACR-42569)
+заметка:479 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:111-138 | const auto range = NNativeBL::getDeviceModelInfoRange(
+заметка:479 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:100-108 | dd->set_ip_address(result.second.m_lanAddress);
+заметка:483 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:142-157 | void fillRespose(DECLARE_LOGGER_ARG,
+заметка:483 ../ngp.axxon/ITV/DeviceManager/DeviceManager.cpp:392-425 | auto& drivers = m_drivers.get<OrderByPriority>();
+заметка:483 ../ngp.axxon/ITV/DeviceManager/DeviceManager.cpp:783-828 | void DeviceManager::beginStopSearchTool(GDRV::IDeviceSearch* searchTool, bool fireFailed,
+заметка:483 ../ngp.axxon/ITV/DeviceManager/DeviceManager.cpp:443-484 | void DeviceManager::StopSearch()
+заметка:485 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:402-406 | virtual void ReportProgress(int num, int den)
+заметка:485 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:607-612 | void ProgressUpdated(int promille) override
+заметка:485 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:671-696 | void StartDiscovery(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client, ::CORBA::Lon
+заметка:487 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:807-827 | if (m_deviceSearchTimeoutSec)
+заметка:503 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252-264 | void DiscoverNodeHandler(
+заметка:503 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:334-346 | void GetNodeDiscoveryProgressHandler(
+заметка:503 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:208-249 | template<typename TService, typename TRequest, typename TResponse, typename TAsyncRequest>
+заметка:503 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:66-124 | template<typename TService, typename TRequest, typename Msg, typename TAsyncRequest>
+заметка:505 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:266-331 | void GetDiscoveryProgressHandler(
+заметка:505 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:705-719 | void GetDiscoveryProgress(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client) overri
+заметка:505 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:768-787 | void scheduleConfirmationCheck(const std::lock_guard<std::mutex>&)
+заметка:509 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:103-124 | Msg packet;
+заметка:513 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:24-64 | template<typename TService, typename TRequest, typename TResponse, typename TAsyncRequest>
+заметка:513 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:66-101 | template<typename TService, typename TRequest, typename Msg, typename TAsyncRequest>
+заметка:513 ../ngp.axxon/Primitives/GrpcHelpers/src/ConnectionManager.cpp:751-820 | void RequestConnection(
+заметка:513 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:59-64 | if (!ok)
+заметка:513 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:111-124 | grpc::Status status(grpc::UNKNOWN, "unknown status");
+заметка:513 ../ngp.axxon/BL/NativeBL.common/include/common/ForwardRequestToRemoteNode.h:83-101 | const std::chrono::seconds REQUEST_TIMEOUT(15);
+заметка:515 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:500-521 | boost::mutex                    m_discoveryProgressMutex;
+заметка:515 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:548-551 | m_discoveryProgress.State = Discovery::EP_NEVER_RAN;
+заметка:515 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:31-41 | bl::discovery::EProgressState convertDiscoveryState(const Discovery::ProgressState& state)
 
-Всего ссылок-диапазонов: 153 (уникальных 144), ошибок: 0
+Всего ссылок-диапазонов: 225 (уникальных 201), ошибок: 0
 
 == Структура и язык ==
 [ok] ## 1. Н-126.
@@ -332,6 +515,16 @@
 [ok] ## 8. Итог для планировщика
 [ok] ## 9. Открытые вопросы
 [ok] ## 11. Источники и ревизии
+[ok] ## 14. Дополнение (Kimi, 2026-12-05): категории, поля находки и пересылка хода (Н-132…Н-134)
+[ok] ### 14.1. Н-132.
+[ok] ### 14.2. Н-133.
+[ok] ### 14.3. Н-134.
+[ok] Таблица соответствия для X10
+[ok] Однозначный вывод для ADR-029
+[ok] ### 14.4. Проверить на стенде
+[ok] ### 14.5. Итог для планировщика
+[ok] ### 14.6. Открытые вопросы
+[ok] ### 14.8. Источники и ревизии дополнения
 [ok] стендовая проверка П31-1
 [ok] стендовая проверка П31-2
 [ok] стендовая проверка П31-3
@@ -340,6 +533,9 @@
 [ok] стендовая проверка П31-6
 [ok] стендовая проверка П31-7
 [ok] стендовая проверка П31-8
+[ok] стендовая проверка П31-9
+[ok] стендовая проверка П31-10
+[ok] стендовая проверка П31-11
 [ok] запрещённое слово: осуществляется
 [ok] запрещённое слово: в целях
 [ok] запрещённое слово: данный
@@ -347,4 +543,4 @@
 [ok] запрещённое слово: в рамках
 [ok] запрещённое слово: функционал
 [ok] запрещённое слово: оптимизация
-ИТОГ: опор 159, ссылок 153 (уникальных 144), расхождений 0
+ИТОГ: опор 270, ссылок 225 (уникальных 201), расхождений 0

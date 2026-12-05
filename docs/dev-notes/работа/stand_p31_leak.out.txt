@@ -1,0 +1,18 @@
+== прямой поток к Node2
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:30:46+05:00; фазы [state]; узел поиска Node2
+
+=== state
+[   0.01s] состояние: пакет 1 +8ms state=PROGRESS_STATE_INTERRUPTED promille=0 has_new_data=false finished_time=0 находок=0
+после прямого чтения, 12 с: 6 опросов
+== поток через Node1 с пересылкой на Node2
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:30:58+05:00; фазы [state]; узел поиска Node2
+
+=== state
+[   0.00s] состояние: пакет 1 +4ms state=PROGRESS_STATE_INTERRUPTED promille=0 has_new_data=false finished_time=0 находок=0
+17:30:58
+через 30 с после выхода клиента пересылки: 29 опросов за 30 с
+~[203969]; 2026-12-05; 17:31:25.981; INFO; /IPINT30_IP_MMSS_Device.0: GetDiscoveryResult 0
+~[203969]; 2026-12-05; 17:31:26.984; INFO; /IPINT30_IP_MMSS_Device.0: GetDiscoveryResult 0
+~[203969]; 2026-12-05; 17:31:27.986; INFO; /IPINT30_IP_MMSS_Device.0: GetDiscoveryResult 0

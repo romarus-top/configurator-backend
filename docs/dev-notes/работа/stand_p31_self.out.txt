@@ -1,0 +1,20 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:22:33+05:00; фазы [self]; узел поиска Node2
+
+=== self
+[   0.01s] GetSelfInfo Node1 (своё имя TLS) 192.168.1.51:11141 [с токеном домена] за 6ms (сертификат 1066 байт): {"status":{"nodeName":"Node1", "domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358", "nativeBlEndpoints":"10.8.1.4:11141,192.168.1.51:11141,UB.loopback:11141", "integrity":"TRUSTED"}, "nodeDisplayName":"Node1", "domainDisplayName":"Ubuntu"}
+[   0.01s] GetSelfInfo Node1 (своё имя TLS) 192.168.1.51:11141 [без токена]: Unauthenticated "missing auth token" за 3ms
+[   0.02s] GetSelfInfo Node2 (своё имя TLS) 192.168.1.51:11753 [с токеном домена] за 6ms (сертификат 1066 байт): {"status":{"nodeName":"Node2", "domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358", "nativeBlEndpoints":"10.8.1.4:11753,192.168.1.51:11753,UB.loopback:11753", "integrity":"TRUSTED"}, "nodeDisplayName":"Node2", "domainDisplayName":"Ubuntu"}
+[   0.02s] GetSelfInfo Node2 (своё имя TLS) 192.168.1.51:11753 [без токена]: Unauthenticated "missing auth token" за 3ms
+[   0.02s] GetSelfInfo Node3 (своё имя TLS) 192.168.1.51:11057 [с токеном домена]: Unauthenticated "invalid auth token" за 3ms
+[   0.02s] GetSelfInfo Node3 (своё имя TLS) 192.168.1.51:11057 [без токена]: Unauthenticated "missing auth token" за 2ms
+[   0.03s] GetSelfInfo Node2 с именем TLS Node1 192.168.1.51:11753 [с токеном домена]: Unavailable "connection error: desc = \"transport: authentication handshake failed: tls: failed to verify certificate: x509: certificate is valid for Node2, api.ngp, localhost, not Node1\"" за 2ms
+[   0.03s] GetSelfInfo Node2 с именем TLS Node1 192.168.1.51:11753 [без токена]: Unavailable "connection error: desc = \"transport: authentication handshake failed: tls: failed to verify certificate: x509: certificate is valid for Node2, api.ngp, localhost, not Node1\"" за 1ms
+[   0.03s]   сертификат: CN="Node2" DNS=[Node2 api.ngp localhost]
+[   0.03s] GetSelfInfo Node2 без имени TLS (только цепочка) 192.168.1.51:11753 [с токеном домена] за 4ms (сертификат 1066 байт): {"status":{"nodeName":"Node2", "domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358", "nativeBlEndpoints":"10.8.1.4:11753,192.168.1.51:11753,UB.loopback:11753", "integrity":"TRUSTED"}, "nodeDisplayName":"Node2", "domainDisplayName":"Ubuntu"}
+[   0.04s]   сертификат: CN="Node2" DNS=[Node2 api.ngp localhost]
+[   0.04s] GetSelfInfo Node2 без имени TLS (только цепочка) 192.168.1.51:11753 [без токена]: Unauthenticated "missing auth token" за 4ms
+[   0.04s] GetSelfInfo закрытый порт того же хоста 192.168.1.51:1 [с токеном домена]: Unavailable "connection error: desc = \"transport: Error while dialing: dial tcp 192.168.1.51:1: connect: connection refused\"" за 1ms
+[   0.04s] GetSelfInfo закрытый порт того же хоста 192.168.1.51:1 [без токена]: Unavailable "connection error: desc = \"transport: Error while dialing: dial tcp 192.168.1.51:1: connect: connection refused\"" за 2ms
+[   1.54s] GetSelfInfo недостижимый адрес 10.77.0.1:20109 10.77.0.1:20109 [с токеном домена]: DeadlineExceeded "context deadline exceeded while waiting for connections to become ready" за 1.501s
+[   3.04s] GetSelfInfo недостижимый адрес 10.77.0.1:20109 10.77.0.1:20109 [без токена]: DeadlineExceeded "context deadline exceeded while waiting for connections to become ready" за 1.5s

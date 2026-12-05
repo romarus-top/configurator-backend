@@ -163,6 +163,12 @@ func main() {
 	r1 := flag.Bool("r1", false, "только чтение: волна Р1 — пределы сообщений: ListUnitsByAccessPoints и поток около 4 МиБ запроса и ответа, ListCameras page_size; узел -node, по умолчанию Node1")
 	b2 := flag.Bool("b2", false, "ЗАПИСЬ: волна Б2с — добавление и удаление хранилища и тома под u1 без права архивов (Б2-2); пробные T2b2x* и t2-b2-* на Node1 удаляются, остатки — -z1 -z1-phases volrm")
 	p21dev := flag.Bool("p21dev", false, "ЗАПИСЬ: проба 2.1 — PTZ, POS и выгрузки (П-С-63…67); сессии и пробный пресет удаляются, права не меняются")
+	p31 := flag.Bool("p31", false, "ЗАПИСЬ: проба 3.1 (S2) — поиск устройств на -p31-node (гаснет сам), лицензии, GetSelfInfo по адресу, сервер 1.4 (уровень журнала меняется и возвращается), имя домена (меняется и возвращается)")
+	p31Phases := flag.String("p31-phases", "", "фазы -p31 через запятую: nodes,disc,lic,self,srv,name; только явно: snap (снимок итога поиска), srvset (только чтение сервера), licdev (камера -p31-cam включается и возвращается), lost (узел -p31-lost останавливается и запускается супервизором)")
+	p31Node := flag.String("p31-node", "Node2", "узел поиска и записи уровня журнала для -p31")
+	p31Cam := flag.String("p31-cam", "", "uid устройства для -p31 licdev")
+	p31Lost := flag.String("p31-lost", "", "узел для -p31 lost")
+	p31Via := flag.String("p31-via", "Node1", "узел подключения пробы -p31")
 	p21devPhases := flag.String("p21dev-phases", "", "фазы -p21dev через запятую: ptz,pos,export,exportnodes,exportrights; пусто — все; отдельно presetpos (П-С-78: положение пресета при переименовании, savePresetsOnDevice меняется и возвращается)")
 	e2 := flag.Bool("e2", false, "ЗАПИСЬ: волна Е2 плана С-пробы-П-С-29-36 — PullEvents на Node1 и Node2; arch — устройство «Е2 …» Virtual IP server и BatchGetArchives(FULL) встроенного архива (П-С-34, право u1 к каналу 3 возвращается); kv — по 30 созданий, перезаписей и удалений SharedKV через каждый узел (П-С-35); cache — RenewCachedEvent и WithdrawCachedEvent при удалении устройства (П-С-36); журнал .run/e2/")
 	e2Phases := flag.String("e2-phases", "", "фазы -e2 через запятую: arch,kv,cache; пусто — все")
@@ -239,6 +245,10 @@ func main() {
 	}
 	if *b2 {
 		probeB2(nodes, creds)
+		return
+	}
+	if *p31 {
+		probeP31(nodes, creds, *p31Phases, *p31Node, *p31Cam, *p31Lost, *p31Via)
 		return
 	}
 	if *p21dev {

@@ -1,0 +1,81 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:22:42+05:00; фазы [lic]; узел поиска Node2
+
+=== lic
+[   0.01s] LicenseKeyInfo (серийный номер задан=true): {
+  "type":  13,
+  "lsStatus":  "LS_OK",
+  "validPeriod":  {
+    "sinceTime":  "2026-05-18T00:00:00Z",
+    "tillTime":  "2126-05-18T00:00:00Z",
+    "since":  "1779062400",
+    "till":  "4934736000"
+  },
+  "productType":  13,
+  "oemName":  "Интеллект X QA"
+}
+[   0.01s] GetDomainLicenseKeyInfo узел Node1 (серийный номер задан=true, constraintAttributes скрыты): {"type":13, "lsStatus":"LS_OK", "validPeriod":{"sinceTime":"2026-05-18T00:00:00Z", "tillTime":"2126-05-18T00:00:00Z", "since":"1779062400", "till":"4934736000"}, "productType":13, "oemName":"Интеллект X QA"}
+[   0.01s] GetDomainLicenseKeyInfo узел Node2 (серийный номер задан=true, constraintAttributes скрыты): {"type":13, "lsStatus":"LS_OK", "validPeriod":{"sinceTime":"2026-05-18T00:00:00Z", "tillTime":"2126-05-18T00:00:00Z", "since":"1779062400", "till":"4934736000"}, "productType":13, "oemName":"Интеллект X QA"}
+[   0.01s] GetGlobalRestrictions (сейчас): {"constraints":{"constraints":[{"feature":"ACFAAccessManager", "count":1}, {"feature":"ACFAFence", "count":200000}, {"feature":"ACFAReader", "count":400000}, {"feature":"ACFASensor", "count":200000}, {"feature":"AbandonedObjectStreet_vi"}, {"feature":"AbandonedObject_axxonsoft"}, {"feature":"AbandonedObject_vi"}, {"feature":"AreaOccupancy_vms", "count":400000}, {"feature":"AudioDetector_iv"}, {"feature":"BarcodeDetector_vms", "count":400000}, {"feature":"CrowdDetector_tv", "count":200000}, {"feature":"CustomAlgorithm_vms", "count":200000}, {"feature":"DeviceIPIntLight"}, {"feature":"DeviceIpint", "count":200000}, {"feature":"DeviceIpintLinux", "count":200000}, {"feature":"DeviceIpint_Any", "count":600000}, {"feature":"DeviceNVR16", "count":200000}, {"feature":"EventDatabase", "count":200000}, {"feature":"FaceRealtime", "count":200000}, {"feature":"FaceRealtimeExternal", "count":400000}, {"feature":"FaceRealtimeExternal_facecubeplus", "count":200000}, {"feature":"FaceRecognizerChannelBinding", "count":200000}, {"feature":"FaceSupervisorDetector_tv", "count":200000}, {"feature":"FaceTemperatureDetector"}, {"feature":"FaceTemperatureDetector_tevian"}, {"feature":"FaceTracker", "count":200000}, {"feature":"FaceTracker_tevian", "count":200000}, {"feature":"FaceTracker_vi", "count":200000}, {"feature":"FaceTracker_visionlabs", "count":200000}, {"feature":"FightDetector_roadar", "count":200000}, {"feature":"FightDetector_vl", "count":200000}, {"feature":"FireDetector", "count":400000}, {"feature":"GlobalTracking", "count":400000}, {"feature":"GlobalTracking_vms", "count":400000}, {"feature":"Glowdetector_vms", "count":400000}, {"feature":"LPRDetector", "count":2600000}, {"feature":"LPRDetector_Any", "count":200000}, {"feature":"LPRDetector_bioiris", "count":400000}, {"feature":"LPRDetector_intellivision", "count":400000}, {"feature":"LPRDetector_roadar", "count":400000}, {"feature":"LPRDetector_roadararchive", "count":400000}, {"feature":"LPRDetector_roadarparking", "count":400000}, {"feature":"LPRDetector_vit", "count":400000}, {"feature":"LPRRealtime", "count":200000}, {"feature":"LineCrossing_axxonsoft", "count":2147483647}, {"feature":"MedicalMaskDetector", "count":400000}, {"feature":"MedicalMaskDetector_tevian", "count":400000}, {"feature":"MedicalMaskDetector_vi", "count":200000}, {"feature":"MedicalMaskDetector_visionlabs", "count":200000}, {"feature":"MetaDetector", "count":200000}, {"feature":"MetaSearch", "count":200000}, {"feature":"MultimediaStorage", "count":2147483647}, {"feature":"MultimediaStorage_Space", "count":2147483647}, {"feature":"NeuralCounter", "count":200000}, {"feature":"NeuralFilter", "count":400000}, {"feature":"NeuralTracker", "count":400000}, {"feature":"NvrLogic", "count":2}, {"feature":"ObjectFeaturesExtractor", "count":400000}, {"feature":"ObjectPresenceDetector", "count":400000}, {"feature":"ObjectStorageVolumeEncryption", "count":2147483647}, {"feature":"ObjectTracker", "count":400000}, {"feature":"ObjectTracker_vl", "count":200000}, {"feature":"OfflineAnalytics", "count":200000}, {"feature":"PPEDetector", "count":800000}, {"feature":"PPEDetector_axxonsoft", "count":400000}, {"feature":"PPEDetector_visionlabs", "count":400000}, {"feature":"PeopleCounter", "count":400000}, {"feature":"PersonAttributeRecognition_vms", "count":400000}, {"feature":"Plugin", "count":200100}, {"feature":"PoseDetector", "count":200000}, {"feature":"PrivacyShield_axxonsoft", "count":2147483647}, {"feature":"QueueDetector", "count":400000}, {"feature":"SmokeDetector", "count":400000}, {"feature":"StoppedObject_vms", "count":400000}, {"feature":"TagAndTrackPro", "count":400000}, {"feature":"TextChannel", "count":200000}, {"feature":"TrafficAnalysis_roadar", "count":200000}, {"feature":"VMDA_DB", "count":200000}, {"feature":"VMS_ArchiveReplication", "count":2147483647}, {"feature":"VMS_CrossLine", "count":2147483647}, {"feature":"VMS_FaceAndLPRSearch", "count":2147483647}, {"feature":"VMS_LDAP", "count":2147483647}, {"feature":"VMS_Macros", "count":2147483647}, {"feature":"VMS_MultiDomainConnection", "count":2147483647}, {"feature":"VMS_MultiServerConnection", "count":2}, {"feature":"VMS_StorageVolumeEncryption", "count":2147483647}, {"feature":"VMS_StorageVolumeProtection", "count":2147483647}, {"feature":"VMS_TagNTrack", "count":2147483647}, {"feature":"VMS_TimeCompressor", "count":2147483647}, {"feature":"VMS_VMDASearch", "count":2147483647}, {"feature":"VMS_VideoWall", "count":2147483647}, {"feature":"VehicleRecognition", "count":400000}, {"feature":"VehicleRecognition_iv", "count":200000}, {"feature":"VehicleRecognition_roadar", "count":400000}, {"feature":"VehicleSpeedCalculation_roadar", "count":400000}, {"feature":"VmdaChannelBinding", "count":400000}, {"feature":"VmdaChannelBindingLight", "count":2147483647}, {"feature":"WaterLevelDetector", "count":200000}]}}
+[   0.01s] узлы для лицензий (0s): {
+  "domain":  {
+    "name":  "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName":  "Ubuntu",
+    "activated":  true
+  },
+  "nodes":  [
+    {
+      "name":  "Node2",
+      "displayName":  "Node2",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name":  "Node1",
+      "displayName":  "Node1",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes":  [
+    {
+      "name":  "Node3",
+      "displayName":  "Node3",
+      "state":  "STARTED",
+      "integrityState":  "TRUSTED",
+      "grpcEndpoints":  [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints":  [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[   0.02s] GetNodeRestrictions (сейчас): {"nodeRef":{"name":"NoSuchNode", "friendlyName":"NoSuchNode"}, "rpcFailure":{"code":14, "message":"Node hasn't been started or crashed"}}
+[   0.02s] GetNodeRestrictions (сейчас): {"nodeRef":{"name":"Node2", "friendlyName":"Node2"}, "restrictions":{"acquired":{"leasesInfo":[{"feature":"DeviceIpint", "count":1}]}, "total":{}}}
+[   0.02s] GetNodeRestrictions (сейчас): {"nodeRef":{"name":"Node1", "friendlyName":"Node1"}, "restrictions":{"acquired":{"leasesInfo":[{"feature":"MultimediaStorage_Space", "count":1}, {"feature":"MultimediaStorage_Space", "count":1}, {"feature":"DeviceIpint", "count":1}, {"feature":"DeviceIpint", "count":1}, {"feature":"DeviceIpint", "count":1}, {"feature":"DeviceIpint", "count":1}, {"feature":"VmdaChannelBindingLight", "count":1}]}, "total":{}}}

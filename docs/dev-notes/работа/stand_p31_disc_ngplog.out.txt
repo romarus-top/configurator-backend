@@ -1,0 +1,25 @@
+# Выдержки журналов Discovery узлов стенда, 2026-12-05 (только строки поиска; опросы GetDiscoveryResult — счётом по 10 с)
+
+## Node1: /opt/AxxonSoft/RaFT/data/Nodes/Node1/Logs/APP_HOST.Discovery.log
+1:AxxonSoft AppHost v5.8.0.129-e10b8d3028, built 2026-11-16 10:49:25, PID=13674
+10:~[13771]; 2026-12-05; 16:24:42.602; INFO; /IPINT30_IP_MMSS_Device.0: StartDiscovery
+11:~[13771]; 2026-12-05; 16:24:42.602; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30Discovery: Set timeout:30 sec. for operation.
+12:~[13771]; 2026-12-05; 16:24:42.724; INFO; : /src/ngp/ITV/DeviceManager/DeviceManager.cpp(417):  StartSearch : Driver [0x732efc437540]"HikvisionGeneric.v3.0.0" device search starting...
+13:~[13778]; 2026-12-05; 16:24:52.764; INFO; /IPINT30_IP_MMSS_Device.0: StartDiscovery
+14:~[13778]; 2026-12-05; 16:24:52.764; INFO; /IPINT30_IP_MMSS_Device.0: StartDiscovery already running
+26:~[13774]; 2026-12-05; 17:26:18.551; INFO; /IPINT30_IP_MMSS_Device.0: StartDiscovery
+27:~[13774]; 2026-12-05; 17:26:18.551; INFO; /IPINT30_IP_MMSS_Device.0: StartDiscovery already running
+### опросы GetDiscoveryResult по 10 с (время — счёт)
+16:24:50 8 16:25:00 3 17:26:10 2 17:26:20 4 17:26:50 6
+
+## Node2: /opt/AxxonSoft/RaFT/data/Nodes/Node2/Logs/APP_HOST.Discovery.log
+1:AxxonSoft AppHost v5.8.0.129-e10b8d3028, built 2026-11-16 10:49:25, PID=13047
+33:~[13103]; 2026-12-05; 17:25:03.720; INFO; /IPINT30_IP_MMSS_Device.0: StartDiscovery
+34:~[13103]; 2026-12-05; 17:25:03.720; INFO; /IPINT30_IP_MMSS_Device.0: CIPINT30Discovery: Set timeout:30 sec. for operation.
+36:~[13103]; 2026-12-05; 17:25:03.839; INFO; : /src/ngp/ITV/DeviceManager/DeviceManager.cpp(417):  StartSearch : Driver [0x72f122a31380]"HikvisionGeneric.v3.0.0" device search starting...
+445:AxxonSoft AppHost v5.8.0.129-e10b8d3028, built 2026-11-16 10:49:25, PID=203859
+### опросы GetDiscoveryResult по 10 с (время — счёт)
+17:24:40 2 17:24:50 10 17:25:00 10 17:25:10 10 17:25:20 10 17:25:30 16 17:25:40 20 17:25:50 10 17:26:00 17 17:26:10 23 17:26:20 20 17:26:30 20 17:26:40 20 17:26:50 20 17:27:00 20 17:27:10 20 17:27:20 19 17:27:30 19 17:27:40 20 17:27:50 20 17:28:00 8 17:30:20 6 17:30:40 4 17:30:50 4 17:31:00 10 17:31:10 10 17:31:20 10 17:31:30 9 17:31:40 10 17:31:50 2
+
+## Node2 после первого перезапуска: опросы по 10 с до уборки (клиент пересылки ушёл в 17:30:58)
+17:30:20 6 17:30:40 4 17:30:50 4 17:31:00 10 17:31:10 10 17:31:20 10 17:31:30 9 17:31:40 10 17:31:50 10 17:32:00 10 17:32:10 10 17:32:20 10 17:32:30 10 17:32:40 10 17:32:50 10 17:33:00 10 17:33:10 10 17:33:20 10 17:33:30 1

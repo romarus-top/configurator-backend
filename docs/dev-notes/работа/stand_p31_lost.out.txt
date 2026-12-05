@@ -1,0 +1,878 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:28:03+05:00; фазы [lost lvldebug srvset]; узел поиска Node2
+
+=== srvset
+[   0.00s] узлы для лицензий (3ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[   0.01s] GetHostPlatformInfo "Node1": {"osSysName":"Linux","osRelease":"7.0.0-44-generic","osVersion":"#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026","osMachine":"x86_64","computerName":"UB","serverVersion":"5.8.0.129-e10b8d3028","hostSystemIntegrityState":"SI_TRUSTED","vendorInfo":{"vendorName":"AxxonSoft","productName":"AxxonNext"},"additionalInfo":{"addon__DetectorPack":"3.17.2.2","addon__IPDriverPack":"3.94.571"}}
+[   0.01s] GetHostPlatformInfo "Node2": {"osSysName":"Linux","osRelease":"7.0.0-44-generic","osVersion":"#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026","osMachine":"x86_64","computerName":"UB","serverVersion":"5.8.0.129-e10b8d3028","hostSystemIntegrityState":"SI_TRUSTED","vendorInfo":{"vendorName":"AxxonSoft","productName":"AxxonNext"},"additionalInfo":{"addon__DetectorPack":"3.17.2.2","addon__IPDriverPack":"3.94.571"}}
+[   0.01s] GetHostPlatformInfo "": {"osSysName":"Linux","osRelease":"7.0.0-44-generic","osVersion":"#44-Ubuntu SMP PREEMPT_DYNAMIC Fri Nov  6 02:38:04 UTC 2026","osMachine":"x86_64","computerName":"UB","serverVersion":"5.8.0.129-e10b8d3028","hostSystemIntegrityState":"SI_TRUSTED","vendorInfo":{"vendorName":"AxxonSoft","productName":"AxxonNext"},"additionalInfo":{"addon__DetectorPack":"3.17.2.2","addon__IPDriverPack":"3.94.571"}}
+[   0.01s] GetLogLevel (исходно): {"nodeLogLevel":{"Node1":"LOG_LEVEL_INFO","Node2":"LOG_LEVEL_INFO"},"failedNodes":["NoSuchNode"]}
+
+=== lvldebug
+[   0.02s] SetLogLevel Node2=LOG_LEVEL_DEBUG: OK {}
+
+=== lost
+[   0.02s] L: подписка p31-1796473683679450440 открыта; тип 48 — ET_LicenseServiceEvent
+[   0.02s] до остановки (0s): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[   0.02s] до остановки: ListCameras всего=6 узла Node2=2 ошибка=<nil>
+[   0.05s] до остановки: ListUnitsStream hosts/Node2: объектов=1 детей=6 not_found=[] unreachable=[] ошибка=<nil>
+[   0.06s] супервизор: остановка Node2 — 200  <nil>
+[  10.06s] после остановки +10s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  12.08s] после остановки +10s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:28:15 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  12.08s] после остановки +10s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  22.08s] после остановки +20s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  28.08s] после остановки +20s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:28:31 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  28.08s] после остановки +20s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  38.09s] после остановки +30s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  46.09s] после остановки +30s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:28:49 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  46.10s] после остановки +30s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  46.29s] L: событие ET_HostStatusChangedEvent {"eventType":"ET_HostStatusChangedEvent","subjects":["Node2"],"eventName":"axxonsoft.bl.events.HostStatus","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.HostStatus","nodeName":"Node2","domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358","nativeBlEndpoints":"10.8.1.4:11753,192.168.1.51:11753,UB.loopback:11753","integrity":"TRUSTED","status":"HOST_CRASHED","timestamp":"20261205T122849.951658"}}
+[  49.79s] L: событие ET_HostStatusChangedEvent {"eventType":"ET_HostStatusChangedEvent","subjects":["Node2"],"eventName":"axxonsoft.bl.events.HostStatus","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.HostStatus","nodeName":"Node2","domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358","nativeBlEndpoints":"10.8.1.4:11753,192.168.1.51:11753,UB.loopback:11753","integrity":"TRUSTED","status":"HOST_STOPPED","timestamp":"20261205T122853.441473"}}
+[  56.10s] после остановки +40s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  56.10s] после остановки +40s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:28:59 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  56.11s] после остановки +40s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  66.11s] после остановки +50s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  66.11s] после остановки +50s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:29:09 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  66.11s] после остановки +50s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  76.12s] после остановки +60s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  76.12s] после остановки +60s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:29:19 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  76.12s] после остановки +60s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  86.12s] после остановки +70s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  86.12s] после остановки +70s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:29:29 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  86.13s] после остановки +70s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[  96.13s] после остановки +80s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[  96.13s] после остановки +80s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:29:39 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[  96.13s] после остановки +80s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[ 106.14s] после остановки +90s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[ 106.14s] после остановки +90s: ListCameras всего=4 узла Node2=0 ошибка=<nil>
+2026/12/05 17:29:49 WARN недоступные объекты NGP не прочитаны после уменьшения порции iterations=3 remaining=1
+[ 106.14s] после остановки +90s: ListUnitsStream hosts/Node2: объектов=0 детей=0 not_found=[] unreachable=[hosts/Node2] ошибка=<nil>
+[ 106.17s] супервизор: запуск Node2 — 201  <nil>
+[ 116.17s] после запуска +10s (1ms): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STOPPED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11753",
+        "192.168.1.51:11753",
+        "UB.loopback:11753"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12982",
+        "iiop:1.2@192.168.1.51:12982",
+        "iiop:1.2@UB.loopback:12982"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[ 120.64s] L: событие ET_HostStatusChangedEvent {"eventType":"ET_HostStatusChangedEvent","subjects":["Node2"],"eventName":"axxonsoft.bl.events.HostStatus","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.HostStatus","nodeName":"Node2","domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358","nativeBlEndpoints":"10.8.1.4:11180,192.168.1.51:11180,UB.loopback:11180","integrity":"TRUSTED","status":"HOST_FORBIDDEN","timestamp":"20261205T123004.289033"}}
+[ 123.63s] L: событие ET_HostStatusChangedEvent {"eventType":"ET_HostStatusChangedEvent","subjects":["Node2"],"eventName":"axxonsoft.bl.events.HostStatus","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.HostStatus","nodeName":"Node2","domain":"46fbf83c-eb6d-4913-9fa1-653b5a277358","nativeBlEndpoints":"10.8.1.4:11180,192.168.1.51:11180,UB.loopback:11180","integrity":"TRUSTED","timestamp":"20261205T123007.282757"}}
+[ 126.17s] после запуска +20s (0s): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11180",
+        "192.168.1.51:11180",
+        "UB.loopback:11180"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:11894",
+        "iiop:1.2@192.168.1.51:11894",
+        "iiop:1.2@UB.loopback:11894"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[ 126.17s] после восстановления (0s): {
+  "domain": {
+    "name": "46fbf83c-eb6d-4913-9fa1-653b5a277358",
+    "displayName": "Ubuntu",
+    "activated": true
+  },
+  "nodes": [
+    {
+      "name": "Node2",
+      "displayName": "Node2",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11180",
+        "192.168.1.51:11180",
+        "UB.loopback:11180"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:11894",
+        "iiop:1.2@192.168.1.51:11894",
+        "iiop:1.2@UB.loopback:11894"
+      ]
+    },
+    {
+      "name": "Node1",
+      "displayName": "Node1",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11141",
+        "192.168.1.51:11141",
+        "UB.loopback:11141"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12193",
+        "iiop:1.2@192.168.1.51:12193",
+        "iiop:1.2@UB.loopback:12193"
+      ]
+    }
+  ],
+  "freeNodes": [
+    {
+      "name": "Node3",
+      "displayName": "Node3",
+      "state": "STARTED",
+      "integrityState": "TRUSTED",
+      "grpcEndpoints": [
+        "10.8.1.4:11057",
+        "192.168.1.51:11057",
+        "UB.loopback:11057"
+      ],
+      "corbaEndpoints": [
+        "iiop:1.2@10.8.1.4:12900",
+        "iiop:1.2@192.168.1.51:12900",
+        "iiop:1.2@UB.loopback:12900"
+      ]
+    }
+  ]
+}
+[ 126.17s] после восстановления: ListCameras всего=6 узла Node2=2 ошибка=<nil>
+[ 126.20s] после восстановления: ListUnitsStream hosts/Node2: объектов=1 детей=6 not_found=[] unreachable=[] ошибка=<nil>
+[ 126.20s] L: счётчики событий map[ET_Audit:2 ET_CameraArmStateEvent:32 ET_DetectorEvent:9 ET_HostStatusChangedEvent:4 ET_IntegrityEvent:9 ET_InternalHostStatus:26 ET_IpDeviceStateChangedEvent:68 ET_ObjectActivatedEvent:533 ET_SItemStatus:388 ET_ServiceLifeEvent:5 ET_ServiceStatus:388 ET_StateControlStateChangeEvent:10 ET_StorageRecordState:10]

@@ -1,0 +1,13 @@
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:26:18+05:00; фазы [start state]; узел поиска Node1
+
+=== start
+[   0.01s] DiscoverNode Node1 (только запуск): ok за 5ms
+
+=== state
+[   0.01s] состояние: пакет 1 +2ms state=PROGRESS_STATE_RUNNING promille=0 has_new_data=false finished_time=0 находок=0
+узел Node1, адрес 192.168.1.51:11141
+== -p31 2026-12-05T17:26:53+05:00; фазы [state]; узел поиска Node1
+
+=== state
+[   0.00s] состояние: пакет 1 +3ms state=PROGRESS_STATE_RUNNING promille=0 has_new_data=false finished_time=0 находок=0
