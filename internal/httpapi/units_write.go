@@ -194,6 +194,9 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 	if err != nil {
 		return nil, 0, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 	}
+	if err := s.takeCreatedCandidates(r.Context(), idx, req.Items, finished); err != nil {
+		return nil, 0, err
+	}
 	current, err := s.Source.Index(r.Context(), session)
 	if err != nil {
 		return nil, 0, err
@@ -214,13 +217,13 @@ func (s *OperationService) checkCreate(ctx context.Context, session ngp.Session,
 		return nil, nil, err
 	}
 	recorder := &missRecorder{Index: idx}
-	checked, err := unitcreate.Check(items, recorder, s.Catalog)
+	checked, err := s.checkCreateRows(ctx, items, recorder)
 	if err != nil {
 		return nil, nil, err
 	}
 	if next, waited := s.Miss.Await(ctx, s.Source, session, idx, recorder.missing); waited {
 		idx = next
-		if checked, err = unitcreate.Check(items, idx, s.Catalog); err != nil {
+		if checked, err = s.checkCreateRows(ctx, items, idx); err != nil {
 			return nil, nil, err
 		}
 	}

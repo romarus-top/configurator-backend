@@ -196,6 +196,8 @@ func TestCameraCardProperties(t *testing.T) {
 		"preRecordSec": int32(0),
 		// DeviceIpint.user полного устройства (план 1.1, раздел 3.2); подделка по умолчанию — fake-camera-login.
 		"login": "fake-camera-login",
+		// DeviceIpint.mac_address (IpintConfigurator_DeviceProperties.cpp:113).
+		"mac": "00:11:22:33:44:55",
 	}
 	if !reflect.DeepEqual(entry.Properties, want) {
 		t.Errorf("свойства камеры:\n got %#v\nwant %#v", entry.Properties, want)

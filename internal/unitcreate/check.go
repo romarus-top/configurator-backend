@@ -227,9 +227,6 @@ func (c *checker) checkRow(input UnitCreate, parent *parentContext, at string) (
 	if spec.Name != nil && strings.TrimSpace(*spec.Name) == "" || spec.Name == nil && nameRequired(doc.Implements) {
 		return UnitCreate{}, failure("NAME_REQUIRED", at+"/name", nil)
 	}
-	if spec.CandidateID != nil {
-		return UnitCreate{}, failure("VALIDATION_FAILED", at+"/candidateId", map[string]any{"keyword": "additionalProperties"})
-	}
 	if failed := c.checkFolders(spec, doc, domainID, at); failed != nil {
 		return UnitCreate{}, failed
 	}
@@ -336,7 +333,7 @@ func (c *checker) checkFolders(spec UnitCreate, doc *kindDocument, domainID, at 
 func (c *checker) checkProperties(spec UnitCreate, doc *kindDocument, at string) *Failure {
 	for _, name := range slices.Sorted(maps.Keys(spec.Properties)) {
 		field := at + "/properties/" + escape(name)
-		if unsupportedProperty(name) || name == "configMode" && spec.Properties[name] == "template" {
+		if unsupportedProperty(name) && !(name == "mac" && spec.CandidateID != nil) || name == "configMode" && spec.Properties[name] == "template" {
 			return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "additionalProperties"})
 		}
 	}

@@ -8,9 +8,13 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 
 	"configurator-backend/api"
 	"configurator-backend/internal/caps"
@@ -18,6 +22,8 @@ import (
 	"configurator-backend/internal/httpapi"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
 )
 
 // okSessions — вход «выполнен», NGP не нужен.
@@ -252,5 +258,53 @@ func TestWarmIndexFailureIsWarning(t *testing.T) {
 	out := logs.String()
 	if !strings.Contains(out, `"level":"WARN"`) || !strings.Contains(out, "прогрев индекса") {
 		t.Fatalf("нет WARN о сбое прогрева: %s", out)
+	}
+}
+
+func TestFakeNodeDialerUsesLoopbackAndTargetMetadata(t *testing.T) {
+	const password = "fake-dialer-test-password"
+	server := fakengp.New(fakengp.Options{Password: password})
+	store, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := server.Load(store); err != nil {
+		t.Fatal(err)
+	}
+	ca, err := fakengp.NewCA()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tlsConfig, err := ca.ServerTLSConfig("localhost", "127.0.0.1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	grpcServer := server.GRPCServer(grpc.Creds(credentials.NewTLS(tlsConfig)))
+	go func() { _ = grpcServer.Serve(listener) }()
+	t.Cleanup(func() { grpcServer.Stop(); listener.Close() })
+	caFile := t.TempDir() + "/ca.pem"
+	if err := os.WriteFile(caFile, ca.CertPEM(), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := ngp.Config{Addr: listener.Addr().String(), CAFile: caFile, ServerName: "localhost"}
+	conn, err := ngp.Dial(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	session, err := conn.Authenticate(t.Context(), "root", password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	info, err := conn.SelfInfoAt(ngp.WithToken(t.Context(), session.Token), fakeNodeDialer{cfg: cfg}, "10.20.1.10:20111")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.NodeName != "20000001-0000-4000-8000-000000000000" {
+		t.Fatalf("узел по метаданным = %q", info.NodeName)
 	}
 }

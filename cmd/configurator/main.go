@@ -18,6 +18,7 @@ import (
 	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/config"
+	"configurator-backend/internal/discovery"
 	"configurator-backend/internal/exports"
 	"configurator-backend/internal/extid"
 	"configurator-backend/internal/httpapi"
@@ -78,10 +79,15 @@ func main() {
 	var runner *oprun.Runner
 	var observer *oprun.Observer
 	var exportService *exports.Service
+	var discoveryService *discovery.Service
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
-		conn, err := ngp.Dial(cfg.NGP)
+		ngpConfig := cfg.NGP
+		if cfg.TestSupport && cfg.TestResetURL != "" {
+			ngpConfig.NodeDialer = fakeNodeDialer{cfg: cfg.NGP}
+		}
+		conn, err := ngp.Dial(ngpConfig)
 		if err != nil {
 			log.Error("не удалось подключиться к NGP", "error", err)
 			os.Exit(1)
@@ -120,6 +126,17 @@ func main() {
 		visibility := httpapi.AllVisible{}
 		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, visibility)
 		instance := sse.RandomClientID()[:8]
+		discoveryOptions := discovery.Options{
+			Instance: instance, Publisher: deps.Hub, Do: httpapi.ExportSessionDo(deps.Sessions), Log: log,
+		}
+		if cfg.TestSupport && cfg.TestResetURL != "" {
+			// На подделке DELETE должен уложиться в 5 с чередователя; на NGP остаются 9/10 с ADR-029.
+			discoveryOptions.StopWait = 250 * time.Millisecond
+			discoveryOptions.StopTimeout = 4 * time.Second
+		}
+		discoveryService = discovery.New(conn, conn, discoveryOptions)
+		defer discoveryService.Close()
+		deps.Discovery = discoveryService
 		exportService.Instance = instance
 		exportService.Log = log
 		exportService.Publisher = deps.Hub
@@ -154,7 +171,7 @@ func main() {
 		}
 		deps.Operations = &httpapi.OperationService{
 			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,
-			Catalog: deps.Kinds, Stepper: stepper, Miss: miss,
+			Catalog: deps.Kinds, Stepper: stepper, Miss: miss, Discovery: discoveryService,
 		}
 		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
@@ -164,6 +181,7 @@ func main() {
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
 			exportService.ForgetLinkKey()
+			discoveryService.Reset()
 			// Подписка нового поколения открывается с индексом: без прогрева экземпляр, к которому
 			// не идут запросы (только поток SSE), не получал бы событий до первого чтения.
 			go warmIndex(log, deps.IndexSource, deps.Sessions)
@@ -180,6 +198,9 @@ func main() {
 	}
 	if exportService != nil {
 		go pollExports(ctx, exportService)
+	}
+	if discoveryService != nil {
+		go pollDiscovery(ctx, discoveryService)
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere

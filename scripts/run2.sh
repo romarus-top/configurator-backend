@@ -205,14 +205,17 @@ if [[ -n "${FAKENGP_FIXTURE_EXTRA:-}" ]]; then
   fake_extra=(-fixture-extra "$FAKENGP_FIXTURE_EXTRA")
 fi
 
-bin/fakengp --listen "127.0.0.1:$NGP_PORT" --control "127.0.0.1:$NGP_CONTROL_PORT" --ca-out .run/ca.pem "${fake_extra[@]}" &
+# Сторожа сокращены только на подделке: DELETE поиска должен уложиться в 5 с чередователя (В-122).
+bin/fakengp --listen "127.0.0.1:$NGP_PORT" --control "127.0.0.1:$NGP_CONTROL_PORT" --ca-out .run/ca.pem \
+  --discovery-reader-linger 50ms --discovery-watchdog 100ms "${fake_extra[@]}" &
 pids+=("$!")
 names+=("fakengp")
 wait_port "$NGP_PORT" "${pids[0]}"
 
 b_cmd="bin/configurator --listen 127.0.0.1:$B_PORT"
 if [[ "${SCENARIO_REPLICAS:-0}" == 1 ]]; then
-  bin/fakengp --listen "127.0.0.1:$REPLICA_PORT" --control "127.0.0.1:$REPLICA_CONTROL_PORT" --ca-out .run/replica-ca.pem "${fake_extra[@]}" &
+  bin/fakengp --listen "127.0.0.1:$REPLICA_PORT" --control "127.0.0.1:$REPLICA_CONTROL_PORT" --ca-out .run/replica-ca.pem \
+    --discovery-reader-linger 50ms --discovery-watchdog 100ms "${fake_extra[@]}" &
   pids+=("$!")
   names+=("fakengp replica")
   wait_port "$REPLICA_PORT" "${pids[1]}"

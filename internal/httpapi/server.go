@@ -8,6 +8,7 @@ import (
 	"configurator-backend/internal/archfetch"
 	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
+	"configurator-backend/internal/discovery"
 	"configurator-backend/internal/exports"
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/kinds"
@@ -54,6 +55,8 @@ type Deps struct {
 	ArchiveFetch *archfetch.Service
 	// Exports — задания выгрузки и их файлы; nil — 503.
 	Exports *exports.Service
+	// Discovery — общий поиск устройств домена; nil — 503.
+	Discovery *discovery.Service
 }
 
 // New собирает корневой обработчик. /health — не операция контракта,
@@ -62,7 +65,7 @@ func New(d Deps) http.Handler {
 	if d.Hub == nil {
 		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports)))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports, d.Discovery)))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

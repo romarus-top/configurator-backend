@@ -532,7 +532,8 @@ func cameraCreateProperties(properties map[string]any, name string) map[string]a
 		"vendor": properties["vendor"], "model": properties["model"],
 		"display_id": properties["identifier"], "display_name": name,
 		"address": properties["ip"], "port": int32Or(properties["port"], 80),
-		"user": properties["login"], "password": properties["password"],
+		"mac_address": properties["mac"],
+		"user":        properties["login"], "password": properties["password"],
 		"enabled":        boolOr(properties["enabled"], true),
 		"archiveBinding": properties["archiveId"], "recordingMode": recordingMode(properties["recordMode"]),
 	}
