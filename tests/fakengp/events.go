@@ -88,6 +88,15 @@ func newObjectActivatedEvent(id, node string, activated bool) *eventspb.Event {
 	}, id)
 }
 
+// NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:624-672 — обновление ограничений
+// преобразуется в LicenseServiceEvent.restrictions_updated с локальным узлом.
+func newLicenseRestrictionsUpdatedEvent(node, displayName string) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_LicenseServiceEvent, &eventspb.LicenseServiceEvent{
+		Reporter: &eventspb.LicenseServiceEvent_LocalHost{LocalHost: &eventspb.NodeRef{Name: node, FriendlyName: displayName}},
+		Value:    &eventspb.LicenseServiceEvent_RestrictionsUpdated_{RestrictionsUpdated: &eventspb.LicenseServiceEvent_RestrictionsUpdated{}},
+	}, node)
+}
+
 func packEvent(eventType eventspb.EEventType, body proto.Message, subjects ...string) *eventspb.Event {
 	packed, err := anypb.New(body)
 	if err != nil {

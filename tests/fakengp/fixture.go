@@ -137,12 +137,29 @@ type StandState struct {
 	ExportFail   map[string]string `json:"exportFail,omitempty"`
 }
 
+// NetworkDevice — строка network набора, видимая поиском выбранных узлов.
+type NetworkDevice struct {
+	DomainIDs []string
+	ServerIDs []string
+	Category  string
+	Type      string
+	IP        string
+	Port      uint32
+	MAC       string
+	Vendor    string
+	Model     string
+	Firmware  string
+	Driver    string
+	Support   string
+}
+
 // Store — данные поддельного NGP, разобранные из набора.
 type Store struct {
-	Users    []User
-	Timezone string
-	MeUserID string
-	Domain   string // имя домена из набора
+	Users             []User
+	Timezone          string
+	MeUserID          string
+	Domain            string // имя домена из набора
+	DomainDisplayName string // изменяемое display_name домена; при загрузке равно Domain
 
 	Units    []Unit
 	byUID    map[string]Unit
@@ -161,6 +178,8 @@ type Store struct {
 	Hidden           map[string]bool
 	Stand            StandState
 	DeviceModels     map[string][]string
+	Network          []NetworkDevice
+	Licenses         []License
 	Files            []FoundFile // файлы и папки томов вне конфигурации (findVolumes)
 	PosDevices       []PosDevice // кассы: DeviceIpint с TextEventSource (X9)
 	// HistoryBegin — начало записи StorageSource привязки по depthDays набора, мс NGP.
@@ -201,6 +220,25 @@ type fixtureFile struct {
 	Me struct {
 		UserID string `json:"userId"`
 	} `json:"me"`
+	Network []struct {
+		DomainIDs []string `json:"domainIds"`
+		ServerIDs []string `json:"serverIds"`
+		Category  string   `json:"category"`
+		Type      string   `json:"type"`
+		IP        string   `json:"ip"`
+		Port      uint32   `json:"port"`
+		MAC       string   `json:"mac"`
+		Vendor    string   `json:"vendor"`
+		Model     string   `json:"model"`
+		Firmware  string   `json:"firmware"`
+		Driver    string   `json:"driver"`
+		Support   string   `json:"support"`
+	} `json:"network"`
+	Licenses []struct {
+		Kind  string `json:"kind"`
+		Used  int32  `json:"used"`
+		Total int32  `json:"total"`
+	} `json:"licenses"`
 	Stand struct {
 		HiddenIDs    []string          `json:"hiddenIds"`
 		Unread       int               `json:"unread"`
@@ -241,11 +279,19 @@ type fixtureFile struct {
 // LoadFixture применяет JSON Merge Patch (RFC 7396) к набору и разбирает результат.
 // Пустой patch — без наложения.
 func LoadFixture(fixture, patch []byte) (*Store, error) {
+	return LoadFixtureLayers(fixture, patch)
+}
+
+// LoadFixtureLayers применяет JSON Merge Patch последовательно: каждый следующий слой идёт поверх прежнего.
+func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 	var doc any
 	if err := json.Unmarshal(fixture, &doc); err != nil {
 		return nil, fmt.Errorf("набор: %w", err)
 	}
-	if len(bytes.TrimSpace(patch)) > 0 {
+	for _, patch := range patches {
+		if len(bytes.TrimSpace(patch)) == 0 {
+			continue
+		}
 		var p any
 		if err := json.Unmarshal(patch, &p); err != nil {
 			return nil, fmt.Errorf("патч: %w", err)
@@ -291,6 +337,16 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 	for _, u := range f.Access.Users {
 		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})
 	}
+	for _, found := range f.Network {
+		st.Network = append(st.Network, NetworkDevice{
+			DomainIDs: found.DomainIDs, ServerIDs: found.ServerIDs, Category: found.Category, Type: found.Type,
+			IP: found.IP, Port: found.Port, MAC: found.MAC, Vendor: found.Vendor, Model: found.Model,
+			Firmware: found.Firmware, Driver: found.Driver, Support: found.Support,
+		})
+	}
+	for _, license := range f.Licenses {
+		st.Licenses = append(st.Licenses, License{Kind: license.Kind, Used: license.Used, Total: license.Total})
+	}
 	for _, u := range f.Units {
 		unit := Unit{UID: u.UID, Kind: u.Kind, Name: u.Name, ParentID: u.ParentID, Folders: u.Folders, Props: u.Properties, Link: u.Status.Link}
 		if u.Kind == "camera" && u.Status.Observed.DepthDays != nil {
@@ -309,6 +365,7 @@ func LoadFixture(fixture, patch []byte) (*Store, error) {
 			st.Domain = u.Name
 		}
 	}
+	st.DomainDisplayName = st.Domain
 	for _, u := range st.Units {
 		if u.Kind == "camera" {
 			if sid, _ := u.Props["serverId"].(string); sid != "" {

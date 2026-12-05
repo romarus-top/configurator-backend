@@ -159,6 +159,9 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	failedUnits := make([]bool, len(req.GetChanged()))
 	invalidUnits := make([]bool, len(req.GetChanged()))
 	for i, unit := range req.GetChanged() {
+		if s.changeDomainDisplayNameLocked(unit) {
+			continue
+		}
 		if handled, success := s.changeEmbeddedStorageLocked(unit); handled {
 			// Стенд: docs/dev-notes/работа/stand_edge.out.txt:316-320,417-421,459-463 — право устройств и FULL, не archive setup.
 			failedUnits[i] = !success
