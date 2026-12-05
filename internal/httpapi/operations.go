@@ -22,18 +22,20 @@ import (
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/problem"
+	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/unitver"
 )
 
 // OperationService связывает HTTP с записями и исполнителем операций.
 type OperationService struct {
-	Records *oprec.Store
-	Runner  *oprun.Runner
-	KV      oprec.KV
-	Source  IndexSource
-	Catalog *kinds.Catalog
-	Stepper *OperationStepper
-	Now     func() time.Time
+	Records    *oprec.Store
+	Runner     *oprun.Runner
+	KV         oprec.KV
+	Source     IndexSource
+	Catalog    *kinds.Catalog
+	Stepper    *OperationStepper
+	ServerInfo *serverinfo.Service
+	Now        func() time.Time
 	// Miss — ожидание индекса при промахе на пути записи (ADR-024); nil — не ждать.
 	Miss *MissWaiter
 }

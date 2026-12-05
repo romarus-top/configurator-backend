@@ -30,6 +30,7 @@ import (
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/ptz"
 	"configurator-backend/internal/serverdisks"
+	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/standreset"
 	"configurator-backend/internal/unitver"
@@ -81,6 +82,9 @@ func main() {
 	if cfg.DevLogin.Enabled {
 		// Заглушка З-1: пароль в журнал не пишется.
 		log.Warn("включён разработческий вход З-1", "user", cfg.DevLogin.User, "listen", cfg.Listen)
+		if cfg.TestSupport && cfg.TestResetURL != "" {
+			cfg.NGP.NodeDialer = ngp.NewTestTargetDialer(cfg.NGP)
+		}
 		conn, err := ngp.Dial(cfg.NGP)
 		if err != nil {
 			log.Error("не удалось подключиться к NGP", "error", err)
@@ -124,13 +128,15 @@ func main() {
 		exportService.Log = log
 		exportService.Publisher = deps.Hub
 		exportService.Do = httpapi.ExportSessionDo(deps.Sessions)
+		serverInfo := serverinfo.New(conn)
+		serverInfo.IPScanMax = cfg.IPScanMax
 		liveIndex := live.New(live.Options{
 			Instance: instance, Source: conn, Store: cache, Publisher: deps.Hub,
-			Build: httpapi.BuildIndex(conn, versions), Log: log, Versions: versions, KV: conn,
+			Build: httpapi.BuildIndex(serverInfo, versions), Log: log, Versions: versions, KV: conn,
 			Refresh: httpapi.RefreshCameras(conn, versions), RebuildTimeout: cfg.IndexBuildBudget,
 		})
 		defer liveIndex.Close()
-		deps.IndexSource = httpapi.NewSystemIndexSource(cache, conn, versions, liveIndex,
+		deps.IndexSource = httpapi.NewSystemIndexSource(cache, serverInfo, versions, liveIndex,
 			httpapi.SystemIndexOptions{
 				System: system, Visibility: visibility,
 				// План «Большой домен», 3.6: индекс строится при старте, до готовности чтения — 503.
@@ -141,6 +147,7 @@ func main() {
 		disks := serverdisks.NewCache(conn)
 		deps.Writer = &httpapi.UnitWriter{NGP: conn, Versions: versions, Instance: instance, Operations: records, Miss: miss, Disks: disks}
 		stepper := httpapi.NewOperationStepper(cfg.TestOpResolve)
+		stepper.ServerInfo = serverInfo
 		stepper.Disks = disks
 		stepper.Source = deps.IndexSource
 		stepper.Sessions = deps.Sessions
@@ -154,7 +161,7 @@ func main() {
 		}
 		deps.Operations = &httpapi.OperationService{
 			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,
-			Catalog: deps.Kinds, Stepper: stepper, Miss: miss,
+			Catalog: deps.Kinds, Stepper: stepper, Miss: miss, ServerInfo: serverInfo,
 		}
 		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)

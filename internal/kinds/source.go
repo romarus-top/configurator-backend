@@ -62,6 +62,14 @@ var sourceEntries = []sourceEntry{
 	{kind: "camera", prop: "short", source: PropertySource{From: SourceServiceData, Name: "short"}},                         // ADR-007: у short нет источника в NGP
 	{kind: "camera", prop: "recordDetectorIds", source: PropertySource{From: SourceServiceData, Name: "recordDetectorIds"}}, // ADR-007: служебная связь камеры с детекторами
 	{kind: "server", prop: "allocated", source: PropertySource{From: SourceIndex, Name: "free_nodes"}},                      // NGP: ../ngp.axxon/BL/NativeBL/DomainManager.cpp:111
+	{kind: "server", prop: "version", source: PropertySource{From: SourceIndex, Name: "server_version"}},                    // NGP: ../ngp.axxon/BL/NativeBL/DomainService.cpp:429-461
+	{kind: "server", prop: "clientVersion", source: PropertySource{From: SourceIndex, Name: "server_version"}},              // В-118: отдельной версии клиента у NGP нет
+	{kind: "server", prop: "driversPackVersion", source: PropertySource{From: SourceIndex, Name: "addon__IPDriverPack"}},    // NGP: ../ngp.axxon/mmss/HttpPlugin/CommonPlugin.cpp:29-30
+	{kind: "server", prop: "detectorPackVersion", source: PropertySource{From: SourceIndex, Name: "addon__DetectorPack"}},   // NGP: ../ngp.axxon/mmss/HttpPlugin/CommonPlugin.cpp:29-30
+	{kind: "server", prop: "hostname", source: PropertySource{From: SourceIndex, Name: "computer_name"}},                    // NGP: ../ngp.axxon/BL/NativeBL/DomainService.cpp:456-461
+	{kind: "server", prop: "state", source: PropertySource{From: SourceIndex, Name: "state"}},                               // NGP: ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:56-68
+	{kind: "server", prop: "stateText", source: PropertySource{From: SourceIndex, Name: "state"}},                           // Проекция бакенда: план 3.1, раздел 3.5
+	{kind: "server", prop: "logLevel", source: PropertySource{From: SourceIndex, Name: "log_level"}},                        // NGP: ../ngp.axxon/BL/NativeBL/ServerSettings.cpp:93-115
 	{kind: "det", prop: "enabled", source: PropertySource{From: SourceDetector, Name: "enabled"}},                           // NGP: ../ngp.axxon/BL/NativeBL/DetectorConfigurator.cpp:3091
 	{kind: "det", prop: "detectorKind", source: PropertySource{From: SourceDetector, Name: "groups"}},                       // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:715
 	{kind: "det", prop: "serverId", source: PropertySource{From: SourceIndex, Name: "parent"}},                              // NGP: ../ngp.axxon/BL/NativeBL/NodesConfigurator.cpp:173

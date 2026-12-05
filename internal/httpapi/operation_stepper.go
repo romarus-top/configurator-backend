@@ -16,18 +16,20 @@ import (
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/opstep"
 	"configurator-backend/internal/serverdisks"
+	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/unitver"
 )
 
 // OperationStepper выбирает снимок индекса операции и подставляет секреты только из памяти запроса.
 type OperationStepper struct {
-	resolve  time.Duration
-	answers  *opstep.Answers // один на экземпляр: Stepper создаётся на каждый вызов (Р3-3)
-	Source   IndexSource
-	Sessions Sessions
-	Records  *oprec.Store
-	Disks    *serverdisks.Cache
+	resolve    time.Duration
+	answers    *opstep.Answers // один на экземпляр: Stepper создаётся на каждый вызов (Р3-3)
+	Source     IndexSource
+	Sessions   Sessions
+	Records    *oprec.Store
+	Disks      *serverdisks.Cache
+	ServerInfo *serverinfo.Service
 	// Publisher получает разницу индекса после шага (Р-П5-1); nil — не публиковать.
 	Publisher ChangePublisher
 	mu        sync.RWMutex
@@ -106,7 +108,7 @@ func (s *OperationStepper) stepper(ctx context.Context, op oprec.Op) (*opstep.St
 	if idx == nil {
 		return nil, errors.New("httpapi: индекс операции не зарегистрирован")
 	}
-	return opstep.New(idx, s.resolve).WithAnswers(s.answers), nil
+	return opstep.New(idx, s.resolve).WithAnswers(s.answers).WithServerInfo(s.ServerInfo), nil
 }
 
 func (s *OperationStepper) item(op oprec.Op, item oprec.Item) oprec.Item {
@@ -287,7 +289,11 @@ func (s *OperationStepper) refreshCreated(ctx context.Context, conn *ngp.Conn, o
 	previous := s.byOp[op.ID]
 	s.mu.RUnlock()
 	versions := unitver.New(unitver.Options{OpLookup: s.Records})
-	updated, err := index.BuildVersioned(ctx, conn, conn, versions, previous)
+	var source index.SnapshotSource = conn
+	if s.ServerInfo != nil {
+		source = s.ServerInfo
+	}
+	updated, err := index.BuildVersioned(ctx, source, conn, versions, previous)
 	if err != nil {
 		return err
 	}

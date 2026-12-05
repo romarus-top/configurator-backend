@@ -22,6 +22,7 @@ import (
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/ptz"
+	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/sse"
 	"configurator-backend/internal/unitver"
 	"configurator-backend/tests/fakengp"
@@ -205,14 +206,15 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 		t.Fatal(err)
 	}
 	dial, stop := fakengp.ServeBufconn(server)
-	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet"},
+	targetDialer := &httpTargetDialer{dial: dial}
+	conn, err := ngp.Dial(ngp.Config{Addr: "passthrough:///bufnet", NodeDialer: targetDialer},
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithContextDialer(func(ctx context.Context, a string) (net.Conn, error) { return dial(ctx, a) }))
 	if err != nil {
 		stop()
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { conn.Close(); stop() })
+	t.Cleanup(func() { conn.Close(); targetDialer.close(); stop() })
 	session, err := conn.Authenticate(t.Context(), "root", devPassword)
 	if err != nil {
 		t.Fatal(err)
@@ -226,19 +228,21 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 	t.Cleanup(cache.Close)
 	hooked := &changeHook{WriteNGP: conn}
 	pubs := &recordingPublisher{}
-	source := NewLiveIndexSource(cache, conn, versions, nil)
+	serverInfo := serverinfo.New(conn)
+	source := NewLiveIndexSource(cache, serverInfo, versions, nil)
 	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
 	exportService := exports.New(conn, conn)
 	exportService.Do = ExportSessionDo(sessions)
 	exportService.Publisher = pubs
 	exportService.LinkKey = []byte("patch-export-link")
 	stepper := NewOperationStepper(120 * time.Second)
+	stepper.ServerInfo = serverInfo
 	stepper.Source = source
 	stepper.Sessions = sessions
 	stepper.Records = records
 	runner := &oprun.Runner{Instance: "test", Sessions: sessions, KV: conn, Conn: conn,
 		Records: records, Stepper: stepper, Publisher: pubs, OnDone: stepper.Forget}
-	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default()}
+	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default(), ServerInfo: serverInfo}
 	writer := &UnitWriter{NGP: hooked, Versions: versions, Instance: "test", Publisher: pubs, Operations: records}
 	ptzService := ptz.New(conn, conn, nil)
 	t.Cleanup(ptzService.Close)

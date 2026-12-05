@@ -36,6 +36,8 @@ type Node struct {
 	Name      string
 	Allocated bool
 	State     string
+	// Properties — свойства платформы и журнала, прочитанные на сборке снимка (X12).
+	Properties map[string]any
 	// Disks — корни узла для томов (Т1-2); nil — корни не прочитаны.
 	Disks []Disk
 }
