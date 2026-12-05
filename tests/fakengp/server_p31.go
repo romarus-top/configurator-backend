@@ -106,6 +106,12 @@ func (s *Server) GetSelfInfo(ctx context.Context, _ *domainpb.GetSelfInfoRequest
 		return nil, status.Error(codes.Unauthenticated, "invalid auth token")
 	}
 	if !known {
+		if strings.HasPrefix(target, "203.0.113.") {
+			// UNVERIFIED: TEST-NET-3 (RFC 5737) — адрес, который молчит: ответа нет до срока вызова клиента.
+			// Так сценарий A11 меряет предел probe на адрес (1,5 с), а не мгновенный отказ соединения.
+			<-ctx.Done()
+			return nil, status.FromContextError(ctx.Err()).Err()
+		}
 		if target != "" && !strings.HasPrefix(target, "198.51.100.") {
 			if host, _, err := net.SplitHostPort(target); err == nil {
 				if ip := net.ParseIP(host); ip != nil && ip.To4() != nil && ip.To4()[3]%2 == 0 {

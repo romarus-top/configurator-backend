@@ -403,6 +403,11 @@ func (s *Server) discoveryTools(node string) []discoveryTool {
 	for _, vendor := range vendors {
 		tools = append(tools, discoveryTool{devices: byVendor[vendor]})
 	}
+	if len(tools) == 0 {
+		// Инструменты драйверов работают и на пустой сети: узел без находок кончает поиск COMPLETED
+		// через один инструмент, а не висит RUNNING до предела (сценарий A11, поиск по всем узлам).
+		tools = append(tools, discoveryTool{})
+	}
 	return tools
 }
 
