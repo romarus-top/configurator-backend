@@ -215,30 +215,8 @@ func TestDiscoveryHTTPServiceUnavailable(t *testing.T) {
 }
 
 func TestTakeCandidateRemovesAndSetsMAC(t *testing.T) {
-	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
 	const mac = "00:00:00:00:00:21"
-	client := &discoveryNGPFake{
-		complete: true,
-		nodes:    []ngp.NodeInfo{{Name: writeServer, State: "STARTED", Allocated: true}},
-		devices: []ngp.DeviceDescription{{
-			IPAddress: "192.0.2.201", IPPort: 80, MACAddress: mac,
-			Vendor: "ACME", Model: "Camera1", SupportMode: "FULL_SUPPORT",
-		}},
-	}
-	service := discovery.New(client, e.conn, discovery.Options{Instance: "create", StartWait: 50 * time.Millisecond, ControlInterval: 5 * time.Millisecond, WriteInterval: time.Millisecond})
-	t.Cleanup(service.Close)
-	domain := discovery.Domain{UID: writeDomain, NGPUID: writeDomain, Servers: map[string]string{writeServer: writeServer}}
-	doc, err := service.Start(e.ctx, "root", domain, discovery.StartRequest{})
-	if err != nil || len(doc.Candidates) != 1 {
-		t.Fatalf("находка перед созданием = %+v, %v", doc, err)
-	}
-	candidateID := doc.Candidates[0].ID
-	e.operations.Discovery = service
-	h, _ := newTestServerWith(t, Deps{
-		Conn: e.conn, Sessions: e.sessions, IndexSource: e.source,
-		Writer: e.writer, Operations: e.operations, Discovery: service,
-	})
-	e.h = h
+	e, candidateID := candidatePatchEnv(t, mac)
 	body := cameraCreateBody("create-candidate", "")
 	body = strings.Replace(body, `"domainId":"`+writeDomain+`"`, `"domainId":"`+writeDomain+`","candidateId":"`+candidateID+`"`, 1)
 	var createRequest unitsCreateRequest
@@ -301,6 +279,77 @@ func TestTakeCandidateRemovesAndSetsMAC(t *testing.T) {
 	}
 	if refused.Failed[0].Code != "VALIDATION_FAILED" || refused.Failed[0].Field != "/candidateId" {
 		t.Fatalf("отказ повторного candidateId = %+v", refused.Failed[0])
+	}
+}
+
+// candidatePatchEnv — среда записи с поиском, у которого одна находка с MAC mac на writeServer.
+func candidatePatchEnv(t *testing.T, mac string) (*patchEnv, string) {
+	t.Helper()
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	client := &discoveryNGPFake{
+		complete: true,
+		nodes:    []ngp.NodeInfo{{Name: writeServer, State: "STARTED", Allocated: true}},
+		devices: []ngp.DeviceDescription{{
+			IPAddress: "192.0.2.201", IPPort: 80, MACAddress: mac,
+			Vendor: "ACME", Model: "Camera1", SupportMode: "FULL_SUPPORT",
+		}},
+	}
+	service := discovery.New(client, e.conn, discovery.Options{Instance: "create", StartWait: 50 * time.Millisecond, ControlInterval: 5 * time.Millisecond, WriteInterval: time.Millisecond})
+	t.Cleanup(service.Close)
+	domain := discovery.Domain{UID: writeDomain, NGPUID: writeDomain, Servers: map[string]string{writeServer: writeServer}}
+	doc, err := service.Start(e.ctx, "root", domain, discovery.StartRequest{})
+	if err != nil || len(doc.Candidates) != 1 {
+		t.Fatalf("находка перед созданием = %+v, %v", doc, err)
+	}
+	candidateID := doc.Candidates[0].ID
+	e.operations.Discovery = service
+	h, _ := newTestServerWith(t, Deps{
+		Conn: e.conn, Sessions: e.sessions, IndexSource: e.source,
+		Writer: e.writer, Operations: e.operations, Discovery: service,
+	})
+	e.h = h
+	return e, candidateID
+}
+
+// В-124: строка с candidateId без archiveId ставит камеру на сервер находки без записи.
+func TestCandidateWithoutArchiveGoesToCandidateServer(t *testing.T) {
+	const mac = "00:00:00:00:00:22"
+	e, candidateID := candidatePatchEnv(t, mac)
+	body := `{"idempotencyKey":"create-candidate-noarchive","items":[{"kind":"camera","name":"Камера из поиска","domainId":"` + writeDomain +
+		`","candidateId":"` + candidateID + `","properties":{"ip":"192.0.2.201","port":80,"vendor":"ACME","model":"Camera1"}}]}`
+	rec := doReq(e.h, http.MethodPost, "/units", body)
+	var created struct {
+		Done []struct {
+			Units []struct {
+				Kind       string         `json:"kind"`
+				Properties map[string]any `json:"properties"`
+			} `json:"units"`
+		} `json:"done"`
+		Failed []any `json:"failed"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &created); err != nil || rec.Code != http.StatusOK || len(created.Done) != 1 || len(created.Done[0].Units) == 0 || len(created.Failed) != 0 {
+		t.Fatalf("createUnits candidateId без archiveId: %d %s", rec.Code, rec.Body)
+	}
+	camera := created.Done[0].Units[0]
+	if camera.Properties["serverId"] != writeServer || camera.Properties["mac"] != mac {
+		t.Fatalf("камера из находки = %+v, ожидали serverId %s и MAC %s", camera.Properties, writeServer, mac)
+	}
+	// archiveId карточки читается из привязки NGP (kinds/source.go, archive_ref): пустое значение — привязки нет.
+	if archive, ok := camera.Properties["archiveId"]; ok && archive != nil && archive != "" {
+		t.Fatalf("камера из находки без archiveId получила хранилище %v", archive)
+	}
+
+	plain := `{"idempotencyKey":"create-plain-noarchive","items":[{"kind":"camera","name":"Без хранилища","domainId":"` + writeDomain +
+		`","properties":{"ip":"192.0.2.202","port":80,"vendor":"ACME","model":"Camera1"}}]}`
+	rec = doReq(e.h, http.MethodPost, "/units", plain)
+	var refused struct {
+		Failed []struct {
+			Code  string `json:"code"`
+			Field string `json:"field"`
+		} `json:"failed"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &refused); err != nil || len(refused.Failed) != 1 || refused.Failed[0].Field != "/properties/archiveId" {
+		t.Fatalf("камера без находки и без archiveId: %d %s", rec.Code, rec.Body)
 	}
 }
 

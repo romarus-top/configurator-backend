@@ -23,6 +23,9 @@ type UnitCreate struct {
 	Properties  map[string]any `json:"properties"`
 	CandidateID *string        `json:"candidateId,omitempty"`
 	Children    []UnitCreate   `json:"children,omitempty"`
+	// CandidateServerID — сервер, нашедший устройство candidateId (заполняет проверка находки, не запрос).
+	// Камера без archiveId встаёт на него без записи (В-124).
+	CandidateServerID string `json:"-"`
 }
 
 // Index — чтение снимка домена. *index.Index реализует интерфейс.
@@ -349,6 +352,15 @@ func unsupportedProperty(name string) bool { return unsupportedProperties[name] 
 func (c *checker) checkCameraArchive(spec *UnitCreate, domainID, at string) *Failure {
 	archiveID, _ := spec.Properties["archiveId"].(string)
 	field := at + "/properties/archiveId"
+	if archiveID == "" && spec.CandidateID != nil && spec.CandidateServerID != "" {
+		// В-124 (расширение В-64): камера из находки без хранилища — на сервер находки, без записи.
+		server, err := c.idx.Get(spec.CandidateServerID)
+		if err != nil || server.Kind != "server" || server.DomainID != domainID {
+			return failure("VALIDATION_FAILED", at+"/candidateId", map[string]any{"keyword": "x-ref", "candidateId": *spec.CandidateID})
+		}
+		spec.Properties["serverId"] = server.UID
+		return nil
+	}
 	if archiveID == "" {
 		return failure("VALIDATION_FAILED", field, map[string]any{"keyword": "required"})
 	}

@@ -46,6 +46,7 @@ func (s *OperationService) checkCreateRows(ctx context.Context, items []unitcrea
 			prepared[row].Properties = map[string]any{}
 		}
 		prepared[row].Properties["mac"] = candidate.MAC
+		prepared[row].CandidateServerID = candidate.ServerID
 	}
 	checked, err := unitcreate.Check(prepared, idx, s.Catalog)
 	if err != nil {

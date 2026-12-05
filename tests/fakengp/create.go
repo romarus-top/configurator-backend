@@ -126,6 +126,9 @@ func creationProps(child *configpb.Unit) map[string]any {
 var fakeDriverModels = map[string]map[string]bool{
 	"ACME": {"Camera1": true},
 	"Axis": {"P3245-LV": true, "M3067-P": true, "A1001": true, "Q1656": true},
+	// Hikvision — из того же каталога: newCam тестов consolem (../consolem/tests/api-devices.js:64-65) создаёт
+	// камеру с парой Hikvision/DS-2CD2143G2; после В-124 она доходит до ChangeConfig (строка api-devices.js:123).
+	"Hikvision": {"DS-2CD2143G2": true, "DS-2CD2347G2": true, "DS-2DE7220IW-AE": true},
 	// /opt/AxxonSoft/Ipint.DriverPack/3.0.0/Ipint.Virtual.rep:338-359,388-419,420-457,460-481,485-505,508-541,545-566.
 	"Virtual": {
 		"Virtual": true, "Virtual several streams": true, "Virtual IP server": true,
