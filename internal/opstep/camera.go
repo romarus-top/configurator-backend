@@ -248,6 +248,9 @@ func (s *Stepper) execPatch(ctx context.Context, conn *ngp.Conn, op oprec.Op, it
 		if entry.Kind == "storage" {
 			return s.execEdgePatch(ctx, conn, op, item, entry)
 		}
+		if entry.Kind == "domain" {
+			return s.execDomainPatch(ctx, conn, op, item)
+		}
 	}
 	spec, err := parsePatch(item)
 	if err != nil {
@@ -424,6 +427,9 @@ func (s *Stepper) resolvePatch(ctx context.Context, conn *ngp.Conn, op oprec.Op,
 		}
 		if entry.Kind == "storage" {
 			return s.resolveEdgePatch(ctx, conn, item, entry, now, waitUntil)
+		}
+		if entry.Kind == "domain" {
+			return s.resolveDomainPatch(ctx, conn, op, item, now, waitUntil)
 		}
 	}
 	spec, err := parsePatch(item)

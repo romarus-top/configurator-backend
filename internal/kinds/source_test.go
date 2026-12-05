@@ -180,7 +180,11 @@ func TestWritable(t *testing.T) {
 	if got := Writable("det"); !reflect.DeepEqual(got, []string{"name"}) {
 		t.Errorf("Writable(det) = %v; ожидалось [name]", got)
 	}
-	for _, kind := range []string{"domain", "server", "folder", "archive.local"} {
+	// План 3.1, раздел 3.4: домен переименовывается.
+	if got := Writable("domain"); !reflect.DeepEqual(got, []string{"name"}) {
+		t.Errorf("Writable(domain) = %v; ожидалось [name]", got)
+	}
+	for _, kind := range []string{"server", "folder", "archive.local"} {
 		got := Writable(kind)
 		if got == nil || len(got) != 0 {
 			t.Errorf("Writable(%s) = %#v; ожидался пустой срез", kind, got)

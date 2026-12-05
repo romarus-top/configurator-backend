@@ -84,8 +84,9 @@ func (t *typeList) UnmarshalJSON(data []byte) error {
 // Validate разбирает и проверяет тело UnitPatch. kind — JSON вида из kinds.Catalog.Kind.
 func Validate(kind []byte, writable, features []string, current map[string]any, patch []byte, lookup RefLookup) (Patch, *problem.Problem) {
 	var document struct {
-		Kind   string `json:"kind"`
-		Schema schema `json:"schema"`
+		Kind       string  `json:"kind"`
+		Schema     schema  `json:"schema"`
+		NameSchema *schema `json:"nameSchema"`
 	}
 	if err := json.Unmarshal(kind, &document); err != nil {
 		return Patch{}, validationProblem("", "type")
@@ -119,6 +120,16 @@ func Validate(kind []byte, writable, features []string, current map[string]any, 
 		}
 		if !allowed["name"] {
 			return Patch{}, newProblem(problem.CodeNotSupported, "/name", nil)
+		}
+		// Имя домена NGP не проверяет и хранит как есть (план 3.1, раздел 3.4): бакенд обрезает
+		// пробелы по краям и проверяет nameSchema вида по обрезанному имени.
+		if document.Kind == "domain" {
+			name = strings.TrimSpace(name)
+		}
+		if document.NameSchema != nil {
+			if pr := checkValue(strings.TrimSpace(name), document.NameSchema, "/name", lookup, false, nil); pr != nil {
+				return Patch{}, pr
+			}
 		}
 		result.Name = &name
 	}

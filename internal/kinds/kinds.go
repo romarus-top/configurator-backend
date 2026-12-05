@@ -36,6 +36,7 @@ var writable = map[string][]string{
 	"stream":  {"name", "res", "fps"},
 	"volume":  {"writeStopped", "encrypted", "encryptionKey"},
 	"storage": {"replication"},
+	"domain":  {"name"},
 }
 
 // Writable возвращает копию списка полей UnitPatch, которые бакенд правит у вида.

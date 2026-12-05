@@ -341,7 +341,8 @@ func (i *Index) KVRevisions() map[string]string {
 	return revisions
 }
 
-// WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры и детекторы (ADR-008).
+// WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры, детекторы, встроенные
+// хранилища и домен (ADR-008; домен пишется с 3.1, переименование).
 // floor — индекс, версии которого нельзя откатить: запись той же epoch с меньшим n отвергается,
 // и объект остаётся с записью floor (содержимое и версия вместе). floor == nil — без сверки.
 // rejected — объекты с отвергнутой записью: индексу нужна пересборка.
@@ -352,7 +353,7 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 		stored, ok := i.entry(uid)
 		_, camera := i.cameraMeta.get(uid)
 		version := unitver.Version(rec)
-		if !ok || (!camera && stored.Kind != "det" && stored.Kind != "storage") || version == "" {
+		if !ok || (!camera && stored.Kind != "det" && stored.Kind != "storage" && stored.Kind != "domain") || version == "" {
 			continue
 		}
 		entry := *stored

@@ -314,7 +314,7 @@ func TestRenderUnitWritable(t *testing.T) {
 		if entry.Kind == "stream" {
 			want = []string{"name", "res", "fps"}
 		}
-		if entry.Kind == "det" {
+		if entry.Kind == "det" || entry.Kind == "domain" {
 			want = []string{"name"}
 		}
 		if entry.Kind == "volume" {

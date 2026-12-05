@@ -380,7 +380,7 @@ func (s *Stepper) execRevert(ctx context.Context, conn *ngp.Conn, op oprec.Op, i
 		}
 		return result
 	}
-	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "storage" {
+	if entry, err := s.idx.Get(item.TargetID); err == nil && (entry.Kind == "storage" || entry.Kind == "domain") {
 		result := s.execPatch(ctx, conn, op, item, false)
 		if result.Item.State == "ok" {
 			result.Item.Undo.Reverted = true
@@ -440,7 +440,7 @@ func (s *Stepper) execRedo(ctx context.Context, conn *ngp.Conn, op oprec.Op, ite
 		}
 		return result
 	}
-	if entry, err := s.idx.Get(item.TargetID); err == nil && entry.Kind == "storage" {
+	if entry, err := s.idx.Get(item.TargetID); err == nil && (entry.Kind == "storage" || entry.Kind == "domain") {
 		result := s.execPatch(ctx, conn, op, item, false)
 		if result.Item.State == "ok" {
 			result.Item.Undo.Reverted = false

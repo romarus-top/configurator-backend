@@ -236,7 +236,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		p.runVolume(ctx, out, idx, cached)
 		return nil
 	}
-	if cached.Kind == "storage" {
+	if cached.Kind == "storage" || cached.Kind == "domain" {
 		p.runSingle(ctx, out, idx, cached, patch)
 		return nil
 	}
