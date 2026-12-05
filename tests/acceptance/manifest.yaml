@@ -969,9 +969,11 @@ prototypes:
     extra_runs:
       - name: ownset
         patch: tests/acceptance/ownset/p31.json
-        # api-read.js:237 и api-devices.js:123 на своём наборе не проходят (A10, 2026-12-06), вопрос владельцу:
-        # :237 — итог домена и порядок находок совпадают, но тест ищет второй домен без поиска (api-read.js:243),
-        # а в one-domain домен один; :123 — камера из newCam без archiveId получает 422 /properties/archiveId (В-64).
+        # Не обязательны на своём наборе (A10, 2026-12-06): api-read.js:237 — итог и порядок находок совпадают, но тест
+        # ищет второй домен без поиска (api-read.js:243), а домен у кластера NGP один (В-123); api-devices.js:202 — первая
+        # находка в ответе POST, драйверы NGP находят через секунды (В-125); оба — запрос
+        # api/requests/2026-12-05-203041Z-ngp-discovery-single-domain-request.md. api-devices.js:123 — 422 /properties/archiveId
+        # по В-64; после В-124 (камера на сервер находки, П1) строка входит в required.
         required:
           - "Поиск в сети: страницы у candidates"
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getDiscovery, startDiscovery, stopDiscovery, listLicenses], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}
@@ -1147,8 +1149,8 @@ prototypes:
       - {test: "Удержание: ключ — id, то же окно объединяет записи, заметка цела, снять, проверить", until: "4.x", reason: "Hold — операции 4.x (В-90)"}
       - {test: "Том: heldBy; события hold и bookmark идут в поток", until: "4.x", reason: "Hold — операции 4.x (В-90)"}
       # Новые строки 3.1 (план 3.1, раздел 4.2).
-      - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:26360-26361); строку проверяет прогон на своём наборе (В-121, план 3.1, раздел 4.4)"}
-      - {test: "Добавить из найденного: строка уходит из итога поиска, MAC — из находки", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:26360-26361); строку проверяет прогон на своём наборе (В-121, план 3.1, раздел 4.4)"}
+      - {test: "Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:26360-26361); на своём наборе итог и порядок находок совпадают, но тест ищет второй домен без поиска (api-read.js:243), а домен у кластера NGP один (В-123, запрос 2026-12-05-203041Z-ngp-discovery-single-domain)"}
+      - {test: "Добавить из найденного: строка уходит из итога поиска, MAC — из находки", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:26360-26361); на своём наборе камера из newCam без archiveId — 422 по В-64, после В-124 (камера на сервер находки, П1) строку проверяет прогон ownset"}
       - {test: "Поиск в сети: страницы у candidates", until: owner, reason: "discovery и network набора one-domain пусты (C/api/fixtures/one-domain.json:26360-26361); строку проверяет прогон на своём наборе (В-121, план 3.1, раздел 4.4)"}
       - {test: "Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; clearLogs — удаление с вводом числа, запись в аудите", until: owner, reason: "В-119: clearLogs, logLevelBase и статистику файлов журнала не объявляем — базового уровня и статистики в NGP нет, DropLogs не возвращает итог (ngp-ответы-3.1, раздел 4.3)"}
     stand_known_fail:
