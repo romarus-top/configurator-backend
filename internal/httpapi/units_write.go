@@ -1080,6 +1080,46 @@ type actionDescriptor struct {
 	Execution string   `json:"execution"`
 	Scope     []string `json:"scope"`
 	RuleOnly  bool     `json:"ruleOnly"`
+	Params    struct {
+		Required   []string `json:"required"`
+		Properties map[string]struct {
+			Enum []any `json:"enum"`
+		} `json:"properties"`
+	} `json:"params"`
+}
+
+// enumContains сравнивает только скалярные значения JSON: объект или массив в параметре
+// не равен ни одному значению перечня, а == на них паникует.
+func enumContains(allowed []any, value any) bool {
+	switch value.(type) {
+	case string, float64, bool, nil:
+		return slices.Contains(allowed, value)
+	}
+	return false
+}
+
+// enumParamsProblem проверяет параметры с перечнем значений из описания действия до создания
+// операции (В-127): неверное значение — 422 в ответе на запрос, а не итогом шага.
+// Обязательность параметров без перечня проверяет шаг, как раньше.
+func (d actionDescriptor) enumParamsProblem(params map[string]any) error {
+	names := slices.Sorted(maps.Keys(d.Params.Properties))
+	for _, name := range names {
+		allowed := d.Params.Properties[name].Enum
+		if len(allowed) == 0 {
+			continue
+		}
+		value, present := params[name]
+		if !present && !slices.Contains(d.Params.Required, name) {
+			continue
+		}
+		if present && enumContains(allowed, value) {
+			continue
+		}
+		p := problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Недопустимое значение параметра")
+		p.Field = "/params/" + name
+		return p
+	}
+	return nil
 }
 
 func (s *OperationService) actionDescriptor(kind, action string) (actionDescriptor, bool) {
@@ -1126,6 +1166,9 @@ func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (
 	descriptor, ok := s.actionDescriptor(entry.Kind, action)
 	if !ok || len(descriptor.Scope) > 0 && !slices.Contains(descriptor.Scope, "unit") {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Команда не найдена")
+	}
+	if err := descriptor.enumParamsProblem(req.Params); err != nil {
+		return nil, 0, err
 	}
 	if entry.Kind == "server" && action == "probe" {
 		return s.probeServer(r.Context(), req.Params)

@@ -115,6 +115,36 @@ func TestSetLogLevelControlRead(t *testing.T) {
 	}
 }
 
+// В-127: неверный уровень отклоняется до создания операции — 422 в ответе на запрос,
+// а не итогом шага; в журнале операций записи нет.
+func TestSetLogLevelInvalidRejectedBeforeOperation(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	countOperations := func() int {
+		rec := doReq(e.h, http.MethodGet, "/operations", "")
+		var body struct {
+			Items []json.RawMessage `json:"items"`
+		}
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &body) != nil {
+			t.Fatalf("операции: %d %s", rec.Code, rec.Body)
+		}
+		return len(body.Items)
+	}
+	before := countOperations()
+	for _, params := range []string{`{"level":"NOISY"}`, `{}`, `{"level":7}`, `{"level":{}}`, `{"level":["INFO"]}`} {
+		rec := doReq(e.h, http.MethodPost, "/units/"+writeServer+"/actions/setLogLevel", `{"params":`+params+`}`)
+		wantProblem(t, rec, http.StatusUnprocessableEntity, "VALIDATION_FAILED")
+		var body struct {
+			Field string `json:"field"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Field != "/params/level" {
+			t.Fatalf("%s: поле ошибки: %s", params, rec.Body)
+		}
+	}
+	if after := countOperations(); after != before {
+		t.Fatalf("неверный уровень создал операцию: было %d, стало %d", before, after)
+	}
+}
+
 type serverProbeTarget struct {
 	IP   string `json:"ip"`
 	Port int    `json:"port"`
