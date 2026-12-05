@@ -13,7 +13,8 @@
       ],
       "createParents": [],
       "implements": [
-        "core.domain/1"
+        "core.domain/1",
+        "vms.discovery/1"
       ],
       "capabilities": [
         "rename"
@@ -262,10 +263,225 @@
               }
             },
             "readOnly": true
+          },
+          "version": {
+            "x-label": {
+              "key": "field.version",
+              "text": "Версия сервера",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true,
+            "description": "Версия программы сервера, например 3.0.1.4710. Только чтение: её меняет бэкенд, когда сервер обновили. Нет поля — бэкенд версию не знает"
+          },
+          "clientVersion": {
+            "x-label": {
+              "key": "field.clientVersion",
+              "text": "Версия клиента",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true,
+            "description": "Версия клиента Axxon One, установленного на компьютере сервера. Консоль сравнивает её с version. Нет поля — клиента нет или версия не известна"
+          },
+          "driversPackVersion": {
+            "x-label": {
+              "key": "field.driversPackVersion",
+              "text": "Версия Drivers Pack",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true,
+            "description": "Версия Drivers Pack на сервере. Нет поля — бэкенд версию не знает"
+          },
+          "detectorPackVersion": {
+            "x-label": {
+              "key": "field.detectorPackVersion",
+              "text": "Версия DetectorPack",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true,
+            "description": "Версия DetectorPack на сервере. Нет поля — бэкенд версию не знает"
+          },
+          "hostname": {
+            "x-label": {
+              "key": "field.hostname",
+              "text": "Имя компьютера",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true,
+            "description": "Имя компьютера, на котором работает сервер"
+          },
+          "state": {
+            "x-label": {
+              "key": "field.server.state",
+              "text": "Состояние сервера",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "active",
+              "starting",
+              "stopped",
+              "noLink"
+            ],
+            "readOnly": true,
+            "x-enum-labels": {
+              "active": {
+                "key": "enum.serverState.active",
+                "text": "Работает",
+                "lang": "ru"
+              },
+              "starting": {
+                "key": "enum.serverState.starting",
+                "text": "Запускается",
+                "lang": "ru"
+              },
+              "stopped": {
+                "key": "enum.serverState.stopped",
+                "text": "Остановлен",
+                "lang": "ru"
+              },
+              "noLink": {
+                "key": "enum.serverState.noLink",
+                "text": "Нет связи",
+                "lang": "ru"
+              }
+            },
+            "description": "Состояние сервера. Уточняет status.link: при link offline по state видно, остановлен сервер или пропала сеть. Нет поля — бэкенд состояние не знает, консоль показывает только связь"
+          },
+          "stateText": {
+            "x-label": {
+              "key": "field.stateText",
+              "text": "Состояние словами",
+              "lang": "ru"
+            },
+            "type": "string",
+            "readOnly": true,
+            "description": "Текст состояния сервера для показа, на языке бэкенда"
+          },
+          "logLevel": {
+            "x-label": {
+              "key": "field.logLevel",
+              "text": "Уровень журнала сейчас",
+              "lang": "ru"
+            },
+            "type": "string",
+            "enum": [
+              "TRACE",
+              "DEBUG",
+              "INFO",
+              "WARN",
+              "ERROR"
+            ],
+            "readOnly": true,
+            "description": "Уровень журнала сервера сейчас. Только чтение: его меняет команда setLogLevel, значение живёт до перезапуска сервера. Нет поля — бэкенд уровень не знает"
           }
         }
       },
       "actions": [
+        {
+          "id": "probe",
+          "label": {
+            "key": "action.server.probe",
+            "text": "Опросить адреса",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit",
+            "kind"
+          ],
+          "params": {
+            "type": "object",
+            "required": [
+              "targets"
+            ],
+            "properties": {
+              "targets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ip",
+                    "port"
+                  ],
+                  "properties": {
+                    "ip": {
+                      "type": "string"
+                    },
+                    "port": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 65535
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "ip",
+                    "port",
+                    "status",
+                    "serverId",
+                    "domainId"
+                  ],
+                  "properties": {
+                    "ip": {
+                      "type": "string"
+                    },
+                    "port": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "in-domain",
+                        "found",
+                        "dead"
+                      ],
+                      "description": "Уже в домене; отвечает и его можно добавить; не отвечает"
+                    },
+                    "serverId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "description": "Сервер уже заведён (в домене или нераспределённый)"
+                    },
+                    "domainId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uuid",
+                      "description": "Домен, в котором сервер уже состоит"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
         {
           "id": "program",
           "label": {
@@ -355,6 +571,64 @@
             "required": [
               "service"
             ]
+          },
+          "right": {
+            "level": "admin"
+          }
+        },
+        {
+          "id": "setLogLevel",
+          "label": {
+            "key": "action.server.setLogLevel",
+            "text": "Задать уровень журнала",
+            "lang": "ru"
+          },
+          "execution": "instant",
+          "scope": [
+            "unit"
+          ],
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "level"
+            ],
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "TRACE",
+                  "DEBUG",
+                  "INFO",
+                  "WARN",
+                  "ERROR"
+                ],
+                "x-label": {
+                  "key": "field.server.setLogLevel.level",
+                  "text": "Уровень",
+                  "lang": "ru"
+                }
+              }
+            }
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "level"
+            ],
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "TRACE",
+                  "DEBUG",
+                  "INFO",
+                  "WARN",
+                  "ERROR"
+                ]
+              }
+            }
           },
           "right": {
             "level": "admin"
@@ -5744,7 +6018,7 @@
         "text": "Сервер",
         "lang": "ru"
       },
-      "version": "1.3",
+      "version": "1.4",
       "uses": [
         {
           "id": "vms.archive/1",
@@ -5767,7 +6041,15 @@
         "labels",
         "netmask",
         "port",
-        "role"
+        "role",
+        "version",
+        "clientVersion",
+        "driversPackVersion",
+        "detectorPackVersion",
+        "hostname",
+        "state",
+        "stateText",
+        "logLevel"
       ],
       "status": [
         "class",

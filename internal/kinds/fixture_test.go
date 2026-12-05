@@ -25,7 +25,8 @@ var fixtureKindOrder = []string{
 // План 1.3, раздел 2.3 (scripts/kinds-extract.py): вид объявляет только реализованное.
 // Сняты команды runUnitAction без реализации; действия ruleOnly — шаги правил, они остаются.
 var droppedActions = map[string][]string{
-	"server": {"probe", "webcert.set", "webcert.remove"},
+	// План 3.1, раздел 2.3: probe сервера объявлен; webcert — нет
+	"server": {"webcert.set", "webcert.remove"},
 	"camera": {"defaults", "readConfig"},
 }
 
@@ -190,8 +191,9 @@ func TestKindsMatchFixture(t *testing.T) {
 				})
 			}
 			if code == "domain" {
-				implementsName = "у domain нет vms.scenarios/1 и vms.relays/1: их путей бакенд не делает"
+				implementsName = "у domain нет vms.scenarios/1 и vms.relays/1: их путей бакенд не делает; план 3.1 — vms.discovery/1"
 				wantImplements = slices.DeleteFunc(wantImplements, notOwnDomainProfile)
+				wantImplements = slices.Insert(wantImplements, slices.Index(wantImplements, "core.domain/1")+1, "vms.discovery/1")
 			}
 			t.Run(implementsName, func(t *testing.T) {
 				if !slices.Equal(got.Implements, wantImplements) {
@@ -224,6 +226,13 @@ func TestKindsMatchFixture(t *testing.T) {
 				wantProperties["decimation"] = got.Schema.Properties["decimation"]
 				wantProperties["extraArchives"] = got.Schema.Properties["extraArchives"]
 			}
+			if code == "server" {
+				propertiesName = "план 3.1: свойства сервера 1.4 из набора пина (NEW_PROPERTIES)"
+				wantProperties = cloneProperties(wantProperties)
+				for _, name := range server14Properties {
+					wantProperties[name] = got.Schema.Properties[name]
+				}
+			}
 			t.Run(propertiesName, func(t *testing.T) {
 				gotNames := propertyNames(got.Schema.Properties)
 				wantNames := propertyNames(wantProperties)
@@ -243,6 +252,9 @@ func TestKindsMatchFixture(t *testing.T) {
 					wantActions = []string{"format", "generateKey"}
 				case "archive.local":
 					wantActions = []string{"findVolumes"}
+				case "server":
+					// План 3.1, раздел 2.3: команды сервера 1.4 из набора пина (NEW_FIELDS), clearLogs — В-119
+					wantActions = []string{"probe", "program", "service", "setLogLevel"}
 				}
 				wantActions = slices.DeleteFunc(wantActions, func(id string) bool {
 					return slices.Contains(droppedActions[code], id)
@@ -291,7 +303,7 @@ func TestKindsMatchFixture(t *testing.T) {
 		}
 	})
 
-	t.Run("profiles: 19 профилей набора; план 1.3б и 2.1 — сервер 1.3, том 1.6, архив 1.2, камера 1.3, edge 1.3 (PROFILE_VERSIONS)", func(t *testing.T) {
+	t.Run("profiles: 19 профилей набора; план 1.3б, 2.1 и 3.1 — сервер 1.4, том 1.6, архив 1.2, камера 1.3, edge 1.3 (PROFILE_VERSIONS)", func(t *testing.T) {
 		if len(catalog.Profiles) != 19 {
 			t.Errorf("профилей = %d; ожидалось 19", len(catalog.Profiles))
 		}
@@ -306,7 +318,13 @@ func TestKindsMatchFixture(t *testing.T) {
 		for _, profile := range want {
 			switch profile["id"] {
 			case "vms.server/1":
-				profile["version"] = "1.3"
+				// План 3.1, раздел 2.3: сервер 1.4 без os, журнальной статистики и сети 1.4
+				profile["version"] = "1.4"
+				props := profile["properties"].([]any)
+				for _, name := range server14Properties {
+					props = append(props, name)
+				}
+				profile["properties"] = props
 				profile["status"] = []any{"class", "disks", "fingerprint", "gpu", "ownConfig", "telemetry"}
 			case "vms.volume/1":
 				// План 2.1, X4: том 1.6 без recordsFrom и recordsTo (В-104)
@@ -528,6 +546,10 @@ func fixtureIDs(items []fixtureID) []string {
 	}
 	return ids
 }
+
+// server14Properties — свойства vms.server/1 1.4, которые объявляет 3.1 (план 3.1, раздел 2.3; В-118, В-119).
+var server14Properties = []string{"version", "clientVersion", "driversPackVersion", "detectorPackVersion",
+	"hostname", "state", "stateText", "logLevel"}
 
 // notOwnDomainProfile — профили вида domain набора, пути которых бакенд не делает (контракт 0.29.0).
 func notOwnDomainProfile(profile string) bool {

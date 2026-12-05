@@ -190,7 +190,7 @@ func TestRenderNullParentAndNodeDetails(t *testing.T) {
 		}
 	}
 	node := renderNode(entry, "", false)
-	if node["hasChildren"] != false || !reflect.DeepEqual(node["implements"], []string{"core.domain/1"}) {
+	if node["hasChildren"] != false || !reflect.DeepEqual(node["implements"], []string{"core.domain/1", "vms.discovery/1"}) {
 		t.Fatalf("TreeNode = %#v", node)
 	}
 	if !reflect.DeepEqual(node["unit"], renderBrief(entry)) {

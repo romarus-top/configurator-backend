@@ -171,7 +171,7 @@ func TestCatalogBytesAreIndependent(t *testing.T) {
 
 func TestImplementsFromJSONMatchADR016(t *testing.T) {
 	want := map[string][]string{
-		"domain":        {"core.domain/1"},
+		"domain":        {"core.domain/1", "vms.discovery/1"}, // план 3.1, раздел 2.3
 		"server":        {"vms.server/1"},
 		"folder":        {"core.folder/1"},
 		"camera":        {"vms.camera/1", "vms.live/1", "vms.ptz/1", "vms.timeline/1"},

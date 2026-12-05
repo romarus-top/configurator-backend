@@ -28,6 +28,9 @@ NEW_FIELDS = (
     ("volume", "actions"),
     ("archive.local", "deleteOptions"),
     ("archive.local", "actions"),
+    # План 3.1, раздел 2.3: команды сервера 1.4 — probe и setLogLevel; clearLogs не объявляем (В-119),
+    # отбор — ACTIONS_KEEP (../consolem/api/profiles/vms.server.md:30)
+    ("server", "actions"),
 )
 
 # Свойства схемы вида из набора пина (план 1.3б, раздел 2.3). Порядок — как в наборе пина.
@@ -44,6 +47,17 @@ NEW_PROPERTIES = (
     ("camera", "decimation"),
     # X6: frameSkip и null-правила replication из текущего пина.
     ("storage", "replication"),
+    # План 3.1, раздел 2.3: сервер 1.4 — версии, имя компьютера, состояние и уровень журнала, все readOnly
+    # (../consolem/api/profiles/vms.server.md:23-30). os, logLevelBase, статистика журнала и сеть 1.4 —
+    # не объявляем (В-119, раздел 2.3 плана).
+    ("server", "version"),
+    ("server", "clientVersion"),
+    ("server", "driversPackVersion"),
+    ("server", "detectorPackVersion"),
+    ("server", "hostname"),
+    ("server", "state"),
+    ("server", "stateText"),
+    ("server", "logLevel"),
 )
 
 # Версии профилей выше базовой ревизии (план 1.3б, раздел 2.3; В-86, В-87): версия и имена полей,
@@ -51,7 +65,10 @@ NEW_PROPERTIES = (
 PROFILE_VERSIONS = {
     # 1.2 — status.ownConfig (../consolem/api/profiles/vms.server.md:47), 1.3 — disks[].freeBytes
     # в том же поле status.disks (:46). ownConfig бакенд не отдаёт: источника нет (В-86, :49).
-    "vms.server/1": ("1.3", {"status": ("ownConfig",)}),
+    # 1.4 — версии, hostname, state, stateText, logLevel (vms.server.md:23-30; план 3.1, раздел 2.3, В-118, В-119)
+    "vms.server/1": ("1.4", {"properties": ("version", "clientVersion", "driversPackVersion", "detectorPackVersion",
+                                            "hostname", "state", "stateText", "logLevel"),
+                             "status": ("ownConfig",)}),
     # 1.2 — writeStopped (../consolem/api/profiles/vms.volume.md:40)
     # 1.3–1.6 — attachExisting, шифрование, keyRequired (vms.volume.md:56-59); recordsFrom и recordsTo — В-104
     "vms.volume/1": ("1.6", {"properties": ("writeStopped", "attachExisting", "encrypted", "encryptionKey"),
@@ -168,7 +185,8 @@ CAPABILITIES_ADD = {
     "volume": ("delete",),
 }
 ACTIONS_KEEP = {
-    "server": (),
+    # План 3.1, раздел 2.3: probe (scope unit и kind) и setLogLevel; clearLogs — В-119
+    "server": ("probe", "setLogLevel"),
     "camera": ("probe",),
     "volume": ("format", "generateKey"),
     "archive.local": ("findVolumes",),
@@ -292,6 +310,10 @@ def extract(fixture, pin_fixture=None):
         for profile in fixture_kinds["domain"]["implements"]
         if profile not in ("vms.scenarios/1", "vms.relays/1")
     ]
+    # План 3.1, раздел 2.3: поиск устройств у домена. В наборе пина виду domain профиль не объявлен, хотя
+    # описание профиля в наборе есть (контракт-3.1, раздел 1.1): добавляем явно, сразу за core.domain/1.
+    domain = next(item for item in items if item["kind"] == "domain")
+    domain["implements"].insert(domain["implements"].index("core.domain/1") + 1, "vms.discovery/1")
     next(item for item in items if item["kind"] == "camera").pop(
         "dynamicCreate", None
     )

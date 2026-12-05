@@ -70,6 +70,8 @@ func TestImplementsMatchFixtureKinds(t *testing.T) {
 			}
 			if kind == "domain" {
 				want = slices.DeleteFunc(slices.Clone(want), notOwnDomainProfile)
+				// План 3.1, раздел 2.3: поиск устройств у домена
+				want = slices.Insert(want, slices.Index(want, "core.domain/1")+1, "vms.discovery/1")
 			}
 			if got := Implements(kind); !slices.Equal(got, want) {
 				t.Fatalf("Implements(%q) = %v; ожидалось %v", kind, got, want)

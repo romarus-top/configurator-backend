@@ -1,0 +1,29 @@
+# A9: красный прогон PROTOTYPE=3.1 make accept, 3.1-20261205T132857Z.txt
+api-read.js:155	SKIP	система не умеет: getDiscovery
+api-read.js:237	SKIP	idle — система не умеет: getDiscovery
+api-devices.js:123	SKIP	система не умеет: getDiscovery
+api-devices.js:202	SKIP	система не умеет: startDiscovery, getDiscovery, stopDiscovery
+api-devices.js:228	SKIP	422 — система не умеет: startDiscovery, getDiscovery
+api-devices.js:374	FAIL	422 — создан camera: [["VALIDATION_FAILED","/properties/mac"]] вместо []
+api-pages.js:546	SKIP	система не умеет: getDiscovery
+api-domains.js:59	SKIP	NAME_TAKEN, пустое — NAME_REQUIRED — система не умеет: cap:domain:create
+api-domains.js:78	SKIP	422 — система не умеет: cap:domain:create
+api-domains.js:88	FAIL	409, без версии — 428, старая версия — 412 — ответ: 422 NOT_SUPPORTED вместо 200 — поле запроса не прошло пров
+api-domains.js:117	SKIP	там же — система не умеет: cap:domain:delete
+api-domains.js:140	SKIP	система не умеет: cap:domain:create, cap:domain:delete
+api-domains.js:211	FAIL	422 — ответ: 422 VALIDATION_FAILED вместо 200 — Нужны ip, port и vendor
+api-domains.js:230	FAIL	ADDRESS_TAKEN; неверный — INVALID_IP — создан server: [["NOT_SUPPORTED","/kind"]] вместо []
+api-domains.js:254	FAIL	POST /operations: 422 NOT_SUPPORTED вместо 202 — поле запроса не прошло проверку
+api-domains.js:276	FAIL	последним — принятый — последним: "20000031-0000-4000-8000-000000000000" вместо "20000014-0000-4000-8000-00000
+api-domains.js:440	SKIP	система не умеет: cap:domain:create
+api-domains.js:475	SKIP	сумма ключей, с domainId — счётчики домена с owners — система не умеет: listLicenseKeys, getLicenseKey, listLi
+api-domains.js:512	SKIP	система не умеет: listLicenseKeys, createLicenseKey, getLicenseKey, patchLicenseKey, deleteLicenseKey, listLic
+api-domains.js:575	FAIL	Офис: version — строка: "undefined" вместо "string"
+api-domains.js:597	FAIL	TypeError: Cannot read properties of undefined (reading 'confirm')     at test.needs [as fn] (http://127.0.0.1
+api-domains.js:656	SKIP	детекторы этого семейства в домене — система не умеет: listLicenses
+api-domains.js:675	SKIP	система объявила vms.ptz/1 1.0, тесту нужна 1.4
+api-units.js:373	SKIP	система не умеет: cap:domain:create
+api-units.js:390	SKIP	система не умеет: cap:domain:delete
+api-units.js:403	SKIP	переносятся — система не умеет: cap:domain:delete
+api-automation.js:721	SKIP	система не умеет: cap:domain:create
+api-cluster.js:92	SKIP	OTHER_CLUSTER со ссылкой — система не умеет: startUnitLive
