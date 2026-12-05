@@ -14,7 +14,15 @@
 
 Запуск из корня репозитория:
   python3 docs/dev-notes/работа/simulate_caps.py [--consolem ../consolem] [--ops getMe,getReference,stream]
-         [--features ""] [--fixture one-domain] [--clock real] [--out docs/dev-notes/работа/simulate_caps.<имя>.out.txt]
+         [--features ""] [--implements domain:vms.discovery/1] [--kind-caps domain:create,domain:delete]
+         [--create-roots domain] [--fixture one-domain] [--clock real]
+         [--out docs/dev-notes/работа/simulate_caps.<имя>.out.txt]
+
+--implements, --kind-caps и --create-roots дополняют ответ GET /kinds: профиль, UnitKind.capabilities
+и createParents:[null] у названных видов.
+Они нужны потому, что условия implements:/profile:/cap: тесты читают из /kinds, а не из /reference.
+В каждый POST /test/reset прокси добавляет fixturePatch с заданными reference.capabilities и kinds:
+это открывает операции и в маршрутизаторе образца, а не только во внешнем /reference.
 """
 import argparse
 import http.client
@@ -35,6 +43,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--consolem", default="../consolem")
 ap.add_argument("--ops", default="getMe,getReference,stream")
 ap.add_argument("--features", default="")
+ap.add_argument("--implements", default="")
+ap.add_argument("--kind-caps", default="")
+ap.add_argument("--create-roots", default="")
 ap.add_argument("--fixture", default="one-domain")
 ap.add_argument("--clock", default="real")
 ap.add_argument("--out", required=True)
@@ -43,6 +54,28 @@ A = ap.parse_args()
 ROOT = os.path.abspath(A.consolem)
 OPS = [x for x in A.ops.split(",") if x]
 FEATURES = [x for x in A.features.split(",") if x]
+IMPLEMENTS = [x.split(":", 1) for x in A.implements.split(",") if x]
+KIND_CAPS = [x.split(":", 1) for x in A.kind_caps.split(",") if x]
+CREATE_ROOTS = [x for x in A.create_roots.split(",") if x]
+fixture_path = os.path.join(ROOT, "api/fixtures", A.fixture + ".json")
+fixture = json.load(open(fixture_path, encoding="utf-8"))
+
+
+def model_kinds(items):
+    items = json.loads(json.dumps(items))
+    for item in items:
+        for kind, profile in IMPLEMENTS:
+            if item.get("kind") == kind and profile not in item.setdefault("implements", []):
+                item["implements"].append(profile)
+        for kind, cap in KIND_CAPS:
+            if item.get("kind") == kind and cap not in item.setdefault("capabilities", []):
+                item["capabilities"].append(cap)
+        if item.get("kind") in CREATE_ROOTS:
+            item["createParents"] = [None]
+    return items
+
+
+MODEL_KINDS = model_kinds(fixture.get("kinds", []))
 SECTION_NEEDS = {
     "objects": [["listKinds", "listUnits", "getTreeChildren"]],
     "automation": [["listRules"]],
@@ -105,6 +138,14 @@ class Proxy(http.server.BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         length = int(self.headers.get("Content-Length") or 0)
         raw = self.rfile.read(length) if length else b""
+        if self.command == "POST" and path == "/test/reset":
+            body = json.loads(raw or b"{}")
+            patch = body.setdefault("fixturePatch", {})
+            reference = patch.setdefault("reference", {})
+            reference["capabilities"] = {"operations": OPS, "features": FEATURES}
+            if IMPLEMENTS or KIND_CAPS or CREATE_ROOTS:
+                patch["kinds"] = MODEL_KINDS if "kinds" not in patch else model_kinds(patch["kinds"])
+            raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
         if self.command != "OPTIONS":
             oid, test = op_of(self.command, path)
             if oid and not test and oid not in OPS:
@@ -130,6 +171,26 @@ class Proxy(http.server.BaseHTTPRequestHandler):
                     s for s in body["capabilities"]["sections"]
                     if any(all(op in OPS for op in need) for need in SECTION_NEEDS.get(s.get("id"), []))
                 ]
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            for k, v in res.getheaders():
+                if k.lower() not in ("content-length", "transfer-encoding", "connection"):
+                    self.send_header(k, v)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if self.command == "GET" and path == "/kinds" and res.status == 200 and (IMPLEMENTS or KIND_CAPS or CREATE_ROOTS):
+            body = json.loads(res.read())
+            for item in body.get("items", []):
+                for kind, profile in IMPLEMENTS:
+                    if item.get("kind") == kind and profile not in item.setdefault("implements", []):
+                        item["implements"].append(profile)
+                for kind, cap in KIND_CAPS:
+                    if item.get("kind") == kind and cap not in item.setdefault("capabilities", []):
+                        item["capabilities"].append(cap)
+                if item.get("kind") in CREATE_ROOTS:
+                    item["createParents"] = [None]
             data = json.dumps(body, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             for k, v in res.getheaders():
@@ -226,6 +287,7 @@ lines = text.splitlines()
 count = {k: sum(1 for l in lines if l.startswith(k)) for k in ("PASS", "FAIL", "SKIP")}
 with open(A.out, "w", encoding="utf-8") as f:
     f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; fixture={A.fixture}; clock={A.clock}\n")
+    f.write(f"# дополнения /kinds: implements={IMPLEMENTS}; capabilities={KIND_CAPS}; createRoots={CREATE_ROOTS}\n")
     f.write(f"# строк PASS {count['PASS']}, FAIL {count['FAIL']}, SKIP {count['SKIP']}; {time.time() - started:.0f} с\n")
     f.write(f"# прокси ответил NO_ROUTE на операции ({len(STATS['no_route'])}): {', '.join(sorted(STATS['no_route']))}\n")
     f.write(f"# прокси пропустил к образцу ({len(STATS['passed'])}): {', '.join(sorted(STATS['passed']))}\n")

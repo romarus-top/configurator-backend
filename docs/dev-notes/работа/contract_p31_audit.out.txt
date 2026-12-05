@@ -1,0 +1,289 @@
+ОПОРЫ
+ok W/simulate_caps.p31-s1.out.txt:3 | PASS 205, FAIL 6, SKIP 381
+ok W/simulate_caps.p31-s2.out.txt:3 | PASS 207, FAIL 6, SKIP 379
+ok W/simulate_caps.p31-s3.out.txt:3 | PASS 211, FAIL 11, SKIP 370
+ok W/simulate_caps.p31-s4.out.txt:3 | PASS 211, FAIL 11, SKIP 370
+ok W/simulate_caps.p31-s5.out.txt:3 | PASS 210, FAIL 13, SKIP 369
+ok tests/acceptance/manifest.yaml:751 | getExportFileLink
+ok C/tests/harness.js:273 | n.startsWith("cap:")
+ok C/tests/harness.js:284 | n.startsWith("prop:")
+ok C/tests/layers.js:40 | kindsBody.profiles
+ok C/api/server.js:6797 | NO_ROUTE
+ok C/api/fixtures/one-domain.json:32 | "rename"
+ok C/api/fixtures/one-domain.json:14586 | "id": "vms.discovery/1"
+ok C/api/fixtures/one-domain.json:26360 | "network": []
+ok C/api/fixtures/one-domain.json:26361 | "discovery": []
+ok C/api/fixtures/one-domain.json:34291 | "licenses": []
+ok C/api/fixtures/one-domain.json:34292 | "licenseKeys": []
+ok C/tests/api-read.js:155 | ipScanMax
+ok C/tests/api-read.js:237 | последний итог домена
+ok C/tests/api-pages.js:546 | страницы у candidates
+ok C/tests/api-devices.js:123 | Добавить из найденного
+ok C/tests/api-devices.js:202 | Поиск в сети: найденное
+ok C/tests/api-devices.js:228 | сервер и категория
+ok C/tests/api-domains.js:59 | Домен: создать
+ok C/tests/api-domains.js:88 | Домен: переименовать
+ok C/tests/api-domains.js:117 | Домен: удалить с переносом
+ok C/tests/api-domains.js:140 | последний — 409 LAST_DOMAIN
+ok C/tests/api-domains.js:211 | Серверы: опрос адресов
+ok C/tests/api-domains.js:230 | Серверы: завести по адресу
+ok C/tests/api-domains.js:475 | Лицензии 0.20.0: ключи
+ok C/tests/api-domains.js:512 | license.changed
+ok C/tests/api-domains.js:575 | Версии и состояние сервера
+ok C/tests/api-domains.js:597 | Уровень журнала сервера
+ok C/tests/api-domains.js:656 | Лицензии детекторов
+ok C/tests/api-domains.js:675 | Лицензия Tag&Track Pro
+ok C/tests/api-cluster.js:92 | Правка при молчащем сервере
+ok C/api/openapi.json:640 | "operationId": "getDiscovery"
+ok C/api/openapi.json:704 | "operationId": "startDiscovery"
+ok C/api/openapi.json:761 | "operationId": "stopDiscovery"
+ok C/api/openapi.json:2479 | "operationId": "listLicenses"
+ok C/api/openapi.json:9507 | "idle"
+ok C/api/openapi.json:9547 | "ipScanMax"
+ok C/api/openapi.json:9582 | "DiscoveryStart"
+ok C/api/openapi.json:10329 | "License"
+ok C/api/openapi.json:20566 | "LicenseKeyDomain"
+ok C/api/openapi.json:20590 | "observedAt"
+ok C/api/openapi.json:11152 | discovery.progress
+ok C/api/openapi.json:11153 | discovery.finished
+ok C/api/openapi.json:11163 | license.changed
+ok C/index.html:37885 | API.del
+ok C/index.html:8784 | listLicenses
+ok C/index.html:27078 | Версии сервера
+ok C/index.html:27141 | на сервер ничего не уходит
+ok C/index.html:36316 | Лицензии по ключам
+
+ССЫЛКИ
+ok tests/acceptance/manifest.yaml:751 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, li
+ok W/simulate_caps.p21-caps.599fce7.out.txt:1-6 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', '
+ok C/tests/harness.js:272-289 | // cap:<вид>:<capability> — что система умеет с видом (UnitKind.capabilities): завести, удалить домен или том
+ok C/tests/layers.js:34-65 | // Профили, которые объявила система: id → { version, usable }.
+ok C/api/openapi.json:19087-19095 | "createParents": {
+ok C/api/server.js:6794-6797 | if (!route) return problem(404, "NO_ROUTE", `${method} ${path}: такой операции нет`);
+ok C/api/fixtures/one-domain.json:15-33 | "parents": [
+ok C/api/fixtures/one-domain.json:14586-14596 | "id": "vms.discovery/1",
+ok C/api/fixtures/one-domain.json:14867-14914 | "id": "vms.server/1",
+ok W/contract_p31_inventory.out.txt:212 | units=343 domains=1 servers=24
+ok W/simulate_caps.p21-caps.599fce7.out.txt:2 | # строк PASS 203, FAIL 3, SKIP 386; 201 с
+ok W/simulate_caps.p31-s1.out.txt:3 | # строк PASS 205, FAIL 6, SKIP 381; 197 с
+ok W/simulate_caps.p31-s5.out.txt:3 | # строк PASS 210, FAIL 13, SKIP 369; 200 с
+ok W/contract_p31_inventory.out.txt:53-58 | NEW_PASS s4->s5: total=0
+ok C/tests/api-read.js:155 | test("Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска", async () => {
+ok C/tests/api-devices.js:228 | test("Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер 
+ok C/tests/api-read.js:237 | test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+ok C/tests/api-devices.js:123 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+ok C/tests/api-pages.js:546 | test("Поиск в сети: страницы у candidates", async () => {
+ok C/tests/api-domains.js:211 | test("Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", async () =
+ok C/tests/api-domains.js:656 | test("Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекто
+ok C/tests/api-domains.js:675 | test("Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежен
+ok C/tests/api-read.js:58-66 | test("Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", async () => {
+ok C/tests/api-domains.js:423-438 | test("Пути профилей: объект без профиля — 422 NOT_SUPPORTED, объекта нет — 404", async () => {
+ok C/tests/api-read.js:204-215 | test("Права, опции, лицензии: снимок с версией в ETag", async () => {
+ok C/tests/api-domains.js:59 | test("Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED", async () =>
+ok C/tests/api-domains.js:78 | test("Домен: свойства license нет (снято в 0.32.0) — ни в схеме вида, ни у нового домена; PATCH license — 422"
+ok C/tests/api-domains.js:140 | test("Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN", async () => {
+ok C/tests/api-units.js:403 | test("домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся", as
+ok C/tests/api-domains.js:88 | test("Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412", async (
+ok C/tests/api-domains.js:117 | test("Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденно
+ok C/tests/api-domains.js:440 | test("Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен 
+ok C/tests/api-units.js:373 | test("сервер в другой домен — его хранилища и тома в /units с новым domainId", async () => {
+ok C/tests/api-units.js:390 | test("после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом", asy
+ok C/tests/api-automation.js:721 | test("Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер 
+ok C/tests/api-domains.js:575 | test("Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править", asy
+ok C/tests/api-domains.js:597 | test("Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; cl
+ok C/tests/api-devices.js:202 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", as
+ok W/simulate_caps.p31-s5.out.txt:185 | FAIL  [vms.discovery/1] Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 4
+ok W/simulate_caps.p31-s5.out.txt:599 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+ok C/tests/api-domains.js:475 | test("Лицензии 0.20.0: ключи — пул, домены, лимиты, observedAt; /licenses — сумма ключей, с domainId — счётчик
+ok C/tests/api-domains.js:512 | test("Лицензии 0.20.0: добавить ключ номером и файлом, назначить домены и лимиты одним PATCH (домен уходит с п
+ok C/tests/api-domains.js:88 | test("Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412", async (
+ok tests/acceptance/manifest.yaml:815 | - {test: "Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412", unt
+ok C/tests/api-domains.js:254 | test("Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE", async () => {
+ok tests/acceptance/manifest.yaml:852 | - {test: "Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE", until: owner, rea
+ok C/tests/api-domains.js:276 | test("Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключ
+ok tests/acceptance/manifest.yaml:853 | - {test: "Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и ис
+ok tests/acceptance/manifest.yaml:940 | - {test: "Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и ис
+ok C/tests/api-domains.js:211 | test("Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", async () =
+ok tests/acceptance/manifest.yaml:879 | - {test: "Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", until:
+ok C/tests/api-domains.js:230 | test("Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID
+ok tests/acceptance/manifest.yaml:880 | - {test: "Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INV
+ok C/tests/api-domains.js:398 | test("Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset", async () => {
+ok tests/acceptance/manifest.yaml:809 | - {test: "Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset", until: owner, reason: "п
+ok C/tests/api-domains.js:150 | test("Серверы: принять в домен и исключить — перенос (move): версия +1", async () => {
+ok tests/acceptance/manifest.yaml:890 | - {test: "Серверы: принять в домен и исключить — перенос (move): версия +1", until: owner, reason: "If-Match —
+ok tests/acceptance/manifest.yaml:939 | - {test: "Серверы: принять в домен и исключить — перенос (move): версия +1", overrides_required: true, reason:
+ok C/tests/api-domains.js:167 | test("Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии", as
+ok tests/acceptance/manifest.yaml:893 | - {test: "Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии"
+ok C/tests/api-domains.js:185 | test("Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения", 
+ok C/tests/api-domains.js:201 | test("Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется", async () =>
+ok tests/acceptance/manifest.yaml:850-851 | - {test: "Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнени
+ok C/tests/api-domains.js:374 | test("Метки сервера: PATCH; детектор просит метку, сервера нет — faultText", async () => {
+ok tests/acceptance/manifest.yaml:877 | - {test: "Метки сервера: PATCH; детектор просит метку, сервера нет — faultText", until: owner, reason: "метки 
+ok C/tests/api-cluster.js:24 | test("Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая
+ok tests/acceptance/manifest.yaml:861 | - {test: "Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, др
+ok C/tests/api-cluster.js:74 | test("Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет мож
+ok tests/acceptance/manifest.yaml:920 | - {test: "Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет
+ok C/tests/api-cluster.js:112 | test("Определение модели: логин и пароль необязательны, без них система вправе не назвать", async () => {
+ok tests/acceptance/manifest.yaml:881 | - {test: "Определение модели: логин и пароль необязательны, без них система вправе не назвать", until: owner, 
+ok C/tests/api-cluster.js:124 | test("Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объект
+ok C/tests/api-cluster.js:153 | test("Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, котор
+ok tests/acceptance/manifest.yaml:878 | - {test: "Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится об
+ok tests/acceptance/manifest.yaml:862 | - {test: "Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, к
+ok C/tests/api-cluster.js:169 | test("Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE 
+ok C/tests/api-cluster.js:187 | test("Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте", async () => {
+ok C/tests/api-cluster.js:197 | test("Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сер
+ok tests/acceptance/manifest.yaml:883 | - {test: "Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFL
+ok tests/acceptance/manifest.yaml:892 | - {test: "Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте", until: own
+ok tests/acceptance/manifest.yaml:863 | - {test: "Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем
+ok tests/acceptance/manifest.yaml:781-794 | allowed_skip:
+ok tests/acceptance/manifest.yaml:872 | - {test: "MAC камеры — только из поиска: без candidateId не хранится, PATCH — 422", until: owner, reason: "MAC
+ok C/tests/api-devices.js:123-131 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+ok C/tests/api-cluster.js:92-110 | test("Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой", async () =
+ok prompts/разработка-бакенда-конфигуратора.md:157-166 | | **2.1 Архивы и edge** | Привязка к архиву, режим записи, предзапись, отметки, выгрузки | Проекции существующ
+ok C/api/openapi.json:638-640 | "/units/{uid}/discovery": {
+ok C/api/openapi.json:670-701 | "parameters": [
+ok C/tests/api-domains.js:423-433 | test("Пути профилей: объект без профиля — 422 NOT_SUPPORTED, объекта нет — 404", async () => {
+ok C/api/openapi.json:9496-9580 | "Discovery": {
+ok C/tests/api-read.js:155-159 | test("Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска", async () => {
+ok C/tests/api-read.js:237-246 | test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+ok C/tests/api-pages.js:546-559 | test("Поиск в сети: страницы у candidates", async () => {
+ok C/api/openapi.json:681-701 | "name": "limit",
+ok C/tests/api-devices.js:123-131 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+ok C/api/BACKEND.md:354 | - **Долгие действия.** Поиск устройств в сети (`POST /units/{uid}/discovery`, профиль `vms.discovery/1`), форм
+ok C/api/openapi.json:9420-9494 | "DiscoveryCandidate": {
+ok C/api/openapi.json:710 | "description": "Предметный API объекта по uid (профиль vms.discovery/1): объект области, у VMS — домен. Нет об
+ok C/api/openapi.json:703-758 | "post": {
+ok C/api/openapi.json:9582-9610 | "DiscoveryStart": {
+ok C/api/openapi.json:710 | "description": "Предметный API объекта по uid (профиль vms.discovery/1): объект области, у VMS — домен. Нет об
+ok C/api/BACKEND.md:354 | - **Долгие действия.** Поиск устройств в сети (`POST /units/{uid}/discovery`, профиль `vms.discovery/1`), форм
+ok C/tests/api-devices.js:202-264 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", as
+ok C/tests/api-devices.js:207-221 | const seen = [];
+ok C/api/openapi.json:11152-11153 | "discovery.progress": "Поиск в сети нашёл устройство: kind=discovery, entityId — uid объекта области (путь /un
+ok C/tests/ui-stranica-most.js:534-549 | // Домен с поиском в сети (профиль vms.discovery/1): первый, у которого getDiscovery через мост отвечает 200
+ok C/api/openapi.json:760-804 | "delete": {
+ok C/tests/api-devices.js:222-226 | await env.ok("POST", `/units/${did}/discovery`);
+ok C/index.html:37843-37888 | // Поиск закончился, только если сервер так говорит, и это наш поиск (тот же сервер и категория)
+ok C/index.html:14452-14460 | function discStart(did,where){
+ok C/index.html:37815-37826 | discStart(did,{serverId:wizd.searchServer,category:wizd.searchCat}).then(d=>{
+ok C/api/openapi.json:2477-2529 | "/licenses": {
+ok C/tests/api-domains.js:475-498 | test("Лицензии 0.20.0: ключи — пул, домены, лимиты, observedAt; /licenses — сумма ключей, с domainId — счётчик
+ok C/api/BACKEND.md:358 | - **Лицензии (0.20.0)** — ключи отдельными путями, рядом с `GET /licenses`: лицензия относится к системе, как 
+ok C/tests/api-domains.js:499-510 | // Домен ключа: занято в домене, всего — лимит или пул, владельцы
+ok C/api/openapi.json:10329-10369 | "License": {
+ok C/api/openapi.json:20566-20595 | "LicenseKeyDomain": {
+ok C/tests/api-domains.js:475-510 | test("Лицензии 0.20.0: ключи — пул, домены, лимиты, observedAt; /licenses — сумма ключей, с domainId — счётчик
+ok C/tests/api-domains.js:512-568 | test("Лицензии 0.20.0: добавить ключ номером и файлом, назначить домены и лимиты одним PATCH (домен уходит с п
+ok C/tests/api-domains.js:655-672 | // Пункт C19: счётчики лицензий по семействам детекторов — строки License с подписью, владельцы — детекторы се
+ok C/tests/api-domains.js:674-688 | // Пункт A10 (профиль vms.ptz/1 1.4): строка лицензии Tag&Track Pro — занимают PTZ-камеры со включённым слежен
+ok C/api/openapi.json:11163 | "license.changed": "Ключ лицензии добавлен, изменён или снят, или изменились его счётчики: kind=licenseKey, en
+ok C/api/BACKEND.md:358 | - **Лицензии (0.20.0)** — ключи отдельными путями, рядом с `GET /licenses`: лицензия относится к системе, как 
+ok C/api/openapi.json:6081-6119 | "post": {
+ok C/api/openapi.json:19453-19501 | "UnitCreate": {
+ok C/api/openapi.json:19545-19610 | "UnitsCreateResult": {
+ok C/tests/api-domains.js:59-67 | test("Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED", async () =>
+ok C/api/openapi.json:19007-19023 | "nameSchema": {
+ok C/api/fixtures/one-domain.json:34-36 | "nameSchema": {
+ok C/tests/api-domains.js:69-75 | // С 0.38.0 вид называет правила имени (UnitKind.nameSchema): у домена — до 100 знаков, как у отображаемого им
+ok C/api/openapi.json:19023 | "description": "Необязательно (с 0.38.0): правила Unit.name у объектов вида — подмножество JSON Schema для стр
+ok C/index.html:9738-9749 | // Правила имени приходят с видом (UnitKind.nameSchema, контракт 0.38.0): у домена — до 100 знаков, как у Axxo
+ok C/api/openapi.json:6168-6243 | "patch": {
+ok C/tests/api-domains.js:88-101 | test("Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412", async (
+ok C/api/openapi.json:6245-6324 | "delete": {
+ok C/tests/api-domains.js:117-138 | test("Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденно
+ok C/tests/api-units.js:390-413 | test("после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом", asy
+ok C/api/BACKEND.md:131 | - **домен** — `DELETE /units/{uid}?moveTo=<домен>`: серверы становятся нераспределёнными в целевом домене, туд
+ok C/tests/api-domains.js:140-146 | test("Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN", async () => {
+ok C/api/fixtures/one-domain.json:1411-1454 | "actions": [
+ok C/api/fixtures/one-domain.json:1455-1510 | "result": {
+ok C/tests/api-domains.js:211-228 | test("Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", async () =
+ok C/tests/api-domains.js:211-228 | test("Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", async () =
+ok C/index.html:42335-42359 | function runIpProbe(){
+ok C/api/openapi.json:5807-5871 | "/kinds/{kind}/actions/{action}": {
+ok C/api/openapi.json:6406-6483 | "/units/{uid}/actions/{action}": {
+ok C/tests/api-domains.js:230-239 | test("Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID
+ok C/tests/api-domains.js:575-595 | test("Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править", asy
+ok C/api/profiles/vms.server.md:22-34 | | `os` | string: `linux`, `windows` (только чтение) | «Операционная система»: linux или windows, только чтение
+ok C/tests/api-domains.js:597-631 | test("Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; cl
+ok C/tests/api-domains.js:624-628 | // Запись в журнале аудита (возможность journalAudit)
+ok C/api/fixtures/one-domain.json:1747-1850 | {
+ok C/index.html:9766-9780 | // Заводим домен с свободным именем и сразу отдаём строку на переименование:
+ok C/index.html:5592-5614 | // Создать объекты (POST /units): строки UnitCreate → созданные объекты, отказ — исключением с указателем поля
+ok C/index.html:26937 | <button type="button" class="btn s" data-needs="kind:domain/create" ${onEv("click",["addDomain"])}>${lu("plus"
+ok C/index.html:11667-11698 | let treeRenamePending=false;
+ok C/index.html:5113 | CAPS.writable[kind]=Object.keys(props).filter(x=>!props[x].readOnly&&!props[x]["x-immutable"]&&!props[x]["x-tr
+ok C/index.html:5857 | const nameH=first&&kindCan(kind,"rename")?`<div><label>${i18n("Имя")}</label><input type="text" data-sf-name v
+ok C/index.html:9805-9845 | function canDeleteDomain(){return domains.length>1}
+ok C/index.html:5613-5614 | function canCreateKind(kind){return can("createUnits")&&(!KINDS.size||kindsLike(kind).some(k=>kindCan(k,"creat
+ok C/index.html:26938 | <button type="button" class="btn s danger" data-needs="kind:domain/delete" ${onEv("click",["deleteDomain",`${n
+ok C/index.html:10803-10812 | function goAddServer(domainId){
+ok C/index.html:42335-42359 | function runIpProbe(){
+ok C/index.html:42392-42429 | async function addProbedServers(okIds){
+ok C/tests/ui-domains.js:99-113 | // Опрос адресов и добавление найденного
+ok C/index.html:17862-17872 | // Итог прошлого поиска читается только в окне поиска, страницами
+ok C/index.html:14448-14460 | // Поиск в сети домена идёт на сервере (POST /units/{uid}/discovery), находки
+ok C/index.html:14462-14479 | function discOnEvent(m){
+ok C/index.html:37843-37853 | // Поиск закончился, только если сервер так говорит, и это наш поиск (тот же сервер и категория)
+ok C/index.html:37868-37888 | // Сервер или категория изменились — консоль начинает новый поиск. Идёт поиск — консоль сначала останавливает 
+ok C/index.html:37535 | mode:"device-add",deviceTab:can("startDiscovery")?"search":"manual",deviceStep:1,domain:c.domain?.id||(handOf(
+ok C/index.html:42146-42151 | const tabs=[...(can("startDiscovery")?[["search","В сети"]]:[]),["manual","По адресу"],["csv","Из файла"],...(
+ok C/index.html:17864-17869 | async function discLoad(did){
+ok C/index.html:16647 | if(!handOf(n,"server")||isUnallocated(n.id)||!can("startDiscovery"))return "";
+ok C/tests/ui-devices.js:8-33 | // Поиск в сети домена: на сервере, найденное — по одному
+ok C/tests/ui-devices.js:104-133 | // Вкладка «Сеть» сервера: поиск и добавление нового
+ok C/index.html:8782-8785 | function licLoad(){
+ok C/index.html:8813-8823 | alarm:["implements:vms.camera/1"],export:["op:listExports"],lic:["op:listLicenses"]};
+ok C/index.html:27220-27221 | // Страницы «Лицензии» нет, если система не объявила listLicenses: тогда ссылок на неё тоже нет.
+ok C/index.html:8774-8785 | // Журнал и лицензии при старте не нужны: читаются при заходе в раздел
+ok C/tests/ui-tree.js:165-170 | // Разделы читают своё при заходе
+ok C/index.html:36316-36349 | // ── Лицензии по ключам — ЗАГЛУШКА (запрос api/requests/2026-11-06-094022Z-…, пп. 1–3, 5 и уточнения) ──
+ok C/index.html:36445-36462 | // ── Изменения ключей (заглушка: в памяти страницы) ──
+ok C/tests/ui-settings.js:13-16 | sys = "lic";
+ok C/index.html:27078-27136 | // ── Версии сервера и состояние лицензии (ЗАГЛУШКА: в контракте 0.12.0 этих полей нет, запрос api/requests/20
+ok C/index.html:27138-27149 | // ── Журнал сервера: уровень до перезапуска и очистка (ЗАГЛУШКА: в контракте 0.12.0 этого нет, запрос api/req
+ok C/index.html:27177-27207 | function srvLogSet(id,v){
+ok C/tests/api-domains.js:59-146 | test("Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED", async () =>
+ok C/tests/api-domains.js:276-292 | test("Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключ
+ok C/tests/api-devices.js:123-131 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+ok C/tests/api-devices.js:202-264 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", as
+ok C/tests/api-read.js:237-246 | test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+ok C/tests/api-domains.js:475-568 | test("Лицензии 0.20.0: ключи — пул, домены, лимиты, observedAt; /licenses — сумма ключей, с domainId — счётчик
+ok C/tests/api-domains.js:656-688 | test("Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекто
+ok C/tests/api-domains.js:211-252 | test("Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422", async () =
+ok C/tests/api-domains.js:575-595 | test("Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править", asy
+ok C/tests/api-domains.js:597-631 | test("Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; cl
+ok C/tests/api-domains.js:387-396 | test("Ретрансляторы: список домена и кто за ретранслятором — GET /units/{uid}/relays", async () => {
+ok C/tests/api-domains.js:398-418 | test("Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset", async () => {
+ok C/tests/api-read.js:155 | test("Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска", async () => {
+ok C/tests/api-devices.js:228 | test("Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер 
+ok C/tests/api-domains.js:656 | test("Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекто
+ok C/tests/api-domains.js:675 | test("Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежен
+ok C/tests/api-domains.js:59 | test("Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED", async () =>
+ok C/tests/api-domains.js:78 | test("Домен: свойства license нет (снято в 0.32.0) — ни в схеме вида, ни у нового домена; PATCH license — 422"
+ok C/tests/api-domains.js:140 | test("Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN", async () => {
+ok C/tests/api-units.js:403 | test("домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся", as
+ok C/tests/api-domains.js:575 | test("Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править", asy
+ok C/tests/api-domains.js:597 | test("Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; cl
+ok C/tests/api-devices.js:202 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", as
+ok C/tests/api-read.js:237 | test("Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle", async () => {
+ok C/tests/api-devices.js:123 | test("Добавить из найденного: строка уходит из итога поиска, MAC — из находки", async () => {
+ok C/tests/api-pages.js:546 | test("Поиск в сети: страницы у candidates", async () => {
+ok C/tests/api-domains.js:117 | test("Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденно
+ok C/tests/api-domains.js:440 | test("Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен 
+ok C/tests/api-units.js:373 | test("сервер в другой домен — его хранилища и тома в /units с новым domainId", async () => {
+ok C/tests/api-units.js:390 | test("после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом", asy
+ok C/tests/api-automation.js:721 | test("Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер 
+ok C/tests/api-devices.js:202 | test("Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка", as
+ok C/tests/harness.js:488 | lines.push(`FAIL  Каждая объявленная операция покрыта тестами — без тестов: ${uncovered.join(", ")}`);
+ok tests/acceptance/manifest.yaml:18-20 | getDiscovery: {prototype: "3.1", status: planned}
+ok tests/acceptance/manifest.yaml:54-59 | listLicenses: {prototype: "3.1", status: planned}
+ok C/api/fixtures/one-domain.json:26360-26361 | "network": [],
+ok C/api/fixtures/one-domain.json:34291-34292 | "licenses": [],
+ok tests/acceptance/manifest.yaml:20 | stopDiscovery: {status: owner-pending, reason: "решение 4.2.5"}
+ok C/tests/api-automation.js:721-738 | test("Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер 
+ok tests/acceptance/manifest.yaml:751 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, li
+ok C/api/openapi.json:9507 | "idle",
+ok W/contract_p31_inventory.out.txt:1-6 | REPORT base: PASS=203 FAIL=3 SKIP=386
+ok W/contract_p31_inventory.out.txt:9-56 | NEW_PASS base->s1: total=2
+ok tests/acceptance/manifest.yaml:1-3 | # ссылки consolem — 599fce7
+
+опор: 53, ссылок: 231, расхождений: 0

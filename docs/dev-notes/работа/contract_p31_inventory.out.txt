@@ -1,0 +1,219 @@
+REPORT base: PASS=203 FAIL=3 SKIP=386
+REPORT s1: PASS=205 FAIL=6 SKIP=381
+REPORT s2: PASS=207 FAIL=6 SKIP=379
+REPORT s3: PASS=211 FAIL=11 SKIP=370
+REPORT s4: PASS=211 FAIL=11 SKIP=370
+REPORT s5: PASS=210 FAIL=13 SKIP=369
+PARSED tests=577
+
+NEW_PASS base->s1: total=2
+SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-devices.js:228	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  needs=["startDiscovery", "getDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=network,servers
+SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-read.js:155	Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска
+  needs=["getDiscovery", "implements:vms.discovery/1", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=domains
+NEW_FAIL base->s1: total=3
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL	C/tests/api-devices.js:123	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  needs=["getDiscovery", "createUnits", "implements:vms.discovery/1"] since=None layer=mechanism FX=discovery,network
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL	C/tests/api-pages.js:546	Поиск в сети: страницы у candidates
+  needs=["getDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=discovery
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL	C/tests/api-read.js:237	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  needs=["getDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=discovery,domains
+
+NEW_PASS s1->s2: total=2
+SKIP/SKIP/PASS/PASS/PASS/PASS	C/tests/api-domains.js:656	Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекторы этого семейства в домене
+  needs=["listLicenses", "getUnit", "kind:det"] since=None layer=mechanism FX=—
+SKIP/SKIP/PASS/PASS/PASS/PASS	C/tests/api-domains.js:675	Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежением в домене
+  needs=["listLicenses", "getUnit", "kind:camera", "profile:vms.ptz/1@1.4"] since=1.4 layer=profile:vms.ptz/1 FX=—
+NEW_FAIL s1->s2: total=0
+
+NEW_PASS s2->s3: total=4
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-domains.js:59	Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED
+  needs=["createUnits", "cap:domain:create"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-domains.js:78	Домен: свойства license нет (снято в 0.32.0) — ни в схеме вида, ни у нового домена; PATCH license — 422
+  needs=["listKinds", "createUnits", "patchUnit", "cap:domain:create"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-domains.js:140	Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN
+  needs=["createUnits", "deleteUnit", "cap:domain:create", "cap:domain:delete"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-units.js:403	домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся
+  needs=["deleteUnit", "cap:domain:delete", "getUnit"] since=None layer=mechanism FX=—
+NEW_FAIL s2->s3: total=5
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-automation.js:721	Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер выбирает домен
+  needs=["cap:domain:create"] since=None layer=mechanism FX=devices,domains,servers
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-domains.js:117	Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденное — там же
+  needs=["deleteUnit", "cap:domain:delete"] since=None layer=mechanism FX=archives,devices,discovery,folders,servers
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-domains.js:440	Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен — params.domainId
+  needs=["moveUnit", "revertOperation", "implements:vms.server/1", "cap:domain:create", "profile:vms.server/1"] since=None layer=profile:vms.server/1 FX=—
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-units.js:373	сервер в другой домен — его хранилища и тома в /units с новым domainId
+  needs=["moveUnit", "getUnit", "listUnits", "cap:domain:create"] since=None layer=mechanism FX=archives,domains,servers,volumes
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-units.js:390	после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом
+  needs=["deleteUnit", "cap:domain:delete", "listUnits"] since=None layer=mechanism FX=devices,domains
+
+NEW_PASS s3->s4: total=0
+NEW_FAIL s3->s4: total=0
+
+NEW_PASS s4->s5: total=0
+NEW_FAIL s4->s5: total=2
+SKIP/SKIP/SKIP/SKIP/SKIP/FAIL	C/tests/api-devices.js:202	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  needs=["startDiscovery", "getDiscovery", "stopDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=network
+PASS/PASS/PASS/PASS/PASS/FAIL	C/tests/harness.js:488	Каждая объявленная операция покрыта тестами
+  needs=[] since=None layer=mechanism FX=—
+
+TARGET tests whose needs name a 3.1 addition
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-automation.js:721	Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер выбирает домен
+  needs=["cap:domain:create"] since=None layer=mechanism FX=devices,domains,servers
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL	C/tests/api-devices.js:123	Добавить из найденного: строка уходит из итога поиска, MAC — из находки
+  needs=["getDiscovery", "createUnits", "implements:vms.discovery/1"] since=None layer=mechanism FX=discovery,network
+SKIP/SKIP/SKIP/SKIP/SKIP/FAIL	C/tests/api-devices.js:202	Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка
+  needs=["startDiscovery", "getDiscovery", "stopDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=network
+SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-devices.js:228	Поиск в сети: сервер и категория в теле (с 0.36.0) — только сеть сервера и своя категория; чужой сервер — 422
+  needs=["startDiscovery", "getDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=network,servers
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-domains.js:59	Домен: создать — 200, имя занято (без учёта регистра) — NAME_TAKEN, пустое — NAME_REQUIRED
+  needs=["createUnits", "cap:domain:create"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-domains.js:78	Домен: свойства license нет (снято в 0.32.0) — ни в схеме вида, ни у нового домена; PATCH license — 422
+  needs=["listKinds", "createUnits", "patchUnit", "cap:domain:create"] since=None layer=mechanism FX=—
+PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-domains.js:88	Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412
+  needs=["patchUnit", "cap:domain:rename", "implements:core.domain/1"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-domains.js:117	Домен: удалить с переносом — серверы нераспределённые в целевом, папки, устройства, хранилища и найденное — там же
+  needs=["deleteUnit", "cap:domain:delete"] since=None layer=mechanism FX=archives,devices,discovery,folders,servers
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-domains.js:140	Домен: пустой удаляется без moveTo; последний — 409 LAST_DOMAIN
+  needs=["createUnits", "deleteUnit", "cap:domain:create", "cap:domain:delete"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-domains.js:440	Сервер между доменами: откат переноса возвращает в исходный домен и состояние; исключить в другой домен — params.domainId
+  needs=["moveUnit", "revertOperation", "implements:vms.server/1", "cap:domain:create", "profile:vms.server/1"] since=None layer=profile:vms.server/1 FX=—
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-domains.js:475	Лицензии 0.20.0: ключи — пул, домены, лимиты, observedAt; /licenses — сумма ключей, с domainId — счётчики домена с owners
+  needs=["listLicenseKeys", "getLicenseKey", "listLicenses", "getUnit"] since=None layer=mechanism FX=—
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-domains.js:512	Лицензии 0.20.0: добавить ключ номером и файлом, назначить домены и лимиты одним PATCH (домен уходит с прежнего ключа), снять ключ; license.changed
+  needs=["listLicenseKeys", "createLicenseKey", "getLicenseKey", "patchLicenseKey", "deleteLicenseKey", "listLicenses", "listUnits"] since=None layer=mechanism FX=—
+PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-domains.js:575	Версии и состояние сервера (1.4): только чтение, состояние уточняет связь, свойства нельзя править
+  needs=["listUnits", "patchUnit", "prop:server.version", "prop:server.state", "profile:vms.server/1@1.4"] since=1.4 layer=profile:vms.server/1 FX=—
+PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-domains.js:597	Уровень журнала сервера (1.4): setLogLevel меняет уровень сейчас, не меняя уровень после перезапуска; clearLogs — удаление с вводом числа, запись в аудите
+  needs=["listUnits", "patchUnit", "runUnitAction", "prop:server.logLevel", "profile:vms.server/1@1.4"] since=1.4 layer=profile:vms.server/1 FX=—
+SKIP/SKIP/PASS/PASS/PASS/PASS	C/tests/api-domains.js:656	Лицензии детекторов (C19): семейства детекторов — свои строки с подписью; с domainId владельцы — детекторы этого семейства в домене
+  needs=["listLicenses", "getUnit", "kind:det"] since=None layer=mechanism FX=—
+SKIP/SKIP/PASS/PASS/PASS/PASS	C/tests/api-domains.js:675	Лицензия Tag&Track Pro (A10): строка tagTrackPro с подписью; с domainId владельцы — PTZ-камеры со слежением в домене
+  needs=["listLicenses", "getUnit", "kind:camera", "profile:vms.ptz/1@1.4"] since=1.4 layer=profile:vms.ptz/1 FX=—
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL	C/tests/api-pages.js:546	Поиск в сети: страницы у candidates
+  needs=["getDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=discovery
+SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-read.js:155	Поиск в сети: ipScanMax у документа поиска — предел адресов одного поиска
+  needs=["getDiscovery", "implements:vms.discovery/1", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=domains
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL	C/tests/api-read.js:237	Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle
+  needs=["getDiscovery", "profile:vms.discovery/1"] since=None layer=profile:vms.discovery/1 FX=discovery,domains
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-units.js:373	сервер в другой домен — его хранилища и тома в /units с новым domainId
+  needs=["moveUnit", "getUnit", "listUnits", "cap:domain:create"] since=None layer=mechanism FX=archives,domains,servers,volumes
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL	C/tests/api-units.js:390	после удаления домена с moveTo /units?domainId=<старый> пуст, объекты незнакомых видов — в целевом
+  needs=["deleteUnit", "cap:domain:delete", "listUnits"] since=None layer=mechanism FX=devices,domains
+SKIP/SKIP/SKIP/PASS/PASS/PASS	C/tests/api-units.js:403	домен только с объектами незнакомых видов без moveTo — 422 DOMAIN_NOT_EMPTY, с moveTo — переносятся
+  needs=["deleteUnit", "cap:domain:delete", "getUnit"] since=None layer=mechanism FX=—
+TARGET total=22
+
+TARGET api-cluster.js:92
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-cluster.js:92	Правка при молчащем сервере — 409 SERVER_OFFLINE; другой кластер — OTHER_CLUSTER со ссылкой
+  needs=["patchUnit", "startUnitLive"] since=None layer=mechanism FX=devices,servers
+
+MANIFEST api-domains/api-cluster rows
+known_fail	manifest.yaml:271	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:273	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:316	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:318	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:368	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:370	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:372	C/tests/api-domains.js:88	Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412
+known_fail	manifest.yaml:373	C/tests/api-domains.js:241	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+known_fail	manifest.yaml:422	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:424	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:426	C/tests/api-domains.js:88	Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412
+known_fail	manifest.yaml:427	C/tests/api-domains.js:241	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+known_fail	manifest.yaml:462	C/tests/api-domains.js:185	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+known_fail	manifest.yaml:463	C/tests/api-domains.js:201	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+known_fail	manifest.yaml:464	C/tests/api-domains.js:254	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+known_fail	manifest.yaml:465	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+known_fail	manifest.yaml:466	C/tests/api-domains.js:306	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+known_fail	manifest.yaml:473	C/tests/api-cluster.js:24	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+known_fail	manifest.yaml:474	C/tests/api-cluster.js:153	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+known_fail	manifest.yaml:475	C/tests/api-cluster.js:197	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+known_fail	manifest.yaml:509	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:511	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:512	C/tests/api-domains.js:336	Папка: удалить вместе с подпапками, устройства остаются; без версии — 428
+known_fail	manifest.yaml:518	C/tests/api-domains.js:88	Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412
+known_fail	manifest.yaml:519	C/tests/api-domains.js:241	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+known_fail	manifest.yaml:554	C/tests/api-domains.js:185	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+known_fail	manifest.yaml:555	C/tests/api-domains.js:201	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+known_fail	manifest.yaml:556	C/tests/api-domains.js:254	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+known_fail	manifest.yaml:557	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+known_fail	manifest.yaml:558	C/tests/api-domains.js:306	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+known_fail	manifest.yaml:565	C/tests/api-cluster.js:24	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+known_fail	manifest.yaml:566	C/tests/api-cluster.js:153	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+known_fail	manifest.yaml:567	C/tests/api-cluster.js:197	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+known_fail	manifest.yaml:584	C/tests/api-domains.js:374	Метки сервера: PATCH; детектор просит метку, сервера нет — faultText
+known_fail	manifest.yaml:585	C/tests/api-cluster.js:124	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+known_fail	manifest.yaml:586	C/tests/api-domains.js:211	Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422
+known_fail	manifest.yaml:587	C/tests/api-domains.js:230	Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID_IP
+known_fail	manifest.yaml:588	C/tests/api-cluster.js:112	Определение модели: логин и пароль необязательны, без них система вправе не назвать
+known_fail	manifest.yaml:590	C/tests/api-cluster.js:169	Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders
+known_fail	manifest.yaml:597	C/tests/api-domains.js:150	Серверы: принять в домен и исключить — перенос (move): версия +1
+known_fail	manifest.yaml:600	C/tests/api-domains.js:348	Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422
+known_fail	manifest.yaml:604	C/tests/api-cluster.js:187	Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте
+known_fail	manifest.yaml:605	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+stand_known_fail	manifest.yaml:611	C/tests/api-domains.js:150	Серверы: принять в домен и исключить — перенос (move): версия +1
+stand_known_fail	manifest.yaml:612	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+known_fail	manifest.yaml:633	C/tests/api-domains.js:348	Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422
+known_fail	manifest.yaml:643	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:645	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:646	C/tests/api-domains.js:336	Папка: удалить вместе с подпапками, устройства остаются; без версии — 428
+known_fail	manifest.yaml:652	C/tests/api-domains.js:88	Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412
+known_fail	manifest.yaml:653	C/tests/api-domains.js:241	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+known_fail	manifest.yaml:688	C/tests/api-domains.js:185	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+known_fail	manifest.yaml:689	C/tests/api-domains.js:201	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+known_fail	manifest.yaml:690	C/tests/api-domains.js:254	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+known_fail	manifest.yaml:691	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+known_fail	manifest.yaml:692	C/tests/api-domains.js:306	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+known_fail	manifest.yaml:699	C/tests/api-cluster.js:24	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+known_fail	manifest.yaml:700	C/tests/api-cluster.js:153	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+known_fail	manifest.yaml:701	C/tests/api-cluster.js:197	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+known_fail	manifest.yaml:718	C/tests/api-domains.js:374	Метки сервера: PATCH; детектор просит метку, сервера нет — faultText
+known_fail	manifest.yaml:719	C/tests/api-cluster.js:124	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+known_fail	manifest.yaml:720	C/tests/api-domains.js:211	Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422
+known_fail	manifest.yaml:721	C/tests/api-domains.js:230	Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID_IP
+known_fail	manifest.yaml:722	C/tests/api-cluster.js:112	Определение модели: логин и пароль необязательны, без них система вправе не назвать
+known_fail	manifest.yaml:724	C/tests/api-cluster.js:169	Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders
+known_fail	manifest.yaml:731	C/tests/api-domains.js:150	Серверы: принять в домен и исключить — перенос (move): версия +1
+known_fail	manifest.yaml:733	C/tests/api-cluster.js:187	Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте
+known_fail	manifest.yaml:734	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+stand_known_fail	manifest.yaml:741	C/tests/api-domains.js:150	Серверы: принять в домен и исключить — перенос (move): версия +1
+stand_known_fail	manifest.yaml:742	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+known_fail	manifest.yaml:799	C/tests/api-domains.js:348	Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422
+known_fail	manifest.yaml:807	C/tests/api-domains.js:105	Область системы: вид только со снятыми vms.domain/1 и vms.folder/1 — не область и не папка
+known_fail	manifest.yaml:809	C/tests/api-domains.js:398	Домен: потеря связи — только свой кластер, чужое не удалено, stream.reset
+known_fail	manifest.yaml:810	C/tests/api-domains.js:336	Папка: удалить вместе с подпапками, устройства остаются; без версии — 428
+known_fail	manifest.yaml:815	C/tests/api-domains.js:88	Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412
+known_fail	manifest.yaml:816	C/tests/api-domains.js:241	Сервер: PATCH — имя, роль и сеть (если система их умеет); неизвестная роль — 422
+known_fail	manifest.yaml:850	C/tests/api-domains.js:185	Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения
+known_fail	manifest.yaml:851	C/tests/api-domains.js:201	Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется
+known_fail	manifest.yaml:852	C/tests/api-domains.js:254	Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE
+known_fail	manifest.yaml:853	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+known_fail	manifest.yaml:854	C/tests/api-domains.js:306	Папка: переименовать, очистить, задать состав (Unit.folders); устройство чужого домена — отказ
+known_fail	manifest.yaml:861	C/tests/api-cluster.js:24	Камера-кластер: правка принята — 409 SERVER_OFFLINE с kept, применится с периодом; повтор тот же, другая — 412; шаг операции
+known_fail	manifest.yaml:862	C/tests/api-cluster.js:153	Приём шагом move операции: итог шага называет затронутый объект; сервер-камера — createdId камеры, которой он стал
+known_fail	manifest.yaml:863	C/tests/api-cluster.js:197	Папки — не запись на сервер устройства: шаги folders и patch {folders}, PATCH {folders} при молчащем сервере проходят, как состав папки в базе
+known_fail	manifest.yaml:877	C/tests/api-domains.js:374	Метки сервера: PATCH; детектор просит метку, сервера нет — faultText
+known_fail	manifest.yaml:878	C/tests/api-cluster.js:124	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+known_fail	manifest.yaml:879	C/tests/api-domains.js:211	Серверы: опрос адресов (команда probe) — в домене, найден, не отвечает; лишние адреса — 422
+known_fail	manifest.yaml:880	C/tests/api-domains.js:230	Серверы: завести по адресу — нераспределённый в домене; тот же адрес — ADDRESS_TAKEN; неверный — INVALID_IP
+known_fail	manifest.yaml:881	C/tests/api-cluster.js:112	Определение модели: логин и пароль необязательны, без них система вправе не назвать
+known_fail	manifest.yaml:883	C/tests/api-cluster.js:169	Папки без связи с доменом: 409 SERVER_OFFLINE, шаг fail, создание с папкой — строка fail SERVER_OFFLINE /folders
+known_fail	manifest.yaml:890	C/tests/api-domains.js:150	Серверы: принять в домен и исключить — перенос (move): версия +1
+known_fail	manifest.yaml:892	C/tests/api-cluster.js:187	Папки без связи с доменом, перенос: 409 SERVER_OFFLINE, шаг move — fail, папка на месте
+known_fail	manifest.yaml:893	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+known_fail	manifest.yaml:920	C/tests/api-cluster.js:74	Камера w2c: адресные поля не пишутся, молчание — DEVICE_OFFLINE, движение арендой недоступно, пресет можно
+known_fail	manifest.yaml:922	C/tests/api-domains.js:775	Опции домена: шаблон экспорта (B20) — ориентация, шрифт, цвет, водяной знак; область — 422 area; файлы фона и знака — id из POST /files, тип и наличие проверяются
+known_fail	manifest.yaml:923	C/tests/api-domains.js:798	Опции домена: шаблон экспорта (B20) — начертание шрифта и места трёх блоков PDF (комментарий, кадр, дата и время); блок с левой границей не меньше правой — 422 area
+stand_known_fail	manifest.yaml:939	C/tests/api-domains.js:150	Серверы: принять в домен и исключить — перенос (move): версия +1
+stand_known_fail	manifest.yaml:940	C/tests/api-domains.js:276	Порядок доменов и серверов по профилю — как /domains и /servers базы: порядок таблицы, принятый и исключённый сервер — последним
+
+FIXTURE one-domain
+units=343 domains=1 servers=24
+discovery=0 network=0 licenses=0 licenseKeys=0
+domainsOrder=["10000001-0000-4000-8000-000000000000"]
+serversOrder=["20000001-0000-4000-8000-000000000000", "20000004-0000-4000-8000-000000000000", "20000005-0000-4000-8000-000000000000", "20000006-0000-4000-8000-000000000000", "20000007-0000-4000-8000-000000000000", "20000013-0000-4000-8000-000000000000", "20000014-0000-4000-8000-000000000000", "20000015-0000-4000-8000-000000000000", "20000016-0000-4000-8000-000000000000", "20000017-0000-4000-8000-000000000000", "20000018-0000-4000-8000-000000000000", "20000019-0000-4000-8000-000000000000", "20000020-0000-4000-8000-000000000000", "20000021-0000-4000-8000-000000000000", "20000022-0000-4000-8000-000000000000", "20000023-0000-4000-8000-000000000000", "20000024-0000-4000-8000-000000000000", "20000025-0000-4000-8000-000000000000", "20000026-0000-4000-8000-000000000000", "20000027-0000-4000-8000-000000000000", "20000028-0000-4000-8000-000000000000", "20000029-0000-4000-8000-000000000000", "20000030-0000-4000-8000-000000000000", "20000031-0000-4000-8000-000000000000"]
+domainKind={"implements": ["core.domain/1", "vms.scenarios/1", "vms.relays/1", "vms.domain.storage/1", "vms.domain.alarms/1", "vms.domain.ptz/1", "vms.domain.time/1", "vms.domain.maps/1", "vms.domain.export/1", "vms.domain.video/1"], "capabilities": ["rename"], "nameSchema": {"maxLength": 100}}
+serverKind={"implements": ["vms.server/1", "vms.webserver/1"], "capabilities": ["create", "rename", "move"], "actions": ["probe", "program", "service", "webcert.set", "webcert.remove", "setLogLevel", "clearLogs", "neural.listModels", "neural.checkModel"]}
+serverProperties=["allocated", "clientVersion", "computeDevices", "detectorPackVersion", "dns", "driversPackVersion", "gateway", "hostname", "ip", "labels", "logBytes", "logFiles", "logLevel", "logLevelBase", "logOldestAt", "netmask", "networkInterface", "networkInterfaces", "os", "port", "portRangeSize", "publicIp", "role", "state", "stateText", "version", "webServer"]
+ipScanMax=1024

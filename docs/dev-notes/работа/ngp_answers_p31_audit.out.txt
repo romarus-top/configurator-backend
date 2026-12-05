@@ -1,0 +1,350 @@
+== Опорные утверждения ==
+[ok] P/domain/DomainManager.proto:31 ← rpc ProclaimDomain
+[ok] P/domain/DomainManager.proto:46 ← message Node
+[ok] P/domain/DomainManager.proto:85 ← message EnumerateNodesResponse
+[ok] P/domain/DomainManager.proto:155 ← message ProclaimDomainRequest
+[ok] NBL/DomainManager.cpp:540 ← GenerateUUIDString
+[ok] NBL/DomainManager.cpp:542 ← credentialsProvided
+[ok] NBL/DomainManager.cpp:602 ← NODE_IS_NOT_FREE
+[ok] NBL/DomainManager.cpp:618 ← authenticateWithUserAndPassword
+[ok] NBL/DomainConfigurator.cpp:122 ← virtual std::string AddUnit
+[ok] NBL/DomainConfigurator.cpp:126 ← proclaimDomain
+[ok] NBL/DomainConfigurator.cpp:147 ← friendlyName
+[ok] NBL/DomainConfigurator.cpp:168 ← SetFriendlyName
+[ok] NBL/DomainConfigurator.cpp:195 ← PrepareRemoveUnit
+[ok] NBL/DomainConfigurator.cpp:197 ← return false
+[ok] NBL/DomainConfigurator.cpp:269 ← ForwardRequestToRemoteNode
+[ok] NBL/DomainConfigurator.cpp:282 ← changeFriendlyName
+[ok] IS/HostAgent.cpp:585 ← GetDomain()
+[ok] IS/HostAgent.cpp:598 ← AddNode(newDomainName
+[ok] SM/ConfigurationImpl.cpp:846 ← CreateNewConfiguration
+[ok] SM/ConfigurationImpl.cpp:851 ← SRole admin
+[ok] SM/ConfigurationImpl.cpp:857 ← SUser rootUser
+[ok] IS/SecurityManager.cpp:763 ← ProclaimAdmin
+[ok] IS/SecurityManager.cpp:770 ← CreateNewAuthBackend
+[ok] IS/DomainConfig.h:31 ← FriendlyName
+[ok] IS/DomainConfig.h:37 ← friendly_name
+[ok] IS/DomainConfig.h:84 ← FriendlyName = friendlyName
+[ok] NBL/NodeStatesWatchdog.cpp:352 ← Include<InfraServer::ObjName>
+[ok] NBL/NodeStatesWatchdog.cpp:412 ← GetFriendlyName()
+[ok] NBL/NodeStatesWatchdog.cpp:499 ← Domain.DisplayName
+[ok] NBL/NodeStatesWatchdog.cpp:540 ← actualNodesList.count
+[ok] NBL/NodeStatesWatchdog.cpp:545 ← HOST_STOPPED
+[ok] NBL/NodeStatesWatchdog.cpp:547 ← nodes.erase
+[ok] IS/TicketArchive.cpp:432 ← t.IsExclusion()
+[ok] IS/TicketArchive.cpp:433 ← m_tickets.clear()
+[ok] IS/HomelessDomainState.cpp:291 ← Archive("", false)
+[ok] NBL/AuthMetadataProcessor.cpp:22 ← DomainManager/ProclaimDomain
+[ok] P/discovery/Discovery.proto:48 ← message DiscoveryRequest
+[ok] P/discovery/Discovery.proto:78 ← rpc DiscoverNode
+[ok] P/discovery/Discovery.proto:81 ← rpc GetNodeDiscoveryProgress
+[ok] DI3/CDiscovery.cpp:501 ← m_discoveryProgress
+[ok] DI3/CDiscovery.cpp:503 ← m_deviceInfoCache
+[ok] DI3/CDiscovery.cpp:519 ← EP_NEVER_RAN
+[ok] DI3/CDiscovery.cpp:620 ← m_deviceInfoCache
+[ok] DI3/CDiscovery.cpp:677 ← EP_RUNNING
+[ok] DI3/CDiscovery.cpp:682 ← ENotReady
+[ok] DI3/CDiscovery.cpp:684 ← client->StartDiscovery()
+[ok] DI3/CDiscovery.cpp:693 ← m_deviceInfoCache.length(0)
+[ok] DI3/CDiscovery.cpp:699 ← stopIfAbandonedAfterTimeoutMillisec
+[ok] DI3/CDiscovery.cpp:709 ← scheduleConfirmationCheck
+[ok] DI3/CDiscovery.cpp:726 ← result = m_deviceInfoCache
+[ok] DI3/CDiscovery.cpp:775 ← m_confirmationCheckTimer.expires_after
+[ok] DI3/CDiscovery.cpp:785 ← StopDiscovery(nullptr)
+[ok] DI3/CDiscovery.cpp:495 ← m_deviceSearchTimeoutSec = 30
+[ok] DI3/CDiscovery.cpp:658 ← deviceManager->StopSearch()
+[ok] DI3/CDiscovery.cpp:817 ← dm->StopSearch()
+[ok] NBL/DiscoveryService.cpp:28 ← SLEEP_TIMEOUT = 1000
+[ok] NBL/DiscoveryService.cpp:40 ← PROGRESS_STATE_INTERRUPTED
+[ok] NBL/DiscoveryService.cpp:226 ← SLEEP_TIMEOUT * 3
+[ok] NBL/DiscoveryService.cpp:236 ← grpc::UNAVAILABLE
+[ok] NBL/DiscoveryService.cpp:306 ← GetDiscoveryProgress()
+[ok] NBL/DiscoveryService.cpp:307 ← GetDiscoveryResult()
+[ok] NBL/DiscoveryService.cpp:325 ← EP_COMPLETED
+[ok] NBL/DiscoveryService.cpp:328 ← CancelPromise
+[ok] NBL/DiscoveryService.cpp:330 ← return; // cancelled
+[ok] P/license/LicenseService.proto:141 ← message LicenseKeyResponse
+[ok] P/license/LicenseService.proto:161 ← message Constraint
+[ok] P/license/LicenseService.proto:173 ← message LeaseInfo
+[ok] P/license/LicenseService.proto:175 ← string feature
+[ok] P/license/LicenseService.proto:176 ← int32 count
+[ok] P/license/LicenseService.proto:201 ← LeasesInfo acquired
+[ok] P/license/LicenseService.proto:202 ← Constraints total
+[ok] P/license/LicenseService.proto:241 ← message LicenseKeyInfoResponse
+[ok] P/license/LicenseService.proto:265 ← message GetDomainLicenseKeyInfoResponse
+[ok] P/license/LicenseService.proto:374 ← rpc GetDomainLicenseKeyInfo
+[ok] NBL/LicenseService.cpp:249 ← GetKeyBitstream()
+[ok] NBL/LicenseService.cpp:323 ← GetGlobalConstraints()
+[ok] NBL/LicenseService.cpp:366 ← No node is specified
+[ok] NBL/LicenseService.cpp:420 ← GetAcquiredLeasesInfo
+[ok] NBL/LicenseService.cpp:429 ← GetConstraints
+[ok] NBL/LicenseService.cpp:487 ← DistributeLicenseKey(da)
+[ok] NBL/LicenseService.cpp:523 ← DEMO_LICENSE_NAME
+[ok] NBL/LicenseService.cpp:537 ← DistributeLicenseKey(da)
+[ok] NBL/LicenseService.cpp:607 ← GetLicenseKeyInfo()
+[ok] NBL/LicenseService.cpp:658 ← EnumerateHostStatuses
+[ok] NBL/LicenseService.cpp:670 ← grpc::UNAVAILABLE
+[ok] NBL/LicenseService.cpp:692 ← mutable_key_info
+[ok] NBL/LicenseService.cpp:869 ← HasUnrestrictedAccess
+[ok] IS/LicenseService.cpp:185 ← GetGlobalConstraints
+[ok] IS/LicenseService.cpp:205 ← GetConstraints
+[ok] IS/LicenseService.cpp:213 ← GetNodeConstraints
+[ok] IS/LicenseService.cpp:238 ← liRaw.feature
+[ok] IS/LicenseService.cpp:240 ← liRaw.leaseId
+[ok] P/events/Events.proto:95 ← ET_LicenseServiceEvent = 48
+[ok] P/events/Events.proto:429 ← oneof reporter
+[ok] P/events/Events.proto:435 ← oneof value
+[ok] P/events/Events.proto:438 ← RestrictionsUpdated restrictions_updated
+[ok] NBL/EventTransform.cpp:666 ← LS_RestrictionsUpdated
+[ok] NBL/EventTransform.cpp:667 ← mutable_restrictions_updated
+[ok] ../ngp.axxon/CIS/LicenseService/src/LeaseProducerBase.cpp:48 ← OnUpdateRestrictions
+[ok] ../ngp.axxon/CIS/LicenseService/src/LeaseProducerBase.cpp:50 ← LS_RestrictionsUpdated
+[ok] P/config/ServerSettings.proto:27 ← map<string, LogLevel>
+[ok] P/config/ServerSettings.proto:40 ← repeated string failed_nodes
+[ok] P/config/ServerSettings.proto:56 ← rpc GetLogLevel
+[ok] P/config/ServerSettings.proto:63 ← rpc SetLogLevel
+[ok] P/config/ServerSettings.proto:70 ← rpc DropLogs
+[ok] NBL/ServerSettings.cpp:99 ← LogLevel()
+[ok] NBL/ServerSettings.cpp:123 ← ChangeLogLevel
+[ok] NBL/ServerSettings.cpp:149 ← DropLogs()
+[ok] EM2/ExecutionManager.cpp:399 ← EMCommand::LogLevel
+[ok] EM2/ExecutionManager.cpp:405 ← GetMaxLevel()
+[ok] EM2/ExecutionManager.cpp:417 ← EMCommand::DropLogs
+[ok] EM2/ExecutionManager.cpp:1279 ← DropAndRotateLogs()
+[ok] EM2/ExecutionManager.cpp:1281 ← DropLogsAndReopenLogChannels()
+[ok] AH/src/AppHost.cpp:230 ← PARAM_NGP_LOG_LEVEL
+[ok] AH/src/AppHost.cpp:307 ← nDebugLevel
+[ok] RC/src/Envar.cpp:428 ← NgpLogLevel
+[ok] RC/src/Envar.cpp:1386 ← NGP_DOMAIN_VERIFICATION_PERIOD_MS
+[ok] IS/HostAgent.cpp:1195 ← ComputerName
+[ok] IS/HostAgent.cpp:1196 ← NgpVersion
+[ok] IS/HostAgent.cpp:1207 ← GetInstalledAxxonAddonVersions
+[ok] IS/HostAgent.cpp:1213 ← addonPrefix
+[ok] HP/CommonPlugin.cpp:29 ← addon__IPDriverPack
+[ok] HP/CommonPlugin.cpp:30 ← addon__DetectorPack
+[ok] HP/CommonPlugin.cpp:102 ← DriverPackVersion
+[ok] HP/CommonPlugin.cpp:105 ← DetectorPackVersion
+[ok] NBL/DomainService.cpp:172 ← GetAvailableNodes()
+[ok] NBL/DomainService.cpp:434 ← node_name()
+[ok] NBL/DomainService.cpp:460 ← set_computer_name
+[ok] NBL/DomainService.cpp:461 ← set_server_version
+[ok] NBL/DomainService.cpp:474 ← AdditionalInfo.length()
+[ok] P/domain/Domain.proto:1149 ← message GetSelfInfoResponse
+[ok] P/domain/Domain.proto:1235 ← rpc GetSelfInfo
+[ok] NBL/NodeService.cpp:585 ← set_node_name
+[ok] NBL/NodeService.cpp:586 ← set_domain
+[ok] NBL/NodeService.cpp:587 ← set_native_bl_endpoints
+[ok] NBL/NodeService.cpp:1717 ← req.node_name()
+[ok] NBL/NodeService.cpp:1735 ← GetSelfInfo()
+[ok] NBL/DomainManager.cpp:276 ← GetSelfInfo()
+[ok] NBL/DomainManager.cpp:308 ← DomainName
+[ok] NBL/DomainManager.cpp:311 ← NODE_IS_NOT_FREE
+[ok] NBL/DomainManager.cpp:334 ← DistributeTickets
+[ok] IS/Domain.cpp:1205 ← t.IsExclusion()
+[ok] IS/Domain.cpp:1211 ← actualMembers.insert
+[ok] IS/Domain.cpp:1217 ← MemberCrashed
+[ok] IS/Domain.cpp:1253 ← Cleanup staled nodes
+[ok] IS/Domain.cpp:1264 ← NodeRemoved
+[ok] IS/NodeNotifier.h:94 ← NodeStopped
+[ok] IS/NodeNotifier.h:96 ← m_nodeStatuses.erase
+[ok] NBL/ConfigurationService.cpp:141 ← add_unreachable_objects
+[ok] NBL/ConfigurationService.cpp:153 ← CONFIG_ERROR_UNKNOWN
+[ok] NBL/ConfigurationService.cpp:154 ← fanout request has failed
+[ok] NBL/ConfigurationService.cpp:165 ← req.removed()
+[ok] NBL/ConfigurationService.cpp:169 ← CONFIG_ERROR_UNKNOWN
+[ok] NBL/ConfigurationService.cpp:2074 ← SendFanoutRequest
+[ok] P/domain/Domain.proto:217 ← message Relay
+[ok] P/domain/Domain.proto:355 ← repeated Relay relay
+[ok] P/domain/Domain.proto:419 ← repeated Relay relay
+[ok] NBL/ComponentModel.cpp:1047 ← StateControl.relay
+[ok] NBL/ComponentModel.cpp:1062 ← IoDeviceChannel
+Всего опор: 159, расхождений: 0
+
+== Ссылки заметки ==
+заметка:28 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:533-626 | void proclaimDomainHandler(
+заметка:28 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:122-128 | virtual std::string AddUnit(const std::string& parentUnit, const bl::config::Unit* added,
+заметка:28 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:263-286 | std::string proclaimDomain(const std::string& parentUnit, const bl::config::Unit* added,
+заметка:29 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:145-193 | void changeFriendlyName(const bl::config::Unit* unit, NGrpcHelpers::YieldContext const& yi
+заметка:29 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:35-38 | {
+заметка:30 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:195-204 | virtual bool PrepareRemoveUnit(const bl::config::Unit* removed, BatchLoader& loader, PSess
+заметка:31 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:370-463 | void dropNodeHandler(bl::domain::DropNodeRequest const& req, bl::domain::DropNodeResponse&
+заметка:31 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:295-338 | std::string realNodeName = nodeStatus->HostName.in();
+заметка:32 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:383-408 | auto stateSnapshot = m_stateWatchdog->GetSnapshot(ctx.yield()).get();
+заметка:33 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:39-54 | message Domain
+заметка:33 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:81-97 | message EnumerateNodesRequest
+заметка:34 ../ngp.axxon/CIS/InfraServer/DomainConfig.h:70-97 | std::wstring GetFriendlyName()
+заметка:38 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:155-179 | message ProclaimDomainRequest
+заметка:38 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:540-543 | const std::string newDomainName = NCrypto::GenerateUUIDString();
+заметка:38 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:15-25 | const std::set<std::string_view> NonAuthenticatedMethods = {
+заметка:38 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:570-604 | InfraServer::Domain_var d = nullptr;
+заметка:38 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:577-610 | InfraServer::Domain* Proclaim(const char* newDomainName, bool explicitly) override
+заметка:40 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:560-584 | if (credentialsProvided)
+заметка:40 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:616-626 | if (credentialsProvided)
+заметка:40 ../ngp.axxon/CIS/InfraServer/SecurityManager.cpp:763-777 | bool ProclaimAdmin(const CORBA::WChar* rootUsername, const CORBA::WChar* encodedRootPasswo
+заметка:40 ../ngp.axxon/CIS/SecurityManager/ConfigurationImpl.cpp:846-864 | IConfiguration* CreateNewConfiguration(const std::string& revision, const std::string& roo
+заметка:44 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:263-286 | std::string proclaimDomain(const std::string& parentUnit, const bl::config::Unit* added,
+заметка:48 ../ngp.axxon/CIS/InfraServer/DomainConfig.h:29-44 | struct SDomainConfig
+заметка:48 ../ngp.axxon/CIS/InfraServer/DomainConfig.h:62-85 | explicit CDomainConfig(NCorbaHelpers::IContainer *container, NCommonNotification::PEventSu
+заметка:48 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:400-418 | InfraServer::HostAgent_var ha = NCorbaHelpers::ResolveServantOrThrow<InfraServer::HostAgen
+заметка:48 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:498-500 | copy->Domain.Name = domainName;
+заметка:48 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:35-38 | {
+заметка:48 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:208-223 | void fillDomainUnit(bl::config::UnitDescriptor* domainUnit, NGrpcHelpers::YieldContext con
+заметка:50 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:145-193 | void changeFriendlyName(const bl::config::Unit* unit, NGrpcHelpers::YieldContext const& yi
+заметка:50 ../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:586-601 | void SetFriendlyName(const CORBA::WChar* friendlyName) override
+заметка:50 ../ngp.axxon/CIS/InfraServer/DomainConfig.h:76-97 | void SetFriendlyName(const std::string& name, const std::wstring &friendlyName)
+заметка:52 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:36-49 | class CEventConsumerSink : public NCommonNotification::IEventConsumerSink
+заметка:52 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:341-369 | auto initConsumerSubCall = [&](const char* eventSupplier, bool isLocalScope)
+заметка:52 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:498-553 | copy->Domain.Name = domainName;
+заметка:56 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:410-463 | auto operation = [&]() -> bool
+заметка:56 ../ngp.axxon/CIS/InfraServer/TicketArchive.cpp:430-433 | void SaveTicket(const boost::mutex::scoped_lock &lock, const TTicket &t)
+заметка:56 ../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:143-171 | void CheckState()
+заметка:56 ../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:197-208 | if (newDomainName.empty())
+заметка:56 ../ngp.axxon/CIS/InfraServer/HomelessDomainState.cpp:35-61 | public:
+заметка:56 ../ngp.axxon/CIS/InfraServer/HomelessDomainState.cpp:119-130 | virtual bool Activate()
+заметка:56 ../ngp.axxon/CIS/InfraServer/HomelessDomainState.cpp:277-299 | bool ArchiveSharedDatabase()
+заметка:60 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:104-126 | void fillResponse(SNodesState const& nodesState, bl::domain::EnumerateNodesResponse& resp,
+заметка:60 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54 | message Node
+заметка:60 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1693-1718 | message HostStatus
+заметка:81 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:486-512 | class CIPINT30DiscoveryModule : public POA_Discovery::AMH_DeviceDiscovery
+заметка:81 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:614-632 | void DeviceFound(const Discovery::DeviceInformation& result) override
+заметка:81 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:721-730 | void GetDiscoveryResult(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client) override
+заметка:81 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:582-604 | void Finished(NDiscovery::EDiscoveryModuleCallbackError errorCode) override
+заметка:81 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:296-331 | while (true)
+заметка:83 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:25-29 | // Timeout 10 seconds.
+заметка:83 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:266-318 | void GetDiscoveryProgressHandler(
+заметка:85 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:500-521 | boost::mutex                    m_discoveryProgressMutex;
+заметка:85 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:548-551 | m_discoveryProgress.State = Discovery::EP_NEVER_RAN;
+заметка:85 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:31-41 | bl::discovery::EProgressState convertDiscoveryState(const Discovery::ProgressState& state)
+заметка:87 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:671-696 | void StartDiscovery(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client, ::CORBA::Lon
+заметка:91 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:671-685 | void StartDiscovery(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client, ::CORBA::Lon
+заметка:91 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:226-240 | dp->StartDiscovery(static_cast<::CORBA::Long>(SLEEP_TIMEOUT * 3));
+заметка:97 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:74-83 | service DiscoveryService
+заметка:97 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:322-331 | if (newData && !NGrpcHelpers::AsyncWrite(resp, packet, ctx.yield(), std::chrono::milliseco
+заметка:99 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:25-29 | // Timeout 10 seconds.
+заметка:99 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:222-227 | Discovery::DeviceDiscovery_var dp = NCorbaHelpers::ResolveServant<Discovery::DeviceDiscove
+заметка:99 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:705-719 | void GetDiscoveryProgress(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client) overri
+заметка:99 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:768-787 | void scheduleConfirmationCheck(const std::lock_guard<std::mutex>&)
+заметка:99 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:635-669 | void StopDiscovery(Discovery::AMH_DeviceDiscoveryResponseHandler_ptr client) override
+заметка:99 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:494-506 | // The number of seconds for search or autodetect operation.
+заметка:99 ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:790-827 | void startDiscovery(NDiscovery::IDiscoverHandler* handler)
+заметка:105 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/discovery/Discovery.proto:48-51 | message DiscoveryRequest
+заметка:105 ../ngp.axxon/BL/NativeBL/DiscoveryService.cpp:252-264 | void DiscoverNodeHandler(
+заметка:129 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:112-114 | message LicenseKeyRequest
+заметка:129 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:141-144 | message LicenseKeyResponse
+заметка:129 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:237-260 | void LicenseKeyHandler(const bl::license::LicenseKeyRequest& req,
+заметка:130 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:241-258 | message LicenseKeyInfoResponse
+заметка:130 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:595-641 | void LicenseKeyInfoHandler(const bl::license::LicenseKeyInfoRequest& req,
+заметка:131 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:260-281 | // Request message for the `GetDomainLicenseKeyInfo` method.
+заметка:131 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:644-716 | void GetDomainLicenseKeyInfoHandler(const bl::license::GetDomainLicenseKeyInfoRequest& req
+заметка:132 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:310-340 | void GetGlobalRestrictionsHandler(const bl::license::GetGlobalRestrictionsRequest& req
+заметка:133 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:160-215 | // Constraint is a unit of information about licensing functionality (feature) from licens
+заметка:133 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:400-457 | auto corbaCallResultFuture = NGrpcHelpers::AsyncRun(
+заметка:133 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:354-370 | NNativeBL::TNodeRequestMap<TRequest> redirectRequests {};
+заметка:134 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:172-182 | // LeaseInfo is a unit of information about one issued lease by ngp LicenseService
+заметка:134 ../ngp.axxon/CIS/InfraServer/LicenseService.cpp:225-243 | InfraServer::LicenseService::LeaseInfoSeq* GetAcquiredLeasesInfo(const char* nodeName) ove
+заметка:137 ../ngp.axxon/CIS/InfraServer/LicenseService.cpp:185-223 | InfraServer::LicenseService::ConstraintSeq* GetGlobalConstraints() override
+заметка:139 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:607-624 | InfraServer::LicenseService::LicenseKeyInfo_var cLicenseKeyInfo = m_ls->GetLicenseKeyInfo(
+заметка:198 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:93-98 | ET_AcfaComponentChangedEvent = 47;
+заметка:198 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:396-441 | message LicenseServiceEvent
+заметка:198 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:624-672 | void licenseInfoConvertor(const InfraServer::LicenseService::LS_Status corbaStatus, ::axxo
+заметка:198 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2954-2978 | bool Converter::transform(const InfraServer::LicenseService::LS_EventStatusChanging& in, :
+заметка:198 ../ngp.axxon/CIS/LicenseService/src/LeaseProducerBase.cpp:42-70 | void CStateNotifier::SendStatus(const InfraServer::LicenseService::LS_Status newStatus)
+заметка:202 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:122-125 | message DistributeLicenseKeyRequest
+заметка:202 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/license/LicenseService.proto:217-223 | message DistributeLicenseKeyResponse
+заметка:202 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:463-503 | void DistributeLicenseKeyHandler(const bl::license::DistributeLicenseKeyRequest& req,
+заметка:202 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:867-873 | void checkElevatedPrivilegesOrThrow(PSessionReader const& session) const
+заметка:202 ../ngp.axxon/BL/NativeBL/LicenseService.cpp:506-554 | void DropLicenseKeyHandler(const bl::license::DropLicenseKeyRequest& req,
+заметка:224 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1144-1155 | message GetSelfInfoRequest
+заметка:224 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:1207-1239 | // Service for working with specific ngp node
+заметка:224 ../ngp.axxon/BL/NativeBL/NodeService.cpp:583-603 | void setHostStatusInfo(const InfraServer::HostStatus& in, bl::events::HostStatus* out)
+заметка:224 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1711-1743 | void GetSelfInfoHandler(
+заметка:226 ../ngp.axxon/BL/NativeBL/NodeService.cpp:1717-1723 | if (!req.node_name().empty() && NRuntimeConfig::CEnvar::NgpNodeName() != req.node_name())
+заметка:226 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:15-25 | const std::set<std::string_view> NonAuthenticatedMethods = {
+заметка:228 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:267-313 | auto requestNodeStatus = [&]() -> InfraServer::HostStatus_var
+заметка:228 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:315-368 | auto operation = [&]() -> bool
+заметка:230 ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:289-324 | std::string addNodeToDomain(const std::string& parentUnit, const bl::config::Unit* added,
+заметка:230 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:278-287 | catch (CORBA::Exception const& err)
+заметка:230 ../ngp.axxon/BL/NativeBL/DomainManager.cpp:307-313 | // Check that the node is free.
+заметка:236 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:528-559 | message GetHostPlatformInfoRequest
+заметка:236 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:1184-1203 | ::InfraServer::PlatformInfo* CollectPlatformInfo(DECLARE_LOGGER_ARG, const std::string& ad
+заметка:236 ../ngp.axxon/BL/NativeBL/DomainService.cpp:429-461 | void GetPlatformInfoHandler(
+заметка:237 ../ngp.axxon/mmss/HttpPlugin/CommonPlugin.cpp:29-30 | const char* const DRIVERPACK_VERSION = "addon__IPDriverPack";
+заметка:237 ../ngp.axxon/mmss/HttpPlugin/CommonPlugin.cpp:99-105 | auto ai = res.additional_info();
+заметка:237 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:1172-1219 | void GetInstalledAxxonAddonVersions(DECLARE_LOGGER_ARG, std::map<std::string, std::string>
+заметка:238 ../ngp.axxon/mmss/HttpPlugin/CommonPlugin.cpp:29-30 | const char* const DRIVERPACK_VERSION = "addon__IPDriverPack";
+заметка:238 ../ngp.axxon/mmss/HttpPlugin/CommonPlugin.cpp:103-105 | v = ai.find(DETECTORPACK_VERSION);
+заметка:239 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:519-526 | message GetVersionRequest
+заметка:240 ../ngp.axxon/BL/NativeBL/DomainService.cpp:456-461 | resp.set_os_sys_name( platformInfo->OsSysName.in() );
+заметка:240 ../ngp.axxon/CIS/InfraServer/HostAgent.cpp:1184-1196 | ::InfraServer::PlatformInfo* CollectPlatformInfo(DECLARE_LOGGER_ARG, const std::string& ad
+заметка:241 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:56-68 | message NodeStateEnum
+заметка:241 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1693-1718 | message HostStatus
+заметка:242 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-78 | message Node
+заметка:244 ../ngp.axxon/CIS/InfraServer/DomainImpl.cpp:491-537 | ::InfraServer::HostStatusSeq* EnumerateHostStatuses(bool onlyOwned, bool compact) override
+заметка:244 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/DomainManager.proto:46-54 | message Node
+заметка:248 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ServerSettings.proto:54-75 | service ServerSettings
+заметка:248 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ServerSettings.proto:8-41 | enum LogLevel
+заметка:250 ../ngp.axxon/BL/NativeBL/ServerSettings.cpp:117-140 | void setLogLevel(const bl::config::SetLogLevelRequest& req, bl::config::SetLogLevelRespons
+заметка:250 ../ngp.axxon/CIS/ExecManager2/ExecutionManager.cpp:396-401 | void ChangeLogLevel(::CORBA::Long logLevel, ::CORBA::Long taoLevel) override
+заметка:250 ../ngp.axxon/CIS/ExecManager2/ExecutionManager.cpp:1284-1295 | void changeLogLevelCommand(const std::string&, IndexGenerator&, ServicesSet_t&, ServicesRe
+заметка:252 ../ngp.axxon/CIS/ExecManager2/ExecutionManager.cpp:403-406 | ::CORBA::Long LogLevel() override
+заметка:252 ../ngp.axxon/CIS/AppHost/src/AppHost.cpp:230-231 | if (vm.count(PARAM_NGP_LOG_LEVEL))
+заметка:252 ../ngp.axxon/CIS/AppHost/src/AppHost.cpp:307-314 | int nDebugLevel = vm.count(PARAM_NGP_LOG_LEVEL) ? NLogging::LogLevelFromString(vm[PARAM_NG
+заметка:252 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:428-429 | std::string CEnvar::NgpLogLevel() { return Get<std::string>("NGP_LOG_LEVEL", "WARN"); }
+заметка:254 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ServerSettings.proto:43-52 | message DropLogsRequest
+заметка:254 ../ngp.axxon/BL/NativeBL/ServerSettings.cpp:143-163 | void dropLogs(const bl::config::DropLogsRequest& req, bl::config::DropLogsResponse& res, c
+заметка:254 ../ngp.axxon/CIS/ExecManager2/ExecutionManager.cpp:414-419 | void DropLogs() override
+заметка:254 ../ngp.axxon/CIS/ExecManager2/ExecutionManager.cpp:1276-1282 | void dropLogsCommand(const std::string&, IndexGenerator&, ServicesSet_t&, ServicesRelSet_t
+заметка:276 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1189-1230 | void SyncNodeStatesImpl()
+заметка:276 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1171-1178 | void MemberStarted(const CNode& node, const std::string& domainName)
+заметка:276 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1221-1229 | if (it->second.Active)
+заметка:278 ../ngp.axxon/CIS/InfraServer/Domain.cpp:1253-1265 | // Cleanup staled nodes.
+заметка:278 ../ngp.axxon/CIS/InfraServer/NodeNotifier.h:86-97 | void NodeRemoved(const std::string& domainName, const CNode& node)
+заметка:278 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:535-553 | for (auto it = nodes.begin(); it != nodes.end();)
+заметка:278 ../ngp.axxon/BL/NativeBL/NodeStatesWatchdog.cpp:573-603 | // Send events
+заметка:280 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1384-1387 | std::chrono::milliseconds CEnvar::DomainVerificationPeriodMs() noexcept
+заметка:282 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1693-1718 | message HostStatus
+заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:135-144 | std::function<std::shared_ptr<bl::config::ListUnitsResponse>(bl::config::ListUnitsRequest 
+заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:487-507 | struct MergingOutputIteratorListUnits
+заметка:288 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:584-613 | for (const std::string& unitId : uidList)
+заметка:289 ../ngp.axxon/BL/NativeBL/DomainService.cpp:167-198 | void ListCamerasHandler(
+заметка:290 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 | std::function<std::shared_ptr<bl::config::internal::ChangeConfigResponse>(bl::config::Chan
+заметка:290 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2062-2085 | void ChangeConfigHandler(const bl::config::ChangeConfigRequest& req,
+заметка:290 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2087-2123 | void ChangeConfigStreamHandler(const bl::config::ChangeConfigRequest& req,
+заметка:314 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:217-224 | message Relay
+заметка:314 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:318-355 | message Camera
+заметка:314 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:392-424 | message CommonDevice
+заметка:314 ../ngp.axxon/BL/NativeBL/ComponentModel.cpp:1042-1064 | ComponentNamePair createRelayComponent(DECLARE_LOGGER_ARG, const Facility& f, const Offers
+
+Всего ссылок-диапазонов: 153 (уникальных 144), ошибок: 0
+
+== Структура и язык ==
+[ok] ## 1. Н-126.
+[ok] ## 2. Н-127.
+[ok] ## 3. Н-128.
+[ok] ## 4. Н-129.
+[ok] ## 5. Н-130.
+[ok] ## 6. Н-131.
+[ok] Действие контракта → источник NGP
+[ok] Однозначный вывод по `BUSY`
+[ok] Однозначный вывод по `stopDiscovery`
+[ok] ### 3.2. Пример ответов для поддельного NGP
+[ok] ## 7. Проверить на стенде
+[ok] ## 8. Итог для планировщика
+[ok] ## 9. Открытые вопросы
+[ok] ## 11. Источники и ревизии
+[ok] стендовая проверка П31-1
+[ok] стендовая проверка П31-2
+[ok] стендовая проверка П31-3
+[ok] стендовая проверка П31-4
+[ok] стендовая проверка П31-5
+[ok] стендовая проверка П31-6
+[ok] стендовая проверка П31-7
+[ok] стендовая проверка П31-8
+[ok] запрещённое слово: осуществляется
+[ok] запрещённое слово: в целях
+[ok] запрещённое слово: данный
+[ok] запрещённое слово: настоящий
+[ok] запрещённое слово: в рамках
+[ok] запрещённое слово: функционал
+[ok] запрещённое слово: оптимизация
+ИТОГ: опор 159, ссылок 153 (уникальных 144), расхождений 0
