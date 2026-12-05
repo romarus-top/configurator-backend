@@ -28,9 +28,15 @@ const (
 
 // Stepper реализует oprun.Stepper. Запись операции и аренда остаются у Runner.
 type Stepper struct {
-	idx     *index.Index
-	resolve time.Duration
-	answers *Answers
+	idx        *index.Index
+	resolve    time.Duration
+	answers    *Answers
+	serverInfo ServerInfo
+}
+
+// ServerInfo — команды сервера 1.4; *serverinfo.Service подходит.
+type ServerInfo interface {
+	SetLogLevel(ctx context.Context, serverUID, level string) error
 }
 
 // Answers помнит intent, на который NGP уже ответил отказом CONFIG_ERROR_UNKNOWN не от fanout (Р3-3).
@@ -72,6 +78,11 @@ func (s *Stepper) WithAnswers(answers *Answers) *Stepper {
 	if answers != nil {
 		s.answers = answers
 	}
+	return s
+}
+
+func (s *Stepper) WithServerInfo(serverInfo ServerInfo) *Stepper {
+	s.serverInfo = serverInfo
 	return s
 }
 

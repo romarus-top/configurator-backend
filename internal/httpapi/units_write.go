@@ -741,7 +741,7 @@ func itemProblem(item oprec.Item) error {
 	}
 	status := http.StatusUnprocessableEntity
 	switch code {
-	case "BUSY", "SELF_LOCKOUT", "SERVER_OFFLINE":
+	case "BUSY", "SELF_LOCKOUT", "SERVER_OFFLINE", "DEVICE_OFFLINE":
 		status = http.StatusConflict
 	case "VERSION_MISMATCH":
 		status = http.StatusPreconditionFailed
@@ -1121,6 +1121,9 @@ func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (
 	if !ok || len(descriptor.Scope) > 0 && !slices.Contains(descriptor.Scope, "unit") {
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Команда не найдена")
 	}
+	if entry.Kind == "server" && action == "probe" {
+		return s.probeServer(r.Context(), req.Params)
+	}
 	params := maps.Clone(req.Params)
 	if action == "probe" {
 		serverID, _ := params["serverId"].(string)
@@ -1140,7 +1143,7 @@ func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (
 		return nil, 0, err
 	}
 	var recs map[string]unitver.Record
-	if descriptor.Execution == "longRunning" {
+	if descriptor.Execution == "longRunning" || entry.Kind == "server" && action == "setLogLevel" {
 		versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
 		recs, err = versions.ReadKeys(r.Context(), s.KV, []string{uid})
 		if err != nil {
@@ -1294,6 +1297,9 @@ func actionResult(item oprec.Item) any {
 	value, ok := item.Params["result"]
 	if !ok {
 		return map[string]any{}
+	}
+	if object, ok := value.(map[string]any); ok {
+		return object
 	}
 	descriptions, ok := value.([]any)
 	if !ok || len(descriptions) == 0 {

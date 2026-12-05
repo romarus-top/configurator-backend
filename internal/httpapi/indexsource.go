@@ -58,7 +58,7 @@ func NewIndexSource(cache *index.Cache, source index.SnapshotSource) IndexSource
 
 // NewLiveIndexSource — как NewIndexSource, и после каждого чтения индекса просит live держать
 // его ключ живым (B4, план 0.3, раздел 3.3). live == nil — индекс живёт по сроку (ADR-005).
-// versions — версии камер и детекторов из SharedKV (BuildIndex).
+// versions — версии камер, детекторов и серверов из SharedKV (BuildIndex).
 func NewLiveIndexSource(cache *index.Cache, source index.SnapshotSource, versions *unitver.Store, live LiveIndex) IndexSource {
 	return NewSystemIndexSource(cache, source, versions, live, SystemIndexOptions{})
 }
@@ -76,7 +76,7 @@ func NewSystemIndexSource(cache *index.Cache, source index.SnapshotSource, versi
 // BuildIndex читает снимок домена от имени сеанса и строит индекс, перенося из prev
 // то, чего снимок не знает (index.Rebuild).
 //
-// versions != nil и source умеет SharedKV (unitver.KV) — версии камер и детекторов берутся из записей SharedKV
+// versions != nil и source умеет SharedKV (unitver.KV) — версии камер, детекторов и серверов берутся из записей SharedKV
 // (план 1.1, раздел 3.5): записи читаются до снимка, затем index.Load, index.Rebuild,
 // unitver.Observe и (*index.Index).WithVersions. Иначе версии — хэши записей (ADR-005).
 func BuildIndex(source index.SnapshotSource, versions *unitver.Store) func(context.Context, ngp.Session, *index.Index) (*index.Index, error) {

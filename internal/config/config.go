@@ -4,6 +4,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"time"
 
 	"configurator-backend/internal/netutil"
@@ -30,6 +31,8 @@ type Config struct {
 	// MissWait — CONFIGURATOR_MISS_WAIT: сколько путь записи ждёт объекты запроса в индексе после
 	// недавней записи на другом экземпляре (ADR-024); по умолчанию 1 с, «0» выключает, не больше 10 с.
 	MissWait time.Duration
+	// IPScanMax — CONFIGURATOR_IP_SCAN_MAX: предел адресов команды probe сервера; по умолчанию 1024.
+	IPScanMax int
 	// TestSupport — CONFIGURATOR_TEST_SUPPORT=1: служебные операции /test/*; только на loopback.
 	TestSupport bool
 	// TestResetURL — CONFIGURATOR_TEST_RESET_URL: адрес управления поддельным NGP для /test/reset.
@@ -100,10 +103,18 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 			Password: getenv("CONFIGURATOR_SYSTEM_NGP_PASSWORD"),
 		},
 		VisibilityAll:    getenv("CONFIGURATOR_VISIBILITY_ALL") == "1",
+		IPScanMax:        1024,
 		TestSupport:      getenv("CONFIGURATOR_TEST_SUPPORT") == "1",
 		TestResetURL:     getenv("CONFIGURATOR_TEST_RESET_URL"),
 		TestStand:        getenv("CONFIGURATOR_TEST_STAND"),
 		TestStandDesired: "tests/stand/desired.json",
+	}
+	if raw := getenv("CONFIGURATOR_IP_SCAN_MAX"); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil || value <= 0 {
+			return Config{}, fmt.Errorf("CONFIGURATOR_IP_SCAN_MAX: нужно положительное целое, получено %q", raw)
+		}
+		cfg.IPScanMax = value
 	}
 	if cfg.NGP.Node == "" {
 		cfg.NGP.Node = cfg.NGP.ServerName

@@ -341,7 +341,7 @@ func (i *Index) KVRevisions() map[string]string {
 	return revisions
 }
 
-// WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры и детекторы (ADR-008).
+// WithVersions подставляет версии <epoch>.<n> и props записей SharedKV в камеры, детекторы и серверы (ADR-008).
 // floor — индекс, версии которого нельзя откатить: запись той же epoch с меньшим n отвергается,
 // и объект остаётся с записью floor (содержимое и версия вместе). floor == nil — без сверки.
 // rejected — объекты с отвергнутой записью: индексу нужна пересборка.
@@ -352,7 +352,7 @@ func (i *Index) WithVersions(recs map[string]unitver.Record, floor *Index) (upda
 		stored, ok := i.entry(uid)
 		_, camera := i.cameraMeta.get(uid)
 		version := unitver.Version(rec)
-		if !ok || (!camera && stored.Kind != "det" && stored.Kind != "storage") || version == "" {
+		if !ok || (!camera && stored.Kind != "det" && stored.Kind != "storage" && stored.Kind != "server") || version == "" {
 			continue
 		}
 		entry := *stored
@@ -400,7 +400,7 @@ func applyRecord(entry Entry, rec unitver.Record, version string) Entry {
 		}
 	}
 	for name, value := range rec.Props {
-		if isServiceData(entry.Kind, name) && value != nil {
+		if (isServiceData(entry.Kind, name) || entry.Kind == "server" && name == "logLevel") && value != nil {
 			properties[name] = cloneProperty(value)
 		}
 	}
@@ -518,7 +518,7 @@ func withoutLostDetectors(idx *Index, read map[string]unitver.Record, versions *
 	return read
 }
 
-// BuildVersioned строит индекс со версиями камер и детекторов из SharedKV: записи читаются
+// BuildVersioned строит индекс со версиями камер, детекторов и серверов из SharedKV: записи читаются
 // до снимка, затем Load, Rebuild, unitver.Observe и WithVersions. kv == nil — версии-хэши ADR-005.
 // Ctx несёт токен пользователя.
 func BuildVersioned(ctx context.Context, source SnapshotSource, kv unitver.KV, versions *unitver.Store, prev *Index) (*Index, error) {

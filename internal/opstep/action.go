@@ -3,11 +3,13 @@ package opstep
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
+	"configurator-backend/internal/problem"
 )
 
 type actionSpec struct {
@@ -64,9 +66,42 @@ func (s *Stepper) execAction(ctx context.Context, conn *ngp.Conn, item oprec.Ite
 		finished := okResult(item)
 		finished.Item.Params = item.Params
 		return finished
+	case "setLogLevel":
+		level, _ := spec.Params["level"].(string)
+		if s.serverInfo == nil {
+			return failResult(item, "UPSTREAM_UNAVAILABLE", map[string]any{"reason": "serverInfoUnavailable"})
+		}
+		if err := s.serverInfo.SetLogLevel(ctx, item.TargetID, level); err != nil {
+			return actionError(item, err)
+		}
+		item.Params = map[string]any{"result": map[string]any{"level": level}}
+		finished := okResult(item)
+		finished.Item.Params = item.Params
+		finished.Unit = unitRelease(ctx, conn, item.TargetID, true)
+		if update, ok := finished.Unit[item.TargetID]; ok {
+			update.Update.SetProps = true
+			update.Update.Props = map[string]any{"logLevel": level}
+			finished.Unit[item.TargetID] = update
+		}
+		return finished
 	default:
 		return unsupported(item, spec.ID)
 	}
+}
+
+func actionError(item oprec.Item, err error) oprun.StepResult {
+	var p *problem.Problem
+	if errors.As(err, &p) {
+		params := make(map[string]any, len(p.Params)+1)
+		for name, value := range p.Params {
+			params[name] = value
+		}
+		if p.Field != "" {
+			params["field"] = p.Field
+		}
+		return failResult(item, p.Code, params)
+	}
+	return failResult(item, "UPSTREAM_UNAVAILABLE", nil)
 }
 
 func (s *Stepper) execFormat(ctx context.Context, conn *ngp.Conn, item oprec.Item) oprun.StepResult {

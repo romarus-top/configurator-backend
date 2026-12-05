@@ -124,12 +124,16 @@ func Rebuild(snapshot Snapshot, prev *Index) (*Index, error) {
 			uid = previousUID
 		}
 		nodeIDs[node.UID] = uid
+		properties := nodeProperties(node)
+		if node.Properties == nil {
+			keepServerInfoProperties(properties, prev, uid)
+		}
 		if err := b.add("Node", Entry{
 			UID:         uid,
 			NGPUID:      node.UID,
 			Name:        node.Name,
 			DomainID:    domainID,
-			Properties:  nodeProperties(node),
+			Properties:  properties,
 			Unreachable: missingNodes[node.UID],
 			Status:      Status{Link: nodeLink(node.State)},
 		}); err != nil {
@@ -796,6 +800,11 @@ func bindingRecordMode(properties map[string]any) (string, bool) {
 }
 
 func versionEntry(entry Entry) (string, error) {
+	if entry.Kind == "server" {
+		entry = cloneEntry(entry)
+		delete(entry.Properties, "state")
+		delete(entry.Properties, "stateText")
+	}
 	data, err := json.Marshal(entry)
 	if err != nil {
 		return "", err
@@ -1245,8 +1254,19 @@ func NodeNameOf(entry Entry) string {
 	return entry.Name
 }
 
+var serverInfoPropertyNames = []string{
+	"version", "clientVersion", "driversPackVersion", "detectorPackVersion", "hostname", "logLevel",
+}
+
 func nodeProperties(node Node) map[string]any {
 	properties := map[string]any{"allocated": node.Allocated}
+	for _, name := range serverInfoPropertyNames {
+		properties[name] = ""
+	}
+	for name, value := range node.Properties {
+		properties[name] = value
+	}
+	properties["state"], properties["stateText"] = ServerState(node.State)
 	if node.ID != "" {
 		properties[nodeNameProperty] = node.ID
 	}
@@ -1254,6 +1274,34 @@ func nodeProperties(node Node) map[string]any {
 		properties[diskProperty] = node.Disks
 	}
 	return properties
+}
+
+// ServerState проецирует состояние узла NGP в vms.server/1 1.4 (план 3.1, раздел 3.5).
+func ServerState(state string) (string, string) {
+	switch state {
+	case "STARTED":
+		return "active", "Работает"
+	case "STOPPED":
+		return "stopped", "Остановлен"
+	default:
+		return "noLink", "Нет связи"
+	}
+}
+
+// keepServerInfoProperties сохраняет кэш, когда пересборка идёт без serverinfo.Source.
+func keepServerInfoProperties(properties map[string]any, prev *Index, uid string) {
+	if prev == nil {
+		return
+	}
+	old, err := prev.Get(uid)
+	if err != nil {
+		return
+	}
+	for _, name := range serverInfoPropertyNames {
+		if value, ok := old.Properties[name]; ok {
+			properties[name] = value
+		}
+	}
 }
 
 // textSourceAccessPoint — точка журнала TextEvent источника кассы: последний шаг uid

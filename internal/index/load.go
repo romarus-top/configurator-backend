@@ -134,6 +134,17 @@ func Load(ctx context.Context, src SnapshotSource) (Snapshot, error) {
 		}
 	}
 
+	// X12: платформа и журнал читаются на сборке, а не на каждом GET /units.
+	if source, ok := src.(interface {
+		NodeProperties(context.Context, []Node) []map[string]any
+	}); ok {
+		properties := source.NodeProperties(ctx, snapshot.Nodes)
+		for i := range snapshot.Nodes {
+			if i < len(properties) {
+				snapshot.Nodes[i].Properties = properties[i]
+			}
+		}
+	}
 	loadNodeDisks(ctx, src, snapshot.Nodes, missingNodes)
 
 	storageNodes := make(map[string]string)

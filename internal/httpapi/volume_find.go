@@ -26,6 +26,9 @@ func (s *OperationService) directKindAction(ctx context.Context, idx *index.Inde
 	case kind == "archive.local" && action == "findVolumes":
 		items, err := s.findVolumes(ctx, idx, params)
 		return map[string]any{"result": map[string]any{"items": items}}, true, err
+	case kind == "server" && action == "probe":
+		body, _, err := s.probeServer(ctx, params)
+		return body, true, err
 	}
 	return nil, false, nil
 }

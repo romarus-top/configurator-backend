@@ -7,6 +7,7 @@ import (
 	"time"
 
 	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	"google.golang.org/grpc"
 )
 
 // NodeDialer открывает прямое соединение с узлом по адресу NativeBL.
@@ -31,6 +32,27 @@ func (d tlsNodeDialer) DialNode(_ context.Context, endpoint string) (*Conn, erro
 	cfg.ServerName = "api.ngp"
 	cfg.NodeDialer = nil
 	return Dial(cfg)
+}
+
+type targetMetadata struct{ endpoint string }
+
+func (m targetMetadata) GetRequestMetadata(context.Context, ...string) (map[string]string, error) {
+	return map[string]string{"x-fakengp-target": m.endpoint}, nil
+}
+func (targetMetadata) RequireTransportSecurity() bool { return true }
+
+type testTargetDialer struct{ cfg Config }
+
+// NewTestTargetDialer направляет probe на поддельный NGP из cfg.Addr и передаёт исходный адрес
+// цели в x-fakengp-target. Подключается только CONFIGURATOR_TEST_SUPPORT с поддельным NGP.
+func NewTestTargetDialer(cfg Config) NodeDialer {
+	return testTargetDialer{cfg: cfg}
+}
+
+func (d testTargetDialer) DialNode(_ context.Context, endpoint string) (*Conn, error) {
+	cfg := d.cfg
+	cfg.NodeDialer = nil
+	return Dial(cfg, grpc.WithPerRPCCredentials(targetMetadata{endpoint: endpoint}))
 }
 
 type cachingNodeDialer struct {
