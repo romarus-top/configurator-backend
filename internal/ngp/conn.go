@@ -40,6 +40,8 @@ type Config struct {
 	// Node — имя узла NGP, к которому подключён бакенд (EnumerateNodes.name). Бакенд жёстко связан
 	// с этим узлом: исключить его из домена шаг move отказывает (Г-10). Пусто — узел не известен.
 	Node string
+	// NodeDialer — прямое подключение к узлам. Пусто — TLS с корнем этой конфигурации и именем api.ngp.
+	NodeDialer NodeDialer
 }
 
 // Conn — соединение с NGP. Потоковые ListUnits* повторяются только для недочитанных uid.
@@ -53,6 +55,7 @@ type Conn struct {
 	timeout time.Duration
 	node    string
 	roots   rootCache
+	dialer  NodeDialer
 }
 
 // Node — имя узла NGP, к которому подключён бакенд (Config.Node); пусто, если не задано.
@@ -91,6 +94,10 @@ func Dial(cfg Config, extra ...grpc.DialOption) (*Conn, error) {
 	if err != nil {
 		return nil, fmt.Errorf("ngp: создание клиента: %w", err)
 	}
+	baseDialer := cfg.NodeDialer
+	if baseDialer == nil {
+		baseDialer = tlsNodeDialer{cfg: cfg}
+	}
 	return &Conn{
 		cc:      cc,
 		auth:    authpb.NewAuthenticationServiceClient(cc),
@@ -100,6 +107,7 @@ func Dial(cfg Config, extra ...grpc.DialOption) (*Conn, error) {
 		tz:      tzpb.NewTimeZoneManagerClient(cc),
 		timeout: timeout,
 		node:    cfg.Node,
+		dialer:  newCachingNodeDialer(baseDialer),
 	}, nil
 }
 

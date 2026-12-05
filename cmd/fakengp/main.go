@@ -32,13 +32,46 @@ func main() {
 	runServer()
 }
 
-func runServer() {
-	listen := flag.String("listen", "127.0.0.1:21109", "адрес gRPC с TLS")
-	control := flag.String("control", "127.0.0.1:21110", "адрес HTTP-управления (только loopback)")
-	caOut := flag.String("ca-out", "", "путь, куда записать PEM центра сертификации")
-	delay := flag.Duration("delay", 0, "задержка каждого RPC")
-	flag.Parse()
+type serverFlagConfig struct {
+	listen           string
+	control          string
+	caOut            string
+	delay            time.Duration
+	fixtureExtraPath string
+	fixtureExtra     []byte
+}
 
+func parseServerFlags(args []string) (serverFlagConfig, error) {
+	cfg := serverFlagConfig{}
+	flags := flag.NewFlagSet("fakengp", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	flags.StringVar(&cfg.listen, "listen", "127.0.0.1:21109", "адрес gRPC с TLS")
+	flags.StringVar(&cfg.control, "control", "127.0.0.1:21110", "адрес HTTP-управления (только loopback)")
+	flags.StringVar(&cfg.caOut, "ca-out", "", "путь, куда записать PEM центра сертификации")
+	flags.DurationVar(&cfg.delay, "delay", 0, "задержка каждого RPC")
+	flags.StringVar(&cfg.fixtureExtraPath, "fixture-extra", "", "JSON Merge Patch к one-domain при старте и сбросе")
+	if err := flags.Parse(args); err != nil {
+		return serverFlagConfig{}, err
+	}
+	if cfg.fixtureExtraPath != "" {
+		raw, err := os.ReadFile(cfg.fixtureExtraPath)
+		if err != nil {
+			return serverFlagConfig{}, fmt.Errorf("чтение -fixture-extra: %w", err)
+		}
+		cfg.fixtureExtra = raw
+	}
+	return cfg, nil
+}
+
+func loadInitialFixture(extra []byte) (*fakengp.Store, error) {
+	return fakengp.LoadFixtureLayers(data.OneDomain, extra)
+}
+
+func runServer() {
+	cfg, err := parseServerFlags(os.Args[1:])
+	if err != nil {
+		log.Fatal(err)
+	}
 	password := os.Getenv("FAKENGP_PASSWORD")
 	if password == "" {
 		log.Fatal("не задана переменная окружения FAKENGP_PASSWORD")
@@ -47,8 +80,8 @@ func runServer() {
 	if err != nil {
 		log.Fatalf("центр сертификации: %v", err)
 	}
-	if *caOut != "" {
-		if err := os.WriteFile(*caOut, ca.CertPEM(), 0o644); err != nil {
+	if cfg.caOut != "" {
+		if err := os.WriteFile(cfg.caOut, ca.CertPEM(), 0o644); err != nil {
 			log.Fatalf("запись --ca-out: %v", err)
 		}
 	}
@@ -58,27 +91,28 @@ func runServer() {
 	}
 	// Начальная учётка заменяется пользователями набора one-domain при Load.
 	srv := fakengp.New(fakengp.Options{
-		Users:    []fakengp.User{{ID: "00000000-0000-0000-0000-000000000001", Login: "root", Name: "root", Enabled: true}},
-		Password: password,
-		Delay:    *delay,
+		Users:        []fakengp.User{{ID: "00000000-0000-0000-0000-000000000001", Login: "root", Name: "root", Enabled: true}},
+		Password:     password,
+		Delay:        cfg.delay,
+		FixtureExtra: cfg.fixtureExtra,
 	})
-	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	st, err := loadInitialFixture(cfg.fixtureExtra)
 	if err != nil {
 		log.Fatalf("набор one-domain: %v", err)
 	}
 	if err := srv.Load(st); err != nil {
 		log.Fatalf("загрузка набора: %v", err)
 	}
-	lis, err := net.Listen("tcp", *listen)
+	lis, err := net.Listen("tcp", cfg.listen)
 	if err != nil {
 		log.Fatalf("listen: %v", err)
 	}
-	if !netutil.IsLoopbackAddr(*control) {
-		log.Fatalf("--control %q: управление слушает только loopback", *control)
+	if !netutil.IsLoopbackAddr(cfg.control) {
+		log.Fatalf("--control %q: управление слушает только loopback", cfg.control)
 	}
-	ctl := &http.Server{Addr: *control, Handler: srv.ControlHandler(), ReadHeaderTimeout: 5 * time.Second}
+	ctl := &http.Server{Addr: cfg.control, Handler: srv.ControlHandler(), ReadHeaderTimeout: 5 * time.Second}
 	go func() { log.Fatalf("управление: %v", ctl.ListenAndServe()) }()
-	log.Printf("поддельный NGP слушает %s (управление %s)", *listen, *control)
+	log.Printf("поддельный NGP слушает %s (управление %s)", cfg.listen, cfg.control)
 	if err := srv.GRPCServer(grpc.Creds(credentials.NewTLS(tlsCfg))).Serve(lis); err != nil {
 		log.Fatal(err)
 	}

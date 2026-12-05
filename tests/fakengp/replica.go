@@ -229,29 +229,30 @@ type replicaKV struct {
 }
 
 type replicaStore struct {
-	Users       []User            `json:"users"`
-	Timezone    string            `json:"timezone"`
-	MeUserID    string            `json:"meUserID"`
-	Domain      string            `json:"domain"`
-	Units       []Unit            `json:"units"`
-	ByUID       map[string]Unit   `json:"byUID"`
-	ByServer    map[string][]Unit `json:"byServer"`
-	Folders     []Folder          `json:"folders"`
-	Memberships []Membership      `json:"memberships"`
-	Cameras     []Camera          `json:"cameras"`
-	Storages    []Storage         `json:"storages"`
-	Volumes     []Volume          `json:"volumes"`
-	Bindings    []Binding         `json:"bindings"`
-	Detectors   []Detector        `json:"detectors"`
-	FreeNodes   []Unit            `json:"freeNodes"`
-	Hidden      map[string]bool   `json:"hidden"`
-	Stand       StandState        `json:"stand"`
-	Channels    int               `json:"channels"`
-	Revision    uint64            `json:"revision"`
-	DetectorSeq uint64            `json:"detectorSeq"`
-	SharedETags map[string]string `json:"sharedETags"`
-	Files       []FoundFile       `json:"files"`
-	PosDevices  []PosDevice       `json:"posDevices"`
+	Users             []User            `json:"users"`
+	Timezone          string            `json:"timezone"`
+	MeUserID          string            `json:"meUserID"`
+	Domain            string            `json:"domain"`
+	DomainDisplayName string            `json:"domainDisplayName"`
+	Units             []Unit            `json:"units"`
+	ByUID             map[string]Unit   `json:"byUID"`
+	ByServer          map[string][]Unit `json:"byServer"`
+	Folders           []Folder          `json:"folders"`
+	Memberships       []Membership      `json:"memberships"`
+	Cameras           []Camera          `json:"cameras"`
+	Storages          []Storage         `json:"storages"`
+	Volumes           []Volume          `json:"volumes"`
+	Bindings          []Binding         `json:"bindings"`
+	Detectors         []Detector        `json:"detectors"`
+	FreeNodes         []Unit            `json:"freeNodes"`
+	Hidden            map[string]bool   `json:"hidden"`
+	Stand             StandState        `json:"stand"`
+	Channels          int               `json:"channels"`
+	Revision          uint64            `json:"revision"`
+	DetectorSeq       uint64            `json:"detectorSeq"`
+	SharedETags       map[string]string `json:"sharedETags"`
+	Files             []FoundFile       `json:"files"`
+	PosDevices        []PosDevice       `json:"posDevices"`
 }
 
 func snapshotStore(st *Store) replicaStore {
@@ -259,7 +260,7 @@ func snapshotStore(st *Store) replicaStore {
 		return replicaStore{}
 	}
 	return replicaStore{
-		Users: st.Users, Timezone: st.Timezone, MeUserID: st.MeUserID, Domain: st.Domain,
+		Users: st.Users, Timezone: st.Timezone, MeUserID: st.MeUserID, Domain: st.Domain, DomainDisplayName: st.DomainDisplayName,
 		Units: st.Units, ByUID: st.byUID, ByServer: st.byServer, Folders: st.Folders,
 		Memberships: st.Memberships, Cameras: st.Cameras, Storages: st.Storages, Volumes: st.Volumes,
 		Bindings: st.Bindings, Detectors: st.Detectors, FreeNodes: st.FreeNodes, Hidden: st.Hidden,
@@ -273,7 +274,7 @@ func (snapshot replicaStore) store() *Store {
 		return nil
 	}
 	return &Store{
-		Users: snapshot.Users, Timezone: snapshot.Timezone, MeUserID: snapshot.MeUserID, Domain: snapshot.Domain,
+		Users: snapshot.Users, Timezone: snapshot.Timezone, MeUserID: snapshot.MeUserID, Domain: snapshot.Domain, DomainDisplayName: snapshot.DomainDisplayName,
 		Units: snapshot.Units, byUID: snapshot.ByUID, byServer: snapshot.ByServer, Folders: snapshot.Folders,
 		Memberships: snapshot.Memberships, Cameras: snapshot.Cameras, Storages: snapshot.Storages, Volumes: snapshot.Volumes,
 		Bindings: snapshot.Bindings, Detectors: snapshot.Detectors, FreeNodes: snapshot.FreeNodes, Hidden: snapshot.Hidden,

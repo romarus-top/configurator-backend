@@ -22,8 +22,12 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 	if s.store != nil && s.store.Domain != "" {
 		domainName = s.store.Domain
 	}
+	displayName := domainName
+	if s.store != nil && s.store.DomainDisplayName != "" {
+		displayName = s.store.DomainDisplayName
+	}
 	resp := &domainpb.EnumerateNodesResponse{
-		Domain: &domainpb.Domain{Name: domainName, DisplayName: domainName, Activated: true},
+		Domain: &domainpb.Domain{Name: domainName, DisplayName: displayName, Activated: true},
 	}
 	if s.store == nil {
 		for _, name := range s.opts.Nodes {
@@ -56,6 +60,9 @@ func (s *Server) EnumerateNodes(_ context.Context, _ *domainpb.EnumerateNodesReq
 func (s *Server) enumerateFixtureNode(unit Unit) *domainpb.Node {
 	node := enumerateNode(unit.UID, unit.Name)
 	node.State = s.nodeState(unit)
+	if endpoint := unitGRPCEndpoint(unit); endpoint != "" {
+		node.GrpcEndpoints = []string{endpoint}
+	}
 	return node
 }
 
@@ -115,6 +122,12 @@ func (s *Server) setNodeOffline(node string, offline bool) {
 		state.nodeLast = map[string]uint64{}
 	}
 	state.offlineNodes[node] = offline
+	if !offline {
+		// NGP: ../ngp.axxon/mmss/DeviceIpint_3/CDiscovery.cpp:500-521,548-551 — новый процесс
+		// начинает с EP_NEVER_RAN и пустого кэша.
+		s.resetDiscoveryNode(node)
+		s.logLevels.resetNode(node)
+	}
 	switch {
 	case offline && current != domainpb.NodeStateEnum_STOPPED:
 		state.nodeSeq++

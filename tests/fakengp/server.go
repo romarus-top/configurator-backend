@@ -146,6 +146,16 @@ type Options struct {
 	// DetectorFactories — какие значения detector знает factory AVDetector; пусто — все известные
 	// (linecross и MotionDetection). Только MotionDetection — как на стенде (Р-П0-4).
 	DetectorFactories []string
+	// Параметры поиска устройств. Нули — стендовые 30 с предела, 5 с задержки ухода читателя,
+	// 3 с сторожа и 1 с на инструмент драйвера; /control/discovery меняет их на время прогона.
+	DiscoveryLimit        time.Duration
+	DiscoveryReaderLinger time.Duration
+	DiscoveryWatchdog     time.Duration
+	DiscoveryToolDuration time.Duration
+	// LogLevelApplyDelay — отложенное применение SetLogLevel; ноль — 55 мс по стенду.
+	LogLevelApplyDelay time.Duration
+	// FixtureExtra — JSON Merge Patch к one-domain при старте и /control/reset; fixturePatch запроса идёт поверх.
+	FixtureExtra []byte
 }
 
 type token struct {
@@ -169,6 +179,8 @@ type Server struct {
 	discoverypb.UnimplementedDiscoveryServiceServer
 	licensepb.UnimplementedLicenseServiceServer
 	configpb.UnimplementedFileSystemBrowserServer
+	configpb.UnimplementedDevicesCatalogServer
+	configpb.UnimplementedServerSettingsServer
 	mmexport.UnimplementedExportServiceServer
 	ptz.UnimplementedTelemetryServiceServer
 	eventspb.UnimplementedEventHistoryServiceServer
@@ -190,6 +202,8 @@ type Server struct {
 	control     controlState
 	notifier    *notifier
 	replica     *replicaState
+	discovery   *discoveryManager
+	logLevels   *logLevelManager
 	// formats — срок UNMOUNTED progress=100 после создания block-тома или FormatVolumes (Л-2).
 	formats map[string]time.Time
 	// formatting — до какого времени block-том после FormatVolumes отдаёт FORMATTING (Options.FormattingDuration).
@@ -271,6 +285,8 @@ func New(opts Options) *Server {
 		kv:               map[string]sharedKVEntry{},
 		notifier:         newNotifier(opts.EventHeartbeat, opts.EventQueueSize, opts.SubscriptionLinger, opts.CachedEventTTL, opts.EventDelay),
 		replica:          newReplicaState(),
+		discovery:        newDiscoveryManager(opts),
+		logLevels:        newLogLevelManager(opts.LogLevelApplyDelay),
 		control:          controlState{volumeRemount: time.Second, exportDelay: defaultExportDelay, bookmarkDelay: time.Second},
 		exports:          map[string]*exportSession{},
 		telemetry:        map[string]*telemetrySession{},
@@ -378,6 +394,9 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	discoverypb.RegisterDiscoveryServiceServer(gs, s)
 	licensepb.RegisterLicenseServiceServer(gs, s)
 	configpb.RegisterFileSystemBrowserServer(gs, s)
+	configpb.RegisterDevicesCatalogServer(gs, s)
+	configpb.RegisterServerSettingsServer(gs, s)
+	domainpb.RegisterNgpNodeServiceServer(gs, nodeService{server: s})
 	mmexport.RegisterExportServiceServer(gs, s)
 	ptz.RegisterTelemetryServiceServer(gs, s)
 	eventspb.RegisterEventHistoryServiceServer(gs, s)

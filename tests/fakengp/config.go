@@ -551,7 +551,9 @@ func (idx *configStoreIndex) nodeForUID(st *Store, uid string) (string, bool) {
 func (s *Server) domainNames(st *Store) (name, domainUID string) {
 	name = s.opts.DomainName
 	if st != nil {
-		if st.Domain != "" {
+		if st.DomainDisplayName != "" {
+			name = st.DomainDisplayName
+		} else if st.Domain != "" {
 			name = st.Domain
 		}
 		for _, unit := range st.Units {

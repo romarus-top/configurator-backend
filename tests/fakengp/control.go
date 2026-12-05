@@ -2,6 +2,7 @@ package fakengp
 
 import (
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -49,6 +50,9 @@ type controlState struct {
 	licenseLimits map[string]int
 	// licenseInactive — служба лицензий не работает: IsPossibleToLaunch отвечает INACTIVE (З3-2).
 	licenseInactive bool
+	licenseCustom   bool
+	licenseGlobal   []License
+	licenseAcquired map[string][]License
 	failNext        map[string]int
 	failAfter       map[string]bool
 	formatDuration  time.Duration
@@ -100,6 +104,21 @@ func (s *Server) ControlHandler() http.Handler {
 		s.ResetCalls()
 		w.WriteHeader(http.StatusNoContent)
 	})
+	// UNVERIFIED: управление временем и внешним читателем поиска — интерфейс подделки, не NGP.
+	mux.HandleFunc("POST /control/discovery", s.controlDiscovery)
+	mux.HandleFunc("POST /control/license", s.controlLicense)
+	mux.HandleFunc("POST /control/server", s.controlServer)
+	mux.HandleFunc("GET /control/discovery", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		nodes, err := s.controlDiscoveryNodes(r.Context())
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		if err := json.NewEncoder(w).Encode(map[string]any{"nodes": nodes}); err != nil {
+			slog.Error("fakengp: не удалось записать состояние поиска", "error", err)
+		}
+	})
 	mux.HandleFunc("GET /control/kv", s.controlKVList)
 	mux.HandleFunc("POST /control/kv/delete", s.controlKVDelete)
 	// UNVERIFIED: потеря SharedKV одной репликой — управление стендом для T-07.
@@ -130,7 +149,7 @@ func (s *Server) ControlHandler() http.Handler {
 			http.Error(w, "неизвестный набор", http.StatusNotFound)
 			return
 		}
-		st, err := LoadFixture(data.OneDomain, b.FixturePatch)
+		st, err := LoadFixtureLayers(data.OneDomain, s.opts.FixtureExtra, b.FixturePatch)
 		if err != nil {
 			http.Error(w, "патч набора: "+err.Error(), http.StatusBadRequest)
 			return
@@ -191,6 +210,9 @@ func (s *Server) ControlHandler() http.Handler {
 		state.kvOffline = false
 		clear(state.licenseLimits)
 		state.licenseInactive = false
+		state.licenseCustom = false
+		state.licenseGlobal = nil
+		state.licenseAcquired = nil
 		clear(state.failNext)
 		clear(state.failAfter)
 		state.formatDuration = 0
@@ -203,6 +225,8 @@ func (s *Server) ControlHandler() http.Handler {
 		state.exportNoRecording = false
 		state.generation++
 		state.mu.Unlock()
+		s.resetDiscovery()
+		s.resetLogLevels()
 		w.Header().Set("Content-Type", "application/json")
 		if _, err := w.Write([]byte("{}")); err != nil {
 			slog.Error("fakengp: не удалось записать ответ сброса", "error", err)
@@ -413,6 +437,7 @@ func (s *Server) ControlHandler() http.Handler {
 	mux.HandleFunc("POST /control/internal/export-destroy", s.controlInternalExportDestroy)
 	mux.HandleFunc("POST /control/internal/export-list", s.controlInternalExportList)
 	mux.HandleFunc("POST /control/internal/export-download", s.controlInternalExportDownload)
+	mux.HandleFunc("POST /control/internal/discovery", s.controlInternalDiscovery)
 	mux.HandleFunc("POST /control/text-event", s.controlTextEvent)
 	// UNVERIFIED: задержка, отказ и отсутствие записи — управление поддельным ExportService.
 	// Само завершение за 3–4 с подтверждено docs/dev-notes/работа/stand_p21_export.out.txt:26-42;
@@ -914,4 +939,128 @@ func filterDetectors(items []Detector, cameraRef string) []Detector {
 		}
 	}
 	return result
+}
+
+// UNVERIFIED: /control/discovery — управление моделью времени и читателями для сценариев, не API NGP.
+func (s *Server) controlDiscovery(w http.ResponseWriter, r *http.Request) {
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<10))
+	if err != nil {
+		http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	if forwarded, _, err := s.forwardDiscovery(r.Context(), discoveryInternalRequest{Op: "config", Control: raw}); forwarded {
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if err := s.applyDiscoveryControl(raw); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) applyDiscoveryControl(raw []byte) error {
+	var body struct {
+		LimitMS        *int `json:"limitMs"`
+		ReaderLingerMS *int `json:"readerLingerMs"`
+		WatchdogMS     *int `json:"watchdogMs"`
+		ToolMS         *int `json:"toolMs"`
+		OtherReader    *struct {
+			Node string `json:"node"`
+			On   bool   `json:"on"`
+		} `json:"otherReader"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil {
+		return fmt.Errorf("некорректное тело: %w", err)
+	}
+	for _, value := range []*int{body.LimitMS, body.ReaderLingerMS, body.WatchdogMS, body.ToolMS} {
+		if value != nil && (*value < 0 || *value > 600000) {
+			return fmt.Errorf("значения времени — от 0 до 600000 мс")
+		}
+	}
+	if body.OtherReader != nil && body.OtherReader.Node == "" {
+		return fmt.Errorf("otherReader требует node")
+	}
+	s.discovery.mu.Lock()
+	defer s.discovery.mu.Unlock()
+	if body.LimitMS != nil {
+		s.discovery.settings.limit = time.Duration(*body.LimitMS) * time.Millisecond
+	}
+	if body.ReaderLingerMS != nil {
+		s.discovery.settings.readerLinger = time.Duration(*body.ReaderLingerMS) * time.Millisecond
+	}
+	if body.WatchdogMS != nil {
+		s.discovery.settings.watchdog = time.Duration(*body.WatchdogMS) * time.Millisecond
+	}
+	if body.ToolMS != nil {
+		s.discovery.settings.toolDuration = time.Duration(*body.ToolMS) * time.Millisecond
+	}
+	if body.OtherReader != nil {
+		node := body.OtherReader.Node
+		s.discovery.settings.otherReaders[node] = body.OtherReader.On
+		if state := s.discovery.nodeLocked(node); state.state == discoveryRunning {
+			s.discovery.armWatchdogLocked(node, state, s.discovery.settings.watchdog)
+		}
+	}
+	return nil
+}
+
+// UNVERIFIED: /control/license — замена лицензионного снимка для тестов, не API NGP.
+func (s *Server) controlLicense(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Global []struct {
+			Feature string `json:"feature"`
+			Count   int32  `json:"count"`
+		} `json:"global"`
+		Nodes map[string]struct {
+			Acquired []struct {
+				Feature string `json:"feature"`
+				Count   int32  `json:"count"`
+			} `json:"acquired"`
+		} `json:"nodes"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&body); err != nil {
+		http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	state := &s.control
+	state.mu.Lock()
+	state.licenseCustom = true
+	state.licenseGlobal = nil
+	state.licenseAcquired = map[string][]License{}
+	for _, constraint := range body.Global {
+		state.licenseGlobal = append(state.licenseGlobal, License{Kind: constraint.Feature, Total: constraint.Count})
+	}
+	for node, value := range body.Nodes {
+		for _, lease := range value.Acquired {
+			state.licenseAcquired[node] = append(state.licenseAcquired[node], License{Kind: lease.Feature, Used: lease.Count})
+		}
+	}
+	state.mu.Unlock()
+	s.mu.Lock()
+	node := s.currentNodeLocked()
+	s.mu.Unlock()
+	unit, _ := s.serverUnit(node)
+	s.PublishEvent(newLicenseRestrictionsUpdatedEvent(node, unit.Name))
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// UNVERIFIED: /control/server меняет тестовую задержку применения уровня журнала, не API NGP.
+func (s *Server) controlServer(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		LogLevelApplyMS *int `json:"logLevelApplyMs"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.LogLevelApplyMS == nil ||
+		*body.LogLevelApplyMS < 0 || *body.LogLevelApplyMS > 60000 {
+		http.Error(w, "нужен logLevelApplyMs от 0 до 60000", http.StatusBadRequest)
+		return
+	}
+	s.logLevels.mu.Lock()
+	s.logLevels.applyDelay = time.Duration(*body.LogLevelApplyMS) * time.Millisecond
+	s.logLevels.mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
 }

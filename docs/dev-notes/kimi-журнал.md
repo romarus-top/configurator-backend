@@ -1516,3 +1516,14 @@
 - **Проверка:** аудит — 270 опор, 224 ссылки (200 уникальных), расхождений 0; `git diff --check` зелёный. Отчёт больше не сохраняет хвостовой пробел у пустой исходной строки.
 - **Память:** в `.kimi-code/AGENTS.md` добавлены только доказанные правила Н-132…Н-134; новых вопросов владельцу нет.
 - **Ревью (Claude, 2026-12-05):** принято. Самопроверка — 0 расхождений; сверены `NBL/DiscoveryService.cpp:111-138`, `DI3/CDiscovery.cpp:402-406`, `NBL/DeviceCategoryHelper.cpp:48-78`, `FWD/ForwardRequestToRemoteNode.h:66-124`. Вывод Н-134 «все потоки через один NativeBL» опроверг стенд: пересланный поток не гаснет (`стенд-3.1-пробы.md`, раздел 4.4); в заметку и `AGENTS.md` добавлена поправка.
+
+
+### 2026-12-05 · p31-fake · F9/F10/N7: поиск, лицензии, сервер и домен
+- **F9:** узловой поиск с общим состоянием, повторным подключением, кэшем находок, инструментами/promille, сторожем и ReaderLinger; NEVER_RAN наружу INTERRUPTED без конца потока. Сеть читается из `network`, GetDevice различает camera/ipsrv; `/control/discovery`, `-fixture-extra` и две реплики с состоянием на primary.
+- **Лицензии:** глобальные и узловые ограничения, по одной записи acquired count:1, внутренние rpc_failure, форма LicenseKeyInfo/GetDomainLicenseKeyInfo и событие 48 после `/control/license`; прежний IsPossibleToLaunch сохранён.
+- **F10:** GetHostPlatformInfo с разными computer_name, отложенный SetLogLevel и стартовый INFO после возврата узла, grpc_endpoints, GetSelfInfo по `x-fakengp-target`; display_name домена через ChangeConfig виден во всех чтениях и даёт два SharedConfigChangedEvent, пустое игнорируется.
+- **N7:** NodeDialer с кэшем и TLS api.ngp; прямые DiscoverNode/DiscoveryProgress, DeviceModel, Global/NodeRestrictions, HostPlatformInfo, LogLevels/SetLogLevel, SelfInfoAt 1,5 с, SetDomainDisplayName; EnumerateNodes отдаёт GRPCEndpoints.
+- **TDD:** RED — отсутствующие RPC/ручки, категории и обёртки; полный race поймал чтение s.opts вне s.mu при параллельном сбросе, исправлено копированием настроек под блокировкой. Дополнительные RED поймали находки незавершённых инструментов на пределе и остановку при активном читателе.
+- **Файлы:** `tests/fakengp`, `cmd/fakengp`, `internal/ngp`; состояние в AGENTS, тестовые допущения — П-С-91.
+- **Проверка:** `go vet ./...` и полный `go test -race ./...` зелёные; `PROTOTYPE=2.1 make accept` — «Прототип 2.1 принят» (общий список по-прежнему содержит известные FAIL вне среза). `gofmt` чист для всех изменённых Go-файлов. Общий `gofmt -l .` по-прежнему называет неизменённый `tests/stand/probe/p31.go`.
+- **UNVERIFIED:** живой NGP не запускался; управляемые данные инструментов, ipsrv, серийного номера, распределения used и чётности адресов собраны в П-С-91.

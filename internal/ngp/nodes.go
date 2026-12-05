@@ -13,18 +13,20 @@ import (
 
 // NodeInfo — узел из EnumerateNodes и его состояние процесса.
 type NodeInfo struct {
-	UID         string
-	Name        string
-	DisplayName string
-	State       string
-	Allocated   bool
+	UID           string
+	Name          string
+	DisplayName   string
+	State         string
+	GRPCEndpoints []string
+	Allocated     bool
 }
 
 // FreeNode — узел NGP, не входящий в домен.
 type FreeNode struct {
-	Name        string
-	DisplayName string
-	State       string
+	Name          string
+	DisplayName   string
+	State         string
+	GRPCEndpoints []string
 }
 
 // EnumerateNodes возвращает узлы домена и свободные узлы с состоянием Node.state.
@@ -46,11 +48,12 @@ func (c *Conn) EnumerateNodes(ctx context.Context) ([]NodeInfo, error) {
 
 func convertNodeInfo(node *domainpb.Node, allocated bool) NodeInfo {
 	return NodeInfo{
-		UID:         "hosts/" + node.GetName(),
-		Name:        node.GetName(),
-		DisplayName: node.GetDisplayName(),
-		State:       node.GetState().String(),
-		Allocated:   allocated,
+		UID:           "hosts/" + node.GetName(),
+		Name:          node.GetName(),
+		DisplayName:   node.GetDisplayName(),
+		State:         node.GetState().String(),
+		GRPCEndpoints: append([]string(nil), node.GetGrpcEndpoints()...),
+		Allocated:     allocated,
 	}
 }
 
@@ -103,7 +106,7 @@ func (c *Conn) FreeNodes(ctx context.Context) ([]FreeNode, error) {
 	nodes := make([]FreeNode, 0, len(infos))
 	for _, node := range infos {
 		if !node.Allocated {
-			nodes = append(nodes, FreeNode{Name: node.Name, DisplayName: node.DisplayName, State: node.State})
+			nodes = append(nodes, FreeNode{Name: node.Name, DisplayName: node.DisplayName, State: node.State, GRPCEndpoints: append([]string(nil), node.GRPCEndpoints...)})
 		}
 	}
 	return nodes, nil
