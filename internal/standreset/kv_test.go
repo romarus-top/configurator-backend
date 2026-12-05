@@ -155,6 +155,7 @@ func TestKVResetBumpsGenerationClearsKeysAndKeepsActor(t *testing.T) {
 	m := newMemKV()
 	m.put("ops/1", "{}")
 	m.put("ids/camera/5", "{}")
+	m.put("discovery/domains/10000001-0000-4000-8000-000000000000", "{}")
 	k := newKV(m)
 	for i, actor := range []string{"root2", ""} {
 		if err := k.Reset(t.Context(), "one-domain", nil, actor); err != nil {

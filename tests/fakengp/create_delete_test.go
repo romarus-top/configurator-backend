@@ -904,3 +904,21 @@ func TestAddDropNodePublishesHostStatusPairs(t *testing.T) {
 		t.Errorf("события: %v\nждали:   %v", got, want)
 	}
 }
+
+func TestCreatedDeviceMACProperty(t *testing.T) {
+	e, token := newChangeEnv(t, fakengp.Options{})
+	resp, err := e.cfg.ChangeConfig(withToken(token), &configpb.ChangeConfigRequest{
+		ForceAddUnits: true,
+		Added: []*configpb.Unit{{Uid: testNode, Type: "Node", Units: []*configpb.Unit{{Type: "DeviceIpint", Properties: []*configpb.Property{
+			stringChangeProperty("vendor", "ACME"), stringChangeProperty("model", "Camera1"),
+			stringChangeProperty("display_id", "9020"), stringChangeProperty("mac_address", "00:00:00:00:00:21"),
+		}}}}},
+	})
+	if err != nil || len(resp.GetFailed()) != 0 || len(resp.GetAdded()) != 1 {
+		t.Fatalf("создание с MAC: %v, %v", resp, err)
+	}
+	device := readChangeUnits(t, e, token, resp.GetAdded()[0])[resp.GetAdded()[0]]
+	if got := fakeProperty(device, "mac_address").GetValueString(); got != "00:00:00:00:00:21" {
+		t.Fatalf("mac_address = %q, ожидали сохранённый MAC", got)
+	}
+}

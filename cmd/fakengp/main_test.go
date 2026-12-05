@@ -52,3 +52,13 @@ func TestRunEditCommands(t *testing.T) {
 		})
 	}
 }
+
+func TestDiscoveryTimingFlags(t *testing.T) {
+	cfg, err := parseServerFlags([]string{"--discovery-reader-linger", "50ms", "--discovery-watchdog", "100ms"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.discoveryReaderLinger.Milliseconds() != 50 || cfg.discoveryWatchdog.Milliseconds() != 100 {
+		t.Fatalf("сроки поиска = %v, %v", cfg.discoveryReaderLinger, cfg.discoveryWatchdog)
+	}
+}

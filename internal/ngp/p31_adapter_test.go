@@ -3,6 +3,7 @@ package ngp_test
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 
 	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/problem"
 	"configurator-backend/tests/fakengp"
 	"configurator-backend/tests/fakengp/data"
 )
@@ -277,5 +279,14 @@ func TestAdapterEnumerateNodesEndpoints(t *testing.T) {
 		if len(node.GRPCEndpoints) != 1 {
 			t.Fatalf("узел %s endpoints = %v", node.Name, node.GRPCEndpoints)
 		}
+	}
+}
+
+func TestAdapterDiscoveryNodeWithoutEndpointIsUnavailable(t *testing.T) {
+	conn, _, ctx, _ := startP31Adapter(t, nil, fakengp.Options{})
+	err := conn.DiscoverNode(ctx, "node-without-grpc-endpoint")
+	var p *problem.Problem
+	if !errors.As(err, &p) || p.Status != 503 || p.Code != problem.CodeUpstreamUnavailable {
+		t.Fatalf("DiscoverNode без endpoint = %T %v, ожидали 503 UPSTREAM_UNAVAILABLE", err, err)
 	}
 }

@@ -805,6 +805,10 @@ func cameraUnit(camera Camera, stripped, properties, hidden bool) *configpb.Unit
 		stringProperty("display_id", id),
 		stringProperty("display_name", deviceDisplayName(camera)),
 	}
+	if mac, ok := camera.DeviceProps["mac_address"].(string); ok {
+		// NGP: ../ngp.axxon/BL/NativeBL/IpintConfigurator_DeviceProperties.cpp:113.
+		unit.Properties = append(unit.Properties, stringProperty("mac_address", mac))
+	}
 	if !stripped {
 		user, ok := camera.DeviceProps["user"].(string)
 		if !ok {

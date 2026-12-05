@@ -3,10 +3,12 @@ package ngp
 import (
 	"context"
 	"errors"
+	"net/http"
 	"sync"
 	"time"
 
 	domainpb "configurator-backend/gen/ngp/axxonsoft/bl/domain"
+	"configurator-backend/internal/problem"
 	"google.golang.org/grpc"
 )
 
@@ -98,7 +100,7 @@ func (c *Conn) connForNode(ctx context.Context, node string) (*Conn, error) {
 			return c.dialer.DialNode(ctx, info.GRPCEndpoints[0])
 		}
 	}
-	return nil, errors.New("ngp: у узла нет grpc_endpoints")
+	return nil, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "у узла NGP нет grpc_endpoints для прямого соединения")
 }
 
 // SelfInfo — сведения прямого ответа NgpNodeService.GetSelfInfo.

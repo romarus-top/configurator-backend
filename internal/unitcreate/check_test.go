@@ -207,7 +207,6 @@ func TestCheckRejectsUnknownAndUnsupportedFields(t *testing.T) {
 	}{
 		{name: "unknown property", field: "/properties/unknown", mutate: func(row *unitcreate.UnitCreate) { row.Properties["unknown"] = true }},
 		{name: "rtspUrl", field: "/properties/rtspUrl", mutate: func(row *unitcreate.UnitCreate) { row.Properties["rtspUrl"] = "rtsp://camera" }},
-		{name: "candidateId", field: "/candidateId", mutate: func(row *unitcreate.UnitCreate) { row.CandidateID = str("candidate") }},
 		{name: "labels", field: "/properties/labels", mutate: func(row *unitcreate.UnitCreate) { row.Properties["labels"] = []any{"edge"} }},
 		{name: "configMode template", field: "/properties/configMode", mutate: func(row *unitcreate.UnitCreate) { row.Properties["configMode"] = "template" }},
 	}
@@ -335,5 +334,15 @@ func TestCreateCameraRejectsBackupPrimary(t *testing.T) {
 	got := checkRows(t, []unitcreate.UnitCreate{row}, baseIndex())
 	if got[0].Failed == nil || got[0].Failed.Code != "NOT_SUPPORTED" || got[0].Failed.Field != "/properties/recordMode" {
 		t.Fatalf("создание backup основной записи: %+v", got[0].Failed)
+	}
+}
+
+func TestCheckCandidateAllowsMAC(t *testing.T) {
+	row := camera("d1")
+	row.CandidateID = str("candidate")
+	row.Properties["mac"] = "00:00:00:00:00:21"
+	got := checkRows(t, []unitcreate.UnitCreate{row}, baseIndex())
+	if got[0].Failed != nil {
+		t.Fatalf("candidateId с MAC отклонён: %+v", got[0].Failed)
 	}
 }

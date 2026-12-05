@@ -33,12 +33,14 @@ func main() {
 }
 
 type serverFlagConfig struct {
-	listen           string
-	control          string
-	caOut            string
-	delay            time.Duration
-	fixtureExtraPath string
-	fixtureExtra     []byte
+	listen                string
+	control               string
+	caOut                 string
+	delay                 time.Duration
+	fixtureExtraPath      string
+	fixtureExtra          []byte
+	discoveryReaderLinger time.Duration
+	discoveryWatchdog     time.Duration
 }
 
 func parseServerFlags(args []string) (serverFlagConfig, error) {
@@ -50,6 +52,8 @@ func parseServerFlags(args []string) (serverFlagConfig, error) {
 	flags.StringVar(&cfg.caOut, "ca-out", "", "путь, куда записать PEM центра сертификации")
 	flags.DurationVar(&cfg.delay, "delay", 0, "задержка каждого RPC")
 	flags.StringVar(&cfg.fixtureExtraPath, "fixture-extra", "", "JSON Merge Patch к one-domain при старте и сбросе")
+	flags.DurationVar(&cfg.discoveryReaderLinger, "discovery-reader-linger", 0, "задержка замечания ухода читателя поиска; 0 — как NGP")
+	flags.DurationVar(&cfg.discoveryWatchdog, "discovery-watchdog", 0, "сторож поиска; 0 — как NGP")
 	if err := flags.Parse(args); err != nil {
 		return serverFlagConfig{}, err
 	}
@@ -91,10 +95,12 @@ func runServer() {
 	}
 	// Начальная учётка заменяется пользователями набора one-domain при Load.
 	srv := fakengp.New(fakengp.Options{
-		Users:        []fakengp.User{{ID: "00000000-0000-0000-0000-000000000001", Login: "root", Name: "root", Enabled: true}},
-		Password:     password,
-		Delay:        cfg.delay,
-		FixtureExtra: cfg.fixtureExtra,
+		Users:                 []fakengp.User{{ID: "00000000-0000-0000-0000-000000000001", Login: "root", Name: "root", Enabled: true}},
+		Password:              password,
+		Delay:                 cfg.delay,
+		FixtureExtra:          cfg.fixtureExtra,
+		DiscoveryReaderLinger: cfg.discoveryReaderLinger,
+		DiscoveryWatchdog:     cfg.discoveryWatchdog,
 	})
 	st, err := loadInitialFixture(cfg.fixtureExtra)
 	if err != nil {

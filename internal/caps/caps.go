@@ -9,7 +9,7 @@ import (
 )
 
 // Declared — операции, которые бакенд объявляет в capabilities.operations:
-// чтение дерева и видов, запись объектов и операции прототипов 0.1–1.3.
+// чтение дерева и видов, запись объектов и операции принятых прототипов через 3.1.
 var Declared = []string{
 	"getMe", "getReference", "stream", "putStreamWatch",
 	"getTreeChildren", "getTreePaths", "listUnits", "getUnit",
@@ -24,6 +24,7 @@ var Declared = []string{
 	"listLicenses",
 	"getExportGrant", "getExportReference", "checkExport", "listExports", "createExport",
 	"getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink",
+	"getDiscovery", "startDiscovery", "stopDiscovery",
 }
 
 // Features — необязательные возможности выгрузки из среза 2.1 (В-95…В-96).

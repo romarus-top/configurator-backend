@@ -35,7 +35,9 @@ type OperationService struct {
 	Catalog    *kinds.Catalog
 	Stepper    *OperationStepper
 	ServerInfo *serverinfo.Service
-	Now        func() time.Time
+	// Discovery проверяет и снимает находки candidateId при создании.
+	Discovery CandidateDiscovery
+	Now       func() time.Time
 	// Miss — ожидание индекса при промахе на пути записи (ADR-024); nil — не ждать.
 	Miss *MissWaiter
 }
