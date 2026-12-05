@@ -3,11 +3,13 @@
 package fakengp
 
 import (
+	"bytes"
 	"context"
 	"crypto/hmac"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net"
@@ -331,7 +333,22 @@ func (s *Server) Load(st *Store) error {
 	s.users = append([]User(nil), st.Users...)
 	s.seedPosSamplesLocked()
 	st.seedConfigETags()
+	s.seedSharedKVLocked()
 	return nil
+}
+
+// seedSharedKVLocked кладёт записи stand.sharedKV набора поверх SharedKV. Ревизия зависит только от
+// ключа и значения: две подделки run2.sh с одним наложением дают одинаковые ревизии. Сброс сначала
+// чистит SharedKV, затем вызывает засев снова.
+func (s *Server) seedSharedKVLocked() {
+	if s.store == nil {
+		return
+	}
+	for _, seed := range s.store.Stand.SharedKV {
+		key := sharedKVPrefix(seed.Prefix) + seed.Key
+		digest := sha256.Sum256([]byte("seed\x00" + key + "\x00" + string(seed.Value)))
+		s.kv[key] = sharedKVEntry{revision: hex.EncodeToString(digest[:]), value: bytes.Clone(seed.Value)}
+	}
 }
 
 // seedConfigETags выдаёт ревизию пакетам устройств и хранилищ набора, у которых её нет: NGP отдаёт

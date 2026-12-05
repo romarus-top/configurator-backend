@@ -36,16 +36,19 @@ HARNESS_TAG = '<script src="harness.js"></script>'
 # к одному хосту по HTTP/1.1, и следующий fetch страницы ждёт бесконечно. Обёртка закрывает потоки
 # проверки после неё. Сами проверки и их порядок не меняются. Запрос владельцу контракта —
 # api/requests/2026-11-14-234408Z-ngp-stream-stop-in-finally-request.md.
+# Файлы с ApiTest.prefixLayers (api-devices.js, api-domains.js …) получают test из замыкания
+# harness.js (../consolem/tests/harness.js:240-246), мимо ApiTest.test, поэтому обёртка ставится и на
+# prefixLayers. Без этого прогон ownset 3.1 висел: проверки поиска api-devices.js падали до stop().
 STREAM_GUARD = """<script>
 (function () {
-  var subscribe = ApiTest.subscribeForTest, test = ApiTest.test, current = null;
+  var subscribe = ApiTest.subscribeForTest, test = ApiTest.test, prefixLayers = ApiTest.prefixLayers, current = null;
   ApiTest.subscribeForTest = function () {
     var stop = subscribe.apply(this, arguments);
     if (current) current.push(stop);
     return stop;
   };
-  ApiTest.test = function (name, fn, opts) {
-    return test.call(this, name, async function () {
+  function guarded(fn) {
+    return async function () {
       var mine = [];
       current = mine;
       try {
@@ -54,7 +57,16 @@ STREAM_GUARD = """<script>
         current = null;
         mine.forEach(function (stop) { try { stop(); } catch (e) {} });
       }
-    }, opts);
+    };
+  }
+  ApiTest.test = function (name, fn, opts) {
+    return test.call(this, name, guarded(fn), opts);
+  };
+  ApiTest.prefixLayers = function (table) {
+    var inner = prefixLayers.call(this, table);
+    return function (name, fn, opts) {
+      return inner(name, guarded(fn), opts);
+    };
   };
 })();
 </script>"""

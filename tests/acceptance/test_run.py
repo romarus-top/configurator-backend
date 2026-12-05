@@ -580,6 +580,8 @@ class StreamGuardPageTests(unittest.TestCase):
             # Обёртка — сразу после харнесса и до файлов проверок: они регистрируются при загрузке.
             self.assertLess(html.index('src="harness.js"'), html.index("ApiTest.subscribeForTest"))
             self.assertLess(html.index("ApiTest.test"), html.index('src="api-read.js"'))
+            # Файлы с prefixLayers регистрируют проверки мимо ApiTest.test: обёртка ставится и на него.
+            self.assertLess(html.index("ApiTest.prefixLayers = "), html.index('src="api-read.js"'))
             self.assertNotIn("window.EventSource =", html)
 
     # С-К4: страница и файлы consolem — с HTTP-адреса на loopback, не с диска.

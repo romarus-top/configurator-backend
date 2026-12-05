@@ -179,6 +179,7 @@ func (s *Server) ControlHandler() http.Handler {
 		s.opts.NoCameraFullAccess = b.NoCameraFullAccess
 		clear(s.kv)
 		s.kvSeq = 0
+		s.seedSharedKVLocked()
 		clear(s.formats)
 		clear(s.volumeRemounts)
 		clear(s.storageCreated)

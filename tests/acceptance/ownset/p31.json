@@ -1,0 +1,195 @@
+{
+  "$comment": "Свой набор прототипа 3.1 — наложение на one-domain (план 3.1, раздел 4.4). Собирает go run ./cmd/ownset; руками не править.",
+  "discovery": [
+    {
+      "candidateIds": [
+        "ce975dec-048c-5873-b365-9130f3918589",
+        "56ec47c9-90e2-5699-8679-f825f980ec80",
+        "bf858761-3301-56b8-b833-6dba5f0c4caf",
+        "5000ede9-1773-5a78-9f50-8d0b9dd0e22a"
+      ],
+      "domainId": "10000001-0000-4000-8000-000000000000",
+      "finishedAt": "2026-10-29T09:00:00Z",
+      "progress": 100,
+      "state": "done"
+    }
+  ],
+  "licenses": [
+    {
+      "kind": "cameras",
+      "total": 64,
+      "used": 12
+    },
+    {
+      "kind": "acfa",
+      "total": 10,
+      "used": 3
+    }
+  ],
+  "network": [
+    {
+      "category": "ip",
+      "domainIds": [
+        "10000001-0000-4000-8000-000000000000"
+      ],
+      "id": "ce975dec-048c-5873-b365-9130f3918589",
+      "ip": "192.0.2.21",
+      "login": "",
+      "mac": "00:11:22:33:44:55",
+      "model": "DS-2CD2143G2",
+      "name": "Hikvision DS-2CD2143G2",
+      "password": "",
+      "port": 80,
+      "serverIds": [
+        "20000001-0000-4000-8000-000000000000"
+      ],
+      "support": "ok",
+      "type": "camera",
+      "vendor": "Hikvision"
+    },
+    {
+      "category": "ip",
+      "domainIds": [
+        "10000001-0000-4000-8000-000000000000"
+      ],
+      "id": "56ec47c9-90e2-5699-8679-f825f980ec80",
+      "ip": "192.0.2.22",
+      "login": "",
+      "mac": "AA:11:22:33:44:66",
+      "model": "DS-2CD2143G2",
+      "name": "Hikvision DS-2CD2143G2",
+      "password": "",
+      "port": 80,
+      "serverIds": [
+        "20000001-0000-4000-8000-000000000000"
+      ],
+      "support": "ok",
+      "type": "camera",
+      "vendor": "Hikvision"
+    },
+    {
+      "category": "ip",
+      "domainIds": [
+        "10000001-0000-4000-8000-000000000000"
+      ],
+      "id": "bf858761-3301-56b8-b833-6dba5f0c4caf",
+      "ip": "192.0.2.23",
+      "login": "",
+      "mac": "00:0F:0D:25:12:74",
+      "model": "HR-FD2030C",
+      "name": "Zet HR-FD2030C",
+      "password": "",
+      "port": 80,
+      "serverIds": [
+        "20000001-0000-4000-8000-000000000000"
+      ],
+      "support": "manual",
+      "type": "camera",
+      "vendor": "Zet"
+    },
+    {
+      "category": "ip",
+      "domainIds": [
+        "10000001-0000-4000-8000-000000000000"
+      ],
+      "id": "5000ede9-1773-5a78-9f50-8d0b9dd0e22a",
+      "ip": "192.0.2.24",
+      "login": "",
+      "mac": "00:40:8C:AA:01:02",
+      "model": "P1375",
+      "name": "Axis P1375",
+      "password": "",
+      "port": 8080,
+      "serverIds": [
+        "20000001-0000-4000-8000-000000000000"
+      ],
+      "support": "ok",
+      "type": "camera",
+      "vendor": "Axis"
+    }
+  ],
+  "stand": {
+    "sharedKV": [
+      {
+        "key": "k.discovery%2F10000001-0000-4000-8000-000000000000",
+        "prefix": "configurator",
+        "value": {
+          "v": 1,
+          "domainId": "10000001-0000-4000-8000-000000000000",
+          "state": "done",
+          "progress": 100,
+          "category": "ip",
+          "startedAt": "2026-10-29T09:00:00Z",
+          "finishedAt": "2026-10-29T09:00:00Z",
+          "nodes": [
+            {
+              "node": "20000001-0000-4000-8000-000000000000",
+              "state": "COMPLETED",
+              "promille": 1000,
+              "serverId": "20000001-0000-4000-8000-000000000000"
+            }
+          ],
+          "candidates": [
+            {
+              "id": "ce975dec-048c-5873-b365-9130f3918589",
+              "type": "camera",
+              "name": "Hikvision DS-2CD2143G2",
+              "ip": "192.0.2.21",
+              "port": 80,
+              "mac": "00:11:22:33:44:55",
+              "vendor": "Hikvision",
+              "model": "DS-2CD2143G2",
+              "support": "ok",
+              "category": "ip",
+              "serverId": "20000001-0000-4000-8000-000000000000",
+              "node": "20000001-0000-4000-8000-000000000000"
+            },
+            {
+              "id": "56ec47c9-90e2-5699-8679-f825f980ec80",
+              "type": "camera",
+              "name": "Hikvision DS-2CD2143G2",
+              "ip": "192.0.2.22",
+              "port": 80,
+              "mac": "AA:11:22:33:44:66",
+              "vendor": "Hikvision",
+              "model": "DS-2CD2143G2",
+              "support": "ok",
+              "category": "ip",
+              "serverId": "20000001-0000-4000-8000-000000000000",
+              "node": "20000001-0000-4000-8000-000000000000"
+            },
+            {
+              "id": "bf858761-3301-56b8-b833-6dba5f0c4caf",
+              "type": "camera",
+              "name": "Zet HR-FD2030C",
+              "ip": "192.0.2.23",
+              "port": 80,
+              "mac": "00:0F:0D:25:12:74",
+              "vendor": "Zet",
+              "model": "HR-FD2030C",
+              "support": "manual",
+              "category": "ip",
+              "serverId": "20000001-0000-4000-8000-000000000000",
+              "node": "20000001-0000-4000-8000-000000000000"
+            },
+            {
+              "id": "5000ede9-1773-5a78-9f50-8d0b9dd0e22a",
+              "type": "camera",
+              "name": "Axis P1375",
+              "ip": "192.0.2.24",
+              "port": 8080,
+              "mac": "00:40:8C:AA:01:02",
+              "vendor": "Axis",
+              "model": "P1375",
+              "support": "ok",
+              "category": "ip",
+              "serverId": "20000001-0000-4000-8000-000000000000",
+              "node": "20000001-0000-4000-8000-000000000000"
+            }
+          ],
+          "taken": []
+        }
+      }
+    ]
+  }
+}

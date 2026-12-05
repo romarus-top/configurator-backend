@@ -135,6 +135,16 @@ type StandState struct {
 	ExportDenied []string          `json:"exportDenied,omitempty"`
 	OtherCluster map[string]string `json:"otherCluster,omitempty"`
 	ExportFail   map[string]string `json:"exportFail,omitempty"`
+	// SharedKV — записи, которые подделка кладёт в SharedKV при загрузке набора и после сброса
+	// (свой набор A10: прошлый итог поиска). Ключ и префикс — как в запросе Commit.
+	SharedKV []SharedKVSeed `json:"sharedKV,omitempty"`
+}
+
+// SharedKVSeed — запись SharedKV набора: префикс и ключ Commit, значение — JSON как есть.
+type SharedKVSeed struct {
+	Prefix string          `json:"prefix"`
+	Key    string          `json:"key"`
+	Value  json.RawMessage `json:"value"`
 }
 
 // NetworkDevice — строка network набора, видимая поиском выбранных узлов.
@@ -250,6 +260,7 @@ type fixtureFile struct {
 		ExportDenied []string          `json:"exportDenied"`
 		OtherCluster map[string]string `json:"otherCluster"`
 		ExportFail   map[string]string `json:"exportFail"`
+		SharedKV     []SharedKVSeed    `json:"sharedKV"`
 	} `json:"stand"`
 	// Kinds — описания видов набора. Модели производителя с 0.30.0 лежат в схеме вида камеры:
 	// allOf [{if: {properties: {vendor: {const}}}, then: {properties: {model: {examples}}}}].
@@ -316,6 +327,7 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 			Unread: f.Stand.Unread, SummaryOff: f.Stand.SummaryOff, KeepDenied: f.Stand.KeepDenied,
 			ExportGrant: f.Stand.ExportGrant, ExportDenied: f.Stand.ExportDenied,
 			OtherCluster: f.Stand.OtherCluster, ExportFail: f.Stand.ExportFail,
+			SharedKV: f.Stand.SharedKV,
 		},
 		DeviceModels: map[string][]string{},
 		channels:     f.Stand.Channels,
