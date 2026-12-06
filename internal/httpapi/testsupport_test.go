@@ -108,6 +108,26 @@ func TestResetDemoIs404(t *testing.T) {
 	}
 }
 
+// TestResetPatchRoleWithoutObjectAccessIs422: роль ответа GET /access (objectAccessCount вместо
+// objectAccess) в fixturePatch.access.roles — ошибка тела запроса, 422 раньше выбора набора: тест
+// шлёт её с набором demo (../consolem/tests/api-read.js:255-260).
+func TestResetPatchRoleWithoutObjectAccessIs422(t *testing.T) {
+	f := &fakeResetter{}
+	for _, fixture := range []string{"demo", "one-domain"} {
+		body := `{"fixture":"` + fixture + `","freezeClock":false,"fixturePatch":{"access":{"roles":[{"id":"r1","objectAccessCount":0}]}}}`
+		rec := doReq(enabled(t, f), "POST", "/test/reset", body)
+		wantProblem(t, rec, 422, "VALIDATION_FAILED")
+		assertField(t, rec, "fixturePatch/access/roles/0/objectAccess")
+	}
+	if f.calls != 0 {
+		t.Fatal("Reset вызван")
+	}
+	ok := `{"fixture":"one-domain","freezeClock":false,"fixturePatch":{"access":{"roles":[{"id":"r1","objectAccess":{}}]}}}`
+	if rec := doReq(enabled(t, f), "POST", "/test/reset", ok); rec.Code != http.StatusOK || f.calls != 1 {
+		t.Fatalf("роль с objectAccess: %d %s, вызовов %d", rec.Code, rec.Body, f.calls)
+	}
+}
+
 func TestResetPassesActAs(t *testing.T) {
 	f := &fakeResetter{}
 	rec := doReq(enabled(t, f), "POST", "/test/reset", `{"fixture":"one-domain","freezeClock":false,"actAs":"admin"}`)

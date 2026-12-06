@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"time"
 
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
@@ -84,24 +85,29 @@ func (s *Service) Users(ctx context.Context, user ngp.Session, page Page) (ListP
 				roles[i] = mapped
 			}
 		}
-		flags := passwords.Users[native.ID]
-		email := native.Email
-		if !showAllEmail && native.ID != user.UserID {
-			email = ""
-		}
-		item := User{
-			ID: native.ID, Login: native.Login, Name: native.Name, Email: email, Enabled: native.Enabled,
-			RoleIDs: append([]string{}, roles...), RoleUntil: map[string]string{}, LastLoginDate: nil,
-			ExpiresDate: ngpDate(native.DateExpires, true), CreatedDate: dateValue(native.DateCreated),
-			WebSessions: native.WebSessions, MobileSessions: native.MobileSessions, CatalogID: nil,
-			HasPassword: flags.HasPassword, PasswordByAdmin: flags.PasswordByAdmin, LockedUntil: ngpDate(native.LockedTill, false),
-		}
+		item := contractUser(native, roles, passwords.Users[native.ID], showAllEmail || native.ID == user.UserID, s.Now())
 		if query != "" && !textHit(query, item.Login, item.Name, item.Email) {
 			continue
 		}
 		items = append(items, item)
 	}
 	return paginate("access/users", page, items, func(item User) string { return item.ID })
+}
+
+// contractUser — AccessUser контракта по пользователю NGP. roles — uid ролей контракта (после
+// roles-map); почта — только при showEmail; lockedUntil — LockedUntil (прошедший срок не блокирует).
+func contractUser(native ngp.User, roles []string, flags PasswordFlags, showEmail bool, now time.Time) User {
+	email := native.Email
+	if !showEmail {
+		email = ""
+	}
+	return User{
+		ID: native.ID, Login: native.Login, Name: native.Name, Email: email, Enabled: native.Enabled,
+		RoleIDs: append([]string{}, roles...), RoleUntil: map[string]string{}, LastLoginDate: nil,
+		ExpiresDate: ngpDate(native.DateExpires, true), CreatedDate: dateValue(native.DateCreated),
+		WebSessions: native.WebSessions, MobileSessions: native.MobileSessions, CatalogID: nil,
+		HasPassword: flags.HasPassword, PasswordByAdmin: flags.PasswordByAdmin, LockedUntil: LockedUntil(native.LockedTill, now),
+	}
 }
 
 // Groups возвращает пустую страницу: локальных групп пользователей в NGP нет (В-135).

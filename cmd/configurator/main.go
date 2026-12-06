@@ -105,6 +105,7 @@ func main() {
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		deps.Access = access.New(conn, conn, httpapi.SystemDo(system))
+		deps.System = system
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
 			objects := &standreset.Objects{Store: conn, DesiredPath: cfg.TestStandDesired, Log: log}

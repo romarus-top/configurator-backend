@@ -71,6 +71,18 @@ func newSecurityState() *securityState {
 	}
 }
 
+// fixtureComplexity — сложность пароля NGP по справочнику набора (В-142): буква, цифра и «не логин» —
+// LOGIN_AND_PASSWORD, буква и цифра — PASSWORD, иначе NONE.
+func fixtureComplexity(p *FixturePasswordPolicy) securitypb.PasswordPolicy_EComplexityRequirements {
+	switch {
+	case p.Letter && p.Digit && p.NotLogin:
+		return securitypb.PasswordPolicy_LOGIN_AND_PASSWORD
+	case p.Letter && p.Digit:
+		return securitypb.PasswordPolicy_PASSWORD
+	}
+	return securitypb.PasswordPolicy_NONE
+}
+
 func (s *Server) resetSecurityLocked(st *Store) {
 	if s.security != nil && s.security.HoldRelease != nil {
 		close(s.security.HoldRelease)
@@ -79,6 +91,10 @@ func (s *Server) resetSecurityLocked(st *Store) {
 	sec := newSecurityState()
 	if st != nil {
 		sec.AdminFixtureUID = st.AdminFixtureRoleID
+		if p := st.PasswordPolicy; p != nil {
+			sec.Policy.MinimumPasswordLength = p.MinLength
+			sec.Policy.ComplexityRequirements = fixtureComplexity(p)
+		}
 		for _, role := range st.Roles {
 			sec.Roles[role.Descriptor.GetIndex()] = cloneSecurityRole(&role)
 			sec.RoleOrder = append(sec.RoleOrder, role.Descriptor.GetIndex())
@@ -521,13 +537,18 @@ func dateExpires(value string) string {
 
 // lockedTill переводит lockedUntil набора (RFC 3339) в locked_till NGP. NGP хранит Unix-секунды UTC и
 // отдаёт их boost ISO-строкой (../ngp.axxon/BL/NativeBL/SecurityService.cpp:425-449); пусто — не заблокирован.
-func lockedTill(value string) string {
+// lockedTill — locked_till NGP по lockedUntil набора, сдвинутому на shift; срок без конца
+// (9999-12-31T23:59:59Z) не сдвигается.
+func lockedTill(value string, shift time.Duration) string {
 	if value == "" {
 		return ""
 	}
 	parsed, err := time.Parse(time.RFC3339, value)
 	if err != nil {
 		return value
+	}
+	if parsed.Year() < 9999 {
+		parsed = parsed.Add(shift)
 	}
 	return parsed.UTC().Format(expiresAtLayout)
 }

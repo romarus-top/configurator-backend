@@ -3,6 +3,7 @@ package fakengp_test
 import (
 	"encoding/json"
 	"testing"
+	"time"
 
 	"configurator-backend/internal/access"
 	"configurator-backend/internal/ngp"
@@ -107,5 +108,33 @@ func TestFixtureLockedUntilLoads(t *testing.T) {
 	}
 	if len(st.Users) != 1 || st.Users[0].LockedTill != "99991231T235959" {
 		t.Fatalf("users = %+v", st.Users)
+	}
+}
+
+// TestFixtureLockedUntilShifted: срок блокировки набора сдвигается на «сейчас − capturedAt», как все
+// даты набора (../consolem/api/BACKEND.md:546), от старта процесса: capturedAt + 1 ч — в пределах часа.
+func TestFixtureLockedUntilShifted(t *testing.T) {
+	patch := []byte(`{"capturedAt":"2026-10-29T09:00:00Z","access":{"users":[{"id":"` + meUID + `","login":"root","name":"root","enabled":true,"roleIds":["` + adminFixtureRole + `"],"lockedUntil":"2026-10-29T10:00:00Z"}]}}`)
+	st, err := fakengp.LoadFixtureLayers(data.OneDomain, patch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := time.Parse("20060102T150405", st.Users[0].LockedTill)
+	if err != nil {
+		t.Fatalf("locked_till %q: %v", st.Users[0].LockedTill, err)
+	}
+	if d := time.Until(got); d <= 0 || d > 61*time.Minute {
+		t.Fatalf("блокировка через %v, ждём до часа от старта процесса", d)
+	}
+}
+
+// TestFixturePasswordPolicyLoads: политика паролей подделки — из reference.access.passwordPolicy набора.
+func TestFixturePasswordPolicyLoads(t *testing.T) {
+	st, err := fakengp.LoadFixtureLayers(data.OneDomain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p := st.PasswordPolicy; p == nil || p.MinLength != 8 || !p.Letter || !p.Digit || !p.NotLogin {
+		t.Fatalf("политика набора: %+v", p)
 	}
 }

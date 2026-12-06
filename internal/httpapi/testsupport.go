@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -252,6 +253,10 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 		problem.Write(w, invalid("fixture", "fixture вне перечня: demo, one-domain, large, xl"))
 		return
 	}
+	if field := patchRoleWithoutObjectAccess(req.FixturePatch); field != "" {
+		problem.Write(w, invalid(field, "роль fixturePatch.access.roles без objectAccess: это роль ответа GET /access, а не набора"))
+		return
+	}
 	if *req.Fixture != "one-domain" || t.Resetter == nil {
 		problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не умеет набор "+*req.Fixture))
 		return
@@ -321,4 +326,25 @@ func linkSeen(sessions Sessions, source IndexSource) func(ctx context.Context, u
 		})
 		return seen
 	}
+}
+
+// patchRoleWithoutObjectAccess возвращает поле первой роли fixturePatch.access.roles без objectAccess.
+// Так выглядит роль ответа GET /access (objectAccessCount вместо objectAccess), а набору нужен полный
+// объектный доступ; это ошибка тела запроса, поэтому она проверяется до выбора набора
+// (../consolem/tests/api-read.js:255-260). Остальное содержимое патча проверяет стенд.
+func patchRoleWithoutObjectAccess(patch json.RawMessage) string {
+	var doc struct {
+		Access struct {
+			Roles []map[string]json.RawMessage `json:"roles"`
+		} `json:"access"`
+	}
+	if len(patch) == 0 || json.Unmarshal(patch, &doc) != nil {
+		return ""
+	}
+	for i, role := range doc.Access.Roles {
+		if raw, ok := role["objectAccess"]; !ok || len(raw) == 0 || raw[0] != '{' {
+			return fmt.Sprintf("fixturePatch/access/roles/%d/objectAccess", i)
+		}
+	}
+	return ""
 }

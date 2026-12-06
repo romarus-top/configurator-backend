@@ -1,21 +1,63 @@
 package httpapi
 
 import (
+	"encoding/json"
+	"log/slog"
 	"net/http"
 
+	"configurator-backend/internal/access"
 	"configurator-backend/internal/caps"
 )
 
 // getReference отдаёт справочники. JSON собирается один раз при старте;
-// ошибка сборки означает битый встроенный файл, поэтому это паника.
-func getReference() http.Handler {
+// ошибка сборки означает битый встроенный файл, поэтому это паника. access.passwordPolicy — по
+// текущей политике NGP (план 3.2, раздел 3.6; ../consolem/tests/api-access.js:617): без службы прав
+// или при ошибке чтения политики — значение набора.
+func getReference(service *access.Service) http.Handler {
 	body, err := caps.Reference()
 	if err != nil {
 		panic("справочники: " + err.Error())
 	}
-	return http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	var parts map[string]json.RawMessage
+	if err := json.Unmarshal(body, &parts); err != nil {
+		panic("справочники: " + err.Error())
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		out := body
+		if service != nil {
+			if patched, err := withPasswordPolicy(r, service, parts); err != nil {
+				slog.Warn("справочник: политика паролей не прочитана, отдаю значение набора", "error", err)
+			} else {
+				out = patched
+			}
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(body)
+		_, _ = w.Write(out)
 	})
+}
+
+func withPasswordPolicy(r *http.Request, service *access.Service, parts map[string]json.RawMessage) ([]byte, error) {
+	ref, err := service.PasswordPolicy(r.Context())
+	if err != nil {
+		return nil, err
+	}
+	var section map[string]json.RawMessage
+	if err := json.Unmarshal(parts["access"], &section); err != nil {
+		return nil, err
+	}
+	if section == nil {
+		section = map[string]json.RawMessage{}
+	}
+	if section["passwordPolicy"], err = json.Marshal(ref); err != nil {
+		return nil, err
+	}
+	next := make(map[string]json.RawMessage, len(parts))
+	for k, v := range parts {
+		next[k] = v
+	}
+	if next["access"], err = json.Marshal(section); err != nil {
+		return nil, err
+	}
+	return json.Marshal(next)
 }

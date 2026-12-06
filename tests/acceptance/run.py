@@ -329,10 +329,11 @@ def missing_capabilities(declared, stand):
     return errors
 
 
+# Длина 7 закреплена: пин манифеста — 7 знаков, а git удлиняет --short по числу объектов репозитория.
 def consolem_commit():
     try:
         result = subprocess.run(
-            ["git", "-C", str(CONSOLEM), "rev-parse", "--short", "HEAD"],
+            ["git", "-C", str(CONSOLEM), "rev-parse", "--short=7", "HEAD"],
             check=True,
             capture_output=True,
             text=True,

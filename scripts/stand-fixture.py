@@ -38,7 +38,7 @@ def pinned_commit():
 def consolem_commit():
     try:
         return subprocess.run(
-            ["git", "-C", str(CONSOLEM), "rev-parse", "--short", "HEAD"],
+            ["git", "-C", str(CONSOLEM), "rev-parse", "--short=7", "HEAD"],
             check=True, capture_output=True, text=True,
         ).stdout.strip()
     except (OSError, subprocess.CalledProcessError) as exc:

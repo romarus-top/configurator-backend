@@ -21,6 +21,7 @@ type Security interface {
 	ObjectPermissions(ctx context.Context, node, roleID string, ids ngp.ObjectIDs) (ngp.ObjectsPermissions, []string, error)
 	UserGlobalPermissions(ctx context.Context) (map[string]ngp.GlobalPermissions, error)
 	EnumerateNodes(ctx context.Context) ([]ngp.NodeInfo, error)
+	ChangeSecurityConfig(ctx context.Context, change ngp.SecurityChange) error
 }
 
 // KV — записи модели прав в SharedKV.

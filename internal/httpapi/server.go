@@ -60,6 +60,9 @@ type Deps struct {
 	Discovery *discovery.Service
 	// Access — чтение модели прав и пользователей; nil — 503.
 	Access *access.Service
+	// System — сеанс системной учётной записи бакенда. Модель прав строится по индексу этого сеанса,
+	// а не по индексу, суженному видимостью вызывающего; nil — индекс сеанса запроса (тесты).
+	System Sessions
 }
 
 // New собирает корневой обработчик. /health — не операция контракта,
@@ -68,7 +71,7 @@ func New(d Deps) http.Handler {
 	if d.Hub == nil {
 		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports, d.Discovery, d.Access)))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports, d.Discovery, d.Access, d.System)))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

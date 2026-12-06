@@ -120,6 +120,10 @@ func (f *fakeNGP) UserGlobalPermissions(context.Context) (map[string]ngp.GlobalP
 	return f.caller, nil
 }
 
+func (f *fakeNGP) ChangeSecurityConfig(context.Context, ngp.SecurityChange) error {
+	return errors.New("запись модели в этом тесте не ожидается")
+}
+
 func (f *fakeNGP) EnumerateNodes(context.Context) ([]ngp.NodeInfo, error) {
 	return []ngp.NodeInfo{{UID: "hosts/Node1", Name: "Node1", Allocated: true}}, nil
 }

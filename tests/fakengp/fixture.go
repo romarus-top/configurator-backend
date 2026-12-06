@@ -163,15 +163,25 @@ type NetworkDevice struct {
 	Support   string
 }
 
+// FixturePasswordPolicy — reference.access.passwordPolicy набора.
+type FixturePasswordPolicy struct {
+	MinLength int64 `json:"minLength"`
+	Letter    bool  `json:"letter"`
+	Digit     bool  `json:"digit"`
+	NotLogin  bool  `json:"notLogin"`
+}
+
 // Store — данные поддельного NGP, разобранные из набора.
 type Store struct {
 	Users              []User
 	Roles              []Role
 	AdminFixtureRoleID string
-	Timezone           string
-	MeUserID           string
-	Domain             string // имя домена из набора
-	DomainDisplayName  string // изменяемое display_name домена; при загрузке равно Domain
+	// PasswordPolicy — reference.access.passwordPolicy набора: из неё политика паролей подделки (В-142).
+	PasswordPolicy    *FixturePasswordPolicy
+	Timezone          string
+	MeUserID          string
+	Domain            string // имя домена из набора
+	DomainDisplayName string // изменяемое display_name домена; при загрузке равно Domain
 
 	Units    []Unit
 	byUID    map[string]Unit
@@ -230,8 +240,14 @@ type fixtureRole struct {
 }
 
 type fixtureFile struct {
-	Timezone string `json:"timezone"`
-	Units    []struct {
+	Timezone   string `json:"timezone"`
+	CapturedAt string `json:"capturedAt"`
+	Reference  struct {
+		Access struct {
+			PasswordPolicy *FixturePasswordPolicy `json:"passwordPolicy"`
+		} `json:"access"`
+	} `json:"reference"`
+	Units []struct {
 		UID        string         `json:"uid"`
 		Kind       string         `json:"kind"`
 		Name       string         `json:"name"`
@@ -400,6 +416,14 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 		return nil, err
 	}
 	st.Stand.SharedKV = append(seeds, st.Stand.SharedKV...)
+	st.PasswordPolicy = f.Reference.Access.PasswordPolicy
+	// Даты набора сдвигаются на «сейчас − capturedAt» (../consolem/api/BACKEND.md:546). «Сейчас» —
+	// старт процесса (historyBase): две загрузки одного набора дают одни данные, а срок «через час»
+	// остаётся в будущем на время прогона приёмки.
+	shift := time.Duration(0)
+	if captured, err := time.Parse(time.RFC3339, f.CapturedAt); err == nil {
+		shift = historyBase.Sub(captured)
+	}
 	for _, u := range f.Access.Users {
 		roleIDs := append([]string(nil), u.RoleIDs...)
 		for i, id := range roleIDs {
@@ -409,7 +433,7 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 		}
 		st.Users = append(st.Users, User{
 			ID: u.ID, Login: u.Login, Name: u.Name, Email: u.Email, Enabled: u.Enabled,
-			RoleIDs: roleIDs, DateExpires: dateExpires(u.ExpiresDate), LockedTill: lockedTill(u.LockedUntil), WebSessions: u.WebSessions, MobileSessions: u.MobileSessions,
+			RoleIDs: roleIDs, DateExpires: dateExpires(u.ExpiresDate), LockedTill: lockedTill(u.LockedUntil, shift), WebSessions: u.WebSessions, MobileSessions: u.MobileSessions,
 		})
 	}
 	for _, found := range f.Network {
