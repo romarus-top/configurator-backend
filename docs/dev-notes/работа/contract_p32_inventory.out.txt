@@ -1,0 +1,342 @@
+REPORT base: PASS=210 FAIL=13 SKIP=369
+REPORT no: PASS=212 FAIL=16 SKIP=364
+REPORT yes: PASS=229 FAIL=16 SKIP=347
+PARSED tests=577
+
+MAIN
+apply	C/tests/api-access.js:50	Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=469/469 data=access,domains login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:69	Права: dryRun — проверка без записи
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=470/470 data=access login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:78	Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=471/471 data=access login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:94	Права: защита от самоблокировки — без администраторов и без себя нельзя
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=472/472 data=access login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:110	Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой и снятие — 422
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=473/473 data=access,devices login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:136	Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=474/474 data=access login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:152	Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=475/475 data=access login=нет candidate=решает владелец paths=—
+read	C/tests/api-access.js:163	Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=476/476 data=access login=нет candidate=да paths=—
+apply	C/tests/api-access.js:169	Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=477/477 data=access,reference login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:214	Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=478/478 data=access,fixturePatch login=да candidate=решает владелец paths=—
+apply	C/tests/api-access.js:238	Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=479/479 data=access,fixturePatch login=да candidate=решает владелец paths=—
+apply	C/tests/api-access.js:250	Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля можно
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=480/480 data=access login=нет candidate=решает владелец paths=—
+read	C/tests/api-access.js:274	Почта: администратор и управляющий видят всех, остальные — только свою
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=481/481 data=access login=да candidate=после стенда paths=—
+apply	C/tests/api-access.js:286	Без функции «Настройка прав пользователей» применить нельзя — 403
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=482/482 data=access login=да candidate=решает владелец paths=—
+read	C/tests/api-access.js:300	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+  needs=["createUnits", "patchUnit", "deleteUnit", "createOperation", "kind:camera", "implements:core.folder/1"] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=483/483 data=access,domains,folders login=да candidate=после стенда paths=—
+read	C/tests/api-access.js:323	Перенос папки ведёт только «Администратор» — 403, папка на месте
+  needs=["moveUnit", "createOperation", "cap:folder:move", "implements:core.folder/1"] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=484/484 data=access,folders login=да candidate=после стенда paths=—
+apply	C/tests/api-access.js:335	Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убирает доступ
+  needs=["feature:streamGrants", "deleteUnit"] since=None layer=mechanism
+  no/yes=FAIL/FAIL reportLines=485/485 data=access,devices,streamAccounts login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:366	Учётки потоков: без возможности непустой список — 422 NOT_SUPPORTED
+  needs=["listStreamAccounts"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=486/486 data=access,streamAccounts,fixturePatch login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:376	Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=487/487 data=access login=нет candidate=решает владелец paths=/access/apply
+catalog	C/tests/api-access.js:382	Каталог: состояние синхронизации от клиента не берётся
+  needs=["feature:accessCatalogs"] since=None layer=mechanism
+  no/yes=FAIL/FAIL reportLines=488/488 data=access,catalogs=0 login=нет candidate=после стенда paths=—
+apply	C/tests/api-access.js:391	Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=489/489 data=access,kinds,reference,fixturePatch login=нет candidate=решает владелец paths=—
+apply	C/tests/api-access.js:434	Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPPORTED
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=490/490 data=access,devices,domains,kinds,fixturePatch login=нет candidate=решает владелец paths=—
+read	C/tests/api-access.js:471	Роль: kindAccess {класс: уровень} вместо dCam, dSens…; уровни не беднеют — классы и уровни из описаний видов, tel — дополнительный класс камеры
+  needs=["class:tel"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=491/491 data=access,kinds,reference,units login=нет candidate=после стенда paths=—
+read	C/tests/api-access.js:489	Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_controller=view не может ARM — 403
+  needs=["runUnitAction", "kind:security_controller/CONTROLLER"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=492/492 data=access,units,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-access.js:513	PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу
+  needs=["putUnitPtz", "implements:vms.ptz/1", "class:tel"] since=None layer=video
+  no/yes=SKIP/SKIP reportLines=493/493 data=access,kinds,fixturePatch login=да candidate=после стенда paths=—
+catalog	C/tests/api-access.js:531	Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно
+  needs=["syncCatalog"] since=None layer=mechanism
+  no/yes=FAIL/FAIL reportLines=494/494 data=access,catalogs=0 login=нет candidate=после стенда paths=/access/catalogs/${c.id}/sync,/access/catalogs/bfff9999-0000-4000-8000-000000000000/sync
+other	C/tests/api-access.js:553	Учётки потоков: создать, пароль один раз, отключить, новый пароль, удалить
+  needs=["listStreamAccounts"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=495/495 data=access,streamAccounts login=нет candidate=нет paths=—
+apply	C/tests/api-access.js:571	Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=496/496 data=access,servers,fixturePatch,stand login=нет candidate=решает владелец paths=/access,/access/apply,/access/history,/access/policy
+policy	C/tests/api-access.js:604	Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справочник её показывает, пароль проверяется по ней; 428, 412, повтор диапазона — 422
+  needs=["getAccessPolicy", "patchAccessPolicy"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=497/497 data=access,reference login=нет candidate=решает владелец paths=/access/policy
+policy	C/tests/api-access.js:634	Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного меняет другое, версия и событие; длина без сложности не переписывает сложность справочника
+  needs=["getAccessPolicy", "patchAccessPolicy", "getSettings", "patchSettings"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=498/498 data=access,fixturePatch login=нет candidate=решает владелец paths=/access/policy
+policy	C/tests/api-access.js:656	Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWORD_POLICY, reason history
+  needs=["getAccessPolicy", "patchAccessPolicy"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=499/499 data=access login=нет candidate=решает владелец paths=—
+policy	C/tests/api-access.js:678	Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пользователя; прежний не проверяется; у пользователя каталога — loginInvalid
+  needs=["getAccessPolicy", "patchAccessPolicy", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=500/500 data=access login=нет candidate=решает владелец paths=/access,/access/users
+policy	C/tests/api-access.js:717	Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и аудит; повтор — 200 без изменений; 404; управляющий с «Администратора» не снимает — 403
+  needs=["unlockAccessUser", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=501/501 data=access,capturedAt,reference,fixturePatch login=да candidate=решает владелец paths=/access,/access/history,/access/users,/access/users/${admin2.id}/unlock,/access/users/${target.id}/unlock,/access/users/9fff9999-0000-4000-8000-000000000000/unlock
+policy	C/tests/api-access.js:754	Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без срока (9999-12-31T23:59:59Z) управляющий не снимает — 403, администратор снимает
+  needs=["unlockAccessUser", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=502/502 data=access,capturedAt,fixturePatch login=да candidate=решает владелец paths=/access,/access/history,/access/users,/access/users/${ever.id}/unlock,/access/users/${old.id}/unlock
+me	C/tests/api-agents.js:168	Агенты: удалили модель — у агента снята ссылка, tree.changed по его новому месту в раскладке по ссылке
+  needs=["listKinds", "deleteUnit", "getTreeChildren"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=596/596 data=— login=нет candidate=нет paths=/me
+me	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+  needs=["moveUnit", "revertOperation", "implements:vms.server/1", "profile:vms.server/1@1.2"] since=1.2 layer=profile:vms.server/1
+  no/yes=PASS/PASS reportLines=85/85 data=me,servers login=нет candidate=нет paths=/me
+policy	C/tests/api-domains.js:703	Опции домена: маска приватности (профиль vms.domain.video/1 1.0) — privacyMask домена, по умолчанию mosaic; правка домена меняет устаревшее AccessPolicy.privacyMask, правка политики — privacyMask всех доменов; вне перечня — 422
+  needs=["getUnit", "patchUnit", "getAccessPolicy", "patchAccessPolicy", "profile:vms.domain.video/1@1.0"] since=1.0 layer=profile:vms.domain.video/1
+  no/yes=SKIP/SKIP reportLines=109/109 data=domains login=нет candidate=решает владелец paths=/access/policy
+me	C/tests/api-export.js:272	Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит
+  needs=["createExport", "checkExport", "getExportGrant", "feature:exportVideo"] since=None layer=video
+  no/yes=PASS/PASS reportLines=364/364 data=reference,fixturePatch,stand login=нет candidate=нет paths=/me,/me/export
+me	C/tests/api-journal.js:146	Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0)
+  needs=["feature:journalSearch", "feature:journalAudit", "listJournal", "patchUnit", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=41/41 data=— login=нет candidate=нет paths=/me
+history	C/tests/api-pages.js:29	Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=304/304 data=— login=нет candidate=нет paths=—
+me	C/tests/api-pages.js:306	Раскладка по ссылке: агент под своей моделью, без модели — под областью, правка модели — tree.changed по обоим местам
+  needs=["patchUnit", "layout:agent.models", "kind:agent.agent"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=320/320 data=— login=нет candidate=нет paths=/me
+me	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=326/326 data=devices login=нет candidate=нет paths=/me
+apply	C/tests/api-pages.js:525	Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/PASS reportLines=328/328 data=access,me login=нет candidate=решает владелец paths=/access,/access/apply,/access/roles/${role.id}/objects,/access/roles/нет/objects,/access/users
+mechanism	C/tests/api-read.js:34	Разделы: capabilities.sections — коды уникальны, у раздела механизма объявлены его операции
+  needs=["getReference"] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=11/11 data=— login=нет candidate=да paths=—
+me	C/tests/api-read.js:68	Текущий администратор и часы сервера: me набора, время — сейчас по стенду
+  needs=[] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=14/14 data=access,me,timezone login=нет candidate=нет paths=/me
+history	C/tests/api-read.js:78	Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=15/15 data=access,capturedAt,journal login=нет candidate=нет paths=—
+mechanism	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+  needs=[] since=None layer=mechanism
+  no/yes=FAIL/FAIL reportLines=21/21 data=reference login=нет candidate=решает владелец paths=—
+read	C/tests/api-read.js:204	Права, опции, лицензии: снимок с версией в ETag
+  needs=["getSettings"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=23/23 data=access,licenses login=нет candidate=нет paths=/access,/access/users
+me	C/tests/api-read.js:248	Стенд: fixturePatch меняет набор только на этот прогон
+  needs=[] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=27/27 data=timezone,fixturePatch login=нет candidate=нет paths=/me
+read	C/tests/api-read.js:255	Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 422, набор прежний
+  needs=[] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=28/28 data=access,fixturePatch login=нет candidate=да paths=/access
+me	C/tests/api-read.js:263	Стенд: actAs — прогон от имени другого администратора
+  needs=[] since=None layer=mechanism
+  no/yes=PASS/PASS reportLines=29/29 data=access,me login=да candidate=после стенда paths=/me
+me	C/tests/api-read.js:271	Стенд: часы стоят и идут только по /test/clock; назад — нельзя
+  needs=["clock"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=30/30 data=— login=нет candidate=нет paths=/me
+me	C/tests/api-rules.js:25	Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия
+  needs=["kind:camera", "putRule", "listRuleVersions"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=368/368 data=ruleVersions login=нет candidate=нет paths=/me
+me	C/tests/api-rules.js:64	Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния
+  needs=["kind:camera", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=371/371 data=ruleVersions login=нет candidate=нет paths=/me
+read	C/tests/harness.js:488	Каждая объявленная операция покрыта тестами
+  needs=[] since=None layer=mechanism
+  no/yes=FAIL/FAIL reportLines=599/599 data=— login=нет candidate=после стенда paths=—
+MAIN total=55
+MAIN groups={"apply": 19, "catalog": 2, "history": 2, "me": 12, "mechanism": 2, "other": 1, "policy": 7, "read": 10}
+MAIN login=11
+MAIN states no={"FAIL": 5, "PASS": 12, "SKIP": 38}
+MAIN states yes={"FAIL": 5, "PASS": 29, "SKIP": 21}
+
+ROLE_TESTS_OTHER_FILES
+read	C/tests/api-archive.js:370	Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403
+  needs=["createArchiveWatch"] since=None layer=video
+  no/yes=SKIP/SKIP reportLines=162/162 data=access,archiveScans,archiveWatches,devices login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:394	Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=413/413 data=access,domains,rules login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:409	Права: своё право годится, умолчание роли и точечное исключение
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=414/414 data=access,devices login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:418	Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422
+  needs=[] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=415/415 data=access,devices,folders,rules login=нет candidate=после стенда paths=—
+read	C/tests/api-automation.js:450	Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=416/416 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:466	Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=417/417 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:491	Вопрос: ответ «нет» — ветка «нет», «да» пропущена
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=418/418 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:500	Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=419/419 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:519	Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=420/420 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:540	Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=421/421 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:552	Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает
+  needs=["clock", "kind:camera", "testRule"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=422/422 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:568	Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=423/423 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:579	Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=424/424 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:595	Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=425/425 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:615	Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=426/426 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:624	Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset
+  needs=["type:sensor"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=427/427 data=access,devices,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:645	Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует
+  needs=["kind:camera", "putRule", "updateRules"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=428/428 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:684	Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip
+  needs=["kind:camera"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=429/429 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-automation.js:1015	Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска
+  needs=["clock", "kind:camera", "testEvent"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=442/442 data=access,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-cluster.js:124	Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объектом camera
+  needs=["moveUnit", "implements:vms.server/1", "profile:vms.server/1"] since=None layer=profile:vms.server/1
+  no/yes=PASS/PASS reportLines=338/338 data=access,servers login=да candidate=после стенда paths=—
+read	C/tests/api-pages.js:600	Документ V/07.5: без admin домена — 403, без связи с доменом — 409
+  needs=["profile:vms.scenarios/1"] since=None layer=profile:vms.scenarios/1
+  no/yes=SKIP/SKIP reportLines=332/332 data=access,domains,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-rules.js:341	Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422
+  needs=["kind:security_controller/SENSOR", "kind:security_controller/CONTROLLER"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=388/388 data=access,me,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-rules.js:360	Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом
+  needs=["kind:eventsrc"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=389/389 data=access,kinds,units login=да candidate=после стенда paths=—
+read	C/tests/api-rules.js:378	Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight
+  needs=["kind:relay"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=390/390 data=access,units,fixturePatch login=да candidate=после стенда paths=—
+read	C/tests/api-units.js:119	Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabilities; 404 и 403
+  needs=["openUnitSetupUi", "getUnit"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=532/532 data=access,me login=да candidate=после стенда paths=—
+read	C/tests/api-units.js:156	Своя страница подсистемы 0.33.0: mode iframe — адрес по праву view, readOnly, относительный адрес страницы стенда; mode tab — по-прежнему edit
+  needs=["openUnitSetupUi", "getUnit"] since=None layer=mechanism
+  no/yes=SKIP/SKIP reportLines=533/533 data=access,fixturePatch login=да candidate=после стенда paths=—
+ROLE_TESTS total=26
+ROLE_TESTS files={"api-archive.js": 1, "api-automation.js": 18, "api-cluster.js": 1, "api-pages.js": 1, "api-rules.js": 3, "api-units.js": 2}
+
+FIXTURE
+access.roles=9
+access.users=387
+access.groups=9
+access.catalogs=0
+access.history=70
+access.cellHistory=0
+access.streamGrants=0 streamAccounts=2
+roleObjectCounts={"Администратор": 0, "Пусконаладчик": 0, "Оператор": 3, "Охрана": 2, "Старший охраны": 1, "Только просмотр": 1, "Аудитор": 0, "Подрядчик": 0, "Диспетчер (старая)": 0}
+reference.features=["exportVideo", "exportFrame", "exportLiveFrame", "exportArea", "exportMultiCamera", "exportMultiPeriod", "exportSingleFile", "exportTranscode", "exportTitles", "exportAudio", "exportPassword", "journalSearch", "journalAudit"]
+
+SLICES
+Чтение модели: ops=4 tests=22 groups=me,read
+История: ops=2 tests=2 groups=history
+Каталоги: ops=1 tests=2 groups=catalog
+applyAccess: ops=1 tests=19 groups=apply
+Политика и блокировка: ops=3 tests=7 groups=policy
+Без applyAccess: newOps=7 testsNoApply=36 excludedApply=19
+
+CHANGES
+SKIP->PASS	C/tests/api-access.js:50	Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+SKIP->PASS	C/tests/api-access.js:69	Права: dryRun — проверка без записи
+SKIP->PASS	C/tests/api-access.js:78	Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422
+SKIP->PASS	C/tests/api-access.js:94	Права: защита от самоблокировки — без администраторов и без себя нельзя
+SKIP->PASS	C/tests/api-access.js:110	Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой и снятие — 422
+SKIP->PASS	C/tests/api-access.js:136	Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT
+SKIP->PASS	C/tests/api-access.js:152	Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе
+SKIP->PASS	C/tests/api-access.js:169	Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY
+SKIP->PASS	C/tests/api-access.js:214	Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+SKIP->PASS	C/tests/api-access.js:238	Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назначить «Администратора»
+SKIP->PASS	C/tests/api-access.js:250	Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля можно
+SKIP->PASS	C/tests/api-access.js:286	Без функции «Настройка прав пользователей» применить нельзя — 403
+SKIP->PASS	C/tests/api-access.js:376	Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся
+SKIP->PASS	C/tests/api-access.js:391	Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит
+SKIP->PASS	C/tests/api-access.js:434	Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPPORTED
+SKIP->PASS	C/tests/api-access.js:571	Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор
+SKIP->PASS	C/tests/api-pages.js:525	Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412
+
+P31_CHANGES_MAIN
+SKIP->PASS	C/tests/api-access.js:274	Почта: администратор и управляющий видят всех, остальные — только свою
+SKIP->FAIL	C/tests/api-access.js:335	Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убирает доступ
+SKIP->FAIL	C/tests/api-access.js:382	Каталог: состояние синхронизации от клиента не берётся
+SKIP->FAIL	C/tests/api-access.js:531	Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно
+SKIP->PASS	C/tests/api-read.js:255	Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 422, набор прежний
+
+MANIFEST_SELECTED
+known_fail	manifest.yaml:164	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:166	C/tests/api-read.js:263	Стенд: actAs — прогон от имени другого администратора
+known_fail	manifest.yaml:200	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:235	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:277	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:322	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:384	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+known_fail	manifest.yaml:389	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:438	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+known_fail	manifest.yaml:443	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:531	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+known_fail	manifest.yaml:536	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:592	C/tests/api-access.js:300	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+known_fail	manifest.yaml:602	C/tests/api-access.js:323	Перенос папки ведёт только «Администратор» — 403, папка на месте
+known_fail	manifest.yaml:606	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+known_fail	manifest.yaml:636	C/tests/api-access.js:323	Перенос папки ведёт только «Администратор» — 403, папка на месте
+known_fail	manifest.yaml:666	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+known_fail	manifest.yaml:671	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:727	C/tests/api-access.js:300	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+known_fail	manifest.yaml:736	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+known_fail	manifest.yaml:803	C/tests/api-access.js:323	Перенос папки ведёт только «Администратор» — 403, папка на месте
+known_fail	manifest.yaml:829	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+known_fail	manifest.yaml:834	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:887	C/tests/api-access.js:300	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+known_fail	manifest.yaml:896	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+known_fail	manifest.yaml:918	C/tests/api-access.js:513	PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу
+known_fail	manifest.yaml:927	C/tests/api-export.js:272	Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит
+stand_known_fail	manifest.yaml:960	C/tests/harness.js:488	Каждая объявленная операция покрыта тестами
+known_fail	manifest.yaml:1023	C/tests/api-access.js:323	Перенос папки ведёт только «Администратор» — 403, папка на месте
+known_fail	manifest.yaml:1049	C/tests/api-pages.js:463	Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax
+known_fail	manifest.yaml:1054	C/tests/api-read.js:161	Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть
+known_fail	manifest.yaml:1106	C/tests/api-access.js:300	Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403
+known_fail	manifest.yaml:1115	C/tests/api-domains.js:167	Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии
+known_fail	manifest.yaml:1137	C/tests/api-access.js:513	PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший apiRights, — 403 по классу
+known_fail	manifest.yaml:1146	C/tests/api-export.js:272	Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный — 202 и supervisedBy; в проверке те же коды; от accessSupervision не зависит
+stand_known_fail	manifest.yaml:1182	C/tests/harness.js:488	Каждая объявленная операция покрыта тестами
+MANIFEST_SELECTED total=36

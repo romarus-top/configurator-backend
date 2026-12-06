@@ -1,0 +1,479 @@
+ОПОРЫ
+ok W/simulate_caps.p31-s5.out.txt:3 | PASS 210, FAIL 13, SKIP 369
+ok W/simulate_caps.p32-no-apply.out.txt:1 | getAccess
+ok W/simulate_caps.p32-no-apply.out.txt:3 | PASS 212, FAIL 16, SKIP 364
+ok W/simulate_caps.p32-with-apply.out.txt:1 | applyAccess
+ok W/simulate_caps.p32-with-apply.out.txt:3 | PASS 229, FAIL 16, SKIP 347
+ok W/simulate_caps.p32-no-apply.out.txt:599 | POST /access/catalogs/{catalogId}/sync
+ok W/contract_p32_inventory.out.txt:4 | PARSED tests=577
+ok W/contract_p32_inventory.out.txt:172 | MAIN total=55
+ok W/contract_p32_inventory.out.txt:174 | MAIN login=11
+ok W/contract_p32_inventory.out.txt:175 | "FAIL": 5, "PASS": 12, "SKIP": 38
+ok W/contract_p32_inventory.out.txt:176 | "FAIL": 5, "PASS": 29, "SKIP": 21
+ok W/contract_p32_inventory.out.txt:257 | ROLE_TESTS total=26
+ok W/contract_p32_inventory.out.txt:261 | access.roles=9
+ok W/contract_p32_inventory.out.txt:262 | access.users=387
+ok W/contract_p32_inventory.out.txt:263 | access.groups=9
+ok W/contract_p32_inventory.out.txt:264 | access.catalogs=0
+ok W/contract_p32_inventory.out.txt:265 | access.history=70
+ok W/contract_p32_inventory.out.txt:266 | access.cellHistory=0
+ok W/contract_p32_inventory.out.txt:267 | access.streamGrants=0 streamAccounts=2
+ok W/contract_p32_inventory.out.txt:272 | Чтение модели: ops=4 tests=22
+ok W/contract_p32_inventory.out.txt:273 | История: ops=2 tests=2
+ok W/contract_p32_inventory.out.txt:274 | Каталоги: ops=1 tests=2
+ok W/contract_p32_inventory.out.txt:275 | applyAccess: ops=1 tests=19
+ok W/contract_p32_inventory.out.txt:276 | Политика и блокировка: ops=3 tests=7
+ok W/contract_p32_inventory.out.txt:277 | Без applyAccess: newOps=7 testsNoApply=36 excludedApply=19
+ok W/contract_p32_tables.out.txt:91 | "mainLogin": 11, "rolesLogin": 25
+ok tests/acceptance/manifest.yaml:51 | getAccess: {prototype: "3.2"
+ok tests/acceptance/manifest.yaml:71 | applyAccess: {status: owner-pending
+ok tests/acceptance/manifest.yaml:72 | syncCatalog: {prototype: "3.2"
+ok tests/acceptance/manifest.yaml:89 | listAccessUsers: {prototype: "3.2"
+ok tests/acceptance/manifest.yaml:93 | listRoleObjects: {prototype: "3.2"
+ok tests/acceptance/manifest.yaml:144 | getAccessPolicy: {status: owner-pending
+ok tests/acceptance/manifest.yaml:146 | unlockAccessUser: {status: owner-pending
+ok tests/acceptance/manifest.yaml:592 | Папки ведёт только «Администратор»
+ok tests/acceptance/manifest.yaml:602 | Перенос папки ведёт только «Администратор»
+ok tests/acceptance/manifest.yaml:984 | stopDiscovery, listLicenses
+ok notes/14-работа/архитектура-и-решения.md:115 | applyAccess
+ok notes/13-проверка-документа-11-и-сравнение-с-10.md:328 | Права и пользователи
+ok notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | T-12
+ok docs/dev-notes/противоречия.md:31 | П-10
+ok docs/dev-notes/заглушки.md:33 | actor
+ok docs/dev-notes/kimi-журнал.md:1314 | роли пользователей
+ok B/ngp-p32.md:7 | Атомарность пакета
+ok B/ngp-p32.md:10 | Н-136
+ok B/ngp-p32.md:12 | Н-138
+ok B/ngp-p32.md:18 | Н-141
+ok B/ngp-p32.md:19 | Н-142
+ok B/ngp-p32.md:20 | Н-143
+ok C/tests/harness.js:104 | actAs
+ok C/tests/harness.js:109 | raw("POST", "/test/reset"
+ok C/tests/harness.js:146 | Права целиком
+ok C/tests/harness.js:149 | ["users", "groups", "history", "cell-history"]
+ok C/tests/api-access.js:50 | Права: применить черновик
+ok C/tests/api-access.js:69 | dryRun
+ok C/tests/api-access.js:78 | повторы имён и логинов
+ok C/tests/api-access.js:94 | защита от самоблокировки
+ok C/tests/api-access.js:110 | Встроенная роль
+ok C/tests/api-access.js:163 | Справочник: joins
+ok C/tests/api-access.js:169 | Пароль: новый пользователь
+ok C/tests/api-access.js:214 | Управляющий: ведёт пользователей
+ok C/tests/api-access.js:232 | ничего не записано
+ok C/tests/api-access.js:250 | PASSWORD_NOT_ADMIN
+ok C/tests/api-access.js:274 | Почта: администратор
+ok C/tests/api-access.js:286 | Без функции
+ok C/tests/api-access.js:300 | Папки ведёт только
+ok C/tests/api-access.js:323 | Перенос папки ведёт
+ok C/tests/api-access.js:335 | Учётки потоков: доступ
+ok C/tests/api-access.js:366 | без возможности непустой список
+ok C/tests/api-access.js:376 | Права: без версии
+ok C/tests/api-access.js:382 | Каталог: состояние синхронизации
+ok C/tests/api-access.js:391 | Части прав: возможности нет
+ok C/tests/api-access.js:434 | Справочник: уровень, класс
+ok C/tests/api-access.js:471 | Роль: kindAccess
+ok C/tests/api-access.js:489 | Команда объекта: право
+ok C/tests/api-access.js:513 | PTZ — как в базе
+ok C/tests/api-access.js:531 | Синхронизация каталога
+ok C/tests/api-access.js:553 | Учётки потоков: создать
+ok C/tests/api-access.js:571 | Роль на весь домен
+ok C/tests/api-access.js:574 | refuseClusters
+ok C/tests/api-access.js:604 | Политика паролей (0.46.0)
+ok C/tests/api-access.js:634 | Политика паролей (0.47.0)
+ok C/tests/api-access.js:656 | повтор пароля
+ok C/tests/api-access.js:678 | Требования к логину
+ok C/tests/api-access.js:717 | Блокировка (0.46.0
+ok C/tests/api-access.js:754 | Блокировка (0.47.0
+ok C/tests/api-pages.js:29 | Страницы: каждый перечень
+ok C/tests/api-pages.js:525 | Права: снимок без людей
+ok C/tests/api-pages.js:600 | без admin домена
+ok C/tests/api-read.js:34 | capabilities.sections
+ok C/tests/api-read.js:68 | Текущий администратор
+ok C/tests/api-read.js:161 | Возможности системы
+ok C/tests/api-read.js:204 | Права, опции, лицензии
+ok C/tests/api-read.js:255 | Стенд: роль в fixturePatch
+ok C/tests/api-read.js:263 | Стенд: actAs
+ok C/tests/api-domains.js:167 | ownConfig
+ok C/tests/api-domains.js:703 | маска приватности
+ok C/tests/api-automation.js:418 | роль запуска ограничивает
+ok C/api/openapi.json:97 | "operationId": "getMe"
+ok C/api/openapi.json:2351 | "operationId": "getAccess"
+ok C/api/openapi.json:3798 | "operationId": "applyAccess"
+ok C/api/openapi.json:3803 | Пакет, который меняет назначения
+ok C/api/openapi.json:3856 | "operationId": "syncCatalog"
+ok C/api/openapi.json:4799 | "operationId": "listAccessUsers"
+ok C/api/openapi.json:4882 | "operationId": "listAccessGroups"
+ok C/api/openapi.json:4965 | "operationId": "listAccessHistory"
+ok C/api/openapi.json:5048 | "operationId": "listAccessCellHistory"
+ok C/api/openapi.json:5131 | "operationId": "listRoleObjects"
+ok C/api/openapi.json:8354 | "operationId": "getAccessPolicy"
+ok C/api/openapi.json:8385 | "operationId": "patchAccessPolicy"
+ok C/api/openapi.json:8451 | "operationId": "unlockAccessUser"
+ok C/api/openapi.json:9612 | "RoleGlobal"
+ok C/api/openapi.json:9745 | macro:<id правила>
+ok C/api/openapi.json:9913 | "UserGroup"
+ok C/api/openapi.json:10041 | "Catalog"
+ok C/api/openapi.json:10222 | "Access"
+ok C/api/openapi.json:11030 | accessCatalogs
+ok C/api/openapi.json:11037 | streamGrants
+ok C/api/openapi.json:12360 | "AccessApplyRequest"
+ok C/api/openapi.json:12405 | "AccessApplyResult"
+ok C/api/openapi.json:12430 | отказ одного не откатывает прочие
+ok C/api/openapi.json:16353 | "AccessChange"
+ok C/api/openapi.json:16366 | "role"
+ok C/api/openapi.json:16371 | "streamGrants"
+ok C/api/openapi.json:20907 | "AccessPolicy"
+ok C/api/openapi.json:8577 | "Me"
+ok C/api/BACKEND.md:120 | один снимок и одна версия
+ok C/api/BACKEND.md:287 | POST /access/apply
+ok C/api/BACKEND.md:307 | Люди, группы и сами роли пишутся одной записью
+ok C/api/openapi.json:12369 | Люди, группы и сами роли пишутся одной записью
+ok C/api/server.js:2297 | r.global, r.folderAccess, r.objectAccess
+ok C/api/server.js:2301 | stand.refuseClusters
+ok C/api/server.js:2312 | code: "SERVER_OFFLINE"
+ok C/api/server.js:5313 | Пароль — только на запись
+ok C/api/server.js:5351 | next.users.forEach
+ok C/api/server.js:6117 | "/test/reset"
+ok C/api/server.js:6173 | "/test/events"
+ok C/api/server.js:2375 | field: key
+ok C/api/server.js:2394 | "roleIds"
+ok C/api/server.js:2400 | "memberIds"
+ok C/api/server.js:2162 | g.rolesUntil
+ok C/api/server.js:2144 | no("catalogs"
+ok C/api/server.js:2332 | field: "changes"
+ok C/tests/api-access.js:464 | const asRole
+ok C/tests/api-access.js:468 | fixturePatch
+ok C/api/server.js:2271 | Снимок: версия
+ok C/api/server.js:2599 | function tick
+ok C/api/server.js:5296 | "/access/apply"
+ok C/api/server.js:5299 | VERSION_MISMATCH
+ok C/api/server.js:5328 | accessProblem(next)
+ok C/api/server.js:5345 | body.dryRun
+ok C/api/server.js:5360 | Object.assign(a, next
+ok C/api/server.js:5367 | applied: true
+ok C/api/server.js:5438 | "/access/catalogs/{id}/sync"
+ok C/api/server.js:5800 | ["GET", "/access"
+ok C/api/server.js:5802 | ["GET", "/access/users"
+ok C/api/server.js:5806 | ["GET", "/access/groups"
+ok C/api/server.js:5809 | ["GET", "/access/roles/{id}/objects"
+ok C/api/fixtures/one-domain.json:26362 | "access": {
+ok C/api/fixtures/one-domain.json:33750 | "catalogs": []
+ok C/api/fixtures/one-domain.json:33751 | "history": [
+ok C/api/fixtures/one-domain.json:34264 | "id": "e0000070
+ok C/api/fixtures/one-domain.json:34271 | "cellHistory": []
+ok C/api/fixtures/one-domain.json:35530 | "streamAccounts": [
+ok C/api/fixtures/one-domain.json:35532 | "name": "videowall"
+
+ССЫЛКИ
+ok notes/14-работа/архитектура-и-решения.md:115 | | 14 | Сага прав ≠ атомарный `applyAccess` (`:328-342`, F-18) | `applyAccess` не объявлять до решения: узкая п
+ok notes/13-проверка-документа-11-и-сравнение-с-10.md:328-342 | ### 7.3. Права и пользователи
+ok notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | | T-12 | applyAccess падает между записью ролей и прав | Сохраняется согласованная внешняя модель; нет временн
+ok W/contract_p32_inventory.out.txt:3 | REPORT yes: PASS=229 FAIL=16 SKIP=347
+ok C/tests/harness.js:146-155 | // Права целиком: снимок и его перечни. Для проверок, которые смотрят всё сразу
+ok tests/acceptance/manifest.yaml:962-984 | - id: "3.1"
+ok W/simulate_caps.p32-no-apply.out.txt:1-7 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', '
+ok W/simulate_caps.p32-with-apply.out.txt:1-7 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', '
+ok tests/acceptance/manifest.yaml:984 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, li
+ok C/tests/api-access.js:382 | test("Каталог: состояние синхронизации от клиента не берётся", async () => {
+ok C/api/openapi.json:11030 | "accessCatalogs": "Каталоги LDAP: Access.catalogs, UserGroup.source, AccessUser.catalogId, POST /access/catalo
+ok C/tests/api-access.js:335 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok C/api/openapi.json:11037 | "streamGrants": "Доступ учёток потоков к камерам: Access.streamGrants. Без неё непустой список — 422 NOT_SUPPO
+ok C/tests/api-access.js:391-425 | test("Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит", async () => {
+ok W/simulate_caps.p31-s5.out.txt:3 | # строк PASS 210, FAIL 13, SKIP 369; 200 с
+ok W/simulate_caps.p32-no-apply.out.txt:3 | # строк PASS 212, FAIL 16, SKIP 364; 203 с
+ok W/simulate_caps.p32-with-apply.out.txt:3 | # строк PASS 229, FAIL 16, SKIP 347; 214 с
+ok W/contract_p32_inventory.out.txt:299 | SKIP->PASS	C/tests/api-access.js:274	Почта: администратор и управляющий видят всех, остальные — только свою
+ok W/contract_p32_inventory.out.txt:303 | SKIP->PASS	C/tests/api-read.js:255	Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 42
+ok W/contract_p32_inventory.out.txt:300-302 | SKIP->FAIL	C/tests/api-access.js:335	Учётки потоков: доступ к камерам через Access; ссылки проверяются; удален
+ok C/tests/api-read.js:161-170 | test("Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", async () => {
+ok docs/dev-notes/противоречия.md:31 | | П-10 | Тест «Возможности системы» и решение 4.2.5 | Решение 4.2.5: не объявлять `applyAccess`, `listRuleFire
+ok W/simulate_caps.p32-no-apply.out.txt:599 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery, POST /access/ca
+ok W/simulate_caps.p32-with-apply.out.txt:599 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery, POST /access/ca
+ok C/tests/harness.js:100-110 | const resetBody = (opts) => ({
+ok C/tests/api-access.js:163 | test("Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»", async () => {
+ok tests/acceptance/manifest.yaml:181 | - "Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»"
+ok C/tests/api-access.js:50 | test("Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+ok C/tests/api-access.js:69 | test("Права: dryRun — проверка без записи", async () => {
+ok C/tests/api-access.js:78 | test("Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422", async () => {
+ok C/tests/api-access.js:94 | test("Права: защита от самоблокировки — без администраторов и без себя нельзя", async () => {
+ok C/tests/api-access.js:110 | test("Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой
+ok C/tests/api-access.js:136 | test("Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT",
+ok C/tests/api-access.js:152 | test("Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе", async () => {
+ok C/tests/api-access.js:163 | test("Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»", async () => {
+ok C/tests/api-access.js:169 | test("Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY", async () => {
+ok C/tests/api-access.js:214 | test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+ok C/tests/api-access.js:238 | test("Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назнач
+ok C/tests/api-access.js:250 | test("Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля мож
+ok C/tests/api-access.js:274 | test("Почта: администратор и управляющий видят всех, остальные — только свою", async () => {
+ok C/tests/api-access.js:286 | test("Без функции «Настройка прав пользователей» применить нельзя — 403", async () => {
+ok C/tests/api-access.js:300 | test("Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", async () => {
+ok C/tests/api-access.js:323 | test("Перенос папки ведёт только «Администратор» — 403, папка на месте", async () => {
+ok C/tests/api-access.js:335 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok C/tests/api-access.js:366 | test("Учётки потоков: без возможности непустой список — 422 NOT_SUPPORTED", async () => {
+ok C/tests/api-access.js:376 | test("Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся", async () => {
+ok C/tests/api-access.js:382 | test("Каталог: состояние синхронизации от клиента не берётся", async () => {
+ok C/tests/api-access.js:391 | test("Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит", async () => {
+ok C/tests/api-access.js:434 | test("Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPP
+ok C/tests/api-access.js:471 | test("Роль: kindAccess {класс: уровень} вместо dCam, dSens…; уровни не беднеют — классы и уровни из описаний в
+ok C/tests/api-access.js:489 | test("Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_contro
+ok C/tests/api-access.js:513 | test("PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший
+ok C/tests/api-access.js:531 | test("Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно", async () =>
+ok C/tests/api-access.js:553 | test("Учётки потоков: создать, пароль один раз, отключить, новый пароль, удалить", async () => {
+ok C/tests/api-access.js:571 | test("Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор",
+ok C/tests/api-access.js:604 | test("Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справоч
+ok C/tests/api-access.js:634 | test("Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного м
+ok C/tests/api-access.js:656 | test("Политика паролей: повтор пароля — по умолчанию разрешён; pwdHistory N — один из N последних — 422 PASSWO
+ok C/tests/api-access.js:678 | test("Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пол
+ok C/tests/api-access.js:717 | test("Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и
+ok C/tests/api-access.js:754 | test("Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без с
+ok C/tests/api-agents.js:168 | test("Агенты: удалили модель — у агента снята ссылка, tree.changed по его новому месту в раскладке по ссылке",
+ok C/tests/api-domains.js:167 | test("Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии", as
+ok C/tests/api-domains.js:703 | test("Опции домена: маска приватности (профиль vms.domain.video/1 1.0) — privacyMask домена, по умолчанию mosa
+ok C/tests/api-export.js:272 | test("Надзор: без supervisor — 403 SUPERVISOR_REQUIRED, чужой пароль и сам автор — SUPERVISOR_REJECTED, верный
+ok C/tests/api-journal.js:146 | test("Журнал: аудит — изменение через API даёт запись: кто, адрес, операция, «было → стало» (0.9.0)", async ()
+ok C/tests/api-pages.js:29 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", async
+ok C/tests/api-pages.js:306 | test("Раскладка по ссылке: агент под своей моделью, без модели — под областью, правка модели — tree.changed по
+ok C/tests/api-pages.js:463 | test("Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watch
+ok C/tests/api-pages.js:525 | test("Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412", async
+ok C/tests/api-read.js:34 | test("Разделы: capabilities.sections — коды уникальны, у раздела механизма объявлены его операции", async () =
+ok C/tests/api-read.js:68 | test("Текущий администратор и часы сервера: me набора, время — сейчас по стенду", async () => {
+ok C/tests/api-read.js:78 | test("Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", async () => {
+ok C/tests/api-read.js:161 | test("Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", async () => {
+ok C/tests/api-read.js:204 | test("Права, опции, лицензии: снимок с версией в ETag", async () => {
+ok C/tests/api-read.js:248 | test("Стенд: fixturePatch меняет набор только на этот прогон", async () => {
+ok C/tests/api-read.js:255 | test("Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 422, набор прежний", async () =
+ok C/tests/api-read.js:263 | test("Стенд: actAs — прогон от имени другого администратора", async () => {
+ok C/tests/api-read.js:271 | test("Стенд: часы стоят и идут только по /test/clock; назад — нельзя", async () => {
+ok C/tests/api-rules.js:25 | test("Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия", async ()
+ok C/tests/api-rules.js:64 | test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за см
+ok C/tests/harness.js:488 | lines.push(`FAIL  Каждая объявленная операция покрыта тестами — без тестов: ${uncovered.join(", ")}`);
+ok C/tests/api-automation.js:418 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+ok W/contract_p32_inventory.out.txt:177-258 |
+ok C/tests/api-archive.js:370 | test("Скан и обход: archiveJobs false — 422 deviceId; правка и снятие без права на камеру — 403", async () =>
+ok C/tests/api-automation.js:394 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/tests/api-automation.js:418 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+ok C/tests/api-automation.js:450 | test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+ok C/tests/api-automation.js:466 | test("Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409", async (
+ok C/tests/api-automation.js:491 | test("Вопрос: ответ «нет» — ветка «нет», «да» пропущена", async () => {
+ok C/tests/api-automation.js:500 | test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", a
+ok C/tests/api-automation.js:519 | test("Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует", async () => {
+ok C/tests/api-automation.js:540 | test("Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку", async () => {
+ok C/tests/api-automation.js:552 | test("Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов
+ok C/tests/api-automation.js:568 | test("Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня", async () => {
+ok C/tests/api-automation.js:579 | test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 4
+ok C/tests/api-automation.js:595 | test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", asyn
+ok C/tests/api-automation.js:615 | test("Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше", async () => {
+ok C/tests/api-automation.js:624 | test("Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset", async () =>
+ok C/tests/api-automation.js:645 | test("Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует", a
+ok C/tests/api-automation.js:684 | test("Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip", async (
+ok C/tests/api-automation.js:1015 | test("Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска", async ()
+ok C/tests/api-cluster.js:124 | test("Приём в домен (перенос move): отпечаток сверяется, только администратор домена, камера становится объект
+ok C/tests/api-pages.js:600 | test("Документ V/07.5: без admin домена — 403, без связи с доменом — 409", async () => {
+ok C/tests/api-rules.js:341 | test("Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие
+ok C/tests/api-rules.js:360 | test("Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику соб
+ok C/tests/api-rules.js:378 | test("Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — referenc
+ok C/tests/api-units.js:119 | test("Страница плагина 0.16.0: POST /units/{uid}/setup-ui — адрес на одно открытие; отметка setupUi в capabili
+ok C/tests/api-units.js:156 | test("Своя страница подсистемы 0.33.0: mode iframe — адрес по праву view, readOnly, относительный адрес страни
+ok tests/acceptance/manifest.yaml:592 | - {test: "Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", until: owner
+ok tests/acceptance/manifest.yaml:602 | - {test: "Перенос папки ведёт только «Администратор» — 403, папка на месте", until: owner, reason: "тест шлёт
+ok C/api/openapi.json:16353-16408 | "AccessChange": {
+ok C/tests/api-access.js:16-39 | const changesOf = (from, to) => {
+ok C/tests/api-access.js:78-85 | test("Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422", async () => {
+ok C/tests/api-access.js:110-134 | test("Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой
+ok C/tests/api-access.js:214-236 | test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+ok C/tests/api-access.js:391-456 | test("Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит", async () => {
+ok C/api/server.js:2370-2382 | const dup = (list, key, code, what) => {
+ok C/tests/api-access.js:78-108 | test("Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422", async () => {
+ok C/tests/api-access.js:169-198 | test("Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY", async () => {
+ok C/tests/api-access.js:250-272 | test("Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля мож
+ok C/tests/api-access.js:678-715 | test("Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пол
+ok C/api/server.js:2378 | return null;
+ok C/api/server.js:2392-2397 | for (const u of a.users) {
+ok C/tests/api-access.js:90-108 | d.groups[0].memberIds.push("9fff9999-0000-4000-8000-000000000000");
+ok C/tests/api-access.js:136-150 | test("Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT",
+ok C/tests/api-access.js:250-264 | test("Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля мож
+ok C/api/openapi.json:9913-10007 | "UserGroup": {
+ok C/api/server.js:2155-2163 | // Администратор, на которого можно положиться: включён, без срока учётной записи и без срока
+ok C/api/server.js:2378-2400 | return null;
+ok C/tests/api-access.js:382-389 | test("Каталог: состояние синхронизации от клиента не берётся", async () => {
+ok C/api/openapi.json:10041-10174 | "Catalog": {
+ok C/api/server.js:2143-2149 | if (!on("accessCatalogs")) {
+ok C/api/server.js:2378-2382 | return null;
+ok C/api/server.js:5303-5312 | // Состояние синхронизации ведёт сервер: у существующих каталогов и групп — его значения
+ok C/tests/api-access.js:26-29 | if (kind === "role") {
+ok C/tests/api-access.js:117 | assert.status(await apply(env, spoil((d, r) => (r.objectAccess = { [FX.devices[0].id]: { cam: "FORBID" } }))),
+ok C/tests/api-access.js:434-455 | test("Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPP
+ok C/api/openapi.json:16411-16427 | "RoleObjectWrite": {
+ok C/api/server.js:2330-2336 | if (c.kind === "roleObject") {
+ok C/tests/api-access.js:335-374 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok C/api/server.js:2354-2367 | function streamGrantProblem(a) {
+ok C/tests/api-access.js:489-511 | test("Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_contro
+ok C/tests/api-access.js:464-469 | const asRole = (over, patch) => {
+ok C/api/openapi.json:9612-9672 | "RoleGlobal": {
+ok C/api/openapi.json:9719-9745 | "folderAccess": {
+ok C/api/BACKEND.md:287 | - **Права.** `GET /access` — `version`, `roles` с `objectAccessCount`, `catalogs`. `POST /access/apply {dryRun
+ok C/api/openapi.json:12360-12403 | "AccessApplyRequest": {
+ok C/tests/api-access.js:376-380 | test("Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся", async () => {
+ok C/tests/api-access.js:69-76 | test("Права: dryRun — проверка без записи", async () => {
+ok C/api/openapi.json:3803 | "description": "Сервер проверяет: имена ролей, групп, каталогов и логины не повторяются (без учёта регистра);
+ok C/api/server.js:5345-5349 | if (body.dryRun) return { status: 200, body: { applied: false, access: null }, headers: { ETag: etag(a) } };
+ok C/tests/api-access.js:50-66 | test("Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+ok C/api/server.js:5357-5367 | const actor = (a.users.find((u) => u.id === me) || {}).login || "";
+ok C/api/openapi.json:12405-12462 | "AccessApplyResult": {
+ok C/api/openapi.json:3803 | "description": "Сервер проверяет: имена ролей, групп, каталогов и логины не повторяются (без учёта регистра);
+ok C/api/BACKEND.md:120 | - **Быстрые** — синхронные запросы с ответом `{done, failed}`: `POST /units` (строки с детьми), `/objects/dele
+ok C/api/BACKEND.md:307 | - **Роль на весь домен (запрос 11 п. 15, ADR-0110 Д-3).** Для человека роль одна, запись одна. Права расходятс
+ok C/api/openapi.json:12369 | "description": "Применить изменения прав. Всё остальное не меняется. version — от GET /access, чужая правка да
+ok C/api/server.js:2294-2299 | }
+ok C/api/server.js:5313-5321 | // Пароль — только на запись; hasPassword и passwordByAdmin ведёт сервер
+ok C/api/server.js:5351-5363 | next.users.forEach((u) => {
+ok C/api/server.js:5328-5367 | const why = accessProblem(next);
+ok C/tests/api-access.js:214-236 | test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+ok C/tests/api-access.js:214-236 | test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+ok C/tests/api-access.js:78-198 | test("Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422", async () => {
+ok C/tests/api-access.js:391-456 | test("Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит", async () => {
+ok notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | | T-12 | applyAccess падает между записью ролей и прав | Сохраняется согласованная внешняя модель; нет временн
+ok C/api/server.js:2294-2299 | }
+ok C/tests/api-access.js:571-596 | test("Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор",
+ok C/api/server.js:2300-2319 | // Групповая операция по кластерам: отказ одного не откатывает прочие, расхождение остаётся видно у роли.
+ok C/api/server.js:2306-2314 | const stamp = iso(now());
+ok C/api/server.js:5297-5363 | (p, q, body, headers) => {
+ok C/api/server.js:2300-2319 | // Групповая операция по кластерам: отказ одного не откатывает прочие, расхождение остаётся видно у роли.
+ok C/api/server.js:5359-5367 | const stamp = (kind, x) => Object.assign({ id: uuid(kind), at, actor }, clone(x));
+ok C/api/server.js:6117-6173 | "/test/reset",
+ok C/api/openapi.json:2349-2378 | "/access": {
+ok C/api/openapi.json:10222-10256 | "Access": {
+ok C/api/server.js:2271-2277 | // Снимок: версия, роли без списка объектов, каталоги. Люди, группы, история и объекты роли — своими перечнями
+ok C/tests/api-pages.js:525-544 | test("Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412", async
+ok C/tests/api-read.js:204-215 | test("Права, опции, лицензии: снимок с версией в ETag", async () => {
+ok C/tests/api-read.js:255-260 | test("Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 422, набор прежний", async () =
+ok C/api/openapi.json:4797-4878 | "/access/users": {
+ok C/api/server.js:5802-5805 | ["GET", "/access/users", (p, q) => {
+ok C/api/openapi.json:9799-9911 | "AccessUser": {
+ok C/tests/api-access.js:274-284 | test("Почта: администратор и управляющий видят всех, остальные — только свою", async () => {
+ok W/contract_p32_inventory.out.txt:262 | access.users=387
+ok C/api/openapi.json:4880-4961 | "/access/groups": {
+ok C/api/openapi.json:9913-10007 | "UserGroup": {
+ok W/contract_p32_inventory.out.txt:263 | access.groups=9
+ok C/api/openapi.json:5129-5218 | "/access/roles/{roleId}/objects": {
+ok C/tests/api-pages.js:529-535 | const role = FX.access.roles.find((r) => Object.keys(r.objectAccess).length);
+ok W/contract_p32_inventory.out.txt:268 | roleObjectCounts={"Администратор": 0, "Пусконаладчик": 0, "Оператор": 3, "Охрана": 2, "Старший охраны": 1, "То
+ok C/api/openapi.json:4963-5127 | "/access/history": {
+ok C/api/server.js:5806-5808 | ["GET", "/access/groups", (p, q) => pageList(q, "access/groups", db.access.groups.filter((g) => !q.q || textHi
+ok C/api/openapi.json:10176-10220 | "AccessHistoryEntry": {
+ok C/api/openapi.json:12241-12290 | "AccessCellEntry": {
+ok C/api/fixtures/one-domain.json:33750-33759 | "catalogs": [],
+ok C/api/fixtures/one-domain.json:34262-34271 | },
+ok C/tests/api-pages.js:10-47 | const LISTS = [
+ok C/api/openapi.json:95-120 | "/me": {
+ok C/api/openapi.json:8577-8614 | "Me": {
+ok C/tests/api-read.js:68-76 | test("Текущий администратор и часы сервера: me набора, время — сейчас по стенду", async () => {
+ok C/tests/api-domains.js:167-183 | test("Серверы: ownConfig — исключение обнуляет числа, откат их не возвращает; Me.serverId — сервер сессии", as
+ok C/tests/api-read.js:263-269 | test("Стенд: actAs — прогон от имени другого администратора", async () => {
+ok C/api/openapi.json:3854-3905 | "/access/catalogs/{catalogId}/sync": {
+ok C/tests/api-access.js:531-551 | test("Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно", async () =>
+ok C/api/server.js:2598-2613 | // Всё, что к этому моменту должно было выполниться
+ok C/api/server.js:5437-5450 | "POST",
+ok C/tests/api-access.js:538-546 | if (env.frozen) {
+ok C/api/fixtures/one-domain.json:33750 | "catalogs": [],
+ok W/simulate_caps.p32-no-apply.out.txt:494 | FAIL  [механизм] Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно —
+ok W/simulate_caps.p32-no-apply.out.txt:599 | FAIL  Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery, POST /access/ca
+ok C/api/openapi.json:8352-8447 | "/access/policy": {
+ok C/api/openapi.json:20907-21024 | "AccessPolicy": {
+ok C/api/openapi.json:8385-8397 | "operationId": "patchAccessPolicy",
+ok C/tests/api-access.js:604-632 | test("Политика паролей (0.46.0): умолчания — как прежний справочник; PATCH с If-Match меняет политику, справоч
+ok C/tests/api-access.js:619-623 | const dup = await policyPatch(env, { clientIpAllow: [range, Object.assign({}, range)] });
+ok C/tests/api-access.js:613-617 | const res = await policyPatch(env, { pwdMinLength: 12, pwdComplexity: "none", clientIpAllow: [range], privacyM
+ok C/tests/api-access.js:634-654 | test("Политика паролей (0.47.0): срок пароля один у политики и у устаревших опций sec.pwdage — правка одного м
+ok C/tests/api-access.js:678-715 | test("Требования к логину (0.46.0, D24): по умолчанию любой логин; length, digits, roleName — 422 у нового пол
+ok C/tests/api-domains.js:703-719 | test("Опции домена: маска приватности (профиль vms.domain.video/1 1.0) — privacyMask домена, по умолчанию mosa
+ok C/api/server.js:5404-5410 | // Признак loginInvalid у пользователей каталога зависит от требований к логину: снимок прав — новой версии
+ok C/api/openapi.json:8449-8484 | "/access/users/{userId}/unlock": {
+ok C/tests/api-access.js:717-752 | test("Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и
+ok C/tests/api-access.js:743-782 | // Управляющий: роль с USERS_RIGHTS_SETUP, человек не администратор
+ok tests/acceptance/manifest.yaml:144-146 | getAccessPolicy: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, про
+ok C/tests/harness.js:100-110 | const resetBody = (opts) => ({
+ok docs/dev-notes/заглушки.md:29-39 | ## З-2. Состояние стенда в пути запроса (принято владельцем 2026-11-14)
+ok C/tests/api-access.js:214 | test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+ok C/tests/api-access.js:238 | test("Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назнач
+ok C/tests/api-access.js:274 | test("Почта: администратор и управляющий видят всех, остальные — только свою", async () => {
+ok C/tests/api-access.js:286 | test("Без функции «Настройка прав пользователей» применить нельзя — 403", async () => {
+ok C/tests/api-access.js:300 | test("Папки ведёт только «Администратор»: функция роли и права на папку этого не дают — 403", async () => {
+ok C/tests/api-access.js:323 | test("Перенос папки ведёт только «Администратор» — 403, папка на месте", async () => {
+ok C/tests/api-access.js:489 | test("Команда объекта: право — уровень класса вида (ActionDescriptor.right); роль с kindAccess security_contro
+ok C/tests/api-access.js:513 | test("PTZ — как в базе: путь /units/{uid}/ptz правом роли не судится (у камеры нет apiRights); вид, объявивший
+ok C/tests/api-access.js:717 | test("Блокировка (0.46.0, D23): lockedUntil у заблокированного; unlock — null, новая версия снимка, история и
+ok C/tests/api-access.js:754 | test("Блокировка (0.47.0, D23): срок в прошлом — не заблокирован, unlock — 200 без изменений; блокировку без с
+ok C/tests/api-read.js:263 | test("Стенд: actAs — прогон от имени другого администратора", async () => {
+ok C/tests/api-read.js:263-269 | test("Стенд: actAs — прогон от имени другого администратора", async () => {
+ok C/tests/api-automation.js:418 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+ok W/contract_p32_tables.out.txt:91 | {"main": 55, "roles": 26, "mainLogin": 11, "rolesLogin": 25, "groups": {"apply": 19, "read": 10, "catalog": 2,
+ok docs/dev-notes/kimi-журнал.md:1314 | - **Подделка:** роли пользователей и отказ `ChangeGroups` не администратору не моделируются. `TestMoveFolderNo
+ok B/ngp-p32.md:7-20 | *Атомарность пакета (`applyAccess`)*
+ok B/ngp-p32.md:7-14 | *Атомарность пакета (`applyAccess`)*
+ok C/api/server.js:2294-2299 | }
+ok W/contract_p32_inventory.out.txt:172-176 | MAIN total=55
+ok W/contract_p32_inventory.out.txt:271-277 | SLICES
+ok C/tests/harness.js:146-155 | // Права целиком: снимок и его перечни. Для проверок, которые смотрят всё сразу
+ok C/tests/harness.js:144-146 | // Состав папки — объекты папки (Unit.folders) страницами
+ok C/tests/api-read.js:34 | test("Разделы: capabilities.sections — коды уникальны, у раздела механизма объявлены его операции", async () =
+ok C/tests/api-read.js:255 | test("Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 422, набор прежний", async () =
+ok C/tests/api-access.js:274 | test("Почта: администратор и управляющий видят всех, остальные — только свою", async () => {
+ok C/tests/api-access.js:163 | test("Справочник: joins — «Просмотр» и «Просмотр архива» вместе дают «Просмотр и архив»", async () => {
+ok C/tests/api-access.js:50 | test("Права: применить черновик — роль переименована, новый пользователь с ролью, история с автором, версия +1
+ok C/tests/api-access.js:69 | test("Права: dryRun — проверка без записи", async () => {
+ok C/tests/api-access.js:78 | test("Права: повторы имён и логинов (без учёта регистра) — 409; ссылка в никуда — 422", async () => {
+ok C/tests/api-access.js:94 | test("Права: защита от самоблокировки — без администраторов и без себя нельзя", async () => {
+ok C/tests/api-access.js:110 | test("Встроенная роль: меняются только назначения; имя, описание, права, удаление — 409 BUILTIN; unr у другой
+ok C/tests/api-access.js:136 | test("Последний администратор: срок учётной записи, назначения, ролей группы не считается — 409 SELF_LOCKOUT",
+ok C/tests/api-access.js:152 | test("Самоблокировка: снять с себя «Администратора» нельзя и при втором администраторе", async () => {
+ok C/tests/api-access.js:169 | test("Пароль: новый пользователь и смена, в ответах нет; политика — 422 PASSWORD_POLICY", async () => {
+ok C/tests/api-access.js:214 | test("Управляющий: ведёт пользователей, но «Администратора» не трогает — 403 на весь пакет, ничего не записано
+ok C/tests/api-access.js:238 | test("Управляющий: снимок целиком без изменений у администратора проходит; пароль, заданный им, не даёт назнач
+ok C/tests/api-access.js:250 | test("Повышение: «Администратор» пользователю с чужим паролем — 409 PASSWORD_NOT_ADMIN, после смены пароля мож
+ok C/tests/api-access.js:286 | test("Без функции «Настройка прав пользователей» применить нельзя — 403", async () => {
+ok C/tests/api-access.js:376 | test("Права: без версии — 422, старая — 412; состояние синхронизации от клиента не берётся", async () => {
+ok C/tests/api-access.js:391 | test("Части прав: возможности нет — 422 NOT_SUPPORTED с полем; значение по умолчанию проходит", async () => {
+ok C/tests/api-access.js:434 | test("Справочник: уровень, класс, функция, запрет, плагин вне описаний видов и reference.access — 422 NOT_SUPP
+ok C/tests/api-access.js:571 | test("Роль на весь домен: запись одна, отказ одного кластера не откатывает прочие, расхождение видно, повтор",
+ok C/tests/api-pages.js:525 | test("Права: снимок без людей, перечни страницами, объекты роли, apply изменениями, чужая правка — 412", async
+ok C/tests/api-pages.js:214 | assert.ok(plain, "камера сервера без детей в наборе");
+ok C/tests/api-pages.js:238 | const { layouts } = await env.ok("GET", "/kinds");
+ok C/tests/api-pages.js:286 | assert.ok(!n.group, `${L.id}: узел объекта ${n.id} — не группа`);
+ok C/tests/api-access.js:335 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok C/tests/api-access.js:382 | test("Каталог: состояние синхронизации от клиента не берётся", async () => {
+ok C/tests/api-access.js:531 | test("Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно", async () =>
+ok C/tests/api-access.js:366 | test("Учётки потоков: без возможности непустой список — 422 NOT_SUPPORTED", async () => {
+ok C/tests/api-access.js:553 | test("Учётки потоков: создать, пароль один раз, отключить, новый пароль, удалить", async () => {
+ok C/tests/api-pages.js:29 | test("Страницы: каждый перечень из таблицы — limit, cursor, обход целиком, чужой и просроченный курсор", async
+ok C/tests/api-read.js:204 | test("Права, опции, лицензии: снимок с версией в ETag", async () => {
+ok C/tests/api-read.js:78 | test("Времена набора сдвинуты на «сейчас − capturedAt»: моменты — точно, даты — на целые сутки", async () => {
+ok C/tests/api-read.js:161 | test("Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", async () => {
+ok C/tests/api-access.js:335 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok C/tests/api-access.js:382 | test("Каталог: состояние синхронизации от клиента не берётся", async () => {
+ok C/tests/api-access.js:531 | test("Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно", async () =>
+ok C/tests/api-access.js:531 | test("Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно", async () =>
+ok C/tests/api-access.js:335 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok W/contract_p32_inventory.out.txt:172-176 | MAIN total=55
+ok W/contract_p32_inventory.out.txt:299-303 | SKIP->PASS	C/tests/api-access.js:274	Почта: администратор и управляющий видят всех, остальные — только свою
+ok C/api/BACKEND.md:120 | - **Быстрые** — синхронные запросы с ответом `{done, failed}`: `POST /units` (строки с детьми), `/objects/dele
+ok C/api/BACKEND.md:307 | - **Роль на весь домен (запрос 11 п. 15, ADR-0110 Д-3).** Для человека роль одна, запись одна. Права расходятс
+ok C/api/server.js:2306-2314 | const stamp = iso(now());
+ok tests/acceptance/manifest.yaml:144-146 | getAccessPolicy: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, про
+ok C/api/fixtures/one-domain.json:33750 | "catalogs": [],
+ok C/tests/api-access.js:531-551 | test("Синхронизация каталога: сразу run, через 1,5 с ok и время; во время — 409; группа отдельно", async () =>
+ok C/api/fixtures/one-domain.json:35530-35543 | "streamAccounts": [
+ok C/api/fixtures/one-domain.json:335 | "intervalMin": {
+ok C/tests/api-access.js:335-364 | test("Учётки потоков: доступ к камерам через Access; ссылки проверяются; удаление учётки, камеры и папки убира
+ok C/tests/harness.js:146-155 | // Права целиком: снимок и его перечни. Для проверок, которые смотрят всё сразу
+ok C/tests/api-read.js:161-170 | test("Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", async () => {
+ok docs/dev-notes/противоречия.md:31 | | П-10 | Тест «Возможности системы» и решение 4.2.5 | Решение 4.2.5: не объявлять `applyAccess`, `listRuleFire
+ok tests/acceptance/manifest.yaml:984 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, li
+ok W/simulate_caps.p32-no-apply.out.txt:3 | # строк PASS 212, FAIL 16, SKIP 364; 203 с
+ok W/simulate_caps.p32-with-apply.out.txt:3 | # строк PASS 229, FAIL 16, SKIP 347; 214 с
+ok W/simulate_caps.p32-with-apply.out.txt:382 | SKIP  [механизм] Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий;
+ok W/simulate_caps.p32-with-apply.out.txt:531 | SKIP  [механизм] Кэш описаний 0.16.0: Vary: Accept-Language у /kinds и /kinds/{kind}; у вида If-None-Match — 3
+ok tests/acceptance/manifest.yaml:1-3 | # ссылки consolem — 599fce7
+
+опор: 164, ссылок: 310, расхождений: 0

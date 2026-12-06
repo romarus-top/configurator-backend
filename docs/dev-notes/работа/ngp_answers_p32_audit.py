@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Самопроверка docs/dev-notes/ngp-ответы-3.2.md (Н-135…Н-143).
+
+Проверяет опорные строки, ссылки путь:строка, структуру и число путей записи.
+Запуск из корня worktree:
+    python3 docs/dev-notes/работа/ngp_answers_p32_audit.py \
+        > docs/dev-notes/работа/ngp_answers_p32_audit.out.txt
+"""
+import os
+import re
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+NOTE = os.path.join(ROOT, "docs", "dev-notes", "ngp-ответы-3.2.md")
+ABBR = {
+    "P": "../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl",
+    "NBL": "../ngp.axxon/BL/NativeBL",
+    "SM": "../ngp.axxon/CIS/SecurityManager",
+    "SMC": "../ngp.axxon/CIS/SecurityManagerCommon",
+    "IS": "../ngp.axxon/CIS/InfraServer",
+    "IDL": "../ngp.axxon/CIS/InfraServer_IDL",
+    "V": "../ngp.axxon/CIS/Vault",
+    "RC": "../ngp.axxon/Vendor/RuntimeConfig",
+    "CU": "../ngp.axxon/Primitives/ConsulUtils",
+    "CH": "../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers",
+    "BC": "../ngp.axxon/BL/NativeBL.common/include/common",
+    "C": "../consolem",
+}
+
+ANCHORS = [
+    ("P/security/SecurityService.proto", 395, "message ChangeConfigRequest"),
+    ("P/security/SecurityService.proto", 412, "modified_user_passwords"),
+    ("P/security/SecurityService.proto", 414, "reserved 13 to 15"),
+    ("P/security/SecurityService.proto", 437, "message SetGlobalPermissionsRequest"),
+    ("P/security/SecurityService.proto", 501, "message SetObjectPermissionsRequest"),
+    ("P/security/SecurityService.proto", 513, "message SetMacrosPermissionsRequest"),
+    ("P/security/SecurityService.proto", 312, "message ListConfigResponse"),
+    ("P/security/SecurityService.proto", 327, "message ListRolesRequest"),
+    ("P/security/SecurityService.proto", 340, "message ListUsersRequest"),
+    ("P/security/SecurityService.proto", 378, "message GetPoliciesResponse"),
+    ("P/security/SecurityService.proto", 632, "message GetRestrictedConfigResponse"),
+    ("P/security/SecurityService.proto", 777, "message UserAssignment"),
+    ("P/security/User.proto", 13, "message User"),
+    ("P/security/User.proto", 34, "locked_till"),
+    ("P/security/Policies.proto", 8, "message PasswordPolicy"),
+    ("P/security/Policies.proto", 56, "message UserPasswordAssignment"),
+    ("P/security/Policies.proto", 63, "Obfuscated password as base64 string"),
+    ("P/security/LDAP.proto", 72, "message Group"),
+    ("P/security/LDAP.proto", 89, "message LDAPSynchronization"),
+    ("P/security/LDAP.proto", 103, "message LDAPSynchronizationState"),
+    ("P/security/GroupsPermissions.proto", 34, "message SetGroupsPermissionsRequest"),
+    ("P/events/Events.proto", 100, "ET_UserLockedEvent = 54"),
+    ("P/events/Events.proto", 143, "ET_LDAPSynchronizationStateChangedEvent = 75"),
+    ("P/events/Events.proto", 2080, "message ConfigChangedEvent"),
+    ("P/events/Events.proto", 2115, "message SharedConfigChangedEvent"),
+    ("P/events/EventHistory.proto", 511, "service EventHistoryService"),
+    ("NBL/SecurityService.cpp", 1382, "void convert(const bl::security::ChangeConfigRequest& req"),
+    ("NBL/SecurityService.cpp", 1546, "split_request_by_node"),
+    ("NBL/SecurityService.cpp", 1632, "split_request_by_node"),
+    ("NBL/SecurityService.cpp", 2338, "void updatePasswords"),
+    ("NBL/SecurityService.cpp", 2374, "SetPasswordsEx"),
+    ("NBL/SecurityService.cpp", 2385, "void trySetGlobalPermissions"),
+    ("NBL/SecurityService.cpp", 2438, "Global Permissions update"),
+    ("NBL/SecurityService.cpp", 2456, "void trySetMacrosPermissions"),
+    ("NBL/SecurityService.cpp", 2474, "p.Version = initialPacket->Version"),
+    ("NBL/SecurityService.cpp", 2548, "void trySetGroupsPermissions"),
+    ("NBL/SecurityService.cpp", 2599, "if (changeSet.Modified.length())"),
+    ("NBL/SecurityService.cpp", 2683, "void validateRequest(bl::security::ChangeConfigRequest const& req"),
+    ("NBL/SecurityService.cpp", 2696, "PERMISSION_DENIED"),
+    ("NBL/SecurityService.cpp", 2765, "void validateRequest(bl::security::SetGlobalPermissionsRequest const& req"),
+    ("NBL/SecurityService.cpp", 2879, "void validateModifiedUserPasswords"),
+    ("NBL/SecurityService.cpp", 3142, "void ensureHasPermissions"),
+    ("NBL/SecurityService.cpp", 3265, "void ChangePasswordHandler"),
+    ("NBL/SecurityService.cpp", 3316, "if ((*res)[0].status != 0)"),
+    ("NBL/SecurityService.cpp", 3389, "void ListConfigHandler"),
+    ("NBL/SecurityService.cpp", 3445, "void ListRolesHandler"),
+    ("NBL/SecurityService.cpp", 3482, "void ListUsersHandler"),
+    ("NBL/SecurityService.cpp", 3599, "void GetLDAPSynchronizationHandler"),
+    ("NBL/SecurityService.cpp", 3676, "void StartLDAPSynchronizationHandler"),
+    ("NBL/SecurityService.cpp", 3761, "void GetPoliciesHandler"),
+    ("NBL/SecurityService.cpp", 3815, "void GetRestrictedConfigHandler"),
+    ("NBL/SecurityService.cpp", 3876, "void ChangeConfigHandler"),
+    ("NBL/SecurityService.cpp", 3944, "SecurityService::CheckPasswords"),
+    ("NBL/SecurityService.cpp", 3956, "sm->SetConfig(packet)"),
+    ("NBL/SecurityService.cpp", 3960, "updatePasswords"),
+    ("NBL/SecurityService.cpp", 4008, "void ListUserGlobalPermissionsHandler"),
+    ("NBL/SecurityService.cpp", 4112, "void ListGroupsPermissionsInfoHandler"),
+    ("NBL/SecurityService.cpp", 4146, "ObjectsPermissionsMap_t loadObjectsPermissions"),
+    ("NBL/SecurityService.cpp", 4161, "void ListObjectPermissionsHandler"),
+    ("NBL/SecurityService.cpp", 4276, "void ListObjectsPermissionsInfoHandler"),
+    ("NBL/SecurityService.cpp", 4388, "void SetObjectPermissionsHandler"),
+    ("NBL/SecurityService.cpp", 4421, "std::function<std::shared_ptr<bl::security::SetObjectPermissionsResponse>"),
+    ("NBL/SecurityService.cpp", 4479, "m_configRepo->Commit"),
+    ("NBL/SecurityService.cpp", 4490, "void ListMacrosPermissionsHandler"),
+    ("NBL/SecurityService.cpp", 4540, "void SetMacrosPermissionsHandler"),
+    ("NBL/PermissionsIO.cpp", 699, "GetAdminRoleId"),
+    ("NBL/PermissionsIO.cpp", 819, "void MergeUpdate"),
+    ("NBL/PermissionsIO.cpp", 849, "dest.mutable_feature_access"),
+    ("NBL/PermissionsIO.cpp", 947, "std::string getGroupPacketName"),
+    ("NBL/PermissionsIO.cpp", 1064, "void ObjectsPermissionsPackage::Update"),
+    ("NBL/PermissionsIO.cpp", 1085, "void GroupPermissionsPackage::Update"),
+    ("NBL/PermissionsChecker.cpp", 554, "void Init(PConfigSnapshot cs)"),
+    ("NBL/PermissionsChecker.cpp", 1224, "void updateImportedObjectPermissions"),
+    ("NBL/AuthMetadataProcessor.cpp", 195, "auto roles = reader->GetActiveRoles()"),
+    ("NBL/ConfigSnapshot.cpp", 380, "void ForceSyncConfigSnapshot"),
+    ("NBL/DomainNotificationService.cpp", 64, "ET_SharedConfigChangedEvent"),
+    ("NBL/EventTypeTraits.h", 369, "LDAPSynchronizationStateChangedEvent"),
+    ("NBL/EventTypeTraits.h", 787, "ConfigChangedEvent"),
+    ("NBL/EventTypeTraits.h", 803, "SharedConfigChangedEvent"),
+    ("NBL/audit/src/AuditController.cpp", 16, "SEND_AUDIT_EVENTS_TIMEOUT"),
+    ("NBL/audit/src/AuditController.cpp", 426, "void CAuditController::setTimer"),
+    ("SM/ChangeSetConverter.h", 87, "struct ThrowAddingException"),
+    ("SM/ChangeSetConverter.h", 451, "MissingAssignable CheckExistenceOfAssignable"),
+    ("SM/ChangeSetConverter.h", 1139, "NIS::SChangeSet* operator()"),
+    ("SM/ChangeSetConverter.h", 1275, "NIS::SChangeSet* ConvertConfigInChangeSet"),
+    ("SM/ChangeSetConverter.h", 1280, "modified.Mask"),
+    ("SM/SecurityManagerImpl.cpp", 811, "IssueToken"),
+    ("SM/SecurityManagerImpl.cpp", 831, "std::string RenewSession2"),
+    ("SM/SecurityManagerImpl.cpp", 862, "IssueToken"),
+    ("SM/SecurityManagerImpl.cpp", 1002, "void SetConfiguration"),
+    ("SM/SecurityManagerImpl.cpp", 1196, "SECURITY_MANAGER_CONFIG"),
+    ("SM/SecurityManagerImpl.cpp", 1270, "void SaveConfiguration"),
+    ("SM/SecurityManagerImpl.cpp", 1276, "m_sharedRepo->Commit"),
+    ("SM/SecurityManagerImpl.cpp", 1571, "bool IsUserLocked"),
+    ("SM/SecurityManagerImpl.cpp", 1630, "bool BlockUserIfNeeded"),
+    ("SM/SecurityManagerImpl.cpp", 1640, "m_incorrectLoginCounterGuard"),
+    ("SM/SecurityManagerImpl.cpp", 1651, "if (policies[0].accountLockoutDurationMinutes > 0)"),
+    ("SM/SecurityManagerImpl.cpp", 1673, "SaveConfiguration(changeUser"),
+    ("SM/SecurityManagerImpl.cpp", 1680, "bool MarkUserFirstLoginIfNeeded"),
+    ("SM/SecurityManagerImpl.cpp", 2164, "void ChargeAsyncACLLoaderTimer"),
+    ("SM/SecurityManagerImpl.cpp", 2312, "void securityManagerConfigChanged"),
+    ("SM/SecurityManagerImpl.cpp", 2485, "void CSecurityManagerImpl::scheduleAsyncLoad"),
+    ("SM/PersistenceBackendDecorator.cpp", 98, "passwordsResultMap_t SetPasswords"),
+    ("SM/PersistenceBackendDecorator.cpp", 267, "void WriteConfig"),
+    ("SM/PersistenceBackendDecorator.cpp", 277, "m_sharedRepo->Commit"),
+    ("SM/LDAPSynchronizationManager.cpp", 426, "void DoSynchronizationImpl"),
+    ("SM/LDAPSynchronizationManager.cpp", 464, "impl->SetConfiguration"),
+    ("SM/LDAPSynchronizationManager.cpp", 529, "SLDAPSynchronizationState GetSynchronizationState"),
+    ("SM/LDAPSynchronizationManager.cpp", 552, "void StartSynchronization"),
+    ("SM/LDAPSynchronizationManager.cpp", 561, "void StopSynchronization"),
+    ("SM/LDAPSynchronizationManager.cpp", 636, "void updateState"),
+    ("SM/LDAPSynchronizationManager.cpp", 651, "bool launchSynchronization"),
+    ("SM/LDAPSynchronizationManager.cpp", 690, "lastSuccessfulSynchronization"),
+    ("SM/ShadowAuthBackend.cpp", 537, "void LoadConfiguration"),
+    ("SM/ShadowAuthBackend.cpp", 548, "long setPassword"),
+    ("SM/ShadowAuthBackend.cpp", 550, "NBCrypt::GenHash"),
+    ("SM/ShadowAuthBackend.cpp", 598, "return SPRRepeat"),
+    ("SMC/src/PasswordEncoder.cpp", 29, "void EncodePassword"),
+    ("SMC/src/PasswordEncoder.cpp", 38, "SHA256"),
+    ("SMC/src/CustomBCrypt.cpp", 47, "_crypt_gensalt_blowfish_rn"),
+    ("SMC/src/CustomBCrypt.cpp", 58, "_crypt_blowfish_rn"),
+    ("IS/ConfigSnapshot.cpp", 377, "RepoCommitRequest BuildCommitRequest"),
+    ("IS/ConfigSnapshot.cpp", 393, "incomingVersion != it->second"),
+    ("IS/ConfigBackendHg.cpp", 175, "hg->Commit"),
+    ("IS/ConfigBackendHg.cpp", 181, "hg->RevertAll"),
+    ("IS/ConfigBackendConsul.cpp", 130, "RepoStorageSnapshot Commit"),
+    ("IDL/SecurityManager.idl", 216, "struct SConfig"),
+    ("IDL/SecurityManager.idl", 220, "sequence<SGroup>"),
+    ("CU/src/KVStore.cpp", 435, "IndexedRecords KvStore::Impl::ExecTransaction"),
+    ("CU/src/KVStore.cpp", 458, "j[\"Verb\"] = \"cas\""),
+    ("BC/SafeWaitAsyncExec.h", 32, "grpc::StatusCode::INTERNAL"),
+    ("C/api/BACKEND.md", 287, "POST /access/apply"),
+    ("C/api/BACKEND.md", 342, "PERMISSION_DENIED"),
+    ("C/api/BACKEND.md", 351, "SELF_LOCKOUT"),
+    ("C/api/BACKEND.md", 353, "dryRun"),
+    ("internal/ngp/users.go", 11, "func (c *Conn) UserLogins"),
+    ("internal/ngp/me.go", 43, "func (c *Conn) MeUser"),
+    ("notes/14-работа/архитектура-и-решения.md", 115, "applyAccess"),
+    ("notes/13-проверка-документа-11-и-сравнение-с-10.md", 569, "T-12"),
+    ("NBL/SecurityService.cpp", 118, "TOO_SHORT"),
+    ("NBL/SecurityService.cpp", 343, "encoded password can not be checked"),
+    ("NBL/SecurityService.cpp", 1173, "void copyRoles"),
+    ("NBL/SecurityService.cpp", 1189, "s.supervisor"),
+    ("NBL/SecurityService.cpp", 1514, "data.packet.Version"),
+    ("NBL/SecurityService.cpp", 2369, "passwordAndIndexModifiedUsers"),
+    ("NBL/SecurityService.cpp", 3325, "USER_PASSWORD_PROPERTY_KEYNAME"),
+    ("NBL/SecurityService.cpp", 3925, "set_password(mup.password())"),
+    ("NBL/SecurityService.cpp", 3944, "SecurityService::CheckPasswords"),
+    ("NBL/SecurityService.cpp", 4413, "reportAudit"),
+    ("NBL/SecurityService.cpp", 4450, "AsyncRun"),
+    ("NBL/SecurityService.cpp", 4479, "m_configRepo->Commit"),
+    ("NBL/audit/src/AuditController.cpp", 100, "NUnicode::ToUtf8(settingValue)"),
+    ("NBL/EventTransform.cpp", 2720, "p[\"value\"].asString(), true"),
+    ("NBL/NodeEventHistoryService.cpp", 788, "m_checker->GetReader"),
+    ("NBL/EventPermissions.h", 20, "RestrictedEvents_t"),
+    ("NBL/EventPermissions.cpp", 97, "UnpackRequiredPermissions"),
+    ("P/security/Role.proto", 22, "supervisor"),
+    ("P/security/Role.proto", 25, "Restrictions restrictions"),
+    ("P/config/ConfigurationService.proto", 98, "config_etag"),
+    ("NBL/ConfiguratorUtils.cpp", 288, "FillConfigInfo"),
+    ("IDL/SecurityManager.idl", 98, "struct SGroupPermission"),
+    ("SM/SessionImpl.cpp", 132, "RolesRange GetActiveRoles"),
+    ("SM/SecurityManagerImpl.cpp", 699, "AuthTokenTTL"),
+    ("SM/SecurityManagerImpl.cpp", 1306, "sessionRoles = reader.GetActiveRoles"),
+    ("SM/TokenManager.cpp", 53, "claims.ExpirationTime"),
+    ("RC/src/Envar.cpp", 1440, "DEFAULT_AUTH_TOKEN_TTL = 300"),
+    ("SM/PersistenceBackendDecorator.cpp", 102, "copy->ptr->SetPasswords"),
+    ("SM/PersistenceBackendDecorator.cpp", 103, "WriteConfig"),
+    ("SM/PersistenceBackendDecorator.cpp", 347, "m_backend.Reset"),
+    ("CH/LazyObjref.h", 89, "class CLazyPtr"),
+    ("CH/LazyObjref.h", 143, "ptr_holder_type Get"),
+    ("IS/ConfigSnapshot.cpp", 305, "PrepareSecretsBlobs"),
+    ("IS/ConfigSnapshot.cpp", 357, "m_vault->PutSecrets"),
+    ("IS/VaultManager.cpp", 216, "m_vault->Put(serviceName, data)"),
+    ("IS/VaultManager.cpp", 493, "packet->Version.Id"),
+    ("V/src/AESVault.cpp", 98, "AESEncryptPaddedBase64"),
+    ("V/src/B64Vault.cpp", 12, "without storage"),
+    ("V/src/B64Vault.cpp", 48, "ToBase64Padded"),
+]
+
+WRITE_RPC = [
+    "ChangeConfig", "ChangeLogin", "ChangePassword", "SetGlobalPermissions",
+    "SetGroupsPermissions", "SetObjectPermissions", "SetMacrosPermissions",
+]
+OPERATIONS = [
+    "getAccess", "applyAccess", "syncCatalog", "listAccessUsers", "listAccessGroups",
+    "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "getAccessPolicy",
+    "patchAccessPolicy", "unlockAccessUser", "getMe",
+]
+REQUIRED = ["## 0. Краткий вывод", "## 10. Атомарность `applyAccess`", "## 11. Итог для планировщика",
+            "## 12. Проверить на стенде", "## 13. Открытые вопросы", "## 14. Самопроверка",
+            "## 15. Источники и ревизии"]
+FORBIDDEN = ["осуществляется", "в целях", "данный", "настоящий", "в рамках", "функционал", "оптимизация"]
+
+
+def expand(path):
+    for key in sorted(ABBR, key=len, reverse=True):
+        if path.startswith(key + "/"):
+            return ABBR[key] + path[len(key):]
+    return path
+
+
+def read(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+        return handle.read().splitlines()
+
+
+def anchors():
+    print("== Опорные утверждения ==")
+    bad = 0
+    for path, line, text in ANCHORS:
+        lines = read(expand(path))
+        got = lines[line - 1] if line <= len(lines) else ""
+        ok = text in got
+        bad += not ok
+        print(f"[{'ok' if ok else 'НЕТ'}] {path}:{line} ← {text}" + ("" if ok else f" | есть: {got.strip()[:100]}"))
+    print(f"Всего опор: {len(ANCHORS)}, расхождений: {bad}\n")
+    return bad
+
+
+def links(text):
+    print("== Ссылки заметки ==")
+    token = re.compile(r"`([^`\s]*?\.(?:cpp|h|proto|go|md|py|json|PIN)):(\d+)(?:-(\d+))?`")
+    total = bad = 0
+    seen = set()
+    for no, line in enumerate(text, 1):
+        for match in token.finditer(line):
+            path = expand(match.group(1))
+            start, end = int(match.group(2)), int(match.group(3) or match.group(2))
+            total += 1
+            seen.add((path, start, end))
+            if not os.path.isfile(os.path.join(ROOT, path)):
+                bad += 1
+                print(f"[нет файла] заметка:{no} {path}")
+                continue
+            lines = read(path)
+            if start < 1 or end > len(lines) or start > end:
+                bad += 1
+                print(f"[вне файла] заметка:{no} {path}:{start}-{end} (строк {len(lines)})")
+                continue
+            print(f"заметка:{no} {path}:{start}{'-' + str(end) if end != start else ''} | {lines[start - 1].strip()[:90]}".rstrip())
+    print(f"\nВсего ссылок-диапазонов: {total} (уникальных {len(seen)}), ошибок: {bad}\n")
+    return bad, total, len(seen)
+
+
+def structure(text):
+    print("== Структура, язык и количества ==")
+    whole = "\n".join(text)
+    bad = 0
+    for item in REQUIRED:
+        ok = item in whole
+        bad += not ok
+        print(f"[{'ok' if ok else 'НЕТ'}] {item}")
+    for number in range(135, 144):
+        for suffix in (f"Н-{number}.", f"Н-{number}:"):
+            if suffix in whole:
+                break
+        else:
+            bad += 1
+            print(f"[НЕТ] ответ Н-{number}")
+        item = f"## {number - 134}. Н-{number}."
+        ok = item in whole
+        bad += not ok
+        print(f"[{'ok' if ok else 'НЕТ'}] раздел {item}")
+        item = "### Что значит для адаптера и поддельного NGP"
+        # Наличие по каждому вопросу проверяется отдельным проходом ниже.
+    sections = re.split(r"(?m)^## (\d+)\. Н-(135|136|137|138|139|140|141|142|143)\.", whole)
+    answered = set()
+    for i in range(1, len(sections), 3):
+        number = sections[i + 1]
+        body = sections[i + 2]
+        if "### Что значит для адаптера и поддельного NGP" in body:
+            answered.add(number)
+        else:
+            bad += 1
+            print(f"[НЕТ] следствие для адаптера и поддельного NGP: Н-{number}")
+    print(f"[{'ok' if len(answered) == 9 else 'НЕТ'}] следствия по вопросам: {len(answered)}/9")
+    for rpc in WRITE_RPC:
+        ok = f"| `{rpc}` |" in whole
+        bad += not ok
+        print(f"[{'ok' if ok else 'НЕТ'}] путь записи {rpc}")
+    print(f"Непосредственных путей записи: {len(WRITE_RPC)}")
+    for operation in OPERATIONS:
+        ok = f"| `{operation}` |" in whole
+        bad += not ok
+        print(f"[{'ok' if ok else 'НЕТ'}] операция планировщика {operation}")
+    print(f"Операций в итоге планировщика: {len(OPERATIONS)}")
+    for number in range(1, 12):
+        item = f"П32-{number}"
+        ok = item in whole
+        bad += not ok
+        print(f"[{'ok' if ok else 'НЕТ'}] стендовая проверка {item}")
+    for word in FORBIDDEN:
+        found = re.search(rf"\b{re.escape(word)}\b", whole, re.IGNORECASE)
+        bad += bool(found)
+        print(f"[{'НЕТ' if found else 'ok'}] запрещённое слово: {word}")
+    return bad
+
+
+if __name__ == "__main__":
+    note_lines = open(NOTE, encoding="utf-8").read().splitlines()
+    failures = anchors()
+    link_failures, link_count, unique_count = links(note_lines)
+    failures += link_failures + structure(note_lines)
+    print(f"ИТОГ: опор {len(ANCHORS)}, ссылок {link_count} (уникальных {unique_count}), расхождений {failures}")
+    raise SystemExit(1 if failures else 0)

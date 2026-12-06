@@ -1,0 +1,523 @@
+== Опорные утверждения ==
+[ok] P/security/SecurityService.proto:395 ← message ChangeConfigRequest
+[ok] P/security/SecurityService.proto:412 ← modified_user_passwords
+[ok] P/security/SecurityService.proto:414 ← reserved 13 to 15
+[ok] P/security/SecurityService.proto:437 ← message SetGlobalPermissionsRequest
+[ok] P/security/SecurityService.proto:501 ← message SetObjectPermissionsRequest
+[ok] P/security/SecurityService.proto:513 ← message SetMacrosPermissionsRequest
+[ok] P/security/SecurityService.proto:312 ← message ListConfigResponse
+[ok] P/security/SecurityService.proto:327 ← message ListRolesRequest
+[ok] P/security/SecurityService.proto:340 ← message ListUsersRequest
+[ok] P/security/SecurityService.proto:378 ← message GetPoliciesResponse
+[ok] P/security/SecurityService.proto:632 ← message GetRestrictedConfigResponse
+[ok] P/security/SecurityService.proto:777 ← message UserAssignment
+[ok] P/security/User.proto:13 ← message User
+[ok] P/security/User.proto:34 ← locked_till
+[ok] P/security/Policies.proto:8 ← message PasswordPolicy
+[ok] P/security/Policies.proto:56 ← message UserPasswordAssignment
+[ok] P/security/Policies.proto:63 ← Obfuscated password as base64 string
+[ok] P/security/LDAP.proto:72 ← message Group
+[ok] P/security/LDAP.proto:89 ← message LDAPSynchronization
+[ok] P/security/LDAP.proto:103 ← message LDAPSynchronizationState
+[ok] P/security/GroupsPermissions.proto:34 ← message SetGroupsPermissionsRequest
+[ok] P/events/Events.proto:100 ← ET_UserLockedEvent = 54
+[ok] P/events/Events.proto:143 ← ET_LDAPSynchronizationStateChangedEvent = 75
+[ok] P/events/Events.proto:2080 ← message ConfigChangedEvent
+[ok] P/events/Events.proto:2115 ← message SharedConfigChangedEvent
+[ok] P/events/EventHistory.proto:511 ← service EventHistoryService
+[ok] NBL/SecurityService.cpp:1382 ← void convert(const bl::security::ChangeConfigRequest& req
+[ok] NBL/SecurityService.cpp:1546 ← split_request_by_node
+[ok] NBL/SecurityService.cpp:1632 ← split_request_by_node
+[ok] NBL/SecurityService.cpp:2338 ← void updatePasswords
+[ok] NBL/SecurityService.cpp:2374 ← SetPasswordsEx
+[ok] NBL/SecurityService.cpp:2385 ← void trySetGlobalPermissions
+[ok] NBL/SecurityService.cpp:2438 ← Global Permissions update
+[ok] NBL/SecurityService.cpp:2456 ← void trySetMacrosPermissions
+[ok] NBL/SecurityService.cpp:2474 ← p.Version = initialPacket->Version
+[ok] NBL/SecurityService.cpp:2548 ← void trySetGroupsPermissions
+[ok] NBL/SecurityService.cpp:2599 ← if (changeSet.Modified.length())
+[ok] NBL/SecurityService.cpp:2683 ← void validateRequest(bl::security::ChangeConfigRequest const& req
+[ok] NBL/SecurityService.cpp:2696 ← PERMISSION_DENIED
+[ok] NBL/SecurityService.cpp:2765 ← void validateRequest(bl::security::SetGlobalPermissionsRequest const& req
+[ok] NBL/SecurityService.cpp:2879 ← void validateModifiedUserPasswords
+[ok] NBL/SecurityService.cpp:3142 ← void ensureHasPermissions
+[ok] NBL/SecurityService.cpp:3265 ← void ChangePasswordHandler
+[ok] NBL/SecurityService.cpp:3316 ← if ((*res)[0].status != 0)
+[ok] NBL/SecurityService.cpp:3389 ← void ListConfigHandler
+[ok] NBL/SecurityService.cpp:3445 ← void ListRolesHandler
+[ok] NBL/SecurityService.cpp:3482 ← void ListUsersHandler
+[ok] NBL/SecurityService.cpp:3599 ← void GetLDAPSynchronizationHandler
+[ok] NBL/SecurityService.cpp:3676 ← void StartLDAPSynchronizationHandler
+[ok] NBL/SecurityService.cpp:3761 ← void GetPoliciesHandler
+[ok] NBL/SecurityService.cpp:3815 ← void GetRestrictedConfigHandler
+[ok] NBL/SecurityService.cpp:3876 ← void ChangeConfigHandler
+[ok] NBL/SecurityService.cpp:3944 ← SecurityService::CheckPasswords
+[ok] NBL/SecurityService.cpp:3956 ← sm->SetConfig(packet)
+[ok] NBL/SecurityService.cpp:3960 ← updatePasswords
+[ok] NBL/SecurityService.cpp:4008 ← void ListUserGlobalPermissionsHandler
+[ok] NBL/SecurityService.cpp:4112 ← void ListGroupsPermissionsInfoHandler
+[ok] NBL/SecurityService.cpp:4146 ← ObjectsPermissionsMap_t loadObjectsPermissions
+[ok] NBL/SecurityService.cpp:4161 ← void ListObjectPermissionsHandler
+[ok] NBL/SecurityService.cpp:4276 ← void ListObjectsPermissionsInfoHandler
+[ok] NBL/SecurityService.cpp:4388 ← void SetObjectPermissionsHandler
+[ok] NBL/SecurityService.cpp:4421 ← std::function<std::shared_ptr<bl::security::SetObjectPermissionsResponse>
+[ok] NBL/SecurityService.cpp:4479 ← m_configRepo->Commit
+[ok] NBL/SecurityService.cpp:4490 ← void ListMacrosPermissionsHandler
+[ok] NBL/SecurityService.cpp:4540 ← void SetMacrosPermissionsHandler
+[ok] NBL/PermissionsIO.cpp:699 ← GetAdminRoleId
+[ok] NBL/PermissionsIO.cpp:819 ← void MergeUpdate
+[ok] NBL/PermissionsIO.cpp:849 ← dest.mutable_feature_access
+[ok] NBL/PermissionsIO.cpp:947 ← std::string getGroupPacketName
+[ok] NBL/PermissionsIO.cpp:1064 ← void ObjectsPermissionsPackage::Update
+[ok] NBL/PermissionsIO.cpp:1085 ← void GroupPermissionsPackage::Update
+[ok] NBL/PermissionsChecker.cpp:554 ← void Init(PConfigSnapshot cs)
+[ok] NBL/PermissionsChecker.cpp:1224 ← void updateImportedObjectPermissions
+[ok] NBL/AuthMetadataProcessor.cpp:195 ← auto roles = reader->GetActiveRoles()
+[ok] NBL/ConfigSnapshot.cpp:380 ← void ForceSyncConfigSnapshot
+[ok] NBL/DomainNotificationService.cpp:64 ← ET_SharedConfigChangedEvent
+[ok] NBL/EventTypeTraits.h:369 ← LDAPSynchronizationStateChangedEvent
+[ok] NBL/EventTypeTraits.h:787 ← ConfigChangedEvent
+[ok] NBL/EventTypeTraits.h:803 ← SharedConfigChangedEvent
+[ok] NBL/audit/src/AuditController.cpp:16 ← SEND_AUDIT_EVENTS_TIMEOUT
+[ok] NBL/audit/src/AuditController.cpp:426 ← void CAuditController::setTimer
+[ok] SM/ChangeSetConverter.h:87 ← struct ThrowAddingException
+[ok] SM/ChangeSetConverter.h:451 ← MissingAssignable CheckExistenceOfAssignable
+[ok] SM/ChangeSetConverter.h:1139 ← NIS::SChangeSet* operator()
+[ok] SM/ChangeSetConverter.h:1275 ← NIS::SChangeSet* ConvertConfigInChangeSet
+[ok] SM/ChangeSetConverter.h:1280 ← modified.Mask
+[ok] SM/SecurityManagerImpl.cpp:811 ← IssueToken
+[ok] SM/SecurityManagerImpl.cpp:831 ← std::string RenewSession2
+[ok] SM/SecurityManagerImpl.cpp:862 ← IssueToken
+[ok] SM/SecurityManagerImpl.cpp:1002 ← void SetConfiguration
+[ok] SM/SecurityManagerImpl.cpp:1196 ← SECURITY_MANAGER_CONFIG
+[ok] SM/SecurityManagerImpl.cpp:1270 ← void SaveConfiguration
+[ok] SM/SecurityManagerImpl.cpp:1276 ← m_sharedRepo->Commit
+[ok] SM/SecurityManagerImpl.cpp:1571 ← bool IsUserLocked
+[ok] SM/SecurityManagerImpl.cpp:1630 ← bool BlockUserIfNeeded
+[ok] SM/SecurityManagerImpl.cpp:1640 ← m_incorrectLoginCounterGuard
+[ok] SM/SecurityManagerImpl.cpp:1651 ← if (policies[0].accountLockoutDurationMinutes > 0)
+[ok] SM/SecurityManagerImpl.cpp:1673 ← SaveConfiguration(changeUser
+[ok] SM/SecurityManagerImpl.cpp:1680 ← bool MarkUserFirstLoginIfNeeded
+[ok] SM/SecurityManagerImpl.cpp:2164 ← void ChargeAsyncACLLoaderTimer
+[ok] SM/SecurityManagerImpl.cpp:2312 ← void securityManagerConfigChanged
+[ok] SM/SecurityManagerImpl.cpp:2485 ← void CSecurityManagerImpl::scheduleAsyncLoad
+[ok] SM/PersistenceBackendDecorator.cpp:98 ← passwordsResultMap_t SetPasswords
+[ok] SM/PersistenceBackendDecorator.cpp:267 ← void WriteConfig
+[ok] SM/PersistenceBackendDecorator.cpp:277 ← m_sharedRepo->Commit
+[ok] SM/LDAPSynchronizationManager.cpp:426 ← void DoSynchronizationImpl
+[ok] SM/LDAPSynchronizationManager.cpp:464 ← impl->SetConfiguration
+[ok] SM/LDAPSynchronizationManager.cpp:529 ← SLDAPSynchronizationState GetSynchronizationState
+[ok] SM/LDAPSynchronizationManager.cpp:552 ← void StartSynchronization
+[ok] SM/LDAPSynchronizationManager.cpp:561 ← void StopSynchronization
+[ok] SM/LDAPSynchronizationManager.cpp:636 ← void updateState
+[ok] SM/LDAPSynchronizationManager.cpp:651 ← bool launchSynchronization
+[ok] SM/LDAPSynchronizationManager.cpp:690 ← lastSuccessfulSynchronization
+[ok] SM/ShadowAuthBackend.cpp:537 ← void LoadConfiguration
+[ok] SM/ShadowAuthBackend.cpp:548 ← long setPassword
+[ok] SM/ShadowAuthBackend.cpp:550 ← NBCrypt::GenHash
+[ok] SM/ShadowAuthBackend.cpp:598 ← return SPRRepeat
+[ok] SMC/src/PasswordEncoder.cpp:29 ← void EncodePassword
+[ok] SMC/src/PasswordEncoder.cpp:38 ← SHA256
+[ok] SMC/src/CustomBCrypt.cpp:47 ← _crypt_gensalt_blowfish_rn
+[ok] SMC/src/CustomBCrypt.cpp:58 ← _crypt_blowfish_rn
+[ok] IS/ConfigSnapshot.cpp:377 ← RepoCommitRequest BuildCommitRequest
+[ok] IS/ConfigSnapshot.cpp:393 ← incomingVersion != it->second
+[ok] IS/ConfigBackendHg.cpp:175 ← hg->Commit
+[ok] IS/ConfigBackendHg.cpp:181 ← hg->RevertAll
+[ok] IS/ConfigBackendConsul.cpp:130 ← RepoStorageSnapshot Commit
+[ok] IDL/SecurityManager.idl:216 ← struct SConfig
+[ok] IDL/SecurityManager.idl:220 ← sequence<SGroup>
+[ok] CU/src/KVStore.cpp:435 ← IndexedRecords KvStore::Impl::ExecTransaction
+[ok] CU/src/KVStore.cpp:458 ← j["Verb"] = "cas"
+[ok] BC/SafeWaitAsyncExec.h:32 ← grpc::StatusCode::INTERNAL
+[ok] C/api/BACKEND.md:287 ← POST /access/apply
+[ok] C/api/BACKEND.md:342 ← PERMISSION_DENIED
+[ok] C/api/BACKEND.md:351 ← SELF_LOCKOUT
+[ok] C/api/BACKEND.md:353 ← dryRun
+[ok] internal/ngp/users.go:11 ← func (c *Conn) UserLogins
+[ok] internal/ngp/me.go:43 ← func (c *Conn) MeUser
+[ok] notes/14-работа/архитектура-и-решения.md:115 ← applyAccess
+[ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:569 ← T-12
+[ok] NBL/SecurityService.cpp:118 ← TOO_SHORT
+[ok] NBL/SecurityService.cpp:343 ← encoded password can not be checked
+[ok] NBL/SecurityService.cpp:1173 ← void copyRoles
+[ok] NBL/SecurityService.cpp:1189 ← s.supervisor
+[ok] NBL/SecurityService.cpp:1514 ← data.packet.Version
+[ok] NBL/SecurityService.cpp:2369 ← passwordAndIndexModifiedUsers
+[ok] NBL/SecurityService.cpp:3325 ← USER_PASSWORD_PROPERTY_KEYNAME
+[ok] NBL/SecurityService.cpp:3925 ← set_password(mup.password())
+[ok] NBL/SecurityService.cpp:3944 ← SecurityService::CheckPasswords
+[ok] NBL/SecurityService.cpp:4413 ← reportAudit
+[ok] NBL/SecurityService.cpp:4450 ← AsyncRun
+[ok] NBL/SecurityService.cpp:4479 ← m_configRepo->Commit
+[ok] NBL/audit/src/AuditController.cpp:100 ← NUnicode::ToUtf8(settingValue)
+[ok] NBL/EventTransform.cpp:2720 ← p["value"].asString(), true
+[ok] NBL/NodeEventHistoryService.cpp:788 ← m_checker->GetReader
+[ok] NBL/EventPermissions.h:20 ← RestrictedEvents_t
+[ok] NBL/EventPermissions.cpp:97 ← UnpackRequiredPermissions
+[ok] P/security/Role.proto:22 ← supervisor
+[ok] P/security/Role.proto:25 ← Restrictions restrictions
+[ok] P/config/ConfigurationService.proto:98 ← config_etag
+[ok] NBL/ConfiguratorUtils.cpp:288 ← FillConfigInfo
+[ok] IDL/SecurityManager.idl:98 ← struct SGroupPermission
+[ok] SM/SessionImpl.cpp:132 ← RolesRange GetActiveRoles
+[ok] SM/SecurityManagerImpl.cpp:699 ← AuthTokenTTL
+[ok] SM/SecurityManagerImpl.cpp:1306 ← sessionRoles = reader.GetActiveRoles
+[ok] SM/TokenManager.cpp:53 ← claims.ExpirationTime
+[ok] RC/src/Envar.cpp:1440 ← DEFAULT_AUTH_TOKEN_TTL = 300
+[ok] SM/PersistenceBackendDecorator.cpp:102 ← copy->ptr->SetPasswords
+[ok] SM/PersistenceBackendDecorator.cpp:103 ← WriteConfig
+[ok] SM/PersistenceBackendDecorator.cpp:347 ← m_backend.Reset
+[ok] CH/LazyObjref.h:89 ← class CLazyPtr
+[ok] CH/LazyObjref.h:143 ← ptr_holder_type Get
+[ok] IS/ConfigSnapshot.cpp:305 ← PrepareSecretsBlobs
+[ok] IS/ConfigSnapshot.cpp:357 ← m_vault->PutSecrets
+[ok] IS/VaultManager.cpp:216 ← m_vault->Put(serviceName, data)
+[ok] IS/VaultManager.cpp:493 ← packet->Version.Id
+[ok] V/src/AESVault.cpp:98 ← AESEncryptPaddedBase64
+[ok] V/src/B64Vault.cpp:12 ← without storage
+[ok] V/src/B64Vault.cpp:48 ← ToBase64Padded
+Всего опор: 178, расхождений: 0
+
+== Ссылки заметки ==
+заметка:3 notes/14-работа/архитектура-и-решения.md:115 | | 14 | Сага прав ≠ атомарный `applyAccess` (`:328-342`, F-18) | `applyAccess` не объявлять
+заметка:3 ../consolem/api/BACKEND.md:287 | - **Права.** `GET /access` — `version`, `roles` с `objectAccessCount`, `catalogs`. `POST /
+заметка:3 ../consolem/api/BACKEND.md:342-353 | - **Кто применяет.** Администратор — всё. Человек с `USERS_RIGHTS_SETUP` ведёт пользовател
+заметка:3 notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | | T-12 | applyAccess падает между записью ролей и прав | Сохраняется согласованная внешняя
+заметка:25 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:34-257 | rpc CheckLogin (CheckLoginRequest) returns (CheckLoginResponse) {
+заметка:33 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395-420 | message ChangeConfigRequest
+заметка:33 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1275-1285 | NIS::SChangeSet* ConvertConfigInChangeSet(const NSM::IConfiguration& current_security_conf
+заметка:33 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1270-1277 | void SaveConfiguration( const InfraServer::SecurityManager::SConfigPacket& factual_config_
+заметка:33 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3949-3961 | ISM::SConfigPacket packet;
+заметка:33 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:267-277 | void WriteConfig(const VersionedBackend* backend)
+заметка:34 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3354-3371 | ISM::SConfig_var config = sm->GetConfig();
+заметка:35 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3300-3312 | InfraServer::SecurityManager::SUserPasswordSeqEx_var passwords = new InfraServer::Security
+заметка:35 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:98-105 | virtual passwordsResultMap_t SetPasswords(const passwordsMap_t& passwds, int previousPassw
+заметка:36 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2392-2449 | for (int i = 0; i < MAX_ATTEMPTS; ++i)
+заметка:37 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:947-964 | std::string getGroupPacketName(const std::string& groupId)
+заметка:37 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2576-2605 | // Load fresh permissions
+заметка:38 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4399-4436 | auto maps = split_request_by_node(req);
+заметка:38 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4448-4487 | std::vector<std::string> objects = get_object_ids(req);
+заметка:39 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2456-2517 | void trySetMacrosPermissions(const bl::security::SetMacrosPermissionsRequest& req, NGrpcHe
+заметка:39 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2532-2545 | for (int i = 0; i < MAX_ATTEMPTS; ++i)
+заметка:41 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3690-3716 | auto callGetSyncServerName = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, std::bi
+заметка:41 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:437-475 | const auto ldapServers = impl->GetConfiguration()->GetQuery().GetLDAPServers();
+заметка:41 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:561-568 | void StopSynchronization() override
+заметка:45 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3059-3068 | SecurityServiceImpl(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, const NGrpcH
+заметка:45 ../ngp.axxon/CIS/SecurityManager/ObjrefGetters.h:16-77 | class CSharedRepoGetter
+заметка:46 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2433-2439 | nis::SChangeSet changeset;
+заметка:46 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4480 | // Commit updated permissions
+заметка:47 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1139-1153 | NIS::SChangeSet* operator()( NSM::IConfiguration& current_security_config, const ISM::SCon
+заметка:47 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1275-1285 | NIS::SChangeSet* ConvertConfigInChangeSet(const NSM::IConfiguration& current_security_conf
+заметка:52 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2557-2574 | std::set<std::string> notFoundGroups;
+заметка:52 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4421-4442 | std::function<std::shared_ptr<bl::security::SetObjectPermissionsResponse>(bl::security::Se
+заметка:53 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3142-3152 | void ensureHasPermissions(PSessionReader const& session,
+заметка:53 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:57 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:234 | rpc ChangeConfig (ChangeConfigRequest) returns (ChangeConfigResponse) {
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395-420 | message ChangeConfigRequest
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:437-447 | message SetGlobalPermissionsRequest
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501-517 | message SetObjectPermissionsRequest
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/GroupsPermissions.proto:34-41 | message SetGroupsPermissionsRequest
+заметка:65 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/Role.proto:15-26 | message Role
+заметка:65 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1172-1193 | template<typename TGrpcList, typename TCorbaList>
+заметка:67 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3893-3956 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:67 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1270-1277 | void SaveConfiguration( const InfraServer::SecurityManager::SConfigPacket& factual_config_
+заметка:67 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:450-491 | template< typename Added >
+заметка:69 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3956-3961 | sm->SetConfig(packet);
+заметка:69 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2371-2382 | NCorbaHelpers::PushBack(*passwords, p);
+заметка:71 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:98-105 | virtual passwordsResultMap_t SetPasswords(const passwordsMap_t& passwds, int previousPassw
+заметка:71 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:267-277 | void WriteConfig(const VersionedBackend* backend)
+заметка:71 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/LazyObjref.h:88-93 | template <typename T, template <class> class HolderType = boost::shared_ptr>
+заметка:71 ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/LazyObjref.h:143-158 | ptr_holder_type Get()
+заметка:71 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:327-348 | void checkEvents() const
+заметка:75 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3882-3947 | auto const session = m_checker->GetReader(ctx.client_metadata());
+заметка:76 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:169-184 | hg->AddRemove();
+заметка:76 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:175-190 | hg->Commit({}, fullComment);
+заметка:77 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-145 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/)
+заметка:77 ../ngp.axxon/Primitives/ConsulUtils/src/KVStore.cpp:435-477 | IndexedRecords KvStore::Impl::ExecTransaction(
+заметка:78 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3956-3960 | sm->SetConfig(packet);
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2688-2709 | auto const& currentUserId = NCrypto::StringifyUUID(session.GetOwner().value);
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2722-2758 | auto const& activeRoles = session.GetActiveRoles();
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2765-2779 | void validateRequest(bl::security::SetGlobalPermissionsRequest const& req,
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2829-2848 | void validateRequest(bl::security::SetGroupsPermissionsRequest const& req, NSecurityManage
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2851-2876 | void validateRequest(bl::security::SetObjectPermissionsRequest const& req, NSecurityManage
+заметка:82 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2781-2826 | if (m_checker->HasUnrestrictedAccess(session))
+заметка:84 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:698-699 | // Set default permissions for the administrator role (that permissions could be overridde
+заметка:94 docs/dev-notes/ngp-ответы-стенд-права-удаление.md:130-150 | ## 4. Н-П4. Где хранятся права и что меняет fanout
+заметка:102 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:437-447 | message SetGlobalPermissionsRequest
+заметка:102 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:819-850 | void MergeUpdate(bl::security::GlobalPermissions& dest, const bl::security::GlobalPermissi
+заметка:103 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2576-2603 | // Load fresh permissions
+заметка:103 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1085-1103 | void GroupPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:104 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1592-1629 | template<typename TDestGetter>
+заметка:104 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:1064-1082 | void ObjectsPermissionsPackage::Update(nis::TConfigPackets& packets) const
+заметка:105 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2488-2498 | // Modify permissions for a specific role
+заметка:109 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1632-1652 | std::map<std::string, bl::security::SetObjectPermissionsRequest> split_request_by_node(con
+заметка:109 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4416-4444 | if (!maps.empty() && (maps.size() > 1 || maps.begin()->first != NRuntimeConfig::CEnvar::Ng
+заметка:109 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4487 | // Commit updated permissions
+заметка:109 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4450-4487 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [this, &req, &resp, &obj
+заметка:111 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395-420 | message ChangeConfigRequest
+заметка:111 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1382-1415 | void convert(const bl::security::ChangeConfigRequest& req, ISM::SConfigPacket& c)
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:311-325 | // Deprecated.
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:327-384 | message ListRolesRequest
+заметка:127 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:227-233 | // Deprecated. Use separate requests instead.
+заметка:129 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:94-99 | // A name of the packet that stores configuration of the unit.
+заметка:129 ../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:272-289 | bl::config::UnitDescriptor* addStrippedUnit(const std::string& unitId, bl::config::UnitDes
+заметка:129 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501-506 | message SetObjectPermissionsRequest
+заметка:131 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1226-1267 | IConfiguration* LoadConfiguration()
+заметка:131 ../ngp.axxon/CIS/SecurityManager/ConfigurationImpl.cpp:815-818 | std::string Revision() const override
+заметка:131 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2080-2140 | message ConfigChangedEvent
+заметка:135 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-399 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& se
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395-420 | message ChangeConfigRequest
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:437-447 | message SetGlobalPermissionsRequest
+заметка:135 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:501-517 | message SetObjectPermissionsRequest
+заметка:137 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1489-1515 | using namespace NCorbaHelpers;
+заметка:137 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1275-1285 | NIS::SChangeSet* ConvertConfigInChangeSet(const NSM::IConfiguration& current_security_conf
+заметка:137 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2392-2453 | for (int i = 0; i < MAX_ATTEMPTS; ++i)
+заметка:137 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1270-1277 | void SaveConfiguration( const InfraServer::SecurityManager::SConfigPacket& factual_config_
+заметка:137 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:147 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1630-1645 | bool BlockUserIfNeeded(SUser::index_type userID) override
+заметка:148 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1645-1674 | if (incorrectLoginCount >= policies[0].maximumFailedLogonAttempts)
+заметка:149 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1680-1711 | bool MarkUserFirstLoginIfNeeded(SUser::index_type userID) override
+заметка:165 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3962-3964 | SafeWaitExec(call, GET_LOGGER_PTR, "SetConfig Security Config");
+заметка:165 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:380-388 | void ForceSyncConfigSnapshot(const NGrpcHelpers::RpcContext& ctx, PConfigSnapshot cs)
+заметка:166 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:554-573 | void Init(PConfigSnapshot cs)
+заметка:166 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1224-1242 | void updateImportedObjectPermissions(const nis::TConfigPackets& packets)
+заметка:167 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1196-1203 | if (changedObjects.find(SECURITY_MANAGER_CONFIG) != changedObjects.end())
+заметка:167 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:2312-2336 | void securityManagerConfigChanged()
+заметка:167 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:2164-2181 | void ChargeAsyncACLLoaderTimer()
+заметка:167 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:2485-2516 | void CSecurityManagerImpl::scheduleAsyncLoad(objectsList_t& names)
+заметка:168 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:801-812 | std::string CreateSession(bool /*insecureToken*/, const std::string& domain, const SUser::
+заметка:168 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:831-864 | std::string RenewSession2(const std::string& token, const std::string& remoteAddress, std:
+заметка:169 ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:132-136 | RolesRange GetActiveRoles() const override
+заметка:169 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1300-1318 | static EAccess CalculateAccess(const ISessionReader& reader
+заметка:169 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-200 |
+заметка:170 ../ngp.axxon/CIS/SecurityManager/TokenManager.cpp:24-53 | boost::posix_time::seconds m_defaultAuthTokenTtl;
+заметка:170 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:695-700 | auto const& keys = GetNodeKeys();
+заметка:170 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1436-1451 | std::chrono::seconds CEnvar::AuthTokenTTL() noexcept
+заметка:176 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2114-2140 | // This event indicates that a shared configuration packet has been changed.
+заметка:176 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:44-66 | inline bool IsStrictlyLocalEvent(bl::events::EEventType type) noexcept
+заметка:177 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:2080-2111 | message ConfigChangedEvent
+заметка:178 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1738-1801 | void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::sec
+заметка:178 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2037-2074 | void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::sec
+заметка:178 ../ngp.axxon/BL/NativeBL/audit/src/AuditController.cpp:16-18 | const boost::posix_time::seconds SEND_AUDIT_EVENTS_TIMEOUT{ 2 };
+заметка:178 ../ngp.axxon/BL/NativeBL/audit/src/AuditController.cpp:426-444 | void CAuditController::setTimer()
+заметка:179 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1663-1673 | const auto& event = InfraServer::SecurityManager::SUserLockedEvent {
+заметка:179 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:372-379 | message UserLockedEvent
+заметка:180 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:636-648 | void updateState(const std::scoped_lock<std::mutex>&, ESyncState newState)
+заметка:180 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1156-1175 | message LDAPSynchronizationStateChangedEvent
+заметка:180 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:65-143 | // Message type: AuditEvent
+заметка:186 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:787-815 | struct EventTypeTraits<::axxonsoft::bl::events::ConfigChangedEvent>
+заметка:186 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:368-381 | template<>
+заметка:198 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1139-1153 | NIS::SChangeSet* operator()( NSM::IConfiguration& current_security_config, const ISM::SCon
+заметка:198 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2396-2438 | // Load fresh permissions
+заметка:199 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2594-2603 | // Commit updated permissions
+заметка:199 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2512-2517 | nis::SChangeSet changeSet;
+заметка:199 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:377-419 | RepoCommitRequest BuildCommitRequest(const nis::SChangeSet& changeSet, const StringMap& se
+заметка:200 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3956-3960 | sm->SetConfig(packet);
+заметка:200 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:267-277 | void WriteConfig(const VersionedBackend* backend)
+заметка:201 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-307 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view co
+заметка:201 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:344-365 | StringMap PrepareSecretsBlobs(const nis::SChangeSet& changeSet) const
+заметка:201 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:200-233 | serialization::v1::SecretsConfig PutSecrets(const std::string& serviceName, const InfraSer
+заметка:201 ../ngp.axxon/CIS/Vault/src/AESVault.cpp:83-110 | // AESVault uses 'path' argument as AAD for encrypting/decrypting sensitive data
+заметка:201 ../ngp.axxon/CIS/Vault/src/B64Vault.cpp:12-13 | // A dummy vault backend implementation without storage. Base64 encoded secrets will be pr
+заметка:201 ../ngp.axxon/CIS/Vault/src/B64Vault.cpp:36-54 | PMetadata Put(const std::string&, const TDataVec& data) override
+заметка:201 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:302-318 | ConfigSnapshot::CommitOutcome Commit(const nis::SChangeSet& changeSet, std::string_view co
+заметка:201 ../ngp.axxon/CIS/InfraServer/VaultManager.cpp:487-496 | std::string loadConfig(serialization::v1::VaultConfig& config) const
+заметка:202 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383-399 | const auto versions = CopyVersions();
+заметка:206 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4146-4158 | ObjectsPermissionsMap_t loadObjectsPermissions(const std::vector<std::string>& objects)
+заметка:206 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4431-4479 | SendFanoutRequest<bl::security::SecurityService>(
+заметка:216 docs/dev-notes/ngp-ответы-1.3б-возможности.md:75-76 | | Роли | `ListRoles`, страницы (`P/security/SecurityService.proto:327-338`) | `SecurityMan
+заметка:216 docs/dev-notes/ngp-ответы-2.1.md:369 | Поле роли `export_supervisor` задаёт роль надзора (`P/security/Role.proto:15-25`). Неприви
+заметка:224 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:327-338 | message ListRolesRequest
+заметка:224 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3967-3991 | void ListGlobalPermissionsHandler(
+заметка:225 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:340-355 | message ListUsersRequest
+заметка:225 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:777-781 | message UserAssignment
+заметка:225 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:13-46 | message User
+заметка:226 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4057-4107 | void ListGroupsPermissionsHandler(
+заметка:226 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:290-303 | void addItem(TResponse& resp, TIterator const& it, TRequest const& req) const override
+заметка:227 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4276-4302 | void ListObjectsPermissionsInfoHandler(
+заметка:227 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4337-4382 | else
+заметка:227 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4210-4273 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [&]()
+заметка:228 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:481-499 | message ListMacrosPermissionsPagedRequest
+заметка:228 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:254-258 | void addItem(TResponse& resp, TIterator const& it, TRequest const& req) const override
+заметка:229 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3815-3870 | void GetRestrictedConfigHandler(
+заметка:229 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4008-4031 | void ListUserGlobalPermissionsHandler(
+заметка:230 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3537-3562 | void ListLDAPServersHandler(
+заметка:230 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3599-3673 | void GetLDAPSynchronizationHandler(
+заметка:230 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72-82 | message Group
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3445-3454 | void ListRolesHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3482-3491 | void ListUsersHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3537-3545 | void ListLDAPServersHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3761-3769 | void GetPoliciesHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3967-3975 | void ListGlobalPermissionsHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4057-4065 | void ListGroupsPermissionsHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4161-4169 | void ListObjectPermissionsHandler(
+заметка:232 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4490-4498 | void ListMacrosPermissionsHandler(
+заметка:234 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4112-4129 | void ListGroupsPermissionsInfoHandler(
+заметка:234 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4276-4299 | void ListObjectsPermissionsInfoHandler(
+заметка:234 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3815-3834 | void GetRestrictedConfigHandler(
+заметка:234 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4008-4016 | void ListUserGlobalPermissionsHandler(
+заметка:234 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:132-200 | grpc::Status checkAuthToken(const std::string_view path, const std::string_view authToken,
+заметка:238 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:395-420 | message ChangeConfigRequest
+заметка:238 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:311-325 | // Deprecated.
+заметка:238 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:777-781 | message UserAssignment
+заметка:240 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:72-82 | message Group
+заметка:240 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:327-354 | void mergeUserAssigments(
+заметка:242 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:777-781 | message UserAssignment
+заметка:242 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:13-46 | message User
+заметка:242 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:232-239 | AE_USER_ADD = 7;
+заметка:247 internal/ngp/users.go:10-31 | // UserLogins возвращает отображение uuid пользователя NGP в логин через ListUsers.
+заметка:252 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:116-132 | rpc GetLDAPSynchronization (GetLDAPSynchronizationRequest) returns (LDAPSynchronization) {
+заметка:252 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:248 | rpc GetPolicies (GetPoliciesRequest) returns (GetPoliciesResponse) {
+заметка:258 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1738-1801 | void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::sec
+заметка:258 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1941-2034 | void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::sec
+заметка:258 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2037-2074 | void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::sec
+заметка:258 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206-222 | message ReadEventsRequest
+заметка:258 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:511-518 | service EventHistoryService
+заметка:262 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3307-3325 | std::string encodedPassword;
+заметка:262 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2366-2381 |
+заметка:262 ../ngp.axxon/BL/NativeBL/audit/src/AuditController.cpp:93-102 | void CAuditController::UserSetup(const PSessionReader& session, const std::string& peer, c
+заметка:262 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2670-2681 | auto addParam = [&](const std::string& key, const std::string& val, bool hidden = false)
+заметка:262 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2704-2727 | case AuditEvent_EAuditEventType_AE_USER_SETUP:
+заметка:264 ../ngp.axxon/BL/NativeBL/NodeEventHistoryService.cpp:768-789 | void ReadEventsHandler(
+заметка:264 ../ngp.axxon/BL/NativeBL/EventPermissions.h:20-27 | using RestrictedEvents_t = boost::mpl::list<
+заметка:264 ../ngp.axxon/BL/NativeBL/EventPermissions.h:36-42 | template<typename T>
+заметка:264 ../ngp.axxon/BL/NativeBL/EventPermissions.cpp:97-112 | boost::optional<::axxonsoft::bl::security::EventPermissions> UnpackRequiredPermissions(::g
+заметка:264 ../ngp.axxon/BL/NativeBL/AuthMetadataProcessor.cpp:131-200 |
+заметка:268 ../consolem/api/BACKEND.md:346-353 | - **Права пользователей — снимок и пакет.** `POST /access/apply` принимает права целиком (
+заметка:269 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1738-1938 | void reportAudit(NNativeBL::PSessionReader session, const std::string& peer, const bl::sec
+заметка:269 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1803-1877 | for (auto& mu : req.modified_users())
+заметка:270 ../ngp.axxon/BL/NativeBL/audit/src/AuditController.cpp:426-444 | void CAuditController::setTimer()
+заметка:270 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3956-3960 | sm->SetConfig(packet);
+заметка:271 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4405-4417 | const auto& thisNodeReqIt = maps.find(NRuntimeConfig::CEnvar::NgpNodeName());
+заметка:271 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4450-4487 | auto call = NGrpcHelpers::AsyncRun(ctx.yield(), *m_asyncExecutor, [this, &req, &resp, &obj
+заметка:277 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:280-285 | message StartLDAPSynchronizationRequest
+заметка:277 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3676-3716 | void StartLDAPSynchronizationHandler(
+заметка:277 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:651-663 | bool launchSynchronization()
+заметка:279 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:426-475 | void DoSynchronizationImpl(DECLARE_LOGGER_ARG, NUtils::CAutoPtr<ISecurityManagerImpl> impl
+заметка:279 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:180-248 | try
+заметка:281 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/LDAP.proto:103-121 | message LDAPSynchronizationState
+заметка:281 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:666-693 | void doSafeSynchronization()
+заметка:281 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1156-1175 | message LDAPSynchronizationStateChangedEvent
+заметка:281 ../ngp.axxon/CIS/SecurityManager/LDAPSynchronizationManager.cpp:666-684 | void doSafeSynchronization()
+заметка:285 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:374-384 | message GetPoliciesRequest
+заметка:285 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/Policies.proto:8-54 | message PasswordPolicy
+заметка:285 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:415-420 | PasswordPoliciesModification modified_pwd_policy = 16;
+заметка:285 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:1155-1222 | if (changes.modifiedPwdPolicy.method > ISM::MM_KEEP_UNCHANGED)
+заметка:287 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:309-333 | void CheckLogins(ISM::PasswordPolicy const& policy, const Users& users)
+заметка:287 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/Policies.proto:8-54 | message PasswordPolicy
+заметка:291 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:20-264 | service SecurityService
+заметка:291 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:30-35 | ConnectionRestrictions restrictions = 10;
+заметка:291 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:1196-1236 | template<typename TGrpcList, typename TCorbaList>
+заметка:293 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1650-1661 | // Lock the account
+заметка:293 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1571-1580 | bool IsUserLocked(SUser::index_type userID) override
+заметка:303 docs/dev-notes/ngp-ответы-стенд-д2.md:117-160 | **Короткий ответ.** Частично. Изменение пакета — кодовый путь восстановления без перезапус
+заметка:309 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3265-3325 | void ChangePasswordHandler(bl::security::ChangePasswordRequest const& req,
+заметка:309 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/Policies.proto:56-74 | message UserPasswordAssignment
+заметка:309 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2879-2897 | void validateModifiedUserPasswords(bl::security::ChangeConfigRequest const& req) const
+заметка:311 ../ngp.axxon/CIS/SecurityManagerCommon/src/PasswordEncoder.cpp:29-51 | void EncodePassword(const std::wstring& password, std::string& out)
+заметка:311 ../ngp.axxon/CIS/SecurityManager/ShadowAuthBackend.cpp:548-572 | long setPassword(const SUser::index_type& u, const std::string& passwd, long expiredAt, si
+заметка:311 ../ngp.axxon/CIS/SecurityManagerCommon/src/CustomBCrypt.cpp:38-62 | // Note: _crypt_*() need 1 extra byte for \0 at the end of output buffer
+заметка:311 ../ngp.axxon/CIS/SecurityManager/ShadowAuthBackend.cpp:574-603 | if (!usedHashes.empty())
+заметка:311 ../ngp.axxon/CIS/SecurityManager/ShadowAuthBackend.cpp:537-545 | void LoadConfiguration(const InfraServer::New::SMainConfig& mainConfig, const InfraServer:
+заметка:315 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2351-2365 | InfraServer::SecurityManager::SUserPasswordEx p;
+заметка:315 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3911-3944 | UserPasswordAssignments assignments{};
+заметка:315 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:336-347 | void CheckPasswords(ISM::PasswordPolicy const& policy, const UserPasswordAssignments& assi
+заметка:315 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:72-123 | PasswordRequirementsCheckResult checkPassword(ISM::PasswordPolicy const& policy, std::stri
+заметка:315 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:347-361 | auto const& res = checkPassword(policy, assignment.password());
+заметка:317 ../ngp.axxon/CIS/SecurityManager/ConfigurationImpl.cpp:836-843 | CPasswordPolicy getDefaultPasswordPolicy()
+заметка:317 ../ngp.axxon/CIS/SecurityManager/ConfigurationImpl.cpp:863 | c.pwdPolicy.push_back(getDefaultPasswordPolicy());
+заметка:317 ../ngp.axxon/CIS/SecurityManager/ShadowAuthBackend.cpp:574-599 | if (!usedHashes.empty())
+заметка:317 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2371-2382 | NCorbaHelpers::PushBack(*passwords, p);
+заметка:317 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3312-3319 | ISM::SUserPasswordResultSeq_var res = sm->SetPasswordsEx(passwords);
+заметка:319 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3307-3325 | std::string encodedPassword;
+заметка:319 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2366-2381 |
+заметка:319 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:311-325 | // Deprecated.
+заметка:319 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:627-643 | message GetRestrictedConfigRequest
+заметка:325 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3911-3944 | UserPasswordAssignments assignments{};
+заметка:327 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:98-105 | virtual passwordsResultMap_t SetPasswords(const passwordsMap_t& passwds, int previousPassw
+заметка:327 ../ngp.axxon/CIS/SecurityManager/PersistenceBackendDecorator.cpp:327-348 | void checkEvents() const
+заметка:328 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/User.proto:13-46 | message User
+заметка:332 ../consolem/api/BACKEND.md:107 | - **Версии и 412.** У каждой изменяемой записи есть `version` — **непрозрачная строка**. К
+заметка:332 ../consolem/api/BACKEND.md:346 | - **Права пользователей — снимок и пакет.** `POST /access/apply` принимает права целиком (
+заметка:332 ../consolem/api/BACKEND.md:342-351 | - **Кто применяет.** Администратор — всё. Человек с `USERS_RIGHTS_SETUP` ведёт пользовател
+заметка:332 notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | | T-12 | applyAccess падает между записью ролей и прав | Сохраняется согласованная внешняя
+заметка:336 ../ngp.axxon/CIS/InfraServer/ConfigSnapshot.cpp:383-399 | const auto versions = CopyVersions();
+заметка:337 ../ngp.axxon/CIS/SecurityManager/ChangeSetConverter.h:87-106 | struct ThrowAddingException {
+заметка:337 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2683-2762 | void validateRequest(bl::security::ChangeConfigRequest const& req, NSecurityManager::ISess
+заметка:338 ../ngp.axxon/CIS/SecurityManager/SecurityManagerImpl.cpp:1270-1277 | void SaveConfiguration( const InfraServer::SecurityManager::SConfigPacket& factual_config_
+заметка:339 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2433-2439 | nis::SChangeSet changeset;
+заметка:339 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2594-2603 | // Commit updated permissions
+заметка:339 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2512-2517 | nis::SChangeSet changeSet;
+заметка:340 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4474-4480 | // Commit updated permissions
+заметка:341 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2351-2365 | InfraServer::SecurityManager::SUserPasswordEx p;
+заметка:341 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3911-3944 | UserPasswordAssignments assignments{};
+заметка:342 ../ngp.axxon/BL/NativeBL/ConfigSnapshot.cpp:380-388 | void ForceSyncConfigSnapshot(const NGrpcHelpers::RpcContext& ctx, PConfigSnapshot cs)
+заметка:342 ../ngp.axxon/CIS/SecurityManager/SessionImpl.cpp:132-136 | RolesRange GetActiveRoles() const override
+заметка:342 ../ngp.axxon/Vendor/RuntimeConfig/src/Envar.cpp:1436-1451 | std::chrono::seconds CEnvar::AuthTokenTTL() noexcept
+заметка:343 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2688-2758 | auto const& currentUserId = NCrypto::StringifyUUID(session.GetOwner().value);
+заметка:344 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2639-2680 | void CheckModifyUnrestrictedUsers(
+заметка:344 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2781-2826 | if (m_checker->HasUnrestrictedAccess(session))
+заметка:345 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:511-518 | service EventHistoryService
+заметка:346 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:175-190 | hg->Commit({}, fullComment);
+
+Всего ссылок-диапазонов: 280 (уникальных 227), ошибок: 0
+
+== Структура, язык и количества ==
+[ok] ## 0. Краткий вывод
+[ok] ## 10. Атомарность `applyAccess`
+[ok] ## 11. Итог для планировщика
+[ok] ## 12. Проверить на стенде
+[ok] ## 13. Открытые вопросы
+[ok] ## 14. Самопроверка
+[ok] ## 15. Источники и ревизии
+[ok] раздел ## 1. Н-135.
+[ok] раздел ## 2. Н-136.
+[ok] раздел ## 3. Н-137.
+[ok] раздел ## 4. Н-138.
+[ok] раздел ## 5. Н-139.
+[ok] раздел ## 6. Н-140.
+[ok] раздел ## 7. Н-141.
+[ok] раздел ## 8. Н-142.
+[ok] раздел ## 9. Н-143.
+[ok] следствия по вопросам: 9/9
+[ok] путь записи ChangeConfig
+[ok] путь записи ChangeLogin
+[ok] путь записи ChangePassword
+[ok] путь записи SetGlobalPermissions
+[ok] путь записи SetGroupsPermissions
+[ok] путь записи SetObjectPermissions
+[ok] путь записи SetMacrosPermissions
+Непосредственных путей записи: 7
+[ok] операция планировщика getAccess
+[ok] операция планировщика applyAccess
+[ok] операция планировщика syncCatalog
+[ok] операция планировщика listAccessUsers
+[ok] операция планировщика listAccessGroups
+[ok] операция планировщика listAccessHistory
+[ok] операция планировщика listAccessCellHistory
+[ok] операция планировщика listRoleObjects
+[ok] операция планировщика getAccessPolicy
+[ok] операция планировщика patchAccessPolicy
+[ok] операция планировщика unlockAccessUser
+[ok] операция планировщика getMe
+Операций в итоге планировщика: 12
+[ok] стендовая проверка П32-1
+[ok] стендовая проверка П32-2
+[ok] стендовая проверка П32-3
+[ok] стендовая проверка П32-4
+[ok] стендовая проверка П32-5
+[ok] стендовая проверка П32-6
+[ok] стендовая проверка П32-7
+[ok] стендовая проверка П32-8
+[ok] стендовая проверка П32-9
+[ok] стендовая проверка П32-10
+[ok] стендовая проверка П32-11
+[ok] запрещённое слово: осуществляется
+[ok] запрещённое слово: в целях
+[ok] запрещённое слово: данный
+[ok] запрещённое слово: настоящий
+[ok] запрещённое слово: в рамках
+[ok] запрещённое слово: функционал
+[ok] запрещённое слово: оптимизация
+ИТОГ: опор 178, ссылок 280 (уникальных 227), расхождений 0
