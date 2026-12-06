@@ -1,6 +1,7 @@
 package live
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -49,6 +50,10 @@ func (s cameraSource) ListUnitsStream(_ context.Context, uids []string, _ int32)
 	defer s.f.mu.Unlock()
 	var out []ngp.Unit
 	for _, uid := range uids {
+		if uid == "root" {
+			out = append(out, ngp.Unit{UID: "root", Children: []ngp.Unit{{UID: domainUID, Type: "Domain",
+				DisplayName: cmp.Or(s.f.domainName, "Домен"), Children: []ngp.Unit{{UID: nodeUID, Type: "Node", DisplayName: nodeName}}}}})
+		}
 		if uid == nodeUID {
 			children := []ngp.Unit{{UID: deviceUID, Type: "DeviceIpint", Stripped: true, ConfigETag: s.f.etag}}
 			if s.f.storageName != "" {
@@ -644,6 +649,24 @@ func TestFolderConfigAndMembershipRefreshWithoutRebuild(t *testing.T) {
 			t.Fatalf("папки камеры после выхода: %v", camera.Folders)
 		}
 	})
+}
+
+// ПП-3 (приёмка 3.1): имя домена сменил другой экземпляр или клиент NGP — событие SharedConfig
+// DOMAIN/COMMON.CFG (стенд-3.1-пробы.md, раздел 7). Индекс перечитывает имя точечно, без пересборки.
+func TestDomainNameRefreshWithoutRebuild(t *testing.T) {
+	r, rf := newRefreshRig(t)
+	r.ngp.set(func(f *fakeNGP) { f.domainName = "Домен точечно" })
+	r.sendAll([]ngp.Event{{Kind: ngp.KindConfig, Source: ngp.SourceShared, Name: "DOMAIN/COMMON.CFG", Action: ngp.ActionChanged}})
+	r.clock.Advance(DefaultDebounce)
+	waitUntil(t, func() bool { return r.m.Stats().Refreshed == 1 || r.m.Stats().Ignored > 0 })
+	r.settle()
+	if stats := r.m.Stats(); rf.count() != 1 || r.ngp.rebuilds() != 2 || stats.Ignored != 0 {
+		t.Fatalf("чтений %d, пересборок %d, статистика %+v", rf.count(), r.ngp.rebuilds(), stats)
+	}
+	domain, ok := r.cache.Current(r.key).ByNGP(domainUID)
+	if !ok || domain.Name != "Домен точечно" {
+		t.Fatalf("домен: %+v, ok %v", domain, ok)
+	}
 }
 
 // Е3-1 (docs/dev-notes/стенд-проверки-находки.md, «Волна Е3»): события архива и компонента по точке

@@ -220,8 +220,11 @@ func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs ma
 			}
 			for _, uid := range uids {
 				before := unitRecs[uid]
-				after := fresh[uid]
-				if before.Epoch != "" && before.N > 0 && unitver.Version(before) != unitver.Version(after) {
+				after, exists := fresh[uid]
+				if before.Revision == "" && !exists {
+					continue // новая запись цели без записи в SharedKV (unitver.NewRecord): ключа всё ещё нет
+				}
+				if before.Revision != "" && before.Epoch != "" && before.N > 0 && unitver.Version(before) != unitver.Version(after) {
 					p := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился перед захватом операции")
 					p.Params = map[string]any{"targetId": uid}
 					return false, nil, p

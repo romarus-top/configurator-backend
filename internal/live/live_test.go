@@ -1,6 +1,7 @@
 package live
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -133,6 +134,7 @@ type fakeNGP struct {
 	extraDetector bool
 	folderName    string
 	membership    bool
+	domainName    string // пусто — «Домен»
 	// sharedStreamAP — точка доступа главного потока равна точке камеры, как в NGP (И2-2).
 	sharedStreamAP bool
 	// gate — пока не закрыт, build держит прочитанный снимок и не возвращается (долгая пересборка).
@@ -165,7 +167,7 @@ func (f *fakeNGP) snapshot() index.Snapshot {
 		}
 	}
 	snapshot := index.Snapshot{
-		Domain:  index.Domain{UID: domainUID, Name: "Домен"},
+		Domain:  index.Domain{UID: domainUID, Name: cmp.Or(f.domainName, "Домен")},
 		Nodes:   []index.Node{{UID: nodeUID, Name: nodeName, Allocated: true, State: "STARTED"}},
 		Devices: []index.Device{{UID: deviceUID, NodeUID: nodeUID, ETag: f.etag}},
 		Cameras: cameras,

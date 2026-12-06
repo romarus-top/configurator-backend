@@ -676,3 +676,39 @@ func TestRecentWriteFollowsLastFinish(t *testing.T) {
 		}
 	}
 }
+
+// conflictOnceKV отвечает EConflict на первый Commit, ничего не записав: так выглядит гонка
+// с чужим Commit (ADR-009, жизненный цикл, п. 2).
+type conflictOnceKV struct {
+	*ngp.Conn
+	done bool
+}
+
+func (k *conflictOnceKV) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
+	if !k.done {
+		k.done = true
+		return ngp.KVCommitResult{Conflict: true}, nil
+	}
+	return k.Conn.KVCommit(ctx, set)
+}
+
+// ПП-1 (приёмка 3.1): новая запись цели без записи в SharedKV (unitver.NewRecord) после EConflict
+// не даёт 412 и захватывается повтором.
+func TestCreateNewRecordAfterConflict(t *testing.T) {
+	conn, ctx := startFake(t)
+	kv := &conflictOnceKV{Conn: conn}
+	s := oprec.New()
+	fresh, err := unitver.NewRecord()
+	if err != nil {
+		t.Fatal(err)
+	}
+	op := testOp("op-new-record", time.Date(2026, 11, 16, 12, 0, 0, 0, time.UTC))
+	create(t, s, kv, ctx, op, testIdem(op, "new-record", nil), map[string]unitver.Record{testUID: fresh})
+	recs, err := unitver.New(unitver.Options{}).ReadKeys(ctx, conn, []string{testUID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec := recs[testUID]; rec.Epoch != fresh.Epoch || rec.N != 1 || rec.Pending == nil || rec.Pending.Owner != "op/"+op.ID {
+		t.Fatalf("запись после повтора: %+v", rec)
+	}
+}

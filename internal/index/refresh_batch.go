@@ -52,6 +52,8 @@ type RefreshRequest struct {
 	// GroupConfig требует один ListGroups; MembershipGroups задают по одному ListCamerasByGroups на группу.
 	GroupConfig      bool
 	MembershipGroups []string
+	// DomainName — SharedConfig DOMAIN/COMMON.CFG: одно чтение корня ради display_name домена (ПП-3 приёмки 3.1).
+	DomainName bool
 	// Components — события потоков и детекторов, которые должна поглотить эта же пачка.
 	Components []string
 }
@@ -72,7 +74,10 @@ type Refresh struct {
 	Records  map[string]unitver.Record
 	Groups   []Entry
 	Delete   []string
-	Dangling []Dangling
+	// Domain — домен с перечитанным именем; DomainRecord — его запись версии в SharedKV, если она есть.
+	Domain       *Entry
+	DomainRecord *unitver.Record
+	Dangling     []Dangling
 
 	removedNGP     map[string]bool
 	folderDangling []Dangling
@@ -82,6 +87,11 @@ type Refresh struct {
 // читаются хранилища их серверов: привязка создаётся вместе с камерой без события хранилища.
 func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions *unitver.Store, idx *Index, req RefreshRequest) (Refresh, error) {
 	out := Refresh{Fresh: map[string]FreshCamera{}, Storages: map[string]FreshStorage{}, removedNGP: map[string]bool{}}
+	if req.DomainName {
+		if err := readDomainRefresh(ctx, src, kv, versions, idx, &out); err != nil {
+			return Refresh{}, err
+		}
+	}
 	removedCameras := map[string]bool{}
 	for _, uid := range req.RemovedCameras {
 		removedCameras[uid] = true
@@ -1011,6 +1021,37 @@ func observeRefresh(ctx context.Context, kv unitver.KV, versions *unitver.Store,
 	return nil
 }
 
+// readDomainRefresh перечитывает display_name домена из корня NGP, как index.Load (load.go), и запись
+// версии домена: переименование меняет только DOMAIN/COMMON.CFG, события объекта нет (ПП-3 приёмки 3.1;
+// ../ngp.axxon/BL/NativeBL/DomainConfigurator.cpp:145-193).
+func readDomainRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions *unitver.Store, idx *Index, out *Refresh) error {
+	roots, _, _, err := src.ListUnitsStream(ctx, []string{ngpRootUID}, 0)
+	if err != nil {
+		return fmt.Errorf("чтение корня домена: %w", err)
+	}
+	domain, _, err := domainFromRoots(roots)
+	if err != nil {
+		return err
+	}
+	entry, ok := idx.ByNGP(domain.UID)
+	if !ok || entry.Kind != "domain" {
+		return fmt.Errorf("%w: домен %s", ErrNotFound, domain.UID)
+	}
+	entry.Name = domain.Name
+	out.Domain = &entry
+	if kv == nil || versions == nil {
+		return nil
+	}
+	recs, err := versions.ReadKeys(ctx, kv, []string{entry.UID})
+	if err != nil {
+		return fmt.Errorf("запись версии домена: %w", err)
+	}
+	if rec, ok := recs[entry.UID]; ok {
+		out.DomainRecord = &rec
+	}
+	return nil
+}
+
 // refreshComponentsCovered не даёт отбросить событие чужого компонента при склейке с камерой.
 func refreshComponentsCovered(out Refresh, components []string) error {
 	for _, component := range components {
@@ -1162,6 +1203,20 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 		delta.Entries = append(delta.Entries, group)
 		affected[group.UID] = true
 	}
+	if r.Domain != nil {
+		if _, ok := i.entry(r.Domain.UID); !ok {
+			return nil, nil, fmt.Errorf("%w: домен %s", ErrNotFound, r.Domain.UID)
+		}
+		domain := cloneEntry(*r.Domain)
+		// Без записи SharedKV версия домена — хэш содержимого (ADR-005); запись подставит WithVersions ниже.
+		version, err := hashVersion(domain)
+		if err != nil {
+			return nil, nil, err
+		}
+		domain.Version = version
+		delta.Entries = append(delta.Entries, domain)
+		affected[domain.UID] = true
+	}
 	delta.storageMeta = map[string]storageMeta{}
 	for _, uid := range slices.Sorted(maps.Keys(r.Storages)) {
 		fresh := r.Storages[uid]
@@ -1207,12 +1262,15 @@ func (i *Index) PatchRefresh(r Refresh) (*Index, []Change, error) {
 	if err != nil {
 		return nil, nil, err
 	}
-	if len(r.Records) > 0 {
+	if len(r.Records) > 0 || r.DomainRecord != nil {
 		recs := map[string]unitver.Record{}
 		for uid, rec := range r.Records {
 			if affected[uid] {
 				recs[uid] = rec
 			}
+		}
+		if r.Domain != nil && r.DomainRecord != nil {
+			recs[r.Domain.UID] = *r.DomainRecord
 		}
 		next, _ = next.WithVersions(recs, i)
 	}

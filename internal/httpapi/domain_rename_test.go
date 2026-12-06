@@ -6,6 +6,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"configurator-backend/internal/unitver"
+	"configurator-backend/tests/fakengp"
 )
 
 func domainUnit(t *testing.T, e *edgeEnv) edgeUnit {
@@ -144,5 +147,37 @@ func TestDomainRenameSeenByOtherInstance(t *testing.T) {
 			t.Fatalf("имя домена в индексе: %q", domainUnit(t, e).Name)
 		}
 		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+// ПП-1 (приёмка 3.1): WebUI переименовывает домен планом — POST /operations с шагом patch.
+// Шаг должен кончиться ok с новой версией, а не VERSION_MISMATCH при уже сменённом имени.
+func TestDomainRenameByOperation(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	const domain = "10000001-0000-4000-8000-000000000000"
+	_, version := e.get(t, domain)
+	rec := doReq(e.h, http.MethodPost, "/operations", `{"idempotencyKey":"domain-rename-op","items":[{"uid":"`+domain+`","patch":{"name":"Домен по плану"}}],"expectedVersions":{"`+domain+`":"`+version+`"}}`)
+	if rec.Code != http.StatusAccepted && rec.Code != http.StatusOK {
+		t.Fatalf("operation: %d %s", rec.Code, rec.Body)
+	}
+	done := e.waitOperation(t, decodeOperation(t, rec.Body.String())["id"].(string))
+	items, _ := done["items"].([]any)
+	if len(items) != 1 {
+		t.Fatalf("шаги: %v", done)
+	}
+	item := items[0].(map[string]any)
+	unit, _ := e.get(t, domain)
+	if item["state"] != "ok" || item["code"] != nil {
+		t.Fatalf("шаг: state %v code %v; имя после %v (операция %v)", item["state"], item["code"], unit["name"], done)
+	}
+	// Версия шага — итог записи версии в SharedKV (захват снят). Индекс этого экземпляра
+	// берёт её опросом записей живого индекса (live.poll), которого в этой среде нет.
+	recs, err := e.versions.ReadKeys(e.ctx, e.conn, []string{domain})
+	if err != nil {
+		t.Fatal(err)
+	}
+	stored := recs[domain]
+	if unit["name"] != "Домен по плану" || stored.Pending != nil || item["version"] != unitver.Version(stored) || item["version"] == version {
+		t.Fatalf("после операции: имя %v, запись %+v, версия шага %v (была %q)", unit["name"], stored, item["version"], version)
 	}
 }

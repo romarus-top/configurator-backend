@@ -174,6 +174,16 @@ func decode(value []byte, revision string) Record {
 	return r
 }
 
+// NewRecord — запись объекта, которого ещё нет в SharedKV: текущий формат, новая эпоха, n=1, без ревизии.
+// Её захватывает операция, чей шаг patch запишет итог версии (ПП-1 приёмки 3.1); захват создаёт ключ.
+func NewRecord() (Record, error) {
+	epoch, err := newEpoch()
+	if err != nil {
+		return Record{}, err
+	}
+	return Record{V: FormatV, Epoch: epoch, N: 1}, nil
+}
+
 func newEpoch() (string, error) {
 	var b [4]byte
 	if _, err := rand.Read(b[:]); err != nil {

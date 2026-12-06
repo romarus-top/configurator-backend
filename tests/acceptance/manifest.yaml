@@ -964,7 +964,8 @@ prototypes:
     # Срез — 51 операция: 47 из 2.1 и getDiscovery, startDiscovery, stopDiscovery (П-31-1), listLicenses (П-31-2);
     # каталог — vms.discovery/1 у домена, vms.server/1 1.4 (без clearLogs и статистики журнала — В-119).
     # Эталон — образец с этим срезом и vms.discovery/1 у домена (simulate_caps.py --implements domain:vms.discovery/1).
-    state: draft
+    # accepted-fake — владелец, 2026-12-06 (волна ПП, после П4 и П5); храповик passed-3.1.txt.
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p31-caps.599fce7.out.txt
     scenarios: [tests/scenarios]
     # Свой набор (план 3.1, раздел 4.4; В-121): наложение собирает go run ./cmd/ownset — сеть узла 20000001,

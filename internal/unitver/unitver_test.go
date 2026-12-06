@@ -483,3 +483,23 @@ func TestVersionAndHash(t *testing.T) {
 		t.Fatalf("хэши %s %s %s", h1, h2, h3)
 	}
 }
+
+// ПП-1 (приёмка 3.1): цель шага patch без записи в SharedKV получает при создании операции
+// новую запись текущего формата (n=1, своя эпоха) под захватом операции.
+func TestAcquireNewRecord(t *testing.T) {
+	kv, _, ctx := startFake(t)
+	s := unitver.New(unitver.Options{Now: newClock().Now})
+	fresh, err := unitver.NewRecord()
+	if err != nil {
+		t.Fatal(err)
+	}
+	held, conflict, err := s.Acquire(ctx, kv, map[string]unitver.Record{camA: fresh}, []string{camA}, "op/1")
+	if err != nil || conflict {
+		t.Fatalf("Acquire: %v, conflict=%v", err, conflict)
+	}
+	rec := mustRead(t, s, kv, ctx)[camA]
+	if rec.Unknown || rec.V != unitver.FormatV || rec.Epoch != fresh.Epoch || rec.N != 1 ||
+		rec.Pending == nil || rec.Pending.Owner != "op/1" || held[camA].Revision != rec.Revision {
+		t.Fatalf("запись после захвата: %+v", rec)
+	}
+}

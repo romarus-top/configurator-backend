@@ -170,7 +170,11 @@ func (s *OperationService) create(r *http.Request, session ngp.Session) (any, in
 		if err != nil {
 			continue
 		}
-		current := index.ApplyRecord(entry, unitRecs[uid])
+		stored := unitRecs[uid]
+		if stored.Revision == "" {
+			stored = unitver.Record{} // новая запись цели patch (unitRecords): версия — прежняя, без записи
+		}
+		current := index.ApplyRecord(entry, stored)
 		if current.Version != expected {
 			pr := problem.New(http.StatusPreconditionFailed, problem.CodeVersionMismatch, "Объект изменился с момента чтения")
 			pr.Current = renderUnit(current)
@@ -202,7 +206,24 @@ func (s *OperationService) unitRecords(ctx context.Context, plan opplan.Plan) (m
 		uids[item.Request.UID] = true
 	}
 	versions := unitver.New(unitver.Options{OpLookup: s.Records, Now: s.now})
-	return versions.ReadKeys(ctx, s.KV, slices.Sorted(maps.Keys(uids)))
+	recs, err := versions.ReadKeys(ctx, s.KV, slices.Sorted(maps.Keys(uids)))
+	if err != nil {
+		return nil, err
+	}
+	// oprec.Create захватывает ключи карты. Шаг patch пишет итог в запись версии (unitver.PrepareFinish),
+	// поэтому его цель без записи в SharedKV (домен после /test/reset) получает новую запись под захватом, иначе итог
+	// шага — ErrLost (ПП-1 приёмки 3.1). Остальным целям запись не создаём: захват сменил бы версию
+	// объекта без правки (шаг move своей версии не пишет, ПО-6).
+	for _, item := range plan.Items {
+		if _, ok := recs[item.Request.UID]; !ok && len(item.Request.Patch) > 0 {
+			fresh, err := unitver.NewRecord()
+			if err != nil {
+				return nil, err
+			}
+			recs[item.Request.UID] = fresh
+		}
+	}
+	return recs, nil
 }
 
 func buildOperation(plan opplan.Plan, actor string, now time.Time) (oprec.Op, map[int]json.RawMessage) {

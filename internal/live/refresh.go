@@ -58,6 +58,9 @@ func (m *Manager) Stats() Stats {
 }
 
 // refreshPlan — чтение и удаления одной пачки либо признак полной пересборки.
+// domainConfigPackage — пакет SharedConfig, в котором NGP хранит display_name домена.
+const domainConfigPackage = "DOMAIN/COMMON.CFG"
+
 type refreshPlan struct {
 	rebuild    bool
 	request    index.RefreshRequest
@@ -77,6 +80,7 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 	detectorPackages := map[string]bool{}
 	membershipGroups := map[string]bool{}
 	groupConfig := false
+	domainName := false
 	storages := map[string]index.RefreshStorage{}
 	removedStorages := map[string]bool{}
 	var cameraEvents []string
@@ -192,6 +196,11 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 		case ngp.SourceComponent:
 			plan.components = append(plan.components, ev.Name)
 		case ngp.SourceShared:
+			// Имя домена — пакет DOMAIN/COMMON.CFG (стенд-3.1-пробы.md, раздел 7; ПП-3 приёмки 3.1).
+			if ev.Name == domainConfigPackage {
+				domainName = true
+				continue
+			}
 			// Папки — пакеты groups/Group.* и relations/Relation.* (../ngp.axxon/BL/NativeBL/GroupsProvider.cpp:105-123).
 			if !strings.HasPrefix(ev.Name, "groups/") && !strings.HasPrefix(ev.Name, "relations/") {
 				w.ignore(ev)
@@ -249,6 +258,7 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 		RemovedStorages: slices.Sorted(maps.Keys(removedStorages)), Components: slices.Clone(plan.components),
 		DetectorPackages: slices.Sorted(maps.Keys(detectorPackages)),
 		GroupConfig:      groupConfig, MembershipGroups: slices.Sorted(maps.Keys(membershipGroups)),
+		DomainName: domainName,
 	}
 	for _, device := range addedDevices {
 		plan.request.AddedDevices = append(plan.request.AddedDevices, device)
@@ -406,7 +416,7 @@ func cameraRemovedByDevice(idx *index.Index, uid string, devices map[string]bool
 func refreshRequestEmpty(req index.RefreshRequest) bool {
 	return len(req.Cameras)+len(req.AddedCameras)+len(req.AddedDevices)+len(req.RemovedCameras)+
 		len(req.RemovedDevices)+len(req.Storages)+len(req.RemovedStorages)+len(req.DetectorPackages)+len(req.Components)+
-		len(req.MembershipGroups) == 0 && !req.GroupConfig
+		len(req.MembershipGroups) == 0 && !req.GroupConfig && !req.DomainName
 }
 
 // mergeRefreshRequests объединяет новую пачку с ожидающей повтор, чтобы не потерять события.
@@ -417,6 +427,7 @@ func mergeRefreshRequests(a, b index.RefreshRequest) index.RefreshRequest {
 		RemovedStorages: mergeSorted(a.RemovedStorages, b.RemovedStorages), Components: mergeSorted(a.Components, b.Components),
 		DetectorPackages: mergeSorted(a.DetectorPackages, b.DetectorPackages),
 		GroupConfig:      a.GroupConfig || b.GroupConfig, MembershipGroups: mergeSorted(a.MembershipGroups, b.MembershipGroups),
+		DomainName:   a.DomainName || b.DomainName,
 		AddedDevices: mergeRefreshDevices(a.AddedDevices, b.AddedDevices), Storages: mergeRefreshStorages(a.Storages, b.Storages),
 	}
 }

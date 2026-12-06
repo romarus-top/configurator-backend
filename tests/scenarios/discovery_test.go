@@ -342,6 +342,13 @@ func TestA11DomainRename(t *testing.T) {
 	result := patchUnit(t, s.a, scenarioDomainUID, before.Version, map[string]any{"name": "  " + name + "  "}, http.StatusOK)
 	checkScenarioLatency(t, "PATCH имени домена", result.duration, 500*time.Millisecond)
 	eventually(t, 5*time.Second, "имя домена на B", func() bool { return s.unitName(t, s.b, scenarioDomainUID) == name })
+	// ПП-3: первое имя после сброса B мог взять пересборкой по переподключению подписки; второе приходит
+	// только точечным перечитыванием по событию DOMAIN/COMMON.CFG.
+	renamed := s.unit(t, s.a, scenarioDomainUID)
+	second := scenarioName("Домен A11, второе имя")
+	patchUnit(t, s.a, scenarioDomainUID, renamed.Version, map[string]any{"name": second}, http.StatusOK)
+	eventually(t, 5*time.Second, "второе имя домена на B", func() bool { return s.unitName(t, s.b, scenarioDomainUID) == second })
+	name = second
 	current := s.unit(t, s.a, scenarioDomainUID)
 	for _, bad := range []string{"   ", strings.Repeat("д", 101)} {
 		rejected := patchUnit(t, s.a, scenarioDomainUID, current.Version, map[string]any{"name": bad}, http.StatusUnprocessableEntity)
