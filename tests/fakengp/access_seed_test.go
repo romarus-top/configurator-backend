@@ -95,3 +95,17 @@ func TestFixturePatchRoleWithoutObjectAccessRejected(t *testing.T) {
 		t.Fatalf("роль с objectAccess отклонена: %v", err)
 	}
 }
+
+// TestFixtureLockedUntilLoads: lockedUntil пользователя набора (RFC 3339) становится locked_till NGP —
+// boost ISO-строкой UTC (../ngp.axxon/BL/NativeBL/SecurityService.cpp:425-449); срок без конца
+// 9999-12-31T23:59:59Z тоже (тесты разблокировки, ../consolem/tests/api-access.js:717-782).
+func TestFixtureLockedUntilLoads(t *testing.T) {
+	patch := []byte(`{"access":{"users":[{"id":"` + meUID + `","login":"root","name":"root","enabled":true,"roleIds":["` + adminFixtureRole + `"],"lockedUntil":"9999-12-31T23:59:59Z"}]}}`)
+	st, err := fakengp.LoadFixtureLayers(data.OneDomain, patch)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(st.Users) != 1 || st.Users[0].LockedTill != "99991231T235959" {
+		t.Fatalf("users = %+v", st.Users)
+	}
+}

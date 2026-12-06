@@ -519,6 +519,19 @@ func dateExpires(value string) string {
 	return parsed.Format(expiresAtLayout)
 }
 
+// lockedTill переводит lockedUntil набора (RFC 3339) в locked_till NGP. NGP хранит Unix-секунды UTC и
+// отдаёт их boost ISO-строкой (../ngp.axxon/BL/NativeBL/SecurityService.cpp:425-449); пусто — не заблокирован.
+func lockedTill(value string) string {
+	if value == "" {
+		return ""
+	}
+	parsed, err := time.Parse(time.RFC3339, value)
+	if err != nil {
+		return value
+	}
+	return parsed.UTC().Format(expiresAtLayout)
+}
+
 func globalFixtureAccess(unrestricted bool, features []string, ur, maps, alert, bookmark string, depth uint64) *securitypb.GlobalPermissions {
 	access := &securitypb.GlobalPermissions{
 		MapsAccess:              securitypb.EMapAccess(securitypb.EMapAccess_value[mapNames[maps]]),

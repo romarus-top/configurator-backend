@@ -261,6 +261,8 @@ type fixtureFile struct {
 			// HasPassword, PasswordByAdmin — признаки паролей для засева SharedKV (access_seed.go).
 			HasPassword     bool `json:"hasPassword"`
 			PasswordByAdmin bool `json:"passwordByAdmin"`
+			// LockedUntil — срок блокировки RFC 3339 (тесты разблокировки задают его fixturePatch).
+			LockedUntil string `json:"lockedUntil"`
 		} `json:"users"`
 		History []json.RawMessage `json:"history"`
 	} `json:"access"`
@@ -407,7 +409,7 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 		}
 		st.Users = append(st.Users, User{
 			ID: u.ID, Login: u.Login, Name: u.Name, Email: u.Email, Enabled: u.Enabled,
-			RoleIDs: roleIDs, DateExpires: dateExpires(u.ExpiresDate), WebSessions: u.WebSessions, MobileSessions: u.MobileSessions,
+			RoleIDs: roleIDs, DateExpires: dateExpires(u.ExpiresDate), LockedTill: lockedTill(u.LockedUntil), WebSessions: u.WebSessions, MobileSessions: u.MobileSessions,
 		})
 	}
 	for _, found := range f.Network {
