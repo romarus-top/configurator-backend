@@ -68,8 +68,8 @@ operations:
   testClock: {status: excluded, reason: "стенд на настоящих часах, BACKEND.md:559"}
   testEvent: {status: test-support}
   deleteObjects: {prototype: "1.3", status: planned}
-  applyAccess: {status: owner-pending, reason: "решение 4.2.5"}
-  syncCatalog: {prototype: "3.2", status: planned}
+  applyAccess: {prototype: "3.2", status: planned}
+  syncCatalog: {status: owner-pending, reason: "П-32-3: NGP синхронизирует все каталоги сразу, в one-domain каталогов нет"}
   listStreamAccounts: {status: owner-pending, reason: "решение 4.2.5"}
   createStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
   patchStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
@@ -141,9 +141,9 @@ operations:
   openUnitSetupUi: {status: owner-pending, reason: "пин 564ba43: операция добавлена в контракт после 0.12.0, прототип не назначен — решение владельца"}
   validateUnits: {prototype: "1.3", status: planned}
   listUnitEntries: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
-  getAccessPolicy: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
-  patchAccessPolicy: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
-  unlockAccessUser: {status: owner-pending, reason: "пин 599fce7: операция добавлена в контракт после 0.35.0, прототип не назначен — решение владельца"}
+  getAccessPolicy: {prototype: "3.2", status: planned}
+  patchAccessPolicy: {prototype: "3.2", status: planned}
+  unlockAccessUser: {prototype: "3.2", status: planned}
   testPutKind: {status: test-support}
 prototypes:
   - id: "0.0"
