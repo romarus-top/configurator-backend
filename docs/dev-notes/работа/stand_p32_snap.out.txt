@@ -1,0 +1,30 @@
+узел Node1, адрес 192.168.1.51:12041
+== -p32 2026-12-06T17:25:05+05:00; фазы [snap clean]; узел подключения Node1
+
+=== snap
+[   0.00s] ListRoles: ролей=2 ошибка=OK
+[   0.00s] поля Role в ответе: [index name timezone_id]
+[   0.01s] ListUsers: пользователей=3 назначений=3 ошибка=OK
+[   0.01s] поля User в ответе: [date_created enabled extra_fields index login mobile_count name restrictions web_count]
+[   0.01s] User.groups: поле отсутствует
+[   0.01s] User.has_password: поле отсутствует
+[   0.01s] User.password_by_admin: поле отсутствует
+[   0.01s] User.last_login: поле отсутствует
+[   0.01s] User.last_login_date: поле отсутствует
+[   0.01s] поля UserAssignment в ответе: [role_id user_id]
+[   0.01s] UserAssignment.until: поле отсутствует
+[   0.01s] UserAssignment.roles_until: поле отсутствует
+[   0.01s] UserAssignment.date_expires: поле отсутствует
+[   0.01s] UserAssignment.expires: поле отсутствует
+[   0.01s] ListGlobalPermissions всех ролей: ролей=2 ошибка=OK поля=[alert_access archive_view_restrictions bookmark_access default_acfa_access default_archive_access default_camera_access default_macros_access default_microphone_access default_plugin_access default_telemetry_priority default_videowall_access depth_hours feature_access force_username_watermarking maps_access permissions personal_data prohibit_face_recognition prohibit_license_plate_recognition prohibit_password_change=<есть> prohibit_similarity_search prohibit_vehicle_recognition restrictions unrestricted_access user_rights_setup_access]
+[   0.01s] ListGroupsPermissions: ролей=2 not_found_groups=0 ошибка=OK поля=[permissions role_id]
+[   0.01s] GetPolicies: политик=1 ошибка=OK поля=[allow_remember_me_feature complexity_requirements guid minimum_password_length=<есть> pwd_policy system_integrity_reaction_modes value]
+[   0.01s] публичная модель локальных групп пользователей: отсутствует; GroupManager.ListGroups относится к папкам камер, SGroup — к RBAC
+[   0.01s] ИТОГ П-С-97: снимок полей и прав прочитан, значения секретных полей не выводились
+[   0.01s] defer snap: начало уборки
+[   0.02s] clean снимок: ролей=2 пользователей=3 ошибки=OK/OK
+
+=== clean
+[   0.02s] явная clean: начало уборки
+[   0.02s] clean снимок: ролей=2 пользователей=3 ошибки=OK/OK
+[   0.02s] ИТОГ clean: поиск и удаление probe-ролей, probe-пользователей, probe-групп и возврат их ACL завершены

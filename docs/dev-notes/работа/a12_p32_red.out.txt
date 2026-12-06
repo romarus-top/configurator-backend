@@ -1,0 +1,11 @@
+# A12, красный прогон PROTOTYPE=3.2 make accept, 2026-12-06 (отчёт tests/acceptance/reports/3.2-20261206T121717Z.txt)
+Тесты API: 108 из 192 не прошли, пропущено 400 — система этого не умеет
+RESULT fail
+Чередователь: A обслужил 939 запросов (47.7%)
+Чередователь: B обслужил 1029 запросов (52.3%)
+Чередователь: restartAtSeq=100
+FAIL приёмки: стенд не объявил capabilities.operations: getAccess, listAccessUsers, listAccessGroups, listAccessHistory, listAccessCellHistory, listRoleObjects, applyAccess, getAccessPolicy, patchAccessPolicy, unlockAccessUser
+FAIL приёмки: обязательный или принятый раньше тест 'Стенд: роль в fixturePatch без objectAccess (как в ответе GET /access) — 422, набор прежний': SKIP
+# FAIL в отчёте 3.2: 108; в отчёте 3.1 (3.1-20261206T030336Z): 108
+# различие множеств FAIL (3.2 минус 3.1, 3.1 минус 3.2):
+нет

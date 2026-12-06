@@ -1,0 +1,31 @@
+узел Node1, адрес 192.168.1.51:12041
+== -p32 2026-12-06T17:26:39+05:00; фазы [fanout clean]; узел подключения Node1
+
+=== fanout
+[   0.02s] ChangeConfig добавление роли probe-fo-172639.790391285: OK
+[   0.04s] SetObjectPermissions двух узлов до остановки: OK failed=[]
+[   0.05s] до остановки ListObjectPermissions: OK unreachable=[] camera_access=map[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0:CAMERA_ACCESS_MONITORING hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_MONITORING]
+[   0.06s] супервизор: остановка Node2 — 200  <nil>
+[   0.08s] ожидание потери Node2: ListCameras узла=2 ошибка=OK
+[   6.09s] ожидание потери Node2: ListCameras узла=0 ошибка=OK
+[   6.10s] SetObjectPermissions при остановленном Node2: OK failed=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0]
+[   6.11s] при остановленном узле ListObjectPermissions: OK unreachable=[hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0] camera_access=map[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0:CAMERA_ACCESS_ARCHIVE]
+[   6.12s] супервизор: запуск Node2 — 201  <nil>
+[   6.12s] ожидание возврата Node2: STARTED=false ListCameras=0 ошибки=OK/OK
+[  11.13s] ожидание возврата Node2: STARTED=false ListCameras=0 ошибки=OK/OK
+[  16.13s] ожидание возврата Node2: STARTED=false ListCameras=0 ошибки=OK/OK
+[  21.14s] ожидание возврата Node2: STARTED=false ListCameras=0 ошибки=OK/OK
+[  26.14s] ожидание возврата Node2: STARTED=false ListCameras=0 ошибки=OK/OK
+[  31.15s] ожидание возврата Node2: STARTED=false ListCameras=0 ошибки=OK/OK
+[  36.16s] ожидание возврата Node2: STARTED=true ListCameras=2 ошибки=OK/OK
+[  36.17s] после возврата ListObjectPermissions: OK unreachable=[] camera_access=map[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0:CAMERA_ACCESS_ARCHIVE hosts/Node2/DeviceIpint.3/SourceEndpoint.video:0:0:CAMERA_ACCESS_MONITORING]
+[  36.17s] ИТОГ П-С-94: фаза завершена; failed, ACL и состояние задачи узла указаны в шагах выше
+[  36.17s] defer fanout: начало уборки
+[  36.18s] clean снимок: ролей=3 пользователей=3 ошибки=OK/OK
+[  36.19s] clean возврат ACL роли a5f8051c-60c1-46da-98ea-4ace8a7b62ca: точек=2 OK failed=[]
+[  36.22s] clean ChangeConfig: ролей=1 пользователей=0 OK
+
+=== clean
+[  36.22s] явная clean: начало уборки
+[  36.23s] clean снимок: ролей=2 пользователей=3 ошибки=OK/OK
+[  36.24s] ИТОГ clean: поиск и удаление probe-ролей, probe-пользователей, probe-групп и возврат их ACL завершены

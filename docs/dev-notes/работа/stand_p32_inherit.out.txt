@@ -1,0 +1,31 @@
+узел Node1, адрес 192.168.1.51:12041
+== -p32 2026-12-06T17:25:47+05:00; фазы [inherit clean]; узел подключения Node1
+
+=== inherit
+[   0.02s] ChangeConfig добавление роли probe-inh-172547.667666819: OK
+[   0.04s] ChangeGroups: OK
+[   0.04s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[   0.07s] SetGroupsPermissions просмотр: OK not_found=[]
+[   0.08s] SetObjectsMembership add=true: OK failed_added=[] failed_removed=[]
+[   0.08s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[   1.82s] SetObjectsMembership add=false: OK failed_added=[] failed_removed=[]
+[   1.82s] после исключения из группы, +0s:
+[   1.82s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_MONITORING inherited=true
+[   2.82s] после исключения из группы, +1s:
+[   2.82s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[   6.82s] после исключения из группы, +5s:
+[   6.83s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[  16.83s] после исключения из группы, +15s:
+[  16.83s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[  41.84s] после исключения из группы, +40s:
+[  41.84s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[  41.84s] ИТОГ П-С-103: уровень и inherited напечатаны в группе и после исключения; членство возвращено
+[  41.84s] defer inherit: начало уборки
+[  41.85s] clean снимок: ролей=3 пользователей=3 ошибки=OK/OK
+[  41.87s] clean ChangeConfig: ролей=1 пользователей=0 OK
+[  41.89s] clean ChangeGroups: групп=1 OK
+
+=== clean
+[  41.89s] явная clean: начало уборки
+[  41.89s] clean снимок: ролей=2 пользователей=3 ошибки=OK/OK
+[  41.89s] ИТОГ clean: поиск и удаление probe-ролей, probe-пользователей, probe-групп и возврат их ACL завершены

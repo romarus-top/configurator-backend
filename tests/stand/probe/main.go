@@ -169,6 +169,11 @@ func main() {
 	p31Cam := flag.String("p31-cam", "", "uid устройства для -p31 licdev")
 	p31Lost := flag.String("p31-lost", "", "узел для -p31 lost")
 	p31Via := flag.String("p31-via", "Node1", "узел подключения пробы -p31")
+	p32 := flag.Bool("p32", false, "ЗАПИСЬ: проба 3.2 (S3) — права, пользователи, ревизии, пароли и блокировка П-С-92…104; создаются только probe-объекты, политика и ACL возвращаются")
+	p32Phases := flag.String("p32-phases", "", "фазы -p32 через запятую: snap,rev,race,pwdfail,encpwd,lastadmin,lock,inherit,clean; только явно: fanout (стоп/старт -p32-node2), bulk (9 ролей и 387 пользователей); clean всегда последняя")
+	p32Via := flag.String("p32-via", "Node1", "узел подключения пробы -p32")
+	p32Node2 := flag.String("p32-node2", "Node2", "второй узел для -p32 fanout; задача останавливается и запускается, узел остаётся в домене")
+	p32Cam := flag.String("p32-cam", "", "uid устройства камеры для -p32 inherit; пусто — первая камера ListCameras на -p32-via")
 	p21devPhases := flag.String("p21dev-phases", "", "фазы -p21dev через запятую: ptz,pos,export,exportnodes,exportrights; пусто — все; отдельно presetpos (П-С-78: положение пресета при переименовании, savePresetsOnDevice меняется и возвращается)")
 	e2 := flag.Bool("e2", false, "ЗАПИСЬ: волна Е2 плана С-пробы-П-С-29-36 — PullEvents на Node1 и Node2; arch — устройство «Е2 …» Virtual IP server и BatchGetArchives(FULL) встроенного архива (П-С-34, право u1 к каналу 3 возвращается); kv — по 30 созданий, перезаписей и удалений SharedKV через каждый узел (П-С-35); cache — RenewCachedEvent и WithdrawCachedEvent при удалении устройства (П-С-36); журнал .run/e2/")
 	e2Phases := flag.String("e2-phases", "", "фазы -e2 через запятую: arch,kv,cache; пусто — все")
@@ -249,6 +254,10 @@ func main() {
 	}
 	if *p31 {
 		probeP31(nodes, creds, *p31Phases, *p31Node, *p31Cam, *p31Lost, *p31Via)
+		return
+	}
+	if *p32 {
+		probeP32(nodes, creds, *p32Phases, *p32Via, *p32Node2, *p32Cam)
 		return
 	}
 	if *p21dev {

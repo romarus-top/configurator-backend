@@ -1,0 +1,167 @@
+узел Node1, адрес 192.168.1.51:12041
+== -p32 2026-12-06T17:25:10+05:00; фазы [rev race pwdfail encpwd lastadmin lock inherit clean]; узел подключения Node1
+
+=== rev
+[   0.02s] ChangeConfig добавление роли probe-rev-172510.718897052: OK
+[   0.04s] ChangeGroups добавление пробной группы: OK
+[   0.07s] ChangeConfig comment: OK поля ревизии ответа=[]
+[   3.07s] ChangeConfig: событий за 3 с = 13
+[   3.07s]   событие time=2026-12-06T17:25:10.766350402+05:00 type=ET_ObjectActivatedEvent subjects=[relations/Relation.10002831256321605052]
+[   3.07s]   событие time=2026-12-06T17:25:10.770817883+05:00 type=ET_ObjectActivatedEvent subjects=[groups/Group.18181829097708622688]
+[   3.07s]   событие time=2026-12-06T17:25:10.770817883+05:00 type=ET_ObjectActivatedEvent subjects=[groups/Group.18181829097708622688]
+[   3.07s]   событие time=2026-12-06T17:25:10.771100243+05:00 type=ET_ObjectActivatedEvent subjects=[groups/Group.18181829097708622688]
+[   3.07s]   событие time=2026-12-06T17:25:10.777495407+05:00 type=ET_SharedConfigChangedEvent subjects=[security/SecurityManager.0]
+[   3.07s]   событие time=2026-12-06T17:25:10.777495407+05:00 type=ET_SItemStatus subjects=[security/SecurityManager.0]
+[   3.07s]   событие time=2026-12-06T17:25:10.779401776+05:00 type=ET_SharedConfigChangedEvent subjects=[security/SecurityManager.0]
+[   3.07s]   событие time=2026-12-06T17:25:10.779401776+05:00 type=ET_SItemStatus subjects=[security/SecurityManager.0]
+[   3.07s]   событие time=2026-12-06T17:25:10.78116856+05:00 type=ET_SItemStatus subjects=[security/SecurityManager.0]
+[   3.07s]   событие time=2026-12-06T17:25:11.173097188+05:00 type=ET_Audit subjects=[Node1]
+[   3.07s]   событие time=2026-12-06T17:25:11.173097188+05:00 type=ET_Audit subjects=[Node1]
+[   3.07s]   событие time=2026-12-06T17:25:11.173097188+05:00 type=ET_Audit subjects=[Node1]
+[   3.07s]   событие time=2026-12-06T17:25:11.173097188+05:00 type=ET_Audit subjects=[Node1]
+[   3.08s] SetGlobalPermissions: OK поля ревизии ответа=[]
+[   6.09s] SetGlobalPermissions: событий за 3 с = 5
+[   6.09s]   событие time=2026-12-06T17:25:13.799765499+05:00 type=ET_SharedConfigChangedEvent subjects=[security/SecurityManager.0]
+[   6.09s]   событие time=2026-12-06T17:25:13.799765499+05:00 type=ET_SItemStatus subjects=[security/SecurityManager.0]
+[   6.09s]   событие time=2026-12-06T17:25:13.801036059+05:00 type=ET_SharedConfigChangedEvent subjects=[security/SecurityManager.0]
+[   6.09s]   событие time=2026-12-06T17:25:13.801036059+05:00 type=ET_SItemStatus subjects=[security/SecurityManager.0]
+[   6.09s]   событие time=2026-12-06T17:25:13.80318524+05:00 type=ET_SItemStatus subjects=[security/SecurityManager.0]
+[   6.10s] SetGroupsPermissions: OK not_found=[]
+[   9.10s] SetGroupsPermissions: событий за 3 с = 6
+[   9.10s]   событие time=2026-12-06T17:25:16.811549576+05:00 type=ET_SharedConfigChangedEvent subjects=[groups/Group.18181829097708622688]
+[   9.10s]   событие time=2026-12-06T17:25:16.811549576+05:00 type=ET_SItemStatus subjects=[groups/Group.18181829097708622688]
+[   9.10s]   событие time=2026-12-06T17:25:16.816982369+05:00 type=ET_SharedConfigChangedEvent subjects=[groups/Group.18181829097708622688]
+[   9.10s]   событие time=2026-12-06T17:25:16.816982369+05:00 type=ET_SItemStatus subjects=[groups/Group.18181829097708622688]
+[   9.10s]   событие time=2026-12-06T17:25:16.822281545+05:00 type=ET_SItemStatus subjects=[groups/Group.18181829097708622688]
+[   9.10s]   событие time=2026-12-06T17:25:17.173133284+05:00 type=ET_Audit subjects=[probe-rev-grp-172510.718897052 Node1]
+[   9.11s] SetObjectPermissions: OK failed=[]
+[  12.11s] SetObjectPermissions: событий за 3 с = 9
+[  12.11s]   событие time=2026-12-06T17:25:19.832096432+05:00 type=ET_ConfigChangedEvent subjects=[hosts/Node1/DeviceIpint.1 DeviceIpint Node1]
+[  12.11s]   событие time=2026-12-06T17:25:19.832096432+05:00 type=ET_SItemStatus subjects=[hosts/Node1/DeviceIpint.1]
+[  12.11s]   событие time=2026-12-06T17:25:19.83689152+05:00 type=ET_ConfigChangedEvent subjects=[hosts/Node1/DeviceIpint.1 DeviceIpint Node1]
+[  12.11s]   событие time=2026-12-06T17:25:19.83689152+05:00 type=ET_SItemStatus subjects=[hosts/Node1/DeviceIpint.1]
+[  12.11s]   событие time=2026-12-06T17:25:19.838782947+05:00 type=ET_CameraChangedEvent subjects=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]
+[  12.11s]   событие time=2026-12-06T17:25:19.838782947+05:00 type=ET_ArchiveChangedEvent subjects=[hosts/Node1/DeviceIpint.1/MultimediaStorage.0]
+[  12.11s]   событие time=2026-12-06T17:25:20.014675402+05:00 type=ET_ServiceLifeEvent subjects=[hosts/Node1/AVDetector.136/EventSupplier hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]
+[  12.11s]   событие time=2026-12-06T17:25:20.014675402+05:00 type=ET_DetectorEvent subjects=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 hosts/Node1/AVDetector.136/EventSupplier]
+[  12.11s]   событие time=2026-12-06T17:25:21.173640937+05:00 type=ET_Audit subjects=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 Node1]
+[  12.13s] SetMacrosPermissions: OK
+[  15.13s] SetMacrosPermissions: событий за 3 с = 12
+[  15.13s]   событие time=2026-12-06T17:25:22.839818677+05:00 type=ET_SharedConfigChangedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.839818677+05:00 type=ET_SItemStatus subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.840825404+05:00 type=ET_SharedConfigChangedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.840825404+05:00 type=ET_SItemStatus subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.840975276+05:00 type=ET_SItemStatus subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.841629191+05:00 type=ET_ObjectActivatedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.841629191+05:00 type=ET_ObjectActivatedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.841758189+05:00 type=ET_ObjectActivatedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.843497933+05:00 type=ET_ObjectActivatedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.843497933+05:00 type=ET_ObjectActivatedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:22.844303684+05:00 type=ET_ObjectActivatedEvent subjects=[AXXONSMARTIP/NvrLogic.0]
+[  15.13s]   событие time=2026-12-06T17:25:23.173677389+05:00 type=ET_Audit subjects=[Node1]
+[  15.14s] параллельный ChangeConfig parallel-A: Internal "Operation failed"
+[  15.16s] параллельный ChangeConfig parallel-B: OK
+[  15.16s] итоговый comment="parallel-B"
+[  15.16s] ListRoles/ListUsers/GetPolicies поля revision/etag/version: []/[]/[]
+[  15.17s] уборка SetMacrosPermissions: OK
+[  15.17s] ИТОГ П-С-92: ответы, события и итог параллельных ChangeConfig напечатаны выше
+[  15.17s] defer rev: начало уборки
+[  15.18s] clean снимок: ролей=3 пользователей=3 ошибки=OK/OK
+[  15.19s] clean возврат ACL роли 1db322a1-c3cb-4d22-9f9e-502a85856d45: точек=1 OK failed=[]
+[  15.21s] clean ChangeConfig: ролей=1 пользователей=0 OK
+[  15.23s] clean ChangeGroups: групп=1 OK
+
+=== race
+[  15.25s] ChangeConfig добавление роли probe-race-172510.718897052: OK
+[  17.25s] исход ChangeConfig Internal: 16
+[  17.25s] исход ChangeConfig OK: 4
+[  17.25s] исход SetGlobalPermissions OK: 20
+[  17.25s] роль после гонки читается, comment="race-13"
+[  17.25s] ИТОГ П-С-102: 20 пар SetGlobalPermissions/ChangeConfig выполнены, исходы посчитаны по кодам
+[  17.25s] defer race: начало уборки
+[  17.25s] clean снимок: ролей=3 пользователей=3 ошибки=OK/OK
+[  17.28s] clean ChangeConfig: ролей=1 пользователей=0 OK
+
+=== pwdfail
+[  17.29s] ChangeConfig добавление роли probe-pw-role-172510.718897052: OK
+[  17.31s] ChangeConfig добавление пользователя probe-pw-172510.718897052: OK
+[  17.31s] GetPolicies.password_history_count=0
+[  17.32s] password_history_count временно установлен в 3
+[  17.36s] установка P1: OK
+[  17.40s] установка P2: OK
+[  17.44s] ChangeConfig comment + повтор P1: OK
+[  17.45s] comment применился: true
+[  17.45s] Authenticate P1: вход=false код=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+[  17.48s] Authenticate P2: вход=true код=AUTHENTICATE_CODE_OK
+[  17.50s] возврат прежней политики: OK
+[  17.50s] ИТОГ П-С-93: код ChangeConfig, фактический comment и вход P1/P2 напечатаны без паролей
+[  17.50s] defer pwdfail: начало уборки
+[  17.51s] clean снимок: ролей=3 пользователей=4 ошибки=OK/OK
+[  17.54s] clean ChangeConfig: ролей=1 пользователей=1 OK
+
+=== encpwd
+[  17.56s] ChangeConfig добавление пользователя probe-enc-172510.718897052: OK
+[  17.57s] политика: minimum_password_length=1 complexity=NONE history=0
+[  17.57s] ChangeConfig comment + encoded_password: InvalidArgument "Password of user '' does not match minimum length requirements." (ожидался INVALID_ARGUMENT)
+[  17.57s] comment не записан: true
+[  17.57s] ИТОГ П-С-100: выполнена только отклоняемая попытка encoded_password; comment перечитан
+[  17.57s] defer encpwd: начало уборки
+[  17.57s] clean снимок: ролей=2 пользователей=4 ошибки=OK/OK
+[  17.60s] clean ChangeConfig: ролей=0 пользователей=1 OK
+
+=== lastadmin
+[  17.62s] ChangeConfig добавление роли probe-adm-172510.718897052: OK
+[  18.92s] SetGlobalPermissions unrestricted_access=YES: OK
+[  18.95s] ChangeConfig добавление пользователя probe-adm-172510.718897052: OK
+[  18.95s] пользователей с unrestricted_access до снятия: 3
+[  18.97s] снятие последнего назначения пробной admin-роли: OK
+[  18.99s] снятие unrestricted_access с пробной роли: OK
+[  18.99s] пользователей с unrestricted_access после снятия: 2
+[  18.99s] ИТОГ П-С-96: пробные назначение и unrestricted_access сняты; встроенные роли и системные учётки не менялись
+[  18.99s] defer lastadmin: начало уборки
+[  19.00s] clean снимок: ролей=3 пользователей=4 ошибки=OK/OK
+[  19.02s] clean ChangeConfig: ролей=1 пользователей=1 OK
+
+=== lock
+[  19.05s] ChangeConfig добавление роли probe-lk-role-172510.718897052: OK
+[  19.06s] ChangeConfig добавление пользователя probe-lk-172510.718897052: OK
+[  19.11s] политика: attempts=3 duration=2: OK
+[  19.12s] неудачный Authenticate 1: вход=false код=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+[  19.13s] неудачный Authenticate 2: вход=false код=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+[  19.14s] неудачный Authenticate 3: вход=false код=AUTHENTICATE_CODE_USER_LOCKED
+[  19.15s] после временной блокировки: locked_till="20261206T122729" enabled=true
+[  19.17s] unlock очисткой locked_till: OK
+[  19.19s] вход после временного unlock: вход=true код=AUTHENTICATE_CODE_OK
+[  19.21s] политика: attempts=3 duration=0: OK
+[  19.22s] неудачный Authenticate при duration=0 1: вход=false код=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+[  19.22s] неудачный Authenticate при duration=0 2: вход=false код=AUTHENTICATE_CODE_WRONG_CREDENTIALS
+[  19.24s] неудачный Authenticate при duration=0 3: вход=false код=AUTHENTICATE_CODE_USER_LOCKED
+[  19.24s] после постоянной блокировки: locked_till="" enabled=false
+[  19.26s] unlock возвратом enabled=true: OK
+[  19.28s] вход после постоянного unlock: вход=true код=AUTHENTICATE_CODE_OK
+[  19.31s] повторный unlock без блокировки: OK
+[  19.33s] возврат прежней политики: OK
+[  19.33s] ИТОГ П-С-99: locked_till/enabled, оба unlock и повтор без блокировки напечатаны; политика возвращена
+[  19.33s] defer lock: начало уборки
+[  19.34s] clean снимок: ролей=3 пользователей=4 ошибки=OK/OK
+[  19.36s] clean ChangeConfig: ролей=1 пользователей=1 OK
+
+=== inherit
+[  19.39s] ChangeConfig добавление роли probe-inh-172510.718897052: OK
+[  19.42s] ChangeGroups: OK
+[  19.42s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_FORBID inherited=true
+[  19.45s] SetGroupsPermissions просмотр: OK not_found=[]
+[  19.47s] SetObjectsMembership add=true: OK failed_added=[] failed_removed=[]
+[  19.47s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_MONITORING inherited=true
+[  19.48s] SetObjectsMembership add=false: OK failed_added=[] failed_removed=[]
+[  19.48s] ListObjectsPermissionsInfo hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0: camera_access=CAMERA_ACCESS_MONITORING inherited=true
+[  19.48s] ИТОГ П-С-103: уровень и inherited напечатаны в группе и после исключения; членство возвращено
+[  19.48s] defer inherit: начало уборки
+[  19.49s] clean снимок: ролей=3 пользователей=3 ошибки=OK/OK
+[  19.53s] clean ChangeConfig: ролей=1 пользователей=0 OK
+[  19.54s] clean ChangeGroups: групп=1 OK
+
+=== clean
+[  19.54s] явная clean: начало уборки
+[  19.55s] clean снимок: ролей=2 пользователей=3 ошибки=OK/OK
+[  19.55s] ИТОГ clean: поиск и удаление probe-ролей, probe-пользователей, probe-групп и возврат их ACL завершены
