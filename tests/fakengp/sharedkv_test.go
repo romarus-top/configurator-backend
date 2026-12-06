@@ -537,8 +537,11 @@ func TestControlKVResetAndDelete(t *testing.T) {
 	if rec := postControl(t, h, `{"fixture":"one-domain"}`); rec.Code != http.StatusOK {
 		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
 	}
-	if got := e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}); len(got) != 0 {
-		t.Fatalf("reset не очистил SharedKV: %v", got)
+	// После сброса остаются только записи прав набора (засев X17, access_seed.go).
+	for _, record := range e.get(t, &configpb.GetRecordsStreamRequest{Prefix: "configurator"}) {
+		if !strings.HasPrefix(record.GetInfo().GetKey(), "k.access%2F") {
+			t.Fatalf("reset не очистил SharedKV: %v", record.GetInfo().GetKey())
+		}
 	}
 }
 

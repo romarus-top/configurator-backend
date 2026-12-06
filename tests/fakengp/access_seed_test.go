@@ -1,0 +1,97 @@
+package fakengp_test
+
+import (
+	"encoding/json"
+	"testing"
+
+	"configurator-backend/internal/access"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/tests/fakengp"
+	"configurator-backend/tests/fakengp/data"
+)
+
+const adminFixtureRole = "80000001-0000-4000-8000-000000000000"
+
+// accessSeeds — записи засева SharedKV подделки по ключу бакенда (configurator/<ключ>).
+func accessSeeds(t *testing.T, st *fakengp.Store) map[string]json.RawMessage {
+	t.Helper()
+	out := map[string]json.RawMessage{}
+	for _, seed := range st.Stand.SharedKV {
+		if seed.Prefix != "configurator" {
+			continue
+		}
+		key, ok := ngp.DecodeKVKey(seed.Key)
+		if !ok {
+			t.Fatalf("ключ засева %q не из EncodeKVKey", seed.Key)
+		}
+		out[key] = seed.Value
+	}
+	return out
+}
+
+// TestResetLoadsAccess: набор кладёт в SharedKV соответствие uid роли «Администратор» набора
+// встроенной роли NGP (В-136) и признаки паролей пользователей набора (В-130).
+func TestResetLoadsAccess(t *testing.T) {
+	st, err := fakengp.LoadFixtureLayers(data.OneDomain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seeds := accessSeeds(t, st)
+	var roles access.RolesMap
+	if err := json.Unmarshal(seeds[access.RolesMapKey], &roles); err != nil {
+		t.Fatalf("roles-map: %v", err)
+	}
+	if roles.V != 1 || len(roles.Roles) != 1 || roles.Roles[adminFixtureRole] != access.BuiltinAdminRoleID {
+		t.Fatalf("roles-map = %+v", roles)
+	}
+	var passwords access.Passwords
+	if err := json.Unmarshal(seeds[access.PasswordsKey], &passwords); err != nil {
+		t.Fatalf("passwords: %v", err)
+	}
+	if len(passwords.Users) != 387 {
+		t.Fatalf("признаков паролей %d, ждём 387", len(passwords.Users))
+	}
+	if f := passwords.Users[meUID]; !f.HasPassword {
+		t.Fatalf("признаки пользователя me: %+v", f)
+	}
+}
+
+// TestResetSeedsHistory: 70 строк access.history набора лежат под access/history/<at>-<id> как есть.
+func TestResetSeedsHistory(t *testing.T) {
+	st, err := fakengp.LoadFixtureLayers(data.OneDomain)
+	if err != nil {
+		t.Fatal(err)
+	}
+	seeds := accessSeeds(t, st)
+	key := access.HistoryKey("2026-10-29T06:41:00Z", "e0000001-0000-4000-8000-000000000000")
+	raw, ok := seeds[key]
+	if !ok {
+		t.Fatalf("нет записи истории %s", key)
+	}
+	var entry map[string]any
+	if err := json.Unmarshal(raw, &entry); err != nil || entry["actor"] != "admin" {
+		t.Fatalf("запись истории %s: %s", key, raw)
+	}
+	n := 0
+	for k := range seeds {
+		if len(k) > len(access.HistoryPrefix) && k[:len(access.HistoryPrefix)] == access.HistoryPrefix {
+			n++
+		}
+	}
+	if n != 70 {
+		t.Fatalf("записей истории %d, ждём 70", n)
+	}
+}
+
+// TestFixturePatchRoleWithoutObjectAccessRejected: роль в access.roles без objectAccess (форма
+// ответа GET /access) — отказ патча (../consolem/tests/api-read.js:255-260).
+func TestFixturePatchRoleWithoutObjectAccessRejected(t *testing.T) {
+	patch := []byte(`{"access":{"roles":[{"id":"` + adminFixtureRole + `","name":"Администратор","global":{"unr":true},"kindAccess":{},"folderAccess":{},"objectAccessCount":0}]}}`)
+	if _, err := fakengp.LoadFixtureLayers(data.OneDomain, patch); err == nil {
+		t.Fatal("роль без objectAccess принята")
+	}
+	ok := []byte(`{"access":{"roles":[{"id":"` + adminFixtureRole + `","name":"Администратор","global":{"unr":true},"kindAccess":{},"folderAccess":{},"objectAccess":{}}]}}`)
+	if _, err := fakengp.LoadFixtureLayers(data.OneDomain, ok); err != nil {
+		t.Fatalf("роль с objectAccess отклонена: %v", err)
+	}
+}

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"testing"
 
@@ -66,6 +67,12 @@ func TestKVKeysStoredInNGPForm(t *testing.T) {
 	if err := json.Unmarshal(recorder.Body.Bytes(), &raw); err != nil {
 		t.Fatal(err)
 	}
+	// Записи прав набора (засев подделки, X17) не считаем.
+	raw.Items = slices.DeleteFunc(raw.Items, func(item struct {
+		Key string `json:"key"`
+	}) bool {
+		return strings.HasPrefix(item.Key, ngp.EncodeKVKey("access/"))
+	})
 	if len(raw.Items) != 1 || raw.Items[0].Key != ngp.EncodeKVKey("ops/op-1") {
 		t.Fatalf("ключи в NGP = %+v, ожидали %q", raw.Items, ngp.EncodeKVKey("ops/op-1"))
 	}
@@ -73,6 +80,7 @@ func TestKVKeysStoredInNGPForm(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	records = slices.DeleteFunc(records, func(record ngp.KVRecord) bool { return strings.HasPrefix(record.Key, "access/") })
 	if len(records) != 1 || records[0].Key != "ops/op-1" {
 		t.Fatalf("KVGet = %+v, ожидали раскодированный ops/op-1", records)
 	}

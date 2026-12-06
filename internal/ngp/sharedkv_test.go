@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"strings"
 	"testing"
 	"time"
 
@@ -112,6 +113,9 @@ func TestKVGetByPrefix(t *testing.T) {
 	}
 	values := map[string]string{}
 	for _, record := range records {
+		if strings.HasPrefix(record.Key, "access/") {
+			continue // записи прав набора (засев подделки, X17)
+		}
 		values[record.Key] = string(record.Value)
 	}
 	if len(values) != 2 || values["ver/a"] != "A" || values["ver/b"] != "B" {
@@ -310,6 +314,9 @@ func TestKVCommitPokesWhenEchoStuck(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, record := range all {
+		if strings.HasPrefix(record.Key, "access/") {
+			continue // записи прав набора (засев подделки, X17)
+		}
 		if record.Key != "ver/camera" {
 			t.Fatalf("после досчёта остался ключ %q", record.Key)
 		}
@@ -360,6 +367,9 @@ func TestKVCommitPokesWhenCreateEchoStuck(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, record := range all {
+		if strings.HasPrefix(record.Key, "access/") {
+			continue // записи прав набора (засев подделки, X17)
+		}
 		if record.Key != "ops/a" {
 			t.Fatalf("после досчёта остался ключ %q", record.Key)
 		}

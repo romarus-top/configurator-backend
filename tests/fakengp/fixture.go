@@ -258,7 +258,11 @@ type fixtureFile struct {
 			ExpiresDate    string   `json:"expiresDate"`
 			WebSessions    int32    `json:"webSessions"`
 			MobileSessions int32    `json:"mobileSessions"`
+			// HasPassword, PasswordByAdmin — признаки паролей для засева SharedKV (access_seed.go).
+			HasPassword     bool `json:"hasPassword"`
+			PasswordByAdmin bool `json:"passwordByAdmin"`
 		} `json:"users"`
+		History []json.RawMessage `json:"history"`
 	} `json:"access"`
 	Me struct {
 		UserID string `json:"userId"`
@@ -342,6 +346,9 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 		}
 		doc = mergePatch(doc, p)
 	}
+	if err := checkFixtureRoles(doc); err != nil {
+		return nil, err
+	}
 	raw, err := json.Marshal(doc)
 	if err != nil {
 		return nil, err
@@ -385,6 +392,12 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 			break
 		}
 	}
+	// Записи прав идут первыми: stand.sharedKV набора или патча может их заменить.
+	seeds, err := accessSeeds(&f, st.AdminFixtureRoleID)
+	if err != nil {
+		return nil, err
+	}
+	st.Stand.SharedKV = append(seeds, st.Stand.SharedKV...)
 	for _, u := range f.Access.Users {
 		roleIDs := append([]string(nil), u.RoleIDs...)
 		for i, id := range roleIDs {
