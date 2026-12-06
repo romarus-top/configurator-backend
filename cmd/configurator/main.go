@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"configurator-backend/api"
+	"configurator-backend/internal/access"
 	"configurator-backend/internal/archfetch"
 	"configurator-backend/internal/archview"
 	"configurator-backend/internal/caps"
@@ -103,6 +104,7 @@ func main() {
 		deps.ArchiveFetch = archfetch.New(conn, conn)
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
+		deps.Access = access.New(conn, conn, httpapi.SystemDo(system))
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
 			objects := &standreset.Objects{Store: conn, DesiredPath: cfg.TestStandDesired, Log: log}

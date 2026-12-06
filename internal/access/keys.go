@@ -16,6 +16,9 @@ const (
 	PasswordsKey = "access/passwords"
 	// HistoryPrefix — записи history: HistoryPrefix + <время RFC 3339> + "-" + <id> (план 3.2, раздел 3.3).
 	HistoryPrefix = "access/history/"
+	// CellHistoryPrefix — записи cellHistory: CellHistoryPrefix + <время RFC 3339> + "-" + <id>.
+	// Отдельный префикс не смешивает курсоры двух перечней и сохраняет сортировку новыми первыми.
+	CellHistoryPrefix = "access/cell-history/"
 )
 
 // BuiltinAdminRoleID — фиксированный UUID встроенной роли администратора NGP

@@ -157,7 +157,7 @@ func NewSystemLogin(conn *ngp.Conn, login, password string, now func() time.Time
 // становится известна только из этого состояния.
 func SystemDo(sessions Sessions) func(ctx context.Context, fn func(ctx context.Context) error) error {
 	return func(ctx context.Context, fn func(ctx context.Context) error) error {
-		return sessions.Do(ctx, func(ctx context.Context, _ ngp.Session) error { return fn(ctx) })
+		return sessions.Do(metadata.NewOutgoingContext(ctx, metadata.MD{}), func(ctx context.Context, _ ngp.Session) error { return fn(ctx) })
 	}
 }
 
