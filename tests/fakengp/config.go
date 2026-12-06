@@ -15,12 +15,14 @@ import (
 
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 const rootUID = "root"
 
 // ListUnits с пустым списком возвращает корень root.
-func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*configpb.ListUnitsResponse, error) {
+func (s *Server) ListUnits(ctx context.Context, req *configpb.ListUnitsRequest) (*configpb.ListUnitsResponse, error) {
+	roles := s.callerRoles(ctx)
 	uids := req.GetUnitUids()
 	if len(uids) == 0 {
 		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:557-558
@@ -48,7 +50,7 @@ func (s *Server) ListUnits(_ context.Context, req *configpb.ListUnitsRequest) (*
 			resp.UnreachableObjects = append(resp.UnreachableObjects, uid)
 			continue
 		}
-		if u := s.lookup(st, idx, uid, req.GetDisplayMode()); u != nil {
+		if u := s.lookup(st, idx, uid, req.GetDisplayMode(), roles); u != nil {
 			resp.Units = append(resp.Units, u)
 			continue
 		}
@@ -145,13 +147,15 @@ func splitListUnitsBySize(resp *configpb.ListUnitsResponse) []*configpb.ListUnit
 }
 
 // ListUnitsByAccessPoints отдаёт видеоканалы по точкам доступа камер.
-func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUnitsByAccessPointsRequest) (*configpb.ListUnitsResponse, error) {
+func (s *Server) ListUnitsByAccessPoints(ctx context.Context, req *configpb.ListUnitsByAccessPointsRequest) (*configpb.ListUnitsResponse, error) {
+	roles := s.callerRoles(ctx)
 	// ChangeConfig меняет карты хранилища на месте под s.mu: обход держит блокировку до конца.
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	st := s.store
 	idx := s.configIndex(st)
-	noDeviceSetup := s.opts.NoDeviceSetup
+	noDeviceSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
+	noArchiveSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP)
 	resp := &configpb.ListUnitsResponse{}
 	seen := map[string]bool{}
 	for _, accessPoint := range req.GetAccessPoints() {
@@ -179,21 +183,21 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 				resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 				continue
 			}
-			resp.Units = append(resp.Units, embeddedStorageUnit(*embedded, *camera, withProperties(req.GetDisplayMode()), s.opts.NoCameraFullAccess, st.Hidden[camera.VideoAP]))
+			resp.Units = append(resp.Units, embeddedStorageUnit(*embedded, *camera, withProperties(req.GetDisplayMode()), s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_FULL, st.Hidden[camera.VideoAP]))
 			continue
 		}
 		storage := idx.storageByAP[accessPoint]
 		if storage == nil && strings.HasSuffix(accessPoint, storageAPSuffix) && strings.Contains(accessPoint, "/MultimediaStorage.") {
 			// Р1-1, Н-В1: право проверяется до перевода точки (../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:849-865);
 			// переведённый uid хранилища без пакета — в not_found_objects (:862-894).
-			if s.opts.NoArchiveSetup {
+			if noArchiveSetup {
 				resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
 			} else {
 				resp.NotFoundObjects = append(resp.NotFoundObjects, strings.TrimSuffix(accessPoint, storageAPSuffix))
 			}
 			continue
 		}
-		if storage != nil && s.opts.NoArchiveSetup {
+		if storage != nil && noArchiveSetup {
 			// Ч3-2: NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:862-865 — без права точка доступа
 			// хранилища в not_found_objects.
 			resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
@@ -234,7 +238,7 @@ func (s *Server) ListUnitsByAccessPoints(_ context.Context, req *configpb.ListUn
 			resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 			continue
 		}
-		resp.Units = append(resp.Units, videoChannelUnit(*found, false, req.GetDisplayMode()))
+		resp.Units = append(resp.Units, videoChannelUnit(*found, s.cameraAccessRoles(roles, *found) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, req.GetDisplayMode()))
 	}
 	return resp, nil
 }
@@ -614,7 +618,9 @@ func (s *Server) rootUnit(st *Store) *configpb.UnitDescriptor {
 	return root
 }
 
-func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32) *configpb.UnitDescriptor {
+func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32, roles []string) *configpb.UnitDescriptor {
+	noDeviceSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
+	noArchiveSetup := !s.hasFeatureRoles(roles, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP)
 	if st == nil {
 		for _, n := range s.opts.Nodes {
 			if uid == "hosts/"+n {
@@ -638,7 +644,7 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 			return nodeFromStore(st, idx, unit, mode)
 		}
 	}
-	if s.opts.NoDeviceSetup && idx.deviceUID(uid) {
+	if noDeviceSetup && idx.deviceUID(uid) {
 		// Ч3-1: без права DeviceIpintConfigurator не принимает uid всего пути DeviceIpint (устройство,
 		// канал, микрофон), и uid уходит в not_found_objects. Среди детей узла устройство остаётся:
 		// NodeConfigurator право не проверяет (nodeFromStore).
@@ -646,23 +652,24 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		// Стенд: docs/dev-notes/работа/stand_ch3_rights.out.txt:89-102.
 		return nil
 	}
-	if s.opts.NoArchiveSetup && idx.archiveUID(uid) {
+	if noArchiveSetup && idx.archiveUID(uid) {
 		// Ч3-2: без права ArchiveConfigurator не принимает uid пути MultimediaStorage (хранилище, том,
 		// привязка). NGP: ../ngp.axxon/BL/NativeBL/ArchiveConfigurator.cpp:837-858.
 		return nil
 	}
 	if storage := idx.embeddedByUID[uid]; storage != nil {
 		if camera := idx.byDevice[storage.DeviceUID]; camera != nil && camera.NodeUID != "" {
-			return embeddedStorageUnit(*storage, *camera, withProperties(mode), s.opts.NoCameraFullAccess, st.Hidden[camera.VideoAP])
+			return embeddedStorageUnit(*storage, *camera, withProperties(mode), s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_FULL, st.Hidden[camera.VideoAP])
 		}
 		return nil
 	}
 	if camera := idx.byDevice[uid]; camera != nil && camera.NodeUID != "" {
-		unit := cameraUnit(*camera, false, withProperties(mode), st.Hidden[camera.VideoAP])
+		access := s.cameraAccessRoles(roles, *camera)
+		unit := cameraUnit(*camera, access < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, withProperties(mode), st.Hidden[camera.VideoAP])
 		if withSubunits(mode) && !st.Hidden[camera.VideoAP] {
 			if storage := idx.embeddedByDevice[uid]; storage != nil {
 				// Стенд: docs/dev-notes/работа/stand_edge.out.txt:24-26 — EmbeddedStorage идёт перед VideoChannel.
-				unit.Units = append(unit.Units, embeddedStorageUnit(*storage, *camera, withProperties(mode), s.opts.NoCameraFullAccess, false))
+				unit.Units = append(unit.Units, embeddedStorageUnit(*storage, *camera, withProperties(mode), s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_FULL, false))
 			}
 			for _, channel := range idx.channelsByDevice[uid] {
 				if channel.NodeUID != "" && !st.Hidden[channel.VideoAP] {
@@ -677,11 +684,17 @@ func (s *Server) lookup(st *Store, idx *configStoreIndex, uid string, mode int32
 		return unit
 	}
 	if camera := idx.byChannel[uid]; camera != nil && camera.NodeUID != "" {
-		unit := videoChannelUnit(*camera, false, mode)
-		addDetectorUnits(st, unit, *camera, mode)
+		access := s.cameraAccessRoles(roles, *camera)
+		unit := videoChannelUnit(*camera, access < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING, mode)
+		if access >= securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
+			addDetectorUnits(st, unit, *camera, mode)
+		}
 		return unit
 	}
 	if camera := idx.byMicrophone[uid]; camera != nil && camera.NodeUID != "" {
+		if s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
+			return &configpb.UnitDescriptor{Uid: uid, AccessPoint: camera.VideoAP, Type: "Microphone", Stripped: true}
+		}
 		return microphoneUnit(*camera)
 	}
 	if storage := idx.byStorage[uid]; storage != nil {

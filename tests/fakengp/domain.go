@@ -17,6 +17,7 @@ import (
 // ListCameras возвращает страницу камер и, если есть продолжение, отдельный пакет с курсором.
 // NGP: ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:124-153
 func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.DomainService_ListCamerasServer) error {
+	roles := s.callerRoles(stream.Context())
 	position := ""
 	if req.GetPageToken() != "" {
 		var ok bool
@@ -66,7 +67,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 				continue
 			}
 			// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:905-910 — камеры без доступа пропускаются.
-			if s.store.Hidden[camera.VideoAP] {
+			if s.store.Hidden[camera.VideoAP] || s.cameraAccessRoles(roles, *camera) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
 				continue
 			}
 			// NGP: ../ngp.axxon/BL/NativeBL/BroadcastSearch.h:124-130 — недоступный узел молча выпадает.
@@ -118,7 +119,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 		}
 		items = append(items, s.makeDomainCamera(
 			*entry.camera, groupIDs, detectorsByCamera[entry.camera.VideoAP], req.GetView() == domainpb.EViewMode_VIEW_MODE_FULL,
-			s.opts.NoCameraFullAccess,
+			s.cameraAccessRoles(roles, *entry.camera),
 		))
 	}
 	lastAccessPoint := ""
@@ -148,6 +149,7 @@ func (s *Server) ListCameras(req *domainpb.ListCamerasRequest, stream domainpb.D
 // NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:1469-1516 и
 // ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/domain/Domain.proto:659-684.
 func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream domainpb.DomainService_BatchGetCamerasServer) error {
+	roles := s.callerRoles(stream.Context())
 	if len(req.GetItems()) == 0 {
 		return nil
 	}
@@ -170,14 +172,14 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 					continue
 				}
 				found = true
-				if s.store.Hidden[accessPoint] {
+				if s.store.Hidden[accessPoint] || s.cameraAccessRoles(roles, camera) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
 					resp.NotFoundObjects = append(resp.NotFoundObjects, accessPoint)
 				} else if s.nodeUnavailable(camera.NodeUID) {
 					resp.UnreachableObjects = append(resp.UnreachableObjects, accessPoint)
 				} else {
 					resp.Items = append(resp.Items, s.makeDomainCamera(
 						camera, cameraGroupIDs(s.store, memberships[accessPoint]), detectorsByCamera[accessPoint], locator.GetView() != domainpb.ResourceLocator_BASIC,
-						s.opts.NoCameraFullAccess,
+						s.cameraAccessRoles(roles, camera),
 					))
 				}
 				break
@@ -198,6 +200,7 @@ func (s *Server) BatchGetCameras(req *domainpb.BatchGetCamerasRequest, stream do
 // GetCamerasByComponents находит камеру по каналу, потоку или детектору.
 // NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:975-1008 — ответ содержит FULL-камеру и not_found_objects.
 func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequest, stream domainpb.DomainService_GetCamerasByComponentsServer) error {
+	roles := s.callerRoles(stream.Context())
 	s.mu.Lock()
 	resp := &domainpb.GetCamerasByComponentsResponse{}
 	if s.store != nil {
@@ -241,13 +244,13 @@ func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequ
 					}
 				}
 			}
-			if found == nil || s.store.Hidden[found.VideoAP] {
+			if found == nil || s.store.Hidden[found.VideoAP] || s.cameraAccessRoles(roles, *found) < securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING {
 				resp.NotFoundObjects = append(resp.NotFoundObjects, ap)
 			} else if s.nodeUnavailable(found.NodeUID) {
 				resp.UnreachableObjects = append(resp.UnreachableObjects, ap)
 			} else {
 				resp.Items = append(resp.Items, s.makeDomainCamera(*found, cameraGroupIDs(s.store, memberships[found.VideoAP]),
-					detectorsByCamera[found.VideoAP], true, s.opts.NoCameraFullAccess))
+					detectorsByCamera[found.VideoAP], true, s.cameraAccessRoles(roles, *found)))
 			}
 		}
 	}
@@ -259,16 +262,12 @@ func (s *Server) GetCamerasByComponents(req *domainpb.GetCamerasByComponentsRequ
 }
 
 // NGP: ../ngp.axxon/BL/NativeBL/ComponentConverter.cpp:123-141, :252-258
-func (s *Server) makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full, noFullAccess bool) *domainpb.Camera {
+func (s *Server) makeDomainCamera(camera Camera, groupIDs []string, detectors []Detector, full bool, cameraAccess securitypb.ECameraAccess) *domainpb.Camera {
 	displayID := decoratedCameraDisplayID(camera)
 	ipAddress, _ := camera.Props["ip"].(string)
 	vendor, _ := camera.Props["vendor"].(string)
 	model, _ := camera.Props["model"].(string)
-	cameraAccess := securitypb.ECameraAccess_CAMERA_ACCESS_FULL
-	if noFullAccess {
-		// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910,2131-2143 — доступ текущей сессии попадает в Camera.camera_access.
-		cameraAccess = securitypb.ECameraAccess_CAMERA_ACCESS_MONITORING
-	}
+	// NGP: ../ngp.axxon/BL/NativeBL/NodeService.cpp:892-910,2131-2143 — доступ текущей сессии попадает в Camera.camera_access.
 	result := &domainpb.Camera{
 		AccessPoint:  camera.VideoAP,
 		DeviceId:     camera.DeviceUID,

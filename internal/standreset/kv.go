@@ -51,6 +51,9 @@ var ErrUnknownLogin = fmt.Errorf("стенд не знает логин actAs: %
 type KV struct {
 	Store   KVStore
 	Objects ObjectResetter
+	// Access сбрасывает права и пользователей после объектов (план 3.2, X17); его записи
+	// SharedKV идут в коммит состояния. nil — права не сбрасываются.
+	Access AccessResetter
 	// Logins проверяет логин actAs до записи состояния; nil — без проверки.
 	Logins LoginChecker
 	// Do вызывает fn с контекстом, несущим токен системного аккаунта (К-32): состояние
@@ -147,6 +150,17 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				return err
 			}
 		}
+		var seed []ngp.KVRecord
+		if k.Access != nil {
+			var err error
+			if seed, err = k.Access.Reset(ctx); err != nil {
+				return err
+			}
+		}
+		seedKeys := make([]ngp.KVRecord, 0, len(seed))
+		for _, record := range seed {
+			seedKeys = append(seedKeys, ngp.KVRecord{Key: record.Key})
+		}
 		sleep := k.Sleep
 		if sleep == nil {
 			sleep = sleepCtx
@@ -162,9 +176,21 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 			if err != nil {
 				return err
 			}
+			// Записи прав пишутся поверх прежних с их ревизией, а не удаляются и создаются
+			// в одном коммите: такой коммит NGP не проверен.
+			seedRevisions := map[string]string{}
+			if len(seedKeys) > 0 {
+				current, err := k.Store.KVGet(ctx, seedKeys, false)
+				if err != nil {
+					return err
+				}
+				for _, record := range current {
+					seedRevisions[record.Key] = record.Revision
+				}
+			}
 			remove := make([]string, 0, len(all))
 			for _, record := range all {
-				if record.Key != StateKey {
+				if _, seeded := seedRevisions[record.Key]; record.Key != StateKey && !seeded {
 					remove = append(remove, record.Key)
 				}
 			}
@@ -175,8 +201,11 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 			if err != nil {
 				return err
 			}
-			res, err := k.Store.KVCommitBatch(ctx,
-				[]ngp.KVRecord{{Key: StateKey, Revision: revision, Value: value}}, remove)
+			set := []ngp.KVRecord{{Key: StateKey, Revision: revision, Value: value}}
+			for _, record := range seed {
+				set = append(set, ngp.KVRecord{Key: record.Key, Revision: seedRevisions[record.Key], Value: record.Value})
+			}
+			res, err := k.Store.KVCommitBatch(ctx, set, remove)
 			if err != nil {
 				return err
 			}

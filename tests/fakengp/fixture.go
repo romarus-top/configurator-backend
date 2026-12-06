@@ -165,11 +165,13 @@ type NetworkDevice struct {
 
 // Store — данные поддельного NGP, разобранные из набора.
 type Store struct {
-	Users             []User
-	Timezone          string
-	MeUserID          string
-	Domain            string // имя домена из набора
-	DomainDisplayName string // изменяемое display_name домена; при загрузке равно Domain
+	Users              []User
+	Roles              []Role
+	AdminFixtureRoleID string
+	Timezone           string
+	MeUserID           string
+	Domain             string // имя домена из набора
+	DomainDisplayName  string // изменяемое display_name домена; при загрузке равно Domain
 
 	Units    []Unit
 	byUID    map[string]Unit
@@ -202,6 +204,31 @@ type Store struct {
 	sharedETags map[string]string
 }
 
+type fixtureRole struct {
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Comment       string `json:"comment"`
+	LoginSchedule int    `json:"loginSchedule"`
+	Supervision   struct {
+		RoleID *string `json:"roleId"`
+		Login  bool    `json:"login"`
+		Export bool    `json:"export"`
+	} `json:"supervision"`
+	Global struct {
+		Unrestricted bool            `json:"unr"`
+		Features     []string        `json:"feat"`
+		UR           string          `json:"ur"`
+		Map          string          `json:"map"`
+		Alert        string          `json:"alert"`
+		Bookmark     string          `json:"bm"`
+		Depth        uint64          `json:"depth"`
+		Restrictions map[string]bool `json:"restr"`
+	} `json:"global"`
+	KindAccess   map[string]string            `json:"kindAccess"`
+	FolderAccess map[string]map[string]string `json:"folderAccess"`
+	ObjectAccess map[string]map[string]string `json:"objectAccess"`
+}
+
 type fixtureFile struct {
 	Timezone string `json:"timezone"`
 	Units    []struct {
@@ -220,11 +247,17 @@ type fixtureFile struct {
 		} `json:"status"`
 	} `json:"units"`
 	Access struct {
+		Roles []fixtureRole `json:"roles"`
 		Users []struct {
-			ID      string `json:"id"`
-			Login   string `json:"login"`
-			Name    string `json:"name"`
-			Enabled bool   `json:"enabled"`
+			ID             string   `json:"id"`
+			Login          string   `json:"login"`
+			Name           string   `json:"name"`
+			Email          string   `json:"email"`
+			Enabled        bool     `json:"enabled"`
+			RoleIDs        []string `json:"roleIds"`
+			ExpiresDate    string   `json:"expiresDate"`
+			WebSessions    int32    `json:"webSessions"`
+			MobileSessions int32    `json:"mobileSessions"`
 		} `json:"users"`
 	} `json:"access"`
 	Me struct {
@@ -346,8 +379,23 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 			}
 		}
 	}
+	for _, role := range f.Access.Roles {
+		if role.Global.Unrestricted {
+			st.AdminFixtureRoleID = role.ID
+			break
+		}
+	}
 	for _, u := range f.Access.Users {
-		st.Users = append(st.Users, User{ID: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled})
+		roleIDs := append([]string(nil), u.RoleIDs...)
+		for i, id := range roleIDs {
+			if id == st.AdminFixtureRoleID {
+				roleIDs[i] = builtinAdminRole
+			}
+		}
+		st.Users = append(st.Users, User{
+			ID: u.ID, Login: u.Login, Name: u.Name, Email: u.Email, Enabled: u.Enabled,
+			RoleIDs: roleIDs, DateExpires: dateExpires(u.ExpiresDate), WebSessions: u.WebSessions, MobileSessions: u.MobileSessions,
+		})
 	}
 	for _, found := range f.Network {
 		st.Network = append(st.Network, NetworkDevice{
@@ -390,6 +438,7 @@ func LoadFixtureLayers(fixture []byte, patches ...[]byte) (*Store, error) {
 	}
 	st.seedFoundFiles()
 	st.seedPosDevices()
+	st.loadAccessRoles(f.Access.Roles)
 	return st, nil
 }
 

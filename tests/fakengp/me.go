@@ -46,56 +46,73 @@ func (s *Server) callerUser(ctx context.Context) (User, bool) {
 	return User{}, false
 }
 
-// GetRestrictedConfig отдаёт current_user владельца токена; all_users и all_roles пусты (Н-3).
-// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3815-3866 (current_user через fillUser,
-// index, login и name — :580-591).
-func (ss securityServer) GetRestrictedConfig(ctx context.Context, _ *securitypb.GetRestrictedConfigRequest) (*securitypb.GetRestrictedConfigResponse, error) {
-	u, ok := ss.s.callerUser(ctx)
+// GetRestrictedConfig отдаёт текущего пользователя и доступные ему перечни.
+// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3815-3870,4641-4667.
+func (ss securityServer) GetRestrictedConfig(ctx context.Context, req *securitypb.GetRestrictedConfigRequest) (*securitypb.GetRestrictedConfigResponse, error) {
+	resp := &securitypb.GetRestrictedConfigResponse{}
+	if forwarded, err := ss.s.forwardSecurity(ctx, "restricted-config", req, resp); forwarded {
+		return resp, err
+	}
+	caller, ok := ss.s.callerToken(ctx)
 	if !ok {
-		// UNVERIFIED: ответ без current_user для токена, чьей учётки нет в наборе; токен без
-		// записи отсекает перехватчик (UNAUTHENTICATED), сюда такой вызов не доходит.
 		return &securitypb.GetRestrictedConfigResponse{}, nil
 	}
-	return &securitypb.GetRestrictedConfigResponse{
-		CurrentUser: &securitypb.User{Index: u.ID, Login: u.Login, Name: u.Name, Enabled: u.Enabled},
-	}, nil
-}
-
-// ListUserGlobalPermissions отдаёт глобальные права настройки устройств и архивов по выключателям
-// стенда NoDeviceSetup и NoArchiveSetup (В-Б2).
-// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4012-4035 — ответ содержит GlobalPermissions активных ролей.
-func (ss securityServer) ListUserGlobalPermissions(_ context.Context, _ *emptypb.Empty) (*securitypb.ListUserGlobalPermissionsResponse, error) {
-	ss.s.mu.Lock()
-	noDeviceSetup := ss.s.opts.NoDeviceSetup
-	noArchiveSetup := ss.s.opts.NoArchiveSetup
-	ss.s.mu.Unlock()
-	permissions := &securitypb.GlobalPermissions{FeatureAccess: []securitypb.EFeatureAccess{
-		securitypb.EFeatureAccess_FEATURE_ACCESS_EXPORT,
-		securitypb.EFeatureAccess_FEATURE_ACCESS_ALLOW_UNPROTECTED_EXPORT,
-		securitypb.EFeatureAccess_FEATURE_ACCESS_ALLOW_SHOW_PRIVACY_VIDEO_IN_ARCHIVE,
-	}}
-	if !noDeviceSetup {
-		permissions.FeatureAccess = append(permissions.FeatureAccess, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP)
-	}
-	if !noArchiveSetup {
-		permissions.FeatureAccess = append(permissions.FeatureAccess, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP)
-	}
-	// UNVERIFIED: в наборе нет ролей, поэтому единственная запись имеет служебный идентификатор fake-role.
-	return &securitypb.ListUserGlobalPermissionsResponse{Permissions: map[string]*securitypb.GlobalPermissions{
-		"fake-role": permissions,
-	}}, nil
-}
-
-// ListUsers отдаёт учётки набора одной страницей.
-// UNVERIFIED: права USER_RIGHTS_SETUP_ACCESS_ALL и разбивка на страницы в подделке не моделируются.
-func (ss securityServer) ListUsers(_ context.Context, _ *securitypb.ListUsersRequest) (*securitypb.ListUsersResponse, error) {
 	ss.s.mu.Lock()
 	defer ss.s.mu.Unlock()
-	resp := &securitypb.ListUsersResponse{}
-	for _, user := range ss.s.users {
-		resp.Users = append(resp.Users, &securitypb.User{Index: user.ID, Login: user.Login, Name: user.Name, Enabled: user.Enabled})
+	sec := ss.s.security
+	resp.PwdPolicy = []*securitypb.PasswordPolicy{cloneProto(sec.Policy)}
+	if user := sec.Users[caller.userID]; user != nil {
+		resp.CurrentUser = cloneProto(user)
+	}
+	showAdmin := sec.unrestricted(caller.roleIDs)
+	for _, id := range caller.roleIDs {
+		if role := sec.Roles[id]; role != nil {
+			resp.CurrentRoles = append(resp.CurrentRoles, cloneProto(role.Descriptor))
+		}
+	}
+	for _, id := range sec.RoleOrder {
+		if id == builtinAdminRole && !showAdmin {
+			continue
+		}
+		role := sec.Roles[id].Descriptor
+		resp.AllRoles = append(resp.AllRoles, &securitypb.RoleMeta{Index: role.GetIndex(), Name: role.GetName()})
+	}
+	for _, id := range sec.UserOrder {
+		if !showAdmin && sec.userHasUnrestricted(id) {
+			continue
+		}
+		user := sec.Users[id]
+		resp.AllUsers = append(resp.AllUsers, &securitypb.UserMeta{Index: user.GetIndex(), Login: user.GetLogin()})
 	}
 	return resp, nil
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4008-4031 — ответ содержит GlobalPermissions активных ролей.
+func (ss securityServer) ListUserGlobalPermissions(ctx context.Context, req *emptypb.Empty) (*securitypb.ListUserGlobalPermissionsResponse, error) {
+	resp := &securitypb.ListUserGlobalPermissionsResponse{}
+	if forwarded, err := ss.s.forwardSecurity(ctx, "list-user-global", req, resp); forwarded {
+		return resp, err
+	}
+	roles := ss.s.callerRoles(ctx)
+	ss.s.mu.Lock()
+	defer ss.s.mu.Unlock()
+	resp.Permissions = map[string]*securitypb.GlobalPermissions{}
+	for _, id := range roles {
+		if role := ss.s.security.Roles[id]; role != nil {
+			permissions := effectiveGlobal(role)
+			if ss.s.opts.NoDeviceSetup || ss.s.opts.NoArchiveSetup {
+				permissions.UnrestrictedAccess = securitypb.EUnrestrictedAccess_UNRESTRICTED_ACCESS_NO
+			}
+			removeFeature(permissions, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP, ss.s.opts.NoDeviceSetup)
+			removeFeature(permissions, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP, ss.s.opts.NoArchiveSetup)
+			resp.Permissions[id] = permissions
+		}
+	}
+	return resp, nil
+}
+
+func (ss securityServer) ListUsers(ctx context.Context, req *securitypb.ListUsersRequest) (*securitypb.ListUsersResponse, error) {
+	return ss.s.ListUsers(ctx, req)
 }
 
 // GetTimeZone отдаёт пояс из набора (Store.Timezone, с учётом патча набора).
@@ -118,7 +135,11 @@ func (ts tzServer) GetTimeZone(_ context.Context, _ *tzpb.GetTimeZoneRequest) (*
 // пустой логин — INVALID. NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3155-3200
 // (CheckLogin с отключённым учётом регистра; ошибка разбора политики — INVALID).
 // UNVERIFIED: что NGP отвечает на пустой логин именно INVALID, а не UNSPECIFIED.
-func (ss securityServer) CheckLogin(_ context.Context, req *securitypb.CheckLoginRequest) (*securitypb.CheckLoginResponse, error) {
+func (ss securityServer) CheckLogin(ctx context.Context, req *securitypb.CheckLoginRequest) (*securitypb.CheckLoginResponse, error) {
+	forwardedResp := &securitypb.CheckLoginResponse{}
+	if forwarded, err := ss.s.forwardSecurity(ctx, "check-login", req, forwardedResp); forwarded {
+		return forwardedResp, err
+	}
 	if req.GetLogin() == "" {
 		return &securitypb.CheckLoginResponse{Result: securitypb.CheckLoginResponse_INVALID}, nil
 	}

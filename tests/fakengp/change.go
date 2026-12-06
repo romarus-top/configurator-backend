@@ -9,6 +9,7 @@ import (
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	primitivepb "configurator-backend/gen/ngp/axxonsoft/bl/primitive"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -75,14 +76,18 @@ func (s *Server) changeConfig(ctx context.Context, req *configpb.ChangeConfigReq
 	if forwarded, resp, err := s.forwardChangeConfig(ctx, req); forwarded {
 		return resp, err
 	}
-	resp, err := s.changeConfigLocal(req)
+	resp, err := s.changeConfigLocal(req, s.callerRoles(ctx))
 	if err == nil {
 		s.scheduleReplicaSync()
 	}
 	return resp, err
 }
 
-func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigResponse, error) {
+func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest, callerRoles ...[]string) (*configpb.ChangeConfigResponse, error) {
+	roleIDs := []string{builtinAdminRole}
+	if len(callerRoles) > 0 {
+		roleIDs = callerRoles[0]
+	}
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:252-267 — пустой changed отбрасывается до планирования.
 	req = dropEmptyChanged(req)
 	resp := &configpb.ChangeConfigResponse{}
@@ -95,7 +100,7 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	if s.store == nil {
 		return changeFailure(req), nil
 	}
-	req, resp = s.refuseNodesLocked(req)
+	req, resp = s.refuseNodesLocked(req, !s.hasFeatureRoles(roleIDs, securitypb.EFeatureAccess_FEATURE_ACCESS_ARCHIVES_SETUP))
 
 	// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2695-2729 — создаются дети внешнего родителя added.
 	for _, parent := range req.GetAdded() {
@@ -223,7 +228,11 @@ func (s *Server) changeConfigLocal(req *configpb.ChangeConfigRequest) (*configpb
 	}
 	for _, group := range ordered {
 		// NGP: ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:146-174 — отказ узла превращается в generic failed.
-		group.failed = s.opts.NoDeviceSetup || s.opts.NoCameraFullAccess || s.nodeUnavailable(group.nodeUID)
+		cameraDenied := false
+		if group.cameraIndex >= 0 {
+			cameraDenied = s.cameraAccessRoles(roleIDs, s.store.Cameras[group.cameraIndex]) < securitypb.ECameraAccess_CAMERA_ACCESS_FULL
+		}
+		group.failed = !s.hasFeatureRoles(roleIDs, securitypb.EFeatureAccess_FEATURE_ACCESS_DEVICES_SETUP) || cameraDenied || s.nodeUnavailable(group.nodeUID)
 		for _, i := range group.unitIndices {
 			failedUnits[i] = group.failed
 		}
@@ -971,13 +980,13 @@ func (s *Server) unitNodeLocked(uid string) string {
 // GetHandlerNodeByUID (../ngp.axxon/BL/NativeBL/ConfiguratorUtils.cpp:450-462). Стенд — docs/dev-notes/работа/stand_b2_mixed.out.txt:24-31.
 // Добавление отказывает по объектам (addCreationLocked). Возвращает запрос без объектов отказавших узлов и ответ
 // с их отказами.
-func (s *Server) refuseNodesLocked(req *configpb.ChangeConfigRequest) (*configpb.ChangeConfigRequest, *configpb.ChangeConfigResponse) {
+func (s *Server) refuseNodesLocked(req *configpb.ChangeConfigRequest, archiveDenied bool) (*configpb.ChangeConfigRequest, *configpb.ChangeConfigResponse) {
 	resp := &configpb.ChangeConfigResponse{}
 	refused := map[string]bool{}
 	for _, units := range [][]*configpb.Unit{req.GetChanged(), req.GetRemoved()} {
 		for _, unit := range units {
 			if node, ok := s.archiveNodeLocked(unit.GetUid()); ok {
-				if s.opts.NoArchiveSetup {
+				if archiveDenied {
 					refused[node] = true
 				}
 				continue

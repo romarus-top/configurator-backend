@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -105,7 +106,12 @@ func main() {
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
 			objects := &standreset.Objects{Store: conn, DesiredPath: cfg.TestStandDesired, Log: log}
-			kv := &standreset.KV{Store: conn, Objects: objects, Logins: conn, Do: httpapi.SystemDo(system), Aliases: extid.SetAliases}
+			accessReset, err := standAccess(cfg, conn, log)
+			if err != nil {
+				log.Error("сброс прав стенда не настроен", "error", err)
+				os.Exit(1)
+			}
+			kv := &standreset.KV{Store: conn, Objects: objects, Access: accessReset, Logins: conn, Do: httpapi.SystemDo(system), Aliases: extid.SetAliases}
 			stand = kv
 			deps.Tests.Resetter = kv
 		}
@@ -235,6 +241,28 @@ func main() {
 		os.Exit(1)
 	}
 	log.Info("сервер остановлен")
+}
+
+// standAccess — сброс прав и пользователей стенда к набору (план 3.2, X17). Защищены учётки
+// desired.json (В-138), системный аккаунт и учётка З-1: без них бакенд теряет доступ к стенду.
+func standAccess(cfg config.Config, conn *ngp.Conn, log *slog.Logger) (*standreset.Access, error) {
+	fixture, err := os.ReadFile(cfg.TestStandFixture)
+	if err != nil {
+		return nil, fmt.Errorf("набор прав стенда: %w", err)
+	}
+	if _, err := standreset.ParseFixtureAccess(fixture); err != nil {
+		return nil, fmt.Errorf("набор прав стенда %s: %w", cfg.TestStandFixture, err)
+	}
+	users, err := standreset.ReadStandUsers(cfg.TestStandDesired)
+	if err != nil {
+		return nil, err
+	}
+	return &standreset.Access{
+		Store:      &standreset.NGPAccess{Store: conn, Log: log},
+		Fixture:    fixture,
+		StandUsers: users,
+		Protected:  []string{cfg.System.User, cfg.DevLogin.User},
+	}, nil
 }
 
 // standBackend — состояние и сброс стенда: standreset.HTTP или standreset.KV.

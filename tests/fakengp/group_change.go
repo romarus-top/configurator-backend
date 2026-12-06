@@ -10,6 +10,7 @@ import (
 
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 func groupRelationName(parent, child string) string {
@@ -22,6 +23,9 @@ func groupRelationName(parent, child string) string {
 // ChangeGroups атомарно проверяет набор, затем меняет пакеты групп и связей.
 // NGP: ../ngp.axxon/CIS/InfraServer/GlobalManager.h:40-118,186-208 — проверка всего набора до Commit.
 func (s *Server) ChangeGroups(ctx context.Context, req *groupspb.ChangeGroupsRequest) (*emptypb.Empty, error) {
+	if err := s.ensureRightsSetup(ctx, securitypb.EUserRightsSetupAccess_USER_RIGHTS_SETUP_ACCESS_ALL); err != nil {
+		return nil, err
+	}
 	held, after := s.holdFor(holdChangeGroups)
 	if held && !after {
 		if err := s.waitForChangeRelease(); err != nil {

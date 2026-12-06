@@ -9,11 +9,13 @@ import (
 	"net/http"
 	"net/url"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -124,6 +126,14 @@ func replicaRPC(ctx context.Context, client *http.Client, endpoint string, req, 
 		return status.Error(codes.Internal, err.Error())
 	}
 	httpReq.Header.Set("Content-Type", "application/json")
+	if md, ok := metadata.FromOutgoingContext(ctx); ok {
+		if values := md.Get(authTokenName); len(values) == 1 {
+			httpReq.Header.Set("x-fakengp-auth-token", values[0])
+		}
+		if values := md.Get("x-fakengp-role-ids"); len(values) > 0 {
+			httpReq.Header.Set("x-fakengp-role-ids", strings.Join(values, ","))
+		}
+	}
 	httpResp, err := client.Do(httpReq)
 	if err != nil {
 		return status.Error(codes.Unavailable, err.Error())
@@ -219,6 +229,7 @@ func writeReplicaRPC(w http.ResponseWriter, message proto.Message) {
 type replicaSnapshot struct {
 	Sequence uint64               `json:"sequence"`
 	Store    replicaStore         `json:"store"`
+	Security *securitySnapshot    `json:"security"`
 	KV       map[string]replicaKV `json:"kv"`
 	KVSeq    uint64               `json:"kvSeq"`
 }
@@ -298,7 +309,7 @@ func (s *Server) scheduleReplicaSync() {
 	s.replica.mu.Unlock()
 
 	s.mu.Lock()
-	snapshot := replicaSnapshot{Sequence: sequence, Store: snapshotStore(s.store), KV: map[string]replicaKV{}, KVSeq: s.kvSeq}
+	snapshot := replicaSnapshot{Sequence: sequence, Store: snapshotStore(s.store), Security: snapshotSecurity(s.security), KV: map[string]replicaKV{}, KVSeq: s.kvSeq}
 	for key, entry := range s.kv {
 		snapshot.KV[key] = replicaKV{Revision: entry.revision, Value: bytes.Clone(entry.value)}
 	}
@@ -342,7 +353,11 @@ func (s *Server) controlReplicaSnapshot(w http.ResponseWriter, r *http.Request) 
 	s.mu.Lock()
 	oldKV := s.kv
 	oldStore := s.store
+	oldSecurity := securityDigest(s.security)
+	oldPasswords := securityPasswordDigest(s.security)
 	s.store = snapshot.Store.store()
+	s.security = snapshot.Security.state()
+	s.syncLegacyUsersLocked()
 	s.kv = make(map[string]sharedKVEntry, len(snapshot.KV))
 	for key, entry := range snapshot.KV {
 		s.kv[key] = sharedKVEntry{revision: entry.Revision, value: bytes.Clone(entry.Value)}
@@ -350,6 +365,12 @@ func (s *Server) controlReplicaSnapshot(w http.ResponseWriter, r *http.Request) 
 	s.kvSeq = snapshot.KVSeq
 	events := sharedKVDiffEvents(oldKV, s.kv)
 	events = append(events, groupDiffEvents(oldStore, s.store)...)
+	if oldSecurity != securityDigest(s.security) {
+		events = append(events, newSharedConfigChangedEvent(securityPacket, eventspb.SharedConfigChangedEvent_CHANGED, s.store.nextETag(securityPacket)))
+	}
+	if oldPasswords != securityPasswordDigest(s.security) {
+		events = append(events, newSharedConfigChangedEvent(passwordPacket, eventspb.SharedConfigChangedEvent_CHANGED, s.store.nextETag(passwordPacket)))
+	}
 	s.mu.Unlock()
 	s.replica.mu.Unlock()
 	// NGP: ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-68 — SharedConfigChangedEvent локален для реплики.

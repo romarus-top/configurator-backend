@@ -54,6 +54,12 @@ const (
 type User struct {
 	ID, Login, Name string
 	Enabled         bool
+	Email           string
+	DateExpires     string
+	LockedTill      string
+	RoleIDs         []string
+	WebSessions     int32
+	MobileSessions  int32
 }
 
 // Options — настройки поддельного NGP.
@@ -162,6 +168,7 @@ type Options struct {
 
 type token struct {
 	userID  string
+	roleIDs []string
 	expires time.Time
 }
 
@@ -239,6 +246,8 @@ type Server struct {
 	textEvents []*eventspb.TextEvent
 	// textSamples — источники, у которых в журнале пока только пример чека; под mu.
 	textSamples map[string]bool
+	// security — модель SecurityService и объектные ACL по узлам; под mu.
+	security *securityState
 }
 
 // Removal — объект из ChangeConfigRequest.removed: uid, тип и булевы свойства запроса
@@ -278,7 +287,7 @@ func New(opts Options) *Server {
 			panic(err)
 		}
 	}
-	return &Server{
+	server := &Server{
 		opts:             opts,
 		tokenKey:         tokenKey,
 		tokens:           map[string]token{},
@@ -294,6 +303,8 @@ func New(opts Options) *Server {
 		telemetry:        map[string]*telemetrySession{},
 		telemetryPresets: map[string]map[int32]*ptz.Preset{},
 	}
+	server.resetSecurityLocked(nil)
+	return server
 }
 
 // Calls возвращает копию счётчиков вызовов по полному имени метода.
@@ -330,7 +341,7 @@ func (s *Server) Load(st *Store) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.store = st
-	s.users = append([]User(nil), st.Users...)
+	s.resetSecurityLocked(st)
 	s.seedPosSamplesLocked()
 	st.seedConfigETags()
 	s.seedSharedKVLocked()
@@ -608,6 +619,7 @@ func (s *Server) tokenLocked(value string) (token, bool) {
 	}
 	for _, user := range s.users {
 		if user.ID == current.userID {
+			current.roleIDs = s.security.roleIDs(user.ID)
 			return current, true
 		}
 	}

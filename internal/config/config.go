@@ -42,6 +42,9 @@ type Config struct {
 	TestStand string
 	// TestStandDesired — CONFIGURATOR_TEST_STAND_DESIRED: файл желаемого состояния объектов NGP.
 	TestStandDesired string
+	// TestStandFixture — CONFIGURATOR_TEST_STAND_FIXTURE: набор, роли и пользователи которого
+	// сброс стенда пишет в NGP (план 3.2, X17).
+	TestStandFixture string
 	// TestLease и TestSkew — короткие сроки захвата для сценариев; читаются только при TestSupport.
 	TestLease time.Duration
 	TestSkew  time.Duration
@@ -108,6 +111,7 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 		TestResetURL:     getenv("CONFIGURATOR_TEST_RESET_URL"),
 		TestStand:        getenv("CONFIGURATOR_TEST_STAND"),
 		TestStandDesired: "tests/stand/desired.json",
+		TestStandFixture: "tests/fakengp/data/one-domain.json",
 	}
 	if raw := getenv("CONFIGURATOR_IP_SCAN_MAX"); raw != "" {
 		value, err := strconv.Atoi(raw)
@@ -121,6 +125,9 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 	}
 	if path := getenv("CONFIGURATOR_TEST_STAND_DESIRED"); path != "" {
 		cfg.TestStandDesired = path
+	}
+	if path := getenv("CONFIGURATOR_TEST_STAND_FIXTURE"); path != "" {
+		cfg.TestStandFixture = path
 	}
 	missWait, err := missWait(getenv("CONFIGURATOR_MISS_WAIT"))
 	if err != nil {

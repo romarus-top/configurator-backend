@@ -7,6 +7,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 )
 
 // ListGroups возвращает плоский список или дерево от Default.
@@ -59,6 +60,9 @@ func (s *Server) BatchGetGroups(_ context.Context, req *groupspb.BatchGetGroupsR
 // SetObjectsMembership удаляет и добавляет отдельные пары, сохраняя остальные группы.
 // NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:53-102,224-263,334-364 — инкрементальная запись и fanout по узлам.
 func (s *Server) SetObjectsMembership(ctx context.Context, req *groupspb.SetObjectsMembershipRequest) (*groupspb.SetObjectsMembershipResponse, error) {
+	if err := s.ensureRightsSetup(ctx, securitypb.EUserRightsSetupAccess_USER_RIGHTS_SETUP_ACCESS_ALL); err != nil {
+		return nil, err
+	}
 	if forwarded, resp, err := s.forwardMembership(ctx, req); forwarded {
 		return resp, err
 	}
@@ -112,6 +116,15 @@ func (s *Server) setMembershipLocal(req *groupspb.SetObjectsMembershipRequest) *
 				s.store.Memberships = append(s.store.Memberships, Membership{VideoAP: videoAP, GroupID: membership.GetGroupId()})
 				changed = true
 			}
+		}
+		if changed {
+			groups := []string{}
+			for _, current := range s.store.Memberships {
+				if current.VideoAP == videoAP {
+					groups = append(groups, current.GroupID)
+				}
+			}
+			s.store.Cameras[cameraIndex].GroupIDs = cameraGroupIDsFromKnown(knownCameraGroups(s.store), groups)
 		}
 		// NGP: ../ngp.axxon/BL/NativeBL/GroupManager.cpp:88-89 — Default сохраняется всегда.
 		if membership.GetGroupId() == defaultGroupID {
