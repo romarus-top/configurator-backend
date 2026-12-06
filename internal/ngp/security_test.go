@@ -243,3 +243,15 @@ func TestSecurityObjectPermissionsPartialFailed(t *testing.T) {
 		t.Fatal("объектные права не использовали NodeDialer")
 	}
 }
+
+func TestUserGlobalPermissionsReadsCallerRoles(t *testing.T) {
+	conn, _, ctx, _ := startSecurityAdapterFake(t, fakengp.Options{})
+	permissions, err := conn.UserGlobalPermissions(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	admin, ok := permissions["9745b902-2a36-4035-bdd6-012e0dae66c0"]
+	if !ok || admin.UnrestrictedAccess != ngp.UnrestrictedYes {
+		t.Fatalf("права сеанса = %+v", permissions)
+	}
+}

@@ -13,6 +13,22 @@ type SetupRights struct {
 	Archives bool // FEATURE_ACCESS_ARCHIVES_SETUP: чтение и запись хранилищ, томов и привязок
 }
 
+// UserGlobalPermissions читает глобальные права активных ролей текущего сеанса.
+// В отличие от Roles и GlobalPermissions вызов доступен любому вошедшему пользователю.
+func (c *Conn) UserGlobalPermissions(ctx context.Context) (map[string]GlobalPermissions, error) {
+	callCtx, cancel := context.WithTimeout(ctx, c.timeout)
+	defer cancel()
+	resp, err := c.sec.ListUserGlobalPermissions(callCtx, &emptypb.Empty{})
+	if err != nil {
+		return nil, ToProblem(err)
+	}
+	result := make(map[string]GlobalPermissions, len(resp.GetPermissions()))
+	for roleID, permissions := range resp.GetPermissions() {
+		result[roleID] = globalFromProto(permissions)
+	}
+	return result, nil
+}
+
 // SetupRights читает права настройки устройств и архивов сеанса одним ListUserGlobalPermissions —
 // по тому же правилу, что NGP: хоть одна активная роль с unrestricted_access=YES или с правом в
 // feature_access (../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1245-1255, :249-253). Право архивов
