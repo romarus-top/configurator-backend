@@ -3,6 +3,7 @@ package access
 import (
 	"fmt"
 	"net/http"
+	"reflect"
 	"slices"
 	"strings"
 	"time"
@@ -32,6 +33,11 @@ func buildApplyPlan(model *securityModel, before, next *applyDraft) (applyPlan, 
 			if err != nil {
 				return applyPlan{}, err
 			}
+			// Роль с правкой одних прав (объекты, папки, global) в ChangeConfig не идёт: лишняя фиксация
+			// SecurityManager.0 раньше снятия прав нарушила бы порядок В-134 и спорит с прямыми писателями.
+			if reflect.DeepEqual(converted.Role, oldRole) {
+				continue
+			}
 			plan.first.ModifiedRoles = append(plan.first.ModifiedRoles, converted.Role)
 		}
 	}
@@ -51,6 +57,10 @@ func buildApplyPlan(model *securityModel, before, next *applyDraft) (applyPlan, 
 			converted, err := contractUserNative(oldUser, newUser)
 			if err != nil {
 				return applyPlan{}, err
+			}
+			// Смена одних назначений идёт отдельными строками RemovedAssignments/AddedAssignments.
+			if reflect.DeepEqual(converted, oldUser) {
+				continue
 			}
 			plan.first.ModifiedUsers = append(plan.first.ModifiedUsers, converted)
 		}

@@ -97,8 +97,8 @@ func TestApplyFolderChangeWritesWholeGroupRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if calls := applyCalls(f); len(calls) != 2 || calls[0] != "change:addAssign=0" || calls[1] != "groups" {
-		t.Fatalf("ожидали один SetGroupsPermissions: %v", calls)
+	if calls := applyCalls(f); len(calls) != 1 || calls[0] != "groups" {
+		t.Fatalf("ожидали один SetGroupsPermissions без ChangeConfig: %v", calls)
 	}
 	row := f.groups[roleID]["40000003-0000-4000-8000-000000000000"]
 	if row.CameraAccess != ngp.CameraMonitoring || row.MicrophoneAccess != ngp.MicrophoneMonitoring {

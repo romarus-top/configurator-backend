@@ -328,21 +328,21 @@ func TestAccessNodeOfflineNotAppliedThenRetry(t *testing.T) {
 	if spread, _ := again.Access.role(t, roleAuditor)["spread"].([]any); len(spread) != 0 {
 		t.Fatalf("spread роли после повтора: %v", spread)
 	}
-	var objects struct {
-		Items []struct {
-			ObjectID string `json:"objectId"`
-		} `json:"items"`
-	}
-	if err := json.Unmarshal(mustDo(t, http.MethodGet, s.a+"/access/roles/"+roleAuditor+"/objects", nil, http.StatusOK), &objects); err != nil {
-		t.Fatal(err)
-	}
-	if !slices.ContainsFunc(objects.Items, func(o struct {
-		ObjectID string `json:"objectId"`
-	}) bool {
-		return o.ObjectID == camera
-	}) {
-		t.Fatalf("после повтора у роли нет права на камеру %s: %+v", camera, objects.Items)
-	}
+	// Индекс экземпляра возвращает камеры узла после его пересборки по node-online: ждём схождения.
+	eventually(t, 5*time.Second, "после повтора у роли нет права на камеру "+camera, func() bool {
+		var objects struct {
+			Items []struct {
+				ObjectID string `json:"objectId"`
+			} `json:"items"`
+		}
+		_ = json.Unmarshal(mustDo(t, http.MethodGet, s.a+"/access/roles/"+roleAuditor+"/objects", nil, http.StatusOK), &objects)
+		for _, item := range objects.Items {
+			if item.ObjectID == camera {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 // cameraWithServer — камера набора и uid её сервера (узла подделки).
@@ -443,25 +443,158 @@ func doWithHeaders(t *testing.T, method, url string, body any, headers map[strin
 	return r.code, r.body
 }
 
-// Экземпляр остановлен между шагами снимка и итога — захват истекает, следующий читатель поднимает n
-// (ADR-030, неизвестный исход).
+// Экземпляр пропал между шагами снимка и итога — захват истекает, следующий читатель поднимает n
+// (ADR-030, неизвестный исход). Останавливать экземпляр сценарии не умеют, поэтому пропавший писатель
+// моделируется прямо: чужой pending в access/version и его частичная запись мимо бакенда.
 func TestAccessAbandonedLockExpires(t *testing.T) {
 	s := standFromEnv(t)
-	a13Pending(t, "X15: тело после слияния — нужен флаг срока захвата и точка удержания")
 	s.reset(t)
-	// 1. securityControl {holdBetweenCommits: true}; applyAccess на A с коротким сроком захвата (тестовый режим).
-	// 2. Остановить A (как в TestT04, replicas_test.go) или оборвать запрос; снять удержание.
-	// 3. После срока захвата GET /access на B — n больше, захвата нет; applyAccess со свежей версией — 200.
+	needApply(t, s.a)
+	v0, _ := getAccess(t, s.a)
+	item, record := s.accessVersionRecord(t)
+	record["pending"] = map[string]any{"owner": "a13-пропал/1", "expected": record["n"], "deadline": time.Now().Add(2 * time.Second).UTC().Format(time.RFC3339Nano)}
+	s.kvCommit(t, item, record)
+	s.securityControl(t, map[string]any{"bypassEdit": map[string]any{
+		"modifiedRoles": []map[string]any{{"index": roleAuditor, "name": "Аудитор", "comment": "A13: частичная запись"}},
+	}})
+	if during, _ := getAccess(t, s.b); during.Version != v0.Version {
+		t.Fatalf("при действующем захвате версия %s → %s: наблюдатель не должен поднимать n", v0.Version, during.Version)
+	}
+	// Пакет со старой версией ждёт конца захвата (до 3 с) и получает 412: прежняя версия не прикрывает
+	// частичную запись.
+	code, raw := applyAccess(t, s.a, pack(v0.Version, "A13: старая версия", roleComment(t, v0, roleAuditor, "A13: не должно лечь")))
+	if code != http.StatusPreconditionFailed {
+		t.Fatalf("после брошенного захвата: %d %s, want 412", code, raw)
+	}
+	after, _ := getAccess(t, s.b)
+	if after.Version == v0.Version {
+		t.Fatalf("версия после истёкшего захвата не изменилась: %s", after.Version)
+	}
+	if _, rec := s.accessVersionRecord(t); rec["pending"] != nil {
+		// ADR-030 разрешает наблюдателю оставить просроченный захват: он больше ничего не держит.
+		pending, _ := rec["pending"].(map[string]any)
+		deadline, err := time.Parse(time.RFC3339Nano, fmt.Sprint(pending["deadline"]))
+		if err != nil || deadline.After(time.Now()) {
+			t.Fatalf("захват действует: %v", rec["pending"])
+		}
+	}
+	out := mustApply(t, s.b, pack(after.Version, "A13: свежая версия", roleComment(t, after, roleAuditor, "A13: после захвата")))
+	if !out.Applied {
+		t.Fatal("пакет со свежей версией не применён")
+	}
 }
 
-// Пакет «снять право + дать назначение»: читатель между шагами не видит повышения (В-134).
+// accessVersionRecord — сырая запись configurator/access/version поддельного NGP.
+func (s stand) accessVersionRecord(t *testing.T) (kvItem, map[string]any) {
+	t.Helper()
+	var listing struct {
+		Items []kvItem `json:"items"`
+	}
+	if err := json.Unmarshal(mustDo(t, http.MethodGet, s.control+"/control/kv?prefix=configurator", nil, http.StatusOK), &listing); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range listing.Items {
+		if scenarioKVKey(item.Key) == "access/version" {
+			var record map[string]any
+			if err := json.Unmarshal(item.Value, &record); err != nil {
+				t.Fatal(err)
+			}
+			return item, record
+		}
+	}
+	t.Fatal("записи access/version нет")
+	return kvItem{}, nil
+}
+
+// kvCommit пишет запись SharedKV подделки CAS-ом по ревизии item.
+func (s stand) kvCommit(t *testing.T, item kvItem, value any) {
+	t.Helper()
+	raw, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustDo(t, http.MethodPost, s.control+"/control/internal/shared-kv-commit", map[string]any{
+		"prefix": "configurator", "set": []map[string]any{{"key": item.Key, "revision": item.Revision, "value": raw}},
+	}, http.StatusOK)
+}
+
+// Пакет «снять право + дать назначение»: когда пользователь получает роль, право роли уже снято (В-134).
 func TestAccessRevokeBeforeGrant(t *testing.T) {
 	s := standFromEnv(t)
-	a13Pending(t, "X15: тело после слияния — порядок вызовов NGP по журналу подделки")
 	s.reset(t)
-	// 1. Пакет: у роли R снять право на камеру C, пользователю U дать роль R.
-	// 2. Между шагами права роли R на C в подделке уже сняты, когда U получает R.
-	// 3. После пакета — U с ролью R, C недоступна.
+	needApply(t, s.a)
+	camera, _ := cameraWithServer(t, s.a)
+	v0, _ := getAccess(t, s.a)
+	grant := map[string]any{"kind": "roleObject", "id": roleAuditor, "op": "set",
+		"value": map[string]any{"objectId": camera, "levels": map[string]any{"cam": "FULL"}}}
+	v1 := mustApply(t, s.a, pack(v0.Version, "A13: право на камеру", grant)).Access.Version
+	if level := s.cameraACL(t, roleAuditor, camera); level != "CAMERA_ACCESS_FULL" {
+		t.Fatalf("право роли на камеру после выдачи: %q", level)
+	}
+	user := accessUser(t, s.a)
+	user["roleIds"] = []string{roleOperator, roleAuditor}
+	revoke := map[string]any{"kind": "roleObject", "id": roleAuditor, "op": "delete",
+		"value": map[string]any{"objectId": camera, "levels": nil}}
+	s.securityControl(t, map[string]any{"holdBetweenCommits": true})
+	t.Cleanup(func() { s.securityControl(t, map[string]any{"holdBetweenCommits": false}) })
+	pending := startRequest(t, http.MethodPost, s.a+"/access/apply", pack(v1, "A13: снять и дать", revoke,
+		map[string]any{"kind": "user", "id": user["id"], "op": "set", "value": user}), nil)
+	// Удержание срабатывает на ChangeConfig назначения: к этому моменту право роли уже должно быть снято.
+	eventually(t, 5*time.Second, "applyAccess не дошёл до ChangeConfig назначения", func() bool {
+		var state struct {
+			HoldWaiting bool `json:"holdWaiting"`
+		}
+		_ = json.Unmarshal(mustDo(t, http.MethodGet, s.control+"/control/security", nil, http.StatusOK), &state)
+		return state.HoldWaiting
+	})
+	if !slices.Contains(s.userRoles(t, user["login"].(string)), roleAuditor) {
+		t.Errorf("удержание сработало до ChangeConfig назначения: лишний ChangeConfig в пакете без правки ролей и пользователей")
+	} else if level := s.cameraACL(t, roleAuditor, camera); level == "CAMERA_ACCESS_FULL" {
+		t.Errorf("назначение записано, а право роли на камеру ещё FULL: временное повышение (В-134)")
+	}
+	s.securityControl(t, map[string]any{"holdBetweenCommits": false})
+	if r := <-pending; r.err != nil || r.code != http.StatusOK {
+		t.Fatalf("applyAccess: %d %v %s", r.code, r.err, r.body)
+	}
+	if level := s.cameraACL(t, roleAuditor, camera); level == "CAMERA_ACCESS_FULL" {
+		t.Fatalf("после пакета право роли на камеру осталось: %q", level)
+	}
+}
+
+// userRoles — роли пользователя по GET /access/users (NGP читается заново).
+func (s stand) userRoles(t *testing.T, login string) []string {
+	t.Helper()
+	var page struct {
+		Items []struct {
+			Login   string   `json:"login"`
+			RoleIDs []string `json:"roleIds"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(mustDo(t, http.MethodGet, s.b+"/access/users?limit=50&q="+login, nil, http.StatusOK), &page); err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range page.Items {
+		if item.Login == login {
+			return item.RoleIDs
+		}
+	}
+	t.Fatalf("пользователя %s нет", login)
+	return nil
+}
+
+// cameraACL — собственный уровень роли на камеру в подделке (ListObjectPermissions мимо бакенда).
+func (s stand) cameraACL(t *testing.T, role, camera string) string {
+	t.Helper()
+	var resp struct {
+		Permissions struct {
+			CameraAccess map[string]string `json:"cameraAccess"`
+		} `json:"permissions"`
+	}
+	raw := mustDo(t, http.MethodPost, s.control+"/control/internal/security/list-object", map[string]any{"roleId": role, "cameraIds": []string{camera}}, http.StatusOK)
+	if err := json.Unmarshal(raw, &resp); err != nil {
+		t.Fatalf("list-object: %v: %s", err, raw)
+	}
+	return resp.Permissions.CameraAccess[camera]
 }
 
 // Камера добавлена в папку с правами роли — пользователь роли видит камеру (раздел 3.4).
