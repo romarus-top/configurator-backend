@@ -1,0 +1,65 @@
+
+== 1. Чтение модели прав ==
+сброс one-domain → 200 за 0.0 с
+GET /access на А → 200 за 72 мс: ролей 9, версия 4f2582235fd45438.1
+  Пусконаладчик: unr=False, функций 5, папок 0, объектов 0
+  Оператор: unr=False, функций 8, папок 3, объектов 3
+  Охрана: unr=False, функций 8, папок 4, объектов 1
+  Старший охраны: unr=False, функций 10, папок 1, объектов 1
+  Только просмотр: unr=False, функций 1, папок 1, объектов 0
+  Аудитор: unr=False, функций 0, папок 0, объектов 0
+  Подрядчик: unr=False, функций 4, папок 0, объектов 0
+  Диспетчер (старая): unr=False, функций 1, папок 0, объектов 0
+  Администратор: unr=True, функций 26, папок 0, объектов 0
+GET /access/users?limit=100 → 200 за 4 мс: строк 100, дальше курсор: True
+всего пользователей (страницами по 500): 387
+GET /access/groups → 200, групп 0 (П-32-2)
+GET /access/roles/<Оператор>/objects → 200 за 40 мс, объектов 3
+GET /access/history → 200, первые записи: ['Назначена роль «Охрана» пользователю olga до 28.11.2026', 'Создан пользователь contractor, роль «Подрядчик» до 03.11.2026, учётная запись до 03.11.2026']
+
+== 2. Применить черновик ==
+dryRun на А → 200 за 28 мс: applied=False, access=None
+POST /access/apply на А → 200 за 64 мс: applied=True, версия 9ce1aca82b1d2964.1 → 9ce1aca82b1d2964.2
+на Б через 0.06 с: роль «Аудитор (показ)», пользователь demo.user роли True, hasPassword=True, passwordByAdmin=True
+история на Б: «Показ 3.2: роль и пользователь demo.user», автор root
+пароля в ответах нет: True
+
+== 3. Отказы пакета ==
+логин «ROOT» уже занят (без учёта регистра) → 409 LOGIN_TAKEN field=login
+снять с себя «Администратора» → 409 SELF_LOCKOUT field=changes
+пакет по версии dfc8c0213a84c909.1 после записи dfc8c0213a84c909.2 → 412 VERSION_MISMATCH, current=dfc8c0213a84c909.2
+на Б версия dfc8c0213a84c909.2, комментарий «первая», логин root на месте: True
+
+== 4. Права папки и камера в папке ==
+«Аудитор»: папка «Входная группа» cam=ARCHIVE → 200 за 64 мс
+на Б права папки «Аудитора»: {'acfa': '', 'cam': 'ARCHIVE', 'mic': '', 'pos': 'TITLES', 'relay': 'VIEW', 'sens': 'VIEW', 'spk': 'PLAY'}, объектов 0
+камера «Парковка» → «Входная группа»: POST /operations → 200 за 48 мс
+на Б камера в папке через 0.01 с; версия прав 295231ab8f45cb47.2 → 295231ab8f45cb47.2 (членство папки не меняет права)
+объектов «Аудитора» на Б: 0 — бакенд права папки на камеру не копирует; доступ даёт группа камер NGP
+
+== 5. Управляющий (actAs chief.guard) ==
+сброс actAs chief.guard («Старший охраны»: USERS_RIGHTS_SETUP, ur=ALL) → 200 за 0.0 с
+GET /me → chief.guard
+выключить администратора root + имя auditor → 403 PERMISSION_DENIED
+назначить себе «Администратора» + имя auditor → 403 PERMISSION_DENIED
+имя auditor на Б: «Татьяна Орлова» — пакет не записан целиком
+только имя auditor → 200, на Б «Заодно»
+сброс actAs guard1 («Охрана», без «Настройки прав») → 200 за 0.0 с
+guard1: POST /access/apply → 403 PERMISSION_DENIED
+guard1: PATCH /access/policy → 403 PERMISSION_DENIED
+
+== 6. Правка в NGP мимо бакенда ==
+ручка подделки bypassEdit (комментарий «Аудитора») → 204
+applyAccess по версии b4575bdb4dcb7d70.1 → 412 VERSION_MISMATCH, current=b4575bdb4dcb7d70.2
+на Б комментарий «правка внешнего клиента» — правка внешнего клиента цела
+
+== 7. Политика паролей и блокировка ==
+GET /access/policy → 200: pwdMinLength=8, pwdComplexity=userAndPassword
+PATCH pwdMinLength=10 → 200 за 5 мс, на Б pwdMinLength=10
+пароль 8 знаков → 422 PASSWORD_POLICY field=password
+пароль 10 знаков → 200
+guard5: lockedUntil=2026-12-07T20:01:04Z
+POST /access/users/<guard5>/unlock → 200 за 41 мс, lockedUntil=None
+на Б lockedUntil=None; повтор → 200
+
+сброс в конце → 200 за 0.0 с

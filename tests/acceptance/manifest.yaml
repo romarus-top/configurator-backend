@@ -1191,7 +1191,8 @@ prototypes:
     # Срез — 61 операция: 51 из 3.1 и десять операций прав (раздел 2.2); features 3.2 не добавляет до Н-144 (В-129).
     # syncCatalog — owner-pending (П-32-3); accessCatalogs и streamGrants не объявляются (П-32-3, П-32-6).
     # Эталон — образец с этим срезом и vms.discovery/1 у домена (simulate_caps.py --implements domain:vms.discovery/1).
-    state: draft
+    # accepted-fake — владелец, 2026-12-08 (волна ПП, после П4…П6 и ПС); храповик passed-3.2.txt.
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p32-caps.599fce7.out.txt
     scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getDiscovery, startDiscovery, stopDiscovery, listLicenses, getAccess, listAccessUsers, listAccessGroups, listAccessHistory, listAccessCellHistory, listRoleObjects, applyAccess, getAccessPolicy, patchAccessPolicy, unlockAccessUser], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}

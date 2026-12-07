@@ -14,7 +14,9 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 
-FORBIDDEN_SECTIONS = ("Автоматизация", "Права", "Журнал")
+FORBIDDEN_SECTIONS = ("Автоматизация", "Журнал")
+# С 3.2 бакенд объявляет getAccess, и WebUI показывает раздел «Права».
+REQUIRED_SECTIONS = ("Оборудование", "Права")
 READY_EXPRESSION = "window.appReadyDone === true && document.querySelector('#tree .n') !== null"
 DOM_EXPRESSION = "document.documentElement.outerHTML"
 VOID_ELEMENTS = {
@@ -68,8 +70,9 @@ def check_dom(dom):
     if not page.tree_node:
         problems.append("В DOM нет узла #tree .n.")
     rail_text = " ".join(page.rail_text)
-    if "Оборудование" not in rail_text:
-        problems.append("В .rail нет раздела «Оборудование».")
+    for name in REQUIRED_SECTIONS:
+        if name not in rail_text:
+            problems.append(f"В .rail нет раздела «{name}».")
     forbidden = [name for name in FORBIDDEN_SECTIONS if name in rail_text]
     if forbidden:
         problems.append("В .rail есть скрытые разделы: " + ", ".join(forbidden) + ".")

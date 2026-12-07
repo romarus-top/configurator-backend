@@ -28,9 +28,17 @@ class WebuiSmokeTest(unittest.TestCase):
             check_dom(fixture("forbidden-rail.html")),
             [
                 "В .rail нет раздела «Оборудование».",
-                "В .rail есть скрытые разделы: Автоматизация, Права, Журнал.",
+                "В .rail есть скрытые разделы: Автоматизация, Журнал.",
             ],
         )
+
+    def test_rail_needs_access_section(self):
+        # С 3.2 бакенд объявляет getAccess: WebUI показывает раздел «Права».
+        self.assertEqual(
+            check_dom(fixture("ready.html").replace("<button>Оборудование</button>", "<button>Оборудование</button><button>Права</button>")),
+            [],
+        )
+        self.assertIn("В .rail нет раздела «Права».", check_dom(fixture("no-access-rail.html")))
 
     def test_bk_warn_fails(self):
         self.assertEqual(
