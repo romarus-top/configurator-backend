@@ -39,6 +39,10 @@ type recordingSecurity struct {
 	failedObject string
 	blockChange  chan struct{}
 	policies     ngp.Policies
+	groupDelay   time.Duration
+	groupActive  int
+	maxGroup     int
+	kvSets       [][]ngp.KVRecord
 }
 
 func newRecordingSecurity() *recordingSecurity {
@@ -67,6 +71,7 @@ func (f *recordingSecurity) callSnapshot() []recordedCall {
 func (f *recordingSecurity) resetWrites() {
 	f.callMu.Lock()
 	f.calls = nil
+	f.kvSets = nil
 	f.callMu.Unlock()
 	f.mu.Lock()
 	f.commits = 0
@@ -78,6 +83,13 @@ func (f *recordingSecurity) fail(name string) error {
 		return nil
 	}
 	return status.Error(codes.Internal, "Operation failed")
+}
+
+func (f *recordingSecurity) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.KVCommitResult, error) {
+	f.callMu.Lock()
+	f.kvSets = append(f.kvSets, append([]ngp.KVRecord(nil), set...))
+	f.callMu.Unlock()
+	return f.fakeNGP.KVCommit(ctx, set)
 }
 
 func (f *recordingSecurity) Roles(ctx context.Context) ([]ngp.Role, error) {
@@ -101,6 +113,16 @@ func (f *recordingSecurity) Policies(context.Context) (ngp.Policies, error) {
 }
 
 func (f *recordingSecurity) GroupsPermissions(_ context.Context, role string) (map[string]ngp.GroupPermissions, error) {
+	if f.groupDelay > 0 {
+		f.callMu.Lock()
+		f.groupActive++
+		f.maxGroup = max(f.maxGroup, f.groupActive)
+		f.callMu.Unlock()
+		time.Sleep(f.groupDelay)
+		f.callMu.Lock()
+		f.groupActive--
+		f.callMu.Unlock()
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.groups[role], nil
@@ -196,8 +218,15 @@ func (f *recordingSecurity) SetGroupsPermissions(_ context.Context, permissions 
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	for id, value := range permissions {
-		f.groups[id] = value
+	for role, groups := range permissions {
+		current := f.groups[role]
+		if current == nil {
+			current = map[string]ngp.GroupPermissions{}
+		}
+		for id, value := range groups {
+			current[id] = value
+		}
+		f.groups[role] = current
 	}
 	return nil, nil
 }

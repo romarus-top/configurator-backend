@@ -87,13 +87,25 @@ func (d *cachingNodeDialer) DialNode(ctx context.Context, endpoint string) (*Con
 	return conn, nil
 }
 
+type nodeSnapshotKey struct{}
+
+// WithNodeSnapshot передаёт один свежий перечень узлов через серию прямых чтений владельцев объектов.
+// Без него connForNode перечисляет узлы заново на каждый RPC.
+func WithNodeSnapshot(ctx context.Context, nodes []NodeInfo) context.Context {
+	return context.WithValue(ctx, nodeSnapshotKey{}, nodes)
+}
+
 func (c *Conn) connForNode(ctx context.Context, node string) (*Conn, error) {
 	if node == "" || (c.node != "" && c.node == node) {
 		return c, nil
 	}
-	nodes, err := c.EnumerateNodes(ctx)
-	if err != nil {
-		return nil, err
+	nodes, cached := ctx.Value(nodeSnapshotKey{}).([]NodeInfo)
+	if !cached {
+		var err error
+		nodes, err = c.EnumerateNodes(ctx)
+		if err != nil {
+			return nil, err
+		}
 	}
 	for _, info := range nodes {
 		if info.Name == node && len(info.GRPCEndpoints) > 0 {

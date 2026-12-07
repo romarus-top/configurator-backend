@@ -192,56 +192,84 @@ func buildGroupPlan(model *securityModel, before, next *applyDraft, plan *applyP
 			if !ok {
 				continue
 			}
-			classes := map[string]bool{"cam": true, "mic": true, "acfa": true}
-			for class := range classes {
+			after, err := groupPermissionValues(role.FolderAccess[folder])
+			if err != nil {
+				return err
+			}
+			down, up := after, after
+			hasDown, hasUp := false, false
+			for _, class := range []string{"cam", "mic", "acfa"} {
 				was := effectiveFolderLevel(before, model.idx, id, entry, class)
-				now, explicit := effectiveFolderLevelWithExplicit(next, model.idx, id, entry, class)
-				if was == now {
-					continue
+				now, _ := effectiveFolderLevelWithExplicit(next, model.idx, id, entry, class)
+				switch {
+				case levelRank(class, now) < levelRank(class, was):
+					hasDown = true
+				case levelRank(class, now) > levelRank(class, was):
+					hasUp = true
+					value, err := groupPermissionClassValue(before.roles[id].FolderAccess[folder], class)
+					if err != nil {
+						return err
+					}
+					setGroupPermissionClass(&down, class, value)
 				}
-				value := ngp.GroupPermissions{}
-				var err error
-				switch class {
-				case "cam":
-					value.CameraAccess, err = level("folderAccess.cam", explicit, cameraLevels)
-				case "mic":
-					value.MicrophoneAccess, err = level("folderAccess.mic", explicit, micLevels)
-				case "acfa":
-					value.AcfaAccess, err = level("folderAccess.acfa", explicit, acfaLevels)
+			}
+			if hasDown {
+				if plan.groupsDown[nativeRole] == nil {
+					plan.groupsDown[nativeRole] = map[string]ngp.GroupPermissions{}
 				}
-				if err != nil {
-					return err
+				plan.groupsDown[nativeRole][entry.NGPUID] = down
+			}
+			if hasUp {
+				if plan.groupsUp[nativeRole] == nil {
+					plan.groupsUp[nativeRole] = map[string]ngp.GroupPermissions{}
 				}
-				target := plan.groupsUp
-				if levelRank(class, now) < levelRank(class, was) {
-					target = plan.groupsDown
-				}
-				if target[nativeRole] == nil {
-					target[nativeRole] = map[string]ngp.GroupPermissions{}
-				}
-				row := target[nativeRole][entry.NGPUID]
-				mergeGroupPermission(&row, value)
-				target[nativeRole][entry.NGPUID] = row
+				plan.groupsUp[nativeRole][entry.NGPUID] = up
 			}
 		}
 	}
 	return nil
 }
 
-func mergeGroupPermission(target *ngp.GroupPermissions, value ngp.GroupPermissions) {
-	if value.CameraAccess != ngp.CameraUnspecified {
-		target.CameraAccess = value.CameraAccess
+func groupPermissionValues(levels map[string]string) (ngp.GroupPermissions, error) {
+	var out ngp.GroupPermissions
+	for _, class := range []string{"cam", "mic", "acfa"} {
+		value, err := groupPermissionClassValue(levels, class)
+		if err != nil {
+			return ngp.GroupPermissions{}, err
+		}
+		setGroupPermissionClass(&out, class, value)
 	}
-	if value.MicrophoneAccess != ngp.MicrophoneUnspecified {
-		target.MicrophoneAccess = value.MicrophoneAccess
+	return out, nil
+}
+
+func groupPermissionClassValue(levels map[string]string, class string) (int32, error) {
+	switch class {
+	case "cam":
+		value, err := level("folderAccess.cam", levels[class], cameraLevels)
+		return int32(value), err
+	case "mic":
+		value, err := level("folderAccess.mic", levels[class], micLevels)
+		return int32(value), err
+	case "acfa":
+		value, err := level("folderAccess.acfa", levels[class], acfaLevels)
+		return int32(value), err
 	}
-	if value.AcfaAccess != ngp.AcfaUnspecified {
-		target.AcfaAccess = value.AcfaAccess
+	return 0, nil
+}
+
+func setGroupPermissionClass(target *ngp.GroupPermissions, class string, value int32) {
+	switch class {
+	case "cam":
+		target.CameraAccess = ngp.CameraAccess(value)
+	case "mic":
+		target.MicrophoneAccess = ngp.MicrophoneAccess(value)
+	case "acfa":
+		target.AcfaAccess = ngp.AcfaAccess(value)
 	}
 }
 
 func effectiveFolderLevel(draft *applyDraft, idx *index.Index, role string, folder index.Entry, class string) string {
-	_, level := effectiveFolderLevelWithExplicit(draft, idx, role, folder, class)
+	level, _ := effectiveFolderLevelWithExplicit(draft, idx, role, folder, class)
 	return level
 }
 

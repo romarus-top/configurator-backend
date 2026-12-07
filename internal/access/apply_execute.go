@@ -1,6 +1,7 @@
 package access
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -300,6 +301,16 @@ func nodeForServer(idx *index.Index, uid string) string {
 }
 
 func (s *Service) finishApply(ctx context.Context, session ngp.Session, req ApplyRequest, prepared preparedApply, after *securityModel, spread storedSpread, execution applyExecution) (ApplyResult, error) {
+	originalPasswordValue, err := json.Marshal(prepared.passwords.Passwords)
+	if err != nil {
+		return ApplyResult{}, err
+	}
+	originalSpread := prepared.spread.SpreadRecord
+	originalSpread.Cluster, originalSpread.At = spread.Cluster, spread.At
+	originalSpreadValue, err := json.Marshal(originalSpread)
+	if err != nil {
+		return ApplyResult{}, err
+	}
 	passwords := prepared.passwords
 	for id := range prepared.next.changedUsers {
 		if _, exists := prepared.next.users[id]; !exists {
@@ -338,10 +349,12 @@ func (s *Service) finishApply(ctx context.Context, session ngp.Session, req Appl
 	if err != nil {
 		return ApplyResult{}, err
 	}
-	records := []ngp.KVRecord{
-		{Key: VersionKey, Revision: next.Revision, Value: versionValue},
-		{Key: PasswordsKey, Revision: passwords.Revision, Value: passwordValue},
-		{Key: SpreadKey, Revision: spread.Revision, Value: spreadValue},
+	records := []ngp.KVRecord{{Key: VersionKey, Revision: next.Revision, Value: versionValue}}
+	if !bytes.Equal(originalPasswordValue, passwordValue) {
+		records = append(records, ngp.KVRecord{Key: PasswordsKey, Revision: passwords.Revision, Value: passwordValue})
+	}
+	if !bytes.Equal(originalSpreadValue, spreadValue) {
+		records = append(records, ngp.KVRecord{Key: SpreadKey, Revision: spread.Revision, Value: spreadValue})
 	}
 	records = append(records, history...)
 	commit, err := s.kv.KVCommit(ctx, records)

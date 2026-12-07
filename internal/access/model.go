@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"configurator-backend/internal/extid"
@@ -112,19 +113,70 @@ func (s *Service) readModel(ctx context.Context, idx *index.Index) (*securityMod
 	}
 	m.users, m.assignments = users, assignments
 	requests := objectRequests(idx)
-	for _, role := range roles {
-		folders, err := s.security.GroupsPermissions(ctx, role.ID)
+	if len(requests) > 0 {
+		nodes, err := s.security.EnumerateNodes(ctx)
 		if err != nil {
 			return nil, err
 		}
-		m.folders[role.ID] = folders
-		objects, err := s.readRoleObjects(ctx, role.ID, requests, m.objectUID, m.macroUID)
-		if err != nil {
-			return nil, err
-		}
-		m.objects[role.ID] = objects
+		ctx = ngp.WithNodeSnapshot(ctx, nodes)
+	}
+	if err := s.readRoleRights(ctx, roles, requests, m); err != nil {
+		return nil, err
 	}
 	return m, nil
+}
+
+type roleRightsResult struct {
+	roleID   string
+	folders  map[string]ngp.GroupPermissions
+	objects  []RoleObject
+	macroUID map[string]string
+	err      error
+}
+
+func (s *Service) readRoleRights(ctx context.Context, roles []ngp.Role, requests map[string]ngp.ObjectIDs, m *securityModel) error {
+	if len(roles) == 0 {
+		return nil
+	}
+	tasks := make(chan ngp.Role, len(roles))
+	results := make(chan roleRightsResult, len(roles))
+	workers := min(9, len(roles))
+	var wg sync.WaitGroup
+	wg.Add(workers)
+	for range workers {
+		go func() {
+			defer wg.Done()
+			for role := range tasks {
+				result := roleRightsResult{roleID: role.ID, macroUID: map[string]string{}}
+				result.folders, result.err = s.security.GroupsPermissions(ctx, role.ID)
+				if result.err == nil {
+					result.objects, result.err = s.readRoleObjects(ctx, role.ID, requests, m.objectUID, result.macroUID)
+				}
+				results <- result
+			}
+		}()
+	}
+	for _, role := range roles {
+		tasks <- role
+	}
+	close(tasks)
+	wg.Wait()
+	close(results)
+	byRole := map[string]roleRightsResult{}
+	for result := range results {
+		byRole[result.roleID] = result
+	}
+	for _, role := range roles {
+		result := byRole[role.ID]
+		if result.err != nil {
+			return result.err
+		}
+		m.folders[role.ID], m.objects[role.ID] = result.folders, result.objects
+		for id, native := range result.macroUID {
+			m.macroUID[id] = native
+		}
+	}
+	return nil
 }
 
 func readAllUsers(ctx context.Context, security Security) ([]ngp.User, []ngp.UserAssignment, error) {
