@@ -44,6 +44,7 @@ ap.add_argument("--consolem", default="../consolem")
 ap.add_argument("--ops", default="getMe,getReference,stream")
 ap.add_argument("--features", default="")
 ap.add_argument("--rule-features", default=None)
+ap.add_argument("--rule-catalog", default=None)
 ap.add_argument("--implements", default="")
 ap.add_argument("--kind-caps", default="")
 ap.add_argument("--create-roots", default="")
@@ -61,10 +62,43 @@ KIND_CAPS = [x.split(":", 1) for x in A.kind_caps.split(",") if x]
 CREATE_ROOTS = [x for x in A.create_roots.split(",") if x]
 fixture_path = os.path.join(ROOT, "api/fixtures", A.fixture + ".json")
 fixture = json.load(open(fixture_path, encoding="utf-8"))
+# --rule-catalog FILE: справочник правил прототипа (3.3, П-33-3). reference.* заменяет одноимённые
+# списки Reference, если тест не задал их своим fixturePatch. kinds.<вид>.events — события-триггеры
+# вида: остальные события остаются в виде с rule: false (механизм C/tests/api-rules.js:405-410).
+# kinds.<вид>.ruleActions — действия правил вида: ruleOnly вне списка удаляется, у остальных снимается
+# ruleAction. Виды вне файла не меняются.
+RULE_CATALOG = json.load(open(A.rule_catalog, encoding="utf-8")) if A.rule_catalog else None
 
 
-def model_kinds(items):
+def catalog_kinds(items):
+    for item in items:
+        spec = (RULE_CATALOG or {}).get("kinds", {}).get(item.get("kind"))
+        if spec is None:
+            continue
+        if "events" in spec:
+            evs = []
+            for e in item.get("events") or []:
+                if e.get("id") not in spec["events"]:
+                    e = dict(e, rule=False)
+                evs.append(e)
+            item["events"] = evs
+        if "ruleActions" in spec:
+            acts = []
+            for a in item.get("actions") or []:
+                if a.get("ruleAction") and a.get("id") not in spec["ruleActions"]:
+                    if a.get("ruleOnly"):
+                        continue
+                    a = dict(a)
+                    a.pop("ruleAction", None)
+                acts.append(a)
+            item["actions"] = acts
+    return items
+
+
+def model_kinds(items, base=False):
     items = json.loads(json.dumps(items))
+    if base and RULE_CATALOG:
+        catalog_kinds(items)
     for item in items:
         for kind, profile in IMPLEMENTS:
             if item.get("kind") == kind and profile not in item.setdefault("implements", []):
@@ -77,7 +111,7 @@ def model_kinds(items):
     return items
 
 
-MODEL_KINDS = model_kinds(fixture.get("kinds", []))
+MODEL_KINDS = model_kinds(fixture.get("kinds", []), base=True)
 SECTION_NEEDS = {
     "objects": [["listKinds", "listUnits", "getTreeChildren"]],
     "automation": [["listRules"]],
@@ -147,7 +181,11 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             reference["capabilities"] = {"operations": OPS, "features": FEATURES}
             if RULE_FEATURES is not None and "ruleFeatures" not in reference:
                 reference["ruleFeatures"] = RULE_FEATURES
-            if IMPLEMENTS or KIND_CAPS or CREATE_ROOTS:
+            test_ref = set(reference)
+            for k, v in ((RULE_CATALOG or {}).get("reference") or {}).items():
+                if k not in test_ref:
+                    reference[k] = v
+            if IMPLEMENTS or KIND_CAPS or CREATE_ROOTS or RULE_CATALOG:
                 patch["kinds"] = MODEL_KINDS if "kinds" not in patch else model_kinds(patch["kinds"])
             raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
         if self.command != "OPTIONS":
@@ -187,6 +225,7 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             self.wfile.write(data)
             return
         if self.command == "GET" and path == "/kinds" and res.status == 200 and (IMPLEMENTS or KIND_CAPS or CREATE_ROOTS):
+            # Справочник --rule-catalog уже лёг в набор через fixturePatch сброса; здесь не повторяем.
             body = json.loads(res.read())
             for item in body.get("items", []):
                 for kind, profile in IMPLEMENTS:
@@ -292,7 +331,7 @@ text = got[-1] if got else "RESULT нет отчёта"
 lines = text.splitlines()
 count = {k: sum(1 for l in lines if l.startswith(k)) for k in ("PASS", "FAIL", "SKIP")}
 with open(A.out, "w", encoding="utf-8") as f:
-    f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; ruleFeatures={RULE_FEATURES}; fixture={A.fixture}; clock={A.clock}\n")
+    f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; ruleFeatures={RULE_FEATURES}; ruleCatalog={A.rule_catalog}; fixture={A.fixture}; clock={A.clock}\n")
     f.write(f"# дополнения /kinds: implements={IMPLEMENTS}; capabilities={KIND_CAPS}; createRoots={CREATE_ROOTS}\n")
     f.write(f"# строк PASS {count['PASS']}, FAIL {count['FAIL']}, SKIP {count['SKIP']}; {time.time() - started:.0f} с\n")
     f.write(f"# прокси ответил NO_ROUTE на операции ({len(STATS['no_route'])}): {', '.join(sorted(STATS['no_route']))}\n")

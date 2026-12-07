@@ -1,0 +1,38 @@
+{
+  "_comment": "Черновой справочник правил 3.3 по П-33-3: только полные и годные частичные пары NGP (таблица перевода — docs/plans/3.3-правила.md, раздел 2.3; основа — docs/dev-notes/ngp-ответы-3.3.md:23-139). Коды событий — до ответа Н-160 и пробы П-С-114. Читает simulate_caps.py --rule-catalog.",
+  "reference": {
+    "ruleStarts": ["event", "manual"],
+    "ruleConditions": [
+      {"kind": "armed", "implements": ["vms.camera/1"], "target": true},
+      {"kind": "recording", "implements": ["vms.camera/1"], "target": true}
+    ],
+    "ruleControls": [
+      {"control": "wait", "branches": []},
+      {"control": "waitEvent", "branches": ["yes", "no"]},
+      {"control": "check", "branches": ["yes", "no"]},
+      {"control": "after", "branches": []},
+      {"control": "abort", "branches": []}
+    ],
+    "ruleChecks": [
+      {"what": "record", "implements": ["vms.camera/1"], "depth": true},
+      {"what": "armed", "implements": ["vms.camera/1"]}
+    ],
+    "ruleTargets": {"areas": ["folder", "domain"], "fromEvent": true, "areaRight": {"class": "cam", "level": "FULL"}, "areaLayouts": {"folder": "folders"}},
+    "ruleFeatures": ["whenAny"]
+  },
+  "kinds": {
+    "server": {"events": ["server.down", "server.up", "license.lost", "license.ok"], "ruleActions": ["service"]},
+    "archive.local": {"events": ["replication.started", "replication.done", "replication.failed"], "ruleActions": ["replicateFrom"]},
+    "archive.network": {"events": ["replication.started", "replication.done", "replication.failed"], "ruleActions": ["replicateFrom"]},
+    "volume": {"events": ["volume.error", "volume.ok"], "ruleActions": []},
+    "camera": {
+      "events": ["motion", "linecross", "abandoned", "disappeared", "crowd", "tamper", "device.lost", "device.restored",
+                 "alarm.raised", "alarm.closed", "rec.started", "rec.stopped", "arm.on", "arm.off", "ptz.moved",
+                 "face.detected", "plate.recognized"],
+      "ruleActions": ["arm", "disarm", "preset", "record", "alarm", "export", "replicate", "ptz.tour"]
+    },
+    "sensor": {"events": ["io.input"], "ruleActions": []},
+    "relay": {"events": ["output.on"], "ruleActions": ["output"]},
+    "det": {"events": ["det.triggered"], "ruleActions": []}
+  }
+}

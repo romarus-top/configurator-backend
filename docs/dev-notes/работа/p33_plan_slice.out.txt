@@ -1,0 +1,48 @@
+base     simulate_caps.p32-caps.599fce7.out.txt: # строк PASS 230, FAIL 8, SKIP 354; 226 с
+s5       simulate_caps.p33-s5.out.txt: # строк PASS 276, FAIL 8, SKIP 308; 247 с
+fullcat  simulate_caps.p33-plan-fullcat.out.txt: # строк PASS 266, FAIL 10, SKIP 316; 235 с
+plan     simulate_caps.p33-plan.out.txt: # строк PASS 262, FAIL 16, SKIP 314; 228 с
+
+тест | base | s5 | fullcat | plan
+api-automation.js:47 | SKIP | PASS | PASS | PASS | Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+api-automation.js:63 | SKIP | PASS | PASS | PASS | Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом
+api-automation.js:73 | SKIP | PASS | PASS | PASS | Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия
+api-automation.js:97 | SKIP | PASS | PASS | PASS | Каталог: событие и условие вне справочника — поле раздела
+api-automation.js:148 | SKIP | PASS | PASS | PASS | Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared
+api-automation.js:161 | SKIP | PASS | PASS | PASS | Поле действия по schema: значение вне enum — action.fieldNotDeclared
+api-automation.js:188 | SKIP | PASS | PASS | PASS | Поле действия без schema: значение любое, снятое options не ограничивает
+api-automation.js:276 | SKIP | PASS | PASS | PASS | Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422
+api-automation.js:291 | SKIP | PASS | PASS | PASS | Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не вх
+api-automation.js:306 | SKIP | PASS | PASS | PASS | Правило: не годится — пресета нет на камере
+api-automation.js:340 | SKIP | PASS | PASS | FAIL | Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске
+api-automation.js:353 | SKIP | PASS | PASS | FAIL | Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится
+api-automation.js:366 | SKIP | PASS | PASS | FAIL | Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится
+api-automation.js:381 | SKIP | PASS | PASS | PASS | Цели: новое устройство в области входит в правило само, новой версии нет
+api-automation.js:394 | SKIP | PASS | PASS | PASS | Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано
+api-automation.js:409 | SKIP | PASS | PASS | PASS | Права: своё право годится, умолчание роли и точечное исключение
+api-automation.js:418 | SKIP | PASS | PASS | PASS | Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422
+api-automation.js:783 | SKIP | PASS | FAIL | FAIL | «Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропу
+api-automation.js:832 | SKIP | PASS | PASS | FAIL | Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится
+api-automation.js:855 | SKIP | PASS | PASS | PASS | Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422
+api-automation.js:936 | SKIP | SKIP | SKIP | FAIL | Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — 
+api-automation.js:972 | SKIP | PASS | PASS | PASS | Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, про
+api-automation.js:1040 | SKIP | PASS | FAIL | FAIL | Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+api-automation.js:1284 | SKIP | PASS | PASS | PASS | Один детектор в правиле (с 0.23.0): match.detector при сохранении — не детектор или детектор другой камеры — 4
+api-automation.js:1343 | SKIP | SKIP | SKIP | FAIL | Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehicleColo
+api-automation.js:1425 | SKIP | PASS | PASS | PASS | Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер или собы
+api-automation.js:1493 | SKIP | PASS | PASS | PASS | Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия про
+api-automation.js:1543 | SKIP | PASS | PASS | PASS | Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со сроком, 
+api-automation.js:1583 | SKIP | PASS | PASS | PASS | Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и поля 
+api-read.js:16 | SKIP | PASS | PASS | PASS | Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе
+api-read.js:47 | SKIP | PASS | PASS | PASS | Чтение одной записи: тело как в списке, версия в ETag
+api-rules.js:25 | SKIP | PASS | PASS | PASS | Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия
+api-rules.js:51 | SKIP | PASS | PASS | PASS | Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаё
+api-rules.js:64 | SKIP | PASS | PASS | PASS | Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену со
+api-rules.js:83 | SKIP | PASS | PASS | PASS | Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не м
+api-rules.js:105 | SKIP | PASS | PASS | PASS | «Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая
+api-rules.js:139 | SKIP | PASS | PASS | PASS | Порядок правил: всё или ничего — 412, если хоть одна версия не та
+api-rules.js:197 | SKIP | PASS | PASS | PASS | Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлена
+api-rules.js:398 | SKIP | PASS | PASS | PASS | События детекторов камеры abandoned, disappeared, crowd — триггеры правила (с 0.17.0, rule:false снят)
+api-webserver.js:180 | SKIP | PASS | PASS | PASS | Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется
+
+различий: 40; переходы base→plan: {'SKIP->PASS': 32, 'SKIP->FAIL': 8}
