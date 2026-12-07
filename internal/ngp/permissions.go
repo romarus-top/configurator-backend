@@ -29,6 +29,22 @@ func (c *Conn) UserGlobalPermissions(ctx context.Context) (map[string]GlobalPerm
 	return result, nil
 }
 
+// BuiltinAdminRoleID — фиксированный UUID встроенной роли «Администратор» NGP
+// (docs/dev-notes/ngp-ответы-3.2.md:404, ../ngp.axxon/CIS/SecurityManagerCommon/include/SecurityManagerCommon/BasicTypes.h:422-430).
+// В контракте это роль с global.unr (internal/access/model.go, nativeRole).
+const BuiltinAdminRoleID = "9745b902-2a36-4035-bdd6-012e0dae66c0"
+
+// IsAdmin — у сеанса активна встроенная роль «Администратор» (роль контракта с unr). Правила
+// контракта «только Администратор» строже прав NGP, поэтому их проверяет бакенд (П0-2 приёмки 3.2).
+func (c *Conn) IsAdmin(ctx context.Context) (bool, error) {
+	permissions, err := c.UserGlobalPermissions(ctx)
+	if err != nil {
+		return false, err
+	}
+	_, ok := permissions[BuiltinAdminRoleID]
+	return ok, nil
+}
+
 // SetupRights читает права настройки устройств и архивов сеанса одним ListUserGlobalPermissions —
 // по тому же правилу, что NGP: хоть одна активная роль с unrestricted_access=YES или с правом в
 // feature_access (../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:1245-1255, :249-253). Право архивов

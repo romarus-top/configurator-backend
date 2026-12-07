@@ -255,6 +255,9 @@ func (s *Stepper) nodeOffline(entry index.Entry) bool {
 
 // Exec выполняет новый шаг, откат или повтор.
 func (s *Stepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, p oprun.Prepared) oprun.StepResult {
+	if denied, ok := s.denyFolderStep(ctx, conn, item); ok {
+		return denied
+	}
 	if op.RevertOf != nil {
 		return s.execRevert(ctx, conn, op, item, p)
 	}

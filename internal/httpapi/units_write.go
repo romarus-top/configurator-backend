@@ -502,6 +502,9 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 	if err := requireCapability(s, entry.Kind, "delete"); err != nil {
 		return nil, 0, err
 	}
+	if err := s.folderAdmin(r.Context(), entry); err != nil {
+		return nil, 0, err
+	}
 	children, err := childrenByParent(idx)
 	if err != nil {
 		return nil, 0, err
@@ -984,6 +987,23 @@ func checkFolderMoveHTTP(idx *index.Index, entry index.Entry, parentID string) e
 	}
 }
 
+// folderAdmin — папки ведёт только «Администратор» (роль с unr, api-access.js:300, :323): право
+// проверяется до If-Match и до записи в NGP, которое пускает к группам по FEATURE_ACCESS_DEVICES_SETUP
+// (../ngp.axxon/BL/NativeBL/GroupManager.cpp:567-571). Шаг операции проверяет то же (opstep.denyFolderStep).
+func (s *OperationService) folderAdmin(ctx context.Context, entry index.Entry) error {
+	if entry.Kind != "folder" {
+		return nil
+	}
+	admin, err := s.Runner.Conn.IsAdmin(ctx)
+	if err != nil {
+		return err
+	}
+	if !admin {
+		return problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Папки ведёт только «Администратор»")
+	}
+	return nil
+}
+
 func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, int, error) {
 	ifMatch, ok := parseIfMatch(r.Header.Get("If-Match"))
 	if !ok {
@@ -1007,6 +1027,9 @@ func (s *OperationService) moveUnit(r *http.Request, session ngp.Session) (any, 
 		return nil, 0, problem.New(http.StatusNotFound, problem.CodeNotFound, "Объект не найден")
 	}
 	if err := requireCapability(s, entry.Kind, "move"); err != nil {
+		return nil, 0, err
+	}
+	if err := s.folderAdmin(r.Context(), entry); err != nil {
 		return nil, 0, err
 	}
 	if entry.Kind == "folder" {

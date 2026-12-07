@@ -196,6 +196,13 @@ func newPatchEnv(t *testing.T, fake fakengp.Options, vopts unitver.Options) *pat
 // newPatchEnvFixture — newPatchEnv с fixturePatch поддельного NGP (например, stand.multiChannel).
 func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Options, fixturePatch []byte) *patchEnv {
 	t.Helper()
+	return newPatchEnvStand(t, fake, vopts, fixturePatch, nil)
+}
+
+// newPatchEnvStand — newPatchEnvFixture с состоянием стенда (например, actAs): запросы и шаги
+// операций идут от учётки stand.State().Actor.
+func newPatchEnvStand(t *testing.T, fake fakengp.Options, vopts unitver.Options, fixturePatch []byte, stand StandStateReader) *patchEnv {
+	t.Helper()
 	st, err := fakengp.LoadFixture(data.OneDomain, fixturePatch)
 	if err != nil {
 		t.Fatal(err)
@@ -231,6 +238,9 @@ func newPatchEnvFixture(t *testing.T, fake fakengp.Options, vopts unitver.Option
 	serverInfo := serverinfo.New(conn)
 	source := NewLiveIndexSource(cache, serverInfo, versions, nil)
 	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
+	if stand != nil {
+		sessions = NewStandDevLogin(conn, "root", devPassword, ActAsPasswords{}, time.Now, stand)
+	}
 	exportService := exports.New(conn, conn)
 	exportService.Do = ExportSessionDo(sessions)
 	exportService.Publisher = pubs

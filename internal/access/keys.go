@@ -3,7 +3,11 @@
 // протокола записи applyAccess (X15, ADR-030).
 package access
 
-import "strings"
+import (
+	"strings"
+
+	"configurator-backend/internal/ngp"
+)
 
 // Ключи SharedKV под префиксом configurator/ (ADR-007).
 const (
@@ -31,7 +35,7 @@ const (
 
 // BuiltinAdminRoleID — фиксированный UUID встроенной роли администратора NGP
 // (docs/dev-notes/ngp-ответы-3.2.md:404, ../ngp.axxon/CIS/SecurityManagerCommon/include/SecurityManagerCommon/BasicTypes.h:422-430).
-const BuiltinAdminRoleID = "9745b902-2a36-4035-bdd6-012e0dae66c0"
+const BuiltinAdminRoleID = ngp.BuiltinAdminRoleID
 
 // recordVersion — версия схемы записей RolesMapKey и PasswordsKey.
 const recordVersion = 1

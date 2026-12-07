@@ -37,6 +37,8 @@ type WriteNGP interface {
 	VolumesState(ctx context.Context, storageAccessPoint string, volumeIDs []string) (map[string]ngp.VolumeState, error)
 	KVRemove(ctx context.Context, keys []string) (ngp.KVCommitResult, error)
 	CanSetupDevices(ctx context.Context) (bool, error)
+	// IsAdmin — у сеанса встроенная роль «Администратор» (роль контракта с unr): папки ведёт только она.
+	IsAdmin(ctx context.Context) (bool, error)
 	// ProbeVolume — keyRequired тома в карточке (vms.volume/1 1.6, units.go markKeyRequired).
 	ProbeVolume(ctx context.Context, node, path, key string) (ngp.VolumeProbe, error)
 	// recordDepthReader — depthDays камеры в карточке (vms.camera/1 1.3, record_depth.go).
@@ -196,6 +198,10 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		pr.Field = "/kind"
 		out.problem = pr
 		return nil
+	}
+	if denied, err := p.folderRights(ctx, cached); err != nil || denied != nil {
+		out.problem = denied
+		return err
 	}
 	lookup := indexLookup{idx: idx, missing: new([]string)}
 	patch, pr := unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, lookup)
@@ -1012,6 +1018,34 @@ func patchApplied(merged, again index.Entry, patch unitpatch.Patch) bool {
 		}
 	}
 	return true
+}
+
+// folderRights — правило контракта «папки ведёт только Администратор» (api-access.js:300, роль с unr):
+// правка папки и состава папок объекта (folders). NGP пускает к группам по FEATURE_ACCESS_DEVICES_SETUP
+// (../ngp.axxon/BL/NativeBL/GroupManager.cpp:567-571), поэтому отказ даёт бакенд — до проверки полей
+// и захвата (П0-2 приёмки 3.2).
+func (p *patchRun) folderRights(ctx context.Context, cached index.Entry) (*problem.Problem, error) {
+	field := ""
+	if cached.Kind != "folder" {
+		var object map[string]json.RawMessage
+		if json.Unmarshal(p.body, &object) != nil {
+			return nil, nil
+		}
+		if _, ok := object["folders"]; !ok {
+			return nil, nil
+		}
+		field = "/folders"
+	}
+	admin, err := p.w.NGP.IsAdmin(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if admin {
+		return nil, nil
+	}
+	pr := problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Папки ведёт только «Администратор»")
+	pr.Field = field
+	return pr, nil
 }
 
 func permissionDenied() *problem.Problem {
