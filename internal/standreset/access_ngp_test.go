@@ -4,10 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
 
+	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	"configurator-backend/internal/access"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/tests/fakengp"
@@ -84,6 +87,12 @@ const accessTestPassword = "stand-access-test-password"
 // newAccessFake — поддельный NGP с набором one-domain и соединение под root.
 func newAccessFake(t *testing.T) (*ngp.Conn, context.Context) {
 	t.Helper()
+	conn, _, ctx := newAccessFakeServer(t)
+	return conn, ctx
+}
+
+func newAccessFakeServer(t *testing.T) (*ngp.Conn, *fakengp.Server, context.Context) {
+	t.Helper()
 	store, err := fakengp.LoadFixture(data.OneDomain, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -105,7 +114,7 @@ func newAccessFake(t *testing.T) (*ngp.Conn, context.Context) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return conn, ngp.WithToken(t.Context(), session.Token)
+	return conn, server, ngp.WithToken(t.Context(), session.Token)
 }
 
 func TestNGPAccessResetRestoresFixture(t *testing.T) {
@@ -163,5 +172,147 @@ func TestNGPAccessResetRestoresFixture(t *testing.T) {
 	}
 	if got := global[fxOperatorRole].DefaultCameraAccess; got != ngp.CameraMonitoring {
 		t.Errorf("права по умолчанию «Оператора» на камеры = %v, ожидали MON из набора", got)
+	}
+}
+
+// ПС-1 приёмки 3.2 (П-32-9): сброс заводит служебную роль, не удаляет её и проходит сквозь
+// застревание SecurityManager — на стенде с 18-го сброса все сбросы падали с INTERNAL.
+func TestNGPAccessResetThroughStuckSecurityManager(t *testing.T) {
+	conn, server, ctx := newAccessFakeServer(t)
+	control := func(method, body string) string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		server.ControlHandler().ServeHTTP(rec, httptest.NewRequest(method, "/control/security", strings.NewReader(body)))
+		if rec.Code >= 300 {
+			t.Fatalf("/control/security: %d %s", rec.Code, rec.Body)
+		}
+		return rec.Body.String()
+	}
+	reset := &Access{Store: &NGPAccess{Store: conn}, Fixture: data.OneDomain, StandUsers: []StandUser{{Login: "root", Role: "admin"}}}
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatalf("первый сброс: %v", err)
+	}
+	if state := control(http.MethodGet, ""); !strings.Contains(state, `"roles":10`) {
+		t.Fatalf("после сброса ждали 9 ролей набора и служебную: %s", state)
+	}
+	// Сброс пишет только разницу (ПС-2): тест портит роль, чтобы сбросу было что писать.
+	if err := conn.ChangeSecurityConfig(ctx, ngp.SecurityChange{ModifiedRoles: []ngp.Role{{ID: fxOperatorRole, Name: "Оператор", Comment: "испорчено"}}}); err != nil {
+		t.Fatal(err)
+	}
+	control(http.MethodPost, `{"stuck":true}`)
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatalf("сброс при застревании: %v", err)
+	}
+	if state := control(http.MethodGet, ""); !strings.Contains(state, `"stuck":false`) || !strings.Contains(state, `"roles":10`) {
+		t.Fatalf("после сброса при застревании: %s", state)
+	}
+}
+
+// ПС-2 приёмки 3.2 (Г-12): десятки сбросов подряд, каждый переписывал все роли и пользователей
+// набора, роняли InfraServer стенда. Сброс пишет только разницу: второй сброс подряд не пишет ничего,
+// а то, что тест поменял, — возвращает.
+func TestNGPAccessResetWritesOnlyDifference(t *testing.T) {
+	conn, server, ctx := newAccessFakeServer(t)
+	reset := &Access{Store: &NGPAccess{Store: conn}, Fixture: data.OneDomain, StandUsers: []StandUser{{Login: "root", Role: "admin"}}}
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatalf("первый сброс: %v", err)
+	}
+	writes := func() (int, int) {
+		calls := server.Calls()
+		return calls["/axxonsoft.bl.security.SecurityService/ChangeConfig"], calls["/axxonsoft.bl.security.SecurityService/SetGlobalPermissions"]
+	}
+	cc, gp := writes()
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatalf("второй сброс: %v", err)
+	}
+	if cc2, gp2 := writes(); cc2 != cc || gp2 != gp {
+		t.Fatalf("второй сброс подряд писал: ChangeConfig %d, SetGlobalPermissions %d", cc2-cc, gp2-gp)
+	}
+
+	// Тест поменял роль, пользователя (блокировка — поле вне набора) и глобальное право.
+	roles, err := conn.Roles(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var role ngp.Role
+	for _, r := range roles {
+		if r.ID == fxOperatorRole {
+			role = r
+		}
+	}
+	role.Comment = "правка теста"
+	page, err := conn.Users(ctx, ngp.UserPage{PageSize: 500})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var user ngp.User
+	for _, u := range page.Users {
+		if u.ID == "90000002-0000-4000-8000-000000000000" {
+			user = u
+		}
+	}
+	if user.ID == "" {
+		t.Fatal("нет пользователя набора 90000002")
+	}
+	user.LockedTill = "20991231T000000"
+	if err := conn.ChangeSecurityConfig(ctx, ngp.SecurityChange{ModifiedRoles: []ngp.Role{role}, ModifiedUsers: []ngp.User{user}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := conn.SetGlobalPermissions(ctx, map[string]ngp.GlobalPermissions{fxOperatorRole: {DefaultCameraAccess: ngp.CameraFull}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatalf("сброс после правок: %v", err)
+	}
+	roles, _ = conn.Roles(ctx)
+	for _, r := range roles {
+		if r.ID == fxOperatorRole && r.Comment == "правка теста" {
+			t.Error("comment роли не возвращён")
+		}
+	}
+	page, _ = conn.Users(ctx, ngp.UserPage{PageSize: 500})
+	for _, u := range page.Users {
+		if u.ID == user.ID && u.LockedTill != "" {
+			t.Errorf("блокировка не снята: %q", u.LockedTill)
+		}
+	}
+	global, err := conn.GlobalPermissions(ctx, []string{fxOperatorRole})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := global[fxOperatorRole].DefaultCameraAccess; got != ngp.CameraMonitoring {
+		t.Errorf("права «Оператора» на камеры = %v, ожидали MON", got)
+	}
+}
+
+// Формы полей, в которых стенд NGP отдаёт то же, что записано (ПС-2, 2026-12-07): пустой пояс роли —
+// нулевой UUID, ExtraFields — ключи с пустыми значениями, «нет функций» — [FORBID_ALL].
+func TestResetDiffNormalizesNGPForms(t *testing.T) {
+	if !sameRole(ngp.Role{ID: "r", Name: "Роль"}, ngp.Role{ID: "r", Name: "Роль", TimezoneID: zeroUUID}) {
+		t.Error("пустой пояс роли и нулевой UUID должны совпадать")
+	}
+	if sameRole(ngp.Role{ID: "r", Name: "Роль"}, ngp.Role{ID: "r", Name: "Роль", Comment: "x"}) {
+		t.Error("comment роли расходится")
+	}
+	want := ngp.User{ID: "u", Login: "l", Enabled: true}
+	now := ngp.User{ID: "u", Login: "l", Enabled: true, DateCreated: "20261207T000000", ExtraFields: map[string]string{"CompanyId": "", "IpAddress": "", "SocialId": ""}}
+	if !sameUser(want, now) {
+		t.Error("пустые ExtraFields и DateCreated не должны давать разницу")
+	}
+	now.LockedTill = "20991231T000000"
+	if sameUser(want, now) {
+		t.Error("блокировка — разница: запись её снимает")
+	}
+	forbid := []ngp.FeatureAccess{ngp.FeatureAccess(securitypb.EFeatureAccess_FEATURE_ACCESS_FORBID_ALL)}
+	for _, nowFeatures := range [][]ngp.FeatureAccess{nil, forbid} {
+		if !globalCovers(ngp.GlobalPermissions{FeatureAccess: nowFeatures, MapsAccess: ngp.MapView}, ngp.GlobalPermissions{FeatureAccess: forbid, MapsAccess: ngp.MapView}) {
+			t.Errorf("FORBID_ALL против %v должно совпадать", nowFeatures)
+		}
+	}
+	if globalCovers(ngp.GlobalPermissions{FeatureAccess: []ngp.FeatureAccess{7}}, ngp.GlobalPermissions{FeatureAccess: forbid}) {
+		t.Error("FORBID_ALL против непустого списка — разница")
+	}
+	if !globalCovers(ngp.GlobalPermissions{FeatureAccess: []ngp.FeatureAccess{7, 6}, DefaultTelemetryPriority: 1000}, ngp.GlobalPermissions{FeatureAccess: []ngp.FeatureAccess{6, 7}}) {
+		t.Error("порядок функций и незаданные поля не должны давать разницу")
 	}
 }

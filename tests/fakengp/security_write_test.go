@@ -325,3 +325,75 @@ func TestControlSecurityBypassEdit(t *testing.T) {
 		}
 	}
 }
+
+// ПС-1 приёмки 3.2: застревание держится при повторе и пустой записи прав, снимается записью,
+// которая меняет права роли (ngp-ответы-3.2.md, 17.5).
+func TestChangeConfigStuckUntilGlobalChange(t *testing.T) {
+	_, server, client, token := securityEnv(t, fakengp.Options{})
+	const roleID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaab1"
+	newSecurityRole(t, client, token, roleID, "stuck-role")
+	if rec := postControlPath(t, server.ControlHandler(), "/control/security", `{"stuck":true}`); rec.Code != http.StatusNoContent {
+		t.Fatalf("stuck: %d %s", rec.Code, rec.Body)
+	}
+	change := func() error {
+		_, err := client.ChangeConfig(withToken(token), &securitypb.ChangeConfigRequest{ModifiedRoles: []*securitypb.Role{{Index: roleID, Name: "stuck-role", Comment: "после"}}})
+		return err
+	}
+	for i := 0; i < 2; i++ {
+		if err := change(); status.Code(err) != codes.Internal {
+			t.Fatalf("застревание, попытка %d: %v", i+1, err)
+		}
+	}
+	if _, err := client.SetGlobalPermissions(withToken(token), &securitypb.SetGlobalPermissionsRequest{}); err != nil {
+		t.Fatal(err)
+	}
+	if err := change(); status.Code(err) != codes.Internal {
+		t.Fatalf("пустая запись прав сняла застревание: %v", err)
+	}
+	set := func(m securitypb.EMapAccess) {
+		t.Helper()
+		_, err := client.SetGlobalPermissions(withToken(token), &securitypb.SetGlobalPermissionsRequest{Permissions: map[string]*securitypb.GlobalPermissions{roleID: {MapsAccess: m}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	set(securitypb.EMapAccess_MAP_ACCESS_VIEW_ONLY)
+	if err := change(); status.Code(err) != codes.Internal {
+		t.Fatalf("сразу после толчка — окно перечитывания, ждали INTERNAL: %v", err)
+	}
+	if err := change(); err != nil {
+		t.Fatalf("запись прав не сняла застревание: %v", err)
+	}
+	// Запись тех же прав коммита не даёт и застревание не снимает.
+	postControlPath(t, server.ControlHandler(), "/control/security", `{"stuck":true}`)
+	set(securitypb.EMapAccess_MAP_ACCESS_VIEW_ONLY)
+	if err := change(); status.Code(err) != codes.Internal {
+		t.Fatalf("запись тех же прав сняла застревание: %v", err)
+	}
+}
+
+// Общий INTERNAL не доказывает отказ: applyThenFailNext записывает и отвечает INTERNAL.
+func TestChangeConfigApplyThenFail(t *testing.T) {
+	_, server, client, token := securityEnv(t, fakengp.Options{})
+	postControlPath(t, server.ControlHandler(), "/control/security", `{"applyThenFailNext":true}`)
+	const roleID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaab2"
+	_, err := client.ChangeConfig(withToken(token), &securitypb.ChangeConfigRequest{AddedRoles: []*securitypb.Role{{Index: roleID, Name: "applied-role"}}})
+	if status.Code(err) != codes.Internal {
+		t.Fatalf("ответ: %v", err)
+	}
+	roles, err := client.ListRoles(withToken(token), &securitypb.ListRolesRequest{PageSize: 500})
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, role := range roles.GetRoles() {
+		found = found || role.GetIndex() == roleID
+	}
+	if !found {
+		t.Fatal("роль не записана")
+	}
+	_, err = client.ChangeConfig(withToken(token), &securitypb.ChangeConfigRequest{ModifiedRoles: []*securitypb.Role{{Index: roleID, Name: "applied-role", Comment: "дальше"}}})
+	if err != nil {
+		t.Fatalf("флаг разовый: %v", err)
+	}
+}

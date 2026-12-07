@@ -43,3 +43,18 @@ func CheckSystemRights(ctx context.Context, log *slog.Logger, system Sessions, r
 	}
 	return missing, nil
 }
+
+type serviceRoleEnsurer interface {
+	EnsureServiceRole(ctx context.Context) error
+}
+
+// EnsureServiceRole заводит служебную роль бакенда под системной учёткой (ПС-1 приёмки 3.2, П-32-9):
+// ею бакенд выводит SecurityManager NGP из застревания (internal/ngp/security_recover.go). Заводить
+// её надо заранее: при застревании ChangeConfig не проходит. Ошибка — предупреждение, старт не прерывается.
+func EnsureServiceRole(ctx context.Context, log *slog.Logger, system Sessions, ensurer serviceRoleEnsurer) error {
+	err := system.Do(ctx, func(ctx context.Context, _ ngp.Session) error { return ensurer.EnsureServiceRole(ctx) })
+	if err != nil {
+		log.Warn("служебная роль бакенда в NGP не заведена: застревание SecurityManager снять будет нечем", "error", err)
+	}
+	return err
+}

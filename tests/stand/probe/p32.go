@@ -7,6 +7,7 @@ package main
 // не исключая узел из домена. Пароли, их производные, токены и параметры событий не печатаются.
 //
 //	go run ./tests/stand/probe -p32 -p32-phases snap,rev,race,pwdfail,encpwd,lastadmin,lock,inherit,clean
+//	go run ./tests/stand/probe -p32 -p32-phases stuck   # ПС-1 3.2: застревание SecurityManager и толчки
 
 import (
 	"context"
@@ -31,7 +32,7 @@ import (
 	"configurator-backend/internal/ngp"
 )
 
-var p32AllPhases = []string{"snap", "rev", "race", "pwdfail", "encpwd", "lastadmin", "lock", "inherit", "fanout", "bulk", "clean"}
+var p32AllPhases = []string{"snap", "rev", "race", "pwdfail", "encpwd", "lastadmin", "lock", "inherit", "fanout", "bulk", "stuck", "unstick", "clean"}
 var p32DefaultPhases = []string{"snap", "rev", "race", "pwdfail", "encpwd", "lastadmin", "lock", "inherit", "clean"}
 
 func p32PhaseList(raw string) []string {
@@ -147,6 +148,10 @@ func (p *p32Probe) run(ph string) {
 		p.fanout()
 	case "bulk":
 		p.bulk()
+	case "stuck":
+		p.stuck()
+	case "unstick":
+		p.unstick()
 	case "clean":
 		p.clean("явная clean", true)
 	}
@@ -1340,4 +1345,165 @@ func (p *p32Probe) clean(label string, withTotal bool) {
 	p.mu.Lock()
 	p.touched = map[string]map[string]bool{}
 	p.mu.Unlock()
+}
+
+// --- ПС-1 приёмки 3.2 (Г-11): застревание SecurityManager после SetGlobalPermissions ---
+
+// stuck повторяет цикл сброса прав в малом виде — ChangeConfig роли, SetGlobalPermissions той же роли,
+// пауза 300 мс (в сбросе стенда между записью прав и следующим ChangeConfig проходит 0,1–0,3 с) —
+// пока ChangeConfig не застрянет. Отказ, который проходит повтором за 5 с, — временный (окно
+// перечитывания после записи прав); он считается, и цикл идёт дальше. Стойкий отказ — застревание:
+// тогда по очереди пробуются шаги выхода, после каждого — ChangeConfig: сразу, через 10 с, после
+// чтения ролей, после SetGlobalPermissions без изменений, с изменением, через 60 с.
+// Если ни один шаг не помог, роль probe-stuck-* не удалить: нужен перезапуск узла и фаза clean.
+func (p *p32Probe) stuck() {
+	role := p.addRole("probe-stuck-" + p.tag)
+	if role == nil {
+		return
+	}
+	id := role.GetIndex()
+	maps := []securitypb.EMapAccess{securitypb.EMapAccess_MAP_ACCESS_VIEW_ONLY, securitypb.EMapAccess_MAP_ACCESS_FULL}
+	setGP := func(m securitypb.EMapAccess) error {
+		c, cancel := p.ctx()
+		defer cancel()
+		_, err := p.sec.SetGlobalPermissions(c, &securitypb.SetGlobalPermissionsRequest{Permissions: map[string]*securitypb.GlobalPermissions{
+			id: {MapsAccess: m},
+		}})
+		return err
+	}
+	const maxCycles = 300
+	last := maps[0]
+	cycle, transient := 0, 0
+	var stuckErr error
+	for cycle = 1; cycle <= maxCycles && stuckErr == nil; cycle++ {
+		err := p.changeRole(id, fmt.Sprintf("stuck-%03d", cycle))
+		if err != nil {
+			first := err
+			for try := 1; try <= 10 && err != nil; try++ {
+				time.Sleep(500 * time.Millisecond)
+				err = p.changeRole(id, fmt.Sprintf("stuck-%03d-r%d", cycle, try))
+			}
+			if err != nil {
+				stuckErr = first
+				break
+			}
+			transient++
+			p.say("цикл %d: временный отказ ChangeConfig — %s, повтор прошёл", cycle, status.Code(first))
+		}
+		last = maps[cycle%2]
+		if err := setGP(last); err != nil {
+			p.say("цикл %d: SetGlobalPermissions: %s — фаза остановлена", cycle, r1ErrOK(err))
+			return
+		}
+		time.Sleep(300 * time.Millisecond)
+	}
+	if stuckErr == nil {
+		p.say("ИТОГ ПС-1: %d циклов без стойкого застревания, временных отказов %d", maxCycles, transient)
+		return
+	}
+	p.say("временных отказов до застревания: %d", transient)
+	p.say("цикл %d: ChangeConfig — %s (%s): застревание", cycle, status.Code(stuckErr), stuckErr)
+	retry := func(step string) bool {
+		err := p.changeRole(id, fmt.Sprintf("stuck-retry-%s", step))
+		p.say("после шага «%s»: ChangeConfig — %s", step, r1ErrOK(err))
+		return err == nil
+	}
+	steps := []struct {
+		name string
+		do   func()
+	}{
+		{"сразу", func() {}},
+		{"пауза 10 с", func() { time.Sleep(10 * time.Second) }},
+		{"ListRoles", func() { _, err := p.roles(); p.say("ListRoles: %s", r1ErrOK(err)) }},
+		{"SetGlobalPermissions без изменений", func() { p.say("SetGlobalPermissions %v: %s", last, r1ErrOK(setGP(last))) }},
+		{"SetGlobalPermissions с изменением", func() {
+			next := maps[0]
+			if last == next {
+				next = maps[1]
+			}
+			p.say("SetGlobalPermissions %v: %s", next, r1ErrOK(setGP(next)))
+		}},
+		{"пауза 60 с", func() { time.Sleep(60 * time.Second) }},
+	}
+	for _, step := range steps {
+		step.do()
+		if retry(step.name) {
+			p.say("ИТОГ ПС-1: застревание на цикле %d снял шаг «%s»", cycle, step.name)
+			return
+		}
+	}
+	p.say("ИТОГ ПС-1: застревание на цикле %d не снял ни один шаг; нужен перезапуск узла %s и фаза clean", cycle, p.via)
+}
+
+// unstick — для узла, который уже застрял (ПС-1): новых объектов не создаёт. После каждого шага
+// пробует ChangeConfig без изменений по существу — добавление роли probe-unstick-*: сразу, после
+// ListRoles, после ListGlobalPermissions, после SetGlobalPermissions с пустым набором, после
+// SetGlobalPermissions с текущими правами одной роли набора (без изменений), через 60 с.
+// Роль probe-unstick-* удаляет фаза clean, если ChangeConfig снова проходит.
+func (p *p32Probe) unstick() {
+	try := func(step string) bool {
+		r := p.addRole("probe-unstick-" + p.tag)
+		p.say("после шага «%s»: добавление роли — %v", step, r != nil)
+		return r != nil
+	}
+	pick := func() (string, *securitypb.GlobalPermissions) {
+		roles, err := p.roles()
+		if err != nil {
+			p.say("ListRoles: %s", r1ErrOK(err))
+			return "", nil
+		}
+		ids := []string{}
+		for _, r := range roles {
+			if !p32ProbeName(r.GetName()) {
+				ids = append(ids, r.GetIndex())
+			}
+		}
+		c, cancel := p.ctx()
+		defer cancel()
+		resp, err := p.sec.ListGlobalPermissions(c, &securitypb.ListGlobalPermissionsRequest{RoleIds: ids})
+		if err != nil {
+			p.say("ListGlobalPermissions: %s", r1ErrOK(err))
+			return "", nil
+		}
+		for _, id := range ids {
+			// встроенную роль сеанса NGP менять не даёт (SecurityService.cpp:2765-2779)
+			if gp, ok := resp.GetPermissions()[id]; ok && id != "9745b902-2a36-4035-bdd6-012e0dae66c0" {
+				return id, gp
+			}
+		}
+		return "", nil
+	}
+	steps := []struct {
+		name string
+		do   func()
+	}{
+		{"сразу", func() {}},
+		{"ListRoles", func() { _, err := p.roles(); p.say("ListRoles: %s", r1ErrOK(err)) }},
+		{"ListGlobalPermissions", func() { id, _ := pick(); p.say("ListGlobalPermissions: роль %s", id) }},
+		{"SetGlobalPermissions пустой", func() {
+			c, cancel := p.ctx()
+			defer cancel()
+			_, err := p.sec.SetGlobalPermissions(c, &securitypb.SetGlobalPermissionsRequest{})
+			p.say("SetGlobalPermissions {}: %s", r1ErrOK(err))
+		}},
+		{"SetGlobalPermissions без изменений", func() {
+			id, gp := pick()
+			if gp == nil {
+				return
+			}
+			c, cancel := p.ctx()
+			defer cancel()
+			_, err := p.sec.SetGlobalPermissions(c, &securitypb.SetGlobalPermissionsRequest{Permissions: map[string]*securitypb.GlobalPermissions{id: gp}})
+			p.say("SetGlobalPermissions роли %s теми же правами: %s", id, r1ErrOK(err))
+		}},
+		{"пауза 60 с", func() { time.Sleep(60 * time.Second) }},
+	}
+	for _, step := range steps {
+		step.do()
+		if try(step.name) {
+			p.say("ИТОГ ПС-1 unstick: ChangeConfig снова проходит после шага «%s»", step.name)
+			return
+		}
+	}
+	p.say("ИТОГ ПС-1 unstick: ни один шаг не помог; нужен перезапуск узла %s", p.via)
 }

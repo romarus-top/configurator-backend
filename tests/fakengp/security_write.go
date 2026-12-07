@@ -42,6 +42,13 @@ func (s *Server) changeSecurityConfig(ctx context.Context, req *securitypb.Chang
 		// Стенд: docs/dev-notes/стенд-3.2-пробы.md:7 — проигранный CAS не повторяется и даёт INTERNAL.
 		return nil, securityError(codes.Internal, "Operation failed")
 	}
+	if s.security.Stuck {
+		s.mu.Unlock()
+		// Стенд, ПС-1: SetConfig отвергнут по устаревшей ревизии пакета SecurityManager.0 до записи.
+		return nil, securityError(codes.Internal, "Operation failed")
+	}
+	failAfter := s.security.ApplyThenFailNext
+	s.security.ApplyThenFailNext = false
 	if err := s.validateSecurityConfigLocked(req); err != nil {
 		s.mu.Unlock()
 		return nil, err
@@ -77,6 +84,9 @@ func (s *Server) changeSecurityConfig(ctx context.Context, req *securitypb.Chang
 		s.publishSecurityEventLocked(passwordPacket)
 		s.mu.Unlock()
 		s.scheduleReplicaSync()
+	}
+	if failAfter {
+		return nil, securityError(codes.Internal, "Operation failed")
 	}
 	return &securitypb.ChangeConfigResponse{}, nil
 }

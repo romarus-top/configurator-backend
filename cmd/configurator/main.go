@@ -194,6 +194,7 @@ func main() {
 		// В-Б2: без прав настройки устройств и архивов у системной учётки индекс неполон молча —
 		// предупреждение в журнал, старт не прерывается.
 		go httpapi.CheckSystemRights(context.Background(), log, system, conn)
+		go httpapi.EnsureServiceRole(context.Background(), log, system, conn)
 		afterStandReset = func(generation uint64) {
 			liveIndex.Retire(generation)
 			exportService.ForgetLinkKey()

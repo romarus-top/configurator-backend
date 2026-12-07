@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Самопроверка docs/dev-notes/ngp-ответы-3.2.md (Н-135…Н-148).
+"""Самопроверка docs/dev-notes/ngp-ответы-3.2.md (Н-135…Н-152).
 
 Проверяет опорные строки, ссылки путь:строка, структуру и число путей записи.
 Запуск из корня worktree:
@@ -333,8 +333,84 @@ ANCHORS = [
     ("NBL/PermissionsIO.cpp", 527, "pair.second == val"),
     ("NBL/PermissionsChecker.cpp", 554, "Init(PConfigSnapshot"),
     ("NBL/PermissionsChecker.cpp", 1224, "updateImportedObjectPermissions"),
-    ("docs/plans/3.2-права.md", 321, "Н-144"),
-    ("docs/plans/3.2-права.md", 325, "Н-148"),
+    ("docs/plans/3.2-права.md", 335, "Н-144"),
+    ("docs/plans/3.2-права.md", 339, "Н-148"),
+    # Н-149: ревизия, два уведомления и ленивая загрузка.
+    ("NBL/SecurityService.cpp", 2397, "m_globalPermCache->get().copy()"),
+    ("NBL/SecurityService.cpp", 2409, "Meta.AccessControlList"),
+    ("NBL/SecurityService.cpp", 2438, "Global Permissions update."),
+    ("NBL/SecurityService.cpp", 1473, "SubscribeShared"),
+    ("NBL/SecurityService.cpp", 1514, "data.packet.Version"),
+    ("IS/ConfigRepo.cpp", 668, "std::scoped_lock lock(m_commitMutex)"),
+    ("IS/ConfigRepo.cpp", 675, "m_snapshot->Commit"),
+    ("IS/ConfigRepo.cpp", 170, "m_repo.m_deferredEvents"),
+    ("IS/ConfigRepo.cpp", 837, "configChanged.Repository"),
+    ("IS/ConfigSnapshot.cpp", 308, "m_backend->Commit"),
+    ("IS/ConfigSnapshot.cpp", 311, "ApplyLocalCommit"),
+    ("IS/ConfigSnapshot.cpp", 480, "auto old = m_cache.find"),
+    ("IS/ConfigSnapshot.cpp", 491, "joinPartVersions"),
+    ("IS/ConfigSnapshot.cpp", 583, "IsStaleRevision"),
+    ("IS/ConfigBackendConsul.cpp", 149, "m_lastIndex = transactionResult.index"),
+    ("IS/ConfigBackendConsul.cpp", 163, "stored.complete = false"),
+    ("IS/ConfigCodec.cpp", 21, "VERSION_PARTS = 5"),
+    ("IS/ConfigCodec.cpp", 36, "main.meta.offers.metaoffers.secrets"),
+    ("IS/ConfigCodec.cpp", 336, "destTokens[SLOT_META]"),
+    ("SM/SecurityManagerImpl.cpp", 771, "Subscribe(SECURITY_MANAGER_CONFIG"),
+    ("SM/SecurityManagerImpl.cpp", 2329, "Schedule ACL update after clear"),
+    ("SM/SecurityManagerImpl.cpp", 2333, "m_config.Reset"),
+    ("SM/SecurityManagerImpl.cpp", 1266, "Loading SecurityManager config revision"),
+    ("SM/SecurityManagerImpl.cpp", 617, "CLazyPtr"),
+    ("CH/LazyObjref.h", 143, "ptr_holder_type Get"),
+    ("CH/LazyObjref.h", 166, "void Reset"),
+    # Н-150: источник версии, CAS и отсутствие повтора ChangeConfig.
+    ("SM/SecurityManagerImpl.cpp", 1234, "GetConfigPart"),
+    ("SM/SecurityManagerImpl.cpp", 1236, "version = packet->Version.Id"),
+    ("SM/SecurityManagerImpl.cpp", 1274, "GetConfiguration()->Copy()"),
+    ("SM/ChangeSetConverter.h", 1281, "current_security_config.Revision()"),
+    ("IS/ConfigSnapshot.cpp", 393, "incomingVersion != it->second"),
+    ("IS/ConfigSnapshot.cpp", 394, "XCurrentStateChanged"),
+    ("IS/ConfigBackendConsul.cpp", 75, "rec.ModifyIndex"),
+    ("IS/ConfigRepo.cpp", 680, "XConfigBackendConflict"),
+    ("IS/ConfigRepo.cpp", 683, "XCurrentStateChanged"),
+    ("IS/SecurityManager.cpp", 611, "m_impl->SetConfiguration"),
+    ("IS/SecurityManager.cpp", 622, "throw;"),
+    ("NBL/SecurityService.cpp", 3956, "sm->SetConfig(packet)"),
+    ("NBL/SecurityService.cpp", 3964, "ForceSyncConfigSnapshot"),
+    ("BC/SafeWaitAsyncExec.h", 34, "catch (const CORBA::Exception"),
+    ("BC/SafeWaitAsyncExec.h", 37, "grpc::StatusCode::INTERNAL"),
+    ("NBL/SecurityService.cpp", 2392, "i < MAX_ATTEMPTS"),
+    ("NBL/SecurityService.cpp", 2449, "MIN_DELAY_TIME, MAX_DELAY_TIME"),
+    # Н-151: чтение, no-op и границы ForceSyncConfigSnapshot.
+    ("NBL/SecurityService.cpp", 2420, "if (noChanges)"),
+    ("NBL/SecurityService.cpp", 2430, "sm->GetConfig()"),
+    ("NBL/SecurityService.cpp", 4005, "ForceSyncConfigSnapshot"),
+    ("NBL/SecurityService.cpp", 2615, "sm->GetConfig()"),
+    ("NBL/PermissionsIO.cpp", 1097, "if (noChanges)"),
+    ("NBL/SecurityService.cpp", 4411, "sm->GetConfig()"),
+    ("NBL/SecurityService.cpp", 4479, "m_configRepo->Commit"),
+    ("IS/SecurityManager.cpp", 635, "m_impl->GetConfiguration()"),
+    ("IS/SecurityManager.cpp", 752, "m_impl->GetConfiguration()"),
+    ("NBL/SecurityService.cpp", 3406, "sm->GetConfig()"),
+    ("NBL/SecurityService.cpp", 3834, "sm->GetConfig()"),
+    ("NBL/SecurityService.cpp", 3978, "m_globalPermCache->get()"),
+    ("NBL/ConfigSnapshot.cpp", 320, "GetChangedConfig"),
+    ("IS/ConfigRepo.cpp", 497, "WithFillConfig"),
+    ("SM/ChangeSetConverter.h", 1278, "changeset->Created"),
+    ("IS/ConfigSnapshot.cpp", 380, "if (totalChanges == 0)"),
+    # Н-152: события и отсутствие таймера перечитывания.
+    ("SM/EventConsumerSink.cpp", 53, "m_changedObjects[name]"),
+    ("SM/EventConsumerSink.cpp", 59, "callback();"),
+    ("SM/SecurityManagerImpl.cpp", 1153, "onEventChannelReconnect"),
+    ("SM/SecurityManagerImpl.cpp", 1157, "m_config.Reset"),
+    ("SM/SecurityManagerImpl.cpp", 1220, "Renew SECURITY_MANAGER_CONFIG on node state change"),
+    ("SM/SecurityManagerImpl.cpp", 2167, "std::chrono::milliseconds(500)"),
+    ("SM/SecurityManagerImpl.cpp", 2180, "m_userNotifiedAboutChange.clear"),
+    ("NBL/ConfigSnapshot.cpp", 209, "WAIT_DURATION = std::chrono::seconds(5)"),
+    ("IS/ConfigBackendConsul.cpp", 301, "subscribeLocked"),
+    ("internal/standreset/access_ngp.go", 159, "ChangeSecurityConfig"),
+    ("internal/standreset/access_ngp.go", 172, "SetGlobalPermissions"),
+    ("internal/access/apply_execute.go", 40, "ChangeSecurityConfig"),
+    ("internal/access/apply_execute.go", 51, "SetGlobalPermissions"),
 ]
 
 WRITE_RPC = [
@@ -353,9 +429,14 @@ POLICY_FIELDS = [
     "loginMinLength", "loginMinDigits", "loginNotRoleName",
 ]
 NEW_TASKS = ["F11", "F12", "N8", "X14", "X15 / R10", "X16", "X17"]
+RECOVERY_RPC = [
+    "SetGlobalPermissions", "SetGroupsPermissions", "SetObjectPermissions",
+    "SecurityService.ChangeConfig", "ListRoles", "GetPolicies", "ListConfig",
+    "GetRestrictedConfig", "ListGlobalPermissions", "ListUserGlobalPermissions",
+]
 REQUIRED = ["## 0. Краткий вывод", "## 10. Атомарность `applyAccess`", "## 11. Итог для планировщика",
             "## 12. Проверить на стенде", "## 13. Открытые вопросы", "## 14. Н-144…Н-148",
-            "## 15. Самопроверка", "## 16. Источники и ревизии"]
+            "## 17. Н-149…Н-152", "## 18. Самопроверка", "## 19. Источники и ревизии"]
 FORBIDDEN = ["осуществляется", "в целях", "данный", "настоящий", "в рамках", "функционал", "оптимизация"]
 
 
@@ -462,7 +543,7 @@ def structure(text):
         bad += 1
         print("[НЕТ] тело дополнения Н-144…Н-148")
     else:
-        body = addition[1].split("\n## 15. Самопроверка", 1)[0]
+        body = addition[1].split("\n## 18. Самопроверка", 1)[0]
         for number in range(144, 149):
             ok = f"Н-{number}." in body and "**Короткий ответ:" in body
             bad += not ok
@@ -485,6 +566,32 @@ def structure(text):
             bad += not ok
             print(f"[{'ok' if ok else 'НЕТ'}] стендовая проверка {item}")
         print(f"Features: {len(FEATURES)}, полей AccessPolicy: {len(POLICY_FIELDS)}, задач: {len(NEW_TASKS)}")
+    recovery = re.split(r"(?m)^## 17\. Н-149…Н-152\.", whole, maxsplit=1)
+    if len(recovery) != 2:
+        bad += 1
+        print("[НЕТ] тело дополнения Н-149…Н-152")
+    else:
+        body = recovery[1].split("\n## 18. Самопроверка", 1)[0]
+        for number in range(149, 153):
+            ok = f"Н-{number}." in body and "**Короткий ответ:" in body
+            bad += not ok
+            print(f"[{'ok' if ok else 'НЕТ'}] ответ о застревании Н-{number}")
+        for rpc in RECOVERY_RPC:
+            ok = f"| `{rpc}`" in body
+            bad += not ok
+            print(f"[{'ok' if ok else 'НЕТ'}] строка таблицы восстановления {rpc}")
+        for number in range(113, 117):
+            item = f"П-С-{number}"
+            ok = item in body
+            bad += not ok
+            print(f"[{'ok' if ok else 'НЕТ'}] стендовая проверка {item}")
+        for item in ("A.B.0.0.A", "main.meta.offers.meta_offers.secrets", "П-32-9",
+                     "Полный журнал", "поддельный NGP"):
+            # Регистр первой буквы проверки полного журнала не меняем отдельным правилом.
+            ok = item in body or item.lower() in body.lower()
+            bad += not ok
+            print(f"[{'ok' if ok else 'НЕТ'}] обязательный вывод {item}")
+        print(f"RPC в таблице восстановления: {len(RECOVERY_RPC)}, новых стендовых проверок: 4")
     for word in FORBIDDEN:
         found = re.search(rf"\b{re.escape(word)}\b", whole, re.IGNORECASE)
         bad += bool(found)

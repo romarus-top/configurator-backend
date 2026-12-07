@@ -10,6 +10,8 @@ import (
 
 type securityControlBody struct {
 	RaceNext           bool            `json:"raceNext"`
+	Stuck              bool            `json:"stuck"`
+	ApplyThenFailNext  bool            `json:"applyThenFailNext"`
 	HoldBetweenCommits bool            `json:"holdBetweenCommits"`
 	BypassEdit         json.RawMessage `json:"bypassEdit"`
 }
@@ -44,10 +46,11 @@ func (s *Server) controlSecurityGet(w http.ResponseWriter, _ *http.Request) {
 		BuiltinRoleID string         `json:"builtinRoleId"`
 		FixtureRoleID string         `json:"fixtureRoleId"`
 		HoldWaiting   bool           `json:"holdWaiting"`
+		Stuck         bool           `json:"stuck"`
 	}{
 		Roles: len(s.security.Roles), Users: len(s.security.Users), Assignments: assignments,
 		ObjectPoints: points, BuiltinRoleID: builtinAdminRole, FixtureRoleID: s.security.AdminFixtureUID,
-		HoldWaiting: s.security.HoldWaiting,
+		HoldWaiting: s.security.HoldWaiting, Stuck: s.security.Stuck,
 	})
 }
 
@@ -59,6 +62,8 @@ func (s *Server) controlSecurityPost(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	s.security.RaceNext = body.RaceNext
+	s.security.Stuck = body.Stuck
+	s.security.ApplyThenFailNext = body.ApplyThenFailNext
 	s.security.HoldBetween = body.HoldBetweenCommits
 	if !body.HoldBetweenCommits && s.security.HoldRelease != nil {
 		close(s.security.HoldRelease)

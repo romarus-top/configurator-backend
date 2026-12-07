@@ -54,9 +54,15 @@ type securityState struct {
 	FailedLogins     map[string]int64
 	AdminFixtureUID  string
 	RaceNext         bool
-	HoldBetween      bool
-	HoldWaiting      bool
-	HoldRelease      chan struct{}
+	// Stuck — застревание SecurityManager (ПС-1 приёмки 3.2, ngp-ответы-3.2.md, раздел 17): каждый
+	// ChangeConfig безопасности — INTERNAL до записи, пока SetGlobalPermissions не изменит права роли.
+	Stuck bool
+	// ApplyThenFailNext — следующий ChangeConfig безопасности записывается, но отвечает INTERNAL:
+	// общий INTERNAL NGP не доказывает, что запись не применилась (ngp-ответы-3.2.md, 17.2).
+	ApplyThenFailNext bool
+	HoldBetween       bool
+	HoldWaiting       bool
+	HoldRelease       chan struct{}
 }
 
 func newSecurityState() *securityState {

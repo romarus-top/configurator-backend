@@ -48,3 +48,14 @@ func TestCheckSystemRights(t *testing.T) {
 		})
 	}
 }
+
+// ПС-1 приёмки 3.2 (П-32-9): при старте бакенд заводит служебную роль; повторный старт её не дублирует.
+func TestEnsureServiceRoleAtStart(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	log := slog.New(slog.NewTextHandler(&bytes.Buffer{}, nil))
+	for i := 0; i < 2; i++ {
+		if err := EnsureServiceRole(t.Context(), log, e.sessions, e.conn); err != nil {
+			t.Fatalf("старт %d: %v", i+1, err)
+		}
+	}
+}

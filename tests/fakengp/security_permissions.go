@@ -7,6 +7,7 @@ import (
 
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
+	"google.golang.org/protobuf/proto"
 )
 
 func (ss securityServer) SetGlobalPermissions(ctx context.Context, req *securitypb.SetGlobalPermissionsRequest) (*securitypb.SetGlobalPermissionsResponse, error) {
@@ -21,12 +22,23 @@ func (ss securityServer) SetGlobalPermissions(ctx context.Context, req *security
 		return nil, err
 	}
 	ss.s.mu.Lock()
+	changed := false
 	for id, update := range req.GetPermissions() {
 		role := ss.s.security.Roles[id]
 		if role == nil {
 			continue
 		}
-		role.Global = mergeGlobalPermissions(role.Global, update)
+		next := mergeGlobalPermissions(role.Global, update)
+		changed = changed || !proto.Equal(next, role.Global)
+		role.Global = next
+	}
+	// NGP: ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2411-2423 — при равном ACL коммита нет;
+	// коммит пакета прав снимает застревание (ПС-1, ngp-ответы-3.2.md, 17.5).
+	// Стенд, ПС-1 (2026-12-07, .run/ps32/reset-loop.log): ChangeConfig сразу после такого коммита ещё
+	// попадает в окно перечитывания и получает INTERNAL один раз.
+	if changed && ss.s.security.Stuck {
+		ss.s.security.Stuck = false
+		ss.s.security.RaceNext = true
 	}
 	ss.s.publishSecurityEventLocked(securityPacket)
 	ss.s.mu.Unlock()

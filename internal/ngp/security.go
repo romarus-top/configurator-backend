@@ -14,7 +14,22 @@ func securityCallError(err error) error {
 	return ToProblem(err)
 }
 
+// Roles — роли NGP без служебной роли бакенда (ServiceRoleID): её не показывают снимок прав и сброс.
 func (c *Conn) Roles(ctx context.Context) ([]Role, error) {
+	roles, err := c.allRoles(ctx)
+	if err != nil {
+		return nil, err
+	}
+	result := roles[:0]
+	for _, role := range roles {
+		if role.ID != ServiceRoleID {
+			result = append(result, role)
+		}
+	}
+	return result, nil
+}
+
+func (c *Conn) allRoles(ctx context.Context) ([]Role, error) {
 	var result []Role
 	token := ""
 	for range 10000 {
@@ -170,8 +185,7 @@ func (c *Conn) ChangeSecurityConfig(ctx context.Context, change SecurityChange) 
 	if change.TrustedIPFilters != nil {
 		req.ModifiedTrustedIpList = &securitypb.IPFiltersModification{Method: securitypb.EModificationMethod_MM_OVERWRITE_DATA, Data: ipFiltersToProto(change.TrustedIPFilters)}
 	}
-	_, err := c.sec.ChangeConfig(ctx, req)
-	return securityCallError(err)
+	return c.changeSecurity(ctx, req, &change)
 }
 
 func integrityModesToProto(modes []SystemIntegrityReactionMode) []securitypb.ESystemIntegrityReactionMode {
@@ -201,8 +215,7 @@ func (c *Conn) SetPasswords(ctx context.Context, users []PasswordAssignment) err
 			MustChangePassword: assignment.MustChangePassword,
 		})
 	}
-	_, err := c.sec.ChangeConfig(ctx, req)
-	return securityCallError(err)
+	return c.changeSecurity(ctx, req, nil)
 }
 
 func (c *Conn) SetGlobalPermissions(ctx context.Context, permissions map[string]GlobalPermissions) error {
