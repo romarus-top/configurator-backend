@@ -56,14 +56,22 @@ type FixtureHistory struct {
 
 // FixtureAccess — раздел access набора. Группы и каталоги сброс не загружает (П-32-2, П-32-3).
 type FixtureAccess struct {
-	Roles   []FixtureRole
-	Users   []FixtureUser
-	History []FixtureHistory
+	Roles             []FixtureRole
+	Users             []FixtureUser
+	History           []FixtureHistory
+	referenceAccess   json.RawMessage
+	referenceFeatures []string
 }
 
 // ParseFixtureAccess читает раздел access набора.
 func ParseFixtureAccess(fixture []byte) (FixtureAccess, error) {
 	var raw struct {
+		Reference struct {
+			Access       json.RawMessage `json:"access"`
+			Capabilities struct {
+				Features []string `json:"features"`
+			} `json:"capabilities"`
+		} `json:"reference"`
 		Access struct {
 			Roles   []json.RawMessage `json:"roles"`
 			Users   []json.RawMessage `json:"users"`
@@ -74,6 +82,7 @@ func ParseFixtureAccess(fixture []byte) (FixtureAccess, error) {
 		return FixtureAccess{}, fmt.Errorf("раздел access набора не разобран: %w", err)
 	}
 	var fx FixtureAccess
+	fx.referenceAccess, fx.referenceFeatures = raw.Reference.Access, raw.Reference.Capabilities.Features
 	for _, item := range raw.Access.Roles {
 		var role FixtureRole
 		if err := json.Unmarshal(item, &role); err != nil || role.ID == "" {
@@ -167,16 +176,18 @@ type AccessPlan struct {
 	Users       []PlannedUser
 	Protected   []ProtectedUser
 	// Current — модель NGP, от которой построен план: назначения для разницы (ApplyAccessPlan).
-	Current   CurrentAccess
-	history   []FixtureHistory
-	passwords map[string]access.PasswordFlags
+	Current           CurrentAccess
+	history           []FixtureHistory
+	passwords         map[string]access.PasswordFlags
+	referenceAccess   json.RawMessage
+	referenceFeatures []string
 }
 
 // PlanAccess строит изменения: роли и пользователи стенда вне набора удаляются, кроме
 // встроенной роли и защищённых учёток; роли и пользователи набора создаются или правятся.
 // protected — логины вне desired.json, которые сброс не трогает (системный аккаунт К-32 и З-1).
 func PlanAccess(fx FixtureAccess, stand []StandUser, protected []string, cur CurrentAccess) (AccessPlan, error) {
-	plan := AccessPlan{RoleUIDs: map[string]string{}, Current: cur, passwords: map[string]access.PasswordFlags{}, history: fx.History}
+	plan := AccessPlan{RoleUIDs: map[string]string{}, Current: cur, passwords: map[string]access.PasswordFlags{}, history: fx.History, referenceAccess: fx.referenceAccess, referenceFeatures: fx.referenceFeatures}
 
 	builtin := ""
 	for _, role := range fx.Roles {
@@ -296,7 +307,7 @@ func PlanAccess(fx FixtureAccess, stand []StandUser, protected []string, cur Cur
 }
 
 // Seed — записи SharedKV после сброса: соответствие uid ролей (только отличные от uid набора),
-// признаки паролей и история набора.
+// признаки паролей, справочник прав и история набора.
 func (p AccessPlan) Seed() ([]ngp.KVRecord, error) {
 	roles := map[string]string{}
 	for fixtureID, uid := range p.RoleUIDs {
@@ -313,6 +324,17 @@ func (p AccessPlan) Seed() ([]ngp.KVRecord, error) {
 		return nil, err
 	}
 	records := []ngp.KVRecord{{Key: access.RolesMapKey, Value: rolesValue}, {Key: access.PasswordsKey, Value: passwordsValue}}
+	if len(p.referenceAccess) > 0 {
+		referenceValue, err := json.Marshal(struct {
+			V       int             `json:"v"`
+			Access  json.RawMessage `json:"access"`
+			Feature []string        `json:"features"`
+		}{1, p.referenceAccess, p.referenceFeatures})
+		if err != nil {
+			return nil, err
+		}
+		records = append(records, ngp.KVRecord{Key: access.ReferenceKey, Value: referenceValue})
+	}
 	seen := map[string]bool{}
 	for _, entry := range p.history {
 		key := access.HistoryKey(entry.At, entry.ID)

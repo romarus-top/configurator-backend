@@ -243,7 +243,15 @@ type fixtureFile struct {
 	Timezone   string `json:"timezone"`
 	CapturedAt string `json:"capturedAt"`
 	Reference  struct {
+		Capabilities struct {
+			Features []string `json:"features"`
+		} `json:"capabilities"`
 		Access struct {
+			Features       []string               `json:"features"`
+			Levels         map[string][]string    `json:"levels"`
+			Restrictions   []string               `json:"restrictions"`
+			Plugins        []string               `json:"plugins"`
+			LoginSchedules []int                  `json:"loginSchedules"`
 			PasswordPolicy *FixturePasswordPolicy `json:"passwordPolicy"`
 		} `json:"access"`
 	} `json:"reference"`

@@ -19,6 +19,14 @@ const (
 	// CellHistoryPrefix — записи cellHistory: CellHistoryPrefix + <время RFC 3339> + "-" + <id>.
 	// Отдельный префикс не смешивает курсоры двух перечней и сохраняет сортировку новыми первыми.
 	CellHistoryPrefix = "access/cell-history/"
+	// SpreadKey — расхождение объектных прав и желаемые значения для retryClusters (В-133).
+	// Cluster один на систему NGP: внешний uid домена. Retry хранит uid роли контракта, имя узла NGP,
+	// внешний uid сервера и права только этого узла, поэтому повтор не перезаписывает остальные узлы.
+	SpreadKey = "access/spread"
+	// ReferenceKey — справочник access и capabilities.features текущего набора стенда. Без записи
+	// проверка использует встроенный reference; сброс стенда пишет её, чтобы fixturePatch действовал
+	// и на проверку applyAccess, а не только на набор поддельного NGP.
+	ReferenceKey = "access/reference"
 )
 
 // BuiltinAdminRoleID — фиксированный UUID встроенной роли администратора NGP

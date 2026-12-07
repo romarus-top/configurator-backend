@@ -18,6 +18,7 @@ const (
 	accessRolesMapKey    = "access/roles-map"
 	accessPasswordsKey   = "access/passwords"
 	accessHistoryPrefix  = "access/history/"
+	accessReferenceKey   = "access/reference"
 	accessRecordVersion  = 1
 	fixtureHistoryFormat = "строка access.history набора %d: нет id или at"
 )
@@ -57,7 +58,7 @@ func checkFixtureRoles(doc any) error {
 }
 
 // accessSeeds — записи SharedKV прав набора: соответствие uid роли «Администратор» набора встроенной
-// роли NGP (В-136), признаки паролей (В-130) и история набора как есть (план 3.2, раздел 3.3).
+// роли NGP (В-136), признаки паролей (В-130), справочник applyAccess и история набора как есть.
 func accessSeeds(f *fixtureFile, adminFixtureRoleID string) ([]SharedKVSeed, error) {
 	roles := map[string]string{}
 	if adminFixtureRoleID != "" && adminFixtureRoleID != builtinAdminRole {
@@ -85,9 +86,18 @@ func accessSeeds(f *fixtureFile, adminFixtureRoleID string) ([]SharedKVSeed, err
 	if err != nil {
 		return nil, err
 	}
+	referenceValue, err := json.Marshal(struct {
+		V       int         `json:"v"`
+		Access  interface{} `json:"access"`
+		Feature []string    `json:"features"`
+	}{accessRecordVersion, f.Reference.Access, f.Reference.Capabilities.Features})
+	if err != nil {
+		return nil, err
+	}
 	seeds := []SharedKVSeed{
 		{Prefix: accessKVPrefix, Key: encodeKVKey(accessRolesMapKey), Value: rolesValue},
 		{Prefix: accessKVPrefix, Key: encodeKVKey(accessPasswordsKey), Value: usersValue},
+		{Prefix: accessKVPrefix, Key: encodeKVKey(accessReferenceKey), Value: referenceValue},
 	}
 	seen := map[string]bool{}
 	for i, raw := range f.Access.History {

@@ -4,13 +4,14 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"sync/atomic"
 	"time"
 
 	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 )
 
-// Security — чтение модели безопасности NGP, необходимое снимку и перечням.
+// Security — чтение и запись модели безопасности NGP, необходимые снимку и applyAccess.
 type Security interface {
 	Roles(ctx context.Context) ([]ngp.Role, error)
 	Users(ctx context.Context, page ngp.UserPage) (ngp.UsersPage, error)
@@ -22,6 +23,11 @@ type Security interface {
 	UserGlobalPermissions(ctx context.Context) (map[string]ngp.GlobalPermissions, error)
 	EnumerateNodes(ctx context.Context) ([]ngp.NodeInfo, error)
 	ChangeSecurityConfig(ctx context.Context, change ngp.SecurityChange) error
+	SetPasswords(ctx context.Context, users []ngp.PasswordAssignment) error
+	SetGlobalPermissions(ctx context.Context, permissions map[string]ngp.GlobalPermissions) error
+	SetGroupsPermissions(ctx context.Context, permissions map[string]map[string]ngp.GroupPermissions) ([]string, error)
+	SetMacrosPermissions(ctx context.Context, roleID string, permissions map[string]ngp.MacrosAccess) error
+	SetObjectPermissions(ctx context.Context, node string, permissions map[string]ngp.ObjectsPermissions) ([]string, error)
 }
 
 // KV — записи модели прав в SharedKV.
@@ -42,15 +48,22 @@ type Service struct {
 	versions *VersionStore
 	Log      *slog.Logger
 	Now      func() time.Time
+	// Lease — срок захвата applyAccess (ADR-030, по умолчанию 30 с).
+	Lease time.Duration
+	// Instance — первая часть owner захвата; вторая — id запроса.
+	Instance string
+	// Publisher — поток entity.changed; *sse.Hub подходит.
+	Publisher   ApplyPublisher
+	lastVersion atomic.Value
 }
 
-// New создает службу чтения модели прав.
+// New создает службу модели прав.
 func New(security Security, kv KV, do Do) *Service {
 	now := time.Now
 	if do == nil {
 		do = func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }
 	}
-	s := &Service{security: security, kv: kv, do: do, Log: slog.Default(), Now: now}
+	s := &Service{security: security, kv: kv, do: do, Log: slog.Default(), Now: now, Lease: 30 * time.Second, Instance: "access"}
 	s.versions = NewVersionStore(kv, func() time.Time { return s.Now() })
 	return s
 }
@@ -92,10 +105,13 @@ func (s *Service) Snapshot(ctx context.Context, _ ngp.Session, idx *index.Index)
 	}); err != nil {
 		return Snapshot{}, fmt.Errorf("наблюдение версии прав: %w", err)
 	}
-	roles := make([]Role, 0, len(model.roles))
-	for _, role := range model.roles {
-		converted := model.contractRole(role, model.objects[role.ID])
-		roles = append(roles, converted)
+	var spread storedSpread
+	if err := s.do(ctx, func(system context.Context) error {
+		var err error
+		spread, err = s.readSpread(system)
+		return err
+	}); err != nil {
+		return Snapshot{}, fmt.Errorf("чтение расхождения прав: %w", err)
 	}
-	return Snapshot{Version: record.Version(), Roles: roles, Catalogs: []any{}}, nil
+	return snapshotFromModel(record, model, spread), nil
 }

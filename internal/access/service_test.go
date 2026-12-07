@@ -153,7 +153,8 @@ func (f *fakeNGP) KVCommit(_ context.Context, set []ngp.KVRecord) (ngp.KVCommitR
 		}
 		revision := "1"
 		if exists {
-			revision = "2"
+			n, _ := strconv.Atoi(current.Revision)
+			revision = strconv.Itoa(n + 1)
 		}
 		f.kv[record.Key] = ngp.KVRecord{Key: record.Key, Revision: revision, Value: append([]byte(nil), record.Value...)}
 		updated = append(updated, ngp.KVRecord{Key: record.Key, Revision: revision})

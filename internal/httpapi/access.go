@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -24,6 +25,13 @@ func accessHandlers(service *access.Service, sessions, system Sessions, source I
 		})
 	}
 	return map[string]http.Handler{
+		"applyAccess": accessHTTP(service, sessions, system, source, true, func(ctx context.Context, session ngp.Session, idx *index.Index, r *http.Request) (any, error) {
+			var req access.ApplyRequest
+			if err := json.NewDecoder(io.LimitReader(r.Body, 16<<20)).Decode(&req); err != nil {
+				return nil, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "тело applyAccess не разобрано")
+			}
+			return service.Apply(ctx, session, req, idx)
+		}),
 		"getAccess": accessHTTP(service, sessions, system, source, true, func(ctx context.Context, session ngp.Session, idx *index.Index, r *http.Request) (any, error) {
 			return service.Snapshot(ctx, session, idx)
 		}),
@@ -85,6 +93,8 @@ func accessHTTP(service *access.Service, sessions, system Sessions, source Index
 			// Ответ — пользователь, ETag — версия снимка прав (../consolem/tests/api-access.js:717-740).
 			w.Header().Set("ETag", strconv.Quote(v.Version))
 			body = v.User
+		case access.ApplyResult:
+			w.Header().Set("ETag", strconv.Quote(v.Version))
 		}
 		writeHandlerJSON(w, body)
 	})

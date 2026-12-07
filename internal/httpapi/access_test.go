@@ -243,10 +243,26 @@ type accessWriteEnv struct {
 }
 
 func newAccessWriteEnv(t *testing.T) accessWriteEnv {
+	return newAccessWriteEnvFixture(t, "")
+}
+
+func newAccessWriteEnvFixture(t *testing.T, fixturePatch string) accessWriteEnv {
 	t.Helper()
 	var f restartableFake
 	f.start(t)
 	t.Cleanup(func() { stopTreeFake(t, &f) })
+	if fixturePatch != "" {
+		ctl := httptest.NewServer(f.server.ControlHandler())
+		t.Cleanup(ctl.Close)
+		resp, err := http.Post(ctl.URL+"/control/reset", "application/json", strings.NewReader(`{"fixture":"one-domain","freezeClock":false,"fixturePatch":`+fixturePatch+`}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
+			t.Fatalf("fixturePatch: %d", resp.StatusCode)
+		}
+	}
 	conn := f.conn(t)
 	system := SystemDo(NewSystemLogin(conn, "root", devPassword, time.Now))
 	h, _ := newTestServerWith(t, Deps{

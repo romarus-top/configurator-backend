@@ -41,6 +41,7 @@ import (
 
 func main() {
 	listen := flag.String("listen", "127.0.0.1:18081", "адрес и порт HTTP-сервера")
+	accessLease := flag.Duration("access-lease", 30*time.Second, "срок захвата версии applyAccess")
 	flag.Parse()
 
 	log := slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("service", "configurator")
@@ -105,6 +106,7 @@ func main() {
 		deps.Sessions = httpapi.NewDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password, time.Now)
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		deps.Access = access.New(conn, conn, httpapi.SystemDo(system))
+		deps.Access.Lease = *accessLease
 		deps.System = system
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
@@ -135,6 +137,8 @@ func main() {
 		visibility := httpapi.AllVisible{}
 		deps.Hub = httpapi.NewVisibleHub(deps.Stream, deps.Sessions, visibility)
 		instance := sse.RandomClientID()[:8]
+		deps.Access.Instance = instance
+		deps.Access.Publisher = deps.Hub
 		discoveryOptions := discovery.Options{
 			Instance: instance, Publisher: deps.Hub, Do: httpapi.ExportSessionDo(deps.Sessions), Log: log,
 		}
@@ -213,6 +217,9 @@ func main() {
 	}
 	if discoveryService != nil {
 		go pollDiscovery(ctx, discoveryService)
+	}
+	if deps.Access != nil {
+		go pollAccess(ctx, deps.Access)
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere

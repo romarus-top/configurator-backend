@@ -52,7 +52,9 @@ func (s *Server) changeSecurityConfig(ctx context.Context, req *securitypb.Chang
 		s.syncLegacyUsersLocked()
 		s.publishSecurityEventLocked(securityPacket)
 	}
-	hold := mainChanged && len(req.GetModifiedUserPasswords()) > 0 && s.security.HoldBetween
+	// Для ADR-030 удержание после основного пакета нужно и без паролей в этом RPC:
+	// applyAccess вызывает SetPasswords отдельно после ChangeConfig.
+	hold := mainChanged && s.security.HoldBetween
 	var release chan struct{}
 	if hold {
 		release = make(chan struct{})

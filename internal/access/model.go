@@ -40,6 +40,7 @@ type Role struct {
 	KindAccess        map[string]string            `json:"kindAccess"`
 	FolderAccess      map[string]map[string]string `json:"folderAccess"`
 	ObjectAccessCount int                          `json:"objectAccessCount"`
+	Spread            []RoleSpread                 `json:"spread,omitempty"`
 }
 
 // User — пользователь контракта в listAccessUsers.
@@ -76,6 +77,7 @@ type securityModel struct {
 	global      map[string]ngp.GlobalPermissions
 	folders     map[string]map[string]ngp.GroupPermissions
 	objects     map[string][]RoleObject
+	macroUID    map[string]string
 	roleUID     map[string]string
 	ngpRoleUID  map[string]string
 	idx         *index.Index
@@ -88,7 +90,7 @@ func (s *Service) readModel(ctx context.Context, idx *index.Index) (*securityMod
 		return nil, fmt.Errorf("роли: %w", err)
 	}
 	slices.SortFunc(roles, func(a, b ngp.Role) int { return strings.Compare(a.ID, b.ID) })
-	m := &securityModel{roles: roles, global: map[string]ngp.GlobalPermissions{}, folders: map[string]map[string]ngp.GroupPermissions{}, objects: map[string][]RoleObject{}, idx: idx, log: s.Log}
+	m := &securityModel{roles: roles, global: map[string]ngp.GlobalPermissions{}, folders: map[string]map[string]ngp.GroupPermissions{}, objects: map[string][]RoleObject{}, macroUID: map[string]string{}, idx: idx, log: s.Log}
 	if err := m.readRoleMap(ctx, s.kv); err != nil {
 		return nil, err
 	}
@@ -116,7 +118,7 @@ func (s *Service) readModel(ctx context.Context, idx *index.Index) (*securityMod
 			return nil, err
 		}
 		m.folders[role.ID] = folders
-		objects, err := s.readRoleObjects(ctx, role.ID, requests, m.objectUID)
+		objects, err := s.readRoleObjects(ctx, role.ID, requests, m.objectUID, m.macroUID)
 		if err != nil {
 			return nil, err
 		}
@@ -229,6 +231,10 @@ func (m *securityModel) contractRole(native ngp.Role, objects []RoleObject) Role
 	addDerivedKindLevels(out.KindAccess)
 	out.FolderAccess = map[string]map[string]string{}
 	for groupID, folder := range m.folders[native.ID] {
+		if folder.CameraAccess == ngp.CameraUnspecified && folder.MicrophoneAccess == ngp.MicrophoneUnspecified &&
+			folder.AcfaAccess == ngp.AcfaUnspecified && folder.TelemetryPriority == ngp.TelemetryUnspecified {
+			continue
+		}
 		levels := map[string]string{
 			"cam":  reverseLevel(folder.CameraAccess, cameraLevels),
 			"mic":  reverseLevel(folder.MicrophoneAccess, micLevels),
@@ -312,7 +318,7 @@ func (m *securityModel) hashes() Hashes {
 	return Hashes{Snapshot: hashGroup(snapshot), Rights: hashGroup(rights), Policy: hashGroup(m.policies)}
 }
 
-func (s *Service) readRoleObjects(ctx context.Context, roleID string, requests map[string]ngp.ObjectIDs, objectUID func(string) string) ([]RoleObject, error) {
+func (s *Service) readRoleObjects(ctx context.Context, roleID string, requests map[string]ngp.ObjectIDs, objectUID func(string) string, macroUID map[string]string) ([]RoleObject, error) {
 	byID := map[string]RoleObject{}
 	for node, ids := range requests {
 		permissions, unreachable, err := s.security.ObjectPermissions(ctx, node, roleID, ids)
@@ -335,6 +341,8 @@ func (s *Service) readRoleObjects(ctx context.Context, roleID string, requests m
 		return nil, err
 	}
 	for _, macro := range macros {
+		macroKey := "macro:" + extid.FromNGP(macro.ID)
+		macroUID[macroKey] = macro.ID
 		if macro.Access == ngp.MacrosUnspecified || macro.Inherited {
 			continue
 		}
