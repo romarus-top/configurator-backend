@@ -147,6 +147,47 @@ class StandFixtureTests(unittest.TestCase):
         other = next(u for u in users if u["id"] != result["me"]["userId"] and u["enabled"])
         self.assertEqual("root2", other["login"])
 
+    def test_stand_users_take_id_name_email_from_backend(self):
+        """ПС-7 приёмки 3.2: id, имя и почта учёток стенда — из GET /access/users, а не uuid5 и шаблон."""
+        original = original_fixture()
+        original["access"]["users"] = [
+            {"id": OLD_USER, "login": "root", "enabled": True, "roleIds": ["admin-role"], "email": "a@b"},
+            {"id": "op", "login": "op", "name": "Оператор", "enabled": True, "roleIds": ["operator-role"], "email": "op@x"},
+        ]
+        stand_users = [{"login": "root", "role": "admin"}, {"login": "u1", "role": "operator"}]
+        backend_users = [
+            {"id": NEW_USER, "login": "root", "name": "root", "email": "", "enabled": True, "roleIds": ["admin-role"]},
+            {"id": "947c9c8d-d39f-43bd-8012-0b668d7d0ab6", "login": "U1", "name": "u1", "email": "", "enabled": True, "roleIds": ["operator-role"]},
+        ]
+        result = stand_fixture.build_fixture(original, backend_units(), me_body(), stand_users, backend_users)
+
+        users = result["access"]["users"]
+        self.assertEqual(["root", "u1", "op"], [u["login"] for u in users], "учётки стенда первыми, затем пользователи набора")
+        self.assertEqual("op@x", users[2]["email"])
+        self.assertEqual(NEW_USER, users[0]["id"])
+        self.assertEqual(["947c9c8d-d39f-43bd-8012-0b668d7d0ab6", "u1", ""], [users[1][k] for k in ("id", "name", "email")])
+        self.assertEqual("u1", users[1]["login"])
+        self.assertEqual(["operator-role"], users[1]["roleIds"])
+
+    def test_stand_user_missing_in_backend_is_refused(self):
+        stand_users = [{"login": "root", "role": "admin"}, {"login": "u1", "role": "operator"}]
+        original = original_fixture()
+        original["access"]["users"].append({"id": "op", "login": "op", "enabled": True, "roleIds": ["operator-role"]})
+        with self.assertRaises(stand_fixture.Refusal):
+            stand_fixture.build_fixture(original, backend_units(), me_body(), stand_users, [{"id": NEW_USER, "login": "root"}])
+
+    def test_role_folder_and_object_access_cleared(self):
+        """ПС-8 приёмки 3.2: права ролей на папки и объекты сброс стенда не пишет — в наборе их нет."""
+        original = original_fixture()
+        original["access"]["roles"] = [
+            {"id": "r1", "folderAccess": {OLD_DOMAIN: {"cam": "FULL"}}, "objectAccess": {"x": {"cam": "MON"}, "macro:m": {"macro": "FULL"}}},
+            {"id": "r2"},
+        ]
+        result = stand_fixture.build_fixture(original, backend_units(), me_body())
+
+        self.assertEqual([{}, None], [r.get("folderAccess") for r in result["access"]["roles"]])
+        self.assertEqual([{}, None], [r.get("objectAccess") for r in result["access"]["roles"]])
+
     def test_stand_users_without_me_are_refused(self):
         with self.assertRaises(stand_fixture.Refusal):
             stand_fixture.build_fixture(original_fixture(), backend_units(), me_body(), [{"login": "root2", "role": "admin"}])
@@ -204,6 +245,12 @@ class StandFixtureMainTests(unittest.TestCase):
                 if self.path == "/me":
                     self.send_json(me)
                     return
+                if self.path.startswith("/access/users"):
+                    self.send_json({"items": [
+                        {"id": NEW_USER, "login": "root", "name": "root", "email": ""},
+                        {"id": "root2-ngp-id", "login": "root2", "name": "root2", "email": ""},
+                    ]})
+                    return
                 query = parse_qs(urlparse(self.path).query)
                 if query.get("cursor") == ["next"]:
                     self.send_json({"items": units[2:]})
@@ -248,7 +295,8 @@ class StandFixtureMainTests(unittest.TestCase):
                 self.assertEqual("keep\n", (out / "api/keep.txt").read_text(encoding="utf-8"))
                 generated = json.loads((out / "api/fixtures/one-domain.json").read_text(encoding="utf-8"))
                 self.assertEqual(units, generated["units"])
-                self.assertEqual(["root", "root2"], [u["login"] for u in generated["access"]["users"]])
+                self.assertEqual(["root", "root2", "admin"], [u["login"] for u in generated["access"]["users"]])
+                self.assertEqual("root2-ngp-id", generated["access"]["users"][1]["id"])
                 script = (out / "api/fixture.js").read_text(encoding="utf-8")
                 self.assertIn('"demo":{"marker":1}', script)
                 self.assertIn(NEW_CAMERA, script)

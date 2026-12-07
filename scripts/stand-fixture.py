@@ -63,6 +63,34 @@ def request_json(backend, method, path, body=None):
         raise Refusal(f"{method} {path}: {exc}") from exc
 
 
+def read_pages(backend, path, query=None):
+    items, cursor, seen = [], None, set()
+    while True:
+        params = dict(query or {})
+        if cursor is not None:
+            params["cursor"] = cursor
+        page = request_json(backend, "GET", path + "?" + urllib.parse.urlencode(params))
+        if not isinstance(page.get("items"), list):
+            raise Refusal(f"GET {path}: в ответе нет списка items")
+        items.extend(page["items"])
+        cursor = page.get("nextCursor")
+        if not cursor:
+            return items
+        if cursor in seen:
+            raise Refusal(f"GET {path}: повторился nextCursor {cursor}")
+        seen.add(cursor)
+
+
+def read_access_users(backend):
+    """Пользователи NGP по GET /access/users (3.2); None — бакенд операцию не объявил (404)."""
+    try:
+        return read_pages(backend, "/access/users", {"limit": "1000"})
+    except Refusal as exc:
+        if "HTTP 404" in str(exc):
+            return None
+        raise
+
+
 def read_backend(backend):
     request_json(backend, "POST", "/test/reset", {"fixture": "one-domain", "freezeClock": False})
     me = request_json(backend, "GET", "/me")
@@ -141,11 +169,11 @@ def validate_unit_links(units, original):
                     check(value.get("uid"), f"/inherited/{name}/uid")
 
 
-# Пространство имён uuid5 для id учёток стенда: бакенд отдаёт id только текущей учётки (/me).
+# Пространство имён uuid5 для id учёток стенда, если бакенд не отдаёт GET /access/users (до 3.2).
 STAND_USER_NS = uuid.UUID("5e7a2c1d-0000-4000-8000-00000000c0de")
 
 
-def stand_access_users(original_users, current, stand_users):
+def stand_access_users(original_users, current, stand_users, backend_users=None):
     """Учётки стенда вместо пользователей one-domain (план С, 3.5; находка Б-2).
 
     Текущая учётка (/me) — первой, остальные — в порядке desired.json: тест actAs берёт
@@ -157,6 +185,7 @@ def stand_access_users(original_users, current, stand_users):
         raise Refusal(f"desired.json: нет учётки текущего входа {current['login']}")
     admin = next((u for u in original_users if u.get("login") == current["login"]), original_users[0])
     narrow = next((u for u in original_users if u.get("roleIds") != admin.get("roleIds")), None)
+    by_login = {u["login"].lower(): u for u in backend_users or [] if u.get("login")}
     result = []
     for wanted in stand_users:
         if wanted["login"] == current["login"]:
@@ -171,19 +200,43 @@ def stand_access_users(original_users, current, stand_users):
                 "name": wanted["login"],
                 "enabled": True,
             }
+        if backend_users is not None and wanted["login"] != current["login"]:
+            # ПС-7 приёмки 3.2: тест под actAs ищет себя в снимке по id набора; id, имя и почта —
+            # как у учётки в NGP (GET /access/users), а не uuid5 и шаблон one-domain.
+            backend = by_login.get(wanted["login"].lower())
+            if backend is None:
+                raise Refusal(f"GET /access/users: нет учётки стенда {wanted['login']}")
+            fields = {"id": backend["id"], "login": wanted["login"], "name": backend.get("name", wanted["login"]),
+                      "email": backend.get("email", ""), "enabled": True}
         user = copy.deepcopy(template)
         user.update(fields)
         result.append(user)
+    if backend_users is not None:
+        # ПС-7 приёмки 3.2: с 3.2 сброс заводит в NGP пользователей one-domain с их id, кроме учёток
+        # стенда (internal/standreset/access.go, PlanAccess) — в наборе они идут после учёток стенда.
+        taken = {user["login"].lower() for user in result} | {current["login"].lower()}
+        result.extend(copy.deepcopy(u) for u in original_users if u.get("login", "").lower() not in taken)
     return result
 
 
-def build_fixture(original, units, me, stand_users=None):
+def clear_role_rights(roles):
+    """ПС-8 приёмки 3.2: права ролей на папки и объекты сброс стенда в NGP не пишет
+    (internal/standreset/access_ngp.go, NGPAccess) — в наборе стенда их нет, иначе тест ждёт
+    объекты роли, которых у стенда нет."""
+    for role in roles:
+        for name in ("folderAccess", "objectAccess"):
+            if name in role:
+                role[name] = {}
+
+
+def build_fixture(original, units, me, stand_users=None, backend_users=None):
     result = copy.deepcopy(original)
     validate_unit_links(units, original)
     result["units"] = copy.deepcopy(units)
     result["timezone"] = me["timezone"]
     result["me"] = {"userId": me["userId"]}
 
+    clear_role_rights(result["access"].get("roles", []))
     users = result["access"]["users"]
     current = {
         "id": me["userId"],
@@ -192,7 +245,7 @@ def build_fixture(original, units, me, stand_users=None):
         "enabled": True,
     }
     if stand_users is not None:
-        result["access"]["users"] = stand_access_users(users, current, stand_users)
+        result["access"]["users"] = stand_access_users(users, current, stand_users, backend_users)
         return result
     for index, user in enumerate(users):
         if user.get("login") == me["login"]:
@@ -276,7 +329,7 @@ def print_summary(original, fixture):
     print("me: заменён по GET /me; timezone: заменён по GET /me")
     current = fixture["me"]["userId"]
     logins = ", ".join(user["login"] for user in fixture["access"]["users"])
-    print(f"access.users: учётки стенда из desired.json ({logins}); остальной access оставлен")
+    print(f"access.users: учётки стенда из desired.json ({logins}); у ролей folderAccess и objectAccess очищены; остальной access оставлен")
     for name, value in original.items():
         if name in ("units", "me", "timezone", "access"):
             continue
@@ -311,7 +364,8 @@ def main(argv=None):
         original = json.loads((CONSOLEM / "api/fixtures/one-domain.json").read_text(encoding="utf-8"))
         stand_users = json.loads(Path(args.desired).read_text(encoding="utf-8"))["users"]
         units, me = read_backend(args.backend)
-        fixture = build_fixture(original, units, me, stand_users)
+        backend_users = read_access_users(args.backend)
+        fixture = build_fixture(original, units, me, stand_users, backend_users)
         write_output(Path(args.out), fixture)
         print_summary(original, fixture)
         return 0

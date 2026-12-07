@@ -144,6 +144,9 @@ func (ss securityServer) ListObjectPermissions(ctx context.Context, req *securit
 	if err := ss.s.ensureRightsSetup(ctx, securitypb.EUserRightsSetupAccess_USER_RIGHTS_SETUP_ACCESS_DEVICES_RIGHTS_ONLY); err != nil {
 		return nil, err
 	}
+	if err := checkObjectNames(req.GetVideowallIds()); err != nil {
+		return nil, err
+	}
 	ss.s.mu.Lock()
 	defer ss.s.mu.Unlock()
 	role := ss.s.security.Roles[req.GetRoleId()]

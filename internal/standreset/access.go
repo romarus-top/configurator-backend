@@ -61,6 +61,8 @@ type FixtureAccess struct {
 	History           []FixtureHistory
 	referenceAccess   json.RawMessage
 	referenceFeatures []string
+	// passwordMinLength — reference.access.passwordPolicy.minLength набора (ПС-6); 0 — не задана.
+	passwordMinLength int64
 }
 
 // ParseFixtureAccess читает раздел access набора.
@@ -83,6 +85,17 @@ func ParseFixtureAccess(fixture []byte) (FixtureAccess, error) {
 	}
 	var fx FixtureAccess
 	fx.referenceAccess, fx.referenceFeatures = raw.Reference.Access, raw.Reference.Capabilities.Features
+	if len(raw.Reference.Access) > 0 {
+		var ref struct {
+			PasswordPolicy struct {
+				MinLength int64 `json:"minLength"`
+			} `json:"passwordPolicy"`
+		}
+		if err := json.Unmarshal(raw.Reference.Access, &ref); err != nil {
+			return FixtureAccess{}, fmt.Errorf("reference.access набора не разобран: %w", err)
+		}
+		fx.passwordMinLength = ref.PasswordPolicy.MinLength
+	}
 	for _, item := range raw.Access.Roles {
 		var role FixtureRole
 		if err := json.Unmarshal(item, &role); err != nil || role.ID == "" {
@@ -181,13 +194,15 @@ type AccessPlan struct {
 	passwords         map[string]access.PasswordFlags
 	referenceAccess   json.RawMessage
 	referenceFeatures []string
+	// PasswordMinLength — длина пароля политики NGP после сброса (ПС-6); 0 — политику не трогать.
+	PasswordMinLength int64
 }
 
 // PlanAccess строит изменения: роли и пользователи стенда вне набора удаляются, кроме
 // встроенной роли и защищённых учёток; роли и пользователи набора создаются или правятся.
 // protected — логины вне desired.json, которые сброс не трогает (системный аккаунт К-32 и З-1).
 func PlanAccess(fx FixtureAccess, stand []StandUser, protected []string, cur CurrentAccess) (AccessPlan, error) {
-	plan := AccessPlan{RoleUIDs: map[string]string{}, Current: cur, passwords: map[string]access.PasswordFlags{}, history: fx.History, referenceAccess: fx.referenceAccess, referenceFeatures: fx.referenceFeatures}
+	plan := AccessPlan{RoleUIDs: map[string]string{}, Current: cur, passwords: map[string]access.PasswordFlags{}, history: fx.History, referenceAccess: fx.referenceAccess, referenceFeatures: fx.referenceFeatures, PasswordMinLength: fx.passwordMinLength}
 
 	builtin := ""
 	for _, role := range fx.Roles {

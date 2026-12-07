@@ -555,10 +555,16 @@ func nativeObject(model *securityModel, object string) (native string, entry ind
 	if strings.HasPrefix(object, "plug:") {
 		return strings.TrimPrefix(object, "plug:"), index.Entry{}, true
 	}
-	uid := strings.TrimPrefix(object, "vw:")
+	uid, videowall := strings.CutPrefix(object, "vw:")
 	entry, ok = entryByUID(model.idx, uid)
 	if !ok {
 		return "", index.Entry{}, false
+	}
+	if videowall {
+		if entry.Kind != "server" {
+			return "", index.Entry{}, false
+		}
+		return videowallObjectID(index.NodeNameOf(entry)), entry, true
 	}
 	return entry.NGPUID, entry, true
 }

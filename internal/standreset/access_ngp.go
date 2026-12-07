@@ -204,6 +204,10 @@ func (n *NGPAccess) ApplyAccessPlan(ctx context.Context, plan AccessPlan) error 
 		}
 	}
 
+	if err := n.resetPasswordMinLength(ctx, plan.PasswordMinLength); err != nil {
+		return err
+	}
+
 	// Встроенную роль пропускаем: сброс идёт под системной учёткой с этой ролью, а свои глобальные
 	// права NGP менять не даёт (../ngp.axxon/BL/NativeBL/SecurityService.cpp:2765-2779). Её права —
 	// неограниченный доступ, как у роли global.unr набора.
@@ -240,6 +244,37 @@ func (n *NGPAccess) ApplyAccessPlan(ctx context.Context, plan AccessPlan) error 
 	}
 	if err := n.Store.SetGlobalPermissions(ctx, global); err != nil {
 		return fmt.Errorf("глобальные права ролей: %w", err)
+	}
+	return nil
+}
+
+// resetPasswordMinLength приводит длину пароля политики NGP к набору (ПС-6 приёмки 3.2): на стенде
+// NGP хранит 1, а контракт требует от 8 (../consolem/api/openapi.json:20932-20938). Сложность сброс не
+// трогает: PASSWORD и LOGIN_AND_PASSWORD в NGP строже контракта, а второй ещё и проверяет логины
+// записываемых пользователей (../ngp.axxon/BL/NativeBL/SecurityService.cpp:72-123, :309-330).
+// Политика пишется, только если длина разошлась (ПС-2).
+func (n *NGPAccess) resetPasswordMinLength(ctx context.Context, want int64) error {
+	reader, ok := n.Store.(interface {
+		Policies(context.Context) (ngp.Policies, error)
+	})
+	if want <= 0 || !ok {
+		return nil
+	}
+	cur, err := reader.Policies(ctx)
+	if err != nil {
+		return fmt.Errorf("чтение политики паролей: %w", err)
+	}
+	if cur.Password == nil {
+		return fmt.Errorf("политика паролей NGP пуста: длину %d записать не к чему", want)
+	}
+	if cur.Password.MinimumPasswordLength == want {
+		return nil
+	}
+	next := *cur.Password
+	n.logger().Info("сброс прав: длина пароля политики", "was", next.MinimumPasswordLength, "now", want)
+	next.MinimumPasswordLength = want
+	if err := n.Store.ChangeSecurityConfig(ctx, ngp.SecurityChange{PasswordPolicy: &next}); err != nil {
+		return fmt.Errorf("запись длины пароля политики: %w", err)
 	}
 	return nil
 }

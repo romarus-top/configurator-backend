@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"time"
 
+	"configurator-backend/internal/access"
+	"configurator-backend/internal/caps"
 	"configurator-backend/internal/ngp"
 )
 
@@ -157,6 +159,13 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 				return err
 			}
 		}
+		if applied.features != nil {
+			patched, err := withReferenceFeatures(seed, *applied.features)
+			if err != nil {
+				return err
+			}
+			seed = patched
+		}
 		seedKeys := make([]ngp.KVRecord, 0, len(seed))
 		for _, record := range seed {
 			seedKeys = append(seedKeys, ngp.KVRecord{Key: record.Key})
@@ -267,10 +276,18 @@ type standPatch struct {
 	hiddenIDs []string
 	// exportGrant — переопределения прав выгрузки (В-114).
 	exportGrant *ExportGrantState
+	// features — reference.capabilities.features на этот сброс: заменяет признаки
+	// записи access/reference, которую читает проверка applyAccess (ПС-5, api-access.js:391).
+	features *[]string
 }
 
+// standEmptyAccessPatch — списки access, которые сброс стенда не загружает (П-32-2, П-32-3):
+// пустое значение совпадает с тем, что стенд и так даёт, непустое стенд отклоняет.
+var standEmptyAccessPatch = map[string]bool{"catalogs": true, "groups": true, "streamGrants": true}
+
 // parseStandPatch разбирает fixturePatch стенда: timezone — в состояние, поля из
-// standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds (В-81) и stand.exportGrant (В-114) — в состояние.
+// standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds (В-81) и stand.exportGrant (В-114) — в состояние,
+// reference.capabilities.features — в запись access/reference, пустые access.catalogs/groups/streamGrants — без действия (ПС-5).
 // exports загружает после сброса httpapi (ExportFixtureImporter), здесь проверяется только форма.
 // Остальное (units, stand.exportFail) стенд пока отклоняет, а не делает вид, что применил.
 func parseStandPatch(patch json.RawMessage) (standPatch, error) {
@@ -297,6 +314,38 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 			var items []json.RawMessage
 			if err := json.Unmarshal(raw, &items); err != nil || items == nil {
 				return applied, ErrBadPatch
+			}
+		case name == "reference":
+			var reference map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &reference); err != nil {
+				return applied, ErrBadPatch
+			}
+			for inner, value := range reference {
+				if inner != "capabilities" {
+					return applied, ErrBadPatch
+				}
+				var capabilities map[string]json.RawMessage
+				if err := json.Unmarshal(value, &capabilities); err != nil {
+					return applied, ErrBadPatch
+				}
+				for key, list := range capabilities {
+					var features []string
+					if key != "features" || json.Unmarshal(list, &features) != nil || features == nil {
+						return applied, ErrBadPatch
+					}
+					applied.features = &features
+				}
+			}
+		case name == "access":
+			var lists map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &lists); err != nil {
+				return applied, ErrBadPatch
+			}
+			for inner, value := range lists {
+				var items []json.RawMessage
+				if !standEmptyAccessPatch[inner] || json.Unmarshal(value, &items) != nil || items == nil || len(items) > 0 {
+					return applied, ErrBadPatch
+				}
 			}
 		case name == "stand":
 			var stand map[string]json.RawMessage
@@ -325,4 +374,46 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 		}
 	}
 	return applied, nil
+}
+
+// withReferenceFeatures заменяет признаки записи access/reference в записях сброса.
+// Без записи (в наборе нет reference.access) берёт справочник access встроенного reference.
+func withReferenceFeatures(seed []ngp.KVRecord, features []string) ([]ngp.KVRecord, error) {
+	for i, record := range seed {
+		if record.Key != access.ReferenceKey {
+			continue
+		}
+		var value map[string]json.RawMessage
+		if err := json.Unmarshal(record.Value, &value); err != nil {
+			return nil, fmt.Errorf("запись %s сброса: %w", access.ReferenceKey, err)
+		}
+		list, err := json.Marshal(features)
+		if err != nil {
+			return nil, err
+		}
+		value["features"] = list
+		if seed[i].Value, err = json.Marshal(value); err != nil {
+			return nil, err
+		}
+		return seed, nil
+	}
+	raw, err := caps.Reference()
+	if err != nil {
+		return nil, err
+	}
+	var doc struct {
+		Access json.RawMessage `json:"access"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		return nil, err
+	}
+	value, err := json.Marshal(struct {
+		V        int             `json:"v"`
+		Access   json.RawMessage `json:"access"`
+		Features []string        `json:"features"`
+	}{1, doc.Access, features})
+	if err != nil {
+		return nil, err
+	}
+	return append(seed, ngp.KVRecord{Key: access.ReferenceKey, Value: value}), nil
 }

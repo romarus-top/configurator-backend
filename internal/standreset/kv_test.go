@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"configurator-backend/internal/access"
 	"configurator-backend/internal/ngp"
 )
 
@@ -380,5 +381,43 @@ func TestKVResetStoresAliasesAndStateAppliesThem(t *testing.T) {
 	}
 	if len(seen) != 0 {
 		t.Fatalf("после сброса без псевдонимов: %v", seen)
+	}
+}
+
+// ПС-5 (api-access.js:391): fixturePatch.reference.capabilities.features меняет признаки
+// в записи access/reference на этот сброс; пустые access.catalogs/groups/streamGrants стенд
+// принимает — сброс их и так не загружает (П-32-2, П-32-3); непустые — отклоняет.
+func TestKVResetReferenceFeaturesAndEmptyAccessPatch(t *testing.T) {
+	m := newMemKV()
+	k := newKV(m)
+	patch := `{"reference":{"capabilities":{"features":[]}},"access":{"catalogs":[],"groups":[],"streamGrants":[]}}`
+	if err := k.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); err != nil {
+		t.Fatal(err)
+	}
+	record, ok := m.records[access.ReferenceKey]
+	if !ok {
+		t.Fatal("нет записи access/reference после патча признаков")
+	}
+	var value struct {
+		V        int             `json:"v"`
+		Access   json.RawMessage `json:"access"`
+		Features []string        `json:"features"`
+	}
+	if err := json.Unmarshal(record.Value, &value); err != nil || value.V != 1 || len(value.Access) < 3 || value.Features == nil || len(value.Features) != 0 {
+		t.Fatalf("запись access/reference = %s (%v)", record.Value, err)
+	}
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := m.records[access.ReferenceKey]; ok {
+		t.Fatal("следующий сброс без патча оставил признаки патча")
+	}
+	for _, bad := range []string{
+		`{"access":{"groups":[{"id":"g"}]}}`, `{"access":{"roles":[]}}`, `{"reference":{"access":{}}}`,
+		`{"reference":{"capabilities":{"features":"x"}}}`, `{"reference":{"capabilities":{"other":[]}}}`,
+	} {
+		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(bad), ""); !errors.Is(err, ErrBadPatch) {
+			t.Fatalf("%s: %v", bad, err)
+		}
 	}
 }

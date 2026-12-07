@@ -347,7 +347,19 @@ func reverseLevel[T ~int32](value T, levels map[string]T) string {
 	return ""
 }
 
+// videowallObjectID — объект видеостены узла в ACL NGP: координатор
+// hosts/<узел>/VideowallCoordinator.0/Coordinator (../ngp.axxon/BL/NativeBL/VideowallService.cpp:27-30).
+// Id сервера hosts/<узел> NGP как имя объекта не разбирает: «Can not parse name» (ПС-3).
+func videowallObjectID(node string) string {
+	return "hosts/" + node + videowallSuffix
+}
+
+const videowallSuffix = "/VideowallCoordinator.0/Coordinator"
+
 func (m *securityModel) objectUID(native string) string {
+	if server, ok := strings.CutSuffix(native, videowallSuffix); ok {
+		native = server
+	}
 	if m.idx != nil {
 		if entry, ok := m.idx.ByNGP(native); ok {
 			return entry.UID
@@ -377,6 +389,7 @@ func (s *Service) readRoleObjects(ctx context.Context, roleID string, requests m
 		if err != nil {
 			var p *problem.Problem
 			if !errors.As(err, &p) || p.Status != 503 {
+				s.Log.Warn("модель прав: ListObjectPermissions отклонён", "node", node, "role_id", roleID, "ids", ids, "error", err)
 				return nil, err
 			}
 			s.Log.Warn("модель прав: объекты узла пропущены", "node", node, "role_id", roleID, "error", err)
@@ -474,7 +487,11 @@ func objectRequests(idx *index.Index) map[string]ngp.ObjectIDs {
 				case "archive.local", "archive.edge", "storage":
 					ids.ArchiveIDs = append(ids.ArchiveIDs, entry.NGPUID)
 				case "server":
-					ids.VideowallIDs = append(ids.VideowallIDs, entry.NGPUID)
+					if allocated, _ := entry.Properties["allocated"].(bool); !allocated {
+						// Свободный узел прав домена не отдаёт: на стенде UNAUTHORIZED (ПС-3).
+						continue
+					}
+					ids.VideowallIDs = append(ids.VideowallIDs, videowallObjectID(node))
 				}
 				out[node] = ids
 			}

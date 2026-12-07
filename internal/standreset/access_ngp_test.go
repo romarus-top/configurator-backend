@@ -316,3 +316,42 @@ func TestResetDiffNormalizesNGPForms(t *testing.T) {
 		t.Error("порядок функций и незаданные поля не должны давать разницу")
 	}
 }
+
+// ПС-6 приёмки 3.2: на стенде NGP хранит длину пароля 1, а контракт требует от 8
+// (../consolem/api/openapi.json:20932-20938). Сброс приводит длину к reference.access.passwordPolicy.minLength
+// набора и пишет политику, только если длина разошлась. Сложность не трогает: в NGP она строже
+// контракта и проверяет логины записываемых пользователей (../ngp.axxon/BL/NativeBL/SecurityService.cpp:309-330).
+func TestNGPAccessResetPasswordMinLength(t *testing.T) {
+	conn, server, ctx := newAccessFakeServer(t)
+	reset := &Access{Store: &NGPAccess{Store: conn}, Fixture: data.OneDomain, StandUsers: []StandUser{{Login: "root", Role: "admin"}}}
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	policies, err := conn.Policies(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	spoiled := *policies.Password
+	spoiled.MinimumPasswordLength = 1
+	complexity := spoiled.Complexity
+	if err := conn.ChangeSecurityConfig(ctx, ngp.SecurityChange{PasswordPolicy: &spoiled}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	policies, err = conn.Policies(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if policies.Password.MinimumPasswordLength != 8 || policies.Password.Complexity != complexity {
+		t.Fatalf("политика после сброса: %+v", policies.Password)
+	}
+	before := server.Calls()["/axxonsoft.bl.security.SecurityService/ChangeConfig"]
+	if _, err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if after := server.Calls()["/axxonsoft.bl.security.SecurityService/ChangeConfig"]; after != before {
+		t.Fatalf("сброс без расхождения писал политику: ChangeConfig %d", after-before)
+	}
+}

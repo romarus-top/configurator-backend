@@ -37,6 +37,7 @@ type fakeNGP struct {
 	groups      map[string]map[string]ngp.GroupPermissions
 	objects     map[string]ngp.ObjectsPermissions
 	objectErr   error
+	objectReqs  map[string]ngp.ObjectIDs
 	macros      map[string][]ngp.MacroPermission
 	caller      map[string]ngp.GlobalPermissions
 	kv          map[string]ngp.KVRecord
@@ -109,7 +110,13 @@ func (f *fakeNGP) MacrosPermissions(_ context.Context, role string) ([]ngp.Macro
 	return f.macros[role], nil
 }
 
-func (f *fakeNGP) ObjectPermissions(_ context.Context, _, role string, _ ngp.ObjectIDs) (ngp.ObjectsPermissions, []string, error) {
+func (f *fakeNGP) ObjectPermissions(_ context.Context, node, role string, ids ngp.ObjectIDs) (ngp.ObjectsPermissions, []string, error) {
+	f.mu.Lock()
+	if f.objectReqs == nil {
+		f.objectReqs = map[string]ngp.ObjectIDs{}
+	}
+	f.objectReqs[node] = ids
+	f.mu.Unlock()
 	if f.objectErr != nil {
 		return ngp.ObjectsPermissions{}, nil, f.objectErr
 	}

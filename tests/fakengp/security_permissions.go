@@ -2,6 +2,7 @@ package fakengp
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"sort"
 
@@ -168,6 +169,11 @@ func (ss securityServer) SetObjectPermissions(ctx context.Context, req *security
 	}
 	if err := ss.s.ensureRightsSetup(ctx, securitypb.EUserRightsSetupAccess_USER_RIGHTS_SETUP_ACCESS_ALL); err != nil {
 		return nil, err
+	}
+	for _, update := range objectRequestRoles(req) {
+		if err := checkObjectNames(slices.Collect(maps.Keys(update.GetVideowallAccess()))); err != nil {
+			return nil, err
+		}
 	}
 	if err := ss.s.checkSelfRoles(ctx, "object", func(role string) bool { _, ok := objectRequestRoles(req)[role]; return ok }); err != nil {
 		return nil, err

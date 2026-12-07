@@ -712,8 +712,33 @@ func nodeForFixtureObject(st *Store, id string) string {
 			return storage.NodeUID
 		}
 	}
+	if node, found := strings.CutSuffix(strings.TrimPrefix(id, "hosts/"), videowallCoordinatorSuffix); found {
+		return node
+	}
 	// В наборе vw:<uid сервера> описывает видеостену на этом узле.
 	return id
+}
+
+// Видеостена узла в ACL NGP — hosts/<узел>/VideowallCoordinator.0/Coordinator
+// (../ngp.axxon/BL/NativeBL/VideowallService.cpp:27-30).
+const videowallCoordinatorSuffix = "/VideowallCoordinator.0/Coordinator"
+
+func videowallCoordinator(node string) string {
+	return "hosts/" + node + videowallCoordinatorSuffix
+}
+
+// checkObjectNames повторяет разбор CObjectName в NGP: id без объекта под узлом («hosts/Node1»)
+// NGP отклоняет как Internal «Can not parse name»
+// (../ngp.axxon/BL/NativeBL/SecurityService.cpp:1540-1543, ../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:553).
+// Проверяются только id видеостен: остальные объекты набора подделка адресует uid набора.
+func checkObjectNames(ids []string) error {
+	for _, id := range ids {
+		parts := strings.Split(id, "/")
+		if len(parts) < 3 || parts[0] != "hosts" || parts[1] == "" || parts[2] == "" {
+			return status.Error(codes.Internal, "Can not parse name")
+		}
+	}
+	return nil
 }
 
 func trimObjectPrefix(id string) string {
@@ -765,6 +790,10 @@ func (st *Store) loadAccessRoles(fixtures []fixtureRole) {
 				continue
 			}
 			id := trimObjectPrefix(objectID)
+			if server, found := strings.CutPrefix(objectID, "vw:"); found {
+				// vw:<uid сервера> набора — координатор видеостены узла в ACL NGP.
+				id = videowallCoordinator(server)
+			}
 			role.Objects[id] = keyObjectPermission(objectFixtureAccess(values), id)
 			role.ObjectNodes[id] = nodeForFixtureObject(st, objectID)
 		}

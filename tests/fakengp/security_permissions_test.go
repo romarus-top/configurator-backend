@@ -5,6 +5,9 @@ import (
 	"net/http"
 	"testing"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
 	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
 	"configurator-backend/tests/fakengp"
 )
@@ -157,5 +160,37 @@ func TestSetPermissionsUnspecifiedSemantics(t *testing.T) {
 	}
 	if len(macros.GetMacrosAccess()) != 0 {
 		t.Fatalf("макросная точка не удалена: %v", macros.GetMacrosAccess())
+	}
+}
+
+// ПС-3: NGP разбирает id объекта как CObjectName; «hosts/<узел>» без объекта — Internal
+// «Can not parse name» (../ngp.axxon/Primitives/CorbaHelpers/include/CorbaHelpers/ObjectName.h:553).
+// Видеостена узла — hosts/<узел>/VideowallCoordinator.0/Coordinator (../ngp.axxon/BL/NativeBL/VideowallService.cpp:27-30).
+func TestObjectPermissionsVideowallNeedsCoordinatorName(t *testing.T) {
+	_, _, client, token := securityEnv(t, fakengp.Options{})
+	camera, _ := camerasOnDifferentNodes(t)
+	const roleID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2"
+	newSecurityRole(t, client, token, roleID, "videowall")
+	node := "hosts/" + camera.NodeUID
+	if _, err := client.ListObjectPermissions(withToken(token), &securitypb.ListObjectPermissionsRequest{RoleId: roleID, VideowallIds: []string{node}}); status.Code(err) != codes.Internal {
+		t.Fatalf("чтение по id сервера: %v, ожидался Internal", err)
+	}
+	if _, err := client.SetObjectPermissions(withToken(token), &securitypb.SetObjectPermissionsRequest{RoleToPermissions: map[string]*securitypb.ObjectsPermissions{roleID: {
+		VideowallAccess: map[string]securitypb.EVideowallAccess{node: securitypb.EVideowallAccess_VIDEOWALL_ACCESS_FULL},
+	}}}); status.Code(err) != codes.Internal {
+		t.Fatalf("запись по id сервера: %v, ожидался Internal", err)
+	}
+	coordinator := node + "/VideowallCoordinator.0/Coordinator"
+	if _, err := client.SetObjectPermissions(withToken(token), &securitypb.SetObjectPermissionsRequest{RoleToPermissions: map[string]*securitypb.ObjectsPermissions{roleID: {
+		VideowallAccess: map[string]securitypb.EVideowallAccess{coordinator: securitypb.EVideowallAccess_VIDEOWALL_ACCESS_FULL},
+	}}}); err != nil {
+		t.Fatal(err)
+	}
+	read, err := client.ListObjectPermissions(withToken(token), &securitypb.ListObjectPermissionsRequest{RoleId: roleID, VideowallIds: []string{coordinator}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if read.GetPermissions().GetVideowallAccess()[coordinator] != securitypb.EVideowallAccess_VIDEOWALL_ACCESS_FULL {
+		t.Fatalf("право координатора не прочитано: %v", read.GetPermissions())
 	}
 }
