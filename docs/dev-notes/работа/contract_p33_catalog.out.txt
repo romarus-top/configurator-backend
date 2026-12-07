@@ -1,0 +1,4 @@
+WROTE contract_p33_catalog.tsv: rows=199
+BY_ELEMENT {"condition": 5, "ruleFeature": 3, "start": 3, "step.check.what": 4, "step.control": 7, "step.systemAction": 12, "step.unitAction.action": 20, "target.exclude": 1, "target.fromEvent": 1, "target.gone": 1, "target.include.area": 3, "target.include.object": 1, "templateVar": 33, "trigger.event": 104, "trigger.source": 1}
+USED rows=73 UNUSED rows=126
+UNIQUE_TEST_REFS 79

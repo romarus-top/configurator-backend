@@ -1,0 +1,464 @@
+ОПОРЫ
+ok W/simulate_caps.p32-caps.599fce7.out.txt:3 | PASS 230, FAIL 8, SKIP 354
+ok W/simulate_caps.p33-s1.out.txt:1 | ruleFeatures=[]
+ok W/simulate_caps.p33-s1.out.txt:3 | PASS 233, FAIL 9, SKIP 350
+ok W/simulate_caps.p33-s2.out.txt:3 | PASS 259, FAIL 9, SKIP 324
+ok W/simulate_caps.p33-s3.out.txt:3 | PASS 271, FAIL 11, SKIP 310
+ok W/simulate_caps.p33-s4.out.txt:3 | PASS 274, FAIL 11, SKIP 307
+ok W/simulate_caps.p33-s5-whenAny.out.txt:1 | ruleFeatures=['whenAny']
+ok W/simulate_caps.p33-s5-whenAny.out.txt:3 | PASS 274, FAIL 10, SKIP 308
+ok W/simulate_caps.p33-s5-condAny.out.txt:1 | ruleFeatures=['condAny']
+ok W/simulate_caps.p33-s5-condAny.out.txt:3 | PASS 275, FAIL 10, SKIP 307
+ok W/simulate_caps.p33-s5-every.out.txt:1 | ruleFeatures=['every']
+ok W/simulate_caps.p33-s5-every.out.txt:3 | PASS 274, FAIL 11, SKIP 307
+ok W/simulate_caps.p33-s5.out.txt:1 | ruleFeatures=['whenAny', 'condAny', 'every']
+ok W/simulate_caps.p33-s5.out.txt:3 | PASS 276, FAIL 8, SKIP 308
+ok W/simulate_caps.p33-s5.out.txt:432 | SKIP
+ok W/simulate_caps.p33-s5.out.txt:433 | PASS
+ok W/simulate_caps.p33-s5.out.txt:444 | PASS
+ok W/contract_p33_inventory.out.txt:10 | PARSED tests=577
+ok W/contract_p33_inventory.out.txt:12 | NEW_PASS base->s1: total=3
+ok W/contract_p33_inventory.out.txt:27 | NEW_PASS s1->s2: total=26
+ok W/contract_p33_inventory.out.txt:108 | NEW_PASS s2->s3: total=12
+ok W/contract_p33_inventory.out.txt:153 | NEW_PASS s3->s4: total=3
+ok W/contract_p33_inventory.out.txt:165 | NEW_PASS s4->s5-whenAny: total=0
+ok W/contract_p33_inventory.out.txt:168 | NEW_PASS s4->s5-condAny: total=1
+ok W/contract_p33_inventory.out.txt:174 | NEW_PASS s4->s5-every: total=0
+ok W/contract_p33_inventory.out.txt:540 | TARGET total=120
+ok W/contract_p33_inventory.out.txt:543 | TARGET fires=37 scheduleModes=24
+ok W/contract_p33_inventory.out.txt:545 | DEFERRED_FIRES total=35
+ok W/contract_p33_inventory.out.txt:652 | DEFERRED_SCHEDULE_MODES total=21
+ok W/contract_p33_inventory.out.txt:836 | rules=7
+ok W/contract_p33_inventory.out.txt:837 | ruleVersions=4
+ok W/contract_p33_inventory.out.txt:838 | ruleFires=4
+ok W/contract_p33_inventory.out.txt:839 | schedules=10
+ok W/contract_p33_inventory.out.txt:840 | dayGroups=3
+ok W/contract_p33_inventory.out.txt:841 | modes=4
+ok W/contract_p33_inventory.out.txt:842 | maintenanceWindows=1
+ok W/contract_p33_inventory.out.txt:851 | reference.ruleFeatures=["whenAny", "condAny", "every"]
+ok W/contract_p33_catalog.out.txt:1 | rows=199
+ok W/contract_p33_catalog.out.txt:3 | USED rows=73 UNUSED rows=126
+ok tests/acceptance/manifest.yaml:1 | 599fce7
+ok tests/acceptance/manifest.yaml:21 | listRules: {prototype: "3.3"
+ok tests/acceptance/manifest.yaml:25 | listRuleFires: {status: owner-pending
+ok tests/acceptance/manifest.yaml:70 | deleteObjects: {prototype: "1.3"
+ok tests/acceptance/manifest.yaml:85 | listRulePrompts: {prototype: "3.3"
+ok tests/acceptance/manifest.yaml:86 | answerRulePrompt: {prototype: "3.3"
+ok tests/acceptance/manifest.yaml:1189 | id: "3.2"
+ok tests/acceptance/manifest.yaml:1198 | unlockAccessUser
+ok tests/acceptance/manifest.yaml:1272 | Возможности системы
+ok tests/acceptance/manifest.yaml:1273 | Нет записи
+ok notes/14-работа/архитектура-и-решения.md:233 | 3.3 Правила
+ok api/requests/2026-12-07-204606Z-ngp-rule-features-tests-request.md:1 | частичный
+ok C/api/openapi.json:808 | "operationId": "listRules"
+ok C/api/openapi.json:846 | "operationId": "createRule"
+ok C/api/openapi.json:895 | "operationId": "getRule"
+ok C/api/openapi.json:940 | "operationId": "putRule"
+ok C/api/openapi.json:1018 | "operationId": "listRuleFires"
+ok C/api/openapi.json:1101 | "operationId": "updateRules"
+ok C/api/openapi.json:1142 | "operationId": "reorderRules"
+ok C/api/openapi.json:1200 | "operationId": "testRule"
+ok C/api/openapi.json:1244 | "operationId": "runRule"
+ok C/api/openapi.json:1299 | "operationId": "listRuleVersions"
+ok C/api/openapi.json:1352 | "operationId": "retryRuleFire"
+ok C/api/openapi.json:3756 | "operationId": "deleteObjects"
+ok C/api/openapi.json:4541 | "operationId": "listRulePrompts"
+ok C/api/openapi.json:4581 | "operationId": "answerRulePrompt"
+ok C/api/openapi.json:8628 | "RuleTrigger"
+ok C/api/openapi.json:8697 | "RuleAction"
+ok C/api/openapi.json:8928 | "Rule"
+ok C/api/openapi.json:10839 | "ruleFeatures"
+ok C/api/openapi.json:10931 | "templateVars"
+ok C/api/openapi.json:11133 | "prompt.opened"
+ok C/api/openapi.json:11134 | "prompt.closed"
+ok C/api/openapi.json:12482 | "RuleTarget"
+ok C/api/openapi.json:12535 | "RuleCondition"
+ok C/api/openapi.json:12577 | "RuleWait"
+ok C/api/openapi.json:12599 | "RuleWaitEvent"
+ok C/api/openapi.json:12639 | "RuleAsk"
+ok C/api/openapi.json:12696 | "RuleEscalate"
+ok C/api/openapi.json:12757 | "RuleStep"
+ok C/api/openapi.json:13236 | "RuleVersion"
+ok C/api/openapi.json:13284 | "RulesUpdateRequest"
+ok C/api/openapi.json:13415 | "RulesReorderRequest"
+ok C/api/openapi.json:13465 | "RuleTestRequest"
+ok C/api/openapi.json:15743 | "RulePrompt"
+ok C/api/openapi.json:15818 | "RulePromptAnswer"
+ok C/api/openapi.json:18770 | "ruleAction"
+ok C/api/openapi.json:18792 | "EventDescriptor"
+ok C/api/openapi.json:19951 | "RuleCheck"
+ok C/api/openapi.json:20004 | "RuleAfter"
+ok C/api/openapi.json:20027 | "RuleAbort"
+ok C/api/BACKEND.md:107 | Версии и 412
+ok C/api/BACKEND.md:120 | Быстрые
+ok C/api/BACKEND.md:121 | Идемпотентность
+ok C/api/BACKEND.md:123 | Каждое изменение записи
+ok C/api/BACKEND.md:132 | объект в правилах
+ok C/api/BACKEND.md:133 | правило
+ok C/api/BACKEND.md:263 | Проверка правила
+ok C/api/BACKEND.md:264 | Запуск
+ok C/api/BACKEND.md:275 | История версий
+ok C/api/BACKEND.md:308 | ответ оператора
+ok C/api/BACKEND.md:313 | Пределы
+ok C/api/BACKEND.md:315 | Права при записи
+ok C/api/BACKEND.md:317 | Цепочка правила
+ok C/tests/api-read.js:16 | Чтение: каждая коллекция
+ok C/tests/api-read.js:47 | Чтение одной записи
+ok C/tests/api-read.js:58 | Нет записи
+ok C/tests/api-rules.js:25 | Правило: сохранить целиком
+ok C/tests/api-rules.js:36 | выключенное сохраняется
+ok C/tests/api-rules.js:51 | Правило: создать
+ok C/tests/api-rules.js:64 | Правила группой
+ok C/tests/api-rules.js:83 | Версия правила не возвращается
+ok C/tests/api-rules.js:105 | Отменить
+ok C/tests/api-rules.js:125 | Расписание «только здесь»
+ok C/tests/api-rules.js:139 | Порядок правил
+ok C/tests/api-rules.js:149 | Запустить сейчас
+ok C/tests/api-rules.js:164 | Пробный запуск
+ok C/tests/api-rules.js:182 | Повторить невыполненное
+ok C/tests/api-rules.js:197 | Удалили устройство
+ok C/tests/api-rules.js:293 | номер входа и выхода
+ok C/tests/api-automation.js:47 | включённое вне каталога
+ok C/tests/api-automation.js:63 | уже включённое вне каталога
+ok C/tests/api-automation.js:73 | способ запуска
+ok C/tests/api-automation.js:97 | событие и условие
+ok C/tests/api-automation.js:148 | control.notDeclared
+ok C/tests/api-automation.js:291 | состояние от сервера
+ok C/tests/api-automation.js:394 | автор отвечает
+ok C/tests/api-automation.js:450 | prompt.opened
+ok C/tests/api-automation.js:466 | первый ответ
+ok C/tests/api-automation.js:500 | чужая роль
+ok C/tests/api-automation.js:552 | Только журнал
+ok C/tests/api-automation.js:645 | запуск не переживает
+ok C/tests/api-automation.js:751 | whenLogic any
+ok C/tests/api-automation.js:783 | condLogic any
+ok C/tests/api-automation.js:832 | Шаг check
+ok C/tests/api-automation.js:1040 | reference.ruleFeatures
+ok C/tests/api-automation.js:1057 | control.noTarget
+ok C/tests/api-automation.js:1493 | Переменные шаблона
+ok C/tests/api-automation.js:1583 | Действия клиента и письма
+ok C/tests/api-webserver.js:180 | webcert.set
+ok C/tests/ui-rules.js:70 | Каталог
+ok C/tests/ui-rule-links.js:10 | перестанут работать
+ok C/index.html:8732 | ruleFireRun
+ok C/index.html:8797 | id==="rules"
+ok C/index.html:9112 | ruleHistLoad
+ok C/index.html:9237 | firesLoad
+ok C/index.html:9322 | can("listRules")
+ok C/index.html:9360 | API.post("/rules/update"
+ok C/index.html:27326 | ruleFeat
+ok C/index.html:27371 | ruleOutOfCat
+ok C/index.html:27640 | ruleCatFromKinds
+ok C/index.html:28411 | API.put(`/rules/${r.id}`
+ok C/index.html:29562 | /retry
+ok C/index.html:29679 | API.post("/rules/test"
+ok C/index.html:29935 | API.post("/rules/reorder"
+ok C/index.html:44770 | can("listRulePrompts")
+ok C/index.html:44815 | API.get("/rule-prompts")
+ok C/index.html:44866 | /answer
+
+ССЫЛКИ
+ok notes/14-работа/архитектура-и-решения.md:233 | | 3.3 Правила | Состав, проверка, включение, порядок, история; ручной запуск | Таблица перевода модели правил
+ok tests/acceptance/manifest.yaml:1189-1198 | - id: "3.2"
+ok W/simulate_caps.p32-caps.599fce7.out.txt:1-7 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', '
+ok C/api/openapi.json:10839-10849 | "ruleFeatures": {
+ok C/api/openapi.json:11090-11110 | "properties": {
+ok W/contract_p33_inventory.out.txt:1-10 | REPORT base: PASS=230 FAIL=8 SKIP=354
+ok W/contract_p33_inventory.out.txt:540-543 | TARGET total=120
+ok W/contract_p33_inventory.out.txt:177 | REGRESSIONS from base
+ok W/contract_p33_inventory.out.txt:1-9 | REPORT base: PASS=230 FAIL=8 SKIP=354
+ok C/tests/api-read.js:16 | test("Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе", async () => {
+ok C/tests/api-read.js:47 | test("Чтение одной записи: тело как в списке, версия в ETag", async () => {
+ok C/tests/api-rules.js:197 | test("Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлен
+ok C/tests/api-read.js:16-27 | test("Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе", async () => {
+ok C/tests/api-read.js:47-66 | test("Чтение одной записи: тело как в списке, версия в ETag", async () => {
+ok C/tests/api-rules.js:197-207 | test("Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлен
+ok C/tests/api-automation.js:47 | test("Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+ok C/tests/api-automation.js:73 | test("Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия", async () => {
+ok C/tests/api-automation.js:97 | test("Каталог: событие и условие вне справочника — поле раздела", async () => {
+ok C/tests/api-automation.js:148 | test("Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared", async () => {
+ok C/tests/api-automation.js:161 | test("Поле действия по schema: значение вне enum — action.fieldNotDeclared", async () => {
+ok C/tests/api-automation.js:188 | test("Поле действия без schema: значение любое, снятое options не ограничивает", async () => {
+ok C/tests/api-automation.js:276 | test("Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422", async () => {
+ok C/tests/api-automation.js:291 | test("Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию
+ok C/tests/api-automation.js:306 | test("Правило: не годится — пресета нет на камере", async () => {
+ok C/tests/api-automation.js:353 | test("Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится", as
+ok C/tests/api-automation.js:394 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/tests/api-automation.js:832 | test("Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится", asyn
+ok C/tests/api-automation.js:1284 | test("Один детектор в правиле (с 0.23.0): match.detector при сохранении — не детектор или детектор другой каме
+ok C/tests/api-automation.js:1425 | test("Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер ил
+ok C/tests/api-automation.js:1493 | test("Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действ
+ok C/tests/api-automation.js:1543 | test("Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со ср
+ok C/tests/api-automation.js:1583 | test("Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и
+ok C/tests/api-rules.js:25 | test("Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия", async ()
+ok C/tests/api-rules.js:51 | test("Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков
+ok C/tests/api-rules.js:64 | test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за см
+ok C/tests/api-rules.js:83 | test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения верси
+ok C/tests/api-rules.js:105 | test("«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая", async () => {
+ok C/tests/api-rules.js:139 | test("Порядок правил: всё или ничего — 412, если хоть одна версия не та", async () => {
+ok C/tests/api-rules.js:398 | test("События детекторов камеры abandoned, disappeared, crowd — триггеры правила (с 0.17.0, rule:false снят)",
+ok C/tests/api-webserver.js:180 | test("Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется", asyn
+ok C/tests/api-rules.js:51-62 | test("Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков
+ok C/tests/api-automation.js:63 | test("Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом", async () => {
+ok C/tests/api-automation.js:195 | test("Область цели по раскладке: {area: server} задевает те же объекты, что /tree/children servers под этим се
+ok C/tests/api-automation.js:241 | test("Область цели целиком: предел selectMax область не урезает — шаг доходит до каждого объекта ветки, с раск
+ok C/tests/api-automation.js:315 | test("Правило: уточнение события открыто — любой ключ, тип значения сохраняется, сравнение строгое", async ()
+ok C/tests/api-automation.js:325 | test("Пробный запуск: поля из уточнения нет в событии — не совпало (event.other), как в запуске правил", async
+ok C/tests/api-automation.js:340 | test("Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске", async () => {
+ok C/tests/api-automation.js:366 | test("Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится", async () =>
+ok C/tests/api-automation.js:381 | test("Цели: новое устройство в области входит в правило само, новой версии нет", async () => {
+ok C/tests/api-automation.js:418 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+ok C/tests/api-automation.js:855 | test("Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 42
+ok C/tests/api-automation.js:972 | test("Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлен
+ok C/tests/api-automation.js:1057 | test("Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера", async () =
+ok C/tests/api-automation.js:164 | ? Object.assign({}, a, { fields: a.fields.filter((f) => f.id !== "method").concat({ id: "method", optional: tr
+ok C/tests/api-rules.js:182-195 | test("Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409", async
+ok C/tests/api-automation.js:450 | test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+ok C/tests/api-automation.js:500 | test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", a
+ok C/tests/api-automation.js:645 | test("Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует", a
+ok C/tests/api-automation.js:450-464 | test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+ok C/tests/api-automation.js:658-664 | // Журнал запусков — необязательная операция: тест называет её в needs, но на системе без неё прогон идёт даль
+ok C/tests/api-automation.js:1040 | test("Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+ok C/tests/api-automation.js:783 | test("«Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск
+ok C/tests/api-automation.js:1040 | test("Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+ok C/tests/api-automation.js:783 | test("«Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск
+ok C/tests/api-automation.js:1040 | test("Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+ok C/tests/api-automation.js:1040 | test("Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+ok C/tests/api-automation.js:1040-1055 | test("Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+ok C/tests/api-automation.js:751-802 | test("«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно", a
+ok W/contract_p33_inventory.out.txt:543-545 | TARGET fires=37 scheduleModes=24
+ok C/tests/api-rules.js:149 | test("Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенно
+ok C/tests/api-rules.js:164 | test("Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log —
+ok C/tests/api-rules.js:182 | test("Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409", async
+ok C/tests/api-rules.js:321 | test("Правило на ALARM датчика security_controller → unitAction ARM контроллера срабатывает", async () => {
+ok C/tests/api-read.js:58 | test("Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE", async () => {
+ok C/tests/api-read.js:229 | test("Срабатывания правила: только этого правила, новые первыми", async () => {
+ok C/tests/api-pages.js:561 | test("Запуски правила: страницы", async () => {
+ok C/tests/api-automation.js:466 | test("Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409", async (
+ok C/tests/api-automation.js:491 | test("Вопрос: ответ «нет» — ветка «нет», «да» пропущена", async () => {
+ok C/tests/api-automation.js:519 | test("Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует", async () => {
+ok C/tests/api-automation.js:540 | test("Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку", async () => {
+ok C/tests/api-automation.js:552 | test("Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов
+ok C/tests/api-automation.js:568 | test("Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня", async () => {
+ok C/tests/api-automation.js:595 | test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", asyn
+ok C/tests/api-automation.js:615 | test("Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше", async () => {
+ok C/tests/api-automation.js:624 | test("Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset", async () =>
+ok C/tests/api-automation.js:684 | test("Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip", async (
+ok C/tests/api-automation.js:721 | test("Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер
+ok C/tests/api-automation.js:751 | test("«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно", a
+ok C/tests/api-automation.js:882 | test("Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём
+ok C/tests/api-automation.js:909 | test("События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только с
+ok C/tests/api-automation.js:936 | test("Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение prese
+ok C/tests/api-automation.js:1015 | test("Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска", async ()
+ok C/tests/api-automation.js:1026 | test("Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память", async
+ok C/tests/api-automation.js:1139 | test("Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обы
+ok C/tests/api-automation.js:1230 | test("Один детектор в правиле (с 0.18.0): событие детектора несёт match.detector; правило с ним ловит свой дет
+ok C/tests/api-automation.js:1270 | test("Детектор семейства в правиле (с 0.40.0): fire детектора fireSmoke запускает правило камеры; сервер пишет
+ok C/tests/api-automation.js:1316 | test("Списки лиц и номеров в правиле (с 0.41.0): listId, entryId и presence none в событии face.list; правило
+ok C/tests/api-automation.js:1343 | test("Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehic
+ok C/tests/api-automation.js:1365 | test("Списки номеров в правиле (с 0.41.0): plate.list ловит свой список номеров; список лиц в plate.list — 422
+ok C/tests/api-automation.js:1453 | test("Диапазон в match (0.45.0): {min, max} с любой границей запускает правило только на числе внутри; нечисло
+ok C/tests/api-agents.js:42 | test("Агенты: событие failed запускает правило, повтор неудачных — нечего повторять", async () => {
+ok C/tests/api-agents.js:56 | test("Агенты: вопрос оператору — запуск ждёт, ответ «да» открывает ветку", async () => {
+ok C/tests/api-edge.js:220 | test("Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет
+ok C/tests/api-edge.js:334 | test("Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его
+ok W/contract_p33_inventory.out.txt:652 | DEFERRED_SCHEDULE_MODES total=21
+ok C/tests/api-rules.js:125 | test("Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422", a
+ok C/tests/api-rules.js:209 | test("Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 B
+ok C/tests/api-rules.js:229 | test("Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы", async () => {
+ok C/tests/api-rules.js:242 | test("Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — б
+ok C/tests/api-rules.js:264 | test("Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписание уходит с ок
+ok C/tests/api-automation.js:882 | test("Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём
+ok C/tests/api-automation.js:909 | test("События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только с
+ok C/tests/api-automation.js:1026 | test("Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память", async
+ok C/tests/api-automation.js:1075 | test("Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не
+ok C/tests/api-automation.js:1089 | test("Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только в
+ok C/tests/api-automation.js:1107 | test("Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова распи
+ok C/tests/api-automation.js:1139 | test("Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обы
+ok C/tests/api-automation.js:1171 | test("Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов и otherwise",
+ok C/tests/api-automation.js:1183 | test("Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; су
+ok C/tests/api-automation.js:1201 | test("Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены
+ok C/tests/api-automation.js:1219 | test("Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId", async () => {
+ok C/tests/api-automation.js:1512 | test("Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; e
+ok C/tests/api-agents.js:42 | test("Агенты: событие failed запускает правило, повтор неудачных — нечего повторять", async () => {
+ok C/tests/api-assist.js:346 | test("План правил: новое расписание — запись с ref, правило ссылается на него «@ref»", async () => {
+ok C/tests/api-edge.js:296 | test("Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — nu
+ok C/tests/api-journal.js:167 | test("Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)", a
+ok C/api/openapi.json:806-843 | "/rules": {
+ok C/api/BACKEND.md:282 | - **Перечни.** Страницами: `/units` (объекты любых видов), `/tree/children`, `/journal`, `/operations`, `/rule
+ok C/tests/api-rules.js:7-10 | const rule = (name) => FX.rules.find((r) => r.name === name);
+ok C/tests/api-read.js:16-27 | test("Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе", async () => {
+ok C/api/openapi.json:893-937 | "/rules/{ruleId}": {
+ok C/tests/api-read.js:47-66 | test("Чтение одной записи: тело как в списке, версия в ETag", async () => {
+ok C/api/openapi.json:1297-1347 | "/rules/{ruleId}/versions": {
+ok C/api/openapi.json:13236-13282 | "RuleVersion": {
+ok C/tests/api-rules.js:25-34 | test("Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия", async ()
+ok C/tests/api-rules.js:51-62 | test("Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков
+ok C/api/openapi.json:845-890 | "post": {
+ok C/api/openapi.json:13015-13036 | "RuleCreate": {
+ok C/api/openapi.json:13194-13216 | "additionalProperties": false,
+ok C/tests/api-rules.js:51-62 | test("Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков
+ok C/api/openapi.json:3754-3793 | "/objects/delete": {
+ok C/api/openapi.json:11880-11959 | "ObjectsDeleteRequest": {
+ok C/tests/api-rules.js:51-62 | test("Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков
+ok C/api/openapi.json:11913-11917 | "options": {
+ok C/tests/api-automation.js:47-61 | test("Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+ok C/api/openapi.json:890 | "description": "Сервер выдаёт id, порядок и первую версию истории. Включённое правило вне каталога системы — 4
+ok C/tests/api-automation.js:394-407 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok C/api/BACKEND.md:133 | - **правило** (`/objects/delete`) — с историей версий и своими расписаниями «только здесь» (`owner.kind: rule`
+ok C/api/BACKEND.md:277 | - Расписание «Задать только здесь…» может принадлежать правилу: `owner.kind: rule`, `owner.id` — id правила. П
+ok C/tests/api-rules.js:125-137 | test("Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422", a
+ok C/api/openapi.json:939-1013 | "put": {
+ok C/api/openapi.json:11961-11999 | "RuleWrite": {
+ok C/api/openapi.json:12160-12182 | "additionalProperties": false,
+ok C/api/BACKEND.md:107-115 | - **Версии и 412.** У каждой изменяемой записи есть `version` — **непрозрачная строка**. Клиент сравнивает её
+ok C/tests/api-rules.js:25-34 | test("Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия", async ()
+ok C/tests/api-rules.js:36-49 | test("Правило: выключенное сохраняется незаконченным; включённое с ошибкой — 422 RULE_INVALID; 428, 412, 404,
+ok C/api/BACKEND.md:275 | - **История версий.** Версию истории сервер пишет сам при каждом изменении содержимого правила (`PUT`, `POST`,
+ok C/tests/api-rules.js:83-103 | test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения верси
+ok C/api/BACKEND.md:275 | - **История версий.** Версию истории сервер пишет сам при каждом изменении содержимого правила (`PUT`, `POST`,
+ok C/api/BACKEND.md:279 | - `historyNote.code: undo` возвращает и «Изменено», и «в наблюдении с» (см. «История версий»); версия записи —
+ok C/tests/api-rules.js:105-123 | test("«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая", async () => {
+ok C/tests/api-rules.js:105-113 | test("«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая", async () => {
+ok C/tests/api-rules.js:64-81 | test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за см
+ok C/tests/api-rules.js:98-103 | if (!env.frozen) return;
+ok C/api/openapi.json:12989-13013 | "RuleMute": {
+ok C/api/openapi.json:15694-15741 | "RuleStatus": {
+ok C/tests/api-automation.js:291-304 | test("Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию
+ok C/api/BACKEND.md:107-115 | - **Версии и 412.** У каждой изменяемой записи есть `version` — **непрозрачная строка**. Клиент сравнивает её
+ok C/api/openapi.json:1099-1138 | "/rules/update": {
+ok C/api/openapi.json:13284-13413 | "RulesUpdateRequest": {
+ok C/api/BACKEND.md:120-121 | - **Быстрые** — синхронные запросы с ответом `{done, failed}`: `POST /units` (строки с детьми), `/objects/dele
+ok C/tests/api-rules.js:64-81 | test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за см
+ok C/tests/api-rules.js:64-81 | test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за см
+ok C/tests/api-rules.js:114-123 | const wf = FX.rules.find((x) => x.enabled && x.logOnly && x.logOnlySince);
+ok C/tests/api-rules.js:66-78 | const until = new Date(env.now + 3600e3).toISOString().replace(/\.\d{3}Z$/, "Z");
+ok C/tests/api-automation.js:47-61 | test("Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+ok C/api/BACKEND.md:315 | - **Права при записи.** Автор отвечает за всё, что правило называет: устройства событий и шагов, папки, сервер
+ok C/api/openapi.json:1140-1196 | "/rules/reorder": {
+ok C/api/openapi.json:13415-13450 | "RulesReorderRequest": {
+ok C/api/openapi.json:9122-9125 | "order": {
+ok C/index.html:29910-29940 | // ── Порядок правил на одно событие ──
+ok C/tests/api-rules.js:139-147 | test("Порядок правил: всё или ничего — 412, если хоть одна версия не та", async () => {
+ok C/api/BACKEND.md:275 | - **История версий.** Версию истории сервер пишет сам при каждом изменении содержимого правила (`PUT`, `POST`,
+ok C/api/server.js:5503-5519 | "POST",
+ok C/api/openapi.json:1242-1295 | "/rules/{ruleId}/run": {
+ok C/api/openapi.json:13452-13463 | "RuleRunRequest": {
+ok C/tests/api-rules.js:149-162 | test("Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенно
+ok C/tests/api-automation.js:63-71 | test("Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом", async () => {
+ok C/api/openapi.json:1198-1240 | "/rules/test": {
+ok C/api/openapi.json:13465-13543 | "RuleTestRequest": {
+ok C/tests/api-rules.js:164-180 | test("Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log —
+ok C/api/openapi.json:1350-1411 | "/rules/{ruleId}/fires/{fireId}/retry": {
+ok C/api/openapi.json:13545-13557 | "RuleRetryRequest": {
+ok C/tests/api-rules.js:182-195 | test("Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409", async
+ok C/api/openapi.json:9181-9418 | "RuleFire": {
+ok C/tests/api-rules.js:149-162 | test("Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенно
+ok C/tests/api-rules.js:157 | assert.ok((await env.list(`/rules/${r1.id}/fires`)).some((x) => x.id === f.id), "в журнале запусков");
+ok C/tests/api-rules.js:164-180 | test("Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log —
+ok C/api/BACKEND.md:309 | - **Запуск ждёт** на шаге `ask` и на уровнях `escalate`: `RuleFire.result: waiting`, строка шага `state: waiti
+ok C/tests/api-rules.js:173-178 | assert.eq((await env.list(`/rules/${r1.id}/fires`)).length, FX.ruleFires.filter((x) => x.ruleId === r1.id).len
+ok C/api/BACKEND.md:309 | - **Запуск ждёт** на шаге `ask` и на уровнях `escalate`: `RuleFire.result: waiting`, строка шага `state: waiti
+ok C/tests/api-rules.js:182-195 | test("Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409", async
+ok C/api/BACKEND.md:264 | - **Запуск** (`/rules/{id}/run`), **пробный запуск** (`/rules/test` — в том числе неприменённого черновика, на
+ok C/api/openapi.json:9392-9402 | "result": {
+ok C/api/openapi.json:1249 | "description": "Действия выполняются на устройствах (у «Только журнал» — только запись). Приглушение и окна об
+ok C/api/BACKEND.md:272 | - *Правило и режим.* Правило, которое выключает действующий режим (`off.all` или `off.ruleIds`), сервер не зап
+ok C/api/openapi.json:4539-4577 | "/rule-prompts": {
+ok C/api/openapi.json:15743-15816 | "RulePrompt": {
+ok C/api/openapi.json:4546 | "description": "Вопросы шагов ask и уровней escalate, которые сейчас ждут ответа, всех ролей: canAnswer говори
+ok C/api/openapi.json:4579-4631 | "/rule-prompts/{promptId}/answer": {
+ok C/api/openapi.json:15818-15834 | "RulePromptAnswer": {
+ok C/api/openapi.json:11133-11155 | "prompt.opened",
+ok C/tests/api-automation.js:450-489 | test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+ok C/api/BACKEND.md:309 | - **Запуск ждёт** на шаге `ask` и на уровнях `escalate`: `RuleFire.result: waiting`, строка шага `state: waiti
+ok C/tests/api-automation.js:552-577 | test("Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов
+ok C/api/BACKEND.md:314 | - **Перезапуск.** Ход пишется в строку запуска: срок считается от записанного момента, шаг, поданный перед пад
+ok C/tests/api-automation.js:645-682 | test("Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует", a
+ok C/api/BACKEND.md:263 | - **Проверка правила.** Включённое правило с ошибкой не сохраняется: `422 RULE_INVALID`, что не так — кодом в
+ok C/tests/api-rules.js:36-49 | test("Правило: выключенное сохраняется незаконченным; включённое с ошибкой — 422 RULE_INVALID; 428, 412, 404,
+ok C/api/BACKEND.md:263 | - **Проверка правила.** Включённое правило с ошибкой не сохраняется: `422 RULE_INVALID`, что не так — кодом в
+ok C/api/BACKEND.md:214 | - **Один детектор в правиле** (с 0.18.0). Событие камеры, которое поднял детектор (`motion`, `linecross`, `aba
+ok C/tests/api-automation.js:353-364 | test("Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится", as
+ok C/tests/api-rules.js:293-304 | test("Правило: номер входа и выхода — из записи, расхождение с полем правила — 422 RULE_INVALID", async () =>
+ok C/api/BACKEND.md:313 | - **Пределы.** `wait`, `waitEvent`, `ask`: 1…3600 с. `escalate`: до 5 уровней, `waitMin` 1…120, у последнего 0
+ok C/api/BACKEND.md:319 | - Шаги хода выполнения (`reference.ruleControls`, `RuleStep`): `check` — `{what: record | safe | armed | onlin
+ok C/tests/api-automation.js:832-853 | test("Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится", asyn
+ok C/tests/api-automation.js:1057-1062 | test("Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера", async () =
+ok C/api/BACKEND.md:313 | - **Пределы.** `wait`, `waitEvent`, `ask`: 1…3600 с. `escalate`: до 5 уровней, `waitMin` 1…120, у последнего 0
+ok C/tests/api-automation.js:751-760 | test("«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно", a
+ok C/tests/api-automation.js:882-890 | test("Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём
+ok C/tests/api-automation.js:1493-1509 | test("Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действ
+ok C/tests/api-automation.js:1583-1614 | test("Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и
+ok C/tests/api-automation.js:47-109 | test("Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+ok C/tests/api-automation.js:148-170 | test("Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared", async () => {
+ok C/tests/api-automation.js:721-748 | test("Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер
+ok C/tests/api-automation.js:1040-1055 | test("Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+ok C/api/openapi.json:18770-18779 | "ruleAction": {
+ok C/api/openapi.json:18792-18831 | "EventDescriptor": {
+ok C/api/openapi.json:10789-10973 | "ruleConditions": {
+ok W/contract_p33_catalog.out.txt:1-4 | WROTE contract_p33_catalog.tsv: rows=199
+ok W/contract_p33_catalog.out.txt:3 | USED rows=73 UNUSED rows=126
+ok C/api/openapi.json:8628-8695 | "RuleTrigger": {
+ok C/api/BACKEND.md:173 | - **Диапазон в условии правила** (с 0.45.0, пункт D4; механизм). `RuleTrigger.match` принимает у числового пол
+ok C/api/openapi.json:12535-12575 | "RuleCondition": {
+ok C/api/openapi.json:10789-10814 | "ruleConditions": {
+ok C/api/openapi.json:8697-8735 | "RuleAction": {
+ok C/api/openapi.json:18770-18779 | "ruleAction": {
+ok C/api/openapi.json:8738-8926 | {
+ok C/api/openapi.json:12577-12637 | "RuleWait": {
+ok C/api/openapi.json:12639-12755 | "RuleAsk": {
+ok C/api/BACKEND.md:313 | - **Пределы.** `wait`, `waitEvent`, `ask`: 1…3600 с. `escalate`: до 5 уровней, `waitMin` 1…120, у последнего 0
+ok C/api/openapi.json:19951-20041 | "RuleCheck": {
+ok C/api/openapi.json:10816-10837 | "ruleControls": {
+ok C/api/openapi.json:10903-10927 | "ruleChecks": {
+ok C/api/openapi.json:12482-12533 | "RuleTarget": {
+ok C/api/openapi.json:10863-10893 | "ruleTargets": {
+ok C/api/openapi.json:8985-9028 | "whenLogic": {
+ok C/api/openapi.json:10839-10849 | "ruleFeatures": {
+ok C/api/openapi.json:10931-10973 | "templateVars": {
+ok C/api/BACKEND.md:174 | - **Переменные шаблона** (с 0.45.0, пункт DX1; механизм). `reference.templateVars` — каталог `[{name, label, e
+ok C/index.html:8762-8810 | // Разделы на рельсе: что система объявила (appsFor), записи APPS_LIST
+ok C/api/openapi.json:11105-11110 | "sections": {
+ok C/index.html:9288-9327 | // При старте — правила и расписания: на них ссылаются карточки. Остальное — при заходе в раздел (autoFull)
+ok C/index.html:9331-9353 | function autoEvent(m){
+ok C/index.html:28400-28427 | function ruleApply(){
+ok C/index.html:9358-9363 | // Быстрые групповые по правилам: состояние, приглушение — один запрос, частичный успех
+ok C/index.html:29928-29940 | function ruleOrderMove(id,d){
+ok C/index.html:8731-8732 | // Запуск вручную — на сервере (POST /rules/{id}/run): трасса приходит ответом
+ok C/index.html:29542-29566 | // Почему повторять нельзя: тот же перечень, что у «Запустить сейчас», плюс «Только журнал».
+ok C/index.html:29667-29691 | function ruleCheckRun(){
+ok C/index.html:44811-44833 | async function promptsLoad(){
+ok C/index.html:44862-44879 | function promptAnswer(id,answer){
+ok C/tests/ui-rule-links.js:5-15 | UiCheck(async ({ ok, until, confirmWith }) => {
+ok C/api/BACKEND.md:132 | - **объект в правилах** — уходит из целей правил и их версий истории в `gone` по имени (правило с ним — ошибка
+ok C/tests/ui-rules.js:172-181 | // Правка: черновик у клиента, «Применить» — PUT; кэш и история — из ответа
+ok C/tests/ui-rules.js:240-349 | // Новое правило: до «Применить» — только у клиента, после — POST, id от сервера
+ok C/index.html:38035-38046 | function camRecRuleOk(){return can("createRule")&&edgeRulesOn()&&edgeTplOk("mrec")&&camRecActOk()}
+ok C/index.html:44737-44770 | function promptRowHtml(p){
+ok C/index.html:8838-8854 | function autoRef(ref,kinds){
+ok C/index.html:27634-27683 | // Каталог событий и команд объектов — из описаний видов: событие — UnitKind.events, команда — UnitKind.action
+ok C/index.html:27321-27334 | // Что объявила система: события и команды объектов — описания видов (UnitKind.events, actions с ruleAction),
+ok C/index.html:27370-27396 | // Что в правиле вне каталога: текст первого такого места
+ok C/tests/ui-rules.js:70-81 | // Каталог — из справочника: незнакомый вид не подменяется, необъявленное не предлагается, в правиле — видно
+ok C/api/openapi.json:11105-11110 | "sections": {
+ok tests/acceptance/manifest.yaml:70 | deleteObjects: {prototype: "1.3", status: planned}
+ok tests/acceptance/manifest.yaml:1198 | capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, li
+ok tests/acceptance/manifest.yaml:25 | listRuleFires: {status: owner-pending, reason: "решение 4.2.5"}
+ok C/tests/api-automation.js:37-45 | test("Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей
+ok C/tests/api-automation.js:306-311 | test("Правило: не годится — пресета нет на камере", async () => {
+ok C/api/openapi.json:4546 | "description": "Вопросы шагов ask и уровней escalate, которые сейчас ждут ответа, всех ролей: canAnswer говори
+ok C/api/openapi.json:10931-10973 | "templateVars": {
+ok W/contract_p33_inventory.out.txt:836-842 | rules=7
+ok tests/acceptance/manifest.yaml:1272-1273 | - {test: "Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть", until: owne
+ok tests/acceptance/manifest.yaml:25 | listRuleFires: {status: owner-pending, reason: "решение 4.2.5"}
+ok C/api/BACKEND.md:133 | - **правило** (`/objects/delete`) — с историей версий и своими расписаниями «только здесь» (`owner.kind: rule`
+ok C/api/server.js:5453-5456 | [
+ok W/contract_p33_inventory.out.txt:10 | PARSED tests=577
+ok W/contract_p33_inventory.out.txt:540-545 | TARGET total=120
+ok W/contract_p33_inventory.out.txt:652 | DEFERRED_SCHEDULE_MODES total=21
+ok W/contract_p33_catalog.out.txt:1-4 | WROTE contract_p33_catalog.tsv: rows=199
+ok tests/acceptance/manifest.yaml:1-3 | # ссылки consolem — 599fce7
+
+опор: 157, ссылок: 302, строк TSV: 199, расхождений: 0

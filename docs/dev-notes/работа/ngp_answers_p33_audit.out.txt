@@ -1,0 +1,639 @@
+== Опорные утверждения ==
+[ok] P/logic/Macro.proto:45 ← bool enabled
+[ok] P/logic/Macro.proto:47 ← is_add_to_menu
+[ok] P/logic/Macro.proto:50 ← MacroModeCommon common
+[ok] P/logic/Macro.proto:51 ← MacroModeTimeZone time_zone
+[ok] P/logic/Macro.proto:52 ← MacroModeAutorule autorule
+[ok] P/logic/Macro.proto:53 ← MacroModeContinuous continuous
+[ok] P/logic/Macro.proto:61 ← double lower
+[ok] P/logic/Macro.proto:62 ← double upper
+[ok] P/logic/Macro.proto:76 ← string event_type
+[ok] P/logic/Macro.proto:80 ← repeated SpecialFilter details
+[ok] P/logic/Macro.proto:270 ← repeated string groups
+[ok] P/logic/Macro.proto:271 ← repeated string objects
+[ok] P/logic/Macro.proto:317 ← message WriteArchiveAction
+[ok] P/logic/Macro.proto:333 ← message RaiseAlertAction
+[ok] P/logic/Macro.proto:355 ← message CloseAlertAction
+[ok] P/logic/Macro.proto:371 ← message SwitchRelayAction
+[ok] P/logic/Macro.proto:384 ← message GotoPTZPresetAction
+[ok] P/logic/Macro.proto:393 ← message GotoPTZTourAction
+[ok] P/logic/Macro.proto:422 ← message EmainNotificationAction
+[ok] P/logic/Macro.proto:443 ← message GuiAction
+[ok] P/logic/Macro.proto:450 ← message WebQueryAction
+[ok] P/logic/Macro.proto:466 ← enum EAuthMethod
+[ok] P/logic/Macro.proto:483 ← map<string, string> headers
+[ok] P/logic/Macro.proto:486 ← message ArmStateAction
+[ok] P/logic/Macro.proto:562 ← message ReplicationAction
+[ok] P/logic/Macro.proto:584 ← message ServiceStateAction
+[ok] P/logic/Macro.proto:596 ← message InvokeMacroAction
+[ok] P/logic/Macro.proto:630 ← repeated string groups
+[ok] P/logic/Macro.proto:631 ← repeated string objects
+[ok] P/logic/Macro.proto:648 ← message PushEventAction
+[ok] P/logic/Macro.proto:698 ← message Action
+[ok] P/logic/Macro.proto:729 ← message RecordCheck
+[ok] P/logic/Macro.proto:734 ← CT_CHECK_RECORD_SAFETY
+[ok] P/logic/Macro.proto:743 ← message ArmStateCheck
+[ok] P/logic/Macro.proto:751 ← RecordCheck record
+[ok] P/logic/Macro.proto:752 ← ArmStateCheck arming
+[ok] P/logic/Macro.proto:766 ← message MacroWaitRule
+[ok] P/logic/Macro.proto:774 ← message MacroAfterRule
+[ok] P/logic/Macro.proto:786 ← message MacroAbortRule
+[ok] P/logic/Macro.proto:792 ← MacroActionRule action
+[ok] P/logic/Macro.proto:793 ← MacroWaitRule wait
+[ok] P/logic/Macro.proto:794 ← MacroAfterRule after
+[ok] P/logic/Macro.proto:795 ← MacroTimeoutRule timeout
+[ok] P/logic/Macro.proto:796 ← MacroCheckRule check
+[ok] P/logic/Macro.proto:797 ← MacroAbortRule abort
+[ok] P/logic/Macro.proto:801 ← message MacroConfig
+[ok] P/logic/Macro.proto:804 ← string guid
+[ok] P/logic/Macro.proto:807 ← map<int32, MacroCondition> conditions
+[ok] P/logic/Macro.proto:808 ← map<int32, MacroRule> rules
+[ok] P/logic/Macro.proto:811 ← repeated string camera_bindings
+[ok] P/logic/LogicService.proto:58 ← repeated MacroConfig items
+[ok] P/logic/LogicService.proto:103 ← message ChangeMacrosRequest
+[ok] P/logic/LogicService.proto:105 ← removed_macros
+[ok] P/logic/LogicService.proto:106 ← modified_macros
+[ok] P/logic/LogicService.proto:107 ← added_macros
+[ok] P/logic/LogicService.proto:110 ← message ChangeMacrosResponse
+[ok] P/logic/LogicService.proto:114 ← message LaunchMacroRequest
+[ok] P/logic/LogicService.proto:118 ← string client_id
+[ok] P/logic/LogicService.proto:121 ← message LaunchMacroResponse
+[ok] P/logic/LogicService.proto:491 ← rpc ListMacros
+[ok] P/logic/LogicService.proto:497 ← rpc ListMacrosV2
+[ok] P/logic/LogicService.proto:506 ← rpc BatchGetMacros
+[ok] P/logic/LogicService.proto:512 ← rpc ChangeMacros
+[ok] P/logic/LogicService.proto:519 ← rpc LaunchMacro
+[ok] P/logic/LogicService.proto:624 ← rpc EscalateAlert
+[ok] P/logic/MacroConfigEvent.proto:17 ← string macro
+[ok] P/logic/MacroConfigEvent.proto:21 ← string etag
+[ok] P/events/Events.proto:1226 ← MIT_MANUAL
+[ok] P/events/Events.proto:1268 ← AEP_STARTED
+[ok] P/events/Events.proto:1269 ← AEP_COMPLETED
+[ok] P/events/Events.proto:1270 ← AEP_INTERRUPTED
+[ok] P/events/Events.proto:1271 ← AEP_FAILED
+[ok] P/events/Events.proto:1283 ← action_type
+[ok] P/events/Events.proto:1284 ← phase
+[ok] P/events/Events.proto:1288 ← string event_id
+[ok] P/events/Events.proto:1289 ← string initiator_name
+[ok] P/events/Events.proto:1299 ← string client_id
+[ok] P/events/EventHistory.proto:206 ← message ReadEventsRequest
+[ok] P/events/EventHistory.proto:220 ← unreachable_subjects
+[ok] P/events/EventHistory.proto:386 ← string prompt
+[ok] P/events/EventHistory.proto:398 ← repeated SimilarObject items
+[ok] P/events/EventHistory.proto:535 ← rpc FindByPrompt
+[ok] NBL/LogicService.cpp:384 ← HasMacrosAccess
+[ok] NBL/LogicService.cpp:412 ← if (m_strip)
+[ok] NBL/LogicService.cpp:515 ← m_macroHolder->GetConfig
+[ok] NBL/LogicService.cpp:585 ← hasFullMacrosAccess
+[ok] NBL/LogicService.cpp:605 ← FEATURE_ACCESS_PROGRAMMING_SETUP
+[ok] NBL/LogicService.cpp:727 ← getLogicServer(NRuntimeConfig::CEnvar::NgpNodeName()
+[ok] NBL/LogicService.cpp:730 ← SafeWaitExec
+[ok] NBL/LogicService.cpp:1370 ← ensureCanChangeMacros
+[ok] NBL/LogicService.cpp:1374 ← TryCommit
+[ok] NBL/LogicService.cpp:1416 ← macroFromGrpc
+[ok] NBL/LogicService.cpp:1425 ← req.removed_macros_size()
+[ok] NBL/LogicService.cpp:1446 ← hasFullMacrosAccess
+[ok] NBL/LogicService.cpp:1455 ← LaunchMacroEx
+[ok] LS/ActiveMacro.cpp:1621 ← anyValues["macro_rule"]
+[ok] NBL/LogicService.cpp:1858 ← MACROS_ACCESS_FULL
+[ok] NBL/LogicService.cpp:1863 ← hasFullMacrosAccess
+[ok] NBL/LogicService.cpp:1873 ← ensureCanChangeMacros
+[ok] NBL/LogicService.cpp:2122 ← set_enabled
+[ok] NBL/LogicService.cpp:2146 ← SMacroMode::CONTINUOUS
+[ok] NBL/LogicService.cpp:2931 ← out.set_guid
+[ok] NBL/LogicService.cpp:3251 ← impl->Enable
+[ok] NBL/LogicService.cpp:3284 ← in.continuous().server()
+[ok] NBL/LogicService.cpp:4030 ← in.action().timeout_ms()
+[ok] NBL/LogicService.cpp:4114 ← CT_CHECK_RECORD
+[ok] NBL/LogicService.cpp:4167 ← out.Id
+[ok] NBL/LogicService.cpp:4170 ← in.conditions()
+[ok] NBL/LogicService.cpp:4264 ← in.rules()
+[ok] NBL/LogicService.cpp:4295 ← out.CameraBindings.assign
+[ok] NBL/MacrosHolder.cpp:22 ← changeset.Created
+[ok] NBL/MacrosHolder.cpp:24 ← CONF_MAIN
+[ok] NBL/MacrosHolder.cpp:35 ← MacroConfigEvent evt
+[ok] NBL/MacrosHolder.cpp:38 ← set_etag
+[ok] NBL/MacrosHolder.cpp:59 ← pair.second != iter->second
+[ok] NBL/MacrosHolder.cpp:122 ← MAX_ATTEMPTS = 15
+[ok] NBL/MacrosHolder.cpp:144 ← IsConfigChanged
+[ok] NBL/MacrosHolder.cpp:151 ← m_sharedDb->Commit
+[ok] NBL/MacrosHolder.cpp:154 ← MakeConfigEvents
+[ok] NBL/MacrosHolder.cpp:163 ← XCurrentStateChanged
+[ok] NBL/MacrosHolder.cpp:199 ← TConfigPacketsInfo request
+[ok] NBL/MacrosHolder.cpp:294 ← LOGIC_SERVICE_CONFIG
+[ok] NBL/PermissionsChecker.cpp:918 ← HasMacrosAccess
+[ok] NBL/PermissionsChecker.cpp:927 ← unrestricted_access
+[ok] NBL/PermissionsChecker.cpp:934 ← getMacrosAccess
+[ok] NBL/DomainNotificationService.cpp:62 ← ET_MacroConfigEvent
+[ok] NBL/EventTypeTraits.h:905 ← SetEventSubjects
+[ok] NBL/EventTypeTraits.h:907 ← t.macro()
+[ok] NBL/EventTransform.cpp:1383 ← set_action_type
+[ok] NBL/EventTransform.cpp:1384 ← set_phase
+[ok] NBL/EventTransform.cpp:1388 ← mutable_event_id
+[ok] NBL/EventTransform.cpp:1392 ← mutable_initiator_name
+[ok] NBL/EventTransform.cpp:1418 ← set_guid(in.ObjectId
+[ok] NBL/EventTransform.cpp:1612 ← set_client_id
+[ok] NBLO/src/OffersCache.cpp:629 ← AXXONSMARTIP/NvrLogic.0
+[ok] IS/ConfigBackendHg.cpp:169 ← AddRemove
+[ok] IS/ConfigBackendHg.cpp:170 ← ContainsChanges
+[ok] IS/ConfigBackendHg.cpp:175 ← hg->Commit
+[ok] IS/ConfigBackendConsul.cpp:130 ← RepoStorageSnapshot Commit
+[ok] IS/ConfigBackendConsul.cpp:140 ← ExecTransaction
+[ok] LS/MacrosManager.cpp:38 ← Mode->Enable
+[ok] LS/MacrosManager.cpp:76 ← Mode->Enable
+[ok] LS/MacrosManager.cpp:106 ← ORM::MIT_Macro
+[ok] LS/MacrosManager.cpp:108 ← Mode->Enable
+[ok] LS/MacrosManager.cpp:122 ← IsCyclicContinuousMode
+[ok] LS/MacrosManager.cpp:127 ← CMacroExecContext
+[ok] LS/MacrosManager.cpp:146 ← float rate
+[ok] LS/MacrosManager.cpp:276 ← IsCyclicContinuousMode
+[ok] LS/MacrosManager.cpp:363 ← GetDomainLeader
+[ok] LS/MacrosManager.cpp:386 ← pMode->Random
+[ok] LS/MacrosManager.cpp:388 ← total_seconds
+[ok] LS/MacrosManager.cpp:461 ← AppendEmergencyMacros
+[ok] LS/MacrosManager.cpp:622 ← MD5
+[ok] LS/MacrosManager.cpp:623 ← Emergency write for
+[ok] LS/MacrosManager.cpp:666 ← MIT_Manual
+[ok] LS/MacroEventFilter.cpp:263 ← TriggeredAllElement
+[ok] LS/MacroEventFilter.cpp:314 ← c->Matched
+[ok] LS/MacroEventFilter.cpp:321 ← owner->OnMacroEvent
+[ok] LS/MacroEventFilter.cpp:391 ← evt->IsLocal()
+[ok] LS/MacroEventFilter.cpp:401 ← IsActiveTimezone
+[ok] LS/MacroEventFilter.cpp:409 ← OnlyIfArmed
+[ok] LS/MacroEventFilter.cpp:491 ← Subscribe
+[ok] LS/ActiveMacro.cpp:203 ← Aborted
+[ok] LS/ActiveMacro.cpp:232 ← CMacroTimeoutRuleHandler
+[ok] LS/ActiveMacro.cpp:303 ← PerformCheck
+[ok] LS/ActiveMacro.cpp:310 ← SuccessRules
+[ok] LS/ActiveMacro.cpp:515 ← expires_from_now
+[ok] LS/ActiveMacro.cpp:726 ← EventRules
+[ok] LS/ActiveMacro.cpp:746 ← TimeoutRules
+[ok] LS/ActiveMacro.cpp:1296 ← AEP_Started
+[ok] LS/ActiveMacro.cpp:1313 ← PublishEvent
+[ok] LS/ActiveMacro.cpp:1575 ← AEP_Interrupted
+[ok] LS/ActiveMacro.cpp:1579 ← AEP_Completed
+[ok] LS/ActiveMacro.cpp:1617 ← GenerateGUID
+[ok] LS/ActiveMacro.cpp:1621 ← macro_rule
+[ok] LS/ActiveMacro.cpp:1635 ← GetClientId
+[ok] LS/ActiveMacro.cpp:1637 ← client_id
+[ok] LS/ActiveMacro.cpp:1687 ← SetFinalizer
+[ok] LS/GroupActionHandler.cpp:36 ← EnumerateMembers
+[ok] LS/GroupActionHandler.cpp:42 ← FindDeviceCameras
+[ok] LS/Global.cpp:426 ← const std::string prefix
+[ok] LS/Global.cpp:433 ← member.first == object
+[ok] LS/ArmStateCheck.cpp:17 ← IsGuid
+[ok] LS/ArmStateCheck.cpp:61 ← result->Good &= armed
+[ok] LS/RecordCheck.cpp:64 ← GetHistory
+[ok] LS/RecordCheck.cpp:65 ← intervals->length()
+[ok] LS/ConfigureHandler.cpp:58 ← ApplyProperties
+[ok] LS/InvokeMacroHandler.cpp:29 ← logic->LaunchMacro
+[ok] LS/WebQueryHandler.cpp:37 ← !m_origins.Login.empty()
+[ok] LS/WebQueryHandler.cpp:198 ← m_origins.Auth
+[ok] LS/WebQueryHandler.cpp:213 ← if (!auth.empty())
+[ok] LS/GuiActionHandler.cpp:52 ← RulesActionId
+[ok] LS/GuiActionHandler.cpp:56 ← GetClientId
+[ok] LS/SharedConfigHelper.cpp:302 ← SHARED_CONFIG_NAME
+[ok] LS/SharedConfigHelper.cpp:335 ← m_sharedRevision
+[ok] LS/SharedConfigHelper.cpp:564 ← AXXONSMARTIP/NvrLogic.0
+[ok] LS/LogicServer.cpp:144 ← m_macrosManager->LaunchMacro
+[ok] LSC/MacroCondition.cpp:32 ← std::pair<double, double>
+[ok] LSC/MacroCondition.cpp:36 ← value >= range.first
+[ok] LSC/MacroCondition.cpp:42 ← control == value
+[ok] LSC/MacroCondition.cpp:46 ← boost::any_cast<std::string>
+[ok] LSC/MacroCondition.cpp:119 ← first.EventType.empty()
+[ok] LSC/MacroCondition.cpp:124 ← detailsMatched
+[ok] LSC/MacroCondition.cpp:143 ← Source == det_cond.Source
+[ok] LSC/MacroCondition.cpp:791 ← TriggeredAllElement
+[ok] LSC/MacroCondition.h:101 ← Groups.empty()
+[ok] NBL/ConfigurationService.cpp:2293 ← TryCommit
+[ok] NBL/ConfigurationService.cpp:2336 ← GenerateUUID
+[ok] NBL/ConfigurationService.cpp:2342 ← SAutoruleMacroMode
+[ok] NBL/ConfigurationService.cpp:2353 ← AS_Began
+[ok] NBL/ConfigurationService.cpp:2361 ← AS_Ended
+[ok] NBL/ConfigurationService.cpp:2364 ← DEFAULT_PRERECORD_SEC(3)
+[ok] LS/MacrosManager.cpp:122 ← IsCyclicContinuousMode()
+[ok] LS/MacrosManager.cpp:324 ← IsCyclicContinuousMode()
+[ok] LS/MacrosManager.cpp:329 ← Heartbeat.ticks() == 0
+[ok] LS/MacrosManager.cpp:374 ← GetDomainLeader()
+[ok] LS/MacrosManager.cpp:377 ← Mode->Enable
+[ok] LS/MacrosManager.cpp:649 ← m_triggers.find
+[ok] LS/MacrosManager.cpp:677 ← iter->second->LaunchMacro
+[ok] LS/RecordCheck.cpp:31 ← NvrUtils::IsGuid
+[ok] LS/RecordCheck.cpp:201 ← for (auto& ch : checks)
+[ok] LS/RecordCheck.cpp:208 ← m_result->Good &= result
+[ok] LSC/Check.h:25 ← Good(true)
+[ok] LS/MacroEventAdapter.cpp:370 ← EnumerateGroups
+[ok] LS/MacroEventFilter.cpp:265 ← EnumerateNodes
+[ok] LS/MacroEventFilter.cpp:358 ← OnDomainStructureChanged
+[ok] LS/MacroEventFilter.cpp:360 ← Reset()
+[ok] LS/Global.cpp:428 ← for (const auto& group : m_groups)
+[ok] NBL/Utility.cpp:42 ← cancel.GetFuture().wait_for
+[ok] NBL/MacrosHolder.cpp:136 ← WaitRandomTimeForContextCancel
+[ok] NBL/MacrosHolder.cpp:137 ← return true
+[ok] LS/SharedConfigHelper.cpp:260 ← hostStopped || sharedChanged
+[ok] LS/SharedConfigHelper.cpp:263 ← notify()
+[ok] LS/LogicServer.cpp:152 ← UpdateMacros
+[ok] NBC/include/common/SafeWaitAsyncExec.h:34 ← catch (const CORBA::Exception
+[ok] NBC/include/common/SafeWaitAsyncExec.h:37 ← grpc::StatusCode::INTERNAL
+[ok] IDL/MainConfig.h:91 ← boost::archive::xml_oarchive
+[ok] IDL/MainConfig.h:196 ← ToMainConfig(TConfig config
+[ok] IDL/MainConfig.h:198 ← TMakeSecrets
+[ok] LSC/NvrLogicConfig.h:95 ← make_serializable("user_alert_ttl"
+[ok] LSC/NvrLogicConfig.h:103 ← "macros"
+[ok] LSC/Macro.h:275 ← typedef std::map<Notification::Guid
+[ok] LSC/MacroCondition.h:35 ← typedef std::map<unsigned short
+[ok] LSC/NvrLogicConfig.cpp:1240 ← for (auto& em : EventMacros)
+[ok] IDL/SecretsConfig.cpp:24 ← std::copy
+[ok] LSC/tests/TestNvrLogicSharedConfig.cpp:93 ← XmlConfigUtils::ToMainConfig
+[ok] docs/dev-notes/компромиссы.md:168 ← В NGP папки — группы
+[ok] .kimi-code/AGENTS.md:80 ← SharedKVStorageService
+[ok] C/api/openapi.json:19951 ← "RuleCheck"
+[ok] C/api/openapi.json:9129 ← никогда не возвращать прежнее
+[ok] C/api/fixtures/one-domain.json:34522 ← "ruleConditions"
+[ok] C/api/fixtures/one-domain.json:34548 ← "ruleChecks"
+[ok] C/api/fixtures/one-domain.json:34573 ← "ruleControls"
+[ok] C/api/fixtures/one-domain.json:35074 ← "ruleStarts"
+[ok] C/api/fixtures/one-domain.json:35079 ← "ruleTargets"
+Всего опор: 255, расхождений: 0
+
+== Схемы consolem ==
+[ok] Rule.properties.start.enum = ['event', 'schedule', 'manual']
+[ok] Rule.properties.runMode.enum = ['always', 'manual']
+[ok] Rule.properties.whenLogic.enum = ['any', 'all']
+[ok] Rule.properties.condLogic.enum = ['any', 'all']
+[ok] Rule.properties.repeat.enum = ['skip', 'restart', 'queue']
+[ok] RuleTrigger.properties.source.enum = ['unit']
+[ok] RuleWait.properties.control.enum = ['wait']
+[ok] RuleWaitEvent.properties.control.enum = ['waitEvent']
+[ok] RuleAsk.properties.control.enum = ['ask']
+[ok] RuleEscalate.properties.control.enum = ['escalate']
+[ok] RuleCheck.properties.control.enum = ['check']
+[ok] RuleAfter.properties.control.enum = ['after']
+[ok] RuleAbort.properties.control.enum = ['abort']
+[ok] RuleStep.anyOf = ['RuleAction', 'RuleWait', 'RuleWaitEvent', 'RuleAsk', 'RuleEscalate', 'RuleCheck', 'RuleAfter', 'RuleAbort']
+Проверок enum: 13, веток RuleStep: 8, расхождений: 0
+
+== Таблица Н-153 ==
+Строк таблицы Н-153: 47
+Полных пар: 14; частичных: 20; нет пары: 13
+Расхождений: 0
+
+== Ссылки заметки ==
+заметка:31 ../consolem/api/openapi.json:8628 | "RuleTrigger": {
+заметка:31 ../consolem/api/openapi.json:8697 | "RuleAction": {
+заметка:31 ../consolem/api/openapi.json:8928 | "Rule": {
+заметка:31 ../consolem/api/openapi.json:12482 | "RuleTarget": {
+заметка:31 ../consolem/api/openapi.json:12535 | "RuleCondition": {
+заметка:31 ../consolem/api/openapi.json:12577 | "RuleWait": {
+заметка:31 ../consolem/api/openapi.json:12599 | "RuleWaitEvent": {
+заметка:31 ../consolem/api/openapi.json:12639 | "RuleAsk": {
+заметка:31 ../consolem/api/openapi.json:12696 | "RuleEscalate": {
+заметка:31 ../consolem/api/openapi.json:12757 | "RuleStep": {
+заметка:31 ../consolem/api/openapi.json:12786 | "RuleContent": {
+заметка:31 ../consolem/api/openapi.json:12757-12776 | "RuleStep": {
+заметка:31 ../consolem/api/openapi.json:19951-20038 | "RuleCheck": {
+заметка:33 ../consolem/api/fixtures/one-domain.json:34522-34571 | "ruleConditions": [
+заметка:33 ../consolem/api/fixtures/one-domain.json:34573-34615 | "ruleControls": [
+заметка:33 ../consolem/api/fixtures/one-domain.json:35074-35093 | "ruleStarts": [
+заметка:39 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:43-55 | message MacroMode
+заметка:39 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:40 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:83-94 | message TimeZoneMacroCondition
+заметка:41 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:519-524 | rpc LaunchMacro(LaunchMacroRequest) returns (LaunchMacroResponse) {
+заметка:43 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:43-54 | message MacroMode
+заметка:44 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:138-153 | ++m_hits;
+заметка:45 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:122-136 | if (IsCyclicContinuousMode() && !m_instances.empty())
+заметка:46 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:308-325 | void CMacroEventFilter::ProcessMacroEvent(PMacroEventAdapter evt)
+заметка:46 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:387-421 | void CRootMacroEventFilter::OnMacroEvent(PMacroEventAdapter evt)
+заметка:47 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:308-325 | void CMacroEventFilter::ProcessMacroEvent(PMacroEventAdapter evt)
+заметка:47 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:715-746 | void CMacroWaitRuleHandler::BeginWaitingForConditions()
+заметка:48 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:748-757 | message MacroCheckRule
+заметка:50 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:31-41 | message MacroModeContinuous
+заметка:50 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:370-404 | void CMacroTrigger::LaunchContinuous(PMacroEventAdapter ev)
+заметка:51 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:759-764 | message MacroActionRule
+заметка:52 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:292-315 | message MacroCondition
+заметка:53 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:268-290 | message GroupCondition
+заметка:54 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:628-646 | message GroupActionEx
+заметка:55 docs/dev-notes/компромиссы.md:164-181 | ## К-7. Группа `Default` NGP — корень домена, а не папка
+заметка:55 docs/dev-notes/набор-one-domain.md:109 | | `folder` (31) | группа `GroupManager.Group`: `group_id` — GUID, `parent` | id группы может совпаст
+заметка:55 ../ngp.axxon/BL/LogicServer/MacroEventAdapter.cpp:369-371 | m_conditions.push_back(PMacroCondition(new SDetectorMacroCondition(syncId, dtype, ev.ObjectId.in(),
+заметка:55 ../ngp.axxon/BL/LogicServer/GroupActionHandler.cpp:29-47 | NGrpcHelper::AccessPointList enumerateMembers(const SGroupActionEx& origins, PAdminClientHelper help
+заметка:56 ../ngp.axxon/BL/LogicServer/GroupActionHandler.cpp:40-44 | for (const auto& object : origins.Objects)
+заметка:56 ../ngp.axxon/BL/LogicServer/Global.cpp:422-439 | NGrpcHelper::AccessPointList CGlobalWatcher::FindDeviceCameras(const std::string& object)
+заметка:57 ../ngp.axxon/BL/LogicServiceConfig/MacroCondition.h:83-102 | struct SGroupCondition : public IMacroCondition
+заметка:57 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:259-277 | case ORM::MIT_GroupCondition:
+заметка:57 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:353-360 | void CMacroEventFilter::OnGroupsChanged()
+заметка:58 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:268-290 | message GroupCondition
+заметка:58 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:628-646 | message GroupActionEx
+заметка:59 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:553-656 | void CMacroWaitConditionHandler::FitConditions()
+заметка:59 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1153-1264 | void CMacroActionRuleHandler::FitAction()
+заметка:60 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:57-72 | message SpecialFilter
+заметка:60 ../ngp.axxon/BL/LogicServiceConfig/MacroCondition.cpp:21-60 | bool detailsMatched(
+заметка:61 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:57-72 | message SpecialFilter
+заметка:61 ../ngp.axxon/BL/LogicServiceConfig/MacroCondition.cpp:32-37 | if (filter.Value.type() == typeid(std::pair<double, double>) && val.Value.type() == typeid(double))
+заметка:62 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:74-81 | message DetectorMacroCondition
+заметка:62 ../ngp.axxon/BL/LogicServiceConfig/MacroCondition.cpp:115-144 | bool SDetectorMacroCondition::Matched(const IMacroCondition& condition, bool partialMatching) const
+заметка:63 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:16-20 | message MacroModeTimeZone
+заметка:63 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:391-403 | if (evt->IsLocal() && m_mode->Enable)
+заметка:64 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:43-55 | message MacroMode
+заметка:65 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:743-757 | message ArmStateCheck
+заметка:65 ../ngp.axxon/BL/LogicServer/ArmStateCheck.cpp:15-62 | NGrpcHelper::AccessPointList cameras;
+заметка:66 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:729-757 | message RecordCheck
+заметка:66 ../ngp.axxon/BL/LogicServer/RecordCheck.cpp:50-76 | virtual bool CheckRecordForSource(const std::string&, const std::string&, const std::string& source)
+заметка:67 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:115-120 | message DeviceStateMacroCondition
+заметка:67 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:161-173 | message ServerStateMacroCondition
+заметка:68 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:698-727 | message Action
+заметка:68 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:759-764 | message MacroActionRule
+заметка:69 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:443-448 | message GuiAction
+заметка:70 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:422-441 | message EmainNotificationAction
+заметка:70 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:648-660 | message PushEventAction
+заметка:71 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:450-484 | message WebQueryAction
+заметка:72 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:596-599 | message InvokeMacroAction
+заметка:73 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:450-458 | message WebQueryAction
+заметка:74 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:466-483 | enum EAuthMethod
+заметка:74 ../ngp.axxon/BL/LogicServer/WebQueryHandler.cpp:35-48 | std::string CWebQueryHandler::MakeBasicAuthentication() const
+заметка:74 ../ngp.axxon/BL/LogicServer/WebQueryHandler.cpp:195-219 | if (!isHeaderPresent(web::http::header_names::authorization))
+заметка:75 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:422-434 | message EmainNotificationAction
+заметка:75 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:648-660 | message PushEventAction
+заметка:75 ../ngp.axxon/BL/LogicServer/SendEMailHandler.cpp:126 | expOrigins.ExportMode = m_origins.Span.ticks() <= 0 ? EM_SNAPSHOT : EM_SPECIFIED_FRAGMENT;
+заметка:76 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:781-798 | message MacroTimeoutRule
+заметка:76 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:488-543 | void CMacroTimeoutRuleHandler::Execute()
+заметка:77 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:766-772 | message MacroWaitRule
+заметка:77 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:715-764 | void CMacroWaitRuleHandler::BeginWaitingForConditions()
+заметка:78 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:788-799 | message MacroRule
+заметка:79 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:320-327 | message EscalateAlertRequest
+заметка:79 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:624-628 | rpc EscalateAlert(EscalateAlertRequest) returns (EscalateAlertResponse) {
+заметка:80 ../consolem/api/openapi.json:19951-19985 | "RuleCheck": {
+заметка:80 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:735-740 | };
+заметка:80 ../ngp.axxon/BL/LogicServer/RecordCheck.cpp:28-40 | NGrpcHelper::AccessPointList cameras;
+заметка:80 ../ngp.axxon/BL/LogicServer/RecordCheck.cpp:201-220 | for (auto& ch : checks)
+заметка:80 ../ngp.axxon/BL/LogicServiceConfig/Check.h:20-26 | struct SCheckResult
+заметка:81 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:729-741 | message RecordCheck
+заметка:81 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4110-4122 | switch (in.check().type_case())
+заметка:82 ../consolem/api/openapi.json:19951-19985 | "RuleCheck": {
+заметка:82 ../ngp.axxon/BL/LogicServer/ArmStateCheck.cpp:15-25 | NGrpcHelper::AccessPointList cameras;
+заметка:82 ../ngp.axxon/BL/LogicServer/ArmStateCheck.cpp:56-62 | if (armed)
+заметка:82 ../ngp.axxon/BL/LogicServiceConfig/Check.h:20-26 | struct SCheckResult
+заметка:83 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:748-757 | message MacroCheckRule
+заметка:84 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:774-779 | message MacroAfterRule
+заметка:84 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1678-1721 | void CMacroAfterRuleHandler::Execute()
+заметка:85 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:786-799 | message MacroAbortRule { }
+заметка:85 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:237-245 | case SMacroRule::EType::CHECK:
+заметка:93 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:317-324 | message WriteArchiveAction
+заметка:94 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:333-353 | message RaiseAlertAction
+заметка:95 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:355-369 | message CloseAlertAction
+заметка:95 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1172-1177 | case ORM::RAT_CloseAlert:
+заметка:96 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:384-391 | message GotoPTZPresetAction
+заметка:97 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:486-490 | message ArmStateAction
+заметка:98 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:492-553 | message MMExportAction
+заметка:99 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:698-727 | message Action
+заметка:100 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:562-582 | message ReplicationAction
+заметка:101 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:393-406 | message GotoPTZTourAction
+заметка:102 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:371-382 | message SwitchRelayAction
+заметка:103 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:555-560 | message SpecialAction
+заметка:104 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:584-588 | message ServiceStateAction
+заметка:105 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:662-682 | message AcfaPerformAction
+заметка:106 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:422-434 | message EmainNotificationAction
+заметка:107 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:648-660 | message PushEventAction
+заметка:108 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:698-727 | message Action
+заметка:109 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:450-484 | message WebQueryAction
+заметка:110 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:596-599 | message InvokeMacroAction
+заметка:111 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:590-594 | message ConfigureAction
+заметка:111 ../ngp.axxon/BL/LogicServer/ConfigureHandler.cpp:14-72 | void CConfigureHandler::startImpl()
+заметка:112 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:698-727 | message Action
+заметка:113 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:414-420 | message SinkAudioNotificationAction
+заметка:114 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:443-448 | message GuiAction
+заметка:114 ../ngp.axxon/BL/LogicServer/GuiActionHandler.cpp:48-58 | Notification::Events* CGuiActionHandler::MakeGuiMacroEvent(bool onStart) const
+заметка:118 ../ngp.axxon/BL/LogicServiceConfig/MacroCondition.cpp:115-144 | bool SDetectorMacroCondition::Matched(const IMacroCondition& condition, bool partialMatching) const
+заметка:118 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:74-316 | message DetectorMacroCondition
+заметка:120 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:96-120 | message AlertMacroCondition
+заметка:120 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:175-179 | message ArmStateCondition
+заметка:124 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:126 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4021-4030 | NEventMacro::PMacroRule fromGrpcMacroRule(DECLARE_LOGGER_ARG, const bl::logic::MacroRule& in)
+заметка:126 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4264-4292 | for (const auto& pair : in.rules())
+заметка:126 ../ngp.axxon/BL/LogicServiceConfig/Macro.cpp:63-83 | void SMacroCheckRule::SetPath(const std::string& path)
+заметка:126 ../ngp.axxon/BL/LogicServiceConfig/Macro.cpp:200-218 | void SMacroWaitRule::SetPath(const std::string& path)
+заметка:148 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:108-115 | MacrosHolder::MacrosHolder(DECLARE_LOGGER_ARG, NCorbaHelpers::IContainer* container, NGrpcNotificati
+заметка:148 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:199-210 | nis::TConfigPacketsInfo request(1);
+заметка:148 ../ngp.axxon/BL/NativeBL.offers/src/OffersCache.cpp:629 | const char* const LOGIC_SERVICE_CONFIG = "AXXONSMARTIP/NvrLogic.0";
+заметка:148 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:20-28 | void MacrosConfig::FlushChangedState(nis::SChangeSet& changeset) const
+заметка:150 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103-112 | message ChangeMacrosRequest
+заметка:150 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1374-1427 | bool success = m_macroHolder->TryCommit(ctx, *m_asyncExecutor, [&](NNativeBL::MacrosHolder::ConfigEd
+заметка:154 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4165-4175 | void macroFromGrpc(DECLARE_LOGGER_ARG, const bl::logic::MacroConfig& in, NEventMacro::SMacro& out, T
+заметка:155 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4170-4175 | for (const auto& pair : in.conditions())
+заметка:155 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4264-4292 | for (const auto& pair : in.rules())
+заметка:156 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4295 | out.CameraBindings.assign(in.camera_bindings().begin(), in.camera_bindings().end());
+заметка:157 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4042-4093 | case bl::logic::MacroRule::kWait:
+заметка:157 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4134-4148 | for (const auto& pair : in.check().success_rules())
+заметка:163 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:118-139 | bool MacrosHolder::TryCommit(NGrpcHelpers::RpcContext const& ctx,
+заметка:163 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:142-173 | bool MacrosHolder::commit(ConfigEditor&& editor)
+заметка:165 ../ngp.axxon/BL/NativeBL/Utility.cpp:35-42 | bool WaitRandomTimeForContextCancel(NGrpcHelpers::RpcContext const& ctx, int minMs, int maxMs)
+заметка:165 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:131-139 | if (SafeWaitExec(call, GET_LOGGER_PTR, "TryCommit"))
+заметка:165 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1429-1438 | if (!success)
+заметка:167 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103-108 | message ChangeMacrosRequest
+заметка:167 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:167 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:40-60 | message ListMacrosRequest
+заметка:173 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1425-1427 | if (req.removed_macros_size() || req.modified_macros_size() || req.added_macros_size())
+заметка:175 ../ngp.axxon/CIS/InfraServer/ConfigBackendHg.cpp:129-175 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view comment) override
+заметка:176 ../ngp.axxon/CIS/InfraServer/ConfigBackendConsul.cpp:130-156 | RepoStorageSnapshot Commit(const RepoCommitRequest& request, std::string_view /*comment*/) override
+заметка:180 ../ngp.axxon/CIS/InfraServer_IDL/MainConfig.h:86-99 | template<typename BoostCharOutputDevice, typename TConfig, typename ...DeviceArgs>
+заметка:180 ../ngp.axxon/CIS/InfraServer_IDL/MainConfig.h:187-200 | template<typename TConfig>
+заметка:180 ../ngp.axxon/BL/LogicServiceConfig/NvrLogicConfig.h:91-105 | template<typename TArchive>
+заметка:180 ../ngp.axxon/BL/LogicServiceConfig/Macro.h:20 | typedef std::map<unsigned short, PMacroRule>      TMacroRuleMap;
+заметка:180 ../ngp.axxon/BL/LogicServiceConfig/Macro.h:275 | typedef std::map<Notification::Guid, NEventMacro::SMacro, Notification::SGuidLess> TMacroCollection;
+заметка:180 ../ngp.axxon/BL/LogicServiceConfig/MacroCondition.h:35 | typedef std::map<unsigned short, PMacroCondition> TMacroConditionMap;
+заметка:182 ../ngp.axxon/BL/LogicServiceConfig/NvrLogicConfig.cpp:1236-1269 | NUtils::TSecretsVec SNvrLogicSharedConfig::MakeSecrets()
+заметка:182 ../ngp.axxon/CIS/InfraServer_IDL/SecretsConfig.cpp:10-26 | void ConvertSecrets(const NUtils::TSecretsVec& from, InfraServer::New::TSecrets& to)
+заметка:182 ../ngp.axxon/BL/LogicServiceConfig/MacroSerialization.h:26-35 | template<class TArchive>
+заметка:184 ../ngp.axxon/BL/LogicServiceConfig/tests/TestNvrLogicSharedConfig.cpp:89-127 | BOOST_REQUIRE_NO_THROW(createSettings(path, settings));
+заметка:186 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:151-160 | nis::SCommitResult_var info = m_sharedDb->Commit(changeset, "ChangeConfig from Native BL.");
+заметка:186 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:30-72 | NGrpcNotification::PEvents MacrosConfig::MakeConfigEvents(const SNvrLogicSharedConfig& prev, const S
+заметка:190 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/MacroConfigEvent.proto:6-22 | message MacroConfigEvent
+заметка:190 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:30-40 | NGrpcNotification::PEvents MacrosConfig::MakeConfigEvents(const SNvrLogicSharedConfig& prev, const S
+заметка:190 ../ngp.axxon/BL/NativeBL/EventTypeTraits.h:897-909 | template<>
+заметка:192 ../ngp.axxon/BL/NativeBL/DomainNotificationService.cpp:38-66 | // Returns true if the event type must always be treated as strictly local
+заметка:192 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:289-315 | void MacrosHolder::handleConfigChanged(const nis::TConfigPackets& updates)
+заметка:196 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:198 ../consolem/api/openapi.json:9129 | "description": "Версия записи — непрозрачная метка: клиент сравнивает её только на равенство и возвр
+заметка:204 .kimi-code/AGENTS.md:80 | - **Без состояния.** Экземпляр работает на каждом сервере домена, запрос может прийти в любой. Служе
+заметка:204 notes/11-единый-openapi-сначала-бакенд.md:363-370 | ## 10. Решения владельца
+заметка:204 ../server-vms-course/VMS/11-backend/data/mapping.tsv:50 | camera	properties.enabled	cam/cameras + cam/rule_state	enabled; false while disabling by a rule is i
+заметка:204 ../server-vms-course/VMS/11-backend/data/mapping.tsv:87-91 | camera	version	cam/cameras + rec/recordings + det/units + cam/devices	concatenation c<camera-streams
+заметка:226 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:36-46 | void CMacroTrigger::CheckSubscribtion()
+заметка:226 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:72-96 | void CMacroTrigger::CheckForcedLaunch()
+заметка:227 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:36-46 | void CMacroTrigger::CheckSubscribtion()
+заметка:227 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:387-421 | void CRootMacroEventFilter::OnMacroEvent(PMacroEventAdapter evt)
+заметка:228 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:391-403 | if (evt->IsLocal() && m_mode->Enable)
+заметка:229 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:405-415 | if (m_mode->GetType() == SMacroMode::AUTORULE)
+заметка:229 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:72-90 | void CMacroTrigger::CheckForcedLaunch()
+заметка:230 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:370-379 | void CMacroTrigger::LaunchContinuous(PMacroEventAdapter ev)
+заметка:230 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:324-405 | bool CMacroTrigger::IsCyclicContinuousMode()
+заметка:230 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:264-278 | void CMacroTrigger::Finalized(PMacroRulesExecutor instance)
+заметка:230 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3277-3287 | case bl::logic::MacroMode::kContinuous:
+заметка:232 ../ngp.axxon/BL/NativeBL/LogicService.cpp:2115-2154 | void setMacroMode(DECLARE_LOGGER_ARG, NEventMacro::PMacroMode mode, bl::logic::MacroConfig& out)
+заметка:232 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3244-3287 | NEventMacro::PMacroMode fromGrpcMacroMode(DECLARE_LOGGER_ARG, const bl::logic::MacroMode& in)
+заметка:232 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:646-679 | bool CMacrosManager::LaunchMacro(const Notification::Guid& macro, const ORM::RemoteInitiator& initia
+заметка:236 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1456 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:236 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:646-679 | bool CMacrosManager::LaunchMacro(const Notification::Guid& macro, const ORM::RemoteInitiator& initia
+заметка:236 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:99-123 | void CMacroTrigger::LaunchMacro(PMacroEventAdapter evt)
+заметка:238 ../ngp.axxon/BL/LogicServer/InvokeMacroHandler.cpp:24-43 | try
+заметка:238 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:106-119 | if (evt->GetType() == ORM::MIT_Macro || evt->GetType() == ORM::MIT_AlertReaction)
+заметка:240 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:122-136 | if (IsCyclicContinuousMode() && !m_instances.empty())
+заметка:240 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:324-333 | bool CMacroTrigger::IsCyclicContinuousMode()
+заметка:240 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:677-679 | iter->second->LaunchMacro(evt);
+заметка:244 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:43-55 | message MacroMode
+заметка:246 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1283-1315 | void CMacroActionRuleHandler::Execute()
+заметка:246 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1595-1609 | void CMacroActionRuleHandler::PublishEvent(ORM::ActionExecutionPhase state)
+заметка:268 ../ngp.axxon/BL/NativeBL/LogicService.cpp:715-731 | template<typename TFunctor>
+заметка:268 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1456 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:268 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:646-679 | bool CMacrosManager::LaunchMacro(const Notification::Guid& macro, const ORM::RemoteInitiator& initia
+заметка:268 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:125-136 | try
+заметка:268 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1283-1315 | void CMacroActionRuleHandler::Execute()
+заметка:268 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1568-1593 | void CMacroActionRuleHandler::ActionFinalized(const NSystem::CError& error)
+заметка:280 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114-123 | message LaunchMacroRequest
+заметка:280 ../ngp.axxon/BL/LogicServer/LogicServer.cpp:141-145 | void CNvrLogicServer::LaunchMacroEx(const Notification::Guid& macro, const ORM::RemoteInitiator& ini
+заметка:282 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:122-136 | if (IsCyclicContinuousMode() && !m_instances.empty())
+заметка:282 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:677-679 | iter->second->LaunchMacro(evt);
+заметка:293 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1213-1241 | message MacroEvent
+заметка:293 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1243-1289 | enum ERuleActionType
+заметка:293 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1568-1593 | void CMacroActionRuleHandler::ActionFinalized(const NSystem::CError& error)
+заметка:295 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1611-1649 | ORM::JsonEvent CMacroActionRuleHandler::MakePhaseEvent(ORM::ActionExecutionPhase phase) const
+заметка:295 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1368-1425 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::MacroEvent& out) const
+заметка:295 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1274-1290 | string guid = 1;
+заметка:297 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1293-1299 | message ExternalMacroEvent
+заметка:297 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1604-1613 | bool Converter::transform(const NVRBL::GuiMacroEvent& in, ::axxonsoft::bl::events::ExternalMacroEven
+заметка:299 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1615-1618 | ORM::JsonEvent ev(ORM::CreateEmptyJsonEvent());
+заметка:303 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206-222 | message ReadEventsRequest
+заметка:303 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:513-516 | rpc ReadEvents(ReadEventsRequest) returns (stream ReadEventsResponse) {
+заметка:303 ../ngp.axxon/BL/NativeBL/EventHistoryService.cpp:752-786 | void ReadEventsHandler(
+заметка:307 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:489-687 | service LogicService
+заметка:313 ../consolem/api/openapi.json:1200 | "operationId": "testRule",
+заметка:313 ../consolem/api/openapi.json:13465-13544 | "RuleTestRequest": {
+заметка:314 ../consolem/api/openapi.json:1244 | "operationId": "runRule",
+заметка:314 ../consolem/api/openapi.json:13452-13463 | "RuleRunRequest": {
+заметка:315 ../consolem/api/openapi.json:1352 | "operationId": "retryRuleFire",
+заметка:315 ../consolem/api/openapi.json:13545-13558 | "RuleRetryRequest": {
+заметка:316 ../consolem/api/openapi.json:1018 | "operationId": "listRuleFires",
+заметка:320 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:151-160 | nis::SCommitResult_var info = m_sharedDb->Commit(changeset, "ChangeConfig from Native BL.");
+заметка:320 ../ngp.axxon/BL/LogicServer/SharedConfigHelper.cpp:260-284 | if (hostStopped || sharedChanged)
+заметка:320 ../ngp.axxon/BL/LogicServer/LogicServer.cpp:148-153 | void CNvrLogicServer::OnSharedConfigChanged(const SNvrLogicSharedConfig& cfg)
+заметка:320 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:649-654 | TMacroTriggerMap::iterator iter = m_triggers.find(macro);
+заметка:320 ../ngp.axxon/BL/LogicServer/LogicServer.cpp:141-145 | void CNvrLogicServer::LaunchMacroEx(const Notification::Guid& macro, const ORM::RemoteInitiator& ini
+заметка:322 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:29-38 | catch (const std::exception& e)
+заметка:322 ../ngp.axxon/BL/NativeBL.common/include/common/SafeWaitAsyncExec.h:50-62 | template<typename TValue, typename FOnError = detail::DefaultOnError>
+заметка:324 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:122-136 | if (IsCyclicContinuousMode() && !m_instances.empty())
+заметка:324 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:324-333 | bool CMacroTrigger::IsCyclicContinuousMode()
+заметка:324 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:264-278 | void CMacroTrigger::Finalized(PMacroRulesExecutor instance)
+заметка:324 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:370-405 | void CMacroTrigger::LaunchContinuous(PMacroEventAdapter ev)
+заметка:340 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:788-799 | message MacroRule
+заметка:340 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:333-353 | message RaiseAlertAction
+заметка:342 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:582-587 | rpc BatchEscalateAlerts(BatchEscalateAlertsRequest) returns (stream BatchEscalateAlertsResponse) {
+заметка:342 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:624-628 | rpc EscalateAlert(EscalateAlertRequest) returns (EscalateAlertResponse) {
+заметка:342 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:320-327 | message EscalateAlertRequest
+заметка:344 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:384-399 | message FindByPromptRequest
+заметка:344 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:533-535 | // Searches for events produced by MetaDetector and stored in the database. Events are selected base
+заметка:346 ../consolem/api/openapi.json:4541 | "operationId": "listRulePrompts",
+заметка:346 ../consolem/api/openapi.json:4581 | "operationId": "answerRulePrompt",
+заметка:346 ../consolem/api/openapi.json:15818-15839 | "RulePromptAnswer": {
+заметка:346 ../consolem/api/BACKEND.md:308-313 | - **Автоматизация — ответ оператора и ход правила.** Оператор работает здесь, в этой форме: другой к
+заметка:366 ../ngp.axxon/BL/NativeBL/LogicService.cpp:380-397 | bool shouldSkip(TIterator const& it, TIterator const& nextIt, TRequest const& req) const override
+заметка:367 ../ngp.axxon/BL/NativeBL/LogicService.cpp:570-595 | NGrpcHelpers::RpcContext const& ctx)
+заметка:368 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1855-1865 | private:
+заметка:368 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1873-1885 | void ensureCanChangeMacros(const bl::logic::ChangeMacrosRequest& req, PSessionReader const& session)
+заметка:369 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1873-1882 | void ensureCanChangeMacros(const bl::logic::ChangeMacrosRequest& req, PSessionReader const& session)
+заметка:370 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1867-1885 | void ensureCanAddMacro(const std::string& macrosId, PSessionReader const& session) const
+заметка:370 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:918-947 | virtual std::pair<bool, bl::security::EMacrosAccess> HasMacrosAccess(const std::string& macrosId, bl
+заметка:371 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1455 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:373 ../ngp.axxon/BL/NativeBL/LogicService.cpp:597-607 | PSessionReader getSession(NGrpcHelpers::RpcContext const& ctx) const
+заметка:373 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1363-1371 | void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+заметка:377 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1873-1886 | void ensureCanChangeMacros(const bl::logic::ChangeMacrosRequest& req, PSessionReader const& session)
+заметка:377 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1413-1427 | for (const auto& macro : req.modified_macros())
+заметка:377 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4165-4175 | void macroFromGrpc(DECLARE_LOGGER_ARG, const bl::logic::MacroConfig& in, NEventMacro::SMacro& out, T
+заметка:379 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1456 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:379 ../ngp.axxon/BL/LogicServer/ConfigureHandler.cpp:14-72 | void CConfigureHandler::startImpl()
+заметка:379 ../ngp.axxon/BL/LogicServer/InvokeMacroHandler.cpp:24-43 | try
+заметка:381 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3244-3287 | NEventMacro::PMacroMode fromGrpcMacroMode(DECLARE_LOGGER_ARG, const bl::logic::MacroMode& in)
+заметка:381 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:646-679 | bool CMacrosManager::LaunchMacro(const Notification::Guid& macro, const ORM::RemoteInitiator& initia
+заметка:381 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:596-599 | message InvokeMacroAction
+заметка:381 ../ngp.axxon/BL/LogicServer/InvokeMacroHandler.cpp:24-43 | try
+заметка:383 ../consolem/api/BACKEND.md:315 | - **Права при записи.** Автор отвечает за всё, что правило называет: устройства событий и шагов, пап
+заметка:404 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2283-2294 | bl::config::ChangeConfigResponse runMacrosRequest(const NGrpcHelpers::RpcContext& ctx, bl::config::i
+заметка:404 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2328-2340 | for (const auto& rule : inResp.new_relevant_autorule())
+заметка:406 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2342-2348 | auto macroMode = std::make_unique<NEventMacro::SAutoruleMacroMode>();
+заметка:407 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2350-2354 | auto macroCondition = std::make_unique<NEventMacro::SDetectorMacroCondition>();
+заметка:408 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2356-2373 | auto macroRule = std::make_unique<NEventMacro::SMacroActionRule>();
+заметка:410 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1758-1791 | void decorateAutoMacrosDisplayNames(MacrosDecorator::TValue& items, const NGrpcHelpers::RpcContext&
+заметка:412 ../ngp.axxon/BL/NativeBL/ConfigurationService.cpp:2293-2326 | bool success = m_macroHolder->TryCommit(ctx, *m_asyncExecutor,
+заметка:412 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/config/ConfigurationService.proto:211-224 | message ChangeConfigResponse
+заметка:412 docs/dev-notes/стенд-проверки-находки.md:81 | | З1-6 | Создание с `recordingMode=on_motion` и `on_motion/embedded` создаёт макросы (`MacroConfigEv
+заметка:414 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3265-3275 | case bl::logic::MacroMode::kAutorule:
+заметка:414 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:416 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:520-545 | void CMacrosManager::AppendEmergencyMacros(NEventMacro::TMacroCollection& macros)
+заметка:416 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:617-642 | for (auto& e : emergency)
+заметка:416 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:454-488 | void CMacrosManager::UpdateMacros(const NEventMacro::TMacroCollection& fresh)
+заметка:416 ../ngp.axxon/BL/NativeBL/LogicService.cpp:511-524 | template<typename TResponseType>
+заметка:420 ../ngp.axxon/BL/LogicServer/SharedConfigHelper.cpp:287-340 | bool CLogicConfigHelper::loadSharedConfig()
+заметка:420 ../ngp.axxon/BL/LogicServer/LogicServer.cpp:148-153 | void CNvrLogicServer::OnSharedConfigChanged(const SNvrLogicSharedConfig& cfg)
+заметка:420 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:454-488 | void CMacrosManager::UpdateMacros(const NEventMacro::TMacroCollection& fresh)
+заметка:420 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:387-421 | void CRootMacroEventFilter::OnMacroEvent(PMacroEventAdapter evt)
+заметка:420 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:491-499 | void CRootMacroEventFilter::Subscribe(ORM::MacroInitiatorType type, const std::string& source, bool
+заметка:422 ../ngp.axxon/BL/NativeBL/LogicService.cpp:715-730 | template<typename TFunctor>
+заметка:424 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:360-405 | void CMacroTrigger::CheckContinuousForcedLaunch()
+заметка:424 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:424-475 | void CRootMacroEventFilter::OnDomainLeaderChanged()
+заметка:428 ../ngp.axxon/BL/NativeBL/LogicService.cpp:511-524 | template<typename TResponseType>
+заметка:428 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:56-60 | message ListMacrosResponse
+заметка:428 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1758-1791 | void decorateAutoMacrosDisplayNames(MacrosDecorator::TValue& items, const NGrpcHelpers::RpcContext&
+заметка:428 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1816-1836 | void onResponse(const std::string&,
+заметка:430 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:187-215 | void MacrosHolder::refresh()
+заметка:430 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:267-287 | catch (const nis::ConfigRepository::XNotFound&)
+заметка:465 notes/11-единый-openapi-сначала-бакенд.md:365 | 1. **Граница объёма** (раздел 1.1): подтвердить, что разговор, исполнение правил и ход репликации ed
+заметка:466 notes/11-единый-openapi-сначала-бакенд.md:334-341 | | **0. Каркас и чтение** | WebUI на NGP с любого сервера: дерево, карточки, схемы основных видов (ка
+заметка:466 notes/11-единый-openapi-сначала-бакенд.md:363-371 | ## 10. Решения владельца
+заметка:501 ../consolem/api/openapi.json:4 | "title": "Конфигуратор — API",
+
+Всего ссылок-диапазонов: 310; уникальных: 252; ошибок: 0
+
+== Обязательные элементы и язык ==
+[ok] ## 0. Краткий вывод
+[ok] ## 1. Н-153.
+[ok] ## 2. Н-154.
+[ok] ## 3. Н-155.
+[ok] ## 4. Н-156.
+[ok] ## 5. Н-157.
+[ok] ## 6. Н-158.
+[ok] ## 7. Н-159.
+[ok] ## 8. Итог для планировщика
+[ok] ## 9. Открытые вопросы
+[ok] ## 10. Проверить на стенде
+[ok] ## 11. Самопроверка
+[ok] ## 12. Источники и ревизии
+[ok] "macro_id"
+[ok] "client_id"
+[ok] AEP_STARTED=0
+[ok] AEP_COMPLETED=1
+[ok] A→B→A
+[ok] Однозначный вывод для ETag
+[ok] П33-1
+[ok] П33-2
+[ok] П33-3
+[ok] П33-4
+[ok] П33-5
+[ok] П33-6
+[ok] П33-7
+[ok] П-33-1
+[ok] П-33-2
+[ok] П-33-3
+[ok] П-33-4
+[ok] В1. Запуск сразу после создания
+[ok] Итог В1
+[ok] В2. Повторяет ли
+[ok] В3. Ручной запуск
+[ok] INTERNAL Operation failed
+[ok] без нового коммита
+[ok] OnDomainStructureChanged
+[ok] пустая группа оставляет Good=true
+[ok] m_instances
+[ok] одного in-memory снимка
+Обязательных элементов: 40; запрещённых слов: 0; расхождений: 0
+
+ИТОГ:
+опор 255; ссылок 310 (уникальных 252); строк таблицы 47; полных пар 14; частичных 20; нет пары 13; расхождений 0

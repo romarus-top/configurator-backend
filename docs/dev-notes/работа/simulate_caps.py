@@ -43,6 +43,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--consolem", default="../consolem")
 ap.add_argument("--ops", default="getMe,getReference,stream")
 ap.add_argument("--features", default="")
+ap.add_argument("--rule-features", default=None)
 ap.add_argument("--implements", default="")
 ap.add_argument("--kind-caps", default="")
 ap.add_argument("--create-roots", default="")
@@ -54,6 +55,7 @@ A = ap.parse_args()
 ROOT = os.path.abspath(A.consolem)
 OPS = [x for x in A.ops.split(",") if x]
 FEATURES = [x for x in A.features.split(",") if x]
+RULE_FEATURES = None if A.rule_features is None else [x for x in A.rule_features.split(",") if x]
 IMPLEMENTS = [x.split(":", 1) for x in A.implements.split(",") if x]
 KIND_CAPS = [x.split(":", 1) for x in A.kind_caps.split(",") if x]
 CREATE_ROOTS = [x for x in A.create_roots.split(",") if x]
@@ -143,6 +145,8 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             patch = body.setdefault("fixturePatch", {})
             reference = patch.setdefault("reference", {})
             reference["capabilities"] = {"operations": OPS, "features": FEATURES}
+            if RULE_FEATURES is not None and "ruleFeatures" not in reference:
+                reference["ruleFeatures"] = RULE_FEATURES
             if IMPLEMENTS or KIND_CAPS or CREATE_ROOTS:
                 patch["kinds"] = MODEL_KINDS if "kinds" not in patch else model_kinds(patch["kinds"])
             raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
@@ -164,6 +168,8 @@ class Proxy(http.server.BaseHTTPRequestHandler):
             body = json.loads(res.read())
             body["capabilities"]["operations"] = OPS
             body["capabilities"]["features"] = FEATURES
+            if RULE_FEATURES is not None and body.get("ruleFeatures") == fixture["reference"].get("ruleFeatures"):
+                body["ruleFeatures"] = RULE_FEATURES
             # С 0.27.0 (обязательно с 0.32.0) раздел приложения объявляют, только если система
             # выполняет его операции (описание Capabilities.sections); так же делает бакенд (internal/caps).
             if "sections" in body["capabilities"]:
@@ -286,7 +292,7 @@ text = got[-1] if got else "RESULT нет отчёта"
 lines = text.splitlines()
 count = {k: sum(1 for l in lines if l.startswith(k)) for k in ("PASS", "FAIL", "SKIP")}
 with open(A.out, "w", encoding="utf-8") as f:
-    f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; fixture={A.fixture}; clock={A.clock}\n")
+    f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; ruleFeatures={RULE_FEATURES}; fixture={A.fixture}; clock={A.clock}\n")
     f.write(f"# дополнения /kinds: implements={IMPLEMENTS}; capabilities={KIND_CAPS}; createRoots={CREATE_ROOTS}\n")
     f.write(f"# строк PASS {count['PASS']}, FAIL {count['FAIL']}, SKIP {count['SKIP']}; {time.time() - started:.0f} с\n")
     f.write(f"# прокси ответил NO_ROUTE на операции ({len(STATS['no_route'])}): {', '.join(sorted(STATS['no_route']))}\n")

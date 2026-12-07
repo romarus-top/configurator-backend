@@ -1,0 +1,855 @@
+REPORT base: PASS=230 FAIL=8 SKIP=354
+REPORT s1: PASS=233 FAIL=9 SKIP=350
+REPORT s2: PASS=259 FAIL=9 SKIP=324
+REPORT s3: PASS=271 FAIL=11 SKIP=310
+REPORT s4: PASS=274 FAIL=11 SKIP=307
+REPORT s5-whenAny: PASS=274 FAIL=10 SKIP=308
+REPORT s5-condAny: PASS=275 FAIL=10 SKIP=307
+REPORT s5-every: PASS=274 FAIL=11 SKIP=307
+REPORT s5-all: PASS=276 FAIL=8 SKIP=308
+PARSED tests=577
+
+NEW_PASS base->s1: total=3
+SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-read.js:16	Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе
+  needs=["kind:camera"] since=None layer=mechanism
+  data=domains,servers,devices,folders,archives,volumes,rules fires=false scheduleModes=false features=— reportLines=10/10/10/10/10/10/10/10/10
+SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-read.js:47	Чтение одной записи: тело как в списке, версия в ETag
+  needs=["kind:camera"] since=None layer=mechanism
+  data=domains,servers,devices,folders,archives,volumes,rules fires=false scheduleModes=false features=— reportLines=12/12/12/12/12/12/12/12/12
+SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:197	Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлена
+  needs=["kind:camera", "listRuleVersions"] since=None layer=mechanism
+  data=devices,ruleVersions,units,rules fires=false scheduleModes=false features=— reportLines=379/379/379/379/379/379/379/379/379
+NEW_FAIL base->s1: total=1
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL/FAIL/FAIL/PASS	C/tests/api-automation.js:1040	Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,reference,devices,fixturePatch fires=false scheduleModes=true features=whenAny,condAny,every reportLines=444/444/444/444/444/444/444/444/444
+
+NEW_PASS s1->s2: total=26
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:47	Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+  needs=["kind:camera", "putRule", "updateRules"] since=None layer=mechanism
+  data=rules,devices,fixturePatch fires=false scheduleModes=false features=— reportLines=393/393/393/393/393/393/393/393/393
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:73	Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия
+  needs=["kind:camera"] since=None layer=mechanism
+  data=folders,rules,fixturePatch fires=false scheduleModes=true features=— reportLines=395/395/395/395/395/395/395/395/395
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:97	Каталог: событие и условие вне справочника — поле раздела
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,kinds,units,devices,fixturePatch fires=false scheduleModes=false features=— reportLines=396/396/396/396/396/396/396/396/396
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:148	Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared
+  needs=["createRule"] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=397/397/397/397/397/397/397/397/397
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:161	Поле действия по schema: значение вне enum — action.fieldNotDeclared
+  needs=["createRule"] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=398/398/398/398/398/398/398/398/398
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:188	Поле действия без schema: значение любое, снятое options не ограничивает
+  needs=["createRule"] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=400/400/400/400/400/400/400/400/400
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:276	Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422
+  needs=["kind:camera", "putRule", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=404/404/404/404/404/404/404/404/404
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:291	Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+  needs=["kind:camera", "testEvent"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=405/405/405/405/405/405/405/405/405
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:306	Правило: не годится — пресета нет на камере
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,rules fires=false scheduleModes=false features=— reportLines=406/406/406/406/406/406/406/406/406
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:353	Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=410/410/410/410/410/410/410/410/410
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:394	Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  data=domains,rules,devices,access,actAs fires=false scheduleModes=false features=— reportLines=413/413/413/413/413/413/413/413/413
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:409	Права: своё право годится, умолчание роли и точечное исключение
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,rules,access,actAs fires=false scheduleModes=false features=— reportLines=414/414/414/414/414/414/414/414/414
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:832	Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,devices,fixturePatch fires=false scheduleModes=false features=— reportLines=435/435/435/435/435/435/435/435/435
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1284	Один детектор в правиле (с 0.23.0): match.detector при сохранении — не детектор или детектор другой камеры — 422 VALIDATION_FAILED, field match.detector
+  needs=["kind:camera", "kind:det", "putRule"] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=— reportLines=456/456/456/456/456/456/456/456/456
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1425	Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер или событие; без minutes и без endEvents — правило не годится
+  needs=["createRule", "kind:camera", "profile:vms.camera/1@1.9"] since=1.9 layer=profile:vms.camera/1
+  data=rules,kinds,devices fires=false scheduleModes=false features=— reportLines=462/462/462/462/462/462/462/462/462
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1493	Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия проходит, чужая — 422 RULE_INVALID action.unknownVar
+  needs=["createRule", "getReference", "kind:camera"] since=None layer=mechanism
+  data=rules,reference,devices fires=false scheduleModes=false features=— reportLines=464/464/464/464/464/464/464/464/464
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1543	Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со сроком, enable
+  needs=["kind:det", "createRule", "profile:vms.detector/1@1.11"] since=1.11 layer=profile:vms.detector/1
+  data=rules,kinds,units fires=false scheduleModes=false features=— reportLines=466/466/466/466/466/466/466/466/466
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1583	Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и поля карты, ntf.email — оповещатель, агент экспорта, вложение, «всё в одном письме»
+  needs=["createRule", "getReference", "kind:camera"] since=None layer=mechanism
+  data=access,rules,reference,units,devices fires=false scheduleModes=false features=— reportLines=468/468/468/468/468/468/468/468/468
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:25	Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия
+  needs=["kind:camera", "putRule", "listRuleVersions"] since=None layer=mechanism
+  data=ruleVersions,rules fires=false scheduleModes=false features=— reportLines=368/368/368/368/368/368/368/368/368
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:51	Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся
+  needs=["kind:camera", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=370/370/370/370/370/370/370/370/370
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:64	Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния
+  needs=["kind:camera", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  data=ruleVersions,rules fires=false scheduleModes=false features=— reportLines=371/371/371/371/371/371/371/371/371
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:83	Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет
+  needs=["kind:camera", "putRule", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=372/372/372/372/372/372/372/372/372
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:105	«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая
+  needs=["kind:camera", "putRule", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=373/373/373/373/373/373/373/373/373
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:139	Порядок правил: всё или ничего — 412, если хоть одна версия не та
+  needs=["kind:camera", "reorderRules"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=375/375/375/375/375/375/375/375/375
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:398	События детекторов камеры abandoned, disappeared, crowd — триггеры правила (с 0.17.0, rule:false снят)
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,kinds,devices fires=false scheduleModes=false features=— reportLines=391/391/391/391/391/391/391/391/391
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-webserver.js:180	Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется
+  needs=["createRule", "listRules", "profile:vms.webserver/1"] since=None layer=profile:vms.webserver/1
+  data=rules fires=false scheduleModes=false features=— reportLines=299/299/299/299/299/299/299/299/299
+NEW_FAIL s1->s2: total=0
+
+NEW_PASS s2->s3: total=12
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:63	Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом
+  needs=[] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=394/394/394/394/394/394/394/394/394
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:195	Область цели по раскладке: {area: server} задевает те же объекты, что /tree/children servers под этим сервером
+  needs=["testRule", "layout:servers", "listUnits", "getTreeChildren"] since=None layer=mechanism
+  data=domains,servers,reference,kinds,units fires=false scheduleModes=false features=— reportLines=401/401/401/401/401/401/401/401/401
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:241	Область цели целиком: предел selectMax область не урезает — шаг доходит до каждого объекта ветки, с раскладкой и без
+  needs=["testRule", "layout:servers", "listUnits", "getTreeChildren"] since=None layer=mechanism
+  data=rules,reference,kinds,units,fixturePatch fires=false scheduleModes=false features=— reportLines=403/403/403/403/403/403/403/403/403
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:315	Правило: уточнение события открыто — любой ключ, тип значения сохраняется, сравнение строгое
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=407/407/407/407/407/407/407/407/407
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:325	Пробный запуск: поля из уточнения нет в событии — не совпало (event.other), как в запуске правил
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=408/408/408/408/408/408/408/408/408
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:340	Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,rules,kinds fires=false scheduleModes=false features=— reportLines=409/409/409/409/409/409/409/409/409
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:366	Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится
+  needs=["kind:camera"] since=None layer=mechanism
+  data=access,devices,rules fires=false scheduleModes=false features=— reportLines=411/411/411/411/411/411/411/411/411
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:381	Цели: новое устройство в области входит в правило само, новой версии нет
+  needs=["kind:camera", "patchUnit"] since=None layer=mechanism
+  data=devices,folders,rules,units fires=false scheduleModes=false features=— reportLines=412/412/412/412/412/412/412/412/412
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:418	Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422
+  needs=[] since=None layer=mechanism
+  data=access,devices,folders,rules,ruleFires,fixturePatch,actAs fires=true scheduleModes=false features=— reportLines=415/415/415/415/415/415/415/415/415
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:855	Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=436/436/436/436/436/436/436/436/436
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:972	Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска
+  needs=["kind:camera"] since=None layer=mechanism
+  data=access,units,rules,kinds,devices fires=false scheduleModes=false features=— reportLines=441/441/441/441/441/441/441/441/441
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1057	Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=devices,rules,modes,units fires=false scheduleModes=true features=— reportLines=445/445/445/445/445/445/445/445/445
+NEW_FAIL s2->s3: total=2
+SKIP/SKIP/SKIP/FAIL/FAIL/SKIP/FAIL/FAIL/SKIP	C/tests/api-automation.js:751	«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,devices fires=true scheduleModes=false features=whenAny reportLines=432/432/432/432/432/432/432/432/432
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL/PASS/FAIL/PASS	C/tests/api-automation.js:783	«Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=condAny reportLines=433/433/433/433/433/433/433/433/433
+
+NEW_PASS s3->s4: total=3
+SKIP/SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:450	Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=rules,access fires=false scheduleModes=false features=— reportLines=416/416/416/416/416/416/416/416/416
+SKIP/SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:500	Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=access fires=false scheduleModes=false features=— reportLines=419/419/419/419/419/419/419/419/419
+SKIP/SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:645	Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera", "putRule", "updateRules"] since=None layer=mechanism
+  data=rules,ruleFires,units,access fires=true scheduleModes=false features=— reportLines=428/428/428/428/428/428/428/428/428
+NEW_FAIL s3->s4: total=0
+
+NEW_PASS s4->s5-whenAny: total=0
+NEW_FAIL s4->s5-whenAny: total=0
+
+NEW_PASS s4->s5-condAny: total=1
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL/PASS/FAIL/PASS	C/tests/api-automation.js:783	«Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=condAny reportLines=433/433/433/433/433/433/433/433/433
+NEW_FAIL s4->s5-condAny: total=0
+
+NEW_PASS s4->s5-every: total=0
+NEW_FAIL s4->s5-every: total=0
+
+REGRESSIONS from base
+
+TARGET tests of rules, prompts or new needs
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:19	Агенты: правило — создать, сохранить, версии, группой, порядок, пробный запуск
+  needs=["createRule", "putRule", "listRuleVersions", "updateRules", "reorderRules", "testRule"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=590/590/590/590/590/590/590/590/590
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:42	Агенты: событие failed запускает правило, повтор неудачных — нечего повторять
+  needs=["retryRuleFire", "listRuleFires", "testEvent", "testStreamElsewhere", "setModeCurrent"] since=None layer=mechanism
+  data=ruleFires,modes,rules fires=true scheduleModes=true features=— reportLines=591/591/591/591/591/591/591/591/591
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:56	Агенты: вопрос оператору — запуск ждёт, ответ «да» открывает ветку
+  needs=["createRule", "listRulePrompts", "answerRulePrompt", "runRule", "listRuleFires"] since=None layer=mechanism
+  data=access,rules,ruleFires fires=true scheduleModes=false features=— reportLines=592/592/592/592/592/592/592/592/592
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:194	Вопрос о системе: «сколько», «какие» — answer без плана; в одном разговоре и вопрос, и правка; типа в событиях нет
+  needs=[] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=— reportLines=513/513/513/513/513/513/513/513/513
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:305	План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly
+  needs=[] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=517/517/517/517/517/517/517/517/517
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:324	План правил: просили выключенным — выключенным
+  needs=[] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=518/518/518/518/518/518/518/518/518
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:332	План правил: правка — только изменённые поля, PUT целиком с версией, чужая версия — 412 VERSION_MISMATCH
+  needs=[] since=None layer=mechanism
+  data=— fires=false scheduleModes=false features=— reportLines=519/519/519/519/519/519/519/519/519
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:346	План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+  needs=[] since=None layer=mechanism
+  data=rules,schedules fires=false scheduleModes=true features=— reportLines=520/520/520/520/520/520/520/520/520
+PASS/PASS/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:37	Каталог: события и действия объектов — в описаниях видов; в справочнике — способы запуска, области целей, действия без объекта
+  needs=["kind:camera"] since=None layer=mechanism
+  data=reference,kinds fires=false scheduleModes=false features=— reportLines=392/392/392/392/392/392/392/392/392
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:47	Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается
+  needs=["kind:camera", "putRule", "updateRules"] since=None layer=mechanism
+  data=rules,devices,fixturePatch fires=false scheduleModes=false features=— reportLines=393/393/393/393/393/393/393/393/393
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:63	Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом
+  needs=[] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=394/394/394/394/394/394/394/394/394
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:73	Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия
+  needs=["kind:camera"] since=None layer=mechanism
+  data=folders,rules,fixturePatch fires=false scheduleModes=true features=— reportLines=395/395/395/395/395/395/395/395/395
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:97	Каталог: событие и условие вне справочника — поле раздела
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,kinds,units,devices,fixturePatch fires=false scheduleModes=false features=— reportLines=396/396/396/396/396/396/396/396/396
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:148	Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared
+  needs=["createRule"] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=397/397/397/397/397/397/397/397/397
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:161	Поле действия по schema: значение вне enum — action.fieldNotDeclared
+  needs=["createRule"] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=398/398/398/398/398/398/398/398/398
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:173	Поле действия по schema: раскладка клиента вне enum у layoutId — action.fieldNotDeclared
+  needs=["createRule", "ruleAction:client.layout"] since=None layer=mechanism
+  data=access,rules fires=false scheduleModes=false features=— reportLines=399/399/399/399/399/399/399/399/399
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:188	Поле действия без schema: значение любое, снятое options не ограничивает
+  needs=["createRule"] since=None layer=mechanism
+  data=rules,fixturePatch fires=false scheduleModes=false features=— reportLines=400/400/400/400/400/400/400/400/400
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:195	Область цели по раскладке: {area: server} задевает те же объекты, что /tree/children servers под этим сервером
+  needs=["testRule", "layout:servers", "listUnits", "getTreeChildren"] since=None layer=mechanism
+  data=domains,servers,reference,kinds,units fires=false scheduleModes=false features=— reportLines=401/401/401/401/401/401/401/401/401
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:224	Область папки у оркестратора: правило на папку задевает агентов папки
+  needs=["testRule", "kind:agent.agent", "layout:folders", "listUnits", "getTreeChildren"] since=None layer=mechanism
+  data=rules,reference,units fires=false scheduleModes=false features=— reportLines=402/402/402/402/402/402/402/402/402
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:241	Область цели целиком: предел selectMax область не урезает — шаг доходит до каждого объекта ветки, с раскладкой и без
+  needs=["testRule", "layout:servers", "listUnits", "getTreeChildren"] since=None layer=mechanism
+  data=rules,reference,kinds,units,fixturePatch fires=false scheduleModes=false features=— reportLines=403/403/403/403/403/403/403/403/403
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:276	Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422
+  needs=["kind:camera", "putRule", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=404/404/404/404/404/404/404/404/404
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:291	Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит
+  needs=["kind:camera", "testEvent"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=405/405/405/405/405/405/405/405/405
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:306	Правило: не годится — пресета нет на камере
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,rules fires=false scheduleModes=false features=— reportLines=406/406/406/406/406/406/406/406/406
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:315	Правило: уточнение события открыто — любой ключ, тип значения сохраняется, сравнение строгое
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=407/407/407/407/407/407/407/407/407
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:325	Пробный запуск: поля из уточнения нет в событии — не совпало (event.other), как в запуске правил
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=408/408/408/408/408/408/408/408/408
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:340	Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,rules,kinds fires=false scheduleModes=false features=— reportLines=409/409/409/409/409/409/409/409/409
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:353	Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=410/410/410/410/410/410/410/410/410
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:366	Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится
+  needs=["kind:camera"] since=None layer=mechanism
+  data=access,devices,rules fires=false scheduleModes=false features=— reportLines=411/411/411/411/411/411/411/411/411
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:381	Цели: новое устройство в области входит в правило само, новой версии нет
+  needs=["kind:camera", "patchUnit"] since=None layer=mechanism
+  data=devices,folders,rules,units fires=false scheduleModes=false features=— reportLines=412/412/412/412/412/412/412/412/412
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:394	Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  data=domains,rules,devices,access,actAs fires=false scheduleModes=false features=— reportLines=413/413/413/413/413/413/413/413/413
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:409	Права: своё право годится, умолчание роли и точечное исключение
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,rules,access,actAs fires=false scheduleModes=false features=— reportLines=414/414/414/414/414/414/414/414/414
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:418	Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422
+  needs=[] since=None layer=mechanism
+  data=access,devices,folders,rules,ruleFires,fixturePatch,actAs fires=true scheduleModes=false features=— reportLines=415/415/415/415/415/415/415/415/415
+SKIP/SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:450	Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=rules,access fires=false scheduleModes=false features=— reportLines=416/416/416/416/416/416/416/416/416
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:466	Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,rules,access fires=true scheduleModes=false features=— reportLines=417/417/417/417/417/417/417/417/417
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:491	Вопрос: ответ «нет» — ветка «нет», «да» пропущена
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,devices,access fires=true scheduleModes=false features=— reportLines=418/418/418/418/418/418/418/418/418
+SKIP/SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:500	Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=access fires=false scheduleModes=false features=— reportLines=419/419/419/419/419/419/419/419/419
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:519	Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=420/420/420/420/420/420/420/420/420
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:540	Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,devices,access fires=true scheduleModes=false features=— reportLines=421/421/421/421/421/421/421/421/421
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:552	Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,access fires=true scheduleModes=false features=— reportLines=422/422/422/422/422/422/422/422/422
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:568	Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=423/423/423/423/423/423/423/423/423
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:579	Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=access,fixturePatch,actAs fires=false scheduleModes=false features=— reportLines=424/424/424/424/424/424/424/424/424
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:595	Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=425/425/425/425/425/425/425/425/425
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:615	Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=426/426/426/426/426/426/426/426/426
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:624	Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset
+  needs=["listRulePrompts", "answerRulePrompt", "type:sensor"] since=None layer=mechanism
+  data=devices,ruleFires,units,rules,access fires=true scheduleModes=false features=— reportLines=427/427/427/427/427/427/427/427/427
+SKIP/SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:645	Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera", "putRule", "updateRules"] since=None layer=mechanism
+  data=rules,ruleFires,units,access fires=true scheduleModes=false features=— reportLines=428/428/428/428/428/428/428/428/428
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:684	Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=429/429/429/429/429/429/429/429/429
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:710	Тревожные виды на весь домен: Settings.values, только из событий видов (UnitKind.events)
+  needs=["kind:camera", "getSettings", "patchSettings"] since=None layer=mechanism
+  data=kinds fires=false scheduleModes=false features=— reportLines=430/430/430/430/430/430/430/430/430
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:721	Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер выбирает домен
+  needs=["cap:domain:create"] since=None layer=mechanism
+  data=devices,domains,servers,rules,ruleFires,fixturePatch fires=true scheduleModes=false features=— reportLines=431/431/431/431/431/431/431/431/431
+SKIP/SKIP/SKIP/FAIL/FAIL/SKIP/FAIL/FAIL/SKIP	C/tests/api-automation.js:751	«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,devices fires=true scheduleModes=false features=whenAny reportLines=432/432/432/432/432/432/432/432/432
+SKIP/SKIP/SKIP/FAIL/FAIL/FAIL/PASS/FAIL/PASS	C/tests/api-automation.js:783	«Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=condAny reportLines=433/433/433/433/433/433/433/433/433
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:804	Шаг check: проверка по состоянию сервера — ветка yes или no, исход видно в трассе; пробный запуск задаёт исход сам
+  needs=["kind:camera", "clock", "testRule", "testEvent"] since=None layer=mechanism
+  data=devices,rules fires=false scheduleModes=false features=— reportLines=434/434/434/434/434/434/434/434/434
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:832	Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,devices,fixturePatch fires=false scheduleModes=false features=— reportLines=435/435/435/435/435/435/435/435/435
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:855	Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=436/436/436/436/436/436/436/436/436
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:865	Шаг abort: прерывает выполнение — шагов после него, в том числе вне ветки, нет; без abort шаги идут
+  needs=["kind:camera", "clock", "testEvent"] since=None layer=mechanism
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=437/437/437/437/437/437/437/437/437
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:882	Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале
+  needs=["kind:camera", "clock"] since=None layer=mechanism
+  data=rules,ruleFires,schedules fires=true scheduleModes=true features=every reportLines=438/438/438/438/438/438/438/438/438
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:909	События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание
+  needs=["kind:server", "testEvent", "createRule", "listRules", "profile:vms.server/1@1.4"] since=1.4 layer=profile:vms.server/1
+  data=rules,ruleFires,kinds,units,schedules fires=true scheduleModes=true features=— reportLines=439/439/439/439/439/439/439/439/439
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:936	Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго
+  needs=["kind:camera", "testEvent"] since=None layer=mechanism
+  data=units,rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=440/440/440/440/440/440/440/440/440
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:972	Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска
+  needs=["kind:camera"] since=None layer=mechanism
+  data=access,units,rules,kinds,devices fires=false scheduleModes=false features=— reportLines=441/441/441/441/441/441/441/441/441
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1015	Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera", "testEvent"] since=None layer=mechanism
+  data=ruleFires,devices,access fires=true scheduleModes=false features=— reportLines=442/442/442/442/442/442/442/442/442
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1026	Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память
+  needs=["kind:camera", "clock", "updateRules"] since=None layer=mechanism
+  data=rules,ruleFires fires=true scheduleModes=true features=every reportLines=443/443/443/443/443/443/443/443/443
+SKIP/FAIL/FAIL/FAIL/FAIL/FAIL/FAIL/FAIL/PASS	C/tests/api-automation.js:1040	Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,reference,devices,fixturePatch fires=false scheduleModes=true features=whenAny,condAny,every reportLines=444/444/444/444/444/444/444/444/444
+SKIP/SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1057	Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=devices,rules,modes,units fires=false scheduleModes=true features=— reportLines=445/445/445/445/445/445/445/445/445
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1075	Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект
+  needs=[] since=None layer=mechanism
+  data=modes fires=false scheduleModes=true features=— reportLines=446/446/446/446/446/446/446/446/446
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1089	Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет
+  needs=[] since=None layer=mechanism
+  data=schedules,modes fires=false scheduleModes=true features=— reportLines=447/447/447/447/447/447/447/447/447
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1107	Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова расписание, и об этом событие
+  needs=["clock"] since=None layer=mechanism
+  data=modes fires=false scheduleModes=true features=— reportLines=448/448/448/448/448/448/448/448/448
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1139	Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает
+  needs=["type:sensor", "clock"] since=None layer=mechanism
+  data=rules,ruleFires,modes,units fires=true scheduleModes=true features=— reportLines=449/449/449/449/449/449/449/449/449
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1171	Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов и otherwise
+  needs=["kind:camera", "listMaintenanceWindows", "createMaintenanceWindow", "getMaintenanceWindow", "putMaintenanceWindow", "deleteMaintenanceWindow"] since=None layer=mechanism
+  data=maintenanceWindows,rules,modes fires=false scheduleModes=true features=— reportLines=450/450/450/450/450/450/450/450/450
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1183	Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены
+  needs=[] since=None layer=mechanism
+  data=schedules,modes,rules fires=false scheduleModes=true features=— reportLines=451/451/451/451/451/451/451/451/451
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1201	Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  data=rules,modes fires=false scheduleModes=true features=— reportLines=452/452/452/452/452/452/452/452/452
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1219	Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId
+  needs=["kind:camera", "listMaintenanceWindows", "createMaintenanceWindow", "getMaintenanceWindow", "putMaintenanceWindow", "deleteMaintenanceWindow"] since=None layer=mechanism
+  data=rules,schedules,maintenanceWindows fires=false scheduleModes=true features=— reportLines=453/453/453/453/453/453/453/453/453
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1230	Один детектор в правиле (с 0.18.0): событие детектора несёт match.detector; правило с ним ловит свой детектор, без него — любой; удалённый детектор — в target.gone
+  needs=["kind:camera", "kind:det", "deleteUnit"] since=None layer=mechanism
+  data=rules,ruleFires,kinds,units,devices fires=true scheduleModes=false features=— reportLines=454/454/454/454/454/454/454/454/454
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1270	Детектор семейства в правиле (с 0.40.0): fire детектора fireSmoke запускает правило камеры; сервер пишет в событие match.detector
+  needs=["kind:camera", "kind:det", "createUnits", "prop:det.analyticsKind", "testEvent", "profile:vms.detector/1@1.3"] since=1.3 layer=profile:vms.detector/1
+  data=rules,ruleFires,units,devices fires=true scheduleModes=false features=— reportLines=455/455/455/455/455/455/455/455/455
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1284	Один детектор в правиле (с 0.23.0): match.detector при сохранении — не детектор или детектор другой камеры — 422 VALIDATION_FAILED, field match.detector
+  needs=["kind:camera", "kind:det", "putRule"] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=— reportLines=456/456/456/456/456/456/456/456/456
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1316	Списки лиц и номеров в правиле (с 0.41.0): listId, entryId и presence none в событии face.list; правило ловит свой список и запись, без listId — любой
+  needs=["kind:camera", "kind:facelist", "profile:vms.detector/1@1.5"] since=1.5 layer=profile:vms.detector/1
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=457/457/457/457/457/457/457/457/457
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1343	Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehicleColor, vehicleType; правило ловит по ним
+  needs=["kind:camera", "profile:vms.camera/1@1.8"] since=1.8 layer=profile:vms.camera/1
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=458/458/458/458/458/458/458/458/458
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1365	Списки номеров в правиле (с 0.41.0): plate.list ловит свой список номеров; список лиц в plate.list — 422
+  needs=["kind:camera", "kind:facelist", "kind:platelist", "profile:vms.detector/1@1.5"] since=1.5 layer=profile:vms.detector/1
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=459/459/459/459/459/459/459/459/459
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1382	Списки в правиле (с 0.41.0): match.listId, match.entryId и presence none при сохранении — 422 VALIDATION_FAILED с полем; PUT проверяет так же
+  needs=["kind:camera", "kind:facelist", "putRule", "profile:vms.detector/1@1.5"] since=1.5 layer=profile:vms.detector/1
+  data=rules,devices fires=false scheduleModes=false features=— reportLines=460/460/460/460/460/460/460/460/460
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1404	Список удалён (с 0.41.0): правило теряет match.listId и match.entryId, имя списка — в target.gone события; правило без списка не задето
+  needs=["kind:camera", "kind:facelist", "deleteUnit", "profile:vms.detector/1@1.5"] since=1.5 layer=profile:vms.detector/1
+  data=rules,kinds,units,devices fires=false scheduleModes=false features=— reportLines=461/461/461/461/461/461/461/461/461
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1425	Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер или событие; без minutes и без endEvents — правило не годится
+  needs=["createRule", "kind:camera", "profile:vms.camera/1@1.9"] since=1.9 layer=profile:vms.camera/1
+  data=rules,kinds,devices fires=false scheduleModes=false features=— reportLines=462/462/462/462/462/462/462/462/462
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1453	Диапазон в match (0.45.0): {min, max} с любой границей запускает правило только на числе внутри; нечисловое поле, min больше max и границы не числа — 422 VALIDATION_FAILED
+  needs=["kind:camera", "testEvent", "createRule", "listRules", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=463/463/463/463/463/463/463/463/463
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1493	Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия проходит, чужая — 422 RULE_INVALID action.unknownVar
+  needs=["createRule", "getReference", "kind:camera"] since=None layer=mechanism
+  data=rules,reference,devices fires=false scheduleModes=false features=— reportLines=464/464/464/464/464/464/464/464/464
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1512	Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm со случайной камерой
+  needs=["kind:camera", "createRule", "listSchedules", "profile:vms.camera/1@1.10"] since=1.10 layer=profile:vms.camera/1
+  data=rules,kinds,units,schedules,devices fires=false scheduleModes=true features=— reportLines=465/465/465/465/465/465/465/465/465
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1543	Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со сроком, enable
+  needs=["kind:det", "createRule", "profile:vms.detector/1@1.11"] since=1.11 layer=profile:vms.detector/1
+  data=rules,kinds,units fires=false scheduleModes=false features=— reportLines=466/466/466/466/466/466/466/466/466
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1562	Звук на устройстве (профиль vms.talk/1 1.3): play с until time и endEvent, stop; без until — как раньше
+  needs=["kind:spk", "createRule", "profile:vms.talk/1@1.3"] since=1.3 layer=profile:vms.talk/1
+  data=rules,kinds,units fires=false scheduleModes=false features=— reportLines=467/467/467/467/467/467/467/467/467
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-automation.js:1583	Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и поля карты, ntf.email — оповещатель, агент экспорта, вложение, «всё в одном письме»
+  needs=["createRule", "getReference", "kind:camera"] since=None layer=mechanism
+  data=access,rules,reference,units,devices fires=false scheduleModes=false features=— reportLines=468/468/468/468/468/468/468/468/468
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1409	Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой»
+  needs=["createUnits", "kind:det", "kind:subdet", "patchSettings", "profile:vms.subdetector/1"] since=None layer=profile:vms.subdetector/1
+  data=rules,kinds,units,devices fires=false scheduleModes=false features=— reportLines=234/234/234/234/234/234/234/234/234
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1729	Правило: действие unit с operation, событие unit с word; output на реле двери — 422 NOT_SUPPORTED
+  needs=["implements:vms.acs/1", "profile:vms.acs/1"] since=None layer=profile:vms.acs/1
+  data=rules,kinds fires=false scheduleModes=false features=— reportLines=248/248/248/248/248/248/248/248/248
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:220	Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  needs=["clock", "kind:storage", "createRule", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=devices,rules,ruleFires,units fires=true scheduleModes=false features=— reportLines=280/280/280/280/280/280/280/280/280
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:277	Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида
+  needs=["createRule", "kind:camera", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules,kinds,units fires=false scheduleModes=false features=— reportLines=281/281/281/281/281/281/281/281/281
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:296	Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned
+  needs=["createRule", "kind:storage", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules fires=false scheduleModes=true features=every reportLines=282/282/282/282/282/282/282/282/282
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:334	Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит
+  needs=["kind:storage", "createRule", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules,ruleFires fires=true scheduleModes=false features=— reportLines=284/284/284/284/284/284/284/284/284
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-journal.js:167	Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)
+  needs=["feature:journalSearch", "feature:journalAudit", "listJournal", "getRule", "putRule", "deleteSchedule", "exportJournal"] since=None layer=mechanism
+  data=rules,reference,schedules fires=false scheduleModes=true features=— reportLines=42/42/42/42/42/42/42/42/42
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-pages.js:561	Запуски правила: страницы
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,ruleFires fires=true scheduleModes=false features=— reportLines=330/330/330/330/330/330/330/330/330
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-read.js:58	Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE
+  needs=[] since=None layer=mechanism
+  data=ruleFires,units fires=true scheduleModes=false features=— reportLines=13/13/13/13/13/13/13/13/13
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-read.js:229	Срабатывания правила: только этого правила, новые первыми
+  needs=[] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=25/25/25/25/25/25/25/25/25
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:25	Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия
+  needs=["kind:camera", "putRule", "listRuleVersions"] since=None layer=mechanism
+  data=ruleVersions,rules fires=false scheduleModes=false features=— reportLines=368/368/368/368/368/368/368/368/368
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:36	Правило: выключенное сохраняется незаконченным; включённое с ошибкой — 422 RULE_INVALID; 428, 412, 404, 422
+  needs=["kind:relay"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=369/369/369/369/369/369/369/369/369
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:51	Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся
+  needs=["kind:camera", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=370/370/370/370/370/370/370/370/370
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:64	Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния
+  needs=["kind:camera", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  data=ruleVersions,rules fires=false scheduleModes=false features=— reportLines=371/371/371/371/371/371/371/371/371
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:83	Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет
+  needs=["kind:camera", "putRule", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=372/372/372/372/372/372/372/372/372
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:105	«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая
+  needs=["kind:camera", "putRule", "updateRules", "listRuleVersions"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=373/373/373/373/373/373/373/373/373
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:125	Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  data=rules,schedules fires=false scheduleModes=true features=— reportLines=374/374/374/374/374/374/374/374/374
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:139	Порядок правил: всё или ничего — 412, если хоть одна версия не та
+  needs=["kind:camera", "reorderRules"] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=375/375/375/375/375/375/375/375/375
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:149	Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенное — 409
+  needs=["kind:camera"] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=376/376/376/376/376/376/376/376/376
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:164	Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log — в журнал
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=ruleFires,rules,devices fires=true scheduleModes=false features=— reportLines=377/377/377/377/377/377/377/377/377
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:182	Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409
+  needs=["kind:camera", "retryRuleFire"] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=378/378/378/378/378/378/378/378/378
+SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:197	Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлена
+  needs=["kind:camera", "listRuleVersions"] since=None layer=mechanism
+  data=devices,ruleVersions,units,rules fires=false scheduleModes=false features=— reportLines=379/379/379/379/379/379/379/379/379
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:209	Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN
+  needs=[] since=None layer=mechanism
+  data=rules,schedules,modes fires=false scheduleModes=true features=— reportLines=380/380/380/380/380/380/380/380/380
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:229	Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы
+  needs=[] since=None layer=mechanism
+  data=dayGroups,schedules fires=false scheduleModes=true features=— reportLines=381/381/381/381/381/381/381/381/381
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:242	Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  data=modes,rules fires=false scheduleModes=true features=— reportLines=382/382/382/382/382/382/382/382/382
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:264	Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписание уходит с окном
+  needs=["kind:camera", "listMaintenanceWindows", "createMaintenanceWindow", "getMaintenanceWindow", "putMaintenanceWindow", "deleteMaintenanceWindow"] since=None layer=mechanism
+  data=maintenanceWindows,schedules,rules fires=false scheduleModes=true features=— reportLines=383/383/383/383/383/383/383/383/383
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:281	Опции: изменить часть — остальное на месте, версия +1; чужой ключ и значение не из списка — 422
+  needs=["getSettings", "patchSettings"] since=None layer=mechanism
+  data=settings fires=false scheduleModes=false features=— reportLines=384/384/384/384/384/384/384/384/384
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:293	Правило: номер входа и выхода — из записи, расхождение с полем правила — 422 RULE_INVALID
+  needs=["type:relay"] since=None layer=mechanism
+  data=rules,units fires=false scheduleModes=false features=— reportLines=385/385/385/385/385/385/385/385/385
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:306	Правило: варианты уточнения входа — начало и конец тревоги, номера нет; у события есть конец
+  needs=["kind:sensor"] since=None layer=mechanism
+  data=units,reference,kinds fires=false scheduleModes=false features=— reportLines=386/386/386/386/386/386/386/386/386
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:321	Правило на ALARM датчика security_controller → unitAction ARM контроллера срабатывает
+  needs=["kind:security_controller/SENSOR", "kind:security_controller/CONTROLLER"] since=None layer=mechanism
+  data=rules,ruleFires,kinds,units fires=true scheduleModes=false features=— reportLines=387/387/387/387/387/387/387/387/387
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:341	Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие вне описания вида — 422
+  needs=["kind:security_controller/SENSOR", "kind:security_controller/CONTROLLER"] since=None layer=mechanism
+  data=access,me,rules,units,fixturePatch,actAs fires=false scheduleModes=false features=— reportLines=388/388/388/388/388/388/388/388/388
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:360	Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику событий и с пресетом
+  needs=["kind:eventsrc"] since=None layer=mechanism
+  data=access,kinds,units,rules,devices,actAs fires=false scheduleModes=false features=— reportLines=389/389/389/389/389/389/389/389/389
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:378	Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — reference.ruleTargets.areaRight
+  needs=["kind:relay"] since=None layer=mechanism
+  data=access,units,rules,reference,devices,fixturePatch,actAs fires=false scheduleModes=false features=— reportLines=390/390/390/390/390/390/390/390/390
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-rules.js:398	События детекторов камеры abandoned, disappeared, crowd — триггеры правила (с 0.17.0, rule:false снят)
+  needs=["kind:camera"] since=None layer=mechanism
+  data=rules,kinds,devices fires=false scheduleModes=false features=— reportLines=391/391/391/391/391/391/391/391/391
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-webserver.js:180	Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется
+  needs=["createRule", "listRules", "profile:vms.webserver/1"] since=None layer=profile:vms.webserver/1
+  data=rules fires=false scheduleModes=false features=— reportLines=299/299/299/299/299/299/299/299/299
+TARGET total=120
+TARGET files={"api-agents.js": 3, "api-assist.js": 5, "api-automation.js": 77, "api-devices.js": 2, "api-edge.js": 4, "api-journal.js": 1, "api-pages.js": 1, "api-read.js": 2, "api-rules.js": 24, "api-webserver.js": 1}
+TARGET states={"base": {"PASS": 1, "SKIP": 119}, "s1": {"FAIL": 1, "PASS": 2, "SKIP": 117}, "s2": {"FAIL": 1, "PASS": 28, "SKIP": 91}, "s3": {"FAIL": 3, "PASS": 40, "SKIP": 77}, "s4": {"FAIL": 3, "PASS": 43, "SKIP": 74}, "s5-all": {"PASS": 45, "SKIP": 75}, "s5-condAny": {"FAIL": 2, "PASS": 44, "SKIP": 74}, "s5-every": {"FAIL": 3, "PASS": 43, "SKIP": 74}, "s5-whenAny": {"FAIL": 2, "PASS": 43, "SKIP": 75}}
+TARGET fires=37 scheduleModes=24
+
+DEFERRED_FIRES total=35
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:42	Агенты: событие failed запускает правило, повтор неудачных — нечего повторять
+  needs=["retryRuleFire", "listRuleFires", "testEvent", "testStreamElsewhere", "setModeCurrent"] since=None layer=mechanism
+  data=ruleFires,modes,rules fires=true scheduleModes=true features=— reportLines=591/591/591/591/591/591/591/591/591
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:56	Агенты: вопрос оператору — запуск ждёт, ответ «да» открывает ветку
+  needs=["createRule", "listRulePrompts", "answerRulePrompt", "runRule", "listRuleFires"] since=None layer=mechanism
+  data=access,rules,ruleFires fires=true scheduleModes=false features=— reportLines=592/592/592/592/592/592/592/592/592
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:466	Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,rules,access fires=true scheduleModes=false features=— reportLines=417/417/417/417/417/417/417/417/417
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:491	Вопрос: ответ «нет» — ветка «нет», «да» пропущена
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,devices,access fires=true scheduleModes=false features=— reportLines=418/418/418/418/418/418/418/418/418
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:519	Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=420/420/420/420/420/420/420/420/420
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:540	Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,devices,access fires=true scheduleModes=false features=— reportLines=421/421/421/421/421/421/421/421/421
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:552	Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,access fires=true scheduleModes=false features=— reportLines=422/422/422/422/422/422/422/422/422
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:568	Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=423/423/423/423/423/423/423/423/423
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:595	Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=425/425/425/425/425/425/425/425/425
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:615	Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=426/426/426/426/426/426/426/426/426
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:624	Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset
+  needs=["listRulePrompts", "answerRulePrompt", "type:sensor"] since=None layer=mechanism
+  data=devices,ruleFires,units,rules,access fires=true scheduleModes=false features=— reportLines=427/427/427/427/427/427/427/427/427
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:684	Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip
+  needs=["listRulePrompts", "answerRulePrompt", "kind:camera"] since=None layer=mechanism
+  data=ruleFires,access fires=true scheduleModes=false features=— reportLines=429/429/429/429/429/429/429/429/429
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:721	Правило на несколько доменов: только объявленные шаги, прочее — 422 NOT_SUPPORTED, field: steps; сервер выбирает домен
+  needs=["cap:domain:create"] since=None layer=mechanism
+  data=devices,domains,servers,rules,ruleFires,fixturePatch fires=true scheduleModes=false features=— reportLines=431/431/431/431/431/431/431/431/431
+SKIP/SKIP/SKIP/FAIL/FAIL/SKIP/FAIL/FAIL/SKIP	C/tests/api-automation.js:751	«Или» между событиями: whenLogic any — любое событие запускает правило, окна нет; без any нужно окно
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,devices fires=true scheduleModes=false features=whenAny reportLines=432/432/432/432/432/432/432/432/432
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:882	Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале
+  needs=["kind:camera", "clock"] since=None layer=mechanism
+  data=rules,ruleFires,schedules fires=true scheduleModes=true features=every reportLines=438/438/438/438/438/438/438/438/438
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:909	События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание
+  needs=["kind:server", "testEvent", "createRule", "listRules", "profile:vms.server/1@1.4"] since=1.4 layer=profile:vms.server/1
+  data=rules,ruleFires,kinds,units,schedules fires=true scheduleModes=true features=— reportLines=439/439/439/439/439/439/439/439/439
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:936	Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго
+  needs=["kind:camera", "testEvent"] since=None layer=mechanism
+  data=units,rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=440/440/440/440/440/440/440/440/440
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1015	Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска
+  needs=["listRulePrompts", "answerRulePrompt", "clock", "kind:camera", "testEvent"] since=None layer=mechanism
+  data=ruleFires,devices,access fires=true scheduleModes=false features=— reportLines=442/442/442/442/442/442/442/442/442
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1026	Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память
+  needs=["kind:camera", "clock", "updateRules"] since=None layer=mechanism
+  data=rules,ruleFires fires=true scheduleModes=true features=every reportLines=443/443/443/443/443/443/443/443/443
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1139	Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает
+  needs=["type:sensor", "clock"] since=None layer=mechanism
+  data=rules,ruleFires,modes,units fires=true scheduleModes=true features=— reportLines=449/449/449/449/449/449/449/449/449
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1230	Один детектор в правиле (с 0.18.0): событие детектора несёт match.detector; правило с ним ловит свой детектор, без него — любой; удалённый детектор — в target.gone
+  needs=["kind:camera", "kind:det", "deleteUnit"] since=None layer=mechanism
+  data=rules,ruleFires,kinds,units,devices fires=true scheduleModes=false features=— reportLines=454/454/454/454/454/454/454/454/454
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1270	Детектор семейства в правиле (с 0.40.0): fire детектора fireSmoke запускает правило камеры; сервер пишет в событие match.detector
+  needs=["kind:camera", "kind:det", "createUnits", "prop:det.analyticsKind", "testEvent", "profile:vms.detector/1@1.3"] since=1.3 layer=profile:vms.detector/1
+  data=rules,ruleFires,units,devices fires=true scheduleModes=false features=— reportLines=455/455/455/455/455/455/455/455/455
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1316	Списки лиц и номеров в правиле (с 0.41.0): listId, entryId и presence none в событии face.list; правило ловит свой список и запись, без listId — любой
+  needs=["kind:camera", "kind:facelist", "profile:vms.detector/1@1.5"] since=1.5 layer=profile:vms.detector/1
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=457/457/457/457/457/457/457/457/457
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1343	Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehicleColor, vehicleType; правило ловит по ним
+  needs=["kind:camera", "profile:vms.camera/1@1.8"] since=1.8 layer=profile:vms.camera/1
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=458/458/458/458/458/458/458/458/458
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1365	Списки номеров в правиле (с 0.41.0): plate.list ловит свой список номеров; список лиц в plate.list — 422
+  needs=["kind:camera", "kind:facelist", "kind:platelist", "profile:vms.detector/1@1.5"] since=1.5 layer=profile:vms.detector/1
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=459/459/459/459/459/459/459/459/459
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1453	Диапазон в match (0.45.0): {min, max} с любой границей запускает правило только на числе внутри; нечисловое поле, min больше max и границы не числа — 422 VALIDATION_FAILED
+  needs=["kind:camera", "testEvent", "createRule", "listRules", "testRule"] since=None layer=mechanism
+  data=rules,ruleFires,kinds,devices fires=true scheduleModes=false features=— reportLines=463/463/463/463/463/463/463/463/463
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:220	Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  needs=["clock", "kind:storage", "createRule", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=devices,rules,ruleFires,units fires=true scheduleModes=false features=— reportLines=280/280/280/280/280/280/280/280/280
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:334	Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит
+  needs=["kind:storage", "createRule", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules,ruleFires fires=true scheduleModes=false features=— reportLines=284/284/284/284/284/284/284/284/284
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-pages.js:561	Запуски правила: страницы
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,ruleFires fires=true scheduleModes=false features=— reportLines=330/330/330/330/330/330/330/330/330
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-read.js:58	Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE
+  needs=[] since=None layer=mechanism
+  data=ruleFires,units fires=true scheduleModes=false features=— reportLines=13/13/13/13/13/13/13/13/13
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-read.js:229	Срабатывания правила: только этого правила, новые первыми
+  needs=[] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=25/25/25/25/25/25/25/25/25
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:149	Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенное — 409
+  needs=["kind:camera"] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=376/376/376/376/376/376/376/376/376
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:164	Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log — в журнал
+  needs=["kind:camera", "testRule"] since=None layer=mechanism
+  data=ruleFires,rules,devices fires=true scheduleModes=false features=— reportLines=377/377/377/377/377/377/377/377/377
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:182	Повторить невыполненное: только отказавшие шаги, на нынешних устройствах; нечего повторять — 409
+  needs=["kind:camera", "retryRuleFire"] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=378/378/378/378/378/378/378/378/378
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:321	Правило на ALARM датчика security_controller → unitAction ARM контроллера срабатывает
+  needs=["kind:security_controller/SENSOR", "kind:security_controller/CONTROLLER"] since=None layer=mechanism
+  data=rules,ruleFires,kinds,units fires=true scheduleModes=false features=— reportLines=387/387/387/387/387/387/387/387/387
+
+DEFERRED_SCHEDULE_MODES total=21
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:42	Агенты: событие failed запускает правило, повтор неудачных — нечего повторять
+  needs=["retryRuleFire", "listRuleFires", "testEvent", "testStreamElsewhere", "setModeCurrent"] since=None layer=mechanism
+  data=ruleFires,modes,rules fires=true scheduleModes=true features=— reportLines=591/591/591/591/591/591/591/591/591
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:346	План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+  needs=[] since=None layer=mechanism
+  data=rules,schedules fires=false scheduleModes=true features=— reportLines=520/520/520/520/520/520/520/520/520
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:882	Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале
+  needs=["kind:camera", "clock"] since=None layer=mechanism
+  data=rules,ruleFires,schedules fires=true scheduleModes=true features=every reportLines=438/438/438/438/438/438/438/438/438
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:909	События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание
+  needs=["kind:server", "testEvent", "createRule", "listRules", "profile:vms.server/1@1.4"] since=1.4 layer=profile:vms.server/1
+  data=rules,ruleFires,kinds,units,schedules fires=true scheduleModes=true features=— reportLines=439/439/439/439/439/439/439/439/439
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1026	Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память
+  needs=["kind:camera", "clock", "updateRules"] since=None layer=mechanism
+  data=rules,ruleFires fires=true scheduleModes=true features=every reportLines=443/443/443/443/443/443/443/443/443
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1075	Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект
+  needs=[] since=None layer=mechanism
+  data=modes fires=false scheduleModes=true features=— reportLines=446/446/446/446/446/446/446/446/446
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1089	Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет
+  needs=[] since=None layer=mechanism
+  data=schedules,modes fires=false scheduleModes=true features=— reportLines=447/447/447/447/447/447/447/447/447
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1107	Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова расписание, и об этом событие
+  needs=["clock"] since=None layer=mechanism
+  data=modes fires=false scheduleModes=true features=— reportLines=448/448/448/448/448/448/448/448/448
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1139	Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает
+  needs=["type:sensor", "clock"] since=None layer=mechanism
+  data=rules,ruleFires,modes,units fires=true scheduleModes=true features=— reportLines=449/449/449/449/449/449/449/449/449
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1171	Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов и otherwise
+  needs=["kind:camera", "listMaintenanceWindows", "createMaintenanceWindow", "getMaintenanceWindow", "putMaintenanceWindow", "deleteMaintenanceWindow"] since=None layer=mechanism
+  data=maintenanceWindows,rules,modes fires=false scheduleModes=true features=— reportLines=450/450/450/450/450/450/450/450/450
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1183	Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены
+  needs=[] since=None layer=mechanism
+  data=schedules,modes,rules fires=false scheduleModes=true features=— reportLines=451/451/451/451/451/451/451/451/451
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1201	Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима
+  needs=["clock", "kind:camera"] since=None layer=mechanism
+  data=rules,modes fires=false scheduleModes=true features=— reportLines=452/452/452/452/452/452/452/452/452
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1219	Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId
+  needs=["kind:camera", "listMaintenanceWindows", "createMaintenanceWindow", "getMaintenanceWindow", "putMaintenanceWindow", "deleteMaintenanceWindow"] since=None layer=mechanism
+  data=rules,schedules,maintenanceWindows fires=false scheduleModes=true features=— reportLines=453/453/453/453/453/453/453/453/453
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-automation.js:1512	Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm со случайной камерой
+  needs=["kind:camera", "createRule", "listSchedules", "profile:vms.camera/1@1.10"] since=1.10 layer=profile:vms.camera/1
+  data=rules,kinds,units,schedules,devices fires=false scheduleModes=true features=— reportLines=465/465/465/465/465/465/465/465/465
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:296	Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned
+  needs=["createRule", "kind:storage", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules fires=false scheduleModes=true features=every reportLines=282/282/282/282/282/282/282/282/282
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-journal.js:167	Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)
+  needs=["feature:journalSearch", "feature:journalAudit", "listJournal", "getRule", "putRule", "deleteSchedule", "exportJournal"] since=None layer=mechanism
+  data=rules,reference,schedules fires=false scheduleModes=true features=— reportLines=42/42/42/42/42/42/42/42/42
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:125	Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  data=rules,schedules fires=false scheduleModes=true features=— reportLines=374/374/374/374/374/374/374/374/374
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:209	Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN
+  needs=[] since=None layer=mechanism
+  data=rules,schedules,modes fires=false scheduleModes=true features=— reportLines=380/380/380/380/380/380/380/380/380
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:229	Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы
+  needs=[] since=None layer=mechanism
+  data=dayGroups,schedules fires=false scheduleModes=true features=— reportLines=381/381/381/381/381/381/381/381/381
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:242	Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии
+  needs=["kind:camera", "putRule"] since=None layer=mechanism
+  data=modes,rules fires=false scheduleModes=true features=— reportLines=382/382/382/382/382/382/382/382/382
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-rules.js:264	Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписание уходит с окном
+  needs=["kind:camera", "listMaintenanceWindows", "createMaintenanceWindow", "getMaintenanceWindow", "putMaintenanceWindow", "deleteMaintenanceWindow"] since=None layer=mechanism
+  data=maintenanceWindows,schedules,rules fires=false scheduleModes=true features=— reportLines=383/383/383/383/383/383/383/383/383
+
+OTHER_FILES
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:19	Агенты: правило — создать, сохранить, версии, группой, порядок, пробный запуск
+  needs=["createRule", "putRule", "listRuleVersions", "updateRules", "reorderRules", "testRule"] since=None layer=mechanism
+  data=rules,ruleVersions fires=false scheduleModes=false features=— reportLines=590/590/590/590/590/590/590/590/590
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:42	Агенты: событие failed запускает правило, повтор неудачных — нечего повторять
+  needs=["retryRuleFire", "listRuleFires", "testEvent", "testStreamElsewhere", "setModeCurrent"] since=None layer=mechanism
+  data=ruleFires,modes,rules fires=true scheduleModes=true features=— reportLines=591/591/591/591/591/591/591/591/591
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-agents.js:56	Агенты: вопрос оператору — запуск ждёт, ответ «да» открывает ветку
+  needs=["createRule", "listRulePrompts", "answerRulePrompt", "runRule", "listRuleFires"] since=None layer=mechanism
+  data=access,rules,ruleFires fires=true scheduleModes=false features=— reportLines=592/592/592/592/592/592/592/592/592
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:194	Вопрос о системе: «сколько», «какие» — answer без плана; в одном разговоре и вопрос, и правка; типа в событиях нет
+  needs=[] since=None layer=mechanism
+  data=rules,units,devices fires=false scheduleModes=false features=— reportLines=513/513/513/513/513/513/513/513/513
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:305	План правил: новое правило — запись плана словами контракта, ход ничего не пишет, заведено logOnly
+  needs=[] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=517/517/517/517/517/517/517/517/517
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:324	План правил: просили выключенным — выключенным
+  needs=[] since=None layer=mechanism
+  data=rules fires=false scheduleModes=false features=— reportLines=518/518/518/518/518/518/518/518/518
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:332	План правил: правка — только изменённые поля, PUT целиком с версией, чужая версия — 412 VERSION_MISMATCH
+  needs=[] since=None layer=mechanism
+  data=— fires=false scheduleModes=false features=— reportLines=519/519/519/519/519/519/519/519/519
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-assist.js:346	План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+  needs=[] since=None layer=mechanism
+  data=rules,schedules fires=false scheduleModes=true features=— reportLines=520/520/520/520/520/520/520/520/520
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1409	Правило по subdet.triggered (kinds: [subdet]) проходит проверку; событие не тревога и не в «Что считать тревогой»
+  needs=["createUnits", "kind:det", "kind:subdet", "patchSettings", "profile:vms.subdetector/1"] since=None layer=profile:vms.subdetector/1
+  data=rules,kinds,units,devices fires=false scheduleModes=false features=— reportLines=234/234/234/234/234/234/234/234/234
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-devices.js:1729	Правило: действие unit с operation, событие unit с word; output на реле двери — 422 NOT_SUPPORTED
+  needs=["implements:vms.acs/1", "profile:vms.acs/1"] since=None layer=profile:vms.acs/1
+  data=rules,kinds fires=false scheduleModes=false features=— reportLines=248/248/248/248/248/248/248/248/248
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:220	Правило с командой replicate: offline забирает пропуски, last и event — период; нет связи, носитель, нет архива — replication.failed (журнал и правила)
+  needs=["clock", "kind:storage", "createRule", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=devices,rules,ruleFires,units fires=true scheduleModes=false features=— reportLines=280/280/280/280/280/280/280/280/280
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:277	Команда replicate: параметры period (offline, whole, last, event), minutes, beforeSec, afterSec, archive проверяются по описанию вида
+  needs=["createRule", "kind:camera", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules,kinds,units fires=false scheduleModes=false features=— reportLines=281/281/281/281/281/281/281/281/281
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:296	Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned
+  needs=["createRule", "kind:storage", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules fires=false scheduleModes=true features=every reportLines=282/282/282/282/282/282/282/282/282
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-edge.js:334	Цикл: правило «replication.failed → replicate той же камеры» не уходит в рекурсию; allowChain: false его не слышит
+  needs=["kind:storage", "createRule", "profile:vms.edge/1"] since=None layer=profile:vms.edge/1
+  data=rules,ruleFires fires=true scheduleModes=false features=— reportLines=284/284/284/284/284/284/284/284/284
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-journal.js:167	Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)
+  needs=["feature:journalSearch", "feature:journalAudit", "listJournal", "getRule", "putRule", "deleteSchedule", "exportJournal"] since=None layer=mechanism
+  data=rules,reference,schedules fires=false scheduleModes=true features=— reportLines=42/42/42/42/42/42/42/42/42
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-pages.js:561	Запуски правила: страницы
+  needs=["kind:camera"] since=None layer=mechanism
+  data=devices,ruleFires fires=true scheduleModes=false features=— reportLines=330/330/330/330/330/330/330/330/330
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-read.js:58	Нет записи — 404 NOT_FOUND; нет операции — 404 NO_ROUTE
+  needs=[] since=None layer=mechanism
+  data=ruleFires,units fires=true scheduleModes=false features=— reportLines=13/13/13/13/13/13/13/13/13
+SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP/SKIP	C/tests/api-read.js:229	Срабатывания правила: только этого правила, новые первыми
+  needs=[] since=None layer=mechanism
+  data=ruleFires,rules fires=true scheduleModes=false features=— reportLines=25/25/25/25/25/25/25/25/25
+SKIP/SKIP/PASS/PASS/PASS/PASS/PASS/PASS/PASS	C/tests/api-webserver.js:180	Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется
+  needs=["createRule", "listRules", "profile:vms.webserver/1"] since=None layer=profile:vms.webserver/1
+  data=rules fires=false scheduleModes=false features=— reportLines=299/299/299/299/299/299/299/299/299
+
+MARKDOWN_NEW_PASS base->s1
+| `C/tests/api-read.js:16` — Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе | kind:camera | —; mechanism | domains,servers,devices,folders,archives,volumes,rules |
+| `C/tests/api-read.js:47` — Чтение одной записи: тело как в списке, версия в ETag | kind:camera | —; mechanism | domains,servers,devices,folders,archives,volumes,rules |
+| `C/tests/api-rules.js:197` — Удалили устройство — в правилах оно остаётся удалённым по имени: новая версия правила, история поправлена | kind:camera, listRuleVersions | —; mechanism | devices,ruleVersions,units,rules |
+
+MARKDOWN_NEW_PASS s1->s2
+| `C/tests/api-automation.js:47` — Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается | kind:camera, putRule, updateRules | —; mechanism | rules,devices,fixturePatch |
+| `C/tests/api-automation.js:73` — Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия | kind:camera | —; mechanism | folders,rules,fixturePatch |
+| `C/tests/api-automation.js:97` — Каталог: событие и условие вне справочника — поле раздела | kind:camera | —; mechanism | rules,kinds,units,devices,fixturePatch |
+| `C/tests/api-automation.js:148` — Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared | createRule | —; mechanism | rules,fixturePatch |
+| `C/tests/api-automation.js:161` — Поле действия по schema: значение вне enum — action.fieldNotDeclared | createRule | —; mechanism | rules,fixturePatch |
+| `C/tests/api-automation.js:188` — Поле действия без schema: значение любое, снятое options не ограничивает | createRule | —; mechanism | rules,fixturePatch |
+| `C/tests/api-automation.js:276` — Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422 | kind:camera, putRule, listRuleVersions | —; mechanism | rules,ruleVersions |
+| `C/tests/api-automation.js:291` — Правило: состояние от сервера — следит, отказано, не годится, не проверено; у выключенного нет; в версию не входит | kind:camera, testEvent | —; mechanism | rules,devices |
+| `C/tests/api-automation.js:306` — Правило: не годится — пресета нет на камере | kind:camera | —; mechanism | devices,rules |
+| `C/tests/api-automation.js:353` — Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится | kind:camera | —; mechanism | rules |
+| `C/tests/api-automation.js:394` — Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано | kind:camera, putRule | —; mechanism | domains,rules,devices,access,actAs |
+| `C/tests/api-automation.js:409` — Права: своё право годится, умолчание роли и точечное исключение | kind:camera | —; mechanism | devices,rules,access,actAs |
+| `C/tests/api-automation.js:832` — Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится | kind:camera | —; mechanism | rules,devices,fixturePatch |
+| `C/tests/api-automation.js:1284` — Один детектор в правиле (с 0.23.0): match.detector при сохранении — не детектор или детектор другой камеры — 422 VALIDATION_FAILED, field match.detector | kind:camera, kind:det, putRule | —; mechanism | rules,units,devices |
+| `C/tests/api-automation.js:1425` — Запись record (профиль vms.camera/1 1.9): duration endEvent по фильтру endEvents, minOrEvent — таймер или событие; без minutes и без endEvents — правило не годится | createRule, kind:camera, profile:vms.camera/1@1.9 | 1.9; profile:vms.camera/1 | rules,kinds,devices |
+| `C/tests/api-automation.js:1493` — Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия проходит, чужая — 422 RULE_INVALID action.unknownVar | createRule, getReference, kind:camera | —; mechanism | rules,reference,devices |
+| `C/tests/api-automation.js:1543` — Включить и выключить детектор и вход из правила (профиль vms.detector/1 1.11): disable без срока и со сроком, enable | kind:det, createRule, profile:vms.detector/1@1.11 | 1.11; profile:vms.detector/1 | rules,kinds,units |
+| `C/tests/api-automation.js:1583` — Действия клиента и письма (0.45.0): client.sound.stop, client.voice.stop, client.view — новые значения и поля карты, ntf.email — оповещатель, агент экспорта, вложение, «всё в одном письме» | createRule, getReference, kind:camera | —; mechanism | access,rules,reference,units,devices |
+| `C/tests/api-rules.js:25` — Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия | kind:camera, putRule, listRuleVersions | —; mechanism | ruleVersions,rules |
+| `C/tests/api-rules.js:51` — Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков остаётся | kind:camera, listRuleVersions | —; mechanism | rules,ruleVersions |
+| `C/tests/api-rules.js:64` — Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния | kind:camera, updateRules, listRuleVersions | —; mechanism | ruleVersions,rules |
+| `C/tests/api-rules.js:83` — Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения версию не меняет | kind:camera, putRule, updateRules, listRuleVersions | —; mechanism | rules,ruleVersions |
+| `C/tests/api-rules.js:105` — «Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая | kind:camera, putRule, updateRules, listRuleVersions | —; mechanism | rules,ruleVersions |
+| `C/tests/api-rules.js:139` — Порядок правил: всё или ничего — 412, если хоть одна версия не та | kind:camera, reorderRules | —; mechanism | rules |
+| `C/tests/api-rules.js:398` — События детекторов камеры abandoned, disappeared, crowd — триггеры правила (с 0.17.0, rule:false снят) | kind:camera | —; mechanism | rules,kinds,devices |
+| `C/tests/api-webserver.js:180` — Закрытый ключ: webcert.set — не шаг правила, и выключенного тоже: правило с ключом не сохраняется | createRule, listRules, profile:vms.webserver/1 | —; profile:vms.webserver/1 | rules |
+
+MARKDOWN_NEW_PASS s2->s3
+| `C/tests/api-automation.js:63` — Каталог: уже включённое вне каталога не запускается — 409 NOT_RUNNABLE, причина кодом | — | —; mechanism | rules,fixturePatch |
+| `C/tests/api-automation.js:195` — Область цели по раскладке: {area: server} задевает те же объекты, что /tree/children servers под этим сервером | testRule, layout:servers, listUnits, getTreeChildren | —; mechanism | domains,servers,reference,kinds,units |
+| `C/tests/api-automation.js:241` — Область цели целиком: предел selectMax область не урезает — шаг доходит до каждого объекта ветки, с раскладкой и без | testRule, layout:servers, listUnits, getTreeChildren | —; mechanism | rules,reference,kinds,units,fixturePatch |
+| `C/tests/api-automation.js:315` — Правило: уточнение события открыто — любой ключ, тип значения сохраняется, сравнение строгое | kind:camera, testRule | —; mechanism | rules,devices |
+| `C/tests/api-automation.js:325` — Пробный запуск: поля из уточнения нет в событии — не совпало (event.other), как в запуске правил | kind:camera, testRule | —; mechanism | rules,devices |
+| `C/tests/api-automation.js:340` — Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске | kind:camera | —; mechanism | devices,rules,kinds |
+| `C/tests/api-automation.js:366` — Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится | kind:camera | —; mechanism | access,devices,rules |
+| `C/tests/api-automation.js:381` — Цели: новое устройство в области входит в правило само, новой версии нет | kind:camera, patchUnit | —; mechanism | devices,folders,rules,units |
+| `C/tests/api-automation.js:418` — Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422 | — | —; mechanism | access,devices,folders,rules,ruleFires,fixturePatch,actAs |
+| `C/tests/api-automation.js:855` — Шаг after: ждёт конца предыдущего шага, не дольше sec; запись в трассе между шагами; sec вне 1…3600 — 422 | kind:camera | —; mechanism | rules |
+| `C/tests/api-automation.js:972` — Новые команды и действия: export, replicate, ptz.tour, program, service, play, push, client.* — объявлены, проверяются, пишутся в журнал запуска | kind:camera | —; mechanism | access,units,rules,kinds,devices |
+| `C/tests/api-automation.js:1057` — Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера | kind:camera, testRule | —; mechanism | devices,rules,modes,units |
+
+MARKDOWN_NEW_PASS s3->s4
+| `C/tests/api-automation.js:450` — Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened | listRulePrompts, answerRulePrompt, kind:camera | —; mechanism | rules,access |
+| `C/tests/api-automation.js:500` — Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404 | listRulePrompts, answerRulePrompt, kind:camera | —; mechanism | access |
+| `C/tests/api-automation.js:645` — Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует | listRulePrompts, answerRulePrompt, kind:camera, putRule, updateRules | —; mechanism | rules,ruleFires,units,access |
+
+MARKDOWN_NEW_PASS s4->s5-whenAny
+
+MARKDOWN_NEW_PASS s4->s5-condAny
+| `C/tests/api-automation.js:783` — «Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен | kind:camera | —; mechanism | rules,units,devices |
+
+MARKDOWN_NEW_PASS s4->s5-every
+
+FIXTURE one-domain
+rules=7
+ruleVersions=4
+ruleFires=4
+schedules=10
+dayGroups=3
+modes=4
+maintenanceWindows=1
+settings=dict
+reference.ruleStarts=3
+reference.ruleConditions=5
+reference.ruleControls=7
+reference.ruleChecks=4
+reference.ruleActions=1
+reference.templateVars=33
+reference.ruleTargets={"areas": ["folder", "server", "domain"], "fromEvent": true, "areaRight": {"class": "cam", "level": "FULL"}, "areaLayouts": {"folder": "folders", "server": "servers"}}
+reference.ruleFeatures=["whenAny", "condAny", "every"]
+reference.features=["exportVideo", "exportFrame", "exportLiveFrame", "exportArea", "exportMultiCamera", "exportMultiPeriod", "exportSingleFile", "exportTranscode", "exportTitles", "exportAudio", "exportPassword", "journalSearch", "journalAudit"]
+ruleNames=["Охрана входа ночью", "Тревога на периметре", "Обрыв потока — писать соседнюю", "Открыть шлагбаум", "Обслуживание — выключить камеры входа", "Вход на видеостене по движению", "Заполнять пропуски после обрыва связи"]
+ruleVersionsByRule={"70000001-0000-4000-8000-000000000000": 4}
+ruleFiresByRule={"70000009-0000-4000-8000-000000000000": 4}
