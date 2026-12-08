@@ -1,0 +1,47 @@
+{
+  "reference": {
+    "ruleStarts": ["event", "manual"],
+    "ruleActions": [
+      {"source": "rule", "action": "runrule", "fields": [{"id": "ruleId"}]}
+    ],
+    "ruleConditions": [
+      {"kind": "armed", "implements": ["vms.camera/1"], "target": true},
+      {"kind": "recording", "implements": ["vms.camera/1"], "target": true}
+    ],
+    "ruleControls": [
+      {"control": "wait", "branches": []},
+      {"control": "waitEvent", "branches": ["yes", "no"]},
+      {"control": "check", "branches": ["yes", "no"]},
+      {"control": "after", "branches": []},
+      {"control": "abort", "branches": []}
+    ],
+    "ruleChecks": [
+      {"what": "record", "implements": ["vms.camera/1"], "depth": true},
+      {"what": "armed", "implements": ["vms.camera/1"]}
+    ],
+    "ruleTargets": {"areas": ["folder", "domain"], "fromEvent": true, "areaRight": {"class": "cam", "level": "FULL"}, "areaLayouts": {"folder": "folders"}},
+    "ruleFeatures": ["whenAny"],
+    "templateVars": [
+      {"name": "камера", "label": {"key": "templateVar.камера", "text": "Имя камеры события", "lang": "ru"}},
+      {"name": "устройство", "label": {"key": "templateVar.устройство", "text": "Идентификатор объекта события", "lang": "ru"}},
+      {"name": "событие", "label": {"key": "templateVar.событие", "text": "Код события", "lang": "ru"}},
+      {"name": "время", "label": {"key": "templateVar.время", "text": "Время запуска правила", "lang": "ru"}},
+      {"name": "правило", "label": {"key": "templateVar.правило", "text": "Название правила", "lang": "ru"}}
+    ]
+  },
+  "kinds": {
+    "server": {"events": ["server.down", "server.up", "license.lost", "license.ok"], "ruleActions": ["service"]},
+    "archive.local": {"events": [], "ruleActions": ["replicateFrom"]},
+    "archive.network": {"events": [], "ruleActions": ["replicateFrom"]},
+    "volume": {"events": [], "ruleActions": []},
+    "camera": {
+      "events": ["motion", "linecross", "abandoned", "disappeared", "crowd", "tamper", "device.lost", "device.restored",
+                 "alarm.raised", "alarm.closed", "rec.started", "rec.stopped", "arm.on", "arm.off", "ptz.moved",
+                 "face.detected", "plate.recognized"],
+      "ruleActions": ["arm", "disarm", "preset", "record", "alarm", "export", "replicate", "ptz.tour"]
+    },
+    "sensor": {"events": ["io.input"], "ruleActions": []},
+    "relay": {"events": ["output.on"], "ruleActions": ["output"]},
+    "det": {"events": ["det.triggered"], "ruleActions": []}
+  }
+}
