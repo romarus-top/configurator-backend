@@ -32,6 +32,7 @@ import (
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
 	groupspb "configurator-backend/gen/ngp/axxonsoft/bl/groups"
 	licensepb "configurator-backend/gen/ngp/axxonsoft/bl/license"
+	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
 	mmexport "configurator-backend/gen/ngp/axxonsoft/bl/mmexport"
 	ptz "configurator-backend/gen/ngp/axxonsoft/bl/ptz"
 	securitypb "configurator-backend/gen/ngp/axxonsoft/bl/security"
@@ -164,6 +165,8 @@ type Options struct {
 	LogLevelApplyDelay time.Duration
 	// FixtureExtra — JSON Merge Patch к one-domain при старте и /control/reset; fixturePatch запроса идёт поверх.
 	FixtureExtra []byte
+	// Macros — макросы загруженного набора; /control/reset возвращает пакет к этому списку.
+	Macros []*logicpb.MacroConfig
 }
 
 type token struct {
@@ -193,6 +196,7 @@ type Server struct {
 	mmexport.UnimplementedExportServiceServer
 	ptz.UnimplementedTelemetryServiceServer
 	eventspb.UnimplementedEventHistoryServiceServer
+	logicpb.UnimplementedLogicServiceServer
 
 	opts     Options
 	tokenKey []byte
@@ -248,6 +252,13 @@ type Server struct {
 	textSamples map[string]bool
 	// security — модель SecurityService и объектные ACL по узлам; под mu.
 	security *securityState
+	// macros — общий пакет AXXONSMARTIP/NvrLogic.0; macroRevision нужен только событию; под mu.
+	macros            map[string]*logicpb.MacroConfig
+	macroSeed         map[string]*logicpb.MacroConfig
+	macroRevision     uint64
+	macroTriggers     map[string]time.Time
+	macroLaunchWindow time.Duration
+	macroLaunches     []macroLaunch
 }
 
 // Removal — объект из ChangeConfigRequest.removed: uid, тип и булевы свойства запроса
@@ -302,7 +313,14 @@ func New(opts Options) *Server {
 		exports:          map[string]*exportSession{},
 		telemetry:        map[string]*telemetrySession{},
 		telemetryPresets: map[string]map[int32]*ptz.Preset{},
+		macros:           map[string]*logicpb.MacroConfig{},
+		macroSeed:        map[string]*logicpb.MacroConfig{},
+		macroTriggers:    map[string]time.Time{},
 	}
+	for _, macro := range opts.Macros {
+		server.macroSeed[macro.GetGuid()] = cloneMacro(macro)
+	}
+	server.resetMacrosLocked()
 	server.resetSecurityLocked(nil)
 	return server
 }
@@ -345,6 +363,7 @@ func (s *Server) Load(st *Store) error {
 	s.seedPosSamplesLocked()
 	st.seedConfigETags()
 	s.seedSharedKVLocked()
+	s.resetMacrosLocked()
 	return nil
 }
 
@@ -430,6 +449,7 @@ func (s *Server) GRPCServer(extra ...grpc.ServerOption) *grpc.Server {
 	eventspb.RegisterEventHistoryServiceServer(gs, s)
 	eventspb.RegisterDomainNotifierServer(gs, s.notifier)
 	securitypb.RegisterSecurityServiceServer(gs, securityServer{s: s})
+	logicpb.RegisterLogicServiceServer(gs, logicServer{s: s})
 	tzpb.RegisterTimeZoneManagerServer(gs, tzServer{s: s})
 	return gs
 }

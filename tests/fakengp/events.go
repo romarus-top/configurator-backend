@@ -8,6 +8,7 @@ import (
 	"google.golang.org/protobuf/types/known/anypb"
 
 	eventspb "configurator-backend/gen/ngp/axxonsoft/bl/events"
+	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
 )
 
 // NGP: ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1728-1747 — событие пакета несёт имя, узел, действие и etag.
@@ -95,6 +96,14 @@ func newLicenseRestrictionsUpdatedEvent(node, displayName string) *eventspb.Even
 		Reporter: &eventspb.LicenseServiceEvent_LocalHost{LocalHost: &eventspb.NodeRef{Name: node, FriendlyName: displayName}},
 		Value:    &eventspb.LicenseServiceEvent_RestrictionsUpdated_{RestrictionsUpdated: &eventspb.LicenseServiceEvent_RestrictionsUpdated{}},
 	}, node)
+}
+
+// NGP: ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:30-40 и EventTypeTraits.h:897-909 —
+// MacroConfigEvent содержит UUID, действие и ревизию общего пакета; subject — UUID макроса.
+func newMacroConfigEvent(id string, incident logicpb.MacroConfigEvent_EventCase, etag string) *eventspb.Event {
+	return packEvent(eventspb.EEventType_ET_MacroConfigEvent, &logicpb.MacroConfigEvent{
+		Macro: id, Incident: incident, Etag: etag,
+	}, id)
 }
 
 func packEvent(eventType eventspb.EEventType, body proto.Message, subjects ...string) *eventspb.Event {
