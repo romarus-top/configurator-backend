@@ -1710,3 +1710,14 @@
 - **Форма:** BatchGet/List используют общий конвертер, но запись и чтение без нормализации не совпадают; есть потери GroupCondition.path, GroupActionEx.random, group fps и face details. Hg no-op не меняет ревизию и не даёт событие; Consul-ревизия остаётся на П33-1.
 - **UNVERIFIED:** живой NGP не запускался. П33-2 дополнен словарём/фазами/fromEvent; П33-8 проверяет roundtrip и хэши, П33-9 — тексты, вложения и HTTP.
 - **Файлы:** заметка, `работа/ngp_answers_p33_audit.{py,out.txt}`, `README.md`, `.kimi-code/AGENTS.md`, журнал. Код, планы, ADR и соседние репозитории не менялись.
+
+
+### 2026-12-08 · p33-fake · F13/N9: макросы и LogicService
+- **F13:** подделка хранит общий пакет макросов; List/ListV2 со страницами и FULL/STRIPPED, Batch с not_found, атомарный Change со слиянием верхних map/надгробиями и правами FULL, локальные MacroConfigEvent без no-op, Launch выключенного с окном триггеров и журналом.
+- **Управление:** `Options.Macros`, сброс к набору, `/control/macros` с foreign/autorule/bypassEdit/launchWindowMs/clearLaunchLog; при репликах RPC идут через `/control/internal/macros/{method}`, а управление — HTTP-прокси на primary.
+- **N9:** `internal/ngp/macros.go` добавляет `Macro` с вложенным `*logic.MacroConfig`, чтение всех страниц, Batch found/notFound, Change и Launch; ошибки только через `ToProblem`.
+- **TDD:** красные — LogicService отсутствовал, modified/removed/check/права/запуск/ручки/реплики не работали, Options.Macros отсутствовал, autorule не содержал archive; обёртки сначала вернули typed-nil `error` при успехе, исправлено явной проверкой `err != nil`.
+- **Файлы:** новые `tests/fakengp/macros*.go` и `internal/ngp/macros{,_test}.go`; связка `tests/fakengp/{server,control,events}.go`; состояние в `.kimi-code/AGENTS.md`.
+- **UNVERIFIED:** только test-only HTTP-управление и его пересылка между репликами; новых строк П-С нет. Живой NGP не запускался, поведение опирается на C++ и пробы S4.
+- **Проверка:** vet, целевой и полный `go test -race ./...` зелёные; финальный `PROTOTYPE=3.2 make accept` — код 0, «Прототип 3.2 принят», отчёт `3.2-20261208T093425Z.txt`; финальный `PROTOTYPE=3.1 make accept` — код 0, основной прогон и ownset приняты (`3.1-20261208T094647Z.txt`, `3.1-ownset-20261208T094823Z.txt`). Общий gofmt показывает только прежние `tests/scenarios/discovery_test.go` и `tests/stand/probe/p31.go`; файлы задачи чисты.
+- **Ревью (Claude, 2026-12-08):** принято. Слияние map, надгробия, FULL, окно запуска и журнал сверены с пробами S4 и П-С-118. Замечено: `check` без типа подделка ловит только в верхних `rules`, во вложенных ветках — нет; надгробие в `added` хранится как есть (на стенде не проверено). На стенде смена прав роли доходит до `LogicService` до 2 с, на подделке — сразу (П-С-118).
