@@ -1,0 +1,61 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33b 2026-12-09T01:43:05+05:00; фазы area; узлы Node1, Node2
+[   2.00s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== area
+[   4.01s] под охраной в начале: []
+[   6.05s] ChangeMacros added groups [папка C]: OK за 14 мс
+[   6.06s]   прочитано: {"groupEx":{"groups":["8a40c41e-7ac3-4928-a226-3639de5da532"], "armState":{"newState":true}}}
+[  10.37s]   groups [папка C]: до запуска под охраной []; LaunchMacro OK за 2 мс → под охраной: [Node1/DeviceIpint.2]; события охраны: [Node1/DeviceIpint.2:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  10.37s] ChangeMacros removed: OK за 6 мс
+[  12.40s] SetObjectsMembership камера 5 → папка C: OK failed_added=[] failed_removed=[]
+[  15.41s] ChangeMacros added groups [папка C] после добавления камеры 5: OK за 7 мс
+[  15.41s]   прочитано: {"groupEx":{"groups":["8a40c41e-7ac3-4928-a226-3639de5da532"], "armState":{"newState":true}}}
+[  19.72s]   groups [папка C] после добавления камеры 5: до запуска под охраной []; LaunchMacro OK за 1 мс → под охраной: [Node1/DeviceIpint.2 Node1/DeviceIpint.5]; события охраны: [Node1/DeviceIpint.2:CS_Arm Node1/DeviceIpint.5:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  19.73s] ChangeMacros removed: OK за 9 мс
+[  20.75s] SetObjectsMembership камера 5 из папки C: OK failed_added=[] failed_removed=[]
+[  24.77s] ChangeMacros added groups [папка C] после удаления камеры 5: OK за 11 мс
+[  24.77s]   прочитано: {"groupEx":{"groups":["8a40c41e-7ac3-4928-a226-3639de5da532"], "armState":{"newState":true}}}
+[  29.08s]   groups [папка C] после удаления камеры 5: до запуска под охраной []; LaunchMacro OK за 2 мс → под охраной: [Node1/DeviceIpint.2]; события охраны: [Node1/DeviceIpint.2:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  29.08s] ChangeMacros removed: OK за 3 мс
+[  31.11s] ChangeMacros added groups [папка A] — камера 3 на Node2: OK за 6 мс
+[  31.11s]   прочитано: {"groupEx":{"groups":["363e21d7-7413-41ab-b50f-d5ac7798187e"], "armState":{"newState":true}}}
+[  35.42s]   groups [папка A] — камера 3 на Node2: до запуска под охраной []; LaunchMacro OK за 1 мс → под охраной: [Node1/DeviceIpint.1 Node1/DeviceIpint.2 Node2/DeviceIpint.3]; события охраны: [Node1/DeviceIpint.2:CS_Arm Node2/DeviceIpint.3:CS_Arm Node1/DeviceIpint.1:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  35.42s] ChangeMacros removed: OK за 5 мс
+[  37.45s] ChangeMacros added groups [корневая группа]: OK за 8 мс
+[  37.46s]   прочитано: {"groupEx":{"groups":["e2f20843-7ce5-d04c-8a4f-826e8b16d39c"], "armState":{"newState":true}}}
+[  41.77s]   groups [корневая группа]: до запуска под охраной []; LaunchMacro OK за 1 мс → под охраной: [Node1/DeviceIpint.1 Node1/DeviceIpint.2 Node2/DeviceIpint.3 Node1/DeviceIpint.5 Node1/DeviceIpint.6]; события охраны: [Node2/DeviceIpint.3:CS_Arm Node1/DeviceIpint.2:CS_Arm Node1/DeviceIpint.1:CS_Arm Node1/DeviceIpint.5:CS_Arm Node2/DeviceIpint.4:CS_Arm Node1/DeviceIpint.6:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  41.77s] ChangeMacros removed: OK за 6 мс
+[  43.82s] ChangeMacros added groups [пустая группа]: OK за 3 мс
+[  43.82s]   прочитано: {"groupEx":{"groups":["af289e1c-55e3-4cd4-86ad-43fa472e128a"], "armState":{"newState":true}}}
+[  48.13s]   groups [пустая группа]: до запуска под охраной []; LaunchMacro OK за 2 мс → под охраной: []; события охраны: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_INTERRUPTED init=MIT_AUTO cam=]
+[  48.13s] ChangeMacros removed: OK за 4 мс
+[  49.15s] ChangeMacros added objects [hosts/Node1]: OK за 8 мс
+[  49.15s]   прочитано: {"groupEx":{"objects":["hosts/Node1"], "armState":{"newState":true}}}
+[  53.46s]   objects [hosts/Node1]: до запуска под охраной []; LaunchMacro OK за 1 мс → под охраной: [Node1/DeviceIpint.1 Node1/DeviceIpint.2 Node1/DeviceIpint.5 Node1/DeviceIpint.6]; события охраны: [Node1/DeviceIpint.1:CS_Arm Node1/DeviceIpint.5:CS_Arm Node1/DeviceIpint.2:CS_Arm Node1/DeviceIpint.6:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  53.47s] ChangeMacros removed: OK за 6 мс
+[  55.51s] ChangeMacros added objects [hosts/Node2]: OK за 7 мс
+[  55.52s]   прочитано: {"groupEx":{"objects":["hosts/Node2"], "armState":{"newState":true}}}
+[  59.82s]   objects [hosts/Node2]: до запуска под охраной []; LaunchMacro OK за 1 мс → под охраной: [Node2/DeviceIpint.3]; события охраны: [Node2/DeviceIpint.3:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  59.83s] ChangeMacros removed: OK за 4 мс
+[  61.86s] ChangeMacros added objects [hosts/Node1/DeviceIpint.2]: OK за 3 мс
+[  61.86s]   прочитано: {"groupEx":{"objects":["hosts/Node1/DeviceIpint.2"], "armState":{"newState":true}}}
+[  66.17s]   objects [hosts/Node1/DeviceIpint.2]: до запуска под охраной []; LaunchMacro OK за 2 мс → под охраной: [Node1/DeviceIpint.2]; события охраны: [Node1/DeviceIpint.2:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  66.17s] ChangeMacros removed: OK за 3 мс
+[  68.19s] ChangeMacros added objects [камера 5]: OK за 4 мс
+[  68.20s]   прочитано: {"groupEx":{"objects":["hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0"], "armState":{"newState":true}}}
+[  72.51s]   objects [камера 5]: до запуска под охраной []; LaunchMacro OK за 2 мс → под охраной: [Node1/DeviceIpint.5]; события охраны: [Node1/DeviceIpint.5:CS_Arm]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[  72.51s] ChangeMacros removed: OK за 6 мс
+[  74.53s] ChangeMacros added groups [hosts/Node1]: OK за 4 мс
+[  74.53s]   прочитано: {"groupEx":{"groups":["hosts/Node1"], "armState":{"newState":true}}}
+[  78.84s]   groups [hosts/Node1]: до запуска под охраной []; LaunchMacro OK за 2 мс → под охраной: []; события охраны: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_INTERRUPTED init=MIT_AUTO cam=]
+[  78.85s] ChangeMacros removed: OK за 9 мс
+[  79.86s] ChangeMacros added groups и objects пусты: OK за 3 мс
+[  79.86s]   прочитано: {"groupEx":{"armState":{"newState":true}}}
+[  84.17s]   groups и objects пусты: до запуска под охраной []; LaunchMacro OK за 1 мс → под охраной: []; события охраны: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_INTERRUPTED init=MIT_AUTO cam=]
+[  84.18s] ChangeMacros removed: OK за 6 мс
+
+=== clean
+[  85.18s] clean: пробных макросов нет; всего макросов 7
+[  85.20s] удалено пробных групп: 1

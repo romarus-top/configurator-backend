@@ -49,7 +49,7 @@ func (c *compiler) compileActionRules(step map[string]any) ([]*logic.MacroRule, 
 			e := notSupported("steps", "target.notDeclared", map[string]any{"action": name})
 			return nil, &e
 		}
-		return []*logic.MacroRule{actionRule(action)}, nil
+		return []*logic.MacroRule{recordStep(name, params, actionRule(action))}, nil
 	}
 	var object Object
 	if len(resolved.objects) == 1 {
@@ -60,7 +60,7 @@ func (c *compiler) compileActionRules(step map[string]any) ([]*logic.MacroRule, 
 	if e != nil {
 		return nil, e
 	}
-	rules := []*logic.MacroRule{actionRule(action)}
+	rules := []*logic.MacroRule{recordStep(name, params, actionRule(action))}
 	if name == "output" {
 		if pulse, ok := integerField(params, "pulseMs"); ok && pulse > 0 {
 			// Импульс — возврат через отдельный wait: docs/dev-notes/ngp-ответы-3.3.md:79,105.
@@ -91,6 +91,20 @@ func withoutField(params map[string]any, field string) map[string]any {
 	return out
 }
 
+// recordStep ставит срок записи duration:min в timeout_ms шага. post_event_timeout_ms NGP отсчитывает
+// только после завершения действия, а действие без срока и отмены не завершается
+// (../ngp.axxon/BL/LogicServer/WriteArchiveHandler.cpp:126, ActiveMacro.cpp:1526-1544; стенд — П-С-131,
+// docs/dev-notes/стенд-пробы-перед-3.4.md, раздел 4.1). minutes 0 — запись без срока, как раньше.
+func recordStep(name string, params map[string]any, rule *logic.MacroRule) *logic.MacroRule {
+	if name != "record" {
+		return rule
+	}
+	if minutes, ok := integerField(params, "minutes"); ok && minutes > 0 {
+		rule.GetAction().TimeoutMs = int32(minutes * 60000)
+	}
+	return rule
+}
+
 func actionRule(action *logic.Action) *logic.MacroRule {
 	return &logic.MacroRule{Type: &logic.MacroRule_Action{Action: &logic.MacroActionRule{Action: action}}}
 }
@@ -107,12 +121,11 @@ func buildAction(name string, object Object, params map[string]any, idx Index) (
 		// preset использует AP телеметрии: docs/dev-notes/ngp-ответы-3.3.md:99.
 		return &logic.Action{Type: &logic.Action_GotoPtz{GotoPtz: &logic.GotoPTZPresetAction{Telemetry: object.TelemetryAccessPoint, PresetNumber: int32(preset), Speed: float64(speed), KeepTime: int32(hold)}}}, nil
 	case "record":
-		minutes, _ := integerField(params, "minutes")
 		preSec, _ := integerField(params, "preSec")
 		fps, _ := integerField(params, "fps")
 		archive := archiveAccessPoint(text(params, "archive"), idx)
-		// Базовая запись, preSec, минуты и fps: docs/dev-notes/ngp-ответы-3.3.md:96.
-		return &logic.Action{Type: &logic.Action_WriteArchive{WriteArchive: &logic.WriteArchiveAction{Camera: object.AccessPoint, Archive: archive, MinPrerecordMs: int32(preSec * 1000), PostEventTimeoutMs: int32(minutes * 60000), Fps: float32(fps)}}}, nil
+		// Базовая запись, preSec и fps: docs/dev-notes/ngp-ответы-3.3.md:96; минуты — срок шага (recordStep).
+		return &logic.Action{Type: &logic.Action_WriteArchive{WriteArchive: &logic.WriteArchiveAction{Camera: object.AccessPoint, Archive: archive, MinPrerecordMs: int32(preSec * 1000), Fps: float32(fps)}}}, nil
 	case "alarm":
 		alert := &logic.RaiseAlertAction{Zone: object.AccessPoint}
 		switch text(params, "mode") {

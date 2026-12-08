@@ -266,7 +266,7 @@ func TestCompileActions(t *testing.T) {
 		}},
 		{name: "record", step: action("record", target(cameraID), map[string]any{"duration": "min", "minutes": 10, "preSec": 3, "fps": 20}), assert: func(a *logic.Action) bool {
 			w := a.GetWriteArchive()
-			return w.GetCamera() == "ap/"+cameraID && w.GetPostEventTimeoutMs() == 600000 && w.GetMinPrerecordMs() == 3000 && w.GetFps() == 20
+			return w.GetCamera() == "ap/"+cameraID && w.GetPostEventTimeoutMs() == 0 && w.GetMinPrerecordMs() == 3000 && w.GetFps() == 20
 		}},
 		{name: "alarm", step: action("alarm", target(cameraID), map[string]any{"priority": "high", "mode": "armed"}), assert: func(a *logic.Action) bool {
 			r := a.GetRaiseAlert()
@@ -302,6 +302,35 @@ func TestCompileActions(t *testing.T) {
 			a := m.Rules[0].GetAction().GetAction()
 			if !test.assert(a) {
 				t.Fatalf("действие = %+v", a)
+			}
+		})
+	}
+}
+
+// duration:min — срок шага timeout_ms, а не post_event_timeout_ms: NGP отсчитывает post только после
+// завершения действия, а действие без срока и отмены не завершается (П-С-131,
+// docs/dev-notes/стенд-пробы-перед-3.4.md, раздел 4.1). Для папки срок стоит на внешнем шаге:
+// групповой обработчик передаёт Complete каждой камере (../ngp.axxon/BL/LogicServer/GroupActionHandler.cpp:182-201).
+func TestCompileRecordMinutesIsStepTimeout(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		target map[string]any
+		write  func(*logic.Action) *logic.WriteArchiveAction
+	}{
+		{name: "камера", target: target(cameraID), write: func(a *logic.Action) *logic.WriteArchiveAction { return a.GetWriteArchive() }},
+		{name: "папка", target: area("folder", folderID), write: func(a *logic.Action) *logic.WriteArchiveAction { return a.GetGroupEx().GetWriteArchive() }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			c := content()
+			c["steps"] = []any{action("record", test.target, map[string]any{"duration": "min", "minutes": 10})}
+			m := compile(t, c, newFakeIndex())
+			step := m.Rules[0].GetAction()
+			if step.GetTimeoutMs() != 600000 {
+				t.Fatalf("timeout_ms шага = %d, ждали 600000", step.GetTimeoutMs())
+			}
+			w := test.write(step.GetAction())
+			if w == nil || w.GetPostEventTimeoutMs() != 0 {
+				t.Fatalf("запись = %+v, ждали post_event_timeout_ms 0", w)
 			}
 		})
 	}

@@ -1,0 +1,38 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33b 2026-12-09T01:45:08+05:00; фазы rec; узлы Node1, Node2
+[   2.00s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== rec
+[   4.01s] --- R1 timeout_ms 0, post 4000 (как компилятор 3.3 для duration:min)
+[   4.01s] ChangeMacros added: OK за 7 мс
+[   4.01s]   прочитано равно записанному: true; правило: {"action":{"action":{"writeArchive":{"camera":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0", "postEventTimeoutMs":4000}}}}
+[   4.32s]   LaunchMacro: OK за 1 мс
+[  19.32s]   фазы за 15s: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam=]
+[  19.32s] ChangeMacros removed: OK за 3 мс
+[  22.32s]   фазы после удаления: [+0.0s RAT_WRITE_ARCHIVE AEP_INTERRUPTED init=MIT_AUTO cam=]
+[  22.32s] --- R2 timeout_ms 3000, post 4000
+[  22.33s] ChangeMacros added: OK за 4 мс
+[  22.33s]   прочитано равно записанному: true; правило: {"action":{"timeoutMs":3000, "action":{"writeArchive":{"camera":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0", "postEventTimeoutMs":4000}}}}
+[  22.63s]   LaunchMacro: OK за 1 мс
+[  34.64s]   фазы за 12s: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam= +7.0s RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT cam=]
+[  34.64s] ChangeMacros removed: OK за 3 мс
+[  37.64s]   фазы после удаления: []
+[  37.64s] --- R3 timeout_ms 3000, post 0
+[  37.65s] ChangeMacros added: OK за 6 мс
+[  37.65s]   прочитано равно записанному: true; правило: {"action":{"timeoutMs":3000, "action":{"writeArchive":{"camera":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"}}}}
+[  37.95s]   LaunchMacro: OK за 3 мс
+[  45.95s]   фазы за 8s: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam= +3.0s RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT cam=]
+[  45.96s] ChangeMacros removed: OK за 4 мс
+[  48.96s]   фазы после удаления: []
+[  48.96s] --- R4 детектор BEGAN → запись, cancel_conditions ENDED, post 3000 (duration:event, afterSec 3)
+[  48.97s] ChangeMacros added: OK за 6 мс
+[  48.97s]   прочитано равно записанному: true
+[ 108.97s]   все события детекторов за 60 с: map[]
+[ 108.97s]   события за 60 с (0):
+[ 108.98s] ChangeMacros removed: OK за 6 мс
+[ 113.98s]   фазы после удаления: []
+
+=== clean
+[ 113.98s] под охраной перед уборкой: []
+[ 113.98s] clean: пробных макросов нет; всего макросов 7

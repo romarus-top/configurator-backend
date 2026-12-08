@@ -1,0 +1,21 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33b 2026-12-09T01:47:24+05:00; фазы recarm; узлы Node1, Node2
+[   2.00s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== recarm
+[   4.01s] --- R5 ручной запуск, cancel_conditions: охрана камеры 1, post 3000
+[   4.02s] ChangeMacros added: OK за 8 мс
+[   4.32s]   LaunchMacro: OK за 1 мс
+[   8.33s]   камера 1 под охрану на +4.0s
+[  16.33s]   фазы: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam= +7.0s RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_ARM_STATE_EVENT cam=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]
+[  16.34s] ChangeMacros removed: OK за 4 мс
+[  17.35s] --- R6 старт: охрана камеры 1; cancel_conditions: снятие охраны; post 3000
+[  17.35s] ChangeMacros added: OK за 3 мс
+[  24.36s]   охрана камеры 1: +0.0s поставлена, +5.0s снята
+[  32.36s]   фазы: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_ARM_STATE_EVENT cam=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 +8.0s RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_ARM_STATE_EVENT cam=hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0]
+[  32.37s] ChangeMacros removed: OK за 5 мс
+
+=== clean
+[  32.38s] под охраной перед уборкой: []
+[  32.38s] clean: пробных макросов нет; всего макросов 7

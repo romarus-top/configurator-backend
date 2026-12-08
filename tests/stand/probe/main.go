@@ -174,6 +174,9 @@ func main() {
 	p33 := flag.Bool("p33", false, "ЗАПИСЬ: проба 3.3 (S4) — макросы NGP П-С-113…116, 119; создаются и удаляются только макросы probe-p33-*, без действий над устройствами")
 	p33Phases := flag.String("p33-phases", "", "фазы -p33 через запятую: list,noop,tomb,launch,check; clean всегда последняя; пусто — все")
 	p33Via := flag.String("p33-via", "Node1", "узел подключения пробы -p33")
+	p33b := flag.Bool("p33b", false, "ЗАПИСЬ: проба перед 3.4 — запись по событию (post_event_timeout_ms), П-С-121, П-С-114 и П-С-117 (часть); макросы probe-p33-*, группа probe-p33b-*, охрана камер набора ставится и снимается")
+	p33bPhases := flag.String("p33b-phases", "", "фазы -p33b через запятую: rec,canon,chk,area; clean всегда последняя; пусто — все")
+	p33bVia2 := flag.String("p33b-via2", "Node2", "второй узел (наблюдатель) для -p33b")
 	p32Via := flag.String("p32-via", "Node1", "узел подключения пробы -p32")
 	p32Node2 := flag.String("p32-node2", "Node2", "второй узел для -p32 fanout; задача останавливается и запускается, узел остаётся в домене")
 	p32Cam := flag.String("p32-cam", "", "uid устройства камеры для -p32 inherit; пусто — первая камера ListCameras на -p32-via")
@@ -261,6 +264,10 @@ func main() {
 	}
 	if *p33 {
 		probeP33(nodes, creds, *p33Phases, *p33Via)
+		return
+	}
+	if *p33b {
+		probeP33b(nodes, creds, *p33bPhases, *p33Via, *p33bVia2)
 		return
 	}
 	if *p32 {

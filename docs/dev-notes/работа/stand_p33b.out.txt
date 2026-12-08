@@ -1,0 +1,164 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33b 2026-12-09T01:37:43+05:00; фазы canon,rec,chk,area; узлы Node1, Node2
+[   2.00s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== rec
+[   4.01s] --- R1 timeout_ms 0, post 4000 (как компилятор 3.3 для duration:min)
+[   4.01s] ChangeMacros added: OK за 4 мс
+[   4.01s]   прочитано равно записанному: true; правило: {"action":{"action":{"writeArchive":{"camera":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","postEventTimeoutMs":4000}}}}
+[   4.31s]   LaunchMacro: OK за 2 мс
+[  19.32s]   фазы за 15s: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam=]
+[  19.32s] ChangeMacros removed: OK за 4 мс
+[  22.32s]   фазы после удаления: [+0.0s RAT_WRITE_ARCHIVE AEP_INTERRUPTED init=MIT_AUTO cam=]
+[  22.32s] --- R2 timeout_ms 3000, post 4000
+[  22.33s] ChangeMacros added: OK за 3 мс
+[  22.33s]   прочитано равно записанному: true; правило: {"action":{"timeoutMs":3000,"action":{"writeArchive":{"camera":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0","postEventTimeoutMs":4000}}}}
+[  22.63s]   LaunchMacro: OK за 1 мс
+[  34.63s]   фазы за 12s: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam= +7.0s RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT cam=]
+[  34.63s] ChangeMacros removed: OK за 4 мс
+[  37.64s]   фазы после удаления: []
+[  37.64s] --- R3 timeout_ms 3000, post 0
+[  37.64s] ChangeMacros added: OK за 8 мс
+[  37.65s]   прочитано равно записанному: true; правило: {"action":{"timeoutMs":3000,"action":{"writeArchive":{"camera":"hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0"}}}}
+[  37.95s]   LaunchMacro: OK за 3 мс
+[  45.95s]   фазы за 8s: [+0.0s RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL cam= +3.0s RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT cam=]
+[  45.96s] ChangeMacros removed: OK за 3 мс
+[  48.96s]   фазы после удаления: []
+[  48.96s] --- R4 детектор BEGAN → запись, cancel_conditions ENDED, post 3000 (duration:event, afterSec 3)
+[  48.96s] ChangeMacros added: OK за 3 мс
+[  48.96s]   прочитано равно записанному: true
+[ 108.97s]   события за 60 с (0):
+[ 108.97s] ChangeMacros removed: OK за 5 мс
+[ 113.97s]   фазы после удаления: []
+
+=== canon
+[ 113.98s] ChangeMacros added canon (UUID в верхнем регистре): OK за 5 мс
+[ 113.98s] записано → BatchGetMacros Node1, расхождений 14:
+    .conditions.1.detector.details: записано [{"key":"s","string_value":"v"},{"key":"range","range_value":{"lower":1,"upper":2}},{"key":"novalue"},{"double_value":1}] → прочитано [{"key":"s","string_value":"v"},{"key":"range","range_value":{"lower":1,"upper":2}},{"key":"novalue","string_value":""}]
+    .conditions.3.path: записано "/probe/group" → прочитано null
+    .conditions.7.recognition.details: записано [{"key":"age","string_value":"30"}] → прочитано null
+    .conditions.7.recognition.list: записано null → прочитано "00000000-0000-0000-0000-000000000000"
+    .conditions.7.recognition.lists: записано null → прочитано {"items":["00000000-0000-0000-0000-000000000000"]}
+    .conditions.9.recognition.list: записано "17E2F026-1AA0-4FEB-A5E2-F21087B3274C" → прочитано "17e2f026-1aa0-4feb-a5e2-f21087b3274c"
+    .conditions.9.recognition.lists: записано null → прочитано {"items":["17e2f026-1aa0-4feb-a5e2-f21087b3274c"]}
+    .guid: записано "176B36A3-8CFC-4032-B3CB-90242DF4A920" → прочитано "176b36a3-8cfc-4032-b3cb-90242df4a920"
+    .rules.10.action.action.macro.macro: записано "12D4782B-8A75-40DE-83C6-28338D25AE5C" → прочитано "12d4782b-8a75-40de-83c6-28338d25ae5c"
+    .rules.4.action.action.group_ex.random: записано true → прочитано null
+    .rules.4.action.action.group_ex.write_archive.fps: записано 5 → прочитано null
+    .rules.5.action.action.replication.prevention_ms: записано null → прочитано 20000
+    .rules.5.action.action.replication.timezone_id: записано null → прочитано "00000000-0000-0000-0000-000000000000"
+    .rules.6.action.action.replication.timezone_id: записано null → прочитано "00000000-0000-0000-0000-000000000000"
+[ 113.98s] BatchGetMacros not_found=[176b36a3-8cfc-4032-b3cb-90242df4a920]
+[ 113.98s] хэши: Node1 batch a661b2e9082e list a661b2e9082e; Node2 batch e3b0c44298fc list e3b0c44298fc
+[ 115.99s] Node2 через 2 с: batch a661b2e9082e, равно Node1: true
+[ 115.99s] ChangeMacros modified прочитанной формой: OK за 3 мс
+[ 118.99s]   хэш после: a661b2e9082e (до a661b2e9082e); MacroConfigEvent: 1 [N1 +0.0s {"macro":"176b36a3-8cfc-4032-b3cb-90242df4a920","incident":"CHANGED","etag":"201259.188261.0.0.0"}]
+[ 118.99s] ChangeMacros modified исходной формой: OK за 3 мс
+[ 122.00s]   хэш после: a661b2e9082e (до a661b2e9082e); MacroConfigEvent: 1 [N1 +0.0s {"macro":"176b36a3-8cfc-4032-b3cb-90242df4a920","incident":"CHANGED","etag":"201260.188261.0.0.0"}]
+[ 122.00s] ChangeMacros modified с новым именем: OK за 5 мс
+[ 125.00s]   MacroConfigEvent после переименования: 1 [N1 +0.0s {"macro":"176b36a3-8cfc-4032-b3cb-90242df4a920","incident":"CHANGED","etag":"201261.188261.0.0.0"}]
+
+=== chk
+[ 125.01s] ChangeMacros added chk-S: OK за 4 мс
+[ 125.84s] ChangeMacros added chk-F: OK за 831 мс
+[ 126.90s] ChangeMacros added record камера 2 (пишет), depth 0: OK за 3 мс
+[ 130.20s]   record камера 2 (пишет), depth 0: LaunchMacro OK за 1 мс → ветвь success
+[ 130.20s] ChangeMacros removed: OK за 5 мс
+[ 130.78s] ChangeMacros added record камера 2, depth 60000: OK за 577 мс
+[ 134.09s]   record камера 2, depth 60000: LaunchMacro OK за 2 мс → ветвь success
+[ 134.09s] ChangeMacros removed: OK за 6 мс
+[ 135.30s] ChangeMacros added record камера 5 (без архива), depth 60000: OK за 1202 мс
+[ 138.60s]   record камера 5 (без архива), depth 60000: LaunchMacro OK за 3 мс → ветвь failure
+[ 138.61s] ChangeMacros removed: OK за 7 мс
+[ 140.34s] ChangeMacros added record папка C {2}, depth 60000: OK за 1728 мс
+[ 143.64s]   record папка C {2}, depth 60000: LaunchMacro OK за 1 мс → ветвь success
+[ 143.65s] ChangeMacros removed: OK за 4 мс
+[ 144.90s] ChangeMacros added record папка A {1,2,3}, depth 60000: OK за 1251 мс
+[ 148.20s]   record папка A {1,2,3}, depth 60000: LaunchMacro OK за 1 мс → ветвь failure
+[ 148.21s] ChangeMacros removed: OK за 3 мс
+[ 148.54s] ChangeMacros added record пустая группа, depth 60000: OK за 337 мс
+[ 151.85s]   record пустая группа, depth 60000: LaunchMacro OK за 1 мс → ветвь success
+[ 151.85s] ChangeMacros removed: OK за 3 мс
+[ 153.69s] ChangeMacros added record несуществующая группа, depth 60000: OK за 1842 мс
+[ 157.00s]   record несуществующая группа, depth 60000: LaunchMacro OK за 1 мс → ветвь success
+[ 157.00s] ChangeMacros removed: OK за 5 мс
+[ 158.84s] ChangeMacros added armed камера 2, снята: OK за 1834 мс
+[ 162.14s]   armed камера 2, снята: LaunchMacro OK за 1 мс → ветвь failure
+[ 162.14s] ChangeMacros removed: OK за 3 мс
+[ 163.15s] ChangeMacros added armed камера 2, под охраной: OK за 3 мс
+[ 166.46s]   armed камера 2, под охраной: LaunchMacro OK за 1 мс → ветвь success
+[ 166.46s] ChangeMacros removed: OK за 3 мс
+[ 167.48s] ChangeMacros added armed папка A, под охраной 1 и 2: OK за 4 мс
+[ 170.79s]   armed папка A, под охраной 1 и 2: LaunchMacro OK за 1 мс → ветвь failure
+[ 170.79s] ChangeMacros removed: OK за 3 мс
+[ 171.82s] ChangeMacros added armed папка A, под охраной 1, 2, 3: OK за 3 мс
+[ 175.12s]   armed папка A, под охраной 1, 2, 3: LaunchMacro OK за 1 мс → ветвь success
+[ 175.13s] ChangeMacros removed: OK за 3 мс
+[ 175.15s] ChangeMacros added armed пустая группа: OK за 5 мс
+[ 178.45s]   armed пустая группа: LaunchMacro OK за 2 мс → ветвь success
+[ 178.46s] ChangeMacros removed: OK за 7 мс
+[ 180.35s] ChangeMacros added armed пустая камера: OK за 1889 мс
+[ 183.66s]   armed пустая камера: LaunchMacro OK за 3 мс → ветвь нет ветви
+[ 183.66s] ChangeMacros removed: OK за 3 мс
+
+=== area
+[ 183.66s] ChangeArmState hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0 false: Internal "Operation failed"
+[ 183.67s] ChangeArmState hosts/Node1/DeviceIpint.2/SourceEndpoint.video:0:0 false: Internal "Operation failed"
+[ 183.68s] ChangeArmState hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0 false: Internal "Operation failed"
+[ 183.68s] ChangeArmState hosts/Node1/DeviceIpint.6/SourceEndpoint.video:0:0 false: Internal "Operation failed"
+[ 185.70s] ChangeMacros added groups [папка C]: OK за 12 мс
+[ 185.71s]   прочитано: {"groupEx":{"groups":["8a40c41e-7ac3-4928-a226-3639de5da532"],"armState":{"newState":true}}}
+[ 190.01s]   groups [папка C]: LaunchMacro Internal "Operation failed" за 1 мс → под охрану: [Node2/DeviceIpint.4]; фазы: []
+[ 190.02s] ChangeMacros removed: OK за 5 мс
+[ 191.04s] SetObjectsMembership камера 5 → папка C: OK failed_added=[] failed_removed=[]
+[ 194.04s] ChangeMacros added groups [папка C] после добавления камеры 5: OK за 6 мс
+[ 194.04s]   прочитано: {"groupEx":{"groups":["8a40c41e-7ac3-4928-a226-3639de5da532"],"armState":{"newState":true}}}
+[ 198.35s]   groups [папка C] после добавления камеры 5: LaunchMacro OK за 1 мс → под охрану: []; фазы: []
+[ 198.35s] ChangeMacros removed: OK за 3 мс
+[ 198.38s] SetObjectsMembership камера 5 из папки C: OK failed_added=[] failed_removed=[]
+[ 202.38s] ChangeMacros added groups [папка C] после удаления камеры 5: OK за 6 мс
+[ 202.38s]   прочитано: {"groupEx":{"groups":["8a40c41e-7ac3-4928-a226-3639de5da532"],"armState":{"newState":true}}}
+[ 206.70s]   groups [папка C] после удаления камеры 5: LaunchMacro OK за 3 мс → под охрану: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 206.70s] ChangeMacros removed: OK за 6 мс
+[ 207.71s] ChangeMacros added groups [папка A] — камера 3 на Node2: OK за 5 мс
+[ 207.71s]   прочитано: {"groupEx":{"groups":["363e21d7-7413-41ab-b50f-d5ac7798187e"],"armState":{"newState":true}}}
+[ 212.01s]   groups [папка A] — камера 3 на Node2: LaunchMacro OK за 1 мс → под охрану: [Node1/DeviceIpint.1 Node2/DeviceIpint.3]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 212.02s] ChangeMacros removed: OK за 6 мс
+[ 213.05s] ChangeMacros added groups [корневая группа]: OK за 5 мс
+[ 213.05s]   прочитано: {"groupEx":{"groups":["e2f20843-7ce5-d04c-8a4f-826e8b16d39c"],"armState":{"newState":true}}}
+[ 217.35s]   groups [корневая группа]: LaunchMacro OK за 1 мс → под охрану: [Node1/DeviceIpint.1 Node1/DeviceIpint.6 Node2/DeviceIpint.3 Node2/DeviceIpint.4]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 217.36s] ChangeMacros removed: OK за 6 мс
+[ 218.41s] ChangeMacros added groups [пустая группа]: OK за 5 мс
+[ 218.41s]   прочитано: {"groupEx":{"groups":["3ea7e9de-f235-4dd8-ba6d-32eb6aacef4b"],"armState":{"newState":true}}}
+[ 222.71s]   groups [пустая группа]: LaunchMacro OK за 3 мс → под охрану: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_INTERRUPTED init=MIT_AUTO cam=]
+[ 222.72s] ChangeMacros removed: OK за 6 мс
+[ 223.73s] ChangeMacros added objects [hosts/Node1]: OK за 6 мс
+[ 223.73s]   прочитано: {"groupEx":{"objects":["hosts/Node1"],"armState":{"newState":true}}}
+[ 228.03s]   objects [hosts/Node1]: LaunchMacro OK за 2 мс → под охрану: [Node1/DeviceIpint.1 Node1/DeviceIpint.6]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 228.04s] ChangeMacros removed: OK за 5 мс
+[ 229.07s] ChangeMacros added objects [hosts/Node2]: OK за 6 мс
+[ 229.07s]   прочитано: {"groupEx":{"objects":["hosts/Node2"],"armState":{"newState":true}}}
+[ 233.37s]   objects [hosts/Node2]: LaunchMacro OK за 2 мс → под охрану: [Node2/DeviceIpint.3 Node2/DeviceIpint.4]; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 233.38s] ChangeMacros removed: OK за 8 мс
+[ 234.42s] ChangeMacros added objects [hosts/Node1/DeviceIpint.2]: OK за 11 мс
+[ 234.42s]   прочитано: {"groupEx":{"objects":["hosts/Node1/DeviceIpint.2"],"armState":{"newState":true}}}
+[ 238.73s]   objects [hosts/Node1/DeviceIpint.2]: LaunchMacro OK за 1 мс → под охрану: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 238.73s] ChangeMacros removed: OK за 7 мс
+[ 239.74s] ChangeMacros added objects [камера 5]: OK за 5 мс
+[ 239.74s]   прочитано: {"groupEx":{"objects":["hosts/Node1/DeviceIpint.5/SourceEndpoint.video:0:0"],"armState":{"newState":true}}}
+[ 244.05s]   objects [камера 5]: LaunchMacro OK за 3 мс → под охрану: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_COMPLETED init=MIT_AUTO cam=]
+[ 244.06s] ChangeMacros removed: OK за 8 мс
+[ 245.06s] ChangeMacros added groups [hosts/Node1]: OK за 5 мс
+[ 245.06s]   прочитано: {"groupEx":{"groups":["hosts/Node1"],"armState":{"newState":true}}}
+[ 249.37s]   groups [hosts/Node1]: LaunchMacro OK за 2 мс → под охрану: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_INTERRUPTED init=MIT_AUTO cam=]
+[ 249.37s] ChangeMacros removed: OK за 6 мс
+[ 250.38s] ChangeMacros added groups и objects пусты: OK за 5 мс
+[ 250.38s]   прочитано: {"groupEx":{"armState":{"newState":true}}}
+[ 254.69s]   groups и objects пусты: LaunchMacro OK за 3 мс → под охрану: []; фазы: [+0.0s 22 AEP_STARTED init=MIT_MANUAL cam= +0.0s 22 AEP_INTERRUPTED init=MIT_AUTO cam=]
+[ 254.70s] ChangeMacros removed: OK за 8 мс
+
+=== clean
+[ 255.71s] ChangeMacros removed 3 пробных: OK за 8 мс
+[ 255.71s] BatchGetMacros a9c55209-ecf9-4f45-b49d-84ba4ba322a0: not_found=[a9c55209-ecf9-4f45-b49d-84ba4ba322a0]
+[ 255.76s] удалено пробных групп: 2
