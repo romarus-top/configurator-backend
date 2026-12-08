@@ -63,7 +63,7 @@ ANCHORS = [
     ("tests/acceptance/manifest.yaml:592", "Папки ведёт только «Администратор»"),
     ("tests/acceptance/manifest.yaml:602", "Перенос папки ведёт только «Администратор»"),
     ("tests/acceptance/manifest.yaml:984", "stopDiscovery, listLicenses"),
-    ("notes/14-работа/архитектура-и-решения.md:115", "applyAccess"),
+    ("notes/14-архитектура-и-решения.md:115", "applyAccess"),
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md:328", "Права и пользователи"),
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md:569", "T-12"),
     ("docs/dev-notes/противоречия.md:31", "П-10"),

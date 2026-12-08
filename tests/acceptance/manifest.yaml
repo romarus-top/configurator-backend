@@ -79,9 +79,9 @@ operations:
   createArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
   patchArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
   deleteArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
-  listArchiveScans: {prototype: "3.6", status: planned}
-  createArchiveScan: {prototype: "3.6", status: planned}
-  deleteArchiveScan: {prototype: "3.6", status: planned}
+  listArchiveScans: {prototype: "3.5", status: planned}
+  createArchiveScan: {prototype: "3.5", status: planned}
+  deleteArchiveScan: {prototype: "3.5", status: planned}
   listRulePrompts: {status: owner-pending, reason: "П-33-3: шага ask в NGP нет, своего исполнения нет"}
   answerRulePrompt: {status: owner-pending, reason: "П-33-3: шага ask в NGP нет, своего исполнения нет"}
   getTreeChildren: {prototype: "0.1", status: declared}

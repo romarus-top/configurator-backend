@@ -48,7 +48,7 @@ ok tests/acceptance/manifest.yaml:1189 | id: "3.2"
 ok tests/acceptance/manifest.yaml:1198 | unlockAccessUser
 ok tests/acceptance/manifest.yaml:1272 | Возможности системы
 ok tests/acceptance/manifest.yaml:1273 | Нет записи
-ok notes/14-работа/архитектура-и-решения.md:233 | 3.3 Правила
+ok notes/14-архитектура-и-решения.md:233 | 3.3 Правила
 ok api/requests/2026-12-07-204606Z-ngp-rule-features-tests-request.md:1 | частичный
 ok C/api/openapi.json:808 | "operationId": "listRules"
 ok C/api/openapi.json:846 | "operationId": "createRule"
@@ -158,7 +158,7 @@ ok C/index.html:44815 | API.get("/rule-prompts")
 ok C/index.html:44866 | /answer
 
 ССЫЛКИ
-ok notes/14-работа/архитектура-и-решения.md:233 | | 3.3 Правила | Состав, проверка, включение, порядок, история; ручной запуск | Таблица перевода модели правил
+ok notes/14-архитектура-и-решения.md:233 | | 3.3 Правила | Состав, проверка, включение, порядок, история; ручной запуск | Таблица перевода модели правил
 ok tests/acceptance/manifest.yaml:1189-1198 | - id: "3.2"
 ok W/simulate_caps.p32-caps.599fce7.out.txt:1-7 | # simulate_caps.py: consolem /home/roman/Work/consolem; ops=['getMe', 'getReference', 'stream', 'listUnits', '
 ok C/api/openapi.json:10839-10849 | "ruleFeatures": {

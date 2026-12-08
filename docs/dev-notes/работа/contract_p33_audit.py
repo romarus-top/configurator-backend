@@ -75,7 +75,7 @@ ANCHORS = [
     ("tests/acceptance/manifest.yaml:1198", "unlockAccessUser"),
     ("tests/acceptance/manifest.yaml:1272", "Возможности системы"),
     ("tests/acceptance/manifest.yaml:1273", "Нет записи"),
-    ("notes/14-работа/архитектура-и-решения.md:233", "3.3 Правила"),
+    ("notes/14-архитектура-и-решения.md:233", "3.3 Правила"),
     ("api/requests/2026-12-07-204606Z-ngp-rule-features-tests-request.md:1", "частичный"),
     ("C/api/openapi.json:808", '"operationId": "listRules"'),
     ("C/api/openapi.json:846", '"operationId": "createRule"'),

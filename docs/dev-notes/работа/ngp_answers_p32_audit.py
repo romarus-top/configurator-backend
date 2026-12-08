@@ -164,7 +164,7 @@ ANCHORS = [
     ("C/api/BACKEND.md", 353, "dryRun"),
     ("internal/ngp/users.go", 11, "func (c *Conn) UserLogins"),
     ("internal/ngp/me.go", 43, "func (c *Conn) MeUser"),
-    ("notes/14-работа/архитектура-и-решения.md", 115, "applyAccess"),
+    ("notes/14-архитектура-и-решения.md", 115, "applyAccess"),
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md", 569, "T-12"),
     ("NBL/SecurityService.cpp", 118, "TOO_SHORT"),
     ("NBL/SecurityService.cpp", 343, "encoded password can not be checked"),

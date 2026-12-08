@@ -136,7 +136,7 @@
 [ok] C/api/BACKEND.md:353 ← dryRun
 [ok] internal/ngp/users.go:11 ← func (c *Conn) UserLogins
 [ok] internal/ngp/me.go:43 ← func (c *Conn) MeUser
-[ok] notes/14-работа/архитектура-и-решения.md:115 ← applyAccess
+[ok] notes/14-архитектура-и-решения.md:115 ← applyAccess
 [ok] notes/13-проверка-документа-11-и-сравнение-с-10.md:569 ← T-12
 [ok] NBL/SecurityService.cpp:118 ← TOO_SHORT
 [ok] NBL/SecurityService.cpp:343 ← encoded password can not be checked
@@ -377,7 +377,7 @@
 Всего опор: 375, расхождений: 0
 
 == Ссылки заметки ==
-заметка:3 notes/14-работа/архитектура-и-решения.md:115 | | 14 | Сага прав ≠ атомарный `applyAccess` (`:328-342`, F-18) | `applyAccess` не объявлять
+заметка:3 notes/14-архитектура-и-решения.md:115 | | 14 | Сага прав ≠ атомарный `applyAccess` (`:328-342`, F-18) | `applyAccess` не объявлять
 заметка:3 ../consolem/api/BACKEND.md:287 | - **Права.** `GET /access` — `version`, `roles` с `objectAccessCount`, `catalogs`. `POST /
 заметка:3 ../consolem/api/BACKEND.md:342-353 | - **Кто применяет.** Администратор — всё. Человек с `USERS_RIGHTS_SETUP` ведёт пользовател
 заметка:3 notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | | T-12 | applyAccess падает между записью ролей и прав | Сохраняется согласованная внешняя

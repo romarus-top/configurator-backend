@@ -35,7 +35,7 @@ ok tests/acceptance/manifest.yaml:146 | unlockAccessUser: {status: owner-pending
 ok tests/acceptance/manifest.yaml:592 | Папки ведёт только «Администратор»
 ok tests/acceptance/manifest.yaml:602 | Перенос папки ведёт только «Администратор»
 ok tests/acceptance/manifest.yaml:984 | stopDiscovery, listLicenses
-ok notes/14-работа/архитектура-и-решения.md:115 | applyAccess
+ok notes/14-архитектура-и-решения.md:115 | applyAccess
 ok notes/13-проверка-документа-11-и-сравнение-с-10.md:328 | Права и пользователи
 ok notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | T-12
 ok docs/dev-notes/противоречия.md:31 | П-10
@@ -165,7 +165,7 @@ ok C/api/fixtures/one-domain.json:35530 | "streamAccounts": [
 ok C/api/fixtures/one-domain.json:35532 | "name": "videowall"
 
 ССЫЛКИ
-ok notes/14-работа/архитектура-и-решения.md:115 | | 14 | Сага прав ≠ атомарный `applyAccess` (`:328-342`, F-18) | `applyAccess` не объявлять до решения: узкая п
+ok notes/14-архитектура-и-решения.md:115 | | 14 | Сага прав ≠ атомарный `applyAccess` (`:328-342`, F-18) | `applyAccess` не объявлять до решения: узкая п
 ok notes/13-проверка-документа-11-и-сравнение-с-10.md:328-342 | ### 7.3. Права и пользователи
 ok notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | | T-12 | applyAccess падает между записью ролей и прав | Сохраняется согласованная внешняя модель; нет временн
 ok W/contract_p32_inventory.out.txt:3 | REPORT yes: PASS=229 FAIL=16 SKIP=347
