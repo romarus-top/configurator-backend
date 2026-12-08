@@ -10,6 +10,7 @@ import (
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/rulecomp"
 	"configurator-backend/internal/rules"
+	"configurator-backend/internal/sse"
 	"configurator-backend/tests/fakengp/data"
 )
 
@@ -207,7 +208,8 @@ func TestStandResetRulesWritesOnlyDifference(t *testing.T) {
 	if err := reset.Reset(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if store.changes != 0 || store.kvWrites != 1 || !slices.Equal(store.kvKeys, []string{rules.RecordKey(fxRuleNight)}) {
+	// Вместе с разницей сброс пишет метку ResetMarkKey тем же пакетом (П0-1).
+	if store.changes != 0 || store.kvWrites != 1 || !slices.Equal(store.kvKeys, []string{rules.RecordKey(fxRuleNight), rules.ResetMarkKey}) {
 		t.Fatalf("сброс записи: ChangeMacros %d, SharedKV %d, ключи %v", store.changes, store.kvWrites, store.kvKeys)
 	}
 	after, _ := readRuleKV(t, ctx, store.Conn)
@@ -288,5 +290,92 @@ func TestResetRulesReadableByService(t *testing.T) {
 	list, err := service.List(ctx, ngp.Session{}, nil)
 	if err != nil || len(list) != fxRulesCount {
 		t.Fatalf("listRules: %d правил, %v", len(list), err)
+	}
+}
+
+type pollEvents struct{ messages []sse.Message }
+
+func (p *pollEvents) PublishAll(message sse.Message) { p.messages = append(p.messages, message) }
+
+// clearRuleKV — сброс подделки: SharedKV очищен, правила набора бакенд ещё не записал
+// (tests/fakengp/control.go:180; internal/httpapi/testsupport.go:294-309).
+func clearRuleKV(t *testing.T, ctx context.Context, conn *ngp.Conn) {
+	t.Helper()
+	all, err := conn.KVGet(ctx, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	remove := []string{}
+	for _, kv := range all {
+		remove = append(remove, kv.Key)
+	}
+	if _, err := conn.KVCommitBatch(ctx, nil, remove); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// П0-1 (приёмка 3.3, T10): опрос правил другого экземпляра, попавший между очисткой SharedKV
+// и записью правил набора, не шлёт в потоки разницу сброса — ни entity.deleted, ни entity.created.
+func TestStandResetBetweenPollsPublishesNothing(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	observer := rules.New(store.Conn, store.Conn, nil)
+	events := &pollEvents{}
+	observer.Publisher = events
+	poll := func() {
+		t.Helper()
+		if err := observer.Poll(ctx, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	poll()
+	clearRuleKV(t, ctx, store.Conn)
+	poll()
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	poll()
+	if len(events.messages) != 0 {
+		t.Fatalf("сброс между опросами дал события: %v", events.messages)
+	}
+}
+
+// Правило набора, удалённое прошлым тестом, сброс возвращает молча: entity.deleted был правкой
+// до сброса, а entity.created — разница сброса.
+func TestStandResetRestoresDeletedRuleSilently(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	observer := rules.New(store.Conn, store.Conn, nil)
+	events := &pollEvents{}
+	observer.Publisher = events
+	if err := observer.Poll(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	service := rules.New(store.Conn, store.Conn, nil)
+	rule, err := service.Get(ctx, ngp.Session{}, fxRuleNight, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := service.Delete(ctx, ngp.Session{}, fxRuleNight, rule["version"].(string)); err != nil {
+		t.Fatal(err)
+	}
+	if err := observer.Poll(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(events.messages) != 1 || events.messages[0]["type"] != "entity.deleted" {
+		t.Fatalf("удаление до сброса: %v", events.messages)
+	}
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := observer.Poll(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	if len(events.messages) != 1 {
+		t.Fatalf("сброс вернул правило с событием: %v", events.messages[1:])
 	}
 }

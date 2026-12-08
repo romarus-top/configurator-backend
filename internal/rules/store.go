@@ -31,26 +31,37 @@ func (s *Service) readRecord(ctx context.Context, id string) (Record, bool, erro
 }
 
 func (s *Service) readRecords(ctx context.Context) (map[string]Record, map[string]*logic.MacroConfig, error) {
+	records, macros, _, err := s.readRecordsMark(ctx)
+	return records, macros, err
+}
+
+// readRecordsMark — readRecords и метка сброса ResetMarkKey из того же KVGet.
+func (s *Service) readRecordsMark(ctx context.Context) (map[string]Record, map[string]*logic.MacroConfig, string, error) {
 	rows, err := s.kv.KVGet(ctx, nil, false)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, "", err
 	}
 	records := map[string]Record{}
+	mark := ""
 	for _, row := range rows {
+		if row.Key == ResetMarkKey && row.Revision != "" {
+			mark = string(row.Value)
+			continue
+		}
 		id, number, ok := ParseKey(row.Key)
 		if !ok || number != 0 || row.Revision == "" {
 			continue
 		}
 		var record Record
 		if err := json.Unmarshal(row.Value, &record); err != nil || record.V != RecordVersion {
-			return nil, nil, problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "Запись правила имеет незнакомый формат")
+			return nil, nil, "", problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "Запись правила имеет незнакомый формат")
 		}
 		record.Revision = row.Revision
 		records[id] = record
 	}
 	macros, err := s.macros.ListMacros(ctx)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, "", err
 	}
 	byID := map[string]*logic.MacroConfig{}
 	for _, macro := range macros {
@@ -58,7 +69,7 @@ func (s *Service) readRecords(ctx context.Context) (map[string]Record, map[strin
 			byID[macro.GetGuid()] = macro.MacroConfig
 		}
 	}
-	return records, byID, nil
+	return records, byID, mark, nil
 }
 
 func encode(value any) ([]byte, error) {

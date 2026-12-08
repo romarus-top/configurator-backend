@@ -90,7 +90,12 @@ func (r *Rules) reset(ctx context.Context) error {
 	}
 	records := map[string]rules.Record{}
 	stored := map[string]ngp.KVRecord{} // ключ → запись SharedKV под rules/
+	markRevision := ""
 	for _, kv := range all {
+		if kv.Key == rules.ResetMarkKey {
+			markRevision = kv.Revision
+			continue
+		}
 		id, number, ok := rules.ParseKey(kv.Key)
 		if !ok {
 			continue
@@ -194,6 +199,10 @@ func (r *Rules) reset(ctx context.Context) error {
 	if len(set) == 0 && len(remove) == 0 {
 		return nil
 	}
+	// Метка сброса — новая и в том же пакете, что и разница: опрос правил другого экземпляра
+	// видит разницу сброса вместе со сменой метки и не шлёт её в потоки (internal/rules/poll.go;
+	// приёмка 3.3, П0-1). Без разницы опросу глушить нечего, и SharedKV не пишется.
+	set = append(set, ngp.KVRecord{Key: rules.ResetMarkKey, Revision: markRevision, Value: []byte(epoch())})
 	res, err := r.Store.KVCommitBatch(ctx, set, remove)
 	if err != nil {
 		return fmt.Errorf("сброс правил: запись SharedKV: %w", err)

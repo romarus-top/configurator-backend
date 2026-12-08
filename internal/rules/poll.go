@@ -13,6 +13,8 @@ type eventLog struct {
 	mu     sync.Mutex
 	primed bool
 	seen   map[string]string
+	// mark — метка сброса стенда (ResetMarkKey) при последнем опросе.
+	mark string
 }
 
 func newEventLog() *eventLog { return &eventLog{seen: map[string]string{}} }
@@ -22,7 +24,7 @@ func (s *Service) Poll(ctx context.Context, idx *index.Index) error {
 	if err := s.SyncCatalog(ctx); err != nil {
 		return err
 	}
-	records, macros, err := s.snapshot(ctx, idx)
+	records, macros, mark, err := s.snapshotMark(ctx, idx)
 	if err != nil {
 		return err
 	}
@@ -39,7 +41,9 @@ func (s *Service) Poll(ctx context.Context, idx *index.Index) error {
 	}
 	events := []event{}
 	s.events.mu.Lock()
-	if s.events.primed {
+	// Сменилась метка — разницу дал сброс стенда (очистка SharedKV или запись набора): журнал
+	// грунтуется заново молча. Потокам сброс и так шлёт test.reset, и клиент перечитывает всё.
+	if s.events.primed && mark == s.events.mark {
 		for id, version := range s.events.seen {
 			if _, ok := current[id]; !ok {
 				events = append(events, event{typeName: "entity.deleted", id: id})
@@ -54,6 +58,7 @@ func (s *Service) Poll(ctx context.Context, idx *index.Index) error {
 		}
 	}
 	s.events.seen = current
+	s.events.mark = mark
 	s.events.primed = true
 	s.events.mu.Unlock()
 	if s.Publisher == nil {

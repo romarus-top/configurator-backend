@@ -38,14 +38,21 @@ type RuleVersion struct {
 }
 
 func (s *Service) snapshot(ctx context.Context, idx *index.Index) (map[string]Record, map[string]*logic.MacroConfig, error) {
+	records, macros, _, err := s.snapshotMark(ctx, idx)
+	return records, macros, err
+}
+
+// snapshotMark — snapshot и метка сброса стенда (ResetMarkKey), прочитанная вместе с записями.
+func (s *Service) snapshotMark(ctx context.Context, idx *index.Index) (map[string]Record, map[string]*logic.MacroConfig, string, error) {
 	var records map[string]Record
 	var macros map[string]*logic.MacroConfig
+	var mark string
 	if err := s.do(ctx, func(system context.Context) error {
 		var err error
-		records, macros, err = s.readRecords(system)
+		records, macros, mark, err = s.readRecordsMark(system)
 		return err
 	}); err != nil {
-		return nil, nil, err
+		return nil, nil, "", err
 	}
 	for id, record := range records {
 		macro := macros[id]
@@ -58,11 +65,11 @@ func (s *Service) snapshot(ctx context.Context, idx *index.Index) (map[string]Re
 		}
 		updated, err := s.observeExternal(ctx, id, record, hash)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, "", err
 		}
 		records[id] = updated
 	}
-	return records, macros, nil
+	return records, macros, mark, nil
 }
 
 func activePending(record Record, now time.Time) bool {

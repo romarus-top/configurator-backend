@@ -17,6 +17,12 @@ const Prefix = "rules/"
 // historySegment отделяет строки истории от записи правила: rules/<ruleId>/v/<number>.
 const historySegment = "/v/"
 
+// ResetMarkKey — метка сброса правил стенда (X22; приёмка 3.3, П0-1). Сброс пишет её новым
+// значением тем же пакетом SharedKV, что и записи набора; подделка на сбросе стирает её вместе
+// с остальным SharedKV. Опрос читает метку тем же KVGet, что и записи: смена метки значит, что
+// разницу дал сброс, а не правка. Вне стенда метки нет. Ключ вне Prefix: ParseKey его не разбирает.
+const ResetMarkKey = "rules-reset"
+
 // RecordVersion — версия схемы Record и HistoryEntry (поле v, ADR-007).
 const RecordVersion = 1
 

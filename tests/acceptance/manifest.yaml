@@ -1446,7 +1446,8 @@ prototypes:
     # Волна 3 реализации (2026-12-08, отчёт tests/acceptance/reports/3.3-20261208T135148Z.txt): цели, прошедшие после X19…X23.
     # Волна 4 (2026-12-08, отчёт tests/acceptance/reports/3.3-20261208T160653Z.txt): в required — api-automation.js:73 (правка target.go волны 3)
     # и :381 (PATCH {folders} камеры — шаг patch операции, patchWritable).
-    # Не прошли и остаются вне required до приёмки: api-rules.js:398 (PUT /test/kinds не делаем — В-62; тест без needs testPutKind), api-automation.js:161, :188 и :148 (net.http в ruleActions набора, П-33-5),
+    # Приёмка П2: строки ниже — known_fail с причинами (В-62, В-153, В-152).
+    # Не прошли и остаются вне required: api-rules.js:398 (PUT /test/kinds не делаем — В-62; тест без needs testPutKind), api-automation.js:161, :188 и :148 (net.http в ruleActions набора, П-33-5),
     # :1493 (templateVars — 5 имён, тест ждёт около 30), :409 (ChangeMacros без права на макрос — NGP 403; В-152, запрос api/requests/2026-12-08-154757Z-ngp-rule-macro-rights-request.md);
     # SKIP по версии профиля: api-webserver.js:180, api-automation.js:1425, :1543.
     required:
@@ -1497,6 +1498,13 @@ prototypes:
       - {test: "Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", until: owner, reason: "runAsRoleId и state: fail, role.denied — исполнитель NGP роль не учитывает (В-150)"}  # api-automation.js:418
       - {test: "Правило: годность действия — 30 по умолчанию, 10–600, вне границ — 422", until: owner, reason: "validForSec: 120 — только умолчание 30, пары в NGP нет (В-150)"}  # api-automation.js:276
       - {test: "Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за смену состояния", until: owner, reason: "logOnly и mute — только умолчание, своего исполнения нет (П-33-3, В-150)"}  # api-rules.js:64
+      # Приёмка 3.3, волна П2 (docs/dev-notes/приёмка-3.3-находки.md, П0-2…П0-4).
+      - {test: "События детекторов камеры abandoned, disappeared, crowd — триггеры правила (с 0.17.0, rule:false снят)", until: owner, reason: "тест вызывает PUT /test/kinds без needs testPutKind; операцию не делаем (В-62); needs — запрос 2026-12-07-204606Z-ngp-rule-features-tests (П0-2)"}  # api-rules.js:398
+      - {test: "Каталог правил: проверка не из ruleChecks — 422 NOT_SUPPORTED control.notDeclared", until: owner, reason: "тест берёт net.http из набора, справочник 3.3 его не объявляет — первым срабатывает action.notDeclared (П-33-5, В-153)"}  # api-automation.js:148
+      - {test: "Поле действия по schema: значение вне enum — action.fieldNotDeclared", until: owner, reason: "net.http не объявлен в справочнике 3.3 — action.notDeclared раньше поля (П-33-5, В-153)"}  # api-automation.js:161
+      - {test: "Поле действия без schema: значение любое, снятое options не ограничивает", until: owner, reason: "net.http не объявлен в справочнике 3.3 — 422 NOT_SUPPORTED вместо 201 (П-33-5, В-153)"}  # api-automation.js:188
+      - {test: "Переменные шаблона (0.45.0): reference.templateVars — имя и подпись; переменная каталога в тексте действия проходит, чужая — 422 RULE_INVALID action.unknownVar", until: owner, reason: "templateVars — 5 имён с парой в NGP, тест ждёт полный каталог (П-33-5, В-153)"}  # api-automation.js:1493
+      - {test: "Права: своё право годится, умолчание роли и точечное исключение", until: owner, reason: "право на макрос остаётся за NGP — ChangeMacros 403 (В-152); запрос api/requests/2026-12-08-154757Z-ngp-rule-macro-rights-request.md"}  # api-automation.js:409
       # Перешли из 3.1 без изменений.
       # Перешли из 2.1; строки, которые 3.1 делает целевыми, убраны, у строк раздела 4.2 плана — новая причина.
       - {test: "Закрепить: сутки на просьбу, per_person 7, refused только о подаче; нет основной — 409", until: owner, reason: "тест ждёт accepted 7 у камеры набора без Replication; бакенд отвечает refused no_source и квоту не тратит (В-108), забирать неоткуда; деление и квоту проверяют TestFetchQuotaSevenDays и A8"}
