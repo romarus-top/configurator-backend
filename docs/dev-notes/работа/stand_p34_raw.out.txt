@@ -1,0 +1,23 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p34 2026-12-09T02:55:54+05:00; фазы start; узлы Node1, Node2; пояс машины пробы +0500 +05
+[   2.01s] PullEvents N1 открыт
+[   4.01s] PullEvents N2 открыт
+
+=== start
+[   4.02s] ChangeTimeZones added start: OK за 6 мс
+[   4.03s] ChangeMacros added tzstart: OK за 12 мс
+[   4.03s]   чтение условия: {"timezone":{"timezoneId":"257bdf55-d83e-4b91-b279-bb3e0a96baa8"}}
+[   4.03s] --- S зона 02:56:18 +20…+30 с; ждём 40 с
+[  43.84s]   N2 +20.0s tz BEGINNING node=Node2 time=21:56:18.000Z
+[  43.84s]   N1 +20.0s tz BEGINNING node=Node1 time=21:56:18.000Z
+[  43.84s]   N1 +30.0s tz ENDING node=Node1 time=21:56:28.000Z
+[  43.84s]   N2 +30.0s tz ENDING node=Node2 time=21:56:28.001Z
+[  43.84s]   N1 +20.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"4ea2e410-babc-49ee-b111-691145e8d1ca","timestamp":"20261208T215618.001976","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"cbc9bbe1-6f6f-42ee-afc8-4aabffbf2cc5","friendlyName":"probe-p33-025554-tzstart"},"initiatorType":"MIT_TIMEZONE_EVENT","eventId":"b4400c25-7fca-4fe2-bb89-15771e59c051"},"localization":{"text":"Macro \"probe-p33-025554-tzstart\" activated"},"requiredPermissions":{}}
+[  43.84s]   N2 +20.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"4ea2e410-babc-49ee-b111-691145e8d1ca","timestamp":"20261208T215618.001976","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"cbc9bbe1-6f6f-42ee-afc8-4aabffbf2cc5","friendlyName":"probe-p33-025554-tzstart"},"initiatorType":"MIT_TIMEZONE_EVENT","eventId":"b4400c25-7fca-4fe2-bb89-15771e59c051"},"external":true,"localization":{"text":"Macro \"probe-p33-025554-tzstart\" activated"},"requiredPermissions":{}}
+[  43.84s]   N1 +21.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"4d046ac9-a2e0-4dc0-bb1d-c5c7b3987d47","timestamp":"20261208T215619.002246","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"cbc9bbe1-6f6f-42ee-afc8-4aabffbf2cc5","friendlyName":"probe-p33-025554-tzstart"},"initiatorType":"MIT_TIMEOUT","phase":"AEP_COMPLETED","initiatorName":"Timeout"},"localization":{"text":"Macro \"probe-p33-025554-tzstart\" deactivated"},"requiredPermissions":{}}
+[  43.84s]   N2 +21.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT raw={"eventType":"ET_MacroEvent","subjects":["Node1"],"eventName":"axxonsoft.bl.events.MacroEvent","body":{"@type":"type.googleapis.com/axxonsoft.bl.events.MacroEvent","guid":"4d046ac9-a2e0-4dc0-bb1d-c5c7b3987d47","timestamp":"20261208T215619.002246","nodeInfo":{"name":"Node1","friendlyName":"Node1"},"macro":{"guid":"cbc9bbe1-6f6f-42ee-afc8-4aabffbf2cc5","friendlyName":"probe-p33-025554-tzstart"},"initiatorType":"MIT_TIMEOUT","phase":"AEP_COMPLETED","initiatorName":"Timeout"},"external":true,"localization":{"text":"Macro \"probe-p33-025554-tzstart\" deactivated"},"requiredPermissions":{}}
+[  43.85s] ChangeMacros removed tzstart: OK за 5 мс
+
+=== clean
+[  43.87s] clean: удалить 1 пробных зон: OK
+[  43.87s] clean: пробных макросов нет; всего макросов 7

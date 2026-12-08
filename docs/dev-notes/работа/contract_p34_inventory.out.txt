@@ -1,0 +1,36 @@
+api-agents.js:42	clock=нет	fires=да	ops34=setModeCurrent	needs=retryRuleFire,listRuleFires,testEvent,testStreamElsewhere	Агенты: событие failed запускает правило, повтор неудачных — нечего повторять
+api-agents.js:73	clock=нет	fires=нет	ops34=createMaintenanceWindow,deleteMaintenanceWindow,getMaintenanceWindow,listMaintenanceWindows,putMaintenanceWindow	needs=-	Агенты: окно обслуживания — создать вместе со своим расписанием, сохранить, удалить
+api-archive.js:429	clock=нет	fires=нет	ops34=-	needs=patchUnit,kind:camera,profile:vms.camera/1	По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+api-assist.js:346	clock=нет	fires=нет	ops34=-	needs=-	План правил: новое расписание — запись с ref, правило ссылается на него «@ref»
+api-assist.js:357	clock=нет	fires=нет	ops34=-	needs=-	План правил: окно со ссылкой на новое расписание — строка объектом в теле окна, POST /schedules нет; новое окно выключено
+api-assist.js:369	clock=нет	fires=нет	ops34=-	needs=-	План правил: расписание со ссылкой от правила и окна — своя запись; окно с готовым расписанием — копия строки
+api-automation.js:73	clock=нет	fires=нет	ops34=-	needs=kind:camera	Каталог: способ запуска, вид цели, «устройство из события», значение и поле действия
+api-automation.js:882	clock=да	fires=да	ops34=-	needs=kind:camera,clock	Расписание с интервалом: runAt.everyMin запускает правило по часам, randomShift сдвигает запуск в своём интервале
+api-automation.js:909	clock=нет	fires=да	ops34=-	needs=kind:server,testEvent,createRule,listRules,profile:vms.server/1@1.4	События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание
+api-automation.js:1026	clock=да	fires=да	ops34=-	needs=kind:camera,clock,updateRules	Расписание с интервалом: выключенное правило не догоняет пропущенное, /test/reset очищает память
+api-automation.js:1040	clock=нет	fires=нет	ops34=-	needs=kind:camera	Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED
+api-automation.js:1057	clock=нет	fires=нет	ops34=-	needs=kind:camera,testRule	Шаг check без цели в пробном запуске — 422 RULE_INVALID control.noTarget, а не сбой сервера
+api-automation.js:1075	clock=нет	fires=нет	ops34=-	needs=-	Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект
+api-automation.js:1089	clock=нет	fires=нет	ops34=-	needs=-	Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет
+api-automation.js:1107	clock=да	fires=нет	ops34=-	needs=clock	Ручное включение: на срок не больше 8 часов (иначе 422), без срока — 8 часов; по концу срока снова расписание, и об этом событие
+api-automation.js:1139	clock=да	fires=да	ops34=-	needs=type:sensor,clock	Сервер не запускает правило, которое выключает действующий режим: статус off с modeId, запуска нет; «Обычная работа» — запускает
+api-automation.js:1171	clock=нет	fires=нет	ops34=createMaintenanceWindow,deleteMaintenanceWindow,getMaintenanceWindow,listMaintenanceWindows,putMaintenanceWindow	needs=kind:camera	Устаревшее 0.4.0 работает: /maintenance-windows, условие «Режим объекта», порядок режимов и otherwise
+api-automation.js:1183	clock=нет	fires=нет	ops34=-	needs=-	Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены
+api-automation.js:1201	clock=да	fires=нет	ops34=-	needs=clock,kind:camera	Удалённый режим убирает условие «Режим объекта», где не осталось режимов; сутки часов шлют события смены режима
+api-automation.js:1219	clock=нет	fires=нет	ops34=createMaintenanceWindow,deleteMaintenanceWindow,getMaintenanceWindow,listMaintenanceWindows,putMaintenanceWindow	needs=kind:camera	Окно обслуживания (устарело) выключило правило: RuleStatus off с windowId
+api-automation.js:1512	clock=нет	fires=нет	ops34=listSchedules	needs=kind:camera,createRule,profile:vms.camera/1@1.10	Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm со случайной камерой
+api-domains.js:423	clock=нет	fires=нет	ops34=-	needs=getScenarios,implements:vms.scenarios/1,kind:camera,profile:vms.scenarios/1	Пути профилей: объект без профиля — 422 NOT_SUPPORTED, объекта нет — 404
+api-edge.js:296	clock=нет	fires=нет	ops34=-	needs=createRule,kind:storage,profile:vms.edge/1	Расписание: nextTransferAt — ближайший запуск правила-расписания с replicate на камеру; без правила — null; планирование: ok → planned
+api-journal.js:167	clock=нет	fires=нет	ops34=deleteSchedule	needs=feature:journalSearch,feature:journalAudit,listJournal,getRule,putRule,exportJournal	Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)
+api-read.js:145	clock=нет	fires=нет	ops34=-	needs=getScenarios,putScenarios,implements:vms.scenarios/1,profile:vms.scenarios/1	Сценарии: kinds и maxItems у документа сценариев — виды событий и предел, в ответе PUT те же
+api-rules.js:125	clock=нет	fires=нет	ops34=-	needs=kind:camera,putRule	Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422
+api-rules.js:209	clock=нет	fires=нет	ops34=-	needs=-	Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN
+api-rules.js:229	clock=нет	fires=нет	ops34=-	needs=-	Особые дни: создать, сохранить, удалить — из расписаний пропадают исключения этой группы
+api-rules.js:242	clock=нет	fires=нет	ops34=-	needs=kind:camera,putRule	Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии
+api-rules.js:264	clock=нет	fires=нет	ops34=createMaintenanceWindow,deleteMaintenanceWindow,getMaintenanceWindow,listMaintenanceWindows,putMaintenanceWindow	needs=kind:camera	Окна обслуживания: создать вместе со своим расписанием, сохранить, удалить — своё расписание уходит с окном
+
+всего строк: 30
+по файлам: {'api-agents.js': 2, 'api-archive.js': 1, 'api-assist.js': 3, 'api-automation.js': 15, 'api-domains.js': 1, 'api-edge.js': 1, 'api-journal.js': 1, 'api-read.js': 1, 'api-rules.js': 5}
+needs clock (пропуск при clock=real): 5
+журнал запусков (fires): 5
+без clock и без fires: 23

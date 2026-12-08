@@ -1,0 +1,68 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p34 2026-12-09T02:52:02+05:00; фазы zone,gate,start; узлы Node1, Node2; пояс машины пробы +0500 +05
+[   2.00s] PullEvents N1 открыт
+[   4.00s] PullEvents N2 открыт
+
+=== zone
+[   4.01s] ChangeTimeZones added abs: OK за 3 мс
+[   4.01s] Node1 BatchGetZones: {"items":[{"id":"3e442b45-40ed-4f0e-82f4-63cc762db398", "name":"probe-p34-025202-abs", "intervals":[{"id":"b0d62ae2-bf69-4f6d-9abe-c32eaa337435", "start":{"year":2026, "month":12, "dayOfMonth":9, "dayOfWeek":-1, "hour":2, "minute":52, "second":21}, "lengthSeconds":15}]}]}
+[   4.02s] Node2 BatchGetZones: {"notFoundZones":["3e442b45-40ed-4f0e-82f4-63cc762db398"]}
+[   4.02s] --- Z1 абсолютный интервал 02:52:21 + 15 с; ждём 40 с
+[  44.02s]   N1 +15.0s tz BEGINNING node=Node1 time=21:52:21.000Z
+[  44.02s]   N2 +15.0s tz BEGINNING node=Node2 time=21:52:21.000Z
+[  44.02s]   N2 +30.0s tz ENDING node=Node2 time=21:52:36.000Z
+[  44.02s]   N1 +30.0s tz ENDING node=Node1 time=21:52:36.000Z
+[  44.02s] ChangeTimeZones added week: OK за 3 мс
+[  44.03s] Node1 BatchGetZones: {"items":[{"id":"d92f2738-aedd-4864-bd5f-6141ddadd0ac", "name":"probe-p34-025202-week", "intervals":[{"id":"d762a217-b35a-48ea-815a-611a48f443c7", "start":{"year":-1, "month":-1, "dayOfMonth":-1, "dayOfWeek":3, "hour":2, "minute":53, "second":6, "millisecond":-1}, "lengthSeconds":10}]}]}
+[  44.03s] Node2 BatchGetZones: {"notFoundZones":["d92f2738-aedd-4864-bd5f-6141ddadd0ac"]}
+[  44.03s] --- Z2 неделя: day_of_week=3 02:53:06 + 10 с; ждём 35 с
+[  79.03s]   N1 +20.0s tz BEGINNING node=Node1 time=21:53:06.000Z
+[  79.03s]   N2 +20.0s tz BEGINNING node=Node2 time=21:53:06.001Z
+[  79.03s]   N2 +30.0s tz ENDING node=Node2 time=21:53:16.000Z
+[  79.03s]   N1 +30.0s tz ENDING node=Node1 time=21:53:16.000Z
+[  79.04s] ChangeTimeZones added rm: OK за 4 мс
+[  91.04s] --- Z3 зона действует; удаляем её
+[  91.05s] ChangeTimeZones removed: OK
+[  99.05s]   N2 +5.0s tz BEGINNING node=Node2 time=21:53:26.000Z
+[  99.05s]   N1 +5.0s tz BEGINNING node=Node1 time=21:53:26.000Z
+
+=== gate
+[  99.07s] ChangeTimeZones added gate: OK за 7 мс
+[  99.10s] ChangeMacros added gate: OK за 32 мс
+[  99.10s] --- G зона 02:54:06 +25…+45 с; охрана камеры 1 на +8, +33, +53; ручной запуск на +15
+[ 106.15s]   +8 охрана поставлена
+[ 113.16s]   +15 LaunchMacro вне зоны: OK за 2 мс
+[ 131.15s]   +33 охрана поставлена
+[ 151.16s]   +53 охрана поставлена
+[ 157.17s]   N2 +25.0s tz BEGINNING node=Node2 time=21:54:06.000Z
+[ 157.17s]   N1 +25.0s tz BEGINNING node=Node1 time=21:54:06.000Z
+[ 157.17s]   N1 +45.0s tz ENDING node=Node1 time=21:54:26.000Z
+[ 157.17s]   N2 +45.0s tz ENDING node=Node2 time=21:54:26.000Z
+[ 157.17s]   N1 +15.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL
+[ 157.17s]   N2 +15.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_MANUAL
+[ 157.17s]   N1 +16.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT
+[ 157.17s]   N2 +16.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT
+[ 157.17s]   N1 +33.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_ARM_STATE_EVENT
+[ 157.17s]   N2 +33.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_ARM_STATE_EVENT
+[ 157.17s]   N1 +34.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT
+[ 157.17s]   N2 +34.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT
+[ 157.17s] ChangeMacros removed gate: OK за 7 мс
+
+=== start
+[ 157.20s] ChangeTimeZones added start: OK за 21 мс
+[ 157.23s] ChangeMacros added tzstart: OK за 22 мс
+[ 157.24s]   чтение условия: {"timezone":{"timezoneId":"f60461cd-58a7-42c3-a2b6-be3d1f4e8e0d"}}
+[ 157.24s] --- S зона 02:55:00 +20…+30 с; ждём 40 с
+[ 197.15s]   N2 +20.0s tz BEGINNING node=Node2 time=21:55:00.000Z
+[ 197.15s]   N1 +20.0s tz BEGINNING node=Node1 time=21:55:00.000Z
+[ 197.15s]   N1 +30.0s tz ENDING node=Node1 time=21:55:10.000Z
+[ 197.15s]   N2 +30.0s tz ENDING node=Node2 time=21:55:10.001Z
+[ 197.15s]   N1 +20.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT
+[ 197.15s]   N2 +20.0s macro RAT_WRITE_ARCHIVE AEP_STARTED init=MIT_TIMEZONE_EVENT
+[ 197.15s]   N1 +21.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT
+[ 197.15s]   N2 +21.0s macro RAT_WRITE_ARCHIVE AEP_COMPLETED init=MIT_TIMEOUT
+[ 197.16s] ChangeMacros removed tzstart: OK за 6 мс
+
+=== clean
+[ 197.19s] clean: удалить 4 пробных зон: OK
+[ 197.19s] clean: пробных макросов нет; всего макросов 7
