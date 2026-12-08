@@ -255,14 +255,18 @@ func TestRulePutDropsOldStepKeys(t *testing.T) {
 	s.reset(t)
 	needRuleOps(t, s.a, "X19", "getRule", "putRule")
 	r0, _ := getRule(t, s.a, ruleNight)
+	before, _ := json.Marshal(s.macros(t).byGUID(ruleNight)["rules"])
 	steps := []any{map[string]any{"control": "wait", "sec": 5}}
 	steps = append(steps, r0["steps"].([]any)...)
 	r1 := decodeRule(t, putRule(t, s.a, r0, map[string]any{"steps": steps}, http.StatusOK).body)
-	grown := len(s.macros(t).byGUID(ruleNight)["rules"].(map[string]any))
+	grown, _ := json.Marshal(s.macros(t).byGUID(ruleNight)["rules"])
+	if string(grown) == string(before) {
+		t.Fatal("PUT с wait не изменил rules макроса")
+	}
 	putRule(t, s.a, r1, map[string]any{"steps": r0["steps"]}, http.StatusOK)
-	shrunk := len(s.macros(t).byGUID(ruleNight)["rules"].(map[string]any))
-	if shrunk >= grown {
-		t.Fatalf("ключей rules макроса: с wait %d, без wait %d — надгробия не удалили старый шаг", grown, shrunk)
+	after, _ := json.Marshal(s.macros(t).byGUID(ruleNight)["rules"])
+	if string(after) != string(before) {
+		t.Fatalf("rules макроса после возврата шагов:\n%s\nдо правки:\n%s — надгробия не убрали шаг wait", after, before)
 	}
 }
 
