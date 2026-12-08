@@ -15,6 +15,7 @@ import (
 	"configurator-backend/internal/kinds"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/ptz"
+	"configurator-backend/internal/rules"
 	"configurator-backend/internal/sse"
 )
 
@@ -60,6 +61,8 @@ type Deps struct {
 	Discovery *discovery.Service
 	// Access — модель прав и пользователей; nil — 503.
 	Access *access.Service
+	// Rules — правила автоматизации как макросы NGP; nil — 503.
+	Rules *rules.Service
 	// System — сеанс системной учётной записи бакенда. Модель прав строится по индексу этого сеанса,
 	// а не по индексу, суженному видимостью вызывающего; nil — индекс сеанса запроса (тесты).
 	System Sessions
@@ -71,7 +74,7 @@ func New(d Deps) http.Handler {
 	if d.Hub == nil {
 		d.Hub = NewHub(d.Stream, d.Sessions)
 	}
-	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports, d.Discovery, d.Access, d.System)))
+	h := withCORS(d.AllowNullOrigin, d.LocalOriginsOnly, withLastQueryValues(newRouter(d.Caps, d.Conn, d.Sessions, d.Tests, d.Hub, d.IndexSource, d.Kinds, d.Writer, d.Operations, d.PTZ, d.ArchiveView, d.ArchiveFetch, d.Exports, d.Discovery, d.Access, d.Rules, d.System)))
 	if d.LoopbackHostOnly {
 		h = withLoopbackHost(h)
 	}

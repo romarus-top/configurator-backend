@@ -598,6 +598,24 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 	for i, row := range req.Items {
 		rowNumber := i
 		entry, getErr := idx.Get(row.ID)
+		if getErr != nil && s.Rules != nil {
+			// Правило не входит в индекс объектов: его существование проверяется парой SharedKV + MacroConfig.
+			if len(row.Options) > 0 {
+				_, ruleErr := s.Rules.Get(r.Context(), session, row.ID, nil)
+				if ruleErr == nil {
+					op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "VALIDATION_FAILED", map[string]any{"field": "options"}))
+					continue
+				}
+			} else {
+				ruleErr := s.Rules.Delete(r.Context(), session, row.ID, row.Version)
+				if ruleErr == nil {
+					op.Pre = append(op.Pre, oprec.Item{Index: len(op.Pre), Row: &rowNumber, TargetID: row.ID, Action: "delete", State: "ok"})
+					continue
+				}
+				op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, deleteRuleFailureCode(ruleErr), nil))
+				continue
+			}
+		}
 		if getErr != nil {
 			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "NOT_FOUND", nil))
 			continue
@@ -659,6 +677,14 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 		return nil, 0, err
 	}
 	return renderDeletedObjects(finished), http.StatusOK, nil
+}
+
+func deleteRuleFailureCode(err error) string {
+	var p *problem.Problem
+	if errors.As(err, &p) {
+		return p.Code
+	}
+	return "UPSTREAM_UNAVAILABLE"
 }
 
 func failedDeleteItem(index, row int, uid, code string, params map[string]any) oprec.Item {

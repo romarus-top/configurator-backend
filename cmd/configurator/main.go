@@ -32,6 +32,7 @@ import (
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/ptz"
+	"configurator-backend/internal/rules"
 	"configurator-backend/internal/serverdisks"
 	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/sse"
@@ -42,6 +43,7 @@ import (
 func main() {
 	listen := flag.String("listen", "127.0.0.1:18081", "адрес и порт HTTP-сервера")
 	accessLease := flag.Duration("access-lease", 30*time.Second, "срок захвата версии applyAccess")
+	rulesLease := flag.Duration("rules-lease", 30*time.Second, "срок захвата записи правила")
 	flag.Parse()
 
 	log := slog.New(slog.NewJSONHandler(os.Stderr, nil)).With("service", "configurator")
@@ -107,6 +109,8 @@ func main() {
 		system := httpapi.NewSystemLogin(conn, cfg.System.User, cfg.System.Password, time.Now)
 		deps.Access = access.New(conn, conn, httpapi.SystemDo(system))
 		deps.Access.Lease = *accessLease
+		deps.Rules = rules.New(conn, conn, httpapi.SystemDo(system))
+		deps.Rules.Lease = *rulesLease
 		deps.System = system
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)
@@ -139,6 +143,8 @@ func main() {
 		instance := sse.RandomClientID()[:8]
 		deps.Access.Instance = instance
 		deps.Access.Publisher = deps.Hub
+		deps.Rules.Instance = instance
+		deps.Rules.Publisher = deps.Hub
 		discoveryOptions := discovery.Options{
 			Instance: instance, Publisher: deps.Hub, Do: httpapi.ExportSessionDo(deps.Sessions), Log: log,
 		}
@@ -188,6 +194,7 @@ func main() {
 		deps.Operations = &httpapi.OperationService{
 			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,
 			Catalog: deps.Kinds, Stepper: stepper, Miss: miss, ServerInfo: serverInfo, Discovery: discoveryService,
+			Rules: deps.Rules,
 		}
 		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)
@@ -221,6 +228,9 @@ func main() {
 	}
 	if deps.Access != nil {
 		go pollAccess(ctx, deps.Access)
+	}
+	if deps.Rules != nil {
+		go pollRules(ctx, deps.Rules)
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere
