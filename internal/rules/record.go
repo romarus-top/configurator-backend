@@ -128,4 +128,6 @@ type HistoryEntry struct {
 	// Was — служебные поля для undo (changedAt, changedBy, logOnlySince до правки);
 	// наружу не выходят (C/tests/api-rules.js:105-113).
 	Was map[string]any `json:"was,omitempty"`
+	// Revision — ревизия строки в SharedKV при чтении; новая строка — пустая (запись только при отсутствии).
+	Revision string `json:"-"`
 }

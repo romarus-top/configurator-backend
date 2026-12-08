@@ -286,7 +286,21 @@ func TestRuleRunRightAfterCreate(t *testing.T) {
 	s := standFromEnv(t)
 	s.reset(t)
 	needRuleOps(t, s.a, "X20", "createRule", "runRule")
-	a15Pending(t, "X20: createRule ручного правила, launchWindowMs подделки, runRule без паузы")
+	// Окно m_triggers подделки — как на стенде (П-С-116: 26–29 мс), с запасом.
+	s.macrosControl(t, map[string]any{"launchWindowMs": 40})
+	r0, _ := getRule(t, s.a, ruleNight)
+	body := r0.body(map[string]any{"name": "A15: запуск сразу после создания", "start": "manual", "runMode": "manual", "triggers": []any{}})
+	made := decodeRule(t, mustDo(t, http.MethodPost, s.a+"/rules", body, http.StatusCreated))
+	code, out := do(t, http.MethodPost, s.a+"/rules/"+made.id()+"/run", map[string]any{"idempotencyKey": "a15-run-after-create"})
+	if code != http.StatusCreated && code != http.StatusServiceUnavailable {
+		t.Fatalf("runRule сразу после createRule: %d, ожидали 201 или 503: %s", code, out)
+	}
+	if code == http.StatusCreated {
+		var fire map[string]any
+		if err := json.Unmarshal(out, &fire); err != nil || fire["by"] != "manual" || fire["result"] != "waiting" {
+			t.Fatalf("RuleFire: %s", out)
+		}
+	}
 }
 
 // Автор без права на камеру цели — 403, в NGP макроса нет.

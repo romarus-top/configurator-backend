@@ -7,7 +7,6 @@ import (
 
 	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
 	"configurator-backend/internal/ngp"
-	"configurator-backend/internal/problem"
 	"configurator-backend/tests/fakengp"
 	"google.golang.org/grpc"
 )
@@ -90,9 +89,8 @@ func TestAdapterLaunchMacro(t *testing.T) {
 	if got := server.Calls()[logicpb.LogicService_LaunchMacro_FullMethodName]; got != 1 {
 		t.Fatalf("вызовов LaunchMacro = %d", got)
 	}
-	err := conn.LaunchMacro(ctx, adapterMacroID2)
-	var p *problem.Problem
-	if !errors.As(err, &p) || p.Status != 502 || p.Code != problem.CodeUpstreamUnavailable {
-		t.Fatalf("отказ LaunchMacro через ToProblem: %v", err)
+	// Несуществующий макрос — INTERNAL, как окно после создания (П-С-116): решает вызывающий.
+	if err := conn.LaunchMacro(ctx, adapterMacroID2); !errors.Is(err, ngp.ErrLaunchInternal) {
+		t.Fatalf("отказ LaunchMacro: %v, ожидали ErrLaunchInternal", err)
 	}
 }

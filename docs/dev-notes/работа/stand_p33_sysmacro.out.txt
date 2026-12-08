@@ -1,0 +1,47 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T19:24:12+05:00; фазы [sysmacro clean]; узел подключения Node1
+
+=== sysmacro
+[   1.55s] ChangeConfig добавление роли probe-p33r-192412-forbid: OK
+[   3.07s] роль forbid: SetGlobalPermissions default_macros_access=MACROS_ACCESS_FORBID: OK
+[   4.60s] ChangeConfig добавление пользователя probe-p33u-192412-forbid: OK
+[   7.76s] ChangeConfig добавление роли probe-p33r-192412-full: OK
+[   9.29s] роль full: SetGlobalPermissions default_macros_access=MACROS_ACCESS_FULL: OK
+[  10.83s] ChangeConfig добавление пользователя probe-p33u-192412-full: OK
+[  12.44s] ролей на стенде: 12
+[  12.44s]   роль "probe-p33r-192412-forbid": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Конфигуратор: служебная роль": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Пусконаладчик": default_macros_access=MACROS_ACCESS_FULL unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Оператор": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Охрана": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Старший охраны": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Только просмотр": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Аудитор": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Подрядчик": default_macros_access=MACROS_ACCESS_FULL unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Диспетчер (старая)": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.44s]   роль "Администратор": default_macros_access=MACROS_ACCESS_FORBID unrestricted=UNRESTRICTED_ACCESS_YES
+[  12.44s]   роль "probe-p33r-192412-full": default_macros_access=MACROS_ACCESS_FULL unrestricted=UNRESTRICTED_ACCESS_NO
+[  12.46s] до создания: объектные права на макрос у ролей: []
+[  12.47s] ChangeMacros system added m: OK за 6 мс
+[  14.48s] после создания: объектные права на макрос у ролей: []
+[  14.48s] default без объектного права, forbid: ListMacros OK виден=false; BatchGetMacros OK найдено=0 not_found=1; LaunchMacro PermissionDenied "Insufficient privileges to launch macros!"; ChangeMacros modified NotFound "Macro not found: 6d8c65e3-bca1-4c9f-8a58-48062b670978"
+[  14.48s] default без объектного права, full: ListMacros OK виден=true; BatchGetMacros OK найдено=1 not_found=0; LaunchMacro OK; ChangeMacros modified OK
+[  14.48s]   system читает m: имя=probe-p33-192412-sys-by-full
+[  15.84s] ChangeMacros system вернул имя m: OK за 1350 мс
+[  15.84s] system LaunchMacro m: OK
+[  17.35s] SetMacrosPermissions роль full m=MACROS_ACCESS_FORBID: OK
+[  18.86s] SetMacrosPermissions роль forbid m=MACROS_ACCESS_FULL: OK
+[  20.87s] после объектных прав: объектные права на макрос у ролей: [probe-p33r-192412-forbid=MACROS_ACCESS_FULL probe-p33r-192412-full=MACROS_ACCESS_FORBID]
+[  20.88s] объектные: full-роли FORBID, forbid-роли FULL, forbid: ListMacros OK виден=true; BatchGetMacros OK найдено=1 not_found=0; LaunchMacro OK; ChangeMacros modified OK
+[  20.89s] объектные: full-роли FORBID, forbid-роли FULL, full: ListMacros OK виден=false; BatchGetMacros OK найдено=0 not_found=1; LaunchMacro PermissionDenied "Insufficient privileges to launch macros!"; ChangeMacros modified NotFound "Macro not found: 6d8c65e3-bca1-4c9f-8a58-48062b670978"
+[  20.89s]   system читает m: имя=probe-p33-192412-sys-by-forbid
+[  22.41s] ChangeMacros system вернул имя m: OK за 1518 мс
+[  22.59s] ChangeMacros system removed m: OK за 183 мс
+[  24.60s] после удаления: объектные права на макрос у ролей: [probe-p33r-192412-forbid=MACROS_ACCESS_FULL probe-p33r-192412-full=MACROS_ACCESS_FORBID]
+[  24.60s] ИТОГ П-С-124: ответы выше
+[  24.60s] sysmacro: уборка ролей и пользователей: начало уборки
+[  24.62s] clean снимок: ролей=12 пользователей=391 ошибки=OK/OK
+[  24.66s] clean ChangeConfig: ролей=2 пользователей=2 OK
+
+=== clean
+[  24.67s] clean: пробных макросов нет; всего макросов 0

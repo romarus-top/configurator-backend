@@ -28,6 +28,9 @@ func rulesHandlers(service *rules.Service, sessions, system Sessions, source Ind
 			}
 			var result ruleHTTPResult
 			err := sessions.Do(r.Context(), func(ctx context.Context, session ngp.Session) error {
+				if err := service.SyncCatalog(ctx); err != nil {
+					return err
+				}
 				idx, err := accessIndex(ctx, source, system, session)
 				if err != nil {
 					return err
@@ -91,6 +94,14 @@ func rulesHandlers(service *rules.Service, sessions, system Sessions, source Ind
 			}
 			result, err := service.Update(ctx, session, req, idx)
 			return ruleHTTPResult{body: result}, err
+		}),
+		"runRule": call(func(ctx context.Context, session ngp.Session, idx *index.Index, r *http.Request) (ruleHTTPResult, error) {
+			var req rules.RunRequest
+			if err := decodeWriteBody(r, &req); err != nil {
+				return ruleHTTPResult{}, err
+			}
+			fire, err := service.Run(ctx, session, r.PathValue("ruleId"), req, idx)
+			return ruleHTTPResult{body: fire, status: http.StatusCreated}, err
 		}),
 		"reorderRules": call(func(ctx context.Context, session ngp.Session, idx *index.Index, r *http.Request) (ruleHTTPResult, error) {
 			var req struct {

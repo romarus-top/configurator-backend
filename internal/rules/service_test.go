@@ -592,6 +592,8 @@ type fakeRulesStore struct {
 	batchCalls       int
 	hideBatchOnce    bool
 	onBatch          func(int)
+	launches         []string
+	launchErrs       []error
 }
 
 func newFakeRulesStore() *fakeRulesStore {
@@ -786,4 +788,37 @@ func cloneKVs(rows []ngp.KVRecord) []ngp.KVRecord {
 		out[i] = cloneKV(row)
 	}
 	return out
+}
+
+func (f *fakeRulesStore) LaunchMacro(_ context.Context, id string) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.launches = append(f.launches, id)
+	if len(f.launchErrs) > 0 {
+		err := f.launchErrs[0]
+		f.launchErrs = f.launchErrs[1:]
+		return err
+	}
+	if f.macros[id] == nil {
+		return ngp.ErrLaunchInternal
+	}
+	return nil
+}
+
+// setRecordContent меняет содержимое записи правила мимо протокола записи — правило «вне справочника»,
+// которое могло включиться до сужения справочника.
+func (f *fakeRulesStore) setRecordContent(t *testing.T, id string, change func(rulecomp.Content)) {
+	t.Helper()
+	var record rules.Record
+	f.record(t, rules.RecordKey(id), &record)
+	change(record.Content)
+	raw, err := json.Marshal(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.mu.Lock()
+	stored := f.kv[rules.RecordKey(id)]
+	stored.Value = raw
+	f.kv[rules.RecordKey(id)] = stored
+	f.mu.Unlock()
 }

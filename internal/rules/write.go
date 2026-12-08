@@ -34,7 +34,7 @@ func (s *Service) Create(ctx context.Context, session ngp.Session, input rulecom
 	if err := checkContent(content, idx); err != nil {
 		return nil, err
 	}
-	if err := s.authorizer().CheckAuthor(ctx, session, content, NewIndexAdapter(idx)); err != nil {
+	if err := s.authorizer().CheckAuthor(ctx, session, content, idx); err != nil {
 		return nil, err
 	}
 	id, err := newRuleID()
@@ -157,6 +157,14 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 	if err != nil {
 		return nil, err
 	}
+	// Права автора — до свежего чтения: без права на макрос NGP скрывает его от сеанса автора, и
+	// чтение дало бы 404, а контракт ждёт 403 с объектом, на который права нет (C/tests/api-automation.js:403).
+	// restore проверяется ещё раз ниже — по содержимому строки истории.
+	if options.checkAuthor {
+		if err := s.authorizer().CheckAuthor(ctx, session, content, idx); err != nil {
+			return nil, err
+		}
+	}
 	record, oldMacro, err := s.freshForWrite(ctx, id)
 	if err != nil {
 		return nil, err
@@ -193,7 +201,7 @@ func (s *Service) put(ctx context.Context, session ngp.Session, id, ifMatch stri
 		return nil, err
 	}
 	if options.checkAuthor {
-		if err := s.authorizer().CheckAuthor(ctx, session, content, NewIndexAdapter(idx)); err != nil {
+		if err := s.authorizer().CheckAuthor(ctx, session, content, idx); err != nil {
 			return nil, err
 		}
 	}

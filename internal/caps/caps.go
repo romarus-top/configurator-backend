@@ -27,7 +27,7 @@ var Declared = []string{
 	"getDiscovery", "startDiscovery", "stopDiscovery",
 	"getAccess", "listAccessUsers", "listAccessGroups", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess",
 	"getAccessPolicy", "patchAccessPolicy", "unlockAccessUser",
-	"listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules",
+	"listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule",
 }
 
 // Features — необязательные возможности выгрузки из среза 2.1 (В-95…В-96).

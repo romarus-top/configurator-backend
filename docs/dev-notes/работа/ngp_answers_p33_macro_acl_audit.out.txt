@@ -1,0 +1,258 @@
+== Опорные утверждения ==
+[ok] P/logic/Macro.proto:801 ← message MacroConfig
+[ok] P/logic/Macro.proto:811 ← camera_bindings
+[ok] NBL/LogicService.cpp:1363 ← void ChangeMacrosHandler
+[ok] NBL/LogicService.cpp:1370 ← ensureCanChangeMacros
+[ok] NBL/LogicService.cpp:1374 ← TryCommit
+[ok] NBL/LogicService.cpp:1410 ← EventMacros.erase
+[ok] NBL/LogicService.cpp:1422 ← macroFromGrpc
+[ok] NBL/LogicService.cpp:1436 ← m_auditor->Send
+[ok] NBL/LogicService.cpp:1441 ← void LaunchMacroHandler
+[ok] NBL/LogicService.cpp:1446 ← hasFullMacrosAccess
+[ok] NBL/LogicService.cpp:1453 ← GetLogin()
+[ok] NBL/LogicService.cpp:1455 ← LaunchMacroEx
+[ok] NBL/LogicService.cpp:1867 ← void ensureCanAddMacro
+[ok] NBL/LogicService.cpp:1873 ← void ensureCanChangeMacros
+[ok] NBL/LogicService.cpp:1884 ← req.added_macros()
+[ok] NBL/LogicService.cpp:380 ← bool shouldSkip
+[ok] NBL/LogicService.cpp:384 ← HasMacrosAccess
+[ok] NBL/LogicService.cpp:568 ← void BatchGetMacrosHandler
+[ok] NBL/LogicService.cpp:585 ← hasFullMacrosAccess
+[ok] NBL/LogicService.cpp:587 ← add_not_found_macros
+[ok] NBL/LogicService.cpp:2122 ← set_enabled
+[ok] NBL/LogicService.cpp:2123 ← set_is_add_to_menu
+[ok] NBL/LogicService.cpp:2124 ← set_user_role
+[ok] NBL/LogicService.cpp:3252 ← IsAddToMenu = in.is_add_to_menu()
+[ok] NBL/LogicService.cpp:3253 ← UserRole = in.user_role()
+[ok] NBL/LogicService.cpp:4181 ← AE_MACRO_ADD
+[ok] NBL/LogicService.cpp:4182 ← AE_MACRO_SETUP
+[ok] NBL/LogicService.cpp:4295 ← CameraBindings.assign
+[ok] NBL/PermissionsChecker.cpp:918 ← HasMacrosAccess
+[ok] NBL/PermissionsChecker.cpp:923 ← GetActiveRoles
+[ok] NBL/PermissionsChecker.cpp:927 ← unrestricted_access
+[ok] NBL/PermissionsChecker.cpp:934 ← getMacrosAccess
+[ok] NBL/PermissionsChecker.cpp:939 ← defaultAccess
+[ok] NBL/PermissionsChecker.cpp:943 ← result.first |= res.first
+[ok] NBL/PermissionsChecker.cpp:944 ← std::max
+[ok] NBL/PermissionsChecker.cpp:949 ← GetMacroAccess
+[ok] NBL/PermissionsChecker.cpp:959 ← set_inherited(true)
+[ok] NBL/PermissionsChecker.cpp:962 ← getMacrosAccess
+[ok] NBL/PermissionsChecker.cpp:970 ← defaultGetter
+[ok] NBL/PermissionsChecker.cpp:600 ← GetReader(std::multimap
+[ok] NBL/PermissionsChecker.cpp:605 ← GetNGPAuthToken
+[ok] NBL/PermissionsIO.cpp:727 ← SerializeMacrosACL
+[ok] NBL/PermissionsIO.cpp:746 ← ParseMacrosACL
+[ok] NBL/PermissionsIO.cpp:799 ← set_default_macros_access
+[ok] NBL/MacrosHolder.cpp:20 ← FlushChangedState
+[ok] NBL/MacrosHolder.cpp:24 ← CONF_MAIN | nis::CONF_SECRETS
+[ok] NBL/MacrosHolder.cpp:151 ← m_sharedDb->Commit
+[ok] NBL/SecurityService.cpp:230 ← class MacroPermissionsPaginationEngine
+[ok] NBL/SecurityService.cpp:231 ← BasePaginationEngine<NEventMacro::TMacroCollection
+[ok] NBL/SecurityService.cpp:257 ← GetMacroAccess
+[ok] NBL/SecurityService.cpp:2456 ← void trySetMacrosPermissions
+[ok] NBL/SecurityService.cpp:2475 ← ParseMacrosACL
+[ok] NBL/SecurityService.cpp:2489 ← permissions[
+[ok] NBL/SecurityService.cpp:2492 ← MACROS_ACCESS_UNSPECIFIED
+[ok] NBL/SecurityService.cpp:2493 ← val.erase
+[ok] NBL/SecurityService.cpp:2495 ← getMacrosAccess
+[ok] NBL/SecurityService.cpp:2498 ← AccessControlList = SerializeMacrosACL
+[ok] NBL/SecurityService.cpp:2517 ← Macros Permissions update
+[ok] NBL/SecurityService.cpp:3145 ← HasUserRightsSetupAccess
+[ok] NBL/SecurityService.cpp:3967 ← void ListGlobalPermissionsHandler
+[ok] NBL/SecurityService.cpp:3988 ← resp.mutable_permissions()
+[ok] NBL/SecurityService.cpp:4490 ← void ListMacrosPermissionsHandler
+[ok] NBL/SecurityService.cpp:4504 ← CONF_META
+[ok] NBL/SecurityService.cpp:4506 ← ParseMacrosACL
+[ok] NBL/SecurityService.cpp:4512 ← mutable_macros_access
+[ok] NBL/SecurityService.cpp:4528 ← void ListMacrosPermissionsPagedHandler
+[ok] NBL/SecurityService.cpp:4536 ← EventMacros
+[ok] NBL/SecurityService.cpp:4545 ← ensureHasPermissions(ctx)
+[ok] NBL/audit/src/AuditController.cpp:469 ← void CAuditController::appendCommon
+[ok] NBL/audit/src/AuditController.cpp:477 ← session->GetLogin()
+[ok] NBL/audit/src/AuditController.cpp:490 ← GetActiveRoles()
+[ok] NBL/EventTransform.cpp:1368 ← MacroEvent& out
+[ok] NBL/EventTransform.cpp:1392 ← mutable_initiator_name
+[ok] NBL/EventTransform.cpp:2619 ← AuditEvent& out
+[ok] NBL/EventTransform.cpp:2650 ← set_name
+[ok] P/security/ObjectsPermissions.proto:115 ← enum EMacrosAccess
+[ok] P/security/ObjectsPermissions.proto:118 ← MACROS_ACCESS_FORBID
+[ok] P/security/ObjectsPermissions.proto:119 ← MACROS_ACCESS_FULL
+[ok] P/security/SecurityService.proto:145 ← rpc ListGlobalPermissions
+[ok] P/security/SecurityService.proto:471 ← message ListMacrosPermissionsRequest
+[ok] P/security/SecurityService.proto:513 ← message SetMacrosPermissionsRequest
+[ok] P/logic/LogicService.proto:103 ← message ChangeMacrosRequest
+[ok] P/logic/LogicService.proto:114 ← message LaunchMacroRequest
+[ok] P/logic/LogicService.proto:118 ← client_id
+[ok] P/events/Events.proto:249 ← AE_RULE_ADD
+[ok] P/events/Events.proto:266 ← AE_MACRO_ADD
+[ok] P/events/Events.proto:268 ← AE_MACRO_SETUP
+[ok] P/events/Events.proto:1213 ← message MacroEvent
+[ok] P/events/Events.proto:1289 ← initiator_name
+[ok] P/events/EventHistory.proto:206 ← message ReadEventsRequest
+[ok] LS/MacrosManager.cpp:99 ← void CMacroTrigger::LaunchMacro
+[ok] LS/MacrosManager.cpp:106 ← evt->GetType()
+[ok] LS/MacrosManager.cpp:108 ← Mode->Enable
+[ok] LS/MacrosManager.cpp:127 ← CMacroExecContext
+[ok] LS/MacrosManager.cpp:243 ← void CMacroTrigger::OnMacroEvent
+[ok] LS/MacrosManager.cpp:261 ← LaunchMacro(evt)
+[ok] LS/MacrosManager.cpp:646 ← bool CMacrosManager::LaunchMacro
+[ok] LS/MacrosManager.cpp:666 ← initiator.UserName()
+[ok] LS/ActiveMacro.h:85 ← struct CMacroExecContext
+[ok] LS/ActiveMacro.h:89 ← PMacro
+[ok] LS/ActiveMacro.h:95 ← Events
+[ok] LS/ActiveMacro.cpp:1611 ← MakePhaseEvent
+[ok] LS/ActiveMacro.cpp:1624 ← GetOriginId
+[ok] LS/ActiveMacro.cpp:1630 ← initiator_name
+[ok] LS/ActiveMacro.cpp:1635 ← GetClientId
+[ok] LS/ConfigureHandler.cpp:58 ← ApplyProperties
+[ok] LS/InvokeMacroHandler.cpp:29 ← logic->LaunchMacro
+[ok] LS/MacroEventFilter.cpp:387 ← CRootMacroEventFilter::OnMacroEvent
+[ok] LS/MacroEventFilter.cpp:391 ← m_mode->Enable
+[ok] HP/MacroPlugin.cpp:66 ← bool ParseListCommand
+[ok] HP/MacroPlugin.cpp:77 ← AsyncListMacros
+[ok] HP/MacroPlugin.cpp:107 ← kAutorule
+[ok] HP/MacroPlugin.cpp:126 ← bool ParseExecCommand
+[ok] HP/MacroPlugin.cpp:151 ← GetAuthSession().user
+[ok] HP/MacroPlugin.cpp:153 ← ls->LaunchMacro
+[ok] HP/RightsInterceptor.cpp:70 ← UNRESTRICTED_ACCESS_YES
+[ok] HP/RightsInterceptor.cpp:77 ← FEATURE_ACCESS_WEB_UI_LOGIN
+[ok] HP/Service.cpp:463 ← Install("/macro"
+[ok] GH/MetaCredentials.cpp:80 ← GetNGPAuthToken
+[ok] GH/MetaCredentials.cpp:89 ← dist > 1
+[ok] internal/ngp/security.go:116 ← func (c *Conn) MacrosPermissions
+[ok] internal/ngp/security.go:120 ← ListMacrosPermissionsPaged
+[ok] internal/ngp/security.go:246 ← func (c *Conn) SetMacrosPermissions
+[ok] internal/ngp/security_recover.go:28 ← ServiceRoleID
+[ok] internal/ngp/security_recover.go:145 ← SetGlobalPermissions
+[ok] tests/fakengp/macros.go:211 ← func (ls logicServer) ChangeMacros
+[ok] tests/fakengp/macros.go:251 ← delete(next, id)
+[ok] tests/fakengp/macros.go:313 ← func (ls logicServer) LaunchMacro
+[ok] tests/fakengp/macros.go:337 ← macroLaunches
+[ok] tests/fakengp/security_read.go:219 ← ListMacrosPermissionsPaged
+[ok] tests/fakengp/security_read.go:232 ← role.Macros
+[ok] tests/fakengp/security_model.go:36 ← Macros
+[ok] C/tests/api-automation.js:409 ← Права: своё право годится
+[ok] C/tests/api-automation.js:415 ← 201
+Всего опор: 134, расхождений: 0
+
+== Ссылки заметки ==
+заметка:26 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
+заметка:26 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1363-1438 | void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+заметка:26 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4165-4186 | void macroFromGrpc(DECLARE_LOGGER_ARG, const bl::logic::MacroConfig& in, NEventMacro::SMacro& out, T
+заметка:26 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4264-4296 | for (const auto& pair : in.rules())
+заметка:28 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1867-1885 | void ensureCanAddMacro(const std::string& macrosId, PSessionReader const& session) const
+заметка:28 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:918-930 | virtual std::pair<bool, bl::security::EMacrosAccess> HasMacrosAccess(const std::string& macrosId, bl
+заметка:28 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:932-941 | auto res = [&]()
+заметка:28 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:943-945 | result.first |= res.first;
+заметка:30 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/ObjectsPermissions.proto:115-120 | enum EMacrosAccess
+заметка:30 ../ngp.axxon/BL/NativeBL/PermissionsIO.cpp:781-800 | bl::security::GlobalPermissions CreateDefaultGlobalPermissions()
+заметка:34 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1374-1411 | bool success = m_macroHolder->TryCommit(ctx, *m_asyncExecutor, [&](NNativeBL::MacrosHolder::ConfigEd
+заметка:34 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:20-28 | void MacrosConfig::FlushChangedState(nis::SChangeSet& changeset) const
+заметка:36 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:145-149 | rpc ListGlobalPermissions (ListGlobalPermissionsRequest) returns (ListGlobalPermissionsResponse) {
+заметка:36 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:471-479 | message ListMacrosPermissionsRequest
+заметка:38 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4490-4512 | void ListMacrosPermissionsHandler(
+заметка:39 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:230-258 | class MacroPermissionsPaginationEngine
+заметка:39 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4528-4537 | void ListMacrosPermissionsPagedHandler(
+заметка:40 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3967-3991 | void ListGlobalPermissionsHandler(
+заметка:42 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1867-1885 | void ensureCanAddMacro(const std::string& macrosId, PSessionReader const& session) const
+заметка:42 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:932-940 | auto res = [&]()
+заметка:47 internal/ngp/security.go:116-136 | func (c *Conn) MacrosPermissions(ctx context.Context, roleID string) ([]MacroPermission, error) {
+заметка:47 internal/ngp/security.go:246-252 | func (c *Conn) SetMacrosPermissions(ctx context.Context, roleID string, permissions map[string]Macro
+заметка:48 tests/fakengp/macros.go:211-258 | func (ls logicServer) ChangeMacros(ctx context.Context, req *logicpb.ChangeMacrosRequest) (*logicpb.
+заметка:48 tests/fakengp/security_read.go:219-245 | func (ss securityServer) ListMacrosPermissionsPaged(ctx context.Context, req *securitypb.ListMacrosP
+заметка:52 docs/dev-notes/стенд-3.3-пробы.md:44 | | П-С-118 | подтверждено частично (волна 1) | Роль с FULL на макрос `m1`, FORBID на камеру условия `
+заметка:62 ../ngp.axxon/BL/NativeBL/LogicService.cpp:380-397 | bool shouldSkip(TIterator const& it, TIterator const& nextIt, TRequest const& req) const override
+заметка:62 ../ngp.axxon/BL/NativeBL/LogicService.cpp:568-595 | void BatchGetMacrosHandler(const bl::logic::BatchGetMacrosRequest& req,
+заметка:62 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1455 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:62 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1855-1885 | private:
+заметка:64 ../ngp.axxon/BL/NativeBL/LogicService.cpp:2115-2129 | void setMacroMode(DECLARE_LOGGER_ARG, NEventMacro::PMacroMode mode, bl::logic::MacroConfig& out)
+заметка:64 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3244-3287 | NEventMacro::PMacroMode fromGrpcMacroMode(DECLARE_LOGGER_ARG, const bl::logic::MacroMode& in)
+заметка:64 ../ngp.axxon/BL/NativeBL/LogicService.cpp:380-397 | bool shouldSkip(TIterator const& it, TIterator const& nextIt, TRequest const& req) const override
+заметка:64 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:99-127 | void CMacroTrigger::LaunchMacro(PMacroEventAdapter evt)
+заметка:64 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:646-677 | bool CMacrosManager::LaunchMacro(const Notification::Guid& macro, const ORM::RemoteInitiator& initia
+заметка:64 docs/dev-notes/стенд-3.3-пробы.md:41 | | П-С-115 | подтверждено для `common` | `LaunchMacro` выключенного (+0, +0,5, +2 с) — `OK`; созданно
+заметка:66 ../ngp.axxon/mmss/HttpPlugin/MacroPlugin.cpp:66-120 | bool ParseListCommand(const PRequest req, PResponse resp)
+заметка:71 tests/fakengp/macros.go:310-338 | // NGP: ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1456 — запуск требует FULL,
+заметка:80 docs/dev-notes/ngp-ответы-3.3.md:378-386 | ### 6.2. Цели правила и роль исполнения
+заметка:86 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1456 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:86 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:646-677 | bool CMacrosManager::LaunchMacro(const Notification::Guid& macro, const ORM::RemoteInitiator& initia
+заметка:86 ../ngp.axxon/BL/LogicServer/ActiveMacro.h:84-136 | // контекст макроса
+заметка:86 ../ngp.axxon/BL/LogicServer/ConfigureHandler.cpp:7-72 | CConfigureHandler::CConfigureHandler(PAdminClientHelper helper, const SConfigureAction& origins, PRe
+заметка:86 ../ngp.axxon/BL/LogicServer/InvokeMacroHandler.cpp:14-43 | void CInvokeMacroHandler::startImpl()
+заметка:88 ../ngp.axxon/BL/LogicServer/MacroEventFilter.cpp:380-403 | CRootMacroEventFilter::CRootMacroEventFilter(PAdminClientHelper helper, PMacroEventDispatcher dispat
+заметка:88 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:243-262 | void CMacroTrigger::OnMacroEvent(PMacroEventAdapter evt)
+заметка:88 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:99-136 | void CMacroTrigger::LaunchMacro(PMacroEventAdapter evt)
+заметка:90 ../ngp.axxon/BL/NativeBL/LogicService.cpp:3244-3287 | NEventMacro::PMacroMode fromGrpcMacroMode(DECLARE_LOGGER_ARG, const bl::logic::MacroMode& in)
+заметка:90 ../ngp.axxon/BL/LogicServer/MacrosManager.cpp:99-127 | void CMacroTrigger::LaunchMacro(PMacroEventAdapter evt)
+заметка:96 tests/fakengp/macros.go:319-337 | caller, authenticated := s.callerToken(ctx)
+заметка:100 docs/dev-notes/ngp-ответы-3.3.md:395-397 | ### Проверить на стенде
+заметка:110 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:103-108 | message ChangeMacrosRequest
+заметка:110 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1363-1374 | void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+заметка:110 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1429-1438 | if (!success)
+заметка:110 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1376-1391 | for (const auto& rm : req.removed_macros())
+заметка:110 ../ngp.axxon/BL/NativeBL/LogicService.cpp:4178-4186 | std::string cameraAp;
+заметка:112 ../ngp.axxon/BL/NativeBL/audit/src/AuditController.cpp:469-501 | void CAuditController::appendCommon(Json::Value& v, AuditEventType type, const PSessionReader& sessi
+заметка:112 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:2619-2654 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::AuditEvent& out) const
+заметка:112 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/EventHistory.proto:206-222 | message ReadEventsRequest
+заметка:114 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/LogicService.proto:114-119 | message LaunchMacroRequest
+заметка:114 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1456 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:114 ../ngp.axxon/BL/LogicServer/ActiveMacro.cpp:1611-1649 | ORM::JsonEvent CMacroActionRuleHandler::MakePhaseEvent(ORM::ActionExecutionPhase phase) const
+заметка:114 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:1213-1291 | message MacroEvent
+заметка:114 ../ngp.axxon/BL/NativeBL/EventTransform.cpp:1368-1393 | bool Converter::transform(const ORM::JsonEvent& in, ::axxonsoft::bl::events::MacroEvent& out) const
+заметка:114 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/events/Events.proto:249-268 | AE_RULE_ADD = 24;
+заметка:116 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:600-615 | virtual PSessionReader GetReader(std::multimap<grpc::string_ref, grpc::string_ref> const& callMetada
+заметка:116 ../ngp.axxon/Primitives/GrpcHelpers/src/MetaCredentials.cpp:80-95 | std::string GetNGPAuthToken(std::multimap<::grpc::string_ref, ::grpc::string_ref> const& client_meta
+заметка:136 ../ngp.axxon/BL/NativeBL/LogicService.cpp:597-607 | PSessionReader getSession(NGrpcHelpers::RpcContext const& ctx) const
+заметка:136 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1561-1570 | void CounterActionHandler(const bl::logic::CounterActionRequest& req, bl::logic::CounterActionRespon
+заметка:136 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1363-1371 | void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+заметка:136 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1455 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:136 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1873-1886 | void ensureCanChangeMacros(const bl::logic::ChangeMacrosRequest& req, PSessionReader const& session)
+заметка:136 ../ngp.axxon/BL/NativeBL/LogicService.cpp:380-397 | bool shouldSkip(TIterator const& it, TIterator const& nextIt, TRequest const& req) const override
+заметка:138 docs/dev-notes/ngp-ответы-3.3.md:376 | `ensureHasPermissions` с `FEATURE_ACCESS_PROGRAMMING_SETUP` относится к `GetConfig/ChangeConfig` Log
+заметка:138 ../ngp.axxon/BL/NativeBL/LogicService.cpp:873-965 | void ChangeConfigHandler(const bl::logic::ChangeConfigRequest& req,
+заметка:138 ../ngp.axxon/BL/NativeBL/LogicService.cpp:972-989 | void GetConfigHandler(const bl::logic::GetConfigRequest& req,
+заметка:140 ../ngp.axxon/mmss/HttpPlugin/RightsInterceptor.cpp:31-85 | void HasPermissions(const NHttp::PRequest creq, NHttp::AllowCallback_t ac, NHttp::DenyCallback_t dc)
+заметка:145 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:3142-3152 | void ensureHasPermissions(PSessionReader const& session,
+заметка:145 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4540-4547 | void SetMacrosPermissionsHandler(
+заметка:160 ../ngp.axxon/BL/NativeBL/LogicService.cpp:380-397 | bool shouldSkip(TIterator const& it, TIterator const& nextIt, TRequest const& req) const override
+заметка:160 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1363-1371 | void ChangeMacrosHandler(const bl::logic::ChangeMacrosRequest& req,
+заметка:160 ../ngp.axxon/BL/NativeBL/LogicService.cpp:1441-1455 | void LaunchMacroHandler(const bl::logic::LaunchMacroRequest& req,
+заметка:162 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:932-941 | auto res = [&]()
+заметка:162 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:923-930 | const auto& roles = session->GetActiveRoles();
+заметка:162 ../ngp.axxon/BL/NativeBL/PermissionsChecker.cpp:943-945 | result.first |= res.first;
+заметка:164 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/security/SecurityService.proto:513-521 | message SetMacrosPermissionsRequest
+заметка:164 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2456-2498 | void trySetMacrosPermissions(const bl::security::SetMacrosPermissionsRequest& req, NGrpcHelpers::Rpc
+заметка:164 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2488-2498 | // Modify permissions for a specific role
+заметка:166 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:20-28 | void MacrosConfig::FlushChangedState(nis::SChangeSet& changeset) const
+заметка:166 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:142-160 | bool MacrosHolder::commit(ConfigEditor&& editor)
+заметка:166 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:2456-2517 | void trySetMacrosPermissions(const bl::security::SetMacrosPermissionsRequest& req, NGrpcHelpers::Rpc
+заметка:168 internal/ngp/security_recover.go:15-40 | // Выход из застревания SecurityManager (ПС-1 приёмки 3.2, решение владельца П-32-9).
+заметка:168 internal/ngp/security_recover.go:126-145 | // nudgeSecurity меняет одно глобальное право служебной роли: это коммит пакета прав, после
+заметка:172 ../ngp.axxon/mmss/HttpPlugin/Service.cpp:440-468 | m_server->Install("/", CreateStaticContentServlet(m_staticContent, SM_Read, indices));
+заметка:172 ../ngp.axxon/mmss/HttpPlugin/MacroPlugin.cpp:66-120 | bool ParseListCommand(const PRequest req, PResponse resp)
+заметка:172 ../ngp.axxon/mmss/HttpPlugin/MacroPlugin.cpp:126-156 | bool ParseExecCommand(const PRequest req, PResponse resp)
+заметка:172 ../ngp.axxon/mmss/HttpPlugin/RightsInterceptor.cpp:31-85 | void HasPermissions(const NHttp::PRequest creq, NHttp::AllowCallback_t ac, NHttp::DenyCallback_t dc)
+заметка:192 tests/fakengp/macros.go:246-258 | next := make(map[string]*logicpb.MacroConfig, len(s.macros))
+заметка:192 tests/fakengp/security_model.go:29-37 | // Role — роль набора и четыре вида её ACL. ObjectNodes связывает объект с узлом его пакета.
+заметка:223 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:231 | : public BasePaginationEngine<NEventMacro::TMacroCollection
+заметка:223 ../ngp.axxon/BL/NativeBL/SecurityService.cpp:4504 | LOGIC_SERVICE_CONFIG).ToCosNameVar(), nis::CONF_META));
+
+Всего ссылок-диапазонов: 100, уникальных: 84, ошибок: 0
+
+== Структура и язык ==
+[ok] Н-163: упоминаний 4
+[ok] Н-164: упоминаний 3
+[ok] Н-165: упоминаний 3
+[ok] Н-166: упоминаний 3
+[ok] Н-167: упоминаний 3
+[ok] Н-168: упоминаний 4
+[ok] запрет «осуществляется»: 0
+[ok] запрет «в целях»: 0
+[ok] запрет «данный»: 0
+[ok] запрет «настоящий»: 0
+[ok] запрет «в рамках»: 0
+[ok] запрет «функционал»: 0
+[ok] запрет «оптимизация»: 0
+Структурных и языковых расхождений: 0
+
+ИТОГ: опор 134, ссылок 100 (уникальных 84), расхождений 0

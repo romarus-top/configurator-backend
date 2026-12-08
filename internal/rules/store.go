@@ -76,7 +76,7 @@ func setRecordFor(id string, record Record) (ngp.KVRecord, error) {
 
 func setHistory(id string, entry HistoryEntry) (ngp.KVRecord, error) {
 	raw, err := encode(entry)
-	return ngp.KVRecord{Key: HistoryKey(id, entry.Number), Value: raw}, err
+	return ngp.KVRecord{Key: HistoryKey(id, entry.Number), Revision: entry.Revision, Value: raw}, err
 }
 
 func revisionOf(result ngp.KVCommitResult, key, fallback string) string {
@@ -102,6 +102,7 @@ func (s *Service) history(ctx context.Context, id string) ([]HistoryEntry, error
 		if err := json.Unmarshal(row.Value, &entry); err != nil || entry.V != RecordVersion {
 			return nil, problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "История правила имеет незнакомый формат")
 		}
+		entry.Revision = row.Revision
 		out = append(out, entry)
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Number < out[j].Number })

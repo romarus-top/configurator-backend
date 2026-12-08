@@ -112,6 +112,7 @@ func main() {
 		deps.Access.Lease = *accessLease
 		deps.Rules = rules.New(conn, conn, httpapi.SystemDo(system))
 		deps.Rules.Lease = *rulesLease
+		deps.Rules.Authorizer = rules.NGPAuthor{NGP: conn}
 		deps.System = system
 		if cfg.TestStand == "ngp" {
 			log.Warn("служебные операции на реальном NGP: состояние стенда в SharedKV", "key", "configurator/"+standreset.StateKey)

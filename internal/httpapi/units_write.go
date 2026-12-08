@@ -540,6 +540,7 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 	if failed := firstFailed(finished.Items); failed != nil {
 		return nil, 0, itemProblem(*failed)
 	}
+	s.rulesGone(r.Context(), finished, idx, children)
 	return nil, http.StatusNoContent, nil
 }
 
@@ -676,7 +677,31 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 	if err != nil {
 		return nil, 0, err
 	}
+	s.rulesGone(r.Context(), finished, idx, children)
 	return renderDeletedObjects(finished), http.StatusOK, nil
+}
+
+// rulesGone — каскад удаления в правила (X21, план 3.3, раздел 3.5): удалённые объекты строк ok
+// с поддеревом уходят в gone правил по имени из индекса до удаления. Сбой каскада не отменяет
+// удаления: он пишется в журнал, правило остаётся с прежней целью до следующей правки.
+func (s *OperationService) rulesGone(ctx context.Context, op oprec.Op, idx *index.Index, children map[string][]string) {
+	if s.Rules == nil {
+		return
+	}
+	names := map[string]string{}
+	for _, item := range op.Items {
+		if item.Action != "delete" || item.State != "ok" {
+			continue
+		}
+		for _, uid := range subtreeIDs(children, item.TargetID) {
+			if entry, err := idx.Get(uid); err == nil {
+				names[uid] = entry.Name
+			}
+		}
+	}
+	if err := s.Rules.Gone(context.WithoutCancel(ctx), names, idx); err != nil {
+		slog.Warn("httpapi: каскад удаления в правила не завершён", "error", err)
+	}
 }
 
 func deleteRuleFailureCode(err error) string {

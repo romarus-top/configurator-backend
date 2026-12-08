@@ -61,7 +61,7 @@ func TestRulesHTTP(t *testing.T) {
 		} `json:"capabilities"`
 	}
 	_ = json.Unmarshal(reference.Body.Bytes(), &caps)
-	for _, op := range []string{"listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules"} {
+	for _, op := range []string{"listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule"} {
 		if !slices.Contains(caps.Capabilities.Operations, op) {
 			t.Errorf("%s не объявлена", op)
 		}

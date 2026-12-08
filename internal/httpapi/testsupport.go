@@ -291,6 +291,15 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 		}
 		return
 	}
+	if catalog, ok := t.Rules.(interface {
+		ResetCatalog(context.Context, json.RawMessage) error
+	}); ok {
+		if err := catalog.ResetCatalog(r.Context(), req.FixturePatch); err != nil {
+			slog.Warn("справочник правил стенда не записан", "error", err)
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "справочник правил стенда не записан"))
+			return
+		}
+	}
 	if t.Rules != nil {
 		if err := t.Rules.Reset(r.Context()); err != nil {
 			slog.Warn("сброс правил не удался", "error", err)

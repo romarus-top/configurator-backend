@@ -42,7 +42,7 @@ func TestReferenceDeclares68(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []string{"getMe", "getReference", "stream", "putStreamWatch", "getTreeChildren", "getTreePaths", "listUnits", "getUnit", "listKinds", "getKind", "getUnitSchema", "patchUnit", "listOperations", "createOperation", "getOperation", "cancelOperation", "retryFailedOperation", "revertOperation", "redoOperation", "createUnits", "deleteUnit", "deleteObjects", "getCreatable", "validateUnits", "moveUnit", "runUnitAction", "runKindAction", "getUnitTimeline", "getUnitRecordingDays", "listUnitBookmarks", "createUnitBookmark", "fetchUnitArchive", "putUnitPtz", "deleteUnitPtz", "putUnitPreset", "deleteUnitPreset", "listUnitPosRaw", "listLicenses", "getExportGrant", "getExportReference", "checkExport", "listExports", "createExport", "getExport", "deleteExport", "cancelExport", "retryExport", "getExportFileLink", "getDiscovery", "startDiscovery", "stopDiscovery", "getAccess", "listAccessUsers", "listAccessGroups", "listAccessHistory", "listAccessCellHistory", "listRoleObjects", "applyAccess", "getAccessPolicy", "patchAccessPolicy", "unlockAccessUser"}
-	want = append(want, "listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules")
+	want = append(want, "listRules", "getRule", "listRuleVersions", "createRule", "putRule", "updateRules", "reorderRules", "runRule")
 	if !reflect.DeepEqual(c.Operations, want) {
 		t.Errorf("operations = %v, ожидали %v", c.Operations, want)
 	}

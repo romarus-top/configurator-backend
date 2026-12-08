@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"time"
 
+	"configurator-backend/internal/index"
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
 	"configurator-backend/internal/rulecomp"
@@ -33,14 +34,14 @@ type KV interface {
 // Do выполняет вызов с системным токеном бакенда.
 type Do func(context.Context, func(context.Context) error) error
 
-// Authorizer проверяет права автора на всё содержимое правила. Реализацию даёт X20.
+// Authorizer проверяет права автора на всё содержимое правила (NGPAuthor, author.go).
 type Authorizer interface {
-	CheckAuthor(context.Context, ngp.Session, rulecomp.Content, rulecomp.Index) error
+	CheckAuthor(context.Context, ngp.Session, rulecomp.Content, *index.Index) error
 }
 
 type allowAuthor struct{}
 
-func (allowAuthor) CheckAuthor(context.Context, ngp.Session, rulecomp.Content, rulecomp.Index) error {
+func (allowAuthor) CheckAuthor(context.Context, ngp.Session, rulecomp.Content, *index.Index) error {
 	return nil
 }
 
@@ -61,6 +62,8 @@ type Service struct {
 	Instance   string
 	Authorizer Authorizer
 	Publisher  Publisher
+	// Launcher — LaunchMacro для runRule; New берёт его из macros, если тот умеет.
+	Launcher Launcher
 
 	events *eventLog
 }
@@ -69,8 +72,10 @@ func New(macros Macros, kv KV, do Do) *Service {
 	if do == nil {
 		do = func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }
 	}
+	launcher, _ := macros.(Launcher)
 	return &Service{
-		macros: macros, kv: kv, do: do, Log: slog.Default(), Now: time.Now,
+		Launcher: launcher,
+		macros:   macros, kv: kv, do: do, Log: slog.Default(), Now: time.Now,
 		Lease: 30 * time.Second, BusyWait: 3 * time.Second, Instance: "rules",
 		Authorizer: allowAuthor{}, events: newEventLog(),
 	}

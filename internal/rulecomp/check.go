@@ -193,6 +193,18 @@ func checkSteps(steps []map[string]any, triggers []map[string]any, idx Index, is
 }
 
 func checkControl(step map[string]any, control string, triggers []map[string]any, idx Index, issues *[]Issue) {
+	catalog := Catalog()
+	if !containsFunc(catalog.Reference.RuleControls, func(c ControlCatalog) bool { return c.Control == control }) {
+		addIssue(issues, notSupported("steps", "control.notDeclared", map[string]any{"control": control}))
+		return
+	}
+	if control == "check" {
+		what := text(step, "what")
+		if !containsFunc(catalog.Reference.RuleChecks, func(c CheckCatalog) bool { return c.What == what }) {
+			addIssue(issues, notSupported("steps", "control.notDeclared", map[string]any{"control": control, "what": what}))
+			return
+		}
+	}
 	switch control {
 	case "wait", "waitEvent", "after":
 		sec, _ := integerField(step, "sec")
@@ -281,7 +293,8 @@ func checkAction(step map[string]any, idx Index, issues *[]Issue) {
 	source := text(step, "source")
 	actionName := text(step, "action")
 	if source != "" {
-		if source != "rule" || actionName != "runrule" {
+		declared := containsFunc(Catalog().Reference.RuleActions, func(a SystemAction) bool { return a.Source == source && a.Action == actionName })
+		if !declared || source != "rule" || actionName != "runrule" {
 			addIssue(issues, notSupported("steps", "action.notDeclared", map[string]any{"action": actionName, "source": source}))
 		} else if text(step, "ruleId") == "" {
 			addIssue(issues, invalid("steps", "action.field", map[string]any{"action": actionName, "field": "ruleId"}))
@@ -414,4 +427,13 @@ func checkTemplate(value string, issues *[]Issue) {
 			addIssue(issues, invalid("steps", "action.unknownVar", map[string]any{"name": name}))
 		}
 	}
+}
+
+func containsFunc[T any](values []T, ok func(T) bool) bool {
+	for _, value := range values {
+		if ok(value) {
+			return true
+		}
+	}
+	return false
 }

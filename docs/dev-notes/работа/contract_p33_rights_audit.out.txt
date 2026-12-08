@@ -1,0 +1,218 @@
+ОПОРЫ
+ok C/api/BACKEND.md:315 | Права при записи
+ok C/api/BACKEND.md:333 | Права администратора
+ok C/api/BACKEND.md:334 | PROGRAMMING_SETUP
+ok C/api/openapi.json:808 | "operationId": "listRules"
+ok C/api/openapi.json:846 | "operationId": "createRule"
+ok C/api/openapi.json:890 | Автор должен иметь право
+ok C/api/openapi.json:895 | "operationId": "getRule"
+ok C/api/openapi.json:940 | "operationId": "putRule"
+ok C/api/openapi.json:1013 | Автор должен иметь право
+ok C/api/openapi.json:1101 | "operationId": "updateRules"
+ok C/api/openapi.json:1142 | "operationId": "reorderRules"
+ok C/api/openapi.json:1244 | "operationId": "runRule"
+ok C/api/openapi.json:1249 | Приглушение
+ok C/api/openapi.json:9085 | "runAsRoleId"
+ok C/api/openapi.json:9091 | Автор выбирает любую роль
+ok C/api/rule-engine.js:430 | role.global.unr
+ok C/api/rule-engine.js:437 | role.kindAccess
+ok C/api/rule-engine.js:448 | role.global.unr
+ok C/api/rule-engine.js:450 | role.kindAccess
+ok C/api/rule-engine.js:469 | function forbidden
+ok C/api/rule-engine.js:956 | role.denied
+ok C/api/server.js:1034 | actor = reqActor
+ok C/api/server.js:1594 | by: myLogin()
+ok C/api/server.js:1609 | function myRoleIds
+ok C/api/server.js:1615 | function ruleRightProblem
+ok C/api/server.js:1617 | 403, "PERMISSION_DENIED"
+ok C/api/server.js:1713 | VALIDATION_FAILED
+ok C/api/server.js:4720 | items(db[table].map(show))
+ok C/api/server.js:5260 | ruleRightProblem(body)
+ok C/api/server.js:5265 | changedBy: myLogin()
+ok C/api/server.js:5462 | ruleRightProblem(body)
+ok C/api/server.js:5465 | createdBy: myLogin()
+ok C/api/server.js:5493 | by: myLogin()
+ok C/api/server.js:5505 | (p, q, body)
+ok C/api/server.js:5547 | (p) =>
+ok C/api/server.js:5553 | via: "manual"
+ok C/api/server.js:6818 | reqActor
+ok C/api/fixtures/one-domain.json:26543 | "name": "Охрана"
+ok C/api/fixtures/one-domain.json:26552 | "unr": false
+ok C/api/fixtures/one-domain.json:26553 | "feat"
+ok C/api/fixtures/one-domain.json:26594 | "cam": "FULL"
+ok C/api/fixtures/one-domain.json:26601 | "cam": "FORBID"
+ok C/api/fixtures/one-domain.json:26608 | "macro": "FORBID"
+ok C/api/fixtures/one-domain.json:26960 | "login": "olga"
+ok C/api/fixtures/one-domain.json:26965 | 80000004-0000-4000-8000-000000000000
+ok C/tests/api-automation.js:379 | guardRole
+ok C/tests/api-automation.js:394 | автор отвечает
+ok C/tests/api-automation.js:399 | params.target
+ok C/tests/api-automation.js:409 | своё право годится
+ok C/tests/api-automation.js:415 | 201
+ok C/tests/api-automation.js:418 | роль запуска ограничивает
+ok C/tests/api-automation.js:429 | role.denied
+ok C/tests/api-automation.js:450 | запуск встаёт
+ok C/tests/api-automation.js:466 | первый ответ
+ok C/tests/api-automation.js:491 | ответ «нет»
+ok C/tests/api-automation.js:500 | чужая роль
+ok C/tests/api-automation.js:519 | срок вышел
+ok C/tests/api-automation.js:540 | шаг за шагом
+ok C/tests/api-automation.js:552 | Только журнал
+ok C/tests/api-automation.js:568 | Только журнал
+ok C/tests/api-automation.js:579 | роль без строк грантов
+ok C/tests/api-automation.js:595 | уровни по сроку
+ok C/tests/api-automation.js:615 | никто не квитировал
+ok C/tests/api-automation.js:624 | stop: reset
+ok C/tests/api-automation.js:645 | запуск не переживает
+ok C/tests/api-automation.js:684 | repeat
+ok C/tests/api-automation.js:1015 | Шаг check до вопроса
+ok C/tests/api-rules.js:25 | сохранить целиком
+ok C/tests/api-rules.js:30 | changedBy
+ok C/tests/api-rules.js:51 | создать
+ok C/tests/api-rules.js:64 | Правила группой
+ok C/tests/api-rules.js:75 | mute
+ok C/tests/api-rules.js:83 | Версия правила
+ok C/tests/api-rules.js:105 | Отменить
+ok C/tests/api-rules.js:149 | Запустить сейчас
+ok C/tests/api-rules.js:154 | "manual"
+ok C/tests/api-rules.js:164 | Пробный запуск
+ok C/tests/api-rules.js:341 | security_controller=view
+ok C/tests/api-rules.js:348 | params.target
+ok C/tests/api-rules.js:360 | Пусконаладчик
+ok C/tests/api-rules.js:378 | область
+ok C/tests/api-rules.js:393 | params.target
+ok C/tests/api-journal.js:167 | секреты
+ok C/tests/api-journal.js:179 | api.putRule
+ok C/tests/api-read.js:16 | каждая коллекция
+ok C/tests/api-read.js:47 | Чтение одной записи
+ok tests/acceptance/manifest.yaml:3 | consolem: 599fce7
+
+ССЫЛКИ
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/api/BACKEND.md:315 | - **Права при записи.** Автор отвечает за всё, что правило называет: устройства событий и шагов, папки, сервер
+ok C/api/openapi.json:890 | "description": "Сервер выдаёт id, порядок и первую версию истории. Включённое правило вне каталога системы — 4
+ok C/api/openapi.json:1013 | "description": "Содержимое правила целиком. Сервер пишет версию истории; historyNote — пометка «восстановлена 
+ok C/api/openapi.json:1242-1249 | "/rules/{ruleId}/run": {
+ok C/api/openapi.json:1271-1294 | "responses": {
+ok C/api/BACKEND.md:333-336 | - **Права администратора.** Встроенный сервер судит `POST /access/apply`, папки и их состав, почту, права кома
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/api/server.js:5458-5470 | [
+ok C/api/server.js:5254-5269 | [
+ok C/api/server.js:1608-1617 | // Живые роли человека: личные и через группы
+ok C/api/rule-engine.js:419-423 | // Право на объект вида code для события или действия: {cls, level} или null — не судится
+ok C/api/rule-engine.js:452-478 | // Права, которые нужны на элемент цели: по видам события или действия (у объекта — его вид, у области — все в
+ok C/api/rule-engine.js:424-450 | const roleById = (id) => world.roles().find((x) => x.id === id) || null;
+ok C/api/server.js:1614-1617 | // Автор отвечает за всё, что правило называет: иначе правило стало бы способом командовать чужой камерой
+ok C/api/server.js:5460-5468 | "/rules",
+ok C/api/rule-engine.js:457-478 | // Что правило называет: элементы include событий, шагов и ожидаемых событий — с правами по их видам. Условия 
+ok C/api/BACKEND.md:315 | - **Права при записи.** Автор отвечает за всё, что правило называет: устройства событий и шагов, папки, сервер
+ok C/tests/api-automation.js:394-407 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok C/api/server.js:5254-5267 | [
+ok C/api/server.js:1614-1617 | // Автор отвечает за всё, что правило называет: иначе правило стало бы способом командовать чужой камерой
+ok C/api/openapi.json:1009-1013 | "403": {
+ok C/tests/api-automation.js:403-404 | const r = FX.rules.find((x) => x.name === "Охрана входа ночью");
+ok C/api/server.js:5473-5499 | [
+ok C/api/BACKEND.md:315 | - **Права при записи.** Автор отвечает за всё, что правило называет: устройства событий и шагов, папки, сервер
+ok C/api/openapi.json:1099-1137 | "/rules/update": {
+ok C/api/server.js:5502-5519 | [
+ok C/api/openapi.json:1140-1195 | "/rules/reorder": {
+ok C/api/server.js:5544-5553 | [
+ok C/api/openapi.json:1271-1294 | "responses": {
+ok C/api/server.js:4717-4727 | function getter(table, label) {
+ok C/api/openapi.json:893-925 | "/rules/{ruleId}": {
+ok C/api/server.js:4717-4721 | function getter(table, label) {
+ok C/api/openapi.json:806-843 | "/rules": {
+ok C/api/openapi.json:890 | "description": "Сервер выдаёт id, порядок и первую версию истории. Включённое правило вне каталога системы — 4
+ok C/api/openapi.json:1013 | "description": "Содержимое правила целиком. Сервер пишет версию истории; historyNote — пометка «восстановлена 
+ok C/api/server.js:1615-1617 | function ruleRightProblem(c) {
+ok C/tests/api-automation.js:397-400 | const bad = await env.call("POST", "/rules", blank());
+ok C/tests/api-rules.js:391-395 | const no = await as({ relay: "MANAGE", cam: "MON" });
+ok C/api/server.js:5544-5553 | [
+ok C/api/server.js:4717-4727 | function getter(table, label) {
+ok C/api/openapi.json:9085-9091 | "runAsRoleId": {
+ok C/api/server.js:1709-1714 | function ruleProblem(c) {
+ok C/api/rule-engine.js:923-956 | const unit = isUnitAction(a), via = unit ? null : (sysAction(a) || {}).via, devs = stepDevices(a, o.src), keep
+ok C/tests/api-automation.js:418-432 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+ok C/tests/api-read.js:16-28 | test("Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе", async () => {
+ok C/tests/api-read.js:47-56 | test("Чтение одной записи: тело как в списке, версия в ETag", async () => {
+ok C/tests/api-automation.js:500-517 | test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", a
+ok C/tests/api-automation.js:579-593 | test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 4
+ok C/tests/api-automation.js:595-613 | test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", asyn
+ok C/tests/api-automation.js:378-380 | const roleOf = (fn) => FX.access.roles.find(fn);
+ok C/api/fixtures/one-domain.json:26958-26969 | {
+ok C/api/fixtures/one-domain.json:26541-26544 | {
+ok C/api/fixtures/one-domain.json:26551-26553 | "global": {
+ok C/api/fixtures/one-domain.json:26553-26562 | "feat": [
+ok C/api/fixtures/one-domain.json:26600-26602 | "kindAccess": {
+ok C/api/fixtures/one-domain.json:26600-26611 | "kindAccess": {
+ok C/tests/api-automation.js:409-416 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/api/fixtures/one-domain.json:26592-26598 | "objectAccess": {
+ok C/tests/api-automation.js:409-416 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/tests/api-automation.js:394 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/tests/api-automation.js:418 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
+ok C/tests/api-rules.js:341 | test("Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие 
+ok C/tests/api-rules.js:360 | test("Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику соб
+ok C/tests/api-rules.js:378 | test("Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — referenc
+ok C/tests/api-rules.js:25 | test("Правило: сохранить целиком — версия новая, автор и время с сервера, в истории — новая версия", async () 
+ok C/tests/api-rules.js:51 | test("Правило: создать — id, порядок и первая версия истории от сервера; удалить — с историей, журнал запусков
+ok C/tests/api-rules.js:64 | test("Правила группой: состояние и приглушение — частичный успех, «Только журнал» с даты, версия истории за см
+ok C/tests/api-rules.js:83 | test("Версия правила не возвращается: «Отменить» и «Вернуть версию» — новая метка; истечение приглушения верси
+ok C/tests/api-rules.js:105 | test("«Отменить» — как не было: «Изменено» и «в наблюдении с» прежние, версия записи — новая", async () => {
+ok C/tests/api-rules.js:149 | test("Запустить сейчас: трасса кодами — события, проверки, шаги по устройствам; запуск — в журнале; выключенно
+ok C/tests/api-rules.js:164 | test("Пробный запуск: черновик на выбранных событиях — проверки событий и условий, ничего не выполняет; log — 
+ok C/tests/api-automation.js:466 | test("Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409", async (
+ok C/tests/api-automation.js:500 | test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", a
+ok C/tests/api-automation.js:579 | test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 4
+ok C/tests/api-automation.js:595 | test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", asyn
+ok C/tests/api-journal.js:167 | test("Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0)", a
+ok C/api/server.js:1033-1047 | function auditAdd(operationId, method, path, params, body, res, before, after) {
+ok C/api/server.js:6816-6832 | const audited = !route.test && method !== "GET" && !!operationId && !AUDIT_SKIP.has(operationId);
+ok C/tests/api-automation.js:450 | test("Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened", async () => {
+ok C/tests/api-automation.js:466 | test("Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409", async (
+ok C/tests/api-automation.js:491 | test("Вопрос: ответ «нет» — ветка «нет», «да» пропущена", async () => {
+ok C/tests/api-automation.js:500 | test("Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404", a
+ok C/tests/api-automation.js:519 | test("Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует", async () => {
+ok C/tests/api-automation.js:540 | test("Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку", async () => {
+ok C/tests/api-automation.js:552 | test("Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов
+ok C/tests/api-automation.js:568 | test("Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня", async () => {
+ok C/tests/api-automation.js:579 | test("Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 4
+ok C/tests/api-automation.js:595 | test("Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе", asyn
+ok C/tests/api-automation.js:615 | test("Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше", async () => {
+ok C/tests/api-automation.js:684 | test("Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip", async (
+ok C/tests/api-automation.js:1015 | test("Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска", async () 
+ok C/tests/api-automation.js:624 | test("Эскалация: stop: reset — конец события останавливает, вопросы закрываются с reason: reset", async () => 
+ok C/tests/api-automation.js:645 | test("Ход: правку, выключение, удаление правила запуск не переживает — вопросы закрыты, ответ не действует", a
+ok C/tests/api-read.js:16 | test("Чтение: каждая коллекция отдаёт столько записей, сколько в эталонном наборе", async () => {
+ok C/tests/api-read.js:47 | test("Чтение одной записи: тело как в списке, версия в ETag", async () => {
+ok C/api/server.js:4717-4727 | function getter(table, label) {
+ok C/tests/api-automation.js:394 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok C/tests/api-rules.js:341 | test("Правило с ARM: автору с kindAccess security_controller=view — 403, что именно — uid; действие и событие 
+ok C/tests/api-rules.js:360 | test("Права правил как в базе: «Пусконаладчик» (cam FULL, tel NO, pos FORBID) заводит правило по источнику соб
+ok C/tests/api-rules.js:378 | test("Права правил как в базе: область (домен, папка) судится уровнем камер на ней или по умолчанию — referenc
+ok C/tests/api-automation.js:409 | test("Права: своё право годится, умолчание роли и точечное исключение", async () => {
+ok C/tests/api-automation.js:394 | test("Права: автор отвечает за всё, что называет правило; нет права — 403, ничего не записано", async () => {
+ok tests/acceptance/manifest.yaml:1-3 | # ссылки consolem — 599fce7
+
+OpenAPI_403 count=2 operations=createRule,putRule
+GUARD role=80000004-0000-4000-8000-000000000000 unr=False macro=FORBID cam=FORBID programming=False fullCameraObjects=1
+GUARD_MANUAL C/tests/api-automation.js:450 | Вопрос: запуск встаёт на шаге, вопрос виден со всеми полями, в потоке — prompt.opened
+GUARD_MANUAL C/tests/api-automation.js:466 | Вопрос: первый ответ считается — ветка идёт, запись запуска та же, вопрос закрыт, повтор — 409
+GUARD_MANUAL C/tests/api-automation.js:491 | Вопрос: ответ «нет» — ветка «нет», «да» пропущена
+GUARD_MANUAL C/tests/api-automation.js:500 | Вопрос: чужая роль — 403, canAnswer false; не тот вид ответа — 422, вопрос открыт; нет вопроса — 404
+GUARD_MANUAL C/tests/api-automation.js:519 | Вопрос: срок вышел — ветка default, вопрос закрыт, ответ после срока не действует
+GUARD_MANUAL C/tests/api-automation.js:540 | Вопрос: шаг за шагом — второй вопрос после первого, вложенный в ветку
+GUARD_MANUAL C/tests/api-automation.js:552 | Вопрос: «Только журнал» никого не спрашивает: срок, ветка default, действий нет; пробный запуск вопросов не открывает
+GUARD_MANUAL C/tests/api-automation.js:568 | Эскалация: «Только журнал» никого не спрашивает и кончается сроком последнего уровня
+GUARD_MANUAL C/tests/api-automation.js:579 | Вопрос: роль без строк грантов не видна — canAnswer ложь, 403; закрытый вопрос после ухода из памяти — 404
+GUARD_MANUAL C/tests/api-automation.js:595 | Эскалация: уровни по сроку, прежний остаётся открыт, ack на любом останавливает, уровень в трассе
+GUARD_MANUAL C/tests/api-automation.js:615 | Эскалация: никто не квитировал — конец последнего уровня, запуск идёт дальше
+GUARD_MANUAL C/tests/api-automation.js:684 | Ход: repeat — skip пропускает, restart снимает прежний, queue идёт следом, сверх 16 — как skip
+GUARD_MANUAL C/tests/api-automation.js:1015 | Шаг check до вопроса: при возобновлении исход проверки тот же, что был при остановке запуска
+GUARD_MANUAL count=13 lines=450,466,491,500,519,540,552,568,579,595,615,684,1015
+RIGHTS_TESTS count=6
+AUTHOR_DENIAL_TESTS count=4
+DENY_READ_RUN count=0 refs=
+
+ИТОГ опор=87 ссылок=106 guardManual=13 denyReadRun=0 расхождений=0

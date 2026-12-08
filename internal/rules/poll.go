@@ -19,6 +19,9 @@ func newEventLog() *eventLog { return &eventLog{seen: map[string]string{}} }
 
 // Poll поднимает версии после внешних правок и публикует разницу записей SharedKV между экземплярами.
 func (s *Service) Poll(ctx context.Context, idx *index.Index) error {
+	if err := s.SyncCatalog(ctx); err != nil {
+		return err
+	}
 	records, macros, err := s.snapshot(ctx, idx)
 	if err != nil {
 		return err

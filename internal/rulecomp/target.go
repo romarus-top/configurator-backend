@@ -31,12 +31,21 @@ func resolveTarget(raw any, idx Index, field string) (targetSpec, *Issue) {
 	}
 	var out targetSpec
 	out.fromEvent, _ = m["fromEvent"].(bool)
+	targets := Catalog().Reference.RuleTargets
+	if out.fromEvent && !targets.FromEvent {
+		e := notSupported(field, "target.notDeclared", map[string]any{"target": "fromEvent"})
+		return targetSpec{}, &e
+	}
 	for _, row := range objects(m["include"]) {
 		uid := text(row, "uid")
 		area := text(row, "area")
 		object, ok := idx.Object(uid)
 		if !ok {
 			e := invalid(field, "rule.targetGone", map[string]any{"uid": uid})
+			return targetSpec{}, &e
+		}
+		if area != "" && !contains(targets.Areas, area) {
+			e := notSupported(field, "target.notDeclared", map[string]any{"area": area})
 			return targetSpec{}, &e
 		}
 		switch area {

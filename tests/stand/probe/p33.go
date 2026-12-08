@@ -14,6 +14,7 @@ package main
 //   launch — П-С-115, П-С-116: LaunchMacro сразу после создания (окно), выключенный, несуществующий, два параллельных.
 //   check  — П-С-114 (часть): RecordCheck с depth 0, проверка по пустой и несуществующей группе, пустая камера.
 //   rights — П-С-118: роль с FULL на макрос и FORBID на камеру (p33_rights.go).
+//   sysmacro — П-С-124: макрос системной учётки, права ролей до и после, видимость и запуск (p33_sysmacro.go).
 //   clean  — удаление всех probe-p33-* (всегда последняя).
 
 import (
@@ -33,7 +34,7 @@ import (
 	"configurator-backend/internal/ngp"
 )
 
-var p33AllPhases = []string{"list", "noop", "tomb", "launch", "check", "rights", "clean"}
+var p33AllPhases = []string{"list", "noop", "tomb", "launch", "check", "rights", "sysmacro", "clean"}
 
 const p33Prefix = "probe-p33-"
 
@@ -99,6 +100,8 @@ func (p *p33Probe) run(ph string) {
 		p.check()
 	case "rights":
 		p.rights()
+	case "sysmacro":
+		p.sysmacro()
 	case "clean":
 		p.clean()
 	}

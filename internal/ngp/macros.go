@@ -2,8 +2,11 @@ package ngp
 
 import (
 	"context"
+	"errors"
 
 	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // Macro — MacroConfig NGP без перевода полей в модель контракта.
@@ -66,9 +69,17 @@ func (c *Conn) ChangeMacros(ctx context.Context, added, modified []Macro, remove
 	return nil
 }
 
+// ErrLaunchInternal — LaunchMacro ответил INTERNAL. Так NGP отвечает и о несуществующем макросе, и
+// в окне ~30 мс после создания, пока макрос не попал в m_triggers (П-С-116,
+// docs/dev-notes/стенд-3.3-пробы.md); различить их может только вызывающий.
+var ErrLaunchInternal = errors.New("ngp: LaunchMacro: INTERNAL")
+
 // LaunchMacro передаёт ручной запуск; пустой ответ NGP не превращается в итог действий.
 func (c *Conn) LaunchMacro(ctx context.Context, id string) error {
 	_, err := logicpb.NewLogicServiceClient(c.cc).LaunchMacro(ctx, &logicpb.LaunchMacroRequest{MacroId: id})
+	if status.Code(err) == codes.Internal {
+		return ErrLaunchInternal
+	}
 	if err != nil {
 		return ToProblem(err)
 	}

@@ -327,3 +327,16 @@ func newEpoch() string {
 	}
 	return hex.EncodeToString(b[:])
 }
+
+// ResetCatalog — справочник правил набора по fixturePatch (ADR-023): до сброса правил, чтобы правила
+// набора вне суженного справочника легли выключенными. Пишется системной учёткой.
+func (r *Rules) ResetCatalog(ctx context.Context, patch json.RawMessage) error {
+	if r.Store == nil {
+		return errors.New("сброс справочника правил: нет RulesStore")
+	}
+	do := r.Do
+	if do == nil {
+		do = func(ctx context.Context, fn func(context.Context) error) error { return fn(ctx) }
+	}
+	return do(ctx, func(ctx context.Context) error { return rules.ResetCatalog(ctx, r.Store, r.Fixture, patch) })
+}

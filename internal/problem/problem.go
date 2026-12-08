@@ -26,6 +26,8 @@ const (
 	CodeNotRevertible        = "NOT_REVERTIBLE"
 	CodeDeviceOffline        = "DEVICE_OFFLINE"
 	CodeDeviceRefused        = "DEVICE_REFUSED"
+	// 3.3, runRule (план 3.3, раздел 3.4).
+	CodeNotRunnable = "NOT_RUNNABLE"
 )
 
 // Problem — ошибка в форме контракта. Status в тело не попадает.
