@@ -157,9 +157,12 @@ func (m fakeMacros) byGUID(guid string) map[string]any {
 	return nil
 }
 
+// ruleChanged ждёт новую версию правила в потоке. entity.created тоже годится: сброс подделки
+// очищает SharedKV, и опрос экземпляра, который не застал засев до PUT, видит правило впервые
+// уже с новой версией (internal/rules/poll.go).
 func ruleChanged(id, version string) func(message) bool {
 	return func(m message) bool {
-		return m.Type() == "entity.changed" && m.Data["kind"] == "rule" && (m.Data["id"] == id || m.Data["entityId"] == id) &&
+		return (m.Type() == "entity.changed" || m.Type() == "entity.created") && m.Data["kind"] == "rule" && (m.Data["id"] == id || m.Data["entityId"] == id) &&
 			(version == "" || m.Data["version"] == version)
 	}
 }
