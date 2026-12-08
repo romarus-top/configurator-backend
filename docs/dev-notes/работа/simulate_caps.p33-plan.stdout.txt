@@ -1,7 +1,7 @@
 ----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 34740)
+Exception occurred during processing of request from ('127.0.0.1', 60854)
 ----------------------------------------
-Exception occurred during processing of request from ('127.0.0.1', 40006)
+Exception occurred during processing of request from ('127.0.0.1', 41802)
 Traceback (most recent call last):
 Traceback (most recent call last):
   File "/usr/lib/python3.14/http/client.py", line 584, in _get_chunk_left
@@ -10,21 +10,11 @@ Traceback (most recent call last):
     chunk_left = self._read_next_chunk_size()
   File "/usr/lib/python3.14/http/client.py", line 551, in _read_next_chunk_size
     return int(line, 16)
-  File "/usr/lib/python3.14/http/client.py", line 551, in _read_next_chunk_size
-    return int(line, 16)
-ValueError: invalid literal for int() with base 16: b''
 ValueError: invalid literal for int() with base 16: b''
 
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
-    self.finish_request(request, client_address)
-    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
     self.finish_request(request, client_address)
     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -34,12 +24,9 @@ Traceback (most recent call last):
   File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
     self.handle()
     ~~~~~~~~~~~^^
-  File "/usr/lib/python3.14/http/server.py", line 496, in handle
+  File "/usr/lib/python3.14/http/server.py", line 498, in handle
     self.handle_one_request()
     ~~~~~~~~~~~~~~~~~~~~~~~^^
-  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
-    self.RequestHandlerClass(request, client_address, self)
-    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
     method()
     ~~~~~~^^
@@ -52,14 +39,27 @@ Traceback (most recent call last):
     chunk_left = self._get_chunk_left()
   File "/usr/lib/python3.14/http/client.py", line 586, in _get_chunk_left
     raise IncompleteRead(b'')
+  File "/usr/lib/python3.14/http/client.py", line 551, in _read_next_chunk_size
+    return int(line, 16)
+http.client.IncompleteRead: IncompleteRead(0 bytes read)
+ValueError: invalid literal for int() with base 16: b''
+----------------------------------------
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
     self.handle()
     ~~~~~~~~~~~^^
-http.client.IncompleteRead: IncompleteRead(0 bytes read)
-  File "/usr/lib/python3.14/http/server.py", line 498, in handle
+  File "/usr/lib/python3.14/http/server.py", line 496, in handle
     self.handle_one_request()
     ~~~~~~~~~~~~~~~~~~~~~~~^^
-----------------------------------------
   File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
     method()
     ~~~~~~^^
@@ -75,7 +75,7 @@ http.client.IncompleteRead: IncompleteRead(0 bytes read)
 http.client.IncompleteRead: IncompleteRead(0 bytes read)
 ----------------------------------------
 PASS 262 FAIL 16 SKIP 314 -> docs/dev-notes/работа/simulate_caps.p33-plan.out.txt
-INFO  Сервер: http://127.0.0.1:40345; набор one-domain; часы идут по-настоящему
+INFO  Сервер: http://127.0.0.1:33651; набор one-domain; часы идут по-настоящему
 INFO  Возможности: операций 69, видов 19, необязательных 6; не поддержаны: pauseOperation, resumeOperation, listRuleFires, testRule, retryRuleFire, listSchedules, createSchedule, getSchedule, putSchedule, deleteSchedule,
 PASS  Файлы тестов загрузились — 20
 PASS  У каждого теста есть слой — 587 тестов

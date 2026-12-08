@@ -171,6 +171,9 @@ func main() {
 	p31Via := flag.String("p31-via", "Node1", "узел подключения пробы -p31")
 	p32 := flag.Bool("p32", false, "ЗАПИСЬ: проба 3.2 (S3) — права, пользователи, ревизии, пароли и блокировка П-С-92…104; создаются только probe-объекты, политика и ACL возвращаются")
 	p32Phases := flag.String("p32-phases", "", "фазы -p32 через запятую: snap,rev,race,pwdfail,encpwd,lastadmin,lock,inherit,clean; только явно: fanout (стоп/старт -p32-node2), bulk (9 ролей и 387 пользователей), stuck (ПС-1 3.2: цикл ChangeConfig + SetGlobalPermissions до застревания и толчки); clean всегда последняя")
+	p33 := flag.Bool("p33", false, "ЗАПИСЬ: проба 3.3 (S4) — макросы NGP П-С-113…116, 119; создаются и удаляются только макросы probe-p33-*, без действий над устройствами")
+	p33Phases := flag.String("p33-phases", "", "фазы -p33 через запятую: list,noop,tomb,launch,check; clean всегда последняя; пусто — все")
+	p33Via := flag.String("p33-via", "Node1", "узел подключения пробы -p33")
 	p32Via := flag.String("p32-via", "Node1", "узел подключения пробы -p32")
 	p32Node2 := flag.String("p32-node2", "Node2", "второй узел для -p32 fanout; задача останавливается и запускается, узел остаётся в домене")
 	p32Cam := flag.String("p32-cam", "", "uid устройства камеры для -p32 inherit; пусто — первая камера ListCameras на -p32-via")
@@ -254,6 +257,10 @@ func main() {
 	}
 	if *p31 {
 		probeP31(nodes, creds, *p31Phases, *p31Node, *p31Cam, *p31Lost, *p31Via)
+		return
+	}
+	if *p33 {
+		probeP33(nodes, creds, *p33Phases, *p33Via)
 		return
 	}
 	if *p32 {

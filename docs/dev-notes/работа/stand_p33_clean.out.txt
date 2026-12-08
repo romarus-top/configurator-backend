@@ -1,0 +1,23 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T04:09:08+05:00; фазы [list clean]; узел подключения Node1
+
+=== list
+[   0.00s] ListMacros VIEW_MODE_STRIPPED: 13 макросов за 3 мс, next_page_token=""
+[   0.01s] ListMacros VIEW_MODE_FULL: 13 макросов за 1 мс, next_page_token=""
+[   0.01s]   8616a803-5029-49b4-b6f1-5cb12ca5950f "probe-p33-040832-check6" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=6a5bd38a89b4
+[   0.01s]   b5b33017-e5c7-41b4-9275-a4593afe4e8b "probe-p33-040832-launch1" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=7720b970e301
+[   0.01s]   d360ba1a-b369-4ec0-b305-4b5e2898adb4 "probe-p33-040832-check1" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=93cff627dbe3
+[   0.01s]   fd9aca33-0244-4489-9d5f-6defe84d5f6b "probe-p33-040832-launch3" enabled=true menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=5d7be06a36d5
+[   0.01s]   8d229b66-52a9-4553-a216-3c6d19c43155 "probe-p33-040832-check4" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=799c40196cf8
+[   0.01s]   be00dc6c-70c1-4940-a0c2-5d851b552b72 "probe-p33-040832-check3" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=eb4beaedd74c
+[   0.01s]   0df3ec72-5efe-470e-875f-c38e9149adb3 "probe-p33-040832-launch2" enabled=true menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=822813f58bfd
+[   0.01s]   c0a88397-a35a-4cf1-bbd7-46c99f82721a "probe-p33-040832-check0" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=de0658635d1e
+[   0.01s]   7c19bcb0-1f26-43d0-a3b3-9bf13be5ff0a "probe-p33-040832-launch-off" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=744e73ca3fd0
+[   0.01s]   e10fecbb-5a77-4fb7-a466-bd7912b7150e "probe-p33-040832-check5" enabled=false menu=false role="" mode=common условий=0 правил=1 bindings=[] хэш=71762d0099ef
+[   0.01s]   d4dda3c8-3ba2-4e6a-94f7-867641bd2073 "probe-p33-040832-noop" enabled=false menu=false role="" mode=common условий=1 правил=2 bindings=[] хэш=f5c7c07efc9d
+[   0.01s]   764856d5-8574-4b43-9908-ced59ed47f53 "probe-p33-040832-tomb" enabled=false menu=false role="" mode=common условий=2 правил=3 bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] хэш=23d5d346b5d1
+[   0.01s]   e65ec5f4-6521-4f0c-87d2-6c426fc91193 "probe-p33-040832-ghost" enabled=false menu=false role="" mode=common условий=0 правил=0 bindings=[] хэш=cd55f452b2ba
+
+=== clean
+[   0.02s] ChangeMacros removed 13 пробных: OK за 8 мс
+[   0.02s] BatchGetMacros 8616a803-5029-49b4-b6f1-5cb12ca5950f: not_found=[8616a803-5029-49b4-b6f1-5cb12ca5950f]

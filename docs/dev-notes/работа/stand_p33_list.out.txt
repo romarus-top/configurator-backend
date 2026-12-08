@@ -1,0 +1,9 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T04:08:26+05:00; фазы [list clean]; узел подключения Node1
+
+=== list
+[   0.00s] ListMacros VIEW_MODE_STRIPPED: 0 макросов за 3 мс, next_page_token=""
+[   0.00s] ListMacros VIEW_MODE_FULL: 0 макросов за 0 мс, next_page_token=""
+
+=== clean
+[   0.00s] clean: пробных макросов нет; всего макросов 0

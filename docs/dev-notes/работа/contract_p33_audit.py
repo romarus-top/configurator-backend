@@ -68,8 +68,9 @@ ANCHORS = [
     ("tests/acceptance/manifest.yaml:21", 'listRules: {prototype: "3.3"'),
     ("tests/acceptance/manifest.yaml:25", 'listRuleFires: {status: owner-pending'),
     ("tests/acceptance/manifest.yaml:70", 'deleteObjects: {prototype: "1.3"'),
-    ("tests/acceptance/manifest.yaml:85", 'listRulePrompts: {prototype: "3.3"'),
-    ("tests/acceptance/manifest.yaml:86", 'answerRulePrompt: {prototype: "3.3"'),
+    # A14 (2026-12-08): операции вопросов оператору — owner-pending по П-33-3.
+    ("tests/acceptance/manifest.yaml:85", 'listRulePrompts: {status: owner-pending'),
+    ("tests/acceptance/manifest.yaml:86", 'answerRulePrompt: {status: owner-pending'),
     ("tests/acceptance/manifest.yaml:1189", 'id: "3.2"'),
     ("tests/acceptance/manifest.yaml:1198", "unlockAccessUser"),
     ("tests/acceptance/manifest.yaml:1272", "Возможности системы"),

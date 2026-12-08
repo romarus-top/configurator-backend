@@ -1,0 +1,24 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T04:09:40+05:00; фазы [tomb clean]; узел подключения Node1
+
+=== tomb
+[   0.01s] ChangeMacros added tomb: OK за 6 мс
+[   0.01s] после added: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040940-tomb"
+[   0.74s] ChangeMacros modified без rules[2], conditions[2]: OK за 722 мс
+[   0.74s] без ключа 2: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040940-tomb"
+[   1.11s] ChangeMacros modified с пустыми rules, conditions, bindings: OK за 377 мс
+[   1.12s] пустые map: rules=[1 2 3] conditions=[1 2] bindings=[] name="probe-p33-040940-tomb"
+[   1.27s] ChangeMacros modified с надгробиями rules[2]={}, conditions[2]={}: OK за 152 мс
+[   1.27s] после надгробий: rules=[1 3] conditions=[1] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040940-tomb"
+[   1.29s] ChangeMacros modified полным исходным: OK за 23 мс
+[   1.30s] после полного исходного: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040940-tomb"
+[   1.30s] ChangeMacros modified только guid+name (без mode): Internal "Unknown macro mode type!" за 0 мс
+[   2.93s] ChangeMacros modified несуществующего guid: OK за 1628 мс
+[   2.93s] modified несуществующего создал макрос: {"guid":"109ad71a-974d-495b-8dfd-527ad4811813", "name":"probe-p33-040940-ghost", "mode":{"common":{}}}
+[   2.93s] ChangeMacros removed несуществующего guid: InvalidArgument "Can't find macro with id to remove: 946990d6-8963-4e12-b5e8-7b14e5ed5b95" за 0 мс
+[   4.12s] ChangeMacros added существующего guid: OK за 1193 мс
+[   4.12s] после повторного added: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040940-tomb"
+
+=== clean
+[   4.68s] ChangeMacros removed 2 пробных: OK за 561 мс
+[   4.69s] BatchGetMacros 109ad71a-974d-495b-8dfd-527ad4811813: not_found=[109ad71a-974d-495b-8dfd-527ad4811813]

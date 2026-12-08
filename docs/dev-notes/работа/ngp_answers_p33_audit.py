@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка заметки ngp-ответы-3.3.md (Н-153…Н-159)."""
+"""Проверка заметки ngp-ответы-3.3.md (Н-153…Н-162)."""
 import json
 import os
 import re
@@ -17,6 +17,11 @@ ABBR = {
     "LSC": "../ngp.axxon/BL/LogicServiceConfig",
     "IS": "../ngp.axxon/CIS/InfraServer",
     "IDL": "../ngp.axxon/CIS/InfraServer_IDL",
+    "MM": "../ngp.axxon/mmss",
+    "NID": "../ngp.axxon/Notification/Notification_IDL",
+    "PC": "../ngp.axxon/Primitives/Crypto",
+    "DP": "/opt/AxxonSoft/DetectorPack",
+    "DRV": "/opt/AxxonSoft/Ipint.DriverPack/3.0.0",
     "W2C": "../server-vms-course",
 }
 
@@ -276,6 +281,161 @@ ANCHORS = [
     ("C/api/fixtures/one-domain.json", 34573, '"ruleControls"'),
     ("C/api/fixtures/one-domain.json", 35074, '"ruleStarts"'),
     ("C/api/fixtures/one-domain.json", 35079, '"ruleTargets"'),
+    ("P/logic/Macro.proto", 115, "message DeviceStateMacroCondition"),
+    ("P/logic/Macro.proto", 147, "message VolumeHealthMacroCondition"),
+    ("P/logic/Macro.proto", 161, "message ServerStateMacroCondition"),
+    ("P/logic/Macro.proto", 175, "message ArmStateCondition"),
+    ("P/logic/Macro.proto", 186, "message RecognitionMacroCondition"),
+    ("P/logic/Macro.proto", 218, "message LicenseServerCondition"),
+    ("P/logic/Macro.proto", 268, "message GroupCondition"),
+    ("P/logic/Macro.proto", 422, "message EmainNotificationAction"),
+    ("P/logic/Macro.proto", 648, "message PushEventAction"),
+    ("P/logic/Macro.proto", 801, "message MacroConfig"),
+    ("P/logic/LogicService.proto", 40, "message ListMacrosRequest"),
+    ("P/logic/LogicService.proto", 48, "VIEW_MODE_FULL"),
+    ("P/events/Events.proto", 448, "enum AlertState"),
+    ("P/events/Events.proto", 472, "string event_type"),
+    ("P/events/Events.proto", 1187, "IPDS_CONNECTED"),
+    ("P/events/Events.proto", 1190, "IPDS_SIGNAL_RESTORED"),
+    ("P/events/Events.proto", 1191, "IPDS_SIGNAL_LOST"),
+    ("P/events/Events.proto", 1304, "enum ECameraArmState"),
+    ("P/events/Events.proto", 1364, "PER_ENTERED_PRESET"),
+    ("P/events/Events.proto", 1519, "message VolumeHealthEvent"),
+    ("P/events/Events.proto", 1528, "message ArchiveReplicationProgressEvent"),
+    ("P/events/Events.proto", 1784, "message ReplicationProgressEvent"),
+    ("P/license/LicenseService.proto", 14, "LS_OK"),
+    ("P/license/LicenseService.proto", 22, "LS_Unavailable"),
+    ("LS/MacroEventAdapter.cpp", 96, "SServerStateCondition"),
+    ("LS/MacroEventAdapter.cpp", 108, "SLicenseServerCondition"),
+    ("LS/MacroEventAdapter.cpp", 201, "m_sourceId = ev.ObjectId"),
+    ("LS/MacroEventAdapter.cpp", 215, 'anyValues["volume"]'),
+    ("LS/MacroEventAdapter.cpp", 231, "SDeviceMacroCondition"),
+    ("LS/MacroEventAdapter.cpp", 244, "SWriteMacroCondition"),
+    ("LS/MacroEventAdapter.cpp", 254, "SRelayMacroCondition"),
+    ("LS/MacroEventAdapter.cpp", 265, 'anyValues["detector_type"]'),
+    ("LS/MacroEventAdapter.cpp", 327, 'anyValues["phase"]'),
+    ("LS/MacroEventAdapter.cpp", 369, "SDetectorMacroCondition"),
+    ("LS/MacroEventAdapter.cpp", 425, "SArmStateCondition"),
+    ("LS/MacroEventProcessor.cpp", 297, "JE_StateControl"),
+    ("LS/MacroEventProcessor.cpp", 300, "switch (jsonEvent->Type)"),
+    ("LS/ActiveMacro.cpp", 550, "FitConditions"),
+    ("LS/ActiveMacro.cpp", 600, "devCond.Device.empty"),
+    ("LS/ActiveMacro.cpp", 601, "FindCameraReference"),
+    ("LS/ActiveMacro.cpp", 628, "detCond.Source.empty"),
+    ("LS/ActiveMacro.cpp", 772, "FitAction"),
+    ("LS/ActiveMacro.cpp", 778, "cameraName"),
+    ("LS/ActiveMacro.cpp", 854, "Templates temp"),
+    ("LS/ActiveMacro.cpp", 868, '"eventName"'),
+    ("LS/ActiveMacro.cpp", 1035, "microsec_clock::universal_time"),
+    ("LS/ActiveMacro.cpp", 1069, "serverAppearedTime"),
+    ("LS/ActiveMacro.cpp", 1161, "action.Camera.empty"),
+    ("LS/ActiveMacro.cpp", 1168, "action.Zone.empty"),
+    ("LS/ActiveMacro.cpp", 1184, "ReplaceWildcards(action.Subject"),
+    ("LS/ActiveMacro.cpp", 1200, "ReplaceWildcards(action.FilenameFormat"),
+    ("LS/ActiveMacro.cpp", 1207, "action.Camera.empty"),
+    ("LS/ActiveMacro.cpp", 1229, "FindSourceIdReference"),
+    ("LS/ActiveMacro.cpp", 1241, "ReplaceWildcards(action.Path"),
+    ("LS/ActiveMacro.cpp", 1256, "ReplaceWildcards(action.Title"),
+    ("LS/tests/ReplaceWildcardsTests.cpp", 69, "cameraName"),
+    ("LS/tests/ReplaceWildcardsTests.cpp", 90, "dateTime"),
+    ("LS/tests/ReplaceWildcardsTests.cpp", 106, "push.Title"),
+    ("LS/tests/ReplaceWildcardsTests.cpp", 126, "web.Path"),
+    ("LSC/MacroCondition.cpp", 119, "first.EventType"),
+    ("LSC/MacroCondition.cpp", 120, "first.State"),
+    ("LSC/MacroCondition.cpp", 214, "Case & cond.Case"),
+    ("LSC/MacroCondition.cpp", 276, "second.State"),
+    ("LSC/MacroCondition.cpp", 308, "first.Preset"),
+    ("LSC/MacroCondition.cpp", 337, "first.State"),
+    ("LSC/MacroCondition.cpp", 430, "first.Volume"),
+    ("LSC/MacroCondition.cpp", 600, "state =="),
+    ("LSC/MacroCondition.cpp", 608, "first.Observer"),
+    ("LSC/MacroCondition.cpp", 632, "first.State"),
+    ("LSC/MacroCondition.cpp", 703, "second.Status"),
+    ("LSC/MacroCondition.h", 35, "std::map<unsigned short"),
+    ("LSC/MacroCondition.h", 101, "Groups.empty"),
+    ("LSC/Macro.h", 20, "std::map<unsigned short"),
+    ("LSC/Macro.h", 275, "typedef std::map<Notification::Guid"),
+    ("DP/CoreDetector.rep", 31, 'event id="TamperingDetected"'),
+    ("DP/CoreDetector.rep", 91, 'event id="MotionDetected"'),
+    ("DP/SituationDetector.rep", 78, 'event id="oneLine"'),
+    ("DP/SituationDetector.rep", 405, 'event id="lostObject"'),
+    ("DP/SituationDetector.rep", 772, 'event id="lotsObjects"'),
+    ("DRV/Ipint.Virtual.rep", 169, 'event id="motion"'),
+    ("DRV/Ipint.Virtual.rep", 188, 'event id="plateRecognized"'),
+    ("DRV/Ipint.Virtual.rep", 289, 'event id="lotsObjects"'),
+    ("MM/MMIDL/MMVideo.idl", 32, 'DET_MotionDetected'),
+    ("MM/MMIDL/MMVideo.idl", 36, 'DET_Ray'),
+    ("MM/MMIDL/MMVideo.idl", 45, 'DET_FaceAppeared'),
+    ("MM/MMClient/DetectorEventFactory.cpp", 1478, '"faceAppeared"'),
+    ("MM/MMClient/DetectorEventFactory.cpp", 1479, 'operator[]("phase") = 3'),
+    ("MM/MMClient/GrabberCallback.cpp", 42, "DET_Ray"),
+    ("MM/MMClient/GrabberCallback.cpp", 45, "AS_Began"),
+    ("MM/DetectorEx/ExternalDetector.rep", 20, 'event id="faceAppeared"'),
+    ("MM/DetectorEx/ExternalDetector.rep", 29, 'event id="plateRecognized"'),
+    ("MM/DetectorEx/src/DetectorExImpl.cpp", 473, 'anyValues["detector_type"]'),
+    ("MM/DetectorEx/src/DetectorExImpl.cpp", 474, "AS_Happened"),
+    ("MM/MMServer/Storage.cpp", 260, "MultimediaStorage"),
+    ("MM/MMServer/Storage.cpp", 263, 'anyValues["volume_id"]'),
+    ("NBL/LogicService.cpp", 29, "DEFAULT_PREVENTION_MS = 20000"),
+    ("NBL/LogicService.cpp", 401, "convert2Grpc"),
+    ("NBL/LogicService.cpp", 416, "clear_conditions"),
+    ("NBL/LogicService.cpp", 591, "convert2Grpc"),
+    ("NBL/LogicService.cpp", 1746, "decorateAutoMacrosDisplayNames"),
+    ("NBL/LogicService.cpp", 1790, "mutable_name"),
+    ("NBL/LogicService.cpp", 2017, "mutable_lists"),
+    ("NBL/LogicService.cpp", 2021, "set_list"),
+    ("NBL/LogicService.cpp", 2042, "pd->Details"),
+    ("NBL/LogicService.cpp", 2120, "return"),
+    ("NBL/LogicService.cpp", 2128, "mutable_common"),
+    ("NBL/LogicService.cpp", 2655, "set_port"),
+    ("NBL/LogicService.cpp", 2662, "mutable_headers"),
+    ("NBL/LogicService.cpp", 2681, "RequiredComment"),
+    ("NBL/LogicService.cpp", 2742, "mutable_group_ex"),
+    ("NBL/LogicService.cpp", 2832, "set_path"),
+    ("NBL/LogicService.cpp", 2931, "set_guid"),
+    ("NBL/LogicService.cpp", 2938, "mutable_conditions"),
+    ("NBL/LogicService.cpp", 2944, "mutable_rules"),
+    ("NBL/LogicService.cpp", 2949, "add_camera_bindings"),
+    ("NBL/LogicService.cpp", 2958, "detector.event_type"),
+    ("NBL/LogicService.cpp", 2966, "filter.Key.empty"),
+    ("NBL/LogicService.cpp", 3130, "has_lists"),
+    ("NBL/LogicService.cpp", 3139, "recognition.list"),
+    ("NBL/LogicService.cpp", 3246, "type_case"),
+    ("NBL/LogicService.cpp", 3375, "SGroupCondition"),
+    ("NBL/LogicService.cpp", 3474, "act->Camera"),
+    ("NBL/LogicService.cpp", 3582, "DEFAULT_PREVENTION_MS"),
+    ("NBL/LogicService.cpp", 3647, "has_required_comment"),
+    ("NBL/LogicService.cpp", 3663, "ARC_CommonConfig"),
+    ("NBL/LogicService.cpp", 3840, "Random"),
+    ("NBL/LogicService.cpp", 4029, "in.path"),
+    ("NBL/LogicService.cpp", 4167, "GuidFromString"),
+    ("NBL/LogicService.cpp", 4295, "CameraBindings.assign"),
+    ("LS/WebQueryHandler.cpp", 32, "bad web address"),
+    ("LS/WebQueryHandler.cpp", 37, "Login.empty"),
+    ("LS/WebQueryHandler.cpp", 179, "Headers.find"),
+    ("LS/WebQueryHandler.cpp", 221, "m_origins.Headers"),
+    ("LS/SendEMailHandler.cpp", 126, "EM_SNAPSHOT"),
+    ("LS/PushEventHandler.cpp", 94, "EM_SNAPSHOT"),
+    ("NID/src/Notification.cpp", 50, "to_string"),
+    ("NID/src/Notification.cpp", 62, "FlipByteOrder"),
+    ("PC/src/Uuid.cpp", 83, "to_string"),
+    ("PC/src/Uuid.cpp", 103, "MIN_UUID_LENGTH"),
+    ("C/api/openapi.json", 8785, '"to"'),
+    ("C/api/openapi.json", 8789, '"subject"'),
+    ("C/api/openapi.json", 8793, '"body"'),
+    ("C/api/openapi.json", 8800, '"method"'),
+    ("C/api/openapi.json", 8809, '"url"'),
+    ("C/api/openapi.json", 8816, '"attach"'),
+    ("C/api/openapi.json", 8825, '"auth"'),
+    ("C/api/openapi.json", 8835, '"headers"'),
+    ("C/api/openapi.json", 8889, '"notifier"'),
+    ("C/api/openapi.json", 8894, '"exportAgent"'),
+    ("C/api/openapi.json", 8899, '"attachCameraId"'),
+    ("C/api/openapi.json", 8904, '"attachArchive"'),
+    ("C/api/openapi.json", 8908, '"videoSec"'),
+    ("C/api/openapi.json", 8914, '"videoOffsetSec"'),
+    ("C/api/openapi.json", 8920, '"oneLetter"'),
+    ("C/api/openapi.json", 10931, '"templateVars"'),
 ]
 
 ENUMS = [
@@ -305,8 +465,17 @@ REQUIRED = [
     "В1. Запуск сразу после создания", "Итог В1", "В2. Повторяет ли", "В3. Ручной запуск",
     "INTERNAL Operation failed", "без нового коммита", "OnDomainStructureChanged",
     "пустая группа оставляет Good=true", "m_instances", "одного in-memory снимка",
+    "## 7а. Н-160.", "## 7б. Н-161.", "## 7в. Н-162.",
+    "П33-8", "П33-9", "П-33-5", "Однозначный вывод.",
+    "без нормализации", "volume_id", "faceAppeared", "plateRecognized",
 ]
 BANNED = re.compile(r"\b(осуществляется|данный|настоящий|функционал|оптимизация)\b|в рамках|в целях", re.I)
+
+ACTION_FIELDS = {
+    "ntf.email": ["to", "subject", "body", "attach", "notifier", "exportAgent", "attachCameraId", "attachArchive", "videoSec", "videoOffsetSec", "oneLetter"],
+    "ntf.push": ["to", "subject", "body", "attach"],
+    "net.http": ["method", "url", "body", "headers", "auth"],
+}
 
 
 def expand(path):
@@ -375,10 +544,76 @@ def table():
     return bad, len(rows), counts
 
 
+def new_tables():
+    print("== Таблицы Н-160…Н-162 ==")
+    text = open(NOTE, encoding="utf-8").read()
+    part = text.split("### 7а.2. Полная таблица 32 кандидатов", 1)[1].split("### 7а.3.", 1)[0]
+    rows = [line for line in part.splitlines() if line.startswith("| `")]
+    catalog = json.load(open(os.path.join(ROOT, "docs", "dev-notes", "работа", "p33_rule_catalog.json"), encoding="utf-8"))
+    expected = {f"{kind}:{event}" for kind, data in catalog["kinds"].items() for event in data["events"]}
+    # R11 (2026-12-08): по итогу Н-160 эти кандидаты убраны из справочника, строки таблицы остаются.
+    expected |= {f"{k}:replication.{e}" for k in ("archive.local", "archive.network") for e in ("started", "done", "failed")}
+    expected |= {"volume:volume.error", "volume:volume.ok"}
+    got = set()
+    statuses = []
+    from_event = 0
+    bad = 0
+    for row in rows:
+        cells = [cell.strip() for cell in row.split("|")]
+        match = re.match(r"`([^`]+)`", cells[1])
+        if not match:
+            bad += 1
+            print(f"[НЕТ] код события: {row[:100]}")
+            continue
+        got.add(match.group(1))
+        found = re.findall(r"\*\*(пара|частично|нет пары)\*\*", row)
+        if len(found) != 1:
+            bad += 1
+            print(f"[НЕТ] исход события {match.group(1)}: {found}")
+        else:
+            statuses.append(found[0])
+        if cells[5].startswith("да"):
+            from_event += 1
+        elif not cells[5].startswith("нет"):
+            bad += 1
+            print(f"[НЕТ] fromEvent события {match.group(1)}: {cells[5]}")
+    missing = sorted(expected - got)
+    extra = sorted(got - expected)
+    duplicates = len(rows) - len(got)
+    bad += len(missing) + len(extra) + duplicates
+    print(f"Строк Н-160: {len(rows)}; ожидалось по каталогу: {len(expected)}; дублей: {duplicates}")
+    print(f"Отсутствуют: {missing}; лишние: {extra}")
+    counts = {key: statuses.count(key) for key in ("пара", "частично", "нет пары")}
+    print(f"Пар: {counts['пара']}; частичных: {counts['частично']}; нет пары: {counts['нет пары']}; fromEvent: {from_event}")
+
+    action_part = text.split("### 7б.3. Поля трёх действий", 1)[1].split("### 7б.4.", 1)[0]
+    action_rows = [line for line in action_part.splitlines() if line.startswith("| `")]
+    action_got = set()
+    for row in action_rows:
+        match = re.match(r"\| `([^`]+)`", row)
+        if match:
+            action_got.add(match.group(1))
+    action_expected = {f"{action}.{field}" for action, fields in ACTION_FIELDS.items() for field in fields}
+    action_missing = sorted(action_expected - action_got)
+    action_extra = sorted(action_got - action_expected)
+    bad += len(action_missing) + len(action_extra) + len(action_rows) - len(action_got)
+    print(f"Полей действий Н-161: {len(action_rows)}; ожидалось: {len(action_expected)}; отсутствуют: {action_missing}; лишние: {action_extra}")
+
+    norm_part = text.split("### 7в.2. Поля для нормализации или запрета", 1)[1].split("### 7в.3.", 1)[0]
+    norm_rows = [line for line in norm_part.splitlines() if line.startswith("| ") and not line.startswith("| ---") and not line.startswith("| Поле |")]
+    print(f"Строк нормализации Н-162: {len(norm_rows)}")
+    print(f"Расхождений: {bad}\n")
+    return bad, {
+        "events": len(rows), "pairs": counts["пара"], "partial": counts["частично"],
+        "no_pair": counts["нет пары"], "from_event": from_event,
+        "action_fields": len(action_rows), "normalization": len(norm_rows),
+    }
+
+
 def links():
     print("== Ссылки заметки ==")
     lines = open(NOTE, encoding="utf-8").read().splitlines()
-    token = re.compile(r"`([^`\s]*?\.(?:cpp|h|proto|md|json|tsv))?:(\d+)(?:-(\d+))?`")
+    token = re.compile(r"`([^`\s]*?\.(?:cpp|h|proto|md|json|tsv|rep|idl))?:(\d+)(?:-(\d+))?`")
     last = None
     total = bad = 0
     unique = set()
@@ -424,11 +659,14 @@ def main():
     a = anchors()
     s = schemas()
     t, rows, counts = table()
+    n, new_counts = new_tables()
     l, total, unique = links()
     r = required()
-    bad = a + s + t + l + r
+    bad = a + s + t + n + l + r
     print("ИТОГ:")
-    print(f"опор {len(ANCHORS)}; ссылок {total} (уникальных {unique}); строк таблицы {rows}; полных пар {counts['пара']}; частичных {counts['частично']}; нет пары {counts['нет пары']}; расхождений {bad}")
+    print(f"опор {len(ANCHORS)}; ссылок {total} (уникальных {unique}); строк таблицы {rows}; полных пар {counts['пара']}; частичных {counts['частично']}; нет пары {counts['нет пары']}")
+    print(f"Н-160: строк {new_counts['events']}; пар {new_counts['pairs']}; частичных {new_counts['partial']}; нет пары {new_counts['no_pair']}; fromEvent {new_counts['from_event']}")
+    print(f"Н-161: полей действий {new_counts['action_fields']}; Н-162: строк нормализации {new_counts['normalization']}; расхождений {bad}")
     return 1 if bad else 0
 
 

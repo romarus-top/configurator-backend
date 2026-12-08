@@ -1,7 +1,7 @@
 base     simulate_caps.p32-caps.599fce7.out.txt: # строк PASS 230, FAIL 8, SKIP 354; 226 с
 s5       simulate_caps.p33-s5.out.txt: # строк PASS 276, FAIL 8, SKIP 308; 247 с
 fullcat  simulate_caps.p33-plan-fullcat.out.txt: # строк PASS 266, FAIL 10, SKIP 316; 235 с
-plan     simulate_caps.p33-plan.out.txt: # строк PASS 262, FAIL 16, SKIP 314; 228 с
+plan     simulate_caps.p33-plan.out.txt: # строк PASS 262, FAIL 16, SKIP 314; 235 с
 
 тест | base | s5 | fullcat | plan
 api-automation.js:47 | SKIP | PASS | PASS | PASS | Каталог: включённое вне каталога — 422 NOT_SUPPORTED с полем и причиной, выключенное хранится и читается

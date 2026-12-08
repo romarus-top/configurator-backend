@@ -1,0 +1,65 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T04:08:32+05:00; фазы [noop tomb launch check clean]; узел подключения Node1
+
+=== noop
+[   0.02s] ChangeMacros added noop: OK за 14 мс
+[   0.02s] записано: {"guid":"d4dda3c8-3ba2-4e6a-94f7-867641bd2073","name":"probe-p33-040832-noop","mode":{"common":{}},"conditions":{"1":{"detector":{"eventType":"MotionDetected","sourceAp":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"}}},"rules":{"1":{"timeout":{"timeoutMs":1000}},"2":{"abort":{}}}}
+[   0.02s] прочитано: {"guid":"d4dda3c8-3ba2-4e6a-94f7-867641bd2073","name":"probe-p33-040832-noop","mode":{"common":{}},"conditions":{"1":{"detector":{"eventType":"MotionDetected","sourceAp":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"}}},"rules":{"1":{"timeout":{"timeoutMs":1000}},"2":{"abort":{}}}}
+[   0.02s] равно записанному: true; хэш записи f5c7c07efc9d, чтения f5c7c07efc9d
+[   1.21s] ChangeMacros modified тем же (прочитанным): OK за 1195 мс
+[   1.22s] после no-op: хэш f5c7c07efc9d (до f5c7c07efc9d), равно: true
+[   2.94s] ChangeMacros modified тем же (записанным): OK за 1725 мс
+[   2.94s] после повторной записи исходного: хэш f5c7c07efc9d, равно прочитанному: true
+[   2.94s] два чтения подряд: хэш f5c7c07efc9d и f5c7c07efc9d
+[   2.94s] ListMacros FULL: хэш f5c7c07efc9d, равно BatchGetMacros: true
+
+=== tomb
+[   3.46s] ChangeMacros added tomb: OK за 516 мс
+[   3.47s] после added: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040832-tomb"
+[   4.55s] ChangeMacros modified без rules[2], conditions[2]: OK за 1081 мс
+[   4.55s] без ключа 2: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040832-tomb"
+[   4.65s] ChangeMacros modified с пустыми rules, conditions, bindings: OK за 97 мс
+[   4.65s] пустые map: rules=[1 2 3] conditions=[1 2] bindings=[] name="probe-p33-040832-tomb"
+[   4.65s] ChangeMacros modified только guid+name (без mode): Internal "Unknown macro mode type!" за 0 мс
+[   5.08s] ChangeMacros modified несуществующего guid: OK за 429 мс
+[   5.08s] modified несуществующего создал макрос: {"guid":"e65ec5f4-6521-4f0c-87d2-6c426fc91193","name":"probe-p33-040832-ghost","mode":{"common":{}}}
+[   5.08s] ChangeMacros removed несуществующего guid: InvalidArgument "Can't find macro with id to remove: de065828-1c2a-4ff0-acb6-b2a86508e21a" за 0 мс
+[   6.33s] ChangeMacros added существующего guid: OK за 1255 мс
+[   6.34s] после повторного added: rules=[1 2 3] conditions=[1 2] bindings=[hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0] name="probe-p33-040832-tomb"
+
+=== launch
+[   7.98s] ChangeMacros added launch: OK за 1645 мс
+[   8.01s] раунд 1: первый успешный LaunchMacro через 26 мс после ответа ChangeMacros (попыток 2, ответ 2 мс); ошибки до: map[Internal "Operation failed":1]
+[   8.01s] два параллельных LaunchMacro: [OK за 2 мс OK за 1 мс]
+[   8.01s] ChangeMacros modified enabled=false: OK за 2 мс
+[   8.02s] LaunchMacro выключенного (+0s): OK за 3 мс
+[   8.52s] LaunchMacro выключенного (+500ms): OK за 3 мс
+[  10.53s] LaunchMacro выключенного (+2s): OK за 3 мс
+[  10.53s] ChangeMacros added launch: OK за 5 мс
+[  10.56s] раунд 2: первый успешный LaunchMacro через 29 мс после ответа ChangeMacros (попыток 2, ответ 2 мс); ошибки до: map[Internal "Operation failed":1]
+[  10.57s] ChangeMacros added launch: OK за 5 мс
+[  10.60s] раунд 3: первый успешный LaunchMacro через 28 мс после ответа ChangeMacros (попыток 2, ответ 2 мс); ошибки до: map[Internal "Operation failed":1]
+[  10.60s] LaunchMacro несуществующего guid: Internal "Operation failed" за 1 мс
+[  10.60s] ChangeMacros added выключенного: OK за 4 мс
+[  10.61s] LaunchMacro созданного выключенным (+0s): Internal "Operation failed" за 5 мс
+[  11.11s] LaunchMacro созданного выключенным (+500ms): OK за 3 мс
+[  13.11s] LaunchMacro созданного выключенным (+2s): OK за 2 мс
+
+=== check
+[  13.12s] ChangeMacros added record depth 0, камера: OK за 4 мс
+[  13.12s]   прочитано: {"check":{"record":{"camera":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"},"successRules":{"1":{"abort":{}}},"failureRules":{"1":{"abort":{}}}}}
+[  14.82s] ChangeMacros added record depth 60000, камера: OK за 1701 мс
+[  14.83s]   прочитано: {"check":{"record":{"camera":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0","depthMs":60000},"successRules":{"1":{"abort":{}}},"failureRules":{"1":{"abort":{}}}}}
+[  14.83s] ChangeMacros added record safety (deprecated): Internal "unsupported check record type" за 0 мс
+[  16.43s] ChangeMacros added record пустая камера: OK за 1601 мс
+[  16.43s]   прочитано: {"check":{"record":{},"successRules":{"1":{"abort":{}}},"failureRules":{"1":{"abort":{}}}}}
+[  18.10s] ChangeMacros added record несуществующая группа: OK за 1667 мс
+[  18.10s]   прочитано: {"check":{"record":{"camera":"c51f66e7-1d43-41c8-a417-b0c66b538f2c"},"successRules":{"1":{"abort":{}}},"failureRules":{"1":{"abort":{}}}}}
+[  19.83s] ChangeMacros added arming камера: OK за 1728 мс
+[  19.83s]   прочитано: {"check":{"arming":{"camera":"hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0"},"successRules":{"1":{"abort":{}}},"failureRules":{"1":{"abort":{}}}}}
+[  20.65s] ChangeMacros added arming пустая: OK за 823 мс
+[  20.65s]   прочитано: {"check":{"arming":{},"successRules":{"1":{"abort":{}}},"failureRules":{"1":{"abort":{}}}}}
+[  21.80s] ChangeMacros added check без типа: Unavailable "error reading from server: EOF" за 1143 мс
+
+=== clean
+[  21.80s] clean ListMacros: Unavailable "connection error: desc = \"transport: Error while dialing: dial tcp 192.168.1.51:12827: connect: connection refused\""
