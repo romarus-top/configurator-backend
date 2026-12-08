@@ -150,3 +150,28 @@ func writeRuleProblem(w http.ResponseWriter, err error) {
 	}
 	problem.Write(w, ngp.ToProblem(err))
 }
+
+// RulesResetIndex — индекс для сброса правил (X22): системный сеанс, поколение стенда после сброса.
+// Пути /test/* состояние стенда в контекст не кладут (WithStandState), поэтому его читает stand;
+// nil stand — поколение 0, как у стенда без служебного состояния.
+func RulesResetIndex(source IndexSource, system Sessions, stand StandStateReader) func(context.Context) (rulecomp.Index, error) {
+	return func(ctx context.Context) (rulecomp.Index, error) {
+		if stand != nil {
+			state, err := stand.State(ctx)
+			if err != nil {
+				return nil, err
+			}
+			ctx = context.WithValue(ctx, standRequestKey{}, newStandRequest(state))
+		}
+		var idx *index.Index
+		err := system.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+			var err error
+			idx, err = source.Index(ctx, session)
+			return err
+		})
+		if err != nil {
+			return nil, err
+		}
+		return rules.NewIndexAdapter(idx), nil
+	}
+}

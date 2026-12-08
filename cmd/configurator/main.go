@@ -32,6 +32,7 @@ import (
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/ptz"
+	"configurator-backend/internal/rulecomp"
 	"configurator-backend/internal/rules"
 	"configurator-backend/internal/serverdisks"
 	"configurator-backend/internal/serverinfo"
@@ -123,6 +124,21 @@ func main() {
 			kv := &standreset.KV{Store: conn, Objects: objects, Access: accessReset, Logins: conn, Do: httpapi.SystemDo(system), Aliases: extid.SetAliases}
 			stand = kv
 			deps.Tests.Resetter = kv
+		}
+		if cfg.TestSupport {
+			// Сброс правил набора (X22): после сброса стенда или подделки, системной учёткой.
+			// Индекс и состояние стенда берутся при вызове: они настраиваются ниже.
+			fixture, err := os.ReadFile(cfg.TestStandFixture)
+			if err != nil {
+				log.Error("набор правил стенда не прочитан", "path", cfg.TestStandFixture, "error", err)
+				os.Exit(1)
+			}
+			deps.Tests.Rules = &standreset.Rules{
+				Store: conn, Fixture: fixture, Do: httpapi.SystemDo(system),
+				Index: func(ctx context.Context) (rulecomp.Index, error) {
+					return httpapi.RulesResetIndex(deps.IndexSource, system, stand)(ctx)
+				},
+			}
 		}
 		if standEnabled {
 			deps.Sessions = httpapi.NewStandDevLogin(conn, cfg.DevLogin.User, cfg.DevLogin.Password,

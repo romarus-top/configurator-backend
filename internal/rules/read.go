@@ -161,8 +161,12 @@ func (s *Service) Versions(ctx context.Context, _ ngp.Session, id string, idx *i
 	}
 	out := make([]RuleVersion, 0, len(entries))
 	for _, entry := range entries {
+		versionID := entry.ID
+		if versionID == "" {
+			versionID = stableHistoryID(id, entry.Number)
+		}
 		out = append(out, RuleVersion{
-			ID: stableHistoryID(id, entry.Number), RuleID: id, Number: entry.Number,
+			ID: versionID, RuleID: id, Number: entry.Number,
 			At: entry.At, By: entry.By, Note: cloneMap(entry.Note), Rule: cloneMap(entry.Rule),
 		})
 	}

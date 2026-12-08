@@ -59,6 +59,10 @@ type Record struct {
 	// Epoch и N дают Rule.version = "<epoch>.<n>" (ADR-008).
 	Epoch string `json:"epoch"`
 	N     int    `json:"n"`
+	// Seed — версия правила из набора (Rule.version набора, ADR-031 и план 3.3, раздел 3.7): её отдаёт
+	// запись сброса до первой правки (N == 0), потому что тесты контракта шлют If-Match из набора
+	// (../consolem/tests/api-rules.js:15). Первая правка даёт <epoch>.1, версия набора не повторяется.
+	Seed string `json:"seed,omitempty"`
 	// MacroHash — rulecomp.Hash макроса, прочитанного BatchGetMacros после записи.
 	MacroHash string `json:"macroHash"`
 	// Content — RuleContent контракта (C/api/openapi.json:12786) без полей сервера:
@@ -87,6 +91,9 @@ type Record struct {
 
 // Version возвращает версию контракта <epoch>.<n>; пустая строка — запись не годна.
 func (r Record) Version() string {
+	if r.N == 0 && r.Seed != "" {
+		return r.Seed
+	}
 	if r.Epoch == "" || r.N < 1 {
 		return ""
 	}

@@ -212,9 +212,10 @@ func TestStandResetRulesWritesOnlyDifference(t *testing.T) {
 	}
 	after, _ := readRuleKV(t, ctx, store.Conn)
 	for id, got := range after {
-		changed := got.Version() != before[id].Version()
-		if changed != (id == fxRuleNight) {
-			t.Errorf("%s: версия %s → %s", id, before[id].Version(), got.Version())
+		// Переписанная запись получает новую эпоху и снова версию набора (Seed).
+		changed := got.Epoch != before[id].Epoch
+		if changed != (id == fxRuleNight) || got.Version() != "1" {
+			t.Errorf("%s: эпоха %s → %s, версия %s", id, before[id].Epoch, got.Epoch, got.Version())
 		}
 	}
 	if after[fxRuleNight].Refused != nil {
@@ -260,5 +261,32 @@ func TestResetKeepsForeignMacros(t *testing.T) {
 	}
 	if _, ok := records[foreignMacro]; ok || len(records) != fxRulesCount {
 		t.Fatalf("записей %d; у чужого макроса записи быть не должно", len(records))
+	}
+}
+
+// Засев читается сервисом правил X19: версия, история и id строк из набора (формат internal/rules/record.go).
+func TestResetRulesReadableByService(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	service := rules.New(store.Conn, store.Conn, nil)
+	rule, err := service.Get(ctx, ngp.Session{}, fxRuleNight, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rule["name"] != "Охрана входа ночью" || rule["order"] != 1 || rule["version"] == "" || rule["status"] != nil && rule["status"].(*rules.RuleStatus).State == "refused" {
+		t.Fatalf("правило набора: %v", rule)
+	}
+	versions, err := service.Versions(ctx, ngp.Session{}, fxRuleNight, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(versions) != 4 || versions[0].ID != "f0000001-0005-4000-8000-000000000000" || versions[3].Number != 4 {
+		t.Fatalf("история набора: %+v", versions)
+	}
+	list, err := service.List(ctx, ngp.Session{}, nil)
+	if err != nil || len(list) != fxRulesCount {
+		t.Fatalf("listRules: %d правил, %v", len(list), err)
 	}
 }

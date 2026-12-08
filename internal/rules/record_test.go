@@ -24,7 +24,8 @@ func TestParseKey(t *testing.T) {
 			t.Errorf("ParseKey(%q) = %q, %d, %v; want %q, %d, %v", c.key, gotID, gotN, gotOK, c.id, c.number, c.ok)
 		}
 	}
-	if (Record{Epoch: "e", N: 3}).Version() != "e.3" || (Record{}).Version() != "" {
+	if (Record{Epoch: "e", N: 3}).Version() != "e.3" || (Record{}).Version() != "" ||
+		(Record{Epoch: "e", Seed: "1"}).Version() != "1" || (Record{Epoch: "e", N: 1, Seed: "1"}).Version() != "e.1" {
 		t.Fatal("Record.Version")
 	}
 }

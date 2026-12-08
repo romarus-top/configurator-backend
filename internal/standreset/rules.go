@@ -165,7 +165,7 @@ func (r *Rules) reset(ctx context.Context) error {
 		key := rules.RecordKey(d.id)
 		keep[key] = true
 		if have, ok := records[d.id]; !ok || !sameRecord(have, want) {
-			want.Epoch, want.N = epoch(), 1
+			want.Epoch, want.N = epoch(), 0
 			value, err := json.Marshal(want)
 			if err != nil {
 				return err
@@ -243,6 +243,9 @@ func parseFixtureRules(fixture []byte, idx rulecomp.Index) ([]desiredRule, error
 		enabled, _ := rule["enabled"].(bool)
 		order, _ := rule["order"].(float64)
 		rec := rules.Record{V: rules.RecordVersion, Content: content, Enabled: enabled, Order: int(order)}
+		if rec.Seed, _ = rule["version"].(string); rec.Seed == "" {
+			return nil, fmt.Errorf("сброс правил: %s без version", id)
+		}
 		var err error
 		if rec.CreatedAt, err = fixtureTime(rule["createdAt"]); err != nil {
 			return nil, fmt.Errorf("сброс правил: %s createdAt: %w", id, err)
