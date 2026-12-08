@@ -6,6 +6,7 @@ import importlib
 import json
 import re
 import shutil
+import os
 import subprocess
 import sys
 import tempfile
@@ -436,7 +437,12 @@ def run_page(check_stand, page_url, stand, report):
     got.clear()
     done.clear()
     to = f"http://127.0.0.1:{srv.server_address[1]}/report"
-    query = urllib.parse.urlencode({"api": stand, "report": to}, safe=":/")
+    params = {"api": stand, "report": to}
+    # ACCEPT_ONLY — один тест по имени или файлу (?only=, ../consolem/tests/harness.js:378-395):
+    # отладка строки без полного прогона; итог манифеста при этом не годится для приёмки.
+    if os.environ.get("ACCEPT_ONLY"):
+        params["only"] = os.environ["ACCEPT_ONLY"]
+    query = urllib.parse.urlencode(params, safe=":/")
     url = f"{page_url}?{PAGE_QUERY}&{query}"
     profile = tempfile.mkdtemp(prefix="configurator-accept-")
     chrome = shutil.which("google-chrome") or shutil.which("chromium") or "google-chrome"

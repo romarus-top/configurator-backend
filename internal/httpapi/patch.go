@@ -204,12 +204,12 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		return err
 	}
 	lookup := indexLookup{idx: idx, missing: new([]string)}
-	patch, pr := unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, lookup)
+	patch, pr := unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, p.body, lookup)
 	if pr != nil {
 		// Ссылка x-ref правки не нашлась: объект мог создать другой экземпляр мгновение назад.
 		if next, waited := p.w.Miss.Await(ctx, p.src, p.session, idx, *lookup.missing); waited {
 			idx = next
-			patch, pr = unitpatch.Validate(kindJSON, kinds.Writable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx: idx})
+			patch, pr = unitpatch.Validate(kindJSON, patchWritable(cached.Kind), nil, cached.Properties, p.body, indexLookup{idx: idx})
 		}
 	}
 	if pr != nil {
@@ -258,6 +258,12 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 	}
 	if cached.Kind == "stream" {
 		p.runStream(ctx, out, idx, cached, patch)
+		return nil
+	}
+	// Состав папок — группы NGP (SetMembership), а не ChangeConfig устройства: его пишет шаг patch
+	// операции (opstep, applyFolders), как у validateUnits и /operations (api-automation.js:381).
+	if patch.Folders != nil {
+		p.runSingle(ctx, out, idx, cached, patch)
 		return nil
 	}
 
@@ -1076,4 +1082,20 @@ func (l indexLookup) Exists(uid string, ref unitpatch.Ref) bool {
 		}
 	}
 	return len(ref.Kinds) == 0 && len(ref.Implements) == 0
+}
+
+// patchWritable — что пропускает unitpatch.Validate правки PATCH /units/{uid}. folders — не поле
+// Unit.writable (там name и имена свойств, ../consolem/api/openapi.json, Unit.writable): состав папок
+// пишет общий путь правки (patchFields, opstep camera и detector), как у validateUnits (units_write.go).
+// Виды со своим путём (том, хранилище, домен, поток) папок не пишут — им folders не добавляем.
+func patchWritable(kind string) []string {
+	writable := kinds.Writable(kind)
+	switch kind {
+	case "volume", "storage", "domain", "stream":
+		return writable
+	}
+	if len(writable) > 0 {
+		writable = append(writable, "folders")
+	}
+	return writable
 }

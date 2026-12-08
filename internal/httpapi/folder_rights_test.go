@@ -149,3 +149,39 @@ func toStrings(v any) []string {
 	}
 	return out
 }
+
+// api-automation.js:381: «Администратор» правит состав папок камеры PATCH {folders}. folders — не поле
+// Unit.writable (там name и свойства, ../consolem/api/openapi.json, Unit.writable), поэтому список
+// writable его не ограничивает — как validateUnits (units_write.go).
+func TestPatchCameraFoldersByAdmin(t *testing.T) {
+	e := newPatchEnvStand(t, fakengp.Options{}, unitver.Options{}, nil, &actorStand{})
+	var camera map[string]any
+	for _, unit := range unitsOfKind(t, e.h, "camera") {
+		if folders, _ := unit["folders"].([]any); len(folders) > 0 {
+			camera = unit
+			break
+		}
+	}
+	if camera == nil {
+		t.Fatal("в наборе нет камеры в папке")
+	}
+	uid := camera["uid"].(string)
+	cam, version := e.get(t, uid)
+	next := append(toStrings(cam["folders"]), moveFolderID)
+	if slices.Contains(toStrings(cam["folders"]), moveFolderID) {
+		next = toStrings(cam["folders"])[1:]
+	}
+	body, _ := json.Marshal(map[string]any{"folders": next})
+	rec := doReqHeader(e.h, http.MethodPatch, "/units/"+uid, string(body),
+		map[string]string{"If-Match": `"` + version + `"`, "Content-Type": "application/merge-patch+json"})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("PATCH {folders}: %d %s", rec.Code, rec.Body)
+	}
+	after, _ := e.get(t, uid)
+	got, want := toStrings(after["folders"]), slices.Clone(next)
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Fatalf("папки камеры: %v, ждали %v", got, want)
+	}
+}
