@@ -220,9 +220,16 @@ func finishPause(ctx context.Context, attempt int) error {
 	case <-ctx.Done():
 		return ctx.Err()
 	case <-timer.C:
+		if pauseObserver != nil {
+			pauseObserver()
+		}
 		return nil
 	}
 }
+
+// pauseObserver — только для тестов (export_test.go): отмечает конец паузы итога, чтобы тест
+// проверял порядок «пауза → чтение history → Commit» без замера времени.
+var pauseObserver func()
 
 // Finish завершает операцию и меняет историю тем же атомарным Commit.
 func (s *Store) Finish(ctx context.Context, kv KV, op Op, rev string, history History, at time.Time) (Op, History, error) {

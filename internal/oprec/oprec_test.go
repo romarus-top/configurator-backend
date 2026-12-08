@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -527,13 +528,34 @@ type rivalHistoryKV struct {
 	rivals   int
 	attempts int
 	times    []time.Time
-	lastRead time.Time     // последнее чтение history через этот KV
-	maxGap   time.Duration // наибольший разрыв «чтение history → Commit» в повторах
+	events   []string // "read" — чтение history, "commit" — Commit с history, "pause" — пауза итога
+}
+
+// watch подписывает KV на паузы итога; наблюдатель снимается в конце теста.
+func (k *rivalHistoryKV) watch(t *testing.T) *rivalHistoryKV {
+	t.Cleanup(oprec.SetPauseObserver(func() { k.events = append(k.events, "pause") }))
+	return k
+}
+
+// pauseBetweenReadAndCommit — пауза после чтения history и до Commit: она расширяет окно гонки
+// (первый прогон К1-3 на стенде). Порядок событий, а не время: замер по часам под -race и
+// нагрузкой ложно падал (8–15 мс на чтении history и версий).
+func (k *rivalHistoryKV) pauseBetweenReadAndCommit() bool {
+	for i := 1; i < len(k.events); i++ {
+		if k.events[i-1] == "read" && k.events[i] == "pause" {
+			return true
+		}
+	}
+	return false
+}
+
+func (k *rivalHistoryKV) pauses() int {
+	return strings.Count(strings.Join(k.events, " "), "pause")
 }
 
 func (k *rivalHistoryKV) KVGet(ctx context.Context, items []ngp.KVRecord, stripped bool) ([]ngp.KVRecord, error) {
 	if len(items) == 1 && items[0].Key == oprec.HistoryKey {
-		k.lastRead = time.Now()
+		k.events = append(k.events, "read")
 	}
 	return k.Conn.KVGet(ctx, items, stripped)
 }
@@ -545,9 +567,7 @@ func (k *rivalHistoryKV) KVCommit(ctx context.Context, set []ngp.KVRecord) (ngp.
 		}
 		k.attempts++
 		k.times = append(k.times, time.Now())
-		if k.attempts > 1 {
-			k.maxGap = max(k.maxGap, time.Since(k.lastRead))
-		}
+		k.events = append(k.events, "commit")
 		if k.rivals > 0 {
 			k.rivals--
 			records, err := k.Conn.KVGet(ctx, []ngp.KVRecord{{Key: oprec.HistoryKey}}, false)
@@ -586,7 +606,7 @@ func TestFinishSingleOutlastsRivalHistoryWrites(t *testing.T) {
 	at := time.Date(2026, 11, 26, 12, 0, 0, 0, time.UTC)
 	op := testOp("op-single-rival", at)
 	op.Single, op.State = true, "done"
-	kv := &rivalHistoryKV{Conn: conn, rivals: 5}
+	kv := (&rivalHistoryKV{Conn: conn, rivals: 5}).watch(t)
 	history, err := s.ReadHistory(ctx, kv)
 	if err != nil {
 		t.Fatal(err)
@@ -601,8 +621,8 @@ func TestFinishSingleOutlastsRivalHistoryWrites(t *testing.T) {
 		t.Fatalf("повторы без пауз: %v за %d попыток", kv.spread(), kv.attempts)
 	}
 	// Пауза — до перечитывания, не между чтением и Commit (первый прогон К1-3 на стенде).
-	if kv.maxGap > 8*time.Millisecond {
-		t.Fatalf("между чтением history и Commit %v: пауза расширяет окно гонки", kv.maxGap)
+	if kv.pauses() != 5 || kv.pauseBetweenReadAndCommit() {
+		t.Fatalf("события %v: want 5 пауз, каждая до чтения history", kv.events)
 	}
 	got, err := s.ReadHistory(ctx, conn)
 	if err != nil || len(got.Top) == 0 || got.Top[len(got.Top)-1] != op.ID {
@@ -639,7 +659,7 @@ func TestFinishOutlastsRivalHistoryWrites(t *testing.T) {
 	create(t, s, conn, ctx, op, testIdem(op, "finish-rival", 1), nil)
 	op = readOp(t, s, conn, ctx, op.ID)
 	op.Items[0].State = "ok"
-	kv := &rivalHistoryKV{Conn: conn, rivals: 5}
+	kv := (&rivalHistoryKV{Conn: conn, rivals: 5}).watch(t)
 	history, err := s.ReadHistory(ctx, kv)
 	if err != nil {
 		t.Fatal(err)
@@ -647,8 +667,8 @@ func TestFinishOutlastsRivalHistoryWrites(t *testing.T) {
 	if _, _, err := s.Finish(ctx, kv, op, op.Revision, history, at.Add(time.Second)); err != nil {
 		t.Fatalf("Finish после 5 чужих записей history: %v (попыток %d)", err, kv.attempts)
 	}
-	if kv.attempts != 6 || kv.spread() < 50*time.Millisecond || kv.maxGap > 8*time.Millisecond {
-		t.Fatalf("попыток %d за %v, разрыв чтение→Commit %v: want 6 с паузами до чтения", kv.attempts, kv.spread(), kv.maxGap)
+	if kv.attempts != 6 || kv.spread() < 50*time.Millisecond || kv.pauses() != 5 || kv.pauseBetweenReadAndCommit() {
+		t.Fatalf("попыток %d за %v, события %v: want 6 с паузами до чтения", kv.attempts, kv.spread(), kv.events)
 	}
 }
 

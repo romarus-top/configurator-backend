@@ -590,3 +590,37 @@ func TestCreateWithoutNameRequiredByProfile(t *testing.T) {
 		t.Fatalf("камера без name: %s %s, ожидали имя по шаблону", code, field)
 	}
 }
+
+// validateUnits и PATCH решают про folders одинаково: том (как хранилище, домен и поток) папок
+// не пишет, и проверка без записи не должна обещать ok там, где правка ответит ошибкой.
+func TestValidateUnitsFoldersLikePatch(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	_, version := e.get(t, writeVolumeID)
+	body := `{"folders":[]}`
+	validate := doReq(e.h, http.MethodPost, "/units/validate", `{"items":[{"uid":"`+writeVolumeID+`","patch":`+body+`}]}`)
+	if validate.Code != http.StatusOK {
+		t.Fatalf("validateUnits: %d %s", validate.Code, validate.Body)
+	}
+	var response struct {
+		Items []struct {
+			OK     bool `json:"ok"`
+			Errors []struct {
+				Code  string `json:"code"`
+				Field string `json:"field"`
+			} `json:"errors"`
+		} `json:"items"`
+	}
+	if err := json.Unmarshal(validate.Body.Bytes(), &response); err != nil || len(response.Items) != 1 {
+		t.Fatalf("ответ validate: %s", validate.Body)
+	}
+	patch := e.patch(writeVolumeID, version, body)
+	if patch.Code == http.StatusOK {
+		t.Fatalf("PATCH folders тома: %d %s — ожидали отказ", patch.Code, patch.Body)
+	}
+	var problem struct{ Code, Field string }
+	_ = json.Unmarshal(patch.Body.Bytes(), &problem)
+	got := response.Items[0]
+	if got.OK || len(got.Errors) == 0 || got.Errors[0].Code != problem.Code || got.Errors[0].Field != problem.Field {
+		t.Fatalf("validate %s, PATCH %d %s: ожидали ту же ошибку", validate.Body, patch.Code, patch.Body)
+	}
+}

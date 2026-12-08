@@ -982,11 +982,7 @@ func (s *OperationService) validateRows(req unitsValidateRequest, idx *index.Ind
 				result.Errors = []problem.ProblemError{{Code: "NOT_FOUND"}}
 			} else {
 				kindJSON, _ := s.Catalog.Kind(entry.Kind)
-				writable := kinds.Writable(entry.Kind)
-				if len(writable) > 0 {
-					writable = append(writable, "folders")
-				}
-				_, validation := unitpatch.Validate(kindJSON, writable, nil, entry.Properties, row.Patch, unitRefLookup{idx: idx, catalog: s.Catalog, missing: missing})
+				_, validation := unitpatch.Validate(kindJSON, patchWritable(entry.Kind), nil, entry.Properties, row.Patch, unitRefLookup{idx: idx, catalog: s.Catalog, missing: missing})
 				result.OK = validation == nil
 				if validation != nil {
 					result.Errors = validation.Errors

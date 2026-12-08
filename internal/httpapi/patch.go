@@ -1086,7 +1086,7 @@ func (l indexLookup) Exists(uid string, ref unitpatch.Ref) bool {
 
 // patchWritable — что пропускает unitpatch.Validate правки PATCH /units/{uid}. folders — не поле
 // Unit.writable (там name и имена свойств, ../consolem/api/openapi.json, Unit.writable): состав папок
-// пишет общий путь правки (patchFields, opstep camera и detector), как у validateUnits (units_write.go).
+// пишет общий путь правки (patchFields, opstep camera и detector); validateUnits (units_write.go) берёт тот же список.
 // Виды со своим путём (том, хранилище, домен, поток) папок не пишут — им folders не добавляем.
 func patchWritable(kind string) []string {
 	writable := kinds.Writable(kind)
