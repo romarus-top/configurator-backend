@@ -229,12 +229,78 @@ def clear_role_rights(roles):
                 role[name] = {}
 
 
+# Разделы набора, uid объектов в которых генератор переводит на объекты стенда (ПС-2 приёмки 3.3).
+RULE_SECTIONS = ("rules", "ruleVersions", "ruleFires")
+
+
+def string_values(value):
+    if isinstance(value, dict):
+        for item in value.values():
+            yield from string_values(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from string_values(item)
+    elif isinstance(value, str):
+        yield value
+
+
+def replace_strings(value, mapping):
+    if isinstance(value, dict):
+        return {key: replace_strings(item, mapping) for key, item in value.items()}
+    if isinstance(value, list):
+        return [replace_strings(item, mapping) for item in value]
+    if isinstance(value, str):
+        return mapping.get(value, value)
+    return value
+
+
+def rule_unit_mapping(original, units):
+    """uid объектов исходного набора, на которые ссылаются правила, → uid объектов стенда.
+
+    Сначала — объект стенда того же вида и с тем же именем; остальным — свободный объект
+    того же вида по порядку имён. Без свободного объекта — отказ: иначе тесты правил шли бы
+    на целях, которых у стенда нет (rule.targetGone).
+    """
+    original_units = {unit["uid"]: unit for unit in original.get("units", [])}
+    referenced = []
+    for name in RULE_SECTIONS:
+        for value in string_values(original.get(name, [])):
+            if value in original_units and value not in referenced:
+                referenced.append(value)
+    by_name = {}
+    for unit in units:
+        by_name.setdefault((unit.get("kind"), unit.get("name")), unit["uid"])
+    taken = set()
+    for unit in original_units.values():
+        uid = by_name.get((unit.get("kind"), unit.get("name")))
+        if uid is not None:
+            taken.add(uid)
+    free = sorted((unit for unit in units if unit["uid"] not in taken),
+                  key=lambda unit: (unit.get("name") or "", unit["uid"]))
+    mapping = {}
+    for old in referenced:
+        unit = original_units[old]
+        new = by_name.get((unit.get("kind"), unit.get("name")))
+        if new is None:
+            new = next((u["uid"] for u in free if u.get("kind") == unit.get("kind") and u["uid"] not in taken), None)
+            if new is None:
+                raise Refusal(f"правила ссылаются на {unit.get('kind')} «{unit.get('name')}» ({old}), "
+                              f"а у стенда нет такого объекта и нет свободного объекта этого вида")
+            taken.add(new)
+        mapping[old] = new
+    return mapping
+
+
 def build_fixture(original, units, me, stand_users=None, backend_users=None):
     result = copy.deepcopy(original)
     validate_unit_links(units, original)
     result["units"] = copy.deepcopy(units)
     result["timezone"] = me["timezone"]
     result["me"] = {"userId": me["userId"]}
+    mapping = rule_unit_mapping(original, units)
+    for name in RULE_SECTIONS:
+        if name in result:
+            result[name] = replace_strings(result[name], mapping)
 
     clear_role_rights(result["access"].get("roles", []))
     users = result["access"]["users"]
@@ -302,8 +368,9 @@ def version_locations(value, path=()):
 def stale_references(original, fixture):
     """Пути в оставленных разделах, где стоит uid исходного набора, которого нет у бакенда.
 
-    Разделы rules, journal и другие генератор не пересчитывает: соответствия исходных uid
-    и uid стенда нет. Их тесты бакенд сейчас не объявляет, поэтому это предупреждение, а не отказ.
+    Разделы RULE_SECTIONS генератор пересчитывает (rule_unit_mapping); journal и другие — нет:
+    соответствия исходных uid и uid стенда для них нет. Их тесты бакенд сейчас не объявляет,
+    поэтому это предупреждение, а не отказ.
     """
     stale = {unit["uid"] for unit in original.get("units", [])} - {unit["uid"] for unit in fixture["units"]}
     counts = Counter()
@@ -339,6 +406,9 @@ def print_summary(original, fixture):
             print(f"{name}: оставлен как в исходном наборе ({len(value)} ключей)")
         else:
             print(f"{name}: оставлен как в исходном наборе")
+    names = {unit["uid"]: unit.get("name") for unit in original.get("units", []) + fixture["units"]}
+    for old, new in rule_unit_mapping(original, fixture["units"]).items():
+        print(f"правила: «{names.get(old)}» {old} → «{names.get(new)}» {new}")
     stale = stale_references(original, fixture)
     if stale:
         print(f"ПРЕДУПРЕЖДЕНИЕ: в оставленных разделах {sum(stale.values())} ссылок на uid исходного набора, которых нет у бакенда:")

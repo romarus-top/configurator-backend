@@ -45,6 +45,10 @@ type Config struct {
 	// TestStandFixture — CONFIGURATOR_TEST_STAND_FIXTURE: набор, роли и пользователи которого
 	// сброс стенда пишет в NGP (план 3.2, X17).
 	TestStandFixture string
+	// TestStandRules — CONFIGURATOR_TEST_STAND_RULES: набор, правила которого (rules, ruleVersions)
+	// и справочник сброс пишет в SharedKV (X22). На стенде — набор генератора scripts/stand-fixture.py:
+	// цели его правил — объекты стенда (ПС-2 приёмки 3.3). Пусто — TestStandFixture.
+	TestStandRules string
 	// TestLease и TestSkew — короткие сроки захвата для сценариев; читаются только при TestSupport.
 	TestLease time.Duration
 	TestSkew  time.Duration
@@ -128,6 +132,10 @@ func Load(getenv func(string) string, listen string) (Config, error) {
 	}
 	if path := getenv("CONFIGURATOR_TEST_STAND_FIXTURE"); path != "" {
 		cfg.TestStandFixture = path
+	}
+	cfg.TestStandRules = cfg.TestStandFixture
+	if path := getenv("CONFIGURATOR_TEST_STAND_RULES"); path != "" {
+		cfg.TestStandRules = path
 	}
 	missWait, err := missWait(getenv("CONFIGURATOR_MISS_WAIT"))
 	if err != nil {

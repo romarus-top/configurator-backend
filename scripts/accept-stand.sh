@@ -155,6 +155,9 @@ export CONFIGURATOR_DEV_LOGIN=1
 export CONFIGURATOR_VISIBILITY_ALL=1
 export CONFIGURATOR_TEST_SUPPORT=1
 export CONFIGURATOR_TEST_STAND=ngp
+# ПС-2 приёмки 3.3: правила набора сброс пишет из набора стенда — цели в нём пересчитаны на объекты стенда
+# (scripts/stand-fixture.py, rule_unit_mapping); тесты берут правила оттуда же.
+export CONFIGURATOR_TEST_STAND_RULES="$STAND_API/fixtures/one-domain.json"
 
 if [[ "$DRY_RUN" == 1 ]]; then
   echo "Окружение бакенда:"
@@ -173,6 +176,7 @@ if [[ "$DRY_RUN" == 1 ]]; then
   echo "  CONFIGURATOR_VISIBILITY_ALL=1"
   echo "  CONFIGURATOR_TEST_SUPPORT=1"
   echo "  CONFIGURATOR_TEST_STAND=ngp"
+  echo "  CONFIGURATOR_TEST_STAND_RULES=$CONFIGURATOR_TEST_STAND_RULES"
   echo "bin/configurator --listen 127.0.0.1:18081"
   echo "bin/configurator --listen 127.0.0.1:18082 (через --b-cmd чередователя)"
   echo "bin/alternator --listen 127.0.0.1:18080 --a http://127.0.0.1:18081 --b http://127.0.0.1:18082 --restart-after ${RESTART_AFTER:-100} --no-header-timeout --switch reset"

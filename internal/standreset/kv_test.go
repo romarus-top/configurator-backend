@@ -440,3 +440,36 @@ func TestKVResetKeepsRuleKeys(t *testing.T) {
 		}
 	}
 }
+
+// ПС-1 приёмки 3.3: справочник правил из fixturePatch применяет ResetCatalog (rulecomp.Restrict),
+// поэтому сброс стенда принимает его ключи; виду можно менять только actions и events.
+func TestKVResetAcceptsRuleCatalogPatch(t *testing.T) {
+	fixture := `{"kinds":[{"kind":"camera","schema":{"type":"object"},"actions":[{"id":"record","params":{"properties":{"afterSec":{}}}},{"id":"preset"}],"events":[{"id":"motion"}]},{"kind":"server","actions":[]}]}`
+	kv := newKV(newMemKV())
+	kv.RulesFixture = []byte(fixture)
+	for _, patch := range []string{
+		`{"kinds":[{"kind":"camera","schema":{"type":"object"},"actions":[{"id":"record","params":{"properties":{"afterSec":{}}}}],"events":[{"id":"motion"}]},{"kind":"server","actions":[]}]}`,
+		`{"kinds":[{"kind":"camera","schema":{"type":"object"},"actions":[{"id":"record","params":{"properties":{}}}],"events":[]}]}`,
+		`{"reference":{"ruleActions":[],"ruleStarts":["manual"],"ruleConditions":[],"ruleControls":[],"ruleChecks":[{"what":"online"}],"ruleFeatures":[],"templateVars":[],"ruleTargets":{"areas":[],"fromEvent":false}}}`,
+		`{"reference":{"capabilities":{"features":[]},"ruleActions":[]}}`,
+	} {
+		if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); err != nil {
+			t.Errorf("%s: %v", patch, err)
+		}
+	}
+	for _, patch := range []string{
+		`{"kinds":[{"kind":"camera","schema":{"type":"string"},"actions":[],"events":[]}]}`,
+		`{"kinds":[{"kind":"camera","actions":[],"events":[]}]}`,
+		`{"kinds":[{"kind":"relay","actions":[]}]}`,
+		`{"kinds":{}}`, `{"kinds":[1]}`,
+		`{"reference":{"limits":{}}}`, `{"reference":{"ruleCrossDomainActions":["preset"]}}`,
+		`{"reference":{"ruleTargets":{"areaLayouts":{}}}}`, `{"reference":{"ruleActions":{}}}`,
+	} {
+		if err := kv.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); !errors.Is(err, ErrBadPatch) {
+			t.Errorf("%s: err = %v, ожидали ErrBadPatch", patch, err)
+		}
+	}
+	if err := newKV(newMemKV()).Reset(t.Context(), "one-domain", json.RawMessage(`{"kinds":[]}`), ""); !errors.Is(err, ErrBadPatch) {
+		t.Errorf("kinds без набора правил: err = %v, ожидали ErrBadPatch", err)
+	}
+}

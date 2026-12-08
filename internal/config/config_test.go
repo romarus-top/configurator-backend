@@ -345,3 +345,22 @@ func TestMissWait(t *testing.T) {
 		}
 	}
 }
+
+// ПС-2 приёмки 3.3: правила стенда — из набора стенда, права — из своего набора.
+func TestStandRulesFixtureDefaultsToStandFixture(t *testing.T) {
+	cfg, err := Load(func(string) string { return "" }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.TestStandRules != cfg.TestStandFixture {
+		t.Fatalf("TestStandRules = %q, want %q", cfg.TestStandRules, cfg.TestStandFixture)
+	}
+	env := map[string]string{"CONFIGURATOR_TEST_STAND_RULES": ".run/stand-c/api/fixtures/one-domain.json"}
+	cfg, err = Load(func(k string) string { return env[k] }, "127.0.0.1:18081")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.TestStandRules != ".run/stand-c/api/fixtures/one-domain.json" || cfg.TestStandFixture != "tests/fakengp/data/one-domain.json" {
+		t.Fatalf("TestStandRules = %q, TestStandFixture = %q", cfg.TestStandRules, cfg.TestStandFixture)
+	}
+}

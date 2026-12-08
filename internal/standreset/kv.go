@@ -66,6 +66,9 @@ type KV struct {
 	// Aliases получает псевдонимы детекторов из записи состояния при каждом чтении State
 	// (В-84); main передаёт их в extid.SetAliases. nil — псевдонимы не применяются.
 	Aliases func(map[string]string)
+	// RulesFixture — набор правил стенда (тот же, что у Rules.Fixture): по его kinds сброс проверяет
+	// kinds из fixturePatch (ПС-1 приёмки 3.3). nil — kinds в fixturePatch стенд отклоняет.
+	RulesFixture []byte
 	// Now — часы для поля at; по умолчанию time.Now.
 	Now func() time.Time
 	// Sleep — пауза между попытками коммита; по умолчанию таймер, прерываемый ctx.
@@ -127,7 +130,7 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 	if fixture != "one-domain" {
 		return ErrUnknownFixture
 	}
-	applied, err := parseStandPatch(patch)
+	applied, err := parseStandPatch(patch, k.RulesFixture)
 	if err != nil {
 		return err
 	}
@@ -296,8 +299,10 @@ var standEmptyAccessPatch = map[string]bool{"catalogs": true, "groups": true, "s
 // standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds (В-81) и stand.exportGrant (В-114) — в состояние,
 // reference.capabilities.features — в запись access/reference, пустые access.catalogs/groups/streamGrants — без действия (ПС-5).
 // exports загружает после сброса httpapi (ExportFixtureImporter), здесь проверяется только форма.
+// Справочник правил — kinds и ключи standRuleCatalogPatch в reference — применяет после сброса
+// ResetCatalog (rulecomp.Restrict); здесь проверяется, что сверх него патч ничего не меняет (ПС-1 приёмки 3.3).
 // Остальное (units, stand.exportFail) стенд пока отклоняет, а не делает вид, что применил.
-func parseStandPatch(patch json.RawMessage) (standPatch, error) {
+func parseStandPatch(patch json.RawMessage, rulesFixture []byte) (standPatch, error) {
 	var applied standPatch
 	if len(patch) == 0 || string(patch) == "null" {
 		return applied, nil
@@ -328,6 +333,12 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 				return applied, ErrBadPatch
 			}
 			for inner, value := range reference {
+				if standRuleCatalogPatch[inner] {
+					if !ruleCatalogValue(inner, value) {
+						return applied, ErrBadPatch
+					}
+					continue
+				}
 				if inner != "capabilities" {
 					return applied, ErrBadPatch
 				}
@@ -342,6 +353,10 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 					}
 					applied.features = &features
 				}
+			}
+		case name == "kinds":
+			if !catalogOnlyKinds(raw, rulesFixture) {
+				return applied, ErrBadPatch
 			}
 		case name == "access":
 			var lists map[string]json.RawMessage
@@ -381,6 +396,101 @@ func parseStandPatch(patch json.RawMessage) (standPatch, error) {
 		}
 	}
 	return applied, nil
+}
+
+// standRuleCatalogPatch — ключи reference из fixturePatch, которые применяет rulecomp.Restrict.
+var standRuleCatalogPatch = map[string]bool{
+	"ruleStarts": true, "ruleActions": true, "ruleConditions": true, "ruleControls": true,
+	"ruleChecks": true, "ruleFeatures": true, "templateVars": true, "ruleTargets": true,
+}
+
+// ruleCatalogValue проверяет форму ключа справочника правил: список, а у ruleTargets —
+// только areas и fromEvent (areaLayouts Restrict не применяет).
+func ruleCatalogValue(name string, raw json.RawMessage) bool {
+	if name != "ruleTargets" {
+		var items []json.RawMessage
+		return json.Unmarshal(raw, &items) == nil && items != nil
+	}
+	var targets map[string]json.RawMessage
+	if json.Unmarshal(raw, &targets) != nil {
+		return false
+	}
+	for key, value := range targets {
+		switch key {
+		case "areas":
+			var areas []string
+			if json.Unmarshal(value, &areas) != nil || areas == nil {
+				return false
+			}
+		case "fromEvent":
+			var fromEvent bool
+			if json.Unmarshal(value, &fromEvent) != nil {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// catalogOnlyKinds — у каждого вида из патча относительно набора правил изменены только actions
+// и events: их применяет Restrict, а схему и прочее (модели камер у подделки) стенд не меняет.
+func catalogOnlyKinds(raw json.RawMessage, rulesFixture []byte) bool {
+	if rulesFixture == nil {
+		return false
+	}
+	var set struct {
+		Kinds []map[string]json.RawMessage `json:"kinds"`
+	}
+	var kinds []map[string]json.RawMessage
+	if json.Unmarshal(rulesFixture, &set) != nil || json.Unmarshal(raw, &kinds) != nil || kinds == nil {
+		return false
+	}
+	byID := map[string]map[string]json.RawMessage{}
+	for _, kind := range set.Kinds {
+		byID[kindName(kind)] = kind
+	}
+	for _, kind := range kinds {
+		if kind == nil {
+			return false
+		}
+		before, ok := byID[kindName(kind)]
+		if !ok {
+			return false
+		}
+		for key := range mergedKeys(before, kind) {
+			if key == "actions" || key == "events" {
+				continue
+			}
+			a, inBefore := before[key]
+			b, inPatch := kind[key]
+			if inBefore != inPatch || !sameJSON(a, b) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func kindName(kind map[string]json.RawMessage) string {
+	var name string
+	if json.Unmarshal(kind["kind"], &name) == nil && name != "" {
+		return name
+	}
+	_ = json.Unmarshal(kind["id"], &name)
+	return name
+}
+
+func mergedKeys(a, b map[string]json.RawMessage) map[string]bool {
+	keys := map[string]bool{}
+	for key := range a {
+		keys[key] = true
+	}
+	for key := range b {
+		keys[key] = true
+	}
+	return keys
 }
 
 // withReferenceFeatures заменяет признаки записи access/reference в записях сброса.

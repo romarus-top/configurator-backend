@@ -1,3 +1,4 @@
+import copy
 import importlib.util
 import io
 import json
@@ -22,6 +23,13 @@ NEW_DOMAIN = "46fbf83c-eb6d-4913-9fa1-653b5a277358"
 NEW_SERVER = "140d9fa4-0000-4000-8000-000000000001"
 NEW_ARCHIVE = "240d9fa4-0000-4000-8000-000000000001"
 NEW_CAMERA = "340d9fa4-0000-4000-8000-000000000001"
+OLD_SERVER = "20000001-0000-4000-8000-000000000000"
+OLD_ENTRY = "30000013-0000-4000-8000-000000000000"
+OLD_PARKING = "30000038-0000-4000-8000-000000000000"
+NEW_CAMERA_2 = "340d9fa4-0000-4000-8000-000000000002"
+NEW_CAMERA_3 = "340d9fa4-0000-4000-8000-000000000003"
+RULE = "70000001-0000-4000-8000-000000000000"
+ROLE = "80000004-0000-4000-8000-000000000000"
 OLD_USER = "90000001-0000-4000-8000-000000000000"
 NEW_USER = "940d9fa4-0000-4000-8000-000000000001"
 
@@ -198,6 +206,52 @@ class StandFixtureTests(unittest.TestCase):
         result["journal"].append({"id": "old", "deviceId": OLD_DOMAIN})
         stale = stand_fixture.stale_references(original, result)
         self.assertEqual({"journal[].deviceId": 1}, dict(stale))
+
+    def rules_fixture(self):
+        original = original_fixture()
+        original["units"] += [
+            {"uid": OLD_SERVER, "kind": "server", "name": "Сервер — Офис", "parentId": None, "version": "1", "properties": {}},
+            {"uid": OLD_ENTRY, "kind": "camera", "name": "Главный вход", "parentId": None, "version": "1", "properties": {}},
+            {"uid": OLD_PARKING, "kind": "camera", "name": "Парковка", "parentId": None, "version": "1", "properties": {}},
+        ]
+        target = lambda *uids: {"include": [{"uid": u} for u in uids], "exclude": [], "gone": ["Купол 1"], "fromEvent": False}
+        rule = {
+            "id": RULE, "name": "Охрана", "serverId": OLD_SERVER,
+            "triggers": [{"source": "unit", "kinds": ["camera"], "event": "motion", "target": {"include": [{"area": "domain", "uid": OLD_DOMAIN}], "exclude": [], "gone": [], "fromEvent": False}}],
+            "steps": [{"type": "unitAction", "action": "record", "target": target(OLD_ENTRY, OLD_PARKING), "params": {"minutes": 5}},
+                      {"control": "ask", "roleId": ROLE, "yes": []}],
+        }
+        original["rules"] = [rule]
+        original["ruleVersions"] = [{"ruleId": RULE, "number": 1, "rule": copy.deepcopy(rule)}]
+        original["ruleFires"] = [{"ruleId": RULE, "steps": [{"target": OLD_PARKING}]}]
+        return original
+
+    def rules_units(self):
+        return backend_units() + [
+            {"uid": NEW_CAMERA_3, "kind": "camera", "name": "Камера 3", "parentId": None, "domainId": NEW_DOMAIN, "version": "6.1", "properties": {}},
+            {"uid": NEW_CAMERA_2, "kind": "camera", "name": "Камера 2", "parentId": None, "domainId": NEW_DOMAIN, "version": "6.1", "properties": {}},
+        ]
+
+    def test_rule_uids_follow_stand_units(self):
+        # ПС-2 приёмки 3.3: правила набора ссылаются на объекты стенда — тем же видом и именем,
+        # иначе — свободным объектом того же вида по порядку имён.
+        result = stand_fixture.build_fixture(self.rules_fixture(), self.rules_units(), me_body())
+
+        rule = result["rules"][0]
+        self.assertEqual(NEW_SERVER, rule["serverId"])
+        self.assertEqual(NEW_DOMAIN, rule["triggers"][0]["target"]["include"][0]["uid"])
+        self.assertEqual([NEW_CAMERA, NEW_CAMERA_2], [i["uid"] for i in rule["steps"][0]["target"]["include"]])
+        self.assertEqual(["Купол 1"], rule["steps"][0]["target"]["gone"])
+        self.assertEqual(ROLE, rule["steps"][1]["roleId"])
+        self.assertEqual(RULE, rule["id"])
+        self.assertEqual(rule, result["ruleVersions"][0]["rule"])
+        self.assertEqual(NEW_CAMERA_2, result["ruleFires"][0]["steps"][0]["target"])
+        self.assertEqual({}, dict(stand_fixture.stale_references(self.rules_fixture(), result)))
+
+    def test_rule_uid_without_stand_unit_of_its_kind_is_refused(self):
+        units = [u for u in self.rules_units() if u["uid"] not in (NEW_CAMERA_2, NEW_CAMERA_3)]
+        with self.assertRaisesRegex(stand_fixture.Refusal, "Парковка"):
+            stand_fixture.build_fixture(self.rules_fixture(), units, me_body())
 
     def test_dangling_unit_reference_is_refused(self):
         units = backend_units()
