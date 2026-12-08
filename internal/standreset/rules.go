@@ -48,7 +48,9 @@ type Rules struct {
 }
 
 // ruleServerFields — поля Rule, которые ставит сервер; в Record.Content их нет (internal/rules/record.go).
-var ruleServerFields = []string{"id", "version", "order", "status", "createdAt", "createdBy", "changedAt", "changedBy"}
+// mute — тоже не RuleContent: с ним в содержимом updateRules отклоняет правило набора (ПП-1 приёмки 3.3).
+// У правил набора mute — null, а не-null приглушение бакенд не поддерживает (В-150), поэтому в Record.Mute не переносим.
+var ruleServerFields = []string{"id", "version", "order", "status", "createdAt", "createdBy", "changedAt", "changedBy", "mute"}
 
 type fixtureRules struct {
 	Rules        []map[string]any `json:"rules"`

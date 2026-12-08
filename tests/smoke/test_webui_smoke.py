@@ -28,17 +28,23 @@ class WebuiSmokeTest(unittest.TestCase):
             check_dom(fixture("forbidden-rail.html")),
             [
                 "В .rail нет раздела «Оборудование».",
-                "В .rail есть скрытые разделы: Автоматизация, Журнал.",
+                "В .rail есть скрытые разделы: Журнал.",
             ],
         )
 
     def test_rail_needs_access_section(self):
         # С 3.2 бакенд объявляет getAccess: WebUI показывает раздел «Права».
         self.assertEqual(
-            check_dom(fixture("ready.html").replace("<button>Оборудование</button>", "<button>Оборудование</button><button>Права</button>")),
+            check_dom(fixture("ready.html")),
             [],
         )
         self.assertIn("В .rail нет раздела «Права».", check_dom(fixture("no-access-rail.html")))
+
+    def test_rail_needs_automation_section(self):
+        # С 3.3 бакенд объявляет операции правил: WebUI показывает раздел «Автоматизация» (ПП-1 приёмки 3.3).
+        self.assertIn("В .rail нет раздела «Автоматизация».", check_dom(fixture("no-access-rail.html")))
+        no_automation = fixture("ready.html").replace("<button>Автоматизация</button>", "")
+        self.assertEqual(check_dom(no_automation), ["В .rail нет раздела «Автоматизация»."])
 
     def test_bk_warn_fails(self):
         self.assertEqual(
@@ -99,6 +105,23 @@ class WebuiSmokeTest(unittest.TestCase):
                 "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
             ],
         )
+
+    def test_console_rule_post_422_is_allowed(self):
+        # ПП-2 приёмки 3.3: мастер камеры создаёт правило записи с afterSec вне схемы record.
+        errors, allowed = self.production("console_report", self.network_events("POST", "/rules", 422))
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            allowed,
+            [
+                "INFO допуск: POST /rules → 422 — правило записи по движению из мастера камеры "
+                "(запрос api/requests/2026-12-08-191729Z-ngp-webui-rules-undeclared-request.md)"
+            ],
+        )
+
+    def test_console_rule_put_422_is_error(self):
+        errors, allowed = self.production("console_report", self.network_events("PUT", "/rules/x", 422))
+        self.assertEqual(allowed, [])
+        self.assertEqual(len(errors), 1)
 
     def test_console_discovery_allows_request_id_match(self):
         events = self.network_events()

@@ -1430,7 +1430,8 @@ prototypes:
     # Срез — 69 операций: 61 из 3.2 и восемь операций правил (раздел 2.2); testRule, retryRuleFire, listRulePrompts,
     # answerRulePrompt — owner-pending (П-33-2, П-33-3). Справочник правил — W/p33_rule_catalog.json (раздел 2.3).
     # Эталон — образец с этим срезом и справочником (simulate_caps.py --rule-catalog p33_rule_catalog.json).
-    state: draft
+    # accepted-fake — владелец, 2026-12-08 (волна ПП, после П1, П2, ПЗ и ПС); храповик passed-3.3.txt.
+    state: accepted-fake
     baseline: docs/dev-notes/работа/simulate_caps.p33-plan.out.txt
     scenarios: [tests/scenarios]
     capabilities: {operations: [getMe, getReference, stream, listUnits, getUnit, getTreeChildren, getTreePaths, listKinds, getKind, getUnitSchema, putStreamWatch, patchUnit, listOperations, createOperation, getOperation, cancelOperation, retryFailedOperation, revertOperation, redoOperation, createUnits, deleteUnit, deleteObjects, getCreatable, validateUnits, moveUnit, runUnitAction, runKindAction, getExportGrant, getUnitTimeline, listUnitBookmarks, createUnitBookmark, fetchUnitArchive, putUnitPtz, deleteUnitPtz, putUnitPreset, deleteUnitPreset, getUnitRecordingDays, listUnitPosRaw, checkExport, listExports, createExport, getExportReference, getExport, deleteExport, cancelExport, retryExport, getExportFileLink, getDiscovery, startDiscovery, stopDiscovery, listLicenses, getAccess, listAccessUsers, listAccessGroups, listAccessHistory, listAccessCellHistory, listRoleObjects, applyAccess, getAccessPolicy, patchAccessPolicy, unlockAccessUser, listRules, getRule, listRuleVersions, createRule, putRule, updateRules, reorderRules, runRule], features: [exportVideo, exportFrame, exportLiveFrame, exportMultiCamera, exportSingleFile, exportPassword]}

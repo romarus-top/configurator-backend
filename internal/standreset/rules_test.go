@@ -379,3 +379,24 @@ func TestStandResetRestoresDeletedRuleSilently(t *testing.T) {
 		t.Fatalf("сброс вернул правило с событием: %v", events.messages[1:])
 	}
 }
+
+// ПП-1 (приёмка 3.3): mute — поле Rule, а не RuleContent (C/api/openapi.json, схема RuleContent).
+// Сброс не кладёт его в Record.Content, иначе updateRules отклоняет правило набора как
+// «неизвестное поле правила» (internal/rules/read.go:295-298) — VALIDATION_FAILED вместо записи.
+func TestResetRuleContentHasNoServerFields(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	records, _ := readRuleKV(t, ctx, store.Conn)
+	if len(records) == 0 {
+		t.Fatal("сброс не записал правил")
+	}
+	for id, rec := range records {
+		for _, k := range []string{"mute", "id", "version", "order", "status", "createdAt", "createdBy", "changedAt", "changedBy"} {
+			if _, ok := rec.Content[k]; ok {
+				t.Errorf("%s: в Record.Content есть серверное поле %q", id, k)
+			}
+		}
+	}
+}

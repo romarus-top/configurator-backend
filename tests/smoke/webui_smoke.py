@@ -14,9 +14,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 
-FORBIDDEN_SECTIONS = ("Автоматизация", "Журнал")
+FORBIDDEN_SECTIONS = ("Журнал",)
 # С 3.2 бакенд объявляет getAccess, и WebUI показывает раздел «Права».
-REQUIRED_SECTIONS = ("Оборудование", "Права")
+# С 3.3 — операции правил, и WebUI показывает раздел «Автоматизация» (ПП-1 приёмки 3.3).
+REQUIRED_SECTIONS = ("Оборудование", "Права", "Автоматизация")
 READY_EXPRESSION = "window.appReadyDone === true && document.querySelector('#tree .n') !== null"
 DOM_EXPRESSION = "document.documentElement.outerHTML"
 VOID_ELEMENTS = {
@@ -239,6 +240,16 @@ def console_report(events):
                             "(запрос api/requests/2026-11-15-072855Z-ngp-discovery-without-can-request.md)"
                         )
                         break
+                # ../consolem/index.html:38035-38048 — мастер камеры создаёт правило записи по движению
+                # с record.afterSec; схему действия (ActionDescriptor.params) WebUI не смотрит, а справочник 3.3
+                # объявляет у record только duration: min — 422 NOT_SUPPORTED (ПП-2 приёмки 3.3).
+                if request.get("method") == "POST" and response.get("status") == 422 and path == "/rules":
+                    discovery = True
+                    allowed.append(
+                        "INFO допуск: POST /rules → 422 — правило записи по движению из мастера камеры "
+                        "(запрос api/requests/2026-12-08-191729Z-ngp-webui-rules-undeclared-request.md)"
+                    )
+                    break
                 # ../consolem/api/BACKEND.md:288 — PUT watch не тому экземпляру — 404, форма переоткрывает
                 # поток с ?watch=. За чередователем стенда так уходит около половины PUT (ADR-019).
                 if request.get("method") == "PUT" and response.get("status") == 404:
