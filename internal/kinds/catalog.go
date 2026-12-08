@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
+
+	"configurator-backend/internal/rulecomp"
 )
 
 //go:embed data/kinds.json
@@ -32,14 +34,18 @@ type catalogKind struct {
 }
 
 var embeddedCatalog = func() *Catalog {
-	catalog, err := Load()
+	raw, err := applyRuleCatalog(embeddedKinds, rulecomp.Catalog())
+	if err != nil {
+		panic(fmt.Sprintf("справочник правил в kinds.json: %v", err))
+	}
+	catalog, err := Load(raw)
 	if err != nil {
 		panic(fmt.Sprintf("разобрать встроенный kinds.json: %v", err))
 	}
 	return catalog
 }()
 
-// Default — каталог из встроенного kinds.json; один на процесс, разобран при запуске.
+// Default — каталог из встроенного kinds.json со справочником правил rulecomp (X23); один на процесс.
 func Default() *Catalog {
 	return embeddedCatalog
 }

@@ -103,3 +103,29 @@ func TestReferenceSectionsObjectsAndExport(t *testing.T) {
 		t.Errorf("sections = %v, ожидали %v", got, want)
 	}
 }
+
+// X23 (план 3.3, раздел 2.3): GET /reference отдаёт справочник правил среза rulecomp, а не набора.
+func TestReferenceRuleCatalogIsSlice(t *testing.T) {
+	m := getReferenceBody(t)
+	for key, want := range map[string]any{
+		"ruleStarts":   []any{"event", "manual"},
+		"ruleFeatures": []any{"whenAny"},
+	} {
+		var got any
+		if err := json.Unmarshal(m[key], &got); err != nil {
+			t.Fatalf("%s: %v", key, err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s = %v; ожидалось %v", key, got, want)
+		}
+	}
+	var targets struct {
+		Areas []string `json:"areas"`
+	}
+	if err := json.Unmarshal(m["ruleTargets"], &targets); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(targets.Areas, []string{"folder", "domain"}) {
+		t.Errorf("ruleTargets.areas = %v; server не объявляем (план 3.3, раздел 2.3)", targets.Areas)
+	}
+}

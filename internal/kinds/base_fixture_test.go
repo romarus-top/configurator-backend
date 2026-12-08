@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -80,6 +81,30 @@ func TestNewFieldsFromPinFixture(t *testing.T) {
 		}
 		if !reflect.DeepEqual(gotSchema.Properties[np.name], want) {
 			t.Errorf("%s.schema.properties.%s = %v; ожидалось %v", np.kind, np.name, gotSchema.Properties[np.name], want)
+		}
+	}
+	// NEW_EVENTS: событие вида — как в наборе пина (план 3.3, X23).
+	for key := range newEvents {
+		kind, id, _ := strings.Cut(key, "/")
+		var pinKind, gotKind struct {
+			Events []map[string]any `json:"events"`
+		}
+		_ = json.Unmarshal(find(pin.Kinds, kind)["events"], &pinKind.Events)
+		_ = json.Unmarshal(find(catalog.Items, kind)["events"], &gotKind.Events)
+		pick := func(events []map[string]any) map[string]any {
+			for _, event := range events {
+				if event["id"] == id {
+					return event
+				}
+			}
+			return nil
+		}
+		want := pick(pinKind.Events)
+		if want == nil {
+			t.Fatalf("в наборе пина у %s нет события %s", kind, id)
+		}
+		if got := pick(gotKind.Events); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s.events[%s] = %v; ожидалось %v", kind, id, got, want)
 		}
 	}
 	for _, nf := range newFields {

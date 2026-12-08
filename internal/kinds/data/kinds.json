@@ -670,6 +670,17 @@
           }
         },
         {
+          "id": "license.ok",
+          "label": {
+            "key": "event.license.ok",
+            "text": "Лицензия: связь с сервером лицензий восстановлена",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "view"
+          }
+        },
+        {
           "id": "load.high",
           "label": {
             "key": "event.load.high",
@@ -3667,6 +3678,28 @@
           "right": {
             "level": "FULL"
           }
+        },
+        {
+          "id": "face.detected",
+          "label": {
+            "key": "event.face.detected",
+            "text": "Лицо обнаружено",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
+        },
+        {
+          "id": "plate.recognized",
+          "label": {
+            "key": "event.plate.recognized",
+            "text": "Номер распознан",
+            "lang": "ru"
+          },
+          "right": {
+            "level": "FULL"
+          }
         }
       ],
       "x-ui-category": [
@@ -4059,7 +4092,37 @@
             "readOnly": true
           }
         }
-      }
+      },
+      "events": [
+        {
+          "id": "det.triggered",
+          "label": {
+            "key": "event.det.triggered",
+            "text": "Детектор сработал",
+            "lang": "ru"
+          },
+          "ends": true,
+          "alarm": false,
+          "params": {
+            "type": "object",
+            "properties": {
+              "event": {
+                "type": "string",
+                "x-label": {
+                  "key": "field.event.det.triggered.event",
+                  "text": "Событие камеры",
+                  "lang": "ru"
+                },
+                "description": "С профиля vms.detector/1 1.10. Код события камеры, которое поднял детектор (motion, fire, face.list…). Нет поля — детектор не назвал"
+              }
+            }
+          },
+          "right": {
+            "class": "cam",
+            "level": "FULL"
+          }
+        }
+      ]
     },
     {
       "kind": "storage",

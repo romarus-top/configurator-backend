@@ -60,6 +60,17 @@ NEW_PROPERTIES = (
     ("server", "logLevel"),
 )
 
+# События видов из набора пина (план 3.3, раздел 2.3, X23): только события справочника правил
+# internal/rulecomp/data/rule_catalog.json, которых нет в базовой ревизии. Остальные новые события пина
+# не объявляем: бакенд их не порождает. Порядок — как в наборе пина.
+NEW_EVENTS = (
+    # ../ngp.axxon пары — docs/dev-notes/ngp-ответы-3.3.md:483-484, :488, :499
+    ("camera", "face.detected"),
+    ("camera", "plate.recognized"),
+    ("server", "license.ok"),
+    ("det", "det.triggered"),
+)
+
 # Версии профилей выше базовой ревизии (план 1.3б, раздел 2.3; В-86, В-87): версия и имена полей,
 # которые эта версия добавляет. Поля старших версий (сервер 1.4–1.5, том 1.3–1.6) не объявляются.
 PROFILE_VERSIONS = {
@@ -267,6 +278,19 @@ def apply_new_properties(items, pin_fixture):
         }
 
 
+def apply_new_events(items, pin_fixture):
+    pin_kinds = {kind["kind"]: kind for kind in pin_fixture["kinds"]}
+    for code, event_id in NEW_EVENTS:
+        source = {event["id"]: event for event in pin_kinds[code].get("events", [])}
+        if event_id not in source:
+            raise ValueError(f"в наборе пина у вида {code} нет события {event_id}")
+        item = next(item for item in items if item["kind"] == code)
+        events = {event["id"]: event for event in item.get("events", [])}
+        events[event_id] = deepcopy(source[event_id])
+        order = [event["id"] for event in pin_kinds[code]["events"] if event["id"] in events]
+        item["events"] = [events[i] for i in order + [i for i in events if i not in order]]
+
+
 def apply_profile_versions(profiles, pin_fixture):
     pin_profiles = {profile["id"]: profile for profile in pin_fixture["profiles"]}
     for profile in profiles:
@@ -322,6 +346,7 @@ def extract(fixture, pin_fixture=None):
     if pin_fixture is not None:
         apply_new_fields(items, pin_fixture)
         apply_new_properties(items, pin_fixture)
+        apply_new_events(items, pin_fixture)
 
     for item in items:
         if item["kind"] == "storage":

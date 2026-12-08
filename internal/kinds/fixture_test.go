@@ -139,6 +139,11 @@ type fixtureID struct {
 	ID string `json:"id"`
 }
 
+// newEvents — NEW_EVENTS генератора scripts/kinds-extract.py (план 3.3, X23).
+var newEvents = map[string]bool{
+	"camera/face.detected": true, "camera/plate.recognized": true, "server/license.ok": true, "det/det.triggered": true,
+}
+
 func TestKindsMatchFixture(t *testing.T) {
 	catalog, fixture, _ := readKindsFixture(t)
 
@@ -241,7 +246,9 @@ func TestKindsMatchFixture(t *testing.T) {
 				}
 			})
 
-			if gotEvents := fixtureIDs(got.Events); !slices.Equal(gotEvents, fixtureIDs(want.Events)) {
+			// План 3.3, X23: события справочника правил из набора пина (NEW_EVENTS) — сверяет TestNewFieldsFromPinFixture.
+			gotEvents := slices.DeleteFunc(fixtureIDs(got.Events), func(id string) bool { return newEvents[code+"/"+id] })
+			if !slices.Equal(gotEvents, fixtureIDs(want.Events)) {
 				t.Errorf("events[].id = %v; ожидалось %v", gotEvents, fixtureIDs(want.Events))
 			}
 			t.Run("план 1.3, раздел 2.3: только реализованные команды и capabilities", func(t *testing.T) {

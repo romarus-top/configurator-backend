@@ -4,6 +4,8 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+
+	"configurator-backend/internal/rulecomp"
 )
 
 //go:embed reference.json
@@ -78,7 +80,35 @@ func Reference() ([]byte, error) {
 		return nil, err
 	}
 	m["capabilities"] = c
+	if err := putRuleCatalog(m); err != nil {
+		return nil, err
+	}
 	return json.Marshal(m)
+}
+
+// ruleKeys — ключи Reference, которые задаёт справочник правил среза (план 3.3, раздел 2.3, X23).
+var ruleKeys = []string{"ruleStarts", "ruleActions", "ruleConditions", "ruleControls", "ruleChecks",
+	"ruleTargets", "ruleFeatures", "templateVars"}
+
+// putRuleCatalog заменяет справочник правил набора справочником rulecomp: тот же справочник
+// проверяет правило (rulecomp.Check), поэтому объявленное и принимаемое не расходятся.
+func putRuleCatalog(m map[string]json.RawMessage) error {
+	raw, err := json.Marshal(rulecomp.Catalog().Reference)
+	if err != nil {
+		return fmt.Errorf("справочник правил: %w", err)
+	}
+	var rules map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &rules); err != nil {
+		return fmt.Errorf("справочник правил: %w", err)
+	}
+	for _, key := range ruleKeys {
+		value, ok := rules[key]
+		if !ok {
+			return fmt.Errorf("в справочнике правил нет %s", key)
+		}
+		m[key] = value
+	}
+	return nil
 }
 
 // WatchMax возвращает limits.watchMax встроенного reference.
