@@ -22,6 +22,7 @@ import (
 	"configurator-backend/internal/oprec"
 	"configurator-backend/internal/oprun"
 	"configurator-backend/internal/problem"
+	"configurator-backend/internal/rules"
 	"configurator-backend/internal/serverinfo"
 	"configurator-backend/internal/unitver"
 )
@@ -37,7 +38,9 @@ type OperationService struct {
 	ServerInfo *serverinfo.Service
 	// Discovery проверяет и снимает находки candidateId при создании.
 	Discovery CandidateDiscovery
-	Now       func() time.Time
+	// Rules подключает удаление правил тем же deleteObjects и его идемпотентностью.
+	Rules *rules.Service
+	Now   func() time.Time
 	// Miss — ожидание индекса при промахе на пути записи (ADR-024); nil — не ждать.
 	Miss *MissWaiter
 }

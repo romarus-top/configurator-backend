@@ -68,11 +68,13 @@ type Record struct {
 	// Enabled — Rule.enabled; макрос пишется с тем же MacroMode.enabled.
 	Enabled bool `json:"enabled"`
 	// Order — Rule.order; на исполнение не влияет (ADR-031, свойство 2).
-	Order     int       `json:"order"`
-	CreatedAt time.Time `json:"createdAt"`
-	CreatedBy string    `json:"createdBy"`
-	ChangedAt time.Time `json:"changedAt"`
-	ChangedBy string    `json:"changedBy"`
+	Order int `json:"order"`
+	// Mute — приглушение записи Rule; nil означает JSON null. В RuleContent и историю не входит.
+	Mute      map[string]any `json:"mute,omitempty"`
+	CreatedAt time.Time      `json:"createdAt"`
+	CreatedBy string         `json:"createdBy"`
+	ChangedAt time.Time      `json:"changedAt"`
+	ChangedBy string         `json:"changedBy"`
 	// History — номер последней строки истории; 0 — истории нет.
 	History int `json:"history"`
 	// Refused — правка макроса мимо бакенда (В-147): Rule.status.state = refused с этой причиной.
@@ -114,7 +116,7 @@ type HistoryEntry struct {
 	By     string    `json:"by"`
 	// Note — RuleVersion.note как есть ({code, params}).
 	Note map[string]any `json:"note,omitempty"`
-	// Rule — полный снимок правила на момент строки в форме Rule контракта без status.
+	// Rule — полный снимок RuleContent на момент строки; status и служебные поля не входят.
 	Rule map[string]any `json:"rule"`
 	// Was — служебные поля для undo (changedAt, changedBy, logOnlySince до правки);
 	// наружу не выходят (C/tests/api-rules.js:105-113).

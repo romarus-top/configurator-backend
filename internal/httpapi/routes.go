@@ -17,12 +17,13 @@ import (
 	"configurator-backend/internal/ngp"
 	"configurator-backend/internal/problem"
 	"configurator-backend/internal/ptz"
+	"configurator-backend/internal/rules"
 	"configurator-backend/internal/sse"
 )
 
 // handlers — карта operationId → обработчик. Задачи 6, 10, 11, 12 и 13
 // дополняли её своими операциями.
-func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service, discoveryService *discovery.Service, accessService *access.Service, system Sessions) map[string]http.Handler {
+func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service, discoveryService *discovery.Service, accessService *access.Service, rulesService *rules.Service, system Sessions) map[string]http.Handler {
 	source = indexSourceOrUnavailable(source)
 	if catalog == nil {
 		catalog = kinds.Default()
@@ -62,6 +63,9 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 	for id, handler := range accessHandlers(accessService, sessions, system, source) {
 		h[id] = handler
 	}
+	for id, handler := range rulesHandlers(rulesService, sessions, system, source) {
+		h[id] = handler
+	}
 	h["listUnitPosRaw"] = listUnitPosRaw(conn, sessions, source)
 	h["listLicenses"] = listLicenses(conn, sessions, source)
 	for id, th := range testHandlers(tests, sessions, source) {
@@ -99,8 +103,8 @@ type router struct {
 	ready    http.Handler
 }
 
-func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service, discoveryService *discovery.Service, accessService *access.Service, system Sessions) *router {
-	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations, ptzService, archiveView, archiveFetch, exportService, discoveryService, accessService, system), declared: map[string]bool{}, sessions: sessions, ready: ready(source)}
+func newRouter(t *caps.Table, conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub, source IndexSource, catalog *kinds.Catalog, writer *UnitWriter, operations *OperationService, ptzService *ptz.Service, archiveView *archview.Service, archiveFetch *archfetch.Service, exportService *exports.Service, discoveryService *discovery.Service, accessService *access.Service, rulesService *rules.Service, system Sessions) *router {
+	r := &router{caps: t, handlers: handlers(conn, sessions, tests, hub, source, catalog, writer, operations, ptzService, archiveView, archiveFetch, exportService, discoveryService, accessService, rulesService, system), declared: map[string]bool{}, sessions: sessions, ready: ready(source)}
 	for _, id := range caps.Declared {
 		r.declared[id] = true
 	}

@@ -138,6 +138,12 @@ func (i *Index) lookup(uid string) (Entry, bool) {
 	return *entry, true
 }
 
+// DetectorAccessPoint возвращает точку доступа детектора из ListCameras для компилятора правил.
+func (i *Index) DetectorAccessPoint(uid string) string {
+	accessPoint, _ := i.detectorAP.get(uid)
+	return accessPoint
+}
+
 // detectorsOf — детекторы камеры по имени.
 func (i *Index) detectorsOf(cameraID string) []*Entry {
 	entries, _ := i.cameraDetectors.get(cameraID)
