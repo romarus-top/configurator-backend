@@ -13,6 +13,7 @@ package main
 //   tomb   — П-С-113: map-правка — modified без ключа rules/conditions, пустые camera_bindings.
 //   launch — П-С-115, П-С-116: LaunchMacro сразу после создания (окно), выключенный, несуществующий, два параллельных.
 //   check  — П-С-114 (часть): RecordCheck с depth 0, проверка по пустой и несуществующей группе, пустая камера.
+//   rights — П-С-118: роль с FULL на макрос и FORBID на камеру (p33_rights.go).
 //   clean  — удаление всех probe-p33-* (всегда последняя).
 
 import (
@@ -32,7 +33,7 @@ import (
 	"configurator-backend/internal/ngp"
 )
 
-var p33AllPhases = []string{"list", "noop", "tomb", "launch", "check", "clean"}
+var p33AllPhases = []string{"list", "noop", "tomb", "launch", "check", "rights", "clean"}
 
 const p33Prefix = "probe-p33-"
 
@@ -96,6 +97,8 @@ func (p *p33Probe) run(ph string) {
 		p.launch()
 	case "check":
 		p.check()
+	case "rights":
+		p.rights()
 	case "clean":
 		p.clean()
 	}

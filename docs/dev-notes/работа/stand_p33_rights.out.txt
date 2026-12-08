@@ -1,0 +1,34 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T12:50:50+05:00; фазы [rights clean]; узел подключения Node1
+
+=== rights
+[   0.00s] камера пробы: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0
+[   0.02s] ChangeMacros admin added m1, m2: OK за 17 мс
+[   0.07s] ChangeConfig добавление роли probe-p33r-125050: OK
+[   2.04s] SetGlobalPermissions default_macros_access=FORBID: OK
+[   2.08s] SetMacrosPermissions m1=FULL: OK
+[   2.10s] SetObjectPermissions камера FORBID: OK failed=[]
+[   2.17s] ChangeConfig добавление пользователя probe-p33u-125050: OK
+[   2.32s] вход пользователя пробы: OK
+[   2.32s] user ListMacros FULL: OK, всего 1; m1 виден=true, m2 виден=false
+[   2.32s] user BatchGetMacros [m1,m2]: OK, найдено 1, not_found=1 (m2 в not_found=true)
+[   2.33s] user ChangeMacros modified m1 (FULL на макрос, FORBID на камеру условия): OK
+[   2.33s]   admin читает m1: имя=probe-p33-125050-r-full-renamed
+[   2.33s] user ChangeMacros modified m2 (нет права на макрос): NotFound "Macro not found: 2327bf88-78a9-40c7-aab2-ca8a875b80b9"
+[   2.33s] user ChangeMacros removed m2 (нет права на макрос): NotFound "Macro not found: 2327bf88-78a9-40c7-aab2-ca8a875b80b9"
+[   2.34s] user ChangeMacros added m3 (default FORBID): PermissionDenied "Insufficient privileges to create macro!"
+[   2.85s] user LaunchMacro m1 (FULL на макрос, FORBID на камеру): OK
+[   2.85s] user LaunchMacro m2 (нет права): PermissionDenied "Insufficient privileges to launch macros!"
+[   2.88s] SetGlobalPermissions default_macros_access=FULL: OK
+[   2.89s] user ChangeMacros added m4 (default FULL): PermissionDenied "Insufficient privileges to create macro!"
+[   2.89s] user ChangeMacros modified m2 (default FULL, своего права нет): NotFound "Macro not found: 2327bf88-78a9-40c7-aab2-ca8a875b80b9"
+[   3.40s] user LaunchMacro m2 (default FULL): OK
+[   3.40s] ИТОГ П-С-118: ответы выше; исполнение после выхода пользователя и user_role не проверялись
+[   3.40s] rights: уборка ролей и пользователей: начало уборки
+[   3.43s] clean снимок: ролей=11 пользователей=390 ошибки=OK/OK
+[   3.44s] clean возврат ACL роли 27952044-5251-48cc-ae4e-e0c67efb3ef8: точек=1 OK failed=[]
+[   3.50s] clean ChangeConfig: ролей=1 пользователей=1 OK
+
+=== clean
+[   3.52s] ChangeMacros removed 2 пробных: OK за 17 мс
+[   3.52s] BatchGetMacros 2327bf88-78a9-40c7-aab2-ca8a875b80b9: not_found=[2327bf88-78a9-40c7-aab2-ca8a875b80b9]

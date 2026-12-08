@@ -1,0 +1,46 @@
+узел Node1, адрес 192.168.1.51:12827
+== -p33 2026-12-08T12:51:08+05:00; фазы [rights clean]; узел подключения Node1
+
+=== rights
+[   0.00s] камера пробы: hosts/Node1/DeviceIpint.1/SourceEndpoint.video:0:0
+[   0.02s] ChangeMacros admin added m1, m2: OK за 13 мс
+[   0.08s] ChangeConfig добавление роли probe-p33r-125108: OK
+[   0.11s] SetGlobalPermissions default_macros_access=FORBID: OK
+[   0.14s] SetMacrosPermissions m1=FULL: OK
+[   0.17s] SetObjectPermissions камера FORBID: OK failed=[]
+[   0.23s] ChangeConfig добавление пользователя probe-p33u-125108: OK
+[   0.38s] вход пользователя пробы: OK
+[   0.38s] user ListMacros FULL: OK, всего 1; m1 виден=true, m2 виден=false
+[   0.38s] user BatchGetMacros [m1,m2]: OK, найдено 1, not_found=1 (m2 в not_found=true)
+[   0.39s] user ChangeMacros modified m1 (FULL на макрос, FORBID на камеру условия): OK
+[   0.39s]   admin читает m1: имя=probe-p33-125108-r-full-renamed
+[   0.39s] user ChangeMacros modified m2 (нет права на макрос): NotFound "Macro not found: d74027e9-2c1a-4fdc-92e7-4b4dd74266ad"
+[   0.39s] user ChangeMacros removed m2 (нет права на макрос): NotFound "Macro not found: d74027e9-2c1a-4fdc-92e7-4b4dd74266ad"
+[   0.39s] user ChangeMacros added m3 (default FORBID): PermissionDenied "Insufficient privileges to create macro!"
+[   0.90s] user LaunchMacro m1 (FULL на макрос, FORBID на камеру): OK
+[   0.90s] user LaunchMacro m2 (нет права): PermissionDenied "Insufficient privileges to launch macros!"
+[   0.92s] SetGlobalPermissions default_macros_access=FULL: OK
+[   0.92s] --- через +0s после default FULL
+[   0.92s] user ChangeMacros added m4 (default FULL): PermissionDenied "Insufficient privileges to create macro!"
+[   0.92s] user ChangeMacros modified m2 (default FULL, своего права нет): NotFound "Macro not found: d74027e9-2c1a-4fdc-92e7-4b4dd74266ad"
+[   0.92s] user LaunchMacro m2 (default FULL): PermissionDenied "Insufficient privileges to launch macros!"
+[   0.92s] user ListMacros: OK, всего 1
+[   2.92s] --- через +2s после default FULL
+[   2.94s] user ChangeMacros added m4 (default FULL): OK
+[   4.86s] user ChangeMacros modified m2 (default FULL, своего права нет): OK
+[   4.88s] user LaunchMacro m2 (default FULL): OK
+[   4.89s] user ListMacros: OK, всего 3
+[   9.89s] --- через +5s после default FULL
+[   9.91s] user ChangeMacros added m4 (default FULL): OK
+[  11.33s] user ChangeMacros modified m2 (default FULL, своего права нет): OK
+[  11.34s] user LaunchMacro m2 (default FULL): OK
+[  11.35s] user ListMacros: OK, всего 4
+[  11.35s] ИТОГ П-С-118: ответы выше; исполнение после выхода пользователя и user_role не проверялись
+[  11.35s] rights: уборка ролей и пользователей: начало уборки
+[  11.41s] clean снимок: ролей=11 пользователей=390 ошибки=OK/OK
+[  11.47s] clean возврат ACL роли 52d61dd4-3858-41f1-a8a2-320c0063891b: точек=1 OK failed=[]
+[  11.62s] clean ChangeConfig: ролей=1 пользователей=1 OK
+
+=== clean
+[  11.65s] ChangeMacros removed 4 пробных: OK за 22 мс
+[  11.65s] BatchGetMacros aeb76304-731e-4037-957c-4478d654c55d: not_found=[aeb76304-731e-4037-957c-4478d654c55d]
