@@ -421,3 +421,22 @@ func TestKVResetReferenceFeaturesAndEmptyAccessPatch(t *testing.T) {
 		}
 	}
 }
+
+// Ключи rules/ сброс стенда не стирает: их приводит к набору Rules.Reset вместе с макросами.
+func TestKVResetKeepsRuleKeys(t *testing.T) {
+	m := newMemKV()
+	m.put("ops/1", "{}")
+	m.put("rules/70000099-0000-4000-8000-000000000000", "{}")
+	m.put("rules/70000099-0000-4000-8000-000000000000/v/1", "{}")
+	if err := newKV(m).Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := m.records["ops/1"]; ok {
+		t.Fatal("ops/1 не удалён")
+	}
+	for _, key := range []string{"rules/70000099-0000-4000-8000-000000000000", "rules/70000099-0000-4000-8000-000000000000/v/1"} {
+		if _, ok := m.records[key]; !ok {
+			t.Errorf("сброс стенда удалил %s", key)
+		}
+	}
+}

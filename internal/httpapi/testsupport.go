@@ -50,8 +50,16 @@ type TestSupport struct {
 	Elsewhere func()
 	// Exports импортирует готовые выгрузки стенда после сброса.
 	Exports ExportFixtureImporter
+	// Rules приводит правила к набору после сброса (план 3.3, раздел 3.7): макросы и записи SharedKV.
+	// nil — правила не засеваются.
+	Rules RulesResetter
 	// Now — часы для ответа testReset; по умолчанию time.Now.
 	Now func() time.Time
+}
+
+// RulesResetter приводит правила стенда к набору; *standreset.Rules подходит.
+type RulesResetter interface {
+	Reset(ctx context.Context) error
 }
 
 // Перечень fixture схемы TestResetRequest.
@@ -282,6 +290,13 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "сброс стенда не удался"))
 		}
 		return
+	}
+	if t.Rules != nil {
+		if err := t.Rules.Reset(r.Context()); err != nil {
+			slog.Warn("сброс правил не удался", "error", err)
+			problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "правила стенда не загружены"))
+			return
+		}
 	}
 	if t.Exports != nil {
 		err := sessions.Do(r.Context(), func(ctx context.Context, _ ngp.Session) error {

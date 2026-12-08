@@ -1,0 +1,264 @@
+package standreset
+
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"testing"
+
+	logicpb "configurator-backend/gen/ngp/axxonsoft/bl/logic"
+	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/rulecomp"
+	"configurator-backend/internal/rules"
+	"configurator-backend/tests/fakengp/data"
+)
+
+const (
+	fxRuleNight   = "70000001-0000-4000-8000-000000000000" // 4 строки ruleVersions
+	fxRuleAsk     = "70000003-0000-4000-8000-000000000000" // включено, шаг ask вне справочника
+	foreignMacro  = "10000000-0000-4000-8000-0000000000f1"
+	fxRulesCount  = 7
+	fxDomainUID   = "10000001-0000-4000-8000-000000000000"
+	fxServerUID   = "20000001-0000-4000-8000-000000000000"
+	fxFolderUID   = "40000000-0000-4000-8000-000000000000"
+	fxCameraIndex = "30000013-0000-4000-8000-000000000000"
+)
+
+// rulesIndex — индекс целей правил набора: камеры, папка, домен, сервер (как internal/rulecomp/rulecomp_test.go:51-77).
+type rulesIndex struct{}
+
+func (rulesIndex) Object(uid string) (rulecomp.Object, bool) {
+	switch uid {
+	case fxFolderUID:
+		return rulecomp.Object{UID: uid, Kind: "folder", GroupGUID: "group-folder", DomainUID: fxDomainUID}, true
+	case fxDomainUID:
+		return rulecomp.Object{UID: uid, Kind: "domain", DomainUID: fxDomainUID}, true
+	case fxServerUID:
+		return rulecomp.Object{UID: uid, Kind: "server", NodeName: "Node1", DomainUID: fxDomainUID}, true
+	}
+	if len(uid) > 0 && uid[0] == '3' {
+		return rulecomp.Object{UID: uid, Kind: "camera", AccessPoint: "ap/" + uid, DeviceAccessPoint: "device/" + uid,
+			TelemetryAccessPoint: "telemetry/" + uid, DomainUID: fxDomainUID}, true
+	}
+	return rulecomp.Object{}, false
+}
+
+func (rulesIndex) Detectors(cameraUID string) []rulecomp.Detector {
+	return []rulecomp.Detector{{UID: "detector-" + cameraUID, AccessPoint: "det/" + cameraUID, Type: "motion"}}
+}
+
+func (rulesIndex) FolderMembers(string) []string { return []string{fxCameraIndex} }
+
+func (rulesIndex) DomainNodes(string) []rulecomp.Node {
+	return []rulecomp.Node{{UID: fxServerUID, Name: "Node1", AccessPoint: "hosts/Node1"}}
+}
+
+// countingRules — RulesStore с подсчётом записей в NGP и SharedKV.
+type countingRules struct {
+	*ngp.Conn
+	changes  int
+	kvWrites int
+	kvKeys   []string
+}
+
+func (c *countingRules) ChangeMacros(ctx context.Context, added, modified []ngp.Macro, removed []string) error {
+	if len(added)+len(modified)+len(removed) > 0 {
+		c.changes++
+	}
+	return c.Conn.ChangeMacros(ctx, added, modified, removed)
+}
+
+func (c *countingRules) KVCommitBatch(ctx context.Context, set []ngp.KVRecord, remove []string) (ngp.KVCommitResult, error) {
+	c.kvWrites++
+	c.kvKeys = nil
+	for _, r := range set {
+		c.kvKeys = append(c.kvKeys, r.Key)
+	}
+	c.kvKeys = append(c.kvKeys, remove...)
+	return c.Conn.KVCommitBatch(ctx, set, remove)
+}
+
+func newRulesReset(t *testing.T) (*Rules, *countingRules, context.Context) {
+	t.Helper()
+	conn, _, ctx := newAccessFakeServer(t)
+	store := &countingRules{Conn: conn}
+	epoch := 0
+	return &Rules{
+		Store: store, Fixture: data.OneDomain,
+		Index: func(context.Context) (rulecomp.Index, error) { return rulesIndex{}, nil },
+		Epoch: func() string { epoch++; return "e" + string(rune('0'+epoch)) },
+	}, store, ctx
+}
+
+func readRuleKV(t *testing.T, ctx context.Context, conn *ngp.Conn) (map[string]rules.Record, map[string][]int) {
+	t.Helper()
+	all, err := conn.KVGet(ctx, nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := map[string]rules.Record{}
+	history := map[string][]int{}
+	for _, kv := range all {
+		id, number, ok := rules.ParseKey(kv.Key)
+		if !ok {
+			continue
+		}
+		if number > 0 {
+			history[id] = append(history[id], number)
+			continue
+		}
+		var rec rules.Record
+		if err := json.Unmarshal(kv.Value, &rec); err != nil {
+			t.Fatal(err)
+		}
+		records[id] = rec
+	}
+	return records, history
+}
+
+func TestResetLoadsFixtureRules(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	records, history := readRuleKV(t, ctx, store.Conn)
+	if len(records) != fxRulesCount {
+		t.Fatalf("записей правил = %d, ожидали %d", len(records), fxRulesCount)
+	}
+	found, notFound, err := store.Conn.BatchGetMacros(ctx, slices.Sorted(func(yield func(string) bool) {
+		for id := range records {
+			if !yield(id) {
+				return
+			}
+		}
+	}))
+	if err != nil || len(notFound) > 0 {
+		t.Fatalf("макросы правил: %v, нет %v", err, notFound)
+	}
+	for _, m := range found {
+		rec := records[m.GetGuid()]
+		if rec.MacroHash != rulecomp.Hash(m.MacroConfig) {
+			t.Errorf("%s: macroHash %s не равен хэшу прочитанного макроса", m.GetGuid(), rec.MacroHash)
+		}
+		if rec.Version() == "" || rec.Content["name"] != m.GetName() {
+			t.Errorf("%s: версия %q, имя записи %v, макроса %q", m.GetGuid(), rec.Version(), rec.Content["name"], m.GetName())
+		}
+		if _, leaked := rec.Content["version"]; leaked {
+			t.Errorf("%s: поле сервера version в content", m.GetGuid())
+		}
+	}
+	night := records[fxRuleNight]
+	if night.History != 4 || !slices.Equal(history[fxRuleNight], []int{1, 2, 3, 4}) || night.Order != 1 || !night.Enabled {
+		t.Errorf("правило набора с историей: history=%d строки=%v order=%d enabled=%v", night.History, history[fxRuleNight], night.Order, night.Enabled)
+	}
+	// Включённое правило вне справочника: запись включена, макрос выключен (план 3.3, раздел 3.7).
+	ask := records[fxRuleAsk]
+	for _, m := range found {
+		if m.GetGuid() == fxRuleAsk && (m.GetMode().GetEnabled() || !ask.Enabled) {
+			t.Errorf("ask: запись enabled=%v, макрос enabled=%v", ask.Enabled, m.GetMode().GetEnabled())
+		}
+	}
+}
+
+func TestStandResetRulesWritesOnlyDifference(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := readRuleKV(t, ctx, store.Conn)
+	store.changes, store.kvWrites = 0, 0
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if store.changes != 0 || store.kvWrites != 0 {
+		t.Fatalf("повторный сброс без расхождений записал: ChangeMacros %d, SharedKV %d", store.changes, store.kvWrites)
+	}
+	// Правка одного макроса мимо бакенда: сброс приводит только его и его запись.
+	found, _, err := store.Conn.BatchGetMacros(ctx, []string{fxRuleNight})
+	if err != nil {
+		t.Fatal(err)
+	}
+	edited := found[0]
+	edited.Name = "правка мимо бакенда"
+	if err := store.Conn.ChangeMacros(ctx, nil, []ngp.Macro{edited}, nil); err != nil {
+		t.Fatal(err)
+	}
+	store.changes, store.kvWrites = 0, 0
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// Макрос вернулся к набору — хэш снова равен записи, SharedKV не пишется.
+	if store.changes != 1 || store.kvWrites != 0 {
+		t.Fatalf("сброс правки макроса: ChangeMacros %d, SharedKV %d (%v)", store.changes, store.kvWrites, store.kvKeys)
+	}
+	// Запись с отметкой refused (наблюдатель заметил правку) — сброс переписывает только её.
+	all, err := store.Conn.KVGet(ctx, []ngp.KVRecord{{Key: rules.RecordKey(fxRuleNight)}}, false)
+	if err != nil || len(all) != 1 {
+		t.Fatalf("чтение записи: %v, %d", err, len(all))
+	}
+	rec := before[fxRuleNight]
+	rec.N++
+	rec.Refused = &rules.Refusal{Code: "external"}
+	value, _ := json.Marshal(rec)
+	if res, err := store.Conn.KVCommit(ctx, []ngp.KVRecord{{Key: all[0].Key, Revision: all[0].Revision, Value: value}}); err != nil || res.Conflict {
+		t.Fatalf("отметка refused: %v %+v", err, res)
+	}
+	store.changes, store.kvWrites = 0, 0
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if store.changes != 0 || store.kvWrites != 1 || !slices.Equal(store.kvKeys, []string{rules.RecordKey(fxRuleNight)}) {
+		t.Fatalf("сброс записи: ChangeMacros %d, SharedKV %d, ключи %v", store.changes, store.kvWrites, store.kvKeys)
+	}
+	after, _ := readRuleKV(t, ctx, store.Conn)
+	for id, got := range after {
+		changed := got.Version() != before[id].Version()
+		if changed != (id == fxRuleNight) {
+			t.Errorf("%s: версия %s → %s", id, before[id].Version(), got.Version())
+		}
+	}
+	if after[fxRuleNight].Refused != nil {
+		t.Error("сброс не снял refused")
+	}
+}
+
+func TestResetKeepsForeignMacros(t *testing.T) {
+	reset, store, ctx := newRulesReset(t)
+	foreign := &logicpb.MacroConfig{Guid: foreignMacro, Name: "чужой",
+		Mode: &logicpb.MacroMode{Enabled: true, Type: &logicpb.MacroMode_Common{Common: &logicpb.MacroModeCommon{}}}}
+	if err := store.Conn.ChangeMacros(ctx, []ngp.Macro{{MacroConfig: foreign}}, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// Правило бакенда вне набора (создано тестом): сброс удаляет его макрос, запись и историю.
+	extra := "70000099-0000-4000-8000-000000000000"
+	macro := &logicpb.MacroConfig{Guid: extra, Name: "лишнее",
+		Mode: &logicpb.MacroMode{Type: &logicpb.MacroMode_Common{Common: &logicpb.MacroModeCommon{}}}}
+	if err := store.Conn.ChangeMacros(ctx, []ngp.Macro{{MacroConfig: macro}}, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	value, _ := json.Marshal(rules.Record{V: rules.RecordVersion, Epoch: "x", N: 1, Content: rulecomp.Content{"name": "лишнее"}, History: 1})
+	line, _ := json.Marshal(rules.HistoryEntry{V: rules.RecordVersion, Number: 1})
+	if res, err := store.Conn.KVCommit(ctx, []ngp.KVRecord{{Key: rules.RecordKey(extra), Value: value}, {Key: rules.HistoryKey(extra, 1), Value: line}}); err != nil || res.Conflict {
+		t.Fatalf("засев лишнего правила: %v %+v", err, res)
+	}
+	if err := reset.Reset(ctx); err != nil {
+		t.Fatal(err)
+	}
+	found, notFound, err := store.Conn.BatchGetMacros(ctx, []string{foreignMacro, extra})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(found) != 1 || found[0].GetGuid() != foreignMacro || !slices.Equal(notFound, []string{extra}) {
+		t.Fatalf("после сброса: найдены %d, нет %v — чужой макрос должен остаться, лишнее правило — уйти", len(found), notFound)
+	}
+	records, history := readRuleKV(t, ctx, store.Conn)
+	if _, ok := records[extra]; ok || len(history[extra]) > 0 {
+		t.Fatal("запись или история лишнего правила остались")
+	}
+	if _, ok := records[foreignMacro]; ok || len(records) != fxRulesCount {
+		t.Fatalf("записей %d; у чужого макроса записи быть не должно", len(records))
+	}
+}

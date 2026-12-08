@@ -6,11 +6,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"configurator-backend/internal/access"
 	"configurator-backend/internal/caps"
 	"configurator-backend/internal/ngp"
+	"configurator-backend/internal/rules"
 )
 
 // StateKey — ключ записи состояния стенда в SharedKV под префиксом configurator/
@@ -199,6 +201,11 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 			}
 			remove := make([]string, 0, len(all))
 			for _, record := range all {
+				// Записи правил приводит к набору Rules.Reset после сброса: он же удаляет макросы
+				// правил вне набора, а без записи такой макрос стал бы чужим навсегда (П-33-1).
+				if strings.HasPrefix(record.Key, rules.Prefix) {
+					continue
+				}
 				if _, seeded := seedRevisions[record.Key]; record.Key != StateKey && !seeded {
 					remove = append(remove, record.Key)
 				}

@@ -105,9 +105,10 @@ type Pending struct {
 }
 
 // HistoryEntry — значение HistoryKey: строка RuleVersion контракта (C/api/openapi.json:13236-13282)
-// без id и ruleId, которые выводятся из ключа.
+// без ruleId, который выводится из ключа. ID — собственный UUID строки (RuleVersion.id).
 type HistoryEntry struct {
 	V      int       `json:"v"`
+	ID     string    `json:"id"`
 	Number int       `json:"number"`
 	At     time.Time `json:"at"`
 	By     string    `json:"by"`

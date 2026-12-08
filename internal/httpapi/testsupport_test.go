@@ -284,3 +284,29 @@ func TestResetCallsAfterReset(t *testing.T) {
 		t.Errorf("AfterReset вызван %d раз", called)
 	}
 }
+
+type fakeRulesReset struct {
+	calls int
+	err   error
+}
+
+func (f *fakeRulesReset) Reset(context.Context) error { f.calls++; return f.err }
+
+// Сброс правил идёт после сброса набора; его отказ — 503, а не молчаливый набор без правил.
+func TestResetSeedsRules(t *testing.T) {
+	body := `{"fixture":"one-domain","freezeClock":false}`
+	rules := &fakeRulesReset{}
+	h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{Enabled: true, Resetter: &fakeResetter{}, Rules: rules}})
+	if rec := doReq(h, "POST", "/test/reset", body); rec.Code != 200 || rules.calls != 1 {
+		t.Fatalf("%d %s, вызовов сброса правил %d", rec.Code, rec.Body, rules.calls)
+	}
+	failing := &fakeRulesReset{err: errors.New("NGP")}
+	h, _ = newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{Enabled: true, Resetter: &fakeResetter{}, Rules: failing}})
+	wantProblem(t, doReq(h, "POST", "/test/reset", body), 503, "UPSTREAM_UNAVAILABLE")
+	stand := &fakeResetter{err: standreset.ErrBadPatch}
+	h, _ = newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{Enabled: true, Resetter: stand, Rules: rules}})
+	doReq(h, "POST", "/test/reset", body)
+	if rules.calls != 1 {
+		t.Fatal("правила засеяны после отказа сброса набора")
+	}
+}
