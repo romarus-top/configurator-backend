@@ -1,0 +1,121 @@
+// Пакет rules — правила контракта как макросы NGP с записью бакенда в SharedKV (ADR-031, план 3.3).
+// Здесь — ключи и форма записей SharedKV. Их используют протокол записи (X19), сброс набора
+// на подделке и стенде (X22) и каскад gone (X21), поэтому форму меняют только вместе с ними.
+package rules
+
+import (
+	"strconv"
+	"strings"
+	"time"
+
+	"configurator-backend/internal/rulecomp"
+)
+
+// Prefix — префикс записей правил под configurator/ (ADR-031, «Модель хранения», п. 2).
+const Prefix = "rules/"
+
+// historySegment отделяет строки истории от записи правила: rules/<ruleId>/v/<number>.
+const historySegment = "/v/"
+
+// RecordVersion — версия схемы Record и HistoryEntry (поле v, ADR-007).
+const RecordVersion = 1
+
+// RecordKey — ключ записи правила.
+func RecordKey(ruleID string) string { return Prefix + ruleID }
+
+// HistoryKey — ключ строки истории с номером number (с 1).
+func HistoryKey(ruleID string, number int) string {
+	return Prefix + ruleID + historySegment + strconv.Itoa(number)
+}
+
+// HistoryPrefix — префикс всех строк истории правила; удаление правила удаляет их вместе с записью.
+func HistoryPrefix(ruleID string) string { return Prefix + ruleID + historySegment }
+
+// ParseKey разбирает ключ под Prefix: запись (number == 0) или строку истории.
+// Ключ вне формы — ok == false.
+func ParseKey(key string) (ruleID string, number int, ok bool) {
+	rest, found := strings.CutPrefix(key, Prefix)
+	if !found || rest == "" {
+		return "", 0, false
+	}
+	id, num, isHistory := strings.Cut(rest, historySegment)
+	if !isHistory {
+		if strings.Contains(rest, "/") {
+			return "", 0, false
+		}
+		return rest, 0, true
+	}
+	n, err := strconv.Atoi(num)
+	if err != nil || n < 1 || id == "" || strings.Contains(id, "/") {
+		return "", 0, false
+	}
+	return id, n, true
+}
+
+// Record — значение RecordKey (ADR-031, «Модель хранения», п. 2; «Версия»).
+// Revision служебная, в JSON не пишется.
+type Record struct {
+	V int `json:"v"`
+	// Epoch и N дают Rule.version = "<epoch>.<n>" (ADR-008).
+	Epoch string `json:"epoch"`
+	N     int    `json:"n"`
+	// MacroHash — rulecomp.Hash макроса, прочитанного BatchGetMacros после записи.
+	MacroHash string `json:"macroHash"`
+	// Content — RuleContent контракта (C/api/openapi.json:12786) без полей сервера:
+	// id, version, order, status, createdAt/By, changedAt/By. Хранит и поля без пары NGP
+	// (owner, purpose, serverId, runAsRoleId, allowChain, ratePerMinute, repeat, gone и т. д.).
+	Content rulecomp.Content `json:"content"`
+	// Enabled — Rule.enabled; макрос пишется с тем же MacroMode.enabled.
+	Enabled bool `json:"enabled"`
+	// Order — Rule.order; на исполнение не влияет (ADR-031, свойство 2).
+	Order     int       `json:"order"`
+	CreatedAt time.Time `json:"createdAt"`
+	CreatedBy string    `json:"createdBy"`
+	ChangedAt time.Time `json:"changedAt"`
+	ChangedBy string    `json:"changedBy"`
+	// History — номер последней строки истории; 0 — истории нет.
+	History int `json:"history"`
+	// Refused — правка макроса мимо бакенда (В-147): Rule.status.state = refused с этой причиной.
+	// Снимает следующая успешная запись бакенда.
+	Refused *Refusal `json:"refused,omitempty"`
+	// Pending — захват записи (ADR-031, протокол, шаг 5).
+	Pending  *Pending `json:"pending,omitempty"`
+	Revision string   `json:"-"`
+}
+
+// Version возвращает версию контракта <epoch>.<n>; пустая строка — запись не годна.
+func (r Record) Version() string {
+	if r.Epoch == "" || r.N < 1 {
+		return ""
+	}
+	return r.Epoch + "." + strconv.Itoa(r.N)
+}
+
+// Refusal — причина refused и момент, когда наблюдатель заметил чужую правку.
+type Refusal struct {
+	Code string    `json:"code"`
+	At   time.Time `json:"at"`
+}
+
+// Pending — захват записи правила: владелец <экземпляр>/<запрос>, ожидаемое n, срок.
+type Pending struct {
+	Owner    string    `json:"owner"`
+	Expected int       `json:"expected"`
+	Deadline time.Time `json:"deadline"`
+}
+
+// HistoryEntry — значение HistoryKey: строка RuleVersion контракта (C/api/openapi.json:13236-13282)
+// без id и ruleId, которые выводятся из ключа.
+type HistoryEntry struct {
+	V      int       `json:"v"`
+	Number int       `json:"number"`
+	At     time.Time `json:"at"`
+	By     string    `json:"by"`
+	// Note — RuleVersion.note как есть ({code, params}).
+	Note map[string]any `json:"note,omitempty"`
+	// Rule — полный снимок правила на момент строки в форме Rule контракта без status.
+	Rule map[string]any `json:"rule"`
+	// Was — служебные поля для undo (changedAt, changedBy, logOnlySince до правки);
+	// наружу не выходят (C/tests/api-rules.js:105-113).
+	Was map[string]any `json:"was,omitempty"`
+}
