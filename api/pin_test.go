@@ -12,7 +12,7 @@ import (
 	"testing"
 )
 
-const wantOpenAPISHA = "36b50aa96fe5aae098d681b0ad95506477aad088b4aeb75a5d40b6a63c8fd9d0"
+const wantOpenAPISHA = "3a22fed5bf87861a273725c13c52638049da42c6df0ed98ae4af08cb79197fd5"
 
 func sum(t *testing.T, path string) string {
 	t.Helper()
@@ -53,7 +53,7 @@ func TestOpenAPISnapshotMatchesPin(t *testing.T) {
 	if err := json.Unmarshal(OpenAPI, &doc); err != nil {
 		t.Fatal(err)
 	}
-	if doc.Info.Version != "0.47.0" {
+	if doc.Info.Version != "0.73.0" {
 		t.Fatalf("info.version = %q", doc.Info.Version)
 	}
 	methods := map[string]bool{"get": true, "put": true, "post": true, "delete": true, "patch": true, "head": true, "options": true}
@@ -82,8 +82,8 @@ func TestOpenAPISnapshotMatchesPin(t *testing.T) {
 			}
 		}
 	}
-	if support != 5 || other != 137 {
-		t.Fatalf("операций test-support=%d (нужно 5), прочих=%d (нужно 137)", support, other)
+	if support != 8 || other != 139 {
+		t.Fatalf("операций test-support=%d (нужно 8), прочих=%d (нужно 139)", support, other)
 	}
 }
 

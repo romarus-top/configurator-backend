@@ -99,6 +99,7 @@
          "lang": "ru"
         },
         "type": "string",
+        "format": "server-folder",
         "maxLength": 260,
         "default": "",
         "description": "Сетевая папка для метаданных (`\\\\сервер\\папка`). Пустая строка — диск сервера"
@@ -293,9 +294,21 @@
         "type": "boolean",
         "default": true,
         "description": "Показывать оператору имя того, кто сейчас управляет PTZ-камерой с более высоким приоритетом"
+       },
+       "joystickSensitivity": {
+        "x-label": {
+         "key": "field.domain.ptz.joystickSensitivity",
+         "text": "Чувствительность джойстика",
+         "lang": "ru"
+        },
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 100,
+        "default": 50,
+        "description": "Чувствительность джойстика для пошаговых команд PTZ. Если у пульта есть своё значение, пульт берёт своё"
        }
       },
-      "description": "Управление PTZ-камерами домена. Профиль vms.domain.ptz/1 1.0 (пункт F56). Чувствительность джойстика — у пульта (`input.keyboard`, `joystickSensitivity`)"
+      "description": "Управление PTZ-камерами домена. Профиль vms.domain.ptz/1 1.1 (пункт F56). `joystickSensitivity` — чувствительность джойстика по умолчанию; у пульта (`input.keyboard`, `joystickSensitivity`) может быть своё значение, оно старше"
      },
      "ntp": {
       "x-label": {
@@ -354,9 +367,25 @@
         "type": "boolean",
         "default": false,
         "description": "Сервер передаёт время и IP-устройствам ONVIF домена"
+       },
+       "tz": {
+        "x-label": {
+         "key": "field.domain.ntp.tz",
+         "text": "Часовой пояс домена",
+         "lang": "ru"
+        },
+        "type": "string",
+        "maxLength": 64,
+        "examples": [
+         "Europe/Moscow",
+         "Europe/Samara",
+         "Asia/Yekaterinburg",
+         "UTC"
+        ],
+        "description": "Часовой пояс домена, имя IANA. Перенесено из `/settings` (`ntp.tz`). Нет поля — пояс сервера. vms.domain.time/1 1.1"
        }
       },
-      "description": "Синхронизация времени серверов домена (NTP). Профиль vms.domain.time/1 1.0 (пункты F352, F383)"
+      "description": "Синхронизация времени серверов домена (NTP). Профиль vms.domain.time/1 1.1 (пункты F352, F383)"
      },
      "map": {
       "x-label": {
@@ -813,10 +842,30 @@
           }
          }
         },
-        "description": "Размеры и места трёх блоков PDF, границы в % от ширины и высоты страницы: `comment` — комментарий экспорта, `frame` — кадр, `time` — дата и время кадра. Нет блока — сервер ставит его на место по умолчанию. `left` не меньше `right` или `top` не меньше `bottom` — `422 VALIDATION_FAILED`, `field` `/properties/export/blocks/<блок>`, `params.reason` `area`"
+        "description": "Размеры и места трёх блоков PDF, границы в % от ширины и высоты страницы: `comment` — комментарий экспорта, `frame` — кадр, `time` — дата и время кадра. Нет блока — сервер ставит его на место по умолчанию. `left` не меньше `right` или `top` не меньше `bottom` — `422 VALIDATION_FAILED`, `field` `/properties/export/blocks/<блок>`, `params.reason` `area`",
+        "default": {
+         "comment": {
+          "left": 6,
+          "top": 5,
+          "right": 94,
+          "bottom": 14
+         },
+         "frame": {
+          "left": 6,
+          "top": 17,
+          "right": 94,
+          "bottom": 82
+         },
+         "time": {
+          "left": 6,
+          "top": 85,
+          "right": 60,
+          "bottom": 92
+         }
+        }
        }
       },
-      "description": "Шаблон PDF выгрузки домена. Профиль vms.domain.export/1 1.0 (пункт B20)"
+      "description": "Шаблон PDF выгрузки домена. Профиль vms.domain.export/1 1.0 (пункт B20); места блоков по умолчанию — с 1.1"
      },
      "privacyMask": {
       "x-label": {
@@ -848,7 +897,26 @@
         "lang": "ru"
        }
       },
-      "description": "Вид маски приватности в видео домена. Перенесено из AccessPolicy.privacyMask (устарело в 0.47.0). Профиль vms.domain.video/1 1.0"
+      "description": "Вид маски приватности в видео домена. Перенесено из AccessPolicy.privacyMask (устарело в 0.47.0, снято в 0.52.0). Профиль vms.domain.video/1"
+     }
+    }
+   },
+   "statusSchema": {
+    "type": "object",
+    "properties": {
+     "exportFonts": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "maxLength": 100
+      },
+      "maxItems": 200,
+      "x-label": {
+       "key": "field.domain.exportFonts",
+       "text": "Шрифты для PDF",
+       "lang": "ru"
+      },
+      "description": "Профиль vms.domain.export/1 1.1: шрифты, которые сервер домена может поставить в PDF. Нет поля — имя шрифта вводят текстом"
      }
     }
    }
@@ -1405,6 +1473,66 @@
        }
       },
       "description": "С профиля vms.server/1 1.5. Устройства компьютера сервера, на которых могут работать детекторы: процессор, видеокарты Nvidia, графика Intel, нейропроцессор. Только чтение. Из них выбирают processor детектора; у детектора на этом сервере enum у processor в схеме объекта — те же id. Нет поля — сервер не сообщает, консоль считает, что есть только cpu"
+     },
+     "fonts": {
+      "x-label": {
+       "key": "field.fonts",
+       "text": "Шрифты сервера",
+       "lang": "ru"
+      },
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "readOnly": true,
+      "description": "Шрифты, установленные на сервере. Надписи на кадре камер и титры кассы выбирают шрифт из этого списка. Только чтение"
+     },
+     "selfDiag": {
+      "x-label": {
+       "key": "field.selfDiag",
+       "text": "Самодиагностика",
+       "lang": "ru"
+      },
+      "type": "boolean",
+      "default": true,
+      "description": "С профиля vms.server/1 1.8. Служба самодиагностики сервера включена. Нет поля — включена"
+     },
+     "selfDiagRules": {
+      "x-label": {
+       "key": "field.selfDiagRules",
+       "text": "Правила самодиагностики",
+       "lang": "ru"
+      },
+      "type": "array",
+      "readOnly": true,
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "name",
+        "when",
+        "action"
+       ],
+       "properties": {
+        "id": {
+         "type": "string"
+        },
+        "name": {
+         "type": "string"
+        },
+        "when": {
+         "type": "string"
+        },
+        "action": {
+         "type": [
+          "string",
+          "null"
+         ]
+        }
+       }
+      },
+      "description": "С профиля vms.server/1 1.8. Встроенные правила службы самодиагностики: название, условие и действие (null — только предупреждение). Только чтение"
      }
     }
    },
@@ -1491,7 +1619,6 @@
             "string",
             "null"
            ],
-           "format": "uuid",
            "description": "Сервер уже заведён (в домене или нераспределённый)"
           },
           "domainId": {
@@ -1499,7 +1626,6 @@
             "string",
             "null"
            ],
-           "format": "uuid",
            "description": "Домен, в котором сервер уже состоит"
           }
          },
@@ -1525,6 +1651,7 @@
       "properties": {
        "path": {
         "type": "string",
+        "format": "server-file",
         "x-label": {
          "key": "field.server.program.path",
          "text": "Путь к программе",
@@ -1618,10 +1745,6 @@
      "params": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-       "certificate",
-       "privateKey"
-      ],
       "properties": {
        "certificate": {
         "type": "string",
@@ -1632,7 +1755,7 @@
          "text": "Файл сертификата",
          "lang": "ru"
         },
-        "description": "Сертификат и промежуточные сертификаты, PEM"
+        "description": "Сертификат и промежуточные сертификаты, PEM. Нужен он или certificatePath"
        },
        "privateKey": {
         "type": "string",
@@ -1644,7 +1767,31 @@
          "text": "Файл ключа",
          "lang": "ru"
         },
-        "description": "Закрытый ключ, PEM без пароля. Сервер хранит его у себя и не отдаёт"
+        "description": "Закрытый ключ, PEM без пароля. Сервер хранит его у себя и не отдаёт. Нужен он или privateKeyPath"
+       },
+       "certificatePath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "format": "server-file",
+        "x-label": {
+         "key": "field.server.webcert.certificatePath",
+         "text": "Путь к сертификату",
+         "lang": "ru"
+        },
+        "description": "С профиля vms.webserver/1 1.2: файл сертификата PEM на этом сервере, вместо certificate. Сервер читает его при команде. Файла нет — 422 VALIDATION_FAILED, field /params/certificatePath, params.reason notFound. Вместе с certificate — 422, reason both"
+       },
+       "privateKeyPath": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 4096,
+        "format": "server-file",
+        "x-label": {
+         "key": "field.server.webcert.privateKeyPath",
+         "text": "Путь к ключу",
+         "lang": "ru"
+        },
+        "description": "С профиля vms.webserver/1 1.2: файл закрытого ключа PEM на этом сервере, вместо privateKey. Сервер читает его при команде, ключ не отдаёт. Файла нет — 422 VALIDATION_FAILED, field /params/privateKeyPath, params.reason notFound. Вместе с privateKey — 422, reason both"
        },
        "certificateName": {
         "type": "string",
@@ -1656,7 +1803,33 @@
         "default": false,
         "description": "true — только проверить пару и вернуть сведения, ничего не сохранять"
        }
-      }
+      },
+      "allOf": [
+       {
+        "if": {
+         "required": [
+          "certificatePath"
+         ]
+        },
+        "else": {
+         "required": [
+          "certificate"
+         ]
+        }
+       },
+       {
+        "if": {
+         "required": [
+          "privateKeyPath"
+         ]
+        },
+        "else": {
+         "required": [
+          "privateKey"
+         ]
+        }
+       }
+      ]
      },
      "result": {
       "type": "object",
@@ -2016,6 +2189,187 @@
      "right": {
       "level": "edit"
      }
+    },
+    {
+     "id": "files.list",
+     "label": {
+      "key": "action.server.files.list",
+      "text": "Папки и файлы сервера",
+      "lang": "ru"
+     },
+     "execution": "instant",
+     "scope": [
+      "unit"
+     ],
+     "direct": true,
+     "params": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "path": {
+        "type": "string",
+        "maxLength": 4096,
+        "description": "Папка, содержимое которой нужно: «D:\\Video», «/opt», сетевая «\\\\nas01\\vms» или «//nas01/vms»; только имя сервера сети («\\\\nas01») — его общие папки. Пустая строка или нет поля — корни: диски сервера (у сервера Linux — и «/»). Ошибки — 422 VALIDATION_FAILED, field /params/path, params.reason: format (запись пути), notFound (папки нет), notFolder (это файл), denied (у службы сервера нет права читать папку)"
+       },
+       "type": {
+        "type": "string",
+        "enum": [
+         "folder",
+         "file"
+        ],
+        "description": "folder — только папки (и диски в корнях), file — только файлы. Нет поля — папки и файлы"
+       },
+       "extensions": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+         "type": "string"
+        },
+        "description": "Только файлы с этими окончаниями, например [\".ann\"], без учёта регистра. Папки идут всегда. Запись не «.слово» — 422 VALIDATION_FAILED, field /params/extensions"
+       },
+       "q": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Часть имени без учёта регистра: и папки, и файлы"
+       },
+       "login": {
+        "type": "string",
+        "maxLength": 255,
+        "description": "Сетевая папка: пользователь, от имени которого сервер входит в папку. У местного пути сервер его не берёт. Нет поля — сервер входит от своей службы"
+       },
+       "password": {
+        "type": "string",
+        "maxLength": 255,
+        "writeOnly": true,
+        "description": "Сетевая папка: пароль пользователя login. Сервер его не хранит, не отдаёт и не пишет в журнал"
+       },
+       "limit": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000,
+        "default": 200,
+        "description": "Сколько строк в ответе"
+       },
+       "cursor": {
+        "type": "string",
+        "description": "nextCursor прошлого ответа о той же папке с теми же type, extensions и q. Курсор не от этой папки, с другим отбором или устарел — 422 INVALID_CURSOR, field /params/cursor: консоль читает папку снова с начала"
+       }
+      }
+     },
+     "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "path",
+       "parentPath",
+       "items",
+       "nextCursor"
+      ],
+      "properties": {
+       "path": {
+        "type": "string",
+        "description": "Папка ответа в записи сервера, без косой черты в конце; у корня диска — «D:\\», у корней — пустая строка"
+       },
+       "parentPath": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Папка выше; у корня диска, корня «/» и сервера сети — пустая строка (корни), у корней — null"
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "name",
+          "path",
+          "type"
+         ],
+         "properties": {
+          "name": {
+           "type": "string",
+           "description": "Имя: у диска — «D:», у корня Linux — «/»"
+          },
+          "path": {
+           "type": "string",
+           "description": "Полный путь в записи сервера: его консоль кладёт в поле. У диска — «D:\\»"
+          },
+          "type": {
+           "type": "string",
+           "enum": [
+            "drive",
+            "folder",
+            "file"
+           ],
+           "description": "drive — диск или корень файловой системы (только в корнях), folder — папка, file — файл"
+          },
+          "sizeBytes": {
+           "type": "integer",
+           "minimum": 0,
+           "description": "Размер файла. Нет поля — у папки и диска, или сервер не знает"
+          },
+          "modifiedAt": {
+           "type": "string",
+           "format": "date-time",
+           "description": "Когда изменён. Нет поля — сервер не знает"
+          },
+          "access": {
+           "type": "string",
+           "enum": [
+            "read",
+            "write",
+            "readWrite",
+            "none"
+           ],
+           "description": "Что служба сервера может с этим делать: читать, писать, то и другое, ничего (none — папку не открыть: files.list на ней — 422, reason denied). Нет поля — сервер не знает"
+          },
+          "freeBytes": {
+           "type": "integer",
+           "minimum": 0,
+           "description": "Только у drive: свободное место диска, как status.observed.disks[].freeBytes сервера"
+          }
+         }
+        },
+        "description": "Сначала диски, затем папки, затем файлы; внутри — по имени без учёта регистра. Порядок один и тот же, поэтому страницы не перемешиваются"
+       },
+       "nextCursor": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "description": "Курсор следующей страницы; null — строк больше нет"
+       },
+       "total": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Сколько строк всего с этим отбором. Нет поля — сервер не знает"
+       },
+       "space": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "freeBytes",
+         "capacityBytes"
+        ],
+        "properties": {
+         "freeBytes": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "capacityBytes": {
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "description": "Место файловой системы папки path: свободно и всего. Нет поля — у корней, или сервер не знает"
+       }
+      }
+     },
+     "right": {
+      "level": "admin"
+     }
     }
    ],
    "events": [
@@ -2067,7 +2421,7 @@
      "id": "load.high",
      "label": {
       "key": "event.load.high",
-      "text": "Сервер: нагрузка выше порога",
+      "text": "Сервер: порог нагрузки",
       "lang": "ru"
      },
      "params": {
@@ -2116,33 +2470,14 @@
         }
        },
        "percent": {
-        "type": "string",
-        "enum": [
-         "70",
-         "80",
-         "90"
-        ],
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 100,
+        "x-ui-unit": "%",
         "x-label": {
          "key": "field.event.load.high.percent",
          "text": "Порог",
          "lang": "ru"
-        },
-        "x-enum-labels": {
-         "70": {
-          "key": "field.event.load.high.percent.70",
-          "text": "70%",
-          "lang": "ru"
-         },
-         "80": {
-          "key": "field.event.load.high.percent.80",
-          "text": "80%",
-          "lang": "ru"
-         },
-         "90": {
-          "key": "field.event.load.high.percent.90",
-          "text": "90%",
-          "lang": "ru"
-         }
         }
        },
        "trend": {
@@ -2181,7 +2516,40 @@
          }
         }
        }
-      }
+      },
+      "allOf": [
+       {
+        "if": {
+         "properties": {
+          "metric": {
+           "const": "disk"
+          }
+         },
+         "required": [
+          "metric"
+         ]
+        },
+        "then": {
+         "properties": {
+          "disk": {
+           "type": "string",
+           "maxLength": 260,
+           "examples": [
+            "C:\\",
+            "D:\\",
+            "/var/archive"
+           ],
+           "x-label": {
+            "key": "field.event.load.high.disk",
+            "text": "Диск",
+            "lang": "ru"
+           },
+           "description": "Диск или папка, на которой растёт нагрузка. Есть только у метрики «диск» (if/then в params). Нет поля в правиле — любой диск"
+          }
+         }
+        }
+       }
+      ]
      },
      "right": {
       "level": "view"
@@ -2228,7 +2596,8 @@
          "text": "Расписание",
          "lang": "ru"
         },
-        "description": "uid расписания (GET /schedules). Нет поля в правиле — любое расписание. Правило с match.scheduleId слышит событие только с таким же значением"
+        "description": "uid расписания (GET /schedules). Нет поля в правиле — любое расписание. Правило с match.scheduleId слышит событие только с таким же значением",
+        "x-ui-widget": "schedule"
        }
       }
      },
@@ -2408,7 +2777,7 @@
        },
        "path": {
         "type": "string",
-        "description": "archive.local, с профиля vms.volume/1 1.4: папка на диске сервера, которую назвал человек. Сервер ищет тома только в ней и в её подпапках: файл .afs — по его папке, папку объектного хранилища — по ней самой, раздел SolidStore — по корню диска (D:\\). Нет поля — ищет на всех дисках сервера, как раньше"
+        "description": "archive.local, с профиля vms.volume/1 1.4: папка на диске сервера, которую назвал человек. Сервер ищет тома только в ней и в её подпапках: файл .afs — по его папке, папку объектного хранилища — по ней самой, раздел SolidStore — по корню диска (D:\\ на Windows, / на Linux). Запись пути — как у ОС сервера: на Windows буква диска (D:\\Axxon или D:/Axxon), регистр не важен; на Linux путь начинается с /, регистр важен (/mnt/Axxon и /mnt/axxon — разные папки). Нет поля — ищет на всех дисках сервера, как раньше"
        },
        "disk": {
         "type": "string",
@@ -2530,7 +2899,6 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replicateFrom.sourceId",
          "text": "Откуда забрать",
@@ -2541,14 +2909,14 @@
           "vms.archive/1"
          ]
         },
-        "description": "Хранилище-источник: другое хранилище, вид с replicaSource (x-archive). Нет такого — 422 VALIDATION_FAILED, field: /params/sourceId, params.reason notFound; то же хранилище — same; вид без replicaSource — 422 NOT_SUPPORTED"
+        "description": "Хранилище-источник: другое хранилище, вид с replicaSource (x-archive). Нет такого — 422 VALIDATION_FAILED, field: /params/sourceId, params.reason notFound; то же хранилище — same; вид без replicaSource — 422 NOT_SUPPORTED",
+        "x-ui-order": 1
        },
        "cameraIds": {
         "type": "array",
         "maxItems": 64,
         "items": {
          "type": "string",
-         "format": "uuid",
          "x-ref": {
           "implements": [
            "vms.camera/1"
@@ -2560,7 +2928,8 @@
          "text": "Камеры",
          "lang": "ru"
         },
-        "description": "Камеры, чьи записи забрать. Нет поля — все камеры, которые пишут в источник. Камера, которая в источник не пишет, — 422 VALIDATION_FAILED, field: /params/cameraIds, params.reason notInSource"
+        "description": "Камеры, чьи записи забрать. Нет поля — все камеры, которые пишут в источник. Камера, которая в источник не пишет, — 422 VALIDATION_FAILED, field: /params/cameraIds, params.reason notInSource",
+        "x-ui-order": 2
        },
        "from": {
         "type": "string",
@@ -2570,7 +2939,8 @@
          "text": "С",
          "lang": "ru"
         },
-        "description": "Начало периода. Нет поля — с того, что ещё не забрано"
+        "description": "Начало периода. Нет поля — с того, что ещё не забрано",
+        "x-ui-order": 5
        },
        "to": {
         "type": "string",
@@ -2580,7 +2950,31 @@
          "text": "По",
          "lang": "ru"
         },
-        "description": "Конец периода, позже from (иначе 422 VALIDATION_FAILED, field: /params/to). Нет поля — до сих пор"
+        "description": "Конец периода, позже from (иначе 422 VALIDATION_FAILED, field: /params/to). Нет поля — до сих пор",
+        "x-ui-order": 6
+       },
+       "heldOnly": {
+        "type": "boolean",
+        "default": false,
+        "x-label": {
+         "key": "field.archive.replicateFrom.heldOnly",
+         "text": "Только удержанные записи",
+         "lang": "ru"
+        },
+        "description": "Профиль 1.3 (пункт F112). true — сервер копирует только удержанные отрезки (Hold) камер источника, которые пересекают период или окно глубины проверки; копия видна у удержания состоянием pushed с archiveId этого хранилища. Нет поля или false — все записи, как раньше",
+        "x-ui-order": 3
+       },
+       "depthSec": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 604800,
+        "x-label": {
+         "key": "field.archive.replicateFrom.depthSec",
+         "text": "Глубина проверки, с",
+         "lang": "ru"
+        },
+        "description": "Профиль 1.3 (пункт F112). Окно проверки — от начала самой старой записи камеры в источнике до этой глубины; удержание входит, если пересекает окно: так сервер успевает забрать отрезки до перезаписи кольцом (FIFO). Вместе с from или to — 422 VALIDATION_FAILED, field: /params/depthSec, params.reason withPeriod. Нет поля — период from/to",
+        "x-ui-order": 4
        }
       }
      },
@@ -2609,10 +3003,15 @@
         "type": "integer",
         "minimum": 0,
         "description": "Сколько камер забирает команда"
+       },
+       "copiedHolds": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Профиль 1.3: сколько удержаний скопировал этот запуск (только с heldOnly); копии прежних запусков сервер не повторяет и не считает"
        }
       }
      },
-     "description": "Профиль vms.archive/1 1.2 (пункт B13): репликация «архив → архив» по запросу — сервер забирает записи из хранилища sourceId в это хранилище. Команда — прямым вызовом или шагом правила. События — replication.started, replication.done, replication.failed этого хранилища. Постоянная репликация — строка записи камеры с recordMode replica и replicaFrom, как раньше"
+     "description": "Профиль vms.archive/1 1.2 (пункт B13): репликация «архив → архив» по запросу — сервер забирает записи из хранилища sourceId в это хранилище. Команда — прямым вызовом или шагом правила. События — replication.started, replication.done, replication.failed этого хранилища. Постоянная репликация — строка записи камеры с recordMode replica и replicaFrom, как раньше. Профиль 1.3 (пункт F112): heldOnly и depthSec — копия удержанных записей в другое хранилище; правило с runAt.everyMin проверяет самые старые записи источника, как макрос Axxon One «Cycle rules»"
     }
    ],
    "events": [
@@ -2630,10 +3029,9 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replication.sourceId",
-         "text": "Откуда",
+         "text": "Хранилище-источник",
          "lang": "ru"
         },
         "x-ref": {
@@ -2681,10 +3079,9 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replication.sourceId",
-         "text": "Откуда",
+         "text": "Хранилище-источник",
          "lang": "ru"
         },
         "x-ref": {
@@ -2732,10 +3129,9 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replication.sourceId",
-         "text": "Откуда",
+         "text": "Хранилище-источник",
          "lang": "ru"
         },
         "x-ref": {
@@ -3302,7 +3698,8 @@
         }
        }
       }
-     }
+     },
+     "description": "Подпапки папки NAS. Отказы: NAS не ответил — 503 UPSTREAM_UNAVAILABLE; NAS не принял учётную запись — 422 VALIDATION_FAILED, field: /params/login (нет такой учётной записи) или /params/password (пароль не подошёл); NAS не говорит, что именно не подошло, — field: /params/password. 401 не годится: консоль примет его за конец своей сессии"
     },
     {
      "id": "replicateFrom",
@@ -3322,7 +3719,6 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replicateFrom.sourceId",
          "text": "Откуда забрать",
@@ -3333,14 +3729,14 @@
           "vms.archive/1"
          ]
         },
-        "description": "Хранилище-источник: другое хранилище, вид с replicaSource (x-archive). Нет такого — 422 VALIDATION_FAILED, field: /params/sourceId, params.reason notFound; то же хранилище — same; вид без replicaSource — 422 NOT_SUPPORTED"
+        "description": "Хранилище-источник: другое хранилище, вид с replicaSource (x-archive). Нет такого — 422 VALIDATION_FAILED, field: /params/sourceId, params.reason notFound; то же хранилище — same; вид без replicaSource — 422 NOT_SUPPORTED",
+        "x-ui-order": 1
        },
        "cameraIds": {
         "type": "array",
         "maxItems": 64,
         "items": {
          "type": "string",
-         "format": "uuid",
          "x-ref": {
           "implements": [
            "vms.camera/1"
@@ -3352,7 +3748,8 @@
          "text": "Камеры",
          "lang": "ru"
         },
-        "description": "Камеры, чьи записи забрать. Нет поля — все камеры, которые пишут в источник. Камера, которая в источник не пишет, — 422 VALIDATION_FAILED, field: /params/cameraIds, params.reason notInSource"
+        "description": "Камеры, чьи записи забрать. Нет поля — все камеры, которые пишут в источник. Камера, которая в источник не пишет, — 422 VALIDATION_FAILED, field: /params/cameraIds, params.reason notInSource",
+        "x-ui-order": 2
        },
        "from": {
         "type": "string",
@@ -3362,7 +3759,8 @@
          "text": "С",
          "lang": "ru"
         },
-        "description": "Начало периода. Нет поля — с того, что ещё не забрано"
+        "description": "Начало периода. Нет поля — с того, что ещё не забрано",
+        "x-ui-order": 5
        },
        "to": {
         "type": "string",
@@ -3372,7 +3770,31 @@
          "text": "По",
          "lang": "ru"
         },
-        "description": "Конец периода, позже from (иначе 422 VALIDATION_FAILED, field: /params/to). Нет поля — до сих пор"
+        "description": "Конец периода, позже from (иначе 422 VALIDATION_FAILED, field: /params/to). Нет поля — до сих пор",
+        "x-ui-order": 6
+       },
+       "heldOnly": {
+        "type": "boolean",
+        "default": false,
+        "x-label": {
+         "key": "field.archive.replicateFrom.heldOnly",
+         "text": "Только удержанные записи",
+         "lang": "ru"
+        },
+        "description": "Профиль 1.3 (пункт F112). true — сервер копирует только удержанные отрезки (Hold) камер источника, которые пересекают период или окно глубины проверки; копия видна у удержания состоянием pushed с archiveId этого хранилища. Нет поля или false — все записи, как раньше",
+        "x-ui-order": 3
+       },
+       "depthSec": {
+        "type": "integer",
+        "minimum": 60,
+        "maximum": 604800,
+        "x-label": {
+         "key": "field.archive.replicateFrom.depthSec",
+         "text": "Глубина проверки, с",
+         "lang": "ru"
+        },
+        "description": "Профиль 1.3 (пункт F112). Окно проверки — от начала самой старой записи камеры в источнике до этой глубины; удержание входит, если пересекает окно: так сервер успевает забрать отрезки до перезаписи кольцом (FIFO). Вместе с from или to — 422 VALIDATION_FAILED, field: /params/depthSec, params.reason withPeriod. Нет поля — период from/to",
+        "x-ui-order": 4
        }
       }
      },
@@ -3401,10 +3823,15 @@
         "type": "integer",
         "minimum": 0,
         "description": "Сколько камер забирает команда"
+       },
+       "copiedHolds": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "Профиль 1.3: сколько удержаний скопировал этот запуск (только с heldOnly); копии прежних запусков сервер не повторяет и не считает"
        }
       }
      },
-     "description": "Профиль vms.archive/1 1.2 (пункт B13): репликация «архив → архив» по запросу — сервер забирает записи из хранилища sourceId в это хранилище. Команда — прямым вызовом или шагом правила. События — replication.started, replication.done, replication.failed этого хранилища. Постоянная репликация — строка записи камеры с recordMode replica и replicaFrom, как раньше"
+     "description": "Профиль vms.archive/1 1.2 (пункт B13): репликация «архив → архив» по запросу — сервер забирает записи из хранилища sourceId в это хранилище. Команда — прямым вызовом или шагом правила. События — replication.started, replication.done, replication.failed этого хранилища. Постоянная репликация — строка записи камеры с recordMode replica и replicaFrom, как раньше. Профиль 1.3 (пункт F112): heldOnly и depthSec — копия удержанных записей в другое хранилище; правило с runAt.everyMin проверяет самые старые записи источника, как макрос Axxon One «Cycle rules»"
     }
    ],
    "events": [
@@ -3422,10 +3849,9 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replication.sourceId",
-         "text": "Откуда",
+         "text": "Хранилище-источник",
          "lang": "ru"
         },
         "x-ref": {
@@ -3473,10 +3899,9 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replication.sourceId",
-         "text": "Откуда",
+         "text": "Хранилище-источник",
          "lang": "ru"
         },
         "x-ref": {
@@ -3524,10 +3949,9 @@
       "properties": {
        "sourceId": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.archive.replication.sourceId",
-         "text": "Откуда",
+         "text": "Хранилище-источник",
          "lang": "ru"
         },
         "x-ref": {
@@ -4145,7 +4569,8 @@
        "text": "Папка",
        "lang": "ru"
       },
-      "type": "string"
+      "type": "string",
+      "format": "server-folder"
      },
      "file": {
       "x-label": {
@@ -4522,7 +4947,6 @@
        "string",
        "null"
       ],
-      "format": "uuid",
       "x-ref": {
        "implements": [
         "vms.archive/1"
@@ -4553,7 +4977,6 @@
        "string",
        "null"
       ],
-      "format": "uuid",
       "description": "Основное хранилище записи",
       "x-ref": {
        "implements": [
@@ -4572,7 +4995,6 @@
        "string",
        "null"
       ],
-      "format": "uuid",
       "description": "Какой микрофон пишется в архив: id записи mic этой камеры. null — первый микрофон",
       "x-ui-widget": "ref",
       "readOnly": true
@@ -4642,6 +5064,21 @@
          "items": {
           "type": "string"
          }
+        },
+        "profileM": {
+         "type": "boolean",
+         "description": "С профиля vms.camera/1 1.17. Шаблон — правило ONVIF Profile M (в Axxon One имена начинаются с «Rule»). Нет поля — false"
+        },
+        "ruleSchema": {
+         "type": "object",
+         "description": "С профиля vms.camera/1 1.17. JSON-схема настроек правила, которую сообщило устройство: type object; свойства integer, number, string, boolean с enum, minimum, maximum, default, title, description. Есть только при profileM: true. Значения задаёт ruleParams детектора"
+        },
+        "serverConflicts": {
+         "type": "array",
+         "description": "С профиля vms.camera/1 1.17. Значения detectorKind или analyticsKind серверных детекторов, с которыми встроенный детектор этого шаблона на этой камере не работает: 409 BUSY, params.reason: incompatible, params.with — uid мешающих",
+         "items": {
+          "type": "string"
+         }
         }
        },
        "additionalProperties": false
@@ -4672,7 +5109,6 @@
        "properties": {
         "archiveId": {
          "type": "string",
-         "format": "uuid",
          "x-ref": {
           "implements": [
            "vms.archive/1"
@@ -4726,7 +5162,6 @@
           "string",
           "null"
          ],
-         "format": "uuid",
          "description": "Откуда забирает режим replica: null — встроенное хранилище камеры (у камеры w2c — её карта), иначе archiveId другого архива этой камеры, вид с replicaSource. С встроенного — только основной поток: другой — 422 NOT_SUPPORTED, field: stream. Из архива — только его поток: другой — 422 VALIDATION_FAILED, field: stream. Нет источника, архив забирает у самого себя, цикл — 422 VALIDATION_FAILED, field: replicaFrom. Источник сняли позже: запись ждёт и говорит причину, уже забранное живёт своим сроком",
          "x-ref": {
           "implements": [
@@ -4734,6 +5169,11 @@
           ],
           "onDelete": "keep"
          }
+        },
+        "replicaOnDemand": {
+         "type": "boolean",
+         "default": false,
+         "description": "Репликация по запросу (профиль vms.camera/1 1.14, пункты B13 и F110; в Axxon One — режим On demand). Действует, только когда recordMode — replica, а replicaFrom — другой архив камеры. false или нет поля — сервер забирает записи постоянно, как раньше. true — сервер забирает записи только по команде replicateFrom хранилища-цели (шаг правила или ручной вызов); тогда state — waiting, reason говорит причину, replicaLagSec нет. При другом режиме и при replicaFrom null поле хранится и не учитывается, отказа нет"
         },
         "replicaLagSec": {
          "type": "integer",
@@ -5005,7 +5445,6 @@
       "type": "array",
       "items": {
        "type": "string",
-       "format": "uuid",
        "x-ref": {
         "implements": [
          "vms.detector/1"
@@ -5087,7 +5526,6 @@
        "string",
        "null"
       ],
-      "format": "uuid",
       "description": "Откуда забирает режим replica: null — встроенное хранилище камеры (у камеры w2c — её карта), иначе archiveId другого архива этой камеры, вид с replicaSource. С встроенного — только основной поток: другой — 422 NOT_SUPPORTED, field: stream. Из архива — только его поток: другой — 422 VALIDATION_FAILED, field: stream. Нет источника, архив забирает у самого себя, цикл — 422 VALIDATION_FAILED, field: replicaFrom. Источник сняли позже: запись ждёт и говорит причину, уже забранное живёт своим сроком",
       "x-ref": {
        "implements": [
@@ -5096,6 +5534,16 @@
        "onDelete": "keep"
       },
       "x-ui-widget": "ref"
+     },
+     "replicaOnDemand": {
+      "x-label": {
+       "key": "field.replicaOnDemand",
+       "text": "По запросу",
+       "lang": "ru"
+      },
+      "type": "boolean",
+      "default": false,
+      "description": "Репликация по запросу (профиль vms.camera/1 1.14, пункты B13 и F110; в Axxon One — режим On demand). Действует, только когда recordMode — replica, а replicaFrom — другой архив камеры. false или нет поля — сервер забирает записи постоянно, как раньше. true — сервер забирает записи только по команде replicateFrom хранилища-цели (шаг правила или ручной вызов); тогда status.observed.recordState — waiting, recordReason говорит причину, replicaLagSec нет. При другом режиме и при replicaFrom null поле хранится и не учитывается, отказа нет. Строка extraArchives — своё поле с тем же смыслом"
      },
      "res": {
       "x-label": {
@@ -5141,7 +5589,6 @@
        "lang": "ru"
       },
       "type": "string",
-      "format": "uuid",
       "description": "Сервер: к которому подключены камера и регистратор (выводится из хранилища записи), сервер расчёта детектора, сервер службы. У eventsrc — запись: без него сервер выбирает система и предупреждает в faultText, переноса при падении нет",
       "x-ref": {
        "kinds": [
@@ -5636,7 +6083,6 @@
      },
      "templateId": {
       "type": "string",
-      "format": "uuid",
       "description": "configMode: template. Копируются разрешение и частота кадров потоков, сами потоки, firmware. Адрес, логин, пароль, имя, записи, папки, детекторы, norm — нет. Другая модель или нет камеры — 422 VALIDATION_FAILED, field: templateId",
       "x-immutable": true,
       "x-transient": true
@@ -5683,7 +6129,7 @@
        "lang": "ru"
       },
       "type": "array",
-      "maxItems": 8,
+      "maxItems": 100,
       "items": {
        "type": "object",
        "properties": {
@@ -5713,6 +6159,11 @@
          ],
          "default": "Arial"
         },
+        "fontName": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 64
+        },
         "style": {
          "type": "string",
          "enum": [
@@ -5723,11 +6174,25 @@
          ],
          "default": "normal"
         },
+        "underline": {
+         "type": "boolean",
+         "default": false
+        },
+        "strikeout": {
+         "type": "boolean",
+         "default": false
+        },
         "size": {
          "type": "integer",
          "minimum": 8,
          "maximum": 200,
          "default": 56
+        },
+        "height": {
+         "type": "number",
+         "minimum": 0.05,
+         "maximum": 1,
+         "default": 0.1
         },
         "color": {
          "type": "string",
@@ -5771,7 +6236,47 @@
        ],
        "additionalProperties": false
       },
-      "description": "Надписи на кадре камеры: до 8 надписей поверх видео. Client рисует их для всех операторов в раскладках, на видеостене и в архиве; камера надписи не записывает, в экспорт и на снимки они не попадают. Надпись: pos — левый верхний угол в долях кадра, text, шрифт, начертание, size в пунктах для кадра высотой 1080, цвет, обводка, фон. Поля вида не заданы — берутся умолчания. Нет поля или пустой список — надписей нет. Axxon One: Camera.overlay_text_settings. Профиль vms.camera/1 1.5"
+      "description": "Надписи на кадре камеры: до 100 надписей поверх видео. Client рисует их для всех операторов в раскладках, на видеостене и в архиве; камера надписи не записывает, в экспорт и на снимки они не попадают. Надпись: pos — левый верхний угол в долях кадра, text, шрифт, начертание, size в пунктах для кадра высотой 1080, цвет, обводка, фон. Поля вида не заданы — берутся умолчания. Нет поля или пустой список — надписей нет. Axxon One: Camera.overlay_text_settings. Профиль vms.camera/1 1.5. С профиля 1.11: не больше 100 надписей; height — высота текста долей высоты кадра, главнее size (size в пунктах пишут рядом); fontName — шрифт сервера, главнее font (font — имя из перечня); флажки underline и strikeout"
+     },
+     "fisheyeCircles": {
+      "x-label": {
+       "key": "field.fisheyeCircles",
+       "text": "Калибровка «рыбьего глаза»",
+       "lang": "ru"
+      },
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "object",
+       "properties": {
+        "streamId": {
+         "type": "string"
+        },
+        "x": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "y": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        },
+        "r": {
+         "type": "number",
+         "minimum": 0,
+         "maximum": 1
+        }
+       },
+       "required": [
+        "streamId",
+        "x",
+        "y",
+        "r"
+       ],
+       "additionalProperties": false
+      },
+      "description": "Окружность изображения «рыбьего глаза» для каждого потока: центр x, y и радиус r в долях кадра (r — доля ширины кадра; окружность целиком в кадре 16:9 — r до 0,28), streamId — код потока. Axxon One: строка fisheyeCircleCalibration «x y r». Нет поля и правка разрешена — калибровки нет, Client вписывает окружность в кадр. Профиль vms.camera/1 1.11"
      },
      "driver": {
       "x-label": {
@@ -6191,7 +6696,6 @@
       "properties": {
        "unitId": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "kinds": [
           "server"
@@ -6399,7 +6903,6 @@
          "properties": {
           "uid": {
            "type": "string",
-           "format": "uuid",
            "x-ref": {
             "implements": [
              "vms.camera/1"
@@ -6470,6 +6973,171 @@
        }
       },
       "description": "Профиль vms.ptz/1 1.4 (пункт A10, запрос tag-track-pro, пп. 1–2): настройки слежения Tag&Track Pro PTZ-камеры. Нет поля — слежения нет. Сервер проверяет обзорные камеры при записи: каждая — существующая камера с профилем vms.camera/1, не PTZ и не сама эта камера (field /properties/tagTrack/overviews/<i>/uid), точки не лежат на одной линии (field /properties/tagTrack/overviews/<i>/points). Положение PTZ и поворот в точку обзорного кадра ждут API видео"
+     },
+     "ffmpegOptions": {
+      "type": "string",
+      "x-hidden": true
+     },
+     "captureFormat": {
+      "type": "string",
+      "enum": [
+       "MJPEG",
+       "YUV422",
+       "H.264",
+       "MPEG4"
+      ],
+      "x-hidden": true,
+      "x-enum-labels": {
+       "MJPEG": {
+        "key": "enum.camera.model.mjpeg",
+        "text": "MJPEG",
+        "lang": "ru"
+       },
+       "YUV422": {
+        "key": "enum.camera.model.yuv422",
+        "text": "YUV422",
+        "lang": "ru"
+       },
+       "H.264": {
+        "key": "enum.camera.model.h264",
+        "text": "H.264",
+        "lang": "ru"
+       },
+       "MPEG4": {
+        "key": "enum.camera.model.mpeg4",
+        "text": "MPEG4",
+        "lang": "ru"
+       }
+      },
+      "default": "MJPEG"
+     },
+     "sdpPath": {
+      "type": "string",
+      "format": "server-file",
+      "x-hidden": true
+     },
+     "videoFolder": {
+      "type": "string",
+      "format": "server-folder",
+      "x-hidden": true
+     },
+     "playOnce": {
+      "type": "boolean",
+      "default": false,
+      "x-hidden": true
+     },
+     "channels": {
+      "type": "integer",
+      "x-hidden": true,
+      "x-transient": true
+     },
+     "liveFromLocalServer": {
+      "type": "boolean",
+      "x-hidden": true
+     },
+     "maxPlaybackSpeed": {
+      "type": "integer",
+      "enum": [
+       0,
+       1,
+       2,
+       4,
+       8,
+       16,
+       32
+      ],
+      "x-hidden": true,
+      "x-enum-labels": {
+       "0": {
+        "key": "enum.camera.model.speed0",
+        "text": "Как на локальном сервере",
+        "lang": "ru"
+       },
+       "1": {
+        "key": "enum.camera.model.speed1",
+        "text": "1×",
+        "lang": "ru"
+       },
+       "2": {
+        "key": "enum.camera.model.speed2",
+        "text": "2×",
+        "lang": "ru"
+       },
+       "4": {
+        "key": "enum.camera.model.speed4",
+        "text": "4×",
+        "lang": "ru"
+       },
+       "8": {
+        "key": "enum.camera.model.speed8",
+        "text": "8×",
+        "lang": "ru"
+       },
+       "16": {
+        "key": "enum.camera.model.speed16",
+        "text": "16×",
+        "lang": "ru"
+       },
+       "32": {
+        "key": "enum.camera.model.speed32",
+        "text": "32×",
+        "lang": "ru"
+       }
+      },
+      "default": 0
+     },
+     "inputs": {
+      "type": "integer",
+      "x-hidden": true,
+      "x-transient": true
+     },
+     "dualEncoding": {
+      "type": "string",
+      "x-hidden": true
+     },
+     "tvStandard": {
+      "type": "string",
+      "x-hidden": true
+     },
+     "natRemap": {
+      "type": "boolean",
+      "x-hidden": true
+     },
+     "compatMode": {
+      "type": "boolean",
+      "x-hidden": true
+     },
+     "detectorLimits": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "detectorKind",
+        "max"
+       ],
+       "properties": {
+        "detectorKind": {
+         "type": "string",
+         "description": "Вид детектора, как detectorKind"
+        },
+        "analyticsKind": {
+         "type": "string",
+         "description": "Вид аналитики; только при detectorKind: other"
+        },
+        "template": {
+         "type": "string",
+         "description": "Шаблон встроенного детектора; нет поля — строка о серверных детекторах"
+        },
+        "max": {
+         "type": "integer",
+         "minimum": 0,
+         "description": "Сколько одинаковых детекторов можно на потоке камеры; 0 — без предела"
+        }
+       },
+       "additionalProperties": false
+      },
+      "description": "С профиля vms.camera/1 1.17. Только чтение: сколько одинаковых детекторов можно на одном потоке камеры. Одинаковые серверные — тот же detectorKind и analyticsKind и тот же stream (нет stream — первый поток камеры); одинаковые встроенные — тот же template. Вида нет в списке или нет поля — предела нет, как раньше. Сверх предела — 409 BUSY, params {reason: limit, max, with}",
+      "readOnly": true
      }
     },
     "allOf": [
@@ -6492,7 +7160,8 @@
           "P3245-LV",
           "M3067-P",
           "A1001",
-          "Q1656"
+          "Q1656",
+          "General Device"
          ]
         }
        }
@@ -6515,7 +7184,9 @@
          "examples": [
           "NBN-73023",
           "FLEXIDOME IP 3000i",
-          "AUTODOME IP 5000i"
+          "AUTODOME IP 5000i",
+          "generic",
+          "General Device"
          ]
         }
        }
@@ -6740,6 +7411,70 @@
           "TestDevice",
           "generic"
          ]
+        },
+        "videoFolder": {
+         "format": "server-folder",
+         "x-label": {
+          "key": "field.camera.model.videoFolder",
+          "text": "Папка с видео",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.virtual",
+          "text": "Виртуальная камера",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "examples": [
+          "/opt/video/test"
+         ],
+         "description": "Ввести путь к папке на сервере. Камера показывает видеофайлы из этой папки."
+        },
+        "playOnce": {
+         "x-label": {
+          "key": "field.camera.model.playOnce",
+          "text": "Проиграть файл один раз",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.virtual",
+          "text": "Виртуальная камера",
+          "lang": "ru"
+         },
+         "x-ui-order": 51,
+         "x-hidden": false,
+         "default": false,
+         "x-enum-labels": {
+          "true": {
+           "key": "enum.camera.model.playOnce.true",
+           "text": "Включено: камера проиграет видео один раз и остановится.",
+           "lang": "ru"
+          },
+          "false": {
+           "key": "enum.camera.model.playOnce.false",
+           "text": "Выключено: камера проигрывает видео снова и снова.",
+           "lang": "ru"
+          }
+         },
+         "enum": [
+          false,
+          true
+         ],
+         "x-ui-widget": "switch"
+        },
+        "ip": {
+         "x-hidden": true
         }
        }
       }
@@ -8226,6 +8961,28 @@
          "x-ui-order": 68,
          "default": false,
          "x-hidden": false
+        },
+        "newPtzInterface": {
+         "x-label": {
+          "key": "field.camera.drv.newPtzInterface",
+          "text": "Показывать пресеты камеры",
+          "lang": "ru"
+         },
+         "type": "boolean",
+         "x-ui-tab": {
+          "key": "tab.camera.ptz",
+          "text": "PTZ",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.ptz",
+          "text": "Патрулирование и предустановки",
+          "lang": "ru"
+         },
+         "x-ui-order": 69,
+         "default": false,
+         "x-hidden": false,
+         "description": "Консоль показывает оператору пресеты, которые записаны в самой камере."
         }
        },
        "allOf": [
@@ -8369,6 +9126,95 @@
        "properties": {
         "driver": {
          "enum": [
+          "onvif",
+          "onvif-channel"
+         ]
+        }
+       },
+       "required": [
+        "driver"
+       ]
+      },
+      "then": {
+       "properties": {
+        "natRemap": {
+         "x-label": {
+          "key": "field.camera.drv.natRemap",
+          "text": "Переназначение IP-адреса (NAT)",
+          "lang": "ru"
+         },
+         "type": "boolean",
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.onvif",
+          "text": "Параметры ONVIF",
+          "lang": "ru"
+         },
+         "x-ui-order": 40,
+         "default": true,
+         "x-hidden": false,
+         "description": "Сервер заменяет адрес, который устройство называет в ответах ONVIF, адресом подключения. Нужно, когда устройство стоит за NAT."
+        },
+        "compatMode": {
+         "x-label": {
+          "key": "field.camera.drv.compatMode",
+          "text": "Режим совместимости",
+          "lang": "ru"
+         },
+         "type": "boolean",
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.onvif",
+          "text": "Параметры ONVIF",
+          "lang": "ru"
+         },
+         "x-ui-order": 41,
+         "default": false,
+         "x-hidden": false,
+         "description": "Для устройств с частичной поддержкой ONVIF. Некоторые функции недоступны."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "driver": {
+         "enum": [
+          "onvif",
+          "onvif-channel"
+         ]
+        },
+        "streamsMode": {
+         "const": "device"
+        }
+       },
+       "required": [
+        "driver"
+       ]
+      },
+      "then": {
+       "properties": {
+        "compatMode": {
+         "readOnly": true,
+         "description": "Для устройств с частичной поддержкой ONVIF. Некоторые функции недоступны. Включается вместе с «Отправлять настройки устройству»."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "driver": {
+         "enum": [
           "native",
           "native-channel"
          ]
@@ -8436,6 +9282,1088 @@
          }
         }
        ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "model": {
+         "enum": [
+          "generic",
+          "General Device"
+         ]
+        }
+       },
+       "required": [
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "description": "Общий драйвер. Сервер добавит устройство, только если оно отвечает."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Axis"
+        },
+        "model": {
+         "const": "General Device"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "description": "Общий драйвер. Сервер добавит устройство, только если оно отвечает. Если у устройства Axis не заводской логин или пароль, поиск находит его как общее устройство с одним каналом. Ввести логин и пароль устройства и выбрать модель."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "FFMPEG"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "1 channel device",
+          "Dshow device (USB camera)",
+          "Desktop capturer",
+          "Window capturer"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "FFMPEG"
+        },
+        "model": {
+         "const": "1 channel device"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "ip": {
+         "x-label": {
+          "key": "field.camera.model.ip",
+          "text": "Адрес источника",
+          "lang": "ru"
+         },
+         "examples": [
+          "rtmp://192.168.1.50:1935/live/cam1",
+          "rtsp://192.168.1.50:554/stream1"
+         ],
+         "description": "Ввести адрес потока rtsp:// или rtmp://. Логин и пароль можно ввести в адрес. Порт по умолчанию 554 для RTSP и 1935 для RTMP."
+        },
+        "port": {
+         "default": 554
+        },
+        "ffmpegOptions": {
+         "x-label": {
+          "key": "field.camera.model.ffmpegOptions",
+          "text": "Дополнительные параметры",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "description": "Строка параметров для FFmpeg, например -pixel_format yuv420p -video_size 1280x960."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "FFMPEG"
+        },
+        "model": {
+         "const": "Dshow device (USB camera)"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "ip": {
+         "x-label": {
+          "key": "field.camera.model.ip",
+          "text": "Адрес USB-камеры",
+          "lang": "ru"
+         },
+         "examples": [
+          "dshow://Integrated Camera"
+         ],
+         "description": "Ввести dshow:// и имя камеры в Windows. Если у двух камер одно имя, для второй ввести dshow1://имя."
+        },
+        "port": {
+         "x-hidden": true
+        },
+        "login": {
+         "x-hidden": true
+        },
+        "password": {
+         "x-hidden": true
+        },
+        "ffmpegOptions": {
+         "x-label": {
+          "key": "field.camera.model.ffmpegOptions",
+          "text": "Дополнительные параметры",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 51,
+         "x-hidden": false,
+         "description": "Строка параметров для FFmpeg, например -pixel_format yuv420p -video_size 1280x960."
+        },
+        "captureFormat": {
+         "x-label": {
+          "key": "field.camera.model.captureFormat",
+          "text": "Формат видео",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.vid",
+          "text": "Видео",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "enum": [
+          "MJPEG",
+          "YUV422"
+         ],
+         "x-enum-labels": {
+          "MJPEG": {
+           "key": "enum.camera.model.mjpeg",
+           "text": "MJPEG",
+           "lang": "ru"
+          },
+          "YUV422": {
+           "key": "enum.camera.model.yuv422",
+           "text": "YUV422",
+           "lang": "ru"
+          }
+         },
+         "default": "MJPEG",
+         "description": "MJPEG подходит для просмотра и записи. Для детекторов выбрать YUV422."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "FFMPEG"
+        },
+        "model": {
+         "const": "Desktop capturer"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "ip": {
+         "x-label": {
+          "key": "field.camera.model.ip",
+          "text": "Адрес источника",
+          "lang": "ru"
+         },
+         "examples": [
+          "gdigrab://desktop"
+         ],
+         "description": "Ввести gdigrab://desktop. Сервер передаст изображение своего экрана."
+        },
+        "port": {
+         "x-hidden": true
+        },
+        "login": {
+         "x-hidden": true
+        },
+        "password": {
+         "x-hidden": true
+        },
+        "ffmpegOptions": {
+         "x-label": {
+          "key": "field.camera.model.ffmpegOptions",
+          "text": "Дополнительные параметры",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 51,
+         "x-hidden": false,
+         "description": "Строка параметров для FFmpeg, например -pixel_format yuv420p -video_size 1280x960."
+        },
+        "captureFormat": {
+         "x-label": {
+          "key": "field.camera.model.captureFormat",
+          "text": "Формат видео",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.vid",
+          "text": "Видео",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "enum": [
+          "MJPEG",
+          "YUV422",
+          "H.264"
+         ],
+         "x-enum-labels": {
+          "MJPEG": {
+           "key": "enum.camera.model.mjpeg",
+           "text": "MJPEG",
+           "lang": "ru"
+          },
+          "YUV422": {
+           "key": "enum.camera.model.yuv422",
+           "text": "YUV422",
+           "lang": "ru"
+          },
+          "H.264": {
+           "key": "enum.camera.model.h264",
+           "text": "H.264",
+           "lang": "ru"
+          }
+         },
+         "default": "MJPEG",
+         "description": "MJPEG подходит для просмотра и записи. Для детекторов выбрать YUV422."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "FFMPEG"
+        },
+        "model": {
+         "const": "Window capturer"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "ip": {
+         "x-label": {
+          "key": "field.camera.model.ip",
+          "text": "Адрес источника",
+          "lang": "ru"
+         },
+         "examples": [
+          "gdigrab://\"Блокнот\""
+         ],
+         "description": "Ввести gdigrab:// и заголовок окна в кавычках, например gdigrab://\"Блокнот\". Звука у окна нет."
+        },
+        "port": {
+         "x-hidden": true
+        },
+        "login": {
+         "x-hidden": true
+        },
+        "password": {
+         "x-hidden": true
+        },
+        "ffmpegOptions": {
+         "x-label": {
+          "key": "field.camera.model.ffmpegOptions",
+          "text": "Дополнительные параметры",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 51,
+         "x-hidden": false,
+         "description": "Строка параметров для FFmpeg, например -pixel_format yuv420p -video_size 1280x960."
+        },
+        "captureFormat": {
+         "x-label": {
+          "key": "field.camera.model.captureFormat",
+          "text": "Формат видео",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.vid",
+          "text": "Видео",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.ffmpeg",
+          "text": "FFmpeg",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "enum": [
+          "MJPEG",
+          "YUV422",
+          "H.264",
+          "MPEG4"
+         ],
+         "x-enum-labels": {
+          "MJPEG": {
+           "key": "enum.camera.model.mjpeg",
+           "text": "MJPEG",
+           "lang": "ru"
+          },
+          "YUV422": {
+           "key": "enum.camera.model.yuv422",
+           "text": "YUV422",
+           "lang": "ru"
+          },
+          "H.264": {
+           "key": "enum.camera.model.h264",
+           "text": "H.264",
+           "lang": "ru"
+          },
+          "MPEG4": {
+           "key": "enum.camera.model.mpeg4",
+           "text": "MPEG4",
+           "lang": "ru"
+          }
+         },
+         "default": "MJPEG",
+         "description": "MJPEG подходит для просмотра и записи. Для детекторов выбрать YUV422."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "RTP stream device"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "RTP stream"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "RTP stream device"
+        },
+        "model": {
+         "const": "RTP stream"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "ip": {
+         "x-label": {
+          "key": "field.camera.model.ip",
+          "text": "Адрес потока",
+          "lang": "ru"
+         },
+         "examples": [
+          "rtp://239.0.0.1:5000/192.168.1.20"
+         ],
+         "description": "Ввести адрес в формате rtp://группа:порт/IP-адрес. Несколько адресов разделить знаком «;». На сервере Linux поставить «/» в конце адреса."
+        },
+        "port": {
+         "x-hidden": true
+        },
+        "login": {
+         "x-hidden": true
+        },
+        "password": {
+         "x-hidden": true
+        },
+        "sdpPath": {
+         "format": "server-file",
+         "x-label": {
+          "key": "field.camera.model.sdpPath",
+          "text": "Путь к SDP-файлу",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.rtp",
+          "text": "Источник RTP",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "examples": [
+          "/opt/sdp/camera1.sdp"
+         ],
+         "description": "Полный путь к файлу .sdp на сервере. Пользователь ngp должен иметь право читать файл."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Virtual"
+        },
+        "model": {
+         "const": "Virtual IP server"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "channels": {
+         "x-label": {
+          "key": "field.camera.model.channels",
+          "text": "Каналы",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.channels",
+          "text": "Каналы",
+          "lang": "ru"
+         },
+         "x-ui-order": 60,
+         "x-hidden": false,
+         "minimum": 1,
+         "maximum": 64,
+         "default": 4,
+         "description": "Папку и флажок получит каждая камера."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "enum": [
+          "Axis",
+          "Bosch"
+         ]
+        },
+        "model": {
+         "const": "General Device"
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "channels": {
+         "x-label": {
+          "key": "field.camera.model.channels",
+          "text": "Каналы",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.channels",
+          "text": "Каналы",
+          "lang": "ru"
+         },
+         "x-ui-order": 60,
+         "x-hidden": false,
+         "minimum": 1,
+         "maximum": 64,
+         "default": 1
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "RTSP"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "channels": {
+         "x-label": {
+          "key": "field.camera.model.channels",
+          "text": "Каналы",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.channels",
+          "text": "Каналы",
+          "lang": "ru"
+         },
+         "x-ui-order": 60,
+         "x-hidden": false,
+         "minimum": 1,
+         "maximum": 64,
+         "default": 1
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Interop"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "generic"
+         ]
+        },
+        "ip": {
+         "x-label": {
+          "key": "field.camera.model.ip",
+          "text": "Адрес камеры",
+          "lang": "ru"
+         },
+         "examples": [
+          "192.168.10.5:Server1:3"
+         ],
+         "description": "Ввести IP-адрес локального сервера, имя сервера в домене Axxon и ID камеры через «:». Имя сервера учитывает регистр."
+        },
+        "port": {
+         "default": 554,
+         "description": "TCP: порт RTSP локального сервера, по умолчанию 554. HTTP и HTTPS: порт веб-сервера, по умолчанию 80."
+        },
+        "transport": {
+         "x-label": {
+          "key": "field.camera.model.transport",
+          "text": "Протокол передачи",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.interop",
+          "text": "Interop",
+          "lang": "ru"
+         },
+         "x-ui-order": 50,
+         "x-hidden": false,
+         "enum": [
+          "tcp",
+          "http",
+          "https"
+         ],
+         "default": "tcp",
+         "x-enum-labels": {
+          "tcp": {
+           "key": "enum.camera.drv.tcp",
+           "text": "TCP",
+           "lang": "ru"
+          },
+          "http": {
+           "key": "enum.camera.drv.http",
+           "text": "Туннелирование RTSP через HTTP",
+           "lang": "ru"
+          },
+          "https": {
+           "key": "enum.camera.model.https",
+           "text": "Туннелирование RTSP через HTTPS",
+           "lang": "ru"
+          }
+         }
+        },
+        "maxPlaybackSpeed": {
+         "x-label": {
+          "key": "field.camera.model.maxPlaybackSpeed",
+          "text": "Наибольшая скорость воспроизведения",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.interop",
+          "text": "Interop",
+          "lang": "ru"
+         },
+         "x-ui-order": 51,
+         "x-hidden": false
+        },
+        "liveFromLocalServer": {
+         "x-label": {
+          "key": "field.camera.model.liveFromLocalServer",
+          "text": "Живое видео с локального сервера",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.interop",
+          "text": "Interop",
+          "lang": "ru"
+         },
+         "x-ui-order": 52,
+         "x-hidden": false,
+         "default": false,
+         "x-enum-labels": {
+          "true": {
+           "key": "enum.camera.model.liveFromLocalServer.true",
+           "text": "Включено: консоль показывает живое видео с локального сервера, когда он доступен.",
+           "lang": "ru"
+          },
+          "false": {
+           "key": "enum.camera.model.liveFromLocalServer.false",
+           "text": "Выключено: консоль берёт живое видео с центрального сервера.",
+           "lang": "ru"
+          }
+         },
+         "enum": [
+          false,
+          true
+         ],
+         "x-ui-widget": "switch"
+        }
+       },
+       "allOf": [
+        {
+         "if": {
+          "properties": {
+           "transport": {
+            "enum": [
+             "http",
+             "https"
+            ]
+           }
+          },
+          "required": [
+           "transport"
+          ]
+         },
+         "then": {
+          "properties": {
+           "port": {
+            "default": 80
+           }
+          }
+         }
+        }
+       ]
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "HttpListener"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "HttpListener"
+         ]
+        },
+        "inputs": {
+         "x-label": {
+          "key": "field.camera.model.inputs",
+          "text": "Число входов",
+          "lang": "ru"
+         },
+         "x-ui-tab": {
+          "key": "tab.camera.gen",
+          "text": "Подключение",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.model.inputs",
+          "text": "Входы",
+          "lang": "ru"
+         },
+         "x-ui-order": 60,
+         "x-hidden": false,
+         "minimum": 1,
+         "maximum": 64,
+         "default": 4,
+         "description": "Ввести число виртуальных входов. Номера входам даст сервер."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Axis"
+        },
+        "model": {
+         "enum": [
+          "M7016",
+          "P7216",
+          "Q7404",
+          "Q7436"
+         ]
+        }
+       },
+       "required": [
+        "vendor",
+        "model"
+       ]
+      },
+      "then": {
+       "properties": {
+        "washWiper101": {
+         "x-dev": true,
+         "x-label": {
+          "key": "field.camera.drv.washWiper101",
+          "text": "Пресет 101",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ui-tab": {
+          "key": "tab.camera.ptz",
+          "text": "PTZ",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.ptz.washWiper",
+          "text": "Омыватель и дворник",
+          "lang": "ru"
+         },
+         "x-ui-order": 70,
+         "maxLength": 512,
+         "default": "",
+         "x-hidden": false,
+         "description": "Команда HTTP-CGI. Камера выполняет её, когда переходит в пресет 101."
+        },
+        "washWiper102": {
+         "x-dev": true,
+         "x-label": {
+          "key": "field.camera.drv.washWiper102",
+          "text": "Пресет 102",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ui-tab": {
+          "key": "tab.camera.ptz",
+          "text": "PTZ",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.ptz.washWiper",
+          "text": "Омыватель и дворник",
+          "lang": "ru"
+         },
+         "x-ui-order": 71,
+         "maxLength": 512,
+         "default": "",
+         "x-hidden": false,
+         "description": "Команда HTTP-CGI. Камера выполняет её, когда переходит в пресет 102."
+        },
+        "washWiper103": {
+         "x-dev": true,
+         "x-label": {
+          "key": "field.camera.drv.washWiper103",
+          "text": "Пресет 103",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ui-tab": {
+          "key": "tab.camera.ptz",
+          "text": "PTZ",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.ptz.washWiper",
+          "text": "Омыватель и дворник",
+          "lang": "ru"
+         },
+         "x-ui-order": 72,
+         "maxLength": 512,
+         "default": "",
+         "x-hidden": false,
+         "description": "Команда HTTP-CGI. Камера выполняет её, когда переходит в пресет 103."
+        },
+        "washWiper104": {
+         "x-dev": true,
+         "x-label": {
+          "key": "field.camera.drv.washWiper104",
+          "text": "Пресет 104",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ui-tab": {
+          "key": "tab.camera.ptz",
+          "text": "PTZ",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.ptz.washWiper",
+          "text": "Омыватель и дворник",
+          "lang": "ru"
+         },
+         "x-ui-order": 73,
+         "maxLength": 512,
+         "default": "",
+         "x-hidden": false,
+         "description": "Команда HTTP-CGI. Камера выполняет её, когда переходит в пресет 104."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Sony"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "dualEncoding": {
+         "x-label": {
+          "key": "field.camera.drv.dualEncoding",
+          "text": "Двойное кодирование",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ui-tab": {
+          "key": "tab.camera.vid",
+          "text": "Видео",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.dualEncoding",
+          "text": "Кодирование",
+          "lang": "ru"
+         },
+         "x-ui-order": 60,
+         "enum": [
+          "mpeg4",
+          "jpeg"
+         ],
+         "x-enum-labels": {
+          "mpeg4": {
+           "key": "enum.camera.drv.dualEncoding.mpeg4",
+           "text": "MPEG-4",
+           "lang": "ru"
+          },
+          "jpeg": {
+           "key": "enum.camera.drv.dualEncoding.jpeg",
+           "text": "JPEG",
+           "lang": "ru"
+          }
+         },
+         "default": "mpeg4",
+         "x-hidden": false,
+         "x-dev": true,
+         "description": "Кодек, который камера кодирует первым, когда кодирует два формата."
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Yuan"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "PD652"
+         ]
+        },
+        "tvStandard": {
+         "x-label": {
+          "key": "field.camera.drv.tvStandard",
+          "text": "ТВ-стандарт",
+          "lang": "ru"
+         },
+         "type": "string",
+         "x-ui-tab": {
+          "key": "tab.camera.vid",
+          "text": "Видео",
+          "lang": "ru"
+         },
+         "x-ui-group": {
+          "key": "group.camera.analog",
+          "text": "Аналоговый вход",
+          "lang": "ru"
+         },
+         "x-ui-order": 61,
+         "enum": [
+          "PAL",
+          "NTSC"
+         ],
+         "x-enum-labels": {
+          "PAL": {
+           "key": "enum.camera.drv.tvStandard.pal",
+           "text": "PAL",
+           "lang": "ru"
+          },
+          "NTSC": {
+           "key": "enum.camera.drv.tvStandard.ntsc",
+           "text": "NTSC",
+           "lang": "ru"
+          }
+         },
+         "default": "PAL",
+         "x-hidden": false,
+         "x-dev": true,
+         "description": "Стандарт, который поддерживает камера, подключённая к карте захвата."
+        }
+       }
       }
      }
     ]
@@ -8536,7 +10464,6 @@
          "properties": {
           "uid": {
            "type": "string",
-           "format": "uuid",
            "description": "Поток — дочерний объект вида stream"
           },
           "streamId": {
@@ -8631,7 +10558,6 @@
          "properties": {
           "uid": {
            "type": "string",
-           "format": "uuid",
            "description": "Поток — дочерний объект вида stream"
           },
           "streamId": {
@@ -8826,7 +10752,6 @@
           },
           "deviceId": {
            "type": "string",
-           "format": "uuid",
            "description": "Объект, чьё событие кончает запись. Нет поля — сама камера записи"
           }
          }
@@ -9168,7 +11093,6 @@
        },
        "exportAgent": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.camera.export.exportAgent",
          "text": "Агент экспорта",
@@ -9248,7 +11172,6 @@
           },
           "deviceId": {
            "type": "string",
-           "format": "uuid",
            "description": "Объект, чьё событие кончает запись. Нет поля — сама камера записи"
           }
          }
@@ -9287,7 +11210,6 @@
        },
        "tracks": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9454,7 +11376,6 @@
        },
        "archive": {
         "type": "string",
-        "format": "uuid",
         "x-label": {
          "key": "field.camera.replicate.archive",
          "text": "Куда",
@@ -9519,6 +11440,16 @@
      "right": {
       "level": "FULL"
      }
+    },
+    {
+     "id": "ptz.test",
+     "label": {
+      "key": "action.camera.ptz.test",
+      "text": "Проверить поворот",
+      "lang": "ru"
+     },
+     "execution": "instant",
+     "description": "Камера поворачивается на один шаг и возвращается. Отказ: у камеры нет PTZ, PTZ выключен, камера без связи. Команда поворачивает камеру: нужно право управления поворотом (класс tel, уровень не ниже LOWEST). Пока ngp не ответил на запрос о праве, поля right у команды нет: стенд право не судит"
     }
    ],
    "events": [
@@ -9538,7 +11469,6 @@
       "properties": {
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9569,7 +11499,6 @@
       "properties": {
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9600,7 +11529,6 @@
       "properties": {
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9631,7 +11559,6 @@
       "properties": {
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9662,7 +11589,6 @@
       "properties": {
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9693,7 +11619,6 @@
       "properties": {
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9735,7 +11660,6 @@
        },
        "detector": {
         "type": "string",
-        "format": "uuid",
         "x-ref": {
          "implements": [
           "vms.detector/1"
@@ -9802,39 +11726,15 @@
       "type": "object",
       "properties": {
        "thresholdSec": {
-        "type": "string",
-        "enum": [
-         "10",
-         "30",
-         "60",
-         "300"
-        ],
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600,
+        "x-ui-widget": "number",
+        "x-ui-unit": "с",
         "x-label": {
          "key": "field.event.device.lost.thresholdSec",
          "text": "Порог обрыва",
          "lang": "ru"
-        },
-        "x-enum-labels": {
-         "10": {
-          "key": "field.event.device.lost.thresholdSec.10",
-          "text": "обрыв дольше 10 с",
-          "lang": "ru"
-         },
-         "30": {
-          "key": "field.event.device.lost.thresholdSec.30",
-          "text": "обрыв дольше 30 с",
-          "lang": "ru"
-         },
-         "60": {
-          "key": "field.event.device.lost.thresholdSec.60",
-          "text": "обрыв дольше 1 мин",
-          "lang": "ru"
-         },
-         "300": {
-          "key": "field.event.device.lost.thresholdSec.300",
-          "text": "обрыв дольше 5 мин",
-          "lang": "ru"
-         }
         }
        }
       }
@@ -9852,6 +11752,23 @@
      },
      "right": {
       "level": "FULL"
+     },
+     "params": {
+      "type": "object",
+      "properties": {
+       "thresholdSec": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600,
+        "x-ui-widget": "number",
+        "x-ui-unit": "с",
+        "x-label": {
+         "key": "field.event.device.restored.thresholdSec",
+         "text": "Порог обрыва",
+         "lang": "ru"
+        }
+       }
+      }
      }
     },
     {
@@ -9965,7 +11882,8 @@
          "text": "Возраст",
          "lang": "ru"
         },
-        "description": "С профиля vms.camera/1 1.8. Возраст человека в годах. Есть, когда у детектора лиц включены возраст и пол или атрибуты лица (faceAttributes). Правило сравнивает на равенство; диапазон — позже"
+        "description": "С профиля vms.camera/1 1.8. Возраст человека в годах. Есть, когда у детектора лиц включены возраст и пол или атрибуты лица (faceAttributes). Правило сравнивает на равенство или диапазоном {min, max}",
+        "x-ui-unit": "лет"
        },
        "gender": {
         "type": "integer",
@@ -10001,13 +11919,14 @@
          "text": "Температура",
          "lang": "ru"
         },
-        "description": "С профиля vms.camera/1 1.8. Температура человека в градусах Цельсия. Есть у детектора лиц с контролем температуры"
+        "description": "С профиля vms.camera/1 1.8. Температура человека в градусах Цельсия. Есть у детектора лиц с контролем температуры",
+        "x-ui-unit": "°C"
        },
        "liveness": {
         "type": "boolean",
         "x-label": {
          "key": "field.event.face.list.liveness",
-         "text": "Живое лицо",
+         "text": "Лицо живое",
          "lang": "ru"
         },
         "description": "С профиля vms.camera/1 1.8. true — настоящее лицо, false — подмена (фото, маска, экран). Есть, когда у детектора лиц выбран алгоритм живости (liveness.algorithm не none)"
@@ -10060,7 +11979,19 @@
          "text": "Марка автомобиля",
          "lang": "ru"
         },
-        "description": "С профиля vms.camera/1 1.8. Марка автомобиля. Есть, когда у детектора номеров включено vehicleAttributes"
+        "description": "С профиля vms.camera/1 1.8. Марка автомобиля. Есть, когда у детектора номеров включено vehicleAttributes",
+        "examples": [
+         "Audi",
+         "BMW",
+         "Ford",
+         "Honda",
+         "Kia",
+         "Lada",
+         "Mercedes-Benz",
+         "Skoda",
+         "Toyota",
+         "Volkswagen"
+        ]
        },
        "vehicleColor": {
         "type": "string",
@@ -10070,7 +12001,17 @@
          "text": "Цвет автомобиля",
          "lang": "ru"
         },
-        "description": "С профиля vms.camera/1 1.8. Цвет автомобиля. Есть, когда у детектора номеров включено vehicleAttributes"
+        "description": "С профиля vms.camera/1 1.8. Цвет автомобиля. Есть, когда у детектора номеров включено vehicleAttributes",
+        "examples": [
+         "белый",
+         "чёрный",
+         "серый",
+         "серебристый",
+         "красный",
+         "синий",
+         "зелёный",
+         "жёлтый"
+        ]
        },
        "vehicleType": {
         "type": "string",
@@ -10345,6 +12286,24 @@
       "text": "Запись: началась",
       "lang": "ru"
      },
+     "params": {
+      "type": "object",
+      "properties": {
+       "archiveId": {
+        "type": "string",
+        "x-ref": {
+         "implements": [
+          "vms.archive/1"
+         ]
+        },
+        "x-label": {
+         "key": "field.event.rec.archiveId",
+         "text": "Архив",
+         "lang": "ru"
+        }
+       }
+      }
+     },
      "right": {
       "level": "FULL"
      }
@@ -10355,6 +12314,24 @@
       "key": "event.rec.stopped",
       "text": "Запись: остановилась",
       "lang": "ru"
+     },
+     "params": {
+      "type": "object",
+      "properties": {
+       "archiveId": {
+        "type": "string",
+        "x-ref": {
+         "implements": [
+          "vms.archive/1"
+         ]
+        },
+        "x-label": {
+         "key": "field.event.rec.archiveId",
+         "text": "Архив",
+         "lang": "ru"
+        }
+       }
+      }
      },
      "right": {
       "level": "FULL"
@@ -10422,6 +12399,21 @@
       "text": "Поворотная камера: пришла в пресет",
       "lang": "ru"
      },
+     "params": {
+      "type": "object",
+      "properties": {
+       "preset": {
+        "type": "integer",
+        "minimum": 1,
+        "x-ui-widget": "number",
+        "x-label": {
+         "key": "field.event.ptz.preset",
+         "text": "Пресет",
+         "lang": "ru"
+        }
+       }
+      }
+     },
      "right": {
       "level": "FULL"
      }
@@ -10443,6 +12435,21 @@
       "key": "event.ptz.failed",
       "text": "Поворотная камера: не пришла в пресет",
       "lang": "ru"
+     },
+     "params": {
+      "type": "object",
+      "properties": {
+       "preset": {
+        "type": "integer",
+        "minimum": 1,
+        "x-ui-widget": "number",
+        "x-label": {
+         "key": "field.event.ptz.preset",
+         "text": "Пресет",
+         "lang": "ru"
+        }
+       }
+      }
      },
      "right": {
       "level": "FULL"
@@ -11234,6 +13241,17 @@
      "right": {
       "level": "MANAGE"
      }
+    },
+    {
+     "id": "output.off",
+     "label": {
+      "key": "event.output.off",
+      "text": "Выход: выключился",
+      "lang": "ru"
+     },
+     "right": {
+      "level": "MANAGE"
+     }
     }
    ]
   },
@@ -11383,7 +13401,6 @@
        "lang": "ru"
       },
       "type": "string",
-      "format": "uuid",
       "description": "Сервер: к которому подключены камера и регистратор (выводится из хранилища записи), сервер расчёта детектора, сервер службы. У eventsrc — запись: без него сервер выбирает система и предупреждает в faultText, переноса при падении нет",
       "x-ref": {
        "kinds": [
@@ -11553,6 +13570,7 @@
          "string",
          "null"
         ],
+        "format": "server-file",
         "maxLength": 1000,
         "description": "Путь к своему файлу *.ann на сервере детектора: файл из neural.listModels или путь вручную после neural.checkModel. null или нет поля — стандартная нейросеть. Только на сервере Linux: на сервере Windows поля нет в схеме объекта (GET /units/{uid}/schema), запись — 422 NOT_SUPPORTED"
        },
@@ -11605,6 +13623,7 @@
          "string",
          "null"
         ],
+        "format": "server-file",
         "maxLength": 1000,
         "description": "Путь к файлу нейрофильтра *.ann на сервере детектора. Стандартного файла у нейрофильтра нет. Только на сервере Linux, как neuralNet.file"
        },
@@ -11796,7 +13815,7 @@
        "type": "string",
        "pattern": "^[A-Z]{2}$"
       },
-      "description": "С профиля vms.detector/1 1.10. Детектор номеров: страны, номера которых сервер ищет, — двухбуквенные коды ISO 3166-1 (RU, BY, KZ). Пустой список или нет поля — все страны. У другого семейства — 422 VALIDATION_FAILED, params.reason: notPlate"
+      "description": "С профиля vms.detector/1 1.10. Детектор номеров: страны, номера которых сервер ищет, — двухбуквенные коды ISO 3166-1 (RU, BY, KZ). Пустой список или нет поля — все страны. С профиля vms.detector/1 1.16 поле есть и у vehicleRR. У другого семейства — 422 VALIDATION_FAILED, params.reason: notPlate"
      },
      "vehicleAttributes": {
       "x-label": {
@@ -11896,6 +13915,143 @@
        }
       },
       "description": "С профиля vms.detector/1 1.10. Маскирование по людям (detectorKind: privacy): какие части тела закрывать, когда сервер нашёл человека. Нет поля — только голова. Запись recordMask — писать ли маску в архив. У другого вида детектора — 422 VALIDATION_FAILED, params.reason: notPrivacy"
+     },
+     "peopleZone": {
+      "x-label": {
+       "key": "field.peopleZone",
+       "text": "Прямоугольник и сектора",
+       "lang": "ru"
+      },
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "rect",
+       "entryDeg"
+      ],
+      "properties": {
+       "rect": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       },
+       "entryDeg": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "integer",
+         "minimum": 0,
+         "maximum": 359
+        }
+       }
+      },
+      "description": "С профиля vms.detector/1 1.15. Счётчик людей (analyticsKind: peopleCounter), в Axxon One — прямоугольник с секторами (SectoredRectangle): rect — два противоположных угла прямоугольника [x, y] в долях кадра; entryDeg — два луча из центра прямоугольника, углы в градусах от направления вверх (−Y) по часовой стрелке (к +X), от 0 до 359. Сектор «Вход» — от первого луча до второго по часовой стрелке (событие visitor.in), остальные направления — «Выход» (visitor.out). У другого семейства — 422 VALIDATION_FAILED, field /properties/peopleZone, params.reason: notPeopleCounter; прямоугольник нулевой ширины или высоты — params.reason: emptyRect; равные лучи — field /properties/peopleZone/entryDeg, params.reason: sameRays. Нет поля — прямоугольника нет, детектор не считает"
+     },
+     "waterGauge": {
+      "x-label": {
+       "key": "field.waterGauge",
+       "text": "Шкала и линии уровня воды",
+       "lang": "ru"
+      },
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "scale",
+       "eventLine",
+       "warningLine"
+      ],
+      "properties": {
+       "scale": {
+        "type": "array",
+        "minItems": 4,
+        "maxItems": 4,
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       },
+       "eventLine": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       },
+       "warningLine": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+         "type": "array",
+         "minItems": 2,
+         "maxItems": 2,
+         "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+         }
+        }
+       },
+       "max": {
+        "type": "number",
+        "minimum": -1000,
+        "maximum": 1000
+       },
+       "min": {
+        "type": "number",
+        "minimum": -1000,
+        "maximum": 1000
+       },
+       "step": {
+        "type": "number",
+        "minimum": 0.001,
+        "maximum": 1000
+       },
+       "visibleMin": {
+        "type": "number",
+        "minimum": -1000,
+        "maximum": 1000
+       },
+       "visibleMax": {
+        "type": "number",
+        "minimum": -1000,
+        "maximum": 1000
+       }
+      },
+      "description": "С профиля vms.detector/1 1.15. Детектор уровня воды (analyticsKind: waterLevel), в Axxon One — Water level detector: scale — четыре угла мерной шкалы в кадре [x, y] в долях кадра; eventLine — верхняя линия (вода выше — событие water), warningLine — нижняя линия (вода выше — предупреждение); max и min — наибольшее и наименьшее значение шкалы (от −1000 до 1000, нет — 20 и 0); step — цена деления (от 0,001 до 1000, нет — 1); visibleMin и visibleMax — значения шкалы, которые видно в кадре при обычном уровне воды (нет — 0 и 1). У другого семейства — 422 VALIDATION_FAILED, field /properties/waterGauge, params.reason: notWater; min не меньше max — field /properties/waterGauge/min, params.reason: minAboveMax; visibleMin больше visibleMax — field /properties/waterGauge/visibleMin, params.reason: visibleAboveMax. Нет поля — шкалы нет, детектор не меряет"
+     },
+     "ruleParams": {
+      "x-label": {
+       "key": "field.ruleParams",
+       "text": "Настройки правила",
+       "lang": "ru"
+      },
+      "type": "object",
+      "description": "С профиля vms.detector/1 1.16. Настройки правила ONVIF Profile M — значения по ruleSchema шаблона камеры (detectorOptions[] у vms.camera/1 1.17). Только у встроенного детектора с шаблоном profileM: true; у другого — 422 VALIDATION_FAILED, params.reason: notProfileM. Значение вне схемы — 422, field /properties/ruleParams/<ключ>"
      }
     },
     "allOf": [
@@ -12122,6 +14278,33 @@
         },
         "x-ui-order": 1090,
         "description": "Какие части тела закрывать."
+       },
+       "peopleZone": {
+        "x-ui-group": {
+         "key": "group.det.zone",
+         "text": "Зоны",
+         "lang": "ru"
+        },
+        "x-ui-order": 111,
+        "description": ""
+       },
+       "waterGauge": {
+        "x-ui-group": {
+         "key": "group.det.zone",
+         "text": "Зоны",
+         "lang": "ru"
+        },
+        "x-ui-order": 111,
+        "description": ""
+       },
+       "ruleParams": {
+        "x-ui-group": {
+         "key": "group.det.more",
+         "text": "Дополнительно",
+         "lang": "ru"
+        },
+        "x-ui-order": 856,
+        "description": ""
        }
       }
      },
@@ -12169,6 +14352,15 @@
          "x-hidden": true
         },
         "maskParts": {
+         "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
          "x-hidden": true
         }
        }
@@ -12222,6 +14414,15 @@
         },
         "maskParts": {
          "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
+         "x-hidden": true
         }
        }
       }
@@ -12261,6 +14462,15 @@
          "x-hidden": true
         },
         "maskParts": {
+         "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
          "x-hidden": true
         }
        }
@@ -12314,6 +14524,15 @@
         },
         "maskParts": {
          "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
+         "x-hidden": true
         }
        }
       }
@@ -12362,6 +14581,15 @@
          "x-hidden": true
         },
         "maskParts": {
+         "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
          "x-hidden": true
         }
        }
@@ -12412,6 +14640,15 @@
         },
         "maskParts": {
          "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
+         "x-hidden": true
         }
        }
       }
@@ -12460,6 +14697,15 @@
          "x-hidden": true
         },
         "repeatFilter": {
+         "x-hidden": true
+        },
+        "peopleZone": {
+         "x-hidden": true
+        },
+        "waterGauge": {
+         "x-hidden": true
+        },
+        "ruleParams": {
          "x-hidden": true
         }
        }
@@ -12694,7 +14940,6 @@
        "string",
        "null"
       ],
-      "format": "uuid",
       "description": "Устарело, вместо него overlays. Первая камера титров: сервер держит её равной overlays[0].cameraId. Правка cameraId без overlays ставит камеру первой с зоной прежней первой камеры (камера не из vms.camera/1 — 422, field /properties/cameraId), null очищает overlays. Правка с обоими полями — действует overlays. Здесь только настройка: титры рисует клиент просмотра поверх живого видео и архива",
       "x-ref": {
        "implements": [
@@ -12820,6 +15065,25 @@
       "x-ui-unit": "pt",
       "description": "Вид титров: размер шрифта, пункты"
      },
+     "overlayFontStyle": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "bold",
+        "italic",
+        "underline",
+        "strikeout"
+       ]
+      },
+      "description": "Вид титров: начертание шрифта, без повторов. Пустой список или нет поля — обычное"
+     },
+     "overlayFontHeight": {
+      "type": "number",
+      "minimum": 0.02,
+      "maximum": 0.5,
+      "description": "Вид титров: высота текста долей высоты кадра. Нет поля — размер задаёт overlayFontSize"
+     },
      "overlays": {
       "type": "array",
       "maxItems": 16,
@@ -12833,7 +15097,6 @@
        "properties": {
         "cameraId": {
          "type": "string",
-         "format": "uuid",
          "x-ref": {
           "implements": [
            "vms.camera/1"
@@ -12894,6 +15157,7 @@
      },
      "parserFile": {
       "type": "string",
+      "format": "server-file",
       "maxLength": 260,
       "pattern": "^.+\\.(txt|prl)$",
       "description": "Файл шаблона разбора данных на сервере: .txt — парсер XML, .prl — парсер POS. На стенде — заглушка: имя хранится, файл не читается и данные им не разбираются"
@@ -12978,7 +15242,6 @@
        "lang": "ru"
       },
       "type": "string",
-      "format": "uuid",
       "description": "Сервер: к которому подключены камера и регистратор (выводится из хранилища записи), сервер расчёта детектора, сервер службы. У eventsrc — запись: без него сервер выбирает система и предупреждает в faultText, переноса при падении нет",
       "x-ref": {
        "kinds": [
@@ -13031,7 +15294,14 @@
        "lang": "ru"
       },
       "type": "string",
-      "x-search": true
+      "x-search": true,
+      "examples": [
+       "Commax",
+       "Commax Complex Server",
+       "Live Eye",
+       "POSLegacy",
+       "PosXml"
+      ]
      },
      "words": {
       "type": "array",
@@ -13245,6 +15515,15 @@
       "properties": {
        "word": {
         "type": "string"
+       },
+       "line": {
+        "type": "string",
+        "x-label": {
+         "key": "field.event.text.line",
+         "text": "Текст",
+         "lang": "ru"
+        },
+        "description": "Строка текста от источника (чек): по ней сравнивает {contains}"
        }
       }
      },
@@ -13384,6 +15663,22 @@
       },
       "type": "integer"
      },
+     "serverId": {
+      "x-label": {
+       "key": "field.serverId",
+       "text": "Сервер",
+       "lang": "ru"
+      },
+      "type": "string",
+      "description": "Сервер, на котором работает модуль СКУД. Выбирают при создании корневого объекта, потом не меняют. Дочерним объектам сервер не задают: они берут сервер корня",
+      "x-immutable": true,
+      "x-ref": {
+       "kinds": [
+        "server"
+       ]
+      },
+      "x-ui-widget": "ref"
+     },
      "short": {
       "x-label": {
        "key": "field.short",
@@ -13489,7 +15784,52 @@
       "type": "string",
       "x-search": true
      }
-    }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "Parsec"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "NC-8000",
+          "NC-2000"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "vendor": {
+         "const": "ACFA"
+        }
+       },
+       "required": [
+        "vendor"
+       ]
+      },
+      "then": {
+       "properties": {
+        "model": {
+         "examples": [
+          "Emulator"
+         ]
+        }
+       }
+      }
+     }
+    ]
    }
   },
   {
@@ -14100,7 +16440,8 @@
    "capabilities": [
     "create",
     "rename",
-    "delete"
+    "delete",
+    "restore"
    ],
    "access": {
     "class": "cam",
@@ -14315,6 +16656,25 @@
       "readOnly": true,
       "description": "Профили потоков, которые сообщает устройство. Нет поля — выбора профиля нет"
      },
+     "streamingId": {
+      "x-label": {
+       "key": "field.streamingId",
+       "text": "Номер потока на устройстве",
+       "lang": "ru"
+      },
+      "type": "integer",
+      "minimum": 1,
+      "description": "Номер потока на самой камере или регистраторе. Значение — из streamingIdOptions. Записали номер, который уже занят другим потоком этой камеры, — сервер в той же правке меняет номера местами. Поля нет — номер выбирает драйвер"
+     },
+     "streamingIdOptions": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "readOnly": true,
+      "description": "Номера потоков, которые сообщает устройство. Нет поля — выбора номера нет"
+     },
      "enabled": {
       "x-label": {
        "key": "field.enabled",
@@ -14346,6 +16706,26 @@
    }
   }
  ],
+ "accessKeys": [
+  {
+   "id": "key-videowall1",
+   "userId": "90000014-0000-4000-8000-000000000000",
+   "name": "Видеостена дежурной части",
+   "createdAt": "2026-10-20T09:00:00Z",
+   "createdBy": "root",
+   "expiresAt": null,
+   "lastUsedAt": "2026-10-28T08:41:00Z"
+  },
+  {
+   "id": "key-oldnvr01",
+   "userId": "90000014-0000-4000-8000-000000000000",
+   "name": "Старый регистратор",
+   "createdAt": "2026-09-02T12:00:00Z",
+   "createdBy": "root",
+   "expiresAt": "2026-10-01T00:00:00Z",
+   "lastUsedAt": "2026-09-30T23:58:00Z"
+  }
+ ],
  "profiles": [
   {
    "id": "core.domain/1",
@@ -14374,7 +16754,7 @@
     "text": "Единица СКУД с командами",
     "lang": "ru"
    },
-   "version": "1.2",
+   "version": "1.3",
    "properties": [
     "enabled",
     "identifier",
@@ -14398,7 +16778,7 @@
     "text": "Хранилище",
     "lang": "ru"
    },
-   "version": "1.2",
+   "version": "1.3",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -14433,7 +16813,7 @@
     "text": "Камера",
     "lang": "ru"
    },
-   "version": "1.10",
+   "version": "1.17",
    "uses": [
     {
      "id": "vms.archive/1",
@@ -14481,6 +16861,7 @@
     "enabled",
     "extraArchives",
     "firmware",
+    "fisheyeCircles",
     "fps",
     "identifier",
     "ip",
@@ -14504,6 +16885,7 @@
     "recordMode",
     "recordScheduleId",
     "replicaFrom",
+    "replicaOnDemand",
     "res",
     "resOptions",
     "retentionDays",
@@ -14515,7 +16897,8 @@
     "templateId",
     "unitOptions",
     "vendor",
-    "videoChannel"
+    "videoChannel",
+    "detectorLimits"
    ],
    "status": [
     "archiveJobs",
@@ -14545,7 +16928,7 @@
     "text": "Детектор",
     "lang": "ru"
    },
-   "version": "1.11",
+   "version": "1.16",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -14579,7 +16962,10 @@
     "countries",
     "vehicleAttributes",
     "repeatFilter",
-    "maskParts"
+    "maskParts",
+    "peopleZone",
+    "waterGauge",
+    "ruleParams"
    ]
   },
   {
@@ -14614,9 +17000,12 @@
     "text": "Опции домена: шаблон экспорта",
     "lang": "ru"
    },
-   "version": "1.0",
+   "version": "1.1",
    "properties": [
     "export"
+   ],
+   "status": [
+    "exportFonts"
    ]
   },
   {
@@ -14639,7 +17028,7 @@
     "text": "Опции домена: управление PTZ",
     "lang": "ru"
    },
-   "version": "1.0",
+   "version": "1.1",
    "properties": [
     "ptz"
    ]
@@ -14651,7 +17040,7 @@
     "text": "Опции домена: хранение данных",
     "lang": "ru"
    },
-   "version": "1.0",
+   "version": "1.1",
    "properties": [
     "keep",
     "keepMetaPassword"
@@ -14664,7 +17053,7 @@
     "text": "Опции домена: время",
     "lang": "ru"
    },
-   "version": "1.0",
+   "version": "1.1",
    "properties": [
     "ntp"
    ]
@@ -14676,7 +17065,7 @@
     "text": "Опции домена: видео",
     "lang": "ru"
    },
-   "version": "1.0",
+   "version": "1.1",
    "properties": [
     "privacyMask"
    ]
@@ -14688,7 +17077,7 @@
     "text": "Встроенное хранилище устройства",
     "lang": "ru"
    },
-   "version": "1.3",
+   "version": "1.4",
    "uses": [
     {
      "id": "vms.archive/1",
@@ -14748,7 +17137,7 @@
     "text": "Источник событий (касса)",
     "lang": "ru"
    },
-   "version": "1.3",
+   "version": "1.8",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -14766,6 +17155,8 @@
     "overlayDurationSec",
     "overlayFont",
     "overlayFontSize",
+    "overlayFontStyle",
+    "overlayFontHeight",
     "overlayColor",
     "overlayBg",
     "overlayBgTransparency",
@@ -14809,7 +17200,7 @@
     "text": "PTZ",
     "lang": "ru"
    },
-   "version": "1.4",
+   "version": "1.6",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -14870,7 +17261,7 @@
     "text": "Сервер",
     "lang": "ru"
    },
-   "version": "1.5",
+   "version": "1.9",
    "uses": [
     {
      "id": "vms.archive/1",
@@ -14911,7 +17302,10 @@
     "networkInterface",
     "portRangeSize",
     "publicIp",
-    "computeDevices"
+    "computeDevices",
+    "fonts",
+    "selfDiag",
+    "selfDiagRules"
    ],
    "status": [
     "class",
@@ -14929,7 +17323,7 @@
     "text": "Поток",
     "lang": "ru"
    },
-   "version": "1.3",
+   "version": "1.4",
    "uses": [
     {
      "id": "vms.camera/1",
@@ -14954,6 +17348,8 @@
     "rtspUrl",
     "smartCodec",
     "streamId",
+    "streamingId",
+    "streamingIdOptions",
     "width"
    ]
   },
@@ -15004,7 +17400,7 @@
     "text": "Том",
     "lang": "ru"
    },
-   "version": "1.6",
+   "version": "1.9",
    "uses": [
     {
      "id": "vms.archive/1",
@@ -15059,7 +17455,7 @@
     "text": "Веб-сервер и RTSP-сервер",
     "lang": "ru"
    },
-   "version": "1.1",
+   "version": "1.2",
    "properties": [
     "webServer"
    ],
@@ -15297,11 +17693,22 @@
      "alarmsDays": 365
     },
     "ntp": {
-     "server": "pool.ntp.org"
+     "server": "pool.ntp.org",
+     "tz": "Europe/Moscow"
     }
    },
    "status": {
-    "link": "online"
+    "link": "online",
+    "observed": {
+     "exportFonts": [
+      "Verdana",
+      "Arial",
+      "Tahoma",
+      "Roboto",
+      "Times New Roman",
+      "Courier New"
+     ]
+    }
    }
   },
   {
@@ -15319,6 +17726,17 @@
     "labels": [
      "gpu",
      "archive"
+    ],
+    "fonts": [
+     "Arial",
+     "Segoe UI",
+     "Verdana",
+     "Courier New",
+     "Consolas",
+     "Tahoma",
+     "Times New Roman",
+     "Calibri",
+     "Lucida Console"
     ]
    },
    "status": {
@@ -15679,7 +18097,8 @@
     "port": 20111,
     "role": "node",
     "allocated": false,
-    "labels": []
+    "labels": [],
+    "version": "3.0.0.4602"
    },
    "status": {
     "link": "online",
@@ -15735,7 +18154,8 @@
     "port": 20111,
     "role": "node",
     "allocated": false,
-    "labels": []
+    "labels": [],
+    "driversPackVersion": "3.72.5"
    },
    "status": {
     "link": "online",
@@ -15791,7 +18211,10 @@
     "port": 20111,
     "role": "node",
     "allocated": false,
-    "labels": []
+    "labels": [],
+    "webServer": {
+     "onvifEnabled": false
+    }
    },
    "status": {
     "link": "online",
@@ -15847,7 +18270,8 @@
     "port": 20111,
     "role": "node",
     "allocated": false,
-    "labels": []
+    "labels": [],
+    "logLevel": "DEBUG"
    },
    "status": {
     "link": "online",
@@ -16461,7 +18885,9 @@
     "port": 20111,
     "role": "node",
     "allocated": true,
-    "labels": []
+    "labels": [],
+    "networkInterface": "eth1",
+    "publicIp": "88.78.12.33"
    },
    "status": {
     "link": "online",
@@ -17770,7 +20196,50 @@
       "sensitivityMax": 90,
       "conflicts": [
        "tmpl.tamper"
+      ],
+      "serverConflicts": [
+       "faceTV",
+       "faceVA",
+       "faceVL"
       ]
+     }
+    ],
+    "detectorLimits": [
+     {
+      "detectorKind": "motion",
+      "max": 10
+     },
+     {
+      "detectorKind": "abandoned",
+      "max": 1
+     },
+     {
+      "detectorKind": "linecross",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "tracker",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "neural",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "meta",
+      "max": 0
+     },
+     {
+      "detectorKind": "privacy",
+      "max": 0
+     },
+     {
+      "detectorKind": "motion",
+      "template": "tmpl.motion",
+      "max": 2
      }
     ],
     "ptz": true,
@@ -17843,56 +20312,157 @@
      }
     ],
     "tagTrack": {
-     "mode": "manual",
-     "objectTimeSec": 10,
+     "mode": "userPriority",
+     "objectTimeSec": 3,
      "overviews": [
       {
        "uid": "30000038-0000-4000-8000-000000000000",
        "points": [
         {
-         "x": 0.15,
-         "y": 0.2,
-         "pan": -0.8,
-         "tilt": -0.1,
-         "zoom": 0.1
+         "x": 0.1,
+         "y": 0.62,
+         "pan": 0.4894,
+         "tilt": -0.1306,
+         "zoom": 0.2922
         },
         {
-         "x": 0.5,
-         "y": 0.15,
-         "pan": -0.3,
-         "tilt": -0.05,
-         "zoom": 0.2
+         "x": 0.36,
+         "y": 0.56,
+         "pan": 0.6228,
+         "tilt": -0.0978,
+         "zoom": 0.2922
         },
         {
-         "x": 0.85,
-         "y": 0.2,
-         "pan": 0.2,
-         "tilt": -0.1,
-         "zoom": 0.1
-        },
-        {
-         "x": 0.2,
-         "y": 0.7,
-         "pan": -0.7,
-         "tilt": 0.3,
-         "zoom": 0.3
-        },
-        {
-         "x": 0.55,
-         "y": 0.8,
-         "pan": -0.1,
-         "tilt": 0.4,
-         "zoom": 0.4
+         "x": 0.62,
+         "y": 0.66,
+         "pan": 0.7561,
+         "tilt": -0.1664,
+         "zoom": 0.2922
         },
         {
          "x": 0.9,
-         "y": 0.65,
-         "pan": 0.5,
-         "tilt": 0.25,
-         "zoom": 0.3
+         "y": 0.6,
+         "pan": 0.8994,
+         "tilt": -0.1337,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.2,
+         "y": 0.86,
+         "pan": 0.5411,
+         "tilt": -0.2851,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.52,
+         "y": 0.9,
+         "pan": 0.7044,
+         "tilt": -0.3156,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.82,
+         "y": 0.86,
+         "pan": 0.8578,
+         "tilt": -0.2956,
+         "zoom": 0.2922
         }
        ],
        "checkedAt": "2026-11-20T09:30:00Z"
+      },
+      {
+       "uid": "30000043-0000-4000-8000-000000000000",
+       "points": [
+        {
+         "x": 0.12,
+         "y": 0.6,
+         "pan": -0.8061,
+         "tilt": -0.1179,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.45,
+         "y": 0.58,
+         "pan": -0.6378,
+         "tilt": -0.1105,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.85,
+         "y": 0.62,
+         "pan": -0.4344,
+         "tilt": -0.1411,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.3,
+         "y": 0.8,
+         "pan": -0.6561,
+         "tilt": -0.2977,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.65,
+         "y": 0.84,
+         "pan": -0.5394,
+         "tilt": -0.2724,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.9,
+         "y": 0.88,
+         "pan": -0.4111,
+         "tilt": -0.303,
+         "zoom": 0.2922
+        }
+       ]
+      },
+      {
+       "uid": "30000044-0000-4000-8000-000000000000",
+       "points": [
+        {
+         "x": 0.2,
+         "y": 0.7,
+         "pan": 0.0117,
+         "tilt": -0.1812,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.5,
+         "y": 0.72,
+         "pan": 0.165,
+         "tilt": -0.1991,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.8,
+         "y": 0.74,
+         "pan": 0.3183,
+         "tilt": -0.217,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.3,
+         "y": 0.9,
+         "pan": 0.0717,
+         "tilt": -0.3235,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.6,
+         "y": 0.92,
+         "pan": 0.2133,
+         "tilt": -0.323,
+         "zoom": 0.2922
+        },
+        {
+         "x": 0.85,
+         "y": 0.88,
+         "pan": 0.3417,
+         "tilt": -0.303,
+         "zoom": 0.2922
+        }
+       ]
       }
      ]
     }
@@ -18267,7 +20837,50 @@
       "sensitivityMax": 90,
       "conflicts": [
        "tmpl.tamper"
+      ],
+      "serverConflicts": [
+       "faceTV",
+       "faceVA",
+       "faceVL"
       ]
+     }
+    ],
+    "detectorLimits": [
+     {
+      "detectorKind": "motion",
+      "max": 10
+     },
+     {
+      "detectorKind": "abandoned",
+      "max": 1
+     },
+     {
+      "detectorKind": "linecross",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "tracker",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "neural",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "meta",
+      "max": 0
+     },
+     {
+      "detectorKind": "privacy",
+      "max": 0
+     },
+     {
+      "detectorKind": "motion",
+      "template": "tmpl.motion",
+      "max": 2
      }
     ],
     "driver": "native",
@@ -18379,7 +20992,50 @@
       "sensitivityMax": 90,
       "conflicts": [
        "tmpl.tamper"
+      ],
+      "serverConflicts": [
+       "faceTV",
+       "faceVA",
+       "faceVL"
       ]
+     }
+    ],
+    "detectorLimits": [
+     {
+      "detectorKind": "motion",
+      "max": 10
+     },
+     {
+      "detectorKind": "abandoned",
+      "max": 1
+     },
+     {
+      "detectorKind": "linecross",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "tracker",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "neural",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "meta",
+      "max": 0
+     },
+     {
+      "detectorKind": "privacy",
+      "max": 0
+     },
+     {
+      "detectorKind": "motion",
+      "template": "tmpl.motion",
+      "max": 2
      }
     ],
     "ptz": true,
@@ -18423,9 +21079,6 @@
     "archiveId": "50000001-0000-4000-8000-000000000000",
     "recordMode": "always",
     "serverId": "20000001-0000-4000-8000-000000000000",
-    "lat": 55.75112,
-    "lon": 37.61865,
-    "azimuth": 270.0,
     "enabled": true,
     "res": "1920x1080",
     "fps": 25,
@@ -18480,6 +21133,11 @@
       "sensitivityMax": 90,
       "conflicts": [
        "tmpl.tamper"
+      ],
+      "serverConflicts": [
+       "faceTV",
+       "faceVA",
+       "faceVL"
       ]
      }
     ],
@@ -18592,7 +21250,50 @@
       "sensitivityMax": 90,
       "conflicts": [
        "tmpl.tamper"
+      ],
+      "serverConflicts": [
+       "faceTV",
+       "faceVA",
+       "faceVL"
       ]
+     }
+    ],
+    "detectorLimits": [
+     {
+      "detectorKind": "motion",
+      "max": 10
+     },
+     {
+      "detectorKind": "abandoned",
+      "max": 1
+     },
+     {
+      "detectorKind": "linecross",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "tracker",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "neural",
+      "max": 10
+     },
+     {
+      "detectorKind": "other",
+      "analyticsKind": "meta",
+      "max": 0
+     },
+     {
+      "detectorKind": "privacy",
+      "max": 0
+     },
+     {
+      "detectorKind": "motion",
+      "template": "tmpl.motion",
+      "max": 2
      }
     ],
     "privacyMasks": [
@@ -20912,7 +23613,11 @@
      "1280x720"
     ],
     "driver": "native",
-    "edgeStorage": true
+    "edgeStorage": true,
+    "identifier": "201",
+    "lat": 55.751244,
+    "lon": 37.618423,
+    "azimuth": 90.0
    },
    "status": {
     "link": "online",
@@ -20945,7 +23650,11 @@
      "1920x1080",
      "1280x720"
     ],
-    "driver": "native"
+    "driver": "native",
+    "identifier": "202",
+    "lat": 55.751402,
+    "lon": 37.61891,
+    "azimuth": 180.0
    },
    "status": {
     "link": "online",
@@ -20978,7 +23687,11 @@
      "1920x1080",
      "1280x720"
     ],
-    "driver": "native"
+    "driver": "native",
+    "identifier": "203",
+    "lat": 55.75109,
+    "lon": 37.61785,
+    "azimuth": 270.0
    },
    "status": {
     "link": "online",
@@ -21388,6 +24101,131 @@
    }
   },
   {
+   "uid": "30000331-0000-4000-8000-000000000000",
+   "kind": "camera",
+   "parentId": null,
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Sony — склад",
+   "version": "1",
+   "properties": {
+    "short": "101",
+    "identifier": "101",
+    "ip": "192.168.1.101",
+    "port": 80,
+    "vendor": "Sony",
+    "model": "SNC-VB632D",
+    "archiveId": "50000001-0000-4000-8000-000000000000",
+    "recordMode": "always",
+    "serverId": "20000001-0000-4000-8000-000000000000",
+    "enabled": true,
+    "res": "1920x1080",
+    "fps": 25,
+    "codec": "H.264",
+    "resOptions": [
+     "2560x1440",
+     "1920x1080",
+     "1280x720"
+    ],
+    "driver": "native",
+    "dualEncoding": "mpeg4"
+   },
+   "status": {
+    "link": "online",
+    "observed": {
+     "armed": true
+    }
+   }
+  },
+  {
+   "uid": "30000332-0000-4000-8000-000000000000",
+   "kind": "camera",
+   "parentId": null,
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Карта захвата YUAN",
+   "version": "1",
+   "properties": {
+    "short": "102",
+    "identifier": "102",
+    "ip": "192.168.1.102",
+    "port": 80,
+    "vendor": "Yuan",
+    "model": "PD652",
+    "archiveId": "50000001-0000-4000-8000-000000000000",
+    "recordMode": "always",
+    "serverId": "20000001-0000-4000-8000-000000000000",
+    "enabled": true,
+    "res": "1920x1080",
+    "fps": 25,
+    "codec": "H.264",
+    "resOptions": [
+     "2560x1440",
+     "1920x1080",
+     "1280x720"
+    ],
+    "driver": "native",
+    "tvStandard": "PAL",
+    "videoChannel": 1
+   },
+   "status": {
+    "link": "online",
+    "observed": {
+     "armed": true
+    }
+   }
+  },
+  {
+   "uid": "30000333-0000-4000-8000-000000000000",
+   "kind": "camera",
+   "parentId": null,
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Панорама — холл",
+   "version": "1",
+   "properties": {
+    "short": "103",
+    "identifier": "103",
+    "ip": "192.168.1.103",
+    "port": 80,
+    "vendor": "Hikvision",
+    "model": "DS-2CD63C5G0",
+    "archiveId": "50000001-0000-4000-8000-000000000000",
+    "recordMode": "always",
+    "serverId": "20000001-0000-4000-8000-000000000000",
+    "enabled": true,
+    "res": "1920x1080",
+    "fps": 25,
+    "codec": "H.264",
+    "resOptions": [
+     "2560x1440",
+     "1920x1080",
+     "1280x720"
+    ],
+    "driver": "native",
+    "isPanomorphOn": true,
+    "panomorphCameraPosition": "1",
+    "panomorphCameraLens": "A0**V",
+    "fisheyeCircles": [
+     {
+      "streamId": "main",
+      "x": 0.5,
+      "y": 0.5,
+      "r": 0.27
+     },
+     {
+      "streamId": "sub",
+      "x": 0.5,
+      "y": 0.49,
+      "r": 0.26
+     }
+    ]
+   },
+   "status": {
+    "link": "online",
+    "observed": {
+     "armed": true
+    }
+   }
+  },
+  {
    "uid": "30000013-0073-4000-8000-000000000002",
    "kind": "det",
    "parentId": "30000013-0000-4000-8000-000000000000",
@@ -21398,6 +24236,118 @@
     "builtin": false,
     "detectorKind": "lpr",
     "enabled": true
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000013-0075-4000-8000-000000000002",
+   "kind": "det",
+   "parentId": "30000013-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Маскирование людей 1",
+   "version": "1",
+   "properties": {
+    "builtin": false,
+    "detectorKind": "privacy",
+    "enabled": true,
+    "maskParts": [
+     "head"
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000013-0076-4000-8000-000000000002",
+   "kind": "det",
+   "parentId": "30000013-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Маскирование людей 2",
+   "version": "1",
+   "properties": {
+    "builtin": false,
+    "detectorKind": "privacy",
+    "enabled": true,
+    "maskParts": [
+     "head",
+     "body"
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000013-0077-4000-8000-000000000002",
+   "kind": "det",
+   "parentId": "30000013-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Маскирование людей 3",
+   "version": "1",
+   "properties": {
+    "builtin": false,
+    "detectorKind": "privacy",
+    "enabled": true,
+    "maskParts": [
+     "head"
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000038-0081-4000-8000-000000000001",
+   "kind": "det",
+   "parentId": "30000038-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Движение (встроенное) 1",
+   "version": "1",
+   "properties": {
+    "builtin": true,
+    "detectorKind": "motion",
+    "sensitivity": 20,
+    "enabled": true,
+    "template": "tmpl.motion"
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000038-0081-4000-8000-000000000002",
+   "kind": "det",
+   "parentId": "30000038-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Движение (встроенное) 2",
+   "version": "1",
+   "properties": {
+    "builtin": true,
+    "detectorKind": "motion",
+    "sensitivity": 30,
+    "enabled": true,
+    "template": "tmpl.motion"
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000044-0081-4000-8000-000000000001",
+   "kind": "det",
+   "parentId": "30000044-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Лица (встроенные)",
+   "version": "1",
+   "properties": {
+    "builtin": true,
+    "detectorKind": "other",
+    "sensitivity": 50,
+    "enabled": true,
+    "template": "tmpl.face"
    },
    "status": {
     "link": "online"
@@ -21416,7 +24366,25 @@
     "fps": 25,
     "codec": "H.264",
     "width": 1920,
-    "height": 1080
+    "height": 1080,
+    "codecProfile": "high",
+    "bitrateMode": "vbr",
+    "bitrateKbps": 4096,
+    "quality": 5,
+    "gopFrames": 50,
+    "deviceProfile": "Profile_1",
+    "deviceProfileOptions": [
+     "Profile_1",
+     "Profile_2",
+     "Profile_3"
+    ],
+    "streamingId": 1,
+    "streamingIdOptions": [
+     1,
+     2,
+     3,
+     4
+    ]
    },
    "status": {
     "link": "online"
@@ -21439,6 +24407,24 @@
     "resOptions": [
      "640x360",
      "1280x720"
+    ],
+    "codecProfile": "main",
+    "bitrateMode": "cbr",
+    "bitrateKbps": 512,
+    "gopFrames": 24,
+    "deviceProfile": "Profile_2",
+    "deviceProfileOptions": [
+     "Profile_1",
+     "Profile_2",
+     "Profile_3"
+    ],
+    "liveUse": true,
+    "streamingId": 2,
+    "streamingIdOptions": [
+     1,
+     2,
+     3,
+     4
     ]
    },
    "status": {
@@ -21523,7 +24509,8 @@
     "resOptions": [
      "640x360",
      "1280x720"
-    ]
+    ],
+    "rtspUrl": "rtsp://192.168.1.26:554/Streaming/Channels/102"
    },
    "status": {
     "link": "online"
@@ -24605,6 +27592,168 @@
     "resOptions": [
      "640x360",
      "1280x720"
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000331-0001-4000-8000-000000000000",
+   "kind": "stream",
+   "parentId": "30000331-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Основной",
+   "version": "1",
+   "properties": {
+    "streamId": "main",
+    "res": "1920x1080",
+    "fps": 25,
+    "codec": "H.264",
+    "width": 1920,
+    "height": 1080,
+    "streamingId": 1,
+    "streamingIdOptions": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000331-0002-4000-8000-000000000000",
+   "kind": "stream",
+   "parentId": "30000331-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Второй",
+   "version": "1",
+   "properties": {
+    "streamId": "sub",
+    "res": "640x360",
+    "fps": 12,
+    "codec": "H.264",
+    "width": 640,
+    "height": 360,
+    "resOptions": [
+     "640x360",
+     "1280x720"
+    ],
+    "streamingId": 2,
+    "streamingIdOptions": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000332-0001-4000-8000-000000000000",
+   "kind": "stream",
+   "parentId": "30000332-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Основной",
+   "version": "1",
+   "properties": {
+    "streamId": "main",
+    "res": "1920x1080",
+    "fps": 25,
+    "codec": "H.264",
+    "width": 1920,
+    "height": 1080,
+    "streamingId": 1,
+    "streamingIdOptions": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000332-0002-4000-8000-000000000000",
+   "kind": "stream",
+   "parentId": "30000332-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Второй",
+   "version": "1",
+   "properties": {
+    "streamId": "sub",
+    "res": "640x360",
+    "fps": 12,
+    "codec": "H.264",
+    "width": 640,
+    "height": 360,
+    "resOptions": [
+     "640x360",
+     "1280x720"
+    ],
+    "streamingId": 2,
+    "streamingIdOptions": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000333-0001-4000-8000-000000000000",
+   "kind": "stream",
+   "parentId": "30000333-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Основной",
+   "version": "1",
+   "properties": {
+    "streamId": "main",
+    "res": "1920x1080",
+    "fps": 25,
+    "codec": "H.264",
+    "width": 1920,
+    "height": 1080,
+    "streamingId": 1,
+    "streamingIdOptions": [
+     1,
+     2,
+     3
+    ]
+   },
+   "status": {
+    "link": "online"
+   }
+  },
+  {
+   "uid": "30000333-0002-4000-8000-000000000000",
+   "kind": "stream",
+   "parentId": "30000333-0000-4000-8000-000000000000",
+   "domainId": "10000001-0000-4000-8000-000000000000",
+   "name": "Второй",
+   "version": "1",
+   "properties": {
+    "streamId": "sub",
+    "res": "640x360",
+    "fps": 12,
+    "codec": "H.264",
+    "width": 640,
+    "height": 360,
+    "resOptions": [
+     "640x360",
+     "1280x720"
+    ],
+    "streamingId": 2,
+    "streamingIdOptions": [
+     1,
+     2,
+     3
     ]
    },
    "status": {
@@ -34551,14 +37700,54 @@
     "implements": [
      "vms.camera/1"
     ],
-    "depth": true
+    "depth": true,
+    "fields": [
+     {
+      "id": "archiveId",
+      "optional": true,
+      "schema": {
+       "type": "string",
+       "x-ref": {
+        "implements": [
+         "vms.archive/1"
+        ]
+       },
+       "x-label": {
+        "key": "ruleCheck.archiveId",
+        "text": "Архив",
+        "lang": "ru"
+       },
+       "description": "Архив, в котором искать запись. Нет значения — любой архив камеры"
+      }
+     }
+    ]
    },
    {
     "what": "safe",
     "implements": [
      "vms.camera/1"
     ],
-    "depth": true
+    "depth": true,
+    "fields": [
+     {
+      "id": "archiveId",
+      "optional": true,
+      "schema": {
+       "type": "string",
+       "x-ref": {
+        "implements": [
+         "vms.archive/1"
+        ]
+       },
+       "x-label": {
+        "key": "ruleCheck.archiveId",
+        "text": "Архив",
+        "lang": "ru"
+       },
+       "description": "Архив, в котором искать запись. Нет значения — любой архив камеры"
+      }
+     }
+    ]
    },
    {
     "what": "armed",
@@ -34612,7 +37801,10 @@
   "ruleFeatures": [
    "whenAny",
    "condAny",
-   "every"
+   "every",
+   "matchRange",
+   "matchOutside",
+   "matchText"
   ],
   "access": {
    "features": [
@@ -34905,6 +38097,7 @@
    "fileTypes": [
     "image/png",
     "image/jpeg",
+    "image/bmp",
     "application/pdf",
     "text/plain",
     "text/csv",
@@ -34963,14 +38156,10 @@
     "exportJournal",
     "listJournalKinds",
     "uploadFile",
+    "getFileLink",
     "stream",
     "deleteObjects",
     "applyAccess",
-    "listStreamAccounts",
-    "createStreamAccount",
-    "patchStreamAccount",
-    "deleteStreamAccount",
-    "resetStreamAccountPassword",
     "listArchiveScans",
     "createArchiveScan",
     "deleteArchiveScan",
@@ -35030,10 +38219,14 @@
     "getCreatable",
     "getUnitSchema",
     "openUnitSetupUi",
+    "openSectionSetupUi",
     "validateUnits",
     "getAccessPolicy",
     "patchAccessPolicy",
-    "unlockAccessUser"
+    "unlockAccessUser",
+    "listAccessKeys",
+    "createAccessKey",
+    "revokeAccessKey"
    ],
    "features": [
     "exportVideo",
@@ -35048,7 +38241,11 @@
     "exportAudio",
     "exportPassword",
     "journalSearch",
-    "journalAudit"
+    "journalAudit",
+    "autoRules",
+    "ruleSteps",
+    "moveCheckLicense",
+    "moveWaitLink"
    ],
    "sections": [
     {
@@ -35524,23 +38721,35 @@
      "server"
     ],
     "source": "axxonone"
+   },
+   {
+    "name": "successRecordCheck",
+    "label": {
+     "key": "templateVar.successRecordCheck",
+     "text": "Камеры, где проверка записи прошла: Сервер|Камера|Архив",
+     "lang": "ru"
+    },
+    "checks": [
+     "record",
+     "safe"
+    ],
+    "source": "axxonone"
+   },
+   {
+    "name": "failureRecordCheck",
+    "label": {
+     "key": "templateVar.failureRecordCheck",
+     "text": "Камеры, где проверка записи не прошла: Сервер|Камера|Архив",
+     "lang": "ru"
+    },
+    "checks": [
+     "record",
+     "safe"
+    ],
+    "source": "axxonone"
    }
   ]
  },
- "streamAccounts": [
-  {
-   "name": "videowall",
-   "disabled": false,
-   "at": "2026-10-20T09:00:00Z",
-   "by": "root"
-  },
-  {
-   "name": "export-old",
-   "disabled": true,
-   "at": "2026-09-02T12:00:00Z",
-   "by": "root"
-  }
- ],
  "archiveWatches": [],
  "archiveScans": [
   {
@@ -35813,6 +39022,76 @@
     "linkTtlSec": 120,
     "bookmarkPadSec": 30
    }
+  },
+  "serverFiles": {
+   "$comment": "Стенд: файлы и папки на серверах для команды files.list вида server (профиль vms.server/1 1.7) и путей webcert.set (vms.webserver/1 1.2). Дерево одно на все серверы набора; папка на диске, которого у сервера нет или который целиком занял раздел хранилища (mode part), не видна. Сверх этого списка сервер стенда показывает: корни — диски из status.observed.disks (у сервера Linux — и «/»); папки и файлы .afs томов (те же, что у findVolumes, и тома хранилищ сервера); папки агентов экспорта сервера (export.path); файлы нейросетей /opt/AxxonSoft/AxxonOne/Models (neural.listModels); сетевые папки \\\\сервер\\папка — те же, что у listFolders. files — папка → файлы (content — содержимое, его читает webcert.set); series — папка с count файлами по шаблону name ({n} — номер с нулями); denied — папки, которые служба сервера не может читать; unreachable — серверы сети, до которых нет связи; wrongPassword — пароль сетевой папки, который сервер сети не принимает",
+   "modifiedAt": "2026-11-20T09:30:00Z",
+   "files": {
+    "C:\\AxxonSoft\\POS": [
+     {
+      "name": "pos_kassa.prl",
+      "sizeBytes": 4812
+     },
+     {
+      "name": "pos_xml.txt",
+      "sizeBytes": 2210
+     }
+    ],
+    "D:\\Certs": [
+     {
+      "name": "fullchain.pem",
+      "content": "Certificate:\n    Data:\n        Issuer: C = US, O = Let's Encrypt, CN = R11\n        Subject: CN = vms.example.ru\n            X509v3 Subject Alternative Name:\n                DNS:vms.example.ru, DNS:www.vms.example.ru\n-----BEGIN CERTIFICATE-----\nMIIFBjCCA+6gAwIBAgISBdemoLEAFvmsexampleru\n-----END CERTIFICATE-----\n-----BEGIN CERTIFICATE-----\nMIIFBTCCAu2gAwIBAgIQdemoR11intermediate\n-----END CERTIFICATE-----\n",
+      "modifiedAt": "2026-11-28T03:00:00Z"
+     },
+     {
+      "name": "privkey.pem",
+      "content": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDdemoSTANDkey\n-----END PRIVATE KEY-----\n",
+      "modifiedAt": "2026-11-28T03:00:00Z"
+     },
+     {
+      "name": "old.crt",
+      "content": "MIIDXTCCAkWgAwIBAgIJAKdemoDERbinaryOldCertificate",
+      "modifiedAt": "2024-02-11T12:00:00Z"
+     }
+    ],
+    "D:\\RTP": [
+     {
+      "name": "cam1.sdp",
+      "sizeBytes": 412
+     }
+    ],
+    "/opt/video/test": [
+     {
+      "name": "lobby.mp4",
+      "sizeBytes": 187695104
+     },
+     {
+      "name": "parking.mp4",
+      "sizeBytes": 96468992
+     }
+    ],
+    "/opt/sdp": [
+     {
+      "name": "camera1.sdp",
+      "sizeBytes": 398
+     }
+    ]
+   },
+   "series": [
+    {
+     "folder": "D:\\Video",
+     "count": 450,
+     "name": "cam_{n}.mp4",
+     "sizeBytes": 52428800
+    }
+   ],
+   "denied": [
+    "D:\\Secret"
+   ],
+   "unreachable": [
+    "nas09"
+   ],
+   "wrongPassword": "wrong"
   }
  }
 }

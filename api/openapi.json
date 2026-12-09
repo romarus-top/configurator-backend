@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Конфигуратор — API",
-    "version": "0.47.0",
+    "version": "0.73.0",
     "description": "Контракт конфигуратора: всё, что интерфейс читает и меняет. Источник истины: встроенный сервер прототипа (api/server.js) и бэкенд отвечают по нему. Договорённости — api/README.md: версии записей (ETag / If-Match, 428, 412), ошибки application/problem+json с машинным code, групповые операции с частичным успехом и idempotencyKey, поток событий SSE. Система может поддерживать не весь контракт: что она умеет — GET /reference → capabilities; остальные операции отвечают 404 NO_ROUTE, неподдержанные виды устройств и настройки — 422 NOT_SUPPORTED. Операции с тегом test-support есть только на тестовом стенде. Форма работает с одним адресом входа, другой — только если этот недоступен. Список операций, откат и память idempotencyKey у каждого адреса свои: после 5xx и смены адреса запись сперва перечитывается. Версия одной записи на разных адресах может отличаться: 412 и перечитывание. У изменений чужого кластера at — время, когда их увидели.",
     "license": {
       "name": "Внутренний документ",
@@ -199,7 +199,7 @@
           "operations"
         ],
         "summary": "Операции: новые сверху",
-        "description": "Групповые операции и одиночные правки объектов (POST, PATCH, DELETE /units, POST /units/{uid}/move, команды объектов с операцией, /objects/delete). Хранятся последние 50 и не дольше 7 суток. Ответ правки id операции не несёт: id берётся отсюда.",
+        "description": "Групповые операции и одиночные правки объектов (POST, PATCH, DELETE /units, POST /units/{uid}/move, команды объектов с операцией, /objects/delete). Хранятся последние 50 и не дольше 7 суток. Ответ правки id операции не несёт: id берётся отсюда. Список — операции всех пользователей, автор — в actor (с 0.51.0); revertible и redoable — для текущего пользователя.",
         "parameters": [
           {
             "name": "limit",
@@ -264,7 +264,7 @@
           "operations"
         ],
         "summary": "Запустить групповую операцию",
-        "description": "Шаги выполняются по одному; ход приходит в поток (operation.progress, operation.finished). Шаги patch, folders и createUnit проверяются до запуска, как групповая правка и состав папки: шаг, который не пройдёт (описание вида, папка чужого домена, запись не входит в папки, смысл профиля), отклоняет всю операцию — ничего не применено; отказ — Problem шага: field — JSON Pointer в теле запроса (/items/{i}/patch/properties/…, /items/{i}/folders/0, /items/{i}/createUnit/…), params.targetId — объект шага. Нет объекта шага — тоже до запуска, как состав папки базы: 422 VALIDATION_FAILED на всю операцию, field /items/{i}/uid, params.keyword x-ref, params.targetId — этот uid. Перенос, удаление и команда судятся при выполнении, по строке. Объект, над которым идёт другая операция, — 409 BUSY. Пока операция не завершена (выполнена или отменена), её объекты не меняют и другие запросы: правка, удаление, состав папок — 409 BUSY, в пакетных — failed с кодом BUSY. Версии — в expectedVersions: нет версии цели шага patch, delete, folders или move — 428, ничего не создано. С wait: true операция, все шаги которой мгновенные (patch, folders, move), выполняется в самом запросе: ответ 200 — уже законченная операция (state done, итог по строкам в items), опрашивать её не нужно. Без wait или с другими шагами — 202, операция идёт по шагам",
+        "description": "Шаги выполняются по одному; ход приходит в поток (operation.progress, operation.finished). Шаги patch, folders и createUnit проверяются до запуска, как групповая правка и состав папки: шаг, который не пройдёт (описание вида, папка чужого домена, запись не входит в папки, смысл профиля), отклоняет всю операцию — ничего не применено; отказ — Problem шага: field — JSON Pointer в теле запроса (/items/{i}/patch/properties/…, /items/{i}/folders/0, /items/{i}/createUnit/…), params.targetId — объект шага. Нет объекта шага — тоже до запуска, как состав папки базы: 422 VALIDATION_FAILED на всю операцию, field /items/{i}/uid, params.keyword x-ref, params.targetId — этот uid. Перенос, удаление, команда и создание правила (createRule, с 0.48.0) судятся при выполнении, по строке. Правила, которые шаг создал или которые перестали работать после удаления в шаге, — в OperationItem.rules. Объект, над которым идёт другая операция, — 409 BUSY. Пока операция не завершена (выполнена или отменена), её объекты не меняют и другие запросы: правка, удаление, состав папок — 409 BUSY, в пакетных — failed с кодом BUSY. Версии — в expectedVersions: нет версии цели шага patch, delete, folders или move — 428, ничего не создано. С wait: true операция, все шаги которой мгновенные (patch, folders, move), выполняется в самом запросе: ответ 200 — уже законченная операция (state done, итог по строкам в items), опрашивать её не нужно. Без wait или с другими шагами — 202, операция идёт по шагам. С 0.50.0, с параметром autoRules=true: после каждого шага patch или createUnit камеры (профиль vms.camera/1) сервер судит, нужно ли ей автоправило записи по движению. Камера пишет по движению (recordMode или строка extraArchives — motion), а её не пишет по движению ни одно включённое правило (её, папки, сервера, домена), — сервер создаёт своё правило «<имя камеры> — запись по движению»: событие motion камеры → «Записывать» камеру события (до конца события и 10 с после). Камера не пишет по движению — сервер удаляет своё правило этой камеры. Своё правило — createdBy и changedBy «система»; правило, которое пользователь изменил, сервер не трогает. Правила вне каталога системы сервер не создаёт. Шаг называет правило в rules (created, removed); откат, повтор и retry-failed идут с тем же флагом и возвращают как было. Без параметра — как до 0.49.0. Удаление камеры (шаг delete) снимает её автоправило всегда: removed в rules шага. С 0.62.0, у шага move: waitLink — шаг ждёт связи с объектом (OperationItem.waitsFor: link), checkLicense — шаг проверяет лицензию домена, куда переходит объект (отказ LICENSE_EXCEEDED). Без флагов — как до 0.62.0.",
         "requestBody": {
           "required": true,
           "content": {
@@ -317,7 +317,19 @@
           "default": {
             "$ref": "#/components/responses/Problem"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "autoRules",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "С 0.50.0. true — сервер ведёт автоправила записи по движению камер запроса, как Axxon One: после правки или создания камеры (профиль vms.camera/1) судит, нужно ли ей правило. Нет параметра или false — автоправил сервер не создаёт и не удаляет: поведение до 0.49.0. С 0.57.0 сервер учитывает флаг, только если объявил возможность autoRules (capabilities.features); без неё флаг он пропускает, и клиент создаёт правило сам. Автоправило сервер помечает Rule.auto."
+          }
+        ]
       }
     },
     "/operations/{operationId}": {
@@ -359,7 +371,8 @@
           "default": {
             "$ref": "#/components/responses/Problem"
           }
-        }
+        },
+        "description": "С 0.68.0: система, которая показывает операции только автору и не объявила listOperations, на чужую операцию может отвечать 404 NOT_FOUND"
       }
     },
     "/operations/{operationId}/pause": {
@@ -484,6 +497,9 @@
               }
             }
           },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
           "404": {
             "$ref": "#/components/responses/Problem"
           },
@@ -497,7 +513,7 @@
             "$ref": "#/components/responses/Problem"
           }
         },
-        "description": "Выполненное остаётся, невыполненные шаги — cancel"
+        "description": "Выполненное остаётся, невыполненные шаги — cancel С 0.51.0: чужую операцию (actor — другой пользователь) можно вызвать, если у пользователя есть права на её объекты; нет прав — 403 PERMISSION_DENIED. С 0.68.0: система, которая показывает операции только автору и не объявила listOperations, на чужую операцию может отвечать 404 NOT_FOUND. С 0.62.0: шаг, который ждёт связи (waitsFor: link), тоже становится cancel."
       }
     },
     "/operations/{operationId}/retry-failed": {
@@ -507,7 +523,7 @@
           "operations"
         ],
         "summary": "Повторить неудачные шаги новой операцией",
-        "description": "Если над одним из объектов уже выполняется другая операция — 409 BUSY с params.targetId, повтор не начинается Повторённый шаг сверяется с той версией цели, с которой он шёл: после последнего удачного шага над объектом, иначе из expectedVersions. Объект меняли — шаг снова VERSION_MISMATCH: свежая версия не подставляется, человек строит новый план.",
+        "description": "Если над одним из объектов уже выполняется другая операция — 409 BUSY с params.targetId, повтор не начинается Повторённый шаг сверяется с той версией цели, с которой он шёл: после последнего удачного шага над объектом, иначе из expectedVersions. Объект меняли — шаг снова VERSION_MISMATCH: свежая версия не подставляется, человек строит новый план. С 0.51.0: чужую операцию (actor — другой пользователь) можно вызвать, если у пользователя есть права на её объекты; нет прав — 403 PERMISSION_DENIED. С 0.68.0: система, которая показывает операции только автору и не объявила listOperations, на чужую операцию может отвечать 404 NOT_FOUND. С 0.62.0 повторяется и шаг move с waitLink или checkLicense — с params и теми же флагами. Шаг move без этих флагов, перенос отката и повтора — как раньше: отказ шага NOT_SUPPORTED.",
         "parameters": [
           {
             "name": "operationId",
@@ -529,6 +545,9 @@
                 }
               }
             }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
           },
           "404": {
             "$ref": "#/components/responses/Problem"
@@ -552,7 +571,7 @@
           "operations"
         ],
         "summary": "Отменить выполненное: вернуть объекты к состоянию «до» новой операцией",
-        "description": "Откат — новая операция с revertOf, шаги в обратном порядке. Шаг сверяет значения изменённых полей с теми, что записала операция: другое значение — fail VERSION_MISMATCH, чужое не затирается; правка другого поля той же записи откату не мешает. Откатить можно только последнюю: стопка — законченные операции с удачными шагами, не откачанные и не сами откаты; предыдущая становится доступной после отмены последней, новая правка становится верхней. Откатываются только настройки оборудования: удаление, форматирование, папки, пароль, адрес и объём тома, снятие созданного, которое уже меняли, — шаг fail NOT_SUPPORTED, остальные идут. Откат не откатывается. Не последняя, сама откат, срок вышел, уже откачена, не закончена, без удачных шагов — 409 NOT_REVERTIBLE, причина в params.reason. Отмена с удачными шагами открывает повтор: POST /operations/{id}/redo.",
+        "description": "Откат — новая операция с revertOf, шаги в обратном порядке. Шаг сверяет значения изменённых полей с теми, что записала операция: другое значение — fail VERSION_MISMATCH, чужое не затирается; правка другого поля той же записи откату не мешает. Откатить можно только свою последнюю: стопка своя у каждого пользователя (с 0.51.0) — его законченные операции с удачными шагами, не откачанные и не сами откаты; правка другого пользователя стопке не мешает; предыдущая становится доступной после отмены последней, новая правка становится верхней. Откатываются только настройки оборудования: удаление объекта вида без restore в UnitKind.capabilities (с 0.51.0; с restore — объект возвращается целиком, с прежним uid), форматирование, папки, пароль, адрес и объём тома, снятие созданного, которое уже меняли, — шаг fail NOT_SUPPORTED, остальные идут. Откат не откатывается. Чужая (notOwn, с 0.51.0), не последняя своя, сама откат, срок вышел, уже откачена, не закончена, без удачных шагов — 409 NOT_REVERTIBLE, причина в params.reason. Отмена с удачными шагами открывает повтор: POST /operations/{id}/redo.",
         "parameters": [
           {
             "name": "operationId",
@@ -597,7 +616,7 @@
           "operations"
         ],
         "summary": "Повторить отменённое: применить значения операции снова новой операцией",
-        "description": "Как повтор в редакторе. Доступно только для последней отменённой операции: отменили B, затем A — повторяется сначала A, потом B. Новая операция с redoOf. Шаг применяет значения после правки, сверяя текущие значения полей с теми, что были до неё: другое значение — fail VERSION_MISMATCH. Шаги, которые не откатились, не повторяются; созданное устройство, которое откат снял, заново не создаётся — шаг fail NOT_SUPPORTED. Операция повтора снова верхняя в стопке отката и отменяется как обычная. Новая операция или одиночная правка, попавшая в стопку, очищает повтор целиком. Нельзя — 409 NOT_REVERTIBLE: notLast — повторить сначала другую или идёт откат, stale — повтор очищен, операция не отменялась или срок вышел.",
+        "description": "Как повтор в редакторе. Доступно только для своей последней отменённой операции (стопка повтора своя у каждого пользователя, с 0.51.0): отменили B, затем A — повторяется сначала A, потом B. Новая операция с redoOf. Шаг применяет значения после правки, сверяя текущие значения полей с теми, что были до неё: другое значение — fail VERSION_MISMATCH. Шаги, которые не откатились, не повторяются; созданное устройство, которое откат снял, заново не создаётся — шаг fail NOT_SUPPORTED. Операция повтора снова верхняя в стопке отката и отменяется как обычная. Новая операция или одиночная правка пользователя, попавшая в его стопку, очищает его повтор целиком. Нельзя — 409 NOT_REVERTIBLE: notOwn — операция другого пользователя, notLast — повторить сначала другую или идёт откат, stale — повтор очищен, операция не отменялась или срок вышел.",
         "parameters": [
           {
             "name": "operationId",
@@ -2573,7 +2592,7 @@
           "settings"
         ],
         "summary": "Добавить ключ",
-        "description": "Серийный номер или файл ключа (fileId из POST /files; сервер забирает файл себе). В ответе — что сервер прочёл из ключа: product, expiresAt, features[].total; доменов у нового ключа нет. Ни одного или оба поля — 422; файла нет — 422, field: fileId; срок файла вышел — 410 FILE_EXPIRED; ключ с тем же serial уже есть — 409 IDENTIFIER_TAKEN. Событие license.changed, запись журнала аудита",
+        "description": "Серийный номер, файл ключа (fileId из POST /files; сервер забирает файл себе) или, с 0.61.0, редакция edition: free — бесплатная версия через интернет без номера и файла. В ответе — что сервер прочёл из ключа: product, expiresAt, features[].total; доменов у нового ключа нет. Ни одного или больше одного поля — 422; файла нет — 422, field: fileId; срок файла вышел — 410 FILE_EXPIRED; ключ с тем же serial уже есть — 409 IDENTIFIER_TAKEN. Событие license.changed, запись журнала аудита",
         "requestBody": {
           "required": true,
           "content": {
@@ -2604,6 +2623,50 @@
             "$ref": "#/components/responses/Problem"
           },
           "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/licenses/activation-request": {
+      "post": {
+        "operationId": "requestLicenseActivation",
+        "tags": [
+          "settings"
+        ],
+        "summary": "Файл запроса активации",
+        "description": "С 0.60.0. Офлайн-активация для компьютера без интернета: сервер готовит файл запроса активации (HID компьютера и серийный номер). Человек отдаёт файл на сайт активации и получает файл ключа; ключ добавляет POST /licenses/keys с fileId. Вид запроса — LicenseActivationRequest: с 0.61.0 обычный запрос без номера ({domainId}), запрос на номер ({serial}) и бесплатная версия ({edition: free}); пустое тело — бесплатная версия (устарело). Домен в файле — все его серверы: сервер домена без связи — 409 SERVER_OFFLINE, field: domainId; домена нет — 422 VALIDATION_FAILED, field: domainId (с 0.61.0). Ответ — временный файл, как у POST /files (срок — expiresAt), и ссылка url на него. Возможность системы: операция в capabilities.operations; нет — консоль кнопку не показывает. Ключ с этим serial уже есть — 409 IDENTIFIER_TAKEN, field: serial; пустой serial — 422 VALIDATION_FAILED, field: serial; номер, которого сервер не знает, — 422 VALIDATION_FAILED, field: serial, params.reason unknownSerial. Запись журнала аудита",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LicenseActivationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Файл запроса готов",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseActivationFile"
+                }
+              }
+            }
+          },
+          "409": {
             "$ref": "#/components/responses/Problem"
           },
           "422": {
@@ -2774,6 +2837,48 @@
             "$ref": "#/components/responses/Problem"
           },
           "428": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/licenses/keys/{id}/file": {
+      "get": {
+        "operationId": "getLicenseKeyFile",
+        "tags": [
+          "settings"
+        ],
+        "summary": "Ссылка на файл ключа",
+        "description": "С 0.60.0. Файл ключа — чтобы сохранить его перед снятием и поставить ключ на другой сервер. Ссылка — как у файлов экспорта: брать перед самым скачиванием, срок — expiresAt. Ключ, добавленный номером, тоже имеет файл: его сервер получил при активации. Возможность системы: операция в capabilities.operations; нет — консоль файл не предлагает. Каждый вызов даёт новую ссылку: ответ не кэшируют (Cache-Control: no-store). Нет ключа — 404",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id ключа"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LicenseKeyFileLink"
+                }
+              }
+            }
+          },
+          "404": {
             "$ref": "#/components/responses/Problem"
           },
           "401": {
@@ -3529,6 +3634,52 @@
         }
       }
     },
+    "/files/{fileId}/link": {
+      "get": {
+        "operationId": "getFileLink",
+        "x-bridge": "read",
+        "tags": [
+          "files"
+        ],
+        "summary": "Ссылка на загруженный файл",
+        "description": "С 0.63.0. Ссылка, по которой браузер показывает или скачивает файл из POST /files: свой файл, срок которого не вышел, или файл, который забрало свойство объекта (фон и водяной знак шаблона экспорта, vms.domain.export/1): такой файл видит каждый, кто может читать этот объект. Дверь отдаёт файл с его Content-Type и Content-Disposition: inline, поэтому картинку можно показать тегом img. Ссылка — как у файлов экспорта: брать перед самым показом, срок — expiresAt; ссылку не хранить: следующий вызов может дать другую (Cache-Control: no-store). Чужой файл, который не забрало свойство объекта (в том числе файл ключа лицензии: его отдаёт GET /licenses/keys/{id}/file), и файла нет — 404; срок своего незабранного файла вышел — 410 FILE_EXPIRED. Возможность системы: операция в capabilities.operations; нет — консоль файл с сервера не показывает",
+        "parameters": [
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "id файла из POST /files"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileLink"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "410": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/assist/turns": {
       "post": {
         "operationId": "assistTurn",
@@ -3685,6 +3836,9 @@
             }
           },
           "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
             "$ref": "#/components/responses/Problem"
           },
           "422": {
@@ -3906,215 +4060,6 @@
         }
       }
     },
-    "/stream-accounts": {
-      "get": {
-        "operationId": "listStreamAccounts",
-        "tags": [
-          "access"
-        ],
-        "summary": "Учётки потоков",
-        "responses": {
-          "200": {
-            "description": "Готово",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "items"
-                  ],
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/StreamAccount"
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "default": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "post": {
-        "operationId": "createStreamAccount",
-        "tags": [
-          "access"
-        ],
-        "summary": "Создать учётку потока",
-        "description": "В ответе пароль: он показывается один раз. Занятое имя — 409 NAME_TAKEN",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StreamAccountCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Создано",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StreamAccountSecret"
-                }
-              }
-            }
-          },
-          "409": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "422": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "default": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "x-layer": "vms"
-    },
-    "/stream-accounts/{name}": {
-      "patch": {
-        "operationId": "patchStreamAccount",
-        "tags": [
-          "access"
-        ],
-        "summary": "Включить или отключить учётку",
-        "parameters": [
-          {
-            "name": "name",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StreamAccountPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Готово",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StreamAccount"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "422": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "default": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "delete": {
-        "operationId": "deleteStreamAccount",
-        "tags": [
-          "access"
-        ],
-        "summary": "Удалить учётку",
-        "parameters": [
-          {
-            "name": "name",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Удалено"
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "default": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "x-layer": "vms"
-    },
-    "/stream-accounts/{name}/password": {
-      "post": {
-        "operationId": "resetStreamAccountPassword",
-        "tags": [
-          "access"
-        ],
-        "summary": "Новый пароль учётки",
-        "description": "Пароль показывается один раз",
-        "parameters": [
-          {
-            "name": "name",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Готово",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StreamAccountSecret"
-                }
-              }
-            }
-          },
-          "404": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "401": {
-            "$ref": "#/components/responses/Problem"
-          },
-          "default": {
-            "$ref": "#/components/responses/Problem"
-          }
-        }
-      },
-      "x-layer": "vms"
-    },
     "/archive-watches": {
       "get": {
         "operationId": "listArchiveWatches",
@@ -4128,8 +4073,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "description": "Только этой камеры"
           },
@@ -4384,8 +4328,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "description": "Только этой камеры"
           },
@@ -4707,6 +4650,14 @@
                       "type": "integer",
                       "minimum": 0,
                       "description": "Сколько детей у раскрытого родителя, одно чтение на узел. У папки — сумма по членам"
+                    },
+                    "unavailable": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/components/schemas/SourceUnavailable"
+                      },
+                      "description": "С 0.65.0 (запрос w2c 110522Z): часть источников не ответила, ответ неполный. items и total — только то, что пришло; nextCursor — как обычно. Поле есть на каждой странице, пока источник молчит. Это не ошибка: повторять запрос не нужно. Нет поля — ответили все"
                     }
                   },
                   "additionalProperties": false,
@@ -4776,6 +4727,14 @@
                       "items": {
                         "$ref": "#/components/schemas/TreePath"
                       }
+                    },
+                    "unavailable": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/components/schemas/SourceUnavailable"
+                      },
+                      "description": "С 0.65.0 (запрос w2c 110522Z): часть источников не ответила, ответ неполный. items и total — только то, что пришло; nextCursor — как обычно. Поле есть на каждой странице, пока источник молчит. Это не ошибка: повторять запрос не нужно. Нет поля — ответили все"
                     }
                   }
                 }
@@ -5577,10 +5536,19 @@
           "test-support"
         ],
         "summary": "Потоки ушли на другой экземпляр",
-        "description": "Только тестовый стенд. Открытые потоки продолжают идти, но PUT /stream/{clientId}/watch на них отвечает 404, как при двух экземплярах консоли, когда запрос пришёл не туда. Поток, открытый после вызова, работает как обычно",
+        "description": "Только тестовый стенд. Открытые потоки продолжают идти, но PUT /stream/{clientId}/watch на них отвечает 404, как при двух экземплярах консоли, когда запрос пришёл не туда. Поток, открытый после вызова, работает как обычно. Без ключа служебных операций — 404 TEST_SUPPORT_OFF (с 0.51.0 описано в ответах)",
         "responses": {
           "204": {
             "description": "Готово"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
           }
         }
       }
@@ -5812,7 +5780,7 @@
           "units"
         ],
         "summary": "Команда вида без объекта",
-        "description": "Команда с scope kind (ActionDescriptor.scope): объекта ещё нет — определить модель камеры или регистратора, опросить адреса серверов, проверить подключение хранилища до создания. Параметры — по ActionDescriptor.params, ошибка — field /params/…. Вида нет, команды у вида нет или она только объекта (scope без kind) — 404 NOT_FOUND. Право — ActionDescriptor.right, как у команды объекта",
+        "description": "Команда с scope kind (ActionDescriptor.scope): объекта ещё нет — определить модель камеры или регистратора, опросить адреса серверов, проверить подключение хранилища до создания. Параметры — по ActionDescriptor.params, ошибка — field /params/…. Вида нет, команды у вида нет или она только объекта (scope без kind) — 404 NOT_FOUND. Право — ActionDescriptor.right, как у команды объекта. С 0.72.0: команда с execution longRunning — 202 с операцией из одного шага (targetId и kind — код вида); итог — OperationItem.result, когда шаг выполнен. Операцию не откатить (revertible false); retry-failed повторяет шаг. Право и параметры сервер проверяет и до операции (403, 422), и на шаге. Отказ команды на шаге — код шага (fail), params.field — тот же указатель, что у отказа instant-команды",
         "parameters": [
           {
             "name": "kind",
@@ -5849,6 +5817,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KindActionResult"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Принята (с 0.72.0, execution longRunning)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Operation"
                 }
               }
             }
@@ -6061,6 +6039,14 @@
                     "total": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "unavailable": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/components/schemas/SourceUnavailable"
+                      },
+                      "description": "С 0.65.0 (запрос w2c 110522Z): часть источников не ответила, ответ неполный. items и total — только то, что пришло; nextCursor — как обычно. Поле есть на каждой странице, пока источник молчит. Это не ошибка: повторять запрос не нужно. Нет поля — ответили все"
                     }
                   }
                 }
@@ -6085,7 +6071,7 @@
           "units"
         ],
         "summary": "Создать объекты",
-        "description": "Каждая строка — объект с дочерними; частичный успех; повтор с тем же idempotencyKey ничего не создаёт снова. Проверка по схеме вида и UnitKind.parents; ошибка строки — code, field (JSON Pointer в строке), errors",
+        "description": "Каждая строка — объект с дочерними; частичный успех; повтор с тем же idempotencyKey ничего не создаёт снова. Проверка по схеме вида и UnitKind.parents; ошибка строки — code, field (JSON Pointer в строке), errors. С 0.50.0, с параметром autoRules=true: камера (профиль vms.camera/1), созданная с записью по движению, получает автоправило записи, как у шага createUnit операции (POST /operations); строка называет его в done[].rules. Откат создания (POST /operations/{id}/revert одиночной правки) удаляет и автоправило",
         "requestBody": {
           "required": true,
           "content": {
@@ -6116,7 +6102,19 @@
           "default": {
             "$ref": "#/components/responses/Problem"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "autoRules",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "С 0.50.0. true — сервер ведёт автоправила записи по движению камер запроса, как Axxon One: после правки или создания камеры (профиль vms.camera/1) судит, нужно ли ей правило. Нет параметра или false — автоправил сервер не создаёт и не удаляет: поведение до 0.49.0. С 0.57.0 сервер учитывает флаг, только если объявил возможность autoRules (capabilities.features); без неё флаг он пропускает, и клиент создаёт правило сам. Автоправило сервер помечает Rule.auto."
+          }
+        ]
       }
     },
     "/units/{uid}": {
@@ -6172,7 +6170,7 @@
           "units"
         ],
         "summary": "Изменить объект",
-        "description": "JSON Merge Patch по name, folders, properties. Отвечает сразу: «ещё не применилось» — status.observedVersion ≠ version и условие Applied: false. Ошибка — 422 с field (JSON Pointer)",
+        "description": "JSON Merge Patch по name, folders, properties. Отвечает сразу: «ещё не применилось» — status.observedVersion ≠ version и условие Applied: false. Ошибка — 422 с field (JSON Pointer). С 0.50.0, с параметром autoRules=true: автоправило записи по движению — как у шага patch операции (POST /operations): правило приходит событием entity.created или entity.deleted, итог — в GET /operations (rules одиночной правки)",
         "parameters": [
           {
             "name": "uid",
@@ -6191,6 +6189,16 @@
               "type": "string"
             },
             "description": "Версия записи из ETag как есть. Нет — 428, не совпала — 412"
+          },
+          {
+            "name": "autoRules",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "С 0.50.0. true — сервер ведёт автоправила записи по движению камер запроса, как Axxon One: после правки или создания камеры (профиль vms.camera/1) судит, нужно ли ей правило. Нет параметра или false — автоправил сервер не создаёт и не удаляет: поведение до 0.49.0. С 0.57.0 сервер учитывает флаг, только если объявил возможность autoRules (capabilities.features); без неё флаг он пропускает, и клиент создаёт правило сам. Автоправило сервер помечает Rule.auto."
           }
         ],
         "requestBody": {
@@ -7023,7 +7031,8 @@
             "$ref": "#/components/responses/Problem"
           }
         }
-      }
+      },
+      "x-layer": "vms"
     },
     "/units/{uid}/bookmarks": {
       "get": {
@@ -8252,6 +8261,51 @@
         }
       }
     },
+    "/sections/{sectionId}/setup-ui": {
+      "post": {
+        "operationId": "openSectionSetupUi",
+        "tags": [
+          "reference"
+        ],
+        "summary": "Адрес страницы раздела",
+        "description": "Бэкенд выдаёт адрес своей страницы раздела (AppSection.setupUi) для одного открытия: в адресе — раздел, язык и разовый ключ. Кто может открыть раздел, решает бэкенд; нет права — 403. Система не объявила раздел или у раздела нет setupUi — 404",
+        "parameters": [
+          {
+            "name": "sectionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Код раздела (AppSection.id)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupUiLink"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
     "/units/validate": {
       "post": {
         "operationId": "validateUnits",
@@ -8495,6 +8549,320 @@
           }
         }
       }
+    },
+    "/test/act-as": {
+      "post": {
+        "operationId": "testActAs",
+        "tags": [
+          "test-support"
+        ],
+        "summary": "Стенд: сменить пользователя сессии",
+        "description": "Только тестовый стенд (с 0.51.0). Дальнейшие запросы идут от имени пользователя login, данные стенда не меняются — так тест проверяет то, что зависит от автора: своя стопка отмены у каждого пользователя. Нет такого логина — 404 NOT_FOUND. Без ключа служебных операций — 404 TEST_SUPPORT_OFF",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestActAsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestActAsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/test/warmup": {
+      "post": {
+        "operationId": "testWarmup",
+        "tags": [
+          "test-support"
+        ],
+        "summary": "Стенд: прогрев после запуска",
+        "description": "Только тестовый стенд (с 0.51.0). Следующие seconds секунд по часам стенда чтения индекса — GET /units (и поиск q), GET /units/{uid}, GET /tree/children, GET /tree/paths — отвечают 503 UPSTREAM_UNAVAILABLE с заголовком Retry-After, params.reason: starting и params.retryAfter, как бэкенд, который запускается. seconds: 0 — прогрев кончился. Без ключа служебных операций — 404 TEST_SUPPORT_OFF",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestWarmupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestWarmupResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/keys": {
+      "x-layer": "video",
+      "get": {
+        "operationId": "listAccessKeys",
+        "tags": [
+          "access"
+        ],
+        "summary": "Ключи доступа к потоку: страницы",
+        "description": "С 0.53.0. Администратор и человек с USERS_RIGHTS_SETUP видят ключи всех пользователей, остальные — только свои (чужой userId — пустой список). Порядок — по времени выпуска, новые первыми. Общее правило страницы: limit, cursor, ответ {items, nextCursor?, total?}",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Только ключи этого пользователя"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "description": "Сколько строк на странице, по умолчанию 200"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "nextCursor прошлой страницы как есть. Просроченный или чужой — 422 INVALID_CURSOR, читать с начала"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Готово",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AccessKey"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "description": "Есть — читать дальше. Нет — конец"
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "maxPerUser": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Сколько ключей может быть у одного пользователя. Нет поля — предела система не называет"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/users/{userId}/keys": {
+      "x-layer": "video",
+      "post": {
+        "operationId": "createAccessKey",
+        "tags": [
+          "access"
+        ],
+        "summary": "Выпустить ключ доступа к потоку",
+        "description": "С 0.53.0. Выпускает администратор или человек с USERS_RIGHTS_SETUP — и себе тоже; ключ «Администратора» — только администратор; иначе 403 PERMISSION_DENIED. Ответ — ключ и секрет, секрет приходит один раз. Сколько ключей у пользователя — не больше maxPerUser из ответа GET /access/keys: на пределе 422 LIMIT_EXCEEDED, params {limit: maxPerUser, max}. Выпуск — запись в журнале аудита (имя ключа, без секрета)",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessKeyCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Выпущен",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessKeySecret"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/access/keys/{keyId}": {
+      "x-layer": "video",
+      "delete": {
+        "operationId": "revokeAccessKey",
+        "tags": [
+          "access"
+        ],
+        "summary": "Отозвать ключ доступа к потоку",
+        "description": "С 0.53.0. Ключ перестаёт работать сразу; открытые по нему сеансы потока сервер закрывает не позже чем через минуту. Отзывает администратор или человек с USERS_RIGHTS_SETUP (ключ «Администратора» — только администратор); свой ключ — любой пользователь; иначе 403 PERMISSION_DENIED. Отзыв — запись в журнале аудита",
+        "parameters": [
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Отозван"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
+    },
+    "/test/partial": {
+      "post": {
+        "operationId": "testPartial",
+        "tags": [
+          "test-support"
+        ],
+        "summary": "Стенд: частичный ответ списка объектов и дерева",
+        "description": "Только тестовый стенд (с 0.65.0, запрос w2c 110522Z). Пока список не пустой, ответы 200 на GET /units (и поиск q, и ids), GET /tree/children и GET /tree/paths несут unavailable — этот список, как бэкенд, у которого часть источников не ответила. Стенд объекты не прячет: items и total те же, что без пометки. GET /units/{uid} пометку не несёт. Пустой список и POST /test/reset — пометки нет. Без ключа служебных операций — 404 TEST_SUPPORT_OFF",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestPartialRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Готово"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "default": {
+            "$ref": "#/components/responses/Problem"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -8551,7 +8919,7 @@
             "type": "object",
             "properties": {},
             "additionalProperties": true,
-            "description": "Подстановки к тексту ошибки: имя, число, лимит"
+            "description": "Подстановки к тексту ошибки: имя, число, лимит. Причина отказа — params.reason (notLast у отката, starting у 503 прогрева); при 503 — params.retryAfter, секунды, как заголовок Retry-After (с 0.51.0)"
           },
           "current": {
             "type": "object",
@@ -8598,7 +8966,6 @@
           },
           "serverId": {
             "type": "string",
-            "format": "uuid",
             "description": "Сервер, через который вошла сессия: uid объекта вида server. Исключение этого сервера из домена (POST /units/{uid}/move, parentId null) завершает вход через него: клиент предупреждает об этом и после исключения ведёт администратора на страницу входа (index.html). Нет поля — система не называет сервер сессии. С 0.39.0",
             "x-layer": "vms.server/1"
           }
@@ -8676,13 +9043,12 @@
               },
               "detector": {
                 "type": "string",
-                "format": "uuid",
                 "description": "С 0.18.0. Один детектор: uid объекта профиля vms.detector/1, событие которого ловит правило; нет поля — любой детектор этого вида. С 0.23.0 сервер проверяет при сохранении правила (POST /rules, PUT /rules/{id}): объекта нет или он не детектор, а при цели события из одной камеры — детектор стоит на другой камере — 422 VALIDATION_FAILED, field: match.detector, params.uid. Детектор удалили позже — сервер убирает поле и ставит имя детектора в target.gone",
                 "x-layer": "vms.detector/1"
               }
             },
             "additionalProperties": true,
-            "description": "Уточнение события: объект «поле события → значение», поля — EventDescriptor.params; ключи не только перечисленные: {\"pass\": 3}. Сравнение строгое, по типу значения: \"1\" не равно 1. Поля нет в событии — не совпало. С 0.45.0 значение числового поля — число (равенство) или диапазон {min, max}: граница включена, любая из границ необязательна, min не больше max, пустой объект {} диапазоном не считается. Диапазон сравнивается только с числом в поле события: поле события не объявлено числом (integer, number) в EventDescriptor.params события, границы не числа или min больше max — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. Поле события не число, а диапазон — не совпало"
+            "description": "Уточнение события: объект «поле события → значение», поля — EventDescriptor.params; ключи не только перечисленные: {\"pass\": 3}. Сравнение строгое, по типу значения: \"1\" не равно 1. Поля нет в событии — не совпало. С 0.45.0 значение числового поля — число (равенство) или диапазон {min, max}: граница включена, любая из границ необязательна, min не больше max, пустой объект {} диапазоном не считается. С 0.58.0 диапазон — по признаку matchRange в reference.ruleFeatures: без него включённое правило с диапазоном — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared. Диапазон сравнивается только с числом в поле события: поле события не объявлено числом (integer, number) в EventDescriptor.params события, границы не числа или min больше max — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. С 0.71.0 в диапазоне — необязательный ключ outside: true: совпало число вне [min, max] (граница — внутри, не «вне»); нужна хотя бы одна граница, иначе 422 VALIDATION_FAILED, field: match.<поле>, params.reason: range. Без outside смысл диапазона прежний — «внутри». Диапазон с outside — по признаку matchOutside в reference.ruleFeatures: без него включённое правило — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature: matchOutside. Поле события не число, а диапазон — не совпало. С 0.73.0 значение строкового поля — ещё и объект {contains: \"<фраза>\"}: слова — каждое {…} фразы (скобок нет — вся фраза без крайних пробелов); совпало, когда каждое слово — подстрока значения события, заглавные и строчные буквы не различаются; значение события не строка — не совпало. Поле события не объявлено строкой в EventDescriptor.params события или в фразе нет слов — 422 VALIDATION_FAILED, field: match.<поле>, params.reason: text. «Содержит» — по признаку matchText в reference.ruleFeatures: без него включённое правило — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature: matchText"
           }
         },
         "additionalProperties": false,
@@ -8695,7 +9061,7 @@
         "description": "Событие, по которому запускается правило: событие объекта из описания его вида (UnitKind.events)"
       },
       "RuleAction": {
-        "description": "Действие правила. Действие объекта — {type: unitAction, action, target, params}: команда из UnitKind.actions с ruleAction, params — по её схеме params; камера: record, disable, alarm, wall, preset, arm, disarm, detect (включить детектор на minutes минут: повтор продлевает срок, свой включённый детектор этого вида второго не заводит), scan (проверить архив детектором за окно вокруг события: beforeSec до, afterSec после; одно окно — одна задача). Настраиваются только здесь, другой консоли нет. Действие системы (не объекта) — {source, action, …}: поля по справочнику ruleActions. Новые в 0.3.0: ntf.push (to, subject, body, attach), client.sound (file, roleId), client.voice (roleId), client.view (view, roleId), client.program (path, roleId); у ntf.email — attach; у net.http — методы PUT и DELETE, auth, headers, body. Встроенный сервер эти действия объявляет и пишет в журнал запуска, но не исполняет (заглушка стенда: у него нет клиента оператора и push-канала). Новые команды видов (UnitKind.actions с ruleAction): камера — export, replicate, ptz.tour; сервер — program, service; динамик — play; у камеры новые поля: record — preSec, fps; alarm — mode, comment; alarmclose — resolution; preset — speed, holdSec. Их встроенный сервер тоже только пишет в журнал и отмечает в status.observed объекта",
+        "description": "Действие правила. Действие объекта — {type: unitAction, action, target, params}: команда из UnitKind.actions с ruleAction, params — по её схеме params; камера: record, disable, alarm, wall, preset, arm, disarm, detect (включить детектор на minutes минут: повтор продлевает срок, свой включённый детектор этого вида второго не заводит), scan (проверить архив детектором за окно вокруг события: beforeSec до, afterSec после; одно окно — одна задача). Настраиваются только здесь, другой консоли нет. Действие системы (не объекта) — {source, action, …}: поля по справочнику ruleActions (с 0.54.0 — только по нему: вариант открыт). Новые в 0.3.0: ntf.push (to, subject, body, attach), client.sound (file, roleId), client.voice (roleId), client.view (view, roleId), client.program (path, roleId); у ntf.email — attach; у net.http — методы PUT и DELETE, auth, headers, body. Встроенный сервер эти действия объявляет и пишет в журнал запуска, но не исполняет (заглушка стенда: у него нет клиента оператора и push-канала). Новые команды видов (UnitKind.actions с ruleAction): камера — export, replicate, ptz.tour; сервер — program, service; динамик — play; у камеры новые поля: record — preSec, fps; alarm — mode, comment; alarmclose — resolution; preset — speed, holdSec. Их встроенный сервер тоже только пишет в журнал и отмечает в status.observed объекта",
         "anyOf": [
           {
             "type": "object",
@@ -8736,8 +9102,9 @@
             }
           },
           {
+            "description": "Действие системы (не объекта): обязательны source и action. Остальные поля описывает каталог GET /reference → ruleActions[].fields этого действия (с 0.54.0 вариант открыт, additionalProperties: true): новое действие подсистемы и его поля добавляются в каталог, без правки этой схемы. Поля ниже — те, что были в схеме до 0.54.0; они остаются, и с тем же типом у любого действия. Шаг с control или type — не действие системы: source и action ему не описаны (422 VALIDATION_FAILED). Сервер проверяет поля по каталогу: поле не из fields этого действия у включённого правила — 422 NOT_SUPPORTED, issue action.fieldNotDeclared; значение не по schema поля в каталоге (тип) — 422 VALIDATION_FAILED, вне enum — action.fieldNotDeclared. Пустое значение (null, \"\") поле не задаёт.",
             "type": "object",
-            "additionalProperties": false,
+            "additionalProperties": true,
             "required": [
               "source",
               "action"
@@ -8768,7 +9135,7 @@
               },
               "text": {
                 "type": "string",
-                "description": "tg: шаблон. Имена подстановок — {имя} в тексте, каталог — Reference.templateVars: {камера}, {устройство}, {событие}, {время}, {правило} и переменные Axxon One ({cameraName}, {age}, {cpuUsage}…). Имени нет в каталоге — у включённого правила 422 RULE_INVALID, action.unknownVar. Каталога нет (система его не объявила) — действуют пять переменных {камера}, {устройство}, {событие}, {время}, {правило}"
+                "description": "tg: шаблон. Имена подстановок — {имя} в тексте, каталог — Reference.templateVars: {камера}, {устройство}, {событие}, {время}, {правило} и переменные Axxon One ({cameraName}, {age}, {cpuUsage}…). Имени нет в каталоге — у включённого правила 422 RULE_INVALID, action.unknownVar. Каталога нет (система его не объявила) — имена не проверяются (с 0.68.0), незнакомая подстановка остаётся в тексте как есть"
               },
               "layoutId": {
                 "type": "string",
@@ -8860,7 +9227,6 @@
               },
               "mapId": {
                 "type": "string",
-                "format": "uuid",
                 "description": "С 0.45.0. client.view, view map: карта, которую показать. Нет поля — карту выбирает оператор"
               },
               "monitorNo": {
@@ -8888,17 +9254,14 @@
               },
               "notifier": {
                 "type": "string",
-                "format": "uuid",
                 "description": "С 0.45.0. email: объект вида email (оповещатель), через который уходит письмо. Нет поля — первый объект вида email. Объекта нет или он другого вида — у включённого правила 422 RULE_INVALID, action.noNotifier"
               },
               "exportAgent": {
                 "type": "string",
-                "format": "uuid",
                 "description": "С 0.45.0. email: объект вида export (агент экспорта), который готовит вложение. Нет поля — вложение готовит сервер"
               },
               "attachCameraId": {
                 "type": "string",
-                "format": "uuid",
                 "description": "С 0.45.0. email: камера вложения. Нет поля — камера события"
               },
               "attachArchive": {
@@ -9079,7 +9442,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Домен, где живёт правило: сервер выбирает его. Цели только из другого домена у включённого правила — 422 VALIDATION_FAILED, field: serverId. null — домен целей. Цели из нескольких доменов — reference.ruleCrossDomainActions"
           },
           "runAsRoleId": {
@@ -9099,7 +9461,8 @@
             "format": "date-time"
           },
           "createdBy": {
-            "type": "string"
+            "type": "string",
+            "description": "Логин автора. «система» (с 0.49.0) — автоправило записи по движению: его создал сервер по запросу с autoRules=true. С 0.57.0 автоправило узнают по Rule.auto, «система» — подпись. Пока у правила auto, сервер сам удалит правило, когда камера перестанет писать по движению (OperationItem.rules)"
           },
           "changedAt": {
             "type": "string",
@@ -9107,6 +9470,11 @@
           },
           "changedBy": {
             "type": "string"
+          },
+          "auto": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "Автоправило (с 0.57.0): правило создал сервер по флагу autoRules=true (возможность autoRules), и с тех пор его не менял пользователь. Ставит сервер, клиент не задаёт. Пользователь изменил правило — поля нет (false): правило его, сервер его не трогает. Нет поля — false. Строка «система» в createdBy и changedBy — подпись, по ней автоправило не узнают"
           },
           "mute": {
             "anyOf": [
@@ -9213,8 +9581,7 @@
           "sourceDeviceIds": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "description": "Устройства из событий — для целей fromEvent"
           },
@@ -9242,7 +9609,6 @@
                     "string",
                     "null"
                   ],
-                  "format": "uuid",
                   "description": "uid объекта события"
                 },
                 "at": {
@@ -9308,8 +9674,7 @@
                   "type": [
                     "string",
                     "null"
-                  ],
-                  "format": "uuid"
+                  ]
                 },
                 "action": {
                   "anyOf": [
@@ -9474,7 +9839,6 @@
           },
           "serverId": {
             "type": "string",
-            "format": "uuid",
             "description": "С 0.36.0, необязательно. Сервер области, который видит устройство в своей сети"
           }
         },
@@ -9498,7 +9862,6 @@
         "properties": {
           "domainId": {
             "type": "string",
-            "format": "uuid",
             "description": "Область поиска. Имя поля прежнее; на пути профиля GET /units/{uid}/discovery значение — uid объекта области (тот же uid, что в адресе)"
           },
           "state": {
@@ -9548,14 +9911,13 @@
             "type": "integer",
             "minimum": 1,
             "readOnly": true,
-            "description": "С 0.30.0, обязательно с 0.32.0. Сколько адресов самое большее проверяет один поиск в сети области"
+            "description": "С 0.30.0; обязательно с 0.32.0, снова необязательно с 0.55.0. Сколько адресов самое большее проверяет один поиск в сети области и один опрос адресов (команда probe сервера): больше — 422 IP_RANGE_TOO_LARGE. Нет поля — система предела не называет: ищет по подсетям своих серверов и диапазоны адресов не перебирает, у опроса предела нет"
           },
           "serverId": {
             "type": [
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "С 0.36.0, необязательно. Сервер, с которого идёт последний поиск; null — все серверы области"
           },
           "category": {
@@ -9573,8 +9935,7 @@
           "domainId",
           "state",
           "progress",
-          "candidates",
-          "ipScanMax"
+          "candidates"
         ],
         "description": "Поиск устройств в сети домена: последний или идущий",
         "x-layer": "vms.discovery/1"
@@ -9590,7 +9951,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Сервер области, с которого идёт поиск (у Axxon One — узел). Нет или null — все серверы области"
           },
           "category": {
@@ -10238,13 +10598,6 @@
             "items": {
               "$ref": "#/components/schemas/Catalog"
             }
-          },
-          "streamGrants": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StreamGrant"
-            },
-            "description": "Доступ учёток потоков к камерам. Удаление учётки, папки или камеры убирает их отсюда"
           }
         },
         "additionalProperties": false,
@@ -10331,7 +10684,7 @@
         "properties": {
           "kind": {
             "type": "string",
-            "description": "Код функции лицензии: cameras, acfa, faceSearch, lpr, tagTrackPro… Список открыт: незнакомый код клиент показывает подписью label или как есть"
+            "description": "Код функции лицензии: cameras, acfa, faceSearch, lpr, tagTrackPro, servers (с 0.62.0: серверы, принятые в домен)… Список открыт: незнакомый код клиент показывает подписью label или как есть"
           },
           "used": {
             "type": "integer",
@@ -10396,8 +10749,7 @@
             "description": "Когда случилось; at — когда записано"
           },
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "source": {
             "type": "string",
@@ -10483,7 +10835,6 @@
           },
           "cameraId": {
             "type": "string",
-            "format": "uuid",
             "description": "Камера, про которую запись: сама, родитель единицы, камера источника событий. Заполнено в journal.event: по нему форма судит, чья строка, карточка источника может быть не прочитана"
           },
           "level": {
@@ -10746,6 +11097,7 @@
               },
               "selectMax": {
                 "type": "integer",
+                "minimum": 1,
                 "description": "Предел выбора за раз: items в /objects/delete, шагов по папкам (folders, patch только с folders) в одной операции POST /operations. Больше — несколькими запросами; прочие шаги операции этого предела не имеют"
               },
               "watchMax": {
@@ -10843,10 +11195,13 @@
               "enum": [
                 "whenAny",
                 "condAny",
-                "every"
+                "every",
+                "matchRange",
+                "matchOutside",
+                "matchText"
               ]
             },
-            "description": "Что из логики и расписания правила исполняет система: whenAny — Rule.whenLogic: any, condAny — Rule.condLogic: any, every — Rule.runAt.everyMin и randomShift. Чего нет в списке, того форма не предлагает; включённое правило с этим — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature. Нет поля — ничего из перечисленного не исполняется"
+            "description": "Что из логики и расписания правила исполняет система: whenAny — Rule.whenLogic: any, condAny — Rule.condLogic: any, every — Rule.runAt.everyMin и randomShift, matchRange (с 0.58.0) — диапазон {min, max} в RuleTrigger.match (и в событии шага waitEvent). matchOutside (с 0.71.0) — диапазон с outside: true («вне диапазона»), только вместе с matchRange. matchText (с 0.73.0) — «содержит» {contains: \"<фраза>\"} у строкового поля в RuleTrigger.match (и в событии шага waitEvent). Чего нет в списке, того форма не предлагает; включённое правило с этим — 422 NOT_SUPPORTED, params.issue.code rule.featureNotDeclared, params.issue.params.feature. Нет поля — ничего из перечисленного не исполняется"
           },
           "ruleStarts": {
             "type": "array",
@@ -10924,13 +11279,20 @@
                 "depth": {
                   "type": "boolean",
                   "description": "Шагу с этой проверкой нужна глубина RuleCheck.depthSec (1…86400; у включённого правила без неё — 422 RULE_INVALID, control.depth). Нет поля — глубины у проверки нет"
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RuleActionField"
+                  },
+                  "description": "С 0.64.0. Параметры шага check с этой проверкой (RuleCheck.params): та же форма, что у reference.ruleActions[].fields. Нет поля — параметров у проверки нет"
                 }
               }
             }
           },
           "templateVars": {
             "type": "array",
-            "description": "С 0.45.0. Каталог переменных шаблона — подстановок {имя} в текстах действий: RuleAction.text, subject, body, url, text вопроса и поля x-template у команд видов. Имя вне каталога у включённого правила — 422 RULE_INVALID, action.unknownVar. Нет поля — система объявила пять переменных: камера, устройство, событие, время, правило. Список открыт: незнакомую переменную клиент показывает именем",
+            "description": "С 0.45.0. Каталог переменных шаблона — подстановок {имя} в текстах действий: RuleAction.text, subject, body, url, text вопроса и поля x-template у команд видов. Имя вне каталога у включённого правила — 422 RULE_INVALID, action.unknownVar. Нет поля — сервер имена не проверяет (с 0.68.0): незнакомая подстановка остаётся в тексте как есть. Список открыт: незнакомую переменную клиент показывает именем",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -10960,6 +11322,13 @@
                     "type": "string"
                   },
                   "description": "Виды объектов, у которых переменная есть (UnitKind.kind). Нет поля и нет events — у любого вида"
+                },
+                "checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "С 0.64.0. Коды проверок (RuleCheck.what), по итогу которых переменная есть: только в шагах веток yes и no шага check с одной из этих проверок (на любой глубине). В другом месте у включённого правила — 422 RULE_INVALID, action.unknownVar (у вопроса — control.unknownVar). Нет поля — ограничения нет"
                 },
                 "format": {
                   "type": "boolean",
@@ -11001,7 +11370,6 @@
           "accessDepth",
           "accessRestrictions",
           "accessUserRights",
-          "streamGrants",
           "exportVideo",
           "exportFrame",
           "exportLiveFrame",
@@ -11019,7 +11387,11 @@
           "exportPlayer",
           "exportCloud",
           "journalSearch",
-          "journalAudit"
+          "journalAudit",
+          "autoRules",
+          "ruleSteps",
+          "moveCheckLicense",
+          "moveWaitLink"
         ],
         "description": "Необязательная возможность системы: без неё поле есть в записи, но менять его нельзя (422 NOT_SUPPORTED)",
         "x-enum-descriptions": {
@@ -11034,7 +11406,6 @@
           "accessDepth": "Глубина просмотра архива: RoleGlobal.depth. Без неё значение не 0 — 422 NOT_SUPPORTED",
           "accessRestrictions": "Запреты роли: RoleGlobal.restr. Без неё непустое значение — 422 NOT_SUPPORTED",
           "accessUserRights": "Права на права пользователей: выбор RoleGlobal.ur. Без неё ur следует за функцией: ALL при USERS_RIGHTS_SETUP, иначе NO; другое значение — 422 NOT_SUPPORTED",
-          "streamGrants": "Доступ учёток потоков к камерам: Access.streamGrants. Без неё непустой список — 422 NOT_SUPPORTED, field: streamGrants",
           "exportVideo": "Выгрузка видео: видеоформаты и отрезки",
           "exportFrame": "Кадр архива и печать",
           "exportLiveFrame": "Живой кадр",
@@ -11052,7 +11423,11 @@
           "exportPlayer": "Плеер в выдаче",
           "exportCloud": "Выгрузка в облако",
           "journalSearch": "Поиск в журнале (с 0.8.0): у GET /journal параметры q, level, kind, actor, …Not, deviceMatch, around; в записи level и actor. Без неё интерфейс показывает журнал без поиска и фасетов",
-          "journalAudit": "Аудит в журнале (с 0.9.0): у каждой записи actor (логин или «система»); каждое изменение через API с ответом 2xx — запись level audit, kind api.<operationId>, с fields.ip, operation, method, path и «было → стало»; в ответе GET /journal — prevCursor и offset. Без неё клиент не ждёт ни автора у каждой записи, ни записей аудита, ни prevCursor"
+          "journalAudit": "Аудит в журнале (с 0.9.0): у каждой записи actor (логин или «система»); каждое изменение через API с ответом 2xx — запись level audit, kind api.<operationId>, с fields.ip, operation, method, path и «было → стало»; в ответе GET /journal — prevCursor и offset. Без неё клиент не ждёт ни автора у каждой записи, ни записей аудита, ни prevCursor",
+          "autoRules": "Автоправило записи по движению (с 0.57.0): сервер ведёт его по флагу autoRules=true в POST /operations, POST /units, PATCH /units/{uid} и помечает правило Rule.auto. Без возможности флаг сервер пропускает, и правило записи по движению создаёт клиент сам: шагом createRule (возможность ruleSteps) или POST /rules после операции",
+          "ruleSteps": "Правило шагом операции (с 0.57.0): шаг createRule в POST /operations и OperationItem.rules шагов (created, broken). Без возможности шаг createRule — отказ шага NOT_SUPPORTED, broken шаг не называет, а правило клиент создаёт POST /rules после операции. removed (автоправило) — по возможности autoRules",
+          "moveCheckLicense": "Флаг checkLicense шага move (с 0.70.0, запрос владельца 162320Z): сервер принимает флаг и проверяет место в лицензии servers. Без возможности клиент флаг не шлёт: бэкенд с контрактом старше 0.62.0 отвечает на незнакомое поле шага 422, и вся операция не запускается",
+          "moveWaitLink": "Флаг waitLink шага move (с 0.70.0, запрос владельца 162320Z): сервер принимает флаг, и приём сервера без связи ждёт связи. Без возможности клиент флаг не шлёт: сервер без связи принимается сразу, как до 0.62.0"
         }
       },
       "AppSection": {
@@ -11061,7 +11436,7 @@
         "required": [
           "id"
         ],
-        "description": "Раздел приложения, который система показывает в консоли. Код из таблицы в описании Capabilities.sections — известный раздел; незнакомый код клиент пропускает",
+        "description": "Раздел приложения, который система показывает в консоли. Код из таблицы в описании Capabilities.sections — известный раздел. Раздел с незнакомым кодом клиент показывает, только если у раздела есть своя страница (setupUi); иначе пропускает",
         "properties": {
           "id": {
             "type": "string",
@@ -11075,6 +11450,32 @@
           "icon": {
             "type": "string",
             "description": "Имя значка раздела: заменяет значок консоли. Незнакомое имя клиент заменяет значком по умолчанию"
+          },
+          "setupUi": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mode"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "iframe"
+                ],
+                "description": "iframe — страница внутри раздела по протоколу protocol"
+              },
+              "protocol": {
+                "type": "string",
+                "pattern": "^setup/[0-9]+$",
+                "description": "Версия протокола страницы. Нет поля — setup/1. Раздел с незнакомой версией клиент пропускает"
+              },
+              "origin": {
+                "type": "string",
+                "description": "Происхождение страницы после перенаправлений двери и прокси, если оно другое, чем у адреса. Клиент принимает сообщения только с него. Нет поля — происхождение адреса"
+              }
+            },
+            "description": "Своя страница раздела (с 0.67.0): клиент показывает её вместо экрана, без выбранного объекта (api/SETUP-UI.md, «Страница раздела»). Адрес — POST /sections/{sectionId}/setup-ui, поэтому система объявляет и операцию openSectionSetupUi. У известного кода раздела клиент показывает свой экран, а это поле пропускает"
           }
         }
       },
@@ -11107,7 +11508,7 @@
             "items": {
               "$ref": "#/components/schemas/AppSection"
             },
-            "description": "Разделы приложения, которые система показывает в консоли, в порядке рельса. Раздел можно объявлять, только если система выполняет его операции. Код → нужные операции: objects — listKinds, listUnits, getTreeChildren; automation — listRules; access — getAccess; settings — getSettings; journal — listJournal. Незнакомый код клиент пропускает. Поле обязательное с 0.32.0: рельс клиент строит только из sections"
+            "description": "Разделы приложения, которые система показывает в консоли, в порядке рельса. Раздел можно объявлять, только если система выполняет его операции. Код → нужные операции: objects — listKinds, listUnits, getTreeChildren; automation — listRules; access — getAccess; settings — getSettings; journal — listJournal. Незнакомый код клиент пропускает, если у раздела нет своей страницы (AppSection.setupUi, с 0.67.0). Поле обязательное с 0.32.0: рельс клиент строит только из sections"
           }
         }
       },
@@ -11318,7 +11719,7 @@
         "properties": {
           "type": {
             "type": "string",
-            "description": "device.signal — пропало или вернулось соединение с устройством (online), device.fault — причина без связи, device.found — устройство назвало новую запись под deviceId (found), device.lost — запись deviceId пропала, device.parent — у записи сменился родитель (parentId), io.input — сигнал входа deviceId (value): active запускает включённые правила по этому событию, normal кончает событие: эскалация с stop: reset останавливается, journal.event — новая запись журнала об устройстве deviceId (event): уходит в поток, unit.event — событие объекта deviceId из описания его вида (eventId, match): запускает включённые правила по этому событию, их шаги unitAction выполняются, pos.raw — касса источника событий deviceId передала сырую строку (text, необязательно at): сервер добавляет её к последним строкам, их отдаёт GET /units/{uid}/pos/raw; вид без vms.pos/1 — 422 NOT_SUPPORTED, clear: true очищает список; пустой text или длиннее 1000 символов — 422 VALIDATION_FAILED, field: text. edge.gap — встроенное хранилище (deviceId — uid хранилища) получило пропуск: cameraId (у регистратора), from, to, result (queued по умолчанию, lost или done); edge.check — mediaOk и profileG хранилища; edge.fail — серверу не удалось забрать записи: reason (no_link, media, archive, space), cameraId",
+            "description": "device.signal — пропало или вернулось соединение с устройством (online), device.fault — причина без связи, device.found — устройство назвало новую запись под deviceId (found), device.lost — запись deviceId пропала, device.parent — у записи сменился родитель (parentId), io.input — сигнал входа deviceId (value): active запускает включённые правила по этому событию, normal кончает событие: эскалация с stop: reset останавливается, journal.event — новая запись журнала об устройстве deviceId (event): уходит в поток, unit.event — событие объекта deviceId из описания его вида (eventId, match): запускает включённые правила по этому событию, их шаги unitAction выполняются, pos.raw — касса источника событий deviceId передала сырую строку (text, необязательно at): сервер добавляет её к последним строкам, их отдаёт GET /units/{uid}/pos/raw; вид без vms.pos/1 — 422 NOT_SUPPORTED, clear: true очищает список; пустой text или длиннее 1000 символов — 422 VALIDATION_FAILED, field: text. edge.gap — встроенное хранилище (deviceId — uid хранилища) получило пропуск: cameraId (у регистратора), from, to, result (queued по умолчанию, lost или done); edge.check — mediaOk и profileG хранилища; edge.fail — серверу не удалось забрать записи: reason (no_link, media, archive, space), cameraId. unit.link (с 0.62.0) — у сервера deviceId (вид с профилем vms.server/1) пропала или вернулась связь (online): Unit.status.link — offline или online, версия не растёт. Шаг move с waitLink, который ждал связи этого сервера, выполняется на следующем такте. Объект другого вида — 422 NOT_SUPPORTED, field /kind: связь устройства меняет device.signal",
             "enum": [
               "device.signal",
               "device.fault",
@@ -11333,13 +11734,13 @@
               "pos.raw",
               "edge.gap",
               "edge.check",
-              "edge.fail"
+              "edge.fail",
+              "unit.link"
             ],
             "x-layer": "vms"
           },
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "online": {
             "type": "boolean",
@@ -11382,7 +11783,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "device.parent: новый родитель"
           },
           "value": {
@@ -11395,7 +11795,6 @@
           },
           "domainId": {
             "type": "string",
-            "format": "uuid",
             "description": "scenario.outcome: домен документа"
           },
           "name": {
@@ -11438,7 +11837,6 @@
           },
           "cameraId": {
             "type": "string",
-            "format": "uuid",
             "description": "edge.gap, edge.fail: камера регистратора, к которой относится пропуск или отказ"
           },
           "from": {
@@ -11494,7 +11892,6 @@
           },
           "deviceId": {
             "type": "string",
-            "format": "uuid",
             "description": "device.found: созданная запись"
           }
         },
@@ -11509,7 +11906,7 @@
         "required": [
           "uid"
         ],
-        "description": "Шаг операции над одним объектом по uid: patch — изменить (JSON Merge Patch), action — команда, delete — удалить, folders — задать папки, createUnit — создать дочерний (UnitCreate), move — перенести (как POST /units/{uid}/move). Ровно одно",
+        "description": "Шаг операции над одним объектом по uid: patch — изменить (JSON Merge Patch), action — команда, delete — удалить, folders — задать папки, createUnit — создать дочерний (UnitCreate), move — перенести (как POST /units/{uid}/move), createRule — создать правило (с 0.48.0). Ровно одно. С 0.62.0 у шага move — флаги waitLink (ждать связи с объектом) и checkLicense (проверить лицензию домена)",
         "properties": {
           "uid": {
             "type": "string"
@@ -11548,6 +11945,20 @@
               "null"
             ],
             "description": "Перенести к родителю: uid, null — в корень (как POST /units/{uid}/move). Параметры переноса — в params"
+          },
+          "createRule": {
+            "$ref": "#/components/schemas/RuleCreate",
+            "description": "С 0.48.0. Создать правило автоматизации шагом операции: тело — как у POST /rules, uid шага — объект, для которого правило (камера правила записи по движению). Проверки — как у POST /rules, при выполнении шага: нет права — отказ шага PERMISSION_DENIED, правило вне каталога — NOT_SUPPORTED, ошибка в поле — VALIDATION_FAILED, params.field — /createRule/<поле>. Без createRule в capabilities.operations или (с 0.57.0) без возможности ruleSteps в capabilities.features — отказ шага NOT_SUPPORTED. Созданное правило шаг называет в OperationItem.rules (change: created). Откат операции удаляет это правило, если его не меняли после; повтор отменённой операции правило заново не создаёт. Версия объекта шага не нужна"
+          },
+          "waitLink": {
+            "type": "boolean",
+            "default": false,
+            "description": "С 0.62.0. Только у шага move: true — шаг ждёт связи с объектом шага. Объект без связи (Unit.status.link offline) — шаг остаётся в состоянии wait, в OperationItem — waitsFor: link, операция остаётся running. Шаги после него выполняются, операция завершается, только когда ждать больше нечего. Связь появилась — шаг выполняется как обычный перенос, с operation.progress. Отменить ожидание — POST /operations/{operationId}/cancel: шаг — cancel, объект не перенесён. Пока шаг ждёт, объект занят: другие операции и правки получают 409 BUSY. Пауза операции ожидание не снимает. Объект на связи — шаг выполняется сразу. Откат (revert) возвращает объект на прежнее место без флага; повтор отменённой операции (redo) и повтор неудачных шагов (retry-failed) идут с флагом (retry-failed повторяет шаг move, только если у него есть waitLink или checkLicense). Нет поля или false — как до 0.62.0: перенос объекта без связи выполняется сразу. У шага без move — 422 VALIDATION_FAILED на всю операцию, field /items/{i}/waitLink. С 0.70.0 клиент шлёт флаг, только если система объявила возможность moveWaitLink (capabilities.features)"
+          },
+          "checkLicense": {
+            "type": "boolean",
+            "default": false,
+            "description": "С 0.62.0. Только у шага move: true — перед переносом сервер проверяет лицензию домена, куда переходит объект. В 0.62.0 — только функция servers: сервер, которого принимают в домен (сервер вида camera — камера w2c — места сервера не занимает и проверки не проходит). Отказ шага LICENSE_EXCEEDED, объект не перенесён, если места нет: в строке функции домена (GET /licenses?domainId=…: лимит домена, а без лимита — пул ключа) used не меньше total — params {kind, used, total} этой строки; или в пуле ключа (сумма used доменов ключа) used не меньше LicenseKeyFeature.total — params {kind, used, total} пула. total null или у ключа домена нет такой функции — проверки нет. Объект уже занимает функцию в этом домене — проверки нет. Проверка — когда шаг выполняется: шаг с waitLink проверяет лицензию, когда связь появилась; шаги, которые ждут, места не занимают. Откат (revert) лицензию не проверяет; повтор отменённой операции (redo) и повтор неудачных шагов (retry-failed) идут с флагом (retry-failed повторяет шаг move, только если у него есть waitLink или checkLicense). Нет поля или false — как до 0.62.0: лицензию перенос не проверяет. У шага без move — 422 VALIDATION_FAILED на всю операцию, field /items/{i}/checkLicense. С 0.70.0 клиент шлёт флаг, только если система объявила возможность moveCheckLicense (capabilities.features)"
           }
         }
       },
@@ -11563,7 +11974,7 @@
           "idempotencyKey": {
             "type": "string",
             "minLength": 8,
-            "description": "Ключ повтора: запрос с тем же ключом в течение 10 минут вернёт ту же операцию и ничего не выполнит снова"
+            "description": "Ключ повтора: запрос с тем же ключом в течение 10 минут вернёт ту же операцию и ничего не выполнит снова. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           },
           "items": {
             "type": "array",
@@ -11584,7 +11995,7 @@
           "wait": {
             "type": "boolean",
             "default": false,
-            "description": "Ждать итога в запросе: если все шаги мгновенные (patch, folders, move — без команды устройству, удаления и создания), сервер выполняет их сразу и отвечает 200 законченной операцией. Иначе — как без wait: 202, операция идёт по шагам. Быстрые записи интерфейса (состав папки, привязки, приём сервера) — с wait; план выборки с ходом и паузой — без"
+            "description": "Ждать итога в запросе: если все шаги мгновенные (patch, folders, move — без команды устройству, удаления и создания), сервер выполняет их сразу и отвечает 200 законченной операцией. Иначе — как без wait: 202, операция идёт по шагам. Быстрые записи интерфейса (состав папки, привязки, приём сервера) — с wait; план выборки с ходом и паузой — без. С 0.62.0: шаг move с waitLink, объект которого без связи, ждёт связи — тогда остальные мгновенные шаги выполняются в запросе, а ответ — 202 с операцией в состоянии running"
           }
         },
         "description": "Групповое изменение: план карточки или выборки. Выполняется по шагам; итог по каждому шагу — в items"
@@ -11605,8 +12016,7 @@
           },
           "targetId": {
             "type": "string",
-            "format": "uuid",
-            "description": "uid объекта шага"
+            "description": "uid объекта шага. У шага команды вида (с 0.72.0, есть поле kind) объекта нет: здесь код вида"
           },
           "state": {
             "type": "string",
@@ -11635,7 +12045,6 @@
           },
           "createdId": {
             "type": "string",
-            "format": "uuid",
             "description": "Объект, который шаг создал: дочерний шага createUnit, объект одиночного POST /units; у переноса, после которого объекта шага больше нет, — объект, которым он стал (сервер вида camera, принятый в домен, — камера; запись сервера снята)"
           },
           "params": {
@@ -11656,6 +12065,31 @@
             },
             "additionalProperties": true,
             "description": "Подробности отказа шага — как params в Problem, плюс указатель: у шагов по uid (patch, createUnit, folders, move, action) поле field — JSON Pointer в теле шага (/properties/ip, /folders/0, /params/preset), keyword — слово схемы (VALIDATION_FAILED). Отдельного поля field у OperationItem нет: указатель — здесь"
+          },
+          "rules": {
+            "type": "array",
+            "description": "С 0.48.0, необязательно. Правила автоматизации, которые затронул шаг: created — шаг createRule создал правило, а по запросу с autoRules=true (с 0.50.0) и сервер создал автоправило записи по движению камеры шага; broken — шаг удалил объект, на который правило ссылалось, и правило перестало работать (удалённый объект ушёл в target.gone правила, как при удалении вне операции). Сервер правила пользователя при удалении объекта не удаляет; removed (с 0.49.0) — сервер удалил своё автоправило (createdBy и changedBy — «система»): камера шага больше не пишет по движению или её удалили. Откат шага возвращает удалённое автоправило и удаляет созданное. Нет поля — шаг правил не затронул. С 0.57.0 created и broken шаг называет, только если система объявила возможность ruleSteps; removed — с возможностью autoRules",
+            "items": {
+              "$ref": "#/components/schemas/RuleChange"
+            }
+          },
+          "waitsFor": {
+            "type": "string",
+            "enum": [
+              "link"
+            ],
+            "description": "С 0.62.0, необязательно. Чего ждёт шаг в состоянии wait: link — связи с объектом шага (шаг move с waitLink, объект без связи). Нет поля — шаг ничего не ждёт сверх своей очереди"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "С 0.72.0, необязательно. Шаг — команда вида без объекта (POST /kinds/{kind}/actions/{action} с execution longRunning): код вида, тот же, что в targetId. Нет поля — шаг по uid объекта"
+          },
+          "result": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": true,
+            "description": "С 0.72.0, необязательно. Итог долгой команды вида по ActionDescriptor.result — когда шаг выполнен (state ok): то, что instant-команда вернула бы в KindActionResult.result. У шагов по uid поля нет"
           }
         }
       },
@@ -11747,7 +12181,7 @@
           },
           "revertible": {
             "type": "boolean",
-            "description": "POST /operations/{id}/revert сейчас возможен: это последняя операция стопки отката"
+            "description": "POST /operations/{id}/revert сейчас возможен для текущего пользователя: это его операция и последняя в его стопке отката"
           },
           "redoOf": {
             "type": [
@@ -11759,7 +12193,12 @@
           },
           "redoable": {
             "type": "boolean",
-            "description": "POST /operations/{id}/redo сейчас возможен: это последняя отменённая операция"
+            "description": "POST /operations/{id}/redo сейчас возможен для текущего пользователя: это его последняя отменённая операция"
+          },
+          "actor": {
+            "type": "string",
+            "minLength": 1,
+            "description": "С 0.51.0: кто запустил операцию или сделал правку — логин пользователя сессии, как actor журнала, или «система» (правило, расписание, оборудование). Стопка отмены и повтора у каждого пользователя своя: revert и redo — только для своих операций"
           }
         },
         "description": "Групповая операция или одиночная правка настроек оборудования и её ход. Частичный успех — норма: каждый шаг завершается сам по себе"
@@ -11792,6 +12231,7 @@
           "DOMAIN_NOT_EMPTY",
           "LAST_VOLUME",
           "DISK_TAKEN",
+          "NO_SPACE",
           "CONNECTION_FAILED",
           "PARENT_MISMATCH",
           "NOT_SUPPORTED",
@@ -11839,7 +12279,7 @@
           "LAST_DOMAIN": "Последний домен удалить нельзя (409)",
           "SERVER_OFFLINE": "Сервер без связи: изменение не применено (409, или по объекту в групповой операции). С params: {targetId, kept} — не отказ: правка принята, хранится и применится с периодом камеры, kept — её имя, откатить её нельзя. Повтор той же правки новую не заводит, другая правка до применения первой — 412 VERSION_MISMATCH",
           "DEVICE_OFFLINE": "Устройство без связи: команда не дошла (409, или по объекту в групповой операции). Встроенный сервер так отказывает живому видео и PTZ; учётные данные и видео к устройству без связи применяет — см. api/BACKEND.md",
-          "LICENSE_EXCEEDED": "Лицензия превышена (по объекту в групповой операции)",
+          "LICENSE_EXCEEDED": "Лицензия превышена (по объекту в групповой операции). С 0.62.0 — отказ шага move с checkLicense: params {kind, used, total} — функция лицензии и её строка в домене",
           "BUSY": "Над объектом выполняется другая операция: пока групповая операция не завершена, её объекты не меняют ни новая операция, ни правка, ни удаление (409, какой объект — в params.targetId; в пакетных — по объекту). Ещё: включение детектора, несовместимого с уже включённым на том же канале, или несовместимого вида серверного детектора на том же сервере (x-conflicts у analyticsKind вида детектора, с 0.30.0; до того — reference.analyticsConflicts, с 0.21.0) — params.reason: incompatible, params.with — массив uid мешающих детекторов (с 0.22.0 и у встроенных; до 0.22.0 у встроенных была строка); у соседней строки той же новой камеры uid ещё нет — массив пуст",
           "LOGIN_TAKEN": "Логин уже занят (409)",
           "PASSWORD_POLICY": "Пароль не соответствует политике reference.access.passwordPolicy (422, field: password)",
@@ -11855,8 +12295,8 @@
           "RULE_INVALID": "Включённое правило с ошибкой не сохраняется: что не так — в params.issue (422)",
           "BUILTIN": "Встроенное не правится и не удаляется (409): «Всегда», «Никогда», встроенный режим (ObjectMode.builtin); у роли «Администратор» меняются только назначения",
           "NOT_RUNNABLE": "Правило сейчас нельзя запустить: выключено, с ошибкой или только по событию — в params.reason (409)",
-          "UPSTREAM_UNAVAILABLE": "Бэкенд недоступен, не ответил вовремя или занят (502, 503, 504; при 503 — Retry-After). Запись могла пройти: повтор — с тем же idempotencyKey или после перечитывания. У шага операции — шаг не выполнен из-за сбоя сервера, в объекте ничего не записано, retry-failed повторяет его",
-          "NOT_REVERTIBLE": "Операцию нельзя откатить или повторить (409), причина в params.reason: notLast — не последняя в стопке, isRevert — это сам откат, expired — срок вышел, reverted — уже откачена, running — не закончена, empty — без удачных шагов, stale — повтор очищен или срок вышел",
+          "UPSTREAM_UNAVAILABLE": "Бэкенд недоступен, не ответил вовремя или занят (502, 503, 504; при 503 — Retry-After). Запись могла пройти: повтор — с тем же idempotencyKey или после перечитывания. У шага операции — шаг не выполнен из-за сбоя сервера, в объекте ничего не записано, retry-failed повторяет его. С 0.51.0 при 503 прогрева (бэкенд запускается, индекс ещё не готов) — необязательные params.reason: starting и params.retryAfter (секунды, как заголовок Retry-After): клиент повторяет чтение (GET) сам через это время, запись не повторяет",
+          "NOT_REVERTIBLE": "Операцию нельзя откатить или повторить (409), причина в params.reason: notOwn — операция другого пользователя (с 0.51.0: стопка своя у каждого), notLast — не последняя в своей стопке, isRevert — это сам откат, expired — срок вышел, reverted — уже откачена, running — не закончена, empty — без удачных шагов, stale — повтор очищен или срок вышел",
           "DEVICE_REFUSED": "Устройство отказало в команде (409), причина — в params.reason: noOperation — такой команды у единицы нет, refused — устройство ответило отказом",
           "PASSWORD_NOT_ADMIN": "«Администратора» нельзя назначить пользователю, чей последний пароль задал не он сам и не администратор, напрямую и через группу (409, field: roleIds, params.id — пользователь). Сначала администратор меняет пароль",
           "INVALID_CURSOR": "Курсор просрочен или чужой (422): форма читает с начала",
@@ -11874,7 +12314,8 @@
           "PORT_TAKEN": "Порт уже занят другим портом этого сервера или портами видео веб-сервера (422), field — указатель на порт, params.other — поле, которое его занимает, или webReservedPorts",
           "CERTIFICATE_INVALID": "Файл сертификата или ключа не в формате PEM, ключ с паролем или PFX (422), field: /params/certificate или /params/privateKey",
           "CERTIFICATE_EXPIRED": "Срок сертификата кончился или ещё не начался (422), field: /params/certificate",
-          "KEY_MISMATCH": "Закрытый ключ не подходит к сертификату (422), field: /params/privateKey"
+          "KEY_MISMATCH": "Закрытый ключ не подходит к сертификату (422), field: /params/privateKey",
+          "NO_SPACE": "С 0.56.0: том на диске сервера больше свободного места диска (422), field: /properties/sizeBytes, params {freeBytes, disk}. Свободное место тома, который уже на диске, включает его нынешний объём. Когда сервер обязан так отказать — правило профиля vms.volume/1 (с его версии, которая это называет); сервер, который свободного места диска не знает, не проверяет"
         }
       },
       "ObjectsDeleteRequest": {
@@ -11888,7 +12329,8 @@
         "properties": {
           "idempotencyKey": {
             "type": "string",
-            "minLength": 8
+            "minLength": 8,
+            "description": "Ключ повтора. Повтор с тем же ключом (метод и путь — область ключа) в течение 10 минут возвращает прежний ответ и ничего не выполняет снова. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           },
           "items": {
             "type": "array",
@@ -11932,8 +12374,7 @@
           "done": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             }
           },
           "failed": {
@@ -11947,8 +12388,7 @@
               ],
               "properties": {
                 "id": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 },
                 "code": {
                   "$ref": "#/components/schemas/ProblemCode"
@@ -12108,7 +12548,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Домен, где живёт правило: сервер выбирает его. Цели только из другого домена у включённого правила — 422 VALIDATION_FAILED, field: serverId. null — домен целей. Цели из нескольких доменов — reference.ruleCrossDomainActions"
           },
           "runAsRoleId": {
@@ -12442,7 +12881,6 @@
                 },
                 "serverId": {
                   "type": "string",
-                  "format": "uuid",
                   "description": "Сервер этого кластера, если он виден"
                 },
                 "roleId": {
@@ -12497,8 +12935,7 @@
                   "description": "Код области из каталога reference.ruleTargets.areas; нет поля — объект. Что входит в область — reference.ruleTargets.areaLayouts"
                 },
                 "uid": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 }
               }
             }
@@ -12506,8 +12943,7 @@
           "exclude": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "description": "uid объектов, исключённых из областей include"
           },
@@ -12933,7 +13369,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Домен, где живёт правило: сервер выбирает его. Цели только из другого домена у включённого правила — 422 VALIDATION_FAILED, field: serverId. null — домен целей. Цели из нескольких доменов — reference.ruleCrossDomainActions"
           },
           "runAsRoleId": {
@@ -13162,7 +13597,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Домен, где живёт правило: сервер выбирает его. Цели только из другого домена у включённого правила — 422 VALIDATION_FAILED, field: serverId. null — домен целей. Цели из нескольких доменов — reference.ruleCrossDomainActions"
           },
           "runAsRoleId": {
@@ -13286,7 +13720,8 @@
         "properties": {
           "idempotencyKey": {
             "type": "string",
-            "minLength": 8
+            "minLength": 8,
+            "description": "Ключ повтора. Повтор с тем же ключом (метод и путь — область ключа) в течение 10 минут возвращает прежний ответ и ничего не выполняет снова. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           },
           "items": {
             "type": "array",
@@ -13454,7 +13889,8 @@
         "properties": {
           "idempotencyKey": {
             "type": "string",
-            "minLength": 8
+            "minLength": 8,
+            "description": "Ключ повтора. Повтор с тем же ключом (метод и путь — область ключа) в течение 10 минут возвращает прежний ответ и ничего не выполняет снова. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           }
         },
         "additionalProperties": false,
@@ -13499,7 +13935,6 @@
                     "string",
                     "null"
                   ],
-                  "format": "uuid",
                   "description": "uid объекта события"
                 }
               },
@@ -13547,7 +13982,8 @@
         "properties": {
           "idempotencyKey": {
             "type": "string",
-            "minLength": 8
+            "minLength": 8,
+            "description": "Ключ повтора. Повтор с тем же ключом (метод и путь — область ключа) в течение 10 минут возвращает прежний ответ и ничего не выполняет снова. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           }
         },
         "additionalProperties": false,
@@ -14715,8 +15151,7 @@
           "ids": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "description": "found: отобранные Unit.uid объектов любых видов по имени, без повторов, не больше reference.limits.selectMax. Отбирает бэкенд по объектам и описаниям видов, не модель. Отобрано больше и условия выражаются фильтром GET /units — filter вместо ids; не выражаются — первые и truncated. Найдено 0 — пустой массив"
           },
@@ -14923,7 +15358,7 @@
             "type": "number",
             "minimum": -1,
             "maximum": 1,
-            "description": "Диафрагма: больше 0 — открыть, меньше 0 — закрыть. Поля нет — диафрагма стоит. Профиль vms.ptz/1 1.2"
+            "description": "Диафрагма: больше 0 — открыть, меньше 0 — закрыть. Поля нет — диафрагма стоит. Профиль vms.ptz/1 1.2. С 0.68.0: камера или система без управления диафрагмой может ответить 422 NOT_SUPPORTED, field /iris"
           },
           "ttlSec": {
             "type": "integer",
@@ -14947,77 +15382,6 @@
           }
         },
         "x-layer": "vms.ptz/1"
-      },
-      "StreamAccount": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "disabled"
-        ],
-        "description": "Учётка потока: имя и пароль внешнего клиента для подключения к потоку. Пароль приходит один раз. Доступ к камерам — как у пользователя, через Access",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "disabled": {
-            "type": "boolean"
-          },
-          "at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Когда изменена"
-          },
-          "by": {
-            "type": "string",
-            "description": "Кем"
-          }
-        },
-        "x-layer": "vms"
-      },
-      "StreamAccountCreate": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          }
-        },
-        "x-layer": "vms"
-      },
-      "StreamAccountPatch": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "disabled"
-        ],
-        "properties": {
-          "disabled": {
-            "type": "boolean"
-          }
-        },
-        "x-layer": "vms"
-      },
-      "StreamAccountSecret": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "name",
-          "password"
-        ],
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "password": {
-            "type": "string",
-            "description": "Показывается один раз"
-          }
-        },
-        "x-layer": "vms"
       },
       "ArchiveWatch": {
         "type": "object",
@@ -15047,7 +15411,6 @@
           },
           "deviceId": {
             "type": "string",
-            "format": "uuid",
             "description": "Камера со встроенным хранилищем или камера регистратора с ним"
           },
           "detectorKind": {
@@ -15075,7 +15438,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Архив этой камеры для найденного: обязателен при keep: hits"
           },
           "preSec": {
@@ -15159,8 +15521,7 @@
         "description": "Новый обход. Умолчания: start now, keep none, 5, 5 и 30 с, включён",
         "properties": {
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "detectorKind": {
             "type": "string"
@@ -15186,7 +15547,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Архив этой камеры для найденного: обязателен при keep: hits"
           },
           "preSec": {
@@ -15268,7 +15628,6 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Архив этой камеры для найденного: обязателен при keep: hits"
           },
           "preSec": {
@@ -15392,12 +15751,10 @@
             "format": "uuid"
           },
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "archiveId": {
             "type": "string",
-            "format": "uuid",
             "description": "Архив этой камеры: чью запись смотреть"
           },
           "detectorKind": {
@@ -15481,12 +15838,10 @@
         "description": "Новый скан",
         "properties": {
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "archiveId": {
             "type": "string",
-            "format": "uuid",
             "description": "Архив этой камеры: чью запись смотреть"
           },
           "detectorKind": {
@@ -15653,43 +16008,6 @@
           "catalogId"
         ],
         "description": "Пользователь в черновике. hasPassword, passwordByAdmin, lockedUntil и loginInvalid ведёт сервер, присланное не берётся"
-      },
-      "StreamGrant": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "account",
-          "all",
-          "folderIds",
-          "deviceIds"
-        ],
-        "description": "На какие камеры учётка потока получает поток. Как права пользователя, но без ролей: строки только складываются, исключений и запрета нет. Учётки нет в списке — камер у неё нет",
-        "properties": {
-          "account": {
-            "type": "string",
-            "description": "Имя учётки из /stream-accounts"
-          },
-          "all": {
-            "type": "boolean",
-            "description": "Все камеры домена"
-          },
-          "folderIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Папки: камеры в них и в подпапках"
-          },
-          "deviceIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "Отдельные камеры"
-          }
-        }
       },
       "RuleStatus": {
         "type": "object",
@@ -16358,7 +16676,7 @@
           "id",
           "op"
         ],
-        "description": "Одно изменение. set — запись целиком, новая или прежняя; delete — снять. roleObject: id — роль, value {objectId, levels}, levels null снимает строку. streamGrants: id — grants, value {grants: [...]}, список целиком",
+        "description": "Одно изменение. set — запись целиком, новая или прежняя; delete — снять. roleObject: id — роль, value {objectId, levels}, levels null снимает строку.",
         "properties": {
           "kind": {
             "type": "string",
@@ -16367,8 +16685,7 @@
               "user",
               "group",
               "catalog",
-              "roleObject",
-              "streamGrants"
+              "roleObject"
             ]
           },
           "id": {
@@ -16399,9 +16716,6 @@
                 "$ref": "#/components/schemas/RoleObjectWrite"
               },
               {
-                "$ref": "#/components/schemas/StreamGrantsWrite"
-              },
-              {
                 "type": "null"
               }
             ]
@@ -16424,21 +16738,6 @@
               "object",
               "null"
             ]
-          }
-        }
-      },
-      "StreamGrantsWrite": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "grants"
-        ],
-        "properties": {
-          "grants": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StreamGrant"
-            }
           }
         }
       },
@@ -16466,8 +16765,7 @@
         ],
         "properties": {
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "kind": {
             "type": "string",
@@ -16485,8 +16783,7 @@
         ],
         "properties": {
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "action": {
             "type": "string",
@@ -16718,14 +17015,12 @@
               "string",
               "null"
             ],
-            "format": "uuid",
             "description": "Основной приёмник. null снимает назначение, copies тогда пусто"
           },
           "copies": {
             "type": "array",
             "items": {
-              "type": "string",
-              "format": "uuid"
+              "type": "string"
             },
             "description": "Дополнительные приёмники, без основного, порядок значимый. Копия — это кластер: на кластер один сервер. Повтор, несуществующий сервер, два сервера одного кластера, сервер кластера основного приёмника — 422 VALIDATION_FAILED, field: copies. Пусто — копий нет"
           }
@@ -17066,8 +17361,7 @@
             "description": "Ключ {камера}-{from}-{to}"
           },
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "from": {
             "type": "string",
@@ -17218,8 +17512,7 @@
             "type": "string"
           },
           "deviceId": {
-            "type": "string",
-            "format": "uuid"
+            "type": "string"
           },
           "note": {
             "type": "string"
@@ -17506,7 +17799,7 @@
         "properties": {
           "idempotencyKey": {
             "type": "string",
-            "description": "Повтор с тем же ключом — то же задание"
+            "description": "Повтор с тем же ключом — то же задание. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           },
           "mode": {
             "type": "string",
@@ -18634,7 +18927,7 @@
         "type": "object",
         "properties": {},
         "additionalProperties": true,
-        "description": "JSON Schema 2020-12 (подмножество): type, enum, const, minimum/maximum, exclusiveMinimum, minLength/maxLength, pattern, items, minItems/maxItems, required, default, readOnly, writeOnly (секрет), if/then/else, allOf (независимые условия: каждая часть — своё if/then/else), dependentSchemas, description, title, examples (с 0.30.0: подсказки значений — форма предлагает их и принимает ввод руками; сервер по ним не проверяет), deprecated (аннотация: поле устарело, в описании — чем заменить; сервер принимает его как раньше). Расширения: x-hidden (форма поле не рисует; сервер отдаёт поле в properties, PATCH без поля его не меняет), x-search (поле участвует в поиске q), x-immutable (нельзя менять после создания), x-inherit {merge} (значение наследуется: объект → домен → умолчание), x-unique (уникально среди объектов; судит только сервер), x-ref {kinds, implements, scope, onDelete: clear | keep} (ссылка на объект: uid или массив uid; onDelete — что с ней, когда цель удалили: clear, по умолчанию, — ссылка снимается, keep — остаётся висеть, её состояние считает профиль), x-bound-to (смена этого поля требует заново задать указанный секрет), x-rights {scope: group | cluster} (правка требует прав шире объекта), x-enum-labels {значение: Text}, x-label (Text), x-ui-group, x-ui-tab, x-ui-order, x-ui-unit, x-ui-widget (text, textarea, number, switch, select, multiselect, ref, password, file, polygon, line, mask, point, schedule), x-ui-filter, x-ui-advanced. Ещё у поля: x-transient (только проверка и разовый выбор: значение идёт в запросе, сервер его судит, но не хранит и не отдаёт — confirmShrinkBytes тома, configMode и templateId камеры при добавлении; без него поле хранилось бы как обычное), x-template (строка — шаблон с подстановками {…} события правила: интерфейс предлагает подстановки; без него — простая строка), x-dev (параметр самого устройства, например драйвера камеры: бэкенд записывает его в устройство, только когда объект передаёт свои настройки устройству; иначе значение сообщает устройство, и интерфейс показывает поле только для чтения; без него — поле консоли, правится всегда), x-ui-manual (с 0.43.0, boolean: поле надо задать вручную — пока значения нет, интерфейс отмечает поле «Не задано» и называет его над формой; сервер по нему не проверяет и правку без поля не отклоняет, в отличие от required; обычно стоит в ветке схемы объекта, GET /units/{uid}/schema). Незнакомое ключевое слово или x-* клиент пропускает; поле незнакомого типа показывает только для чтения"
+        "description": "JSON Schema 2020-12 (подмножество): type, enum, const, minimum/maximum, exclusiveMinimum, minLength/maxLength, pattern, format (у строки: uuid, date, date-time — сервер проверяет запись; ещё server-folder — путь папки на сервере объекта и server-file — путь файла на сервере объекта: форма ставит у поля кнопку выбора из папок сервера (команда files.list сервера объекта; нет команды — кнопки нет), сервер по ним не проверяет; незнакомое значение format клиент и сервер пропускают — поле остаётся обычным текстом), items, minItems/maxItems, required, default, readOnly, writeOnly (секрет), if/then/else, allOf (независимые условия: каждая часть — своё if/then/else), dependentSchemas, description, title, examples (с 0.30.0: подсказки значений — форма предлагает их и принимает ввод руками; сервер по ним не проверяет), deprecated (аннотация: поле устарело, в описании — чем заменить; сервер принимает его как раньше). Расширения: x-hidden (форма поле не рисует; сервер отдаёт поле в properties, PATCH без поля его не меняет), x-search (поле участвует в поиске q), x-immutable (нельзя менять после создания), x-inherit {merge} (значение наследуется: объект → домен → умолчание), x-unique (уникально среди объектов; судит только сервер), x-ref {kinds, implements, scope, onDelete: clear | keep} (ссылка на объект: uid или массив uid; onDelete — что с ней, когда цель удалили: clear, по умолчанию, — ссылка снимается, keep — остаётся висеть, её состояние считает профиль), x-bound-to (смена этого поля требует заново задать указанный секрет), x-rights {scope: group | cluster} (правка требует прав шире объекта), x-enum-labels {значение: Text}, x-label (Text), x-ui-group, x-ui-tab, x-ui-order, x-ui-unit, x-ui-widget (text, textarea, number, switch, select, multiselect, ref, password, file, polygon, line, mask, point, schedule), x-ui-filter, x-ui-advanced. Ещё у поля: x-transient (только проверка и разовый выбор: значение идёт в запросе, сервер его судит, но не хранит и не отдаёт — confirmShrinkBytes тома, configMode и templateId камеры при добавлении; без него поле хранилось бы как обычное), x-template (строка — шаблон с подстановками {…} события правила: интерфейс предлагает подстановки; без него — простая строка), x-dev (параметр самого устройства, например драйвера камеры: бэкенд записывает его в устройство, только когда объект передаёт свои настройки устройству; иначе значение сообщает устройство, и интерфейс показывает поле только для чтения; без него — поле консоли, правится всегда), x-ui-manual (с 0.43.0, boolean: поле надо задать вручную — пока значения нет, интерфейс отмечает поле «Не задано» и называет его над формой; сервер по нему не проверяет и правку без поля не отклоняет, в отличие от required; обычно стоит в ветке схемы объекта, GET /units/{uid}/schema). Незнакомое ключевое слово или x-* клиент пропускает; поле незнакомого типа показывает только для чтения"
       },
       "AccessClass": {
         "type": "object",
@@ -18726,7 +19019,7 @@
               "instant",
               "longRunning"
             ],
-            "description": "instant — ответ 200 с result; longRunning — 202 с операцией (/operations)"
+            "description": "instant — ответ 200 с result; longRunning — 202 с операцией (/operations). С 0.72.0 и у команды вида (scope ∋ kind): её итог — в OperationItem.result шага"
           },
           "scope": {
             "type": "array",
@@ -18741,7 +19034,7 @@
             "default": [
               "unit"
             ],
-            "description": "Кому дают команду: unit — объекту (POST /units/{uid}/actions/{id}), kind — виду без объекта (POST /kinds/{kind}/actions/{id}). Нет поля — [unit]. Команда вида — только instant: итог сразу, объекта в ответе нет; параметры несут то, что иначе дал бы объект (адрес устройства, том хранилища). Команду вида на адресе объекта и команду объекта на адресе вида сервер не выполняет — 404"
+            "description": "Кому дают команду: unit — объекту (POST /units/{uid}/actions/{id}), kind — виду без объекта (POST /kinds/{kind}/actions/{id}). Нет поля — [unit]. Команда вида: instant — итог сразу, объекта в ответе нет; longRunning (с 0.72.0) — 202 с операцией из одного шага, итог — в OperationItem.result; параметры несут то, что иначе дал бы объект (адрес устройства, том хранилища). Команду вида на адресе объекта и команду объекта на адресе вида сервер не выполняет — 404"
           },
           "params": {
             "$ref": "#/components/schemas/JsonSchema"
@@ -18853,7 +19146,7 @@
           "version": {
             "type": "string",
             "pattern": "^[0-9]+\\.[0-9]+$",
-            "description": "Младшая версия профиля, которую сделал сервер: 1.5. Старшая — в id. Нет поля — клиент считает M.0. Файл профиля — api/profiles/<имя>.json"
+            "description": "Младшая версия профиля, которую сделал сервер: 1.5. Старшая — в id. Нет поля — клиент считает M.0. Версия называет, какие поля могут быть; какие поля есть у системы, называют properties и status. Файл профиля — api/profiles/<имя>.json"
           },
           "label": {
             "$ref": "#/components/schemas/Text"
@@ -18863,21 +19156,21 @@
             "items": {
               "type": "string"
             },
-            "description": "Имена свойств профиля (Unit.properties). Тип, перечень значений и смысл каждого имени — у профиля (файл профиля api/profiles/<имя>.json, таблица — api/profiles/<имя>.md), образец — схема вида эталонного набора. Вид, объявивший профиль, несёт те из них, что у него есть, с типом и смыслом из профиля; у каждого имени есть хотя бы один такой вид"
+            "description": "Имена свойств профиля, которые есть у системы (Unit.properties); с 0.51.0 — список системы, а не весь профиль: список может быть короче файла профиля той же версии, обязательного минимума нет. Особый экран консоли не показывает поля профиля, которых нет в списке. Тип, перечень значений и смысл каждого имени — у профиля (файл профиля api/profiles/<имя>.json, таблица — api/profiles/<имя>.md), образец — схема вида эталонного набора. Вид, объявивший профиль, несёт те из них, что у него есть, с типом и смыслом из профиля; у каждого имени есть хотя бы один такой вид"
           },
           "status": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Имена в status.observed объектов видов профиля: что система говорит о состоянии; тип и смысл — у профиля (файл профиля api/profiles/<имя>.json), как у properties"
+            "description": "Имена в status.observed объектов видов профиля, которые есть у системы: что система говорит о состоянии. С 0.51.0, как properties, — список системы, он может быть короче файла профиля той же версии. Тип и смысл — у профиля (файл профиля api/profiles/<имя>.json)"
           },
           "apis": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Предметные пути /units/{uid}/…, которые есть у объекта видов профиля"
+            "description": "Предметные пути /units/{uid}/…, которые есть у объекта видов профиля. С 0.68.0, как properties, — список системы: он может быть короче файла профиля той же версии. Пути без источника система не объявляет ни здесь, ни в capabilities.operations"
           },
           "uses": {
             "type": "array",
@@ -18988,7 +19281,7 @@
             "items": {
               "type": "string"
             },
-            "description": "create, rename, enable, delete, move, folders, bulkSet; незнакомое клиент пропускает"
+            "description": "create, rename, enable, delete, move, folders, bulkSet, restore (с 0.51.0: удаление объекта этого вида откатывается — откат возвращает объект целиком, с прежним uid: поддерево, секреты, папки и ссылки, которые удаление очистило; без restore шаг отката удаления — fail NOT_SUPPORTED); незнакомое клиент пропускает. Что система умеет с видом в принципе; что сервер умеет сейчас — capabilities.operations: клиент берёт пересечение (rename без patchUnit — переименовать нельзя)"
           },
           "access": {
             "$ref": "#/components/schemas/AccessClass"
@@ -19020,7 +19313,7 @@
                 "type": "string"
               }
             },
-            "description": "Необязательно (с 0.38.0): правила Unit.name у объектов вида — подмножество JSON Schema для строки: minLength, maxLength (в знаках Unicode, после обрезки пробелов по краям), pattern. Клиент может проверить имя до запроса; index.html сейчас проверяет только maxLength у вида области системы (домена): при переименовании в дереве и в плане карточки. Нет поля — правил нет, как раньше. Незнакомое ключевое слово клиент пропускает. Сервер правила пока не судит: отказ на прежнем запросе — ломающая правка, её просит уведомление mockup-domain-name-limit-done-request.md (2026-11-25), п. 2. Пример: у домена {\"maxLength\": 100}, как у отображаемого имени домена в веб-конфигураторе Axxon One (MAX_NAME_LENGTH = 100)"
+            "description": "Необязательно (с 0.38.0): правила Unit.name у объектов вида — подмножество JSON Schema для строки: minLength, maxLength (в знаках Unicode, после обрезки пробелов по краям), pattern. Клиент может проверить имя до запроса; index.html сейчас проверяет только maxLength у вида области системы (домена): при переименовании в дереве и в плане карточки. Нет поля — правил нет, как раньше. Незнакомое ключевое слово клиент пропускает. С 0.52.0 сервер вправе отклонить имя вне правил своего вида при создании и правке объекта: 422 VALIDATION_FAILED, field — путь имени (/name, у шага — его путь), params.keyword — нарушенное правило (minLength, maxLength, pattern). Бэкенд без проверки контракт не нарушает. Пример: у домена {\"maxLength\": 100}, как у отображаемого имени домена в веб-конфигураторе Axxon One (MAX_NAME_LENGTH = 100)"
           },
           "shape": {
             "type": "string",
@@ -19345,7 +19638,8 @@
         "description": "Объект любого вида. properties — по схеме вида (UnitKind.schema); секреты в ответе не приходят",
         "properties": {
           "uid": {
-            "type": "string"
+            "type": "string",
+            "description": "Ключ объекта. С 0.69.0 — не обязательно UUID: строка до 512 знаков из латинских букв, цифр, «-» и «_». Одна на всю систему, у объекта не меняется и после удаления другому объекту не достаётся. Клиент её не разбирает"
           },
           "kind": {
             "type": "string"
@@ -19531,7 +19825,7 @@
         "properties": {
           "idempotencyKey": {
             "type": "string",
-            "description": "Повтор с тем же ключом ничего не создаёт снова и отвечает тем же"
+            "description": "Повтор с тем же ключом ничего не создаёт снова и отвечает тем же. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           },
           "items": {
             "type": "array",
@@ -19569,6 +19863,13 @@
                   "items": {
                     "$ref": "#/components/schemas/Unit"
                   }
+                },
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RuleChange"
+                  },
+                  "description": "С 0.49.0, необязательно. Автоправила записи по движению, которые сервер создал для камер строки (камера с recordMode или строкой extraArchives motion) по запросу с autoRules=true (с 0.50.0), change: created. Нет поля — правил строка не затронула"
                 }
               }
             }
@@ -19662,7 +19963,8 @@
             "description": "Параметры по ActionDescriptor.params"
           },
           "idempotencyKey": {
-            "type": "string"
+            "type": "string",
+            "description": "Ключ повтора. Повтор с тем же ключом (метод и путь — область ключа) в течение 10 минут возвращает прежний ответ и ничего не выполняет снова. С 0.51.0: тот же ключ с другим телом — 422 VALIDATION_FAILED, field /idempotencyKey, ничего не выполнено. Тело сравнивается целиком, как каноническое JSON: порядок ключей не важен"
           }
         }
       },
@@ -19978,6 +20280,11 @@
             "maximum": 86400,
             "description": "Проверки с depth: true в reference.ruleChecks (у VMS — record, safe): за сколько последних секунд, 1…86400 (у включённого правила 0 — 422 RULE_INVALID, control.depth). У остальных проверок поля нет"
           },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "С 0.64.0. Параметры проверки: ключи — id полей строки каталога reference.ruleChecks[].fields этой проверки (RuleActionField: id, optional, schema), значения — по их schema. Параметр, которого строка не объявила (или строка без fields), у включённого правила — 422 NOT_SUPPORTED, field steps, params.issue: {code: control.paramNotDeclared, params: {what, field}}; значение не по schema (тип, enum, x-ref на объект, которого нет или чей вид вне x-ref) — 422 RULE_INVALID, control.params. Поле не обязательное (optional) можно не задавать; обязательное пустое — тоже control.params. Нет поля — проверка без параметров, как до 0.64.0. У VMS проверки record и safe объявляют archiveId — архив, в котором искать запись; нет его — запись в любом архиве камеры"
+          },
           "yes": {
             "type": "array",
             "items": {
@@ -20150,8 +20457,7 @@
               ],
               "properties": {
                 "cameraId": {
-                  "type": "string",
-                  "format": "uuid"
+                  "type": "string"
                 },
                 "state": {
                   "type": "string",
@@ -20205,7 +20511,6 @@
         "properties": {
           "cameraId": {
             "type": "string",
-            "format": "uuid",
             "description": "Только в общем списке хранилища регистратора"
           },
           "from": {
@@ -20522,10 +20827,10 @@
           },
           "readOnly": {
             "type": "boolean",
-            "description": "Только у mode iframe, бэкенд ставит всегда: true — у человека право view без edit. Клиент передаёт странице readOnly и не показывает «Применить»"
+            "description": "Только у mode iframe. У страницы объекта бэкенд ставит всегда: true — у человека право view без edit. Клиент передаёт странице readOnly и не показывает «Применить». У страницы раздела поле необязательное: нет поля — false"
           }
         },
-        "description": "Адрес страницы плагина на одно открытие (POST /units/{uid}/setup-ui)"
+        "description": "Адрес страницы плагина на одно открытие (POST /units/{uid}/setup-ui, POST /sections/{sectionId}/setup-ui)"
       },
       "FileUpload": {
         "type": "object",
@@ -20561,7 +20866,43 @@
             "description": "Пока на файл никто не ссылается, сервер удаляет его после этого времени"
           }
         },
-        "description": "Загруженный файл. Он временный: сервер удаляет его после expiresAt. Если объект, опция или запись сослались на id файла (фон выгрузки, ключ лицензии), сервер забирает файл себе: срок больше не действует, файл живёт, пока на него ссылаются. Ход ассистента файл себе не забирает. Файл видит и называет только тот, кто его загрузил"
+        "description": "Загруженный файл. Он временный: сервер удаляет его после expiresAt. Если объект, опция или запись сослались на id файла (фон выгрузки, ключ лицензии), сервер забирает файл себе: срок больше не действует, файл живёт, пока на него ссылаются. Ход ассистента файл себе не забирает. Файл видит и называет только тот, кто его загрузил; с 0.63.0 файл, который забрало свойство объекта, отдаёт и GET /files/{fileId}/link тому, кто может читать этот объект"
+      },
+      "FileLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "expiresAt",
+          "name",
+          "type",
+          "size"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Адрес файла с токеном: дверь отдаёт файл inline с его типом. Брать перед самым показом. Встроенный сервер даёт адрес blob: (файл лежит в памяти страницы)"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "До какого времени адрес действует"
+          },
+          "name": {
+            "type": "string",
+            "description": "Имя файла из POST /files"
+          },
+          "type": {
+            "type": "string",
+            "description": "Тип MIME"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Размер в байтах"
+          }
+        },
+        "description": "С 0.63.0: ссылка на загруженный файл (GET /files/{fileId}/link)"
       },
       "LicenseKeyDomain": {
         "type": "object",
@@ -20700,9 +21041,33 @@
           },
           "version": {
             "type": "string"
+          },
+          "edition": {
+            "type": "string",
+            "description": "С 0.60.0: редакция ключа — открытая строка, значения задаёт система. Консоль знает одно значение: free — бесплатная версия (консоль отмечает её и показывает пределы ключа, features); незнакомое значение показывает как есть. Нет поля — обычный ключ"
           }
         },
         "description": "Ключ лицензии. Действует на один домен или на несколько"
+      },
+      "LicenseKeyFileLink": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Адрес файла ключа с токеном: дверь отдаёт его attachment; брать перед самым скачиванием. stub:// — подставной файл стенда"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "До какого времени адрес действует"
+          }
+        },
+        "description": "С 0.60.0: ссылка на файл ключа лицензии"
       },
       "LicenseKeyCreate": {
         "type": "object",
@@ -20716,9 +21081,74 @@
           "fileId": {
             "type": "string",
             "description": "Файл ключа из POST /files"
+          },
+          "edition": {
+            "type": "string",
+            "description": "С 0.61.0: активировать через интернет ключ этой редакции без номера и файла. Консоль шлёт одно значение: free — бесплатная версия: сервер сам получает ключ на сайте активации. Значение, которого сервер не знает, — 422 VALIDATION_FAILED, field: edition"
           }
         },
-        "description": "Ровно одно из двух: serial или fileId"
+        "description": "Ровно одно из трёх: serial, fileId или edition (edition — с 0.61.0)"
+      },
+      "LicenseActivationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "serial": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Серийный номер ключа: запрос на ключ с этим номером. Без serial, edition и domainId — запрос бесплатной версии, как в 0.60.0 (устарело: с 0.61.0 бесплатную версию просят edition: free)"
+          },
+          "domainId": {
+            "type": "string",
+            "description": "С 0.61.0: домен, серверы которого войдут в файл запроса (код компьютеров). Без serial и edition — обычный запрос активации без номера: файл отдают на сайт активации или поставщику, тот выпускает файл ключа. Нет поля — домен сервера, который отвечает"
+          },
+          "edition": {
+            "type": "string",
+            "description": "С 0.61.0: редакция ключа, как LicenseKey.edition. Консоль шлёт одно значение: free — запрос бесплатной версии. Вместе с serial — 422 VALIDATION_FAILED, field: edition; значение, которого сервер не знает, — 422 VALIDATION_FAILED, field: edition"
+          }
+        },
+        "description": "С 0.60.0: что активировать офлайн. С 0.61.0 три вида: {domainId} — обычный запрос без номера; {serial, domainId?} — запрос на ключ с номером; {edition: free, domainId?} — запрос бесплатной версии. Пустое тело — бесплатная версия, как в 0.60.0 (устарело). Ответ активации потом идёт в POST /licenses/keys с fileId"
+      },
+      "LicenseActivationFile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "type",
+          "size",
+          "expiresAt",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "id временного файла"
+          },
+          "name": {
+            "type": "string",
+            "description": "Имя файла, которое дал сервер: например activation-<serial>.req"
+          },
+          "type": {
+            "type": "string",
+            "description": "Тип MIME файла, который сделал сервер"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Размер в байтах"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Пока на файл никто не ссылается, сервер удаляет его после этого времени"
+          },
+          "url": {
+            "type": "string",
+            "description": "Адрес файла с токеном: дверь отдаёт его attachment; действует до expiresAt файла. stub:// — подставной файл стенда"
+          }
+        },
+        "description": "С 0.60.0: файл запроса активации — временный файл, как FileUpload, и ссылка на него. В контракте нет пути, которым скачивают временный файл, поэтому ссылка — в ответе"
       },
       "LicenseKeyLimit": {
         "type": "object",
@@ -20773,7 +21203,7 @@
         "required": [
           "id"
         ],
-        "description": "Поле действия правила без объекта (Reference.ruleActions[].fields). Значение поля — в шаге правила под именем id. С 0.31.0 значения поля задаёт schema: значение вне её enum у включённого правила — 422 NOT_SUPPORTED, params.issue.code action.fieldNotDeclared. Нет schema — значение поля любое (options снято в 0.32.0)",
+        "description": "Поле действия правила без объекта (Reference.ruleActions[].fields). Значение поля — в шаге правила под именем id. С 0.31.0 значения поля задаёт schema: значение вне её enum у включённого правила — 422 NOT_SUPPORTED, params.issue.code action.fieldNotDeclared; у полей проверки (reference.ruleChecks[].fields, с 0.64.0) значение не по schema — 422 RULE_INVALID, control.params. Нет schema — значение поля любое (options снято в 0.32.0)",
         "properties": {
           "id": {
             "type": "string",
@@ -20848,7 +21278,8 @@
             "type": "string",
             "description": "Номер; только в списке номеров"
           }
-        }
+        },
+        "x-layer": "vms"
       },
       "ListEntryPage": {
         "type": "object",
@@ -20880,7 +21311,8 @@
             "type": "string",
             "description": "Есть — читать дальше. Нет — конец"
           }
-        }
+        },
+        "x-layer": "vms"
       },
       "AccessIpRange": {
         "type": "object",
@@ -20918,7 +21350,6 @@
           "singleLogon",
           "rememberMe",
           "clientIpAllow",
-          "privacyMask",
           "loginMinLength",
           "loginMinDigits",
           "loginNotRoleName"
@@ -20991,16 +21422,6 @@
             "description": "С каких адресов клиенты входят в систему. Пустой список — без ограничения. Повтор диапазона — 422 VALIDATION_FAILED, field: clientIpAllow/<i>, params.reason: duplicate",
             "default": []
           },
-          "privacyMask": {
-            "type": "string",
-            "enum": [
-              "mosaic",
-              "black"
-            ],
-            "description": "Вид маски приватности: мозаика или чёрная заливка. Устарело в 0.47.0: вид маски — свойство домена privacyMask (профиль vms.domain.video/1). Поле работает как раньше: правка поля меняет privacyMask всех доменов, правка домена меняет поле",
-            "deprecated": true,
-            "default": "mosaic"
-          },
           "loginMinLength": {
             "type": "integer",
             "minimum": 0,
@@ -21019,6 +21440,15 @@
             "type": "boolean",
             "description": "Логин нового пользователя не совпадает с именем роли (без учёта регистра)",
             "default": false
+          },
+          "twoFactor": {
+            "type": "string",
+            "enum": [
+              "off",
+              "admins"
+            ],
+            "default": "off",
+            "description": "Двухфакторная аутентификация: off — не требовать; admins — обязательна администраторам. Перенесено из /settings (sec.2fa, значения те же). С 0.59.0; нет поля — off. Встроенный сервер хранит значение и не проверяет второй фактор"
           }
         },
         "description": "Политика паролей и входа (с 0.46.0): одна на систему, как пользователи в Access. Пароли, блокировка, вход, адреса клиентов, маска приватности и требования к логину. reference.access.passwordPolicy только показывает её часть (длину и сложность пароля). Умолчания (default) сохраняют прежнее поведение: требований к логину нет, повтор пароля не проверяется. Проверку при входе (блокировку, адреса, один вход) ведёт бэкенд; встроенный сервер входа не моделирует и значения только хранит"
@@ -21080,15 +21510,6 @@
             },
             "description": "С каких адресов клиенты входят в систему. Пустой список — без ограничения. Повтор диапазона — 422 VALIDATION_FAILED, field: clientIpAllow/<i>, params.reason: duplicate"
           },
-          "privacyMask": {
-            "type": "string",
-            "enum": [
-              "mosaic",
-              "black"
-            ],
-            "description": "Вид маски приватности: мозаика или чёрная заливка. Устарело в 0.47.0: вид маски — свойство домена privacyMask (профиль vms.domain.video/1). Поле работает как раньше: правка поля меняет privacyMask всех доменов, правка домена меняет поле",
-            "deprecated": true
-          },
           "loginMinLength": {
             "type": "integer",
             "minimum": 0,
@@ -21104,9 +21525,334 @@
           "loginNotRoleName": {
             "type": "boolean",
             "description": "Логин нового пользователя не совпадает с именем роли (без учёта регистра)"
+          },
+          "twoFactor": {
+            "type": "string",
+            "enum": [
+              "off",
+              "admins"
+            ],
+            "description": "Двухфакторная аутентификация: off — не требовать; admins — обязательна администраторам. Перенесено из /settings (sec.2fa, значения те же). С 0.59.0; нет поля — off. Встроенный сервер хранит значение и не проверяет второй фактор"
           }
         },
         "description": "Изменить часть политики: переданные поля заменяются, остальные остаются. Список clientIpAllow заменяется целиком"
+      },
+      "RuleChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "change"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "id правила"
+          },
+          "name": {
+            "type": "string",
+            "description": "Имя правила в момент шага"
+          },
+          "change": {
+            "type": "string",
+            "enum": [
+              "created",
+              "broken",
+              "removed"
+            ],
+            "description": "created — шаг создал правило (шаг createRule; с 0.49.0 — автоправило записи по движению камеры, с 0.50.0 — только по запросу с autoRules=true); broken — правило перестало работать: шаг удалил его цель; removed (с 0.49.0) — сервер удалил своё автоправило записи по движению: камера больше не пишет по движению, камеру удалили или откат снял созданную камеру. Незнакомое значение клиент пропускает"
+          }
+        },
+        "description": "Правило, которое затронул шаг или строка запроса (с 0.48.0; removed — с 0.49.0)"
+      },
+      "TestActAsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "login"
+        ],
+        "properties": {
+          "login": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Логин пользователя набора"
+          }
+        }
+      },
+      "TestActAsResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "login"
+        ],
+        "properties": {
+          "login": {
+            "type": "string"
+          }
+        }
+      },
+      "TestWarmupRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seconds"
+        ],
+        "properties": {
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600,
+            "description": "Сколько секунд по часам стенда чтения индекса отвечают 503"
+          }
+        }
+      },
+      "TestWarmupResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "until"
+        ],
+        "properties": {
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "До какого момента идёт прогрев"
+          }
+        }
+      },
+      "AccessKey": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "createdAt",
+          "expiresAt",
+          "lastUsedAt",
+          "state"
+        ],
+        "description": "С 0.53.0. Ключ доступа к потоку: внешняя программа (видеостена, сторонняя VMS, облачный приёмник, аналитика) берёт видео по RTSP или HTTP веб-сервера под пользователем ключа. Своих прав у ключа нет: камеры и архив — по правам пользователя (Access). Ключ годится только для потока: войти по нему в консоль и в API нельзя. В адресе потока имя — id ключа, пароль — секрет: rtsp://key-3f2a9c1b:<секрет>@сервер/…; только Basic поверх TLS (RTSPS, HTTPS), открытый RTSP ключ не принимает. Секрет придумывает сервер и показывает один раз (AccessKeySecret); хранит только стойкий хеш. Отозванный ключ (DELETE /access/keys/{keyId}) исчезает из списка",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,63}$",
+            "description": "Идентификатор ключа, он же имя в адресе потока. Придумывает сервер; годится для RTSP: начинается с латинской буквы, дальше латинские буквы, цифры, - и _"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Пользователь, под которым ключ берёт поток"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Имя ключа: какая программа им входит. Не повторяется у одного пользователя (без учёта регистра)"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Логин того, кто выпустил ключ"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "До какого момента ключ работает; null — без срока. Истёкший ключ не работает, как отозванный, но остаётся в списке"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Последний вход по ключу; null — входов не было. Точность — минута: шлюз потоков обновляет значение не чаще раза в минуту"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expired",
+              "userDisabled"
+            ],
+            "x-enum-descriptions": {
+              "active": "Работает",
+              "expired": "Срок кончился",
+              "userDisabled": "Пользователь отключён (enabled: false, срок учётной записи прошёл или его отключил каталог): ключ не работает, пока пользователя не включат"
+            },
+            "readOnly": true,
+            "description": "Считает сервер. Незнакомое значение клиент показывает как «не работает»"
+          }
+        },
+        "x-layer": "video"
+      },
+      "AccessKeyCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Не длиннее 100 знаков. Пусто после обрезки пробелов — 422 NAME_REQUIRED; длиннее — 422 VALIDATION_FAILED, field: name; занято у этого пользователя — 409 NAME_TAKEN"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Нет или null — без срока. Момент в прошлом — 422 VALIDATION_FAILED, field: expiresAt"
+          }
+        },
+        "x-layer": "video"
+      },
+      "AccessKeySecret": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "createdAt",
+          "expiresAt",
+          "lastUsedAt",
+          "state",
+          "secret"
+        ],
+        "description": "Выпущенный ключ (поля AccessKey) и его секрет. Секрет приходит только в этом ответе: сервер его не хранит и не покажет снова",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{2,63}$",
+            "description": "Идентификатор ключа, он же имя в адресе потока. Придумывает сервер; годится для RTSP: начинается с латинской буквы, дальше латинские буквы, цифры, - и _"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Пользователь, под которым ключ берёт поток"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Имя ключа: какая программа им входит. Не повторяется у одного пользователя (без учёта регистра)"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "description": "Логин того, кто выпустил ключ"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "До какого момента ключ работает; null — без срока. Истёкший ключ не работает, как отозванный, но остаётся в списке"
+          },
+          "lastUsedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Последний вход по ключу; null — входов не было. Точность — минута: шлюз потоков обновляет значение не чаще раза в минуту"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "expired",
+              "userDisabled"
+            ],
+            "x-enum-descriptions": {
+              "active": "Работает",
+              "expired": "Срок кончился",
+              "userDisabled": "Пользователь отключён (enabled: false, срок учётной записи прошёл или его отключил каталог): ключ не работает, пока пользователя не включат"
+            },
+            "readOnly": true,
+            "description": "Считает сервер. Незнакомое значение клиент показывает как «не работает»"
+          },
+          "secret": {
+            "type": "string",
+            "minLength": 20,
+            "description": "Секрет ключа — пароль в адресе потока. Показывается один раз"
+          }
+        },
+        "x-layer": "video"
+      },
+      "SourceUnavailable": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "id"
+        ],
+        "description": "С 0.65.0 (запрос w2c 110522Z): источник, который не ответил на чтение списка объектов или дерева. Что именно — бэкенд называет сам",
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Что не ответило, словом бэкенда (server, cluster, domain…). Без перечисления: незнакомое слово клиент показывает как есть"
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Чей это источник: uid объекта или другой номер бэкенда"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Словами для оператора. Нет — причину бэкенд не знает"
+          }
+        }
+      },
+      "TestPartialRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unavailable"
+        ],
+        "properties": {
+          "unavailable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceUnavailable"
+            },
+            "description": "Что стенд назовёт не ответившим. Пустой список — все отвечают"
+          }
+        }
       }
     }
   }

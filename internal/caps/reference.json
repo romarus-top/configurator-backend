@@ -42,14 +42,54 @@
       "implements": [
         "vms.camera/1"
       ],
-      "depth": true
+      "depth": true,
+      "fields": [
+        {
+          "id": "archiveId",
+          "optional": true,
+          "schema": {
+            "type": "string",
+            "x-ref": {
+              "implements": [
+                "vms.archive/1"
+              ]
+            },
+            "x-label": {
+              "key": "ruleCheck.archiveId",
+              "text": "Архив",
+              "lang": "ru"
+            },
+            "description": "Архив, в котором искать запись. Нет значения — любой архив камеры"
+          }
+        }
+      ]
     },
     {
       "what": "safe",
       "implements": [
         "vms.camera/1"
       ],
-      "depth": true
+      "depth": true,
+      "fields": [
+        {
+          "id": "archiveId",
+          "optional": true,
+          "schema": {
+            "type": "string",
+            "x-ref": {
+              "implements": [
+                "vms.archive/1"
+              ]
+            },
+            "x-label": {
+              "key": "ruleCheck.archiveId",
+              "text": "Архив",
+              "lang": "ru"
+            },
+            "description": "Архив, в котором искать запись. Нет значения — любой архив камеры"
+          }
+        }
+      ]
     },
     {
       "what": "armed",
@@ -103,7 +143,10 @@
   "ruleFeatures": [
     "whenAny",
     "condAny",
-    "every"
+    "every",
+    "matchRange",
+    "matchOutside",
+    "matchText"
   ],
   "access": {
     "features": [
@@ -396,6 +439,7 @@
     "fileTypes": [
       "image/png",
       "image/jpeg",
+      "image/bmp",
       "application/pdf",
       "text/plain",
       "text/csv",
@@ -454,14 +498,10 @@
       "exportJournal",
       "listJournalKinds",
       "uploadFile",
+      "getFileLink",
       "stream",
       "deleteObjects",
       "applyAccess",
-      "listStreamAccounts",
-      "createStreamAccount",
-      "patchStreamAccount",
-      "deleteStreamAccount",
-      "resetStreamAccountPassword",
       "listArchiveScans",
       "createArchiveScan",
       "deleteArchiveScan",
@@ -521,10 +561,14 @@
       "getCreatable",
       "getUnitSchema",
       "openUnitSetupUi",
+      "openSectionSetupUi",
       "validateUnits",
       "getAccessPolicy",
       "patchAccessPolicy",
-      "unlockAccessUser"
+      "unlockAccessUser",
+      "listAccessKeys",
+      "createAccessKey",
+      "revokeAccessKey"
     ],
     "features": [
       "exportVideo",
@@ -539,7 +583,11 @@
       "exportAudio",
       "exportPassword",
       "journalSearch",
-      "journalAudit"
+      "journalAudit",
+      "autoRules",
+      "ruleSteps",
+      "moveCheckLicense",
+      "moveWaitLink"
     ],
     "sections": [
       {
@@ -1013,6 +1061,32 @@
       ],
       "kinds": [
         "server"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "successRecordCheck",
+      "label": {
+        "key": "templateVar.successRecordCheck",
+        "text": "Камеры, где проверка записи прошла: Сервер|Камера|Архив",
+        "lang": "ru"
+      },
+      "checks": [
+        "record",
+        "safe"
+      ],
+      "source": "axxonone"
+    },
+    {
+      "name": "failureRecordCheck",
+      "label": {
+        "key": "templateVar.failureRecordCheck",
+        "text": "Камеры, где проверка записи не прошла: Сервер|Камера|Архив",
+        "lang": "ru"
+      },
+      "checks": [
+        "record",
+        "safe"
       ],
       "source": "axxonone"
     }
