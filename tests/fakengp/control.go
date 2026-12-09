@@ -101,6 +101,36 @@ func (s *Server) ControlHandler() http.Handler {
 			slog.Error("fakengp: не удалось записать состояние стенда", "error", err)
 		}
 	})
+	// POST /control/act-as {"login"} — testActAs (Т13): меняет логин сессии стенда без сброса данных;
+	// логина нет среди пользователей набора — 404. Выключенная учётка принимается, как в сбросе.
+	mux.HandleFunc("POST /control/act-as", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Login string `json:"login"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil || body.Login == "" {
+			http.Error(w, "тело act-as", http.StatusBadRequest)
+			return
+		}
+		s.mu.Lock()
+		known := false
+		if s.store != nil {
+			for _, user := range s.store.Users {
+				if user.Login == body.Login {
+					known = true
+					break
+				}
+			}
+		}
+		s.mu.Unlock()
+		if !known {
+			http.Error(w, "неизвестный логин", http.StatusNotFound)
+			return
+		}
+		state.mu.Lock()
+		state.actor = body.Login
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
 	// POST /control/warmup {"until": RFC 3339} и POST /control/partial {"unavailable": [...]} — флаги
 	// стенда бакенда (Т10); проверку тела делает бакенд, подделка только хранит.
 	mux.HandleFunc("POST /control/warmup", func(w http.ResponseWriter, r *http.Request) {

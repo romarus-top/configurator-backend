@@ -117,7 +117,7 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 		}
 		if existing != nil {
 			if existing.State != "done" {
-				return s.render(r.Context(), *existing), http.StatusAccepted, nil
+				return s.render(r.Context(), *existing, session.Login), http.StatusAccepted, nil
 			}
 			// Операцию мог выполнить другой экземпляр: его итога в индексе ещё нет (симптом 3 ADR-024).
 			idx, err := s.indexWith(r.Context(), session, createdUIDs(*existing)...)
@@ -189,7 +189,7 @@ func (s *OperationService) createUnits(r *http.Request, session ngp.Session) (an
 		return nil, 0, err
 	}
 	if !created {
-		return s.render(r.Context(), *existing), http.StatusAccepted, nil
+		return s.render(r.Context(), *existing, session.Login), http.StatusAccepted, nil
 	}
 	finished, err := s.runDirect(*existing, idx, secrets, session)
 	if err != nil {
@@ -1292,7 +1292,7 @@ func (s *OperationService) runUnitAction(r *http.Request, session ngp.Session) (
 	if descriptor.Execution == "longRunning" {
 		s.Stepper.Register(*existing, idx, nil, session)
 		s.Runner.Start(backgroundOperation(*existing))
-		return s.render(r.Context(), *existing), http.StatusAccepted, nil
+		return s.render(r.Context(), *existing, session.Login), http.StatusAccepted, nil
 	}
 	finished, err := s.runDirect(*existing, idx, nil, session)
 	if err != nil {

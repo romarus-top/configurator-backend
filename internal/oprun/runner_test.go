@@ -3,6 +3,7 @@ package oprun
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"sync"
 	"testing"
@@ -818,5 +819,37 @@ func TestRunCompletesWhenCreateEchoesZeroRevision(t *testing.T) {
 	}
 	if final.State != "done" {
 		t.Fatalf("состояние = %q", final.State)
+	}
+}
+
+// actAsSessions — сеансы стенда после testActAs: Do отдаёт пользователя стенда, DoAs — названного.
+type actAsSessions struct {
+	stand  ngp.Session
+	author ngp.Session
+}
+
+func (s actAsSessions) Do(ctx context.Context, fn func(context.Context, ngp.Session) error) error {
+	return fn(ngp.WithToken(ctx, s.stand.Token), s.stand)
+}
+
+func (s actAsSessions) DoAs(ctx context.Context, login string, fn func(context.Context, ngp.Session) error) error {
+	if login != s.author.Login {
+		return fmt.Errorf("нет сеанса %s", login)
+	}
+	return fn(ngp.WithToken(ctx, s.author.Token), s.author)
+}
+
+// Т13, Р5: пользователь стенда сменился (testActAs), а операция прежнего автора доходит до конца —
+// исполнитель входит как её автор, а не как пользователь стенда.
+func TestRunnerUsesAuthorSessionAfterActAs(t *testing.T) {
+	e := newRunnerEnv(t)
+	root := e.runner.Sessions.(testSessions).session
+	e.runner.Sessions = actAsSessions{stand: ngp.Session{Login: "admin", Token: root.Token}, author: root}
+	op := e.create(t, "op-act-as", 2)
+	if _, err := e.runner.Run(context.Background(), op); err != nil {
+		t.Fatal(err)
+	}
+	if got := e.read(t, op.ID); got.State != "done" {
+		t.Fatalf("операция автора после смены пользователя стенда: %+v", got)
 	}
 }

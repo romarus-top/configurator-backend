@@ -43,6 +43,38 @@ type OperationService struct {
 	Now   func() time.Time
 	// Miss — ожидание индекса при промахе на пути записи (ADR-024); nil — не ждать.
 	Miss *MissWaiter
+	// Rights — право сеанса на объекты операций: чужие cancel и retry-failed без него — 403
+	// (Т13, ответ 105437Z); nil — право не проверяется.
+	Rights SetupRightsChecker
+	// CancelWait — сколько cancel ждёт, пока исполнитель закончит отменённую операцию и отпустит
+	// её объекты; 0 — defaultCancelWait.
+	CancelWait time.Duration
+}
+
+// defaultCancelWait — предел ожидания конца отменённой операции. Исполнитель отменяет оставшиеся
+// шаги после текущего: обычно это доли секунды, а шаг с вызовом NGP ограничен своим сроком.
+const defaultCancelWait = 5 * time.Second
+
+// SetupRightsChecker — право настройки устройств сеанса; *ngp.Conn подходит.
+type SetupRightsChecker interface {
+	CanSetupDevices(ctx context.Context) (bool, error)
+}
+
+// foreignDenied — 403 PERMISSION_DENIED на cancel и retry-failed чужой операции без права на её
+// объекты. Право на объекты судим, как эталон: право настройки оборудования (FEATURE_ACCESS_DEVICES_SETUP
+// или unrestricted, ../consolem/tests/api-hardware.js:645-648). Своя операция не проверяется.
+func (s *OperationService) foreignDenied(ctx context.Context, op oprec.Op, session ngp.Session) error {
+	if op.Actor == session.Login || s.Rights == nil {
+		return nil
+	}
+	can, err := s.Rights.CanSetupDevices(ctx)
+	if err != nil {
+		return err
+	}
+	if !can {
+		return problem.New(http.StatusForbidden, problem.CodePermissionDenied, "Нет права на объекты чужой операции")
+	}
+	return nil
 }
 
 // indexWith — индекс запроса; если uids в нём нет, после недавней записи ждёт их до Miss.Wait.
@@ -146,7 +178,7 @@ func (s *OperationService) create(r *http.Request, session ngp.Session) (any, in
 		if existing.State == "done" && wait {
 			status = http.StatusOK
 		}
-		return s.render(r.Context(), *existing), status, nil
+		return s.render(r.Context(), *existing, session.Login), status, nil
 	}
 	idx, err := s.Source.Index(r.Context(), session)
 	if err != nil {
@@ -198,7 +230,7 @@ func (s *OperationService) create(r *http.Request, session ngp.Session) (any, in
 		return nil, 0, err
 	}
 	if !created {
-		return s.render(r.Context(), *existing), http.StatusAccepted, nil
+		return s.render(r.Context(), *existing, session.Login), http.StatusAccepted, nil
 	}
 	return s.start(r.Context(), *existing, idx, secrets, req.Wait, session)
 }
@@ -349,10 +381,10 @@ func (s *OperationService) start(ctx context.Context, op oprec.Op, idx *index.In
 		if err != nil {
 			return nil, 0, err
 		}
-		return s.render(ctx, finished), http.StatusOK, nil
+		return s.render(ctx, finished, session.Login), http.StatusOK, nil
 	}
 	s.Runner.Start(backgroundOperation(op))
-	return s.render(ctx, op), http.StatusAccepted, nil
+	return s.render(ctx, op, session.Login), http.StatusAccepted, nil
 }
 
 func instantOperation(op oprec.Op) bool {
@@ -364,7 +396,7 @@ func instantOperation(op oprec.Op) bool {
 	return true
 }
 
-func (s *OperationService) list(r *http.Request, _ ngp.Session) (any, int, error) {
+func (s *OperationService) list(r *http.Request, session ngp.Session) (any, int, error) {
 	records, err := s.KV.KVGet(r.Context(), nil, false)
 	if err != nil {
 		return nil, 0, err
@@ -407,7 +439,7 @@ func (s *OperationService) list(r *http.Request, _ ngp.Session) (any, int, error
 	end := min(offset+limit, len(operations))
 	result := make([]any, 0, end-offset)
 	for _, op := range operations[offset:end] {
-		result = append(result, s.render(r.Context(), op))
+		result = append(result, s.render(r.Context(), op, session.Login))
 	}
 	page := map[string]any{"items": result}
 	if end < len(operations) {
@@ -422,17 +454,20 @@ func operationInvalidCursor(field string) *problem.Problem {
 	return p
 }
 
-func (s *OperationService) get(r *http.Request, _ ngp.Session) (any, int, error) {
+func (s *OperationService) get(r *http.Request, session ngp.Session) (any, int, error) {
 	op, err := s.Records.Read(r.Context(), s.KV, r.PathValue("operationId"))
 	if err != nil {
 		return nil, 0, err
 	}
-	return s.render(r.Context(), op), http.StatusOK, nil
+	return s.render(r.Context(), op, session.Login), http.StatusOK, nil
 }
 
-func (s *OperationService) cancel(r *http.Request, _ ngp.Session) (any, int, error) {
+func (s *OperationService) cancel(r *http.Request, session ngp.Session) (any, int, error) {
 	op, err := s.Records.Read(r.Context(), s.KV, r.PathValue("operationId"))
 	if err != nil {
+		return nil, 0, err
+	}
+	if err := s.foreignDenied(r.Context(), op, session); err != nil {
 		return nil, 0, err
 	}
 	if op.State == "done" || op.CancelRequested {
@@ -441,9 +476,12 @@ func (s *OperationService) cancel(r *http.Request, _ ngp.Session) (any, int, err
 	if _, err := s.Records.Cancel(r.Context(), s.KV, op, op.Revision); err != nil {
 		return nil, 0, err
 	}
-	op, err = s.Records.Read(r.Context(), s.KV, op.ID)
+	op, err = s.awaitCancelled(r.Context(), op.ID)
 	if err != nil {
 		return nil, 0, err
+	}
+	if op.State == "done" {
+		return s.render(r.Context(), op, session.Login), http.StatusOK, nil
 	}
 	for i := range op.Items {
 		if op.Items[i].State == "wait" || op.Items[i].State == "" {
@@ -454,7 +492,36 @@ func (s *OperationService) cancel(r *http.Request, _ ngp.Session) (any, int, err
 	op.State = "done"
 	finished := s.now()
 	op.FinishedAt = &finished
-	return s.render(r.Context(), op), http.StatusOK, nil
+	return s.render(r.Context(), op, session.Login), http.StatusOK, nil
+}
+
+// awaitCancelled ждёт, пока исполнитель закончит отменённую операцию: до этого её объекты захвачены,
+// и следующая операция над ними получила бы 409 BUSY, хотя ответ cancel уже назвал её законченной
+// (строка «Чужая операция: cancel …», ../consolem/tests/api-hardware.js:695-701). Ожидание — не дольше
+// CancelWait и срока аренды исполнителя: операцию без живого исполнителя доведёт перехват аренды.
+func (s *OperationService) awaitCancelled(ctx context.Context, id string) (oprec.Op, error) {
+	wait := s.CancelWait
+	if wait <= 0 {
+		wait = defaultCancelWait
+	}
+	until := time.Now().Add(wait)
+	for {
+		op, err := s.Records.Read(ctx, s.KV, id)
+		if err != nil || op.State == "done" {
+			return op, err
+		}
+		now := time.Now()
+		if now.After(until) || op.Lease == nil || now.After(op.Lease.Deadline) {
+			return op, nil
+		}
+		timer := time.NewTimer(20 * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return op, ctx.Err()
+		case <-timer.C:
+		}
+	}
 }
 
 func (s *OperationService) retryFailed(r *http.Request, session ngp.Session) (any, int, error) {
@@ -462,11 +529,15 @@ func (s *OperationService) retryFailed(r *http.Request, session ngp.Session) (an
 	if err != nil {
 		return nil, 0, err
 	}
+	if err := s.foreignDenied(r.Context(), op, session); err != nil {
+		return nil, 0, err
+	}
 	if op.State != "done" || !slices.ContainsFunc(op.Items, func(item oprec.Item) bool { return item.State == "fail" }) {
 		return nil, 0, problem.New(http.StatusConflict, problem.CodeBusy, "Нет неудачных шагов для повтора")
 	}
 	now := s.now()
-	retry := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: op.Actor, CreatedAt: now, State: "running", RetryOf: &op.ID}
+	// Повтор — операция того, кто повторил (Т13): он может быть не автором исходной.
+	retry := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, CreatedAt: now, State: "running", RetryOf: &op.ID}
 	for _, item := range op.Items {
 		if item.State != "fail" {
 			continue
@@ -488,7 +559,7 @@ func (s *OperationService) retryFailed(r *http.Request, session ngp.Session) (an
 	if err != nil {
 		return nil, 0, err
 	}
-	idem := oprec.Idem{Key: oprec.IdemKey(op.Actor, "retry/"+retry.ID), BodyHash: oprec.BodyHash(retry.ID), At: now}
+	idem := oprec.Idem{Key: oprec.IdemKey(retry.Actor, "retry/"+retry.ID), BodyHash: oprec.BodyHash(retry.ID), At: now}
 	created, stored, err := s.Records.Create(r.Context(), s.KV, retry, idem, recs, s.Runner.Instance)
 	if err != nil {
 		return nil, 0, err
@@ -551,10 +622,10 @@ func (s *OperationService) revertRedo(r *http.Request, session ngp.Session, redo
 	newOp := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: op.Actor, CreatedAt: now, State: "running"}
 	if redo {
 		newOp.RedoOf = &op.ID
-		history, err = s.Records.StartRedo(r.Context(), s.KV, op, history, newOp.ID, now)
+		history, err = s.Records.StartRedo(r.Context(), s.KV, op, history, newOp.ID, now, session.Login)
 	} else {
 		newOp.RevertOf = &op.ID
-		history, err = s.Records.StartRevert(r.Context(), s.KV, op, history, newOp.ID, now)
+		history, err = s.Records.StartRevert(r.Context(), s.KV, op, history, newOp.ID, now, session.Login)
 	}
 	if err != nil {
 		return nil, 0, err
@@ -596,7 +667,9 @@ func (s *OperationService) revertRedo(r *http.Request, session ngp.Session, redo
 	return s.start(r.Context(), *stored, idx, nil, false, session)
 }
 
-func (s *OperationService) render(ctx context.Context, op oprec.Op) map[string]any {
+// render — операция в ответе. viewer — логин того, кто смотрит: revertible и redoable
+// считаются по его стопке (Т13).
+func (s *OperationService) render(ctx context.Context, op oprec.Op, viewer string) map[string]any {
 	history, _ := s.Records.ReadHistory(ctx, s.KV)
 	items := make([]any, 0, len(op.Items))
 	for _, item := range op.Items {
@@ -617,12 +690,12 @@ func (s *OperationService) render(ctx context.Context, op oprec.Op) map[string]a
 		items = append(items, out)
 	}
 	return map[string]any{
-		"id": op.ID, "state": op.State, "createdAt": op.CreatedAt, "finishedAt": op.FinishedAt,
+		"id": op.ID, "actor": op.Actor, "state": op.State, "createdAt": op.CreatedAt, "finishedAt": op.FinishedAt,
 		"revertOf": op.RevertOf, "retryOf": op.RetryOf, "redoOf": op.RedoOf,
 		"total": len(op.Items), "done": countOperationItems(op.Items, "ok", "fail", "cancel"),
 		"ok": countOperationItems(op.Items, "ok"), "failed": countOperationItems(op.Items, "fail"),
 		"cancelled": countOperationItems(op.Items, "cancel"), "items": items, "single": op.Single,
-		"revertible": oprec.RevertReason(op, history, s.now()) == "", "redoable": oprec.RedoReason(op, history, s.now()) == "",
+		"revertible": oprec.RevertReason(op, history, s.now(), viewer) == "", "redoable": oprec.RedoReason(op, history, s.now(), viewer) == "",
 	}
 }
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log/slog"
 	"slices"
 	"sync"
@@ -88,10 +87,8 @@ func (s *OperationStepper) stepper(ctx context.Context, op oprec.Op) (*opstep.St
 	}
 	s.mu.RUnlock()
 	if idx == nil && s.Source != nil && s.Sessions != nil {
-		err := s.Sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
-			if session.Login != "" && op.Actor != "" && session.Login != op.Actor {
-				return fmt.Errorf("httpapi: нет сессии actor %q", op.Actor)
-			}
+		// Сеанс автора операции, а не пользователя стенда: после testActAs они разные (Т13).
+		err := ExportSessionDo(s.Sessions)(ctx, op.Actor, func(ctx context.Context, session ngp.Session) error {
 			var err error
 			idx, err = s.Source.Index(ctx, session)
 			if err != nil {

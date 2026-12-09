@@ -89,6 +89,7 @@ func TestOperationValidationVersionAndIdempotency(t *testing.T) {
 
 func TestCancelOperation(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	e.operations.CancelWait = time.Millisecond // исполнителя у засеянной операции нет: ждать некого
 	op := e.seedOperation(t, "cancel", "running", []string{"wait", "wait"})
 	rec := doReq(e.h, http.MethodPost, "/operations/"+op.ID+"/cancel", "")
 	if rec.Code != http.StatusOK {

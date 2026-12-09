@@ -218,7 +218,7 @@ func main() {
 		deps.Operations = &httpapi.OperationService{
 			Records: records, Runner: runner, KV: conn, Source: deps.IndexSource,
 			Catalog: deps.Kinds, Stepper: stepper, Miss: miss, ServerInfo: serverInfo, Discovery: discoveryService,
-			Rules: deps.Rules,
+			Rules: deps.Rules, Rights: conn,
 		}
 		observer = &oprun.Observer{Sessions: deps.Sessions, KV: conn, Records: records, Publisher: deps.Hub, Local: local}
 		go warmIndex(log, deps.IndexSource, deps.Sessions)

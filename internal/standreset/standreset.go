@@ -216,6 +216,21 @@ func (h HTTP) Partial(ctx context.Context, unavailable json.RawMessage) error {
 	}{unavailable})
 }
 
+// ActAs меняет логин сессии стенда без сброса: POST <URL>/control/act-as {login} (testActAs, Т13).
+// Логин общий для всех экземпляров: каждый читает его в State. 404 — ErrUnknownLogin.
+func (h HTTP) ActAs(ctx context.Context, login string) error {
+	err := h.postFlag(ctx, "/control/act-as", struct {
+		Login string `json:"login"`
+	}{login})
+	if errors.Is(err, errControlNotFound) {
+		return ErrUnknownLogin
+	}
+	return err
+}
+
+// errControlNotFound — управление стендом ответило 404.
+var errControlNotFound = errors.New("управление стендом: 404")
+
 func (h HTTP) postFlag(ctx context.Context, path string, v any) error {
 	body, err := json.Marshal(v)
 	if err != nil {
@@ -236,6 +251,9 @@ func (h HTTP) postFlag(ctx context.Context, path string, v any) error {
 	}
 	defer resp.Body.Close()
 	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
+	if resp.StatusCode == http.StatusNotFound {
+		return fmt.Errorf("%s: %w", path, errControlNotFound)
+	}
 	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("управление стендом %s: статус %d", path, resp.StatusCode)
 	}

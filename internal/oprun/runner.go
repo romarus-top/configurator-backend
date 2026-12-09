@@ -160,7 +160,18 @@ func (r *Runner) runClaimed(ctx context.Context, op oprec.Op) (oprec.Op, error) 
 	return final, err
 }
 
+// actorSessions — сеансы, которые умеют войти от имени названного пользователя (httpapi.devLogin).
+type actorSessions interface {
+	DoAs(ctx context.Context, login string, fn func(context.Context, ngp.Session) error) error
+}
+
+// withSession вызывает fn под сеансом автора операции. Сеансы с DoAs входят как автор: на стенде
+// пользователь запросов меняется (actAs, testActAs), а операция прежнего автора должна дойти до
+// конца (Т13, строка «Чужая операция: cancel …», ../consolem/tests/api-hardware.js:691).
 func (r *Runner) withSession(ctx context.Context, actor string, fn func(context.Context) error) error {
+	if as, ok := r.Sessions.(actorSessions); ok && actor != "" {
+		return as.DoAs(ctx, actor, func(ctx context.Context, _ ngp.Session) error { return fn(ctx) })
+	}
 	return r.Sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
 		if session.Login != "" && actor != "" && session.Login != actor {
 			return fmt.Errorf("oprun: нет сессии actor %q", actor)

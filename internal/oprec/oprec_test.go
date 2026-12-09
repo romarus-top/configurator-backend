@@ -322,7 +322,7 @@ func TestHistoryTopAndRedoClear(t *testing.T) {
 		t.Fatal(err)
 	}
 	revertID := "op-history-revert"
-	if _, err := s.StartRevert(ctx, conn, first, history, revertID, at.Add(2*time.Second)); err != nil {
+	if _, err := s.StartRevert(ctx, conn, first, history, revertID, at.Add(2*time.Second), "root"); err != nil {
 		t.Fatal(err)
 	}
 	revert := testOp(revertID, at.Add(2*time.Second))
@@ -358,7 +358,7 @@ func TestConcurrentRevertOneWins(t *testing.T) {
 	for _, id := range []string{"revert-a", "revert-b"} {
 		go func() {
 			<-start
-			_, err := s.StartRevert(ctx, conn, op, history, id, at.Add(2*time.Second))
+			_, err := s.StartRevert(ctx, conn, op, history, id, at.Add(2*time.Second), "root")
 			results <- err
 		}()
 	}
@@ -534,7 +534,7 @@ func TestStartRevertWaitsForStaleHistorySnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.StartRevert(ctx, kv, op, history, "revert-stale", at.Add(2*time.Second)); err != nil {
+	if _, err := s.StartRevert(ctx, kv, op, history, "revert-stale", at.Add(2*time.Second), "root"); err != nil {
 		t.Fatalf("StartRevert при отставшем снимке: %v (чтений эха %d)", err, kv.staleReads)
 	}
 }

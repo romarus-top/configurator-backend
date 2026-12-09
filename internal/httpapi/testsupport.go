@@ -47,6 +47,9 @@ type ExportFixtureImporter interface {
 type StandFlags interface {
 	Warmup(ctx context.Context, until time.Time) error
 	Partial(ctx context.Context, unavailable json.RawMessage) error
+	// ActAs меняет пользователя сессии стенда без сброса данных (testActAs, Т13);
+	// неизвестный логин — standreset.ErrUnknownLogin.
+	ActAs(ctx context.Context, login string) error
 }
 
 // TestSupport — служебные операции /test/* (CONFIGURATOR_TEST_SUPPORT=1).
@@ -65,7 +68,8 @@ type TestSupport struct {
 	// Rules приводит правила к набору после сброса (план 3.3, раздел 3.7): макросы и записи SharedKV.
 	// nil — правила не засеваются.
 	Rules RulesResetter
-	// Flags — прогрев и частичный ответ стенда (testWarmup, testPartial); nil — 404 TEST_SUPPORT_OFF.
+	// Flags — прогрев, частичный ответ и пользователь сессии стенда (testWarmup, testPartial,
+	// testActAs); nil — 404 TEST_SUPPORT_OFF.
 	Flags StandFlags
 	// Now — часы для ответа testReset; по умолчанию time.Now.
 	Now func() time.Time
@@ -109,6 +113,7 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 	if t.Flags != nil {
 		h["testWarmup"] = http.HandlerFunc(t.warmup)
 		h["testPartial"] = http.HandlerFunc(t.partial)
+		h["testActAs"] = http.HandlerFunc(t.actAs)
 	}
 	return h
 }

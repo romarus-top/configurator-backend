@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"configurator-backend/internal/problem"
+	"configurator-backend/internal/standreset"
 )
 
 // Прогрев и частичный ответ стенда (Т10, план доводки пина c7fa9de).
@@ -223,4 +224,31 @@ func (b *bufferedResponse) status() int {
 		return http.StatusOK
 	}
 	return b.code
+}
+
+// actAs — POST /test/act-as (testActAs, контракт 0.51.0, ответ 105437Z). Пользователь сессии стенда
+// лежит в его состоянии, как actAs сброса: его читают все экземпляры бакенда, и сессия запроса
+// входит под ним (devLogin.Do, пароль — ActAsPasswords). Данные стенда не меняются.
+func (t TestSupport) actAs(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Login *string `json:"login"`
+	}
+	if field, err := decodeStrict(w, r, &req); err != nil {
+		problem.Write(w, invalid(field, "тело не подходит под TestActAsRequest: "+err.Error()))
+		return
+	}
+	if req.Login == nil || *req.Login == "" {
+		problem.Write(w, invalid("/login", "нужен login"))
+		return
+	}
+	if err := t.Flags.ActAs(r.Context(), *req.Login); err != nil {
+		if errors.Is(err, standreset.ErrUnknownLogin) {
+			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не знает логин "+*req.Login))
+			return
+		}
+		slog.Warn("пользователь сессии стенда не записан", "error", err)
+		problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "пользователь сессии стенда не записан"))
+		return
+	}
+	writeHandlerJSON(w, map[string]string{"login": *req.Login})
 }

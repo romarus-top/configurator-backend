@@ -19,6 +19,7 @@ type memFlags struct {
 	mu          sync.Mutex
 	warmUntil   time.Time
 	unavailable json.RawMessage
+	actor       string
 	err         error
 }
 
@@ -195,5 +196,32 @@ func TestWarmupAndPartialThroughFakeNGP(t *testing.T) {
 	}
 	if state, _ := stand.State(t.Context()); !state.WarmUntil.IsZero() || len(state.Unavailable) != 0 {
 		t.Fatalf("после сброса: %+v", state)
+	}
+}
+
+func (m *memFlags) ActAs(_ context.Context, login string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if login == "nobody" {
+		return standreset.ErrUnknownLogin
+	}
+	m.actor = login
+	return m.err
+}
+
+// ../consolem/api/openapi.json — testActAs: ответ {login}; нет логина — 404 NOT_FOUND.
+func TestTestActAsSwitchesActor(t *testing.T) {
+	flags := &memFlags{}
+	h := flagsServer(t, flags)
+	rec := doReq(h, http.MethodPost, "/test/act-as", `{"login":"admin"}`)
+	if rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != `{"login":"admin"}` {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if flags.actor != "admin" {
+		t.Fatalf("actor = %q", flags.actor)
+	}
+	wantProblem(t, doReq(h, http.MethodPost, "/test/act-as", `{"login":"nobody"}`), http.StatusNotFound, "NOT_FOUND")
+	for _, bad := range []string{`{}`, `{"login":""}`, `{"login":1}`, `{"login":"a","x":1}`} {
+		wantProblem(t, doReq(h, http.MethodPost, "/test/act-as", bad), http.StatusUnprocessableEntity, "VALIDATION_FAILED")
 	}
 }

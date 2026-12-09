@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 )
@@ -215,5 +216,31 @@ func TestStateReadsWarmupAndPartial(t *testing.T) {
 	}
 	if !got.WarmUntil.Equal(time.Date(2026, 12, 9, 12, 0, 3, 0, time.UTC)) || string(got.Unavailable) != `[{"what":"server","id":"s"}]` {
 		t.Fatalf("State() = %+v", got)
+	}
+}
+
+// Т13: testActAs на подделке — POST /control/act-as {login}; 404 — ErrUnknownLogin.
+func TestHTTPActAs(t *testing.T) {
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		got = append(got, r.Method+" "+r.URL.Path+" "+string(body))
+		if strings.Contains(string(body), "nobody") {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	h := HTTP{URL: srv.URL}
+	if err := h.ActAs(context.Background(), "admin"); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.ActAs(context.Background(), "nobody"); !errors.Is(err, ErrUnknownLogin) {
+		t.Fatalf("неизвестный логин: %v", err)
+	}
+	want := []string{`POST /control/act-as {"login":"admin"}`, `POST /control/act-as {"login":"nobody"}`}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("запросы: %q", got)
 	}
 }

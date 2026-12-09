@@ -324,3 +324,42 @@ func TestControlWarmupAndPartial(t *testing.T) {
 		t.Fatalf("после сброса unavailable %s", m["unavailable"])
 	}
 }
+
+// Т13: POST /control/act-as меняет логин сессии стенда без сброса: поколение то же; неизвестный — 404.
+func TestControlActAs(t *testing.T) {
+	s := fakengp.New(fakengp.Options{Password: "p"})
+	h := s.ControlHandler()
+	if rec := postControl(t, h, `{"fixture":"one-domain"}`); rec.Code != http.StatusOK {
+		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
+	}
+	state := func() (gen int, actor string) {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/control/state", nil))
+		var m struct {
+			Generation int    `json:"generation"`
+			Actor      string `json:"actor"`
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+			t.Fatal(err)
+		}
+		return m.Generation, m.Actor
+	}
+	before, _ := state()
+	actAs := func(body string) int {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/control/act-as", bytes.NewBufferString(body)))
+		return rec.Code
+	}
+	if code := actAs(`{"login":"admin"}`); code != http.StatusNoContent {
+		t.Fatalf("act-as admin: %d", code)
+	}
+	if gen, actor := state(); gen != before || actor != "admin" {
+		t.Fatalf("после act-as: generation %d (было %d), actor %q", gen, before, actor)
+	}
+	if code := actAs(`{"login":"no-such-login"}`); code != http.StatusNotFound {
+		t.Fatalf("неизвестный логин: %d", code)
+	}
+	if _, actor := state(); actor != "admin" {
+		t.Fatalf("после отказа actor %q", actor)
+	}
+}

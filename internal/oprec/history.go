@@ -41,11 +41,14 @@ func (s *Store) RecentWrite(ctx context.Context, kv KV, now time.Time, window ti
 	return history.LastFinishedAt != nil && now.Sub(*history.LastFinishedAt) < window, nil
 }
 
-// RevertReason возвращает params.reason для 409 NOT_REVERTIBLE либо пустую строку.
-func RevertReason(op Op, history History, now time.Time) string {
+// RevertReason возвращает params.reason для 409 NOT_REVERTIBLE либо пустую строку. actor — логин
+// того, кто откатывает: стопка у каждого пользователя своя, «последняя» — последняя своя (Т13).
+func RevertReason(op Op, history History, now time.Time, actor string) string {
 	switch {
 	case op.RevertOf != nil:
 		return "isRevert"
+	case op.Actor != actor:
+		return "notOwn"
 	case op.State != "done":
 		return "running"
 	case op.FinishedAt == nil || now.After(op.FinishedAt.Add(historyLifetime)):
@@ -56,26 +59,40 @@ func RevertReason(op Op, history History, now time.Time) string {
 		return "empty"
 	case history.Running != "":
 		return "notLast"
-	case len(history.Top) == 0 || history.Top[len(history.Top)-1] != op.ID:
+	case lastOwn(history.Top, history, actor) != op.ID:
 		return "notLast"
 	default:
 		return ""
 	}
 }
 
-// RedoReason возвращает params.reason для 409 NOT_REVERTIBLE либо пустую строку.
-func RedoReason(op Op, history History, now time.Time) string {
+// RedoReason возвращает params.reason для 409 NOT_REVERTIBLE либо пустую строку; actor — как в RevertReason.
+func RedoReason(op Op, history History, now time.Time, actor string) string {
+	if op.Actor != actor {
+		return "notOwn"
+	}
 	if history.Running != "" {
 		return "notLast"
 	}
-	if len(history.Redo) == 0 {
+	last := lastOwn(history.Redo, history, actor)
+	if last == "" {
 		return "stale"
 	}
-	if history.Redo[len(history.Redo)-1] != op.ID {
+	if last != op.ID {
 		return "notLast"
 	}
 	if op.State != "done" || op.FinishedAt == nil || now.After(op.FinishedAt.Add(historyLifetime)) || !history.Reverted[op.ID] {
 		return "stale"
+	}
+	return ""
+}
+
+// lastOwn — самая свежая операция actor в стопке ids; пусто — своих нет.
+func lastOwn(ids []string, history History, actor string) string {
+	for i := len(ids) - 1; i >= 0; i-- {
+		if history.Actors[ids[i]] == actor {
+			return ids[i]
+		}
 	}
 	return ""
 }
@@ -85,9 +102,9 @@ func hasSuccessfulItem(op Op) bool {
 }
 
 // StartRevert атомарно проверяет вершину стопки и отмечает идущий откат.
-func (s *Store) StartRevert(ctx context.Context, kv KV, op Op, history History, newID string, now time.Time) (History, error) {
+func (s *Store) StartRevert(ctx context.Context, kv KV, op Op, history History, newID string, now time.Time, actor string) (History, error) {
 	for range 3 {
-		if reason := RevertReason(op, history, now); reason != "" {
+		if reason := RevertReason(op, history, now, actor); reason != "" {
 			return history, notRevertible(reason)
 		}
 		next := history
@@ -108,9 +125,9 @@ func (s *Store) StartRevert(ctx context.Context, kv KV, op Op, history History, 
 }
 
 // StartRedo атомарно проверяет стопку повтора и отмечает идущий повтор.
-func (s *Store) StartRedo(ctx context.Context, kv KV, op Op, history History, newID string, now time.Time) (History, error) {
+func (s *Store) StartRedo(ctx context.Context, kv KV, op Op, history History, newID string, now time.Time, actor string) (History, error) {
 	for range 3 {
-		if reason := RedoReason(op, history, now); reason != "" {
+		if reason := RedoReason(op, history, now, actor); reason != "" {
 			return history, notRevertible(reason)
 		}
 		next := history
@@ -360,6 +377,10 @@ func finishHistory(history History, op Op) (History, error) {
 	next.Top = slices.Clone(history.Top)
 	next.Redo = slices.Clone(history.Redo)
 	next.Reverted = maps.Clone(history.Reverted)
+	next.Actors = maps.Clone(history.Actors)
+	if next.Actors == nil {
+		next.Actors = map[string]string{}
+	}
 	next.LastFinishedAt = op.FinishedAt
 	switch {
 	case op.RevertOf != nil:
@@ -382,12 +403,28 @@ func finishHistory(history History, op Op) (History, error) {
 		next.Running = ""
 		next.Redo = removeID(next.Redo, id)
 		next.Top = appendID(next.Top, op.ID)
+		next.Actors[op.ID] = op.Actor
 		delete(next.Reverted, id)
 	default:
 		next.Top = appendID(next.Top, op.ID)
-		next.Redo = []string{}
+		next.Actors[op.ID] = op.Actor
+		// Новая правка очищает повтор только своего автора (Т13).
+		next.Redo = slices.DeleteFunc(next.Redo, func(id string) bool { return next.Actors[id] == op.Actor })
 	}
+	pruneActors(&next)
 	return next, nil
+}
+
+// pruneActors оставляет в Actors только операции стопок Top и Redo.
+func pruneActors(history *History) {
+	keep := map[string]bool{}
+	for _, id := range history.Top {
+		keep[id] = true
+	}
+	for _, id := range history.Redo {
+		keep[id] = true
+	}
+	maps.DeleteFunc(history.Actors, func(id, _ string) bool { return !keep[id] })
 }
 
 func appendID(ids []string, id string) []string {

@@ -531,3 +531,24 @@ func TestKVWarmupRetriesOnConflict(t *testing.T) {
 		t.Fatalf("после гонки: %+v", state)
 	}
 }
+
+// Т13: testActAs на стенде NGP — actor записи состояния; поколение и флаги не меняются; логин проверяется.
+func TestKVActAsKeepsGeneration(t *testing.T) {
+	k := newKV(newMemKV())
+	k.Logins = loginsFunc(func(login string) (bool, error) { return login == "root2", nil })
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.ActAs(t.Context(), "root2"); err != nil {
+		t.Fatal(err)
+	}
+	if state, _ := k.State(t.Context()); state.Generation != 1 || state.Actor != "root2" {
+		t.Fatalf("после act-as: %+v", state)
+	}
+	if err := k.ActAs(t.Context(), "nobody"); !errors.Is(err, ErrUnknownLogin) {
+		t.Fatalf("неизвестный логин: %v", err)
+	}
+	if state, _ := k.State(t.Context()); state.Actor != "root2" {
+		t.Fatalf("после отказа: %+v", state)
+	}
+}

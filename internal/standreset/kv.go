@@ -277,6 +277,26 @@ func (k *KV) Partial(ctx context.Context, unavailable json.RawMessage) error {
 	})
 }
 
+// ActAs меняет логин сессии стенда в записи состояния без сброса (testActAs, Т13): поколение и флаги
+// не меняются. Неизвестный логин отклоняется до записи, как в Reset: иначе экземпляры входили бы под ним.
+func (k *KV) ActAs(ctx context.Context, login string) error {
+	if k.Logins != nil {
+		var exists bool
+		err := k.Do(ctx, func(ctx context.Context) error {
+			var err error
+			exists, err = k.Logins.LoginExists(ctx, login)
+			return err
+		})
+		if err != nil {
+			return fmt.Errorf("проверка логина act-as: %w", err)
+		}
+		if !exists {
+			return ErrUnknownLogin
+		}
+	}
+	return k.update(ctx, func(value *kvState) { value.Actor = login })
+}
+
 // update меняет запись состояния с её ревизией; EConflict — перечитать и повторить с паузами сброса.
 func (k *KV) update(ctx context.Context, change func(*kvState)) error {
 	sleep := k.Sleep

@@ -106,7 +106,11 @@ type History struct {
 	Top      []string        `json:"top"`
 	Redo     []string        `json:"redo"`
 	Reverted map[string]bool `json:"reverted,omitempty"`
-	Running  string          `json:"running,omitempty"`
+	// Actors — автор каждой операции из Top и Redo: стопки отката и повтора у каждого пользователя
+	// свои (Т13, ответ владельца контракта 105437Z), а Top и Redo общие и хранят только id.
+	// Операция без автора в карте (запись до Т13) не своя ни для кого.
+	Actors  map[string]string `json:"actors,omitempty"`
+	Running string            `json:"running,omitempty"`
 	// LastFinishedAt — когда какой-то экземпляр завершил последнюю операцию. Его пишет тот же Commit,
 	// что завершает операцию (Finish, FinishSingle, откат, повтор), поэтому лишней записи нет.
 	// По нему путь записи решает, ждать ли индекс при промахе (В-Г1, план С-ADR-024, раздел 10).
