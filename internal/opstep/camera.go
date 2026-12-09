@@ -204,6 +204,10 @@ func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec,
 		return result
 	}
 	props := maps.Clone(read.record.Props)
+	if props == nil {
+		// maps.Clone от nil даёт nil: у записи без свойств запись в карту уронила бы процесс.
+		props = map[string]any{}
+	}
 	setProps := false
 	if spec.Properties != nil {
 		for _, name := range []string{"short", "recordDetectorIds"} {
@@ -218,9 +222,6 @@ func (s *Stepper) finishCamera(item oprec.Item, read cameraRead, spec patchSpec,
 		}
 	}
 	if bump && forgetsEdgeMemory(item) {
-		if props == nil {
-			props = map[string]any{}
-		}
 		// Номер записи растёт с каждой правкой, поэтому отметка не повторяется.
 		props[edgeForgetProp], setProps = versionNext(read.record), true
 	}
