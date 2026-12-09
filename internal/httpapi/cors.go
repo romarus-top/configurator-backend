@@ -25,8 +25,9 @@ func withCORS(allowNull, localOnly bool, next http.Handler) http.Handler {
 		}
 		h.Set("Access-Control-Allow-Origin", origin)
 		h.Set("Access-Control-Allow-Credentials", "true")
-		// ETag, Vary — BACKEND.md 0.35.0; Location — адрес созданной выгрузки.
-		h.Set("Access-Control-Expose-Headers", "ETag, Vary, Location")
+		// Список — ../consolem/api/BACKEND.md:590: без Retry-After клиент не знает, когда повторить чтение
+		// после 503 прогрева (Т10); Location — адрес созданной выгрузки; Content-Disposition — имя файла.
+		h.Set("Access-Control-Expose-Headers", "ETag, Location, Retry-After, Content-Disposition, Vary")
 		// Предварительный запрос: OPTIONS с Access-Control-Request-Method.
 		// Обычный OPTIONS идёт дальше и получает 404 NO_ROUTE.
 		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {

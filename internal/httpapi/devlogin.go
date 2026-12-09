@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -49,6 +50,9 @@ type standRequest struct {
 	exportGrant  *standExportGrantRequest
 	exportDenied map[string]bool
 	otherCluster map[string]string
+	// warmUntil и unavailable — прогрев и частичный ответ стенда (Т10, warmup.go).
+	warmUntil   time.Time
+	unavailable json.RawMessage
 }
 
 func newStandRequest(state standreset.State) standRequest {
@@ -75,6 +79,8 @@ func newStandRequest(state standreset.State) standRequest {
 		}
 	}
 	request.otherCluster = state.OtherCluster
+	request.warmUntil = state.WarmUntil
+	request.unavailable = state.Unavailable
 	return request
 }
 

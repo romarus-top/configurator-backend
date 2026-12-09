@@ -37,6 +37,13 @@ type ExportFixtureImporter interface {
 	ImportFixture(context.Context, []byte) error
 }
 
+// StandFlags пишет флаги стенда, общие для всех экземпляров бакенда (Т10): прогрев и частичный
+// ответ. standreset.HTTP и *standreset.KV подходят; читает их StandStateReader.
+type StandFlags interface {
+	Warmup(ctx context.Context, until time.Time) error
+	Partial(ctx context.Context, unavailable json.RawMessage) error
+}
+
 // TestSupport — служебные операции /test/* (CONFIGURATOR_TEST_SUPPORT=1).
 type TestSupport struct {
 	Enabled  bool
@@ -53,6 +60,8 @@ type TestSupport struct {
 	// Rules приводит правила к набору после сброса (план 3.3, раздел 3.7): макросы и записи SharedKV.
 	// nil — правила не засеваются.
 	Rules RulesResetter
+	// Flags — прогрев и частичный ответ стенда (testWarmup, testPartial); nil — 404 TEST_SUPPORT_OFF.
+	Flags StandFlags
 	// Now — часы для ответа testReset; по умолчанию time.Now.
 	Now func() time.Time
 }
@@ -79,7 +88,7 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 		problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound,
 			"служебная операция в 0.0 не поддержана"))
 	})
-	return map[string]http.Handler{
+	h := map[string]http.Handler{
 		"testReset": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { t.reset(w, r, sessions) }),
 		// Уже открытые потоки уходят «на другой экземпляр»: их PUT watch — 404 (план 0.3, раздел 3.5).
 		"testStreamElsewhere": http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -92,6 +101,11 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 		"testEvent":   t.event(notFound, linkSeen(sessions, source), sessions, source),
 		"testPutKind": notFound,
 	}
+	if t.Flags != nil {
+		h["testWarmup"] = http.HandlerFunc(t.warmup)
+		h["testPartial"] = http.HandlerFunc(t.partial)
+	}
+	return h
 }
 
 var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)

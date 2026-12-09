@@ -12,6 +12,7 @@ import (
 
 	authpb "configurator-backend/gen/ngp/axxonsoft/bl/auth"
 	configpb "configurator-backend/gen/ngp/axxonsoft/bl/config"
+	"configurator-backend/tests/fakengp"
 )
 
 func postControl(t *testing.T, h http.Handler, body string) *httptest.ResponseRecorder {
@@ -276,5 +277,50 @@ func TestControlCallsReset(t *testing.T) {
 	}
 	if got := s.Calls(); len(got) != 0 {
 		t.Fatalf("счётчики после сброса: %v", got)
+	}
+}
+
+// Т10: прогрев и частичный ответ стенда — флаги управления, их видят все экземпляры бакенда
+// через GET /control/state; сброс их снимает.
+func TestControlWarmupAndPartial(t *testing.T) {
+	s := fakengp.New(fakengp.Options{Password: "p"})
+	h := s.ControlHandler()
+	post := func(path, body string) int {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, bytes.NewBufferString(body)))
+		return rec.Code
+	}
+	read := func() map[string]json.RawMessage {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/control/state", nil))
+		var m map[string]json.RawMessage
+		if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+			t.Fatal(err)
+		}
+		return m
+	}
+	if code := post("/control/warmup", `{"until":"2026-12-09T12:00:03Z"}`); code != http.StatusNoContent {
+		t.Fatalf("warmup: %d", code)
+	}
+	list := `[{"what":"server","id":"s","reason":"Нет связи"}]`
+	if code := post("/control/partial", `{"unavailable":`+list+`}`); code != http.StatusNoContent {
+		t.Fatalf("partial: %d", code)
+	}
+	m := read()
+	if string(m["warmUntil"]) != `"2026-12-09T12:00:03Z"` || string(m["unavailable"]) != list {
+		t.Fatalf("state: warmUntil %s, unavailable %s", m["warmUntil"], m["unavailable"])
+	}
+	if code := post("/control/warmup", `{"until":"bad"}`); code != http.StatusBadRequest {
+		t.Fatalf("warmup bad: %d", code)
+	}
+	if rec := postControl(t, h, `{"fixture":"one-domain"}`); rec.Code != http.StatusOK {
+		t.Fatalf("reset: %d %s", rec.Code, rec.Body)
+	}
+	m = read()
+	if _, ok := m["warmUntil"]; ok {
+		t.Fatalf("после сброса warmUntil %s", m["warmUntil"])
+	}
+	if _, ok := m["unavailable"]; ok {
+		t.Fatalf("после сброса unavailable %s", m["unavailable"])
 	}
 }

@@ -156,6 +156,10 @@ func TestStartupHTTP(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &p); err != nil || p.Code != problem.CodeUpstreamUnavailable {
 		t.Fatalf("тело %s: %v", rec.Body, err)
 	}
+	// Запрос 174500Z (контракт 0.51.0): params.reason: starting и params.retryAfter = Retry-After.
+	if p.Params["reason"] != "starting" || p.Params["retryAfter"] != float64(7) {
+		t.Fatalf("params = %v", p.Params)
+	}
 	if rec := doReq(h, http.MethodGet, "/ready", ""); rec.Code != http.StatusServiceUnavailable || rec.Header().Get("Retry-After") != "7" {
 		t.Fatalf("/ready до готовности = %d %q", rec.Code, rec.Header().Get("Retry-After"))
 	}

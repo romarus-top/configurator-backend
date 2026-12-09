@@ -262,6 +262,8 @@ func main() {
 		watch := standWatch(log, stand, deps.Hub, afterStandReset)
 		deps.Tests.Events = signaler
 		deps.Tests.AfterReset = watch.Check
+		// Т10: прогрев и частичный ответ — в состоянии стенда, общем для экземпляров.
+		deps.Tests.Flags = stand
 		go watch.Run(ctx, standWatchInterval)
 	}
 
@@ -307,10 +309,11 @@ func standAccess(cfg config.Config, conn *ngp.Conn, log *slog.Logger) (*standres
 	}, nil
 }
 
-// standBackend — состояние и сброс стенда: standreset.HTTP или standreset.KV.
+// standBackend — состояние, сброс и флаги стенда: standreset.HTTP или standreset.KV.
 type standBackend interface {
 	httpapi.StandStateReader
 	httpapi.Resetter
+	httpapi.StandFlags
 }
 
 // standWatchInterval — как часто экземпляр сверяет поколение стенда, если /test/reset пришёл

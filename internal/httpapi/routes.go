@@ -178,7 +178,7 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			"нужен вход: разработческий вход З-1 выключен"))
 		return
 	}
-	h.ServeHTTP(w, r)
+	standFlagsRead(w, r, op.ID, h)
 }
 
 func noRoute(method, path string) *problem.Problem {

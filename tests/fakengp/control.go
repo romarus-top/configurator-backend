@@ -64,6 +64,10 @@ type controlState struct {
 	exportFail      bool
 	// exportNoRecording — принудительный пустой архивный интервал; подделка истории F7 не имеет.
 	exportNoRecording bool
+	// warmUntil и unavailable — прогрев и частичный ответ стенда бакенда (Т10): подделка их только
+	// хранит и отдаёт в GET /control/state, чтобы флаг видели все экземпляры бакенда.
+	warmUntil   *time.Time
+	unavailable json.RawMessage
 }
 
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
@@ -86,13 +90,47 @@ func (s *Server) ControlHandler() http.Handler {
 		state.mu.Lock()
 		defer state.mu.Unlock()
 		if err := json.NewEncoder(w).Encode(struct {
-			Generation    uint64     `json:"generation"`
-			Actor         string     `json:"actor"`
-			Stand         StandState `json:"stand"`
-			Subscriptions []string   `json:"subscriptions"`
-		}{Generation: state.generation, Actor: state.actor, Stand: stand, Subscriptions: s.notifier.ids()}); err != nil {
+			Generation    uint64          `json:"generation"`
+			Actor         string          `json:"actor"`
+			Stand         StandState      `json:"stand"`
+			Subscriptions []string        `json:"subscriptions"`
+			WarmUntil     *time.Time      `json:"warmUntil,omitempty"`
+			Unavailable   json.RawMessage `json:"unavailable,omitempty"`
+		}{Generation: state.generation, Actor: state.actor, Stand: stand, Subscriptions: s.notifier.ids(),
+			WarmUntil: state.warmUntil, Unavailable: state.unavailable}); err != nil {
 			slog.Error("fakengp: не удалось записать состояние стенда", "error", err)
 		}
+	})
+	// POST /control/warmup {"until": RFC 3339} и POST /control/partial {"unavailable": [...]} — флаги
+	// стенда бакенда (Т10); проверку тела делает бакенд, подделка только хранит.
+	mux.HandleFunc("POST /control/warmup", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Until time.Time `json:"until"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.warmUntil = &body.Until
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("POST /control/partial", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Unavailable json.RawMessage `json:"unavailable"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<16)).Decode(&body); err != nil {
+			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
+			return
+		}
+		state.mu.Lock()
+		state.unavailable = nil
+		if s := string(body.Unavailable); s != "" && s != "null" && s != "[]" {
+			state.unavailable = body.Unavailable
+		}
+		state.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("GET /control/calls", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -224,6 +262,8 @@ func (s *Server) ControlHandler() http.Handler {
 		state.exportDelay = defaultExportDelay
 		state.exportFail = false
 		state.exportNoRecording = false
+		state.warmUntil = nil
+		state.unavailable = nil
 		state.generation++
 		state.mu.Unlock()
 		s.resetDiscovery()

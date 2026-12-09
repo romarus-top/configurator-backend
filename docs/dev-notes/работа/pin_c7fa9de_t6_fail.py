@@ -22,6 +22,9 @@ W = Path("docs/dev-notes/работа")
 REPORT = W / "accept-3.3-c7fa9de.r2a.report.txt"
 BASES = {"3.3": W / "simulate_caps.p33-plan.c7fa9de.out.txt", "0.2": W / "simulate_caps.p02b.c7fa9de.out.txt"}
 C = Path("../consolem")
+# Ревизия бакенда, на которой снята заметка (раздел 1): ссылки на код бакенда сверяются с ней,
+# а не с рабочим деревом — исправления Т10, К2 и др. сдвигают строки.
+BACKEND_REV = "40c716e"
 
 # (№, список, название — начало, тест consolem, база, исход, кластер, ссылки причины [(путь, строка, подстрока)])
 ROWS = [
@@ -91,8 +94,15 @@ def status(report, prefix):
     return None
 
 
+def read_lines(path):
+    if str(path).startswith("../"):
+        return Path(path).read_text(encoding="utf-8").splitlines()
+    out = subprocess.run(["git", "show", f"{BACKEND_REV}:{path}"], capture_output=True, text=True, check=True)
+    return out.stdout.splitlines()
+
+
 def has_line(path, line, needle):
-    lines = Path(path).read_text(encoding="utf-8").splitlines()
+    lines = read_lines(path)
     window = lines[max(0, line - 3):line + 2]
     return any(needle in text for text in window), needle in lines[line - 1] if line <= len(lines) else False
 

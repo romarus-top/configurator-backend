@@ -473,3 +473,61 @@ func TestKVResetAcceptsRuleCatalogPatch(t *testing.T) {
 		t.Errorf("kinds без набора правил: err = %v, ожидали ErrBadPatch", err)
 	}
 }
+
+// Т10: прогрев и частичный ответ на стенде NGP — в записи состояния; поколение и actor не меняются,
+// сброс их снимает.
+func TestKVWarmupAndPartialKeepGenerationAndResetClears(t *testing.T) {
+	m := newMemKV()
+	k := newKV(m)
+	if err := k.Reset(t.Context(), "one-domain", nil, "root2"); err != nil {
+		t.Fatal(err)
+	}
+	until := time.Date(2026, 12, 9, 12, 0, 3, 0, time.UTC)
+	if err := k.Warmup(t.Context(), until); err != nil {
+		t.Fatal(err)
+	}
+	if err := k.Partial(t.Context(), json.RawMessage(`[{"what":"server","id":"s"}]`)); err != nil {
+		t.Fatal(err)
+	}
+	state, err := k.State(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Generation != 1 || state.Actor != "root2" || !state.WarmUntil.Equal(until) || string(state.Unavailable) != `[{"what":"server","id":"s"}]` {
+		t.Fatalf("после флагов: %+v", state)
+	}
+	if err := k.Partial(t.Context(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if state, _ := k.State(t.Context()); len(state.Unavailable) != 0 {
+		t.Fatalf("пустой список: %+v", state)
+	}
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if state, _ := k.State(t.Context()); !state.WarmUntil.IsZero() || len(state.Unavailable) != 0 || state.Generation != 2 {
+		t.Fatalf("после сброса: %+v", state)
+	}
+}
+
+func TestKVWarmupRetriesOnConflict(t *testing.T) {
+	m := newMemKV()
+	k := newKV(m)
+	if err := k.Reset(t.Context(), "one-domain", nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	raced := false
+	m.beforeCommit = func(m *memKV) {
+		if !raced {
+			raced = true
+			m.put(StateKey, `{"v":1,"generation":5,"at":"x"}`)
+		}
+	}
+	until := time.Date(2026, 12, 9, 12, 0, 3, 0, time.UTC)
+	if err := k.Warmup(t.Context(), until); err != nil {
+		t.Fatal(err)
+	}
+	if state, _ := k.State(t.Context()); state.Generation != 5 || !state.WarmUntil.Equal(until) {
+		t.Fatalf("после гонки: %+v", state)
+	}
+}

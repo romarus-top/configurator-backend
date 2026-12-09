@@ -127,6 +127,12 @@ type State struct {
 	ExportGrant  *ExportGrantState
 	ExportDenied []string
 	OtherCluster map[string]string
+	// WarmUntil — до какого момента чтения индекса отвечают 503 starting (POST /test/warmup, Т10);
+	// нулевое — прогрева нет.
+	WarmUntil time.Time
+	// Unavailable — список SourceUnavailable для ответов списков и дерева (POST /test/partial, Т10);
+	// пусто — пометки нет.
+	Unavailable json.RawMessage
 }
 
 // State читает поколение, логин actAs и флаги стенда одним запросом GET <URL>/control/state.
@@ -149,9 +155,11 @@ func (h HTTP) State(ctx context.Context) (State, error) {
 		return State{}, fmt.Errorf("состояние стенда: статус %d", resp.StatusCode)
 	}
 	var body struct {
-		Generation uint64 `json:"generation"`
-		Actor      string `json:"actor"`
-		Stand      *struct {
+		Generation  uint64          `json:"generation"`
+		Actor       string          `json:"actor"`
+		WarmUntil   time.Time       `json:"warmUntil"`
+		Unavailable json.RawMessage `json:"unavailable"`
+		Stand       *struct {
 			Unread       int               `json:"unread"`
 			SummaryOff   bool              `json:"summaryOff"`
 			ExportGrant  *ExportGrantState `json:"exportGrant"`
@@ -162,7 +170,10 @@ func (h HTTP) State(ctx context.Context) (State, error) {
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<16)).Decode(&body); err != nil {
 		return State{}, fmt.Errorf("состояние стенда: ответ не разобран: %w", err)
 	}
-	state := State{Generation: body.Generation, Actor: body.Actor}
+	state := State{Generation: body.Generation, Actor: body.Actor, WarmUntil: body.WarmUntil}
+	if len(body.Unavailable) > 0 && string(body.Unavailable) != "null" && string(body.Unavailable) != "[]" {
+		state.Unavailable = body.Unavailable
+	}
 	if body.Stand != nil {
 		state.Unread = body.Stand.Unread
 		state.SummaryOff = body.Stand.SummaryOff
@@ -171,4 +182,49 @@ func (h HTTP) State(ctx context.Context) (State, error) {
 		state.OtherCluster = body.Stand.OtherCluster
 	}
 	return state, nil
+}
+
+// Warmup пишет момент конца прогрева стенда: POST <URL>/control/warmup {until}. Флаг общий
+// для всех экземпляров бакенда: каждый читает его в State (Т10, запрос 174500Z).
+func (h HTTP) Warmup(ctx context.Context, until time.Time) error {
+	return h.postFlag(ctx, "/control/warmup", struct {
+		Until time.Time `json:"until"`
+	}{until})
+}
+
+// Partial пишет список SourceUnavailable частичного ответа: POST <URL>/control/partial
+// {unavailable}; пустой список снимает пометку (Т10, контракт 0.65.0).
+func (h HTTP) Partial(ctx context.Context, unavailable json.RawMessage) error {
+	if len(unavailable) == 0 {
+		unavailable = json.RawMessage("[]")
+	}
+	return h.postFlag(ctx, "/control/partial", struct {
+		Unavailable json.RawMessage `json:"unavailable"`
+	}{unavailable})
+}
+
+func (h HTTP) postFlag(ctx context.Context, path string, v any) error {
+	body, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(h.URL, "/")+path, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	c := h.Client
+	if c == nil {
+		c = defaultClient
+	}
+	resp, err := c.Do(req)
+	if err != nil {
+		return fmt.Errorf("управление стендом: %w", err)
+	}
+	defer resp.Body.Close()
+	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1<<16))
+	if resp.StatusCode != http.StatusNoContent && resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("управление стендом %s: статус %d", path, resp.StatusCode)
+	}
+	return nil
 }

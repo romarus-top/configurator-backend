@@ -97,7 +97,10 @@ type kvState struct {
 	ExportGrant *ExportGrantState `json:"exportGrant,omitempty"`
 	// Aliases — «uid NGP → внешний uid» пересозданных детекторов (В-84, риск Р-1).
 	Aliases map[string]string `json:"aliases,omitempty"`
-	At      string            `json:"at"`
+	// WarmUntil и Unavailable — прогрев и частичный ответ стенда (Т10); сброс их не переносит.
+	WarmUntil   *time.Time      `json:"warmUntil,omitempty"`
+	Unavailable json.RawMessage `json:"unavailable,omitempty"`
+	At          string          `json:"at"`
 }
 
 // State читает запись StateKey. Записи нет — поколение 0: стенд ещё не сбрасывали.
@@ -114,7 +117,11 @@ func (k *KV) State(ctx context.Context) (State, error) {
 		if !found {
 			return nil
 		}
-		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone, HiddenIDs: value.HiddenIDs, ExportGrant: value.ExportGrant}
+		state = State{Generation: value.Generation, Actor: value.Actor, Timezone: value.Timezone, HiddenIDs: value.HiddenIDs, ExportGrant: value.ExportGrant,
+			Unavailable: value.Unavailable}
+		if value.WarmUntil != nil {
+			state.WarmUntil = *value.WarmUntil
+		}
 		return nil
 	})
 	if err != nil {
@@ -246,6 +253,61 @@ func (k *KV) Reset(ctx context.Context, fixture string, patch json.RawMessage, a
 			slog.Warn("сброс стенда: EConflict записи состояния, повтор после паузы", "attempt", attempt+1,
 				"revision", revision, "generation", prev.Generation, "pause", pause)
 			if err := sleep(ctx, pause); err != nil {
+				return err
+			}
+		}
+	})
+}
+
+// Warmup пишет конец прогрева стенда в запись состояния (Т10): поколение и прочие поля не меняются.
+func (k *KV) Warmup(ctx context.Context, until time.Time) error {
+	return k.update(ctx, func(value *kvState) {
+		u := until.UTC()
+		value.WarmUntil = &u
+	})
+}
+
+// Partial пишет список частичного ответа в запись состояния (Т10); пустой — снимает пометку.
+func (k *KV) Partial(ctx context.Context, unavailable json.RawMessage) error {
+	return k.update(ctx, func(value *kvState) {
+		value.Unavailable = nil
+		if len(unavailable) > 0 && string(unavailable) != "[]" {
+			value.Unavailable = unavailable
+		}
+	})
+}
+
+// update меняет запись состояния с её ревизией; EConflict — перечитать и повторить с паузами сброса.
+func (k *KV) update(ctx context.Context, change func(*kvState)) error {
+	sleep := k.Sleep
+	if sleep == nil {
+		sleep = sleepCtx
+	}
+	return k.Do(ctx, func(ctx context.Context) error {
+		for attempt := 0; ; attempt++ {
+			value, revision, found, err := k.read(ctx)
+			if err != nil {
+				return err
+			}
+			if !found {
+				value = kvState{V: stateVersion, At: time.Now().UTC().Format(time.RFC3339Nano)}
+			}
+			change(&value)
+			raw, err := json.Marshal(value)
+			if err != nil {
+				return err
+			}
+			res, err := k.Store.KVCommitBatch(ctx, []ngp.KVRecord{{Key: StateKey, Revision: revision, Value: raw}}, nil)
+			if err != nil {
+				return err
+			}
+			if !res.Conflict {
+				return nil
+			}
+			if attempt >= len(kvResetBackoff) {
+				return fmt.Errorf("флаг стенда: SharedKV отвечает EConflict на запись состояния %d раз", attempt+1)
+			}
+			if err := sleep(ctx, kvResetBackoff[attempt]); err != nil {
 				return err
 			}
 		}

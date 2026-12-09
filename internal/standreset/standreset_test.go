@@ -155,3 +155,47 @@ func TestSignalMapsStatuses(t *testing.T) {
 		t.Errorf("500: %v", err)
 	}
 }
+
+// Т10: прогрев и частичный ответ — флаги стенда в управлении поддельного NGP, общие для экземпляров.
+func TestHTTPWarmupAndPartial(t *testing.T) {
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		got = append(got, r.Method+" "+r.URL.Path+" "+string(body))
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	h := HTTP{URL: srv.URL}
+	until := time.Date(2026, 12, 9, 12, 0, 3, 500, time.UTC)
+	if err := h.Warmup(context.Background(), until); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.Partial(context.Background(), json.RawMessage(`[{"what":"server","id":"s"}]`)); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.Partial(context.Background(), nil); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		`POST /control/warmup {"until":"2026-12-09T12:00:03.0000005Z"}`,
+		`POST /control/partial {"unavailable":[{"what":"server","id":"s"}]}`,
+		`POST /control/partial {"unavailable":[]}`,
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("запросы:\n%q\nожидали\n%q", got, want)
+	}
+}
+
+func TestStateReadsWarmupAndPartial(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"generation":2,"warmUntil":"2026-12-09T12:00:03Z","unavailable":[{"what":"server","id":"s"}]}`))
+	}))
+	defer srv.Close()
+	got, err := (HTTP{URL: srv.URL}).State(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.WarmUntil.Equal(time.Date(2026, 12, 9, 12, 0, 3, 0, time.UTC)) || string(got.Unavailable) != `[{"what":"server","id":"s"}]` {
+		t.Fatalf("State() = %+v", got)
+	}
+}

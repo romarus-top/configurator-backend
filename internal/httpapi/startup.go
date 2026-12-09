@@ -102,10 +102,9 @@ func (st *startup) isReady() bool {
 }
 
 func (st *startup) notReady() error {
-	p := problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable,
-		"индекс домена строится, повторите позже")
-	p.RetryAfter = max(1, int(st.opts.RetryAfter/time.Second))
-	return indexBuildingError{p: p}
+	// Запрос 174500Z (контракт 0.51.0): params.reason: starting и params.retryAfter, как у прогрева стенда.
+	return indexBuildingError{p: startingProblem("индекс домена строится, повторите позже",
+		max(1, int(st.opts.RetryAfter/time.Second)))}
 }
 
 // Readiness — для пробы /ready.
