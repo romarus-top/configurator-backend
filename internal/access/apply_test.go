@@ -640,7 +640,7 @@ func TestApply403WholeBatch(t *testing.T) {
 
 func TestApplyUnsupportedKinds(t *testing.T) {
 	f, s, version, idx := applyFixture(t)
-	for _, kind := range []string{"group", "catalog", "streamGrants"} {
+	for _, kind := range []string{"group", "catalog"} {
 		_, err := s.Apply(context.Background(), applySession(), applyBody(version, access.Change{Kind: kind, ID: "x", Op: "delete"}), idx)
 		p := problemOf(t, err)
 		if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeNotSupported || p.Field != "changes" {
@@ -656,6 +656,26 @@ func TestApplyUnsupportedKinds(t *testing.T) {
 	}
 	if len(applyCalls(f)) != 0 || f.commits != 0 {
 		t.Fatalf("неподдержанный пакет пишет: calls=%v commits=%d", applyCalls(f), f.commits)
+	}
+}
+
+// TestApplyKindOutsideEnum: вид вне перечня AccessChange.kind (с 0.53.0 streamGrants снят,
+// api/openapi.json, схема AccessChange) — ошибка запроса 422 VALIDATION_FAILED с указателем
+// на поле вида, а не NOT_SUPPORTED; пакет не пишется.
+func TestApplyKindOutsideEnum(t *testing.T) {
+	f, s, version, idx := applyFixture(t)
+	for _, kind := range []string{"streamGrants", "bogus", ""} {
+		req := applyBody(version,
+			changedUser(t, otherID, "olga", func(map[string]any) {}),
+			access.Change{Kind: kind, ID: "x", Op: "delete"})
+		_, err := s.Apply(context.Background(), applySession(), req, idx)
+		p := problemOf(t, err)
+		if p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeValidationFailed || p.Field != "/changes/1/kind" {
+			t.Fatalf("%q: %+v", kind, p)
+		}
+	}
+	if len(applyCalls(f)) != 0 || f.commits != 0 {
+		t.Fatalf("пакет с видом вне перечня пишет: calls=%v commits=%d", applyCalls(f), f.commits)
 	}
 }
 

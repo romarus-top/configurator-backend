@@ -3,6 +3,10 @@
 
 Читает обе ревизии через git show, рабочее дерево consolem не меняет.
 Печатает количества и различия операций, схем, набора one-domain и reference.
+Раздел BREAKING — ломающие для бакенда изменения схем, достижимых через $ref из объявленных
+операций: в ответе снятое свойство при additionalProperties: false, новое обязательное поле,
+снятое значение enum; в запросе — снятое из required, новое свойство при additionalProperties:
+false, новое значение enum.
 """
 import hashlib
 import json
@@ -92,6 +96,83 @@ def schema_diff(a, b):
     return "; ".join(parts)
 
 
+REF = "#/components/schemas/"
+COMPOSE = ("allOf", "oneOf", "anyOf")
+
+
+def refs(node, out):
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith(REF):
+            out.add(ref[len(REF):])
+        for value in node.values():
+            refs(value, out)
+    elif isinstance(node, list):
+        for value in node:
+            refs(value, out)
+    return out
+
+
+def reach(schemas, start):
+    seen, todo = set(), list(start)
+    while todo:
+        name = todo.pop()
+        if name in seen or name not in schemas:
+            continue
+        seen.add(name)
+        todo.extend(refs(schemas[name], set()) - seen)
+    return seen
+
+
+def operation_sides(op, path_params, schemas):
+    request = refs(op.get("requestBody"), set()) | refs((op.get("parameters") or []) + path_params, set())
+    response = refs(op.get("responses"), set())
+    return reach(schemas, request), reach(schemas, response)
+
+
+def subschemas(node, path):
+    """Пары (путь, встроенная схема) внутри одной именованной схемы; по $ref не идёт."""
+    if not isinstance(node, dict) or "$ref" in node:
+        return
+    yield path, node
+    for key, value in (node.get("properties") or {}).items():
+        yield from subschemas(value, f"{path}.{key}")
+    if isinstance(node.get("items"), dict):
+        yield from subschemas(node["items"], f"{path}[]")
+    if isinstance(node.get("additionalProperties"), dict):
+        yield from subschemas(node["additionalProperties"], f"{path}{{}}")
+    for key in COMPOSE:
+        for i, value in enumerate(node.get(key) or []):
+            yield from subschemas(value, f"{path}/{key}[{i}]")
+
+
+def breaking(name, a, b):
+    """Ломающие изменения схемы name: список (сторона, текст); сторона — request или response."""
+    old = dict(subschemas(a, name))
+    out = []
+    for path, nb in subschemas(b, name):
+        na = old.get(path)
+        if na is None:
+            continue
+        pa, pb = set(na.get("properties") or {}), set(nb.get("properties") or {})
+        ra, rb = set(na.get("required") or []), set(nb.get("required") or [])
+        ea, eb = set(na.get("enum") or []), set(nb.get("enum") or [])
+        closed = nb.get("additionalProperties") is False
+        if closed and pa - pb:
+            out.append(("response", f"{path}: снято свойство {','.join(sorted(pa - pb))} при additionalProperties: false"))
+        if rb - ra:
+            out.append(("response", f"{path}: новое обязательное {','.join(sorted(rb - ra))}"))
+        if ea - eb:
+            out.append(("response", f"{path}: снято значение enum {','.join(sorted(map(str, ea - eb)))}"))
+        if ra - rb:
+            out.append(("request", f"{path}: снято из required {','.join(sorted(ra - rb))}"))
+        if closed and pb - pa:
+            out.append(("request", f"{path}: новое свойство {','.join(sorted(pb - pa))} при additionalProperties: false"))
+        if eb - ea:
+            out.append(("request", f"{path}: новое значение enum {','.join(sorted(map(str, eb - ea)))}"))
+    return out
+
+
 def declared():
     src = Path("internal/caps/caps.go").read_text(encoding="utf-8")
     block = re.search(r"var Declared = \[\]string\{(.*?)\n\}", src, re.S).group(1)
@@ -160,6 +241,25 @@ def main():
             print(f"  ~ {key}: {', '.join(operation_diff(oo[key][2], oo[key][3], no[key][2], no[key][3]))}")
         else:
             print(f"  = {key}")
+
+    os_, ns_ = old["components"]["schemas"], new["components"]["schemas"]
+    per_schema = {name: breaking(name, os_[name], ns_[name]) for name in changed_schemas}
+    print("BREAKING declared (сторона: схема.путь — изменение)")
+    hit_ops = 0
+    for key in declared():
+        if key not in no or key not in oo:
+            continue
+        request, response = operation_sides(no[key][2], no[key][3], ns_)
+        found = []
+        for side, names in (("request", request), ("response", response)):
+            for name in sorted(names):
+                found += [f"{side}: {text}" for s_, text in per_schema.get(name, []) if s_ == side]
+        if found:
+            hit_ops += 1
+            print(f"  ! {key}")
+            for line in found:
+                print(f"      {line}")
+    print(f"BREAKING declared_operations={hit_ops}")
 
     fo, fn = load(OLD, "api/fixtures/one-domain.json"), load(NEW, "api/fixtures/one-domain.json")
     uo = {u["uid"]: u for u in fo["units"]}

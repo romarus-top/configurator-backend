@@ -195,6 +195,26 @@ DECLARED
   = updateRules
   = reorderRules
   = runRule
+BREAKING declared (сторона: схема.путь — изменение)
+  ! getReference
+      response: Feature: снято значение enum streamGrants
+  ! createOperation
+      request: OperationItemRequest: новое свойство checkLicense,createRule,waitLink при additionalProperties: false
+      request: RuleCheck: новое свойство params при additionalProperties: false
+  ! getAccess
+      response: Access: снято свойство streamGrants при additionalProperties: false
+  ! applyAccess
+      response: Access: снято свойство streamGrants при additionalProperties: false
+  ! getAccessPolicy
+      response: AccessPolicy: снято свойство privacyMask при additionalProperties: false
+  ! patchAccessPolicy
+      request: AccessPolicyPatch: новое свойство twoFactor при additionalProperties: false
+      response: AccessPolicy: снято свойство privacyMask при additionalProperties: false
+  ! createRule
+      request: RuleCheck: новое свойство params при additionalProperties: false
+  ! putRule
+      request: RuleCheck: новое свойство params при additionalProperties: false
+BREAKING declared_operations=8
 FIXTURE units 343->358 added=15 removed=0 changed=18
 FIXTURE added_kinds {'camera': 3, 'det': 6, 'stream': 6}
 FIXTURE changed_kinds {'camera': 8, 'domain': 1, 'server': 6, 'stream': 3}

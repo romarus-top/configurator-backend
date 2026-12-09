@@ -10,7 +10,8 @@ import subprocess
 # Ревизия consolem, с которой берутся описания видов, профилей и раскладок. Решение П-599-3
 # (docs/plans/пины-599fce7-034b26a545.md, раздел 3): при смене пина на 599fce7 бакенд объявляет
 # прежний срез — без новых профилей, версий, folder.move, deleteOptions и новых команд
-# (../consolem/api/BACKEND.md:181, ../consolem/api/profiles/README.md:39-46).
+# (../consolem/api/BACKEND.md:181, ../consolem/api/profiles/README.md:39-46). При пине c7fa9de
+# (0.73.0) срез тот же — решение Р-1 (docs/plans/пин-c7fa9de-доводка.md, раздел 10).
 BASE_REVISION = "5c3d80f"
 
 # Поля вида, которые берутся из набора пина, а не из базовой ревизии (П-599-3).

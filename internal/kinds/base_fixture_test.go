@@ -12,7 +12,8 @@ import (
 
 // kindsBaseRevision — ревизия consolem, с которой scripts/kinds-extract.py берёт виды, профили и
 // раскладки (BASE_REVISION там же). Решение П-599-3: при пине 599fce7 каталог — срез 5c3d80f плюс
-// поля NEW_FIELDS из набора пина (docs/plans/пины-599fce7-034b26a545.md, раздел 3).
+// поля NEW_FIELDS из набора пина (docs/plans/пины-599fce7-034b26a545.md, раздел 3); при пине c7fa9de
+// срез тот же — решение Р-1 (docs/plans/пин-c7fa9de-доводка.md, раздел 10).
 const kindsBaseRevision = "5c3d80f"
 
 // baseFixtureData читает набор one-domain базовой ревизии из ../consolem через git show.

@@ -385,12 +385,12 @@ func TestKVResetStoresAliasesAndStateAppliesThem(t *testing.T) {
 }
 
 // ПС-5 (api-access.js:391): fixturePatch.reference.capabilities.features меняет признаки
-// в записи access/reference на этот сброс; пустые access.catalogs/groups/streamGrants стенд
+// в записи access/reference на этот сброс; пустые access.catalogs/groups стенд
 // принимает — сброс их и так не загружает (П-32-2, П-32-3); непустые — отклоняет.
 func TestKVResetReferenceFeaturesAndEmptyAccessPatch(t *testing.T) {
 	m := newMemKV()
 	k := newKV(m)
-	patch := `{"reference":{"capabilities":{"features":[]}},"access":{"catalogs":[],"groups":[],"streamGrants":[]}}`
+	patch := `{"reference":{"capabilities":{"features":[]}},"access":{"catalogs":[],"groups":[]}}`
 	if err := k.Reset(t.Context(), "one-domain", json.RawMessage(patch), ""); err != nil {
 		t.Fatal(err)
 	}
@@ -413,7 +413,7 @@ func TestKVResetReferenceFeaturesAndEmptyAccessPatch(t *testing.T) {
 		t.Fatal("следующий сброс без патча оставил признаки патча")
 	}
 	for _, bad := range []string{
-		`{"access":{"groups":[{"id":"g"}]}}`, `{"access":{"roles":[]}}`, `{"reference":{"access":{}}}`,
+		`{"access":{"groups":[{"id":"g"}]}}`, `{"access":{"roles":[]}}`, `{"access":{"streamGrants":[]}}`, `{"reference":{"access":{}}}`,
 		`{"reference":{"capabilities":{"features":"x"}}}`, `{"reference":{"capabilities":{"other":[]}}}`,
 	} {
 		if err := k.Reset(t.Context(), "one-domain", json.RawMessage(bad), ""); !errors.Is(err, ErrBadPatch) {

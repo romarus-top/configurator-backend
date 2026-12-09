@@ -2,6 +2,7 @@ package access
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"reflect"
 	"slices"
@@ -62,12 +63,12 @@ func cloneLevelMap(levels map[string]map[string]string) map[string]map[string]st
 }
 
 func applyChanges(before, next *applyDraft, req ApplyRequest, caller Caller, session ngp.Session) error {
-	for _, change := range req.Changes {
+	for i, change := range req.Changes {
 		if change.ID == "" || (change.Op != "set" && change.Op != "delete") {
 			return invalidField("changes", "каждое изменение должно иметь id и op set/delete")
 		}
 		switch change.Kind {
-		case "group", "catalog", "streamGrants":
+		case "group", "catalog":
 			return notSupportedField("changes")
 		case "role":
 			next.changedRoles[change.ID] = true
@@ -139,7 +140,9 @@ func applyChanges(before, next *applyDraft, req ApplyRequest, caller Caller, ses
 				next.objects[change.ID][value.ObjectID] = cloneLevels(*value.Levels)
 			}
 		default:
-			return notSupportedField("changes")
+			// Вне перечня AccessChange.kind (role, user, group, catalog, roleObject; streamGrants снят
+			// в 0.53.0) — ошибка запроса, а не неподдержанная возможность.
+			return invalidField(fmt.Sprintf("/changes/%d/kind", i), "вид изменения вне перечня AccessChange.kind")
 		}
 	}
 	compactDraft(before, next)

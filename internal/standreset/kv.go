@@ -293,11 +293,11 @@ type standPatch struct {
 
 // standEmptyAccessPatch — списки access, которые сброс стенда не загружает (П-32-2, П-32-3):
 // пустое значение совпадает с тем, что стенд и так даёт, непустое стенд отклоняет.
-var standEmptyAccessPatch = map[string]bool{"catalogs": true, "groups": true, "streamGrants": true}
+var standEmptyAccessPatch = map[string]bool{"catalogs": true, "groups": true}
 
 // parseStandPatch разбирает fixturePatch стенда: timezone — в состояние, поля из
 // standIgnoredPatch и stand.sparsePages — принять без действия, stand.hiddenIds (В-81) и stand.exportGrant (В-114) — в состояние,
-// reference.capabilities.features — в запись access/reference, пустые access.catalogs/groups/streamGrants — без действия (ПС-5).
+// reference.capabilities.features — в запись access/reference, пустые access.catalogs/groups — без действия (ПС-5).
 // exports загружает после сброса httpapi (ExportFixtureImporter), здесь проверяется только форма.
 // Справочник правил — kinds и ключи standRuleCatalogPatch в reference — применяет после сброса
 // ResetCatalog (rulecomp.Restrict); здесь проверяется, что сверх него патч ничего не меняет (ПС-1 приёмки 3.3).

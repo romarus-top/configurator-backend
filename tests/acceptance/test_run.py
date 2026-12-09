@@ -19,6 +19,30 @@ sys.path.insert(0, str(ACCEPTANCE_DIR))
 
 import run
 
+# Пины берутся из api/PIN и proto/ngp/PIN: смена пина не должна ронять тесты обвязки.
+CONSOLEM_PIN = run._pin_commit(run.ROOT / "api" / "PIN")
+NGP_PIN = run._pin_commit(run.ROOT / "proto" / "ngp" / "PIN")
+_PINNED = None
+
+
+def testdata_manifest():
+    """Копия testdata/manifest.yaml с текущими пинами репозитория."""
+    global _PINNED
+    if _PINNED is None:
+        manifest = yaml.safe_load((TESTDATA / "manifest.yaml").read_text(encoding="utf-8"))
+        manifest["pins"] = {"consolem": CONSOLEM_PIN, "ngp": NGP_PIN}
+        directory = tempfile.TemporaryDirectory()
+        _PINNED = (directory, Path(directory.name) / "manifest.yaml")
+        _PINNED[1].write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
+    return _PINNED[1]
+
+
+def tearDownModule():
+    global _PINNED
+    if _PINNED is not None:
+        _PINNED[0].cleanup()
+        _PINNED = None
+
 
 class RunAcceptanceTests(unittest.TestCase):
     def setUp(self):
@@ -39,14 +63,15 @@ class RunAcceptanceTests(unittest.TestCase):
             None,
         )
 
-    def write_passed(self, full_report, manifest_path=TESTDATA / "manifest.yaml"):
+    def write_passed(self, full_report, manifest_path=None):
+        manifest_path = manifest_path or testdata_manifest()
         check_stand = mock.Mock()
         check_stand.receiver.return_value = (mock.Mock(), [full_report])
         check_stand.run_page.return_value = (None, "")
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             acceptance_dir = Path(directory)
-            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+            with mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -227,7 +252,7 @@ class RunAcceptanceTests(unittest.TestCase):
             with self.subTest(extra=extra), redirect_stderr(io.StringIO()) as stderr:
                 code = run.main([
                     "--target", "stand", "--stand", "http://127.0.0.1:18080",
-                    "--manifest", str(TESTDATA / "manifest.yaml"), "--prototype", "0.0",
+                    "--manifest", str(testdata_manifest()), "--prototype", "0.0",
                 ] + extra)
                 self.assertEqual(2, code)
                 self.assertIn("недоступ", stderr.getvalue())
@@ -355,7 +380,7 @@ class RunAcceptanceTests(unittest.TestCase):
         with mock.patch.object(run, "consolem_commit", return_value="0000000"):
             code = run.main([
                 "--stand", "http://127.0.0.1:18080",
-                "--manifest", str(TESTDATA / "manifest.yaml"),
+                "--manifest", str(testdata_manifest()),
                 "--prototype", "0.0",
             ])
         self.assertEqual(2, code)
@@ -365,7 +390,7 @@ class RunAcceptanceTests(unittest.TestCase):
         check_stand.receiver.return_value = (mock.Mock(), ["PASS  Обязательный тест"])
         check_stand.run_page.return_value = (None, "PASS  Обязательный тест")
         stderr = io.StringIO()
-        with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+        with mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                 mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -373,7 +398,7 @@ class RunAcceptanceTests(unittest.TestCase):
                 redirect_stdout(io.StringIO()), redirect_stderr(stderr):
             code = run.main([
                 "--stand", "http://127.0.0.1:18080",
-                "--manifest", str(TESTDATA / "manifest.yaml"),
+                "--manifest", str(testdata_manifest()),
                 "--prototype", "0.0",
             ])
         self.assertEqual(2, code, stderr.getvalue())
@@ -394,7 +419,7 @@ class RunAcceptanceTests(unittest.TestCase):
             check_stand.run_page.side_effect = run_page
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+            with mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -404,7 +429,7 @@ class RunAcceptanceTests(unittest.TestCase):
                     redirect_stdout(stdout), redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",
-                    "--manifest", str(TESTDATA / "manifest.yaml"),
+                    "--manifest", str(testdata_manifest()),
                     "--prototype", "0.0",
                     "--alternator-summary", str(summary_path),
                     "--report-out", str(Path(directory) / "report.txt"),
@@ -437,7 +462,7 @@ class RunAcceptanceTests(unittest.TestCase):
             check_stand.run_page.side_effect = run_page
             stdout = io.StringIO()
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+            with mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -447,7 +472,7 @@ class RunAcceptanceTests(unittest.TestCase):
                     redirect_stdout(stdout), redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",
-                    "--manifest", str(TESTDATA / "manifest.yaml"),
+                    "--manifest", str(testdata_manifest()),
                     "--prototype", "0.0",
                     "--alternator-summary", str(summary_path),
                     "--report-out", str(Path(directory) / "report.txt"),
@@ -467,7 +492,7 @@ class RunAcceptanceTests(unittest.TestCase):
             summary_path = Path(directory) / "missing-summary.json"
             report_path = Path(directory) / "report.txt"
             stderr = io.StringIO()
-            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+            with mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                     mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -477,7 +502,7 @@ class RunAcceptanceTests(unittest.TestCase):
                     redirect_stdout(io.StringIO()), redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",
-                    "--manifest", str(TESTDATA / "manifest.yaml"),
+                    "--manifest", str(testdata_manifest()),
                     "--prototype", "0.0",
                     "--alternator-summary", str(summary_path),
                     "--report-out", str(report_path),
@@ -501,7 +526,7 @@ class RunAcceptanceTests(unittest.TestCase):
         check_stand.run_page.return_value = (None, "")
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory, \
-                mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+                mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                 mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                 mock.patch.object(run, "_load_check_stand", return_value=check_stand), \
                 mock.patch.object(run, "run_page", side_effect=lambda cs, *a: cs.run_page(*a)), \
@@ -524,7 +549,7 @@ class RunAcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
             path.write_text(yaml.safe_dump(manifest, allow_unicode=True), encoding="utf-8")
-            with mock.patch.object(run, "consolem_commit", return_value="599fce7"), \
+            with mock.patch.object(run, "consolem_commit", return_value=CONSOLEM_PIN), \
                     mock.patch.object(run.shutil, "which", return_value="/usr/bin/chromium"), \
                     redirect_stderr(stderr):
                 code = run.main([
@@ -540,7 +565,7 @@ class RunAcceptanceTests(unittest.TestCase):
         stderr = io.StringIO()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "manifest.yaml"
-            path.write_text("pins: {consolem: 599fce7, ngp: 034b26a545}\n", encoding="utf-8")
+            path.write_text(f"pins: {{consolem: {CONSOLEM_PIN}, ngp: {NGP_PIN}}}\n", encoding="utf-8")
             with redirect_stderr(stderr):
                 code = run.main([
                     "--stand", "http://127.0.0.1:18080",
@@ -642,7 +667,7 @@ class StreamGuardPageTests(unittest.TestCase):
             (root / "elsewhere" / "tests").mkdir(parents=True)
             code = run.main([
                 "--stand", "http://127.0.0.1:18080",
-                "--manifest", str(TESTDATA / "manifest.yaml"), "--prototype", "0.0",
+                "--manifest", str(testdata_manifest()), "--prototype", "0.0",
                 "--api", str(root / "api"), "--tests", str(root / "elsewhere" / "tests"),
             ])
             self.assertEqual(2, code)

@@ -1,0 +1,71 @@
+пин c7fa9de; отвеченных запросов ngp: 16
+
+2026-11-13-220640Z-ngp-stream-elsewhere-responses: строк манифеста 0
+
+2026-11-13-220641Z-ngp-file-origin: строк манифеста 0
+
+2026-11-14-193101Z-ngp-partial-profile: строк манифеста 0
+
+2026-11-14-195811Z-ngp-writable-without-patch: строк манифеста 0
+
+2026-11-14-234408Z-ngp-stream-stop-in-finally: строк манифеста 0
+
+2026-11-15-072855Z-ngp-discovery-without-can: строк манифеста 0
+
+2026-11-15-204822Z-ngp-fixture-version: строк манифеста 36
+  [PASS] readOnly: null в правке — 422 readOnly, поле на месте (сервер, том, камера, поток)  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Групповое удаление: устройства, папка, том одним запросом; дочернее удалённого родителя — тоже удалено  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Групповое удаление: хранилище — камеры переходят на следующее или перестают писать, как у одиночного  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Домен: переименовать — PATCH с версией; чужое имя — 409, без версии — 428, старая версия — 412  <- 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Маска приватности камеры (privacyMasks, с 0.17.0): 3–64 точки, доли кадра 0–1, не больше 16 областей; null уби  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Неподдержанные вид устройства и настройки — 422 NOT_SUPPORTED, ничего не меняется  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Одиночная правка — операция из одного шага: откат строго по стопке, с верхней  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Операция с wait: мгновенные шаги (patch, folders) выполнены в запросе — 200, state done, итог по строкам; без   <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Операция: «Отменить» после чужой правки того же поля — шаг отката fail VERSION_MISMATCH, чужое не затирается  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Операция: «Повторить неудачные» — новая операция только с неудачными шагами  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Операция: над объектом уже идёт другая — 409 BUSY  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Операция: папку, в которую ещё не выполненный шаг кладёт объект, удалить нельзя — 409 BUSY; переименовать можн  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Операция: план карточки сервера и домена; сервер без связи — fail SERVER_OFFLINE  <- 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Операция: план карточки — шаги по одному, итог ok, объект и папки изменены, ход в потоке  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Операция: повтор с тем же idempotencyKey — та же операция, второй раз не выполняется  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Операция: пока идёт, её объекты не меняются и другими запросами — 409 BUSY, в групповом удалении — failed BUSY  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Операция: правка другого поля откату не мешает  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Операция: частичный успех — сервер без связи и превышенная лицензия дают fail с кодом, остальное выполняется  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Откат по стопке: новая правка после отмены становится верхней  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Откат: удаление хранилища — в стопке, шаг fail NOT_SUPPORTED; форматирование в стопку не попадает  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Папка: перенести с подпапками в другую папку и в корень домена; под свою подпапку и в чужой домен — 422  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Папка: удалить вместе с подпапками, устройства остаются; без версии — 428  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Перенос папки ведёт только «Администратор» — 403, папка на месте  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Повтор: чужая правка поля — шаг fail VERSION_MISMATCH, чужое цело; созданное не создаётся заново; не откативше  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Поток: PUT не тому экземпляру — 404, новый поток держит список из запроса открытия, предел watch  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Поток: stream.hello первым, события устройств — только по наблюдению и детям, tree.changed, предел watchMax  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Правка выборки: включить, учётные данные, папка, детектор — одной операцией, «Отменить» возвращает всё  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Серверы: групповой перенос — частичный успех; чужая версия и неизвестный сервер — отказ до выполнения  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Серверы: повтор операции с тем же idempotencyKey — тот же ответ, второй раз не выполняется  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Серверы: принять в домен и исключить — перенос (move): версия +1  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Том: «только чтение» (профиль 1.2) — writeStopped хранится, состояние не меняется, откат возвращает запись  <- 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Том: удалить — 204, его нет; хранилище остаётся  <- 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Устройство: null убирает поле; пароль — секрет: не возвращается, только secrets; логин читается  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Устройство: переименовать — 200, версия +1, ETag, изменение в потоке  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [PASS] Устройство: пустое имя — 422 NAME_REQUIRED; чужое поле или тип — 422 VALIDATION_FAILED; нет устройства — 404  <- 1.1:known_fail, 1.2:known_fail, 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+  [FAIL] Хранилище: удалить — тома удалены, камеры остаются: основным — следующее, без него запись выключена  <- 1.3:known_fail, 1.3б:known_fail, 2.1:known_fail, 3.1:known_fail, 3.2:known_fail, 3.3:known_fail
+
+2026-11-16-105437Z-ngp-idempotency-key-body: строк манифеста 0
+
+2026-11-16-105437Z-ngp-operation-undo-scope: строк манифеста 0
+
+2026-11-17-074420Z-ngp-delete-revert-scope: строк манифеста 0
+
+2026-11-19-100935Z-ngp-undo-toast-race: строк манифеста 0
+
+2026-11-19-111531Z-ngp-format-result: строк манифеста 0
+
+2026-11-19-111532Z-ngp-rename-without-writable: строк манифеста 0
+
+2026-11-19-134154Z-ngp-card-draft-hides-rename: строк манифеста 0
+
+2026-11-21-174500Z-ngp-startup-503-retry: строк манифеста 0
+
+2026-11-30-113736Z-ngp-pin-599fce7-tests: строк манифеста 0
+
+всего строк со ссылкой на отвеченные запросы: 36
