@@ -1,0 +1,246 @@
+VERSION 599fce7=0.47.0 c7fa9def=0.73.0
+COUNTS operations 142->147 schemas 216->224
+OPERATIONS added=10 removed=5 moved=0
+  + createAccessKey: POST /access/users/{userId}/keys | Выпустить ключ доступа к потоку
+  + getFileLink: GET /files/{fileId}/link | Ссылка на загруженный файл
+  + getLicenseKeyFile: GET /licenses/keys/{id}/file | Ссылка на файл ключа
+  + listAccessKeys: GET /access/keys | Ключи доступа к потоку: страницы
+  + openSectionSetupUi: POST /sections/{sectionId}/setup-ui | Адрес страницы раздела
+  + requestLicenseActivation: POST /licenses/activation-request | Файл запроса активации
+  + revokeAccessKey: DELETE /access/keys/{keyId} | Отозвать ключ доступа к потоку
+  + testActAs: POST /test/act-as | Стенд: сменить пользователя сессии
+  + testPartial: POST /test/partial | Стенд: частичный ответ списка объектов и дерева
+  + testWarmup: POST /test/warmup | Стенд: прогрев после запуска
+  - createStreamAccount: POST /stream-accounts
+  - deleteStreamAccount: DELETE /stream-accounts/{name}
+  - listStreamAccounts: GET /stream-accounts
+  - patchStreamAccount: PATCH /stream-accounts/{name}
+  - resetStreamAccountPassword: POST /stream-accounts/{name}/password
+  ~ cancelOperation: responses[+403], description
+  ~ createLicenseKey: description
+  ~ createOperation: parameters, description
+  ~ createUnits: parameters, description
+  ~ getOperation: description
+  ~ getTreeChildren: responses[~200]
+  ~ getTreePaths: responses[~200]
+  ~ listArchiveScans: parameters
+  ~ listArchiveWatches: parameters
+  ~ listOperations: description
+  ~ listUnits: responses[~200]
+  ~ patchUnit: parameters, description
+  ~ redoOperation: description
+  ~ retryFailedOperation: responses[+403], description
+  ~ revertOperation: description
+  ~ runKindAction: responses[+202], description
+  ~ testClock: responses[+404]
+  ~ testStreamElsewhere: responses[+401,404,default], description
+OPERATIONS changed=18
+SCHEMAS added=14 removed=6
+  + AccessKey
+  + AccessKeyCreate
+  + AccessKeySecret
+  + FileLink
+  + LicenseActivationFile
+  + LicenseActivationRequest
+  + LicenseKeyFileLink
+  + RuleChange
+  + SourceUnavailable
+  + TestActAsRequest
+  + TestActAsResponse
+  + TestPartialRequest
+  + TestWarmupRequest
+  + TestWarmupResponse
+  - StreamAccount
+  - StreamAccountCreate
+  - StreamAccountPatch
+  - StreamAccountSecret
+  - StreamGrant
+  - StreamGrantsWrite
+  ~ Access: properties -streamGrants
+  ~ AccessApplyResult: properties ~notApplied
+  ~ AccessChange: properties ~kind,value
+  ~ AccessPolicy: properties +twoFactor; properties -privacyMask; required -privacyMask
+  ~ AccessPolicyPatch: properties +twoFactor; properties -privacyMask
+  ~ ActionDescriptor: properties ~execution,scope
+  ~ AppSection: properties +setupUi
+  ~ ArchiveScan: properties ~archiveId,deviceId
+  ~ ArchiveScanCreate: properties ~archiveId,deviceId
+  ~ ArchiveWatch: properties ~archiveId,deviceId
+  ~ ArchiveWatchCreate: properties ~archiveId,deviceId
+  ~ ArchiveWatchPatch: properties ~archiveId
+  ~ AssistEvent: properties ~ids
+  ~ Bookmark: properties ~deviceId
+  ~ Capabilities: properties ~sections
+  ~ Discovery: properties ~domainId,ipScanMax,serverId; required -ipScanMax
+  ~ DiscoveryCandidate: properties ~serverId
+  ~ DiscoveryStart: properties ~serverId
+  ~ EdgeReplicationGap: properties ~cameraId
+  ~ EdgeReplicationStatus: properties ~cameras
+  ~ ExportCreate: properties ~idempotencyKey
+  ~ Feature: enum +autoRules,moveCheckLicense,moveWaitLink,ruleSteps; enum -streamGrants
+  ~ FileUpload: вложенные ключи, описание или другое
+  ~ Hold: properties ~deviceId
+  ~ JournalEvent: properties ~cameraId,deviceId
+  ~ JsonSchema: вложенные ключи, описание или другое
+  ~ License: properties ~kind
+  ~ LicenseKey: properties +edition
+  ~ LicenseKeyCreate: properties +edition
+  ~ ListEntry: вложенные ключи, описание или другое
+  ~ ListEntryPage: вложенные ключи, описание или другое
+  ~ Me: properties ~serverId
+  ~ ObjectsDeleteRequest: properties ~idempotencyKey
+  ~ ObjectsDeleteResult: properties ~done,failed
+  ~ Operation: properties +actor; properties ~redoable,revertible
+  ~ OperationItem: properties +kind,result,rules,waitsFor; properties ~createdId,targetId
+  ~ OperationItemRequest: properties +checkLicense,createRule,waitLink
+  ~ OperationRequest: properties ~idempotencyKey,wait
+  ~ Problem: properties ~params
+  ~ ProblemCode: enum +NO_SPACE
+  ~ Profile: properties ~apis,properties,status,version
+  ~ PtzMove: properties ~iris
+  ~ RecordingTargetRequest: properties ~copies,serverId
+  ~ Reference: properties ~limits,ruleChecks,ruleFeatures,templateVars
+  ~ Rule: properties +auto; properties ~createdBy,serverId
+  ~ RuleAction: вложенные ключи, описание или другое
+  ~ RuleActionField: вложенные ключи, описание или другое
+  ~ RuleCheck: properties +params
+  ~ RuleContent: properties ~serverId
+  ~ RuleCreate: properties ~serverId
+  ~ RuleFire: properties ~events,sourceDeviceIds,steps
+  ~ RuleRetryRequest: properties ~idempotencyKey
+  ~ RuleRunRequest: properties ~idempotencyKey
+  ~ RuleTarget: properties ~exclude,include
+  ~ RuleTestRequest: properties ~events
+  ~ RuleTrigger: properties ~match
+  ~ RuleWrite: properties ~serverId
+  ~ RulesUpdateRequest: properties ~idempotencyKey
+  ~ ScenarioThen: properties ~deviceId
+  ~ ScenarioWhen: properties ~deviceId
+  ~ SetupUiLink: properties ~readOnly
+  ~ TestEventRequest: properties ~cameraId,deviceId,domainId,parentId,type
+  ~ TestEventResponse: properties ~deviceId
+  ~ Unit: properties ~uid
+  ~ UnitActionRequest: properties ~idempotencyKey
+  ~ UnitKind: properties ~capabilities,nameSchema
+  ~ UnitsCreateRequest: properties ~idempotencyKey
+  ~ UnitsCreateResult: properties ~done
+SCHEMAS changed=68
+DECLARED
+  = getMe
+  = getReference
+  = stream
+  = putStreamWatch
+  ~ getTreeChildren: responses[~200]
+  ~ getTreePaths: responses[~200]
+  ~ listUnits: responses[~200]
+  = getUnit
+  = listKinds
+  = getKind
+  = getUnitSchema
+  ~ patchUnit: parameters, description
+  ~ listOperations: description
+  ~ createOperation: parameters, description
+  ~ getOperation: description
+  ~ cancelOperation: responses[+403], description
+  ~ retryFailedOperation: responses[+403], description
+  ~ revertOperation: description
+  ~ redoOperation: description
+  ~ createUnits: parameters, description
+  = deleteUnit
+  = deleteObjects
+  = getCreatable
+  = validateUnits
+  = moveUnit
+  = runUnitAction
+  ~ runKindAction: responses[+202], description
+  = getUnitTimeline
+  = getUnitRecordingDays
+  = listUnitBookmarks
+  = createUnitBookmark
+  = fetchUnitArchive
+  = putUnitPtz
+  = deleteUnitPtz
+  = putUnitPreset
+  = deleteUnitPreset
+  = listUnitPosRaw
+  = listLicenses
+  = getExportGrant
+  = getExportReference
+  = checkExport
+  = listExports
+  = createExport
+  = getExport
+  = deleteExport
+  = cancelExport
+  = retryExport
+  = getExportFileLink
+  = getDiscovery
+  = startDiscovery
+  = stopDiscovery
+  = getAccess
+  = listAccessUsers
+  = listAccessGroups
+  = listAccessHistory
+  = listAccessCellHistory
+  = listRoleObjects
+  = applyAccess
+  = getAccessPolicy
+  = patchAccessPolicy
+  = unlockAccessUser
+  = listRules
+  = getRule
+  = listRuleVersions
+  = createRule
+  = putRule
+  = updateRules
+  = reorderRules
+  = runRule
+FIXTURE units 343->358 added=15 removed=0 changed=18
+FIXTURE added_kinds {'camera': 3, 'det': 6, 'stream': 6}
+FIXTURE changed_kinds {'camera': 8, 'domain': 1, 'server': 6, 'stream': 3}
+  + 30000013-0075-4000-8000-000000000002 kind=det name=Маскирование людей 1
+  + 30000013-0076-4000-8000-000000000002 kind=det name=Маскирование людей 2
+  + 30000013-0077-4000-8000-000000000002 kind=det name=Маскирование людей 3
+  + 30000038-0081-4000-8000-000000000001 kind=det name=Движение (встроенное) 1
+  + 30000038-0081-4000-8000-000000000002 kind=det name=Движение (встроенное) 2
+  + 30000044-0081-4000-8000-000000000001 kind=det name=Лица (встроенные)
+  + 30000331-0000-4000-8000-000000000000 kind=camera name=Sony — склад
+  + 30000331-0001-4000-8000-000000000000 kind=stream name=Основной
+  + 30000331-0002-4000-8000-000000000000 kind=stream name=Второй
+  + 30000332-0000-4000-8000-000000000000 kind=camera name=Карта захвата YUAN
+  + 30000332-0001-4000-8000-000000000000 kind=stream name=Основной
+  + 30000332-0002-4000-8000-000000000000 kind=stream name=Второй
+  + 30000333-0000-4000-8000-000000000000 kind=camera name=Панорама — холл
+  + 30000333-0001-4000-8000-000000000000 kind=stream name=Основной
+  + 30000333-0002-4000-8000-000000000000 kind=stream name=Второй
+FIXTURE sections_changed accessKeys,kinds,profiles,reference,stand,streamAccounts,units
+PROFILES count 27->27 added=0 removed=0
+  ~ vms.acs/1 version=1.2->1.3
+  ~ vms.archive/1 version=1.2->1.3
+  ~ vms.camera/1 version=1.10->1.17
+  ~ vms.detector/1 version=1.11->1.16
+  ~ vms.domain.export/1 version=1.0->1.1
+  ~ vms.domain.ptz/1 version=1.0->1.1
+  ~ vms.domain.storage/1 version=1.0->1.1
+  ~ vms.domain.time/1 version=1.0->1.1
+  ~ vms.domain.video/1 version=1.0->1.1
+  ~ vms.edge/1 version=1.3->1.4
+  ~ vms.pos/1 version=1.3->1.8
+  ~ vms.ptz/1 version=1.4->1.6
+  ~ vms.server/1 version=1.5->1.9
+  ~ vms.stream/1 version=1.3->1.4
+  ~ vms.volume/1 version=1.6->1.9
+  ~ vms.webserver/1 version=1.1->1.2
+REFERENCE capabilities
+  ~ features
+  ~ operations
+REFERENCE top_level
+  ~ capabilities.features
+  ~ capabilities.operations
+  ~ limits.fileTypes
+  ~ ruleChecks
+  ~ ruleFeatures
+  ~ templateVars
+SNAPSHOT openapi new_sha256=3a22fed5bf87861a273725c13c52638049da42c6df0ed98ae4af08cb79197fd5 current_matches=True
+SNAPSHOT fixture new_sha256=a0b55fc2cb4354dbc3113e99c90163e2d7e5fb0466418e034fe9464bcd20c9d9 current_matches=True
+SNAPSHOT reference new_sha256=8ee6c70289d731f9c2dd5d8f27409124a6ecfc14a6d1253a210f03e6c6b39627 current_matches=True

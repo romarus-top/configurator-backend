@@ -1,0 +1,35 @@
+consolem api/requests: файлов 209 -> 368; ответов (-response.md) 71 -> 173
+наших запросов в api/requests: 29
+ответ был уже на 599fce7: 0
+ответ появился после 599fce7: 16
+  + 2026-11-13-220640Z-ngp-stream-elsewhere-responses-request.md
+  + 2026-11-13-220641Z-ngp-file-origin-request.md
+  + 2026-11-14-193101Z-ngp-partial-profile-request.md
+  + 2026-11-14-195811Z-ngp-writable-without-patch-request.md
+  + 2026-11-14-234408Z-ngp-stream-stop-in-finally-request.md
+  + 2026-11-15-072855Z-ngp-discovery-without-can-request.md
+  + 2026-11-15-204822Z-ngp-fixture-version-request.md
+  + 2026-11-16-105437Z-ngp-idempotency-key-body-request.md
+  + 2026-11-16-105437Z-ngp-operation-undo-scope-request.md
+  + 2026-11-17-074420Z-ngp-delete-revert-scope-request.md
+  + 2026-11-19-100935Z-ngp-undo-toast-race-request.md
+  + 2026-11-19-111531Z-ngp-format-result-request.md
+  + 2026-11-19-111532Z-ngp-rename-without-writable-request.md
+  + 2026-11-19-134154Z-ngp-card-draft-hides-rename-request.md
+  + 2026-11-21-174500Z-ngp-startup-503-retry-request.md
+  + 2026-11-30-113736Z-ngp-pin-599fce7-tests-request.md
+в consolem есть, ответа нет: 0
+в consolem нет (не перенесены владельцем): 13
+  ! 2026-11-30-150535Z-ngp-1.3b-new-caps-request.md
+  ! 2026-12-01-145218Z-ngp-2.1-archive-export-request.md
+  ! 2026-12-01-192007Z-ngp-pos-source-fixture-request.md
+  ! 2026-12-02-175609Z-ngp-edge-gaps-unknown-request.md
+  ! 2026-12-05-115658Z-ngp-stop-discovery-other-client-request.md
+  ! 2026-12-05-203041Z-ngp-discovery-single-domain-request.md
+  ! 2026-12-06-113040Z-ngp-access-groups-request.md
+  ! 2026-12-06-225319Z-ngp-policy-privacy-mask-request.md
+  ! 2026-12-07-133501Z-ngp-access-clusters-login-request.md
+  ! 2026-12-07-204606Z-ngp-rule-features-tests-request.md
+  ! 2026-12-07-231122Z-ngp-rules-without-runtime-request.md
+  ! 2026-12-08-154757Z-ngp-rule-macro-rights-request.md
+  ! 2026-12-08-191729Z-ngp-webui-rules-undeclared-request.md
