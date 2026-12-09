@@ -1,0 +1,52 @@
+base  simulate_caps.p34-base.out.txt: # строк PASS 262, FAIL 16, SKIP 314; 236 с
+plan  simulate_caps.p34-plan.out.txt: # строк PASS 269, FAIL 18, SKIP 305; 241 с
+
+изменилось строк: 28
+PASS -> —     ?                          Неподдержанные операции отвечают 404 NO_ROUTE — 68
+PASS -> —     ?                          Ответы соответствуют openapi.json — 5804 ответов и сообщений потока
+—    -> PASS  ?                          Неподдержанные операции отвечают 404 NO_ROUTE — 59
+—    -> PASS  ?                          Ответы соответствуют openapi.json — 5866 ответов и сообщений потока
+SKIP -> —     api-agents.js:42           Агенты: событие failed запускает правило, повтор неудачных — нечего повторять — система не умеет: kind:agent.agent, retryRuleFire, listRuleFires, setM
+—    -> SKIP  api-agents.js:42           Агенты: событие failed запускает правило, повтор неудачных — нечего повторять — система не умеет: kind:agent.agent, retryRuleFire, listRuleFires
+SKIP -> —     api-archive.js:429         По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт — система не объявила операцию getSchedule; тест не на
+—    -> PASS  api-archive.js:429         По расписанию: recordScheduleId обязателен, неизвестный — отказ; расписание сняли — запись ждёт
+SKIP -> —     api-automation.js:1075     Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект — система не объявила операцию getMode
+—    -> PASS  api-automation.js:1075     Режим: off и builtin есть у каждого; встроен один — «Обслуживание»; «Обычная работа» — modeId null, а не объект
+SKIP -> —     api-automation.js:1089     Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет — система не объяв
+—    -> PASS  api-automation.js:1089     Режим: расписания не пересекаются — 409 SCHEDULE_OVERLAP с режимом и первым пересечением; режим только вручную пересечения не имеет
+SKIP -> —     api-automation.js:1183     Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены — система не объя
+—    -> PASS  api-automation.js:1183     Запись режима без off (прежний клиент) оставляет прежний off; три минуты пересечения не пропускаются; сутки часов дают события смены
+SKIP -> —     api-automation.js:1512     Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm с
+—    -> PASS  api-automation.js:1512     Команды камеры для правил (профиль vms.camera/1 1.10): export с агентом, режимами, файлом и отметками; export.stop; enable; disable без срока; alarm с
+SKIP -> —     api-automation.js:909      События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание — система не объявила операцию 
+—    -> FAIL  api-automation.js:909      События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание — POST /rules → 422 NOT_SUPPORT
+SKIP -> —     api-journal.js:167         Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0) — система не умеет: feature:journalSearch, featur
+—    -> SKIP  api-journal.js:167         Журнал: аудит — секреты не попадают в запись и в CSV; каждое удаление — своя запись с именем (0.9.0) — система не умеет: feature:journalSearch, featur
+FAIL -> —     api-read.js:161            Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream",
+—    -> FAIL  api-read.js:161            Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream",
+SKIP -> —     api-rules.js:125           Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422 — система не объявила операцию createSchedule; те
+—    -> PASS  api-rules.js:125           Расписание «только здесь» у правила: владелец — правило, удаляется вместе с ним; владельца нет — 422
+SKIP -> —     api-rules.js:209           Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN — система не объявила операцию createSc
+—    -> PASS  api-rules.js:209           Расписания: создать, сохранить, удалить — где использовалось, переходит на «Никогда»; встроенные — 409 BUILTIN
+SKIP -> —     api-rules.js:242           Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии — система не объявила операцию getMo
+—    -> FAIL  api-rules.js:242           Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии — PUT /rules/70000001-0000-4000-8000
+
+FAIL в plan:
+  api-automation.js:783      «Или» между условиями: condLogic any — достаточно одного, all — нужны все; ни одно не выполнено — запуск пропущен — POST /rules → 422 NOT_SUPPORTED Си
+  api-devices.js:423         Адрес RTSP у потока (vms.stream/1 1.3): необязательный, хранится и правится; у камеры остаётся свой — TypeError: Cannot read properties of undefined (
+  api-read.js:161            Возможности системы: объявлены в справочниках, как в наборе; обязательный минимум есть — как в наборе: {"operations":["getMe","getReference","stream",
+  api-automation.js:340      Детектор на время и проверка архива: в каталоге, сохраняются, выполняются в запуске — TypeError: Cannot read properties of undefined (reading 'ruleAct
+  api-automation.js:353      Детектор на время и проверка архива: границы и пустое окно — 422 RULE_INVALID, выключенное хранится — ответ: 422 NOT_SUPPORTED вместо 422 RULE_INVALID
+  api-storage.js:349         Диски сервера: freeBytes — не больше размера диска; новый том уменьшает его на свой объём — создан volume: [["NOT_SUPPORTED","/kind"]] вместо []
+  api-devices.js:123         Добавить из найденного: строка уходит из итога поиска, MAC — из находки — TypeError: Cannot read properties of undefined (reading 'ip')     at test.ne
+  ?                          Каждая объявленная операция покрыта тестами — без тестов: DELETE /units/{uid}/discovery
+  api-automation.js:936      Новые события видов: объявлены в описаниях, принимаются /test/events, запускают правило; уточнение presence — строго — POST /rules → 422 NOT_SUPPORTED
+  api-devices.js:202         Поиск в сети: найденное по одному в своём порядке, итог заменяет прежний; во время — 409; остановка — начат, прежний итог сброшен, первая находка — ср
+  api-read.js:237            Поиск в сети: последний итог домена — найденные устройства; домен без поиска — idle — TypeError: Cannot read properties of undefined (reading 'domainI
+  api-pages.js:546           Поиск в сети: страницы у candidates — TypeError: Cannot read properties of undefined (reading 'domainId')     at test.needs [as fn] (file:///home/roma
+  api-automation.js:1343     Поля событий face.list и plate.list (camera 1.8): age, gender, temperature, liveness; vehicleMake, vehicleColor, vehicleType; правило ловит по ним — P
+  api-automation.js:366      Проверка архива: камере без записи нечего проверять — шаг не выполнен, правило не годится — POST /rules → 422 NOT_SUPPORTED Система этого не исполняет
+  api-rules.js:242           Режимы объекта: список целиком с версией; системный не удалить; удалённый уходит из условий; текущий — без версии — PUT /rules/70000001-0000-4000-8000
+  api-automation.js:909      События сервера (1.4): license.ok — пара license.lost; sched.edge с scheduleId — правило слышит только своё расписание — POST /rules → 422 NOT_SUPPORT
+  api-automation.js:1040     Что система не объявила в reference.ruleFeatures, того включённое правило не получает: 422 NOT_SUPPORTED — эталонный набор объявляет все три
+  api-automation.js:832      Шаг check: цель, вид и глубина проверяются — 422 RULE_INVALID у включённого, выключенное хранится — нет цели: 422 NOT_SUPPORTED вместо 422 RULE_INVALI
