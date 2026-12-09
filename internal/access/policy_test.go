@@ -1,6 +1,7 @@
 package access
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -36,13 +37,31 @@ func TestPolicyFromNGP(t *testing.T) {
 	got := PolicyFromNGP(ngpPolicies())
 	want := Policy{
 		PwdMinLength: 8, PwdComplexity: "password", LockAfterFails: 5, LockMinutes: 30, RememberMe: true,
-		ClientIPAllow: []IPRange{{Address: "10.0.0.0", Prefix: 8}}, PrivacyMask: "mosaic",
+		ClientIPAllow: []IPRange{{Address: "10.0.0.0", Prefix: 8}},
 	}
 	if got.PwdMinLength != want.PwdMinLength || got.PwdComplexity != want.PwdComplexity || got.LockAfterFails != 5 ||
-		got.LockMinutes != 30 || !got.RememberMe || got.SingleLogon || got.PrivacyMask != "mosaic" ||
+		got.LockMinutes != 30 || !got.RememberMe || got.SingleLogon ||
 		len(got.ClientIPAllow) != 1 || got.ClientIPAllow[0] != want.ClientIPAllow[0] ||
 		got.LoginMinLength != 0 || got.LoginMinDigits != 0 || got.LoginNotRoleName {
 		t.Fatalf("PolicyFromNGP = %+v", got)
+	}
+}
+
+// Контракт 0.73.0 снял privacyMask из AccessPolicy, а twoFactor необязателен: «нет поля — off».
+// Ответ не должен нести ни то, ни другое (приёмка пина c7fa9de, находка П0-4).
+func TestPolicyJSONHasNoPrivacyMaskAndTwoFactor(t *testing.T) {
+	raw, err := json.Marshal(PolicyFromNGP(ngpPolicies()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"privacyMask", "twoFactor"} {
+		if _, ok := fields[name]; ok {
+			t.Fatalf("в ответе политики есть %s: %s", name, raw)
+		}
 	}
 }
 
@@ -73,7 +92,7 @@ func TestPolicyPatchKeepsOtherFields(t *testing.T) {
 }
 
 func TestPolicyPatchNoop(t *testing.T) {
-	_, changed, err := PatchPolicy(ngpPolicies(), []byte(`{"pwdMinLength":8,"privacyMask":"mosaic","loginMinLength":0}`))
+	_, changed, err := PatchPolicy(ngpPolicies(), []byte(`{"pwdMinLength":8,"twoFactor":"off","loginMinLength":0}`))
 	if err != nil || changed {
 		t.Fatalf("PatchPolicy без изменений: %v, changed=%v", err, changed)
 	}
@@ -83,7 +102,7 @@ func TestPolicyPatchNoop(t *testing.T) {
 // отличается от единственного, которое бакенд отдаёт.
 func TestPolicyUnsupportedField422(t *testing.T) {
 	for body, field := range map[string]string{
-		`{"privacyMask":"black"}`:                "privacyMask",
+		`{"twoFactor":"admins"}`:                 "twoFactor",
 		`{"loginMinLength":6}`:                   "loginMinLength",
 		`{"loginMinDigits":2}`:                   "loginMinDigits",
 		`{"loginNotRoleName":true}`:              "loginNotRoleName",
@@ -109,8 +128,10 @@ func TestPolicyPatchValidation(t *testing.T) {
 		`{"clientIpAllow":[{"address":"300.1.1.1","prefix":8}]}`: "clientIpAllow/0/address",
 		`{"clientIpAllow":[{"address":"10.0.0.1","prefix":33}]}`: "clientIpAllow/0/prefix",
 		`{"clientIpAllow":[{"address":"10.0.0.1","prefix":0}]}`:  "clientIpAllow/0/prefix",
-		`{"unknown":1}`:        "unknown",
-		`{"pwdMinLength":"8"}`: "pwdMinLength",
+		`{"unknown":1}`:            "unknown",
+		`{"privacyMask":"mosaic"}`: "privacyMask",
+		`{"twoFactor":"x"}`:        "twoFactor",
+		`{"pwdMinLength":"8"}`:     "pwdMinLength",
 	}
 	for body, field := range cases {
 		_, _, err := PatchPolicy(ngpPolicies(), []byte(body))

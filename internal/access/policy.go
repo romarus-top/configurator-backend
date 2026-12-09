@@ -38,17 +38,14 @@ type Policy struct {
 	SingleLogon      bool      `json:"singleLogon"`
 	RememberMe       bool      `json:"rememberMe"`
 	ClientIPAllow    []IPRange `json:"clientIpAllow"`
-	PrivacyMask      string    `json:"privacyMask"`
 	LoginMinLength   int64     `json:"loginMinLength"`
 	LoginMinDigits   int64     `json:"loginMinDigits"`
 	LoginNotRoleName bool      `json:"loginNotRoleName"`
 }
 
 // Поля без источника в NGP (Н-147): бакенд отдаёт одно значение — умолчание контракта — и
-// принимает в PATCH только его.
-const (
-	fixedPrivacyMask = "mosaic"
-)
+// принимает в PATCH только его. privacyMask снят из AccessPolicy в 0.73.0; twoFactor необязателен
+// («нет поля — off»), поэтому ответ его не несёт, а PATCH принимает только off.
 
 // complexities — pwdComplexity контракта ↔ complexity_requirements NGP
 // (../ngp.axxon/BL/bl.grpc.proto/axxonsoft/bl/security/Policies.proto:40-48). Семантика NGP строже
@@ -61,7 +58,7 @@ var complexities = map[string]ngp.PasswordComplexity{
 // PolicyFromNGP проецирует GetPolicies в поля контракта. singleLogon — forbid_multiple_user_sessions
 // как есть: NGP отклоняет новый вход, контракт обещает закрыть прежний (Н-147, решение В-141).
 func PolicyFromNGP(p ngp.Policies) Policy {
-	out := Policy{PrivacyMask: fixedPrivacyMask, ClientIPAllow: []IPRange{}, RememberMe: true, PwdComplexity: "none"}
+	out := Policy{ClientIPAllow: []IPRange{}, RememberMe: true, PwdComplexity: "none"}
 	if pp := p.Password; pp != nil {
 		out.PwdMinLength = pp.MinimumPasswordLength
 		for name, value := range complexities {
@@ -108,7 +105,7 @@ type policyPatch struct {
 	SingleLogon      *bool      `json:"singleLogon"`
 	RememberMe       *bool      `json:"rememberMe"`
 	ClientIPAllow    *[]IPRange `json:"clientIpAllow"`
-	PrivacyMask      *string    `json:"privacyMask"`
+	TwoFactor        *string    `json:"twoFactor"`
 	LoginMinLength   *int64     `json:"loginMinLength"`
 	LoginMinDigits   *int64     `json:"loginMinDigits"`
 	LoginNotRoleName *bool      `json:"loginNotRoleName"`
@@ -176,8 +173,8 @@ func PatchPolicy(cur ngp.Policies, body []byte) (ngp.Policies, bool, error) {
 			return cur, false, invalidField("pwdComplexity", "pwdComplexity вне перечня none, password, userAndPassword")
 		}
 	}
-	if patch.PrivacyMask != nil && *patch.PrivacyMask != "mosaic" && *patch.PrivacyMask != "black" {
-		return cur, false, invalidField("privacyMask", "privacyMask вне перечня mosaic, black")
+	if patch.TwoFactor != nil && *patch.TwoFactor != "off" && *patch.TwoFactor != "admins" {
+		return cur, false, invalidField("twoFactor", "twoFactor вне перечня off, admins")
 	}
 	var ranges []IPRange
 	if patch.ClientIPAllow != nil {
@@ -203,8 +200,8 @@ func PatchPolicy(cur ngp.Policies, body []byte) (ngp.Policies, bool, error) {
 	}
 	// Поля без источника — после проверок схемы: значение вне схемы — 422 VALIDATION_FAILED.
 	switch {
-	case patch.PrivacyMask != nil && *patch.PrivacyMask != fixedPrivacyMask:
-		return cur, false, notSupportedField("privacyMask")
+	case patch.TwoFactor != nil && *patch.TwoFactor != "off":
+		return cur, false, notSupportedField("twoFactor")
 	case patch.LoginMinLength != nil && *patch.LoginMinLength != 0:
 		return cur, false, notSupportedField("loginMinLength")
 	case patch.LoginMinDigits != nil && *patch.LoginMinDigits != 0:
