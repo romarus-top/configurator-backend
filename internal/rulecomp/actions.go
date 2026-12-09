@@ -6,6 +6,10 @@ import (
 )
 
 func (c *compiler) compileActionRules(step map[string]any) ([]*logic.MacroRule, *Issue) {
+	if source := text(step, "source"); source != "" && !ExecutableAction(source, text(step, "action")) {
+		// Действие системы из fixturePatch объявлено без исполнения (поправка к ADR-023): в макрос не идёт.
+		return nil, nil
+	}
 	if text(step, "source") == "rule" && text(step, "action") == "runrule" {
 		// runrule — InvokeMacroAction: docs/dev-notes/ngp-ответы-3.3.md:113.
 		action := &logic.Action{Type: &logic.Action_Macro{Macro: &logic.InvokeMacroAction{Macro: text(step, "ruleId")}}}

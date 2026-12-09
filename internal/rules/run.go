@@ -215,7 +215,12 @@ func runBlock(record Record, idx *index.Index) map[string]any {
 
 func issueMessage(issue rulecomp.Issue) map[string]any {
 	if code, _ := issue.Params["code"].(string); code != "" {
-		params, _ := issue.Params["params"].(map[string]any)
+		params, ok := issue.Params["params"].(map[string]any)
+		if !ok && issue.Params["params"] != nil {
+			// params упорядоченной структурой (rulecomp.checkParamIssue): в сообщение — те же поля.
+			raw, _ := json.Marshal(issue.Params["params"])
+			_ = json.Unmarshal(raw, &params)
+		}
 		if params == nil {
 			params = map[string]any{}
 		}

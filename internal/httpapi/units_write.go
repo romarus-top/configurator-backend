@@ -733,10 +733,16 @@ type deletedFailed struct {
 func renderDeletedObjects(op oprec.Op) map[string]any {
 	done := []string{}
 	failed := []deletedFailed{}
+	rows := []oprec.Item{}
 	for _, item := range append(slices.Clone(op.Pre), op.Items...) {
-		if item.Row == nil {
-			continue
+		if item.Row != nil {
+			rows = append(rows, item)
 		}
+	}
+	// Порядок строк запроса: каскад дочернего объекта лежит в Pre, но идёт после строки родителя
+	// (../consolem/tests/api-bulk.js:28).
+	slices.SortStableFunc(rows, func(a, b oprec.Item) int { return *a.Row - *b.Row })
+	for _, item := range rows {
 		if item.State == "ok" {
 			done = append(done, item.TargetID)
 			continue

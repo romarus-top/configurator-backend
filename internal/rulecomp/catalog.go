@@ -4,6 +4,7 @@ package rulecomp
 import (
 	_ "embed"
 	"encoding/json"
+	"sync"
 	"sync/atomic"
 )
 
@@ -44,9 +45,10 @@ type ControlCatalog struct {
 }
 
 type CheckCatalog struct {
-	What       string   `json:"what"`
-	Implements []string `json:"implements,omitempty"`
-	Depth      bool     `json:"depth,omitempty"`
+	What       string           `json:"what"`
+	Implements []string         `json:"implements,omitempty"`
+	Depth      bool             `json:"depth,omitempty"`
+	Fields     []map[string]any `json:"fields,omitempty"`
 }
 
 type TargetCatalog struct {
@@ -63,6 +65,7 @@ type TemplateVariable struct {
 	Kinds  []string `json:"kinds,omitempty"`
 	Format bool     `json:"format,omitempty"`
 	Source string   `json:"source,omitempty"`
+	Checks []string `json:"checks,omitempty"`
 }
 
 type Text struct {
@@ -92,6 +95,9 @@ func Catalog() CatalogData {
 	return catalog
 }
 
+// builtin — разобранный встроенный справочник для чтения; менять его нельзя.
+var builtin = sync.OnceValue(Builtin)
+
 // Builtin — встроенный справочник среза без подмены.
 func Builtin() CatalogData {
 	var catalog CatalogData
@@ -117,8 +123,11 @@ func SetOverride(catalog *CatalogData) {
 
 // Restrict сужает справочник base по fixturePatch набора (ADR-023; C/tests/api-automation.js:28-32).
 // Снимается только то, что patch убрал из набора fixture: событие или действие вида (kinds[].events,
-// kinds[].actions) и элемент reference.rule*, которые есть в наборе и которых нет в patch. Добавить
-// своё исполнение patch не может: у NGP его нет (П-33-3). nil — patch справочник правил не трогает.
+// kinds[].actions) и элемент reference.rule*, которые есть в наборе и которых нет в patch. Исполнения
+// patch не добавляет: у NGP его нет (П-33-3). Но действие системы, проверку и переменную шаблона
+// из patch, которых нет в base, справочник объявляет без
+// исполнения (поправка к ADR-023, Р-5, 1 = Б): правило с ними проходит проверку по fields каталога,
+// а в макрос NGP такой шаг не попадает (Executable). nil — patch справочник правил не трогает.
 func Restrict(base CatalogData, fixture, patch json.RawMessage) (*CatalogData, error) {
 	if len(patch) == 0 {
 		return nil, nil
@@ -179,6 +188,8 @@ func Restrict(base CatalogData, fixture, patch json.RawMessage) (*CatalogData, e
 	}
 	if names, ok := gone("ruleActions", "action"); ok {
 		out.Reference.RuleActions = filter(base.Reference.RuleActions, func(a SystemAction) bool { return !names[a.Action] })
+		out.Reference.RuleActions = append(out.Reference.RuleActions, extension[SystemAction](ref["ruleActions"],
+			func(a SystemAction) string { return a.Source + "." + a.Action }, base.Reference.RuleActions)...)
 	}
 	if names, ok := gone("ruleConditions", "kind"); ok {
 		out.Reference.RuleConditions = filter(base.Reference.RuleConditions, func(c ConditionCatalog) bool { return !names[c.Kind] })
@@ -188,12 +199,16 @@ func Restrict(base CatalogData, fixture, patch json.RawMessage) (*CatalogData, e
 	}
 	if names, ok := gone("ruleChecks", "what"); ok {
 		out.Reference.RuleChecks = filter(base.Reference.RuleChecks, func(c CheckCatalog) bool { return !names[c.What] })
+		out.Reference.RuleChecks = append(out.Reference.RuleChecks, extension[CheckCatalog](ref["ruleChecks"],
+			func(c CheckCatalog) string { return c.What }, base.Reference.RuleChecks)...)
 	}
 	if names, ok := gone("ruleFeatures", ""); ok {
 		out.Reference.RuleFeatures = filter(base.Reference.RuleFeatures, func(v string) bool { return !names[v] })
 	}
 	if names, ok := gone("templateVars", "name"); ok {
 		out.Reference.TemplateVars = filter(base.Reference.TemplateVars, func(v TemplateVariable) bool { return !names[v.Name] })
+		out.Reference.TemplateVars = append(out.Reference.TemplateVars, extension[TemplateVariable](ref["templateVars"],
+			func(v TemplateVariable) string { return v.Name }, base.Reference.TemplateVars)...)
 	}
 	if raw, ok := ref["ruleTargets"]; ok {
 		var targets, targets0 struct {
@@ -220,6 +235,41 @@ func Restrict(base CatalogData, fixture, patch json.RawMessage) (*CatalogData, e
 		return nil, nil
 	}
 	return &out, nil
+}
+
+// extension — элементы раздела patch, которых нет в base: служебный режим объявляет их без исполнения.
+// Тест перечисляет в patch и элементы набора без изменений и ждёт, что они объявлены
+// (../consolem/tests/api-automation.js:150, :157), поэтому сравнения с набором нет.
+func extension[T any](patch json.RawMessage, key func(T) string, base []T) []T {
+	var rows []json.RawMessage
+	if json.Unmarshal(patch, &rows) != nil {
+		return nil
+	}
+	inBase := map[string]bool{}
+	for _, item := range base {
+		inBase[key(item)] = true
+	}
+	var out []T
+	for _, raw := range rows {
+		var item T
+		if json.Unmarshal(raw, &item) != nil || inBase[key(item)] {
+			continue
+		}
+		inBase[key(item)] = true
+		out = append(out, item)
+	}
+	return out
+}
+
+// ExecutableAction сообщает, есть ли у действия системы (source, action) исполнение: оно во встроенном
+// справочнике. Действие, объявленное только fixturePatch, в макрос NGP не попадает.
+func ExecutableAction(source, action string) bool {
+	return containsFunc(builtin().Reference.RuleActions, func(a SystemAction) bool { return a.Source == source && a.Action == action })
+}
+
+// ExecutableCheck — то же для проверки шага check.
+func ExecutableCheck(what string) bool {
+	return containsFunc(builtin().Reference.RuleChecks, func(c CheckCatalog) bool { return c.What == what })
 }
 
 func kindID(kind map[string]json.RawMessage) string {

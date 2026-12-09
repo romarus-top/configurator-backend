@@ -150,6 +150,12 @@ class CheckManifestExtraRunsTests(unittest.TestCase):
         self.assertIn("required", text)
         self.assertIn("повтор", text)
 
+    def test_only(self):
+        self.assertEqual([], self.errors([
+            {"name": "one", "patch": "tests/acceptance/manifest.yaml", "required": ["a"], "only": "a"}]))
+        self.assertIn("only", "\n".join(self.errors([
+            {"name": "one", "patch": "tests/acceptance/manifest.yaml", "required": ["a"], "only": ""}])))
+
 
 if __name__ == "__main__":
     unittest.main()

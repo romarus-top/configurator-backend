@@ -21,7 +21,7 @@ func (p *patchRun) runStream(ctx context.Context, out *patchOutcome, idx *index.
 		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 		return
 	}
-	foreign, err := p.foreignPending(ctx, recs, []string{p.uid})
+	foreign, _, err := p.foreignPending(ctx, recs, []string{p.uid})
 	if err != nil {
 		out.problem = problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, err.Error())
 		return

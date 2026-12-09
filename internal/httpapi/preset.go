@@ -118,9 +118,12 @@ func (p *presetRun) run(ctx context.Context) (index.Entry, error) {
 		if recs[p.uid].Unknown {
 			return index.Entry{}, problem.New(http.StatusBadGateway, problem.CodeUpstreamUnavailable, "запись версии камеры в незнакомом формате")
 		}
-		foreign, err := p.foreignPending(ctx, recs, []string{p.uid})
+		foreign, opHeld, err := p.foreignPending(ctx, recs, []string{p.uid})
 		if err != nil {
 			return index.Entry{}, err
+		}
+		if opHeld {
+			return index.Entry{}, busyProblem(p.uid)
 		}
 		if !stale && !foreign {
 			held, conflict, err := p.w.Versions.Acquire(ctx, p.w.NGP, recs, []string{p.uid}, p.owner)
@@ -135,9 +138,7 @@ func (p *presetRun) run(ctx context.Context) (index.Entry, error) {
 			}
 		}
 		if time.Now().After(busyUntil) || attempt > 50 {
-			pr := problem.New(http.StatusConflict, problem.CodeBusy, "Объект правит другой запрос, повторите")
-			pr.Params = map[string]any{"targetId": p.uid}
-			return index.Entry{}, pr
+			return index.Entry{}, busyProblem(p.uid)
 		}
 		select {
 		case <-ctx.Done():

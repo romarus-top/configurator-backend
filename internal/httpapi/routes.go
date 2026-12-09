@@ -29,7 +29,7 @@ func handlers(conn *ngp.Conn, sessions Sessions, tests TestSupport, hub *sse.Hub
 		catalog = kinds.Default()
 	}
 	h := map[string]http.Handler{
-		"getReference":    getReference(accessService),
+		"getReference":    getReference(accessService, syncRuleCatalog(rulesService)),
 		"stream":          warmOnStream(hub.Handler(), source, sessions),
 		"putStreamWatch":  hub.WatchHandler(),
 		"getTreeChildren": getTreeChildren(source, sessions),
@@ -184,4 +184,12 @@ func (rt *router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func noRoute(method, path string) *problem.Problem {
 	return problem.New(http.StatusNotFound, problem.CodeNoRoute,
 		method+" "+path+": такой операции нет")
+}
+
+// syncRuleCatalog — сверка справочника правил с SharedKV для GET /reference; без службы правил — nil.
+func syncRuleCatalog(service *rules.Service) func(context.Context) error {
+	if service == nil {
+		return nil
+	}
+	return service.SyncCatalog
 }

@@ -5,10 +5,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"slices"
 	"testing"
 
 	"configurator-backend/api"
 	"configurator-backend/internal/caps"
+	"configurator-backend/internal/rulecomp"
 )
 
 func getReferenceBody(t *testing.T) map[string]json.RawMessage {
@@ -128,5 +130,32 @@ func TestReferenceRuleCatalogIsSlice(t *testing.T) {
 	}
 	if !reflect.DeepEqual(targets.Areas, []string{"folder", "domain"}) {
 		t.Errorf("ruleTargets.areas = %v; server не объявляем (план 3.3, раздел 2.3)", targets.Areas)
+	}
+}
+
+// Справочник правил в GET /reference — текущий, с подменой сброса стенда (fixturePatch, ADR-023),
+// а не собранный при старте: иначе проверка правил и объявленное расходятся (Р10, api-automation.js:883).
+func TestReferenceShowsRuleCatalogOverride(t *testing.T) {
+	table, err := caps.Load(api.OpenAPI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := New(Deps{Caps: table, Sessions: stubSessions{}})
+	catalog := rulecomp.Builtin()
+	catalog.Reference.RuleChecks = append(catalog.Reference.RuleChecks, rulecomp.CheckCatalog{What: "online"})
+	rulecomp.SetOverride(&catalog)
+	t.Cleanup(func() { rulecomp.SetOverride(nil) })
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/reference", nil))
+	var m map[string]json.RawMessage
+	if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+		t.Fatal(err)
+	}
+	var checks []rulecomp.CheckCatalog
+	if err := json.Unmarshal(m["ruleChecks"], &checks); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(checks, func(c rulecomp.CheckCatalog) bool { return c.What == "online" }) {
+		t.Fatalf("ruleChecks без подмены: %s", m["ruleChecks"])
 	}
 }

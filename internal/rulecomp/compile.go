@@ -162,6 +162,10 @@ func (c *compiler) compileRule(step map[string]any) ([]*logic.MacroRule, *Issue)
 		}
 		return []*logic.MacroRule{{Type: &logic.MacroRule_Wait{Wait: wait}}}, nil
 	case "check":
+		if !ExecutableCheck(text(step, "what")) && containsFunc(Catalog().Reference.RuleChecks, func(k CheckCatalog) bool { return k.What == text(step, "what") }) {
+			// Проверка из fixturePatch объявлена без исполнения (поправка к ADR-023): в макрос не идёт.
+			return nil, nil
+		}
 		resolved, e := resolveTarget(step["target"], c.idx, "steps")
 		if e != nil {
 			return nil, e

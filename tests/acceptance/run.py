@@ -558,6 +558,10 @@ def main(argv=None):
             extra = extra_run(manifest, args.prototype, args.extra_run)
             api, tests = build_extra_copy(
                 api, tests, ROOT / extra["patch"], ROOT / ".run" / "extra" / extra["name"])
+            # only — тест или файл, которым ограничен прогон (?only=, как ACCEPT_ONLY): наложению нужен
+            # только он, а полный прогон на другом наборе удвоил бы время приёмки (К8 доводки 0.11.1).
+            if extra.get("only"):
+                os.environ["ACCEPT_ONLY"] = extra["only"]
         baseline_path = _baseline_path(manifest, current, args.manifest)
         baseline = parse_report(baseline_path.read_text(encoding="utf-8"))
         accepted_before = [] if extra else _accepted_before(manifest, args.prototype)

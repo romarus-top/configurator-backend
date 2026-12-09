@@ -303,9 +303,13 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 				return nil
 			}
 		}
-		foreign, err := p.foreignPending(ctx, recs, targets)
+		foreign, opHeld, err := p.foreignPending(ctx, recs, targets)
 		if err != nil {
 			return err
+		}
+		if opHeld {
+			out.problem = busyProblem(p.uid)
+			return nil
 		}
 		if !stale && !foreign {
 			// Шаг 3: версия.
@@ -345,9 +349,7 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 			}
 		}
 		if time.Now().After(busyUntil) || attempt > 50 {
-			pr := problem.New(http.StatusConflict, problem.CodeBusy, "Объект правит другой запрос, повторите")
-			pr.Params = map[string]any{"targetId": p.uid}
-			out.problem = pr
+			out.problem = busyProblem(p.uid)
 			return nil
 		}
 		select {
@@ -356,6 +358,13 @@ func (p *patchRun) run(ctx context.Context, out *patchOutcome) error {
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
+}
+
+// busyProblem — 409 BUSY с объектом, который занят.
+func busyProblem(uid string) *problem.Problem {
+	pr := problem.New(http.StatusConflict, problem.CodeBusy, "Объект правит другой запрос, повторите")
+	pr.Params = map[string]any{"targetId": uid}
+	return pr
 }
 
 func (p *patchRun) runVolume(ctx context.Context, out *patchOutcome, idx *index.Index, cached index.Entry) error {
@@ -495,7 +504,10 @@ func (p *patchRun) readFresh(ctx context.Context, idx *index.Index, targets []st
 	return observed.Records, fresh, len(observed.Stale) > 0, nil
 }
 
-func (p *patchRun) foreignPending(ctx context.Context, recs map[string]unitver.Record, targets []string) (bool, error) {
+// foreignPending сообщает, держит ли цели чужой захват. opHeld — захват операции (op/<id>): его не ждут,
+// а сразу отвечают 409 BUSY (../consolem/api/BACKEND.md:117; Р-5, 2 = А). Короткий захват одиночной
+// правки ждётся до BusyWait.
+func (p *patchRun) foreignPending(ctx context.Context, recs map[string]unitver.Record, targets []string) (foreign, opHeld bool, err error) {
 	for _, uid := range targets {
 		rec, ok := recs[uid]
 		if !ok {
@@ -503,15 +515,18 @@ func (p *patchRun) foreignPending(ctx context.Context, recs map[string]unitver.R
 		}
 		switch p.w.Versions.State(rec, p.owner) {
 		case unitver.PendingActive:
-			return true, nil
+			foreign = true
 		case unitver.PendingOp:
 			busy, err := p.w.Versions.OpBusy(ctx, p.w.NGP, rec, uid)
-			if err != nil || busy {
-				return busy, err
+			if err != nil {
+				return false, false, err
+			}
+			if busy {
+				return true, true, nil
 			}
 		}
 	}
-	return false, nil
+	return foreign, false, nil
 }
 
 // write — шаги 6–8 под своим захватом. Ошибок не возвращает: исход записан в out.

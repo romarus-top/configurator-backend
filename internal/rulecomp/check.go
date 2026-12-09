@@ -1,7 +1,11 @@
 package rulecomp
 
 import (
+	"encoding/json"
+	"maps"
+	"reflect"
 	"regexp"
+	"slices"
 )
 
 var templatePattern = regexp.MustCompile(`\{([^{}@]+)(?:@[^{}]*@)?\}`)
@@ -74,7 +78,7 @@ func Check(content Content, enabled bool, idx Index) []Issue {
 	if !hasAction(steps) {
 		addIssue(&issues, invalid("steps", "rule.noAction", nil))
 	}
-	checkSteps(steps, triggers, idx, &issues)
+	checkSteps(steps, triggers, idx, &issues, nil)
 	return issues
 }
 
@@ -182,17 +186,19 @@ func checkCondition(condition map[string]any, idx Index, issues *[]Issue) {
 	}
 }
 
-func checkSteps(steps []map[string]any, triggers []map[string]any, idx Index, issues *[]Issue) {
+// checkSteps проверяет шаги; scope — проверки (what) шагов check, в ветках которых лежат steps:
+// переменная шаблона с checks видна только в них (../consolem/tests/api-automation.js:897-902).
+func checkSteps(steps []map[string]any, triggers []map[string]any, idx Index, issues *[]Issue, scope []string) {
 	for _, step := range steps {
 		if control := text(step, "control"); control != "" {
-			checkControl(step, control, triggers, idx, issues)
+			checkControl(step, control, triggers, idx, issues, scope)
 			continue
 		}
-		checkAction(step, idx, issues)
+		checkAction(step, idx, issues, scope)
 	}
 }
 
-func checkControl(step map[string]any, control string, triggers []map[string]any, idx Index, issues *[]Issue) {
+func checkControl(step map[string]any, control string, triggers []map[string]any, idx Index, issues *[]Issue, scope []string) {
 	catalog := Catalog()
 	if !containsFunc(catalog.Reference.RuleControls, func(c ControlCatalog) bool { return c.Control == control }) {
 		addIssue(issues, notSupported("steps", "control.notDeclared", map[string]any{"control": control}))
@@ -200,8 +206,25 @@ func checkControl(step map[string]any, control string, triggers []map[string]any
 	}
 	if control == "check" {
 		what := text(step, "what")
-		if !containsFunc(catalog.Reference.RuleChecks, func(c CheckCatalog) bool { return c.What == what }) {
+		i := slices.IndexFunc(catalog.Reference.RuleChecks, func(c CheckCatalog) bool { return c.What == what })
+		if i < 0 {
 			addIssue(issues, notSupported("steps", "control.notDeclared", map[string]any{"control": control, "what": what}))
+			return
+		}
+		checkCheckParams(step, catalog.Reference.RuleChecks[i], issues)
+		if !ExecutableCheck(what) {
+			// Проверка, объявленная только fixturePatch (без исполнения): цель и ветки.
+			resolved, e := resolveTarget(step["target"], idx, "steps")
+			if e != nil {
+				addIssue(issues, *e)
+				return
+			}
+			if resolved.empty() {
+				addIssue(issues, invalid("steps", "control.noTarget", map[string]any{"what": what}))
+			}
+			inner := append(slices.Clip(scope), what)
+			checkSteps(objects(step["yes"]), triggers, idx, issues, inner)
+			checkSteps(objects(step["no"]), triggers, idx, issues, inner)
 			return
 		}
 	}
@@ -224,8 +247,8 @@ func checkControl(step map[string]any, control string, triggers []map[string]any
 		if event != nil {
 			checkTrigger(event, idx, issues)
 		}
-		checkSteps(objects(step["yes"]), triggers, idx, issues)
-		checkSteps(objects(step["no"]), triggers, idx, issues)
+		checkSteps(objects(step["yes"]), triggers, idx, issues, scope)
+		checkSteps(objects(step["no"]), triggers, idx, issues, scope)
 	case "check":
 		what := text(step, "what")
 		if what != "record" && what != "armed" {
@@ -257,8 +280,9 @@ func checkControl(step map[string]any, control string, triggers []map[string]any
 				addIssue(issues, invalid("steps", "control.noTarget", map[string]any{"what": what, "uid": folder.UID}))
 			}
 		}
-		checkSteps(objects(step["yes"]), triggers, idx, issues)
-		checkSteps(objects(step["no"]), triggers, idx, issues)
+		inner := append(slices.Clip(scope), what)
+		checkSteps(objects(step["yes"]), triggers, idx, issues, inner)
+		checkSteps(objects(step["no"]), triggers, idx, issues, inner)
 	}
 }
 
@@ -289,15 +313,21 @@ func hasAction(steps []map[string]any) bool {
 	return false
 }
 
-func checkAction(step map[string]any, idx Index, issues *[]Issue) {
+func checkAction(step map[string]any, idx Index, issues *[]Issue, scope []string) {
 	source := text(step, "source")
 	actionName := text(step, "action")
 	if source != "" {
-		declared := containsFunc(Catalog().Reference.RuleActions, func(a SystemAction) bool { return a.Source == source && a.Action == actionName })
-		if !declared || source != "rule" || actionName != "runrule" {
+		actions := Catalog().Reference.RuleActions
+		i := slices.IndexFunc(actions, func(a SystemAction) bool { return a.Source == source && a.Action == actionName })
+		switch {
+		case i < 0:
 			addIssue(issues, notSupported("steps", "action.notDeclared", map[string]any{"action": actionName, "source": source}))
-		} else if text(step, "ruleId") == "" {
-			addIssue(issues, invalid("steps", "action.field", map[string]any{"action": actionName, "field": "ruleId"}))
+		case ExecutableAction(source, actionName): // встроенное действие системы одно — rule.runrule
+			if text(step, "ruleId") == "" {
+				addIssue(issues, invalid("steps", "action.field", map[string]any{"action": actionName, "field": "ruleId"}))
+			}
+		default:
+			checkSystemFields(step, actions[i], issues, scope)
 		}
 		return
 	}
@@ -375,11 +405,11 @@ func checkAction(step map[string]any, idx Index, issues *[]Issue) {
 	}
 	for _, field := range []string{"text", "subject", "body", "url"} {
 		if value, ok := params[field].(string); ok {
-			checkTemplate(value, issues)
+			checkTemplate(value, issues, scope)
 		}
 	}
 	if value, ok := step["text"].(string); ok {
-		checkTemplate(value, issues)
+		checkTemplate(value, issues, scope)
 	}
 }
 
@@ -412,13 +442,14 @@ var actionParams = map[string]map[string]paramRule{
 	"service":       {"service": {}, "state": {enum: []string{"on", "off"}}},
 }
 
-func checkTemplate(value string, issues *[]Issue) {
+func checkTemplate(value string, issues *[]Issue, scope []string) {
 	catalog := Catalog()
 	for _, match := range templatePattern.FindAllStringSubmatch(value, -1) {
 		name := match[1]
 		known := false
 		for _, variable := range catalog.Reference.TemplateVars {
-			if variable.Name == name {
+			// Переменная с checks — итог проверки: видна только в ветках check этих проверок.
+			if variable.Name == name && (len(variable.Checks) == 0 || slices.ContainsFunc(variable.Checks, func(w string) bool { return slices.Contains(scope, w) })) {
 				known = true
 				break
 			}
@@ -436,4 +467,120 @@ func containsFunc[T any](values []T, ok func(T) bool) bool {
 		}
 	}
 	return false
+}
+
+// checkSystemFields проверяет действие системы, объявленное только справочником (с 0.54.0 вариант
+// открыт): поля шага — по fields каталога (../consolem/api/openapi.json, RuleActionField). Поля нет в
+// fields или значение вне enum — action.fieldNotDeclared; значение не по типу schema — VALIDATION_FAILED;
+// обязательного поля нет — action.field.
+func checkSystemFields(step map[string]any, action SystemAction, issues *[]Issue, scope []string) {
+	fields := fieldsByID(action.Fields)
+	for _, key := range slices.Sorted(maps.Keys(step)) {
+		if key == "source" || key == "action" {
+			continue
+		}
+		field, ok := fields[key]
+		if !ok {
+			addIssue(issues, notSupported("steps", "action.fieldNotDeclared", map[string]any{"action": action.Action, "field": key}))
+			continue
+		}
+		typed, inEnum := schemaAccepts(object(field["schema"]), step[key])
+		switch {
+		case !typed:
+			addIssue(issues, validation("steps", map[string]any{"action": action.Action, "field": key}))
+		case !inEnum:
+			addIssue(issues, notSupported("steps", "action.fieldNotDeclared", map[string]any{"action": action.Action, "field": key}))
+		}
+		if value, ok := step[key].(string); ok {
+			checkTemplate(value, issues, scope)
+		}
+	}
+	for _, id := range requiredFields(action.Fields) {
+		if value, ok := step[id]; !ok || value == nil || value == "" {
+			addIssue(issues, invalid("steps", "action.field", map[string]any{"action": action.Action, "field": id}))
+		}
+	}
+}
+
+// checkCheckParams — params шага check по reference.ruleChecks[].fields (с 0.64.0): параметра нет в
+// fields — NOT_SUPPORTED control.paramNotDeclared; значение не по schema или обязательного нет —
+// RULE_INVALID control.params.
+func checkCheckParams(step map[string]any, check CheckCatalog, issues *[]Issue) {
+	params := object(step["params"])
+	fields := fieldsByID(check.Fields)
+	for _, key := range slices.Sorted(maps.Keys(params)) {
+		field, ok := fields[key]
+		if !ok {
+			addIssue(issues, checkParamIssue("NOT_SUPPORTED", "control.paramNotDeclared", check.What, key))
+			continue
+		}
+		if typed, inEnum := schemaAccepts(object(field["schema"]), params[key]); !typed || !inEnum {
+			addIssue(issues, checkParamIssue("RULE_INVALID", "control.params", check.What, key))
+		}
+	}
+	for _, id := range requiredFields(check.Fields) {
+		if value, ok := params[id]; !ok || value == nil || value == "" {
+			addIssue(issues, checkParamIssue("RULE_INVALID", "control.params", check.What, id))
+		}
+	}
+}
+
+func fieldsByID(fields []map[string]any) map[string]map[string]any {
+	out := make(map[string]map[string]any, len(fields))
+	for _, field := range fields {
+		if id, ok := field["id"].(string); ok {
+			out[id] = field
+		}
+	}
+	return out
+}
+
+func requiredFields(fields []map[string]any) []string {
+	var out []string
+	for _, field := range fields {
+		id, _ := field["id"].(string)
+		if optional, _ := field["optional"].(bool); id != "" && !optional {
+			out = append(out, id)
+		}
+	}
+	return out
+}
+
+// schemaAccepts — подмножество JSON Schema полей каталога: type и enum. Нет schema — значение любое.
+func schemaAccepts(schema map[string]any, value any) (typed, inEnum bool) {
+	typed = true
+	switch schema["type"] {
+	case "string":
+		_, typed = value.(string)
+	case "integer":
+		_, typed = integer(value)
+	case "number":
+		switch value.(type) {
+		case float64, int, int64, json.Number:
+		default:
+			typed = false
+		}
+	case "boolean":
+		_, typed = value.(bool)
+	case "array":
+		_, typed = value.([]any)
+	case "object":
+		_, typed = value.(map[string]any)
+	}
+	enum, _ := schema["enum"].([]any)
+	if len(enum) == 0 {
+		return typed, true
+	}
+	return typed, slices.ContainsFunc(enum, func(v any) bool { return reflect.DeepEqual(v, value) })
+}
+
+// checkParamIssue — отказ по параметру проверки; params — в порядке контракта {what, field}: тест сравнивает
+// объект целиком через JSON (../consolem/tests/api-automation.js:891), а ключи карты Go сортирует.
+func checkParamIssue(code, reason, what, field string) Issue {
+	return Issue{Code: code, Field: "steps", Params: map[string]any{"code": reason, "params": orderedParam{What: what, Field: field}}}
+}
+
+type orderedParam struct {
+	What  string `json:"what"`
+	Field string `json:"field"`
 }

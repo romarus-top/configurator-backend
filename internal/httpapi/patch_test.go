@@ -543,6 +543,26 @@ func TestPatchSeesOpPendingBusy(t *testing.T) {
 	}
 }
 
+// Захват операцией — 409 BUSY сразу, без ожидания BusyWait (../consolem/api/BACKEND.md:117; Р-5, 2 = А):
+// иначе операция успевает кончиться, и PATCH получает 412 вместо 409 (С7, api-hardware.js:354).
+func TestPatchUnderRunningOpIsBusyAtOnce(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{
+		BusyWait: 5 * time.Second,
+		OpLookup: fakeOpLookup{info: unitver.OpInfo{Running: true}},
+	})
+	_, version := e.get(t, patchCamera)
+	e.acquireOp(t, "running")
+	start := time.Now()
+	rec := e.patch(patchCamera, version, `{"name":"Сразу"}`)
+	wantProblem(t, rec, http.StatusConflict, "BUSY")
+	if elapsed := time.Since(start); elapsed > time.Second {
+		t.Fatalf("PATCH под захватом операции ждал %v, ожидали ответ сразу", elapsed)
+	}
+	if !strings.Contains(rec.Body.String(), patchCamera) {
+		t.Fatalf("нет params.targetId: %s", rec.Body)
+	}
+}
+
 func TestOpPendingOfDoneOpIsReleased(t *testing.T) {
 	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{
 		OpLookup: fakeOpLookup{info: unitver.OpInfo{Running: false}},

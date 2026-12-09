@@ -80,7 +80,7 @@ func Reference() ([]byte, error) {
 		return nil, err
 	}
 	m["capabilities"] = c
-	if err := putRuleCatalog(m); err != nil {
+	if err := PutRuleCatalog(m); err != nil {
 		return nil, err
 	}
 	return json.Marshal(m)
@@ -90,9 +90,10 @@ func Reference() ([]byte, error) {
 var ruleKeys = []string{"ruleStarts", "ruleActions", "ruleConditions", "ruleControls", "ruleChecks",
 	"ruleTargets", "ruleFeatures", "templateVars"}
 
-// putRuleCatalog заменяет справочник правил набора справочником rulecomp: тот же справочник
-// проверяет правило (rulecomp.Check), поэтому объявленное и принимаемое не расходятся.
-func putRuleCatalog(m map[string]json.RawMessage) error {
+// PutRuleCatalog заменяет справочник правил набора справочником rulecomp: тот же справочник
+// проверяет правило (rulecomp.Check), поэтому объявленное и принимаемое не расходятся. Справочник
+// меняет сброс стенда (fixturePatch, ADR-023), поэтому GET /reference ставит его на каждый запрос.
+func PutRuleCatalog(m map[string]json.RawMessage) error {
 	raw, err := json.Marshal(rulecomp.Catalog().Reference)
 	if err != nil {
 		return fmt.Errorf("справочник правил: %w", err)

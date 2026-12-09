@@ -90,6 +90,9 @@ def extra_runs_errors(manifest):
             if (not isinstance(required, list) or not required
                     or not all(isinstance(v, str) and v.strip() for v in required)):
                 errors.append("прототип %s: extra_runs %r: required — непустой список строк" % (prototype_id, name))
+            only = entry.get("only")
+            if only is not None and (not isinstance(only, str) or not only.strip()):
+                errors.append("прототип %s: extra_runs %r: only — непустая строка (имя теста или файл)" % (prototype_id, name))
     return errors
 
 

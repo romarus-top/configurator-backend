@@ -391,6 +391,11 @@ func validateStepTypes(raw any) error {
 	rows, _ := raw.([]any)
 	for _, row := range rows {
 		step, _ := row.(map[string]any)
+		// Открытый вариант «действие системы» (с 0.54.0) — {source, action, …}; шаг управления или
+		// команда объекта с source — не он и не проходит мимо своей схемы (../consolem/tests/api-automation.js:189-191).
+		if _, hasSource := step["source"]; hasSource && (step["control"] != nil || step["type"] != nil) {
+			return invalidContent("steps", "у шага управления или команды объекта нет поля source")
+		}
 		params, _ := step["params"].(map[string]any)
 		for _, key := range []string{"port", "preset", "minutes", "speed", "holdSec", "preSec", "fps", "pulseMs", "beforeSec", "afterSec"} {
 			if value, exists := params[key]; exists {
