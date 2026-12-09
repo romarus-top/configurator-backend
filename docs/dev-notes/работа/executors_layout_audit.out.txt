@@ -1,0 +1,73 @@
+== ревизия: c8b1eb5 main | незакоммиченных файлов: 7
+
+== количества
+AGENTS.md (ядро): 27529 байт, предел Codex 32768 — в пределе
+.agents/справочник.md: 155880 байт
+прежняя память .kimi-code/AGENTS.md на e049ba8: 180353 байт
+разделы ядра: 10 | разделы справочника: 3
+журнал 2026-11.md: записей 133, с полем исполнителя 0, байт 334026
+журнал 2026-12.md: записей 41, с полем исполнителя 0, байт 127355
+записей в журнале всего: 174; в kimi-журнал.md на e049ba8: 174
+skills в .agents/skills: 18 | .kimi-code/skills — ссылка на: ../.agents/skills
+тела ролей .agents/roles: ['implementer.md'] | профили Kimi .kimi-code/agents: ['contract-analyst.md', 'implementer.md', 'researcher.md']
+строк в шапке профиля Kimi implementer: 6
+строк скриптов до (e049ba8): kimi-run.sh 411, codex-run.sh 313, agent-run-lib.sh 0; всего 724
+строк скриптов после (HEAD): kimi-run.sh 259, codex-run.sh 158, agent-run-lib.sh 247; всего 664
+
+== опоры
+[ok] AGENTS.md:3 ← Этот файл исполнитель получает автоматически
+[ok] AGENTS.md:12 ← Этот файл уже у тебя в контексте
+[ok] .agents/справочник.md:5 ← ## Заметки, важные для кода
+[ok] .agents/справочник.md:30 ← ## Что знать о NGP
+[ok] .agents/справочник.md:111 ← ## Состояние разработки
+[ok] .agents/roles/implementer.md:6 ← `<исполнитель>/<задача>`
+[ok] .agents/roles/implementer.md:12 ← кто бы их ни писал
+[ok] .kimi-code/agents/implementer.md:6 ← ${base_prompt}
+[ok] scripts/kimi-run.sh:141 ← if [[ -s "$REPO/.agents/roles/$agent.md" ]]
+[ok] scripts/kimi-run.sh:144 ← ## Этот запуск
+[ok] scripts/kimi-run.sh:185 ← --skills-dir "$REPO/.agents/skills"
+[ok] scripts/codex-run.sh:62 ← ROLE="$REPO/.agents/roles/implementer.md"
+[ok] scripts/codex-run.sh:104 ← ## Этот запуск
+[ok] scripts/codex-run.sh:120 ← agent_watch $! Codex CODEX codex_describe
+[ok] scripts/kimi-run.sh:70 ← . "$(dirname "$0")/agent-run-lib.sh"
+[ok] scripts/codex-run.sh:49 ← . "$(dirname "$0")/agent-run-lib.sh"
+[ok] scripts/agent-run-lib.sh:16 ← agent_init() {
+[ok] scripts/agent-run-lib.sh:24 ← AGENT_MEMORY_FILES=(AGENTS.md .agents/справочник.md)
+[ok] scripts/agent-run-lib.sh:47 ← agent_cleanup() {
+[ok] scripts/agent-run-lib.sh:106 ← agent_stand_env() {
+[ok] scripts/agent-run-lib.sh:116 ← flock -w 30 9
+[ok] scripts/agent-run-lib.sh:140 ← agent_sync_memory() {
+[ok] scripts/agent-run-lib.sh:186 ← agent_watch() {
+[ok] scripts/agent-run-lib.sh:240 ← agent_git_report() {
+[ok] scripts/agent-usage.py:87 ← def codex_rows(filters):
+[ok] .claude/evals/check_config.py:153 ← 32 * 1024
+[ok] CLAUDE.md:63 ← ## Исполнители: Codex и Kimi
+[ok] CLAUDE.md:69 ← | `implementer` — реализация по карточке плана
+[ok] CLAUDE.md:73 ← ### Общие правила для всех исполнителей
+[ok] CLAUDE.md:96 ← `xhigh` — сложный баг
+[ok] docs/dev-notes/журнал-исполнителей/README.md:7 ← Записи лежат по месяцам
+[ok] docs/dev-notes/журнал-исполнителей/README.md:21 ← Второе поле заголовка — исполнитель
+[ok] .gitignore:6 ← .agent-runs/
+[ok] docs/dev-notes/ngp-ответы-3.3.md:207 ← `AGENTS.md:63`
+[ok] AGENTS.md:63 ← **Без состояния.**
+[ok] CLAUDE.md:98 ← Skills находит в `.agents/skills/`
+[ok] scripts/agent-run-lib.sh:26 ← for f in "$REPO"/docs/dev-notes/журнал-исполнителей/*.md
+[ok] scripts/agent-run-lib.sh:98 ← if [[ $NEW_SESSION == 1 ]]; then rm -f "$SID_FILE"; fi
+[ok] scripts/agent-run-lib.sh:115 ← (
+[ok] scripts/agent-run-lib.sh:118 ← "$PARENT/$NAME".*-*/deploy/stand-ports.env
+[ok] scripts/codex-run.sh:20 ← Codex находит их сам
+[ok] scripts/codex-run.sh:103 ← if [[ -z "$session_id" ]]; then
+[ok] scripts/kimi-run.sh:136 ← if [[ -z "$session_id" ]]; then
+[ok] docs/dev-notes/журнал-исполнителей/2026-11.md:245 ← **Свойства устройства и привязки:**
+[ok] docs/dev-notes/журнал-исполнителей/2026-11.md:355 ← **Полный размер:**
+[ok] docs/dev-notes/журнал-исполнителей/2026-11.md:358 ← **Следующей задаче:**
+[ok] docs/dev-notes/журнал-исполнителей/2026-11.md:1110 ← `tests/fakengp/{sharedkv,discovery,archive,server,control
+[ok] docs/dev-notes/журнал-исполнителей/2026-11.md:1294 ← роли пользователей
+[ok] docs/dev-notes/работа/executors_review_2026-12-09.md:1 ← # Ревью подключения Codex: 24 замечания
+
+== старые пути
+в исторических файлах: 261 упоминаний (не правились намеренно)
+в живых файлах: 3
+  docs/dev-notes/журнал-исполнителей/README.md: 3
+
+ИТОГ: опор 49, расхождений 0

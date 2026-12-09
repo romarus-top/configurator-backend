@@ -1,0 +1,6 @@
+исполнитель	slug	раунд	запросов	вход-0	кэш-0	без кэша	из кэша	выход	контекст	итог
+kimi	role-smoke	1	4	67090	0	79608	206286	1501	79608	completed
+codex	role-smoke	1	0	0	0	0	0	0	0	error: Reconnecting... 1/5 (Selected model is at capacity. Please t
+kimi	role-smoke	1	6	60955	12544	65602	396706	1622	78146	completed
+kimi	role-smoke	1	3	17082	13056	22368	74931	1324	35424	completed
+ИТОГО: раундов 4, запросов 13, без кэша 167578, из кэша 677923 (80% входа), выход 4447
