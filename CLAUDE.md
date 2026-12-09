@@ -94,8 +94,8 @@ Codex (OpenAI, `gpt-6.2-sol`) — основной исполнитель `imple
   - `medium` — модуль по карточке плана;
   - `high` — поведение поддельного NGP по C++, задача на стыке пакетов;
   - `xhigh` — сложный баг без известной причины, конкурентность.
-- `CODEX_MODEL`; `CODEX_SANDBOX` — `workspace-write` по умолчанию (запись в worktree, кэши Go и `/tmp`, сеть включена) или `danger` — без песочницы: только если `make accept` упирается в песочницу и в worktree нет секретов.
-- Пользовательские плагины и серверы MCP Codex не видит (`--ignore-user-config`); вход — из `~/.codex`. Skills находит в `.agents/skills/`.
+- `CODEX_MODEL`; `CODEX_SANDBOX` — `danger` по умолчанию (без песочницы и подтверждений; коммит `3cb92d4`): в `workspace-write` Codex запрашивает подтверждение команд вне песочницы, а `codex exec` без человека отклоняет такие запросы. `workspace-write` (запись в worktree, кэши Go и `/tmp`, сеть включена) — для задач, где песочница важнее автономности. В worktree из секретов лежит только одноразовый `deploy/dev.env`; другие секреты в brief и worktree не клади.
+- Пользовательские плагины и серверы MCP Codex не видит (`--ignore-user-config`); вход — из `~/.codex`. Skills находит в `.agents/skills/` (проверено пробным запуском 2026-12-10).
 
 ### Kimi
 
