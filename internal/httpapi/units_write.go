@@ -526,6 +526,11 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 		pr.Current = renderUnit(current)
 		return nil, 0, pr
 	}
+	if held, err := s.heldFolder(r.Context(), idx, uids); err != nil {
+		return nil, 0, err
+	} else if held != "" {
+		return nil, 0, heldFolderProblem(held)
+	}
 	op := oprec.Op{V: oprec.FormatV, ID: operationID(), Actor: session.Login, Single: true, CreatedAt: s.now(), State: "running", Items: []oprec.Item{{
 		Index: 0, TargetID: uid, Action: "delete", Req: json.RawMessage(deleteReq), State: "wait", Version: ifMatch,
 	}}}
@@ -540,7 +545,6 @@ func (s *OperationService) deleteUnit(r *http.Request, session ngp.Session) (any
 	if failed := firstFailed(finished.Items); failed != nil {
 		return nil, 0, itemProblem(*failed)
 	}
-	s.rulesGone(r.Context(), finished, idx, children)
 	return nil, http.StatusNoContent, nil
 }
 
@@ -638,6 +642,12 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "VERSION_MISMATCH", nil))
 			continue
 		}
+		if held, err := s.heldFolder(r.Context(), idx, subtreeIDs(children, row.ID)); err != nil {
+			return nil, 0, err
+		} else if held != "" {
+			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "BUSY", map[string]any{"targetId": held}))
+			continue
+		}
 		if !hasCapability(s, entry.Kind, "delete") {
 			op.Pre = append(op.Pre, failedDeleteItem(len(op.Pre), rowNumber, row.ID, "NOT_SUPPORTED", map[string]any{"capability": "delete"}))
 			continue
@@ -677,31 +687,7 @@ func (s *OperationService) deleteObjects(r *http.Request, session ngp.Session) (
 	if err != nil {
 		return nil, 0, err
 	}
-	s.rulesGone(r.Context(), finished, idx, children)
 	return renderDeletedObjects(finished), http.StatusOK, nil
-}
-
-// rulesGone — каскад удаления в правила (X21, план 3.3, раздел 3.5): удалённые объекты строк ok
-// с поддеревом уходят в gone правил по имени из индекса до удаления. Сбой каскада не отменяет
-// удаления: он пишется в журнал, правило остаётся с прежней целью до следующей правки.
-func (s *OperationService) rulesGone(ctx context.Context, op oprec.Op, idx *index.Index, children map[string][]string) {
-	if s.Rules == nil {
-		return
-	}
-	names := map[string]string{}
-	for _, item := range op.Items {
-		if item.Action != "delete" || item.State != "ok" {
-			continue
-		}
-		for _, uid := range subtreeIDs(children, item.TargetID) {
-			if entry, err := idx.Get(uid); err == nil {
-				names[uid] = entry.Name
-			}
-		}
-	}
-	if err := s.Rules.Gone(context.WithoutCancel(ctx), names, idx); err != nil {
-		slog.Warn("httpapi: каскад удаления в правила не завершён", "error", err)
-	}
 }
 
 func deleteRuleFailureCode(err error) string {
@@ -710,6 +696,27 @@ func deleteRuleFailureCode(err error) string {
 		return p.Code
 	}
 	return "UPSTREAM_UNAVAILABLE"
+}
+
+// heldFolder — папка поддерева, в которую невыполненный шаг работающей операции кладёт объект (К5).
+// Операции читаются, только если в поддереве есть папка: остальные удаления SharedKV не перебирают.
+func (s *OperationService) heldFolder(ctx context.Context, idx *index.Index, uids []string) (string, error) {
+	var folders []string
+	for _, uid := range uids {
+		if entry, err := idx.Get(uid); err == nil && entry.Kind == "folder" {
+			folders = append(folders, uid)
+		}
+	}
+	if len(folders) == 0 {
+		return "", nil
+	}
+	return s.Records.PendingFolderTarget(ctx, s.KV, folders)
+}
+
+func heldFolderProblem(uid string) *problem.Problem {
+	p := problem.New(http.StatusConflict, problem.CodeBusy, "В папку кладёт объект ещё не выполненный шаг операции")
+	p.Params = map[string]any{"targetId": uid}
+	return p
 }
 
 func failedDeleteItem(index, row int, uid, code string, params map[string]any) oprec.Item {

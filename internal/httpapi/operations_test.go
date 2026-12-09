@@ -638,3 +638,57 @@ func TestOperationStepperRefreshPublishesChanges(t *testing.T) {
 		t.Fatalf("разница пересборки после шага не отдана в поток: %+v", publisher.changes)
 	}
 }
+
+// К3 (Р8): без возможности ruleSteps шаг createRule — отказ шага NOT_SUPPORTED, остальные шаги
+// выполняются (../consolem/api/openapi.json, Capabilities.features.ruleSteps; ../consolem/tests/api-bulk.js:117).
+func TestCreateRuleStepNotSupported(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	_, version := e.get(t, patchCamera)
+	body := `{"idempotencyKey":"create-rule-step","items":[` +
+		`{"uid":"` + patchCamera + `","patch":{"name":"Правка рядом с правилом"}},` +
+		`{"uid":"` + patchCamera + `","createRule":{"name":"Без шагов правил","enabled":true,"steps":[]}}],` +
+		`"expectedVersions":{"` + patchCamera + `":"` + version + `"},"wait":true}`
+	rec := doReq(e.h, http.MethodPost, "/operations", body)
+	if rec.Code != http.StatusOK && rec.Code != http.StatusAccepted {
+		t.Fatalf("операция: %d %s", rec.Code, rec.Body)
+	}
+	op := e.waitOperation(t, decodeOperation(t, rec.Body.String())["id"].(string))
+	items := op["items"].([]any)
+	first, second := items[0].(map[string]any), items[1].(map[string]any)
+	if first["state"] != "ok" || second["state"] != "fail" || second["code"] != "NOT_SUPPORTED" {
+		t.Fatalf("шаги: %+v", items)
+	}
+	if _, named := second["rules"]; named {
+		if rules, _ := second["rules"].([]any); len(rules) > 0 {
+			t.Fatalf("шаг createRule называет правила: %+v", second)
+		}
+	}
+}
+
+// К5 (С4): папку, в которую ещё не выполненный шаг folders кладёт объект, удалить нельзя — 409 BUSY
+// с params.targetId папки; переименовать можно (../consolem/tests/api-hardware.js:375-389).
+func TestDeleteFolderHeldByPendingFoldersStep(t *testing.T) {
+	e := newPatchEnv(t, fakengp.Options{}, unitver.Options{})
+	op := oprec.Op{V: 1, ID: "op-folder-step", Actor: "root", CreatedAt: time.Now(), State: "running", Items: []oprec.Item{
+		{Index: 0, TargetID: patchCamera, Action: "folders", Req: json.RawMessage(`["` + moveFolderID + `"]`), State: "wait"},
+	}}
+	if created, _, err := e.records.Create(e.ctx, e.conn, op, oprec.Idem{}, nil, "test"); err != nil || !created {
+		t.Fatalf("seed Create: %v %v", created, err)
+	}
+	_, version := e.get(t, moveFolderID)
+	ifMatch := map[string]string{"If-Match": `"` + version + `"`}
+	del := doReqHeader(e.h, http.MethodDelete, "/units/"+moveFolderID, "", ifMatch)
+	wantProblem(t, del, http.StatusConflict, "BUSY")
+	var body struct {
+		Params map[string]any `json:"params"`
+	}
+	if err := json.Unmarshal(del.Body.Bytes(), &body); err != nil || body.Params["targetId"] != moveFolderID {
+		t.Fatalf("params: %s", del.Body)
+	}
+	rename := doReqHeader(e.h, http.MethodPatch, "/units/"+moveFolderID, `{"name":"Переименована"}`,
+		map[string]string{"If-Match": `"` + version + `"`, "Content-Type": "application/merge-patch+json"})
+	// У папки набора patchEnv имя не пишется (422 NOT_SUPPORTED /name); захват его не меняет — не 409.
+	if rename.Code == http.StatusConflict {
+		t.Fatalf("переименование занято: %d %s", rename.Code, rename.Body)
+	}
+}

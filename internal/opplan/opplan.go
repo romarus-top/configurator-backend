@@ -33,6 +33,9 @@ type OperationItemRequest struct {
 	Folders    *[]string       `json:"folders,omitempty"`
 	CreateUnit json.RawMessage `json:"createUnit,omitempty"`
 	Move       json.RawMessage `json:"move,omitempty"`
+	// CreateRule — шаг правила (возможность ruleSteps). Бакенд её не объявляет: шаг принимается
+	// и отказывает NOT_SUPPORTED, остальные шаги выполняются (К3; Capabilities.features.ruleSteps).
+	CreateRule json.RawMessage `json:"createRule,omitempty"`
 }
 
 // Source — данные индекса и каталога видов, нужные проверке. Реализация не вызывает NGP.
@@ -229,6 +232,9 @@ func actionCount(item OperationItemRequest) int {
 		count++
 	}
 	if len(item.Move) > 0 {
+		count++
+	}
+	if len(item.CreateRule) > 0 {
 		count++
 	}
 	return count

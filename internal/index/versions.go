@@ -104,6 +104,8 @@ func applyArchiveBindings(properties map[string]any, bindings map[string]map[str
 			delete(properties, name)
 		}
 	}
+	// Без основного хранилища — archiveId: null, как в схеме поля и наборе пина (К4).
+	properties["archiveId"] = nil
 	archives := slices.Sorted(maps.Keys(bindings))
 	if len(archives) == 0 {
 		return nil, nil

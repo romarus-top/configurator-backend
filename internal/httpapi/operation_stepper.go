@@ -32,12 +32,16 @@ type OperationStepper struct {
 	ServerInfo *serverinfo.Service
 	// Publisher получает разницу индекса после шага (Р-П5-1); nil — не публиковать.
 	Publisher ChangePublisher
-	mu        sync.RWMutex
-	byOp      map[string]*index.Index
-	byActor   map[string]*index.Index
-	secrets   map[string]map[int]json.RawMessage
-	sessions  map[string]ngp.Session
-	actors    map[string]string
+	// Gone — каскад удаления в правила (rules.Service.Gone): шаг delete любой операции — POST /operations,
+	// DELETE /units/{uid}, POST /objects/delete — передаёт имена удалённого поддерева (X21, план 3.3, раздел 3.5;
+	// Р8 доводки 0.11.1); nil — без каскада.
+	Gone     func(ctx context.Context, names map[string]string, idx *index.Index) error
+	mu       sync.RWMutex
+	byOp     map[string]*index.Index
+	byActor  map[string]*index.Index
+	secrets  map[string]map[int]json.RawMessage
+	sessions map[string]ngp.Session
+	actors   map[string]string
 }
 
 func NewOperationStepper(resolve time.Duration) *OperationStepper {
@@ -129,6 +133,10 @@ func (s *OperationStepper) Prepare(ctx context.Context, conn *ngp.Conn, op oprec
 	prepared, err := stepper.Prepare(ctx, conn, op, s.item(op, item))
 	if prepared.Final != nil {
 		prepared.Final.Item.Req = item.Req
+		// Объекта уже нет в NGP — шаг ok без вызова, но правила о нём ещё не знают.
+		if item.Action == "delete" && prepared.Final.Item.State == "ok" {
+			s.cascadeGone(ctx, op, item.TargetID)
+		}
 	}
 	return prepared, err
 }
@@ -150,6 +158,9 @@ func (s *OperationStepper) Exec(ctx context.Context, conn *ngp.Conn, op oprec.Op
 func (s *OperationStepper) refreshAfterStep(ctx context.Context, conn *ngp.Conn, op oprec.Op, item oprec.Item, result oprun.StepResult) oprun.StepResult {
 	if result.Unknown || result.Item.State != "ok" {
 		return result
+	}
+	if item.Action == "delete" {
+		s.cascadeGone(ctx, op, item.TargetID)
 	}
 	volumeNode := s.volumeNodeForStep(op, item)
 	switch item.Action {
@@ -328,4 +339,35 @@ func (s *OperationStepper) Resolve(ctx context.Context, conn *ngp.Conn, op oprec
 	result := stepper.Resolve(ctx, conn, op, s.item(op, item), intent, now)
 	result.Item.Req = item.Req
 	return s.refreshAfterStep(ctx, conn, op, item, result)
+}
+
+// cascadeGone передаёт правилам имена удалённого поддерева по индексу операции до пересборки:
+// в нём удалённые объекты ещё есть. Сбой каскада шаг не меняет — объект уже удалён.
+func (s *OperationStepper) cascadeGone(ctx context.Context, op oprec.Op, targetID string) {
+	if s.Gone == nil {
+		return
+	}
+	s.mu.RLock()
+	idx := s.byOp[op.ID]
+	if idx == nil {
+		idx = s.byActor[op.Actor]
+	}
+	s.mu.RUnlock()
+	if idx == nil {
+		return
+	}
+	children, err := childrenByParent(idx)
+	if err != nil {
+		slog.Warn("httpapi: каскад удаления в правила без поддерева", "operation_id", op.ID, "error", err)
+		return
+	}
+	names := map[string]string{}
+	for _, uid := range subtreeIDs(children, targetID) {
+		if entry, err := idx.Get(uid); err == nil {
+			names[uid] = entry.Name
+		}
+	}
+	if err := s.Gone(context.WithoutCancel(ctx), names, idx); err != nil {
+		slog.Warn("httpapi: каскад удаления в правила не завершён", "operation_id", op.ID, "error", err)
+	}
 }

@@ -500,3 +500,14 @@ func TestEmbeddedStorageEdgeProjection(t *testing.T) {
 		t.Fatalf("без Replication mode = %#v", replication["mode"])
 	}
 }
+
+// К4 (С2): камера без основного хранилища отдаёт archiveId: null — схема поля ["string","null"],
+// набор пина так же (../consolem/tests/api-bulk.js:41).
+func TestCameraWithoutPrimaryArchiveHasNullArchiveID(t *testing.T) {
+	snapshot := testSnapshot()
+	snapshot.Bindings = nil
+	camera := getTestEntry(t, buildTestIndex(t, snapshot), testCameraUID)
+	if value, exists := camera.Properties["archiveId"]; !exists || value != nil {
+		t.Fatalf("archiveId = %#v (exists %v), want null", value, exists)
+	}
+}

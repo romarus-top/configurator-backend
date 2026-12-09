@@ -206,6 +206,9 @@ func main() {
 		stepper.Sessions = deps.Sessions
 		stepper.Records = records
 		stepper.Publisher = deps.Hub
+		if deps.Rules != nil {
+			stepper.Gone = deps.Rules.Gone // каскад удаления в правила у шага delete любой операции (Р8)
+		}
 		local := oprun.NewLocalOperations()
 		runner = &oprun.Runner{
 			Instance: instance, Sessions: deps.Sessions, KV: conn, Conn: conn,

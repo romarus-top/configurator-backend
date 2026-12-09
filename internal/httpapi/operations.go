@@ -255,6 +255,9 @@ func operationAction(item opplan.OperationItemRequest) (string, json.RawMessage)
 		return "folders", data
 	case len(item.CreateUnit) > 0:
 		return "createUnit", item.CreateUnit
+	case len(item.CreateRule) > 0:
+		// Шаг без исполнителя: opstep.Exec отвечает NOT_SUPPORTED (ruleSteps не объявлена, К3).
+		return "createRule", item.CreateRule
 	case item.Action != nil:
 		// Та же форма шага, что у runUnitAction (actionOperation): её читают opstep.execAction и formatRunning.
 		return "action", rawJSONValue(map[string]any{"id": *item.Action, "params": item.Params})

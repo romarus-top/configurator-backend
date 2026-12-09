@@ -8,6 +8,7 @@ import (
 	"maps"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"configurator-backend/internal/ngp"
@@ -405,4 +406,58 @@ func revision(result ngp.KVCommitResult, key, fallback string) string {
 		}
 	}
 	return fallback
+}
+
+// PendingFolderTarget возвращает первую из uids папку, в которую невыполненный шаг работающей
+// операции кладёт объект (шаг folders или patch с полем folders), либо пустую строку. Такую папку
+// нельзя удалить — 409 BUSY, а переименовать можно, поэтому захват — не запись версии папки, а
+// поиск по операциям (К5, ../consolem/tests/api-hardware.js:375). Проверка не атомарна с удалением:
+// операция, созданная между проверкой и удалением, получит отказ своего шага по ссылке на папку.
+func (s *Store) PendingFolderTarget(ctx context.Context, kv KV, uids []string) (string, error) {
+	if len(uids) == 0 {
+		return "", nil
+	}
+	records, err := kv.KVGet(ctx, nil, false)
+	if err != nil {
+		return "", err
+	}
+	held := map[string]bool{}
+	for _, record := range records {
+		if !strings.HasPrefix(record.Key, OpPrefix) {
+			continue
+		}
+		op, err := decodeOp(record.Value, record.Revision)
+		if err != nil || op.State == "done" {
+			continue
+		}
+		for _, item := range op.Items {
+			if item.State != "wait" {
+				continue
+			}
+			for _, uid := range stepFolders(item) {
+				held[uid] = true
+			}
+		}
+	}
+	for _, uid := range uids {
+		if held[uid] {
+			return uid, nil
+		}
+	}
+	return "", nil
+}
+
+func stepFolders(item Item) []string {
+	var folders []string
+	switch item.Action {
+	case "folders":
+		_ = json.Unmarshal(item.Req, &folders)
+	case "patch":
+		var patch struct {
+			Folders []string `json:"folders"`
+		}
+		_ = json.Unmarshal(item.Req, &patch)
+		folders = patch.Folders
+	}
+	return folders
 }

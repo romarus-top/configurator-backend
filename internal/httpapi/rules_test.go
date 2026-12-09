@@ -160,3 +160,72 @@ func ruleBody(enabled bool) map[string]any {
 		"owner": "root", "purpose": "", "serverId": nil, "runAsRoleId": nil, "allowChain": true,
 	}
 }
+
+// Р8 (вторая часть): шаг delete в POST /operations ведёт каскад в правила, как одиночное и групповое
+// удаление: правило остаётся, удалённая цель — в target.gone (../consolem/tests/api-bulk.js:129-131).
+func TestOperationDeleteStepCascadesIntoRules(t *testing.T) {
+	var f restartableFake
+	f.start(t)
+	t.Cleanup(func() { stopTreeFake(t, &f) })
+	conn := f.conn(t)
+	system := NewSystemLogin(conn, "root", devPassword, time.Now)
+	sessions := NewDevLogin(conn, "root", devPassword, time.Now)
+	service := rules.New(conn, conn, SystemDo(system))
+	source := staticIndexSource{idx: handlerTestIndex(t)}
+	records := oprec.New()
+	stepper := NewOperationStepper(120 * time.Second)
+	stepper.Source, stepper.Sessions, stepper.Records, stepper.Gone = source, sessions, records, service.Gone
+	runner := &oprun.Runner{Instance: "test", Sessions: sessions, KV: conn, Conn: conn, Records: records, Stepper: stepper}
+	operations := &OperationService{Records: records, Runner: runner, KV: conn, Source: source, Stepper: stepper, Catalog: kinds.Default(), Rules: service}
+	h, _ := newTestServerWith(t, Deps{Conn: conn, Sessions: sessions, System: system, IndexSource: source, Rules: service, Operations: operations})
+	call := func(method, path string, body any) *httptest.ResponseRecorder {
+		encoded, _ := json.Marshal(body)
+		req := httptest.NewRequest(method, path, strings.NewReader(string(encoded)))
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	created := call(http.MethodPost, "/rules", ruleBody(false))
+	if created.Code != http.StatusCreated {
+		t.Fatalf("create: %d %s", created.Code, created.Body)
+	}
+	var rule map[string]any
+	_ = json.Unmarshal(created.Body.Bytes(), &rule)
+	camera, err := source.idx.Get(renderCameraUID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	op := call(http.MethodPost, "/operations", map[string]any{
+		"idempotencyKey": "rule-gone-by-operation", "items": []any{map[string]any{"uid": renderCameraUID, "delete": true}},
+		"expectedVersions": map[string]any{renderCameraUID: camera.Version}, "wait": true,
+	})
+	if op.Code != http.StatusOK && op.Code != http.StatusAccepted {
+		t.Fatalf("операция: %d %s", op.Code, op.Body)
+	}
+	opID := decodeOperation(t, op.Body.String())["id"].(string)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		state := decodeOperation(t, call(http.MethodGet, "/operations/"+opID, nil).Body.String())
+		if state["state"] == "done" {
+			if state["ok"] != float64(1) {
+				t.Fatalf("шаг delete: %+v", state)
+			}
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("операция не завершилась: %+v", state)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	got := call(http.MethodGet, "/rules/"+rule["id"].(string), nil)
+	var after struct {
+		Steps []struct {
+			Target struct {
+				Gone []string `json:"gone"`
+			} `json:"target"`
+		} `json:"steps"`
+	}
+	if err := json.Unmarshal(got.Body.Bytes(), &after); err != nil || len(after.Steps) != 1 || !slices.Equal(after.Steps[0].Target.Gone, []string{camera.Name}) {
+		t.Fatalf("правило после удаления цели: %d %s", got.Code, got.Body)
+	}
+}

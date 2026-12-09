@@ -750,3 +750,29 @@ func TestCreateNewRecordAfterConflict(t *testing.T) {
 		t.Fatalf("запись после повтора: %+v", rec)
 	}
 }
+
+// К5 (С4): папка назначения невыполненного шага folders занята операцией для удаления;
+// выполненный шаг и законченная операция её не держат (../consolem/tests/api-hardware.js:375).
+func TestFolderTargetOfPendingStep(t *testing.T) {
+	conn, ctx := startFake(t)
+	s := oprec.New()
+	at := time.Date(2026, 12, 9, 12, 0, 0, 0, time.UTC)
+	const folderA, folderB, folderC = "folder-a", "folder-b", "folder-c"
+	op := testOp("op-folders", at)
+	op.Items = append(op.Items,
+		oprec.Item{Index: 1, TargetID: testUID, Action: "folders", Req: json.RawMessage(`["` + folderA + `"]`), State: "wait"},
+		oprec.Item{Index: 2, TargetID: testUID, Action: "patch", Req: json.RawMessage(`{"folders":["` + folderB + `"]}`), State: "wait"},
+		oprec.Item{Index: 3, TargetID: testUID, Action: "folders", Req: json.RawMessage(`["` + folderC + `"]`), State: "ok"},
+	)
+	create(t, s, conn, ctx, op, testIdem(op, "folders", nil), nil)
+	for uid, want := range map[string]string{folderA: folderA, folderB: folderB, folderC: "", "other": ""} {
+		got, err := s.PendingFolderTarget(ctx, conn, []string{"other", uid})
+		if err != nil || got != want {
+			t.Fatalf("PendingFolderTarget(%s) = %q, %v; want %q", uid, got, err, want)
+		}
+	}
+	finish(t, s, conn, ctx, op.ID, at.Add(time.Second))
+	if got, err := s.PendingFolderTarget(ctx, conn, []string{folderA}); err != nil || got != "" {
+		t.Fatalf("после конца операции: %q, %v", got, err)
+	}
+}
