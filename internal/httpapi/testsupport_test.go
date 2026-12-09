@@ -233,6 +233,32 @@ func TestEventSignalGoesToFakeNGP(t *testing.T) {
 	wantProblem(t, rec, 422, "VALIDATION_FAILED")
 }
 
+// К2: device.lost уходит в управление поддельного NGP, тот удаляет объект; второй раз — 404.
+func TestEventLostGoesToFakeNGP(t *testing.T) {
+	fake := fakengp.New(fakengp.Options{Password: "p"})
+	st, err := fakengp.LoadFixture(data.OneDomain, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := fake.Load(st); err != nil {
+		t.Fatal(err)
+	}
+	ctl := httptest.NewServer(fake.ControlHandler())
+	defer ctl.Close()
+	stand := standreset.HTTP{URL: ctl.URL}
+	h, _ := newTestServerWith(t, Deps{Sessions: stubSessions{}, Tests: TestSupport{Enabled: true, Resetter: stand, Events: stand}})
+	detector := st.Detectors[0].UID
+
+	rec := doReq(h, "POST", "/test/events", `{"type":"device.lost","deviceId":"`+detector+`"}`)
+	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"applied":true}` {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	wantProblem(t, doReq(h, "POST", "/test/events", `{"type":"device.lost","deviceId":"`+detector+`"}`), 404, "NOT_FOUND")
+	rec = doReq(h, "POST", "/test/events", `{"type":"device.lost","deviceId":"не-uuid"}`)
+	wantProblem(t, rec, 422, "VALIDATION_FAILED")
+	assertField(t, rec, "deviceId")
+}
+
 type fakeStand struct {
 	mu  sync.Mutex
 	gen uint64

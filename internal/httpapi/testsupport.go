@@ -27,6 +27,11 @@ type Signaler interface {
 	Signal(ctx context.Context, deviceID string, online bool) error
 }
 
+// Loser удаляет объект в поддельном NGP мимо бакенда (device.lost, К2); standreset.HTTP подходит.
+type Loser interface {
+	Lost(ctx context.Context, deviceID string) error
+}
+
 // RawPoster подкладывает строку кассы в журнал поддельного NGP; standreset.HTTP подходит.
 type RawPoster interface {
 	PosRaw(ctx context.Context, source string, at time.Time, text string, clear bool) error
@@ -98,7 +103,7 @@ func testHandlers(t TestSupport, sessions Sessions, source IndexSource) map[stri
 			w.WriteHeader(http.StatusNoContent)
 		}),
 		"testClock":   notFound,
-		"testEvent":   t.event(notFound, linkSeen(sessions, source), sessions, source),
+		"testEvent":   t.event(notFound, linkSeen(sessions, source), objectGone(sessions, source), sessions, source),
 		"testPutKind": notFound,
 	}
 	if t.Flags != nil {
@@ -114,13 +119,14 @@ var uuidPattern = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]
 // тот меняет связь камеры и шлёт ObjectActivatedEvent всем подписчикам, и запись меняет живой индекс
 // каждого экземпляра. deviceId поддельного NGP — uid набора, он же внешний uid (ADR-017), поэтому
 // передаётся как есть. fault тела не применяется, device.fault — 422: причину NGP новому подписчику
-// не повторяет (В-26 «б»). pos.raw переводит внешний uid источника в его точку NGP и пишет
+// не повторяет (В-26 «б»). device.lost удаляет объект в поддельном NGP мимо бакенда; ответ ждёт, пока
+// объект уйдёт из индекса своего экземпляра, а с ним — из recordDetectorIds камер (К2). pos.raw переводит внешний uid источника в его точку NGP и пишет
 // строку через управление поддельным NGP (В-98). Остальные типы стенд не умеет.
 // Образец — ../consolem/api/server.js:6286-6310.
 // Эталон меняет запись до ответа (../consolem/api/server.js:6290-6309), и тест читает её сразу.
 // Здесь запись меняет событие подписки, поэтому ответ ждёт его в индексе своего экземпляра
 // не дольше linkAwait. Другой экземпляр получает то же событие одновременно, но не ждётся.
-func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool, sessions Sessions, source IndexSource) http.Handler {
+func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context, uid, link string) bool, gone func(ctx context.Context, uid string) bool, sessions Sessions, source IndexSource) http.Handler {
 	if t.Events == nil {
 		return fallback
 	}
@@ -141,8 +147,12 @@ func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context,
 			t.posRaw(w, r, req.DeviceID, req.At, req.Text, req.Clear, sessions, source)
 			return
 		}
+		if req.Type == "device.lost" {
+			t.lost(w, r, req.DeviceID, gone)
+			return
+		}
 		if req.Type != "device.signal" {
-			problem.Write(w, invalid("type", "стенд поддельного NGP умеет только device.signal и pos.raw"))
+			problem.Write(w, invalid("type", "стенд поддельного NGP умеет только device.signal, device.lost и pos.raw"))
 			return
 		}
 		if !uuidPattern.MatchString(req.DeviceID) {
@@ -177,6 +187,38 @@ func (t TestSupport) event(fallback http.Handler, seen func(ctx context.Context,
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"applied":true}` + "\n"))
 	})
+}
+
+// lost — device.lost (К2). Эталон удаляет объект и чистит камеры до ответа
+// (../consolem/api/server.js:6611-6613, :1388-1390); здесь это делает событие подписки, и ответ его ждёт.
+func (t TestSupport) lost(w http.ResponseWriter, r *http.Request, uid string, gone func(ctx context.Context, uid string) bool) {
+	if !uuidPattern.MatchString(uid) {
+		problem.Write(w, invalid("deviceId", "нужен uuid устройства"))
+		return
+	}
+	loser, ok := t.Events.(Loser)
+	if !ok {
+		problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "стенд не умеет удалять устройства"))
+		return
+	}
+	if err := loser.Lost(r.Context(), uid); err != nil {
+		if errors.Is(err, standreset.ErrUnknownDevice) {
+			problem.Write(w, problem.New(http.StatusNotFound, problem.CodeNotFound, "Устройство не найдено"))
+			return
+		}
+		problem.Write(w, problem.New(http.StatusServiceUnavailable, problem.CodeUpstreamUnavailable, "событие стенда не передано"))
+		return
+	}
+	deadline := time.Now().Add(linkAwait)
+	for gone != nil && !gone(r.Context(), uid) && time.Now().Before(deadline) {
+		select {
+		case <-r.Context().Done():
+			return
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(`{"applied":true}` + "\n"))
 }
 
 func (t TestSupport) posRaw(w http.ResponseWriter, r *http.Request, uid, at, text string, clear bool, sessions Sessions, source IndexSource) {
@@ -343,6 +385,27 @@ func (t TestSupport) reset(w http.ResponseWriter, r *http.Request, sessions Sess
 		"now":     now().UTC().Format(time.RFC3339),
 		"frozen":  false,
 	})
+}
+
+// objectGone проверяет, что объекта нет в индексе пользователя запроса; нет входа или индекса — «нет»:
+// ждать нечего.
+func objectGone(sessions Sessions, source IndexSource) func(ctx context.Context, uid string) bool {
+	if sessions == nil || source == nil {
+		return nil
+	}
+	return func(ctx context.Context, uid string) bool {
+		gone := true
+		_ = sessions.Do(ctx, func(ctx context.Context, session ngp.Session) error {
+			idx, err := source.Index(ctx, session)
+			if err != nil {
+				return err
+			}
+			_, err = idx.Get(uid)
+			gone = err != nil
+			return nil
+		})
+		return gone
+	}
 }
 
 // linkSeen проверяет связь объекта в индексе пользователя запроса; нет входа или индекса — «видно»:

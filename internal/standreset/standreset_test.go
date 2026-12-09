@@ -142,6 +142,24 @@ func TestSignalPostsDeviceSignal(t *testing.T) {
 	}
 }
 
+func TestLostPostsDeviceLost(t *testing.T) {
+	var got map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost || r.URL.Path != "/control/events" {
+			t.Errorf("%s %s", r.Method, r.URL.Path)
+		}
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		_, _ = w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	if err := (HTTP{URL: srv.URL}).Lost(context.Background(), "det-1"); err != nil {
+		t.Fatal(err)
+	}
+	if got["type"] != "device.lost" || got["deviceId"] != "det-1" || len(got) != 2 {
+		t.Errorf("тело %v", got)
+	}
+}
+
 func TestSignalMapsStatuses(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(404) }))
 	err := HTTP{URL: srv.URL}.Signal(context.Background(), "x", true)

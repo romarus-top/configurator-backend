@@ -169,6 +169,11 @@ func (w *watcher) classify(idx *index.Index, events []ngp.Event) refreshPlan {
 				case known && entry.Kind == "det" && (ev.Action == ngp.ActionChanged || ev.Action == ngp.ActionRemoved):
 					cameras[entry.ParentID] = true
 					if ev.Action == ngp.ActionRemoved {
+						// Камеры, что пишут по детектору, теряют его из recordDetectorIds с ростом версии
+						// (К2; эталон ../consolem/api/server.js:1388-1390): точечный путь перечитывает и их.
+						for _, uid := range idx.CamerasRecording(entry.UID) {
+							cameras[uid] = true
+						}
 						camera, _ := idx.Get(entry.ParentID)
 						for _, archiveUID := range camera.Archives {
 							archiveEntry, archiveErr := idx.Get(archiveUID)

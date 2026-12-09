@@ -471,6 +471,12 @@ func withoutLostDetectors(idx *Index, read map[string]unitver.Record, versions *
 	for detector := range idx.kindAll("det") {
 		detectors[detector.UID] = true
 	}
+	return withoutDetectors(read, versions, func(id string) bool { return !detectors[id] })
+}
+
+// withoutDetectors убирает из recordDetectorIds записей детекторы, для которых lost — истина.
+// read не меняется: изменённые записи уходят в копию.
+func withoutDetectors(read map[string]unitver.Record, versions *unitver.Store, lost func(string) bool) map[string]unitver.Record {
 	var out map[string]unitver.Record
 	for uid, rec := range read {
 		state := versions.State(rec, "")
@@ -497,7 +503,7 @@ func withoutLostDetectors(idx *Index, read map[string]unitver.Record, versions *
 		changed := false
 		for _, rawID := range ids {
 			id, _ := rawID.(string)
-			if id != "" && !detectors[id] {
+			if id != "" && lost(id) {
 				changed = true
 				continue
 			}
@@ -606,4 +612,25 @@ func keepConfirmedETags(snapshot *Snapshot, prev *Index) {
 			storage.ETag = ""
 		}
 	}
+}
+
+// CamerasRecording — камеры, у которых detectorUID в recordDetectorIds, по возрастанию uid.
+// Живой индекс перечитывает их вместе с камерой удалённого детектора: так точечный путь чистит
+// их записи, как полная сборка (withoutLostDetectors).
+func (i *Index) CamerasRecording(detectorUID string) []string {
+	var out []string
+	for camera := range i.kindAll("camera") {
+		switch ids := camera.Properties["recordDetectorIds"].(type) {
+		case []any:
+			if slices.Contains(ids, any(detectorUID)) {
+				out = append(out, camera.UID)
+			}
+		case []string:
+			if slices.Contains(ids, detectorUID) {
+				out = append(out, camera.UID)
+			}
+		}
+	}
+	slices.Sort(out)
+	return out
 }

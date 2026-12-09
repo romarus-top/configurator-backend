@@ -469,6 +469,9 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 			}
 			maps.Copy(read, extra)
 		}
+		// Детектор, удалённый мимо бакенда, уходит из recordDetectorIds перечитанных камер, как
+		// при полной сборке (withoutLostDetectors): хэш props меняется, и Observe поднимает версию.
+		read = withoutDetectors(read, versions, refreshLostDetectors(idx, out))
 		seen := make(map[string]unitver.Hashes, len(out.Fresh))
 		for uid, fresh := range out.Fresh {
 			if seen[uid], err = fresh.Hashes(read[uid].Props); err != nil {
@@ -495,6 +498,39 @@ func ReadRefresh(ctx context.Context, src CameraSource, kv unitver.KV, versions 
 	out.Delete = sortedPatchUIDs(mapFromSlice(out.Delete))
 	out.Dangling = refreshDangling(idx, built, out.removedNGP, refreshSources(out), out.folderDangling)
 	return out, nil
+}
+
+// refreshLostDetectors — детекторы индекса, которых пачка больше не видит: удалённые вместе с камерой
+// или пропавшие из свежего чтения своей камеры.
+func refreshLostDetectors(idx *Index, out Refresh) func(string) bool {
+	deleted := mapFromSlice(out.Delete)
+	present := map[string]bool{}
+	for _, fresh := range out.Fresh {
+		for _, detector := range fresh.Detectors {
+			present[detector.UID] = true
+		}
+	}
+	return func(id string) bool {
+		entry, ok := idx.entry(id)
+		if !ok || entry.Kind != "det" {
+			return false
+		}
+		if deleted[id] {
+			return true
+		}
+		for parent := entry.ParentID; parent != ""; {
+			p, ok := idx.entry(parent)
+			if !ok {
+				return false
+			}
+			if p.Kind == "camera" {
+				_, refreshed := out.Fresh[p.UID]
+				return refreshed && !present[id]
+			}
+			parent = p.ParentID
+		}
+		return false
+	}
 }
 
 // storageInfoForRefresh находит сохранённые идентификаторы хранилища по uid или точке доступа.

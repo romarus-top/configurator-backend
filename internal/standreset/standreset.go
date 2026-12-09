@@ -73,11 +73,24 @@ func (h HTTP) Reset(ctx context.Context, fixture string, patch json.RawMessage, 
 // POST <URL>/control/events {type: device.signal}. Так событие доходит и до экземпляра,
 // на который запрос не пришёл (план 0.3, раздел 3.7).
 func (h HTTP) Signal(ctx context.Context, deviceID string, online bool) error {
-	body, err := json.Marshal(struct {
+	return h.postEvent(ctx, struct {
 		Type     string `json:"type"`
 		DeviceID string `json:"deviceId"`
 		Online   bool   `json:"online"`
 	}{Type: "device.signal", DeviceID: deviceID, Online: online})
+}
+
+// Lost просит поддельный NGP удалить объект deviceId мимо бакенда и разослать события удаления
+// всем подписчикам: POST <URL>/control/events {type: device.lost} (К2).
+func (h HTTP) Lost(ctx context.Context, deviceID string) error {
+	return h.postEvent(ctx, struct {
+		Type     string `json:"type"`
+		DeviceID string `json:"deviceId"`
+	}{Type: "device.lost", DeviceID: deviceID})
+}
+
+func (h HTTP) postEvent(ctx context.Context, event any) error {
+	body, err := json.Marshal(event)
 	if err != nil {
 		return err
 	}

@@ -73,7 +73,7 @@ type controlState struct {
 // ControlHandler — HTTP-управление поддельным NGP (в 0.0 слушает 127.0.0.1:21110).
 // POST /control/reset {"fixture","fixturePatch","actAs"}: one-domain → 200 {}, другое имя → 404,
 // ошибка патча или тела → 400, неизвестный actAs → 404. Выданные токены сброс не затрагивает (Server.Load).
-// POST /control/edit меняет камеру, POST /control/events применяет device.signal.
+// POST /control/edit меняет камеру, POST /control/events применяет device.signal и device.lost.
 // GET /control/state возвращает поколение успешных сбросов, логин actAs и состояние stand набора.
 // UNVERIFIED: интерфейс управления придуман для стенда, у настоящего NGP его нет.
 func (s *Server) ControlHandler() http.Handler {
@@ -371,9 +371,13 @@ func (s *Server) ControlHandler() http.Handler {
 			http.Error(w, "некорректное тело: "+err.Error(), http.StatusBadRequest)
 			return
 		}
+		if body.Type == "device.lost" {
+			s.controlDeviceLost(w, body.DeviceID)
+			return
+		}
 		online, ok := body.Online.(bool)
 		if body.Type != "device.signal" || !ok {
-			http.Error(w, "нужны type=device.signal и логическое online", http.StatusUnprocessableEntity)
+			http.Error(w, "нужны type=device.signal и логическое online или type=device.lost", http.StatusUnprocessableEntity)
 			return
 		}
 
@@ -885,6 +889,37 @@ func (st *Store) setCameraDisplayName(index int, name string) {
 		}
 		st.byServer[node] = units
 	}
+}
+
+// controlDeviceLost — device.lost (К2): объект deviceId пропал мимо бакенда. Детектор удаляется, как
+// через ChangeConfig (removeDetector), камера — как POST /control/edit delete (deleteCamera); события
+// удаления уходят всем подписчикам. Эталон — ../consolem/api/server.js:6611-6613.
+func (s *Server) controlDeviceLost(w http.ResponseWriter, deviceID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var events []*eventspb.Event
+	if s.store != nil {
+		for i := range s.store.Detectors {
+			if s.store.Detectors[i].UID == deviceID {
+				events = s.store.removeDetector(i)
+				break
+			}
+		}
+		for i := 0; events == nil && i < len(s.store.Cameras); i++ {
+			if s.store.Cameras[i].VideoAP == deviceID {
+				events = s.store.deleteCamera(i)
+			}
+		}
+	}
+	if events == nil {
+		http.Error(w, "устройство не найдено", http.StatusNotFound)
+		return
+	}
+	for _, event := range events {
+		s.PublishEvent(event)
+	}
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte("{}"))
 }
 
 func (st *Store) deleteCamera(index int) []*eventspb.Event {
