@@ -124,7 +124,7 @@ REF C/tests/api-storage.js:400-452 ::   test("Хранилище: удалить
 REF C/api/requests/2026-11-25-162356Z-mockup-volume-no-space-request.md:7-24 :: **Статус: новый**
 REF W/contract_p13b_caps_inventory.out.txt:1-2 :: TESTS all=577 marker_candidates=20 selected=15 serverId_candidates=39
 REF tests/acceptance/manifest.yaml:1-3 :: # ссылки consolem — 599fce7
-REF /home/roman/Work/configurator-backend/.kimi/briefs/ngp-p13b-caps.md:1-35 :: # Ответы исследователя NGP: этап 1.3б «Новые возможности контракта» (Н-102…Н-110)
+REF /home/roman/Work/configurator-backend/.agent-runs/briefs/ngp-p13b-caps.md:1-35 :: # Ответы исследователя NGP: этап 1.3б «Новые возможности контракта» (Н-102…Н-110)
 REFS 126 unique=106
 REQUIRED 44
 FORBIDDEN 0

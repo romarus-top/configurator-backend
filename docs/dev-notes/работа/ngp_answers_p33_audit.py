@@ -273,7 +273,7 @@ ANCHORS = [
     ("IDL/SecretsConfig.cpp", 24, "std::copy"),
     ("LSC/tests/TestNvrLogicSharedConfig.cpp", 93, "XmlConfigUtils::ToMainConfig"),
     ("docs/dev-notes/компромиссы.md", 168, "В NGP папки — группы"),
-    (".kimi-code/AGENTS.md", 80, "SharedKVStorageService"),
+    ("AGENTS.md", 63, "SharedKVStorageService"),
     ("C/api/openapi.json", 19951, '"RuleCheck"'),
     ("C/api/openapi.json", 9129, "никогда не возвращать прежнее"),
     ("C/api/fixtures/one-domain.json", 34522, '"ruleConditions"'),

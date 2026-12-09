@@ -231,7 +231,7 @@ REF C/api/openapi.json:7586-7594 ::     "/units/{uid}/pos/raw": {
 REF C/tests/api-devices.js:1857-1882 ::   posTest("Источник событий: последние сырые строки кассы — порядок, limit, кладёт POST /test/events", async () => {
 REF C/api/BACKEND.md:167 :: - **Репликация «архив → архив» по запросу** (`vms.archive/1` 1.2, пробелы B13, BX2). Команда `replicateFrom` хранилища-цели (`archive.local`, `archive.network`, `archive.cloud`; пр
 REF C/tests/api-storage.js:502-534 ::   test("Хранилище: replicateFrom (профиль 1.2) — «архив → архив» по запросу: replication.started и replication.done в журнале цели; нет источника, то же хранилище, вид без replicaS
-REF /home/roman/Work/configurator-backend/.kimi/briefs/ngp-p21.md:5-26 :: *Шкала, воспроизведение, сутки записи (`getUnitTimeline` `GET /units/{uid}/timeline`, `getUnitPlayback` `GET /units/{uid}/playback`, `getUnitRecordingDays` `GET /units/{uid}/record
+REF /home/roman/Work/configurator-backend/.agent-runs/briefs/ngp-p21.md:5-26 :: *Шкала, воспроизведение, сутки записи (`getUnitTimeline` `GET /units/{uid}/timeline`, `getUnitPlayback` `GET /units/{uid}/playback`, `getUnitRecordingDays` `GET /units/{uid}/record
 REF W/contract_p21_inventory.out.txt:226-234 :: SLICES
 REF C/tests/harness.js:252-289 ::   // Профили системы (GET /kinds) — строятся после чтения видов
 REF C/tests/api-archive.js:503-513 ::   test("Микрофон записи: запись mic этой камеры, null — первый", async () => {

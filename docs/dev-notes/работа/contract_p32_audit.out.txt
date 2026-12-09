@@ -40,7 +40,7 @@ ok notes/13-проверка-документа-11-и-сравнение-с-10.m
 ok notes/13-проверка-документа-11-и-сравнение-с-10.md:569 | T-12
 ok docs/dev-notes/противоречия.md:31 | П-10
 ok docs/dev-notes/заглушки.md:33 | actor
-ok docs/dev-notes/журнал-исполнителей.md:1314 | роли пользователей
+ok docs/dev-notes/журнал-исполнителей/2026-11.md:1294 | роли пользователей
 ok B/ngp-p32.md:7 | Атомарность пакета
 ok B/ngp-p32.md:10 | Н-136
 ok B/ngp-p32.md:12 | Н-138
@@ -409,7 +409,7 @@ ok C/tests/api-read.js:263 | test("Стенд: actAs — прогон от им�
 ok C/tests/api-read.js:263-269 | test("Стенд: actAs — прогон от имени другого администратора", async () => {
 ok C/tests/api-automation.js:418 | test("Права: роль запуска ограничивает выполнение; автор выбирает любую роль; нет роли — 422", async () => {
 ok W/contract_p32_tables.out.txt:91 | {"main": 55, "roles": 26, "mainLogin": 11, "rolesLogin": 25, "groups": {"apply": 19, "read": 10, "catalog": 2,
-ok docs/dev-notes/журнал-исполнителей.md:1314 | - **Подделка:** роли пользователей и отказ `ChangeGroups` не администратору не моделируются. `TestMoveFolderNo
+ok docs/dev-notes/журнал-исполнителей/2026-11.md:1294 | - **Подделка:** роли пользователей и отказ `ChangeGroups` не администратору не моделируются. `TestMoveFolderNo
 ok B/ngp-p32.md:7-20 | *Атомарность пакета (`applyAccess`)*
 ok B/ngp-p32.md:7-14 | *Атомарность пакета (`applyAccess`)*
 ok C/api/server.js:2294-2299 | }

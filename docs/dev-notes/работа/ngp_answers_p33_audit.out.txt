@@ -246,7 +246,7 @@
 [ok] IDL/SecretsConfig.cpp:24 ← std::copy
 [ok] LSC/tests/TestNvrLogicSharedConfig.cpp:93 ← XmlConfigUtils::ToMainConfig
 [ok] docs/dev-notes/компромиссы.md:168 ← В NGP папки — группы
-[ok] .kimi-code/AGENTS.md:80 ← SharedKVStorageService
+[ok] AGENTS.md:63 ← SharedKVStorageService
 [ok] C/api/openapi.json:19951 ← "RuleCheck"
 [ok] C/api/openapi.json:9129 ← никогда не возвращать прежнее
 [ok] C/api/fixtures/one-domain.json:34522 ← "ruleConditions"
@@ -617,7 +617,7 @@
 заметка:195 ../ngp.axxon/BL/NativeBL/MacrosHolder.cpp:289-315 | void MacrosHolder::handleConfigChanged(const nis::TConfigPackets& updates)
 заметка:199 ../ngp.axxon/BL/bl.grpc.proto/protos/axxonsoft/bl/logic/Macro.proto:801-812 | message MacroConfig
 заметка:201 ../consolem/api/openapi.json:9129 | "description": "Версия записи — непрозрачная метка: клиент сравнивает её только на равенство и возвр
-заметка:207 .kimi-code/AGENTS.md:80 | - **Без состояния.** Экземпляр работает на каждом сервере домена, запрос может прийти в любой. Служе
+заметка:207 AGENTS.md:63 | - **Без состояния.** Экземпляр работает на каждом сервере домена, запрос может прийти в любой. Служе
 заметка:207 notes/11-единый-openapi-сначала-бакенд.md:363-370 | ## 10. Решения владельца
 заметка:207 ../server-vms-course/VMS/11-backend/data/mapping.tsv:50 | camera	properties.enabled	cam/cameras + cam/rule_state	enabled; false while disabling by a rule is i
 заметка:207 ../server-vms-course/VMS/11-backend/data/mapping.tsv:87-91 | camera	version	cam/cameras + rec/recordings + det/units + cam/devices	concatenation c<camera-streams

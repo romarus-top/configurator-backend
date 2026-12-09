@@ -8,7 +8,7 @@ ROOT = Path.cwd()
 C = ROOT / "../consolem"
 W = ROOT / "docs/dev-notes/работа"
 NOTE = ROOT / "docs/dev-notes/контракт-2.1-архивы-и-выгрузки.md"
-BRIEF = Path("/home/roman/Work/configurator-backend/.kimi/briefs/ngp-p21.md")
+BRIEF = Path("/home/roman/Work/configurator-backend/.agent-runs/briefs/ngp-p21.md")
 
 ANCHORS = [
     (ROOT / "tests/acceptance/manifest.yaml", 7, 'getExportGrant'),
@@ -128,7 +128,7 @@ ANCHORS = [
     (BRIEF, 26, 'Н-120'),
 ]
 
-REF_RE = re.compile(r'(?P<path>(?:C|W|Н13б)/[^`\s]+?|docs/[^`\s]+?|internal/[^`\s]+?|tests/acceptance/[^`\s]+?|prompts/[^`\s]+?|/home/roman/Work/configurator-backend/\.kimi/briefs/[^`\s]+?):(?P<a>\d+)(?:-(?P<b>\d+))?')
+REF_RE = re.compile(r'(?P<path>(?:C|W|Н13б)/[^`\s]+?|docs/[^`\s]+?|internal/[^`\s]+?|tests/acceptance/[^`\s]+?|prompts/[^`\s]+?|/home/roman/Work/configurator-backend/\.agent-runs/briefs/[^`\s]+?):(?P<a>\d+)(?:-(?P<b>\d+))?')
 
 
 def resolve(path):

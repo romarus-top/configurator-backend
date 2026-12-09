@@ -9,13 +9,17 @@
 # поэтому пути ../consolem, ../ngp.axxon, ../server-vms-course работают как есть).
 # Ветка: kimi/<slug> от base-ref (по умолчанию HEAD). Kimi не коммитит.
 #
+# Общая часть с scripts/codex-run.sh — scripts/agent-run-lib.sh: worktree, стенд приёмки
+# (сдвиг портов под flock), перенос общей памяти, сторож, отчёт git. Brief кладутся
+# в .agent-runs/briefs/.
+#
 # Сессия — одна на slug (фичу). Первый запуск создаёт сессию и сохраняет её id
-# в .kimi/sessions/<slug>.id. Повторный запуск с тем же slug (раунд исправлений,
+# в .agent-runs/kimi/sessions/<slug>.id. Повторный запуск с тем же slug (раунд исправлений,
 # следующая задача фичи) продолжает эту сессию: Kimi видит всю прошлую историю,
 # профиль агента восстанавливается сам. --new-session начинает сессию заново
 # в том же worktree. --cleanup сбрасывает сессию вместе с веткой.
 #
-# Лог: .kimi/<slug>.jsonl, следующие раунды — .kimi/<slug>.r2.jsonl, .r3 …
+# Лог: .agent-runs/kimi/<slug>.jsonl, следующие раунды — .agent-runs/kimi/<slug>.r2.jsonl, .r3 …
 # Вывод: последний ответ Kimi, git status и diff --stat worktree, в конце — блок
 # состояния: код возврата, сессия, кэш, причина обрыва, перенос памяти.
 #
@@ -23,18 +27,18 @@
 # (исследователь NGP) или contract-analyst (аналитик контракта consolem).
 # Правила роли: .kimi-code/agents/<роль>.md — профиль Kimi. Если есть общее для всех
 # исполнителей тело роли .agents/roles/<роль>.md, профиль — только шапка, и скрипт
-# склеивает шапку, тело и строку «исполнитель kimi, slug» в .kimi/agents/<slug>.md.
-# Проект: .kimi-code/AGENTS.md;
-# шаблон brief: scripts/kimi-brief.template.md, для исследователя —
-# scripts/kimi-brief-research.template.md, для аналитика контракта —
-# scripts/kimi-brief-contract.template.md. Роль задаётся при
-# создании сессии и хранится в .kimi/sessions/<slug>.agent; продолжённая сессия
+# склеивает шапку, тело и строку «исполнитель kimi, slug» в .agent-runs/kimi/agents/<slug>.md.
+# Проект: AGENTS.md в корне (ядро общей памяти, Kimi загружает его сам);
+# шаблон brief: scripts/agent-brief.template.md, для исследователя —
+# scripts/agent-brief-research.template.md, для аналитика контракта —
+# scripts/agent-brief-contract.template.md. Роль задаётся при
+# создании сессии и хранится в .agent-runs/kimi/sessions/<slug>.agent; продолжённая сессия
 # сохраняет свою роль, другой KIMI_AGENT для неё — ошибка (нужен новый slug).
-# Память Kimi (.kimi-code/AGENTS.md, docs/dev-notes/журнал-исполнителей.md) перед
+# Общая память (AGENTS.md, .agents/справочник.md, docs/dev-notes/журнал-исполнителей/) перед
 # запуском копируется в worktree из рабочей копии репозитория, если Kimi её
 # там не правил. Поэтому в diff --stat эти файлы видны и без правок Kimi.
 #
-# Effort сессии хранится в .kimi/sessions/<slug>.effort. В продолжённой сессии
+# Effort сессии хранится в .agent-runs/kimi/sessions/<slug>.effort. В продолжённой сессии
 # без KIMI_EFFORT берётся effort сессии, а не high: смена effort сбрасывает
 # кэш целиком, кроме общего системного префикса (~11 тыс. токенов). Скрипт
 # предупреждает о смене и печатает долю входных токенов из кэша.
@@ -63,142 +67,30 @@
 {
 set -euo pipefail
 
-REPO=$(git -C "$(dirname "$0")/.." rev-parse --show-toplevel)
-PARENT=$(dirname "$REPO")
-NAME=$(basename "$REPO")
-SESSIONS="$REPO/.kimi/sessions"
+. "$(dirname "$0")/agent-run-lib.sh"
+agent_init kimi
 
 # Соседние репозитории рядом с этим (../<имя>), которые Kimi может читать (--add-dir).
 # Совпадает с таблицей «Источники фактов» в CLAUDE.md; новый источник добавляй в обе.
 ADD_DIRS="consolem ngp.axxon server-vms-course"
 
-# Процессы, у которых текущий каталог внутри worktree: kimi (запускается через
-# cd "$WT"), его инструменты, go test, чужой shell. По командной строке их не найти:
-# slug в ней не стоит, а kimi-run.sh со slug нашёл бы сам себя.
-# Один find вместо readlink на каждый процесс: ~15 мс против ~1,5 с на 500 процессах.
-procs_in() {
-  local c p
-  find /proc -mindepth 2 -maxdepth 2 -name cwd \( -lname "$1" -o -lname "$1/*" \) 2>/dev/null |
-  while read -r c; do
-    p=${c%/cwd}
-    printf '  %s %s\n' "${p#/proc/}" "$(tr '\0' ' ' <"$p/cmdline" 2>/dev/null | cut -c1-100)"
-  done
-  return 0
-}
-
 if [[ "${1:-}" == "--cleanup" ]]; then
-  slug=${2:?slug}
-  busy=$(procs_in "$PARENT/$NAME.kimi-$slug")
-  if [[ -n "$busy" ]]; then
-    echo "worktree $PARENT/$NAME.kimi-$slug занят, ничего не удалено. Процессы (pid, команда):" >&2
-    echo "$busy" >&2
-    echo "Дождись их или останови: kill <pid>" >&2
-    exit 1
-  fi
-  git -C "$REPO" worktree remove --force "$PARENT/$NAME.kimi-$slug" 2>/dev/null || true
-  git -C "$REPO" branch -D "kimi/$slug" 2>/dev/null || true
-  rm -f "$SESSIONS/$slug.id" "$SESSIONS/$slug.effort" "$SESSIONS/$slug.agent"
-  rm -rf "$REPO/.kimi/sync/$slug"
-  rm -f "$REPO/.kimi/agents/$slug.md"
-  echo "удалены worktree $PARENT/$NAME.kimi-$slug, ветка kimi/$slug и сессия"
-  exit 0
+  agent_cleanup "${2:?slug}"
+  exit $?
 fi
 
-for c in jq setsid pgrep kimi; do   # без них запуск падает дальше без внятного сообщения
+for c in jq setsid pgrep flock kimi; do   # без них запуск падает дальше без внятного сообщения
   command -v "$c" >/dev/null || { echo "нужен $c в PATH" >&2; exit 3; }
 done
 
-new_session=0
-if [[ "${1:-}" == "--new-session" ]]; then
-  new_session=1
-  shift
-fi
+agent_args "$@"
+slug=$SLUG brief=$BRIEF base=$BASE
 
-slug=${1:?"usage: $0 [--new-session] <slug> <brief.md> [base-ref]"}
-brief=${2:?brief file}
-base=${3:-HEAD}
-[[ "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "slug: только a-z0-9-" >&2; exit 2; }
-[[ -s "$brief" ]] || { echo "brief пуст или не найден: $brief" >&2; exit 2; }
-brief=$(readlink -f "$brief")
-
-WT="$PARENT/$NAME.kimi-$slug"
-SID_FILE="$SESSIONS/$slug.id"
+agent_worktree
 EFF_FILE="$SESSIONS/$slug.effort"
 AGENT_FILE="$SESSIONS/$slug.agent"
-mkdir -p "$REPO/.kimi" "$SESSIONS"
-
-SYNC="$REPO/.kimi/sync/$slug"
-if [[ ! -d "$WT" ]]; then
-  # Папку могли удалить руками: снимаем её регистрацию, иначе add откажет.
-  git -C "$REPO" worktree prune
-  if git -C "$REPO" show-ref --verify --quiet "refs/heads/kimi/$slug"; then
-    # Ветка пережила worktree (удалён руками или без --cleanup): берём её как есть,
-    # чтобы не потерять коммиты на ней. base-ref при этом не применяется.
-    git -C "$REPO" worktree add -q "$WT" "kimi/$slug"
-    echo "== ветка kimi/$slug уже есть: worktree создан на ней, base-ref $base не применён; начать с нуля — --cleanup $slug" >&2
-  else
-    git -C "$REPO" worktree add -q -b "kimi/$slug" "$WT" "$base"
-  fi
-  rm -f "$SID_FILE"   # сессия от удалённого worktree не продолжается
-  rm -rf "$SYNC"
-fi
-[[ $new_session == 1 ]] && rm -f "$SID_FILE"
-
-# Стенд приёмки в worktree (решение владельца 2026-12-02): Kimi сам гоняет make accept.
-# deploy/dev.env — одноразовый, со случайным паролем: это пароль только поддельного NGP этого
-# worktree, файл владельца не копируется. deploy/stand-ports.env — свой сдвиг портов стенда
-# (scripts/stand-ports.sh): приёмки разных worktree и основной копии не мешают друг другу.
-if [[ ! -f "$WT/deploy/dev.env" ]]; then
-  dev_password=$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')
-  (umask 077 && printf 'FAKENGP_PASSWORD=%s\nCONFIGURATOR_DEV_NGP_USER=root\nCONFIGURATOR_DEV_NGP_PASSWORD=%s\n' \
-    "$dev_password" "$dev_password" >"$WT/deploy/dev.env")
-  unset dev_password
-fi
-if [[ ! -f "$WT/deploy/stand-ports.env" ]]; then
-  taken=" 0 "
-  for other in "$PARENT/$NAME".kimi-*/deploy/stand-ports.env "$PARENT/$NAME".codex-*/deploy/stand-ports.env; do
-    [[ -f "$other" && "$other" != "$WT/deploy/stand-ports.env" ]] || continue
-    taken+="$(sed -n 's/^STAND_PORT_OFFSET=//p' "$other") "
-  done
-  # Сдвиг кратен 100, от 100 до 3000: порты 18180…21082 и 21209…24112 не пересекаются между worktree.
-  start=$(( $(printf '%s' "$slug" | cksum | cut -d' ' -f1) % 30 ))
-  offset=""
-  for ((k = 0; k < 30; k++)); do
-    candidate=$(( (start + k) % 30 * 100 + 100 ))
-    if [[ "$taken" != *" $candidate "* ]]; then offset=$candidate; break; fi
-  done
-  [[ -n "$offset" ]] || { echo "свободного сдвига портов стенда нет" >&2; exit 2; }
-  printf 'STAND_PORT_OFFSET=%s\n' "$offset" >"$WT/deploy/stand-ports.env"
-fi
-echo "== стенд приёмки: $(cat "$WT/deploy/stand-ports.env"), одноразовый deploy/dev.env" >&2
-
-# Память Kimi — из рабочей копии основного репозитория, а не из base-ref:
-# в worktree лежит закоммиченная, то есть устаревшая или отсутствующая версия.
-# Копию переносим, только если Kimi не правил файл в worktree с прошлого переноса;
-# иначе его правки ждут ревью и затирать их нельзя. Перенесённая версия
-# хранится в .kimi/sync/<slug>/: с ней сравнивается файл в worktree.
-mem_note=""
-for f in .kimi-code/AGENTS.md docs/dev-notes/журнал-исполнителей.md; do
-  [[ -f "$REPO/$f" ]] || continue
-  if cmp -s "$REPO/$f" "$WT/$f"; then    # уже совпадает: это новая точка отсчёта
-    mkdir -p "$(dirname "$SYNC/$f")"; cp "$REPO/$f" "$SYNC/$f"
-    continue
-  fi
-  if [[ -f "$SYNC/$f" ]]; then
-    untouched=$(cmp -s "$SYNC/$f" "$WT/$f" && echo 1 || true)
-  elif [[ -f "$WT/$f" ]]; then
-    untouched=$(git -C "$WT" show "HEAD:$f" 2>/dev/null | cmp -s - "$WT/$f" && echo 1 || true)
-  else
-    untouched=1
-  fi
-  if [[ -n "$untouched" ]]; then
-    mkdir -p "$(dirname "$WT/$f")" "$(dirname "$SYNC/$f")"
-    cp "$REPO/$f" "$WT/$f"; cp "$REPO/$f" "$SYNC/$f"
-    mem_note+=" $f — перенесён из рабочей копии;"
-  else
-    mem_note+=" $f — НЕ перенесён: в worktree правки Kimi, сначала ревью;"
-  fi
-done
+agent_stand_env
+agent_sync_memory "${AGENT_MEMORY_FILES[@]}"
 
 session_id=""
 [[ -s "$SID_FILE" ]] && session_id=$(<"$SID_FILE")
@@ -239,12 +131,7 @@ if [[ -n "$session_id" ]]; then
   [[ -n "$w" ]] && wire_before=$(wc -l <"$w")
 fi
 
-LOG="$REPO/.kimi/$slug.jsonl"
-if [[ -e "$LOG" ]]; then   # прошлые раунды не затираем
-  n=2
-  while [[ -e "$REPO/.kimi/$slug.r$n.jsonl" ]]; do n=$((n + 1)); done
-  LOG="$REPO/.kimi/$slug.r$n.jsonl"
-fi
+agent_log_path
 
 if [[ -z "$session_id" ]]; then
   # Профиль агента задаётся только при создании сессии; при продолжении
@@ -252,11 +139,11 @@ if [[ -z "$session_id" ]]; then
   # Профиль и skills берём из основного репозитория: так действует текущая версия.
   profile="$REPO/.kimi-code/agents/$agent.md"
   if [[ -s "$REPO/.agents/roles/$agent.md" ]]; then
-    mkdir -p "$REPO/.kimi/agents"
+    mkdir -p "$REPO/.agent-runs/kimi/agents"
     { cat "$profile"; printf '\n'; cat "$REPO/.agents/roles/$agent.md"
       printf '\n## Этот запуск\nИсполнитель — `kimi`, slug — `%s`: так подписывай запись журнала.\n' "$slug"
-    } >"$REPO/.kimi/agents/$slug.md"
-    profile="$REPO/.kimi/agents/$slug.md"
+    } >"$REPO/.agent-runs/kimi/agents/$slug.md"
+    profile="$REPO/.agent-runs/kimi/agents/$slug.md"
   fi
   session_args=(--agent-file "$profile")
 else
@@ -286,7 +173,7 @@ for d in ${KIMI_ADD_DIRS-$ADD_DIRS}; do
   fi
 done
 
-# Проектные правила — .kimi-code/AGENTS.md worktree, перенесённый выше.
+# Проектные правила — AGENTS.md worktree, перенесённый выше.
 # --skills-dir отключает автоподхват чужих skills (~/.claude, ~/.agents).
 start_ms=$(date +%s%3N)
 set +e
@@ -295,65 +182,19 @@ set +e
 ( cd "$WT" && KIMI_MODEL_THINKING_EFFORT="$effort" KIMI_CODE_TRUST_WORKSPACE=1 \
     exec setsid kimi -m "${KIMI_MODEL:-kimi-code/k3.1-pro}" \
     "${session_args[@]}" \
-    --skills-dir "$REPO/.kimi-code/skills" \
+    --skills-dir "$REPO/.agents/skills" \
     --output-format stream-json "${add_dirs[@]}" -p "$(cat "$brief")" ) >"$LOG" 2>"$LOG.err" &
 kpid=$!
 
-# Сторож вместо жёсткого таймаута. Признак жизни — рост лога stream-json (строка на
-# каждое сообщение и вызов инструмента) и журнала сессии wire.jsonl. Раз в
-# KIMI_HEARTBEAT секунд сторож печатает строку «== идёт». Простой дольше KIMI_IDLE —
-# раунд снимается; если в группе Kimi ещё работает дочерний процесс (инструмент),
-# сторож ждёт ещё KIMI_IDLE_GRACE. KIMI_TIMEOUT — общий предел от зацикливания (0 — нет).
-idle_limit=${KIMI_IDLE:-1200}
-grace=${KIMI_IDLE_GRACE:-600}
-beat=${KIMI_HEARTBEAT:-600}
-hard=${KIMI_TIMEOUT:-10800}
-t0=$(date +%s)
-next_beat=$((t0 + beat))
-stop_reason=""
-grace_noted=""
-wire_live=$(wire_of "$session_id")
-while kill -0 "$kpid" 2>/dev/null; do
-  sleep 15
-  kill -0 "$kpid" 2>/dev/null || break
-  now=$(date +%s)
-  last=$(stat -c %Y "$LOG" 2>/dev/null || echo "$t0")
-  (( last < t0 )) && last=$t0
-  if [[ -n "$wire_live" ]]; then
-    lw=$(stat -c %Y "$wire_live" 2>/dev/null || echo 0)
-    (( lw > last )) && last=$lw
-  fi
-  idle=$((now - last))
-  if (( now >= next_beat )); then
-    what=$(tail -n 20 "$LOG" 2>/dev/null | jq -Rr 'fromjson? | objects |
-      if .tool_calls then "инструмент " + (.tool_calls[-1].function.name // "?")
-      elif .role == "tool" then "ответ инструмента" else (.role // .type // "?") end' 2>/dev/null | tail -1)
-    echo "== идёт: $(( (now - t0) / 60 )) мин, без новых событий $(( idle / 60 )) мин, строк лога $(wc -l <"$LOG"), последнее: ${what:-нет}"
-    next_beat=$((next_beat + beat))
-  fi
-  if (( hard > 0 && now - t0 >= hard )); then
-    stop_reason="общий предел ${hard} с (KIMI_TIMEOUT)"; break
-  fi
-  if (( idle >= idle_limit )); then
-    children=$(pgrep -g "$kpid" 2>/dev/null | grep -vx "$kpid" | wc -l)
-    if (( children > 0 && idle < idle_limit + grace )); then
-      [[ -z "$grace_noted" ]] && echo "== простой $(( idle / 60 )) мин, но в группе Kimi $children дочерних процессов: жду ещё до $(( grace / 60 )) мин"
-      grace_noted=1
-      continue
-    fi
-    stop_reason="простой $(( idle / 60 )) мин без новых событий (KIMI_IDLE=${idle_limit} с)"; break
-  fi
-  (( idle < idle_limit )) && grace_noted=""
-done
-if [[ -n "$stop_reason" ]]; then
-  echo "== сторож снимает раунд: $stop_reason"
-  kill -TERM -- "-$kpid" 2>/dev/null
-  for _ in 1 2 3 4 5 6; do kill -0 "$kpid" 2>/dev/null || break; sleep 5; done
-  kill -KILL -- "-$kpid" 2>/dev/null
-fi
-wait "$kpid"
-rc=$?
-[[ -n "$stop_reason" ]] && rc=124
+# Последнее событие лога для строки «== идёт».
+kimi_describe() {
+  jq -Rr 'fromjson? | objects |
+    if .tool_calls then "инструмент " + (.tool_calls[-1].function.name // "?")
+    elif .role == "tool" then "ответ инструмента" else (.role // .type // "?") end'
+}
+# Сторож — agent_watch (scripts/agent-run-lib.sh): признак жизни — рост лога stream-json
+# и журнала сессии wire.jsonl; KIMI_IDLE, KIMI_IDLE_GRACE, KIMI_HEARTBEAT, KIMI_TIMEOUT.
+agent_watch "$kpid" Kimi KIMI kimi_describe "$(wire_of "$session_id")"
 set -e
 
 # id сессии Kimi пишет в конце потока: {"type":"session.resume_hint","session_id":…}
@@ -402,15 +243,10 @@ fi
 echo "== ответ Kimi:"
 jq -Rrs '[split("\n")[] | fromjson? | objects | select(.role=="assistant" and (.content|type)=="string" and .content!="")] | last | .content // "(нет ответа)"' "$LOG" 2>/dev/null \
   || echo "(лог не разобран; см. $LOG и $LOG.err)"
-[[ -s "$LOG.err" ]] && { echo "== stderr (хвост):"; tail -5 "$LOG.err"; }
-echo "== git status:"
-git -C "$WT" status --short
-echo "== diff --stat (относительно $base):"
-git -C "$WT" add -N . 2>/dev/null || true
-git -C "$WT" diff --stat "$base" || true
+agent_git_report
 
 # Блок состояния — последним: см. шапку.
-echo "== kimi rc=$rc$([[ -n "$stop_reason" ]] && echo " (СНЯТ СТОРОЖЕМ: $stop_reason)")  agent=$agent  effort=$effort  worktree=$WT  log=$LOG"
+echo "== kimi rc=$RC$([[ -n "$STOP_REASON" ]] && echo " (СНЯТ СТОРОЖЕМ: $STOP_REASON)")  agent=$agent  effort=$effort  worktree=$WT  log=$LOG"
 echo "== сессия: ${new_id:-${session_id:-не создана}}$([[ -n "$session_id" ]] && echo ' (продолжена)')$id_note$effort_note"
 echo "== кэш: $cache_line"
 if [[ -n "$turn_line" ]]; then
@@ -418,6 +254,6 @@ if [[ -n "$turn_line" ]]; then
   [[ "$turn_line" == *"usage limit"* ]] &&
     echo "  лимит квоты: другие сессии до сброса не запускай; затем продолжи этот slug коротким brief «продолжи с места остановки»"
 fi
-[[ -n "$mem_note" ]] && echo "== память:$mem_note"
-exit $rc
+[[ -n "$MEM_NOTE" ]] && echo "== память:$MEM_NOTE"
+exit $RC
 }

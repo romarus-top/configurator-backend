@@ -19,7 +19,7 @@ def lines_of(path):
         elif path.startswith("W/"):
             full = ROOT / "docs/dev-notes/работа" / path[2:]
         elif path.startswith("B/"):
-            full = ROOT.parent / "configurator-backend/.kimi/briefs" / path[2:]
+            full = ROOT.parent / "configurator-backend/.agent-runs/briefs" / path[2:]
         else:
             full = ROOT / path
         cache[path] = full.read_text(encoding="utf-8").splitlines() if full.is_file() else None
@@ -68,7 +68,7 @@ ANCHORS = [
     ("notes/13-проверка-документа-11-и-сравнение-с-10.md:569", "T-12"),
     ("docs/dev-notes/противоречия.md:31", "П-10"),
     ("docs/dev-notes/заглушки.md:33", "actor"),
-    ("docs/dev-notes/журнал-исполнителей.md:1314", "роли пользователей"),
+    ("docs/dev-notes/журнал-исполнителей/2026-11.md:1294", "роли пользователей"),
     ("B/ngp-p32.md:7", "Атомарность пакета"),
     ("B/ngp-p32.md:10", "Н-136"),
     ("B/ngp-p32.md:12", "Н-138"),

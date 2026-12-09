@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Расход Kimi Code по раундам сессий, запущенных через scripts/kimi-run.sh.
+"""Расход исполнителей по раундам сессий: Kimi (scripts/kimi-run.sh) и Codex (scripts/codex-run.sh).
 
-    python3 scripts/kimi-usage.py [slug-или-маска ...]   # например p01-b1 'p01-*fix'
+    python3 scripts/agent-usage.py [slug-или-маска ...]   # например p01-b1 'p01-*fix'
 
-Читает ~/.kimi-code/sessions/wd_*/session_*/ (state.json и agents/main/wire.jsonl)
-и берёт только сессии в worktree <репозиторий>.kimi-<slug>. Ничего не пишет.
+Kimi: читает ~/.kimi-code/sessions/wd_*/session_*/ (state.json и agents/main/wire.jsonl)
+и берёт только сессии в worktree <репозиторий>.kimi-<slug>.
+Codex: читает логи .agent-runs/codex/<slug>.jsonl, <slug>.r2.jsonl … — один файл на раунд;
+usage берётся из событий turn.completed (input_tokens включает cached_input_tokens).
+Codex не отдаёт расход по отдельным запросам: «запросов» у него — число ходов,
+«контекст» — наибольший вход одного хода. Ничего не пишет.
 
 Столбцы:
-  раунд    — один запуск kimi-run.sh; ход, начатый уведомлением <notification>,
+  раунд    — один запуск скрипта исполнителя; ход, начатый уведомлением <notification>,
              входит в раунд, который он продолжает;
   вход-0   — inputOther первого запроса раунда: при продолжении сессии показывает,
              сколько истории ушло без кэша;
@@ -16,16 +20,20 @@
   контекст — наибольший вход одного запроса;
   итог     — completed, либо причина обрыва (лимит квоты, cancelled по таймауту).
 
-Квоту Kimi считает по своим весам, их здесь нет: это токены, а не доля квоты.
+Квоту исполнители считают по своим весам, их здесь нет: это токены, а не доля квоты.
 """
 import fnmatch
+import re
 import glob
 import json
 import os
 import sys
 
-REPO = os.path.basename(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.basename(ROOT)
 PREFIX = REPO + ".kimi-"
+CODEX_RUNS = os.path.join(ROOT, ".agent-runs", "codex")
+CODEX_LOG = re.compile(r"^(?P<slug>[a-z0-9][a-z0-9-]*?)(?:\.r(?P<n>\d+))?\.jsonl$")
 
 
 def is_notification(e):
@@ -70,9 +78,51 @@ def rounds(wire):
     return out
 
 
+def seconds(t):
+    """Время события в секундах: Kimi пишет его то в секундах, то в миллисекундах."""
+    t = float(t or 0)
+    return t / 1000 if t > 1e12 else t
+
+
+def codex_rows(filters):
+    """Строки таблицы по логам Codex: один файл — один раунд."""
+    rows = []
+    for path in glob.glob(os.path.join(CODEX_RUNS, "*.jsonl")):
+        m = CODEX_LOG.match(os.path.basename(path))
+        if not m:
+            continue
+        slug, n = m.group("slug"), int(m.group("n") or 1)
+        if filters and not any(fnmatch.fnmatchcase(slug, x) for x in filters):
+            continue
+        turns, end = [], "оборван без записи"
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(e, dict):
+                    continue
+                if e.get("type") == "turn.completed":
+                    turns.append(e.get("usage") or {})
+                    end = "completed"
+                elif e.get("type") in ("turn.failed", "error") and end != "completed":
+                    msg = (e.get("error") or {}).get("message") or e.get("message") or ""
+                    end = (e["type"] + ": " + msg[:60]).rstrip(": ")
+        if not turns:
+            rows.append((os.path.getmtime(path), "codex", slug, n, 0, 0, 0, 0, 0, 0, 0, end))
+            continue
+        cached = [u.get("cached_input_tokens", 0) for u in turns]
+        fresh = [u.get("input_tokens", 0) - c for u, c in zip(turns, cached)]
+        rows.append((os.path.getmtime(path), "codex", slug, n, len(turns), fresh[0], cached[0],
+                     sum(fresh), sum(cached), sum(u.get("output_tokens", 0) for u in turns),
+                     max(u.get("input_tokens", 0) for u in turns), end))
+    return rows
+
+
 def main():
     filters = sys.argv[1:]
-    rows = []
+    rows = codex_rows(filters)
     pattern = os.path.expanduser("~/.kimi-code/sessions/wd_*/session_*/state.json")
     for st in glob.glob(pattern):
         try:
@@ -94,17 +144,17 @@ def main():
             if not q:
                 continue
             g = lambda k: sum(x.get(k, 0) for x in q)
-            rows.append((r["time"], slug, n, len(q), q[0].get("inputOther", 0),
+            rows.append((seconds(r["time"]), "kimi", slug, n, len(q), q[0].get("inputOther", 0),
                          q[0].get("inputCacheRead", 0), g("inputOther"), g("inputCacheRead"),
                          g("output"), max(x.get("inputOther", 0) + x.get("inputCacheRead", 0) for x in q),
                          r["end"]))
     rows.sort()
-    head = ("slug", "раунд", "запросов", "вход-0", "кэш-0", "без кэша", "из кэша", "выход", "контекст", "итог")
+    head = ("исполнитель", "slug", "раунд", "запросов", "вход-0", "кэш-0", "без кэша", "из кэша", "выход", "контекст", "итог")
     print("\t".join(head))
     tot = [0, 0, 0, 0]
     for r in rows:
         print("\t".join(str(x) for x in r[1:]))
-        tot[0] += r[3]; tot[1] += r[6]; tot[2] += r[7]; tot[3] += r[8]
+        tot[0] += r[4]; tot[1] += r[7]; tot[2] += r[8]; tot[3] += r[9]
     share = tot[2] * 100 // (tot[1] + tot[2]) if tot[1] + tot[2] else 0
     print(f"ИТОГО: раундов {len(rows)}, запросов {tot[0]}, без кэша {tot[1]}, "
           f"из кэша {tot[2]} ({share}% входа), выход {tot[3]}")

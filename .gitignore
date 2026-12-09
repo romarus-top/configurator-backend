@@ -3,7 +3,7 @@ __pycache__/
 .env.*
 .claude/settings.local.json
 CLAUDE.local.md
-.kimi/
+.agent-runs/
 .kimi-code/mcp.json
 .kimi-task.md
 .kimi-out.jsonl
@@ -24,4 +24,3 @@ tests/acceptance/reports/stand/*.txt
 .obsidian/workspace*.json
 .obsidian/appearance.json
 .obsidian/themes/
-.codex-runs/

@@ -148,6 +148,10 @@ def main() -> int:
         errors.append("CLAUDE.md отсутствует")
     elif len(files[0].read_text(encoding="utf-8").splitlines()) > 200:
         warnings.append("CLAUDE.md длиннее 200 строк")
+    # Ядро общей памяти исполнителей: Codex читает из AGENTS.md не больше 32 КиБ.
+    agents_md = ROOT / "AGENTS.md"
+    if agents_md.exists() and agents_md.stat().st_size > 32 * 1024:
+        errors.append(f"AGENTS.md: {agents_md.stat().st_size} байт, больше 32 КиБ — Codex прочитает не всё; перенеси подробности в .agents/справочник.md")
 
     skill_names: dict[str, Path] = {}
     descriptions: dict[str, str] = {}

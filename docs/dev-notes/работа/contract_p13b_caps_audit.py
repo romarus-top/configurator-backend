@@ -9,7 +9,7 @@ ROOT = Path.cwd()
 C = ROOT / "../consolem"
 W = ROOT / "docs/dev-notes/работа"
 NOTE = ROOT / "docs/dev-notes/контракт-1.3б-возможности.md"
-BRIEF = Path("/home/roman/Work/configurator-backend/.kimi/briefs/ngp-p13b-caps.md")
+BRIEF = Path("/home/roman/Work/configurator-backend/.agent-runs/briefs/ngp-p13b-caps.md")
 
 ANCHORS = [
     (C / "tests/api-domains.js", 348, 'test("Папка: перенести с подпапками'),
@@ -123,7 +123,7 @@ ANCHORS = [
     (BRIEF, 21, 'Н-110'),
 ]
 
-REF_RE = re.compile(r'(?P<path>(?:C|W)/[^`\s]+?|docs/[^`\s]+?|internal/[^`\s]+?|tests/acceptance/[^`\s]+?|/home/roman/Work/configurator-backend/\.kimi/briefs/[^`\s]+?):(?P<a>\d+)(?:-(?P<b>\d+))?')
+REF_RE = re.compile(r'(?P<path>(?:C|W)/[^`\s]+?|docs/[^`\s]+?|internal/[^`\s]+?|tests/acceptance/[^`\s]+?|/home/roman/Work/configurator-backend/\.agent-runs/briefs/[^`\s]+?):(?P<a>\d+)(?:-(?P<b>\d+))?')
 
 
 def resolve(path):
