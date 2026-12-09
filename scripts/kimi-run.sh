@@ -27,7 +27,7 @@
 # scripts/kimi-brief-contract.template.md. Роль задаётся при
 # создании сессии и хранится в .kimi/sessions/<slug>.agent; продолжённая сессия
 # сохраняет свою роль, другой KIMI_AGENT для неё — ошибка (нужен новый slug).
-# Память Kimi (.kimi-code/AGENTS.md, docs/dev-notes/kimi-журнал.md) перед
+# Память Kimi (.kimi-code/AGENTS.md, docs/dev-notes/журнал-исполнителей.md) перед
 # запуском копируется в worktree из рабочей копии репозитория, если Kimi её
 # там не правил. Поэтому в diff --stat эти файлы видны и без правок Kimi.
 #
@@ -174,7 +174,7 @@ echo "== стенд приёмки: $(cat "$WT/deploy/stand-ports.env"), одн�
 # иначе его правки ждут ревью и затирать их нельзя. Перенесённая версия
 # хранится в .kimi/sync/<slug>/: с ней сравнивается файл в worktree.
 mem_note=""
-for f in .kimi-code/AGENTS.md docs/dev-notes/kimi-журнал.md; do
+for f in .kimi-code/AGENTS.md docs/dev-notes/журнал-исполнителей.md; do
   [[ -f "$REPO/$f" ]] || continue
   if cmp -s "$REPO/$f" "$WT/$f"; then    # уже совпадает: это новая точка отсчёта
     mkdir -p "$(dirname "$SYNC/$f")"; cp "$REPO/$f" "$SYNC/$f"

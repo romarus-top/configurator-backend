@@ -79,3 +79,18 @@
 - **П1-0** — коммит с тестом `TestFinishCameraWritesPropsToRecordWithoutProps`: паника `finishCamera` устранена (находка П0-1).
 - **П1-1** — коммит «политика доступа без privacyMask»: `internal/access/policy.go`, тесты `internal/access/policy_test.go`. `PATCH` с `twoFactor: admins` — 422 `NOT_SUPPORTED` (источника в NGP не искали — вопрос исследователю NGP), `off` принимается, значение вне перечня — 422 `VALIDATION_FAILED`.
 - **Прогон после П1-1:** `PROTOTYPE=3.3 make accept`, отчёт `tests/acceptance/reports/3.3-20261209T115230Z.txt`: PASS 134, FAIL 128, SKIP 413. Строка «Ответы соответствуют openapi.json» — PASS (4103 ответа). `accept_eval_all.py`: «прототипов с ошибками: 3 из 13» (было 13); остались только П0-5 (`ipScanMax`) и П0-6 (`vms.discovery/1` 1.1) — их закрывает П1-2.
+
+## 6. П1-2 выполнена: приёмка зелёная
+
+- **П0-5 исправлена как ошибка находки:** тест `ipScanMax` в consolem не удалён, а переименован («…; с 0.54.0 поле необязательно», `../consolem/tests/api-read.js:234`) и проходит. В манифесте (`tests/acceptance/manifest.yaml`, `required`) и в списках принятого `tests/acceptance/passed-3.1.txt`, `passed-3.2.txt`, `passed-3.3.txt` название заменено. Раздел 3.2 про «тест убран» неверен в этой части.
+- **П0-6:** consolem добавил тесту «сервер и категория в теле» условие `since: "1.1"` (`../consolem/tests/api-devices.js:264`, коммит `2ca53bc1`). Профиль `vms.discovery/1` 1.1 — тело `startDiscovery` с `serverId` и `category` (`../consolem/api/profiles/vms.discovery.md:22`); бакенд принимает их с 3.1 (`internal/httpapi/discovery.go:34-56`). Версия поднята до 1.1: `internal/kinds/data/kinds.json` правкой одной строки, `PROFILE_VERSIONS` в `scripts/kinds-extract.py`, тест `internal/kinds/fixture_test.go`.
+- **Ограничение:** полная пересборка `kinds.json` скриптом на новом наборе добавляет поля, которых бакенд не реализует (`replicaOnDemand` у записи камеры, `format: server-file`, снятые `format: uuid`), поэтому файл правлен точечно и расходится с выводом скрипта. Пересборка каталога под 0.73.0 — отдельное решение.
+- **Прогон:** `PROTOTYPE=3.3 make accept`, отчёт `tests/acceptance/reports/3.3-20261209T120826Z.txt`: PASS 135, FAIL 128, SKIP 412; обе строки PASS; «Прототип 3.3 принят»; `accept_eval_all.py` — «прототипов с ошибками: 0 из 13».
+
+## 7. Открытое после смены пина
+
+- 128 FAIL манифеста объявлены известными (`known_fail`/`stand_known_fail`), регрессий PASS→FAIL нет. Из них 17 — новые тесты consolem; их причины (группы раздела 3.3: 22 × 422 `NOT_SUPPORTED`, 16 × статус иначе, 6 × `TEST_SUPPORT_OFF`, 14 × `FX.discovery`) не разобраны.
+- Пересборка каталога видов под 0.73.0 (раздел 5 заметки `контракт-пин-c7fa9def.md`).
+- `twoFactor: admins` — вопрос исследователю NGP.
+- Прототип 3.6, семь операций `owner-pending` — решение владельца.
+- Полный манифест на двух экземплярах с перезапуском и храповик (волна ПЗ) для других прототипов не гонялись.

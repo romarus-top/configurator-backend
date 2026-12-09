@@ -90,6 +90,10 @@ PROFILE_VERSIONS = {
     "vms.camera/1": ("1.3", {"properties": ("decimation",), "status": ("depthDays",)}),
     # 1.3 — frameSkip внутри replication; имя профиля уже есть в базовой ревизии.
     "vms.edge/1": ("1.3", {}),
+    # 1.1 — тело startDiscovery: serverId и category (../consolem/api/profiles/vms.discovery.md:22);
+    # бакенд принимает их с 3.1 (internal/httpapi/discovery.go:34-56, категории — docs/dev-notes/ngp-ответы-3.1.md:442-444).
+    # Свойств профиль не добавляет. Тест consolem «сервер и категория в теле» с 0.5x требует since 1.1.
+    "vms.discovery/1": ("1.1", {}),
 }
 
 # Виды, которых нет в базовой ревизии; описание берётся из набора пина целиком.

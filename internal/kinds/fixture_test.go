@@ -348,6 +348,9 @@ func TestKindsMatchFixture(t *testing.T) {
 				profile["status"] = slices.Insert(profile["status"].([]any), 2, "depthDays")
 			case "vms.edge/1":
 				profile["version"] = "1.3"
+			case "vms.discovery/1":
+				// Пин c7fa9de, П0-6: тело startDiscovery с serverId и category — профиль 1.1 (реализовано с 3.1)
+				profile["version"] = "1.1"
 			}
 		}
 		if !reflect.DeepEqual(catalog.Profiles, want) {

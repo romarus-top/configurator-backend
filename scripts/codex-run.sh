@@ -15,7 +15,7 @@
 # скрипт кладёт текст роли в начало промпта первого раунда; продолжённая сессия
 # (codex exec resume) помнит его из истории. Проектные правила: AGENTS.md в корне
 # (Codex подхватывает его сам) отсылает к общей памяти .kimi-code/AGENTS.md и журналу
-# docs/dev-notes/kimi-журнал.md — они общие с Kimi. Skills: .agents/skills —
+# docs/dev-notes/журнал-исполнителей.md — они общие с Kimi. Skills: .agents/skills —
 # ссылка на .kimi-code/skills. Шаблон brief — scripts/kimi-brief.template.md.
 #
 # Сессия — одна на slug. Id (thread_id) сохраняется в .codex-runs/sessions/<slug>.id.
@@ -146,7 +146,7 @@ echo "== стенд приёмки: $(cat "$WT/deploy/stand-ports.env"), одн�
 # закоммиченная версия, возможно устаревшая). Копируем, только если исполнитель не правил
 # файл в worktree с прошлого переноса: иначе его правки ждут ревью.
 mem_note=""
-for f in AGENTS.md .codex-agents/implementer.md .kimi-code/AGENTS.md docs/dev-notes/kimi-журнал.md; do
+for f in AGENTS.md .codex-agents/implementer.md .kimi-code/AGENTS.md docs/dev-notes/журнал-исполнителей.md; do
   [[ -f "$REPO/$f" ]] || continue
   if cmp -s "$REPO/$f" "$WT/$f"; then
     mkdir -p "$(dirname "$SYNC/$f")"; cp "$REPO/$f" "$SYNC/$f"
