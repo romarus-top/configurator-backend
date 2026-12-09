@@ -152,7 +152,7 @@ if [[ ! -f "$WT/deploy/dev.env" ]]; then
 fi
 if [[ ! -f "$WT/deploy/stand-ports.env" ]]; then
   taken=" 0 "
-  for other in "$PARENT/$NAME".kimi-*/deploy/stand-ports.env; do
+  for other in "$PARENT/$NAME".kimi-*/deploy/stand-ports.env "$PARENT/$NAME".codex-*/deploy/stand-ports.env; do
     [[ -f "$other" && "$other" != "$WT/deploy/stand-ports.env" ]] || continue
     taken+="$(sed -n 's/^STAND_PORT_OFFSET=//p' "$other") "
   done

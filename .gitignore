@@ -24,3 +24,4 @@ tests/acceptance/reports/stand/*.txt
 .obsidian/workspace*.json
 .obsidian/appearance.json
 .obsidian/themes/
+.codex-runs/
