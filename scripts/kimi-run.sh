@@ -21,7 +21,10 @@
 #
 # Роль — KIMI_AGENT: implementer (по умолчанию, реализация), researcher
 # (исследователь NGP) или contract-analyst (аналитик контракта consolem).
-# Правила роли: .kimi-code/agents/<роль>.md; проект: .kimi-code/AGENTS.md;
+# Правила роли: .kimi-code/agents/<роль>.md — профиль Kimi. Если есть общее для всех
+# исполнителей тело роли .agents/roles/<роль>.md, профиль — только шапка, и скрипт
+# склеивает шапку, тело и строку «исполнитель kimi, slug» в .kimi/agents/<slug>.md.
+# Проект: .kimi-code/AGENTS.md;
 # шаблон brief: scripts/kimi-brief.template.md, для исследователя —
 # scripts/kimi-brief-research.template.md, для аналитика контракта —
 # scripts/kimi-brief-contract.template.md. Роль задаётся при
@@ -96,6 +99,7 @@ if [[ "${1:-}" == "--cleanup" ]]; then
   git -C "$REPO" branch -D "kimi/$slug" 2>/dev/null || true
   rm -f "$SESSIONS/$slug.id" "$SESSIONS/$slug.effort" "$SESSIONS/$slug.agent"
   rm -rf "$REPO/.kimi/sync/$slug"
+  rm -f "$REPO/.kimi/agents/$slug.md"
   echo "удалены worktree $PARENT/$NAME.kimi-$slug, ветка kimi/$slug и сессия"
   exit 0
 fi
@@ -246,7 +250,15 @@ if [[ -z "$session_id" ]]; then
   # Профиль агента задаётся только при создании сессии; при продолжении
   # Kimi восстанавливает его сам и запрещает --agent-file вместе с --session.
   # Профиль и skills берём из основного репозитория: так действует текущая версия.
-  session_args=(--agent-file "$REPO/.kimi-code/agents/$agent.md")
+  profile="$REPO/.kimi-code/agents/$agent.md"
+  if [[ -s "$REPO/.agents/roles/$agent.md" ]]; then
+    mkdir -p "$REPO/.kimi/agents"
+    { cat "$profile"; printf '\n'; cat "$REPO/.agents/roles/$agent.md"
+      printf '\n## Этот запуск\nИсполнитель — `kimi`, slug — `%s`: так подписывай запись журнала.\n' "$slug"
+    } >"$REPO/.kimi/agents/$slug.md"
+    profile="$REPO/.kimi/agents/$slug.md"
+  fi
+  session_args=(--agent-file "$profile")
 else
   session_args=(--session "$session_id")
 fi

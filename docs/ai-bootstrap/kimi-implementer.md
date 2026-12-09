@@ -84,7 +84,7 @@ scripts/kimi-run.sh --cleanup <slug>
 
 Общие правила не повторяются в каждом brief: Kimi сам загружает их из двух файлов.
 
-**Профиль роли — [`.kimi-code/agents/implementer.md`](../../.kimi-code/agents/implementer.md).** Это Markdown с YAML-шапкой: `name` (kebab-case), `description`, при желании `whenToUse`, `tools`, `disallowedTools`. Тело файла становится системным промптом. Строка `${base_prompt}` в начале тела вставляет базовый промпт Kimi — без неё профиль заменит его целиком. В профиле записано:
+**Профиль роли — [`.kimi-code/agents/implementer.md`](../../.kimi-code/agents/implementer.md).** С 2026-12-09 в нём только шапка: тело роли общее для всех исполнителей и лежит в [`.agents/roles/implementer.md`](../../.agents/roles/implementer.md); `scripts/kimi-run.sh` склеивает их в `.kimi/agents/<slug>.md`. Это Markdown с YAML-шапкой: `name` (kebab-case), `description`, при желании `whenToUse`, `tools`, `disallowedTools`. Тело файла становится системным промптом. Строка `${base_prompt}` в начале тела вставляет базовый промпт Kimi — без неё профиль заменит его целиком. В профиле записано:
 
 - менять файлы только внутри worktree; соседние репозитории — только для чтения;
 - не выполнять `commit`, `push`, `checkout`, `reset`, `rebase`, `stash`, `merge`, `worktree`; оставлять изменения незакоммиченными;

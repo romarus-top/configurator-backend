@@ -39,7 +39,7 @@ func TestCameraStreamsFromListCameras(t *testing.T) {
 			}
 		}
 	}
-	// Числа набора one-domain: docs/dev-notes/kimi-журнал.md, запись p02-f1.
+	// Числа набора one-domain: docs/dev-notes/журнал-исполнителей.md, запись p02-f1.
 	if streams != 162 || detectors != 21 || ptz != 2 {
 		t.Errorf("потоков %d, детекторов %d, PTZ %d; ожидали 162, 21, 2", streams, detectors, ptz)
 	}

@@ -10,10 +10,11 @@
 # поэтому пути ../consolem, ../ngp.axxon, ../server-vms-course работают как есть).
 # Ветка: codex/<slug> от base-ref (по умолчанию HEAD). Codex не коммитит.
 #
-# Роль одна — implementer: правила в .codex-agents/implementer.md (те же, что у Kimi
-# в .kimi-code/agents/implementer.md, с поправкой на пути). Codex роль-профилей не знает:
-# скрипт кладёт текст роли в начало промпта первого раунда; продолжённая сессия
-# (codex exec resume) помнит его из истории. Проектные правила: AGENTS.md в корне
+# Роль одна — implementer: правила в .agents/roles/implementer.md, общие для всех
+# исполнителей (Kimi берёт то же тело роли со своей шапкой профиля). Codex роль-профилей
+# не знает: скрипт кладёт текст роли и строку «исполнитель codex, slug» в начало промпта
+# первого раунда; продолжённая сессия (codex exec resume) помнит их из истории.
+# Проектные правила: AGENTS.md в корне
 # (Codex подхватывает его сам) отсылает к общей памяти .kimi-code/AGENTS.md и журналу
 # docs/dev-notes/журнал-исполнителей.md — они общие с Kimi. Skills: .agents/skills —
 # ссылка на .kimi-code/skills. Шаблон brief — scripts/kimi-brief.template.md.
@@ -94,7 +95,7 @@ base=${3:-HEAD}
 [[ "$slug" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "slug: только a-z0-9-" >&2; exit 2; }
 [[ -s "$brief" ]] || { echo "brief пуст или не найден: $brief" >&2; exit 2; }
 brief=$(readlink -f "$brief")
-ROLE="$REPO/.codex-agents/implementer.md"
+ROLE="$REPO/.agents/roles/implementer.md"
 [[ -s "$ROLE" ]] || { echo "нет роли $ROLE" >&2; exit 2; }
 
 WT="$PARENT/$NAME.codex-$slug"
@@ -146,7 +147,8 @@ echo "== стенд приёмки: $(cat "$WT/deploy/stand-ports.env"), одн�
 # закоммиченная версия, возможно устаревшая). Копируем, только если исполнитель не правил
 # файл в worktree с прошлого переноса: иначе его правки ждут ревью.
 mem_note=""
-for f in AGENTS.md .codex-agents/implementer.md .kimi-code/AGENTS.md docs/dev-notes/журнал-исполнителей.md; do
+# Роль сюда не входит: скрипт читает её из основного репозитория ($ROLE).
+for f in AGENTS.md .kimi-code/AGENTS.md docs/dev-notes/журнал-исполнителей.md; do
   [[ -f "$REPO/$f" ]] || continue
   if cmp -s "$REPO/$f" "$WT/$f"; then
     mkdir -p "$(dirname "$SYNC/$f")"; cp "$REPO/$f" "$SYNC/$f"
@@ -211,7 +213,7 @@ fi
 common=(--json --skip-git-repo-check --ignore-user-config
   -m "${CODEX_MODEL:-gpt-6.2-sol}" -c "model_reasoning_effort=\"$effort\"" "${sandbox_args[@]}")
 if [[ -z "$session_id" ]]; then
-  prompt="$(cat "$ROLE")"$'\n\n---\n\n# Задача (brief)\n\n'"$(cat "$brief")"
+  prompt="$(cat "$ROLE")"$'\n\n## Этот запуск\nИсполнитель — `codex`, slug — `'"$slug"$'`: так подписывай запись журнала.\n\n---\n\n# Задача (brief)\n\n'"$(cat "$brief")"
   cmd=(codex exec "${common[@]}" -C "$WT" -)
 else
   prompt="$(cat "$brief")"
