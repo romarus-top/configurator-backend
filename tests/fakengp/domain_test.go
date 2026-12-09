@@ -74,8 +74,8 @@ func TestFakeListCamerasPagesWithToken(t *testing.T) {
 		}
 		pageToken = next
 	}
-	if len(accessPoints) != 78 || cameraPackets != 8 || tokenPackets != 7 {
-		t.Fatalf("камер=%d пакетов с камерами=%d с токеном=%d, want 78, 8, 7", len(accessPoints), cameraPackets, tokenPackets)
+	if len(accessPoints) != 81 || cameraPackets != 9 || tokenPackets != 8 {
+		t.Fatalf("камер=%d пакетов с камерами=%d с токеном=%d, want 81, 9, 8", len(accessPoints), cameraPackets, tokenPackets)
 	}
 	if !sort.StringsAreSorted(accessPoints) {
 		t.Fatal("камеры не отсортированы по access_point")
@@ -91,14 +91,14 @@ func TestFakeListCamerasPagesWithToken(t *testing.T) {
 
 func TestFakeListCamerasFullLastPageHasTokenThenEmpty(t *testing.T) {
 	e, s := newEnvServer(t)
-	if err := s.Load(loadOneDomain(t, fixtureWith80Cameras(t))); err != nil {
+	if err := s.Load(loadOneDomain(t, fixtureWith90Cameras(t))); err != nil {
 		t.Fatal(err)
 	}
 	tok := e.login(t).GetTokenValue()
 	client := domainpb.NewDomainServiceClient(e.conn)
 
 	pageToken := ""
-	for page := 1; page <= 8; page++ {
+	for page := 1; page <= 9; page++ {
 		items, next, _, _ := readCameraPage(t, client, withToken(tok), &domainpb.ListCamerasRequest{
 			PageSize:  10,
 			PageToken: pageToken,
@@ -130,7 +130,7 @@ func TestFakeListCamerasAcceptsEncodedEmptyToken(t *testing.T) {
 	}
 }
 
-func fixtureWith80Cameras(t *testing.T) []byte {
+func fixtureWith90Cameras(t *testing.T) []byte {
 	t.Helper()
 	var fixture struct {
 		Units []json.RawMessage `json:"units"`
@@ -154,10 +154,9 @@ func fixtureWith80Cameras(t *testing.T) []byte {
 	if template == nil {
 		t.Fatal("нет камеры-образца")
 	}
-	for _, uid := range []string{
-		"30000079-0000-4000-8000-000000000000",
-		"30000080-0000-4000-8000-000000000000",
-	} {
+	// Набор пина содержит 81 камеру; до 90 добавляем девять, чтобы последняя страница по 10 была полной.
+	for n := 901; n <= 909; n++ {
+		uid := fmt.Sprintf("30000%d-0000-4000-8000-000000000000", n)
 		var unit map[string]any
 		if err := json.Unmarshal(template, &unit); err != nil {
 			t.Fatal(err)
@@ -184,8 +183,8 @@ func TestFakeListCamerasFields(t *testing.T) {
 	client := domainpb.NewDomainServiceClient(e.conn)
 
 	items, next, _, _ := readCameraPage(t, client, withToken(tok), &domainpb.ListCamerasRequest{})
-	if next != "" || len(items) != 78 {
-		t.Fatalf("камер=%d next=%q, want 78 и пустой токен", len(items), next)
+	if next != "" || len(items) != 81 {
+		t.Fatalf("камер=%d next=%q, want 81 и пустой токен", len(items), next)
 	}
 	camera := items[0]
 	// Б1-2: у канала набора сырого display_id нет, как на стенде после сброса, и NGP показывает
@@ -261,8 +260,8 @@ func TestListCamerasStreams(t *testing.T) {
 	if len(camera.GetPtzs()) != 1 {
 		t.Errorf("PTZ у первой камеры = %d, want 1", len(camera.GetPtzs()))
 	}
-	if len(camera.GetDetectors()) != 14 {
-		t.Fatalf("детекторов = %d, want 14", len(camera.GetDetectors()))
+	if len(camera.GetDetectors()) != 17 {
+		t.Fatalf("детекторов = %d, want 17", len(camera.GetDetectors()))
 	}
 	firstDetector := camera.GetDetectors()[0]
 	if firstDetector.GetAccessPoint() != "30000016-0000-4000-8000-000000000000/EventSupplier" {
@@ -287,8 +286,8 @@ func TestFakeListCamerasHidesNoAccess(t *testing.T) {
 	client := domainpb.NewDomainServiceClient(e.conn)
 
 	items, _, _, _ := readCameraPage(t, client, withToken(tok), &domainpb.ListCamerasRequest{})
-	if len(items) != 76 {
-		t.Fatalf("видимых камер = %d, want 76", len(items))
+	if len(items) != 79 {
+		t.Fatalf("видимых камер = %d, want 79", len(items))
 	}
 	for _, camera := range items {
 		if camera.GetAccessPoint() == cameraUID || camera.GetAccessPoint() == secondCameraUID {
@@ -331,8 +330,8 @@ func TestFakeListCamerasUnavailableNodeSilent(t *testing.T) {
 		}
 	}
 	items, next, _, _ := readCameraPage(t, client, withToken(tok), &domainpb.ListCamerasRequest{})
-	if next != "" || len(items) != 78-len(unavailable) {
-		t.Fatalf("камер=%d next=%q, want %d без ошибки", len(items), next, 78-len(unavailable))
+	if next != "" || len(items) != 81-len(unavailable) {
+		t.Fatalf("камер=%d next=%q, want %d без ошибки", len(items), next, 81-len(unavailable))
 	}
 	for _, camera := range items {
 		if unavailable[camera.GetAccessPoint()] {

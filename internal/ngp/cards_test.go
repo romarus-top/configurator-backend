@@ -40,11 +40,11 @@ func TestCameraStreamsFromListCameras(t *testing.T) {
 		}
 	}
 	// Числа набора one-domain: docs/dev-notes/kimi-журнал.md, запись p02-f1.
-	if streams != 156 || detectors != 15 || ptz != 2 {
-		t.Errorf("потоков %d, детекторов %d, PTZ %d; ожидали 156, 15, 2", streams, detectors, ptz)
+	if streams != 162 || detectors != 21 || ptz != 2 {
+		t.Errorf("потоков %d, детекторов %d, PTZ %d; ожидали 162, 21, 2", streams, detectors, ptz)
 	}
-	if groups["DG_MOTION_DETECTOR"] != 3 {
-		t.Errorf("группы детекторов: %v, ожидали 3 DG_MOTION_DETECTOR", groups)
+	if groups["DG_MOTION_DETECTOR"] != 5 {
+		t.Errorf("группы детекторов: %v, ожидали 5 DG_MOTION_DETECTOR и 1 DG_LPR_DETECTOR", groups)
 	}
 }
 

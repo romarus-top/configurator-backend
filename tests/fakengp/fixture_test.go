@@ -30,7 +30,7 @@ func loadOneDomain(t *testing.T, patch []byte) *fakengp.Store {
 func TestFixtureLoadsOneDomainCounts(t *testing.T) {
 	st := loadOneDomain(t, nil)
 	c := st.CountByKind()
-	if c["server"] != 24 || c["camera"] != 78 || c["folder"] != 31 {
+	if c["server"] != 24 || c["camera"] != 81 || c["folder"] != 31 {
 		t.Fatalf("counts: %v", c)
 	}
 	if len(st.Users) != 387 {
@@ -112,14 +112,14 @@ func TestFixtureTreeCounts(t *testing.T) {
 	want := map[string]int{
 		"folders":     31,
 		"memberships": 225,
-		"cameras":     78,
+		"cameras":     81,
 		"allocated":   12,
 		"free":        12,
 		"storages":    19,
 		"volumes":     19,
-		"bindings":    43,
-		"detectors":   15,
-		"noFolder":    22,
+		"bindings":    46,
+		"detectors":   21,
+		"noFolder":    25,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("числа дерева: got %v, want %v", got, want)
@@ -216,8 +216,8 @@ func TestFixtureStreamsPerCamera(t *testing.T) {
 		}
 		total += len(camera.Streams)
 	}
-	if total != 156 {
-		t.Fatalf("всего потоков = %d, ожидалось 156", total)
+	if total != 162 {
+		t.Fatalf("всего потоков = %d, ожидалось 162", total)
 	}
 	streams := st.Cameras[0].Streams
 	if streams[0].Number != 1 || streams[0].FPS != 25 || streams[0].Res != "1920x1080" ||
@@ -281,7 +281,7 @@ func TestFixtureDetectorGroups(t *testing.T) {
 			counts[group]++
 		}
 	}
-	want := map[string]int{"DG_MOTION_DETECTOR": 3, "DG_LPR_DETECTOR": 2}
+	want := map[string]int{"DG_MOTION_DETECTOR": 5, "DG_LPR_DETECTOR": 2}
 	if !reflect.DeepEqual(counts, want) {
 		t.Fatalf("детекторы по группам: got %v, want %v", counts, want)
 	}
@@ -402,7 +402,7 @@ func TestFixtureDerivedListsDeterministic(t *testing.T) {
 func TestFixturePatchRemovesDerivedReferences(t *testing.T) {
 	t.Run("camera", func(t *testing.T) {
 		st := loadOneDomain(t, withoutFixtureUnits(t, cameraUID))
-		if len(st.Cameras) != 77 {
+		if len(st.Cameras) != 80 {
 			t.Fatalf("камер = %d", len(st.Cameras))
 		}
 		for _, m := range st.Memberships {

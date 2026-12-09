@@ -17,17 +17,17 @@ import (
 )
 
 func TestAdapterListCamerasFollowsPageToken(t *testing.T) {
-	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 78), fakengp.Options{})
+	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 81), fakengp.Options{})
 
 	cameras, err := c.ListCameras(ctx, 10)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cameras) != 78 {
-		t.Errorf("cameras = %d, ожидали 78", len(cameras))
+	if len(cameras) != 81 {
+		t.Errorf("cameras = %d, ожидали 81", len(cameras))
 	}
-	if got := s.Calls()[domainpb.DomainService_ListCameras_FullMethodName]; got != 8 {
-		t.Errorf("ListCameras вызван %d раз, ожидали 8", got)
+	if got := s.Calls()[domainpb.DomainService_ListCameras_FullMethodName]; got != 9 {
+		t.Errorf("ListCameras вызван %d раз, ожидали 9", got)
 	}
 	first := cameras[0]
 	if first.AccessPoint == "" || first.DeviceID == "" || first.DisplayName == "" || len(first.GroupIDs) == 0 {
@@ -57,22 +57,22 @@ func TestAdapterListCamerasReadsActivated(t *testing.T) {
 }
 
 func TestAdapterListCamerasFullLastPage(t *testing.T) {
-	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 80), fakengp.Options{})
+	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 90), fakengp.Options{})
 
 	cameras, err := c.ListCameras(ctx, 10)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cameras) != 80 {
-		t.Errorf("cameras = %d, ожидали 80", len(cameras))
+	if len(cameras) != 90 {
+		t.Errorf("cameras = %d, ожидали 90", len(cameras))
 	}
-	if got := s.Calls()[domainpb.DomainService_ListCameras_FullMethodName]; got != 9 {
-		t.Errorf("ListCameras вызван %d раз, ожидали 8 полных страниц и пустой конец", got)
+	if got := s.Calls()[domainpb.DomainService_ListCameras_FullMethodName]; got != 10 {
+		t.Errorf("ListCameras вызван %d раз, ожидали 9 полных страниц и пустой конец", got)
 	}
 }
 
 func TestAdapterListCamerasStopsOnBadToken(t *testing.T) {
-	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 78), fakengp.Options{}, grpc.WithChainStreamInterceptor(
+	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 81), fakengp.Options{}, grpc.WithChainStreamInterceptor(
 		func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 			stream, err := streamer(ctx, desc, cc, method, opts...)
 			return &mutatingClientStream{ClientStream: stream, mutate: func(msg any) {
@@ -97,7 +97,7 @@ func TestAdapterListCamerasStopsOnBadToken(t *testing.T) {
 }
 
 func TestAdapterListCamerasDeduplicatesAccessPoint(t *testing.T) {
-	c, _, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 78), fakengp.Options{}, grpc.WithChainStreamInterceptor(
+	c, _, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 81), fakengp.Options{}, grpc.WithChainStreamInterceptor(
 		func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 			stream, err := streamer(ctx, desc, cc, method, opts...)
 			return &mutatingClientStream{ClientStream: stream, mutate: func(msg any) {
@@ -112,8 +112,8 @@ func TestAdapterListCamerasDeduplicatesAccessPoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cameras) != 78 {
-		t.Errorf("cameras = %d, ожидали 78 без повторов", len(cameras))
+	if len(cameras) != 81 {
+		t.Errorf("cameras = %d, ожидали 81 без повторов", len(cameras))
 	}
 	seen := make(map[string]bool, len(cameras))
 	for _, camera := range cameras {
@@ -126,7 +126,7 @@ func TestAdapterListCamerasDeduplicatesAccessPoint(t *testing.T) {
 
 func TestAdapterListCamerasRejectsLoopedToken(t *testing.T) {
 	repeatedToken := ""
-	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 78), fakengp.Options{}, grpc.WithChainStreamInterceptor(
+	c, s, ctx := startAdapterFake(t, fixtureWithCameraCount(t, 81), fakengp.Options{}, grpc.WithChainStreamInterceptor(
 		func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
 			stream, err := streamer(ctx, desc, cc, method, opts...)
 			return &mutatingClientStream{ClientStream: stream, mutate: func(msg any) {

@@ -83,12 +83,12 @@ func TestLoadSkipsHiddenCameras(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(snapshot.Cameras) != 76 {
-		t.Errorf("видимых камер = %d, ожидали 76", len(snapshot.Cameras))
+	if len(snapshot.Cameras) != 79 {
+		t.Errorf("видимых камер = %d, ожидали 79", len(snapshot.Cameras))
 	}
-	// 78 устройств камер и касса подделки (tests/fakengp/pos_source.go).
-	if len(snapshot.Devices) != 79 {
-		t.Errorf("устройств = %d, ожидали 79: скрытие камеры не удаляет устройство", len(snapshot.Devices))
+	// 81 устройство камер и касса подделки (tests/fakengp/pos_source.go).
+	if len(snapshot.Devices) != 82 {
+		t.Errorf("устройств = %d, ожидали 82: скрытие камеры не удаляет устройство", len(snapshot.Devices))
 	}
 	if len(snapshot.TextSources) != 1 {
 		t.Errorf("источников кассы = %d, ожидали 1", len(snapshot.TextSources))
@@ -151,8 +151,8 @@ func TestLoadBuildsIndex(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(page.Items) != 78 || len(snapshot.Cameras) != 78 {
-		t.Errorf("камер в индексе/снимке = %d/%d, ожидали 78 видимых", len(page.Items), len(snapshot.Cameras))
+	if len(page.Items) != 81 || len(snapshot.Cameras) != 81 {
+		t.Errorf("камер в индексе/снимке = %d/%d, ожидали 81 видимых", len(page.Items), len(snapshot.Cameras))
 	}
 }
 
@@ -598,7 +598,7 @@ func TestLoadOneDomainMapsDetectorGroups(t *testing.T) {
 	for _, detector := range snapshot.Detectors {
 		got[detector.Kind]++
 	}
-	want := map[string]int{"lpr": 1, "motion": 3, "other": 11}
+	want := map[string]int{"lpr": 1, "motion": 5, "other": 15}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("коды детекторов = %v, ожидали %v", got, want)
 	}

@@ -156,7 +156,7 @@ func TestCreateCameraWithStreamAndDefaultName(t *testing.T) {
 	if err := json.Unmarshal(rawKind, &kindDoc); err != nil {
 		t.Fatal(err)
 	}
-	wantName := kindDoc.Label.Text + " 79"
+	wantName := kindDoc.Label.Text + " 82"
 	found := false
 	for _, device := range devices[0].Children {
 		if device.Properties["vendor"] == "ACME" {
