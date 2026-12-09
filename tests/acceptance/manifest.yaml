@@ -70,11 +70,6 @@ operations:
   deleteObjects: {prototype: "1.3", status: planned}
   applyAccess: {prototype: "3.2", status: planned}
   syncCatalog: {status: owner-pending, reason: "П-32-3: NGP синхронизирует все каталоги сразу, в one-domain каталогов нет"}
-  listStreamAccounts: {status: owner-pending, reason: "решение 4.2.5"}
-  createStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
-  patchStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
-  deleteStreamAccount: {status: owner-pending, reason: "решение 4.2.5"}
-  resetStreamAccountPassword: {status: owner-pending, reason: "решение 4.2.5"}
   listArchiveWatches: {status: owner-pending, reason: "решение 4.2.5"}
   createArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
   patchArchiveWatch: {status: owner-pending, reason: "решение 4.2.5"}
@@ -145,6 +140,16 @@ operations:
   patchAccessPolicy: {prototype: "3.2", status: planned}
   unlockAccessUser: {prototype: "3.2", status: planned}
   testPutKind: {status: test-support}
+  listAccessKeys: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; шлюз потоков — решение владельца (прототип 3.6)"}
+  createAccessKey: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; шлюз потоков — решение владельца (прототип 3.6)"}
+  revokeAccessKey: {status: owner-pending, reason: "пин c7fa9def, контракт 0.53.0, x-layer video: ключи доступа к потоку заменили учётки потоков; шлюз потоков — решение владельца (прототип 3.6)"}
+  requestLicenseActivation: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
+  getLicenseKeyFile: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
+  getFileLink: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
+  openSectionSetupUi: {status: owner-pending, reason: "пин c7fa9def: операция добавлена в контракт после 0.47.0, прототип не назначен — решение владельца"}
+  testActAs: {status: test-support}
+  testWarmup: {status: test-support}
+  testPartial: {status: test-support}
 prototypes:
   - id: "0.0"
     state: accepted-fake
