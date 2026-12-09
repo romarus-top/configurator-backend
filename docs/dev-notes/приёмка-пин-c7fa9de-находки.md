@@ -73,3 +73,9 @@
 | Вопросы | `TEST_SUPPORT_OFF`, `FX.discovery` | владельцу бакенда и владельцу контракта | запрос в `api/requests/` |
 
 После П1-1 и П1-2 `accept_eval_all.py` должен показать «ошибок 0» по обязательным строкам; остальные FAIL уйдут в `known_fail` с причинами или в исправления отдельными волнами.
+
+## 5. П1-0, П1-1 выполнены
+
+- **П1-0** — коммит с тестом `TestFinishCameraWritesPropsToRecordWithoutProps`: паника `finishCamera` устранена (находка П0-1).
+- **П1-1** — коммит «политика доступа без privacyMask»: `internal/access/policy.go`, тесты `internal/access/policy_test.go`. `PATCH` с `twoFactor: admins` — 422 `NOT_SUPPORTED` (источника в NGP не искали — вопрос исследователю NGP), `off` принимается, значение вне перечня — 422 `VALIDATION_FAILED`.
+- **Прогон после П1-1:** `PROTOTYPE=3.3 make accept`, отчёт `tests/acceptance/reports/3.3-20261209T115230Z.txt`: PASS 134, FAIL 128, SKIP 413. Строка «Ответы соответствуют openapi.json» — PASS (4103 ответа). `accept_eval_all.py`: «прототипов с ошибками: 3 из 13» (было 13); остались только П0-5 (`ipScanMax`) и П0-6 (`vms.discovery/1` 1.1) — их закрывает П1-2.
