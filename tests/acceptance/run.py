@@ -31,46 +31,6 @@ PAGE = "tests/api.html?fixture=one-domain&clock=real"
 PAGE_QUERY = PAGE.split("?", 1)[1]
 HARNESS_TAG = '<script src="harness.js"></script>'
 
-# З-3 (docs/dev-notes/заглушки.md). Проверка consolem закрывает свой поток вызовом stop() в конце,
-# а не в finally (../consolem/tests/api-pages.js:475-492). Проверка, упавшая на неподдержанной
-# операции, оставляет EventSource открытым; шесть открытых потоков исчерпывают соединения Chrome
-# к одному хосту по HTTP/1.1, и следующий fetch страницы ждёт бесконечно. Обёртка закрывает потоки
-# проверки после неё. Сами проверки и их порядок не меняются. Запрос владельцу контракта —
-# api/requests/2026-11-14-234408Z-ngp-stream-stop-in-finally-request.md.
-# Файлы с ApiTest.prefixLayers (api-devices.js, api-domains.js …) получают test из замыкания
-# harness.js (../consolem/tests/harness.js:240-246), мимо ApiTest.test, поэтому обёртка ставится и на
-# prefixLayers. Без этого прогон ownset 3.1 висел: проверки поиска api-devices.js падали до stop().
-STREAM_GUARD = """<script>
-(function () {
-  var subscribe = ApiTest.subscribeForTest, test = ApiTest.test, prefixLayers = ApiTest.prefixLayers, current = null;
-  ApiTest.subscribeForTest = function () {
-    var stop = subscribe.apply(this, arguments);
-    if (current) current.push(stop);
-    return stop;
-  };
-  function guarded(fn) {
-    return async function () {
-      var mine = [];
-      current = mine;
-      try {
-        return await fn.apply(this, arguments);
-      } finally {
-        current = null;
-        mine.forEach(function (stop) { try { stop(); } catch (e) {} });
-      }
-    };
-  }
-  ApiTest.test = function (name, fn, opts) {
-    return test.call(this, name, guarded(fn), opts);
-  };
-  ApiTest.prefixLayers = function (table) {
-    var inner = prefixLayers.call(this, table);
-    return function (name, fn, opts) {
-      return inner(name, guarded(fn), opts);
-    };
-  };
-})();
-</script>"""
 
 
 class Refusal(Exception):
@@ -383,14 +343,16 @@ def _load_check_stand(api, tests):
         sys.argv = argv
 
 
-def stream_guard_html(tests, base):
-    """Копия tests/api.html consolem с обёрткой З-3 и <base href> на каталог тестов по адресу base."""
+def page_html(tests, base):
+    """Копия tests/api.html consolem с <base href> на каталог тестов по адресу base.
+
+    Обёртка З-3 снята в 0.11.1: харнесс пина сам закрывает потоки проверки в finally
+    (../consolem/tests/harness.js:506-515, ответ владельца контракта 234408Z)."""
     source = Path(tests) / "api.html"
     html = source.read_text(encoding="utf-8")
     if html.count(HARNESS_TAG) != 1 or html.count("<head>") != 1:
-        raise Refusal(f"{source}: не найдены <head> и {HARNESS_TAG} — страница consolem изменилась, обёртку З-3 надо сверить")
-    html = html.replace("<head>", '<head>\n<base href="' + base + '">', 1)
-    return html.replace(HARNESS_TAG, HARNESS_TAG + "\n" + STREAM_GUARD, 1)
+        raise Refusal(f"{source}: не найдены <head> и {HARNESS_TAG} — страница consolem изменилась, разбор страницы надо сверить")
+    return html.replace("<head>", '<head>\n<base href="' + base + '">', 1)
 
 
 # С-К4 (К-4, вариант в): страница тестов открывается с HTTP-адреса на loopback, а не с диска.
@@ -426,7 +388,7 @@ def serve_page(tests):
 
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     origin = f"http://127.0.0.1:{server.server_address[1]}"
-    holder["html"] = stream_guard_html(tests, f"{origin}/{urllib.parse.quote(tests.name)}/")
+    holder["html"] = page_html(tests, f"{origin}/{urllib.parse.quote(tests.name)}/")
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server, f"{origin}/{PAGE_NAME}"
 

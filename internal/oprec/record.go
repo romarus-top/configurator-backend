@@ -123,7 +123,7 @@ func IdemKey(actor, key string) string {
 	return hex.EncodeToString(sum[:])[:32]
 }
 
-// BodyHash — SHA-256 каноничного JSON без wait; значения password и encryptionKey заменяются их хэшами.
+// BodyHash — SHA-256 каноничного JSON всего тела, wait тоже (с 0.51.0, ../consolem/api/BACKEND.md:121); значения password и encryptionKey заменяются их хэшами.
 // Для значения вне JSON возвращается пустая строка: такое тело не проходит проверку OperationRequest.
 func BodyHash(req any) string {
 	if raw, ok := req.(json.RawMessage); ok {
@@ -133,7 +133,7 @@ func BodyHash(req any) string {
 		}
 		req = decoded
 	}
-	data, err := json.Marshal(hashSecrets(req, true))
+	data, err := json.Marshal(hashSecrets(req))
 	if err != nil {
 		return ""
 	}
@@ -141,27 +141,24 @@ func BodyHash(req any) string {
 	return hex.EncodeToString(sum[:])
 }
 
-func hashSecrets(value any, root bool) any {
+func hashSecrets(value any) any {
 	switch value := value.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(value))
 		for key, item := range value {
-			if root && key == "wait" {
-				continue
-			}
 			if key == "password" || key == "encryptionKey" {
 				data, _ := json.Marshal(item)
 				sum := sha256.Sum256(data)
 				out[key] = hex.EncodeToString(sum[:])
 				continue
 			}
-			out[key] = hashSecrets(item, false)
+			out[key] = hashSecrets(item)
 		}
 		return out
 	case []any:
 		out := make([]any, len(value))
 		for i, item := range value {
-			out[i] = hashSecrets(item, false)
+			out[i] = hashSecrets(item)
 		}
 		return out
 	default:

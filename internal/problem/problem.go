@@ -72,3 +72,11 @@ func Write(w http.ResponseWriter, p *Problem) {
 	w.WriteHeader(p.Status)
 	_, _ = w.Write(body)
 }
+
+// IdempotencyKeyReused — отказ на тот же idempotencyKey с другим телом: 422 VALIDATION_FAILED, field
+// /idempotencyKey (ответ владельца контракта 105437Z, п. 1; ../consolem/tests/api-hardware.js:317-331).
+func IdempotencyKeyReused() *Problem {
+	p := New(http.StatusUnprocessableEntity, CodeValidationFailed, "Ключ идемпотентности уже использован для другого тела")
+	p.Field = "/idempotencyKey"
+	return p
+}

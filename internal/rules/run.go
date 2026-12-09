@@ -168,7 +168,7 @@ func (s *Service) runIdemAnswer(ctx context.Context, key, bodyHash string) (Rule
 		return RuleFire{}, false, err
 	}
 	if previous.BodyHash != bodyHash {
-		return RuleFire{}, true, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Ключ идемпотентности уже использован для другого тела")
+		return RuleFire{}, true, problem.IdempotencyKeyReused()
 	}
 	if previous.Pending || previous.Fire == nil {
 		return RuleFire{}, true, busy()

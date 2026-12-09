@@ -581,8 +581,8 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class StreamGuardPageTests(unittest.TestCase):
-    """З-3: страница тестов consolem с обёрткой, закрывающей потоки проверки после неё."""
+class PageTests(unittest.TestCase):
+    """Страница тестов consolem по HTTP-адресу на loopback (С-К4); обёртка З-3 снята в 0.11.1."""
 
     def make_consolem(self, root):
         tests = root / "tests"
@@ -595,19 +595,15 @@ class StreamGuardPageTests(unittest.TestCase):
         )
         return root
 
-    def test_page_keeps_consolem_scripts_and_adds_guard(self):
+    def test_page_keeps_consolem_scripts_without_guard(self):
         with tempfile.TemporaryDirectory() as d:
             tests = self.make_consolem(Path(d) / "consolem") / "tests"
-            html = run.stream_guard_html(tests, "http://127.0.0.1:1/tests/")
+            html = run.page_html(tests, "http://127.0.0.1:1/tests/")
             self.assertIn('<base href="http://127.0.0.1:1/tests/">', html)
             self.assertIn('<script src="harness.js"></script>', html)
             self.assertIn('<script src="api-read.js"></script>', html)
-            # Обёртка — сразу после харнесса и до файлов проверок: они регистрируются при загрузке.
-            self.assertLess(html.index('src="harness.js"'), html.index("ApiTest.subscribeForTest"))
-            self.assertLess(html.index("ApiTest.test"), html.index('src="api-read.js"'))
-            # Файлы с prefixLayers регистрируют проверки мимо ApiTest.test: обёртка ставится и на него.
-            self.assertLess(html.index("ApiTest.prefixLayers = "), html.index('src="api-read.js"'))
-            self.assertNotIn("window.EventSource =", html)
+            # З-3 снята: харнесс пина закрывает потоки сам (../consolem/tests/harness.js:506-515).
+            self.assertNotIn("ApiTest.subscribeForTest", html)
 
     # С-К4: страница и файлы consolem — с HTTP-адреса на loopback, не с диска.
     def test_page_served_from_loopback_http(self):
@@ -623,7 +619,6 @@ class StreamGuardPageTests(unittest.TestCase):
                     html = response.read().decode("utf-8")
                 origin = page.rsplit("/", 1)[0]
                 self.assertIn(f'<base href="{origin}/tests/">', html)
-                self.assertIn("ApiTest.subscribeForTest", html)
                 with urllib.request.urlopen(origin + "/tests/api-read.js", timeout=5) as response:
                     self.assertEqual(200, response.status)
                 with urllib.request.urlopen(origin + "/api/openapi.json", timeout=5) as response:
@@ -638,7 +633,7 @@ class StreamGuardPageTests(unittest.TestCase):
             tests.mkdir(parents=True)
             (tests / "api.html").write_text("<html><head></head></html>", encoding="utf-8")
             with self.assertRaises(run.Refusal):
-                run.stream_guard_html(tests, "http://127.0.0.1:1/tests/")
+                run.page_html(tests, "http://127.0.0.1:1/tests/")
 
     def test_check_stand_receives_custom_paths(self):
         with tempfile.TemporaryDirectory() as d:

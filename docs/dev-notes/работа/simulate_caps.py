@@ -61,6 +61,8 @@ IMPLEMENTS = [x.split(":", 1) for x in A.implements.split(",") if x]
 KIND_CAPS = [x.split(":", 1) for x in A.kind_caps.split(",") if x]
 CREATE_ROOTS = [x for x in A.create_roots.split(",") if x]
 fixture_path = os.path.join(ROOT, "api/fixtures", A.fixture + ".json")
+# Ревизия consolem в шапке отчёта: храповик сравнивает базы только того же пина (план 0.11.1, Т2).
+REV = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip() or "unknown"
 fixture = json.load(open(fixture_path, encoding="utf-8"))
 # --rule-catalog FILE: справочник правил прототипа (3.3, П-33-3). reference.* заменяет одноимённые
 # списки Reference, если тест не задал их своим fixturePatch. kinds.<вид>.events — события-триггеры
@@ -331,7 +333,7 @@ text = got[-1] if got else "RESULT нет отчёта"
 lines = text.splitlines()
 count = {k: sum(1 for l in lines if l.startswith(k)) for k in ("PASS", "FAIL", "SKIP")}
 with open(A.out, "w", encoding="utf-8") as f:
-    f.write(f"# simulate_caps.py: consolem {ROOT}; ops={OPS}; features={FEATURES}; ruleFeatures={RULE_FEATURES}; ruleCatalog={A.rule_catalog}; fixture={A.fixture}; clock={A.clock}\n")
+    f.write(f"# simulate_caps.py: consolem {ROOT} rev={REV}; ops={OPS}; features={FEATURES}; ruleFeatures={RULE_FEATURES}; ruleCatalog={A.rule_catalog}; fixture={A.fixture}; clock={A.clock}\n")
     f.write(f"# дополнения /kinds: implements={IMPLEMENTS}; capabilities={KIND_CAPS}; createRoots={CREATE_ROOTS}\n")
     f.write(f"# строк PASS {count['PASS']}, FAIL {count['FAIL']}, SKIP {count['SKIP']}; {time.time() - started:.0f} с\n")
     f.write(f"# прокси ответил NO_ROUTE на операции ({len(STATS['no_route'])}): {', '.join(sorted(STATS['no_route']))}\n")

@@ -115,8 +115,7 @@ func (s *Store) LookupIdem(ctx context.Context, kv KV, key, bodyHash string, now
 		return nil, false, nil
 	}
 	if previous.BodyHash != bodyHash {
-		return nil, false, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed,
-			"Ключ идемпотентности уже использован для другого тела")
+		return nil, false, problem.IdempotencyKeyReused()
 	}
 	op, err := s.Read(ctx, kv, previous.OpID)
 	if err != nil {
@@ -144,8 +143,7 @@ func (s *Store) Create(ctx context.Context, kv KV, op Op, idem Idem, unitRecs ma
 		}
 		if found && op.CreatedAt.Before(previous.At.Add(10*time.Minute)) {
 			if previous.BodyHash != idem.BodyHash {
-				return false, nil, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed,
-					"Ключ идемпотентности уже использован для другого тела")
+				return false, nil, problem.IdempotencyKeyReused()
 			}
 			existing, err := s.Read(ctx, kv, previous.OpID)
 			if err != nil {

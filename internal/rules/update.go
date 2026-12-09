@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"net/http"
 	"time"
 
 	"configurator-backend/internal/index"
@@ -59,7 +58,7 @@ func (s *Service) Update(ctx context.Context, session ngp.Session, req UpdateReq
 	}
 	if found && s.now().Before(previous.At.Add(10*time.Minute)) {
 		if previous.BodyHash != bodyHash {
-			return result, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Ключ идемпотентности уже использован для другого тела")
+			return result, problem.IdempotencyKeyReused()
 		}
 		return previous.Result, nil
 	}
@@ -93,7 +92,7 @@ func (s *Service) Update(ctx context.Context, session ngp.Session, req UpdateReq
 		}
 		if found && s.now().Before(previous.At.Add(10*time.Minute)) {
 			if previous.BodyHash != bodyHash {
-				return result, problem.New(http.StatusUnprocessableEntity, problem.CodeValidationFailed, "Ключ идемпотентности уже использован для другого тела")
+				return result, problem.IdempotencyKeyReused()
 			}
 			return previous.Result, nil
 		}

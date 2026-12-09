@@ -195,7 +195,7 @@ func TestCreateConflictReturnsExisting(t *testing.T) {
 	idem := testIdem(first, "same", map[string]any{"items": []any{1}})
 	create(t, s, conn, ctx, first, idem, nil)
 	second := testOp("op-second", at.Add(time.Second))
-	secondIdem := testIdem(second, "same", map[string]any{"items": []any{1}, "wait": true})
+	secondIdem := testIdem(second, "same", map[string]any{"items": []any{1}})
 	created, existing, err := s.Create(ctx, conn, second, secondIdem, nil, "instance-b")
 	if err != nil || created || existing == nil || existing.ID != first.ID {
 		t.Fatalf("повтор: created=%v existing=%+v err=%v", created, existing, err)
@@ -214,8 +214,26 @@ func TestIdemOtherBody422(t *testing.T) {
 	if created || !errors.As(err, &p) || p.Status != http.StatusUnprocessableEntity || p.Code != problem.CodeValidationFailed {
 		t.Fatalf("другое тело: created=%v err=%#v", created, err)
 	}
+	// Ответ владельца контракта 105437Z, п. 1: отказ называет поле ключа (../consolem/tests/api-hardware.js:331).
+	if p.Field != "/idempotencyKey" {
+		t.Fatalf("поле отказа = %q; ожидалось /idempotencyKey", p.Field)
+	}
 	if _, readErr := s.Read(ctx, conn, second.ID); readErr == nil {
 		t.Fatal("операция с другим телом создана")
+	}
+}
+
+// TestIdemWaitIsPartOfBody: с 0.51.0 тело сравнивается целиком, wait тоже (../consolem/api/BACKEND.md:121,
+// ../consolem/tests/api-hardware.js:333-334 «лишнее поле тела — тоже другое тело»).
+func TestIdemWaitIsPartOfBody(t *testing.T) {
+	body := map[string]any{"idempotencyKey": "key-wait-1", "items": []any{1}}
+	withWait := map[string]any{"idempotencyKey": "key-wait-1", "items": []any{1}, "wait": false}
+	if oprec.BodyHash(body) == oprec.BodyHash(withWait) {
+		t.Fatal("wait не входит в хэш тела")
+	}
+	reordered := json.RawMessage(`{"items":[1],"idempotencyKey":"key-wait-1"}`)
+	if oprec.BodyHash(body) != oprec.BodyHash(reordered) {
+		t.Fatal("порядок ключей меняет хэш тела")
 	}
 }
 

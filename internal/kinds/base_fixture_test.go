@@ -120,3 +120,33 @@ func TestNewFieldsFromPinFixture(t *testing.T) {
 		}
 	}
 }
+
+// TestKindsJSONIsGeneratorOutput: data/kinds.json — только вывод scripts/kinds-extract.py (план 0.11.1, Т4).
+// Ручная правка файла роняет тест; отступление от набора записывается правилом генератора.
+func TestKindsJSONIsGeneratorOutput(t *testing.T) {
+	if _, err := os.Stat("../../../consolem"); errors.Is(err, os.ErrNotExist) {
+		t.Skipf("consolem недоступен: %v", err)
+	}
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		t.Skipf("python3 недоступен: %v", err)
+	}
+	output := t.TempDir() + "/kinds.json"
+	cmd := exec.Command(python, "scripts/kinds-extract.py", "--output", output)
+	cmd.Dir = "../.."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("kinds-extract.py: %v\n%s", err, out)
+	}
+	want, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatalf("прочитать вывод генератора: %v", err)
+	}
+	got, err := os.ReadFile("data/kinds.json")
+	if err != nil {
+		t.Fatalf("прочитать kinds.json: %v", err)
+	}
+	if string(got) != string(want) {
+		t.Errorf("data/kinds.json не равен выводу scripts/kinds-extract.py (%d и %d байт): перегенерируй файл или поправь правила генератора",
+			len(got), len(want))
+	}
+}

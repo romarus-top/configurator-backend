@@ -14,6 +14,17 @@ import subprocess
 # (0.73.0) срез тот же — решение Р-1 (docs/plans/пин-c7fa9de-доводка.md, раздел 10).
 BASE_REVISION = "5c3d80f"
 
+# Ревизия consolem, с наборов которой (api/fixtures/one-domain.json и demo.json) берутся NEW_FIELDS,
+# NEW_PROPERTIES, NEW_EVENTS, NEW_KINDS и PROFILE_VERSIONS. Решение Р-1 0.11.1 (docs/plans/пин-c7fa9de-доводка.md,
+# раздел 10, задача Т4): при пине c7fa9de каталог не меняется, а набор c7fa9de изменил взятые поля —
+# снял format: uuid у serverId и domainId результата probe сервера, archiveId и replicaFrom строк extraArchives
+# камеры, archiveId и excludedCameras у replication вида storage (0.69.0: uid не обязательно UUID), добавил
+# extraArchives.replicaOnDemand (vms.camera/1 1.14), format: server-file у path команды program сервера и
+# переписал описание path команды findVolumes. Поэтому поля берутся с ревизии прежнего пина 599fce7, обе — через
+# git show, а не из рабочего дерева consolem. Перенос любого из этих изменений в каталог — смена ревизии здесь
+# отдельной задачей.
+FIELDS_REVISION = "599fce7"
+
 # Поля вида, которые берутся из набора пина, а не из базовой ревизии (П-599-3).
 # Каждое расширение среза — новая строка здесь или смена BASE_REVISION.
 NEW_FIELDS = (
@@ -398,10 +409,9 @@ def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--fixture",
-        type=Path,
-        default=root / "tests/fakengp/data/one-domain.json",
-        help="набор пина (снимок scripts/snapshot.sh); из него берутся только NEW_FIELDS",
+        "--fields-revision",
+        default=FIELDS_REVISION,
+        help="ревизия ../consolem, с наборов которой берутся NEW_FIELDS и другие списки полей",
     )
     parser.add_argument(
         "--base",
@@ -420,23 +430,24 @@ def main():
     )
     args = parser.parse_args()
 
-    with args.fixture.open(encoding="utf-8") as source:
-        pin_fixture = json.load(source)
+    def consolem_json(revision, path):
+        return json.loads(
+            subprocess.run(
+                ["git", "-C", str(args.consolem), "show", f"{revision}:{path}"],
+                check=True,
+                capture_output=True,
+            ).stdout
+        )
+
+    pin_fixture = consolem_json(args.fields_revision, "api/fixtures/one-domain.json")
     # Вид storage отсутствует в one-domain: его описание и vms.edge/1 1.3 живут в demo.json.
-    with (args.consolem / "api/fixtures/demo.json").open(encoding="utf-8") as source:
-        demo_fixture = json.load(source)
+    demo_fixture = consolem_json(args.fields_revision, "api/fixtures/demo.json")
     demo_kinds = {kind["kind"]: kind for kind in demo_fixture["kinds"]}
     pin_kinds = {kind["kind"]: kind for kind in pin_fixture["kinds"]}
     for code in NEW_KINDS:
         if code not in pin_kinds:
             pin_fixture["kinds"].append(deepcopy(demo_kinds[code]))
-    base_fixture = json.loads(
-        subprocess.run(
-            ["git", "-C", str(args.consolem), "show", f"{args.base}:api/fixtures/one-domain.json"],
-            check=True,
-            capture_output=True,
-        ).stdout
-    )
+    base_fixture = consolem_json(args.base, "api/fixtures/one-domain.json")
     result = extract(base_fixture, pin_fixture)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
