@@ -32,10 +32,11 @@
 # Переменные: CODEX_MODEL (по умолчанию gpt-6.2-sol);
 #             CODEX_EFFORT — low | medium | high | xhigh, по умолчанию medium. В продолжённой
 #               сессии без CODEX_EFFORT берётся effort сессии (смена effort бьёт кэш);
-#             CODEX_SANDBOX — workspace-write (по умолчанию: запись в worktree, кэши Go и сеть
-#               включены) | danger (без песочницы, как Kimi в режиме -p: нужен для make accept,
-#               если он упирается в песочницу). В danger Codex может писать и читать что угодно:
-#               секреты и прод-конфиги ему не давай, пока worktree не изолирован;
+#             CODEX_SANDBOX — danger (по умолчанию: unattended-исполнителю не нужны ручные
+#               подтверждения) | workspace-write (запись в worktree, кэши Go и сеть включены,
+#               команды за пределами разрешённых корней требуют подтверждения). В danger Codex
+#               может писать и читать что угодно: секреты и прод-конфиги ему не давай, пока
+#               worktree не изолирован;
 #             CODEX_IDLE (1200 с) — простой без событий в логе, после которого сторож
 #               снимает раунд; CODEX_IDLE_GRACE (600) — ещё столько ждать, если в группе
 #               Codex работает инструмент; CODEX_HEARTBEAT (600) — как часто печатать «== идёт»;
@@ -80,12 +81,15 @@ if [[ -n "$session_effort" && "$effort" != "$session_effort" ]]; then
   echo "==$effort_note" >&2
 fi
 
-sandbox=${CODEX_SANDBOX:-workspace-write}
+sandbox=${CODEX_SANDBOX:-danger}
 case "$sandbox" in
   workspace-write)
     # Кэши Go лежат вне worktree; сеть нужна loopback-стенду и go mod download по brief.
     gocache=$(go env GOCACHE); gomod=$(go env GOMODCACHE)
-    sandbox_args=(-c 'approval_policy="never"' -c 'sandbox_mode="workspace-write"'
+    # В текущем Codex CLI approval_policy="never" несовместим с workspace-write.
+    # on-request не требует подтверждения для операций внутри разрешённых корней,
+    # а сетевой доступ и кэши явно разрешены ниже.
+    sandbox_args=(-c 'approval_policy="on-request"' -c 'sandbox_mode="workspace-write"'
       -c 'sandbox_workspace_write.network_access=true'
       -c "sandbox_workspace_write.writable_roots=[\"$gocache\",\"$gomod\",\"/tmp\"]") ;;
   danger)
