@@ -388,3 +388,65 @@ class StreamSettledTest(unittest.TestCase):
         with unittest.mock.patch.object(smoke.time, "monotonic", lambda: now[0]), \
                 unittest.mock.patch.object(smoke.time, "sleep", lambda s: now.__setitem__(0, now[0] + s)):
             self.assertFalse(smoke.wait_stream_settled(cdp, quiet=1.0, timeout=3))
+
+
+class StandTargetsTest(unittest.TestCase):
+    """П0-2 (0.11.2): выбор папки и камер с бакенда и SKIP при недоступном /control."""
+
+    def test_select_targets_keeps_fake_defaults(self):
+        units = {
+            "folder": [{"uid": smoke.MOVE_FOLDER_UID, "parentId": "dom"}],
+            "camera": [{"uid": uid} for uid in smoke.EXPORT_CAMERAS],
+        }
+        got = smoke.select_targets(lambda q: units[q["kind"]], {"camera": {"uid": "other"}})
+        self.assertEqual(got["move_folder"], smoke.MOVE_FOLDER_UID)
+        self.assertEqual(got["export_cameras"], smoke.EXPORT_CAMERAS)
+
+    def test_select_targets_picks_from_stand(self):
+        units = {
+            "folder": [
+                {"uid": "f-1", "parentId": "dom"},
+                {"uid": "f-2", "parentId": "dom"},
+            ],
+            "camera": [
+                {"uid": "cam-a"},
+                {"uid": "cam-b"},
+                {"uid": "cam-c"},
+            ],
+        }
+        got = smoke.select_targets(lambda q: units[q["kind"]], {"camera": {"uid": "cam-b"}})
+        self.assertEqual(got["move_folder"], "f-1")
+        self.assertEqual(got["export_cameras"], ("cam-b", "cam-a"))
+
+    def test_select_targets_skips_nested_only_folders(self):
+        units = {
+            "folder": [
+                {"uid": "f-parent", "parentId": "dom"},
+                {"uid": "f-child", "parentId": "f-parent"},
+            ],
+            "camera": [{"uid": "cam-1"}],
+        }
+        got = smoke.select_targets(lambda q: units[q["kind"]], {"camera": {"uid": "cam-1"}})
+        self.assertIsNone(got["move_folder"])
+        self.assertEqual(got["export_cameras"], ("cam-1",))
+
+    def test_control_available_handles_empty_and_unreachable(self):
+        self.assertFalse(smoke.control_available(""))
+        self.assertFalse(smoke.control_available("http://127.0.0.1:1", timeout=0.2))
+
+    def test_live_step_skips_when_control_unavailable(self):
+        cards = {
+            "camera": {"uid": "cam-1"},
+            "det": {"uid": "det-1"},
+            "server": {"uid": "srv-1"},
+            "archive.local": {"uid": "arc-1"},
+        }
+        with unittest.mock.patch.object(smoke, "control_available", return_value=False), \
+                unittest.mock.patch.object(smoke, "live_rename") as rename_mock:
+            step_list = smoke.steps(None, "s", cards, "http://127.0.0.1:1")
+            live_step = step_list[3]
+            self.assertEqual(live_step(), [])
+            rename_mock.assert_not_called()
+
+    def test_check_folder_move_skips_without_folder(self):
+        self.assertEqual(smoke.check_folder_move(None, "s", folder_uid=None), [])

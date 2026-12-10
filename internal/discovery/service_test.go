@@ -430,4 +430,53 @@ func TestClosedStreamFinishesDone(t *testing.T) {
 	})
 }
 
+// holdFirstPollKV задерживает возврат первого полного KVGet(keys==nil), чтобы Start успел
+// записать документ и запустить владельца до завершения Poll.
+type holdFirstPollKV struct {
+	discovery.KV
+	entered chan struct{}
+	release chan struct{}
+	once    bool
+}
+
+func (h *holdFirstPollKV) KVGet(ctx context.Context, keys []ngp.KVRecord, wait bool) ([]ngp.KVRecord, error) {
+	records, err := h.KV.KVGet(ctx, keys, wait)
+	if len(keys) == 0 && !h.once {
+		h.once = true
+		close(h.entered)
+		<-h.release
+	}
+	return records, err
+}
+
+// Волна П1 (0.11.2): Poll, прочитавший пустой KVGet до Start, не должен снимать владельца,
+// запущенного параллельным Start во время этого KVGet.
+func TestPollDoesNotCancelOwnerStartedDuringKVGet(t *testing.T) {
+	f := newDiscoveryFixture(t, "", `{"toolMs":60,"watchdogMs":5000}`)
+	kv := &holdFirstPollKV{KV: f.conn, entered: make(chan struct{}), release: make(chan struct{})}
+	service := discovery.New(f.conn, kv, discovery.Options{
+		Instance: "race", StartWait: 50 * time.Millisecond, ControlInterval: 5 * time.Millisecond,
+		WriteInterval: time.Millisecond, SearchTimeout: 5 * time.Second,
+		Lease: 500 * time.Millisecond, RenewInterval: 50 * time.Millisecond,
+	})
+	defer service.Close()
+
+	pollDone := make(chan error, 1)
+	go func() { pollDone <- service.Poll(f.ctx) }()
+	<-kv.entered
+
+	if _, err := service.Start(f.ctx, "root", f.domain(testNode1), discovery.StartRequest{ServerID: ptr(testNode1)}); err != nil {
+		t.Fatal(err)
+	}
+	close(kv.release)
+	if err := <-pollDone; err != nil {
+		t.Fatal(err)
+	}
+
+	waitFor(t, "поиск завершился done, а не был снят устаревшим Poll", func() bool {
+		doc, err := service.Get(f.ctx, f.domain(testNode1), discovery.Page{})
+		return err == nil && doc.State == "done"
+	})
+}
+
 func ptr(value string) *string { return &value }

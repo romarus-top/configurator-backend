@@ -229,6 +229,12 @@ func (s *Service) Poll(ctx context.Context) error {
 }
 
 func (s *Service) poll(ctx context.Context) error {
+	s.mu.Lock()
+	before := make(map[string]*ownerRun, len(s.runs))
+	for key, run := range s.runs {
+		before[key] = run
+	}
+	s.mu.Unlock()
 	records, err := s.kv.KVGet(ctx, nil, false)
 	if err != nil {
 		return err
@@ -293,7 +299,7 @@ func (s *Service) poll(ctx context.Context) error {
 	}
 	s.mu.Lock()
 	for key, run := range s.runs {
-		if !current[key] {
+		if !current[key] && before[key] == run {
 			s.opts.Log.Info("ход поиска: записи нет, владелец снят", "key", key, "gen", run.gen)
 			run.cancel()
 			delete(s.runs, key)

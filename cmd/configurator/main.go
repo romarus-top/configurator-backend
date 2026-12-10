@@ -83,6 +83,7 @@ func main() {
 	logNullOriginRefused(log, cfg)
 	// afterStandReset — что экземпляр делает со своим живым индексом при смене поколения стенда.
 	var afterStandReset func(generation uint64)
+	rulesPollNow := make(chan struct{}, 1)
 	var runner *oprun.Runner
 	var observer *oprun.Observer
 	var exportService *exports.Service
@@ -236,6 +237,10 @@ func main() {
 			liveIndex.Retire(generation)
 			exportService.ForgetLinkKey()
 			discoveryService.Reset()
+			select {
+			case rulesPollNow <- struct{}{}:
+			default:
+			}
 			// Подписка нового поколения открывается с индексом: без прогрева экземпляр, к которому
 			// не идут запросы (только поток SSE), не получал бы событий до первого чтения.
 			go warmIndex(log, deps.IndexSource, deps.Sessions)
@@ -260,7 +265,7 @@ func main() {
 		go pollAccess(ctx, deps.Access)
 	}
 	if deps.Rules != nil {
-		go pollRules(ctx, deps.Rules)
+		go pollRules(ctx, deps.Rules, rulesPollNow)
 	}
 
 	deps.Tests.Elsewhere = deps.Hub.MarkElsewhere

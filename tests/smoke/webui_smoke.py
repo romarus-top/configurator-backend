@@ -193,6 +193,70 @@ def select_cards(list_units):
     return cards
 
 
+def _is_descendant(candidate, ancestor, parent_of):
+    cur = parent_of.get(candidate)
+    seen = set()
+    while cur and cur not in seen:
+        if cur == ancestor:
+            return True
+        seen.add(cur)
+        cur = parent_of.get(cur)
+    return False
+
+
+def select_targets(list_units, cards):
+    """Выбирает папку для переноса и камеры для шкалы/выгрузки с бакенда (П0-2).
+
+    На подделке one-domain возвращает прежние MOVE_FOLDER_UID и EXPORT_CAMERAS; на реальном
+    стенде берёт подходящие uid из GET /units."""
+    folders = list_units({"kind": "folder"})
+    folder_uids = {f["uid"] for f in folders}
+    move_folder = None
+    if MOVE_FOLDER_UID in folder_uids:
+        move_folder = MOVE_FOLDER_UID
+    elif len(folders) >= 2:
+        parent_of = {f["uid"]: f.get("parentId") for f in folders}
+        for folder in folders:
+            uid = folder["uid"]
+            parent = parent_of.get(uid)
+            if any(
+                other["uid"] != uid
+                and other["uid"] != parent
+                and not _is_descendant(other["uid"], uid, parent_of)
+                for other in folders
+            ):
+                move_folder = uid
+                break
+
+    cameras = list_units({"kind": "camera"})
+    camera_uids = {c["uid"] for c in cameras}
+    if all(uid in camera_uids for uid in EXPORT_CAMERAS):
+        export_cameras = EXPORT_CAMERAS
+    else:
+        ordered = []
+        primary = (cards.get("camera") or {}).get("uid")
+        if primary:
+            ordered.append(primary)
+        for cam in cameras:
+            if cam["uid"] not in ordered:
+                ordered.append(cam["uid"])
+        export_cameras = tuple(ordered[:2])
+
+    return {"move_folder": move_folder, "export_cameras": export_cameras}
+
+
+def control_available(control, timeout=2):
+    """Проверяет доступность HTTP-управления поддельного NGP (/control/state)."""
+    if not control:
+        return False
+    url = control.rstrip("/") + "/control/state"
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            return response.status == 200
+    except (urllib.error.URLError, OSError, TimeoutError, ValueError):
+        return False
+
+
 class CDPFrameParser:
     def __init__(self):
         self.buffer = bytearray()
@@ -741,17 +805,17 @@ def check_k9(cdp, session_id, camera_uid):
     return [f"К-9: POST /operations → {status}, но имя «{edit['to']}» не появилось в дереве за {LIVE_DEADLINE} с."]
 
 
-def folder_parent(cdp, session_id):
-    """Родитель папки MOVE_FOLDER_UID в дереве WebUI — предпоследний uid в id выбранной строки
+def folder_parent(cdp, session_id, folder_uid=MOVE_FOLDER_UID):
+    """Родитель папки folder_uid в дереве WebUI — предпоследний uid в id выбранной строки
     (row/<домен>/…/<родитель>/<uid>); None — папка не выбрана."""
     return js("""
         const row = document.querySelector('#tree [role=treeitem][aria-selected=true]');
         const path = (row?.id || '').split('/');
-        return path.at(-1) === """ + json.dumps(MOVE_FOLDER_UID) + """ ? path.at(-2) : null;
+        return path.at(-1) === """ + json.dumps(folder_uid) + """ ? path.at(-2) : null;
     """, cdp, session_id)
 
 
-def check_folder_move(cdp, session_id):
+def check_folder_move(cdp, session_id, folder_uid=MOVE_FOLDER_UID):
     """План 1.3б, раздел 2.1, пп. 1 и 3: перенос папки с подпапками и «Отменить» в уведомлении.
 
     Меню строки дерева «Переместить папку…» → список целей → POST /operations с шагом move сразу, без плана;
@@ -760,9 +824,12 @@ def check_folder_move(cdp, session_id):
     «В корень домена» не берём: консоль шлёт move: <uid домена> (useMoveFolder.ts:45), а бакенд ждёт папку
     (internal/opstep/move.go:337-338, VALIDATION_FAILED) — вопрос открыт, план 0.11.2, раздел «Открытое».
     Ждём 200/202 на оба POST /operations и родителя в дереве WebUI."""
-    evaluate(cdp, session_id, "location.hash = " + json.dumps("node=" + MOVE_FOLDER_UID + "&tab=gen"))
+    if not folder_uid:
+        print("MOVE skip: на стенде нет пары папок для переноса")
+        return []
+    evaluate(cdp, session_id, "location.hash = " + json.dumps("node=" + folder_uid + "&tab=gen"))
     deadline = time.monotonic() + 10
-    while (was := folder_parent(cdp, session_id)) is None:
+    while (was := folder_parent(cdp, session_id, folder_uid)) is None:
         if time.monotonic() >= deadline:
             return ["Перенос папки: папка не выбрана в дереве по ссылке #node за 10 с."]
         time.sleep(0.1)
@@ -791,7 +858,7 @@ def check_folder_move(cdp, session_id):
                           + " ".join(response_body(cdp, session_id, request_id).split())[:300]]
         deadline = time.monotonic() + LIVE_DEADLINE
         while time.monotonic() < deadline:
-            parent = folder_parent(cdp, session_id)
+            parent = folder_parent(cdp, session_id, folder_uid)
             if parent is not None and (parent != was) == want_moved:
                 return (status, time.monotonic() - started, parent), []
             time.sleep(0.1)
@@ -856,14 +923,14 @@ def pick_cameras(cdp, session_id, uids):
     return names, []
 
 
-def check_timeline(cdp, session_id):
+def check_timeline(cdp, session_id, camera_uid=EXPORT_CAMERAS[0]):
     """План 2.1, раздел 2.1, п. 3: шкала и календарь дней с записью.
 
     Шкалу читает страница (fetch через прокси, как клиент API консоли), календарь открывает форма выгрузки
     (кнопка «Выбрать дату», ../consolem/webui/src/form/export/Periods.tsx:42-50): дни, которые сервер назвал
     пустыми (GET /units/{uid}/recording-days), в нём выключены (Calendar.tsx:82-89). Форма остаётся открытой
     для check_export."""
-    uid = EXPORT_CAMERAS[0]
+    uid = camera_uid
     page = js("""
         const q = new URLSearchParams({from: new Date(Date.now() - 864e5).toISOString(), to: new Date().toISOString(),
                                        limit: '500'});
@@ -907,8 +974,8 @@ def check_timeline(cdp, session_id):
     return []
 
 
-def check_export(cdp, session_id):
-    """План 2.1, раздел 2.1, п. 5: форма «Новая выгрузка» — две камеры с паролем, ход, итог, файлы.
+def check_export(cdp, session_id, cameras=EXPORT_CAMERAS):
+    """План 2.1, раздел 2.1, п. 5: форма «Новая выгрузка» — камеры с паролем, ход, итог, файлы.
 
     Кнопка «Экспорт» формы (.main-actions) — POST /exports; итог консоль показывает без перезагрузки: части
     «готово» и файлы (../consolem/webui/e2e/react/export.spec.ts:25-46). Отрезок — час внутри сетки истории
@@ -920,7 +987,7 @@ def check_export(cdp, session_id):
     count = js("return $$('#main .exp-cam').length;", cdp, session_id)
     if count != 1:
         return [f"Выгрузка: в форме {count} камер, ждали одну после проверки календаря."]
-    _, problems = pick_cameras(cdp, session_id, EXPORT_CAMERAS)
+    _, problems = pick_cameras(cdp, session_id, cameras)
     if problems:
         return ["Выгрузка: " + p for p in problems]
     want = js("""
@@ -972,7 +1039,7 @@ def check_export(cdp, session_id):
     if not seen:
         now = js("return txt(document.querySelector('#main')).slice(0, 300);", cdp, session_id)
         return [f"Выгрузка: за 20 с нет итога с «Скачать»: {now}"]
-    if seen["parts"] != 2 or not seen["files"] or not all(name.endswith(".zip") for name in seen["files"]):
+    if seen["parts"] != len(cameras) or not seen["files"] or not all(name.endswith(".zip") for name in seen["files"]):
         return ["Выгрузка: " + json.dumps(seen, ensure_ascii=False)]
     print(f"EXPORT pass: форма → POST /exports → 202; итог в консоли через {time.monotonic() - started:.2f} с, "
           f"частей «готово» {seen['parts']} (с пропусками {seen['partial']}), файлов ZIP {len(seen['files'])}")
@@ -1080,8 +1147,12 @@ def check_add_device(cdp, session_id):
     return [f"Мастер: POST /units → 200, но камера «{name}» не появилась в дереве за {LIVE_DEADLINE} с."]
 
 
-def steps(cdp, session_id, cards, control):
+def steps(cdp, session_id, cards, control, targets=None):
     """Шаги проверки React-консоли по порядку; каждый возвращает список проблем."""
+    targets = targets or {"move_folder": MOVE_FOLDER_UID, "export_cameras": EXPORT_CAMERAS}
+    move_folder = targets.get("move_folder")
+    export_cameras = targets.get("export_cameras") or EXPORT_CAMERAS
+
     def page():
         return check_dom(evaluate(cdp, session_id, DOM_EXPRESSION))
 
@@ -1096,6 +1167,9 @@ def steps(cdp, session_id, cards, control):
         return []
 
     def live():
+        if not control_available(control):
+            print(f"LIVE skip: /control недоступен ({control or 'не задан'})")
+            return []
         camera_uid = cards["camera"]["uid"]
         open_card(cdp, session_id, "camera", camera_uid)
         if not wait_stream_settled(cdp):
@@ -1111,9 +1185,9 @@ def steps(cdp, session_id, cards, control):
         card_list,
         lambda: check_k9(cdp, session_id, cards["camera"]["uid"]),
         live,
-        lambda: check_folder_move(cdp, session_id),
-        lambda: check_timeline(cdp, session_id),
-        lambda: check_export(cdp, session_id),
+        lambda: check_folder_move(cdp, session_id, move_folder),
+        lambda: check_timeline(cdp, session_id, export_cameras[0]),
+        lambda: check_export(cdp, session_id, export_cameras),
         lambda: check_add_device(cdp, session_id),
     ]
 
@@ -1171,7 +1245,9 @@ def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
     checked_event_count = None
     with tempfile.TemporaryDirectory(prefix="configurator-smoke-") as tmp:
         try:
-            cards = select_cards(lambda query: load_units(stand, query))
+            list_units = lambda query: load_units(stand, query)
+            cards = select_cards(list_units)
+            targets = None if ui else select_targets(list_units, cards)
             process, cdp = launch_chrome(chrome, f"{tmp}/profile")
             target = cdp.call("Target.createTarget", {"url": url})
             attached = cdp.call("Target.attachToTarget", {"targetId": target["targetId"], "flatten": True})
@@ -1189,7 +1265,8 @@ def run_smoke(stand, control, old=False, page=None, build=None, webui=None):
                     break
                 time.sleep(min(0.25, remaining))
             cdp.drain()
-            for step in [] if problems else (ui.steps if ui else steps)(cdp, session_id, cards, control):
+            step_list = [] if problems else (ui.steps(cdp, session_id, cards, control) if ui else steps(cdp, session_id, cards, control, targets))
+            for step in step_list:
                 problems.extend(step())
                 cdp.drain()
                 checked_event_count = len(cdp.events)
