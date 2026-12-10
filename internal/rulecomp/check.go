@@ -69,7 +69,7 @@ func Check(content Content, enabled bool, idx Index) []Issue {
 		addIssue(&issues, invalid("triggers", "trigger.noTarget", nil))
 	}
 	for _, tr := range triggers {
-		checkTrigger(tr, idx, &issues)
+		checkTrigger(tr, idx, &issues, "triggers")
 	}
 	for _, condition := range objects(content["conditions"]) {
 		checkCondition(condition, idx, &issues)
@@ -86,22 +86,23 @@ func addIssue(issues *[]Issue, value Issue) {
 	*issues = append(*issues, value)
 }
 
-func checkTrigger(tr map[string]any, idx Index, issues *[]Issue) {
+func checkTrigger(tr map[string]any, idx Index, issues *[]Issue, field string) {
 	event := text(tr, "event")
 	dst := tr["target"]
+	match := object(tr["match"])
+	checkMatchFeatures(match, field, issues)
 	if !triggerDeclared(tr, idx) {
-		addIssue(issues, notSupported("triggers", "trigger.notDeclared", map[string]any{"event": event}))
+		addIssue(issues, notSupported(field, "trigger.notDeclared", map[string]any{"event": event}))
 		return
 	}
-	resolved, e := resolveTarget(dst, idx, "triggers")
+	resolved, e := resolveTarget(dst, idx, field)
 	if e != nil {
 		addIssue(issues, *e)
 		return
 	}
 	if resolved.empty() {
-		addIssue(issues, invalid("triggers", "trigger.noTarget", map[string]any{"event": event}))
+		addIssue(issues, invalid(field, "trigger.noTarget", map[string]any{"event": event}))
 	}
-	match := object(tr["match"])
 	if detectorID := text(match, "detector"); detectorID != "" {
 		valid := false
 		for _, camera := range resolved.cameras() {
@@ -122,7 +123,7 @@ func checkTrigger(tr map[string]any, idx Index, issues *[]Issue) {
 		if key == "detector" || key == "port" || key == "value" || key == "event" || key == "thresholdSec" {
 			continue
 		}
-		if bounds := object(value); bounds != nil {
+		if bounds := object(value); IsMatchRange(value) {
 			min, hasMin := numberField(bounds, "min")
 			max, hasMax := numberField(bounds, "max")
 			if hasMin && hasMax && min > max {
@@ -130,6 +131,56 @@ func checkTrigger(tr map[string]any, idx Index, issues *[]Issue) {
 			}
 		}
 	}
+}
+
+// IsMatchRange — диапазон {min, max} в match: объект только из ключей min, max и outside, хотя бы один из них
+// (isRange, ../consolem/api/rule-engine.js:1065).
+func IsMatchRange(value any) bool {
+	bounds := object(value)
+	if len(bounds) == 0 {
+		return false
+	}
+	for key := range bounds {
+		if key != "min" && key != "max" && key != "outside" {
+			return false
+		}
+	}
+	return true
+}
+
+// IsMatchContains — «содержит» {contains: …} в match: объект с единственным ключом contains
+// (isContains, ../consolem/api/rule-engine.js:1070).
+func IsMatchContains(value any) bool {
+	m := object(value)
+	_, ok := m["contains"]
+	return ok && len(m) == 1
+}
+
+// checkMatchFeatures отказывает включённому правилу в диапазоне, «вне диапазона» и «содержит», пока признак не объявлен
+// в reference.ruleFeatures: 422 NOT_SUPPORTED, rule.featureNotDeclared — порядок и смысл eventBad встроенного сервера
+// (../consolem/api/rule-engine.js:722-730). outside: false — обычный диапазон, ему хватает matchRange (с 0.74.0).
+// Признаки читаются из каталога: объявление признака снимет отказ без правки проверки.
+func checkMatchFeatures(match map[string]any, field string, issues *[]Issue) {
+	declared := Catalog().Reference.RuleFeatures
+	need := func(feature string, has func(any) bool) bool {
+		if contains(declared, feature) {
+			return false
+		}
+		for _, value := range match {
+			if has(value) {
+				addIssue(issues, notSupported(field, "rule.featureNotDeclared", map[string]any{"feature": feature}))
+				return true
+			}
+		}
+		return false
+	}
+	if need("matchRange", IsMatchRange) {
+		return
+	}
+	if need("matchOutside", func(v any) bool { return IsMatchRange(v) && object(v)["outside"] == true }) {
+		return
+	}
+	need("matchText", IsMatchContains)
 }
 
 func triggerDeclared(tr map[string]any, idx Index) bool {
@@ -245,7 +296,9 @@ func checkControl(step map[string]any, control string, triggers []map[string]any
 	case "waitEvent":
 		event := object(step["event"])
 		if event != nil {
-			checkTrigger(event, idx, issues)
+			// Событие шага waitEvent отвечает полем steps, как eventBad(a.event, "steps") встроенного сервера
+			// (../consolem/api/rule-engine.js:744).
+			checkTrigger(event, idx, issues, "steps")
 		}
 		checkSteps(objects(step["yes"]), triggers, idx, issues, scope)
 		checkSteps(objects(step["no"]), triggers, idx, issues, scope)

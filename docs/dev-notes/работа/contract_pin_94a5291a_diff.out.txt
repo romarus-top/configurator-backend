@@ -1,0 +1,92 @@
+VERSION c7fa9def=0.73.0 94a5291a=0.75.0
+COUNTS operations 147->147 schemas 224->224
+OPERATIONS added=0 removed=0 moved=0
+OPERATIONS changed=0
+SCHEMAS added=0 removed=0
+  ~ OperationItem: properties ~kind,targetId
+  ~ Reference: properties ~ruleFeatures
+  ~ RuleTrigger: properties ~match
+SCHEMAS changed=3
+DECLARED
+  = getMe
+  = getReference
+  = stream
+  = putStreamWatch
+  = getTreeChildren
+  = getTreePaths
+  = listUnits
+  = getUnit
+  = listKinds
+  = getKind
+  = getUnitSchema
+  = patchUnit
+  = listOperations
+  = createOperation
+  = getOperation
+  = cancelOperation
+  = retryFailedOperation
+  = revertOperation
+  = redoOperation
+  = createUnits
+  = deleteUnit
+  = deleteObjects
+  = getCreatable
+  = validateUnits
+  = moveUnit
+  = runUnitAction
+  = runKindAction
+  = getUnitTimeline
+  = getUnitRecordingDays
+  = listUnitBookmarks
+  = createUnitBookmark
+  = fetchUnitArchive
+  = putUnitPtz
+  = deleteUnitPtz
+  = putUnitPreset
+  = deleteUnitPreset
+  = listUnitPosRaw
+  = listLicenses
+  = getExportGrant
+  = getExportReference
+  = checkExport
+  = listExports
+  = createExport
+  = getExport
+  = deleteExport
+  = cancelExport
+  = retryExport
+  = getExportFileLink
+  = getDiscovery
+  = startDiscovery
+  = stopDiscovery
+  = getAccess
+  = listAccessUsers
+  = listAccessGroups
+  = listAccessHistory
+  = listAccessCellHistory
+  = listRoleObjects
+  = applyAccess
+  = getAccessPolicy
+  = patchAccessPolicy
+  = unlockAccessUser
+  = listRules
+  = getRule
+  = listRuleVersions
+  = createRule
+  = putRule
+  = updateRules
+  = reorderRules
+  = runRule
+BREAKING declared (сторона: схема.путь — изменение)
+BREAKING declared_operations=0
+FIXTURE units 358->358 added=0 removed=0 changed=0
+FIXTURE added_kinds {}
+FIXTURE changed_kinds {}
+FIXTURE sections_changed kinds,layouts,profiles
+PROFILES count 27->27 added=0 removed=0
+  ~ vms.detector/1 version=1.16->1.17
+REFERENCE capabilities
+REFERENCE top_level
+SNAPSHOT openapi new_sha256=1dbdbb47a8ecefaad1119f82a05f219245ad3ec5992476263bb1105edb8373a0 current_matches=False
+SNAPSHOT fixture new_sha256=e33a401d025987c6a8f1257d62bca7033fc5a41bbbf983a8dcb1b192f716471e current_matches=False
+SNAPSHOT reference new_sha256=8ee6c70289d731f9c2dd5d8f27409124a6ecfc14a6d1253a210f03e6c6b39627 current_matches=True

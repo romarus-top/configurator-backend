@@ -325,6 +325,11 @@ func specialFilters(match map[string]any) []*logic.SpecialFilter {
 		case int:
 			filter.Value = &logic.SpecialFilter_DoubleValue{DoubleValue: float64(value)}
 		case map[string]any:
+			// В фильтр NGP идёт только обычный диапазон. «Вне диапазона» и «содержит» SpecialFilter не выражает:
+			// у включённого правила их отклоняет checkMatchFeatures, у выключенного (хранится целиком) фильтра нет.
+			if !IsMatchRange(value) || value["outside"] == true {
+				continue
+			}
 			min, _ := numberField(value, "min")
 			max, _ := numberField(value, "max")
 			filter.Value = &logic.SpecialFilter_RangeValue{RangeValue: &logic.SpecialFilter_Range{Lower: min, Upper: max}}

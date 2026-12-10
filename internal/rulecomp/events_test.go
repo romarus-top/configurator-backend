@@ -195,6 +195,10 @@ func TestMatchDetailsAndRange(t *testing.T) {
 	idx.detectors[cameraID] = []rulecomp.Detector{{UID: "detector", AccessPoint: "det/camera"}}
 	c := eventContent("plate.recognized", target(cameraID))
 	c["triggers"].([]any)[0].(map[string]any)["match"] = map[string]any{"plate": "A001AA", "confidence": map[string]any{"min": 80, "max": 95}}
+	// matchRange срез не объявляет (Т7 плана пина 94a5291a): включённое правило с диапазоном — отказ,
+	// выключенное хранится целиком, и диапазон уходит в фильтр NGP.
+	requireIssue(t, rulecomp.Check(c, true, idx), "NOT_SUPPORTED", "triggers", "rule.featureNotDeclared")
+	c["enabled"] = false
 	m := compile(t, c, idx)
 	details := m.Conditions[0].GetDetector().Details
 	if len(details) != 2 || details[1].GetStringValue() != "A001AA" || details[0].GetRangeValue().GetLower() != 80 || details[0].GetRangeValue().GetUpper() != 95 {
