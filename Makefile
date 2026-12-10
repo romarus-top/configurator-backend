@@ -1,4 +1,4 @@
-.PHONY: build gen check-gen test run2 accept scenarios smoke bench bench-scale ngp-edit webui
+.PHONY: build gen check-gen test run2 accept scenarios smoke bench bench-scale ngp-edit webui webui-build
 
 build:
 	./scripts/build.sh
@@ -33,6 +33,10 @@ bench-scale:
 
 ngp-edit:
 	go run ./cmd/fakengp edit $(ARGS)
+
+# Сборка React-консоли с пина consolem (api/PIN) в .run/webui/<пин>/; повтор на том же пине ничего не пересобирает.
+webui-build:
+	./scripts/webui-build.sh $(ARGS)
 
 webui:
 	python3 scripts/webui-proxy.py $(ARGS)

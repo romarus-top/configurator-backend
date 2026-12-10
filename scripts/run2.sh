@@ -84,8 +84,16 @@ done
 # WEBUI=0 — только стенд (так запускают accept.sh и scenarios.sh).
 WEBUI=${WEBUI:-1}
 WEBUI_PORT=${WEBUI_PORT:-8000}
+# WEBUI_ARGS — доп. аргументы сервера WebUI, например --old (старая консоль до дня переключения).
+WEBUI_ARGS=${WEBUI_ARGS:-}
 if [[ "$WEBUI" == 1 ]] && port_is_open "$WEBUI_PORT"; then
   echo "Порт $WEBUI_PORT занят: остановите процесс на нём или задайте WEBUI_PORT." >&2
+  exit 2
+fi
+# React-консоль — сборка пина в .run/webui/<пин> (scripts/webui-build.sh). Нет её — стоп до запуска стенда.
+webui_pin=$(sed -n 's/^commit=//p' api/PIN)
+if [[ "$WEBUI" == 1 && " $WEBUI_ARGS " != *" --old "* && ! -f ".run/webui/$webui_pin/index.html" ]]; then
+  echo "Нет сборки консоли .run/webui/$webui_pin: выполните make webui-build (или WEBUI=0, WEBUI_ARGS=--old)." >&2
   exit 2
 fi
 
@@ -258,7 +266,8 @@ wait_http "http://127.0.0.1:$ALT_PORT/reference" "$alternator_pid"
 
 echo "Стенд готов: чередователь $ALT_PORT, A $A_PORT, B $B_PORT, NGP $NGP_PORT/$NGP_CONTROL_PORT."
 if [[ "$WEBUI" == 1 ]]; then
-  python3 scripts/webui-proxy.py --port "$WEBUI_PORT" --backend "127.0.0.1:$ALT_PORT" &
+  # shellcheck disable=SC2086 # WEBUI_ARGS — список аргументов
+  python3 scripts/webui-proxy.py --port "$WEBUI_PORT" --backend "127.0.0.1:$ALT_PORT" $WEBUI_ARGS &
   webui_pid=$!
   pids+=("$webui_pid")
   names+=("webui")
